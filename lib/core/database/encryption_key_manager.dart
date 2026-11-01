@@ -4,6 +4,22 @@ import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
 
+/// Thrown when a key that must already exist (an active key ID is recorded
+/// in secure storage) cannot be read back — a real, unrecoverable read
+/// failure, not "key was never created". [EncryptionKeyManager] must never
+/// paper over this by minting and storing a replacement: that would
+/// permanently orphan every row already encrypted under the lost key. See
+/// DEFTER L-104 (the same pattern, found and fixed in this app's other key
+/// chain) and L-143 (this fix).
+class EncryptionKeyUnavailableException implements Exception {
+  const EncryptionKeyUnavailableException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'EncryptionKeyUnavailableException: $message';
+}
+
 /// Manages the encryption key for the local database.
 class EncryptionKeyManager {
   static const String _activeKeyIdName = 'lifeos_db_active_key_id';
@@ -16,7 +32,9 @@ class EncryptionKeyManager {
   static const String _devMacosKey =
       'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 
-  static FlutterSecureStorage _storage = const FlutterSecureStorage();
+  static FlutterSecureStorage _storage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: false),
+  );
 
   /// Sets a custom storage instance (for testing).
   @visibleForTesting
@@ -47,6 +65,17 @@ class EncryptionKeyManager {
         }
       }
     }
+    return getOrGenerateKeyFromStorage();
+  }
+
+  /// The real key-management logic, factored out so it can be tested
+  /// directly — the platform dev-fallback branches above in
+  /// [getOrGenerateKey] would otherwise short-circuit on any macOS/iOS
+  /// test run regardless of what's in the injected [_storage], making the
+  /// storage-read-failure path below unreachable from tests on this repo's
+  /// primary dev machine.
+  @visibleForTesting
+  static Future<String> getOrGenerateKeyFromStorage() async {
     String? activeId = await _storage.read(key: _activeKeyIdName);
 
     if (activeId == null) {
@@ -62,10 +91,14 @@ class EncryptionKeyManager {
 
     final key = await _storage.read(key: '$_keyPrefix$activeId');
     if (key == null) {
-      // Emergency: ID exists but key doesn't. Re-generate for this ID.
-      final newKey = _generateKey();
-      await _storage.write(key: '$_keyPrefix$activeId', value: newKey);
-      return newKey;
+      // A real read failure, not "never created" — activeId is already on
+      // record. Minting a replacement here would silently overwrite the
+      // slot and permanently orphan everything encrypted under the key
+      // that just failed to read (DEFTER L-104 / L-143). Surface it.
+      throw EncryptionKeyUnavailableException(
+        'active key id "$activeId" is recorded but its key material is '
+        'missing from secure storage',
+      );
     }
 
     return key;

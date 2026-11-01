@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "id",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. Penghapusan dalam aplikasi (disarankan)",
+    "inapp-intro": "Anda dapat memulai permintaan penghapusan akun dan data di perangkat ini langsung dari aplikasi:",
+    "inapp-path": "<strong>Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen</strong>",
+    "confirmation": "Saat Anda memasukkan kata konfirmasi, aplikasi mengirim permintaan penghapusan akun jarak jauh dan mencoba menghapus data lokal di perangkat ini terlepas dari hasil jaringan.",
+    "remote-result": "Jika penghapusan jarak jauh berhasil, akun Supabase dan data pengguna tersinkron Anda dihapus. Jika penghapusan jarak jauh gagal, penghapusan lokal tetap berjalan; aplikasi mungkin membuat tanda terima penghapusan dan informasi kesalahan, tetapi percobaan ulang otomatis tidak dijamin. Jangan menganggap konfirmasi penghapusan di perangkat ini saja sebagai bukti independen bahwa akun cloud Anda juga telah dihapus.",
+    "without-title": "2. Minta penghapusan tanpa aplikasi",
+    "email-request": "Jika Anda sudah menghapus aplikasi atau tidak dapat mengaksesnya, kirim email ke <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> dari alamat email terdaftar Anda dengan subjek \"Account Deletion Request\". Gunakan jalur manual yang sama jika penghapusan jarak jauh tampaknya gagal atau Anda ingin memverifikasi status akun cloud. Setelah verifikasi identitas, permintaan diproses dalam jangka waktu hukum yang berlaku berdasarkan KVKK/GDPR; jangan anggap penghapusan selesai sampai penyelesaiannya dikonfirmasi secara terpisah.",
+    "scope-title": "3. Apa yang dihapus?",
+    "account-data": "<strong>Akun:</strong> email dan catatan autentikasi (Supabase)",
+    "cloud-data": "<strong>Data cloud:</strong> catatan pelacak dan harian yang tersinkron, cadangan",
+    "device-data": "<strong>Data perangkat:</strong> database lokal terenkripsi juga dikosongkan selama penghapusan dalam aplikasi.",
+    "retention": "Tanda terima penghapusan yang dibuat untuk memproses permintaan secara aman dan berulang, log kesalahan layanan, serta catatan keamanan/audit dapat disimpan selama kebutuhan operasional atau hukum berlanjut. Tidak ada janji jangka waktu penghapusan tetap untuk catatan tersebut. Riwayat pembelian, faktur, dan langganan dapat dikelola Apple atau Google berdasarkan kebijakan retensi dan kewajiban hukum masing-masing.",
+    "billing-title": "4. Penting: Langganan",
+    "billing-notice": "Penghapusan akun <strong>tidak otomatis membatalkan</strong> langganan App Store / Google Play. Batalkan langganan secara terpisah untuk menghentikan perpanjangan:",
+    "ios-cancel": "<strong>iOS:</strong> Pengaturan → ID Apple Anda → Langganan",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Informasi Hukum",
+    "page-title": "Penghapusan Akun & Data",
+    "language-navigation": "Bahasa",
+    "language-name": "Bahasa Indonesia",
+    "legal-navigation": "Dokumen hukum",
+    "privacy-policy": "Kebijakan Privasi",
+    "terms-of-service": "Ketentuan Layanan",
+    "contact": "Kontak:",
+    "home": "Beranda",
+    "web-deletion-steps": "langkah penghapusan web"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

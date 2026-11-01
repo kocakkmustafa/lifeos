@@ -34,6 +34,11 @@ class LongTermGoals extends Table {
       text().nullable()(); // health/finance/education/life
   TextColumn get measurableTarget => text().nullable()();
 
+  /// Kilometre taşları — JSON liste: `[{"title": "...", "date": "ISO?"}]`.
+  /// v21 (DEFTER L-024): hedef ekranı kilometre taşı topluyor ama tabloda
+  /// yeri yoktu; kullanıcı verisini sessizce düşürmemek için eklendi.
+  TextColumn get milestonesJson => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();

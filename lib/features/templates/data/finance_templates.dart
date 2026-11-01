@@ -7,12 +7,12 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Bogleheads (DCA), Mr. Money Mustache (FIRE), Ramit Sethi (CEO).
 class FinanceTemplates {
   static List<PresetTemplate> get all => [
-        ..._budgetSystems,
-        ..._investmentStrategies,
-        ..._debtPayoff,
-        ..._fireMethodologies,
-        ..._moneyHabits,
-      ];
+    ..._budgetSystems,
+    ..._investmentStrategies,
+    ..._debtPayoff,
+    ..._fireMethodologies,
+    ..._moneyHabits,
+  ];
 
   // ════════════════════════════════════════════════════════════════════
   // BÜTÇE SİSTEMLERİ
@@ -83,9 +83,8 @@ class FinanceTemplates {
         'Aylık gelirin son kuruşuna kadar bir kategori atanır. Gelir − '
         'giderler = 0. Hiçbir para "boşta" olmaz.',
     rationale:
-        'You Need A Budget (YNAB) felsefesi: para her kategoride spesifik '
-        'amacı olunca harcama disiplini kendiliğinden gelir. "Sürpriz" '
-        'giderler ortadan kalkar.',
+        'You Need A Budget (YNAB) felsefesi: her kategoriye bir amaç atamak harcama disiplinini '
+        'destekleyebilir. Beklenmedik giderler yine de ortaya çıkabilir.',
     icon: Icons.account_balance_wallet_outlined,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.advanced,
@@ -153,9 +152,8 @@ class FinanceTemplates {
         'Her kategori için ayrı zarf/hesap. Ayın başında nakit/kart ayır. '
         'Zarf bitince o kategoride harcama dur.',
     rationale:
-        'Davranışsal ekonomi: nakit "ağrı"sı kart\'tan 2× fazla. Fiziksel '
-        'sınır = harcamaya psikolojik bariyer. Banka kartlı zarf '
-        'sistemiyle dijital de yapılabilir.',
+        'Ayrı zarflar veya hesaplar kategori sınırlarını daha görünür kılabilir. Harcama '
+        'üzerindeki etki değişir; dijital bir zarf sistemi de kullanılabilir.',
     icon: Icons.mail_outline,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
@@ -165,7 +163,8 @@ class FinanceTemplates {
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
-          source: 'Soman & Cheema (2011) — Journal of Marketing Research 48(SPL)',
+          source:
+              'Soman & Cheema (2011) — Journal of Marketing Research 48(SPL)',
           level: EvidenceLevel.rct,
           finding:
               'Hindistan saha RKÇ\'si: parayı iki zarfa bölmek (partitioning) tasarrufu ~%72 artırdı — ama tasarruf hakkında, harcama azaltma değil.',
@@ -179,7 +178,8 @@ class FinanceTemplates {
           url: 'https://link.springer.com/article/10.1023/A:1008196717017',
         ),
         Citation(
-          source: 'Trutmann et al. / van der Cruijsen (2024) — pain of paying revisited',
+          source:
+              'Trutmann et al. / van der Cruijsen (2024) — pain of paying revisited',
           level: EvidenceLevel.cohort,
           finding:
               'Yeni kanıt KARIŞIK: nakit-kart farkı zamanla zayıflıyor, dijital bildirimler de "ödeme acısı" yaratabiliyor.',
@@ -209,12 +209,12 @@ class FinanceTemplates {
     title: 'Pay Yourself First',
     subtitle: 'David Bach · otomatik tasarruf',
     description:
-        'Maaş gelir gelmez ilk önce tasarruf hesabına %20 otomatik gönder. '
-        'Kalanla yaşa. Otomasyon = irade sorunu yok.',
+        'Maaş gelir gelmez ilk önce tasarruf hesabına %20 otomatik gönder. Kalanla yaşa. '
+        'Otomasyon düzenli tasarrufu destekleyebilir; harcama tercihleri yine de önemlidir.',
     rationale:
-        'The Automatic Millionaire (David Bach): "Görmediğin parayı '
-        'harcamazsın." Otomatik transfer = davranış değişikliği gerekmiyor. '
-        '20 yılda komplike yatırım stratejilerinden daha iyi sonuç verir.',
+        'The Automatic Millionaire (David Bach): "Görmediğin parayı harcamazsın." Otomatik '
+        'transferler düzenli tasarrufu destekleyebilir; diğer yatırım yaklaşımlarından daha iyi '
+        'getiri sağlamayı garanti etmez.',
     icon: Icons.savings_outlined,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
@@ -251,18 +251,12 @@ class FinanceTemplates {
         detail: 'Otomatik %20 tasarruf hesabına',
         note: 'Banka otomatik transferi kur.',
       ),
-      TemplateItem(
-        name: '2. Acil fon',
-        detail: '6 ay gider tamamlanana kadar',
-      ),
+      TemplateItem(name: '2. Acil fon', detail: '6 ay gider tamamlanana kadar'),
       TemplateItem(
         name: '3. Sonra yatırım',
         detail: 'Aynı otomatik transfer endeks fonuna',
       ),
-      TemplateItem(
-        name: '4. Kalan ile yaşa',
-        detail: 'Geri kalanı serbestçe',
-      ),
+      TemplateItem(name: '4. Kalan ile yaşa', detail: 'Geri kalanı serbestçe'),
     ],
   );
 
@@ -285,9 +279,9 @@ class FinanceTemplates {
         'Belirli bir miktarı düzenli aralıklarla (aylık) endeks fonu satın '
         'al. Piyasa zirve mi dip mi düşünme. Otomatik.',
     rationale:
-        'Vanguard araştırması: piyasayı zamanlamaya çalışan yatırımcılar '
-        'piyasa getirisinin %50\'sini kaybeder. DCA emotional decision\'ı '
-        'eler. 20+ yıl pozitif beklenti.',
+        'Düzenli alımlar tutarlı bir yatırım alışkanlığını destekleyebilir ve tekrar tekrar '
+        'zamanlama kararı verme ihtiyacını azaltabilir. 20+ yıldaki getiriler belirsizdir ve '
+        'zarar olasılığı sürer.',
     icon: Icons.show_chart_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.beginner,
@@ -305,7 +299,8 @@ class FinanceTemplates {
               'https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf',
         ),
         Citation(
-          source: 'Constantinides GM (1979) — J. Financial & Quantitative Analysis 14(2)',
+          source:
+              'Constantinides GM (1979) — J. Financial & Quantitative Analysis 14(2)',
           level: EvidenceLevel.expertConsensus,
           finding:
               'Teorik kanıt: DCA lump-sum\'a göre SUBOPTIMAL (yeni bilgiyi yok sayar).',
@@ -345,12 +340,12 @@ class FinanceTemplates {
     title: 'Three-Fund Portfolio',
     subtitle: 'Bogleheads · 3 fon ile tam diversifikasyon',
     description:
-        '%60 yerli endeks + %30 yabancı endeks + %10 tahvil. 3 ETF/fon '
-        'ile tüm dünya pazarlarına maruz kalırsın.',
+        '%60 yerli endeks + %30 yabancı endeks + %10 tahvil. Bu 3 ETF/fon seçilen piyasalara '
+        'erişim sağlar; kapsam seçilen fonlara bağlıdır.',
     rationale:
-        'Taylor Larimore (Bogleheads kurucusu): basitlik > karmaşıklık. '
-        'Aktif fonların %85\'i pasif endeksleri yenemiyor (SPIVA raporu). '
-        '3 fon yeterli, fee minimum.',
+        'Bogleheads üç fon yaklaşımı sadeliği ve düşük maliyeti vurgular. 3 fonun uygun kapsam '
+        'sağlayıp sağlamadığı ve ücretleri, seçilen fonlara ve yatırımcının koşullarına bağlıdır; '
+        'daha iyi getiri garanti değildir.',
     icon: Icons.donut_small_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -381,22 +376,13 @@ class FinanceTemplates {
           'Geçmiş getiri geleceği garanti etmez; düşüşlerde ciddi geçici kayıp (-%30/-%50) olabilir, panik satışı kalıcı zarara çevirir. Türkiye\'de: yüksek enflasyon, TL değer kaybı, yerel fon/ETF\'lerde yüksek gider oranı (TER) ve döviz/vergi-stopaj kurallarını kontrol et — "düşük maliyet" avantajı yüksek komisyon/vergiyle silinebilir.',
     ),
     items: [
-      TemplateItem(
-        name: '%60 Yerli',
-        detail: 'BIST 100 endeks fonu',
-      ),
-      TemplateItem(
-        name: '%30 Yabancı',
-        detail: 'MSCI World veya S&P 500 ETF',
-      ),
+      TemplateItem(name: '%60 Yerli', detail: 'BIST 100 endeks fonu'),
+      TemplateItem(name: '%30 Yabancı', detail: 'MSCI World veya S&P 500 ETF'),
       TemplateItem(
         name: '%10 Tahvil',
         detail: 'Devlet tahvili veya tahvil fonu',
       ),
-      TemplateItem(
-        name: 'Yıllık rebalans',
-        detail: 'Oranlar bozulursa düzelt',
-      ),
+      TemplateItem(name: 'Yıllık rebalans', detail: 'Oranlar bozulursa düzelt'),
     ],
   );
 
@@ -408,9 +394,9 @@ class FinanceTemplates {
         '%60 hisse senedi + %40 tahvil. Markowitz Modern Portfolio Theory\'sinin '
         'temeli. Risk/getiri dengesi orta seviye.',
     rationale:
-        '50+ yıl test edildi. Düşüş dönemlerinde tahvil hisseyi dengeler. '
-        'Emekliliğe yakın yatırımcılar için klasik. Genç yatırımcılara '
-        '%80/%20 önerilir.',
+        'Uzun süredir kullanılan bir dağılım çerçevesidir. Hisse ve tahvil birlikte düşebilir; bu '
+        'dağılım her düşüşte koruma sağlamaz. Uygunluğu yatırımcının koşullarına bağlıdır; '
+        '%80/%20 başka bir örnektir, her genç yatırımcı için öneri değildir.',
     icon: Icons.scale_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -464,13 +450,13 @@ class FinanceTemplates {
     title: 'All Weather (Ray Dalio)',
     subtitle: 'Bridgewater · her piyasa için',
     description:
-        '%30 hisse + %40 uzun vadeli tahvil + %15 orta vadeli tahvil + '
-        '%7.5 altın + %7.5 emtia. Enflasyon, deflasyon, büyüme, durgunluk '
-        'her senaryoda korumalı.',
+        'Örnek dağılım: %30 hisse + %40 uzun vadeli tahvil + %15 orta vadeli tahvil + %7.5 altın '
+        '+ %7.5 emtia. Enflasyon, deflasyon, büyüme ve durgunluk koşullarında çeşitlendirmeyi '
+        'amaçlar. Çeşitlendirme kayıpları önlemez veya her senaryoda koruma garantisi vermez.',
     rationale:
-        'Ray Dalio (Bridgewater - dünyanın en büyük hedge fund\'ı): hiçbir '
-        'tek varlık her piyasada iyi performans göstermez. Risk parite '
-        'yaklaşımı. Volatilite düşük, tutarlı.',
+        'Farklı varlıklar piyasa koşullarına farklı tepkiler verir. Bu sabit dağılım örneği, '
+        'düşük oynaklık veya tutarlı getiri garantisi değildir; korelasyonlar, faiz oranları ve '
+        'ücretler önemlidir.',
     icon: Icons.cloud_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.advanced,
@@ -480,7 +466,8 @@ class FinanceTemplates {
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
-          source: 'Asness, Frazzini & Pedersen (2012) — Financial Analysts Journal 68(1)',
+          source:
+              'Asness, Frazzini & Pedersen (2012) — Financial Analysts Journal 68(1)',
           level: EvidenceLevel.preliminary,
           finding:
               'Risk-parity\'nin akademik dayanağı (kaldıraçtan kaçınma) — ama yazarlar stratejiyi satan AQR\'dan (çıkar çatışması).',
@@ -488,11 +475,13 @@ class FinanceTemplates {
               'https://www.aqr.com/-/media/AQR/Documents/Insights/Journal-Article/Leverage-Aversion-and-Risk-Parity.pdf',
         ),
         Citation(
-          source: 'Markov Processes / CAIA (2024) — Risk Parity Not Performing?',
+          source:
+              'Markov Processes / CAIA (2024) — Risk Parity Not Performing?',
           level: EvidenceLevel.preliminary,
           finding:
               'Canlı kanıt: 2022 risk-parity için 1937\'den beri en kötü yıl; hisse+tahvil birlikte düşünce diversifikasyon kayboldu (-%30\'a varan).',
-          url: 'https://caia.org/blog/2024/01/02/risk-parity-not-performing-blame-weather',
+          url:
+              'https://caia.org/blog/2024/01/02/risk-parity-not-performing-blame-weather',
         ),
       ],
       caveat:
@@ -527,9 +516,8 @@ class FinanceTemplates {
         'En küçük borçtan başla, hızlıca kapat. Sonra bir sonrakine '
         'odaklan. Faiz oranını değil, miktarı dikkate al.',
     rationale:
-        'Matematiksel olarak optimum değil ama davranışsal en başarılı. '
-        'Hızlı küçük zaferler dopamine sistemini aktive eder, motivasyon '
-        'yüksek kalır. Ramsey: %78 tamamlama oranı.',
+        'Küçük borçların kapanması ilerleme hissi sağlayabilir ve motivasyonu destekleyebilir. Bu '
+        'yaklaşım daha hızlı borç bitişini veya daha düşük toplam faizi garanti etmez.',
     icon: Icons.ac_unit_outlined,
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.beginner,
@@ -543,8 +531,7 @@ class FinanceTemplates {
           level: EvidenceLevel.rct,
           finding:
               'Saha çalışması + 3 deney: ödemeleri tek hesaba (en küçük bakiye) yoğunlaştırmak motivasyonu anlamlı artırdı.',
-          url:
-              'https://academic.oup.com/jcr/article-abstract/43/3/460/2200459',
+          url: 'https://academic.oup.com/jcr/article-abstract/43/3/460/2200459',
         ),
       ],
       caveat:
@@ -566,7 +553,8 @@ class FinanceTemplates {
       ),
       TemplateItem(
         name: '4. Borçsuz ol',
-        detail: 'Genelde 18-36 ayda',
+        detail:
+            'Süre; borç tutarlarına, faize, ücretlere ve ödemelere bağlıdır.',
       ),
     ],
   );
@@ -576,12 +564,12 @@ class FinanceTemplates {
     title: 'Avalanche (Çığ)',
     subtitle: 'Matematiksel optimum',
     description:
-        'En yüksek FAİZLİ borçtan başla. Snowball gibi ama miktar yerine '
-        'faiz oranı baz alınır. Daha az toplam faiz öder.',
+        'En yüksek FAİZLİ borçtan başla. Snowball gibi ama tutara göre değil faiz oranına göre. '
+        'Toplam faiz; borç tutarlarına, oranlara, ücretlere ve ödemelere bağlıdır.',
     rationale:
-        'Math\'in dediği: en pahalı borcu önce kapat. 5 yıllık kredi '
-        'kartı %25 vs 1 yıl kredisi %10 → kart önce. Snowball\'dan %5-15 '
-        'daha az toplam faiz.',
+        'Matematiksel yaklaşım: en pahalı borcu önce kapat. 5 yıllık kredi kartı %25 vs 1 yıl '
+        'kredisi %10 → kart önce. Faiz tasarrufu borç tutarlarına, oranlara, ücretlere ve '
+        'ödemelere bağlıdır.',
     icon: Icons.trending_down_outlined,
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.intermediate,
@@ -622,12 +610,13 @@ class FinanceTemplates {
     title: 'Borç Birleştirme',
     subtitle: 'Düşük faizli tek kredi',
     description:
-        'Birden fazla yüksek faizli borcu, tek bir düşük faizli krediye '
-        'çevir. Tek ödeme, daha düşük faiz, daha kısa süre.',
+        'Birden fazla borç tek kredide birleştirilebilir. Oran, vade, ücretler ve toplam geri '
+        'ödeme teklife bağlıdır; daha düşük aylık taksit her zaman daha düşük toplam maliyet '
+        'anlamına gelmez.',
     rationale:
-        'Birden fazla %25 kart borcunu %12-15\'lik ihtiyaç kredisine '
-        'çevirmek ciddi tasarruf. Tek ödeme = kaçırma riski düşer. '
-        'Tehlike: yeni borç almak.',
+        'Örnekteki %25 yerine %12-15 gibi daha düşük bir oran faizi azaltabilir; toplam geri '
+        'ödeme vade ve ücretlere bağlıdır. Tek ödeme takibi kolaylaştırabilir; yeni borç alma '
+        'riski sürer.',
     icon: Icons.merge_outlined,
     domain: TemplateDomain.debt,
     difficulty: TemplateDifficulty.intermediate,
@@ -666,10 +655,7 @@ class FinanceTemplates {
         name: '2. Düşük faizli kredi araştır',
         detail: 'Ihtiyac kredisi veya 0% transfer',
       ),
-      TemplateItem(
-        name: '3. Tüm borçları kapat',
-        detail: 'Tek krediyle',
-      ),
+      TemplateItem(name: '3. Tüm borçları kapat', detail: 'Tek krediyle'),
       TemplateItem(
         name: '⚠️ Tehlike',
         detail: 'Yeni kart açma!',
@@ -694,9 +680,10 @@ class FinanceTemplates {
     title: 'FIRE 25× Kuralı',
     subtitle: 'Trinity Study · 4% withdrawal',
     description:
-        'Yıllık giderinin 25 katı = finansal özgürlük. ₺120k/yıl '
-        'harcıyorsan ₺3M\'na ihtiyacın var. %4 yıllık çekim ile portföy '
-        'sonsuza tükenmiyor.',
+        '25× kuralı planlama için pratik bir yaklaşımdır: yıllık giderlerini 25 ile çarp. Örneğin '
+        '₺120.000/yıl gider, ₺3.000.000 portföye karşılık gelir. Yıllık %4 çekimin sürmesi '
+        'garanti değildir; sonuçlar yatırım süresine, getirilere, enflasyona, vergilere ve '
+        'harcamalara bağlıdır.',
     rationale:
         'Trinity Study (1998): %4 çekim oranı 30 yıl boyunca %95 başarı '
         'göstermiş. Mr. Money Mustache 30\'larda emekli oldu bu kuralla. '
@@ -725,7 +712,8 @@ class FinanceTemplates {
           url: 'https://www.aaii.com/journal/199802/feature.pdf',
         ),
         Citation(
-          source: 'Pfau WD (2010) — An International Perspective on Safe Withdrawal Rates',
+          source:
+              'Pfau WD (2010) — An International Perspective on Safe Withdrawal Rates',
           level: EvidenceLevel.cohort,
           finding:
               '17 ülke verisinde çoğu ülke için güvenli oran %4\'ün ALTINDA — %4 bir ABD istisnası olabilir.',
@@ -738,22 +726,15 @@ class FinanceTemplates {
           '%4 garanti değil tarihsel olasılık; Pfau senaryolarında ~%30 başarısızlık ihtimali. Erken/uzun ufukta sabit %4 fazla agresif — daha temkinli %3.25-3.5 başlangıç, kötü piyasada harcama kısma esnekliği (guardrails), nakit tamponu düşün. TR\'ye özgü enflasyon/kur/vergi gerçeğinde ABD backtest\'i doğrudan geçerli olmayabilir.',
     ),
     items: [
-      TemplateItem(
-        name: 'Yıllık giderini hesapla',
-        detail: 'Aylık gider × 12',
-      ),
-      TemplateItem(
-        name: '25 ile çarp',
-        detail: 'Hedef portföy büyüklüğü',
-      ),
+      TemplateItem(name: 'Yıllık giderini hesapla', detail: 'Aylık gider × 12'),
+      TemplateItem(name: '25 ile çarp', detail: 'Hedef portföy büyüklüğü'),
       TemplateItem(
         name: 'Tasarruf oranı',
-        detail: '%50+ tasarruf = 15 yılda FIRE',
+        detail:
+            'Daha yüksek tasarruf oranı hedefe ulaşma süresini kısaltabilir; süre, harcamalara ve '
+            'yatırım getirilerine bağlıdır.',
       ),
-      TemplateItem(
-        name: 'Yatırım',
-        detail: 'Endeks fonları (DCA)',
-      ),
+      TemplateItem(name: 'Yatırım', detail: 'Endeks fonları (DCA)'),
     ],
   );
 
@@ -762,12 +743,12 @@ class FinanceTemplates {
     title: 'Lean FIRE',
     subtitle: 'Minimalizm · daha az gerekli',
     description:
-        'Yıllık ₺50-100k\'lık minimalist hayat tarzı + 25× kuralı. '
-        '₺1.5M-₺2.5M ile finansal özgürlük. Daha hızlı ulaş.',
+        'Yıllık ₺50-100k düzeyinde minimalist yaşam ve planlama örneği olarak 25× kuralı. '
+        'Finansal özgürlük veya daha hızlı bir sonuç garanti değildir.',
     rationale:
-        'Az tüket = daha hızlı FIRE. Mr. Money Mustache: ortalama tüketim '
-        'modelinin yarısıyla 10-15 yılda emekli olunabilir. Sade hayat '
-        'mutluluğu artırır (UCLA happiness research).',
+        'Planlanan harcamanın azalması portföy hedefini küçültebilir. 10-15 yıllık emeklilik '
+        'süresi örnektir, kesin değildir; sonuçlar harcamaya, tasarrufa ve belirsiz getirilere '
+        'bağlıdır.',
     icon: Icons.eco_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.expert,
@@ -785,7 +766,8 @@ class FinanceTemplates {
               'https://www.financialplanningassociation.org/article/journal/OCT94-determining-withdrawal-rates-using-historical-data',
         ),
         Citation(
-          source: 'Jeske K (Early Retirement Now) — Safe Withdrawal Rate Series',
+          source:
+              'Jeske K (Early Retirement Now) — Safe Withdrawal Rate Series',
           level: EvidenceLevel.expertConsensus,
           finding:
               '50-60 yıl ufuk için güvenli oran ~%3.25-3.5; %4/25x uzun ufukta iyimser.',
@@ -810,12 +792,13 @@ class FinanceTemplates {
     title: 'Coast FIRE',
     subtitle: '"Yeterli yatırım" sonra rahatla',
     description:
-        'Genç yaşta agresif yatırım yap → 50-65\'te kendi kendine büyüsün. '
-        'Şimdi çok harcayabilirsin, sadece tasarruf yapma.',
+        'Coast FIRE bir planlama çerçevesidir: erken yatırım birikimi oluşturup büyümesinin '
+        'ilerideki emeklilik hedefini destekleyip destekleyemeyeceğini değerlendirirsin. 50-65 '
+        'yaşlarında büyüme garanti değildir; ek tasarruf yine de gerekebilir.',
     rationale:
-        'Bileşik getiri sihri: 25 yaşında ₺200k yatırıp bir daha eklemezsen, '
-        '%7 reel getiriyle 65\'te ₺1.5M olur. Erken birikim = sonraki '
-        'yıllar serbest harcama.',
+        '25 yaşında yatırılan ₺200k\'nın 65 yaşına kadar büyümesi örneği %7 reel getiri varsayar. '
+        'Bu getiri ve gelecekteki değer garanti değildir; erken birikim tasarruf ve harcamaları '
+        'gözden geçirme ihtiyacını ortadan kaldırmaz.',
     icon: Icons.umbrella_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -825,7 +808,8 @@ class FinanceTemplates {
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
-          source: 'Dimson, Marsh & Staunton — UBS Global Investment Returns Yearbook 2025',
+          source:
+              'Dimson, Marsh & Staunton — UBS Global Investment Returns Yearbook 2025',
           level: EvidenceLevel.systematicReview,
           finding:
               '125 yıl, 23 ülke: dünya hisseleri için ~%5.2 reel getiri — popüler %7 (ABD) varsayımı iyimser/yanlı.',
@@ -833,7 +817,8 @@ class FinanceTemplates {
               'https://www.jbs.cam.ac.uk/2025/report-stocks-have-far-outperformed-over-the-long-term/',
         ),
         Citation(
-          source: 'DALBAR QAIB (2024-25) — Quantitative Analysis of Investor Behavior',
+          source:
+              'DALBAR QAIB (2024-25) — Quantitative Analysis of Investor Behavior',
           level: EvidenceLevel.cohort,
           finding:
               '"Dokunmadan beklet" varsayımı davranışsal olarak kırılır: yatırımcılar paniğe kapılıp endeksin altında kalır.',
@@ -847,21 +832,21 @@ class FinanceTemplates {
           'Katkıları erken kesip yanlış (iyimser) getiri varsayarsan, uzun ayı piyasası/enflasyon gerçeğini ancak 15-20 yıl sonra, telafisi zorken görürsün. %5-6 gibi muhafazakâr reel getiriyle planla, periyodik yeniden hesapla, güvenlik marjı bırak.',
     ),
     items: [
-      TemplateItem(
-        name: 'Yoğun yatırım',
-        detail: '5-10 yıl agresif',
-      ),
+      TemplateItem(name: 'Yoğun yatırım', detail: '5-10 yıl agresif'),
       TemplateItem(
         name: 'Coast formülü',
-        detail: 'Şimdiki para × (1.07)^yıl = Hedef',
+        detail:
+            '%7 getiri varsayımıyla örnek: şimdiki para × (1.07)^yıl = hedef. Gerçek getiriler '
+            'değişir.',
       ),
       TemplateItem(
         name: 'Sonra rahatla',
-        detail: 'Sadece günlük gideri karşıla',
+        detail:
+            'Güncel giderlerini ve ek tasarruf gerekip gerekmediğini gözden geçir.',
       ),
       TemplateItem(
-        name: 'Emeklilik garanti',
-        detail: 'Yatırımlar otomatik büyür',
+        name: 'Emeklilik varsayımlarını gözden geçir',
+        detail: 'Getiriler değişebilir; büyüme garanti değildir.',
       ),
     ],
   );
@@ -871,12 +856,12 @@ class FinanceTemplates {
     title: 'Barista FIRE',
     subtitle: 'Yarı emekli · part-time iş',
     description:
-        'Yatırımlar giderin yarısını karşılıyor, kalanı part-time iş '
-        '(barista, freelance). Tam emekli değil ama kurumsal işten çık.',
+        'Örnek hedef: yatırımlar giderlerin yarısını, yarı zamanlı çalışma kalanını karşılar. '
+        'Yatırım geliri ve iş bulma garanti değildir; bu bir planlama çerçevesidir, kesin bir '
+        'emeklilik sonucu değildir.',
     rationale:
-        'Full FIRE çok uzun sürer. Yarı yolda part-time iş = sosyal '
-        'bağlantı + sağlık sigortası + ek gelir. Stresli kurumsal işten '
-        'çıkma + tutku işi geçişi.',
+        'Yarı zamanlı çalışma gelir ve sosyal iletişim sağlayabilir. Sağlık sigortası olanakları '
+        'işe ve yerel kurallara bağlıdır; kurumsal işten ayrılma sonucu kesin değildir.',
     icon: Icons.coffee_outlined,
     domain: TemplateDomain.investment,
     difficulty: TemplateDifficulty.intermediate,
@@ -920,12 +905,10 @@ class FinanceTemplates {
       ),
       TemplateItem(
         name: 'Part-time iş',
-        detail: 'Kalanı + sigorta + sosyal',
+        detail:
+            'Kalanı + sosyal iletişim; sigorta işe ve yerel kurallara bağlıdır.',
       ),
-      TemplateItem(
-        name: 'Stres azalır',
-        detail: 'Tam emekli baskısı yok',
-      ),
+      TemplateItem(name: 'Stres azalır', detail: 'Tam emekli baskısı yok'),
     ],
   );
 
@@ -972,7 +955,8 @@ class FinanceTemplates {
           url: 'https://doi.org/10.1287/mnsc.2015.2296',
         ),
         Citation(
-          source: 'Rodriguez & Saavedra (2019) — Journal of Development Economics',
+          source:
+              'Rodriguez & Saavedra (2019) — Journal of Development Economics',
           level: EvidenceLevel.rct,
           finding:
               'Kolombiya ulusal SMS RCT\'si: metin-mesajı hatırlatmaları gençlerde mevduatı 8 ay boyunca kalıcı artırdı.',
@@ -1003,9 +987,9 @@ class FinanceTemplates {
         'koyduysam önce bakiyemi açıp kontrol ederim" veya "Online sepette 1 '
         'gece beklerim". Kuralı kendi dilinle yaz, görünür yere koy.',
     rationale:
-        '29 çalışmalı meta-analiz: finansal öz-denetim stratejileri harcamayı '
-        'azaltır/birikimi artırır (d=0.57, orta etki). Üstelik kişinin KENDİ '
-        'ürettiği kurallar, uzman kurallarından daha etkili (sahiplenme etkisi).',
+        '29 çalışmalı bir meta-analiz, finansal öz-denetim stratejileriyle harcamada azalma veya '
+        'tasarrufta artış bildirdi (d=0.57). Kişinin kendi ürettiği kuralların daha iyi '
+        'işlediğine dair kanıt sınırlıdır; günlük bütçedeki etkiler değişir.',
     icon: Icons.edit_note_outlined,
     domain: TemplateDomain.budget,
     difficulty: TemplateDifficulty.beginner,
@@ -1015,7 +999,8 @@ class FinanceTemplates {
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
-          source: 'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE 16(7):e0253938',
+          source:
+              'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE 16(7):e0253938',
           level: EvidenceLevel.metaAnalysis,
           finding:
               '29 çalışma / 12 strateji meta-analizi: finansal öz-denetim harcamayı azalttı/birikimi artırdı (d=0.57).',
@@ -1036,10 +1021,15 @@ class FinanceTemplates {
       TemplateItem(
         name: 'Kuralı kendin yaz',
         detail: 'Kendi dilinle, somut eşik',
-        note: 'Sahiplenme etkisi: kendi kuralın daha çok işe yarar.',
+        note:
+            'Kendi sözlerinle yazdığın bir kuralı kullanmak daha kolay olabilir; daha iyi işleyeceği '
+            'garanti değildir.',
       ),
       TemplateItem(name: 'Görünür yere koy', detail: 'Telefon/kart/cüzdan'),
-      TemplateItem(name: 'Harcama anında uygula', detail: 'O an dur ve kontrol et'),
+      TemplateItem(
+        name: 'Harcama anında uygula',
+        detail: 'O an dur ve kontrol et',
+      ),
     ],
   );
 
@@ -1065,7 +1055,8 @@ class FinanceTemplates {
       level: EvidenceLevel.rct,
       citations: [
         Citation(
-          source: 'Soman & Cheema (2011) — Journal of Marketing Research 48(SPL)',
+          source:
+              'Soman & Cheema (2011) — Journal of Marketing Research 48(SPL)',
           level: EvidenceLevel.rct,
           finding:
               'Düşük gelirli işçilerle randomize saha denemesi: etiketleme + parayı iki zarfa bölme birikimi tek zarfa göre ~%72 artırdı.',
@@ -1084,7 +1075,10 @@ class FinanceTemplates {
         detail: 'Biri "dokunulmaz", biri esnek',
         note: 'Bölme, harcamaya psikolojik bir engel ekler.',
       ),
-      TemplateItem(name: 'Görsel hatırlatıcı ekle', detail: 'Hedef etiketi/foto'),
+      TemplateItem(
+        name: 'Görsel hatırlatıcı ekle',
+        detail: 'Hedef etiketi/foto',
+      ),
     ],
   );
 
@@ -1109,14 +1103,16 @@ class FinanceTemplates {
       level: EvidenceLevel.rct,
       citations: [
         Citation(
-          source: 'Davydenko & Peetz (2020) — Journal of Consumer Behaviour 19(3)',
+          source:
+              'Davydenko & Peetz (2020) — Journal of Consumer Behaviour 19(3)',
           level: EvidenceLevel.rct,
           finding:
               'Online markette önceden liste yapmak harcamayı ve plan-dışı alımları azalttı.',
           url: 'https://doi.org/10.1002/cb.1812',
         ),
         Citation(
-          source: 'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE meta-analizi',
+          source:
+              'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE meta-analizi',
           level: EvidenceLevel.metaAnalysis,
           finding:
               'Alışveriş listesi yazma, harcamayı azaltan yüksek-etkili öz-denetim stratejileri arasında.',
@@ -1158,7 +1154,8 @@ class FinanceTemplates {
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
-          source: 'Einav, Klopack & Mahoney (2025) — American Economic Review 115(5)',
+          source:
+              'Einav, Klopack & Mahoney (2025) — American Economic Review 115(5)',
           level: EvidenceLevel.cohort,
           finding:
               'Ödeme-kartı ağı doğal deneyi: iptal ataleti satıcı gelirini ~2× artırıyor; kart değişimi/aktif yenileme iptalleri zıplatıyor.',
@@ -1175,8 +1172,14 @@ class FinanceTemplates {
           'Kanıt esas olarak SATICILARIN atalet kaynaklı kâr ettiğini gösteriyor; "düzenli denetimin tüketici tasarrufunu artırdığı" makul bir çıkarım ama doğrudan bir tüketici-müdahalesi RCT\'siyle test edilmiş değil. Yine de kullanılmayan aboneliği iptal etmek net tasarruf sağlar.',
     ),
     items: [
-      TemplateItem(name: 'Tekrarlayan ödemeleri listele', detail: 'Hepsi tek yerde'),
-      TemplateItem(name: 'Son 30 günde kullandığını işaretle', detail: 'Gerçek kullanım'),
+      TemplateItem(
+        name: 'Tekrarlayan ödemeleri listele',
+        detail: 'Hepsi tek yerde',
+      ),
+      TemplateItem(
+        name: 'Son 30 günde kullandığını işaretle',
+        detail: 'Gerçek kullanım',
+      ),
       TemplateItem(
         name: 'Kullanmadığını iptal et',
         detail: 'Oto-yenilemeyi kapat',
@@ -1208,14 +1211,16 @@ class FinanceTemplates {
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
-          source: 'Islam, Nguyen, Smyth & Iqbal (2022) — RCT, 2.364 kadın, kırsal Bangladeş',
+          source:
+              'Islam, Nguyen, Smyth & Iqbal (2022) — RCT, 2.364 kadın, kırsal Bangladeş',
           level: EvidenceLevel.rct,
           finding:
               'Finansal günlük tutma, formel finansal eğitim kadar birikim ve borç yönetimini iyileştirdi.',
           url: 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4012854',
         ),
         Citation(
-          source: 'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE meta-analizi',
+          source:
+              'Davydenko, Kolbuszewska & Peetz (2021) — PLOS ONE meta-analizi',
           level: EvidenceLevel.systematicReview,
           finding:
               'Harcama izleme/kaydetme, harcamayı azaltan öz-denetim stratejileri arasında.',

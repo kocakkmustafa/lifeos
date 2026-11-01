@@ -48,7 +48,7 @@ class OnboardingRepository {
       exitMode: const Value('none'),
       lastStep: Value(stepId),
     );
-    _syncHive(OnboardingExitMode.none);
+    await _syncHive(OnboardingExitMode.none);
     if (kDebugMode) {
       debugPrint('[Onboarding] Checkpoint: $stepId');
     }
@@ -60,7 +60,7 @@ class OnboardingRepository {
     await _upsert(
       exitMode: const Value('finish_later'),
     );
-    _syncHive(OnboardingExitMode.finishLater);
+    await _syncHive(OnboardingExitMode.finishLater);
     if (kDebugMode) {
       debugPrint('[Onboarding] Finish later');
     }
@@ -74,7 +74,7 @@ class OnboardingRepository {
       completedAt: Value(DateTime.now()),
       lastStep: const Value(null),
     );
-    _syncHive(OnboardingExitMode.completed);
+    await _syncHive(OnboardingExitMode.completed);
     if (kDebugMode) {
       debugPrint('[Onboarding] Completed (v$currentOnboardingVersion)');
     }
@@ -164,7 +164,7 @@ class OnboardingRepository {
     }
 
     // Always sync Hive with Drift truth
-    _syncHive(exitMode);
+    await _syncHive(exitMode);
   }
 
   // ── Private ───────────────────────────────────────────────────
@@ -188,8 +188,21 @@ class OnboardingRepository {
     await _db.into(_db.onboardingStates).insertOnConflictUpdate(companion);
   }
 
-  void _syncHive(OnboardingExitMode mode) {
-    HiveService.writeOnboardingCompleted(mode == OnboardingExitMode.completed);
-    HiveService.writeOnboardingExitMode(mode.toStorageString());
+  /// Drift = doğruluk, Hive = router'ın açılışta okuduğu HIZLI önbellek.
+  ///
+  /// Yazımın bitmesi BEKLENİR: eskiden fire-and-forget'ti (iki Future
+  /// await edilmeden bırakılıyordu), yani kullanıcı yazımdan hemen sonra
+  /// uygulamayı kapatırsa bayrak diske hiç inmeyebiliyordu.
+  ///
+  /// Hive hatası Drift doğruluğunu bozmaz (testlerde Hive açık olmayabilir);
+  /// açılıştaki [normalize] önbelleği zaten yeniden kurar.
+  Future<void> _syncHive(OnboardingExitMode mode) async {
+    try {
+      await HiveService.writeOnboardingCompleted(
+          mode == OnboardingExitMode.completed);
+      await HiveService.writeOnboardingExitMode(mode.toStorageString());
+    } catch (_) {
+      // best-effort önbellek
+    }
   }
 }

@@ -11,12 +11,6 @@ import 'package:lifeos/features/health/domain/services/acwr_service.dart';
 import 'package:lifeos/features/finance/domain/services/budget_engine.dart';
 import 'package:lifeos/features/finance/domain/compute/finance_compute_service.dart';
 
-// Education Domain
-import 'package:lifeos/features/education/domain/services/fsrs_service.dart';
-import 'package:lifeos/features/education/domain/services/flow_state_service.dart';
-import 'package:lifeos/features/education/domain/models/flow_entry.dart';
-import 'package:lifeos/features/education/domain/services/spaced_repetition_service.dart';
-
 // Life Domain
 import 'package:lifeos/features/life/domain/services/swls_service.dart';
 import 'package:lifeos/features/life/domain/services/perma_service.dart';
@@ -322,176 +316,6 @@ void main() {
     });
 
     // =========================================================================
-    // EDUCATION DOMAIN SMOKE TESTS
-    // =========================================================================
-
-    group('Education Domain Smoke Tests', () {
-      test('FSRS service schedules next review interval', () {
-        final now = DateTime.now();
-        final card = FSRSCard(
-          id: 'card-1',
-          stability: 10.0,
-          difficulty: 5.0,
-          state: FSRSState.learning,
-          createdAt: now.subtract(const Duration(days: 10)),
-          lastReviewedAt: now.subtract(const Duration(days: 1)),
-          nextReviewDate: now.add(const Duration(days: 3)),
-          reps: 1,
-        );
-
-        const service = FSRSService();
-        final result = service.schedule(card, 3); // good rating
-
-        expect(result.nextInterval, greaterThanOrEqualTo(1));
-        expect(result.nextInterval, lessThanOrEqualTo(365));
-      });
-
-      test('FSRS service handles all rating levels', () {
-        final now = DateTime.now();
-        final card = FSRSCard(
-          id: 'card-2',
-          stability: 5.0,
-          difficulty: 3.0,
-          state: FSRSState.newCard,
-          createdAt: now,
-          nextReviewDate: now.add(const Duration(days: 1)),
-          reps: 0,
-        );
-
-        const service = FSRSService();
-
-        // Test all ratings (1-4)
-        for (int rating = 1; rating <= 4; rating++) {
-          final result = service.schedule(card, rating);
-          expect(result.nextInterval, greaterThanOrEqualTo(0));
-        }
-      });
-
-      test('Flow state service assesses flow state from entry', () {
-        final entry = FlowEntry(
-          id: 'flow-1',
-          timestamp: DateTime.now(),
-          activityType: 'coding',
-          skillLevel: 7.0,
-          challengeLevel: 8.0,
-          concentration: 8.0,
-          enjoyment: 9.0,
-          lostTrackOfTime: true,
-          durationMinutes: 45,
-        );
-
-        final service = FlowStateService();
-        final flowState = service.assessFlowState(entry);
-
-        expect(flowState.flowScore, greaterThanOrEqualTo(0));
-        expect(flowState.flowScore, lessThanOrEqualTo(100));
-        expect(flowState.isInFlow, isNotNull);
-      });
-
-      test('Flow score computation returns 0-100 range', () {
-        final entry = FlowEntry(
-          id: 'flow-2',
-          timestamp: DateTime.now(),
-          activityType: 'reading',
-          skillLevel: 5.0,
-          challengeLevel: 5.0,
-          concentration: 5.0,
-          enjoyment: 5.0,
-          lostTrackOfTime: false,
-          durationMinutes: 30,
-        );
-
-        final service = FlowStateService();
-        final score = service.computeFlowScore(entry);
-
-        expect(score, greaterThanOrEqualTo(0));
-        expect(score, lessThanOrEqualTo(100));
-      });
-
-      test('Spaced Repetition processes review correctly', () {
-        final item = ReviewItem(
-          id: 'item-1',
-          trackerId: 'tracker-1',
-          title: 'Test Item',
-          description: 'A test review item',
-          createdAt: DateTime.now().subtract(const Duration(days: 30)),
-          easeFactor: 2.5,
-          intervalDays: 7,
-          repetitionCount: 2,
-          lastReviewedAt: DateTime.now().subtract(const Duration(days: 7)),
-          nextReviewDate: DateTime.now(),
-          status: ReviewStatus.active,
-        );
-
-        const service = SpacedRepetitionService();
-        final updated = service.processReview(item, ReviewResponse.good);
-
-        expect(updated.intervalDays, greaterThanOrEqualTo(1));
-        expect(updated.easeFactor, greaterThanOrEqualTo(1.3));
-      });
-
-      test('Spaced Repetition identifies items due for review', () {
-        final now = DateTime.now();
-        final items = [
-          ReviewItem(
-            id: 'item-1',
-            trackerId: 'tracker-1',
-            title: 'Due Today',
-            description: 'Should be due',
-            createdAt: now.subtract(const Duration(days: 10)),
-            easeFactor: 2.5,
-            intervalDays: 10,
-            repetitionCount: 1,
-            lastReviewedAt: now.subtract(const Duration(days: 10)),
-            nextReviewDate: now.subtract(const Duration(days: 1)),
-            status: ReviewStatus.active,
-          ),
-          ReviewItem(
-            id: 'item-2',
-            trackerId: 'tracker-1',
-            title: 'Future Review',
-            description: 'Not yet due',
-            createdAt: now.subtract(const Duration(days: 5)),
-            easeFactor: 2.5,
-            intervalDays: 5,
-            repetitionCount: 1,
-            lastReviewedAt: now.subtract(const Duration(days: 5)),
-            nextReviewDate: now.add(const Duration(days: 5)),
-            status: ReviewStatus.active,
-          ),
-        ];
-
-        const service = SpacedRepetitionService();
-        final dueItems = service.getDueItems(items);
-
-        expect(dueItems.length, equals(1));
-        expect(dueItems[0].id, equals('item-1'));
-      });
-
-      test('Spaced Repetition estimates retention probability', () {
-        final item = ReviewItem(
-          id: 'item-3',
-          trackerId: 'tracker-1',
-          title: 'Test Retention',
-          description: 'Retention test',
-          createdAt: DateTime.now().subtract(const Duration(days: 20)),
-          easeFactor: 2.0,
-          intervalDays: 10,
-          repetitionCount: 2,
-          lastReviewedAt: DateTime.now().subtract(const Duration(days: 5)),
-          nextReviewDate: DateTime.now().add(const Duration(days: 5)),
-          status: ReviewStatus.active,
-        );
-
-        const service = SpacedRepetitionService();
-        final retention = service.estimateRetention(item);
-
-        expect(retention, greaterThanOrEqualTo(0));
-        expect(retention, lessThanOrEqualTo(1));
-      });
-    });
-
-    // =========================================================================
     // LIFE DOMAIN SMOKE TESTS
     // =========================================================================
 
@@ -681,11 +505,6 @@ void main() {
         // Finance
         expect(() => const BudgetEngine(), returnsNormally);
         expect(() => FinanceComputeService(), returnsNormally);
-
-        // Education
-        expect(() => const FSRSService(), returnsNormally);
-        expect(() => FlowStateService(), returnsNormally);
-        expect(() => const SpacedRepetitionService(), returnsNormally);
 
         // Life
         expect(() => const SWLSService(), returnsNormally);

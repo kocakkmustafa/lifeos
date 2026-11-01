@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/data/repositories/lifecenter_repository.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
@@ -79,9 +80,13 @@ final alignmentScoreProvider =
     lifeCenterEntriesCount: lcEntries.length,
   );
 
-  // Save snapshot
-  final repo = ref.read(lifeCenterRepoProvider);
-  repo.saveSnapshot(DailyAlignmentSnapshot(date: date, score: result.score));
+  // Save snapshot — YALNIZ gerçek veriden hesaplanmışsa. Skor yokken snapshot
+  // yazmak, geçmişe "o gün 0 puandın" diye uydurma bir kayıt bırakırdı.
+  final score = result.score;
+  if (score != null) {
+    final repo = ref.read(lifeCenterRepoProvider);
+    repo.saveSnapshot(DailyAlignmentSnapshot(date: date, score: score));
+  }
 
   return result;
 });

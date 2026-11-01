@@ -7,9 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Provides the user's active routines from the canonical `Routines`
@@ -27,8 +30,7 @@ class RoutinesListScreen extends ConsumerStatefulWidget {
   const RoutinesListScreen({super.key});
 
   @override
-  ConsumerState<RoutinesListScreen> createState() =>
-      _RoutinesListScreenState();
+  ConsumerState<RoutinesListScreen> createState() => _RoutinesListScreenState();
 }
 
 class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
@@ -67,23 +69,28 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
       topBar: LifeTopBar(leftLabel: l10n.routinesTopBarTitle),
       floatingAction: FloatingActionButton.extended(
         onPressed: () => context.push('/routines/new'),
-        backgroundColor: LifeTokens.accent,
-        foregroundColor: LifeTokens.bgPrimary,
+        backgroundColor: LifePalette.of(context).accent,
+        foregroundColor: LifePalette.of(context).bgPrimary,
         icon: const Icon(Icons.add, size: 18),
-        label: Text(l10n.routinesNewFab,
-            style: LifeType.body(context).copyWith(
-              color: LifeTokens.bgPrimary,
-              fontWeight: FontWeight.w600,
-            )),
+        label: Text(
+          l10n.routinesNewFab,
+          style: LifeType.body(context).copyWith(
+            color: LifePalette.of(context).bgPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(l10n.miscLoadFailed(e),
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.danger)),
+            child: Text(
+              l10n.miscLoadFailed(e),
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
           ),
         ),
         data: (allRoutines) {
@@ -119,7 +126,10 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                         const SizedBox(height: 4),
                         Text(
                           _filterCountLabel(
-                              context, routines.length, allRoutines.length),
+                            context,
+                            routines.length,
+                            allRoutines.length,
+                          ),
                           style: LifeType.caption(context),
                         ),
                         const SizedBox(height: 14),
@@ -129,17 +139,21 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                           decoration: InputDecoration(
                             hintText: l10n.routinesSearchHint,
                             hintStyle: LifeType.body(context).copyWith(
-                                color: LifeTokens.inkSecondary),
+                              color: LifePalette.of(context).inkSecondary,
+                            ),
                             prefixIcon: const Icon(Icons.search, size: 18),
                             filled: true,
-                            fillColor: LifeTokens.accentSoft
-                                .withValues(alpha: 0.35),
+                            fillColor: LifePalette.of(
+                              context,
+                            ).accentSoft.withValues(alpha: 0.35),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide.none,
                             ),
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             isDense: true,
                           ),
                           style: LifeType.body(context),
@@ -151,7 +165,7 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: _moduleChipKeys.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(width: 6),
                             itemBuilder: (_, idx) {
                               final key = _moduleChipKeys[idx];
@@ -185,37 +199,48 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
                   routine: r,
                   onTap: () => context.push('/routines/${r.id}'),
                   onComplete: () async {
+                    final brainSync = ref.read(routineBrainSyncProvider);
                     final completedAt = DateTime.now();
                     await ref
                         .read(routineRepositoryProvider)
                         .markCompleted(r.id, completedAt);
+                    // v2 L8.3 — çapraz-özet kartı donmasın: rutin sayısı
+                    // yazımdan hemen sonra tazelenir.
+                    ref.invalidate(
+                      daySummaryRoutinesProvider(ref.read(todayDateProvider)),
+                    );
                     // Beyin köprüsü: tamamlama beyni besler (içgörü için).
-                    await ref
-                        .read(routineBrainSyncProvider)
-                        .ingestCompletion(routineId: r.id, date: completedAt);
+                    await brainSync.ingestCompletion(
+                      routineId: r.id,
+                      date: completedAt,
+                    );
+                    // v2 L9.2 — widget güncellemesi markCompleted'in
+                    // merkezî onMutated kancasından gelir (mühür fix P1).
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text(l10n.routinesCompletedToday(r.name)),
-                      duration: const Duration(milliseconds: 1600),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(l10n.routinesCompletedToday(r.name)),
+                        duration: const Duration(milliseconds: 1600),
+                      ),
+                    );
                   },
                   onDelete: () async {
                     final confirmed = await _confirmDelete(context, r.name);
                     if (confirmed != true) return;
-                    await ref
-                        .read(routineRepositoryProvider)
-                        .softDelete(r.id);
+                    await ref.read(routineRepositoryProvider).softDelete(r.id);
                     await ref
                         .read(routineNotificationServiceProvider)
                         .cancel(r.id);
                     // ignore: unused_result
                     ref.refresh(activeRoutinesProvider);
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      content: Text('"${r.name}" silindi'),
-                    ));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(l10n.routinesDeletedSnack(r.name)),
+                      ),
+                    );
                   },
                 );
               },
@@ -234,9 +259,13 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.repeat_outlined,
-                size: 56,
-                color: LifeTokens.inkSecondary.withValues(alpha: 0.7)),
+            Icon(
+              Icons.repeat_outlined,
+              size: 56,
+              color: LifePalette.of(
+                context,
+              ).inkSecondary.withValues(alpha: 0.7),
+            ),
             const SizedBox(height: 16),
             Text(
               l10n.routinesEmptyTitle,
@@ -254,8 +283,8 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
               icon: const Icon(Icons.library_books_outlined, size: 18),
               label: Text(l10n.routinesBrowseTemplates),
               style: FilledButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
               ),
             ),
           ],
@@ -280,11 +309,14 @@ class _RoutinesListScreenState extends ConsumerState<RoutinesListScreen> {
         content: Text(l10n.routinesDeleteConfirm(name)),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.routinesCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.routinesCancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: LifeTokens.danger),
+            style: FilledButton.styleFrom(
+              backgroundColor: LifePalette.of(context).danger,
+            ),
             child: Text(l10n.routinesDelete),
           ),
         ],
@@ -312,15 +344,17 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: selected
-              ? LifeTokens.accent
-              : LifeTokens.accentSoft.withValues(alpha: 0.45),
+              ? LifePalette.of(context).accent
+              : LifePalette.of(context).accentSoft.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(16),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: LifeType.caption(context).copyWith(
-            color: selected ? LifeTokens.bgPrimary : LifeTokens.inkPrimary,
+            color: selected
+                ? LifePalette.of(context).bgPrimary
+                : LifePalette.of(context).inkPrimary,
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -353,97 +387,121 @@ class _RoutineCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
         decoration: BoxDecoration(
-          color: LifeTokens.accentSoft.withValues(alpha: 0.4),
+          color: LifePalette.of(context).accentSoft.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(12),
           border: routine.critical
-              ? Border.all(color: LifeTokens.accent.withValues(alpha: 0.6))
+              ? Border.all(
+                  color: LifePalette.of(context).accent.withValues(alpha: 0.6),
+                )
               : null,
         ),
         child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: _moduleColor(routine.moduleType).withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(10),
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: _moduleColor(
+                  context,
+                  routine.moduleType,
+                ).withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                _moduleIcon(routine.moduleType),
+                size: 20,
+                color: _moduleColor(context, routine.moduleType),
+              ),
             ),
-            alignment: Alignment.center,
-            child: Icon(_moduleIcon(routine.moduleType),
-                size: 20, color: _moduleColor(routine.moduleType)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(
-                      routine.name,
-                      style: LifeType.body(context).copyWith(
-                        fontWeight: FontWeight.w600,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          routine.name,
+                          style: LifeType.body(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                      if (_reminderTimeOf(routine) != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Tooltip(
+                            message: l10n.routinesReminderAt(
+                              _reminderTimeOf(routine)!,
+                            ),
+                            child: Icon(
+                              Icons.alarm,
+                              size: 13,
+                              color: LifePalette.of(
+                                context,
+                              ).accent.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ),
+                      if (routine.streakType == 'flexible')
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Tooltip(
+                            message: l10n.routinesGentleStreakTooltip,
+                            child: Icon(
+                              Icons.spa,
+                              size: 14,
+                              color: LifePalette.of(
+                                context,
+                              ).inkSecondary.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  if (_reminderTimeOf(routine) != null)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4),
-                      child: Tooltip(
-                        message: l10n.routinesReminderAt(_reminderTimeOf(routine)!),
-                        child: Icon(Icons.alarm,
-                            size: 13,
-                            color: LifeTokens.accent.withValues(alpha: 0.8)),
-                      ),
-                    ),
-                  if (routine.streakType == 'flexible')
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4),
-                      child: Tooltip(
-                        message: l10n.routinesGentleStreakTooltip,
-                        child: Icon(Icons.spa,
-                            size: 14,
-                            color: LifeTokens.inkSecondary
-                                .withValues(alpha: 0.8)),
-                      ),
-                    ),
-                ]),
-                const SizedBox(height: 2),
-                Text(
-                  '${_moduleLabel(routine.moduleType)} · ${routine.frequency}',
-                  style: LifeType.caption(context),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  const SizedBox(height: 2),
+                  Text(
+                    '${_moduleLabel(l10n, routine.moduleType)} · ${RoutineFrequency.label(l10n, routine.frequency)}',
+                    style: LifeType.caption(context),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: onComplete,
+              icon: Icon(
+                Icons.check_circle_outline,
+                color: LifePalette.of(context).accent,
+                size: 22,
+              ),
+              tooltip: l10n.routinesCompleteTodayTooltip,
+            ),
+            PopupMenuButton<String>(
+              onSelected: (v) {
+                if (v == 'delete') onDelete();
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.delete_outline, size: 18),
+                      const SizedBox(width: 10),
+                      Text(l10n.routinesDelete),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
-          IconButton(
-            onPressed: onComplete,
-            icon: const Icon(Icons.check_circle_outline,
-                color: LifeTokens.accent, size: 22),
-            tooltip: l10n.routinesCompleteTodayTooltip,
-          ),
-          PopupMenuButton<String>(
-            onSelected: (v) {
-              if (v == 'delete') onDelete();
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'delete',
-                child: Row(children: [
-                  const Icon(Icons.delete_outline, size: 18),
-                  const SizedBox(width: 10),
-                  Text(l10n.routinesDelete),
-                ]),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 
@@ -458,17 +516,17 @@ class _RoutineCard extends StatelessWidget {
     return null;
   }
 
-  static Color _moduleColor(String m) {
+  static Color _moduleColor(BuildContext context, String m) {
     switch (m) {
       case 'health':
-        return const Color(0xFFB85C5C);
+        return LifePalette.of(context).domainHealth;
       case 'education':
-        return const Color(0xFF5C7AB8);
+        return LifePalette.of(context).domainEducation;
       case 'finance':
-        return const Color(0xFF6B8E5A);
+        return LifePalette.of(context).domainFinance;
       case 'life':
       default:
-        return LifeTokens.accent;
+        return LifePalette.of(context).domainLife;
     }
   }
 
@@ -486,17 +544,17 @@ class _RoutineCard extends StatelessWidget {
     }
   }
 
-  static String _moduleLabel(String m) {
+  static String _moduleLabel(AppLocalizations l10n, String m) {
     switch (m) {
       case 'health':
-        return 'Sağlık';
+        return l10n.routinesModuleHealth;
       case 'education':
-        return 'Eğitim';
+        return l10n.routinesModuleEducation;
       case 'finance':
-        return 'Finans';
+        return l10n.routinesModuleFinance;
       case 'life':
       default:
-        return 'Yaşam';
+        return l10n.routinesModuleLife;
     }
   }
 }

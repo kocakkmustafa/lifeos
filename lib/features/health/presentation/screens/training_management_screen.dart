@@ -6,6 +6,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/app/di/exports/health_models.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Dashboard management screen: workout programs, cardio, stretch, sport.
 /// No progress tracking; structure only.
@@ -15,19 +17,22 @@ class TrainingManagementScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(trainingManagementProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
         title: Text(
-          AppLocalizations.of(context)!.healthTrainingManagementTitle,
-          style: const TextStyle(
-              color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600),
+          l10n.healthTrainingManagementTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        backgroundColor: const Color(0xFFFAF9F6),
+        backgroundColor: LifePalette.of(context).bgPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B)),
+        iconTheme: IconThemeData(color: LifePalette.of(context).inkPrimary),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, size: 18),
           onPressed: () => context.go('/health'),
@@ -50,33 +55,46 @@ class TrainingManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: Color(0xFFA84A3A)),
+                        style: TextStyle(color: LifePalette.of(context).danger),
                       ),
                     ),
                   if (state.isLoading)
-                    const Center(
-                        child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(color: Color(0xFFA84A3A)),
-                    ))
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: CircularProgressIndicator(
+                          color: LifePalette.of(context).accent,
+                        ),
+                      ),
+                    )
+                  else if (state.programs.isEmpty)
+                    EmptyState(
+                      message: l10n.healthTrainingEmpty,
+                      icon: Icons.fitness_center,
+                    )
                   else
-                    ...state.programs.map((p) => _ProgramTile(
-                          program: p,
-                          onEdit: () => _showProgramForm(context, ref, p),
-                          onDelete: () => ref
-                              .read(trainingManagementProvider.notifier)
-                              .delete(p.id),
-                        )),
+                    ...state.programs.map(
+                      (p) => _ProgramTile(
+                        program: p,
+                        onEdit: () => _showProgramForm(context, ref, p),
+                        onDelete: () => ref
+                            .read(trainingManagementProvider.notifier)
+                            .delete(p.id),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showProgramForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: Color(0xFFA84A3A)),
+                    icon: Icon(
+                      Icons.add,
+                      color: LifePalette.of(context).accent,
+                    ),
                     label: Text(
-                      AppLocalizations.of(context)!.healthAddProgram,
-                      style: const TextStyle(color: Color(0xFFC86B3C)),
+                      l10n.healthAddProgram,
+                      style: TextStyle(color: LifePalette.of(context).accent),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFA84A3A)),
+                      side: BorderSide(color: LifePalette.of(context).accent),
                     ),
                   ),
                 ],
@@ -89,7 +107,11 @@ class TrainingManagementScreen extends ConsumerWidget {
   }
 
   void _showProgramForm(
-      BuildContext context, WidgetRef ref, TrainingProgramModel? existing) {
+    BuildContext context,
+    WidgetRef ref,
+    TrainingProgramModel? existing,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
     final nameC = TextEditingController(text: existing?.name ?? '');
     final notesC = TextEditingController(text: existing?.notes ?? '');
     var type = existing?.type ?? 'strength';
@@ -100,7 +122,7 @@ class TrainingManagementScreen extends ConsumerWidget {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF1E1E24),
+      backgroundColor: LifePalette.of(context).bgElevated,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => Padding(
@@ -114,9 +136,11 @@ class TrainingManagementScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  existing == null ? 'New program' : 'Edit program',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  existing == null
+                      ? l10n.healthTrainingNewProgram
+                      : l10n.healthTrainingEditProgram,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -124,39 +148,60 @@ class TrainingManagementScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 TextField(
                   controller: nameC,
-                  decoration: const InputDecoration(
-                    labelText: 'Program name',
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                  decoration: InputDecoration(
+                    labelText: l10n.healthTrainingProgramName,
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: type,
-                  dropdownColor: const Color(0xFF1E1E24),
-                  style: const TextStyle(color: Colors.white),
-                  items: const [
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
+                  items: [
                     DropdownMenuItem(
-                        value: 'strength', child: Text('Strength')),
-                    DropdownMenuItem(value: 'cardio', child: Text('Cardio')),
-                    DropdownMenuItem(value: 'stretch', child: Text('Stretch')),
-                    DropdownMenuItem(value: 'sport', child: Text('Sport')),
+                      value: 'strength',
+                      child: Text(l10n.healthTrainingTypeStrength),
+                    ),
+                    DropdownMenuItem(
+                      value: 'cardio',
+                      child: Text(l10n.healthTrainingTypeCardio),
+                    ),
+                    DropdownMenuItem(
+                      value: 'stretch',
+                      child: Text(l10n.healthTrainingTypeStretch),
+                    ),
+                    DropdownMenuItem(
+                      value: 'sport',
+                      child: Text(l10n.healthTrainingTypeSport),
+                    ),
                   ],
                   onChanged: (v) => setState(() => type = v ?? type),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Text('Weekly frequency',
-                        style: TextStyle(color: Color(0xFF5C5A53))),
+                    Text(
+                      l10n.healthTrainingWeeklyFrequency,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     DropdownButton<int>(
                       value: frequency.clamp(1, 7),
-                      dropdownColor: const Color(0xFF1E1E24),
-                      style: const TextStyle(color: Colors.white),
+                      dropdownColor: LifePalette.of(context).bgElevated,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkPrimary,
+                      ),
                       items: List.generate(7, (i) => i + 1)
-                          .map((i) =>
-                              DropdownMenuItem(value: i, child: Text('$i')))
+                          .map(
+                            (i) =>
+                                DropdownMenuItem(value: i, child: Text('$i')),
+                          )
                           .toList(),
                       onChanged: (v) =>
                           setState(() => frequency = v ?? frequency),
@@ -165,16 +210,24 @@ class TrainingManagementScreen extends ConsumerWidget {
                 ),
                 Row(
                   children: [
-                    const Text('Duration (min)',
-                        style: TextStyle(color: Color(0xFF5C5A53))),
+                    Text(
+                      l10n.healthTrainingDurationMin,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     DropdownButton<int>(
                       value: duration >= 15 && duration <= 180 ? duration : 45,
-                      dropdownColor: const Color(0xFF1E1E24),
-                      style: const TextStyle(color: Colors.white),
+                      dropdownColor: LifePalette.of(context).bgElevated,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkPrimary,
+                      ),
                       items: [15, 30, 45, 60, 90, 120]
-                          .map((i) =>
-                              DropdownMenuItem(value: i, child: Text('$i')))
+                          .map(
+                            (i) =>
+                                DropdownMenuItem(value: i, child: Text('$i')),
+                          )
                           .toList(),
                       onChanged: (v) =>
                           setState(() => duration = v ?? duration),
@@ -183,23 +236,33 @@ class TrainingManagementScreen extends ConsumerWidget {
                 ),
                 DropdownButton<String>(
                   value: intensity,
-                  dropdownColor: const Color(0xFF1E1E24),
-                  style: const TextStyle(color: Colors.white),
-                  items: const [
-                    DropdownMenuItem(value: 'low', child: Text('Low')),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
+                  items: [
                     DropdownMenuItem(
-                        value: 'moderate', child: Text('Moderate')),
-                    DropdownMenuItem(value: 'high', child: Text('High')),
+                      value: 'low',
+                      child: Text(l10n.healthTrainingIntensityLow),
+                    ),
+                    DropdownMenuItem(
+                      value: 'moderate',
+                      child: Text(l10n.healthTrainingIntensityModerate),
+                    ),
+                    DropdownMenuItem(
+                      value: 'high',
+                      child: Text(l10n.healthTrainingIntensityHigh),
+                    ),
                   ],
                   onChanged: (v) => setState(() => intensity = v ?? intensity),
                 ),
                 TextField(
                   controller: notesC,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes',
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                  decoration: InputDecoration(
+                    labelText: l10n.healthTrainingNotes,
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   maxLines: 2,
                 ),
                 Row(
@@ -207,10 +270,14 @@ class TrainingManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: const Color(0xFFA84A3A),
+                      activeColor: LifePalette.of(context).accent,
                     ),
-                    const Text('Active',
-                        style: TextStyle(color: Color(0xFF5C5A53))),
+                    Text(
+                      l10n.healthTrainingActive,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -218,8 +285,9 @@ class TrainingManagementScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Cancel')),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(l10n.healthTrainingCancel),
+                    ),
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () {
@@ -227,7 +295,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                         final model = TrainingProgramModel(
                           id: existing?.id ?? '',
                           name: nameC.text.trim().isEmpty
-                              ? 'Unnamed'
+                              ? l10n.healthTrainingUnnamed
                               : nameC.text.trim(),
                           type: type,
                           weeklyFrequency: frequency,
@@ -249,7 +317,7 @@ class TrainingManagementScreen extends ConsumerWidget {
                         }
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Save'),
+                      child: Text(l10n.healthTrainingSave),
                     ),
                   ],
                 ),
@@ -275,6 +343,7 @@ class _ProgramTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GlassHealthCard(
       margin: const EdgeInsets.only(bottom: 8),
       onTap: onEdit,
@@ -288,8 +357,8 @@ class _ProgramTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   program.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -297,17 +366,22 @@ class _ProgramTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: Color(0xFFA84A3A), size: 20),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: LifePalette.of(context).danger,
+                  size: 20,
+                ),
                 onPressed: onDelete,
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            '${program.type} · ${program.weeklyFrequency}x/week · ${program.durationMinutes} min',
+            '${program.type} · ${program.weeklyFrequency}${l10n.healthTrainingPerWeekShort} · ${program.durationMinutes} ${l10n.healthTrainingMinutesShort}',
             style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+              color: LifePalette.of(context).inkSecondary,
+              fontSize: 12,
+            ),
           ),
         ],
       ),

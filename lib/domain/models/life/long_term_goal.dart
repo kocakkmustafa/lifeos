@@ -6,6 +6,9 @@ class LongTermGoal {
   final String targetDate;
   final String? linkedModule;
   final String? measurableTarget;
+
+  /// Kilometre taşları JSON listesi (v21, DEFTER L-024).
+  final String? milestonesJson;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -18,6 +21,7 @@ class LongTermGoal {
     required this.targetDate,
     this.linkedModule,
     this.measurableTarget,
+    this.milestonesJson,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,

@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 /// Supabase session store backed by `flutter_secure_storage`.
 ///
@@ -18,7 +19,7 @@ class SecureLocalStorage extends LocalStorage {
   static const String _kSessionKey = 'supabase.auth.token';
 
   static const FlutterSecureStorage _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(),
+    aOptions: AndroidOptions(resetOnError: false),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
@@ -30,17 +31,31 @@ class SecureLocalStorage extends LocalStorage {
   Future<void> initialize() async {}
 
   @override
-  Future<bool> hasAccessToken() async =>
-      (await _storage.read(key: _kSessionKey)) != null;
+  Future<bool> hasAccessToken() async => (await accessToken()) != null;
 
   @override
-  Future<String?> accessToken() => _storage.read(key: _kSessionKey);
+  Future<String?> accessToken() async {
+    try {
+      return await BackupLifecycle.run((_) => _storage.read(key: _kSessionKey));
+    } on BackupOperationCancelled {
+      // Never let a pre-erasure read feed recoverSession after sign-out.
+      return null;
+    }
+  }
 
   @override
-  Future<void> removePersistedSession() =>
-      _storage.delete(key: _kSessionKey);
+  Future<void> removePersistedSession() => _storage.delete(key: _kSessionKey);
 
   @override
-  Future<void> persistSession(String persistSessionString) =>
-      _storage.write(key: _kSessionKey, value: persistSessionString);
+  Future<void> persistSession(String persistSessionString) async {
+    try {
+      await BackupLifecycle.run(
+        (_) => _storage.write(key: _kSessionKey, value: persistSessionString),
+      );
+    } on BackupOperationCancelled {
+      // Supabase's event listener doesn't await this callback. A cancelled
+      // publication is deliberately dropped, not an unhandled async error.
+      // Any already-started platform write drains before the wipe deletes keys.
+    }
+  }
 }

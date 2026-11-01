@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
@@ -18,18 +20,23 @@ class _StubAi implements LocalAiService {
   @override
   Future<AiModelInfo> activeModel() async => AiModelInfo.none;
   @override
-  Future<String> generate(String prompt,
-          {int maxTokens = 1024, double temperature = 0.7}) async =>
-      '';
+  Future<String> generate(
+    String prompt, {
+    int maxTokens = 1024,
+    double temperature = 0.7,
+  }) async => '';
   @override
   Future<List<double>> embed(String text) async => const [];
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      const {};
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => const {};
   @override
-  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
-      '';
+  Future<String> transcribe(
+    String audioPath, {
+    String locale = 'tr-TR',
+  }) async => '';
   @override
   Future<String> describeImage(String imagePath, String prompt) async => '';
 }
@@ -41,25 +48,30 @@ class _FakeReadyAi implements LocalAiService {
   Future<bool> isAvailable() async => true;
   @override
   Future<AiModelInfo> activeModel() async => const AiModelInfo(
-        modelId: 'gemma-4-e2b',
-        tier: AiTier.standard,
-        downloaded: true,
-        loaded: true,
-        capabilities: {AiCapability.generate, AiCapability.embed},
-      );
+    modelId: 'gemma-4-e2b',
+    tier: AiTier.standard,
+    downloaded: true,
+    loaded: true,
+    capabilities: {AiCapability.generate, AiCapability.embed},
+  );
   @override
-  Future<String> generate(String prompt,
-          {int maxTokens = 1024, double temperature = 0.7}) async =>
-      '';
+  Future<String> generate(
+    String prompt, {
+    int maxTokens = 1024,
+    double temperature = 0.7,
+  }) async => '';
   @override
   Future<List<double>> embed(String text) async => const [1.0, 0.0];
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      const {};
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => const {};
   @override
-  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
-      '';
+  Future<String> transcribe(
+    String audioPath, {
+    String locale = 'tr-TR',
+  }) async => '';
   @override
   Future<String> describeImage(String imagePath, String prompt) async => '';
 }
@@ -101,8 +113,12 @@ Widget _harness({
 }) {
   return ProviderScope(
     overrides: [
-      brainRepositoryProvider.overrideWithValue(repo),
+      brainStoreProvider.overrideWithValue(BrainStore.memory(repository: repo)),
       localAiServiceProvider.overrideWithValue(ai),
+      // L-027: bu testler NORMAL (şifreli kalıcı) oturumu kurgular; depolama
+      // kipi artık iddianın koşuludur (düşüş kipi ayrı dosyada sınanır:
+      // brain_storage_honesty_test.dart).
+      brainStorageModeProvider.overrideWithValue(BrainStorageMode.encrypted),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),
@@ -115,40 +131,57 @@ Widget _harness({
 
 void main() {
   testWidgets(
-      'ekran render olur: gizlilik kartı + bölümler + hücre sayısı görünür',
-      (tester) async {
-    _useTallView(tester);
-    final repo = await _populatedRepo(count: 3);
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
-    // FutureProvider'lar (model durumu + hücre sayısı) çözülür.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    'ekran render olur: gizlilik kartı + bölümler + hücre sayısı görünür',
+    (tester) async {
+      _useTallView(tester);
+      final repo = await _populatedRepo(count: 3);
+      await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+      // FutureProvider'lar (model durumu + hücre sayısı) çözülür.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
-    // Başlık + bölüm etiketleri.
-    expect(find.text('Beyin Ayarları'), findsWidgets); // top bar + başlık
-    expect(find.text('🔒 GİZLİLİK'), findsOneWidget);
-    expect(find.text('🧩 AI MODEL DURUMU'), findsOneWidget);
-    expect(find.text('📊 BEYİN İSTATİSTİĞİ'), findsOneWidget);
-    expect(find.text('🗑 BEYNİ SIFIRLA'), findsOneWidget);
+      // Başlık + bölüm etiketleri.
+      expect(find.text('Beyin Ayarları'), findsWidgets); // top bar + başlık
+      expect(find.text('🔒 GİZLİLİK'), findsOneWidget);
+      expect(find.text('ÇEVRİMİÇİ AI'), findsOneWidget);
+      expect(find.text('📊 BEYİN İSTATİSTİĞİ'), findsOneWidget);
+      expect(find.text('🗑 BEYNİ SIFIRLA'), findsOneWidget);
 
-    // Gizlilik kartı metni — %100 cihazda + şifreli + dışarı çıkmaz.
-    expect(find.textContaining('%100 cihazında'), findsOneWidget);
-    expect(find.textContaining('Hiçbir kişisel veri'), findsOneWidget);
+      // Local records do not imply that every optional operation is offline.
+      expect(
+        find.textContaining('Beyin kayıtları bu cihazda tutulur'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'İsteğe bağlı online AI yalnız her istekte onayladığın metni',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('%100 cihazında'), findsNothing);
+      expect(find.textContaining('Hiçbir kişisel veri'), findsNothing);
 
-    // Hücre sayısı insan-okur biçimde görünür.
-    expect(find.textContaining('3 bilgi hücresi'), findsOneWidget);
+      // Hücre sayısı insan-okur biçimde görünür.
+      expect(find.textContaining('3 bilgi hücresi'), findsOneWidget);
 
-    // Aksiyon butonları.
-    expect(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'),
-        findsOneWidget);
-    expect(find.widgetWithText(LifeButton, 'Beyni sıfırla'), findsOneWidget);
+      // Aksiyon butonları.
+      expect(
+        find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'),
+        findsNothing,
+      );
+      expect(find.widgetWithText(LifeButton, 'Beyni sıfırla'), findsOneWidget);
 
-    // Disclaimer dipnotu daima var.
-    expect(find.textContaining('teşhis/yatırım tavsiyesi'), findsOneWidget);
-  });
+      // Disclaimer dipnotu daima var.
+      expect(
+        find.textContaining('teşhis veya yatırım tavsiyesi değildir'),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('model yok (stub): "AI beyni henüz indirilmedi" gösterir',
-      (tester) async {
+  testWidgets('model yok (stub): "AI beyni henüz indirilmedi" gösterir', (
+    tester,
+  ) async {
     _useTallView(tester);
     final repo = await _populatedRepo(count: 2);
     await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
@@ -156,114 +189,72 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     // Stub → isAvailable false + tier none → "henüz indirilmedi" dalı.
-    expect(find.textContaining('AI beyni henüz indirilmedi'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Günlük limitler ve kullanılabilirlik sunucuda belirlenir',
+      ),
+      findsOneWidget,
+    );
     // Model var dalının satırları GÖRÜNMEZ.
     expect(find.text('gemma-4-e2b'), findsNothing);
   });
 
-  testWidgets('model var (fake): tier + yetenek rozetleri gösterir',
-      (tester) async {
+  testWidgets('online AI disclosure replaces legacy model badges', (
+    tester,
+  ) async {
     _useTallView(tester);
     final repo = await _populatedRepo(count: 1);
     await tester.pumpWidget(_harness(repo: repo, ai: _FakeReadyAi()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Model satırları + tier + durum.
-    expect(find.text('gemma-4-e2b'), findsOneWidget);
-    expect(find.textContaining('Standart'), findsOneWidget);
-    expect(find.text('Yüklü'), findsOneWidget);
-    // Yetenek rozetleri.
-    expect(find.text('Metin üretimi'), findsOneWidget);
-    expect(find.text('Anlamsal arama'), findsOneWidget);
-    // "henüz indirilmedi" GÖRÜNMEZ.
-    expect(find.textContaining('henüz indirilmedi'), findsNothing);
+    expect(find.text('gemma-4-e2b'), findsNothing);
+    expect(find.text('Yüklü'), findsNothing);
+    expect(find.text('ÇEVRİMİÇİ AI'), findsOneWidget);
+    expect(
+      find.textContaining('Manuel kayıt AI olmadan çalışır'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
-      '"Beyin AI\'sını indir" → 4.2.3(ii) onay dialogu → onayla → GERÇEK indirme tetiklenir',
-      (tester) async {
-    _useTallView(tester);
-    final repo = await _populatedRepo(count: 1);
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    'beyni sıfırla → onayla → tüm hücreler silinir (cellCount 0) + geri bildirim',
+    (tester) async {
+      _useTallView(tester);
+      final repo = await _populatedRepo(count: 4);
+      expect(await repo.cellCount(), 4);
 
-    await tester.tap(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
-    // Apple 4.2.3(ii): indirme başlamadan ÖNCE boyut + Wi-Fi uyarılı onay.
-    expect(find.text('AI modeli indirilsin mi?'), findsOneWidget);
-    expect(find.textContaining('2,4 GB'), findsOneWidget);
+      // Sıfırla butonuna bas → onay dialog'u açılır.
+      await tester.tap(find.widgetWithText(LifeButton, 'Beyni sıfırla'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
-    // Onayla → gerçek indirme/yükleme yolu tetiklenir → "indiriliyor"
-    // snackbar'ı. (Stub AI olduğundan akış sonunda güvenli başarısızlık
-    // döner, ama tetiklenen yol GERÇEK.)
-    await tester.tap(find.widgetWithText(ElevatedButton, 'İndir'));
-    await tester.pump(); // dialog kapanır
-    await tester.pump(); // snackbar belirir
+      // Dialog görünür (başlık + geri-alınamaz uyarısı).
+      expect(find.text('Beyni sıfırla'), findsWidgets);
+      expect(find.textContaining('geri alınamaz'), findsOneWidget);
 
-    expect(find.textContaining('indiriliyor'), findsOneWidget);
+      // Dialog'daki onay butonuna (ElevatedButton) bas.
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pump(); // dialog kapanır + _resetting = true
+      await tester.pump(
+        const Duration(milliseconds: 50),
+      ); // silme döngüsü çözülür
 
-    // Async akış otursun (stub isAvailable=false çözülür) → patlama yok.
-    await tester.pump(const Duration(milliseconds: 50));
-  });
+      // Beyin sıfırlandı.
+      expect(await repo.cellCount(), 0);
 
-  testWidgets('"Beyin AI\'sını indir" → İptal → indirme tetiklenmez',
-      (tester) async {
-    _useTallView(tester);
-    final repo = await _populatedRepo(count: 1);
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+      // Geri bildirim snackbar'ı.
+      expect(find.text('Beynin sıfırlandı.'), findsOneWidget);
+    },
+  );
 
-    await tester.tap(find.widgetWithText(LifeButton, 'Beyin AI\'sını indir'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    await tester.tap(find.widgetWithText(TextButton, 'İptal'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    // Onay verilmedi → indirme yolu hiç tetiklenmedi (snackbar yok).
-    expect(find.textContaining('indiriliyor'), findsNothing);
-  });
-
-  testWidgets(
-      'beyni sıfırla → onayla → tüm hücreler silinir (cellCount 0) + geri bildirim',
-      (tester) async {
-    _useTallView(tester);
-    final repo = await _populatedRepo(count: 4);
-    expect(await repo.cellCount(), 4);
-
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    // Sıfırla butonuna bas → onay dialog'u açılır.
-    await tester.tap(find.widgetWithText(LifeButton, 'Beyni sıfırla'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    // Dialog görünür (başlık + geri-alınamaz uyarısı).
-    expect(find.text('Beyni sıfırla'), findsWidgets);
-    expect(find.textContaining('geri alınamaz'), findsOneWidget);
-
-    // Dialog'daki onay butonuna (ElevatedButton) bas.
-    await tester.tap(find.byType(ElevatedButton));
-    await tester.pump(); // dialog kapanır + _resetting = true
-    await tester.pump(const Duration(milliseconds: 50)); // silme döngüsü çözülür
-
-    // Beyin sıfırlandı.
-    expect(await repo.cellCount(), 0);
-
-    // Geri bildirim snackbar'ı.
-    expect(find.text('Beynin sıfırlandı.'), findsOneWidget);
-  });
-
-  testWidgets('beyni sıfırla → İptal → hücreler korunur (cellCount değişmez)',
-      (tester) async {
+  testWidgets('beyni sıfırla → İptal → hücreler korunur (cellCount değişmez)', (
+    tester,
+  ) async {
     _useTallView(tester);
     final repo = await _populatedRepo(count: 3);
 
@@ -283,8 +274,9 @@ void main() {
     expect(await repo.cellCount(), 3);
   });
 
-  testWidgets('boş beyin → "henüz bilgi hücresi yok" bilgi kartı görünür',
-      (tester) async {
+  testWidgets('boş beyin → "henüz bilgi hücresi yok" bilgi kartı görünür', (
+    tester,
+  ) async {
     _useTallView(tester);
     final repo = InMemoryBrainRepository();
     await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));

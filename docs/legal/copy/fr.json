@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "fr",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. Suppression depuis l’app (recommandé)",
+    "inapp-intro": "Vous pouvez demander la suppression de votre compte et des données de cet appareil directement dans l’app :",
+    "inapp-path": "<strong>Réglages → ACTIONS DU COMPTE → Supprimer définitivement mon compte</strong>",
+    "confirmation": "Lorsque vous saisissez le mot de confirmation, l’app envoie la demande de suppression du compte à distance et tente d’effacer les données locales de cet appareil, quel que soit le résultat de la connexion réseau.",
+    "remote-result": "Si la suppression à distance réussit, votre compte Supabase et vos données utilisateur synchronisées sont supprimés. Si elle échoue, l’effacement local se poursuit quand même. L’app peut créer un enregistrement de l’opération de suppression et des informations sur l’erreur, mais les nouvelles tentatives automatiques ne sont pas garanties. La confirmation de l’effacement sur cet appareil ne constitue pas, à elle seule, une preuve indépendante que votre compte dans le cloud a également été supprimé.",
+    "without-title": "2. Demander la suppression sans l’app",
+    "email-request": "Si vous avez désinstallé l’app ou ne pouvez plus y accéder, écrivez à <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> depuis votre adresse e-mail enregistrée, avec l’objet « Account Deletion Request ». Utilisez cette même démarche manuelle si la suppression à distance semble avoir échoué ou si vous souhaitez vérifier l’état de votre compte dans le cloud. Après vérification de votre identité, votre demande est traitée dans le délai légal applicable au titre de KVKK/GDPR. Ne considérez pas la suppression comme terminée tant qu’elle n’a pas été confirmée séparément.",
+    "scope-title": "3. Qu’est-ce qui est supprimé ?",
+    "account-data": "<strong>Compte :</strong> adresse e-mail et données d’authentification (Supabase)",
+    "cloud-data": "<strong>Données dans le cloud :</strong> données de suivi et relevés quotidiens synchronisés, sauvegardes",
+    "device-data": "<strong>Données de l’appareil :</strong> la base de données locale chiffrée est également effacée lors de la suppression depuis l’app.",
+    "retention": "L’enregistrement de l’opération de suppression, créé pour traiter la demande de manière sûre et reproductible, les journaux d’erreurs du service et les journaux de sécurité ou d’audit peuvent être conservés tant que des nécessités opérationnelles ou légales subsistent. Aucun délai fixe de suppression n’est promis pour ces enregistrements. Apple ou Google peuvent gérer l’historique des achats, des factures et des abonnements selon leurs propres politiques de conservation et obligations légales.",
+    "billing-title": "4. Important : Abonnements",
+    "billing-notice": "La suppression de votre compte <strong>ne résilie pas automatiquement</strong> un abonnement App Store / Google Play. Résiliez votre abonnement séparément pour arrêter les renouvellements :",
+    "ios-cancel": "<strong>iOS :</strong> Réglages → votre identifiant Apple → Abonnements",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Informations légales",
+    "page-title": "Suppression du compte et des données",
+    "language-navigation": "Langue",
+    "language-name": "Français",
+    "legal-navigation": "Documents juridiques",
+    "privacy-policy": "Politique de confidentialité",
+    "terms-of-service": "Conditions d’utilisation",
+    "contact": "Contact :",
+    "home": "Accueil",
+    "web-deletion-steps": "étapes de suppression sur le Web"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

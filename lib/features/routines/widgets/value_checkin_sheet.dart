@@ -36,16 +36,12 @@ Future<ValueCheckInResult?> showValueCheckInSheet({
   return showModalBottomSheet<ValueCheckInResult>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: LifeTokens.bgPrimary,
+    backgroundColor: LifePalette.of(context).bgPrimary,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
-    builder: (ctx) => _Sheet(
-      routine: routine,
-      target: target,
-      unit: unit,
-      kind: kind,
-    ),
+    builder: (ctx) =>
+        _Sheet(routine: routine, target: target, unit: unit, kind: kind),
   );
 }
 
@@ -85,9 +81,7 @@ class _SheetState extends State<_Sheet> {
     super.initState();
     // Pre-fill with target — "I hit my target" is one tap on Save.
     _valueController = TextEditingController(
-      text: widget.target == null
-          ? ''
-          : _formatNumber(widget.target!),
+      text: widget.target == null ? '' : _formatNumber(widget.target!),
     );
   }
 
@@ -107,10 +101,14 @@ class _SheetState extends State<_Sheet> {
     final raw = _valueController.text.trim().replaceAll(',', '.');
     final value = double.tryParse(raw);
     if (value == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(AppLocalizations.of(context)!.routinesValueCheckInInvalidNumber),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            AppLocalizations.of(context)!.routinesValueCheckInInvalidNumber,
+          ),
+        ),
+      );
       return;
     }
     final note = _noteController.text.trim();
@@ -144,13 +142,17 @@ class _SheetState extends State<_Sheet> {
               height: 4,
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: LifeTokens.inkSecondary.withValues(alpha: 0.3),
+                color: LifePalette.of(
+                  context,
+                ).inkSecondary.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-          Text(widget.routine.name,
-              style: LifeType.h1(context).copyWith(fontSize: 20)),
+          Text(
+            widget.routine.name,
+            style: LifeType.h1(context).copyWith(fontSize: 20),
+          ),
           const SizedBox(height: 4),
           Text(
             targetLabel == null
@@ -159,23 +161,28 @@ class _SheetState extends State<_Sheet> {
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Row(children: [
-            Expanded(
-              flex: 2,
-              child: TextField(
-                controller: _valueController,
-                keyboardType: TextInputType.number,
-                autofocus: true,
-                decoration: _inputDeco(context, l10n.routinesValueCheckInValueHint),
-                style: LifeType.body(context).copyWith(fontSize: 18),
-                textInputAction: TextInputAction.next,
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _valueController,
+                  keyboardType: TextInputType.number,
+                  autofocus: true,
+                  decoration: _inputDeco(
+                    context,
+                    l10n.routinesValueCheckInValueHint,
+                  ),
+                  style: LifeType.body(context).copyWith(fontSize: 18),
+                  textInputAction: TextInputAction.next,
+                ),
               ),
-            ),
-            if (hintUnit.isNotEmpty) ...[
-              const SizedBox(width: 10),
-              Text(hintUnit, style: LifeType.body(context)),
+              if (hintUnit.isNotEmpty) ...[
+                const SizedBox(width: 10),
+                Text(hintUnit, style: LifeType.body(context)),
+              ],
             ],
-          ]),
+          ),
           const SizedBox(height: 10),
           TextField(
             controller: _noteController,
@@ -185,35 +192,39 @@ class _SheetState extends State<_Sheet> {
             onSubmitted: (_) => _save(),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.routinesValueCheckInCancel),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  elevation: 0,
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.routinesValueCheckInCancel),
                 ),
-                child: Text(l10n.routinesSaveButton,
-                    style: LifeType.body(context).copyWith(
-                      color: LifeTokens.bgPrimary,
-                      fontWeight: FontWeight.w600,
-                    )),
               ),
-            ),
-          ]),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton(
+                  onPressed: _save,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: LifePalette.of(context).accent,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    l10n.routinesSaveButton,
+                    style: LifeType.body(context).copyWith(
+                      color: LifePalette.of(context).bgPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -222,15 +233,16 @@ class _SheetState extends State<_Sheet> {
   InputDecoration _inputDeco(BuildContext ctx, String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: LifeType.body(ctx).copyWith(color: LifeTokens.inkSecondary),
+      hintStyle: LifeType.body(
+        ctx,
+      ).copyWith(color: LifePalette.of(ctx).inkSecondary),
       filled: true,
-      fillColor: LifeTokens.accentSoft.withValues(alpha: 0.35),
+      fillColor: LifePalette.of(ctx).accentSoft.withValues(alpha: 0.35),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide.none,
       ),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     );
   }
 }

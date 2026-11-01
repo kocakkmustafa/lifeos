@@ -2,56 +2,63 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/user_profile_screen.dart';
 import 'package:lifeos/features/finance/screens/finance_rules_screen.dart';
-import 'package:lifeos/features/settings/household_screen.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/features/settings/mentor_persona_screen.dart';
-import 'package:lifeos/features/onboarding/onboarding_screen.dart';
 import 'package:lifeos/features/health_logs/health_logs_screen.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
 import 'package:lifeos/features/export/export_screen.dart';
+import 'package:lifeos/features/import/presentation/import_screen.dart';
 import 'package:lifeos/features/archive_center/archive_center_screen.dart';
 import 'package:lifeos/features/privacy/privacy_data_screen.dart';
+import 'package:lifeos/features/settings/your_data_screen.dart';
 import 'package:lifeos/features/diagnostics/diagnostics_screen.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 
 final List<RouteBase> settingsRoutes = [
-  GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
-  GoRoute(path: '/paywall', builder: (_, __) => const PaywallScreen()),
+  GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+  GoRoute(path: '/paywall', builder: (_, _) => const PaywallScreen()),
 
   // ── Settings sub-routes ────────────────────────────────
   GoRoute(
       path: '/settings/profile',
-      builder: (_, __) => const UserProfileScreen()),
-  GoRoute(
-      path: '/settings/identity',
-      builder: (_, __) => const OnboardingScreen()),
+      builder: (_, _) => const UserProfileScreen()),
+  // v2 L-021 triyajı — SİLİNDİ (kendi önerimin düzeltmesi).
+  // Başta "BAĞLA" önermiştim; sonra kanıt aksini gösterdi:
+  //  * `/settings/identity` ESKİ v1 `OnboardingScreen`'e bakıyor, canlı akış
+  //    `OnboardingV2Screen` (`router.dart:121`);
+  //  * kimlik düzenleme zaten `/settings/profile` satırında var;
+  //  * o ekran, gizlilik politikasıyla ÇELİŞEN ölü bir "AI sorguları Google
+  //    Gemini'ya gönderilir" onay kutusu taşıyor (L12.2 denetimi) — bağlamak
+  //    kullanıcıya yanlış bir beyan göstermek olurdu.
   GoRoute(
       path: '/settings/mentor-persona',
-      builder: (_, __) => const MentorPersonaScreen()),
+      builder: (_, _) => const MentorPersonaScreen()),
   GoRoute(
       path: '/settings/ai-memory',
-      builder: (_, __) => const MemoryFactsScreen()),
+      builder: (_, _) => const MemoryFactsScreen()),
   GoRoute(
       path: '/settings/finance-rules',
-      builder: (_, __) => const FinanceRulesScreen()),
-  GoRoute(
-      path: '/settings/household',
-      builder: (_, __) => const HouseholdScreen()),
+      builder: (_, _) => const FinanceRulesScreen()),
   GoRoute(
       path: '/settings/health-logs',
-      builder: (_, __) => const HealthLogsScreen()),
+      builder: (_, _) => const HealthLogsScreen()),
   GoRoute(
       path: '/settings/backup',
-      builder: (_, __) => const BackupRestoreScreen()),
+      builder: (_, _) => const BackupRestoreScreen()),
   GoRoute(
-      path: '/settings/export', builder: (_, __) => const ExportScreen()),
+      path: '/settings/export', builder: (_, _) => const ExportScreen()),
+  GoRoute(
+      path: '/settings/import', builder: (_, _) => const ImportScreen()),
   GoRoute(
       path: '/settings/archive-center',
-      builder: (_, __) => const ArchiveCenterScreen()),
+      builder: (_, _) => const ArchiveCenterScreen()),
   GoRoute(
       path: '/settings/privacy',
-      builder: (_, __) => const PrivacyDataScreen()),
+      builder: (_, _) => const PrivacyDataScreen()),
+  GoRoute(
+      path: '/settings/your-data',
+      builder: (_, _) => const YourDataScreen()),
   GoRoute(
       path: '/settings/diagnostics',
-      builder: (_, __) => const DiagnosticsScreen()),
+      builder: (_, _) => const DiagnosticsScreen()),
 ];

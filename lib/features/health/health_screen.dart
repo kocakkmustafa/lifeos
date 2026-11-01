@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
+import 'package:lifeos/features/health/providers/health_management_providers.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
+import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
+import 'package:lifeos/features/health/widgets/health_hero.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/health` — Claude Design V2 (REFACTORED).
@@ -20,6 +29,15 @@ class HealthScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<HealthScreen> createState() => _HealthScreenState();
 }
+
+/// `healthPillMacros` parameters are generated in placeholder-name order:
+/// carbs, fat, protein. Keep the repository fields tied to those names.
+String healthPillMacroDetail(AppLocalizations l10n, NutritionRecord record) =>
+    l10n.healthPillMacros(
+      record.carbsG.round(),
+      record.fatG.round(),
+      record.proteinG.round(),
+    );
 
 class _HealthScreenState extends ConsumerState<HealthScreen> {
   int _pill = 0;
@@ -40,7 +58,37 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
   // Stres + Ölçüm pill'lerinde basit girdi state'i.
   double _stressLevel = 4.0;
   final _measurementController = TextEditingController();
-  String _measurementType = 'Kilo (kg)';
+
+  // Ölçüm tipleri — DEĞİŞMEYEN dahili anahtarlar (switch/case + state için).
+  // Kullanıcıya gösterilen etiket l10n'dan gelir (_measurementLabel).
+  static const String _mtWeight = 'weight';
+  static const String _mtBodyFat = 'body_fat';
+  static const String _mtWaist = 'waist';
+  static const String _mtHips = 'hips';
+  static const String _mtChest = 'chest';
+  static const String _mtArm = 'arm';
+  String _measurementType = _mtWeight;
+
+  /// Dahili ölçüm anahtarını kullanıcıya gösterilen yerelleştirilmiş etikete
+  /// çevirir (switch mantığını bozmadan).
+  String _measurementLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case _mtBodyFat:
+        return l10n.healthMeasureBodyFat;
+      case _mtWaist:
+        return l10n.healthMeasureWaist;
+      case _mtHips:
+        return l10n.healthMeasureHip;
+      case _mtChest:
+        return l10n.healthMeasureChest;
+      case _mtArm:
+        return l10n.healthMeasureArm;
+      case _mtWeight:
+      default:
+        return l10n.healthMeasureWeight;
+    }
+  }
 
   @override
   void dispose() {
@@ -59,15 +107,36 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          _hero(context),
+          const HealthHero(),
           const SizedBox(height: LifeTokens.space5),
           // Apple Health / Health Connect — primary feature yüzeyi (2.5.1).
           // Panonun en üstünde, herkesin (ve reviewer'ın) ilk gördüğü yer.
           const HealthConnectCard(),
+          const SizedBox(height: 6),
+          // 7.4 "telefonun yeter" anlatısı — HealthConnectCard'ın hemen
+          // altında kısa dürüst varyant (uzun anlatı onboarding'de).
+          Text(
+            AppLocalizations.of(context)!.healthPhoneEnough,
+            style: LifeType.caption(context).copyWith(
+              fontSize: 11.5,
+              color: LifePalette.of(context).inkTertiary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          // 10.3 gizlilik cümle #2 — hassas sağlık izni öncesi güvence;
+          // healthPhoneEnough ("cihazın yeter") ile ÇAKIŞMAZ, veri-nerede-
+          // yaşar sorusunu ayrıca yanıtlar; yan yana anlamlı durur.
+          Text(
+            AppLocalizations.of(context)!.privacyHook2,
+            style: LifeType.caption(context).copyWith(
+              fontSize: 11.5,
+              color: LifePalette.of(context).inkTertiary,
+            ),
+          ),
           const SizedBox(height: LifeTokens.space5),
-          const AiCard(
-            roleTag: 'KOÇ',
-            body: '"Bugün iyi durumdasın. HRV 58 ms, dünden +6."',
+          AiCard(
+            roleTag: AppLocalizations.of(context)!.healthRoleCoach,
+            body: AppLocalizations.of(context)!.healthCoachEmpty,
           ),
           const SizedBox(height: LifeTokens.space4),
           PillNav(
@@ -122,161 +191,131 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     }
   }
 
-  /// 0 — Bugün: tüm domain'lerin günlük özeti.
+  /// Boş-durum yardımcısı — pill timeline'ları gerçek veri gelene kadar
+  /// dürüst boş gösterir (uydurma veri yok).
+  List<Widget> _emptyPill(String message, IconData icon) {
+    return [
+      EmptyState(
+        message: message,
+        icon: icon,
+        cta: AppLocalizations.of(context)!.healthEmptyLogCta,
+        onCta: () => _openHubSheet(context),
+      ),
+    ];
+  }
+
+  /// 0 — Bugün: today's real meal records must not disappear behind an
+  /// unconditional empty state while the Nutrition pill shows them.
   List<Widget> _todayTimeline() {
-    return const [
-      TimelineRow(
-        time: '06:30',
-        title: 'Uyku bitti',
-        detail: 'Verim %88 · derin 1s 42d · REM 1s 10d',
-        trailing: '7s 12d',
-      ),
-      TimelineRow(
-        time: '07:15',
-        title: 'Sabah supplement\'ları',
-        detail: 'D3, magnezyum, omega-3',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '08:00',
-        title: 'Kahvaltı',
-        detail: 'Yulaf, yumurta, meyve',
-        trailing: '+680 kcal',
-      ),
-      TimelineRow(
-        time: '12:30',
-        title: 'Öğle yemeği',
-        detail: 'Tavuk, bulgur, salata',
-        trailing: '+540 kcal',
-      ),
-      TimelineRow(
-        time: '14:00',
-        title: 'Yürüyüş',
-        detail: '2.1 km · 1.840 adım',
-        trailing: '30 dk',
-      ),
-      TimelineRow(
-        time: '17:00',
-        title: 'Antrenman — planlanmış',
-        detail: 'Upper body · 45 dk',
-        trailing: '17:00',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '22:00',
-        title: 'Akşam ilaç — planlanmış',
-        trailing: '—',
-        dim: true,
-        showBottomBorder: true,
-      ),
-    ];
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(nutritionRecordsProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, _) => _emptyPill(l10n.healthEmptyToday, Icons.today_outlined),
+      data: (records) => records.isEmpty
+          ? _emptyPill(l10n.healthEmptyToday, Icons.today_outlined)
+          : _nutritionRows(records, l10n),
+    );
   }
 
-  /// 1 — Antrenman: bugünkü antrenman detayı + tamamlananlar.
+  /// Pill satırlarında yerel-duyarlı kısa tarih (dil sızıntısı yok).
+  String _pillDate(DateTime d) =>
+      DateFormat.Md(Localizations.localeOf(context).toString()).format(d);
+
+  // v2 B1 (denetim 2026-07-29): bu pill fonksiyonları KOŞULSUZ boş-durum
+  // döndürüyordu — kullanıcı kayıt girmiş olsa bile hub hep boş görünüyordu;
+  // gerçek veri yalnız şablon akışından ulaşılan detay ekranlarındaydı.
+  // Artık kanonik provider'lar okunur; boş durum yalnız GERÇEKTEN veri
+  // yokken çizilir.
+
+  /// 1 — Antrenman: gerçek antrenman + kardiyo kayıtları (L-051 yazarları).
   List<Widget> _workoutList() {
-    return const [
-      TimelineRow(
-        time: '14:00',
-        title: 'Yürüyüş',
-        detail: '2.1 km · 1.840 adım · 6.2 km/h',
-        trailing: '30 dk',
-        done: true,
-      ),
-      TimelineRow(
-        time: '17:00',
-        title: 'Upper body — planlanmış',
-        detail: 'Bench press 4×8 · Pull-up 4×6 · OHP 3×10',
-        trailing: '45 dk',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '17:50',
-        title: 'Triceps + Biceps — superset',
-        detail: 'Pushdown 3×12 · Curl 3×12',
-        trailing: '15 dk',
-        dim: true,
-      ),
-      TimelineRow(
-        time: 'Hafta',
-        title: 'Bu hafta toplam',
-        detail: '3/4 antrenman · 12.5 km · 4.2 saat',
-        trailing: '%75',
-        showBottomBorder: true,
-      ),
-    ];
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(trainingEntriesProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, e) =>
+          _emptyPill(l10n.healthEmptyWorkout, Icons.fitness_center),
+      data: (entries) {
+        if (entries.isEmpty) {
+          return _emptyPill(l10n.healthEmptyWorkout, Icons.fitness_center);
+        }
+        final shown = entries.take(14).toList();
+        return [
+          for (var i = 0; i < shown.length; i++)
+            TimelineRow(
+              time: _pillDate(shown[i].date),
+              title: shown[i].title.isEmpty
+                  ? (shown[i].isCardio
+                        ? l10n.healthTrainingTypeCardio
+                        : l10n.healthTrainingTypeStrength)
+                  : shown[i].title,
+              trailing: l10n.healthPillMinutesKcal(
+                shown[i].durationMinutes,
+                shown[i].caloriesBurned,
+              ),
+              showBottomBorder: i == shown.length - 1,
+            ),
+        ];
+      },
+    );
   }
 
-  /// 2 — Beslenme: bugünkü öğünler ve makrolar.
+  /// 2 — Beslenme: gerçek öğün kayıtları + makrolar (L-051 yazarı).
   List<Widget> _nutritionList() {
-    return const [
-      TimelineRow(
-        time: '08:00',
-        title: 'Kahvaltı',
-        detail: 'Yulaf, yumurta, meyve · 38g P / 65g C / 18g Y',
-        trailing: '+680 kcal',
-        done: true,
-      ),
-      TimelineRow(
-        time: '10:30',
-        title: 'Ara öğün',
-        detail: 'Yoğurt + ceviz',
-        trailing: '+180 kcal',
-        done: true,
-      ),
-      TimelineRow(
-        time: '12:30',
-        title: 'Öğle yemeği',
-        detail: 'Tavuk, bulgur, salata · 42g P / 55g C / 12g Y',
-        trailing: '+540 kcal',
-        done: true,
-      ),
-      TimelineRow(
-        time: '19:00',
-        title: 'Akşam yemeği — planlanmış',
-        detail: 'Somon, kinoa, brokoli',
-        trailing: '+580 kcal',
-        dim: true,
-      ),
-      TimelineRow(
-        time: 'Gün',
-        title: 'Toplam',
-        detail: 'Protein 120g/155g · Kalori 1.400/2.000',
-        trailing: '%70',
-        showBottomBorder: true,
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(nutritionRecordsProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, e) =>
+          _emptyPill(l10n.healthEmptyNutrition, Icons.restaurant_menu),
+      data: (records) => records.isEmpty
+          ? _emptyPill(l10n.healthEmptyNutrition, Icons.restaurant_menu)
+          : _nutritionRows(records, l10n),
+    );
+  }
+
+  List<Widget> _nutritionRows(
+    List<NutritionRecord> records,
+    AppLocalizations l10n,
+  ) {
+    final shown = [...records]..sort((a, b) => b.date.compareTo(a.date));
+    final visible = shown.take(14).toList();
+    return [
+      for (var i = 0; i < visible.length; i++)
+        TimelineRow(
+          time: _pillDate(visible[i].date),
+          title: (visible[i].mealName?.isNotEmpty ?? false)
+              ? visible[i].mealName!
+              : mealTypeLabel(l10n, visible[i].mealType),
+          detail: healthPillMacroDetail(l10n, visible[i]),
+          trailing: '${visible[i].calories} kcal',
+          showBottomBorder: i == visible.length - 1,
+        ),
     ];
   }
 
-  /// 3 — Uyku: dünkü uyku detayı + uyku borcu.
+  /// 3 — Uyku: GERÇEK uyku kayıtları (son 14 gün).
+  ///
+  /// ⚠️ Bu pill 2026-07-29 turunda önce "yazarı yok" diye işaretlenmişti;
+  /// adversarial denetim iddiayı ÇÜRÜTTÜ — üç canlı yazar var ve veri Home
+  /// ekranında zaten görünüyordu (bkz. `sleepEntriesProvider` notu).
   List<Widget> _sleepList() {
-    return const [
-      TimelineRow(
-        time: '23:18',
-        title: 'Yatak',
-        detail: 'Hedef 23:00 — 18 dk geç',
-        trailing: '',
-      ),
-      TimelineRow(
-        time: '23:32',
-        title: 'Uykuya dalış',
-        detail: 'Sleep onset 14 dk',
-        trailing: '',
-      ),
-      TimelineRow(
-        time: '06:30',
-        title: 'Uyanış',
-        detail: 'Verim %88 · derin 1s 42d · REM 1s 10d',
-        trailing: '7s 12d',
-        done: true,
-      ),
-      TimelineRow(
-        time: 'Hafta',
-        title: 'Ortalama',
-        detail: '7s 04d/gün · uyku borcu 2.5 saat',
-        trailing: 'B',
-        showBottomBorder: true,
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    final entries = ref.watch(sleepEntriesProvider);
+    if (entries.isEmpty) {
+      return _emptyPill(l10n.healthEmptySleep, Icons.bedtime_outlined);
+    }
+    return [
+      for (var i = 0; i < entries.length; i++)
+        TimelineRow(
+          time: _pillDate(entries[i].date),
+          title: l10n.healthPillSleepDuration(
+            (entries[i].value / 60).floor(),
+            (entries[i].value % 60).round(),
+          ),
+          showBottomBorder: i == entries.length - 1,
+        ),
     ];
   }
 
@@ -286,27 +325,33 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context)!.healthStressNowLevel,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.healthStressNowLevel,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
-                Text(_stressLevel.toStringAsFixed(0),
-                    style:
-                        LifeType.numLarge(context).copyWith(fontSize: 36)),
+                Text(
+                  _stressLevel.toStringAsFixed(0),
+                  style: LifeType.numLarge(context).copyWith(fontSize: 36),
+                ),
                 const SizedBox(width: 8),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('/ 10',
-                      style: LifeType.caption(context)
-                          .copyWith(color: LifeTokens.inkTertiary)),
+                  child: Text(
+                    '/ 10',
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkTertiary),
+                  ),
                 ),
               ],
             ),
@@ -315,107 +360,117 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               min: 0,
               max: 10,
               divisions: 10,
-              activeColor: LifeTokens.accent,
-              inactiveColor: LifeTokens.line,
+              activeColor: LifePalette.of(context).accent,
+              inactiveColor: LifePalette.of(context).line,
               onChanged: (v) => setState(() => _stressLevel = v),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(AppLocalizations.of(context)!.healthStressCalm,
-                    style: LifeType.caption(context)),
-                Text(AppLocalizations.of(context)!.healthStressVeryHigh,
-                    style: LifeType.caption(context)),
+                Text(
+                  AppLocalizations.of(context)!.healthStressCalm,
+                  style: LifeType.caption(context),
+                ),
+                Text(
+                  AppLocalizations.of(context)!.healthStressVeryHigh,
+                  style: LifeType.caption(context),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(AppLocalizations.of(context)!
-                          .healthStressSavedSnack(
-                              _stressLevel.toStringAsFixed(0))),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child:
-                    Text(AppLocalizations.of(context)!.healthStressSaveNow),
+              child: LifeButton.accent(
+                label: AppLocalizations.of(context)!.healthStressSaveNow,
+                onPressed: () => _saveStress(context),
               ),
             ),
           ],
         ),
       ),
       const SizedBox(height: LifeTokens.space4),
-      Text(AppLocalizations.of(context)!.healthLast24Hours,
-          style: LifeType.sectionLabel(context)),
-      const SizedBox(height: 8),
-      TimelineRow(
-          time: '09:15',
-          title: AppLocalizations.of(context)!.healthStressLevelLabel,
-          trailing: '3/10'),
-      TimelineRow(
-          time: '13:30',
-          title: AppLocalizations.of(context)!.healthStressLevelLabel,
-          trailing: '6/10'),
-      TimelineRow(
-        time: '18:00',
-        title: AppLocalizations.of(context)!.healthStressLevelLabel,
-        trailing: '4/10',
-        showBottomBorder: true,
+      Text(
+        AppLocalizations.of(context)!.healthLast24Hours,
+        style: LifeType.sectionLabel(context),
       ),
+      const SizedBox(height: 8),
+      ..._stressHistory(context),
     ];
   }
 
-  /// 5 — İlaç & supplement: bugünkü alımlar.
+  /// Persists the quick stress score: a durable BiometricReading in Hive
+  /// (survives restarts) plus an in-memory push into the daily-stress
+  /// provider so the stress score engine updates immediately. No fake
+  /// "saved" snackbar without backing.
+  Future<void> _saveStress(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final value = _stressLevel;
+    await ref
+        .read(healthRepoV2Provider)
+        .saveBiometric(
+          BiometricReading(
+            timestamp: DateTime.now(),
+            metricKey: 'stress_level',
+            value: value,
+            unit: '/10',
+          ),
+        );
+    ref.read(dailyStressValuesProvider.notifier).state = [
+      ...ref.read(dailyStressValuesProvider),
+      value,
+    ];
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.healthStressSavedSnack(value.toStringAsFixed(0))),
+      ),
+    );
+  }
+
+  /// Today's logged stress readings — honest empty state until the user
+  /// records one (no fabricated 09:15 / 13:30 / 18:00 rows).
+  List<Widget> _stressHistory(BuildContext context) {
+    final values = ref.watch(dailyStressValuesProvider);
+    if (values.isEmpty) {
+      return [
+        EmptyState(
+          message: AppLocalizations.of(context)!.healthStressHistoryEmpty,
+          icon: Icons.show_chart,
+        ),
+      ];
+    }
+    return [
+      for (var i = 0; i < values.length; i++)
+        TimelineRow(
+          time: '${i + 1}',
+          title: AppLocalizations.of(context)!.healthStressLevelLabel,
+          trailing: '${values[i].toStringAsFixed(0)}/10',
+          showBottomBorder: i == values.length - 1,
+        ),
+    ];
+  }
+
+  /// 5 — İlaç & supplement: kullanıcının tanımladığı AKTİF ilaç/takviyeler
+  /// (yazar: /health/meds/manage — MedsManagementNotifier).
   List<Widget> _medicationList() {
-    return const [
-      TimelineRow(
-        time: '07:15',
-        title: 'D3 (4000 IU)',
-        detail: 'Sabah · yağ ile',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '07:15',
-        title: 'Magnezyum glisinat (300 mg)',
-        detail: 'Sabah',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '07:15',
-        title: 'Omega-3 (2g)',
-        detail: 'Sabah',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '12:30',
-        title: 'B-Complex',
-        detail: 'Öğle yemeği ile',
-        trailing: 'tamam',
-        done: true,
-      ),
-      TimelineRow(
-        time: '22:00',
-        title: 'Magnezyum (akşam) — planlanmış',
-        detail: 'Uyku için',
-        trailing: '—',
-        dim: true,
-        showBottomBorder: true,
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    final meds = ref.watch(medsManagementProvider);
+    if (meds.isLoading) {
+      return const [LinearProgressIndicator(minHeight: 2)];
+    }
+    final active = meds.items.where((m) => m.isActive).toList();
+    if (active.isEmpty) {
+      return _emptyPill(l10n.healthEmptyMedication, Icons.medication_outlined);
+    }
+    return [
+      for (var i = 0; i < active.length; i++)
+        TimelineRow(
+          time: '${i + 1}',
+          title: active[i].name,
+          detail: active[i].dose.isEmpty ? null : active[i].dose,
+          showBottomBorder: i == active.length - 1,
+        ),
     ];
   }
 
@@ -425,15 +480,17 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context)!.healthNewMeasurement,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              AppLocalizations.of(context)!.healthNewMeasurement,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _measurementType,
@@ -441,33 +498,38 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                 labelText: AppLocalizations.of(context)!.healthMeasurementType,
                 labelStyle: LifeType.caption(context),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               items: [
                 DropdownMenuItem(
-                    value: 'Kilo (kg)',
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureWeight)),
+                  value: _mtWeight,
+                  child: Text(
+                    AppLocalizations.of(context)!.healthMeasureWeight,
+                  ),
+                ),
                 DropdownMenuItem(
-                    value: 'Yağ yüzdesi (%)',
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureBodyFat)),
+                  value: _mtBodyFat,
+                  child: Text(
+                    AppLocalizations.of(context)!.healthMeasureBodyFat,
+                  ),
+                ),
                 DropdownMenuItem(
-                    value: 'Bel (cm)',
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureWaist)),
+                  value: _mtWaist,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureWaist),
+                ),
                 DropdownMenuItem(
-                    value: 'Kalça (cm)',
-                    child:
-                        Text(AppLocalizations.of(context)!.healthMeasureHip)),
+                  value: _mtHips,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureHip),
+                ),
                 DropdownMenuItem(
-                    value: 'Göğüs (cm)',
-                    child: Text(
-                        AppLocalizations.of(context)!.healthMeasureChest)),
+                  value: _mtChest,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureChest),
+                ),
                 DropdownMenuItem(
-                    value: 'Kol (cm)',
-                    child:
-                        Text(AppLocalizations.of(context)!.healthMeasureArm)),
+                  value: _mtArm,
+                  child: Text(AppLocalizations.of(context)!.healthMeasureArm),
+                ),
               ],
               onChanged: (v) {
                 if (v != null) setState(() => _measurementType = v);
@@ -476,106 +538,219 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _measurementController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.healthValueLabel,
                 hintText: AppLocalizations.of(context)!.healthValueHintExample,
                 labelStyle: LifeType.caption(context),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  final v = _measurementController.text.trim();
-                  if (v.isEmpty) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content: Text(AppLocalizations.of(context)!
-                            .healthMeasurementSavedSnack(_measurementType, v))),
-                  );
-                  _measurementController.clear();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child: Text(AppLocalizations.of(context)!.healthSaveButton),
+              child: LifeButton.accent(
+                label: AppLocalizations.of(context)!.healthSaveButton,
+                onPressed: () => _saveMeasurement(context),
               ),
             ),
           ],
         ),
       ),
       const SizedBox(height: LifeTokens.space4),
-      Text(AppLocalizations.of(context)!.healthRecentMeasurements,
-          style: LifeType.sectionLabel(context)),
-      const SizedBox(height: 8),
-      const TimelineRow(time: '12 Şub', title: 'Kilo', trailing: '75.5 kg'),
-      const TimelineRow(time: '05 Şub', title: 'Yağ %', trailing: '%15.2'),
-      const TimelineRow(time: '01 Şub', title: 'Bel', trailing: '82 cm'),
-      const TimelineRow(
-        time: '25 Oca',
-        title: 'Kilo',
-        trailing: '76.1 kg',
-        showBottomBorder: true,
+      Text(
+        AppLocalizations.of(context)!.healthRecentMeasurements,
+        style: LifeType.sectionLabel(context),
       ),
+      const SizedBox(height: 8),
+      // v2 L-043: burası KOŞULSUZ `EmptyState` idi. Hemen üstündeki form
+      // ölçümü GERÇEKTEN kaydediyor ("kaydedildi" snackbar'ı da doğruydu) ama
+      // "Son ölçümler" bölümü hiçbir zaman dolmuyordu → kullanıcı kaydının
+      // gittiğini sanıyordu. Aynı sınıf: veri yazılıyor, yüzey göstermiyor.
+      _recentMeasurements(context),
     ];
   }
 
-  /// 7 — Kan tahlili: son panel sonuçları.
+  /// Kullanıcının gerçekten kaydettiği son ölçümler (kilo / yağ oranı +
+  /// çevre ölçümü). Boşsa dürüst boş durum.
+  Widget _recentMeasurements(BuildContext context) {
+    final snapshotAsync = ref.watch(bodyCompositionSnapshotProvider);
+    final locale = Localizations.localeOf(context).toString();
+    final decimal = NumberFormat.decimalPattern(locale)
+      ..maximumFractionDigits = 1;
+
+    return snapshotAsync.when(
+      loading: () => LinearProgressIndicator(
+        color: LifePalette.of(context).accent,
+        minHeight: 2,
+      ),
+      error: (e, _) => EmptyState(
+        message: AppLocalizations.of(context)!.healthEmptyMeasurementHistory,
+        icon: Icons.straighten_outlined,
+      ),
+      data: (snapshot) {
+        if (!snapshot.hasData) {
+          return EmptyState(
+            message: AppLocalizations.of(
+              context,
+            )!.healthEmptyMeasurementHistory,
+            icon: Icons.straighten_outlined,
+          );
+        }
+        final l10n = AppLocalizations.of(context)!;
+        final m = snapshot.measurement;
+        // Kaydedilebilen ALTI türün altısı da gösterilir. Önceki sürüm
+        // yalnız kilo/yağ/bel çiziyordu: yalnız göğüs ölçüsü giren kullanıcı
+        // "veri var" durumundaydı ama tek bir satır bile göremiyordu.
+        final rows = <(String, String)>[
+          if (snapshot.weightKg != null)
+            (l10n.healthStatWeight, '${decimal.format(snapshot.weightKg)} kg'),
+          if (snapshot.bodyFatPct != null)
+            (l10n.healthStatFat, '${decimal.format(snapshot.bodyFatPct)}%'),
+          if (m?.waistCm != null)
+            (l10n.healthMeasureWaist, '${decimal.format(m!.waistCm)} cm'),
+          if (m?.hipsCm != null)
+            (l10n.healthMeasureHip, '${decimal.format(m!.hipsCm)} cm'),
+          if (m?.chestCm != null)
+            (l10n.healthMeasureChest, '${decimal.format(m!.chestCm)} cm'),
+          if (m?.leftArmCm != null)
+            (l10n.healthMeasureArm, '${decimal.format(m!.leftArmCm)} cm'),
+        ];
+        // Ölçüm TARİHİ zorunlu: bu bölüm "en son" kaydı gösteriyor ve
+        // pencere 2020'ye kadar açık. Tarihsiz gösterilen aylar öncesi bir
+        // kilo/bel değeri GÜNCEL sanılır.
+        final latestDate = snapshot.measurement?.date;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int i = 0; i < rows.length; i++)
+              MetricRow(
+                label: rows[i].$1,
+                value: rows[i].$2,
+                showTopBorder: i == 0,
+              ),
+            if (latestDate != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.healthBodyCompLatest(
+                  DateFormat.yMMMd(locale).format(latestDate),
+                ),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  /// Persists the entered measurement to the real (Hive-backed) repository.
+  /// Weight and body-fat go in as durable biometric readings; circumference
+  /// measurements (waist / hips / chest / arm) become a BodyMeasurementRecord.
+  Future<void> _saveMeasurement(BuildContext context) async {
+    final raw = _measurementController.text.trim().replaceAll(',', '.');
+    final value = double.tryParse(raw);
+    if (value == null) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    // Yerelleştirilmiş etiketi async boşluktan ÖNCE çöz (context'i await
+    // sonrasında kullanma).
+    final typeLabel = _measurementLabel(context, _measurementType);
+    final repo = ref.read(healthRepoV2Provider);
+    final now = DateTime.now();
+
+    switch (_measurementType) {
+      case _mtWeight:
+        await repo.saveBiometric(
+          BiometricReading(
+            timestamp: now,
+            metricKey: 'weight',
+            value: value,
+            unit: 'kg',
+          ),
+        );
+      case _mtBodyFat:
+        await repo.saveBiometric(
+          BiometricReading(
+            timestamp: now,
+            metricKey: 'body_fat',
+            value: value,
+            unit: '%',
+          ),
+        );
+      case _mtWaist:
+        await repo.saveBodyMeasurement(
+          BodyMeasurementRecord(date: now, waistCm: value),
+        );
+      case _mtHips:
+        await repo.saveBodyMeasurement(
+          BodyMeasurementRecord(date: now, hipsCm: value),
+        );
+      case _mtChest:
+        await repo.saveBodyMeasurement(
+          BodyMeasurementRecord(date: now, chestCm: value),
+        );
+      case _mtArm:
+        await repo.saveBodyMeasurement(
+          BodyMeasurementRecord(date: now, leftArmCm: value),
+        );
+    }
+
+    ref.invalidate(bodyMeasurementsProvider);
+    if (!mounted) return;
+    _measurementController.clear();
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.healthMeasurementSavedSnack(typeLabel, raw))),
+    );
+  }
+
+  /// 7 — Kan tahlili: kullanıcının GERÇEKTEN girdiği belirteç kayıtları
+  /// (yazar: /health/bloodwork/entry → `bloodwork_entries`). Bilinmeyen
+  /// belirteç/bozuk kayıt atlanır — uydurulmaz.
   List<Widget> _bloodworkList() {
-    return const [
-      TimelineRow(
-        time: '15 Oca',
-        title: 'D3 (25-OH)',
-        detail: 'Hedef 40-80 ng/mL',
-        trailing: '58 ng/mL',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'B12',
-        detail: 'Hedef 400-900 pg/mL',
-        trailing: '620 pg/mL',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'Ferritin',
-        detail: 'Hedef erkek 100-300 ng/mL',
-        trailing: '85 ng/mL ⚠️',
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'Testosteron (toplam)',
-        detail: 'Hedef 500-900 ng/dL',
-        trailing: '640 ng/dL',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'HbA1c',
-        detail: 'Hedef < %5.7',
-        trailing: '%5.2',
-        done: true,
-      ),
-      TimelineRow(
-        time: '15 Oca',
-        title: 'TSH (tiroid)',
-        detail: 'Hedef 0.4-4.0 mIU/L',
-        trailing: '2.1 mIU/L',
-        done: true,
-        showBottomBorder: true,
-      ),
-    ];
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(bloodworkEntriesProvider);
+    return async.when(
+      loading: () => const [LinearProgressIndicator(minHeight: 2)],
+      error: (_, e) =>
+          _emptyPill(l10n.healthEmptyBloodwork, Icons.science_outlined),
+      data: (entries) {
+        final parsed = <({DateTime date, String title, String trailing})>[];
+        for (final e in entries) {
+          final markerId = e['markerId']?.toString();
+          final date = DateTime.tryParse(e['date']?.toString() ?? '');
+          final value = e['value'];
+          if (markerId == null || date == null || value == null) continue;
+          final marker = findMarker(markerId);
+          parsed.add((
+            date: date,
+            title: marker?.name ?? markerId,
+            trailing: '$value ${marker?.unit ?? ''}'.trim(),
+          ));
+        }
+        if (parsed.isEmpty) {
+          return _emptyPill(l10n.healthEmptyBloodwork, Icons.science_outlined);
+        }
+        parsed.sort((a, b) => b.date.compareTo(a.date));
+        final visible = parsed.take(14).toList();
+        return [
+          for (var i = 0; i < visible.length; i++)
+            TimelineRow(
+              time: _pillDate(visible[i].date),
+              title: visible[i].title,
+              trailing: visible[i].trailing,
+              showBottomBorder: i == visible.length - 1,
+            ),
+        ];
+      },
+    );
   }
 
   // ════════════════════════════════════════════════════════════════════
@@ -583,291 +758,173 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
   // ════════════════════════════════════════════════════════════════════
 
   void _openHubSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: LifeTokens.bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LifeTokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(AppLocalizations.of(context)!.healthHubSheetTitle,
-                    style: LifeType.h2(context).copyWith(fontSize: 18)),
-                const SizedBox(height: 4),
-                Text(
-                    AppLocalizations.of(context)!.healthHubSheetSubtitle,
-                    style: LifeType.caption(context)),
-                const SizedBox(height: LifeTokens.space4),
-
-                // 1. HIZLI LOG
-                Text(AppLocalizations.of(context)!.healthQuickLog,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(
-                    ctx,
-                    Icons.add_chart_outlined,
-                    AppLocalizations.of(context)!.healthAddActivity,
-                    AppLocalizations.of(context)!.healthAddActivitySub,
-                    '/quick-add'),
-
-                const SizedBox(height: LifeTokens.space5),
-
-                // 2. HAZIR ŞABLONLAR
-                Text(AppLocalizations.of(context)!.healthReadyTemplates,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(
-                    ctx,
-                    Icons.fitness_center,
-                    AppLocalizations.of(context)!.healthWorkoutPrograms,
-                    AppLocalizations.of(context)!.healthWorkoutProgramsSub,
-                    '/templates/library/workout'),
-                _sheetRow(
-                    ctx,
-                    Icons.restaurant_menu,
-                    AppLocalizations.of(context)!.healthNutritionPlans,
-                    AppLocalizations.of(context)!.healthNutritionPlansSub,
-                    '/templates/library/nutrition'),
-                _sheetRow(
-                    ctx,
-                    Icons.medication,
-                    AppLocalizations.of(context)!.healthSupplementStacks,
-                    AppLocalizations.of(context)!.healthSupplementStacksSub,
-                    '/templates/library/supplement'),
-
-                const SizedBox(height: LifeTokens.space5),
-
-                // 3. YÖNETİM
-                Text(AppLocalizations.of(context)!.healthManagement,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(
-                    ctx,
-                    Icons.directions_run,
-                    AppLocalizations.of(context)!.healthTrainingManagementMenu,
-                    AppLocalizations.of(context)!
-                        .healthTrainingManagementMenuSub,
-                    '/health/training/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.local_dining,
-                    AppLocalizations.of(context)!.healthNutritionManagementMenu,
-                    AppLocalizations.of(context)!
-                        .healthNutritionManagementMenuSub,
-                    '/health/nutrition/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.healing,
-                    AppLocalizations.of(context)!.healthMedsSupplementMenu,
-                    AppLocalizations.of(context)!.healthMedsSupplementMenuSub,
-                    '/health/meds/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.repeat,
-                    AppLocalizations.of(context)!.healthRoutinesMenu,
-                    AppLocalizations.of(context)!.healthRoutinesMenuSub,
-                    '/health/routines/manage'),
-                _sheetRow(
-                    ctx,
-                    Icons.timeline_outlined,
-                    AppLocalizations.of(context)!.healthTimelineMenu,
-                    AppLocalizations.of(context)!.healthTimelineMenuSub,
-                    '/health/timeline'),
-                _sheetRow(
-                    ctx,
-                    Icons.spa_outlined,
-                    AppLocalizations.of(context)!.healthRecoveryMenu,
-                    AppLocalizations.of(context)!.healthRecoveryMenuSub,
-                    '/health/recovery'),
-                _sheetRow(
-                    ctx,
-                    Icons.psychology,
-                    AppLocalizations.of(context)!.healthStressAnalyticsMenu,
-                    AppLocalizations.of(context)!.healthStressAnalyticsMenuSub,
-                    '/health/stress-analytics'),
-                _sheetRow(
-                    ctx,
-                    Icons.quiz_outlined,
-                    AppLocalizations.of(context)!.healthPss10Menu,
-                    AppLocalizations.of(context)!.healthPss10MenuSub,
-                    '/health/pss10'),
-                _sheetRow(
-                    ctx,
-                    Icons.watch_outlined,
-                    AppLocalizations.of(context)!.healthIntegrationsMenu,
-                    AppLocalizations.of(context)!.healthIntegrationsMenuSub,
-                    '/health/connect',
-                    isLast: true),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sheetRow(BuildContext context, IconData icon, String title,
-      String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.push(route);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _hero(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    showHubSheet(
+      context,
+      title: AppLocalizations.of(context)!.healthHubSheetTitle,
+      subtitle: AppLocalizations.of(context)!.healthHubSheetSubtitle,
       children: [
-        SizedBox(
-          width: 124,
-          height: 124,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: const Size(124, 124),
-                painter: _RingPainter(
-                  progress: 0.78,
-                  trackColor: LifeTokens.bgInset,
-                  fillColor: LifeTokens.accent,
-                  strokeWidth: 6,
-                ),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('78',
-                      style: LifeType.numLarge(context)
-                          .copyWith(fontSize: 32)),
-                  const SizedBox(height: 4),
-                  Text(AppLocalizations.of(context)!.healthReadinessLabel,
-                      style: LifeType.sectionLabel(context)),
-                ],
-              ),
-            ],
-          ),
+        // 1. HIZLI LOG
+        Text(
+          AppLocalizations.of(context)!.healthQuickLog,
+          style: LifeType.sectionLabel(context),
         ),
-        const SizedBox(width: 24),
-        Expanded(
-          child: Column(
-            children: [
-              MetricRow(
-                label: AppLocalizations.of(context)!.healthPillSleep,
-                value: '7s 12d',
-                sub: 'verim 88%',
-                showTopBorder: false,
-              ),
-              MetricRow(
-                label: AppLocalizations.of(context)!.healthMetricMovement,
-                value: '7.240',
-                sub: '/ 10.000',
-              ),
-              MetricRow(
-                label: AppLocalizations.of(context)!.healthPillNutrition,
-                value: '1.220',
-                sub: '/ 2.100 kcal',
-              ),
-            ],
-          ),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.add_chart_outlined,
+          title: AppLocalizations.of(context)!.healthAddActivity,
+          subtitle: AppLocalizations.of(context)!.healthAddActivitySub,
+          route: '/quick-add',
+        ),
+        // v2 B1 (denetim 2026-07-29): LOG ekranlarına doğrudan giriş —
+        // eskiden tek ulaşım yolu şablon-uygulama otomatik yönlendirmesiydi;
+        // şablon kullanmayan kullanıcı bu ekranları hiç göremiyordu.
+        HubSheetRow(
+          icon: Icons.fitness_center,
+          title: AppLocalizations.of(context)!.healthHubWorkoutLogTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubWorkoutLogSub,
+          route: '/health/workout',
+        ),
+        HubSheetRow(
+          icon: Icons.restaurant_menu,
+          title: AppLocalizations.of(context)!.healthHubNutritionLogTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubNutritionLogSub,
+          route: '/health/nutrition',
+        ),
+
+        const SizedBox(height: LifeTokens.space5),
+
+        // 2. HAZIR ŞABLONLAR
+        Text(
+          AppLocalizations.of(context)!.healthReadyTemplates,
+          style: LifeType.sectionLabel(context),
+        ),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.fitness_center,
+          title: AppLocalizations.of(context)!.healthWorkoutPrograms,
+          subtitle: AppLocalizations.of(context)!.healthWorkoutProgramsSub,
+          route: '/templates/library/workout',
+        ),
+        HubSheetRow(
+          icon: Icons.restaurant_menu,
+          title: AppLocalizations.of(context)!.healthNutritionPlans,
+          subtitle: AppLocalizations.of(context)!.healthNutritionPlansSub,
+          route: '/templates/library/nutrition',
+        ),
+        // v2 L-021 triyajı (kurucu onayı) — BAĞLANDI. İki ekran yazılmıştı ama
+        // hiçbir UI kaynağı yoktu: `/today/health/meds` (ilaç takibi) ve
+        // `/today/health/program/stretch` (esneme programı).
+        HubSheetRow(
+          icon: Icons.medical_services_outlined,
+          title: AppLocalizations.of(context)!.healthHubMedsTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubMedsSub,
+          route: '/today/health/meds',
+        ),
+        HubSheetRow(
+          icon: Icons.self_improvement,
+          title: AppLocalizations.of(context)!.healthHubStretchTitle,
+          subtitle: AppLocalizations.of(context)!.healthHubStretchSub,
+          route: '/today/health/program/stretch',
+        ),
+        HubSheetRow(
+          icon: Icons.medication,
+          title: AppLocalizations.of(context)!.healthSupplementStacks,
+          subtitle: AppLocalizations.of(context)!.healthSupplementStacksSub,
+          route: '/templates/library/supplement',
+        ),
+
+        const SizedBox(height: LifeTokens.space5),
+
+        // 3. YÖNETİM
+        Text(
+          AppLocalizations.of(context)!.healthManagement,
+          style: LifeType.sectionLabel(context),
+        ),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.directions_run,
+          title: AppLocalizations.of(context)!.healthTrainingManagementMenu,
+          subtitle: AppLocalizations.of(
+            context,
+          )!.healthTrainingManagementMenuSub,
+          route: '/health/training/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.local_dining,
+          title: AppLocalizations.of(context)!.healthNutritionManagementMenu,
+          subtitle: AppLocalizations.of(
+            context,
+          )!.healthNutritionManagementMenuSub,
+          route: '/health/nutrition/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.healing,
+          title: AppLocalizations.of(context)!.healthMedsSupplementMenu,
+          subtitle: AppLocalizations.of(context)!.healthMedsSupplementMenuSub,
+          route: '/health/meds/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.repeat,
+          title: AppLocalizations.of(context)!.healthRoutinesMenu,
+          subtitle: AppLocalizations.of(context)!.healthRoutinesMenuSub,
+          route: '/health/routines/manage',
+        ),
+        HubSheetRow(
+          icon: Icons.timeline_outlined,
+          title: AppLocalizations.of(context)!.healthTimelineMenu,
+          subtitle: AppLocalizations.of(context)!.healthTimelineMenuSub,
+          route: '/health/timeline',
+        ),
+        HubSheetRow(
+          icon: Icons.biotech_outlined,
+          title: AppLocalizations.of(context)!.healthBiologyMenu,
+          subtitle: AppLocalizations.of(context)!.healthBiologyMenuSub,
+          route: '/health/biology',
+        ),
+        HubSheetRow(
+          icon: Icons.straighten,
+          title: AppLocalizations.of(context)!.healthBodyMenu,
+          subtitle: AppLocalizations.of(context)!.healthBodyMenuSub,
+          route: '/health/body-measurements',
+        ),
+        HubSheetRow(
+          icon: Icons.health_and_safety_outlined,
+          title: AppLocalizations.of(context)!.healthChronicRowTitle,
+          subtitle: AppLocalizations.of(context)!.healthChronicRowSub,
+          route: '/health/chronic',
+        ),
+        HubSheetRow(
+          icon: Icons.science_outlined,
+          title: AppLocalizations.of(context)!.healthBloodworkMenu,
+          subtitle: AppLocalizations.of(context)!.healthBloodworkMenuSub,
+          route: '/health/bloodwork',
+        ),
+        HubSheetRow(
+          icon: Icons.monitor_heart_outlined,
+          title: AppLocalizations.of(context)!.healthWellnessScoreMenu,
+          subtitle: AppLocalizations.of(context)!.healthWellnessScoreMenuSub,
+          route: '/health/score-detail',
+        ),
+        HubSheetRow(
+          icon: Icons.spa_outlined,
+          title: AppLocalizations.of(context)!.healthRecoveryMenu,
+          subtitle: AppLocalizations.of(context)!.healthRecoveryMenuSub,
+          route: '/health/recovery',
+        ),
+        HubSheetRow(
+          icon: Icons.psychology,
+          title: AppLocalizations.of(context)!.healthStressAnalyticsMenu,
+          subtitle: AppLocalizations.of(context)!.healthStressAnalyticsMenuSub,
+          route: '/health/stress-analytics',
+        ),
+        HubSheetRow(
+          icon: Icons.insights_outlined,
+          title: AppLocalizations.of(context)!.healthAnalyticsScreenTitle,
+          subtitle: AppLocalizations.of(context)!.healthAnalyticsMenuSub,
+          route: '/health/analytics',
+          isLast: true,
         ),
       ],
     );
   }
-}
-
-class _RingPainter extends CustomPainter {
-  final double progress;
-  final Color trackColor;
-  final Color fillColor;
-  final double strokeWidth;
-
-  _RingPainter({
-    required this.progress,
-    required this.trackColor,
-    required this.fillColor,
-    required this.strokeWidth,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.shortestSide - strokeWidth) / 2;
-    final trackPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..color = trackColor;
-    canvas.drawCircle(center, radius, trackPaint);
-
-    final fillPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..color = fillColor;
-    const startAngle = -1.5707963267948966; // -π/2
-    final sweep = 6.283185307179586 * progress.clamp(0.0, 1.0);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      startAngle,
-      sweep.toDouble(),
-      false,
-      fillPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress ||
-      old.trackColor != trackColor ||
-      old.fillColor != fillColor ||
-      old.strokeWidth != strokeWidth;
 }

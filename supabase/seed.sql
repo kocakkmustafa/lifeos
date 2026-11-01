@@ -1,0 +1,7 @@
+-- Local reset seed deliberately does not alter database ACLs.
+-- API privileges belong in explicit per-object migrations. Restoring broad
+-- grants here hides fresh-schema permission errors and can undo view/ledger
+-- restrictions. This file has no fixture data and performs no SQL mutation.
+-- Run fresh_schema_grant_contract.sql on a local disposable replay with
+-- automatic Data API grants disabled; do not grant dormant surfaces merely
+-- to make the legacy rls_contract.sql policy-only fixtures pass.

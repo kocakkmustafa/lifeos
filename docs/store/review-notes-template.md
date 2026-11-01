@@ -1,73 +1,110 @@
-# App Review Notes Template (ASC) — kopyala/yapıştır
+# App Review Notes — source-based draft, not submission proof
+
+Verify these paths on the exact signed candidate before copying the English
+notes into App Store Connect. This file does not assert that a build is uploaded,
+products are attached, review is approved or the app is publicly available.
+Add a tested device/OS or console state only from its actual release receipt.
 
 ```
 OVERVIEW
-LifeOS is an offline-first personal wellness & lifestyle tracker (health,
-finance, education, life, vehicle) with an optional ON-DEVICE AI assistant.
+LifeOS is an offline-first personal tracking app in 14 languages (English,
+Turkish, Spanish (Latin America), Portuguese (Brazil), German, French,
+Japanese, Arabic, Italian, Korean, Indonesian, Polish, Hindi, Simplified
+Chinese); it follows the device language. Bottom tabs: Today, Areas, Insights,
+Me. Areas contains Health, Finance, Assets, Education and Life.
 
-NO LOGIN REQUIRED
-The entire app works without creating an account. Optional email sign-up
-only enables cloud sync/backup. In-app account deletion: Settings →
-Account → Delete account. Web deletion: https://lifeos-legal.vercel.app/delete-account
+MANUAL REVIEW PATH
+Complete onboarding and the consent choices, then open Today. In Areas, open a
+tracker and add, edit or delete an entry. Manual tracking needs no account,
+online AI or cloud sync. Finance records stay on the device and are never synced.
 
-IN-APP PURCHASES (auto-renewable subscriptions)
-Two subscriptions: LifeOS Plus and LifeOS Pro (monthly).
-Where to find them: Settings → Account → Plans  → paywall screen.
-The paywall shows store-fetched prices, a Restore Purchases button, and
-functional Terms of Use + Privacy Policy links.
-If products fail to load in the sandbox, the paywall shows a Retry state
-(no cached/fake prices are displayed by design).
+ACCOUNT DELETION
+Me -> ACCOUNT ACTIONS -> "Permanently delete my account". The app first asks
+the server to delete the online account and synced records; only after that
+succeeds does it clear this account's data on the device and sign out. If
+online deletion cannot be confirmed, nothing local is removed and a separate
+warning offers a retry. On a shared device, other accounts' and guest data are
+kept. Web request: https://yulalab.com/delete-account/lifeos
 
-AI FEATURES (optional, on-device only)
-All AI runs on device (Gemma via MediaPipe). NO user data is sent to any
-third-party AI service — the cloud path is compile-time disabled.
-AI features require an OPTIONAL ~2.4 GB model download: Settings → Brain
-Settings → "Download Brain AI". A confirmation dialog disclosing the size
-and recommending Wi-Fi is shown first (Guideline 4.2.3(ii)).
-Every other feature of the app is fully functional WITHOUT this download —
-you do not need to download the model to review the app.
+ACCOUNT, STORAGE AND PRIVACY
+An email account is optional (Me -> Sign in / Sign up); it is used for
+purchases, account deletion and, if enabled, online AI. Cloud sync is not
+offered in this build. Crash reporting is off until enabled in Me -> Privacy;
+user/email fields are removed before sending. Me -> About your data explains
+these choices. No blanket anonymity or no-sharing claim is made.
 
-HEALTH — HealthKit is a primary feature (addresses 2.5.1)
-HealthKit sync is now front-and-center, reachable in two taps from launch:
-  1. Finish the short onboarding → you land on the Today tab.
-  2. Today shows a "Connect your health data" card (Apple Health) near
-     the top — tap "Connect" → grant Health access → steps/sleep/heart
-     rate/workouts are pulled and shown.
-  3. The same card is pinned to the TOP of the Health tab (bottom nav →
-     Health), where synced steps and the live data appear after granting.
-The app READS steps/heart rate/sleep/workouts from HealthKit to build the
-user's daily health summaries and to auto-complete health routines — this
-is core functionality, not an isolated reference. It is a wellness
-tracker, NOT a medical device (no diagnosis/treatment claims; disclaimers
-in-app). Health data stays encrypted on device, never used for ads or
-shared with third parties (5.1.3 compliant).
+SUBSCRIPTIONS
+Me -> Plans / Upgrade opens the paywall.
+New sales use one Premium subscription with monthly/yearly store products.
+Product IDs: lifeos.premium.monthly and lifeos.premium.yearly.
+Legacy Plus/Pro products are restore/migration-only and are not offered for new sale.
+Prices come from the store. Restore and policy links are in the paywall.
 
-ONBOARDING (addresses 2.1(a) — "could not complete onboarding")
-The onboarding flow was rebuilt for this version: a single linear 7-screen
-flow (no per-domain sub-flows, where the previous "option error" occurred).
-Tested on iPhone 17 Pro Max / iOS 26. Tap the privacy-consent row on the
-first screen to enable "Get started", then proceed through the cards.
+ONLINE AI
+[VARIANT A - AI OFF] Online AI is not active for this review: its entry
+points (journal analysis, Z-Report, Ask the brain) and the AI rows of the
+paywall are hidden. Manual entry is unaffected.
+[VARIANT B - AI ON] AI text features (journal analysis, Z-Report, Ask the
+brain) appear for signed-in users and use the company's Claude API
+(Anthropic, Claude Haiku) through the LifeOS server. After an account is created there is a 1-day trial with up to
+20 AI requests; after that, AI is for Premium subscribers only, up to 20
+requests per day. A Sandbox Premium purchase (App Review/TestFlight) counts as
+a subscription. Every request first shows the exact text, the provider
+(Anthropic, PBC, USA), model, purpose, US transfer and privacy policy link
+("Share this text with AI?"), and nothing is sent without the explicit
+"I consent, send" action.
+Saved history, audio and photos are never attached automatically, and every AI
+result is reviewed before anything is saved. Manual entry is unlimited.
 
-PRIVACY
-Local database is SQLCipher-encrypted (hence encryption = standard
-algorithms in export compliance). Crash reporting: Sentry with
-sendDefaultPii=false and a PII-stripping beforeSend hook.
-
-TEST TIPS
-- Medical disclaimer + short onboarding appear on first run; both can be
-  completed in under a minute.
-- Quick add (water/weight/sleep): Today screen → quick-add chips.
-- Routines: Today → Today's routines; reminders use local notifications.
+HEALTH
+Areas -> Health has the health-data card. Apple Health / Health Connect reads
+need permission and depend on the granted types. LifeOS is a wellness tracker,
+not a diagnosis or treatment service.
 ```
 
-## Reviewer reply şablonu (IAP "Ready to Submit" görünmüyor derse)
+## Submission preparation notes — do not paste as completed results
 
-```
-The subscriptions (LifeOS Plus, LifeOS Pro) are attached to this version
-via the "In-App Purchases and Subscriptions" section of the version page
-and are in "Ready to Submit"/"Waiting for Review" state. The paywall is
-reachable at Settings → Account → Plans without any login. Screenshots of
-the paywall (simulator, [DEVICE/OS]) are attached. Prices on the paywall
-are fetched live from StoreKit; in sandbox the products can take a few
-seconds to load — a Retry state is shown until StoreKit returns metadata.
-```
+- Verify the reviewer paths and labels in English on the exact final binary.
+  Do not describe a separate Health bottom tab or promise a fixed number of
+  onboarding screens, taps or seconds.
+- Resolve and verify support, privacy, terms and deletion destinations against
+  current in-app links and store metadata. Do not substitute an old URL here.
+- Confirm Premium product identities, version associations and current states
+  in the console. If a reviewer asks about IAP state, report only that readback;
+  do not paste an unverified "attached", "Ready to Submit" or "Waiting for Review".
+- Check final privacy labels and the permission/privacy manifests against runtime
+  behavior. Optional encrypted-sync code is not evidence of default activation.
+  Do not certify blanket SQLCipher coverage, zero sharing or compliance here.
+- Unsigned smoke compilation, provider/privacy/R2 evidence, immutable-artifact
+  signing, upload, processing, submission and publication are separate gates.
+  Keep each receipt tied to the corresponding source and artifact identities.
+
+## Candidate handoff
+
+- Copy only the fenced English block after checking it against the final signed
+  candidate. Its UTF-8 size must remain <=4000 bytes, the App Review Notes limit
+  ([Apple reference](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)).
+- Keep review account/contact values in the secure ASC fields, never in this file.
+- The source privacy map is [source-privacy-parity.md](source-privacy-parity.md).
+  The next package action packet is [release-candidate-plan.md](release-candidate-plan.md).
+- The 17 October ASC readback still had the old on-device-model notes on build25;
+  editing this file did not update that console draft or upload a new binary.
+- 22 October rewrite (source `90a923a7`): 14 languages, account-only deletion,
+  and the online AI rule (1-day / 20-request trial after account creation, then
+  Premium only, 20 per day). Paste **exactly one** ONLINE AI variant: A while the
+  gateway policy is off, B only after lifeos-14 activation has been accepted.
+  Remove the bracketed variant labels before pasting.
+- **AI visibility (owner rule 2026-10-23, implemented):** the app asks the
+  gateway for metadata only (signed-in GET, no user text). AI entry points,
+  the paywall AI rows and the onboarding AI promise appear only when the server
+  reports a configured provider. Until the Anthropic key is stored as the Edge
+  secret and the policy is enabled, use VARIANT A. Afterwards AI appears without
+  a new build; then use VARIANT B. Signed-out users never see AI.
+- **Crash-reporting precondition:** the in-app switch gates Dart-side Sentry
+  events, but native crash handling is not disabled. If the release build sets
+  `SENTRY_DSN`, verify on the signed build that no native crash or hang report
+  is sent while the switch is off. Fix it, or adjust the privacy copy, before
+  pasting "Crash reporting is off until enabled".
+- **Sync:** at `90a923a7` no UI calls `SyncService.setEnabled`, so sync cannot be
+  turned on. If a sync toggle ships before submission, restore the opt-in sync
+  sentence and the Device ID and user-content rows of the data map.

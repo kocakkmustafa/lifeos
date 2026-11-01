@@ -4,10 +4,12 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/tracker_erasure_service.dart';
 
 final archiveCenterQueryProvider =
     NotifierProvider<ArchiveCenterQueryNotifier, String>(
-        ArchiveCenterQueryNotifier.new);
+      ArchiveCenterQueryNotifier.new,
+    );
 
 class ArchiveCenterQueryNotifier extends Notifier<String> {
   @override
@@ -42,10 +44,7 @@ class ArchiveCenterState {
     required this.selectedIds,
   });
 
-  ArchiveCenterState copyWith({
-    bool? selecting,
-    Set<String>? selectedIds,
-  }) {
+  ArchiveCenterState copyWith({bool? selecting, Set<String>? selectedIds}) {
     return ArchiveCenterState(
       selecting: selecting ?? this.selecting,
       selectedIds: selectedIds ?? this.selectedIds,
@@ -55,7 +54,8 @@ class ArchiveCenterState {
 
 final archiveCenterControllerProvider =
     NotifierProvider<ArchiveCenterController, ArchiveCenterState>(
-        ArchiveCenterController.new);
+      ArchiveCenterController.new,
+    );
 
 class ArchiveCenterController extends Notifier<ArchiveCenterState> {
   @override
@@ -87,13 +87,7 @@ class ArchiveCenterController extends Notifier<ArchiveCenterState> {
 
   Future<void> unarchiveOne(Tracker tracker) async {
     if (!tracker.isArchived) return;
-    await TrackerWriter.updateTracker(
-      id: tracker.id,
-      title: tracker.title,
-      isArchived: false,
-      pinnedRank: null,
-      setPinnedRank: true,
-    );
+    await TrackerWriter.unarchiveTrackers([tracker.id]);
     await HiveService.appendLog({
       'level': 'info',
       'tag': 'archive',
@@ -105,16 +99,7 @@ class ArchiveCenterController extends Notifier<ArchiveCenterState> {
   }
 
   Future<void> unarchiveMany(List<Tracker> trackers) async {
-    for (final tracker in trackers) {
-      if (!tracker.isArchived) continue;
-      await TrackerWriter.updateTracker(
-        id: tracker.id,
-        title: tracker.title,
-        isArchived: false,
-        pinnedRank: null,
-        setPinnedRank: true,
-      );
-    }
+    await TrackerWriter.unarchiveTrackers(trackers.map((t) => t.id));
     await HiveService.appendLog({
       'level': 'info',
       'tag': 'archive',
@@ -126,60 +111,17 @@ class ArchiveCenterController extends Notifier<ArchiveCenterState> {
     clearSelection();
   }
 
-  Future<void> deleteOne(Tracker tracker) async {
-    if (!tracker.isArchived) return;
+  Future<TrackerErasureResult> deleteOne(Tracker tracker) =>
+      deleteMany([tracker]);
 
-    // Delete all entries for this tracker
-    final entries = HiveService.readTrackerEntries()
-        .map(TrackerEntry.fromMap)
-        .where((e) => e.trackerId == tracker.id)
-        .toList();
-
-    for (final entry in entries) {
-      await HiveService.deleteTrackerEntry(entry.id);
+  Future<TrackerErasureResult> deleteMany(List<Tracker> trackers) async {
+    final result = await TrackerErasureService.deleteArchived(
+      trackers.map((t) => t.id),
+    );
+    if (ref.mounted) {
+      ref.read(appRefreshProvider.notifier).bump();
+      clearSelection();
     }
-
-    // Delete the tracker itself
-    await HiveService.deleteTracker(tracker.id);
-
-    await HiveService.appendLog({
-      'level': 'info',
-      'tag': 'archive',
-      'message': 'category_deleted_permanently',
-      'timestamp': DateTime.now().toIso8601String(),
-      'data': {'id': tracker.id, 'title': tracker.title},
-    });
-
-    ref.read(appRefreshProvider.notifier).bump();
-  }
-
-  Future<void> deleteMany(List<Tracker> trackers) async {
-    for (final tracker in trackers) {
-      if (!tracker.isArchived) continue;
-
-      // Delete all entries for this tracker
-      final entries = HiveService.readTrackerEntries()
-          .map(TrackerEntry.fromMap)
-          .where((e) => e.trackerId == tracker.id)
-          .toList();
-
-      for (final entry in entries) {
-        await HiveService.deleteTrackerEntry(entry.id);
-      }
-
-      // Delete the tracker itself
-      await HiveService.deleteTracker(tracker.id);
-    }
-
-    await HiveService.appendLog({
-      'level': 'info',
-      'tag': 'archive',
-      'message': 'categories_deleted_permanently',
-      'timestamp': DateTime.now().toIso8601String(),
-      'data': {'count': trackers.length},
-    });
-
-    ref.read(appRefreshProvider.notifier).bump();
-    clearSelection();
+    return result;
   }
 }

@@ -17,6 +17,10 @@ class RoutineHeatmap extends StatelessWidget {
   /// Set of completed dates in `YYYY-MM-DD` string form.
   final Set<String> completedDates;
 
+  /// v2 L2.2 — bilinçli atlanan günler: nötr renkte gösterilir ("sarı kare"
+  /// deseni; kaçırılmış gibi soluk DEĞİL, tamamlanmış gibi dolu DEĞİL).
+  final Set<String> skippedDates;
+
   /// Optional override for "today" — useful for tests / golden snapshots.
   final DateTime? now;
 
@@ -27,6 +31,7 @@ class RoutineHeatmap extends StatelessWidget {
   const RoutineHeatmap({
     super.key,
     required this.completedDates,
+    this.skippedDates = const {},
     this.now,
     this.weeks = 12,
   });
@@ -35,23 +40,23 @@ class RoutineHeatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = now ?? DateTime.now();
     // Align "this Sunday" so the right-most column ends on the current week.
-    final endSunday =
-        today.add(Duration(days: 7 - today.weekday)); // Sunday after today
+    final endSunday = today.add(
+      Duration(days: 7 - today.weekday),
+    ); // Sunday after today
 
     // Build the grid: 7 rows × N columns (weeks).
-    return LayoutBuilder(builder: (ctx, constraints) {
-      // Cell size from available width — leave room for monthly labels and a
-      // 2-pixel gutter between each.
-      final w = constraints.maxWidth;
-      final cell = ((w - 24) / weeks).clamp(8.0, 18.0);
-      return SizedBox(
-        height: cell * 7 + 28, // 28 for the month label strip on top
-        child: Column(
+    return LayoutBuilder(
+      builder: (ctx, constraints) {
+        // Cell size from available width — leave room for monthly labels and a
+        // 2-pixel gutter between each.
+        final w = constraints.maxWidth;
+        final cell = ((w - 24) / weeks).clamp(8.0, 18.0);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Month labels row
-            SizedBox(
-              height: 16,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 16),
               child: _MonthLabelRow(
                 weeks: weeks,
                 endSunday: endSunday,
@@ -75,11 +80,17 @@ class RoutineHeatmap extends StatelessWidget {
                       final key =
                           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
                       final done = completedDates.contains(key);
+                      final skipped = !done && skippedDates.contains(key);
                       final isFuture = date.isAfter(today);
                       return Padding(
                         padding: EdgeInsets.only(bottom: dayIdx == 6 ? 0 : 2),
                         child: Tooltip(
-                          message: '$key${done ? " · ✓" : ""}',
+                          message:
+                              '$key${done
+                                  ? " · ✓"
+                                  : skipped
+                                  ? " · —"
+                                  : ""}',
                           waitDuration: const Duration(milliseconds: 400),
                           child: Container(
                             width: cell,
@@ -88,15 +99,20 @@ class RoutineHeatmap extends StatelessWidget {
                               color: isFuture
                                   ? Colors.transparent
                                   : done
-                                      ? LifeTokens.accent
-                                          .withValues(alpha: 0.9)
-                                      : LifeTokens.accentSoft
-                                          .withValues(alpha: 0.35),
+                                  ? LifePalette.of(
+                                      context,
+                                    ).accent.withValues(alpha: 0.9)
+                                  : skipped
+                                  ? LifePalette.of(context).line
+                                  : LifePalette.of(
+                                      context,
+                                    ).accentSoft.withValues(alpha: 0.35),
                               borderRadius: BorderRadius.circular(3),
                               border: isFuture
                                   ? Border.all(
-                                      color: LifeTokens.accentSoft
-                                          .withValues(alpha: 0.25),
+                                      color: LifePalette.of(
+                                        context,
+                                      ).accentSoft.withValues(alpha: 0.25),
                                       width: 0.5,
                                     )
                                   : null,
@@ -110,9 +126,9 @@ class RoutineHeatmap extends StatelessWidget {
               }),
             ),
           ],
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
@@ -147,27 +163,30 @@ class _MonthLabelRow extends StatelessWidget {
     int? lastShown;
     final labels = <Widget>[];
     for (int i = 0; i < weeks; i++) {
-      final weekEnd =
-          endSunday.subtract(Duration(days: 7 * (weeks - 1 - i)));
+      final weekEnd = endSunday.subtract(Duration(days: 7 * (weeks - 1 - i)));
       final monthOfWeek = weekEnd.month;
       String? text;
       if (monthOfWeek != lastShown) {
         text = months[monthOfWeek];
         lastShown = monthOfWeek;
       }
-      labels.add(SizedBox(
-        width: cellSize + (i == weeks - 1 ? 0 : 2),
-        child: text != null
-            ? Text(
-                text,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: LifeTokens.inkSecondary.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w500,
-                ),
-              )
-            : const SizedBox.shrink(),
-      ));
+      labels.add(
+        SizedBox(
+          width: cellSize + (i == weeks - 1 ? 0 : 2),
+          child: text != null
+              ? Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: LifePalette.of(
+                      context,
+                    ).inkSecondary.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w500,
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      );
     }
     return Row(children: labels);
   }

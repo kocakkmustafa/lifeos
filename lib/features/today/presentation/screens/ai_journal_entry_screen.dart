@@ -1,3 +1,7 @@
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -5,7 +9,13 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Quick AI journal entry screen.
 ///
@@ -22,6 +32,7 @@ class AiJournalEntryScreen extends ConsumerStatefulWidget {
 class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   final _controller = TextEditingController();
   bool _isProcessing = false;
+  bool _submitting = false;
   String? _statusMessage;
 
   @override
@@ -31,12 +42,27 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   }
 
   Future<void> _submit() async {
-    final text = _controller.text.trim();
+    if (_isProcessing || _submitting) return;
+    final l10n = AppLocalizations.of(context)!;
+    final originalText = _controller.text;
+    final text = originalText.trim();
     if (text.isEmpty) return;
 
+    // Owner rule 2026-10-23: AI is offered only while the provider is live
+    // (entry points are hidden otherwise). When it is, the SERVER decides
+    // (1-day/20-entry trial, then paid subscribers only) and an
+    // entitlement_required answer opens the paywall below.
+    final aiAvailable = await ref.read(aiAvailableProvider.future);
+    if (!mounted) return;
+    if (!aiAvailable) {
+      setState(() => _statusMessage = aiGatewayMessage(l10n, 'unavailable'));
+      return;
+    }
+
+    _submitting = true;
     setState(() {
       _isProcessing = true;
-      _statusMessage = 'Analyzing…';
+      _statusMessage = l10n.aiJournalStatusAnalyzing;
     });
 
     try {
@@ -49,67 +75,156 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
       // 1. Parse via AI
       final parseService = ref.read(aiParseServiceProvider);
-      final result = await parseService.parse(input);
+      final sharing = parseService.requiresSharing
+          ? await requestAiTextSharing(
+              context,
+              ref,
+              AiTextTask.journalExtract,
+              input.gatewayText,
+              beforeDialog: () {
+                if (mounted) setState(() => _isProcessing = false);
+              },
+            )
+          : null;
+      if (!mounted) return;
+      if (parseService.requiresSharing && sharing == null) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+      setState(() => _isProcessing = true);
+      final result = sharing != null
+          ? await parseService.parseApproved(input, sharing)
+          : await parseService.parse(input);
 
       if (!mounted) return;
 
-      // 2. Confirm if needed
+      setState(() => _isProcessing = false);
+      // 2. Always review before writing
       bool approved = true;
-      if (result.needsConfirmation) {
-        approved = await AiConfirmationSheet.show(context, result);
+      {
+        // Remote confidence never authorizes a database write. Always review.
+        String symbol = '';
+        try {
+          symbol = await ref.read(currencySymbolProvider.future);
+        } catch (_) {}
+        if (!mounted) return;
+        approved = await AiConfirmationSheet.show(
+          context,
+          result,
+          currencySymbol: symbol,
+        );
       }
 
-      if (!approved || !mounted) {
+      if (!mounted) return;
+      if (!approved) {
         setState(() {
           _isProcessing = false;
-          _statusMessage = 'Cancelled.';
+          _statusMessage = l10n.aiJournalStatusCancelled;
         });
         return;
       }
 
       // 3. Apply
-      setState(() => _statusMessage = 'Applying…');
+      setState(() {
+        _isProcessing = true;
+        _statusMessage = l10n.aiJournalStatusApplying;
+      });
+      final container = ProviderScope.containerOf(context, listen: false);
       final applyService = ref.read(aiEntryApplyServiceProvider);
-      final count = await applyService.apply(result);
+      // The user already approved these actions. Leaving the screen must not
+      // drop that write; owner safety is the grant (account/session/epoch),
+      // BackupLifecycle (wipe/restore) and the finance owner inside apply().
+      void checkWrite() {
+        if (sharing != null) parseService.checkApproved(input, sharing);
+      }
 
+      final count = await applyService.apply(result, checkCurrent: checkWrite);
+
+      if (count > 0) {
+        // v2 kapı-3: AiEntryApplyService çalışma logu da yazabildiği için
+        // eğitim analitiği (30 günlük istatistik) tazelenir (denetim 2026-07-29).
+        container.invalidate(educationRangeStatsProvider);
+        container.invalidate(todayStudyLogsProvider);
+        container.invalidate(studyHeatmapProvider);
+        container.invalidate(coursesListProvider);
+        container.invalidate(weeklyReviewStatsProvider);
+      }
       if (!mounted) return;
+
+      // v2 P1-3 (adversarial tur 2026-07-29): `count == 0` de YEŞİL ✅ ile
+      // "başarı" sayılıyor, kullanıcının metni SİLİNİYOR ve ekran 2 sn sonra
+      // kapanıyordu. `apply()` her aksiyon hatasını yutuyor (`catch (_)`) —
+      // yani onaylanmış aksiyonların HİÇBİRİ yazılamadığında bile kullanıcı
+      // yeşil tik görüp yazdığını kaybediyordu. Sıfır uygulama artık
+      // BAŞARISIZLIK: metin kutuda kalır, ekran kapanmaz.
+      if (count == 0) {
+        setState(() {
+          _isProcessing = false;
+          _statusMessage = '⚠️ ${l10n.aiJournalNothingApplied}';
+        });
+        return;
+      }
 
       setState(() {
         _isProcessing = false;
-        _statusMessage = '✅ Applied $count action${count != 1 ? 's' : ''}';
+        _statusMessage = '✅ ${l10n.aiJournalStatusApplied(count)}';
       });
 
-      _controller.clear();
+      if (_controller.text == originalText) _controller.clear();
 
       // Auto-dismiss after success
       Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) Navigator.of(context).pop();
+        if (mounted && _controller.text.isEmpty) Navigator.of(context).pop();
       });
+    } on AiGatewayException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _statusMessage = e.code == 'entitlement_required'
+            ? null
+            : aiGatewayMessage(l10n, e.code);
+      });
+      if (e.code == 'entitlement_required') {
+        await showPaywall(context, contextLabel: l10n.paywallLabelAiJournal);
+      }
     } on AiParseException catch (e) {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = '⚠️ ${e.message}';
+        // v2 L12.2 — bulut AI derleme zamanında kapalı (store build'lerinin
+        // NORMAL hâli). Bunu ham hata gibi göstermek hem yanıltıcı hem de
+        // "ödedim çalışmıyor" algısı yaratır; ne olduğunu düz anlatırız.
+        _statusMessage = e.isCloudDisabled
+            ? '⚠️ ${l10n.aiJournalCloudDisabled}'
+            : '⚠️ ${e.message}';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = '❌ Error: $e';
+        _statusMessage = '❌ ${l10n.aiJournalStatusError('$e')}';
       });
+    } finally {
+      _submitting = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        title: const Text('Quick Entry',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(
+          l10n.aiJournalTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: LifePalette.of(context).inkPrimary),
       ),
       body: SafeArea(
         child: Padding(
@@ -119,9 +234,9 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
             children: [
               // Instruction
               Text(
-                'Tell me what you did today and I\'ll log it for you.',
+                l10n.aiJournalInstruction,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: LifePalette.of(context).inkSecondary,
                   fontSize: 14,
                 ),
               ),
@@ -131,22 +246,24 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: LifePalette.of(context).bgInset,
                     borderRadius: BorderRadius.circular(16),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: LifePalette.of(context).line),
                   ),
                   child: TextField(
                     controller: _controller,
                     maxLines: null,
                     expands: true,
                     textAlignVertical: TextAlignVertical.top,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkPrimary,
+                      fontSize: 16,
+                    ),
                     decoration: InputDecoration(
-                      hintText:
-                          'e.g. "Worked out for 45min, ate chicken salad ~500cal, drank 2L water, studied math for 30min"',
-                      hintStyle:
-                          TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+                      hintText: l10n.aiJournalHint,
+                      hintStyle: TextStyle(
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(16),
                     ),
@@ -164,11 +281,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                     _statusMessage!,
                     style: TextStyle(
                       color: _statusMessage!.startsWith('✅')
-                          ? const Color(0xFF34A853)
+                          ? LifePalette.of(context).success
                           : _statusMessage!.startsWith('⚠️') ||
-                                  _statusMessage!.startsWith('❌')
-                              ? const Color(0xFFA84A3A)
-                              : const Color(0xFF8A887F),
+                                _statusMessage!.startsWith('❌')
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).inkTertiary,
                       fontSize: 13,
                     ),
                     textAlign: TextAlign.center,
@@ -179,24 +296,32 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               ElevatedButton(
                 onPressed: _isProcessing ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF457AED),
-                  foregroundColor: Colors.white,
+                  backgroundColor: LifePalette.of(context).accent,
+                  foregroundColor: LifePalette.of(context).onAccent,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  disabledBackgroundColor:
-                      const Color(0xFF457AED).withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  disabledBackgroundColor: LifePalette.of(
+                    context,
+                  ).accent.withValues(alpha: 0.3),
                 ),
                 child: _isProcessing
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Color(0xFF8A887F)),
+                          strokeWidth: 2,
+                          color: LifePalette.of(context).inkTertiary,
+                        ),
                       )
-                    : const Text('Analyze & Log',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600)),
+                    : Text(
+                        l10n.aiJournalSubmitButton,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
             ],
           ),

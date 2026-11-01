@@ -1,3 +1,110 @@
+# Final-binary data map draft · 22 October 2026 (source `90a923a7`)
+
+Draft answers for App Store privacy labels and Play Data Safety (lifeos-add-02),
+derived from source, not from a console readback. Re-check against the signed
+candidate's actual build defines (`SUPABASE_URL`/`SUPABASE_ANON_KEY`,
+`SENTRY_DSN`, `ENABLE_AI_GATEWAY`) and its merged manifests before entering
+anything. The owner decides the final answers; nothing here was submitted.
+
+## Flows present in the binary
+
+| # | Data | Trigger | Destination | Linked | Tracking |
+|---|---|---|---|---|---|
+| 1 | Email address (+ password to Supabase Auth) | user signs up / in | Supabase Auth | yes | no |
+| 2 | Purchase history: product, status, expiry, transaction IDs, store payload incl. price/currency/storefront | each purchase/renewal (store webhooks; app sets `applicationUserName` = user id) | Supabase `subscriptions` via `apple-asn-v2` / `google-rtdn` | yes when signed in | no |
+| 3 | IDs of erased trackers/entries | signed-in user permanently erases archived trackers | `erase_tracker_records` RPC, `tracker_erasure_markers` | yes | no |
+| 4 | Account deletion request + receipt (user id) | user deletes account | `delete-account` edge function | yes (receipt retention UNKNOWN) | no |
+| 5 | Exact user-approved text (journal / Z-Report / question, <=16 KB) | **only if online AI is enabled** and the user approves the exact text | `ai-gateway` → Anthropic Claude Haiku 5.5; server stores ids, text hash, task, usage/cost, timestamps — not raw text or reply | yes | no |
+| 6 | Crash/error events, 20% performance traces | **only if `SENTRY_DSN` is set and the user opts in** (default off); user/extras/headers stripped | Sentry | no | no |
+| 6b | Native crash/hang reports | **UNKNOWN**: native crash handling is not disabled; may bypass the opt-in | Sentry | possibly (installation id) | no |
+| 7 | Provider API keys the user saves (Hugging Face, CoinGecko) | user saves a key in Settings | validated directly with that provider; key stays in Keychain/Keystore | no | no |
+
+**Not in the binary's active flows at `90a923a7`:** cloud sync of trackers/entries
+and Device ID (code present, no UI can enable it), finance data (never synced),
+Apple Health / Health Connect data (read and stored locally only), location,
+contacts, analytics, ads, Firebase, push (notifications are local). Speech
+recognition uses the OS recognizer, so Apple/Google may process audio under
+their own terms (not LifeOS servers).
+
+## App Store privacy label (draft)
+
+| Data type | Collected | Linked | Tracking | Purpose |
+|---|---|---|---|---|
+| Contact Info → Email Address | Yes | Yes | No | App Functionality |
+| Identifiers → User ID | Yes | Yes | No | App Functionality |
+| Purchases → Purchase History | Yes | Yes | No | App Functionality |
+| User Content → Other User Content | Only if online AI ships enabled (approved text) | Yes | No | App Functionality |
+| Diagnostics → Crash Data, Performance Data | Only if the release sets `SENTRY_DSN` | No | No | App Functionality |
+| Health & Fitness | **No** (read locally, never transmitted) | — | — | — |
+| Identifiers → Device ID | **No** while sync is unreachable | — | — | — |
+| Financial Info → Other Financial Info | **No** (refutes the current ASC entry) | — | — | — |
+| Usage Data → Product Interaction | **No** (no analytics; refutes the current ASC entry) | — | — | — |
+
+`ios/Runner/PrivacyInfo.xcprivacy` currently declares Health, Fitness, Device ID
+and Other User Content as collected. Align it with the final answers (remove
+what the binary does not transmit, and add Crash/Performance Data if a DSN is set).
+
+## Play Data Safety (draft)
+
+- Data collected: Personal info → Email; App info and performance → Crash logs and
+  Diagnostics (only if DSN); Financial info → Purchase history; App activity →
+  Other user-generated content (only if online AI is enabled). None shared for
+  advertising; processing by Supabase, Sentry, Anthropic and Google Play is
+  "service provider" processing — **owner/legal confirms** the "shared" answer.
+- Encrypted in transit: Yes (HTTPS). Deletion: in app (Me → Account actions) and
+  `https://yulalab.com/delete-account/lifeos`.
+- Health Connect: read-only permissions for steps, heart rate, sleep, exercise,
+  weight, oxygen saturation, menstruation (`AndroidManifest.xml:41`); data stays
+  on device. The declaration form needs one rationale sentence per type.
+- Library permissions in the last merged manifest (USE_BIOMETRIC,
+  USE_CREDENTIALS, CREDENTIAL_MANAGER_SET_ORIGIN, FOREGROUND_SERVICE,
+  RECEIVE_BOOT_COMPLETED) must be re-checked on the final AAB.
+
+## Still UNKNOWN (owner/console)
+
+Deployed Supabase region; whether the release sets `SENTRY_DSN` or
+`ENABLE_AI_GATEWAY`; live AI policy state; retention of Supabase logs, store
+payloads, deletion receipts and Anthropic API data.
+
+---
+
+# Current source boundary · 17 October 2026
+
+This file's older form table below is historical research, not a current console
+answer or a completed privacy audit. Do not paste its Yes/No values into a new
+submission. Use the final identified binary, enabled backend configuration and
+actual store readback together.
+
+Current source facts: account/sync are optional; manual local entries do not need
+AI. Crash reporting requires explicit opt-in, rather than the old table's opt-out
+wording. Storage protection varies by platform/store; the older blanket encryption
+claim is not an acceptance result. The API-first candidate keeps AI disabled,
+provider registry empty and budget unset. If separately activated, only exact
+user-approved text is sent through the authenticated gateway to the named
+provider/model; saved records, audio and photos are not automatically attached.
+The gateway retains request/account/session identifiers, quota timestamps and
+usage/cost counters, without raw prompts or model replies in its quota ledger.
+The retired local inference route does not run at normal startup.
+
+Reconcile provider processing, diagnostics, optional sync, actual collected data,
+permission manifests and retention against the enabled release before selecting
+store categories. Existing BYOK data-source credentials and the server AI secret
+are separate paths. No new form answer, legal conclusion, API call or portal write
+was performed by this source review.
+
+Sources: [AI gateway](../AI_GATEWAY.md), [review notes](review-notes-template.md),
+[submission checklist](submission-checklist-2026-06.md), EN/TR `legalPrivacyS1P7`
+and `legalPrivacyS4P1` in `lib/l10n/app_{en,tr}.arb` (paths from the app root).
+
+The active About your data, crash-report toggle, settings subtitle and legal
+storage/service copy are reconciled in [source-privacy-parity.md](source-privacy-parity.md).
+Do not infer an EU region from the old table: live project metadata is still
+permission-denied. The final public policy and forms need the confirmed deployed
+region, provider configuration and identified package. Local record restore,
+backup restore, purchase restore and account/permanent deletion are separate paths.
+
+## Historical matrix · June 2026 — not current submission answers
+
 # Data Safety (Play) + Privacy Nutrition Label (Apple) Matrisi
 
 Gerçek veri akışına göre (2026-06, cloud AI KAPALI build). Privacy policy ↔ form ↔ gerçek trafik üçlüsü birebir örtüşmeli — en sık red nedeni tutarsızlık.
@@ -11,10 +118,16 @@ Gerçek veri akışına göre (2026-06, cloud AI KAPALI build). Privacy policy �
 | App activity → App interactions | HAYIR | — | — | — | Analytics SDK yok |
 | App info & performance → Crash logs | EVET (Sentry DSN build'e girerse) | Hayır | Evet (opt-out) | Analytics/diagnostics | sendDefaultPii=false, user=null |
 | App info & performance → Diagnostics | EVET (Sentry ile) | Hayır | Evet | Diagnostics | |
-| Device/other IDs | HAYIR | — | — | — | Reklam/tracking ID kullanılmıyor |
+| Device/other IDs | EVET (yalnız sync açıksa) | Hayır | Evet | App functionality | ⚠️ Rastgele **kurulum-başına UUID** (`uuid.v4`, secure storage — `DeviceIdService.getOrCreateDeviceId()`); Supabase `trackers`/`tracker_entries` satırlarına yazılır (`sync_service.dart`), çok-cihaz sync çakışma çözümü için. DONANIM/reklam/tracking ID DEĞİL. **Play Console formu bunu "Collected: Yes / App functionality / Not shared / Not for tracking" olarak GÜNCELLENMELİ** (eski "Hayır" beyanı gerçekle çelişiyordu). |
 | Financial info | HAYIR (cihaz-içi; sync'te tracker değerleri "Health info" değil "Other app activity" altında değerlendirilebilir — formda "Other user-generated content" işaretle) | Hayır | Evet | App functionality | Banka bağlantısı YOK |
+| Provider credentials (BYOK) | LifeOS tarafından TOPLANMAZ | Hayır | Evet | Kullanıcının seçtiği sağlayıcıya doğrudan kimlik doğrulama | Anahtar cihazın Keychain/Keystore alanında tutulur; LifeOS sunucusuna, sync'e, loglara veya telemetriye gönderilmez. İstek parametreleri seçilen sağlayıcı tarafından kendi politikasına göre işlenir. |
 
-**Data deletion bölümü:** "Yes, users can request data deletion" → URL: `https://lifeos-legal.vercel.app/delete-account` + in-app path var.
+**BYOK sınırı:** LifeOS sağlayıcı anahtarlarını derleme zamanında gömmez ve ortak
+reviewer anahtarı sunmaz. Kullanıcı bir sağlayıcıyı açıkça yapılandırmadığında
+ilgili özellik kapalı kalır; hesabın veya Option C kurtarma kitinin doğrulanması
+sağlayıcı anahtarını kurtarmaz ya da başka cihaza taşımaz.
+
+**Data deletion bölümü:** "Yes, users can request data deletion" → Play taslağında hesap ve kısmi veri silme URL'si `https://yulalab.com/delete-account/lifeos`; in-app path ayrıca var. Taslak kaydı, Google incelemesine gönderim veya canlı yayın anlamına gelmez.
 **Encryption in transit:** Yes (HTTPS/TLS). **All data encrypted at rest on device:** SQLCipher + Hive AES (formda sorulmaz ama policy'de yazsın).
 
 ## 2. Apple Privacy Nutrition Label
@@ -24,9 +137,10 @@ Gerçek veri akışına göre (2026-06, cloud AI KAPALI build). Privacy policy �
 | Contact Info → Email | Collected (hesap açılırsa) | Yes | No |
 | Health & Fitness | Collected (yalnız sync açıksa) | Yes | No |
 | Diagnostics → Crash Data | Collected (Sentry varsa) | **No** (user=null) | No |
-| Identifiers / Usage Data / Location | Not collected | — | — |
+| Identifiers → Device ID | Collected (yalnız sync açıksa: kurulum-başına UUID, App Functionality) | Yes | No |
+| Usage Data / Location | Not collected | — | — |
 
-ATT (App Tracking Transparency): GEREKMEZ — tracking yok, reklam SDK'sı yok.
+ATT (App Tracking Transparency): GEREKMEZ — device ID yalnız sync/uygulama-işlevi için; çapraz-uygulama tracking YOK, reklam SDK'sı YOK.
 
 ## 3. Health Connect izin gerekçeleri (Play declaration formuna)
 

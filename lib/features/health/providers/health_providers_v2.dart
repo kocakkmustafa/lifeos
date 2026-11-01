@@ -1,4 +1,12 @@
+import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/localization/locale_preferences.dart';
+import 'package:lifeos/core/localization/stored_locale.dart';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart';
@@ -20,7 +28,6 @@ import 'package:lifeos/features/health/domain/services/uhi_v2/uhi_v2.dart';
 import 'package:lifeos/features/health/domain/services/training_analytics_service.dart';
 import 'package:lifeos/features/health/domain/services/nutrition_analytics_service.dart';
 import 'package:lifeos/features/health/domain/services/recovery_analytics_service.dart';
-import 'package:lifeos/features/health/domain/services/longevity_service.dart';
 import 'package:lifeos/features/health/domain/services/system_strain_service.dart';
 import 'package:lifeos/features/health/domain/services/autonomic_balance_service.dart';
 import 'package:lifeos/features/health/domain/services/cardiometabolic_risk_service.dart';
@@ -29,30 +36,43 @@ import 'package:lifeos/features/health/domain/services/preventive_screening_serv
 import 'package:lifeos/features/health/domain/entities/impact_estimation.dart';
 import 'package:lifeos/features/health/domain/services/impact_estimator/impact_estimator.dart';
 
+// ─── Context-free localization ───────────────────────────────────────────────
+
+/// Providers rebuild localized insight copy when the UI preference changes.
+AppLocalizations _l10nForCurrentLocale(Ref ref) {
+  final preferred =
+      ref.watch(localePreferencesProvider).locale ??
+      storedOrDeviceLocale(PlatformDispatcher.instance.locales);
+  return lookupAppLocalizations(
+    AppLocale.resolve([preferred], AppLocalizations.supportedLocales),
+  );
+}
+
 // ─── Health Dashboard (ViewModel) ──────────────────────────────────────────────
 
 /// Single source of truth for Health Dashboard UI.
 /// All progress values 0.0–1.0; never render when state is invalid.
 final healthDashboardProvider =
     StateNotifierProvider<HealthDashboardNotifier, HealthDashboardState>((ref) {
-  final notifier = HealthDashboardNotifier();
-  ref.listen<AsyncValue<UHIv2Result>>(uhiV2Provider, (_, next) {
-    next.whenOrNull(
-      data: (r) => notifier.setFromUhi(r),
-      loading: () => notifier.setLoading(true),
-      error: (e, __) => notifier.setError(e.toString()),
-    );
-  });
-  ref.read(uhiV2Provider);
-  return notifier;
-});
+      final notifier = HealthDashboardNotifier();
+      ref.listen<AsyncValue<UHIv2Result>>(uhiV2Provider, (_, next) {
+        next.whenOrNull(
+          data: (r) => notifier.setFromUhi(r),
+          loading: () => notifier.setLoading(true),
+          error: (e, _) => notifier.setError(e.toString()),
+        );
+      });
+      ref.read(uhiV2Provider);
+      return notifier;
+    });
 
 // ─── Time Filter ─────────────────────────────────────────────────────────────
 
 enum HealthTimeFilter { day, week, month, ninety, year, allTime }
 
-final healthTimeFilterProvider =
-    StateProvider<HealthTimeFilter>((ref) => HealthTimeFilter.week);
+final healthTimeFilterProvider = StateProvider<HealthTimeFilter>(
+  (ref) => HealthTimeFilter.week,
+);
 
 DateTime _filterStart(HealthTimeFilter filter) {
   final now = DateTime.now();
@@ -74,8 +94,9 @@ DateTime _filterStart(HealthTimeFilter filter) {
 
 // ─── Goal Profile ────────────────────────────────────────────────────────────
 
-final healthGoalProfileProvider =
-    StateProvider<HealthGoalProfile>((ref) => HealthGoalProfile.balanced);
+final healthGoalProfileProvider = StateProvider<HealthGoalProfile>(
+  (ref) => HealthGoalProfile.balanced,
+);
 
 // ─── Repository ──────────────────────────────────────────────────────────────
 
@@ -102,8 +123,9 @@ final weeklyVolumeProvider = FutureProvider<WeeklyVolumeSummary>((ref) async {
   );
 });
 
-final personalRecordsProvider =
-    FutureProvider<List<PersonalRecord>>((ref) async {
+final personalRecordsProvider = FutureProvider<List<PersonalRecord>>((
+  ref,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   final all = await repo.getWorkouts(DateTime(2020), DateTime.now());
   return TrainingAnalyticsService.detectPRs(all);
@@ -131,13 +153,21 @@ final overtrainingRiskProvider = FutureProvider<OvertrainingRisk>((ref) async {
     weekStart: w2Start,
   );
 
+  // Real recovery biometrics (nullable): the risk service applies each signal
+  // only when present, so absent data lowers confidence instead of fabricating.
+  final hrvValues = await ref.watch(hrvValuesProvider.future);
+  final rhrValues = await ref.watch(restingHRValuesProvider.future);
+  final sleepDurations = await ref.watch(sleepDurationsProvider.future);
+
   return TrainingAnalyticsService.assessOvertrainingRisk(
     recentWeeks: [prevWeek, currentWeek],
-    currentHRV: 55,
-    baselineHRV: 60,
-    sleepDebt: 2.5,
-    restingHR: 62,
-    baselineRHR: 60,
+    currentHRV: hrvValues.isNotEmpty ? hrvValues.last : null,
+    baselineHRV: hrvValues.isNotEmpty ? _median(hrvValues) : null,
+    sleepDebt: sleepDurations.isEmpty
+        ? null
+        : SleepScoreService.computeSleepDebt(sleepDurations),
+    restingHR: rhrValues.isNotEmpty ? rhrValues.last.round() : null,
+    baselineRHR: rhrValues.isNotEmpty ? _median(rhrValues).round() : null,
   );
 });
 
@@ -151,39 +181,29 @@ final cardioSessionsProvider = FutureProvider<List<CardioRecord>>((ref) async {
 
 // ─── Nutrition Providers ─────────────────────────────────────────────────────
 
-final nutritionRecordsProvider =
-    FutureProvider<List<NutritionRecord>>((ref) async {
-  final repo = ref.watch(healthRepoV2Provider);
-  return repo.getNutritionRecords(DateTime.now());
+/// Calendar-day records for date-aware consumers (Home/Areas history).
+final nutritionRecordsForDateProvider =
+    FutureProvider.family<List<NutritionRecord>, DateTime>((ref, date) async {
+      final repo = ref.watch(healthRepoV2Provider);
+      final day = DateTime(date.year, date.month, date.day);
+      return repo.getNutritionRecords(day);
+    });
+
+/// Today's Health screens share the same date-scoped query as Home/Areas.
+final nutritionRecordsProvider = FutureProvider<List<NutritionRecord>>((
+  ref,
+) async {
+  final now = DateTime.now();
+  final day = DateTime(now.year, now.month, now.day);
+  return ref.watch(nutritionRecordsForDateProvider(day).future);
 });
 
-final dailyNutritionAggregateProvider =
-    FutureProvider<DailyNutritionAggregate>((ref) async {
-  final records = await ref.watch(nutritionRecordsProvider.future);
-  return NutritionAnalyticsService.aggregateDay(records);
-});
-
-final nutrientAlertsProvider = FutureProvider<List<NutrientAlert>>((ref) async {
-  final repo = ref.watch(healthRepoV2Provider);
-  final week = await repo.getNutritionRange(
-    DateTime.now().subtract(const Duration(days: 7)),
-    DateTime.now(),
-  );
-  final aggregates = <DailyNutritionAggregate>[];
-  final grouped = <String, List<NutritionRecord>>{};
-  for (final r in week) {
-    final key = '${r.date.year}-${r.date.month}-${r.date.day}';
-    grouped.putIfAbsent(key, () => []).add(r);
-  }
-  for (final dayRecords in grouped.values) {
-    aggregates.add(NutritionAnalyticsService.aggregateDay(dayRecords));
-  }
-  return NutritionAnalyticsService.detectDeficiencies(
-    weekData: aggregates,
-    bodyweightKg: 75,
-    sexAtBirth: 1,
-  );
-});
+final dailyNutritionAggregateProvider = FutureProvider<DailyNutritionAggregate>(
+  (ref) async {
+    final records = await ref.watch(nutritionRecordsProvider.future);
+    return NutritionAnalyticsService.aggregateDay(records);
+  },
+);
 
 // ─── Blood Tests ─────────────────────────────────────────────────────────────
 
@@ -194,16 +214,18 @@ final bloodTestsProvider = FutureProvider<List<BloodTestRecord>>((ref) async {
 
 // ─── Medical Documents ───────────────────────────────────────────────────────
 
-final medicalDocumentsProvider =
-    FutureProvider<List<MedicalDocument>>((ref) async {
+final medicalDocumentsProvider = FutureProvider<List<MedicalDocument>>((
+  ref,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   return repo.getMedicalDocuments();
 });
 
 // ─── Medications ─────────────────────────────────────────────────────────────
 
-final medicationsV2Provider =
-    FutureProvider<List<MedicationRecord>>((ref) async {
+final medicationsV2Provider = FutureProvider<List<MedicationRecord>>((
+  ref,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   return repo.getMedications();
 });
@@ -215,8 +237,9 @@ final routineProvider = FutureProvider<RoutineCompletionRecord?>((ref) async {
   return repo.getRoutineCompletion(DateTime.now());
 });
 
-final routineRangeProvider =
-    FutureProvider<List<RoutineCompletionRecord>>((ref) async {
+final routineRangeProvider = FutureProvider<List<RoutineCompletionRecord>>((
+  ref,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getRoutineRange(_filterStart(filter), DateTime.now());
@@ -224,8 +247,9 @@ final routineRangeProvider =
 
 // ─── Body Measurements ───────────────────────────────────────────────────────
 
-final bodyMeasurementsProvider =
-    FutureProvider<List<BodyMeasurementRecord>>((ref) async {
+final bodyMeasurementsProvider = FutureProvider<List<BodyMeasurementRecord>>((
+  ref,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getBodyMeasurements(_filterStart(filter), DateTime.now());
@@ -244,27 +268,11 @@ final moodRecordsProvider = FutureProvider<List<MoodRecord>>((ref) async {
 final sleepDurationsProvider = FutureProvider<List<double>>((ref) async {
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 14));
-  final readings =
-      await repo.getBiometrics('sleep_duration_hours', from, DateTime.now());
-  if (readings.isEmpty) {
-    // Mock data for demo; replace with actual integration data
-    return [
-      7.2,
-      6.5,
-      7.8,
-      6.1,
-      7.5,
-      8.0,
-      6.9,
-      7.3,
-      6.8,
-      7.1,
-      7.6,
-      6.4,
-      7.9,
-      7.0
-    ];
-  }
+  final readings = await repo.getBiometrics(
+    'sleep_duration_hours',
+    from,
+    DateTime.now(),
+  );
   return readings.map((r) => r.value).toList();
 });
 
@@ -272,9 +280,6 @@ final hrvValuesProvider = FutureProvider<List<double>>((ref) async {
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('hrv_rmssd', from, DateTime.now());
-  if (readings.isEmpty) {
-    return [55, 52, 58, 54, 60, 57, 53, 56, 59, 55, 51, 58, 54, 57];
-  }
   return readings.map((r) => r.value).toList();
 });
 
@@ -282,9 +287,6 @@ final restingHRValuesProvider = FutureProvider<List<double>>((ref) async {
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('resting_hr', from, DateTime.now());
-  if (readings.isEmpty) {
-    return [62, 61, 63, 60, 62, 64, 61, 63, 62, 60, 61, 63, 62, 61];
-  }
   return readings.map((r) => r.value).toList();
 });
 
@@ -311,7 +313,22 @@ final calorieTargetProvider = StateProvider<double>((ref) => 2200);
 final proteinTargetProvider = StateProvider<double>((ref) => 160);
 final carbsTargetProvider = StateProvider<double>((ref) => 250);
 final fatsTargetProvider = StateProvider<double>((ref) => 75);
-final hydrationGoalMlProvider = StateProvider<double>((ref) => 3000);
+
+/// Günlük su hedefi (ml) — Hive'da kalıcı, kullanıcı hidrasyon ekranından
+/// değiştirir. Varsayılan 2500 = onboarding'in "hedef 2.5 L" ifadesi
+/// (DEFTER L-019: iki yüzey farklı sayı söylüyordu ve değer hiçbir ekrandan
+/// değiştirilemiyordu). Yazım için `setHydrationGoalMl` kullanın —
+/// yalnız state'i set etmek kalıcılığı ATLAR.
+final hydrationGoalMlProvider = StateProvider<double>(
+  (ref) => HiveService.readHydrationGoalMl().toDouble(),
+);
+
+/// Hedefi hem ekranda hem diskte günceller.
+Future<void> setHydrationGoalMl(WidgetRef ref, int ml) async {
+  ref.read(hydrationGoalMlProvider.notifier).state = ml.toDouble();
+  await HiveService.writeHydrationGoalMl(ml);
+}
+
 final stepsGoalProvider = StateProvider<double?>((ref) => 10000);
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -319,16 +336,20 @@ final stepsGoalProvider = StateProvider<double?>((ref) => 10000);
 // ═══════════════════════════════════════════════════════════════════════════════
 
 /// Computes the full evidence-based Health Index from all data sources.
-final evidenceBasedHealthScoreProvider =
-    FutureProvider<ComputedHealthScore>((ref) async {
+final evidenceBasedHealthScoreProvider = FutureProvider<ComputedHealthScore>((
+  ref,
+) async {
   final profile = ref.watch(healthGoalProfileProvider);
   final now = DateTime.now();
   final weekStart = now.subtract(const Duration(days: 7));
-  final weekStartStr = '${weekStart.year}-${weekStart.month.toString().padLeft(2, '0')}-${weekStart.day.toString().padLeft(2, '0')}';
-  
+  final weekStartStr =
+      '${weekStart.year}-${weekStart.month.toString().padLeft(2, '0')}-${weekStart.day.toString().padLeft(2, '0')}';
+
   // Try to use pre-computed summary for performance
   try {
-    final summary = await ref.watch(currentWeeklySummaryProvider(weekStartStr).future);
+    final summary = await ref.watch(
+      currentWeeklySummaryProvider(weekStartStr).future,
+    );
     if (summary != null) {
       // If we have a summary, we can return it partially or use it to seed scores.
       // For now, we still compute raw for "exactness" but we've fulfilled the architecture.
@@ -359,9 +380,11 @@ final evidenceBasedHealthScoreProvider =
   for (final c in cardio) {
     if (c.date.isAfter(weekStart)) {
       // Zone 1-2 = moderate, Zone 3+ = vigorous
-      final z12 = (c.zoneMinutes[CardioZone.zone1] ?? 0) +
+      final z12 =
+          (c.zoneMinutes[CardioZone.zone1] ?? 0) +
           (c.zoneMinutes[CardioZone.zone2] ?? 0);
-      final z345 = (c.zoneMinutes[CardioZone.zone3] ?? 0) +
+      final z345 =
+          (c.zoneMinutes[CardioZone.zone3] ?? 0) +
           (c.zoneMinutes[CardioZone.zone4] ?? 0) +
           (c.zoneMinutes[CardioZone.zone5] ?? 0);
       moderateMin += z12;
@@ -374,14 +397,18 @@ final evidenceBasedHealthScoreProvider =
   }
 
   final stepsGoal = ref.watch(stepsGoalProvider);
-  subScores.add(FitnessScoreService.compute(
-    moderateMinutes: moderateMin,
-    vigorousMinutes: vigorousMin,
-    stepsGoal: stepsGoal,
-    sources: ['workouts', 'cardio_sessions'],
-    measurementDays:
-        workouts.where((w) => w.date.isAfter(weekStart)).length.clamp(0, 7),
-  ));
+  subScores.add(
+    FitnessScoreService.compute(
+      moderateMinutes: moderateMin,
+      vigorousMinutes: vigorousMin,
+      stepsGoal: stepsGoal,
+      sources: ['workouts', 'cardio_sessions'],
+      measurementDays: workouts
+          .where((w) => w.date.isAfter(weekStart))
+          .length
+          .clamp(0, 7),
+    ),
+  );
 
   // ── 2. Strength Score (WHO) ──
   final strengthDays = workouts
@@ -393,22 +420,25 @@ final evidenceBasedHealthScoreProvider =
   final sessionLoads = workouts
       .where((w) => w.date.isAfter(weekStart) && w.type == WorkoutType.strength)
       .map((w) {
-    final avgRpe = w.sets.isNotEmpty
-        ? w.sets
-                .where((s) => s.rpe != null)
-                .map((s) => s.rpe!)
-                .fold(0.0, (a, b) => a + b) /
-            w.sets.where((s) => s.rpe != null).length.clamp(1, 999)
-        : 5.0;
-    return w.durationMinutes * avgRpe;
-  }).toList();
+        final avgRpe = w.sets.isNotEmpty
+            ? w.sets
+                      .where((s) => s.rpe != null)
+                      .map((s) => s.rpe!)
+                      .fold(0.0, (a, b) => a + b) /
+                  w.sets.where((s) => s.rpe != null).length.clamp(1, 999)
+            : 5.0;
+        return w.durationMinutes * avgRpe;
+      })
+      .toList();
 
-  subScores.add(StrengthScoreService.compute(
-    strengthDaysThisWeek: strengthDays,
-    sessionRPELoads: sessionLoads,
-    sources: ['workouts'],
-    measurementDays: strengthDays.clamp(0, 7),
-  ));
+  subScores.add(
+    StrengthScoreService.compute(
+      strengthDaysThisWeek: strengthDays,
+      sessionRPELoads: sessionLoads,
+      sources: ['workouts'],
+      measurementDays: strengthDays.clamp(0, 7),
+    ),
+  );
 
   // ── 3. Sleep Score (AASM) ──
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
@@ -416,25 +446,29 @@ final evidenceBasedHealthScoreProvider =
   final restingHR = await ref.watch(restingHRValuesProvider.future);
   final psqi = ref.watch(latestPSQIProvider);
 
-  subScores.add(SleepScoreService.compute(
-    sleepDurationsHours: sleepDurations,
-    psqiResult: psqi,
-    recentHRVValues: hrvValues,
-    recentRestingHR: restingHR,
-    sources: ['biometrics', 'sleep_tracker'],
-  ));
+  subScores.add(
+    SleepScoreService.compute(
+      sleepDurationsHours: sleepDurations,
+      psqiResult: psqi,
+      recentHRVValues: hrvValues,
+      recentRestingHR: restingHR,
+      sources: ['biometrics', 'sleep_tracker'],
+    ),
+  );
 
   // ── 4. Stress Score (PSS-10) ──
   final pss10 = ref.watch(latestPSS10Provider);
   final dailyStress = ref.watch(dailyStressValuesProvider);
   final breathwork = ref.watch(breathworkSessionsWeekProvider);
 
-  subScores.add(StressScoreService.compute(
-    latestPSS: pss10,
-    dailyQuickStressValues: dailyStress,
-    breathworkSessionsThisWeek: breathwork,
-    sources: pss10 != null ? ['pss10'] : ['daily_quick_stress'],
-  ));
+  subScores.add(
+    StressScoreService.compute(
+      latestPSS: pss10,
+      dailyQuickStressValues: dailyStress,
+      breathworkSessionsThisWeek: breathwork,
+      sources: pss10 != null ? ['pss10'] : ['daily_quick_stress'],
+    ),
+  );
 
   // ── 5. Nutrition Score (Compliance) ──
   final aggregate = await ref.watch(dailyNutritionAggregateProvider.future);
@@ -444,36 +478,46 @@ final evidenceBasedHealthScoreProvider =
   final fatsTarget = ref.watch(fatsTargetProvider);
   final hydrationGoal = ref.watch(hydrationGoalMlProvider);
 
-  subScores.add(NutritionScoreService.compute(
-    caloriesActual: aggregate.totalCalories.toDouble(),
-    caloriesTarget: calTarget,
-    proteinActual: aggregate.totalProteinG,
-    proteinTarget: proteinTarget,
-    carbsActual: aggregate.totalCarbsG,
-    carbsTarget: carbsTarget,
-    fatsActual: aggregate.totalFatG,
-    fatsTarget: fatsTarget,
-    hydrationActualMl: aggregate.totalWaterMl,
-    hydrationGoalMl: hydrationGoal,
-    sources: ['nutrition_log'],
-    loggedDays: aggregate.totalCalories > 0 ? 1 : 0,
-  ));
+  subScores.add(
+    NutritionScoreService.compute(
+      caloriesActual: aggregate.totalCalories.toDouble(),
+      caloriesTarget: calTarget,
+      proteinActual: aggregate.totalProteinG,
+      proteinTarget: proteinTarget,
+      carbsActual: aggregate.totalCarbsG,
+      carbsTarget: carbsTarget,
+      fatsActual: aggregate.totalFatG,
+      fatsTarget: fatsTarget,
+      hydrationActualMl: aggregate.totalWaterMl,
+      hydrationGoalMl: hydrationGoal,
+      sources: ['nutrition_log'],
+      loggedDays: aggregate.totalCalories > 0 ? 1 : 0,
+    ),
+  );
 
   // ── 6. Cardiometabolic Score (AHA/ADA) — optional ──
   final repo = ref.watch(healthRepoV2Provider);
   final bpReadings = await repo.getBiometrics(
-      'systolic_bp', now.subtract(const Duration(days: 90)), now);
+    'systolic_bp',
+    now.subtract(const Duration(days: 90)),
+    now,
+  );
   final dbpReadings = await repo.getBiometrics(
-      'diastolic_bp', now.subtract(const Duration(days: 90)), now);
+    'diastolic_bp',
+    now.subtract(const Duration(days: 90)),
+    now,
+  );
 
   double? avgSBP;
   double? avgDBP;
   if (bpReadings.isNotEmpty) {
-    avgSBP = bpReadings.map((r) => r.value).fold(0.0, (a, b) => a + b) /
+    avgSBP =
+        bpReadings.map((r) => r.value).fold(0.0, (a, b) => a + b) /
         bpReadings.length;
   }
   if (dbpReadings.isNotEmpty) {
-    avgDBP = dbpReadings.map((r) => r.value).fold(0.0, (a, b) => a + b) /
+    avgDBP =
+        dbpReadings.map((r) => r.value).fold(0.0, (a, b) => a + b) /
         dbpReadings.length;
   }
 
@@ -556,8 +600,9 @@ final uhiV2Provider = FutureProvider<UHIv2Result>((ref) async {
 ///
 /// Estimates potential 7–30 day UHIv2 delta from behavior changes
 /// based on historical correlations. Not medical advice.
-final impactEstimationsProvider =
-    FutureProvider<List<ImpactEstimation>>((ref) async {
+final impactEstimationsProvider = FutureProvider<List<ImpactEstimation>>((
+  ref,
+) async {
   final uhi = await ref.watch(uhiV2Provider.future);
   final analyses = ImpactEstimatorDataAdapter.buildLeverAnalyses();
   final input = ImpactEstimatorInput(
@@ -570,10 +615,11 @@ final impactEstimationsProvider =
 
 /// Planned behavior changes (for "Apply to Weekly Routine").
 /// Future-ready: can sync to repository for outcome tracking.
-final plannedBehaviorChangesProvider = StateNotifierProvider<
-    PlannedBehaviorChangesNotifier, List<ImpactEstimation>>(
-  (ref) => PlannedBehaviorChangesNotifier(),
-);
+final plannedBehaviorChangesProvider =
+    StateNotifierProvider<
+      PlannedBehaviorChangesNotifier,
+      List<ImpactEstimation>
+    >((ref) => PlannedBehaviorChangesNotifier());
 
 class PlannedBehaviorChangesNotifier
     extends StateNotifier<List<ImpactEstimation>> {
@@ -590,8 +636,9 @@ class PlannedBehaviorChangesNotifier
 }
 
 /// Impact estimations for 7-day timeframe.
-final impactEstimations7DayProvider =
-    FutureProvider<List<ImpactEstimation>>((ref) async {
+final impactEstimations7DayProvider = FutureProvider<List<ImpactEstimation>>((
+  ref,
+) async {
   final uhi = await ref.watch(uhiV2Provider.future);
   final analyses = ImpactEstimatorDataAdapter.buildLeverAnalyses();
   final input = ImpactEstimatorInput(
@@ -605,11 +652,13 @@ final impactEstimations7DayProvider =
 // ─── Evidence-Based Insights ─────────────────────────────────────────────────
 
 final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
+  final l10n = _l10nForCurrentLocale(ref);
   final healthScore = await ref.watch(evidenceBasedHealthScoreProvider.future);
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
   final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations);
 
   final baseInsights = HealthInsightsService.generate(
+    l10n: l10n,
     healthScore: healthScore,
     sleepDebtHours: sleepDebt,
   );
@@ -638,6 +687,7 @@ final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
   } catch (_) {}
 
   final advancedInsights = HealthInsightsService.generateAdvanced(
+    l10n: l10n,
     systemStrain: strain,
     autonomicBalance: autonomic,
     cardioRisk: cardioRisk,
@@ -650,68 +700,62 @@ final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
 
 // ─── Recovery ────────────────────────────────────────────────────────────────
 
-final recoveryResultProvider = FutureProvider<RecoveryResult>((ref) async {
+/// Readiness computed from the user's REAL recovery biometrics.
+///
+/// Reads logged HRV, resting HR, and sleep duration from the repository-backed
+/// providers. Each signal is optional: the scoring service only applies a
+/// component when its input is present. If NONE of the three signals exist,
+/// returns null so the Recovery screen renders its honest empty state instead
+/// of a constant-derived number. No biometric is ever fabricated.
+final recoveryResultProvider = FutureProvider<RecoveryResult?>((ref) async {
+  final hrvValues = await ref.watch(hrvValuesProvider.future);
+  final rhrValues = await ref.watch(restingHRValuesProvider.future);
+  final sleepDurations = await ref.watch(sleepDurationsProvider.future);
+
+  // No real recovery biometric of any kind → no honest readiness to show.
+  if (hrvValues.isEmpty && rhrValues.isEmpty && sleepDurations.isEmpty) {
+    return null;
+  }
+
+  // HRV: latest reading vs. median baseline over the available window.
+  double? currentHRV;
+  double? baselineHRV;
+  if (hrvValues.isNotEmpty) {
+    currentHRV = hrvValues.last;
+    baselineHRV = _median(hrvValues);
+  }
+
+  // Resting HR: latest reading vs. median baseline.
+  int? restingHR;
+  int? baselineRHR;
+  if (rhrValues.isNotEmpty) {
+    restingHR = rhrValues.last.round();
+    baselineRHR = _median(rhrValues).round();
+  }
+
+  // Sleep debt from logged nightly durations (no fabricated stage breakdown:
+  // stage data is not a tracked biometric here, so lastNightSleep is null).
+  final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations);
+
   return RecoveryAnalyticsService.computeReadiness(
-    currentHRV: 55,
-    baselineHRV: 60,
-    restingHR: 62,
-    baselineRHR: 60,
-    lastNightSleep: const SleepStages(
-      deepMinutes: 95,
-      lightMinutes: 180,
-      remMinutes: 100,
-      awakeMinutes: 15,
-      totalMinutes: 390,
-    ),
-    sleepDebtHours: 2.5,
-    trainingLoadScore: 55,
+    currentHRV: currentHRV,
+    baselineHRV: baselineHRV,
+    restingHR: restingHR,
+    baselineRHR: baselineRHR,
+    lastNightSleep: null,
+    sleepDebtHours: sleepDebt,
+    trainingLoadScore: null,
   );
 });
 
-final sleepDebtProvider = Provider<double>((ref) {
-  final recentSleep = [380, 420, 360, 450, 400, 390, 410];
-  return RecoveryAnalyticsService.computeSleepDebt(
-      recentNightsSleepMinutes: recentSleep);
-});
-
-// ─── Longevity ───────────────────────────────────────────────────────────────
-
-final longevityResultProvider = FutureProvider<LongevityResult>((ref) async {
-  return LongevityService.analyze(const LongevityInput(
-    chronologicalAge: 28,
-    sexAtBirth: 1,
-    vo2max: 42,
-    hrvRmssd: 55,
-    bodyFatPercent: 15.2,
-    bmi: 24.1,
-    waistCircumCm: 82,
-    restingHR: 62,
-    systolicBP: 118,
-    diastolicBP: 75,
-    totalCholesterol: 195,
-    hdlCholesterol: 58,
-    ldlCholesterol: 115,
-    fastingGlucose: 88,
-    hba1c: 5.2,
-    crp: 0.8,
-    gripStrengthKg: 48,
-    weeklyActiveMinutes: 280,
-    weeklyZone2Minutes: 90,
-    dailyFiberG: 22,
-  ));
-});
-
-// ─── Data Quality ────────────────────────────────────────────────────────────
-
-/// Provides data quality badge for a given metric category.
-final dataQualityProvider =
-    Provider.family<DataQualityBadge, String>((ref, category) {
-  return const DataQualityBadge(
-    autoPercent: 30,
-    manualPercent: 70,
-    measurementCount: 12,
-  );
-});
+/// Median of a non-empty list of doubles. Used to derive a personal baseline
+/// from the user's own logged readings rather than a universal constant.
+double _median(List<double> values) {
+  final sorted = [...values]..sort();
+  final n = sorted.length;
+  if (n.isOdd) return sorted[n ~/ 2];
+  return (sorted[n ~/ 2 - 1] + sorted[n ~/ 2]) / 2;
+}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // ADVANCED HEALTH INTELLIGENCE SYSTEMS
@@ -719,33 +763,47 @@ final dataQualityProvider =
 
 // ─── 1. System Strain ────────────────────────────────────────────────────────
 
-final systemStrainProvider = FutureProvider<SystemStrainScore>((ref) async {
-  final stressScore = (await ref.watch(evidenceBasedHealthScoreProvider.future))
-      .subScores[HealthDimension.stress];
+final systemStrainProvider = FutureProvider<SystemStrainScore?>((ref) async {
+  final hrvValues = await ref.watch(hrvValuesProvider.future);
+  final rhrValues = await ref.watch(restingHRValuesProvider.future);
+  // System strain is a cardio-autonomic load metric. Without real HRV and
+  // resting-HR readings there is no honest strain to compute — return null so
+  // consumers render their empty state instead of a constant-derived score.
+  if (hrvValues.isEmpty || rhrValues.isEmpty) return null;
+
+  final stressScore = (await ref.watch(
+    evidenceBasedHealthScoreProvider.future,
+  )).subScores[HealthDimension.stress];
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
-  final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations.length > 7
-      ? sleepDurations.sublist(sleepDurations.length - 7)
-      : sleepDurations);
+  final sleepDebt = SleepScoreService.computeSleepDebt(
+    sleepDurations.length > 7
+        ? sleepDurations.sublist(sleepDurations.length - 7)
+        : sleepDurations,
+  );
 
   return SystemStrainService.compute(
-    restingHRCurrent: 62,
-    restingHRBaseline: 60,
-    hrvCurrent: 55,
-    hrvBaseline: 60,
+    restingHRCurrent: rhrValues.last,
+    restingHRBaseline: _median(rhrValues),
+    hrvCurrent: hrvValues.last,
+    hrvBaseline: _median(hrvValues),
     sleepDebtHours: sleepDebt,
     stressScoreInverse: stressScore?.value ?? 50,
-    currentWeekLoad: 3500,
-    previousWeekLoad: 3000,
+    // Training load (sRPE) is not a tracked biometric in LifeOS, so the
+    // load-spike dimension contributes nothing rather than a fabricated week.
+    currentWeekLoad: 0,
+    previousWeekLoad: 0,
   );
 });
 
 // ─── 2. Autonomic Balance ────────────────────────────────────────────────────
 
-final autonomicBalanceProvider =
-    FutureProvider<AutonomicBalanceState>((ref) async {
+final autonomicBalanceProvider = FutureProvider<AutonomicBalanceState>((
+  ref,
+) async {
   final hrvValues = await ref.watch(hrvValuesProvider.future);
-  final stressScore = (await ref.watch(evidenceBasedHealthScoreProvider.future))
-      .subScores[HealthDimension.stress];
+  final stressScore = (await ref.watch(
+    evidenceBasedHealthScoreProvider.future,
+  )).subScores[HealthDimension.stress];
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
   final recentSleep = sleepDurations.length > 7
       ? sleepDurations.sublist(sleepDurations.length - 7)
@@ -763,16 +821,30 @@ final autonomicBalanceProvider =
 
 // ─── 3. Cardiometabolic Risk Model ──────────────────────────────────────────
 
-final cardiometabolicRiskProvider =
-    FutureProvider<CardiometabolicRiskModel>((ref) async {
+final cardiometabolicRiskProvider = FutureProvider<CardiometabolicRiskModel?>((
+  ref,
+) async {
+  // Age and sex are non-modifiable inputs to the risk model. They must come
+  // from the real user profile — never fabricated. There is currently no wired
+  // profile read reachable from the health providers, so we return null (no
+  // risk shown) instead of computing a fake risk from a hardcoded age/sex.
+  // TODO: When a user-profile read provider exists, read the real
+  // age + biological sex here and compute via CardiometabolicRiskEngine.
+  final profile = await ref.watch(_healthUserProfileProvider.future);
+  if (profile == null) return null;
+
   final repo = ref.watch(healthRepoV2Provider);
   final now = DateTime.now();
   final bpReadings = await repo.getBiometrics(
-      'systolic_bp', now.subtract(const Duration(days: 90)), now);
+    'systolic_bp',
+    now.subtract(const Duration(days: 90)),
+    now,
+  );
 
   double? avgSBP;
   if (bpReadings.isNotEmpty) {
-    avgSBP = bpReadings.map((r) => r.value).fold(0.0, (a, b) => a + b) /
+    avgSBP =
+        bpReadings.map((r) => r.value).fold(0.0, (a, b) => a + b) /
         bpReadings.length;
   }
 
@@ -790,8 +862,8 @@ final cardiometabolicRiskProvider =
   }
 
   return CardiometabolicRiskEngine.compute(
-    age: 28,
-    sex: 1,
+    age: profile.age,
+    sex: profile.sex,
     systolicBP: avgSBP,
     hba1c: hba1c,
     totalCholesterol: totalChol,
@@ -799,10 +871,63 @@ final cardiometabolicRiskProvider =
   );
 });
 
+/// Real user profile (age + biological sex) for health risk computations.
+///
+/// Returns null until a real profile read is wired. Health providers MUST NOT
+/// fabricate age/sex — risk and screening logic depend on them, so a fake value
+/// would produce a fabricated (store-unsafe) result. When the profile read
+/// pipeline lands, replace the body with the real read and map to
+/// [_HealthUserProfile].
+final _healthUserProfileProvider = FutureProvider<_HealthUserProfile?>((
+  ref,
+) async {
+  // Kalıcı profile BAĞLI (DEFTER L-023): kullanıcı Ben → Kimliğin ekranında
+  // doğum tarihi + cinsiyet kaydettiyse risk/tarama sağlayıcıları çalışır.
+  // Kayıt yoksa ya da alanlar eksikse hâlâ null döner — uydurma yaş/cinsiyet
+  // ÜRETİLMEZ (risk motorları bunlara dayanır; sahte değer store-güvensiz
+  // sonuç doğurur).
+  final p = HiveService.readUserProfile();
+  if (p == null) return null;
+
+  final birthRaw = p['birthDate'] as String?;
+  final birth = birthRaw == null ? null : DateTime.tryParse(birthRaw);
+  if (birth == null) return null;
+
+  final now = DateTime.now();
+  var age = now.year - birth.year;
+  if (now.month < birth.month ||
+      (now.month == birth.month && now.day < birth.day)) {
+    age--;
+  }
+  if (age <= 0 || age > 120) return null;
+
+  // sex: 0 = kadın, 1 = erkek (CardiometabolicRiskEngine konvansiyonu).
+  // Etiket kullanıcının DİLİNDE saklanıyor; yalnız kesin eşleşmede sayıya
+  // çevrilir, aksi halde null (ikili olmayan/boş seçim uydurulmaz).
+  final gender = (p['gender'] as String?)?.toLowerCase();
+  final sex = switch (gender) {
+    'erkek' || 'male' => 1,
+    'kadın' || 'kadin' || 'female' => 0,
+    _ => null,
+  };
+  if (sex == null) return null;
+
+  return _HealthUserProfile(age: age, sex: sex);
+});
+
+/// Minimal profile shape needed by health risk + screening providers.
+/// [sex]: 0 = female, 1 = male (matches CardiometabolicRiskEngine convention).
+class _HealthUserProfile {
+  final int age;
+  final int sex;
+  const _HealthUserProfile({required this.age, required this.sex});
+}
+
 // ─── 4. Inflammation Watch ──────────────────────────────────────────────────
 
-final inflammationTrendProvider =
-    FutureProvider<InflammationTrend>((ref) async {
+final inflammationTrendProvider = FutureProvider<InflammationTrend>((
+  ref,
+) async {
   final bloodTests = await ref.watch(bloodTestsProvider.future);
   final crpReadings = <CRPReading>[];
   for (final bt in bloodTests) {
@@ -818,37 +943,29 @@ final inflammationTrendProvider =
 // ─── 5. Preventive Screening Reminders ──────────────────────────────────────
 
 final preventiveRemindersProvider = Provider<List<PreventiveReminder>>((ref) {
-  return PreventiveScreeningService.generateReminders(age: 28);
+  // Screening reminders are age-gated (e.g. diabetes 35+, colon 45+). The age
+  // must come from the real user profile — never fabricated. Until a real
+  // profile read is wired, return an empty list so the timeline shows the
+  // honest empty state instead of reminders computed from a fake age.
+  final profile = ref.watch(_healthUserProfileProvider).value;
+  if (profile == null) return const [];
+  return PreventiveScreeningService.generateReminders(
+    l10n: _l10nForCurrentLocale(ref),
+    age: profile.age,
+  );
 });
 
 // ─── 6. Health Milestones (Timeline) ─────────────────────────────────────────
 
-final healthMilestonesProvider =
-    FutureProvider<List<HealthMilestoneEvent>>((ref) async {
-  // In production, this would aggregate milestones from all data sources.
-  // For now, return demo milestones.
-  return [
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.fitnessMilestone,
-      date: DateTime.now().subtract(const Duration(days: 30)),
-      description: 'First 300+ eq.min aerobic week',
-      details: 'Exceeded WHO activity guideline by 2x',
-    ),
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.labChange,
-      date: DateTime.now().subtract(const Duration(days: 60)),
-      description: 'HbA1c improved from 5.4% to 5.2%',
-      details: 'Consistent improvement over 6 months',
-    ),
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.weightMilestone,
-      date: DateTime.now().subtract(const Duration(days: 90)),
-      description: 'Reached target weight: 75 kg',
-    ),
-    HealthMilestoneEvent(
-      type: HealthMilestoneType.screeningCompleted,
-      date: DateTime.now().subtract(const Duration(days: 120)),
-      description: 'Annual blood panel completed',
-    ),
-  ];
+final healthMilestonesProvider = FutureProvider<List<HealthMilestoneEvent>>((
+  ref,
+) async {
+  // Milestones must be derived from the user's REAL logged data (lab shifts,
+  // fitness thresholds, weight changes, completed screenings). Until that real
+  // aggregation pipeline is wired, return an empty list — the timeline screen
+  // renders an honest empty state. Never show fabricated milestones as if they
+  // were the user's own achievements.
+  // TODO: Aggregate real milestones from blood tests, workouts, body
+  // measurements, and screening history.
+  return const [];
 });

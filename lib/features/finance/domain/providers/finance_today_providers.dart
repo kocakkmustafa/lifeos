@@ -1,12 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/services/finance_compute_service.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
 
 // ─── Repository singleton ────────────────────────────────────────
 
 final financeRepoProvider = Provider<FinanceRepository>((ref) {
+  // Owner change => fresh repository, entry/portfolio notifiers and summary:
+  // a previous owner's list is never kept as the new owner's state.
+  ref.watch(financeOwnerEpochProvider);
   return FinanceRepository();
 });
 
@@ -24,7 +29,7 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
   final DateTime _date;
 
   FinanceEntriesNotifier(this._repo, this._date)
-      : super(_repo.listEntriesByDate(_date)) {
+    : super(_repo.listEntriesByDate(_date)) {
     _init();
   }
 
@@ -51,13 +56,15 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
   }
 }
 
-final financeEntriesProvider = StateNotifierProvider.family<
-    FinanceEntriesNotifier, List<DailyFinanceEntry>, DateTime>(
-  (ref, date) {
-    final repo = ref.watch(financeRepoProvider);
-    return FinanceEntriesNotifier(repo, date);
-  },
-);
+final financeEntriesProvider =
+    StateNotifierProvider.family<
+      FinanceEntriesNotifier,
+      List<DailyFinanceEntry>,
+      DateTime
+    >((ref, date) {
+      final repo = ref.watch(financeRepoProvider);
+      return FinanceEntriesNotifier(repo, date);
+    });
 
 // ─── Portfolio Notifier ──────────────────────────────────────────
 
@@ -71,7 +78,11 @@ class PortfolioNotifier extends StateNotifier<List<PortfolioAsset>> {
   Future<void> _init() async {
     try {
       await _repo.ensureBoxOpen();
-      await _repo.seedAssetsIfEmpty();
+      // No mock seeding: the portfolio starts empty and holds only user-entered
+      // assets. (The old demo holdings — "BIST 100 ETF", "Bitcoin", ₺60,700 net
+      // worth — are fabricated financial data, a store-rejection risk on an
+      // individual account declaring financial features, and violate the
+      // no-mock-data product rule.)
       await _repo.ensureYesterdaySnapshot();
       state = _repo.listAssets();
       debugPrint('PortfolioNotifier: Loaded ${state.length} assets');
@@ -90,9 +101,9 @@ class PortfolioNotifier extends StateNotifier<List<PortfolioAsset>> {
 
 final portfolioProvider =
     StateNotifierProvider<PortfolioNotifier, List<PortfolioAsset>>((ref) {
-  final repo = ref.watch(financeRepoProvider);
-  return PortfolioNotifier(repo);
-});
+      final repo = ref.watch(financeRepoProvider);
+      return PortfolioNotifier(repo);
+    });
 
 // ─── Finance Summary ─────────────────────────────────────────────
 
@@ -116,8 +127,10 @@ class FinanceSummary {
   });
 }
 
-final financeSummaryProvider =
-    Provider.family<FinanceSummary, DateTime>((ref, date) {
+final financeSummaryProvider = Provider.family<FinanceSummary, DateTime>((
+  ref,
+  date,
+) {
   final entries = ref.watch(financeEntriesProvider(date));
   final assets = ref.watch(portfolioProvider);
   final repo = ref.read(financeRepoProvider);

@@ -154,12 +154,12 @@ class QuickAddController extends Notifier<QuickAddState> {
         setError(tracker.id, 'Toggle to add');
         return const QuickAddResult(entryId: null, error: 'Invalid value');
       }
-      final id = await CategoryEntryWriter.addEntryWithId(
-        categoryId: tracker.id,
-        date: date,
-        value: 1.0,
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: tracker.id,
+        occurredAt: date,
+        valueBool: true,
         note: note,
-        source: 'quick_add',
+        meta: const {'source': 'quick_add'},
       );
       return QuickAddResult(entryId: id, error: null);
     }
@@ -179,7 +179,10 @@ class QuickAddController extends Notifier<QuickAddState> {
       return QuickAddResult(entryId: id, error: null);
     }
     final parsed = _parseNumber(row.value);
-    if (parsed == null) {
+    if (parsed == null ||
+        (tracker.valueType == TrackerValueType.scale &&
+            (parsed < (tracker.scaleMin ?? 0) ||
+                parsed > (tracker.scaleMax ?? 10)))) {
       setError(tracker.id, 'Invalid number');
       return const QuickAddResult(entryId: null, error: 'Invalid number');
     }
@@ -225,6 +228,7 @@ class QuickAddController extends Notifier<QuickAddState> {
 
   double? _parseNumber(String input) {
     final normalized = input.trim().replaceAll(',', '.');
-    return double.tryParse(normalized);
+    final value = double.tryParse(normalized);
+    return value != null && value.isFinite ? value : null;
   }
 }

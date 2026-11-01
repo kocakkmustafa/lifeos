@@ -1,53 +1,84 @@
-# LifeOS — Store Submission Checklist (2026-06)
+# LifeOS — Store submission verification checklist
 
-Kod tarafı bu repo'da kapatıldı (branch `chore/store-redproof-faz0`). Aşağıdakiler **konsol aksiyonları** — submit öncesi sırayla işaretle.
+Updated for the current source candidate. The historical filename is retained.
+This is a verification checklist, not evidence of upload, approval or publication.
+Do not copy old console answers, build numbers or product states into a new release.
 
-## A. App Store Connect (iOS)
+## 1. Seal the candidate and its evidence
 
-### A1. Yaş derecelendirme anketi 🔴 (deadline 31 Oca 2026 GEÇTİ)
-- ASC → App → App Information → **Age Rating** → yeni anketi yanıtla.
-- Kritik sorular: **"Medical or wellness topics"** → Evet (sağlık takibi); **AI chatbot/asistan** → "AI üretimi içerik var, hassas içerik üretimi filtreli/sınırlı" (brain Q&A + öneriler). Muhtemel sonuç **13+ / 16+** — kabul et, düşürmeye çalışma.
-- Yanıtlanmadan yeni build SUBMIT EDİLEMEZ.
+- [ ] Record the exact clean candidate commit/tree, Flutter 3.47.5 executable,
+  dependency locks, build configuration and unsigned artifact hashes.
+- [ ] Complete analyze, the full test suite, architecture and honesty gates.
+  Record a fresh normal-user device run; old binaries and E2E/auth-bypass runs
+  do not establish current release behavior.
+- [ ] Check English and Turkish UI, onboarding, errors, native permissions and
+  store-language parity. The app supports EN/TR, not ten languages.
+- [ ] Capture store screenshots from the final identified binary in English.
+  Preserve the four tabs (Today, Areas, Insights, Me) and five areas
+  (Health, Finance, Assets, Education, Life); Health is not a bottom tab.
 
-### A2. IAP'leri version'a bağla 🔴 (geçmiş reddin kök nedeni)
-- Version sayfası → **In-App Purchases and Subscriptions** bölümü → Plus + Pro aboneliklerini **UI'dan seç** (API-only submit bağlamıyor).
-- İlk abonelik submit'i version ile birlikte gider; IAP'ler "Ready to Submit" durumunda olmalı.
+## 2. Unsigned preparation is not signing
 
-### A3. Export compliance 🟡 (plist artık `true`)
-- Yeni build yüklenince ASC sorar: **"Does your app use encryption?" → YES** → **"standard encryption algorithms"** (SQLCipher/AES-256, Hive AES) → proprietary değil.
-- **Fransa:** ya ANSSI beyanını ASC'den yükle ya da ilk sürümde Fransa'yı territory listesinden çıkar (önerilen: çıkar, sonra ekle).
-- ABD self-classification report: yıllık e-posta (crypt@bis.doc.gov + enc@nsa.gov) — takvime not.
+- [ ] For compilation smoke, explicitly supply an absolute
+  `LIFEOS_FLUTTER_BIN` pointing to Flutter 3.47.5:
+  `LIFEOS_FLUTTER_BIN=/absolute/sdk/bin/flutter bash scripts/release_build_smoke.sh`.
+  Add `BUILD_IOS=1` for iOS. This command forces unsigned preparation even if
+  Android signing keys are present, and uses `--no-codesign` for iOS.
+- [ ] Treat APK/iOS compilation smoke as compilation only. For the actual Android
+  candidate, verify the AAB's native ELF 16 KiB alignment and the final installable
+  package's alignment separately; do not substitute a prior artifact's report.
+- [ ] Before signing, supply the hash-bound provider-rotation, binary-scan,
+  privacy-parity and independent-R2 receipts required by
+  `scripts/build_store.sh`. Bind them to the candidate commit/tree and exact
+  unsigned Android/iOS artifacts. Never fabricate missing provider evidence.
+- [ ] A successful evidence check still exits 3 without building or signing.
+  Use a separately authorized workflow that signs the sealed inputs and verifies
+  the resulting package's identity and contents. If packaging changes any reviewed
+  payload, invalidate the affected evidence and repeat the checks.
+- [ ] Verify the real Android upload-key identity and iOS distribution identity
+  and app/widget profiles. Debug, stub-signed and unsigned artifacts are not
+  store-ready. Do not embed provider credentials or E2E flags.
+- [ ] Record upload, processing, submission, review and public availability as
+  separate states with their own readbacks; none follows from a local green test.
 
-### A4. Review Notes + metadata 🔴
-- `review-notes-template.md` içeriğini Review Notes alanına yapıştır (login'siz tam kullanım + IAP yolu + AI opsiyonel model indirme).
-- Privacy Policy URL: `https://lifeos-legal.vercel.app/privacy` · Terms (EULA): description sonuna link veya custom EULA alanı.
-- Privacy Nutrition Label ↔ `data-safety-matrix.md` ile senkron.
+## 3. App Store Connect — account-holder verification
 
-### A5. DSA trader status (EU'da yayın için) 🟡
-- ASC → Business → trader bilgilerini doğrula (adres+telefon+e-posta **EU store'da herkese görünür** — sanal ofis düşün). EU territory'leri ancak doğrulama sonrası açılır.
+- [ ] Read the actual version/build and product states in the selected app.
+  New sales are Premium monthly/yearly only. Legacy Plus/Pro are restore-only;
+  do not attach or re-enable them for new sales from an old checklist.
+- [ ] Confirm the current Premium products and any required version association
+  in the console. Check live store-fetched prices, restore, unavailable-product
+  retry and links. Do not invent a trial, price, entitlement or approval state.
+- [ ] Verify current age-rating, export-compliance, trader/territory and other
+  account declarations with the account holder using the final package and
+  current console requirements. This checklist supplies no legal acceptance,
+  territory decision or prefilled compliance answer.
+- [ ] Reconcile the final binary, privacy manifest, nutrition labels, in-app
+  privacy text and support/privacy/deletion URLs. Confirm URL content as well as
+  status codes. Do not claim all storage or optional cloud sync is encrypted
+  by default; protection depends on the platform, storage and enabled path.
+- [ ] Adapt `review-notes-template.md` only after verifying each described path
+  on the final candidate. Record real device/OS observations separately.
 
-## B. Google Play Console
+## 4. Google Play — account-holder verification
 
-### B1. Listing ilk paragraf disclaimer'ı 🔴 (Oca 2026 health enforcement)
-- 10 dilde mağaza açıklamasının **İLK paragrafına** `play-listing-medical-disclaimer.md` metnini koy. Eksik dil = update reddi riski.
+- [ ] Verify current track/access status, testing eligibility and required
+  console declarations. Record actual evidence; do not assume a production gate
+  has elapsed or that an old tester count is current.
+- [ ] List only permissions and Health Connect data types present in the final
+  merged manifest and working feature paths. Check grant, denial and revocation
+  on a supported device; emulator success is not physical-device proof.
+- [ ] Reconcile Data safety, health-app declarations, content rating, account
+  deletion and EN/TR metadata with the final runtime and approved legal text.
+  Do not treat the older data-safety matrix as an automatically current answer.
+- [ ] Keep wellness/non-diagnostic wording consistent across supported locales.
+  The checklist does not certify medical, privacy or store-policy compliance.
 
-### B2. Health Connect izin gerekçeleri 🔴
-- Console → App content → Health apps declaration: yalnızca manifest'te kalan veri tipleri; her tip için "kullanıcıya görünen özellik" cümlesi (`data-safety-matrix.md` §3).
-- Health Connect privacy policy linki = listing'deki linkle AYNI olmalı.
+## 5. Local checks versus live readback
 
-### B3. Data safety formu 🔴
-- `data-safety-matrix.md` §1-2'yi forma birebir geçir. **Account deletion URL:** `https://lifeos-legal.vercel.app/delete-account` (legal site redeploy edilmeli!).
-
-### B4. Kapalı test → üretim 🟡
-- 12 tester / 14 gün KESİNTİSİZ (15 tester buffer doğru). "Apply for production" formunda: spesifik tester feedback örnekleri + yapılan değişiklikler (PR geçmişinden 3-4 somut örnek), yıl-1 kurulum tahmini, hazır-olma gerekçesi. Tek cümlelik cevaplar red yiyor.
-
-### B5. Declaration'lar 🟡
-- Foreground service: **kullanmıyoruz** → "no" işaretle; manifest'te FGS izni olmadığını doğrula.
-- Photo/Video policy: READ_MEDIA_IMAGES kaldırıldı (v15) ✓ — formda "system picker kullanıyoruz" de.
-
-## C. Build-zamanı doğrulamalar (her release)
-- [ ] `flutter analyze` temiz + test suite yeşil
-- [ ] `--dart-define` listesinde `ENABLE_CLOUD_AI` YOK (default false kalsın)
-- [ ] Android 14+ gerçek cihazda: rutin hatırlatıcısı zamanında geliyor mu (merged manifest: `aapt dump permissions app-release.apk | grep -i alarm` → USE_EXACT_ALARM OLMAMALI)
-- [ ] iOS build sonrası ASC mail: ITMS-91053 (privacy manifest) uyarısı var mı → plugin güncelle
-- [ ] Binary string taraması: `strings app.aab | grep hf_` → HuggingFace token sızıntısı yok (dart-define gömülüyor — beklenen; gated model kullanılmıyorsa boş geç)
+- [ ] Run `bash tool/store_metadata_check.sh --local-files-only` for local
+  consistency. Its result is not current App Store or Play evidence.
+- [ ] Supply fresh sealed store readbacks before claiming live metadata parity.
+  Do not replace historical `tool/store_claims.json` facts with desired states.
+- [ ] Archive exact source/build/check/readback receipts and list unresolved
+  manual/account/legal/device gates explicitly before any publication claim.

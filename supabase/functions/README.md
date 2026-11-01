@@ -15,9 +15,23 @@ supabase/functions/
 └── README.md                 this file
 ```
 
-## Subscription tiers
+## Subscription catalogue
 
-LifeOS ships **3 tiers** (free / plus / pro) backed by **5 product SKUs**:
+New sales use **Premium** with two store products. Both map to the existing
+internal `pro` entitlement tier; `free` and legacy `plus` remain unchanged.
+
+| New-sale product ID | Internal tier | Period |
+|---------------------|---------------|--------|
+| `lifeos.premium.monthly` | pro | monthly |
+| `lifeos.premium.yearly` | pro | yearly |
+
+Prices are managed by the stores and displayed from their product metadata.
+The approved USD prices are 9.99 monthly and 79.99 yearly, with no new trial
+or offer. A source catalogue change does not create or activate store products,
+deploy these functions, or prove purchase/restore readiness.
+
+The server also preserves these five **historical recognition mappings** for
+subscription continuity. They are not offered for new sale by this catalogue:
 
 | Product ID                                          | Tier | Period   |
 |-----------------------------------------------------|------|----------|
@@ -27,8 +41,9 @@ LifeOS ships **3 tiers** (free / plus / pro) backed by **5 product SKUs**:
 | `com.mustafakaankocak.lifeos.pro.yearly`            | pro  | yearly   |
 | `com.mustafakaankocak.lifeos.pro.lifetime`          | pro  | lifetime |
 
-The lifetime SKU is registered as a *non-consumable* on App Store Connect and
-as a *one-time product* on Play Console — both functions handle it.
+Historical recognition is not evidence that these products exist or are live
+in either store. In particular, no lifetime sale is enabled. Existing legacy
+subscriber prices and entitlements are not migrated by this catalogue change.
 
 ## Environment variables
 
@@ -39,6 +54,8 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | `APPLE_BUNDLE_ID`                 | manual           | apple-asn-v2 | `com.mustafakaankocak.lifeos` |
 | `GOOGLE_PLAY_PACKAGE_NAME`        | manual           | google-rtdn  | `com.mustafakaankocak.lifeos` |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
+| `RTDN_PUSH_AUDIENCE`              | authorized deploy | google-rtdn | Required exact OIDC audience configured on the Pub/Sub push subscription |
+| `RTDN_PUSH_SA_EMAIL`              | authorized deploy | google-rtdn | Required exact verified push service-account email; distinct from Play API credentials |
 | `SUPABASE_URL`                    | auto-injected    | both         | provided by Supabase Edge runtime |
 | `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | both         | provided by Supabase Edge runtime |
 
@@ -117,19 +134,28 @@ the dashboard.
 
 ```bash
 # from repo root
-supabase functions deploy apple-asn-v2
-supabase functions deploy google-rtdn
+supabase functions deploy apple-asn-v2 --no-verify-jwt
+supabase functions deploy google-rtdn --no-verify-jwt
 ```
 
-Both functions are configured with `--no-verify-jwt` by default because
-neither Apple nor Google sends a Supabase auth token — the request
-authenticity is verified inside the function (JWS chain for Apple, Pub/Sub
-signed ID token + Play API call for Google).
+Apple and Google do not send Supabase user JWTs. An authorized deployment
+must explicitly set `verify_jwt = false` for these provider endpoints (for
+example, the CLI's `--no-verify-jwt` setting shown above). This does not disable
+their application-level authenticity checks. This repository has no root
+`supabase/config.toml` proving the deployed setting. Check the actual authorized
+deployment before activation; these instructions are not evidence of a live
+configuration or an access/secret-creation request.
 
-If you want to lock down the Google endpoint further, configure the Pub/Sub
-push subscription to send an OIDC token and verify it at the top of
-`google-rtdn/index.ts` using `jose.jwtVerify` against
-`https://www.googleapis.com/oauth2/v3/certs`.
+Google Pub/Sub push **requires OIDC** in the current handler. Configure both
+`RTDN_PUSH_AUDIENCE` and `RTDN_PUSH_SA_EMAIL`, and configure the push
+subscription to send that exact audience and service-account identity. The
+handler verifies the signature, Google issuer, audience, expiry and verified
+email. Either missing setting fails closed before token verification or Play
+API work. The legacy `RTDN_REQUIRE_OIDC=false` flag cannot turn verification
+off. The push identity is distinct from the Play Developer API credential.
+The local fixtures in `google-rtdn/oidc_test.ts` and `handler_test.ts` cover
+negative identities and retries; actual remote configuration and provider
+delivery remain separate release acceptance.
 
 ## Register the webhook URLs
 
@@ -158,9 +184,10 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
 3. **Pub/Sub → Subscriptions → Create subscription** (push delivery):
    - Delivery type: **Push**.
    - Endpoint URL: the `google-rtdn` endpoint above.
-   - (Optional but recommended) enable *Enable authentication* with an OIDC
-     token issued by the service account; add verification in
-     `google-rtdn/index.ts` if you do.
+   - Enable authentication with an OIDC token. Use the push service-account
+     email configured as `RTDN_PUSH_SA_EMAIL` and the exact audience configured
+     as `RTDN_PUSH_AUDIENCE`. Verification already exists in the handler and
+     is mandatory; do not activate delivery with either value missing.
 4. **Play Console → All apps → LifeOS → Monetize → Monetization setup**:
    set *Topic name* to the full Pub/Sub topic resource name
    (`projects/<gcp-project>/topics/play-rtdn-lifeos`).

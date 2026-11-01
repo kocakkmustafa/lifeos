@@ -1,15 +1,25 @@
+import 'package:lifeos/app/app_lock_gate.dart';
+import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'dart:async';
 
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
+import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/router.dart';
 
 import 'package:lifeos/core/error/global_error_notifier.dart';
@@ -27,32 +37,82 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     with WidgetsBindingObserver {
   StreamSubscription<AuthUser?>? _authSub;
   StreamSubscription<void>? _recoverySub;
+  late final VoidCallback _onDataChanged;
+  final _authMessengerKey = GlobalKey<ScaffoldMessengerState>();
+  AuthFailureKind? _pendingAuthFailure;
+  Object? _lastAuthError;
+  bool _authFeedbackScheduled = false;
+
+  void _handleAuthError(Object error, StackTrace _) {
+    if (!mounted ||
+        BackupLifecycle.isWiping ||
+        identical(error, _lastAuthError)) {
+      return;
+    }
+    setState(() {
+      _lastAuthError = error;
+      _pendingAuthFailure = classifyAuthFailure(error, recovery: true);
+    });
+    _scheduleAuthFeedback();
+  }
+
+  void _scheduleAuthFeedback() {
+    if (_pendingAuthFailure == null || _authFeedbackScheduled) return;
+    _authFeedbackScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _authFeedbackScheduled = false;
+      if (!mounted || BackupLifecycle.isWiping) return;
+      final messenger = _authMessengerKey.currentState;
+      final context = _authMessengerKey.currentContext;
+      final failure = _pendingAuthFailure;
+      final loc = context == null ? null : AppLocalizations.of(context);
+      if (messenger == null || loc == null || failure == null) return;
+      _pendingAuthFailure = null;
+      messenger.showSnackBar(
+        SnackBar(content: Text(authFailureMessage(loc, failure))),
+      );
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    SyncService.setOnDataChanged(
-      () => ref.read(appRefreshProvider.notifier).bump(),
-    );
-    HiveService.setOnDataChanged(
-      () => ref.read(appRefreshProvider.notifier).bump(),
-    );
+    _onDataChanged = () {
+      if (!mounted || BackupLifecycle.isWiping) return;
+      ref.read(appRefreshProvider.notifier).bump();
+    };
+    SyncService.setOnDataChanged(_onDataChanged);
+    HiveService.setOnDataChanged(_onDataChanged);
     final authService = ref.read(authServiceProvider);
     ScopeService.setCurrentUserId(authService.currentUser?.id);
+    // LIFEOS-P0-05: the legacy-entitlement adoption is deliberately NOT called
+    // here. It was, and storage is not open yet at initState — BootScreen owns
+    // HiveService.init() and is built in this widget's build(), afterwards. The
+    // write threw into unawaited's error zone and every existing subscriber
+    // silently lost the premium they had paid for. It runs in BootScreen now,
+    // immediately after init(); this listener re-runs it on auth changes,
+    // by which point storage is open.
     _authSub = authService.onAuthStateChange.listen((user) {
+      if (!mounted || BackupLifecycle.isWiping) return;
       ScopeService.setCurrentUserId(user?.id);
+      unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || BackupLifecycle.isWiping) return;
         ref.read(appRefreshProvider.notifier).bump();
       });
-    });
+    }, onError: _handleAuthError);
     // Şifre sıfırlama deep link'i (io.supabase.lifeos://reset-password):
     // Supabase PASSWORD_RECOVERY event'i geldiğinde kullanıcıyı yeni şifre
     // ekranına götür. Recovery linki geçici bir oturum açar; ekran
-    // auth.updateUser ile şifreyi günceller.
+    // yakalanmış token ile yalnız bu recovery hesabının şifresini günceller.
     _recoverySub = authService.onPasswordRecovery.listen((_) {
+      if (!mounted || BackupLifecycle.isWiping) return;
+      _pendingAuthFailure = null;
+      _lastAuthError = null;
+      _authMessengerKey.currentState?.hideCurrentSnackBar();
       router.go('/reset-password');
-    });
+    }, onError: _handleAuthError);
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
     // açılmadan da dinlesin — askıda kalan / out-of-band transaction'lar
     // (restore, Ask-to-Buy onayı, kesintiye uğrayan satın alma) kaçmasın.
@@ -68,6 +128,8 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   void dispose() {
+    HiveService.removeOnDataChanged(_onDataChanged);
+    SyncService.removeOnDataChanged(_onDataChanged);
     _authSub?.cancel();
     _recoverySub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -78,34 +140,73 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       SyncService.syncNow();
+      // v2 C3 (denetim 2026-07-29): reconcileFromServer 0 çağıranlıydı —
+      // apple-asn-v2/google-rtdn webhook'ları iptal/iade yazsa bile istemci
+      // ASLA okumuyordu; yerel yetki yalnız satın-alma anındaki önbellekti.
+      // Fail-safe tasarımı gereği (belirsiz okumada düşürmez) her devam
+      // edişte fırsatçı çağrılması güvenlidir.
+      unawaited(const PremiumService().reconcileFromServer());
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: GlobalErrorNotifier.isFatalError,
-      builder: (context, isFatal, child) {
-        if (isFatal) {
-          return const SafeRecoveryScreen();
-        }
+  void didChangeLocales(List<Locale>? locales) {
+    ref.read(localePreferencesProvider.notifier).refreshDeviceLocale();
+  }
 
-        // Claude Design V2 is light-only (warm paper). User-selected
-        // theme mode is ignored at the MaterialApp level so the entire
-        // app always renders the warm-paper Claude surface.
-        return MaterialApp.router(
-          title: 'LifeOS',
-          debugShowCheckedModeBanner: false,
-          routerConfig: router,
-          themeMode: ThemeMode.light,
-          theme: GlassTheme.lightTheme,
-          darkTheme: GlassTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) =>
-              BootScreen(child: child ?? const SizedBox.shrink()),
-        );
-      },
+  @override
+  Widget build(BuildContext context) {
+    _scheduleAuthFeedback();
+    final appearance = ref.watch(appearancePreferencesProvider);
+    final locale = ref.watch(localePreferencesProvider).locale;
+    return AppearanceScope(
+      child: Builder(
+        builder: (context) {
+          return ValueListenableBuilder<bool>(
+            valueListenable: GlobalErrorNotifier.isFatalError,
+            builder: (context, isFatal, child) {
+              if (isFatal) {
+                return SafeRecoveryScreen(
+                  themeMode: appearance.themeMode,
+                  locale: locale,
+                );
+              }
+
+              // Keep OS accessibility above MaterialApp's theme selection.
+              // Theme changes preserve the existing router and provider container.
+              return MaterialApp.router(
+                title: 'LifeOS',
+                locale: locale,
+                localeListResolutionCallback: AppLocale.resolve,
+                debugShowCheckedModeBanner: false,
+                scaffoldMessengerKey: _authMessengerKey,
+                routerConfig: router,
+                themeMode: appearance.themeMode,
+                theme: buildAppTheme(),
+                darkTheme: buildAppTheme(brightness: Brightness.dark),
+                highContrastTheme: buildAppTheme(highContrast: true),
+                highContrastDarkTheme: buildAppTheme(
+                  brightness: Brightness.dark,
+                  highContrast: true,
+                ),
+                themeAnimationDuration: AuroraSettings.still(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocale.supported,
+                builder: (context, child) {
+                  Intl.defaultLocale = Localizations.localeOf(
+                    context,
+                  ).toLanguageTag();
+                  return BootScreen(
+                    child: AppLockGate(child: child ?? const SizedBox.shrink()),
+                  );
+                },
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

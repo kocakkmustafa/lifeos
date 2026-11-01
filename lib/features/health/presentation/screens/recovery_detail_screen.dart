@@ -1,8 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
+import 'package:lifeos/features/health/domain/services/recovery_analytics_service.dart';
+
+/// Localized label for a [RecoveryLevel] band.
+String _recoveryLevelLabel(AppLocalizations l10n, RecoveryLevel level) {
+  switch (level) {
+    case RecoveryLevel.ready:
+      return l10n.recoveryLevelReady;
+    case RecoveryLevel.moderate:
+      return l10n.recoveryLevelModerate;
+    case RecoveryLevel.fatigued:
+      return l10n.recoveryLevelFatigued;
+    case RecoveryLevel.rest:
+      return l10n.recoveryLevelRest;
+  }
+}
+
+/// Localized text for a single [RecoveryRecommendation], formatting any
+/// numeric argument into the placeholder.
+String _recoveryRecLabel(AppLocalizations l10n, RecoveryRecommendation rec) {
+  switch (rec.key) {
+    case RecoveryRecKey.hrvBelowBaseline:
+      return l10n.recoveryRecHrvBelowBaseline;
+    case RecoveryRecKey.hrvSuppressed:
+      return l10n.recoveryRecHrvSuppressed;
+    case RecoveryRecKey.restingHrElevated:
+      return l10n.recoveryRecRestingHrElevated((rec.value ?? 0).round());
+    case RecoveryRecKey.lowSleepLastNight:
+      return l10n.recoveryRecLowSleep((rec.value ?? 0).toStringAsFixed(1));
+    case RecoveryRecKey.sleepDebtAccumulated:
+      return l10n.recoveryRecSleepDebt((rec.value ?? 0).toStringAsFixed(1));
+    case RecoveryRecKey.highTrainingLoad:
+      return l10n.recoveryRecHighTrainingLoad;
+    case RecoveryRecKey.recoveryGood:
+      return l10n.recoveryRecGood;
+  }
+}
+
+/// True when the user has at least one real recovery biometric logged
+/// (sleep duration, HRV, or resting HR). The shared sleep/HRV/RHR providers
+/// fall back to demo values when the repository is empty, so this reads the
+/// raw repository directly to avoid presenting fabricated readings as real.
+final _hasRecoveryDataProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final repo = ref.watch(healthRepoV2Provider);
+  final now = DateTime.now();
+  final from = now.subtract(const Duration(days: 28));
+  final sleep = await repo.getBiometrics('sleep_duration_hours', from, now);
+  if (sleep.isNotEmpty) return true;
+  final hrv = await repo.getBiometrics('hrv_rmssd', from, now);
+  if (hrv.isNotEmpty) return true;
+  final rhr = await repo.getBiometrics('resting_hr', from, now);
+  return rhr.isNotEmpty;
+});
 
 /// Recovery Center detail screen.
 /// Shows sleep duration, sleep stages, sleep debt, HRV/Resting HR baseline,
@@ -12,26 +68,38 @@ class RecoveryDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final hasDataAsync = ref.watch(_hasRecoveryDataProvider);
     final recoveryAsync = ref.watch(recoveryResultProvider);
     final sleepVmAsync = ref.watch(sleepDurationVMProvider);
     final hrvVmAsync = ref.watch(hrvTrendVMProvider);
     final rhrVmAsync = ref.watch(rhrTrendVMProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
-        title: const Text('Toparlanma Merkezi',
-            style: TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600)),
-        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
+        title: Text(
+          l10n.healthRecoveryScreenTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline,
-                color: Color(0xFF5A6B8E)),
-            onPressed: () =>
-                Navigator.of(context).pushNamed('/today/health/sleep'),
-            tooltip: 'Log Sleep Data',
+            icon: Icon(
+              Icons.add_circle_outline,
+              color: LifePalette.of(context).accent,
+            ),
+            onPressed: () => context.push('/today/health/sleep'),
+            tooltip: l10n.healthRecoveryLogTooltip,
           ),
         ],
       ),
@@ -43,23 +111,25 @@ class RecoveryDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF5A6B8E).withValues(alpha: 0.08),
+                color: LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: const Color(0xFF5A6B8E).withValues(alpha: 0.15)),
+                border: Border.all(color: LifePalette.of(context).line),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline,
-                      color: Color(0xFF5A6B8E), size: 18),
+                  Icon(
+                    Icons.info_outline,
+                    color: LifePalette.of(context).accent,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Sleep scoring based on AASM recommendations. '
-                      'HRV and Resting HR use personal baseline trends, not universal thresholds.',
+                      l10n.healthRecoveryAasmDisclaimer,
                       style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          fontSize: 10),
+                        color: LifePalette.of(context).inkSecondary,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -67,108 +137,151 @@ class RecoveryDetailScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
 
-            // Sleep Duration Chart
-            sleepVmAsync.when(
-              data: (vm) => _SleepDurationCard(vm: vm),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => const Text('Error loading sleep data',
-                  style: TextStyle(color: Color(0xFFA84A3A))),
-            ),
-            const SizedBox(height: 12),
-
-            // Sleep Debt
-            sleepVmAsync.when(
-              data: (vm) => _SleepDebtCard(debtHours: vm.sleepDebtHours),
-              loading: () => const SizedBox(),
-              error: (_, __) => const SizedBox(),
-            ),
-            const SizedBox(height: 12),
-
-            // HRV Baseline Trend
-            hrvVmAsync.when(
-              data: (vm) => _BaselineTrendCard(
-                title: 'HRV (RMSSD) Baseline',
-                vm: vm,
-                unit: 'ms',
-                color: const Color(0xFF6B8E5A),
-                note:
-                    'Personal 21-day baseline. No universal thresholds applied.',
-              ),
-              loading: () => const SizedBox(),
-              error: (_, __) => const SizedBox(),
-            ),
-            const SizedBox(height: 12),
-
-            // Resting HR Baseline Trend
-            rhrVmAsync.when(
-              data: (vm) => _BaselineTrendCard(
-                title: 'Resting Heart Rate Baseline',
-                vm: vm,
-                unit: 'bpm',
-                color: const Color(0xFFC86B3C),
-                note:
-                    'Elevated RHR above personal baseline may indicate incomplete recovery.',
-              ),
-              loading: () => const SizedBox(),
-              error: (_, __) => const SizedBox(),
-            ),
-            const SizedBox(height: 12),
-
-            // Readiness
-            recoveryAsync.when(
-              data: (result) => GlassHealthCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            // When no real recovery biometrics exist, show an honest empty
+            // state instead of demo-filled charts.
+            hasDataAsync.when(
+              data: (hasData) {
+                if (!hasData) {
+                  return EmptyState(
+                    message: l10n.healthRecoveryEmpty,
+                    icon: Icons.bedtime_outlined,
+                    cta: l10n.healthRecoveryEmptyCta,
+                    onCta: () => context.push('/today/health/sleep'),
+                  );
+                }
+                return Column(
                   children: [
-                    const GlassCardHeader(
-                      title: 'Readiness Score',
-                      icon: Icons.flash_on,
-                      accentColor: Color(0xFFB88A3E),
+                    // Sleep Duration Chart
+                    sleepVmAsync.when(
+                      data: (vm) => _SleepDurationCard(vm: vm),
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (_, _) => Text(
+                        l10n.healthRecoverySleepError,
+                        style: TextStyle(color: LifePalette.of(context).danger),
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    Center(
-                      child: Text(
-                        result.readinessScore.toStringAsFixed(0),
-                        style: TextStyle(
-                          color: result.readinessScore >= 70
-                              ? const Color(0xFF6B8E5A)
-                              : const Color(0xFFB88A3E),
-                          fontSize: 48,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+
+                    // Sleep Debt
+                    sleepVmAsync.when(
+                      data: (vm) =>
+                          _SleepDebtCard(debtHours: vm.sleepDebtHours),
+                      loading: () => const SizedBox(),
+                      error: (_, _) => const SizedBox(),
                     ),
-                    Center(
-                      child: Text(
-                        result.readinessLevel,
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
-                            fontSize: 14),
+                    const SizedBox(height: 12),
+
+                    // HRV Baseline Trend
+                    hrvVmAsync.when(
+                      data: (vm) => _BaselineTrendCard(
+                        title: l10n.healthRecoveryHrvTitle,
+                        vm: vm,
+                        unit: l10n.healthRecoveryUnitMs,
+                        color: LifePalette.of(context).success,
+                        note: l10n.healthRecoveryHrvNote,
                       ),
+                      loading: () => const SizedBox(),
+                      error: (_, _) => const SizedBox(),
                     ),
-                    const SizedBox(height: 8),
-                    ...result.recommendations.map((r) => Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Row(
+                    const SizedBox(height: 12),
+
+                    // Resting HR Baseline Trend
+                    rhrVmAsync.when(
+                      data: (vm) => _BaselineTrendCard(
+                        title: l10n.healthRecoveryRhrTitle,
+                        vm: vm,
+                        unit: l10n.healthRecoveryUnitBpm,
+                        color: LifePalette.of(context).accent,
+                        note: l10n.healthRecoveryRhrNote,
+                      ),
+                      loading: () => const SizedBox(),
+                      error: (_, _) => const SizedBox(),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Readiness — only when computed from real biometrics.
+                    recoveryAsync.when(
+                      data: (result) {
+                        if (result == null) return const SizedBox();
+                        return GlassHealthCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.arrow_right,
-                                  color: Colors.white.withValues(alpha: 0.3),
-                                  size: 16),
-                              Expanded(
-                                child: Text(r,
-                                    style: TextStyle(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.6),
-                                        fontSize: 11)),
+                              GlassCardHeader(
+                                title: l10n.healthRecoveryReadinessTitle,
+                                icon: Icons.flash_on,
+                                accentColor: LifePalette.of(context).warning,
+                              ),
+                              const SizedBox(height: 12),
+                              Center(
+                                child: Text(
+                                  result.readinessScore.toStringAsFixed(0),
+                                  style: TextStyle(
+                                    color: result.readinessScore >= 70
+                                        ? LifePalette.of(context).success
+                                        : LifePalette.of(context).warning,
+                                    fontSize: 48,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              Center(
+                                child: Text(
+                                  _recoveryLevelLabel(
+                                    l10n,
+                                    result.readinessLevel,
+                                  ),
+                                  style: TextStyle(
+                                    color: LifePalette.of(context).inkSecondary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ...result.recommendations.map(
+                                (r) => Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.arrow_right,
+                                        color: LifePalette.of(
+                                          context,
+                                        ).inkTertiary,
+                                        size: 16,
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          _recoveryRecLabel(l10n, r),
+                                          style: TextStyle(
+                                            color: LifePalette.of(
+                                              context,
+                                            ).inkSecondary,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                        )),
+                        );
+                      },
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (_, _) => const SizedBox(),
+                    ),
                   ],
-                ),
-              ),
+                );
+              },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => const SizedBox(),
+              error: (_, _) => Text(
+                l10n.healthRecoverySleepError,
+                style: TextStyle(color: LifePalette.of(context).danger),
+              ),
             ),
           ],
         ),
@@ -183,28 +296,38 @@ class _SleepDurationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GlassHealthCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const GlassCardHeader(
-            title: 'Sleep Duration',
+          GlassCardHeader(
+            title: l10n.healthRecoverySleepDurationTitle,
             icon: Icons.bedtime,
-            accentColor: Color(0xFF5A6B8E),
+            accentColor: LifePalette.of(context).accent,
           ),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('7-day avg: ${vm.averageHours.toStringAsFixed(1)}h',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold)),
               Text(
-                vm.meetsAASM ? 'Meets AASM' : 'Below AASM (7h+)',
+                l10n.healthRecoverySevenDayAvg(
+                  vm.averageHours.toStringAsFixed(1),
+                ),
                 style: TextStyle(
-                  color: vm.meetsAASM ? const Color(0xFF6B8E5A) : const Color(0xFFB88A3E),
+                  color: LifePalette.of(context).inkPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                vm.meetsAASM
+                    ? l10n.healthRecoveryMeetsAasm
+                    : l10n.healthRecoveryBelowAasm,
+                style: TextStyle(
+                  color: vm.meetsAASM
+                      ? LifePalette.of(context).success
+                      : LifePalette.of(context).warning,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -224,17 +347,20 @@ class _SleepDurationCard extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Text(h.toStringAsFixed(1),
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.5),
-                                fontSize: 8)),
+                        Text(
+                          h.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: LifePalette.of(context).inkTertiary,
+                            fontSize: 8,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         Container(
                           height: 40 * ratio,
                           decoration: BoxDecoration(
                             color: h >= 7
-                                ? const Color(0xFF5A6B8E)
-                                : const Color(0xFFB88A3E).withValues(alpha: 0.6),
+                                ? LifePalette.of(context).accent
+                                : LifePalette.of(context).warning,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -257,11 +383,12 @@ class _SleepDebtCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final color = debtHours > 5
-        ? const Color(0xFFA84A3A)
+        ? LifePalette.of(context).danger
         : debtHours > 2
-            ? const Color(0xFFB88A3E)
-            : const Color(0xFF6B8E5A);
+        ? LifePalette.of(context).warning
+        : LifePalette.of(context).success;
 
     return GlassHealthCard(
       child: Row(
@@ -278,15 +405,21 @@ class _SleepDebtCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Sleep Debt (7-day)',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600)),
-              Text('${debtHours.toStringAsFixed(1)} hours below AASM target',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      fontSize: 11)),
+              Text(
+                l10n.healthRecoverySleepDebtTitle,
+                style: TextStyle(
+                  color: LifePalette.of(context).inkPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                l10n.healthRecoverySleepDebtValue(debtHours.toStringAsFixed(1)),
+                style: TextStyle(
+                  color: LifePalette.of(context).inkSecondary,
+                  fontSize: 11,
+                ),
+              ),
             ],
           ),
         ],
@@ -312,31 +445,52 @@ class _BaselineTrendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GlassHealthCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GlassCardHeader(
-              title: title, icon: Icons.timeline, accentColor: color),
+            title: title,
+            icon: Icons.timeline,
+            accentColor: color,
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Text('Current: ${vm.currentValue.toStringAsFixed(1)} $unit',
-                  style: TextStyle(
-                      color: color, fontSize: 14, fontWeight: FontWeight.bold)),
+              Text(
+                l10n.healthRecoveryCurrentValue(
+                  vm.currentValue.toStringAsFixed(1),
+                  unit,
+                ),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(width: 12),
-              Text('Baseline: ${vm.medianBaseline.toStringAsFixed(1)} $unit',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      fontSize: 12)),
+              Text(
+                l10n.healthRecoveryBaselineValue(
+                  vm.medianBaseline.toStringAsFixed(1),
+                  unit,
+                ),
+                style: TextStyle(
+                  color: LifePalette.of(context).inkSecondary,
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(note,
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  fontSize: 9,
-                  fontStyle: FontStyle.italic)),
+          Text(
+            note,
+            style: TextStyle(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 9,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ],
       ),
     );

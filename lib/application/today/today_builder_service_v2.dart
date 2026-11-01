@@ -113,7 +113,11 @@ class TodayBuilderServiceV2 {
 
             final logs = routineLogs[routineId] ?? [];
             final logMaps = logs
-                .map((l) => {'date': l.date, 'completed': l.completed})
+                .map((l) => {
+                      'date': l.date,
+                      'completed': l.completed,
+                      'skipped': l.skipped,
+                    })
                 .toList()
               ..sort((a, b) =>
                   (b['date'] as String).compareTo(a['date'] as String));

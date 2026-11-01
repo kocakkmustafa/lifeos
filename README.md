@@ -2,13 +2,13 @@
 
 A privacy-first, offline-first personal life operating system built with Flutter.
 Track and improve five life domains — **Health**, **Finance**, **Education**,
-**Life**, and **Vehicle** — from a single app, with a private, **on-device AI
+**Life**, and **Assets** — from a single app, with a private, **on-device AI
 "brain"** that turns your data into actionable, science-backed guidance — your
 data never leaves the device.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  Health   ·   Finance   ·   Education   ·   Life   ·   Vehicle │
+│  Health   ·   Finance   ·   Education   ·   Life   ·   Assets  │
 │                                                              │
 │   ┌────────────────────────────────────────────────────┐     │
 │   │   Today                On-Device AI                │     │
@@ -16,14 +16,14 @@ data never leaves the device.
 │   │   Analytics            Cross-Domain Insights       │     │
 │   └────────────────────────────────────────────────────┘     │
 │                                                              │
-│         Offline-first  ·  Encrypted at rest  ·  10 languages  │
+│      Offline-first  ·  Encrypted at rest  ·  EN + TR complete │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 ## Highlights
 
-- **Five integrated life domains** — every module is feature-complete with
-  dedicated dashboards, trackers, and analytics.
+- **Five integrated life domains** — each with its own dashboard, trackers and
+  analytics, all reading the same on-device data.
 - **Offline-first**: SQLCipher-encrypted Drift database + AES-256 encrypted
   Hive boxes. Cloud sync is opt-in, conflict-resolved via Last-Write-Wins.
 - **Privacy-first AI**: all AI inference runs on device (Gemma); cloud AI is
@@ -36,8 +36,11 @@ data never leaves the device.
   paper they come from.
 - **Subscriptions** — Free, Plus, Pro tiers backed by StoreKit 2 (iOS) and
   Google Play Billing v6+ (Android), with Restore Purchases.
-- **10 languages**: Turkish, English, Arabic, German, Spanish, French,
-  Japanese, Korean, Portuguese, Russian.
+- **Localisation, stated honestly**: the UI is **complete in English and
+  Turkish**. Eight further locales (Arabic, German, Spanish, French, Japanese,
+  Korean, Portuguese, Russian) ship with partial translations and fall back to
+  English for anything not yet translated — a deliberate, documented policy
+  (see the header of `l10n.yaml`), not an accident.
 - **Cross-platform**: Android, iOS, macOS, Linux, Windows, web (Flutter
   multi-target build pipeline).
 
@@ -63,9 +66,11 @@ Long-term goal alignment, habit tracker with recovery-aware streaks,
 12-week quarterly planner, life-domain radar, character evolution, vision
 architecture, gratitude / journal, meta-score panel.
 
-### Vehicle
-Multi-vehicle dashboard, service reminders, insurance expiry, monthly
-cost breakdown, fuel / service / tax / insurance expense tracking.
+### Assets
+Any owned thing worth tracking — vehicles first, but the schema is generic
+(warranty, insurance). Due-date engine for service / insurance / inspection,
+odometer history, cost breakdown, and an opt-in bridge that turns an asset
+expense into a finance entry (never silently, never double-counted).
 
 ### On-Device Brain (v2)
 A private **personal knowledge graph** (cells + edges) that lives entirely on the
@@ -75,6 +80,23 @@ device. Routines, mood/energy, sleep, cycle, finances and notes become linked
 model ("Beyne Sor") gives personalised, on-device answers via GraphRAG — zero data
 egress. Daily capture through a voice **Z-Report** + meal photos that reconcile
 into the graph without double-counting.
+
+### v2 capabilities
+- **Natural-language quick capture** — "coffee 45, water 500, slept 8 hours"
+  parsed deterministically (no model needed, works on every device) into real
+  logs. Nothing is written without an explicit confirmation sheet.
+- **Bring your data in** — importers for Fuelio, Drivvo, Daylio and Loop Habit
+  Tracker plus generic CSV, with duplicate protection on by default. Journal
+  text from Daylio is preserved, not just the mood number.
+- **Take your data out** — export from Settings; the app is honest about being
+  a place you can leave.
+- **Transparency by construction** — every correlation shows its source and
+  sample size; the health score explains how it was computed; when the
+  encrypted brain database can't be opened, the UI says so instead of claiming
+  "encrypted".
+- **Study logs that are actually written** — Pomodoro sessions and AI-parsed
+  study time land in the same canonical table the analytics read, so the paid
+  analytics screen can actually fill.
 
 ### Cross-Domain
 Today command center, encrypted backup / restore, optional Supabase cloud
@@ -150,6 +172,10 @@ Any unset key is gracefully degraded:
 - No `GEMINI_API_KEY` → on-device `OfflineParseService` parses entries.
 - No `SUPABASE_URL` → cloud sync stays off, app is fully offline.
 - No `SENTRY_DSN` → crash reporting is disabled (CI / local dev friendly).
+- No `ENABLE_AI_GATEWAY=true` → online AI is compiled out and every AI entry
+  point stays hidden. Store builds that ship online AI must pass
+  `--dart-define=ENABLE_AI_GATEWAY=true` (or `"ENABLE_AI_GATEWAY": "true"` in
+  the `--dart-define-from-file` JSON). See `docs/AI_GATEWAY.md`.
 
 ### E2E mode
 
@@ -178,7 +204,7 @@ flutter test
 flutter test integration_test/ --dart-define=E2E=true
 ```
 
-CI runs all three on every push (`.github/workflows/ci.yml`,
+CI runs all three on every PR and main push (`.github/workflows/ci.yml`,
 `.github/workflows/architecture.yml`).
 
 ## Subscriptions
@@ -219,8 +245,8 @@ See [SECURITY.md](SECURITY.md) for the coordinated disclosure policy.
 ## Compliance
 
 - **Medical disclaimer** — first-run modal gated by the router; the user
-  cannot reach app content without accepting it. Available in all 10 supported
-  languages.
+  cannot reach app content without accepting it. Fully translated in English
+  and Turkish; other locales fall back to English (see Localisation above).
 - **Privacy policy & Terms of Service** — published at
   https://kocakkmustafa.github.io/lifeos-policies/ and linked in Settings.
 - **KVKK Madde 11 / GDPR Article 20** — user-initiated data export and

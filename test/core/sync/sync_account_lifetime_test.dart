@@ -1,0 +1,842 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/supabase_dtos.dart';
+import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory fixture;
+  late SupabaseClient client;
+  late Completer<void> requested;
+  late Completer<void> release;
+  late List<http.Request> requests;
+  late String heldTable;
+  late DateTime timestamp;
+  late Future<http.Response> Function(http.Request) responder;
+  var callbacks = 0;
+  SyncService.setOnDataChanged(() => callbacks++);
+
+  Future<void> authAs(String id) async {
+    String encode(Object value) =>
+        base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+    final token =
+        '${encode({'alg': 'HS256'})}.'
+        '${encode({'sub': id, 'exp': DateTime.now().add(const Duration(hours: 2)).millisecondsSinceEpoch ~/ 1000})}.'
+        'fixture-signature';
+    await client.auth.recoverSession(
+      jsonEncode(
+        Session(
+          accessToken: token,
+          refreshToken: 'fixture-refresh-$id',
+          tokenType: 'bearer',
+          user: User(
+            id: id,
+            appMetadata: const {},
+            userMetadata: const {},
+            aud: 'authenticated',
+            createdAt: '2026-09-13T00:00:00Z',
+          ),
+        ).toJson(),
+      ),
+    );
+  }
+
+  Map<String, dynamic> remoteTracker() => {
+    'id': 'remote-tracker',
+    'user_id': 'user-a',
+    'title': 'seeded-private-A-tracker',
+    'value_type': 'number',
+    'device_id': 'remote-device',
+    'created_at': timestamp.toIso8601String(),
+    'updated_at': timestamp.toIso8601String(),
+  };
+  Map<String, dynamic> remoteEntry() => {
+    'id': 'remote-entry',
+    'user_id': 'user-a',
+    'tracker_id': 'remote-tracker',
+    'note': 'seeded-private-A-entry',
+    'value_num': 73.25,
+    'device_id': 'remote-device',
+    'occurred_at': timestamp.toIso8601String(),
+    'entry_date': timestamp.toIso8601String(),
+    'created_at': timestamp.toIso8601String(),
+    'updated_at': timestamp.toIso8601String(),
+  };
+
+  setUp(() async {
+    fixture = await Directory.systemTemp.createTemp('lifeos_sync_lifetime_');
+    FlutterSecureStorage.setMockInitialValues({
+      'lifeos_device_id': 'fixture-device',
+    });
+    DeviceIdService.debugResetCacheForTesting();
+    await HiveService.initForTesting(
+      fixture.path,
+      cipher: HiveAesCipher(List.generate(32, (i) => (i * 19 + 5) % 256)),
+    );
+    for (final id in ['user-a', 'user-b', null]) {
+      ScopeService.setCurrentUserId(id);
+      await HiveService.updateScopedMeta({
+        'syncEnabled': true,
+        'syncStatus': 'idle',
+        'lastSyncAtEpochMs': 0,
+      });
+    }
+    ScopeService.setCurrentUserId('user-a');
+    timestamp = DateTime.now().subtract(const Duration(minutes: 1));
+    heldTable = 'trackers';
+    requested = Completer<void>();
+    release = Completer<void>();
+    requests = [];
+    callbacks = 0;
+    responder = (request) async {
+      final table = request.url.pathSegments.last;
+      if (request.method == 'GET' && table == heldTable) {
+        if (!requested.isCompleted) requested.complete();
+        await release.future;
+      }
+      final List<Map<String, dynamic>> rows;
+      if (request.method != 'GET') {
+        rows = [];
+      } else if (table == 'trackers') {
+        rows = heldTable == 'trackers' ? [remoteTracker()] : [];
+      } else if (table == 'tracker_entries') {
+        rows = heldTable == 'tracker_entries' ? [remoteEntry()] : [];
+      } else if (table == 'tracker_erasure_markers') {
+        // New erasure preflight, no pending intent in this lifetime fixture.
+        rows = [];
+      } else {
+        throw StateError('Unexpected fixture request: ${request.url.path}');
+      }
+      // Honour the client's PostgREST keyset/owner filters (LO-K02): a page
+      // after the last seen ID must not repeat it.
+      final query = request.url.queryParameters;
+      final after = query['id']?.startsWith('gt.') == true
+          ? query['id']!.substring(3)
+          : null;
+      final owner = query['user_id']?.startsWith('eq.') == true
+          ? query['user_id']!.substring(3)
+          : null;
+      final page = [
+        for (final row in rows)
+          if ((after == null || (row['id'] as String).compareTo(after) > 0) &&
+              (owner == null || row['user_id'] == owner))
+            row,
+      ];
+      return http.Response(
+        jsonEncode(page),
+        200,
+        headers: {'content-type': 'application/json'},
+        request: request,
+      );
+    };
+    client = SupabaseClient(
+      'https://lifeos-sync-fixture.invalid',
+      'fixture-publishable-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient((request) async {
+        expect(request.url.host, 'lifeos-sync-fixture.invalid');
+        requests.add(request);
+        return responder(request);
+      }),
+    );
+    await authAs('user-a');
+    SyncService.clientForTesting = client;
+  });
+
+  tearDown(() async {
+    SyncService.stopBackground();
+    SyncService.clientForTesting = null;
+    await client.dispose();
+    ScopeService.setCurrentUserId(null);
+    DeviceIdService.debugResetCacheForTesting();
+    DeviceIdService.debugBeforeHivePersist = null;
+    await Hive.close();
+    await fixture.delete(recursive: true);
+  });
+
+  http.Response reply(http.Request request, Object? body, {int status = 200}) =>
+      http.Response(
+        jsonEncode(body),
+        status,
+        headers: {'content-type': 'application/json'},
+        request: request,
+      );
+
+  for (final transition in ['none', 'before', 'during']) {
+    test(
+      'markSyncedNow keeps status within its lifetime $transition',
+      () async {
+        if (transition == 'before') ScopeService.setCurrentUserId('user-b');
+        StreamSubscription<BoxEvent>? watcher;
+        var changed = false;
+        if (transition == 'during') {
+          watcher = Hive.box<Map>('app_meta').watch().listen((_) {
+            if (changed) return;
+            changed = true;
+            ScopeService.setCurrentUserId('user-b');
+          });
+        }
+        await SyncService.markSyncedNow();
+        await watcher?.cancel();
+        expect(requests, isEmpty);
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          transition == 'none' ? 'success' : 'idle',
+        );
+        expect(callbacks, transition == 'none' ? 1 : 0);
+        if (transition == 'during') expect(changed, isTrue);
+      },
+    );
+  }
+
+  test(
+    'persistent server failure reports error and releases the next run',
+    () async {
+      final normal = responder;
+      responder = (request) async =>
+          reply(request, {'message': 'fixture server failure'}, status: 400);
+      await SyncService.syncNow();
+      expect(requests, hasLength(2));
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      expect(HiveService.readScopedMeta()['lastSyncAtEpochMs'], 0);
+      expect(callbacks, 0);
+      responder = normal;
+      release.complete();
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(callbacks, 1);
+    },
+  );
+
+  for (final scenario in ['scope-mismatch', 'disabled', 'wipe-active']) {
+    test('$scenario does not start network or publish status', () async {
+      Future<void>? wipe;
+      final finishWipe = Completer<void>();
+      if (scenario == 'scope-mismatch') ScopeService.setCurrentUserId('user-b');
+      if (scenario == 'disabled') await SyncService.setEnabled(false);
+      if (scenario == 'wipe-active') {
+        wipe = BackupLifecycle.wipe(() => finishWipe.future);
+      }
+      final before = jsonEncode(HiveService.readAppMeta());
+      release.complete();
+      await SyncService.syncNow();
+      expect(requests, isEmpty);
+      expect(jsonEncode(HiveService.readAppMeta()), before);
+      expect(callbacks, 0);
+      finishWipe.complete();
+      await wipe;
+    });
+  }
+
+  test(
+    'account changes while device identity persists before first query',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      DeviceIdService.debugBeforeHivePersist = () async {
+        ScopeService.setCurrentUserId('user-b');
+      };
+      release.complete();
+      await SyncService.syncNow();
+      expect(requests, isEmpty);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'idle');
+      expect(callbacks, 0);
+    },
+  );
+
+  for (final change in [false, true]) {
+    test('retry retains original lifetime changed=$change', () async {
+      final normal = responder;
+      responder = (request) async {
+        if (requests.length == 1) {
+          requested.complete();
+          return reply(request, {
+            'message': 'fixture permanent first failure',
+          }, status: 400);
+        }
+        return normal(request);
+      };
+      release.complete();
+      final pending = SyncService.syncNow();
+      await requested.future;
+      if (change) {
+        // Let the 400 response reach SyncService's own two-second retry delay.
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        ScopeService.setCurrentUserId('user-b');
+      }
+      final before = jsonEncode(HiveService.readAppMeta());
+      await pending;
+      if (change) {
+        expect(requests, hasLength(1));
+        expect(jsonEncode(HiveService.readAppMeta()), before);
+        expect(HiveService.readTrackers(), isEmpty);
+      } else {
+        expect(requests.length, greaterThan(1));
+        expect(
+          HiveService.readTrackers().single['title'],
+          'seeded-private-A-tracker',
+        );
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      }
+    });
+  }
+
+  test(
+    'actual local conflict write cannot continue into new-scope audit/status',
+    () async {
+      heldTable = 'tracker_entries';
+      final local = TrackerEntryDto.fromRow(remoteEntry()).toLocal();
+      await HiveService.writeTrackerEntry(local.id, {
+        ...local.toMap(),
+        'note': 'seeded-local-A-note',
+        'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      });
+      var transitioned = false;
+      final watcher = Hive.box<Map>('lifeos_category_entries').watch().listen((
+        event,
+      ) {
+        if (transitioned) return;
+        transitioned = true;
+        ScopeService.setCurrentUserId('user-b');
+      });
+      release.complete();
+      await SyncService.syncNow();
+      await watcher.cancel();
+      expect(transitioned, isTrue);
+      expect(HiveService.readTrackerEntries(), isEmpty);
+      expect(HiveService.readConflictAudits(), isEmpty);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'idle');
+      expect(callbacks, 0);
+      expect(requests.every((r) => r.method == 'GET'), isTrue);
+    },
+  );
+
+  for (final observed in [false, true]) {
+    for (final change in [false, true]) {
+      test('encrypted CAS observed=$observed changed=$change', () async {
+        await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+        final local = TrackerDto.fromRow(remoteTracker()).toLocal();
+        await HiveService.writeTracker(local.id, local.toMap());
+        final bytes = List<int>.generate(32, (i) => (i * 7 + 1) % 256);
+        FlutterSecureStorage.setMockInitialValues({
+          'lifeos_device_id': 'fixture-device',
+          'lifeos_sync_key_active_version_user-a': '1',
+          'lifeos_sync_key_v1_user-a': base64Encode(bytes),
+        });
+        SyncKeyService.setStorage(const FlutterSecureStorage());
+        final older = timestamp.subtract(const Duration(days: 1));
+        final oldRow = await EncryptedSyncRowCodec.toRow(
+          payload: {
+            ...local.toMap(),
+            'updatedAtEpochMs': older.millisecondsSinceEpoch,
+          },
+          key: SecretKey(bytes),
+          context: SyncRecordContext(
+            userId: 'user-a',
+            recordType: 'tracker',
+            id: local.id,
+            schemaVersion: 1,
+            keyVersion: 1,
+            updatedAt: older,
+          ),
+          deviceId: 'remote-device',
+        );
+        responder = (request) async {
+          if (request.method == 'GET' &&
+              request.url.queryParameters.containsKey('id')) {
+            requested.complete();
+            await release.future;
+            return reply(request, observed ? oldRow : null);
+          }
+          return reply(
+            request,
+            request.method == 'PATCH'
+                ? [
+                    {'id': local.id},
+                  ]
+                : [],
+          );
+        };
+        final pending = SyncService.syncNow();
+        await requested.future;
+        if (change) ScopeService.setCurrentUserId('user-b');
+        final before = jsonEncode(HiveService.readAppMeta());
+        release.complete();
+        await pending;
+        if (change) {
+          expect(requests.where((r) => r.method != 'GET'), isEmpty);
+          expect(jsonEncode(HiveService.readAppMeta()), before);
+          expect(callbacks, 0);
+        } else {
+          final writes = requests.where((r) => r.method != 'GET').toList();
+          expect(writes, hasLength(1));
+          expect(writes.single.method, observed ? 'PATCH' : 'POST');
+          expect(jsonDecode(writes.single.body)['user_id'], 'user-a');
+          expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+          expect(callbacks, 1);
+        }
+      });
+    }
+  }
+
+  for (final kind in ['tracker', 'entry', 'plan', 'tombstone']) {
+    for (final change in [false, true]) {
+      test('encrypted pull $kind changed=$change', () async {
+        await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+        final bytes = List<int>.generate(32, (i) => (i * 7 + 1) % 256);
+        FlutterSecureStorage.setMockInitialValues({
+          'lifeos_device_id': 'fixture-device',
+          'lifeos_sync_key_active_version_user-a': '1',
+          'lifeos_sync_key_v1_user-a': base64Encode(bytes),
+        });
+        SyncKeyService.setStorage(const FlutterSecureStorage());
+        final payload = switch (kind) {
+          'tracker' => TrackerDto.fromRow(remoteTracker()).toLocal().toMap(),
+          'entry' => TrackerEntryDto.fromRow(remoteEntry()).toLocal().toMap(),
+          'plan' => <String, dynamic>{
+            'id': 'remote-plan',
+            'trackerId': 'remote-tracker',
+            'cadence': 'daily',
+            'title': 'seeded-private-A-plan',
+            'createdAtEpochMs': timestamp.millisecondsSinceEpoch,
+            'updatedAtEpochMs': timestamp.millisecondsSinceEpoch,
+            'deviceId': 'remote-device',
+          },
+          _ => <String, dynamic>{
+            'id': 'remote-tombstone',
+            'entityType': 'tracker_entry',
+            'deletedAtEpochMs': timestamp.millisecondsSinceEpoch,
+            'deviceId': 'remote-device',
+          },
+        };
+        final row = await EncryptedSyncRowCodec.toRow(
+          payload: payload,
+          key: SecretKey(bytes),
+          context: SyncRecordContext(
+            userId: 'user-a',
+            recordType: kind,
+            id: payload['id'] as String,
+            schemaVersion: 1,
+            keyVersion: 1,
+            updatedAt: timestamp,
+          ),
+          deviceId: 'remote-device',
+        );
+        if (kind == 'tombstone') {
+          row['deleted_at'] = timestamp.toIso8601String();
+        }
+        responder = (request) async {
+          if (request.method == 'GET' &&
+              request.url.pathSegments.last == kEncryptedSyncTable) {
+            // An `id=eq.` lookup (upload readback) finds nothing; an
+            // `id=gt.` keyset page after the single row is empty (LO-K02).
+            final id = request.url.queryParameters['id'];
+            if (id != null) {
+              return reply(request, id.startsWith('eq.') ? null : []);
+            }
+            requested.complete();
+            await release.future;
+            return reply(request, [row]);
+          }
+          return reply(request, []);
+        };
+        final pending = SyncService.syncNow();
+        await requested.future;
+        if (change) ScopeService.setCurrentUserId('user-b');
+        final before = jsonEncode(HiveService.readAppMeta());
+        release.complete();
+        await pending;
+        final rows = switch (kind) {
+          'tracker' => HiveService.readTrackers(),
+          'entry' => HiveService.readTrackerEntries(),
+          'plan' => HiveService.readTrackerPlans(),
+          _ => HiveService.readTombstones(),
+        };
+        if (change) {
+          expect(rows, isEmpty);
+          expect(jsonEncode(HiveService.readAppMeta()), before);
+          expect(requests.where((r) => r.method != 'GET'), isEmpty);
+          expect(callbacks, 0);
+        } else {
+          expect(rows.single['id'], payload['id']);
+          expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+          expect(callbacks, 1);
+        }
+      });
+    }
+  }
+
+  test(
+    'late plaintext upload cannot prune a new account or advance its cursor',
+    () async {
+      final oldDate = timestamp.subtract(const Duration(days: 60));
+      final oldEntry = TrackerEntryDto.fromRow({
+        ...remoteEntry(),
+        'id': 'old-B-entry',
+        'entry_date': oldDate.toIso8601String(),
+        'occurred_at': oldDate.toIso8601String(),
+      }).toLocal();
+      ScopeService.setCurrentUserId('user-b');
+      await HiveService.writeTrackerEntry(oldEntry.id, oldEntry.toMap());
+      final beforeRows = jsonEncode(HiveService.readTrackerEntries());
+      final beforeMeta = jsonEncode(HiveService.readScopedMeta());
+      ScopeService.setCurrentUserId('user-a');
+      final local = TrackerDto.fromRow(remoteTracker()).toLocal();
+      await HiveService.writeTracker(local.id, local.toMap());
+      responder = (request) async {
+        if (request.method == 'POST') {
+          requested.complete();
+          await release.future;
+        }
+        return reply(request, []);
+      };
+      final pending = SyncService.syncNow();
+      await requested.future;
+      ScopeService.setCurrentUserId('user-b');
+      final count = requests.length;
+      release.complete();
+      await pending;
+      expect(jsonEncode(HiveService.readTrackerEntries()), beforeRows);
+      expect(jsonEncode(HiveService.readScopedMeta()), beforeMeta);
+      expect(requests, hasLength(count));
+      expect(callbacks, 0);
+    },
+  );
+
+  test('wipe drains local identity persistence, not pending HTTP', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    DeviceIdService.debugBeforeHivePersist = () async {
+      requested.complete();
+      await release.future;
+    };
+    final pending = SyncService.syncNow();
+    await requested.future;
+    var erased = false;
+    final wipe = BackupLifecycle.wipe(() async {
+      await HiveService.writeAppMeta({});
+      await const FlutterSecureStorage().deleteAll();
+      erased = true;
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(erased, isFalse);
+    release.complete();
+    await pending;
+    await wipe;
+    expect(erased, isTrue);
+    expect(HiveService.readAppMeta(), isEmpty);
+    expect(requests, isEmpty);
+    expect(callbacks, 0);
+  });
+
+  for (final table in ['trackers', 'tracker_entries']) {
+    for (final transition in [
+      'other',
+      'guest',
+      'roundtrip',
+      'auth',
+      'session',
+      'wipe',
+    ]) {
+      test('$table late response is rejected after $transition', () async {
+        heldTable = table;
+        final pending = SyncService.syncNow();
+        await requested.future;
+        switch (transition) {
+          case 'other':
+            ScopeService.setCurrentUserId('user-b');
+          case 'guest':
+            ScopeService.setCurrentUserId(null);
+          case 'roundtrip':
+            ScopeService.setCurrentUserId('user-b');
+            ScopeService.setCurrentUserId('user-a');
+          case 'auth':
+            await authAs('user-b');
+          case 'session':
+            await authAs('user-a');
+          case 'wipe':
+            await BackupLifecycle.wipe(() async {});
+        }
+        final metaBefore = jsonEncode(HiveService.readAppMeta());
+        final requestCount = requests.length;
+        release.complete();
+        await pending;
+        expect(HiveService.readTrackers(), isEmpty);
+        expect(HiveService.readTrackerEntries(), isEmpty);
+        expect(jsonEncode(HiveService.readAppMeta()), metaBefore);
+        expect(
+          requests,
+          hasLength(requestCount),
+          reason: 'No stale continuation or retry',
+        );
+        expect(callbacks, 0);
+      });
+    }
+  }
+
+  for (final table in ['trackers', 'tracker_entries']) {
+    test(
+      '$table unchanged account applies real response and records success',
+      () async {
+        heldTable = table;
+        release.complete();
+        await SyncService.syncNow();
+        if (table == 'trackers') {
+          expect(
+            HiveService.readTrackers().single['title'],
+            'seeded-private-A-tracker',
+          );
+        } else {
+          expect(
+            HiveService.readTrackerEntries().single['note'],
+            'seeded-private-A-entry',
+          );
+          expect(HiveService.readTrackerEntries().single['valueNum'], 73.25);
+        }
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+        expect(
+          HiveService.readScopedMeta()['lastSyncAtEpochMs'],
+          greaterThan(0),
+        );
+        expect(callbacks, 1);
+        // Since 4c320e28 a pulled row whose content is unchanged locally is
+        // acknowledged without echoing it back to the server.
+        expect(
+          requests.where((r) => r.method != 'GET'),
+          isEmpty,
+          reason: 'unchanged pulled row must not be re-uploaded',
+        );
+        for (final request in requests.where(
+          (r) => r.method == 'GET' && !r.url.queryParameters.containsKey('id'),
+        )) {
+          expect(request.url.queryParameters['user_id'], 'eq.user-a');
+        }
+      },
+    );
+  }
+  test(
+    'manual writers finish locally without transport or advancing sync cursor',
+    () async {
+      final cursor = DateTime.now()
+          .subtract(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final trackerId = await TrackerWriter.createTracker(
+        title: 'Synthetic offline tracker',
+        unit: 'unit',
+        valueType: TrackerValueType.numeric,
+      );
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: trackerId,
+        occurredAt: DateTime(2026, 10, 10),
+        valueNum: 3.5,
+        note: 'Synthetic offline note',
+        meta: {'source': 'quick_add'},
+      );
+      final first = HiveService.readEntry(id)!;
+      await TrackerEntryWriter.updateEntry(
+        id: id,
+        trackerId: trackerId,
+        occurredAt: DateTime(2026, 10, 10),
+        valueNum: 7,
+        note: 'Synthetic edit',
+        meta: first['meta'] as Map<String, dynamic>,
+        createdAtEpochMs: first['createdAtEpochMs'] as int,
+      );
+      await TrackerEntryWriter.deleteEntry(id);
+      SyncService.stopBackground();
+      expect(requests, isEmpty);
+      expect(HiveService.readEntry(id)?['isDeleted'], isTrue);
+      expect(HiveService.readEntry(id)?['valueNum'], 7);
+      expect(HiveService.readScopedMeta()['lastSyncAtEpochMs'], cursor);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'idle');
+    },
+  );
+
+  test(
+    'new local row after a completed sync is uploaded when absent remotely',
+    () async {
+      final cursor = DateTime.now()
+          .subtract(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final created = cursor + 1000;
+      await HiveService.writeTrackerEntry(
+        'fresh-offline-entry',
+        {
+          'id': 'fresh-offline-entry',
+          'trackerId': 'synthetic-tracker',
+          'valueNum': 8.5,
+          'note': 'Synthetic pending record',
+          'createdAtEpochMs': created,
+          'updatedAtEpochMs': created,
+          'occurredAtEpochMs': created,
+          'entryDateEpochMs': created,
+          'deviceId': 'fixture-device',
+          'isDeleted': false,
+          // Written the way the manual writers queue it (4c320e28): only a
+          // locally created, pending row may be created remotely when absent.
+        },
+        pendingSync: true,
+        locallyCreated: true,
+      );
+      heldTable = 'none';
+      release.complete();
+      await SyncService.syncNow();
+      expect(
+        HiveService.readEntry('fresh-offline-entry')?['isDeleted'],
+        isFalse,
+      );
+      final uploads = requests
+          .where(
+            (r) =>
+                r.method == 'POST' &&
+                r.url.pathSegments.last == 'tracker_entries',
+          )
+          .toList();
+      expect(uploads, hasLength(1));
+      // _insertAbsentRow sends one object (not an upsert list).
+      final row = jsonDecode(uploads.single.body) as Map;
+      expect(row['id'], 'fresh-offline-entry');
+      expect(row['user_id'], 'user-a');
+      expect(row['value_num'], 8.5);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
+
+  test(
+    'failed sync retains a queued manual entry for a later explicit run',
+    () async {
+      final cursor = DateTime.now()
+          .subtract(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: 'synthetic-tracker',
+        occurredAt: DateTime(2026, 10, 10),
+        valueText: 'Synthetic offline draft',
+        meta: {'source': 'manual'},
+      );
+      SyncService.stopBackground();
+      final original = HiveService.readEntry(id);
+      final normal = responder;
+      responder = (r) async =>
+          reply(r, {'message': 'Synthetic network failure'}, status: 400);
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(id), original);
+      expect(HiveService.readScopedMeta()['lastSyncAtEpochMs'], cursor);
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      responder = normal;
+      heldTable = 'none';
+      release.complete();
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(id)?['isDeleted'], isFalse);
+      expect(
+        HiveService.readEntry(id)?['valueText'],
+        'Synthetic offline draft',
+      );
+      expect(
+        requests.where(
+          (r) =>
+              r.method == 'POST' &&
+              r.url.pathSegments.last == 'tracker_entries',
+        ),
+        hasLength(1),
+      );
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
+
+  test(
+    'restore uploads a fresh copy without resurrecting the old synchronized tombstone',
+    () async {
+      final cursor = DateTime.now()
+          .add(const Duration(minutes: 1))
+          .millisecondsSinceEpoch;
+      final trackerId = await TrackerWriter.createTracker(
+        title: 'Synthetic restore sync',
+        unit: 'unit',
+        valueType: TrackerValueType.numeric,
+      );
+      final id = await TrackerEntryWriter.addEntryWithId(
+        trackerId: trackerId,
+        occurredAt: DateTime(2026, 10, 10),
+        valueNum: 6.5,
+        meta: {'source': 'manual'},
+      );
+      await TrackerEntryWriter.deleteEntry(id);
+      // The old tombstone was synchronized before the cursor: no local sync
+      // intent remains on it (as a completed sync's acknowledgement leaves).
+      await HiveService.writeTrackerEntry(
+        id,
+        HiveService.readEntry(id)!,
+        pendingSync: false,
+        locallyCreated: false,
+      );
+      final original = HiveService.readEntry(id)!;
+      expect(original.containsKey('localSyncPending'), isFalse);
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': cursor,
+        'lastSyncUserId': 'user-a',
+      });
+      final restoredId = await TrackerEntryWriter.restoreEntry(
+        id: id,
+        trackerId: trackerId,
+      );
+      SyncService.stopBackground();
+      expect(requests, isEmpty);
+      expect(
+        HiveService.readEntry(restoredId)?['createdAtEpochMs'],
+        greaterThan(cursor),
+      );
+      heldTable = 'none';
+      release.complete();
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(id), original);
+      expect(HiveService.readEntry(restoredId)?['isDeleted'], false);
+      final uploads = requests
+          .where(
+            (r) =>
+                r.method == 'POST' &&
+                r.url.pathSegments.last == 'tracker_entries',
+          )
+          .toList();
+      expect(uploads, hasLength(1));
+      // _insertAbsentRow sends one object (not an upsert list).
+      final row = jsonDecode(uploads.single.body) as Map;
+      expect(row['id'], restoredId);
+      expect(row['user_id'], 'user-a');
+      expect(row['value_num'], 6.5);
+      expect(row['meta'], {
+        'source': 'manual',
+        trackerEntryRestoreSourceKey: id,
+      });
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
+}

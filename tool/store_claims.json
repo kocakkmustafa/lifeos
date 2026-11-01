@@ -1,0 +1,105 @@
+{
+  "_comment": [
+    "LIFEOS-P0-06 — what the LIVE App Store listing says, pinned so the build can",
+    "be checked against it. Measured from App Store Connect on 2026-08-21:",
+    "app 6771527233, version 1.6.0 READY_FOR_SALE, one localization ('tr').",
+    "",
+    "Update this file whenever the listing changes. It is the store side of the",
+    "comparison; tool/store_metadata_check.sh reads the binary side out of the",
+    "repo. Neither half can drift without the gate noticing."
+  ],
+  "version": "1.6.0",
+  "localReleaseTarget": {
+    "version": "1.6.1",
+    "buildNumber": "27"
+  },
+  "bundleId": "com.mustafakaankocak.lifeos",
+  "ascAppId": "6771527233",
+  "primaryLocale": "tr",
+  "storeLocalizations": [
+    "tr"
+  ],
+  "urls": [
+    "https://lifeos.app",
+    "https://lifeos.app/destek",
+    "https://lifeos-legal.vercel.app/#privacy"
+  ],
+  "_draftVersionUrlReadback": {
+    "observedOnUtcDate": "2026-09-23",
+    "ascVersion": "1.6.1 Prepare for Submission",
+    "marketingUrl": "https://yulalab.com/projects/lifeos",
+    "supportUrl": "https://yulalab.com/support",
+    "privacyPolicyUrl": "https://yulalab.com/privacy/lifeos",
+    "userPrivacyChoicesUrl": "https://yulalab.com/delete-account/lifeos",
+    "submissionState": "Draft; not added for review",
+    "note": "The urls array above remains the frozen live 1.6.0 readback. This object records the separate 1.6.1 draft and does not assert that the update is live."
+  },
+  "localeCompleteThreshold": 100,
+  "completeLocales": [
+    "tr",
+    "en",
+    "es-419",
+    "pt-BR",
+    "de",
+    "fr",
+    "ja",
+    "ar",
+    "it",
+    "ko",
+    "id",
+    "pl",
+    "hi",
+    "zh-Hans"
+  ],
+  "partialLocalesDisclosed": true,
+  "_partialLocalesNote": [
+    "Resolved 2026-08-21 (founder decision): the eight 58%-translated locales",
+    "(ar de es fr ja ko pt ru) were removed rather than disclosed or finished, so",
+    "supportedLocales is en+tr and the listing's sentence — 'in other languages",
+    "the app appears in English' — is now literally true. Nothing was lost: those",
+    "users were already seeing 42% English, and the translations remain in git",
+    "history if the eight are ever finished.",
+    "",
+    "There are no partial locales left, so this flag is moot; it stays true so the",
+    "gate's meaning is unambiguous rather than accidentally satisfied by an empty",
+    "set. test/l10n/shipped_locales_test.dart is the other half of the guard."
+  ],
+  "_openFounderItems": [
+    "LIVE 1.6.0 MARKETING AND SUPPORT URLS REMAIN WRONG until a new iOS version ships.",
+    "On 2026-09-23, the lifeos.app/destek HTML transport returned HTTP 200 but",
+    "Chrome rendered '404 Page not found' under a 'Life OS' site credited to",
+    "Farr Industries Corp. This is not the YULALAB LifeOS support page. Public",
+    "DNS resolution was intermittent earlier the same day; current ownership and",
+    "domain mapping are not verified here. The separate 1.6.1 draft points to",
+    "verified live yulalab.com marketing and support pages.",
+    "",
+    "This gate cannot catch it. The URL returns an HTTP 200 SPA shell while",
+    "the rendered route is a 404 from another company. Recorded so it",
+    "stays visible rather than looking resolved because the check is green."
+  ],
+  "_pendingListingChanges": [
+    "SUPPORT AND MARKETING URL — the frozen live 1.6.0 listing still has",
+    "lifeos.app and lifeos.app/destek; the 1.6.1 draft now has yulalab.com",
+    "project and support pages, both verified HTTP 200 on 2026-09-23.",
+    "",
+    "Attempted via the API and refused:",
+    "  PATCH /appStoreVersionLocalizations/2e54eab0-… → 409 STATE_ERROR",
+    "  \"Attribute 'supportUrl' cannot be edited at this time\"",
+    "supportUrl lives on the VERSION localization, and 1.6.0 is READY_FOR_SALE, so",
+    "the field is frozen. Editing it needs a version in PREPARE_FOR_SUBMISSION —",
+    "the 1.6.1 draft has the corrected URL but is not yet distributed.",
+    "",
+    "So the live 1.6.0 URL gate stays RED until the new version is approved and",
+    "distributed. A saved draft is not a published metadata correction."
+  ],
+  "_draftBuildReadback20261017": {
+    "evidence": "/Users/mustafakaankocak/Documents/Codex/2026-10-17/task-6/read-only-inventory.json",
+    "observedOnUtcDate": "2026-10-17",
+    "ascVersion": "1.6.1",
+    "state": "Prepare for Submission",
+    "selectedBuild": "25",
+    "localSourceVersion": "1.6.1+27",
+    "localSourceHeadBeforeDocumentationFix": "da777e10f1e8b4f13b9d202d1553da858f7c9246",
+    "note": "ASC selected build 25 is not the current source or the local historical release 27/development 28. This inventory did not capture localization text. A subsequent 17 October task-7 read-only Turkish localization check found old on-device-model reviewer notes; those console notes are separate from the current local API-first review template. Old live 1.6.0 fields remain historical."
+  }
+}

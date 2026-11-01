@@ -1,17 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for DailyEntry records.
 /// Stores entries as JSON maps in a dedicated Hive box.
 /// Supports multiple entries per day per trackerType and safe aggregation.
 class DailyEntryRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String boxName = 'health_daily_entries';
 
   Box<Map>? _boxCache;
 
   /// Safe box accessor — opens the box if it isn't already open.
   Box<Map> get _box {
+    _lifetime.checkCurrent();
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
@@ -24,12 +28,14 @@ class DailyEntryRepository {
   }
 
   /// Call this once before first use if the box might not be open.
-  Future<Box<Map>> ensureBoxOpen() async {
+  Future<Box<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<Box<Map>> _ensureBoxOpen() async {
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
     } else {
-      _boxCache = await Hive.openBox<Map>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
       debugPrint('DailyEntryRepo: Opened box $boxName on demand');
     }
     return _boxCache!;
@@ -37,25 +43,28 @@ class DailyEntryRepository {
 
   /// Whether the box is ready for synchronous access.
   bool get isReady {
+    if (!_lifetime.isCurrent) return false;
     if (_boxCache != null && _boxCache!.isOpen) return true;
     return Hive.isBoxOpen(boxName);
   }
 
   // ── CREATE ─────────────────────────────────────────────────────
 
-  Future<DailyEntry> addEntry(DailyEntry entry) async {
-    final box = await ensureBoxOpen();
+  Future<DailyEntry> addEntry(DailyEntry entry) => _lifetime.run(() async {
+    final box = await _ensureBoxOpen();
+    _lifetime.checkCurrent();
     await box.put(entry.id, entry.toJson());
-    debugPrint(
-        'DailyEntryRepo: Added ${entry.trackerType} = ${entry.value} [${entry.source}]');
+    debugPrint('DailyEntryRepo: Added entry');
     return entry;
-  }
+  });
 
   // ── READ ───────────────────────────────────────────────────────
 
   /// All entries for a date in a module.
-  List<DailyEntry> listEntriesByDate(DateTime date,
-      {String module = 'health'}) {
+  List<DailyEntry> listEntriesByDate(
+    DateTime date, {
+    String module = 'health',
+  }) {
     if (!isReady) return [];
     final box = _box;
     final bucket = DateTime(date.year, date.month, date.day);
@@ -72,8 +81,8 @@ class DailyEntryRepository {
             map['module'] == module) {
           results.add(DailyEntry.fromJson(map));
         }
-      } catch (e) {
-        debugPrint('DailyEntryRepo: corrupt entry $key: $e');
+      } catch (_) {
+        debugPrint('DailyEntryRepo: Skipped corrupt entry');
       }
     }
     return results;
@@ -97,16 +106,19 @@ class DailyEntryRepository {
             map['trackerType'] == trackerType) {
           results.add(DailyEntry.fromJson(map));
         }
-      } catch (e) {
-        debugPrint('DailyEntryRepo: corrupt entry $key: $e');
+      } catch (_) {
+        debugPrint('DailyEntryRepo: Skipped corrupt entry');
       }
     }
     return results;
   }
 
   /// Sum values for a date + trackerType. Optionally exclude a source.
-  double sumByDateAndType(DateTime date, String trackerType,
-      {String? excludeSource}) {
+  double sumByDateAndType(
+    DateTime date,
+    String trackerType, {
+    String? excludeSource,
+  }) {
     final entries = listEntriesByDateAndType(date, trackerType);
     double total = 0;
     for (final entry in entries) {
@@ -131,12 +143,18 @@ class DailyEntryRepository {
 
   /// Entries for a date range (for trend charts).
   List<DailyEntry> listEntriesByDateRange(
-      DateTime start, DateTime end, String trackerType) {
+    DateTime start,
+    DateTime end,
+    String trackerType,
+  ) {
     if (!isReady) return [];
     final box = _box;
     final startBucket = DateTime(start.year, start.month, start.day);
-    final endBucket =
-        DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
+    final endBucket = DateTime(
+      end.year,
+      end.month,
+      end.day,
+    ).add(const Duration(days: 1));
     final results = <DailyEntry>[];
     for (final key in box.keys) {
       final raw = box.get(key);
@@ -148,8 +166,8 @@ class DailyEntryRepository {
         if (!entryDate.isBefore(startBucket) && entryDate.isBefore(endBucket)) {
           results.add(DailyEntry.fromJson(map));
         }
-      } catch (e) {
-        debugPrint('DailyEntryRepo: corrupt entry $key: $e');
+      } catch (_) {
+        debugPrint('DailyEntryRepo: Skipped corrupt entry');
       }
     }
     return results;
@@ -157,23 +175,28 @@ class DailyEntryRepository {
 
   // ── UPDATE ─────────────────────────────────────────────────────
 
-  Future<DailyEntry> updateEntry(String id,
-      {double? value, Map<String, dynamic>? meta}) async {
-    final box = await ensureBoxOpen();
+  Future<DailyEntry> updateEntry(
+    String id, {
+    double? value,
+    Map<String, dynamic>? meta,
+  }) => _lifetime.run(() async {
+    final box = await _ensureBoxOpen();
+    _lifetime.checkCurrent();
     final raw = box.get(id);
     if (raw == null) throw Exception('Entry not found: $id');
     final entry = DailyEntry.fromJson(Map<String, dynamic>.from(raw));
     final updated = entry.copyWith(value: value, meta: meta);
     await box.put(id, updated.toJson());
-    debugPrint('DailyEntryRepo: Updated $id');
+    debugPrint('DailyEntryRepo: Updated entry');
     return updated;
-  }
+  });
 
   // ── DELETE ─────────────────────────────────────────────────────
 
-  Future<void> deleteEntry(String id) async {
-    final box = await ensureBoxOpen();
+  Future<void> deleteEntry(String id) => _lifetime.run(() async {
+    final box = await _ensureBoxOpen();
+    _lifetime.checkCurrent();
     await box.delete(id);
-    debugPrint('DailyEntryRepo: Deleted $id');
-  }
+    debugPrint('DailyEntryRepo: Deleted entry');
+  });
 }

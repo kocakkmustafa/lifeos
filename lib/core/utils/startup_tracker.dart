@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// A utility to measure cold start timings (T0..T5).
+/// Debug-only bootstrap milestones (T0..T5), measured from main().
+/// These markers do not measure OS launch, the first presented frame, or
+/// readiness of a user task. Release/profile/device acceptance is separate.
 class StartupTracker {
   static final Stopwatch _stopwatch = Stopwatch();
   static final Map<String, int> _timings = {};

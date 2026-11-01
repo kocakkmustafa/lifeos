@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
+
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+class _FailingAuth extends Fake implements AuthService {
+  _FailingAuth(this.failure, {this.unconfirmedSignup = false});
+
+  final Object failure;
+  final bool unconfirmedSignup;
+
+  @override
+  AuthUser? get currentUser => null;
+  @override
+  Stream<AuthUser?> get onAuthStateChange => const Stream.empty();
+  @override
+  Stream<void> get onPasswordRecovery => const Stream.empty();
+  @override
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  }) async => throw failure;
+  @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async {
+    if (!unconfirmedSignup) throw failure;
+    return AuthUser(id: 'unconfirmed-user', email: email);
+  }
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async =>
+      throw failure;
+}
+
+void main() {
+  const sensitive =
+      'fixture-secret https://callback.invalid/?code=fixture-code';
+
+  Future<void> mount(
+    WidgetTester tester,
+    AuthService auth,
+    String language,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authServiceProvider.overrideWithValue(auth)],
+        child: MaterialApp(
+          locale: Locale(language),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AuthScreen(popOnSuccess: false),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('auth_email')),
+      'fixture@example.test',
+    );
+    await tester.enterText(
+      find.byKey(const Key('auth_password')),
+      'Fixture-Password1!',
+    );
+  }
+
+  final failures = <(String, Object, String, String)>[
+    (
+      'offline',
+      http.ClientException(sensitive),
+      "You're offline. Check your connection and try again.",
+      'Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.',
+    ),
+    (
+      'rate-limited',
+      const AuthException(
+        sensitive,
+        statusCode: '429',
+        code: 'over_request_rate_limit',
+      ),
+      'Too many attempts. Wait a moment and try again.',
+      'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.',
+    ),
+    (
+      'email-unconfirmed',
+      const AuthException(
+        sensitive,
+        statusCode: '400',
+        code: 'email_not_confirmed',
+      ),
+      'Confirm your email before signing in.',
+      'Oturum açmadan önce e-postanı onayla.',
+    ),
+  ];
+  for (final language in ['en', 'tr']) {
+    for (final (name, failure, english, turkish) in failures) {
+      testWidgets('$language sign-in gives redacted typed $name feedback', (
+        tester,
+      ) async {
+        await mount(tester, _FailingAuth(failure), language);
+        final loc = AppLocalizations.of(
+          tester.element(find.byType(AuthScreen)),
+        )!;
+        await tester.tap(find.byKey(const Key('auth_submit')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(language == 'en' ? english : turkish), findsOneWidget);
+        expect(find.text(loc.authErrorCredentialsMismatch), findsNothing);
+        expect(find.textContaining('fixture-secret'), findsNothing);
+        expect(find.textContaining('fixture-code'), findsNothing);
+      });
+    }
+
+    testWidgets(
+      '$language reset email failure never displays raw callback data',
+      (tester) async {
+        await mount(
+          tester,
+          _FailingAuth(
+            const AuthException(sensitive, code: 'unexpected_failure'),
+          ),
+          language,
+        );
+        final loc = AppLocalizations.of(
+          tester.element(find.byType(AuthScreen)),
+        )!;
+        await tester.tap(find.text(loc.authForgotPasswordLink));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(loc.authSend));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('fixture-secret'), findsNothing);
+        expect(find.textContaining('fixture-code'), findsNothing);
+        expect(
+          find.text(
+            language == 'en'
+                ? "We couldn't complete this request. Try again."
+                : 'İşlem tamamlanamadı. Yeniden dene.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('$language unconfirmed signup keeps its confirmation notice', (
+      tester,
+    ) async {
+      await mount(
+        tester,
+        _FailingAuth(StateError(sensitive), unconfirmedSignup: true),
+        language,
+      );
+      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+      await tester.tap(find.text(loc.authSignUpTab));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('auth_submit')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(loc.authConfirmEmailNotice), findsOneWidget);
+      expect(find.text(loc.authErrorCredentialsMismatch), findsNothing);
+    });
+  }
+}

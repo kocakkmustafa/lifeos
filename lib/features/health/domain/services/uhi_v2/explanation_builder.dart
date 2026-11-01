@@ -39,30 +39,34 @@ class ExplanationBuilder {
     final positives = sorted
         .where((e) => e.value.adjustedScore >= 70)
         .take(3)
-        .map((e) => ContributorNote(
-              dimension: e.key,
-              score: e.value.adjustedScore,
-              rawScore: e.value.rawScore,
-              confidence: e.value.confidence,
-              weight: redistribution.activeWeights[e.key] ?? 0,
-              reasons: e.value.reasons,
-              isPositive: true,
-            ))
+        .map(
+          (e) => ContributorNote(
+            dimension: e.key,
+            score: e.value.adjustedScore,
+            rawScore: e.value.rawScore,
+            confidence: e.value.confidence,
+            weight: redistribution.activeWeights[e.key] ?? 0,
+            reasons: e.value.reasons,
+            isPositive: true,
+          ),
+        )
         .toList();
 
     // Top negative contributors (score < 60)
     final negatives = sorted.reversed
         .where((e) => e.value.adjustedScore < 60)
         .take(3)
-        .map((e) => ContributorNote(
-              dimension: e.key,
-              score: e.value.adjustedScore,
-              rawScore: e.value.rawScore,
-              confidence: e.value.confidence,
-              weight: redistribution.activeWeights[e.key] ?? 0,
-              reasons: e.value.reasons,
-              isPositive: false,
-            ))
+        .map(
+          (e) => ContributorNote(
+            dimension: e.key,
+            score: e.value.adjustedScore,
+            rawScore: e.value.rawScore,
+            confidence: e.value.confidence,
+            weight: redistribution.activeWeights[e.key] ?? 0,
+            reasons: e.value.reasons,
+            isPositive: false,
+          ),
+        )
         .toList();
 
     // Data quality summary
@@ -71,7 +75,7 @@ class ExplanationBuilder {
     final avgConfidence = componentResults.values.isEmpty
         ? 0.0
         : componentResults.values.fold(0.0, (sum, cr) => sum + cr.confidence) /
-            componentResults.values.length;
+              componentResults.values.length;
 
     final dataQuality = DataQualitySummary(
       activeDimensions: activeCount,
@@ -84,13 +88,15 @@ class ExplanationBuilder {
     final trendNotes = <String>[];
     if (strainModifier.abs() > 0.5) {
       trendNotes.add(
-          'System strain modifier: ${strainModifier > 0 ? "+" : ""}${strainModifier.toStringAsFixed(1)} pts '
-          '(confidence: ${(strainConfidence * 100).toStringAsFixed(0)}%)');
+        'System strain modifier: ${strainModifier > 0 ? "+" : ""}${strainModifier.toStringAsFixed(1)} pts '
+        '(confidence: ${(strainConfidence * 100).toStringAsFixed(0)}%)',
+      );
     }
     if (autonomicModifier.abs() > 0.5) {
       trendNotes.add(
-          'Autonomic balance modifier: ${autonomicModifier > 0 ? "+" : ""}${autonomicModifier.toStringAsFixed(1)} pts '
-          '(confidence: ${(autonomicConfidence * 100).toStringAsFixed(0)}%)');
+        'Autonomic balance modifier: ${autonomicModifier > 0 ? "+" : ""}${autonomicModifier.toStringAsFixed(1)} pts '
+        '(confidence: ${(autonomicConfidence * 100).toStringAsFixed(0)}%)',
+      );
     }
 
     // Safe action suggestions based on weakest areas
@@ -118,11 +124,13 @@ class ExplanationBuilder {
       switch (neg.dimension) {
         case HealthDimension.fitness:
           actions.add(
-              'Aim for 150+ min moderate activity per week (WHO guideline)');
+            'Aim for 150+ min moderate activity per week (WHO guideline)',
+          );
           break;
         case HealthDimension.strength:
-          actions
-              .add('Target 2+ strength training days per week (WHO guideline)');
+          actions.add(
+            'Target 2+ strength training days per week (WHO guideline)',
+          );
           break;
         case HealthDimension.sleep:
           actions.add('Prioritize 7+ hours sleep per night (AASM guideline)');
@@ -132,23 +140,28 @@ class ExplanationBuilder {
           break;
         case HealthDimension.stress:
           actions.add(
-              'Consider breathwork or meditation; complete PSS-10 for tracking');
+            'Consider breathwork or meditation; review your daily stress records',
+          );
           break;
         case HealthDimension.cardiometabolic:
-          actions
-              .add('Continue regular monitoring; discuss trends with provider');
+          actions.add(
+            'Continue regular monitoring; discuss trends with provider',
+          );
           break;
       }
     }
 
     if (quality.averageConfidence < 0.5) {
       actions.add(
-          'Log data more consistently to improve score accuracy and confidence');
+        'Log data more consistently to improve score accuracy and confidence',
+      );
     }
 
     if (quality.missingComponents.isNotEmpty) {
-      actions.add('${quality.missingComponents.length} dimension(s) excluded — '
-          'add data to unlock full Health Index');
+      actions.add(
+        '${quality.missingComponents.length} dimension(s) excluded — '
+        'add data to unlock full Health Index',
+      );
     }
 
     return actions;
@@ -181,22 +194,28 @@ class UHIv2Explanation {
   List<String> toFlatExplain() {
     final lines = <String>[];
     lines.add('Profile: ${profile.label}');
-    lines.add('Overall: ${totalScore.toStringAsFixed(0)}/100 '
-        '(confidence: ${(totalConfidence * 100).toStringAsFixed(0)}%)');
+    lines.add(
+      'Overall: ${totalScore.toStringAsFixed(0)}/100 '
+      '(confidence: ${(totalConfidence * 100).toStringAsFixed(0)}%)',
+    );
 
     if (positiveContributors.isNotEmpty) {
       lines.add('— Strengths:');
       for (final c in positiveContributors) {
-        lines.add('  ${c.dimension.name}: ${c.score.toStringAsFixed(0)}/100'
-            '${c.reasons.isNotEmpty ? " — ${c.reasons.first}" : ""}');
+        lines.add(
+          '  ${c.dimension.name}: ${c.score.toStringAsFixed(0)}/100'
+          '${c.reasons.isNotEmpty ? " — ${c.reasons.first}" : ""}',
+        );
       }
     }
 
     if (negativeContributors.isNotEmpty) {
       lines.add('— Needs attention:');
       for (final c in negativeContributors) {
-        lines.add('  ${c.dimension.name}: ${c.score.toStringAsFixed(0)}/100'
-            '${c.reasons.isNotEmpty ? " — ${c.reasons.first}" : ""}');
+        lines.add(
+          '  ${c.dimension.name}: ${c.score.toStringAsFixed(0)}/100'
+          '${c.reasons.isNotEmpty ? " — ${c.reasons.first}" : ""}',
+        );
       }
     }
 
@@ -206,8 +225,9 @@ class UHIv2Explanation {
     }
 
     lines.add(
-        'Data: ${dataQuality.activeDimensions}/${dataQuality.totalDimensions} dimensions active, '
-        'avg confidence ${(dataQuality.averageConfidence * 100).toStringAsFixed(0)}%');
+      'Data: ${dataQuality.activeDimensions}/${dataQuality.totalDimensions} dimensions active, '
+      'avg confidence ${(dataQuality.averageConfidence * 100).toStringAsFixed(0)}%',
+    );
 
     return lines;
   }

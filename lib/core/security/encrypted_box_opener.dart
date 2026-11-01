@@ -1,0 +1,264 @@
+import 'package:flutter/foundation.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/security/hive_encryption_service.dart';
+
+/// v2 L-088 + Hive güvenlik dalgası (2026-07-29).
+///
+/// `HiveService._openAllBoxes` DIŞINDA açılan her kutu bu açıcıdan geçer.
+/// Eskiden 15 kutu (kan tahlili `bloodwork_entries` dahil) `encryptionCipher`
+/// olmadan açılıyordu — cihazda düz metin tıbbi/kişisel veri.
+///
+/// ⚠️ KRİTİK Hive CE davranışı (bu dosyanın testinin İLK koşusunda
+/// yakalandı): yanlış/eksik cipher'la açılan kutu FIRLATMAZ — Hive
+/// "Recovering corrupted box" deyip içeriği SESSİZCE SİLER. Yani
+/// "şifreli dene, olmazsa düz metinden göç" deseni üretimde kullanıcı
+/// verisini yok ederdi. Bu yüzden yıkıcı deneme YOK; hangi kutunun şifreli
+/// olduğu kalıcı bir KAYIT DEFTERİNDE tutulur:
+///
+///   • Defterde kayıtlı kutu → doğrudan şifreli açılır.
+///   • Kayıtsız kutu → ya hiç yok ya ESKİ sürümün düz metni: düz açılır,
+///     içerik kopyalanır, disk dosyası silinir, şifreli yeniden yazılır ve
+///     deftere işlenir (tek seferlik göç, veri korunur).
+///   • `HiveService` kendi şifreli kutularını init sırasında
+///     [registerExternallyEncrypted] ile deftere işler — bir feature repo
+///     yarış anında aynı kutuyu düz metin açıp Hive'ın "kurtarma" davranışına
+///     kurban edemez.
+///   • Cipher üretilemiyorsa (keychain arızası): kutu defterde KAYITLIYSA
+///     hiç açılmaz (FIRLATIR) — düz açmak içeriğini yok ederdi (P0-1).
+///     Kayıtsız (hiç şifrelenmemiş) kutu düz açılır ve defter kaydı
+///     DÜŞÜLMEZ ki anahtar dönünce göç yine çalışsın.
+///   • Şifreli her açılış `crashRecovery: false` ile yapılır (F2): checksum
+///     uymayan kutuyu Hive sessizce `truncate(0)` etmek yerine HiveError
+///     fırlatır — sessiz imha yerine kurtarılabilir hata.
+///
+/// Defter kutusu kullanıcı verisi içermez (yalnız kutu adı → format/geçiş durumu) ve bu
+/// yüzden düz metindir.
+class EncryptedBoxOpener {
+  EncryptedBoxOpener._();
+
+  static const String _registryBoxName = 'box_cipher_registry';
+
+  /// Test ortamında keychain yoktur; testler buradan sabit cipher enjekte
+  /// eder. Üretimde null bırakılır → [HiveEncryptionService] kullanılır.
+  @visibleForTesting
+  static Future<HiveAesCipher?> Function()? debugCipherProvider;
+
+  static Future<HiveAesCipher?> _cipher() async {
+    try {
+      if (debugCipherProvider != null) return await debugCipherProvider!();
+      return await HiveEncryptionService.getEncryptionCipher();
+    } catch (e) {
+      // Fırlatmak, kutuyu kullanan ÖZELLİĞİ tamamen öldürürdü; düz metin
+      // açılış mevcut (eski) davranıştır ve ayrıca merkezî uyarıya düşer.
+      debugPrint('EncryptedBoxOpener: cipher alınamadı → düz metin: $e');
+      return null;
+    }
+  }
+
+  static Future<Box<dynamic>> _registry() async {
+    return Hive.isBoxOpen(_registryBoxName)
+        ? Hive.box<dynamic>(_registryBoxName)
+        : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
+  }
+
+  /// `HiveService` gibi kutularını KENDİ açan katmanlar, şifreli açtıkları
+  /// kutu adlarını deftere işler — buradan açılma ihtimaline karşı
+  /// (boot-sırası yarışı) düz-metin denemesi ve Hive'ın sessiz silmesi
+  /// imkânsızlaşır.
+  static Future<void> registerExternallyEncrypted(
+    Iterable<String> names,
+  ) async {
+    final reg = await _registry();
+    for (final name in names) {
+      if (reg.get(name) != true) {
+        await reg.put(name, true);
+      }
+    }
+  }
+
+  /// Every box name this opener has ever registered — either pre-declared
+  /// via [registerExternallyEncrypted] or discovered by [open] itself
+  /// (including ones migrated from legacy plaintext). LIFEOS-P0-03: this
+  /// registry is the only authoritative, self-maintaining list of "every
+  /// box a feature has opened outside HiveService's own direct box
+  /// management" — used by a complete-wipe flow so new features are
+  /// covered automatically, without a parallel hand-maintained list that
+  /// silently drifts out of sync as the app grows (exactly what happened
+  /// to `HiveService.clearAllUserData` — see DEFTER L-14x).
+  static Future<List<String>> registeredBoxNames() async {
+    final reg = await _registry();
+    return reg.keys.cast<String>().toList(growable: false);
+  }
+
+  /// Called only after an explicit full wipe has deleted both migration files.
+  /// Ordinary opens must keep missing-source phases as errors, not empty data.
+  static Future<void> completeWipe(Iterable<String> names) async {
+    final reg = await _registry();
+    for (final name in names) {
+      final state = reg.get(name);
+      if (state != _copying && state != _promoting) continue;
+      if (_opening.containsKey(name) ||
+          await Hive.boxExists(name) ||
+          await Hive.boxExists('${name}__enc')) {
+        throw StateError('Wipe has not removed migration "$name".');
+      }
+      await reg.put(name, true);
+    }
+    await reg.flush();
+  }
+
+  static const _copying = 'copying';
+  static const _promoting = 'promoting';
+  static final _opening = <String, Future<dynamic>>{};
+
+  static Future<Box<T>> open<T>(String name) {
+    // Hive names are case-insensitive. One migration owns a physical box.
+    final key = name.toLowerCase();
+    final pending = _opening[key];
+    if (pending != null) return pending.then((box) => box as Box<T>);
+    final result = _open<T>(key).whenComplete(() {
+      _opening.remove(key);
+    });
+    _opening[key] = result;
+    return result;
+  }
+
+  static Future<Box<T>> _open<T>(String name) async {
+    if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
+    final reg = await _registry();
+    final state = reg.get(name);
+    final registered = state == true;
+    final stagingName = '${name}__enc';
+    final staged = await Hive.boxExists(stagingName);
+    final exists = await Hive.boxExists(name);
+    final cipher = await _cipher();
+    if (cipher == null) {
+      if (registered || staged || state == _copying || state == _promoting) {
+        throw StateError('Encrypted box or migration "$name" needs its key.');
+      }
+      return Hive.openBox<T>(name, crashRecovery: false);
+    }
+    if (state == _promoting || (!exists && staged && state != _copying)) {
+      return _promote<T>(name, cipher, reg);
+    }
+    if (registered) {
+      final box = await Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      try {
+        // A committed primary wins; a stale stage must never overwrite it.
+        if (staged) await Hive.deleteBoxFromDisk(stagingName);
+        return box;
+      } catch (_) {
+        await box.close();
+        rethrow;
+      }
+    }
+    if (state == _copying && !exists) {
+      throw StateError('Migration "$name" lost its plaintext source.');
+    }
+    if (!exists && !staged) {
+      // Persist the format before creating even an empty encrypted file.
+      await reg.put(name, true);
+      await reg.flush();
+      return Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+    }
+    return _migrateToEncrypted<T>(name, cipher, reg);
+  }
+
+  /// Durable states use the existing name slot, so wipe inventory stays valid.
+  /// copying: primary is plaintext authority; staging may be incomplete.
+  /// promoting: staging is complete; primary may be absent or partially written.
+  /// true: primary was flushed/reopened before the registry commit.
+  static Future<Box<T>> _migrateToEncrypted<T>(
+    String name,
+    HiveAesCipher cipher,
+    Box<dynamic> reg,
+  ) async {
+    Box<T>? plain;
+    Box<T>? staging;
+    try {
+      // Never let Hive truncate an unmarked encrypted/corrupt legacy primary.
+      plain = await Hive.openBox<T>(name, crashRecovery: false);
+      final copy = plain.toMap();
+      await reg.put(name, _copying);
+      await reg.flush();
+      staging = await Hive.openBox<T>(
+        '${name}__enc',
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      await staging.clear();
+      await staging.putAll(copy);
+      await staging.flush();
+      await staging.close();
+      staging = null;
+      await plain.close();
+      plain = null;
+      return await _promote<T>(name, cipher, reg);
+    } catch (_) {
+      if (plain?.isOpen ?? false) await plain!.close();
+      if (staging?.isOpen ?? false) await staging!.close();
+      rethrow;
+    }
+  }
+
+  static Future<Box<T>> _promote<T>(
+    String name,
+    HiveAesCipher cipher,
+    Box<dynamic> reg,
+  ) async {
+    final stagingName = '${name}__enc';
+    if (!await Hive.boxExists(stagingName)) {
+      throw StateError('Migration "$name" has no complete staging copy.');
+    }
+    Box<T>? staging;
+    Box<T>? target;
+    try {
+      // Open/check the complete encrypted copy before deleting any primary.
+      staging = await Hive.openBox<T>(
+        stagingName,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      final copy = staging.toMap();
+      await reg.put(name, _promoting);
+      await reg.flush();
+      if (await Hive.boxExists(name)) await Hive.deleteBoxFromDisk(name);
+      target = await Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      await target.putAll(copy);
+      await target.flush();
+      await target.close();
+      target = await Hive.openBox<T>(
+        name,
+        encryptionCipher: cipher,
+        crashRecovery: false,
+      );
+      if (target.length != copy.length ||
+          copy.keys.any((key) => !target!.containsKey(key))) {
+        throw StateError('Migration "$name" target readback failed.');
+      }
+      await reg.put(name, true);
+      await reg.flush();
+      // Keep staging until format and target are committed together.
+      await staging.deleteFromDisk();
+      staging = null;
+      return target;
+    } catch (_) {
+      if (target?.isOpen ?? false) await target!.close();
+      if (staging?.isOpen ?? false) await staging!.close();
+      rethrow;
+    }
+  }
+}

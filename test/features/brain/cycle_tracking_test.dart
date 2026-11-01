@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/brain/cycle_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
@@ -43,5 +44,30 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(CycleStatusCard), findsOneWidget);
+  });
+
+  testWidgets('faz başlığı + faz şeridi locale\'e göre localize edilir (tr)', (
+    tester,
+  ) async {
+    // lastPeriodStart 2 gün önce → dayInCycle=2 → menstrual faz.
+    await tester.pumpWidget(
+      _harness(cycleProfileProvider.overrideWith(
+        (ref) async => CycleProfile(
+          cycleLength: 28,
+          lastPeriodStart: DateTime.now().subtract(const Duration(days: 2)),
+          regularity: 'düzenli',
+        ),
+      )),
+    );
+    await tester.pump();
+
+    // 'Adet' hem h1 faz başlığında hem faz şeridi etiketinde görünür — ikisi
+    // de artık CyclePhase enum kimliğinden l10n ile üretiliyor (P1-2 fix);
+    // string-eşleşmeli eski koddaki gibi sessizce bozulmadığını doğrular.
+    expect(find.text('Adet'), findsNWidgets(2));
+    // Diğer üç faz şeridi etiketi de TR l10n'dan (hardcoded değil).
+    expect(find.text('Foliküler'), findsOneWidget);
+    expect(find.text('Ovülasyon'), findsOneWidget);
+    expect(find.text('Luteal'), findsOneWidget);
   });
 }

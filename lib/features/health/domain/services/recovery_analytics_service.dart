@@ -25,14 +25,51 @@ class SleepStages {
       totalMinutes > 0 ? remMinutes / totalMinutes * 100 : 0;
 }
 
+/// Readiness band. Context-free stable enum — localized at the render site.
+enum RecoveryLevel { ready, moderate, fatigued, rest }
+
+/// Stable recommendation keys. Context-free — the widget maps each to a
+/// localized string. NEVER return English text from this service.
+enum RecoveryRecKey {
+  /// HRV below personal baseline → suggest a lighter day. (no arg)
+  hrvBelowBaseline,
+
+  /// HRV significantly suppressed → prioritize rest. (no arg)
+  hrvSuppressed,
+
+  /// Resting HR elevated. arg [value] = delta in bpm.
+  restingHrElevated,
+
+  /// Short sleep last night. arg [value] = hours slept.
+  lowSleepLastNight,
+
+  /// Accumulated sleep debt. arg [value] = debt in hours.
+  sleepDebtAccumulated,
+
+  /// High recent training load → monitor recovery. (no arg)
+  highTrainingLoad,
+
+  /// Recovery looks good, ready to train. (no arg, default)
+  recoveryGood,
+}
+
+/// A single recovery recommendation: a stable key plus an optional numeric
+/// argument. The render site formats [value] into the localized string.
+class RecoveryRecommendation {
+  final RecoveryRecKey key;
+  final double? value;
+
+  const RecoveryRecommendation(this.key, [this.value]);
+}
+
 /// Recovery analysis result.
 class RecoveryResult {
   final double readinessScore; // 0-100
   final double fatigueScore; // 0-100 (higher = more fatigued)
   final double sleepDebtHours;
   final double sleepQualityScore; // 0-100
-  final String readinessLevel; // Ready / Moderate / Fatigued / Rest
-  final List<String> recommendations;
+  final RecoveryLevel readinessLevel;
+  final List<RecoveryRecommendation> recommendations;
 
   const RecoveryResult({
     required this.readinessScore,
@@ -81,7 +118,7 @@ class RecoveryAnalyticsService {
   }) {
     double readiness = 70; // baseline
     double fatigue = 30;
-    final recs = <String>[];
+    final recs = <RecoveryRecommendation>[];
 
     // HRV component (most important)
     if (currentHRV != null && baselineHRV != null && baselineHRV > 0) {
@@ -94,11 +131,11 @@ class RecoveryAnalyticsService {
       } else if (ratio >= 0.75) {
         readiness -= 10;
         fatigue += 10;
-        recs.add('HRV below baseline, consider light day');
+        recs.add(const RecoveryRecommendation(RecoveryRecKey.hrvBelowBaseline));
       } else {
         readiness -= 20;
         fatigue += 20;
-        recs.add('HRV significantly suppressed, prioritize rest');
+        recs.add(const RecoveryRecommendation(RecoveryRecKey.hrvSuppressed));
       }
     }
 
@@ -108,7 +145,8 @@ class RecoveryAnalyticsService {
       if (delta > 8) {
         readiness -= 15;
         fatigue += 12;
-        recs.add('Resting HR elevated by $delta bpm');
+        recs.add(RecoveryRecommendation(
+            RecoveryRecKey.restingHrElevated, delta.toDouble()));
       } else if (delta > 4) {
         readiness -= 7;
         fatigue += 5;
@@ -128,7 +166,8 @@ class RecoveryAnalyticsService {
         readiness -= 12;
         fatigue += 10;
         sleepQuality -= 15;
-        recs.add('Only ${hours.toStringAsFixed(1)}h sleep last night');
+        recs.add(
+            RecoveryRecommendation(RecoveryRecKey.lowSleepLastNight, hours));
       }
 
       if (lastNightSleep.deepPercent >= 20) {
@@ -146,8 +185,8 @@ class RecoveryAnalyticsService {
     if (sleepDebtHours > 5) {
       readiness -= 15;
       fatigue += 15;
-      recs.add(
-          'Accumulated sleep debt of ${sleepDebtHours.toStringAsFixed(1)}h');
+      recs.add(RecoveryRecommendation(
+          RecoveryRecKey.sleepDebtAccumulated, sleepDebtHours));
     } else if (sleepDebtHours > 2) {
       readiness -= 7;
       fatigue += 7;
@@ -157,25 +196,27 @@ class RecoveryAnalyticsService {
     if (trainingLoadScore != null && trainingLoadScore > 70) {
       fatigue += 10;
       readiness -= 5;
-      recs.add('High training load recently, monitor recovery');
+      recs.add(const RecoveryRecommendation(RecoveryRecKey.highTrainingLoad));
     }
 
     readiness = readiness.clamp(0, 100).toDouble();
     fatigue = fatigue.clamp(0, 100).toDouble();
     sleepQuality = sleepQuality.clamp(0, 100).toDouble();
 
-    String level;
+    RecoveryLevel level;
     if (readiness >= 80) {
-      level = 'Ready';
+      level = RecoveryLevel.ready;
     } else if (readiness >= 60) {
-      level = 'Moderate';
+      level = RecoveryLevel.moderate;
     } else if (readiness >= 40) {
-      level = 'Fatigued';
+      level = RecoveryLevel.fatigued;
     } else {
-      level = 'Rest';
+      level = RecoveryLevel.rest;
     }
 
-    if (recs.isEmpty) recs.add('Recovery looks good, ready to train');
+    if (recs.isEmpty) {
+      recs.add(const RecoveryRecommendation(RecoveryRecKey.recoveryGood));
+    }
 
     return RecoveryResult(
       readinessScore: readiness,

@@ -35,10 +35,27 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
   Future<void> insertCourse(Course course) async {
     final now = DateTime.now().toUtc();
     final companion = course.toCompanion();
+    final resolvedId = companion.id.present ? companion.id.value : _uuid.v4();
+    // v2 L8.2 — domain `Course` platform/progressPct/certificateUrl
+    // taşımaz; bu alanlar Companion'da hep absent kalır. `mode: replace`
+    // absent kolonları SQL default'a (NULL/0.0) sıfırlar → var olan satırda
+    // bu alanlar doluysa latent veri kaybı olurdu. Var olan satırı önce
+    // çekip üç alanı korur (yeni id'de `existing` null → davranış aynı).
+    final existing = await (db.select(db.courses)
+          ..where((t) => t.id.equals(resolvedId)))
+        .getSingleOrNull();
     final prepared = companion.copyWith(
-      id: companion.id.present ? companion.id : Value(_uuid.v4()),
+      id: Value(resolvedId),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
+      platform:
+          existing != null ? Value(existing.platform) : const Value.absent(),
+      progressPct: existing != null
+          ? Value(existing.progressPct)
+          : const Value.absent(),
+      certificateUrl: existing != null
+          ? Value(existing.certificateUrl)
+          : const Value.absent(),
     );
     await db.into(db.courses).insert(prepared, mode: InsertMode.replace);
   }

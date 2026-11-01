@@ -229,7 +229,7 @@ Bu durumda, sağlayıcı **sorumlu değildir**. Platform şartlarına uyun.
 Eğer uygulamada fikri mülkiyet ihlali varsa, lütfen yazılı olarak bildir:
 
 **İletişim Adresi:**
-- E-posta: kocakmkaan@gmail.com
+- E-posta: support@yulalab.com
 - Konu: "LifeOS - Fikri Mülkiyet İhlali"
 
 Bildirimde şunları içermelidir:
@@ -317,7 +317,7 @@ Bu Şartlar, Sağlayıcı ve Kullanıcı arasında bir anlaşma olup, üçüncü
 - Bu Şartlar'a ilişkin sorular
 
 **İletişim Bilgileri:**
-- **E-posta:** kocakmkaan@gmail.com
+- **E-posta:** support@yulalab.com
 - **Uygulama Adı:** LifeOS
 - **Platform:** iOS, Android
 

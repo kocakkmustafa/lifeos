@@ -1,41 +1,79 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/gratitude_journal_store.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/private_preferences_erasure.dart';
 
 class SecureWipeService {
-  static Future<void> wipeAllData() async {
+  /// [documentsDir]/[tempDir] are test-only injection points — production
+  /// callers never pass them and get the real platform directories.
+  static Future<void> wipeAllData({
+    @visibleForTesting Directory? documentsDir,
+    @visibleForTesting Directory? tempDir,
+    @visibleForTesting Directory? supportDir,
+    @visibleForTesting SupabaseClient? authClient,
+  }) => BackupLifecycle.wipe(() async {
     debugPrint('[Wipe] Starting secure wipe protocol...');
     await FailureJournal.setWipeState('started');
 
     try {
-      // 1. Delete DB files
-      final dbFolder = await getApplicationDocumentsDirectory();
-      final dbFiles = [
-        'lifeos_drift.sqlite',
-        'lifeos_encrypted.sqlite',
-        'lifeos_encrypted.sqlite-shm',
-        'lifeos_encrypted.sqlite-wal',
-      ];
-
-      for (final fileName in dbFiles) {
-        final file = File(p.join(dbFolder.path, fileName));
-        if (await file.exists()) {
-          await file.delete();
-          debugPrint('[Wipe] Deleted: $fileName');
+      await PrivateDataResources.closeAll();
+      final client = authClient ?? SupabaseService.clientOrNull;
+      if (client != null) {
+        try {
+          // Installed GoTrue clears the local session before network revocation
+          // and guards in-flight refresh by session version. No other-device logout.
+          await client.auth
+              .signOut(scope: SignOutScope.local)
+              .timeout(const Duration(seconds: 10));
+        } catch (_) {
+          // Network revocation is not proof of local erasure. Check local state
+          // separately and still clear durable credentials below when it is gone.
+        }
+        if (client.auth.currentSession != null) {
+          throw StateError('Recovery session erasure was not confirmed');
         }
       }
+      ScopeService.setCurrentUserId(null);
+      await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
+      // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
+      // why this list lives in one shared place).
+      final deleted = await DatabaseFileWipe.deleteAll(
+        documentsDir: documentsDir,
+      );
+      debugPrint('[Wipe] Deleted $deleted database file(s).');
+
+      // Hive lives in Application Support, not in the SQLite documents folder.
+      // Close/remove every device scope before destroying its shared cipher key.
+      await HiveService.wipeAllDeviceBoxes(supportDir: supportDir);
 
       // 2. Clear Secure Storage (Keys)
-      const storage = FlutterSecureStorage();
+      const storage = FlutterSecureStorage(
+        aOptions: AndroidOptions(resetOnError: false),
+      );
       await storage.deleteAll();
+      if ((await storage.readAll()).isNotEmpty) {
+        throw StateError('Recovery secure-storage erasure was not confirmed');
+      }
+      HiveEncryptionService.forgetCachedCipherAfterErasure();
       debugPrint('[Wipe] Cleared all secure storage keys.');
+      // Old plaintext journal entries must not migrate back after recovery.
+      await const GratitudeJournalStore().deleteAll();
+      await PrivatePreferencesErasure.wipe(fullDevice: true);
 
       // 3. Clear Caches
-      final cacheDir = await getTemporaryDirectory();
+      final cacheDir = tempDir ?? await getTemporaryDirectory();
       if (await cacheDir.exists()) {
         await cacheDir.delete(recursive: true);
         debugPrint('[Wipe] Cleared temporary cache.');
@@ -49,14 +87,24 @@ class SecureWipeService {
       debugPrint('[Wipe] ERROR during wipe: $e');
       // If failed, we don't mark as completed so it resumes on next boot
       rethrow;
+    } finally {
+      try {
+        // Interrupted recovery can resume in the same process at boot, without
+        // an exit. The boot-owned Brain connection must be usable afterward.
+        await PrivateDataResources.reopenAll();
+      } finally {
+        PrivateDataResources.invalidateAll();
+      }
     }
-  }
+  });
 
-  static Future<void> checkAndResumeWipe() async {
+  static Future<bool> checkAndResumeWipe() async {
     final state = await FailureJournal.getWipeState();
     if (state == 'started') {
       debugPrint('[Wipe] Detected interrupted wipe! Resuming...');
       await wipeAllData();
+      return true;
     }
+    return false;
   }
 }

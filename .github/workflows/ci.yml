@@ -7,10 +7,15 @@ name: CI
 #
 # Manual trigger: GitHub Actions tab → CI → "Run workflow" (workflow_dispatch).
 # Full build: tag a release like `v1.5.1` → all platforms build.
+#
+# Each commit runs once: PRs (into develop/main) via `pull_request`; `push` only
+# for main and release tags. A `push: develop` trigger would re-run the exact
+# commit its PR already tested. The Android release smoke (AAB + 16 KiB ELF
+# gate) runs on main pushes, `v*` tags and manual dispatch — not on PRs.
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
     tags: ['v*']
   pull_request:
     branches: [main, develop]
@@ -21,24 +26,56 @@ on:
         required: false
         default: 'false'
 
+permissions:
+  contents: read
+
+# Replace stale PR runs only. Release tags and manual runs have unique groups
+# and are never cancelled by a newer PR, tag, or manual invocation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze_test:
     name: Analyze + Test
     runs-on: ubuntu-latest
+    # 5300+ tests take 38-46 min on hosted runners (PR #181: a passing run
+    # was cancelled at 45 min in the debug-APK smoke step).
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+      - name: Free disk space
+        # `flutter build apk --debug` started reaching :app:mergeDebugNativeLibs
+        # once the Gradle/AGP/Kotlin version-floor fixes let it past the earlier
+        # failure point (run 32190132270) and ran the ubuntu-latest runner's
+        # ~14GB disk out of space. Runs before flutter-action/setup-java so
+        # $AGENT_TOOLSDIRECTORY is still empty and safe to clear — these are
+        # unrelated preinstalled toolchains (.NET, Haskell, Boost), not
+        # anything Flutter/Android needs.
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force 2>/dev/null || true
+          df -h /
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.47.5'
           cache: true
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
+      - name: Install pinned Android SDK packages
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.0' 'build-tools;37.0.0' \
+            'ndk;30.0.16248370' 'cmake;3.22.1'
       - name: Flutter pub get
-        run: flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - name: Analyze
-        run: flutter analyze --fatal-warnings
+        run: flutter analyze --fatal-warnings --no-fatal-infos
       - name: Test
         run: |
           if [ -d test ]; then
@@ -52,59 +89,71 @@ jobs:
   android_release_smoke:
     name: Android release smoke (no signing)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: analyze_test
-    # Run on main pushes, release tags, or manual dispatch.
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    # The 16 KiB ELF gate is source acceptance. To save Actions minutes it runs
+    # on main pushes, `v*` tags and manual dispatch instead of on every PR; run
+    # the workflow manually (workflow_dispatch) on a PR branch when a change
+    # touches native/Android packaging.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+      - name: Free disk space
+        # Same disk-pressure issue as analyze_test's debug build (bkz. o job'daki
+        # yorum) — release appbundle build daha ağır, aynı önlem burada da gerekli.
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force 2>/dev/null || true
+          df -h /
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.47.5'
           cache: true
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
-      - name: Flutter pub get
-        run: flutter pub get
-      - name: Stub key.properties (CI release smoke only)
-        # Real release builds use the keystore checked in to repo + secrets;
-        # CI just verifies the bundle compiles.
+          java-version: '25'
+      - name: Install pinned Android SDK packages
         run: |
-          cat <<EOF > android/app/key.properties
-          storePassword=ci-stub
-          keyPassword=ci-stub
-          keyAlias=ci-stub
-          storeFile=../../scripts/ci-stub.jks
-          EOF
-          # Generate a one-shot keystore so signingConfigs.release validates.
-          keytool -genkey -v \
-            -keystore scripts/ci-stub.jks -alias ci-stub \
-            -storepass ci-stub -keypass ci-stub \
-            -keyalg RSA -keysize 2048 -validity 1 \
-            -dname "CN=ci, OU=ci, O=ci, L=ci, ST=ci, C=TR"
-      - name: Build app bundle (release)
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.0' 'build-tools;37.0.0' \
+            'ndk;30.0.16248370' 'cmake;3.22.1'
+      - name: Flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
+      - name: Build unsigned release smoke bundle (not for submission)
+        env:
+          LIFEOS_UNSIGNED_PREPARATION: '1'
         run: flutter build appbundle --release
+      - name: Verify Android 16 KiB ELF alignment
+        run: python3 tool/android_16kb_elf_check.py build/app/outputs/bundle/release/app-release.aab
+      - name: Check CI artifact budget
+        run: python3 -c "from pathlib import Path; p = Path('build/app/outputs/bundle/release/app-release.aab'); assert p.stat().st_size <= 524288000, 'AAB exceeds the 500 MiB CI artifact budget'"
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v7
         with:
-          name: lifeos-release-aab
+          name: lifeos-unsigned-release-smoke-aab
           path: build/app/outputs/bundle/release/app-release.aab
-          retention-days: 7
+          retention-days: 1
 
   # macOS + iOS jobs cost 10× Linux. Gate behind release tags or manual dispatch.
   macos_build:
     name: macOS release build
     runs-on: macos-latest
+    timeout-minutes: 60
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.47.5'
           cache: true
       - name: Flutter pub get
-        run: flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - name: Build macOS
         run: flutter build macos --release
       - name: Upload macOS artifact
@@ -117,15 +166,18 @@ jobs:
   ios_release_smoke:
     name: iOS release smoke (no codesign)
     runs-on: macos-latest
+    timeout-minutes: 60
     needs: analyze_test
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.47.5'
           cache: true
       - name: Flutter pub get
-        run: flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign

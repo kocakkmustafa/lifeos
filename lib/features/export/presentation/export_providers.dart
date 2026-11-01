@@ -1,8 +1,11 @@
+import 'package:meta/meta.dart';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -212,8 +215,12 @@ class ExportController extends Notifier<ExportState> {
     return const ExportState(isBusy: false, lastPath: null, error: null);
   }
 
-  Future<String?> exportToFile() async {
-    if (state.isBusy) return null;
+  /// v2 L-087 (+L-025 ikinci yarısı): dönüş dışa aktarmanın sonucudur —
+  /// yok sayan çağıran başarısız dışa aktarmayı 'paylaşıldı' gösterir.
+  @useResult
+  Future<bool> exportToFile() async {
+    // Zaten koşuyorsa yeni tetikleme yok — bu bir HATA değil, çift-dokunuş koruması.
+    if (state.isBusy) return false;
     state = state.copyWith(isBusy: true, error: null);
     try {
       final filters = ref.read(exportFiltersProvider);
@@ -236,11 +243,32 @@ class ExportController extends Notifier<ExportState> {
         start: result.start,
         end: result.end,
       );
+      // DEFTER L-025 (P0): burada eskiden `throw StateError('Export not
+      // supported')` vardı. `_exportPath` yalnız macOS'ta yol ürettiği için
+      // iOS ve ANDROID'de — yani uygulamanın gerçekten yayınlandığı iki
+      // platformda — Pro'ya PARA ÖDENEN dışa aktarma her denemede hata
+      // veriyordu; üstelik "kilitlenme yok, verini dışa aktar" anlatısı
+      // CTA'yı bu ekrana veriyordu.
+      //
+      // Mobilde doğru yol, kullanıcı-görünür bir dizine yazmak değil,
+      // dosyayı SİSTEM PAYLAŞIM SAYFASIYLA sunmaktır (Dosyalar'a kaydet,
+      // mail, AirDrop…). `printing` paketi bunu cihazdan hiçbir şey
+      // çıkarmadan yapar — doktor raporu PDF'inde zaten kullanılan,
+      // gizlilik açısından onaylanmış desen.
       if (path == null) {
-        throw StateError('Export not supported');
+        await Printing.sharePdf(
+          bytes: Uint8List.fromList(utf8.encode(data)),
+          filename: _exportFileName(
+            extension: filters.format == ExportFormat.csv ? 'csv' : 'json',
+            categoryLabel: result.categoryLabel,
+            start: result.start,
+            end: result.end,
+          ),
+        );
+      } else {
+        final file = File(path);
+        await file.writeAsString(data);
       }
-      final file = File(path);
-      await file.writeAsString(data);
       await HiveService.appendLog({
         'level': 'info',
         'tag': 'export',
@@ -256,8 +284,13 @@ class ExportController extends Notifier<ExportState> {
           'skipped': result.skippedInvalid,
         },
       });
+      // Dönüş = BAŞARI, yol DEĞİL. Mobilde kullanıcı-görünür dosya yolu
+      // yoktur (paylaşım sayfasıyla sunulur) ve `path` null olur; eskiden
+      // çağıran bunu başarısızlık sayıp "dışa aktarma başarısız" gösteriyordu
+      // (DEFTER L-025 düzeltmesinin ikinci yarısı). `lastPath` yalnız
+      // masaüstünde dolar ve "şuraya kaydedildi" kartını besler.
       state = state.copyWith(isBusy: false, lastPath: path);
-      return path;
+      return true;
     } catch (error, stackTrace) {
       await HiveService.appendLog({
         'level': 'error',
@@ -269,7 +302,7 @@ class ExportController extends Notifier<ExportState> {
       debugPrint('Export failed: $error');
       debugPrint(stackTrace.toString());
       state = state.copyWith(isBusy: false, error: error.toString());
-      return null;
+      return false;
     }
   }
 }
@@ -361,6 +394,9 @@ ExportFilterResult _buildExportRows(
   );
 }
 
+@visibleForTesting
+String debugBuildExportCsv(List<ExportRow> rows) => _buildCsv(rows);
+
 String _buildCsv(List<ExportRow> rows) {
   final buffer = StringBuffer();
   buffer
@@ -370,7 +406,7 @@ String _buildCsv(List<ExportRow> rows) {
       row.dateKey,
       row.categoryId,
       row.categoryTitle,
-      _valueToString(row.value),
+      row.value,
       row.note ?? '',
       row.createdAtIso,
       row.updatedAtIso,
@@ -420,13 +456,28 @@ String _buildJson({
   return jsonEncode(data);
 }
 
-String _csvRow(List<String> values) {
+String _csvRow(List<Object?> values) {
   return values.map(_escapeCsv).join(',');
 }
 
-String _escapeCsv(String value) {
+final _csvFormulaPrefix = RegExp(r'^[\s\u0000-\u001f\u007f\ufeff]*[=+\-@＝＋－＠]');
+final _csvLeadingControl = RegExp(r'^[\u0000-\u001f\u007f]');
+
+String _escapeCsv(Object? rawValue) {
+  var value = _valueToString(rawValue);
+  // Preserve actual numbers (including negatives), not numeric-looking text.
+  // CSV quoting alone does not prevent a spreadsheet from evaluating formulas.
+  final isFiniteNumber = rawValue is num && rawValue.isFinite;
+  final markAsText =
+      !isFiniteNumber &&
+      (_csvFormulaPrefix.hasMatch(value) || _csvLeadingControl.hasMatch(value));
+  if (markAsText) value = "'$value";
   final needsQuotes =
-      value.contains(',') || value.contains('"') || value.contains('\n');
+      markAsText ||
+      value.contains(',') ||
+      value.contains('"') ||
+      value.contains('\n') ||
+      value.contains('\r');
   if (!needsQuotes) return value;
   final escaped = value.replaceAll('"', '""');
   return '"$escaped"';
@@ -444,6 +495,10 @@ String? _exportPath({
   required DateTime start,
   required DateTime end,
 }) {
+  // MASAÜSTÜ yolu: kullanıcının görebileceği ~/Documents/Exports'a yaz.
+  // iOS/Android'de böyle bir kullanıcı-görünür dizin YOK — orada dosya
+  // paylaşım sayfasıyla sunulur (bkz. çağıran taraf). Bu fonksiyon o
+  // platformlarda null döner ve bu artık HATA DEĞİLDİR.
   if (!Platform.isMacOS) return null;
   final home = Platform.environment['HOME'];
   if (home == null || home.isEmpty) return null;
@@ -461,14 +516,29 @@ String? _exportPath({
   if (!exportDir.existsSync()) {
     exportDir.createSync(recursive: true);
   }
+  return '${exportDir.path}/${_exportFileName(
+    extension: extension,
+    categoryLabel: categoryLabel,
+    start: start,
+    end: end,
+  )}';
+}
+
+/// Dosya adı — masaüstünde diske yazarken de mobilde paylaşım sayfasına
+/// verirken de AYNI ad kullanılır (tek kaynak).
+String _exportFileName({
+  required String extension,
+  required String categoryLabel,
+  required DateTime start,
+  required DateTime end,
+}) {
   final ts = DateTime.now();
   String two(int v) => v.toString().padLeft(2, '0');
   final range = '${_dateKey(start)}-${_dateKey(end)}';
   final safeCat = _slug(categoryLabel.isEmpty ? 'all' : categoryLabel);
-  final name = 'lifeos_export_entries_${safeCat}_$range'
+  return 'lifeos_export_entries_${safeCat}_$range'
       '_${ts.year}${two(ts.month)}${two(ts.day)}_'
       '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.$extension';
-  return '${exportDir.path}/$name';
 }
 
 String _slug(String value) {

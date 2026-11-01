@@ -1,0 +1,343 @@
+import 'dart:async';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
+import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
+import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
+import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+
+import '../../../integration_test/helpers/enter_text_with_focus.dart';
+import '../../helpers/synthetic_ai_gateway.dart';
+
+/// Server-side metrics extraction result for the synthetic transcript.
+const _metrics = {
+  'metrics': [
+    {
+      'metricKind': 'water',
+      'domain': 'health',
+      'value': 2,
+      'kind': 'total',
+      'unit': 'L',
+    },
+    {
+      'metricKind': 'steps',
+      'domain': 'health',
+      'value': 8000,
+      'kind': 'total',
+      'unit': 'steps',
+    },
+  ],
+};
+
+class _Premium extends PremiumService {
+  const _Premium();
+  @override
+  bool hasAccess(PremiumFeature feature) => true;
+}
+
+class _Ai extends LocalAiServiceStub {
+  _Ai({this.embedGate});
+  final Completer<List<double>>? embedGate;
+  final started = Completer<void>();
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<Map<String, Object?>> extractStructured(
+    String text,
+    Map<String, Object?> schema,
+  ) async => _metrics;
+  @override
+  Future<List<double>> embed(String text) {
+    if (!started.isCompleted) started.complete();
+    return embedGate?.future ?? Future.value([1, 0]);
+  }
+}
+
+class _Fixture {
+  _Fixture(this.ai) {
+    repo = DriftBrainRepository(db);
+    index = DriftSemanticIndex(db);
+    store = BrainStore(repository: repo, index: index, erase: db.eraseAll);
+    container = ProviderContainer(
+      overrides: [
+        brainStoreProvider.overrideWithValue(store),
+        localAiServiceProvider.overrideWithValue(ai),
+        premiumServiceProvider.overrideWithValue(const _Premium()),
+        // Since ae69541d extraction runs only through the AI gateway after
+        // an exact-text consent; the transcript is the only text sent.
+        aiGatewayClientProvider.overrideWithValue(
+          syntheticAiGateway(result: (_) => _metrics, posts: posts),
+        ),
+      ],
+    );
+  }
+  final posts = <Map<String, dynamic>>[];
+  final _Ai ai;
+  final db = BrainDatabase(NativeDatabase.memory());
+  late final DriftBrainRepository repo;
+  late final DriftSemanticIndex index;
+  late final BrainStore store;
+  late final ProviderContainer container;
+  Widget app(String locale) => UncontrolledProviderScope(
+    container: container,
+    child: MaterialApp(
+      locale: Locale(locale),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const ZReportScreen(),
+    ),
+  );
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.dispose();
+    await store.close();
+    await db.close();
+  }
+
+  Cell existing(String kind) {
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    return Cell(
+      id: 'SYNTHETIC_EXISTING_$kind',
+      family: CellFamily.measurement,
+      domain: LifeDomain.health,
+      kind: kind,
+      label: 'SYNTHETIC EXISTING',
+      occurredAt: day,
+      recordedAt: day,
+      provenance: Provenance.userStated,
+      data: {'value': 777.0, 'unit': 'ml'},
+    );
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  Future<void> tap(WidgetTester tester, String label) async {
+    final button = find.widgetWithText(LifeButton, label);
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> waitFor(
+    WidgetTester tester,
+    Future<bool> Function() ready,
+  ) async {
+    for (var i = 0; i < 80; i++) {
+      if (await ready()) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    fail('Synthetic UI operation did not reach expected state');
+  }
+
+  for (final language in ['en', 'tr']) {
+    Future<_Fixture> setup(WidgetTester tester, {_Ai? ai}) async {
+      tester.view.physicalSize = const Size(1000, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final fixture = _Fixture(ai ?? _Ai());
+      addTearDown(() => fixture.close(tester));
+      return fixture;
+    }
+
+    Future<void> preview(WidgetTester tester, AppLocalizations l10n) async {
+      await enterTextWithFocus(tester, find.byType(TextField), 'SYNTHETIC DAY');
+      // No pumpAndSettle while the gateway request is pending: the progress
+      // animation would advance fake time past the client's timeout. The
+      // synthetic transport completes on real event-loop turns (waitFor).
+      final process = find.widgetWithText(LifeButton, l10n.brainZReportTitle);
+      await tester.ensureVisible(process);
+      await tester.tap(process);
+      await waitFor(
+        tester,
+        () async => find.text(l10n.aiShareSend).evaluate().isNotEmpty,
+      );
+      await tester.tap(find.text(l10n.aiShareSend));
+      await tester.pump();
+      await waitFor(
+        tester,
+        () async =>
+            find.text(l10n.brainZReportPreviewTitle).evaluate().isNotEmpty,
+      );
+    }
+
+    testWidgets(
+      '$language preview edit discard confirm and undo preserves unrelated records',
+      (tester) async {
+        final f = await setup(tester);
+        final l10n = await AppLocalizations.delegate.load(Locale(language));
+        final existing = f.existing('unrelated');
+        await f.repo.upsertCell(existing);
+        await f.index.put(existing.id, [1, 0]);
+        final snapshot = reviewCellSnapshot(existing);
+        await tester.pumpWidget(f.app(language));
+        await tester.pumpAndSettle();
+        await preview(tester, l10n);
+        // Only the reviewed transcript left the device; nothing was saved.
+        expect(f.posts.single['text'], 'SYNTHETIC DAY');
+        expect(await f.repo.cellCount(), 1);
+        expect(await f.index.size(), 1);
+        expect(find.text('2000 ml'), findsOneWidget);
+        await enterTextWithFocus(
+          tester,
+          find.byType(TextField),
+          'EDITED SYNTHETIC DAY',
+        );
+        await tester.pump();
+        expect(find.text(l10n.brainZReportConfirmSelected), findsNothing);
+        expect(await f.repo.cellCount(), 1);
+        await preview(tester, l10n);
+        await tap(tester, l10n.brainZReportDiscardPreview);
+        expect(find.text(l10n.brainZReportPreviewTitle), findsNothing);
+        expect(await f.repo.cellCount(), 1);
+        await preview(tester, l10n);
+        await tap(tester, l10n.brainZReportConfirmSelected);
+        await waitFor(
+          tester,
+          () async =>
+              await f.repo.cellCount() == 3 &&
+              find.text(l10n.brainZReportUndoSaved).evaluate().isNotEmpty,
+        );
+        expect(await f.index.size(), 3);
+        expect(find.text(l10n.brainZReportResultProcessed(2)), findsOneWidget);
+        await tap(tester, l10n.brainZReportUndoSaved);
+        await waitFor(tester, () async => await f.repo.cellCount() == 1);
+        expect(await f.index.size(), 1);
+        expect(await f.db.select(f.db.edges).get(), isEmpty);
+        expect(
+          reviewCellSnapshot((await f.repo.cellById(existing.id))!),
+          snapshot,
+        );
+        expect(find.text(l10n.brainZReportSaveUndone), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
+      '$language existing daily measurement is disabled and never duplicated',
+      (tester) async {
+        final f = await setup(tester);
+        final l10n = await AppLocalizations.delegate.load(Locale(language));
+        final existing = f.existing('water');
+        await f.repo.upsertCell(existing);
+        final snapshot = reviewCellSnapshot(existing);
+        await tester.pumpWidget(f.app(language));
+        await tester.pumpAndSettle();
+        await preview(tester, l10n);
+        final tile = tester
+            .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+            .singleWhere((t) => (t.title as Text).data == 'water');
+        expect(tile.value, isFalse);
+        expect(tile.onChanged, isNull);
+        expect(find.text(l10n.brainZReportAlreadyRecorded), findsOneWidget);
+        await tap(tester, l10n.brainZReportConfirmSelected);
+        await waitFor(
+          tester,
+          () async =>
+              find.text(l10n.brainZReportUndoSaved).evaluate().isNotEmpty,
+        );
+        expect(await f.repo.cellCount(), 2);
+        expect(
+          reviewCellSnapshot((await f.repo.cellById(existing.id))!),
+          snapshot,
+        );
+        await tap(tester, l10n.brainZReportUndoSaved);
+        await waitFor(tester, () async => await f.repo.cellCount() == 1);
+        expect(
+          reviewCellSnapshot((await f.repo.cellById(existing.id))!),
+          snapshot,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
+      '$language failed save preserves draft then retry succeeds; changed undo is refused',
+      (tester) async {
+        final f = await setup(tester);
+        final l10n = await AppLocalizations.delegate.load(Locale(language));
+        await f.db.customStatement(
+          "CREATE TRIGGER fail_steps BEFORE INSERT ON cells WHEN NEW.kind='steps' BEGIN SELECT RAISE(ABORT,'synthetic'); END",
+        );
+        await tester.pumpWidget(f.app(language));
+        await tester.pumpAndSettle();
+        await preview(tester, l10n);
+        await tap(tester, l10n.brainZReportConfirmSelected);
+        await waitFor(
+          tester,
+          () async =>
+              find.text(l10n.brainZReportReviewFailed).evaluate().isNotEmpty,
+        );
+        expect(await f.repo.cellCount(), 0);
+        expect(await f.index.size(), 0);
+        expect(
+          (tester.widget<TextField>(find.byType(TextField))).controller!.text,
+          'SYNTHETIC DAY',
+        );
+        await f.db.customStatement('DROP TRIGGER fail_steps');
+        await tap(tester, l10n.brainZReportConfirmSelected);
+        await waitFor(
+          tester,
+          () async =>
+              find.text(l10n.brainZReportUndoSaved).evaluate().isNotEmpty,
+        );
+        final cell = (await f.repo.queryCells()).first;
+        await f.repo.upsertCell(
+          cell.copyWith(data: {...cell.data, 'value': 888.0}),
+        );
+        await tap(tester, l10n.brainZReportUndoSaved);
+        await waitFor(
+          tester,
+          () async =>
+              find.text(l10n.brainZReportReviewFailed).evaluate().isNotEmpty,
+        );
+        expect(await f.repo.cellCount(), 2);
+        expect(await f.index.size(), 2);
+        expect((await f.repo.cellById(cell.id))!.data['value'], 888);
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
+      '$language reset during confirmation cannot publish or save late model output',
+      (tester) async {
+        final gate = Completer<List<double>>();
+        final ai = _Ai(embedGate: gate);
+        final f = await setup(tester, ai: ai);
+        final l10n = await AppLocalizations.delegate.load(Locale(language));
+        await tester.pumpWidget(f.app(language));
+        await tester.pumpAndSettle();
+        await preview(tester, l10n);
+        final button = find.widgetWithText(
+          LifeButton,
+          l10n.brainZReportConfirmSelected,
+        );
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pump();
+        await ai.started.future;
+        await f.container.read(brainSessionProvider.notifier).erase();
+        gate.complete([1, 0]);
+        await tester.pumpAndSettle();
+        expect(await f.repo.cellCount(), 0);
+        expect(await f.index.size(), 0);
+        expect(find.text(l10n.brainZReportResultProcessed(2)), findsNothing);
+        expect(find.text('SYNTHETIC DAY'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+}

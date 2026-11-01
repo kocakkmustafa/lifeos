@@ -1,0 +1,65 @@
+// Source guard for A/1: the 7 finance tables and the 3+2 finance Hive boxes
+// are reached only through files that bind the finance owner. A new direct
+// consumer must be made owner-aware and added here deliberately.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+final _storeAccess = RegExp(
+  r"\.(financeProfiles|financeTransactions|portfolioSnapshots|financeBudgets|"
+  r"financeGoals|subscriptions)\b|_?db\.assets\b|"
+  r"'finance_(daily_entries|portfolio_assets|portfolio_snapshots|rules|prefs|"
+  r"bridge_journal)'|"
+  r'financeRulesBox\(|financePrefsBoxName',
+);
+
+/// Every file allowed to touch a finance store, and the owner marker it must
+/// use. hive_service only opens/wipes the boxes plus one owner-filtered helper.
+const _ownerAware = {
+  'lib/core/services/finance_rules_service.dart': 'FinanceOwnerEnvelope',
+  'lib/core/services/routine_notification_service.dart': 'ownerRef',
+  'lib/core/storage/hive_service.dart': 'FinanceOwnerEnvelope',
+  'lib/data/repositories/read/finance_read_repository_impl.dart': 'ownerRef',
+  'lib/data/repositories/write/finance_write_repository_impl.dart': 'ownerRef',
+  'lib/features/finance/data/finance_prefs_store.dart': 'qualifiedKey',
+  'lib/features/finance/data/repositories/finance_repository.dart':
+      'FinanceOwnerEnvelope',
+  'lib/features/finance/providers/finance_planning_providers.dart': 'ownerRef',
+  'lib/features/import/domain/import_providers.dart': 'ownerRef',
+  'lib/features/finance/data/finance_owner_purge.dart': 'FinanceOwnerEnvelope',
+  'lib/features/finance/data/finance_bridge_journal.dart':
+      'FinanceOwnerEnvelope',
+  'lib/features/today/domain/ai_entry_apply_service.dart': 'ownerRef',
+};
+
+void main() {
+  test('only owner-aware files reach the finance stores', () {
+    final offenders = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File ||
+          !file.path.endsWith('.dart') ||
+          file.path.endsWith('.g.dart')) {
+        continue;
+      }
+      final path = file.path.replaceAll(r'\', '/');
+      final text = file.readAsStringSync();
+      if (!_storeAccess.hasMatch(text)) continue;
+      final marker = _ownerAware[path];
+      if (marker == null || !text.contains(marker)) offenders.add(path);
+    }
+    expect(offenders, isEmpty);
+  });
+
+  test('no finance SQL write uses REPLACE except the owner-keyed profile', () {
+    for (final path in _ownerAware.keys) {
+      final text = File(path).readAsStringSync();
+      final replaces = RegExp(
+        r'InsertMode\.(replace|insertOrReplace)',
+      ).allMatches(text).length;
+      final expected = path.endsWith('finance_write_repository_impl.dart')
+          ? 1
+          : 0;
+      expect(replaces, expected, reason: path);
+    }
+  });
+}

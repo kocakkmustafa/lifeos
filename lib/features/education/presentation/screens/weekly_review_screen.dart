@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -10,49 +10,49 @@ class WeeklyReviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final metricsAsync = ref.watch(educationMetricsProvider);
+    final metricsAsync = ref.watch(weeklyReviewStatsProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: AppLocalizations.of(context)!.educationWeeklyReviewAppBar,
-        trailing: [
-          InkWell(
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(AppLocalizations.of(context)!.educationWeeklyReviewExporting)));
-            },
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-              child: Icon(Icons.share,
-                  size: 18, color: LifeTokens.inkSecondary),
-            ),
-          ),
-        ],
       ),
       child: metricsAsync.when(
-        loading: () => const Center(
-            child: CircularProgressIndicator(color: LifeTokens.accent)),
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
+        ),
         error: (e, s) => Center(
-          child: Text(AppLocalizations.of(context)!.educationWeeklyReviewError(e),
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.danger)),
+          child: Text(
+            AppLocalizations.of(context)!.educationWeeklyReviewError(e),
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).danger),
+          ),
         ),
         data: (metrics) {
-          final score = (metrics.goalCompletionRate * 100).toInt();
-          String grade = 'F';
-          Color gradeColor = LifeTokens.danger;
-          if (score >= 90) {
+          // Denetim düzeltmesi: hedef girilmemişse NOT VERİLMEZ. Eskiden
+          // hedefsiz kullanıcıya koşulsuz kırmızı "F" gösteriliyordu.
+          final completion = metrics.completion;
+          final score = completion == null ? 0 : (completion * 100).toInt();
+          String grade = completion == null ? '—' : 'F';
+          Color gradeColor = completion == null
+              ? LifePalette.of(context).inkTertiary
+              : LifePalette.of(context).danger;
+          if (completion == null) {
+            // not yok
+          } else if (score >= 90) {
             grade = 'A';
-            gradeColor = LifeTokens.success;
+            gradeColor = LifePalette.of(context).success;
           } else if (score >= 80) {
             grade = 'B';
-            gradeColor = LifeTokens.success;
+            gradeColor = LifePalette.of(context).success;
           } else if (score >= 70) {
             grade = 'C';
-            gradeColor = LifeTokens.accent;
+            gradeColor = LifePalette.of(context).accent;
           } else if (score >= 60) {
             grade = 'D';
-            gradeColor = LifeTokens.warning;
+            gradeColor = LifePalette.of(context).warning;
           }
 
           return SingleChildScrollView(
@@ -60,65 +60,98 @@ class WeeklyReviewScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(AppLocalizations.of(context)!.educationWeeklyReviewThisWeek, style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.educationWeeklyReviewThisWeek,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 6),
-                Text(AppLocalizations.of(context)!.educationWeeklyReviewSubtitle,
-                    style: LifeType.h1(context).copyWith(fontSize: 24)),
+                Text(
+                  AppLocalizations.of(context)!.educationWeeklyReviewSubtitle,
+                  style: LifeType.h1(context).copyWith(fontSize: 24),
+                ),
                 const SizedBox(height: 16),
                 // Grade Card
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: LifeTokens.bgInset,
-                    borderRadius:
-                        BorderRadius.circular(LifeTokens.radiusCard),
-                    border: Border.all(color: LifeTokens.line),
+                    color: LifePalette.of(context).bgInset,
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+                    border: Border.all(color: LifePalette.of(context).line),
                   ),
                   child: Column(
                     children: [
-                      Text(AppLocalizations.of(context)!.educationWeeklyReviewWeeklyPerformance,
-                          style: LifeType.sectionLabel(context)),
-                      const SizedBox(height: 16),
-                      Container(
-                        width: 100,
-                        height: 100,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: gradeColor, width: 6),
-                        ),
-                        child: Text(grade,
-                            style: LifeType.numLarge(context).copyWith(
-                                fontSize: 48, color: gradeColor)),
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.educationWeeklyReviewWeeklyPerformance,
+                        style: LifeType.sectionLabel(context),
                       ),
                       const SizedBox(height: 16),
-                      Text(AppLocalizations.of(context)!.educationWeeklyReviewStudyTotal(metrics.totalHoursFormatted),
-                          style: LifeType.body(context).copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 17)),
-                      const SizedBox(height: 4),
-                      Text(
-                          AppLocalizations.of(context)!.educationWeeklyReviewGoalsCompleted(score),
+                      if (completion != null)
+                        Container(
+                          width: 100,
+                          height: 100,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: gradeColor, width: 6),
+                          ),
+                          child: Text(
+                            grade,
+                            style: LifeType.numLarge(
+                              context,
+                            ).copyWith(fontSize: 48, color: gradeColor),
+                          ),
+                        )
+                      else
+                        Text(
+                          AppLocalizations.of(context)!.educationEmptyPlan,
                           textAlign: TextAlign.center,
-                          style: LifeType.caption(context)),
+                          style: LifeType.caption(context),
+                        ),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.educationWeeklyReviewStudyTotal(
+                          AppLocalizations.of(context)!.unitHoursMinutesShort(
+                            '${metrics.totalMinutes ~/ 60}',
+                            '${metrics.totalMinutes % 60}',
+                          ),
+                        ),
+                        style: LifeType.body(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600, fontSize: 17),
+                      ),
+                      const SizedBox(height: 4),
+                      if (completion != null)
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          )!.educationWeeklyReviewGoalsCompleted(score),
+                          textAlign: TextAlign.center,
+                          style: LifeType.caption(context),
+                        ),
                     ],
                   ),
                 ),
                 const SizedBox(height: LifeTokens.space5),
-                Text(AppLocalizations.of(context)!.educationWeeklyReviewBySubject,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  AppLocalizations.of(context)!.educationWeeklyReviewBySubject,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 10),
-                ...metrics.trackersWithStats.map((t) {
-                  final progress = t.progressWeeklyMinutes;
-                  final target = t.goal.weeklyTargetMinutes;
-                  final ratio = target > 0 ? progress / target : 0.0;
+                ...metrics.subjects.map((t) {
+                  final progress = t.actualMinutes;
+                  final target = t.plannedMinutes;
+                  final ratio = t.ratio;
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: LifeTokens.bgInset,
+                        color: LifePalette.of(context).bgInset,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -127,32 +160,58 @@ class WeeklyReviewScreen extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(t.title,
-                                    style: LifeType.body(context).copyWith(
-                                        fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 8),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(3),
-                                  child: LinearProgressIndicator(
-                                    value: ratio.clamp(0.0, 1.0),
-                                    minHeight: 4,
-                                    backgroundColor: LifeTokens.line,
-                                    color: LifeTokens.accent,
-                                  ),
+                                Text(
+                                  t.name,
+                                  style: LifeType.body(
+                                    context,
+                                  ).copyWith(fontWeight: FontWeight.w600),
                                 ),
-                                const SizedBox(height: 6),
-                                Text('${progress}dk / ${target}dk',
-                                    style: LifeType.numCaption(context)),
+                                const SizedBox(height: 8),
+                                if (ratio != null) ...[
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(3),
+                                    child: LinearProgressIndicator(
+                                      value: ratio.clamp(0.0, 1.0),
+                                      minHeight: 4,
+                                      backgroundColor: LifePalette.of(
+                                        context,
+                                      ).line,
+                                      color: LifePalette.of(context).accent,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                ],
+                                Text(
+                                  ratio == null
+                                      ? AppLocalizations.of(
+                                          context,
+                                        )!.educationPomodoroDurationMinutes(
+                                          progress,
+                                        )
+                                      : AppLocalizations.of(
+                                          context,
+                                        )!.unitMinutesRange(
+                                          '$progress',
+                                          '$target',
+                                        ),
+                                  style: LifeType.numCaption(context),
+                                ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 10),
-                          if (ratio >= 1.0)
-                            const Icon(Icons.star,
-                                color: LifeTokens.warning, size: 20)
-                          else if (ratio < 0.5)
-                            const Icon(Icons.warning_amber_rounded,
-                                color: LifeTokens.danger, size: 20),
+                          if (ratio != null && ratio >= 1.0)
+                            Icon(
+                              Icons.star,
+                              color: LifePalette.of(context).warning,
+                              size: 20,
+                            )
+                          else if (ratio != null && ratio < 0.5)
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: LifePalette.of(context).danger,
+                              size: 20,
+                            ),
                         ],
                       ),
                     ),
@@ -161,14 +220,12 @@ class WeeklyReviewScreen extends ConsumerWidget {
                 const SizedBox(height: LifeTokens.space5),
                 // AI Coach
                 AiCard(
-                  roleTag: AppLocalizations.of(context)!.educationWeeklyReviewAiCoachTag,
-                  body:
-                      '"Performansına göre, notunu iyileştirmek için \'Matematik\' ve \'Fizik\'e öncelik ver. \'Tarih\' konusunda tutarlılığın mükemmel!"',
-                ),
-                const SizedBox(height: 16),
-                LifeButton.accent(
-                  label: AppLocalizations.of(context)!.educationWeeklyReviewAutoAdjustGoals,
-                  onPressed: () {},
+                  roleTag: AppLocalizations.of(
+                    context,
+                  )!.educationWeeklyReviewAiCoachTag,
+                  body: AppLocalizations.of(
+                    context,
+                  )!.educationWeeklyReviewCoachEmpty,
                 ),
               ],
             ),

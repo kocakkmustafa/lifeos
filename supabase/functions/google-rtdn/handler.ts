@@ -1,0 +1,419 @@
+// Request/entitlement processing shared by the production entry point and
+// offline endpoint regressions. Ports keep store/OIDC/DB transport external;
+// the same processing boundary owns replay, state mapping and writes.
+import {
+  GoogleDeveloperNotification,
+  GoogleOneTimeProductNotification,
+  GooglePlaySubscriptionPurchaseV2,
+  GoogleSubscriptionNotification,
+  GoogleSubscriptionState,
+  periodFromProductId,
+  SubscriptionRow,
+  SubscriptionStatus,
+  tierFromProductId,
+} from "../_shared/types.ts";
+
+export type WebhookFields = {
+  userId?: string | null;
+  originalTransactionId?: string | null;
+  notificationType?: string | null;
+  outcome?: string | null;
+  detail?: Record<string, unknown> | null;
+  redrivePayload?: Record<string, unknown> | null;
+};
+export type RtdnDependencies = {
+  packageName: string;
+  verifyPushOidc(req: Request): Promise<string | null>;
+  fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
+  upsertSubscription(
+    row: SubscriptionRow,
+  ): Promise<{ error: { message: string } | null }>;
+  recordEvent(
+    store: string,
+    eventId: string,
+    fields?: WebhookFields,
+  ): Promise<"new" | "duplicate" | "unknown">;
+  releaseEvent(store: string, eventId: string): Promise<void>;
+  completeEvent(store: string, eventId: string): Promise<void>;
+};
+
+export function createRtdnHandler(deps: RtdnDependencies) {
+  return async (req: Request): Promise<Response> => {
+    if (req.method !== "POST") {
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+
+    // Authenticate the Pub/Sub push caller via OIDC BEFORE doing any work.
+    // Fail-closed: an unauthenticated request can never reach the upsert path.
+    const oidcError = await deps.verifyPushOidc(req);
+    if (oidcError) {
+      console.warn(`google-rtdn: OIDC rejected (${oidcError})`);
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+
+    let envelope: PubSubEnvelope;
+    try {
+      envelope = await req.json();
+    } catch (_err) {
+      return jsonResponse({ error: "invalid_json" }, 400);
+    }
+
+    const messageData = envelope.message?.data;
+    if (!messageData) {
+      return jsonResponse({ error: "missing_message_data" }, 400);
+    }
+
+    // Only a completed event may be acknowledged as a duplicate. In-flight or
+    // failed processing stays retryable, including a failed gate cleanup.
+    // Store writes remain idempotent on (store, original_transaction_id).
+    const messageId = envelope.message?.messageId;
+    if (messageId) {
+      const seen = await deps.recordEvent("google", messageId);
+      if (seen === "duplicate") {
+        return jsonResponse({ ok: true, reason: "duplicate" }, 200);
+      }
+    }
+
+    const processNotification = async (): Promise<Response> => {
+      // Pub/Sub push delivers the payload as base64; decode + parse.
+      let notification: GoogleDeveloperNotification;
+      try {
+        const json = atob(messageData);
+        notification = JSON.parse(json);
+      } catch (err) {
+        console.error("google-rtdn: failed to decode message.data", err);
+        // Pub/Sub will retry on non-2xx, so we acknowledge bad messages with 200
+        // to avoid an infinite retry loop on corrupted payloads.
+        return jsonResponse({ ok: false, reason: "decode_failed" }, 200);
+      }
+
+      // Package guard — reject notifications targeting another app.
+      if (notification.packageName !== deps.packageName) {
+        console.warn(
+          `google-rtdn: package mismatch (got=${notification.packageName}, expected=${deps.packageName})`,
+        );
+        return jsonResponse({ ok: false, reason: "package_mismatch" }, 200);
+      }
+
+      // RTDN ships several notification flavors — we only act on subscriptions
+      // and one-time products. Test pings and voided-purchase notifications are
+      // logged and acknowledged.
+      if (notification.testNotification) {
+        console.log("google-rtdn: TEST notification received");
+        return jsonResponse({ ok: true, kind: "test" }, 200);
+      }
+
+      // The STORE's own event time, not our receipt time. A retried notification
+      // arrives later than the original it replays, so `new Date()` orders these
+      // exactly backwards — see 20260820100000_subscriptions_reject_stale_notifications.
+      const storeEventAt = notification.eventTimeMillis
+        ? new Date(Number(notification.eventTimeMillis)).toISOString()
+        : null;
+
+      if (notification.subscriptionNotification) {
+        return await handleSubscription(
+          notification.subscriptionNotification,
+          storeEventAt,
+          deps,
+        );
+      }
+
+      if (notification.oneTimeProductNotification) {
+        return await handleOneTimeProduct(
+          notification.oneTimeProductNotification,
+          storeEventAt,
+          deps,
+        );
+      }
+
+      if (notification.voidedPurchaseNotification) {
+        console.log(
+          "google-rtdn: voidedPurchaseNotification received",
+          notification.voidedPurchaseNotification,
+        );
+        return jsonResponse({ ok: true, kind: "voided" }, 200);
+      }
+
+      return jsonResponse({ ok: true, kind: "unknown" }, 200);
+    };
+    let response: Response;
+    try {
+      response = await processNotification();
+    } catch (err) {
+      console.error("google-rtdn: notification processing failed", err);
+      response = jsonResponse({ error: "notification_processing_failed" }, 500);
+    }
+    // A 500 asks Pub/Sub for another delivery. Its gate must not turn that
+    // delivery into a successful duplicate before verification/write succeeds.
+    if (response.status >= 500 && messageId) {
+      try {
+        await deps.releaseEvent("google", messageId);
+      } catch (err) {
+        // An uncleared in-flight gate is retryable too: duplicate lookup only
+        // suppresses events explicitly marked processed after successful work.
+        console.warn("google-rtdn: retry gate release unavailable", err);
+      }
+    } else if (messageId) {
+      await deps.completeEvent("google", messageId);
+    }
+    return response;
+  };
+}
+
+// ─── Subscription notification handler ───────────────────────────────────────
+
+async function handleSubscription(
+  n: GoogleSubscriptionNotification,
+  storeEventAt: string | null,
+  deps: RtdnDependencies,
+): Promise<Response> {
+  let purchase: GooglePlaySubscriptionPurchaseV2 | null = null;
+  try {
+    purchase = await deps.fetchPurchase(n.purchaseToken);
+  } catch (err) {
+    console.error(
+      "google-rtdn: failed to fetch SubscriptionPurchaseV2",
+      err,
+    );
+    // FAIL-CLOSED: without the authoritative SubscriptionPurchaseV2 we cannot
+    // trust the notification type alone to grant entitlement (the old fallback
+    // defaulted to `active`, letting a forged/replayed event mint a paid row).
+    // Return 500 so Pub/Sub retries later when the API is reachable again —
+    // we never upsert an unverified `active` state.
+    return jsonResponse({ error: "purchase_verification_failed" }, 500);
+  }
+
+  if (!purchase) {
+    return jsonResponse({ error: "purchase_verification_failed" }, 500);
+  }
+
+  const row = buildSubscriptionRow(n, purchase, storeEventAt);
+  if (!row) {
+    // Pending payment and unknown/missing states are never paid access.
+    // Keep other existing lineages intact; the next store state has its own
+    // messageId and will be authoritatively verified again.
+    return jsonResponse({ ok: true, reason: "non_entitlement_state" }, 200);
+  }
+
+  // An unattributable purchase is logged loudly rather than accepted quietly.
+  // subscriptions.user_id is nullable and Play sends no
+  // obfuscatedExternalAccountId when the buyer was signed out, but
+  // reconcileFromServer matches on user_id — so a NULL row can never reach the
+  // person who paid. Surfaced in public.v_unattributed_purchases.
+  if (!row.user_id) {
+    console.warn(
+      `google-rtdn: UNATTRIBUTED purchase — no obfuscatedExternalAccountId on otid=${row.original_transaction_id}. The buyer cannot receive this entitlement until it is back-filled.`,
+    );
+  }
+
+  const { error } = await deps.upsertSubscription(row);
+
+  if (error) {
+    console.error("google-rtdn: supabase upsert failed", error);
+    // The request boundary keeps every failed delivery retryable.
+    // Recorded so a store retrying into a permanent failure leaves a trace to
+    // act on rather than only a log line that scrolls away.
+    await deps.recordEvent("google", `${n.purchaseToken}:error`, {
+      userId: row.user_id,
+      originalTransactionId: row.original_transaction_id,
+      notificationType: String(n.notificationType),
+      outcome: "error",
+      // Google's own retry covers the next few minutes; this covers what
+      // happens after its window closes.
+      redrivePayload: row as unknown as Record<string, unknown>,
+      detail: { message: error.message },
+    });
+    return jsonResponse({ error: "db_upsert_failed" }, 500);
+  }
+
+  // Lineage for the successful path: which event produced which entitlement,
+  // and who it was attributed to.
+  await deps.recordEvent(
+    "google",
+    `${n.purchaseToken}:applied:${storeEventAt ?? "na"}`,
+    {
+      userId: row.user_id,
+      originalTransactionId: row.original_transaction_id,
+      notificationType: String(n.notificationType),
+      outcome: row.user_id ? "applied" : "unattributed",
+      detail: { status: row.status, productId: row.product_id },
+    },
+  );
+
+  return jsonResponse(
+    {
+      ok: true,
+      notificationType: n.notificationType,
+      productId: row.product_id,
+    },
+    200,
+  );
+}
+
+// ─── One-time product (lifetime SKU) handler ─────────────────────────────────
+
+async function handleOneTimeProduct(
+  n: GoogleOneTimeProductNotification,
+  storeEventAt: string | null,
+  deps: RtdnDependencies,
+): Promise<Response> {
+  // The lifetime SKU (`com.mustafakaankocak.lifeos.pro.lifetime`) is registered
+  // as a one-time product on Play Console. We record the purchase with no
+  // expiry; revocation is the only way to lose it (handled below by status).
+  //
+  // We do NOT call the Play Developer API here — the notification carries
+  // enough information for a single non-consumable purchase. If the founder
+  // later needs richer state (e.g., refunds), wire in
+  // `purchases.products.get` mirroring the subscription path.
+
+  // "refunded", not "cancelled". ONE_TIME_PRODUCT_CANCELED means a refund was
+  // issued, and a lifetime purchase has no expiry — so mapping it to
+  // "cancelled" put it through the entitled-until-expiry branch of
+  // decideFromServerRow, which reads a null expiry as inconclusive and leaves
+  // the entitlement alone. A refunded lifetime buyer kept Pro forever.
+  // "refunded" is already terminal.
+  const status: SubscriptionStatus = n.notificationType === 2
+    ? "refunded" // ONE_TIME_PRODUCT_CANCELED (refund issued)
+    : "active"; // ONE_TIME_PRODUCT_PURCHASED
+
+  const row: SubscriptionRow = {
+    user_id: null,
+    store: "google",
+    product_id: n.sku,
+    tier: tierFromProductId(n.sku),
+    period: periodFromProductId(n.sku),
+    status,
+    original_transaction_id: n.purchaseToken,
+    latest_transaction_id: n.purchaseToken,
+    environment: null,
+    expires_at: null, // lifetime — no expiry
+    auto_renew: false,
+    last_notification_type: `ONE_TIME_${n.notificationType}`,
+    last_notification_subtype: null,
+    last_notification_at: new Date().toISOString(),
+    store_event_at: storeEventAt,
+    raw_payload: { notification: n },
+  };
+
+  const { error } = await deps.upsertSubscription(row);
+  if (error) {
+    console.error("google-rtdn: one-time upsert failed", error);
+    // Keep the failed payload for manual re-drive; the request boundary
+    // keeps Pub/Sub retries open for one-time products as well.
+    await deps.recordEvent("google", `${n.purchaseToken}:error`, {
+      userId: row.user_id,
+      originalTransactionId: row.original_transaction_id,
+      notificationType: `ONE_TIME_${n.notificationType}`,
+      outcome: "error",
+      redrivePayload: row as unknown as Record<string, unknown>,
+      detail: { message: error.message },
+    });
+    return jsonResponse({ error: "db_upsert_failed" }, 500);
+  }
+  return jsonResponse({ ok: true, kind: "one_time", sku: n.sku }, 200);
+}
+
+// ─── Notification → row mapping ──────────────────────────────────────────────
+
+function buildSubscriptionRow(
+  n: GoogleSubscriptionNotification,
+  purchase: GooglePlaySubscriptionPurchaseV2,
+  storeEventAt: string | null,
+): SubscriptionRow | null {
+  const productId = purchase?.lineItems?.[0]?.productId ?? n.subscriptionId;
+  const expiryTimeIso = purchase?.lineItems?.[0]?.expiryTime ?? null;
+  const autoRenew =
+    purchase?.lineItems?.[0]?.autoRenewingPlan?.autoRenewEnabled ?? true;
+
+  // Only the authoritative API state may grant or revoke an entitlement.
+  // RTDN's notification type alone is insufficient (pending is unpaid).
+  const status = mapGoogleState(purchase.subscriptionState);
+  if (!status) return null;
+
+  // obfuscatedExternalAccountId is the user-supplied opaque ID we set on the
+  // Flutter client at purchase time — when the client sets it to the
+  // Supabase auth.users.id, this becomes our linkage.
+  const userId =
+    purchase?.externalAccountIdentifiers?.obfuscatedExternalAccountId ??
+      purchase?.externalAccountIdentifiers?.externalAccountId ?? null;
+
+  return {
+    user_id: userId,
+    store: "google",
+    product_id: productId,
+    tier: tierFromProductId(productId),
+    period: periodFromProductId(productId),
+    status,
+    original_transaction_id: n.purchaseToken,
+    latest_transaction_id: purchase.lineItems?.[0]?.latestSuccessfulOrderId ??
+      purchase.latestOrderId ?? n.purchaseToken,
+    environment: purchase?.testPurchase ? "Sandbox" : "Production",
+    expires_at: expiryTimeIso,
+    grace_period_expires_at: null,
+    auto_renew: autoRenew,
+    last_notification_type: notificationTypeLabel(n.notificationType),
+    last_notification_subtype: null,
+    last_notification_at: new Date().toISOString(),
+    store_event_at: storeEventAt,
+    raw_payload: { notification: n, purchase },
+  };
+}
+
+function mapGoogleState(
+  state: GoogleSubscriptionState | undefined,
+): SubscriptionStatus | null {
+  switch (state) {
+    case "SUBSCRIPTION_STATE_ACTIVE":
+      return "active";
+    case "SUBSCRIPTION_STATE_CANCELED":
+      return "cancelled";
+    case "SUBSCRIPTION_STATE_IN_GRACE_PERIOD":
+      return "in_grace_period";
+    case "SUBSCRIPTION_STATE_ON_HOLD":
+      return "on_hold";
+    case "SUBSCRIPTION_STATE_PAUSED":
+      return "paused";
+    case "SUBSCRIPTION_STATE_EXPIRED":
+      return "expired";
+    case "SUBSCRIPTION_STATE_PENDING":
+    default:
+      return null;
+  }
+}
+
+function notificationTypeLabel(type: number): string {
+  const map: Record<number, string> = {
+    1: "SUBSCRIPTION_RECOVERED",
+    2: "SUBSCRIPTION_RENEWED",
+    3: "SUBSCRIPTION_CANCELED",
+    4: "SUBSCRIPTION_PURCHASED",
+    5: "SUBSCRIPTION_ON_HOLD",
+    6: "SUBSCRIPTION_IN_GRACE_PERIOD",
+    7: "SUBSCRIPTION_RESTARTED",
+    8: "SUBSCRIPTION_PRICE_CHANGE_CONFIRMED",
+    9: "SUBSCRIPTION_DEFERRED",
+    10: "SUBSCRIPTION_PAUSED",
+    11: "SUBSCRIPTION_PAUSE_SCHEDULE_CHANGED",
+    12: "SUBSCRIPTION_REVOKED",
+    13: "SUBSCRIPTION_EXPIRED",
+    20: "SUBSCRIPTION_PENDING_PURCHASE_CANCELED",
+  };
+  return map[type] ?? `UNKNOWN_${type}`;
+}
+
+interface PubSubEnvelope {
+  message?: {
+    data: string;
+    messageId?: string;
+    publishTime?: string;
+    attributes?: Record<string, string>;
+  };
+  subscription?: string;
+}
+
+function jsonResponse(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}

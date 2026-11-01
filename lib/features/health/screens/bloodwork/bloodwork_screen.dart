@@ -1,191 +1,162 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/health/bloodwork` — Claude Design V2.
-///
-/// 1:1 port of `Biology Sub-Screens.html` → screen-blood. Meta caps
-/// "SON TAHLİL · 14 ŞUBAT · PANEL 3", hero "Tüm marker'lar.", panel
-/// tab nav (3 panels), 9 marker rows with status dot (sage/amber/danger)
-/// + Fraunces name + mono ref range + italic etiket + mono value/unit
-/// + delta. Bottom chips: +Panel ekle / PDF indir / Doktora paylaş.
-class BloodworkScreen extends StatefulWidget {
+/// FutureProvider reading the persisted bloodwork entries (raw `{markerId,
+/// value, date}` maps) from the write repo's Hive box. Co-located with its
+/// only consumer.
+final bloodworkEntriesProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
+  final repo = ref.watch(healthWriteRepositoryProvider);
+  return repo.getBloodworkEntries();
+});
+
+/// `/health/bloodwork` — every marker the user has actually logged, resolved
+/// against the [kBloodMarkers] catalog for its name, unit, reference range and
+/// status colour. Honest empty state until the first entry; unknown marker ids
+/// or non-numeric values are skipped rather than fabricated.
+class BloodworkScreen extends ConsumerWidget {
   const BloodworkScreen({super.key});
 
   @override
-  State<BloodworkScreen> createState() => _BloodworkScreenState();
-}
-
-class _BloodworkScreenState extends State<BloodworkScreen> {
-  int _panel = 0;
-  static const _panels = ['Panel 3 · Şubat', 'Panel 2 · Eylül', 'Panel 1 · Mart'];
-
-  static const _markers = <_Marker>[
-    _Marker('D Vitamini (25-OH)', '20 – 50 ng/mL', '"sınırda düşük"', '18', 'ng/mL',
-        '−4', _Status.warn, false),
-    _Marker('Ferritin', '30 – 400 ng/mL', '"sınırda düşük"', '28', 'ng/mL',
-        '−12', _Status.warn, false),
-    _Marker('LDL kolesterol', '< 130 mg/dL', '"hafif yüksek"', '142', 'mg/dL',
-        '+8', _Status.high, true),
-    _Marker('HDL kolesterol', '> 40 mg/dL', '"sağlam"', '58', 'mg/dL', '+3',
-        _Status.ok, true),
-    _Marker('HbA1c', '< 5.7%', '"normal"', '5.2', '%', '±0', _Status.ok, false),
-    _Marker('TSH', '0.4 – 4.5 mIU/L', '"normal"', '2.1', 'mIU/L', '−0.2',
-        _Status.ok, false),
-    _Marker('B12', '200 – 900 pg/mL', '"sağlam"', '624', 'pg/mL', '+82',
-        _Status.ok, true),
-    _Marker('CRP', '< 5 mg/L', '"düşük inflamasyon"', '1.2', 'mg/L', '−0.4',
-        _Status.ok, false),
-    _Marker('Trigliserit', '< 150 mg/dL', '"sağlam"', '98', 'mg/dL', '−2',
-        _Status.ok, false),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(bloodworkEntriesProvider);
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.healthBloodworkTopBarLabel,
+        leftLabel: l10n.healthBloodworkTopBarLabel,
         sync: SyncStatus.synced,
+      ),
+      floatingAction: FloatingActionButton(
+        backgroundColor: LifePalette.of(context).accent,
+        foregroundColor: LifePalette.of(context).bgPrimary,
+        elevation: 0,
+        tooltip: l10n.healthBloodworkEntryTitle,
+        onPressed: () async {
+          await context.push('/health/bloodwork/entry');
+          // v2 kapı-3: kayıt ekranından dönünce marker listesi tazelenir (denetim 2026-07-29)
+          ref.invalidate(bloodworkEntriesProvider);
+        },
+        child: const Icon(Icons.add),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(AppLocalizations.of(context)!.healthLastBloodworkMeta,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 6),
-          Text(AppLocalizations.of(context)!.healthAllMarkersTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.only(left: 14),
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(color: LifeTokens.accent, width: 2),
-              ),
-            ),
-            child: Text(
-              '"D vitaminin düştü, ferritin de yamuk. İkisi de yenebilir — 6 hafta sonra tekrarlayalım."',
-              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-            ),
-          ),
-          const SizedBox(height: 22),
-          SizedBox(
-            height: 32,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _panels.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 6),
-              itemBuilder: (_, i) => GestureDetector(
-                onTap: () => setState(() => _panel = i),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _panel == i
-                        ? LifeTokens.inkPrimary
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    _panels[i],
-                    style: LifeType.caption(context).copyWith(
-                      fontSize: 12,
-                      color: _panel == i
-                          ? LifeTokens.bgPrimary
-                          : LifeTokens.inkSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
           Text(
-              AppLocalizations.of(context)!
-                  .healthMarkersOutOfRangeMeta(_markers.length),
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          for (var i = 0; i < _markers.length; i++)
-            _markerRow(context, _markers[i], isLast: i == _markers.length - 1),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton(
-                onPressed: () {},
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: LifeTokens.bgPrimary,
-                  backgroundColor: LifeTokens.accent,
-                  side: const BorderSide(color: LifeTokens.accent),
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(AppLocalizations.of(context)!.healthAddPanelButton),
-              ),
-              OutlinedButton(
-                onPressed: () {},
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: LifeTokens.inkSecondary,
-                  side: const BorderSide(color: LifeTokens.line),
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(AppLocalizations.of(context)!.healthDownloadPdf),
-              ),
-              OutlinedButton(
-                onPressed: () {},
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: LifeTokens.inkSecondary,
-                  side: const BorderSide(color: LifeTokens.line),
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(AppLocalizations.of(context)!.healthShareWithDoctor),
-              ),
-            ],
+            l10n.healthAllMarkersTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
           ),
-          const SizedBox(height: 22),
-          Container(
-            padding: const EdgeInsets.only(top: 18),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+          const SizedBox(height: LifeTokens.space5),
+          async.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.only(top: 48),
+              child: Center(child: CircularProgressIndicator()),
             ),
-            child: Text(
-              AppLocalizations.of(context)!.healthBloodworkFooterHelp,
-              style: LifeType.caption(context).copyWith(fontSize: 12),
+            error: (_, _) => EmptyState(
+              icon: Icons.error_outline,
+              message: l10n.healthAnalyticsLoadError,
             ),
+            data: (rows) {
+              final entries = <_BloodworkEntryView>[];
+              for (final row in rows) {
+                final markerId = row['markerId'] as String?;
+                final rawValue = row['value'];
+                final dateStr = row['date'] as String?;
+                if (markerId == null || rawValue is! num || dateStr == null) {
+                  continue;
+                }
+                BloodMarker? marker;
+                for (final m in kBloodMarkers) {
+                  if (m.id == markerId) {
+                    marker = m;
+                    break;
+                  }
+                }
+                final date = DateTime.tryParse(dateStr);
+                if (marker == null || date == null) continue;
+                entries.add(
+                  _BloodworkEntryView(
+                    marker: marker,
+                    value: rawValue.toDouble(),
+                    date: date,
+                  ),
+                );
+              }
+              if (entries.isEmpty) {
+                return EmptyState(
+                  message: l10n.healthBloodworkEmpty,
+                  icon: Icons.science_outlined,
+                );
+              }
+              entries.sort((a, b) => b.date.compareTo(a.date));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                // v2 E-bağla (denetim 2026-07-29): /health/bloodwork/marker/:id
+                // ekranı (trend grafiği + geçmiş) yazılmıştı ama HİÇBİR
+                // yerden tıklanmıyordu — satırlar artık oraya götürüyor.
+                children: [
+                  for (final e in entries)
+                    InkWell(
+                      onTap: () => context.push(
+                        '/health/bloodwork/marker/${e.marker.id}',
+                      ),
+                      child: _BloodworkRow(entry: e),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _markerRow(BuildContext context, _Marker m, {required bool isLast}) {
-    final dotColor = switch (m.status) {
-      _Status.ok => LifeTokens.success,
-      _Status.warn => LifeTokens.warning,
-      _Status.high => LifeTokens.danger,
-    };
-    final deltaColor = m.deltaUp ? LifeTokens.success : LifeTokens.inkTertiary;
+class _BloodworkEntryView {
+  final BloodMarker marker;
+  final double value;
+  final DateTime date;
+  const _BloodworkEntryView({
+    required this.marker,
+    required this.value,
+    required this.date,
+  });
+}
+
+class _BloodworkRow extends StatelessWidget {
+  final _BloodworkEntryView entry;
+  const _BloodworkRow({required this.entry});
+
+  static String _fmt(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
+
+  @override
+  Widget build(BuildContext context) {
+    final m = entry.marker;
+    final status = m.statusFor(entry.value);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: Border(
-          top: const BorderSide(color: LifeTokens.line),
-          bottom:
-              isLast ? const BorderSide(color: LifeTokens.line) : BorderSide.none,
-        ),
+        border: Border(bottom: BorderSide(color: LifePalette.of(context).line)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 5),
-            child: Container(
-              width: 9,
-              height: 9,
-              decoration:
-                  BoxDecoration(color: dotColor, shape: BoxShape.circle),
+          Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.only(top: 6),
+            decoration: BoxDecoration(
+              color: status.colorOf(LifePalette.of(context)),
+              shape: BoxShape.circle,
             ),
           ),
           const SizedBox(width: 12),
@@ -193,54 +164,30 @@ class _BloodworkScreenState extends State<BloodworkScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(m.name,
-                    style: LifeType.h2(context).copyWith(fontSize: 15)),
+                Text(
+                  m.nameOf(AppLocalizations.of(context)!),
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(m.ref,
-                        style: LifeType.numCaption(context).copyWith(
-                          fontSize: 12,
-                          color: LifeTokens.inkTertiary,
-                        )),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(m.label,
-                          style: LifeType.aiVoice(context).copyWith(
-                            fontSize: 12,
-                            color: LifeTokens.inkTertiary,
-                          )),
-                    ),
-                  ],
+                Text(
+                  '${_fmt(m.refLow)}–${_fmt(m.refHigh)} ${m.unit}'
+                  ' · ${DateFormat.yMMMd(AppLocalizations.of(context)!.localeName).format(entry.date)}',
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkTertiary),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(m.value,
-                      style: LifeType.numInline(context).copyWith(fontSize: 16)),
-                  const SizedBox(width: 3),
-                  Text(m.unit,
-                      style: LifeType.numCaption(context).copyWith(
-                        fontSize: 11,
-                        color: LifeTokens.inkTertiary,
-                      )),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(m.delta,
-                  style: LifeType.numCaption(context).copyWith(
-                    fontSize: 11,
-                    color: deltaColor,
-                  )),
-            ],
+          Text(
+            '${_fmt(entry.value)} ${m.unit}',
+            style: LifeType.body(context).copyWith(
+              fontWeight: FontWeight.w600,
+              color: status.colorOf(LifePalette.of(context)),
+            ),
           ),
         ],
       ),
@@ -255,27 +202,4 @@ class BloodworkPanelScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const BloodworkScreen();
-}
-
-enum _Status { ok, warn, high }
-
-class _Marker {
-  final String name;
-  final String ref;
-  final String label;
-  final String value;
-  final String unit;
-  final String delta;
-  final _Status status;
-  final bool deltaUp;
-  const _Marker(
-    this.name,
-    this.ref,
-    this.label,
-    this.value,
-    this.unit,
-    this.delta,
-    this.status,
-    this.deltaUp,
-  );
 }

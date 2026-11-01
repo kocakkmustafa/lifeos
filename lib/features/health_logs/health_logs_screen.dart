@@ -1,3 +1,4 @@
+import 'package:lifeos/shared/design/tokens.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,25 +8,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/health_logs/presentation/health_logs_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 class HealthLogsScreen extends ConsumerWidget {
   const HealthLogsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final logsAsync = ref.watch(healthLogsProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Health Logs'),
+        title: Text(l10n.healthLogsTitle),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
       ),
       body: logsAsync.when(
         loading: () => StateView.loading(
-          title: 'Loading logs',
-          message: 'Fetching recent health logs...',
+          title: l10n.healthLogsLoadingTitle,
+          message: l10n.healthLogsLoadingMessage,
         ),
         error: (error, _) => _errorView(context, ref, error),
         data: (state) => _content(context, ref, state),
@@ -34,6 +37,7 @@ class HealthLogsScreen extends ConsumerWidget {
   }
 
   Widget _errorView(BuildContext context, WidgetRef ref, Object error) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -42,21 +46,22 @@ class HealthLogsScreen extends ConsumerWidget {
           children: [
             const Icon(Icons.error_outline, size: 32),
             const SizedBox(height: 8),
-            const Text(
-              'Failed to load logs',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            Text(
+              l10n.healthLogsErrorTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
               error.toString(),
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: () => ref.read(healthLogsProvider.notifier).reload(),
-              child: const Text('Retry'),
+              child: Text(l10n.healthLogsRetry),
             ),
           ],
         ),
@@ -65,6 +70,7 @@ class HealthLogsScreen extends ConsumerWidget {
   }
 
   Widget _content(BuildContext context, WidgetRef ref, HealthLogsState state) {
+    final l10n = AppLocalizations.of(context)!;
     final filtered = _applyFilter(state.items, state.filter);
     final hasAny = state.items.isNotEmpty;
 
@@ -75,10 +81,30 @@ class HealthLogsScreen extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _filterChip(ref, state.filter, HealthLogFilter.all, 'All'),
-            _filterChip(ref, state.filter, HealthLogFilter.error, 'Error'),
-            _filterChip(ref, state.filter, HealthLogFilter.warn, 'Warn'),
-            _filterChip(ref, state.filter, HealthLogFilter.info, 'Info'),
+            _filterChip(
+              ref,
+              state.filter,
+              HealthLogFilter.all,
+              l10n.healthLogsFilterAll,
+            ),
+            _filterChip(
+              ref,
+              state.filter,
+              HealthLogFilter.error,
+              l10n.healthLogsFilterError,
+            ),
+            _filterChip(
+              ref,
+              state.filter,
+              HealthLogFilter.warn,
+              l10n.healthLogsFilterWarn,
+            ),
+            _filterChip(
+              ref,
+              state.filter,
+              HealthLogFilter.info,
+              l10n.healthLogsFilterInfo,
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -87,29 +113,33 @@ class HealthLogsScreen extends ConsumerWidget {
           runSpacing: 8,
           children: [
             OutlinedButton.icon(
-              onPressed:
-                  filtered.isEmpty ? null : () => _copyLogs(context, filtered),
-              icon: const Icon(Icons.copy),
-              label: const Text('Copy'),
-            ),
-            OutlinedButton.icon(
               onPressed: filtered.isEmpty
                   ? null
-                  : () => _exportLogs(context, filtered),
-              icon: const Icon(Icons.file_download_outlined),
-              label: const Text('Export'),
+                  : () => _copyLogs(context, filtered),
+              icon: const Icon(Icons.copy),
+              label: Text(l10n.healthLogsCopy),
             ),
+            // File export only works on macOS (writes to Documents/Downloads);
+            // hide the control on mobile so it isn't a dead button there.
+            if (Platform.isMacOS)
+              OutlinedButton.icon(
+                onPressed: filtered.isEmpty
+                    ? null
+                    : () => _exportLogs(context, filtered),
+                icon: const Icon(Icons.file_download_outlined),
+                label: Text(l10n.healthLogsExport),
+              ),
             OutlinedButton.icon(
               onPressed: hasAny ? () => _confirmClear(context, ref) : null,
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Clear'),
+              label: Text(l10n.healthLogsClear),
             ),
           ],
         ),
         const SizedBox(height: 12),
         if (state.items.length >= state.limit)
           Text(
-            'Showing latest ${state.limit}',
+            l10n.healthLogsShowingLatest(state.limit),
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -117,10 +147,12 @@ class HealthLogsScreen extends ConsumerWidget {
         if (filtered.isEmpty) ...[
           const SizedBox(height: 12),
           StateView.empty(
-            title: hasAny ? 'No logs for this filter' : 'No logs yet',
+            title: hasAny
+                ? l10n.healthLogsEmptyFilterTitle
+                : l10n.healthLogsEmptyTitle,
             message: hasAny
-                ? 'Try another filter.'
-                : 'Health logs will appear here.',
+                ? l10n.healthLogsEmptyFilterMessage
+                : l10n.healthLogsEmptyMessage,
           ),
         ] else ...[
           const SizedBox(height: 8),
@@ -155,7 +187,7 @@ class HealthLogsScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: ExpansionTile(
-        leading: _levelBadge(item.level),
+        leading: _levelBadge(context, item.level),
         title: Row(
           children: [
             Expanded(
@@ -165,10 +197,7 @@ class HealthLogsScreen extends ConsumerWidget {
               ),
             ),
             if (item.tag.isNotEmpty)
-              Text(
-                item.tag,
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
+              Text(item.tag, style: TextStyle(color: scheme.onSurfaceVariant)),
           ],
         ),
         subtitle: Text(
@@ -182,20 +211,14 @@ class HealthLogsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Text(
                 _formatDetails(item.details),
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: TextStyle(color: scheme.onSurfaceVariant),
               ),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: SelectableText(
               item.raw,
-              style: TextStyle(
-                fontFamily: 'monospace',
-                color: scheme.onSurfaceVariant,
-              ),
+              style: TextStyle(color: scheme.onSurfaceVariant),
             ),
           ),
         ],
@@ -203,23 +226,25 @@ class HealthLogsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _levelBadge(HealthLogLevel level) {
+  Widget _levelBadge(BuildContext context, HealthLogLevel level) {
     Color color;
     String label;
     switch (level) {
       case HealthLogLevel.error:
-        color = const Color(0xFFA84A3A);
+        color = LifePalette.of(context).danger;
         label = 'ERROR';
         break;
       case HealthLogLevel.warn:
-        color = const Color(0xFFC86B3C);
+        color = LifePalette.of(context).accent;
         label = 'WARN';
         break;
       case HealthLogLevel.info:
-        color = const Color(0xFF5A6B8E);
+        color = LifePalette.of(context).domainEducation;
         label = 'INFO';
         break;
     }
+    // ERROR / WARN / INFO are universal severity tokens kept as-is across
+    // locales, matching how log levels appear in copied/exported output.
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -270,16 +295,22 @@ class HealthLogsScreen extends ConsumerWidget {
   }
 
   Future<void> _copyLogs(
-      BuildContext context, List<HealthLogItem> items) async {
-    final lines = items.map((e) {
-      final ts = _formatTimestamp(e.timestamp);
-      final tag = e.tag.isEmpty ? '-' : e.tag;
-      return '[${e.level.name.toUpperCase()}] $ts [$tag] ${e.message}';
-    }).join('\n');
+    BuildContext context,
+    List<HealthLogItem> items,
+  ) async {
+    final lines = items
+        .map((e) {
+          final ts = _formatTimestamp(e.timestamp);
+          final tag = e.tag.isEmpty ? '-' : e.tag;
+          return '[${e.level.name.toUpperCase()}] $ts [$tag] ${e.message}';
+        })
+        .join('\n');
     await Clipboard.setData(ClipboardData(text: lines));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copied')),
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.healthLogsSnackCopied),
+      ),
     );
   }
 
@@ -290,7 +321,11 @@ class HealthLogsScreen extends ConsumerWidget {
     if (!Platform.isMacOS) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Export not supported yet')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.healthLogsExportUnsupported,
+          ),
+        ),
       );
       return;
     }
@@ -301,17 +336,27 @@ class HealthLogsScreen extends ConsumerWidget {
       if (!context.mounted) return;
       if (path == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Export not supported yet')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.healthLogsExportUnsupported,
+            ),
+          ),
         );
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Exported to $path')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.healthLogsExportedTo(path),
+          ),
+        ),
       );
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Export failed')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.healthLogsExportFailed),
+        ),
       );
     }
   }
@@ -331,7 +376,8 @@ class HealthLogsScreen extends ConsumerWidget {
     }
     final ts = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
-    final name = 'lifeos_health_logs_'
+    final name =
+        'lifeos_health_logs_'
         '${ts.year}${two(ts.month)}${two(ts.day)}_'
         '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
     final file = File('${target.path}/$name');
@@ -340,19 +386,20 @@ class HealthLogsScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear all health logs?'),
-        content: const Text('This will permanently remove all logs.'),
+        title: Text(l10n.healthLogsClearDialogTitle),
+        content: Text(l10n.healthLogsClearDialogBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.healthLogsDialogCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Clear'),
+            child: Text(l10n.healthLogsDialogClear),
           ),
         ],
       ),
@@ -360,8 +407,8 @@ class HealthLogsScreen extends ConsumerWidget {
     if (ok != true) return;
     await ref.read(healthLogsProvider.notifier).clear();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Logs cleared')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.healthLogsSnackCleared)));
   }
 }

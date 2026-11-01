@@ -6,17 +6,17 @@
   <title>LifeOS — Hesap ve Veri Silme / Account &amp; Data Deletion</title>
   <style>
     :root {
-      --bg: #FAF9F6;
-      --bg-inset: #ECE9E2;
-      --ink: #1F1E1B;
-      --ink-2: #5C5A53;
-      --ink-3: #8A887F;
-      --accent: #C86B3C;
-      --line: #E2DFD7;
+      --bg: #F4F2F7;
+      --bg-inset: #EEE8F4;
+      --ink: #302C3C;
+      --ink-2: #62596F;
+      --ink-3: #70677D;
+      --accent: #76558F;
+      --line: #E0D9E7;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       background: var(--bg);
       color: var(--ink);
       max-width: 720px;
@@ -24,70 +24,325 @@
       padding: 60px 24px 80px;
       line-height: 1.6;
     }
-    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-family: 'Fraunces', Georgia, serif; font-size: 36px; margin: 0 0 8px; }
+    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); margin-bottom: 8px; }
+    h1 { font-family: inherit; font-size: 36px; margin: 0 0 8px; }
     .updated { font-size: 13px; color: var(--ink-3); margin-bottom: 40px; }
     nav { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 40px; }
     nav a { color: var(--accent); text-decoration: none; font-size: 14px; margin-right: 16px; }
     nav a:hover { text-decoration: underline; }
-    h2 { font-family: 'Fraunces', Georgia, serif; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
+    h2 { font-family: inherit; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
     p, li { font-size: 15px; color: var(--ink-2); }
     li { margin-bottom: 6px; }
     .contact { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-top: 24px; font-size: 13px; }
     footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    nav a { display: inline-block; padding: 8px 0; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    article + article { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); }
+    article, section { scroll-margin-top: 24px; }
+    p, li { overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
-  <div class="label">LifeOS · Yasal Bilgiler</div>
-  <h1>Hesap ve Veri Silme</h1>
-  <p class="updated">Son güncelleme: 11 Haziran 2026 · Geliştirici: YULA Lab (LifeOS)</p>
-
-  <nav>
-    <a href="index.html">Gizlilik Politikası</a>
-    <a href="terms.html">Kullanım Koşulları</a>
-  </nav>
-
-  <section id="tr">
-    <h2>1. Uygulama içinden silme (önerilen)</h2>
-    <p>Hesabını ve buluttaki tüm verilerini doğrudan uygulamadan, anında ve kalıcı olarak silebilirsin:</p>
-    <ul>
-      <li><strong>Ayarlar → Hesap → Hesabımı sil</strong></li>
-      <li>Onay kelimesini yazdığında silme işlemi başlar; geri alınamaz.</li>
-    </ul>
-
-    <h2>2. Uygulama olmadan silme talebi</h2>
-    <p>Uygulamayı kaldırdıysan veya erişemiyorsan, kayıtlı e-posta adresinden
-      <a href="mailto:privacy@yulalab.com?subject=Hesap%20Silme%20Talebi" style="color: var(--accent);">privacy@yulalab.com</a>
-      adresine "Hesap Silme Talebi" konulu bir e-posta gönder. Talebin KVKK/GDPR kapsamında en geç <strong>30 gün</strong> içinde tamamlanır ve sana onay e-postası gönderilir.</p>
-
-    <h2>3. Neler silinir?</h2>
-    <ul>
-      <li><strong>Hesap:</strong> e-posta ve kimlik doğrulama kayıtları (Supabase)</li>
-      <li><strong>Bulut verileri:</strong> senkronize edilmiş tracker ve günlük kayıtları, yedekler</li>
-      <li><strong>Cihazdaki veriler:</strong> uygulama içi silmede yerel şifreli veritabanı da temizlenir; uygulamayı kaldırman cihazdaki tüm yerel veriyi siler</li>
-    </ul>
-    <p>Yasal saklama yükümlülüğü olan kayıtlar (ör. satın alma/fatura kayıtları mağaza tarafında) bu kapsamın dışındadır ve ilgili mağaza (Apple/Google) tarafından yönetilir.</p>
-
-    <h2>4. Önemli: Abonelikler</h2>
-    <p>Hesap silme, App Store / Google Play aboneliğini <strong>otomatik iptal etmez</strong>. Yenilenmeyi durdurmak için aboneliğini ayrıca iptal et:</p>
-    <ul>
-      <li><strong>iOS:</strong> Ayarlar → Apple Kimliğin → Abonelikler</li>
-      <li><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions" style="color: var(--accent);">play.google.com/store/account/subscriptions</a></li>
-    </ul>
-  </section>
-
-  <section id="en">
-    <h2>Account &amp; Data Deletion (English)</h2>
-    <p><strong>In the app:</strong> Settings → Account → Delete account. Deletion is immediate and permanent: it removes your account (email + auth records) and all synced cloud data (trackers, journal entries, backups) from Supabase, and wipes the local encrypted database.</p>
-    <p><strong>Without the app:</strong> email <a href="mailto:privacy@yulalab.com?subject=Account%20Deletion%20Request" style="color: var(--accent);">privacy@yulalab.com</a> from your registered address with the subject "Account Deletion Request". Requests are completed within <strong>30 days</strong> (GDPR/KVKK) and confirmed by email.</p>
-    <p><strong>Note:</strong> deleting your account does not cancel an active App Store / Google Play subscription — cancel it separately in your store account to stop renewals. Purchase/billing records are retained by Apple/Google under their own policies.</p>
-  </section>
-
-  <div class="contact">
-    <strong>İletişim / Contact:</strong> <a href="mailto:privacy@yulalab.com" style="color: var(--accent);">privacy@yulalab.com</a>
-  </div>
-
-  <footer>
+<div class="label"><span lang="en">LifeOS</span> · <span lang="tr">Yasal Bilgiler</span> / <span lang="en">Legal Information</span></div>
+<p class="updated">Son güncelleme: 26 Ağustos 2026 · Geliştirici: YULA Lab (LifeOS)</p>
+<nav aria-label="Dil / Language"><a lang="tr" hreflang="tr" dir="ltr" href="#tr">Türkçe</a>
+<a lang="en" hreflang="en" dir="ltr" href="#en">English</a>
+<a lang="es-419" hreflang="es-419" dir="ltr" href="#es-419">Español (Latinoamérica)</a>
+<a lang="pt-BR" hreflang="pt-BR" dir="ltr" href="#pt-BR">Português (Brasil)</a>
+<a lang="de" hreflang="de" dir="ltr" href="#de">Deutsch</a>
+<a lang="fr" hreflang="fr" dir="ltr" href="#fr">Français</a>
+<a lang="ja" hreflang="ja" dir="ltr" href="#ja">日本語</a>
+<a lang="ar" hreflang="ar" dir="rtl" href="#ar">العربية</a>
+<a lang="it" hreflang="it" dir="ltr" href="#it">Italiano</a>
+<a lang="ko" hreflang="ko" dir="ltr" href="#ko">한국어</a>
+<a lang="id" hreflang="id" dir="ltr" href="#id">Bahasa Indonesia</a>
+<a lang="pl" hreflang="pl" dir="ltr" href="#pl">Polski</a>
+<a lang="hi" hreflang="hi" dir="ltr" href="#hi">हिन्दी</a>
+<a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="#zh-Hans">简体中文</a></nav>
+<main>
+<section id="tr" lang="tr" dir="ltr" aria-labelledby="deletion-tr-title">
+<h1 id="deletion-tr-title">Hesap ve Veri Silme</h1>
+<nav aria-label="Yasal belgeler"><a href="index.html#privacy">Gizlilik Politikası</a>
+<a href="terms.html#terms">Kullanım Koşulları</a>
+<a href="delete-account.html#tr">Hesap ve Veri Silme</a>
+<a href="https://lifeos-legal.vercel.app">Ana sayfa</a></nav>
+<h2 data-deletion-id="inapp-title">1. Uygulama içinden silme (önerilen)</h2>
+<p data-deletion-id="inapp-intro">Hesabını ve bu cihazdaki verilerini doğrudan uygulamadan silme talebi başlatabilirsin:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil</strong></li><li data-deletion-id="confirmation">Onay kelimesini yazdığında uygulama uzak hesap silme isteğini gönderir ve ağ sonucundan bağımsız olarak bu cihazdaki yerel verileri silmeye çalışır.</li></ul>
+<p data-deletion-id="remote-result">Uzak silme başarılıysa Supabase hesabın ve senkronize edilmiş kullanıcı verilerin silinir. Uzak silme başarısız olursa yerel silme yine devam eder; uygulama bir silme işlem kaydı ve hata bilgisi üretebilir, ancak otomatik yeniden deneme garantisi yoktur. Bu nedenle yalnızca cihazdaki silme onayını, bulut hesabının da silindiğine dair bağımsız kanıt sayma.</p>
+<h2 data-deletion-id="without-title">2. Uygulama olmadan silme talebi</h2>
+<p data-deletion-id="email-request">Uygulamayı kaldırdıysan veya erişemiyorsan, kayıtlı e-posta adresinden <a href="mailto:support@yulalab.com?subject=Hesap%20Silme%20Talebi">support@yulalab.com</a> adresine &quot;Hesap Silme Talebi&quot; konulu bir e-posta gönder. Uzak silme başarısız görünüyorsa veya bulut hesabının durumunu doğrulamak istiyorsan aynı manuel yolu kullan. Kimlik doğrulamasından sonra talebin KVKK/GDPR kapsamındaki yasal süre içinde işlenir; tamamlandığı ayrıca doğrulanmadan silinmiş kabul etme.</p>
+<h2 data-deletion-id="scope-title">3. Neler silinir?</h2>
+<ul><li data-deletion-id="account-data"><strong>Hesap:</strong> e-posta ve kimlik doğrulama kayıtları (Supabase)</li><li data-deletion-id="cloud-data"><strong>Bulut verileri:</strong> senkronize edilmiş tracker ve günlük kayıtları, yedekler</li><li data-deletion-id="device-data"><strong>Cihazdaki veriler:</strong> uygulama içi silmede yerel şifreli veritabanı da temizlenir.</li></ul>
+<p data-deletion-id="retention">Silme isteğinin güvenli ve tekrarlanabilir işlenmesi için oluşturulan silme işlem kaydı, hizmet hata günlükleri ve güvenlik/audit kayıtları operasyonel veya yasal gereklilik sürdüğü ölçüde tutulabilir. Bu kayıtlara sabit bir silinme süresi taahhüt edilmez. Satın alma, fatura ve abonelik geçmişi Apple veya Google tarafından kendi saklama ve yasal yükümlülükleri kapsamında yönetilebilir.</p>
+<h2 data-deletion-id="billing-title">4. Önemli: Abonelikler</h2>
+<p data-deletion-id="billing-notice">Hesap silme, App Store / Google Play aboneliğini <strong>otomatik iptal etmez</strong>. Yenilenmeyi durdurmak için aboneliğini ayrıca iptal et:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Ayarlar → Apple Kimliğin → Abonelikler</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>İletişim:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="en" lang="en" dir="ltr" aria-labelledby="deletion-en-title">
+<h1 id="deletion-en-title">Account &amp; Data Deletion</h1>
+<nav aria-label="Legal documents"><a href="index.html#privacy-en">Privacy Policy</a>
+<a href="terms.html#terms-en">Terms of Service</a>
+<a href="delete-account.html#en">Account &amp; Data Deletion</a>
+<a href="https://lifeos-legal.vercel.app">Home</a></nav>
+<h2 data-deletion-id="inapp-title">1. In-app deletion (recommended)</h2>
+<p data-deletion-id="inapp-intro">You can start a request to delete your account and the data on this device directly in the app:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Settings → ACCOUNT ACTIONS → Permanently delete my account</strong></li><li data-deletion-id="confirmation">When you enter the confirmation word, the app sends the remote account deletion request and attempts to erase local data on this device regardless of the network result.</li></ul>
+<p data-deletion-id="remote-result">If remote deletion succeeds, your Supabase account and synchronized user data are deleted. If remote deletion fails, the local wipe still continues; the app may create a deletion receipt and error information, but automatic retries are not guaranteed. Do not treat confirmation of deletion on this device alone as independent proof that your cloud account was also deleted.</p>
+<h2 data-deletion-id="without-title">2. Request deletion without the app</h2>
+<p data-deletion-id="email-request">If you have uninstalled the app or cannot access it, email <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> from your registered email address with the subject &quot;Account Deletion Request&quot;. Use the same manual route if remote deletion appears to have failed or you want to verify your cloud account&#39;s status. After identity verification, your request is processed within the applicable legal period under KVKK/GDPR; do not consider deletion complete until completion is separately confirmed.</p>
+<h2 data-deletion-id="scope-title">3. What is deleted?</h2>
+<ul><li data-deletion-id="account-data"><strong>Account:</strong> email and authentication records (Supabase)</li><li data-deletion-id="cloud-data"><strong>Cloud data:</strong> synchronized tracker and daily records, backups</li><li data-deletion-id="device-data"><strong>Device data:</strong> the local encrypted database is also cleared during in-app deletion.</li></ul>
+<p data-deletion-id="retention">The deletion receipt created to process the deletion request safely and repeatably, service-error logs, and security/audit records may be retained while operational or legal requirements continue. A fixed deletion period is not promised for these records. Purchase, invoice, and subscription history may be managed by Apple or Google under their own retention policies and legal obligations.</p>
+<h2 data-deletion-id="billing-title">4. Important: Subscriptions</h2>
+<p data-deletion-id="billing-notice">Account deletion <strong>does not automatically cancel</strong> an App Store / Google Play subscription. Cancel your subscription separately to stop renewals:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Settings → Your Apple ID → Subscriptions</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Contact:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="es-419" lang="es-419" dir="ltr" aria-labelledby="deletion-es-419-title">
+<h1 id="deletion-es-419-title">Eliminación de cuenta y datos</h1>
+<nav aria-label="Documentos legales"><a href="index.html#privacy-es-419">Política de privacidad</a>
+<a href="terms.html#terms-es-419">Términos del servicio</a>
+<a href="delete-account.html#es-419">Eliminación de cuenta y datos</a>
+<a href="https://lifeos-legal.vercel.app">Inicio</a></nav>
+<h2 data-deletion-id="inapp-title">1. Eliminar desde la app (recomendado)</h2>
+<p data-deletion-id="inapp-intro">Puedes iniciar una solicitud para eliminar tu cuenta y los datos de este dispositivo directamente desde la app:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente</strong></li><li data-deletion-id="confirmation">Al escribir la palabra de confirmación, la app envía la solicitud de eliminación remota de la cuenta e intenta borrar los datos locales de este dispositivo, independientemente del resultado de la conexión.</li></ul>
+<p data-deletion-id="remote-result">Si la eliminación remota se completa correctamente, se eliminan tu cuenta de Supabase y tus datos de usuario sincronizados. Si falla, el borrado local continúa de todos modos; la app puede generar un registro de la operación de eliminación e información sobre el error, pero no se garantizan reintentos automáticos. La confirmación del borrado en este dispositivo, por sí sola, no es una prueba independiente de que tu cuenta en la nube también se haya eliminado.</p>
+<h2 data-deletion-id="without-title">2. Solicitar la eliminación sin la app</h2>
+<p data-deletion-id="email-request">Si desinstalaste la app o no puedes acceder a ella, escribe a <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> desde tu dirección de correo registrada con el asunto «Account Deletion Request». Usa esta misma vía manual si la eliminación remota parece haber fallado o si quieres verificar el estado de tu cuenta en la nube. Después de verificar tu identidad, la solicitud se procesa dentro del plazo legal aplicable según KVKK/GDPR; no des por terminada la eliminación hasta que recibas una confirmación por separado.</p>
+<h2 data-deletion-id="scope-title">3. ¿Qué se elimina?</h2>
+<ul><li data-deletion-id="account-data"><strong>Cuenta:</strong> correo electrónico y registros de autenticación (Supabase)</li><li data-deletion-id="cloud-data"><strong>Datos en la nube:</strong> registros de seguimiento y registros diarios sincronizados, respaldos</li><li data-deletion-id="device-data"><strong>Datos del dispositivo:</strong> al eliminar desde la app, también se borra la base de datos local cifrada.</li></ul>
+<p data-deletion-id="retention">El registro de la operación de eliminación, creado para procesar la solicitud de forma segura y repetible, los registros de errores del servicio y los registros de seguridad o auditoría pueden conservarse mientras existan necesidades operativas o legales. No se promete un plazo fijo de eliminación para estos registros. Apple o Google pueden gestionar el historial de compras, facturas y suscripciones según sus propias políticas de conservación y obligaciones legales.</p>
+<h2 data-deletion-id="billing-title">4. Importante: Suscripciones</h2>
+<p data-deletion-id="billing-notice">Eliminar tu cuenta <strong>no cancela automáticamente</strong> una suscripción de App Store / Google Play. Para detener las renovaciones, cancela tu suscripción por separado:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Ajustes → tu Apple ID → Suscripciones</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Contacto:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="pt-BR" lang="pt-BR" dir="ltr" aria-labelledby="deletion-pt-BR-title">
+<h1 id="deletion-pt-BR-title">Exclusão de conta e dados</h1>
+<nav aria-label="Documentos legais"><a href="index.html#privacy-pt-BR">Política de Privacidade</a>
+<a href="terms.html#terms-pt-BR">Termos de Serviço</a>
+<a href="delete-account.html#pt-BR">Exclusão de conta e dados</a>
+<a href="https://lifeos-legal.vercel.app">Início</a></nav>
+<h2 data-deletion-id="inapp-title">1. Exclusão pelo app (recomendado)</h2>
+<p data-deletion-id="inapp-intro">Você pode iniciar uma solicitação para excluir sua conta e os dados deste dispositivo diretamente pelo app:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente</strong></li><li data-deletion-id="confirmation">Ao digitar a palavra de confirmação, o app envia a solicitação de exclusão remota da conta e tenta apagar os dados locais deste dispositivo, independentemente do resultado da conexão.</li></ul>
+<p data-deletion-id="remote-result">Se a exclusão remota for bem-sucedida, sua conta do Supabase e seus dados de usuário sincronizados serão excluídos. Se ela falhar, a limpeza local continuará mesmo assim; o app poderá gerar um registro da operação de exclusão e informações sobre o erro, mas novas tentativas automáticas não são garantidas. A confirmação da exclusão neste dispositivo, por si só, não é uma prova independente de que sua conta na nuvem também foi excluída.</p>
+<h2 data-deletion-id="without-title">2. Solicitar a exclusão sem o app</h2>
+<p data-deletion-id="email-request">Se você desinstalou o app ou não consegue acessá-lo, envie um e-mail para <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> a partir do seu endereço de e-mail cadastrado, com o assunto “Account Deletion Request”. Use esse mesmo canal manual se a exclusão remota parecer ter falhado ou se quiser verificar a situação da sua conta na nuvem. Após a verificação da sua identidade, a solicitação será processada dentro do prazo legal aplicável conforme KVKK/GDPR; não considere a exclusão concluída até receber uma confirmação separada.</p>
+<h2 data-deletion-id="scope-title">3. O que é excluído?</h2>
+<ul><li data-deletion-id="account-data"><strong>Conta:</strong> e-mail e registros de autenticação (Supabase)</li><li data-deletion-id="cloud-data"><strong>Dados na nuvem:</strong> registros de acompanhamento e registros diários sincronizados, backups</li><li data-deletion-id="device-data"><strong>Dados do dispositivo:</strong> a exclusão pelo app também apaga o banco de dados local criptografado.</li></ul>
+<p data-deletion-id="retention">O registro da operação de exclusão, criado para processar a solicitação de forma segura e repetível, os registros de erros do serviço e os registros de segurança ou auditoria podem ser mantidos enquanto existirem necessidades operacionais ou legais. Não é prometido um prazo fixo de exclusão para esses registros. O histórico de compras, faturas e assinaturas pode ser gerenciado pela Apple ou pelo Google de acordo com suas próprias políticas de retenção e obrigações legais.</p>
+<h2 data-deletion-id="billing-title">4. Importante: Assinaturas</h2>
+<p data-deletion-id="billing-notice">Excluir a conta <strong>não cancela automaticamente</strong> uma assinatura da App Store / Google Play. Para interromper as renovações, cancele sua assinatura separadamente:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Ajustes → seu ID Apple → Assinaturas</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Contato:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="de" lang="de" dir="ltr" aria-labelledby="deletion-de-title">
+<h1 id="deletion-de-title">Konto und Daten löschen</h1>
+<nav aria-label="Rechtliche Dokumente"><a href="index.html#privacy-de">Datenschutzerklärung</a>
+<a href="terms.html#terms-de">Dienstbedingungen</a>
+<a href="delete-account.html#de">Konto und Daten löschen</a>
+<a href="https://lifeos-legal.vercel.app">Startseite</a></nav>
+<h2 data-deletion-id="inapp-title">1. Löschen in der App (empfohlen)</h2>
+<p data-deletion-id="inapp-intro">Du kannst direkt in der App die Löschung deines Kontos und der Daten auf diesem Gerät anfordern:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Einstellungen → KONTOAKTIONEN → Mein Konto dauerhaft löschen</strong></li><li data-deletion-id="confirmation">Wenn du das Bestätigungswort eingibst, sendet die App die Anfrage zur serverseitigen Kontolöschung und versucht, die lokalen Daten auf diesem Gerät zu löschen – unabhängig vom Ergebnis der Netzwerkverbindung.</li></ul>
+<p data-deletion-id="remote-result">Wenn die serverseitige Löschung erfolgreich ist, werden dein Supabase-Konto und deine synchronisierten Nutzerdaten gelöscht. Schlägt sie fehl, wird die lokale Löschung trotzdem fortgesetzt. Die App kann ein Protokoll des Löschvorgangs und Fehlerinformationen erstellen; automatische Wiederholungsversuche sind jedoch nicht garantiert. Die Löschbestätigung auf diesem Gerät allein ist kein unabhängiger Nachweis dafür, dass auch dein Cloud-Konto gelöscht wurde.</p>
+<h2 data-deletion-id="without-title">2. Löschung ohne die App anfordern</h2>
+<p data-deletion-id="email-request">Wenn du die App deinstalliert hast oder nicht darauf zugreifen kannst, schreibe von deiner registrierten E-Mail-Adresse an <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> mit dem Betreff „Account Deletion Request“. Nutze denselben manuellen Weg, wenn die serverseitige Löschung fehlgeschlagen zu sein scheint oder du den Status deines Cloud-Kontos überprüfen möchtest. Nach der Identitätsprüfung wird deine Anfrage innerhalb der geltenden gesetzlichen Frist gemäß KVKK/GDPR bearbeitet. Betrachte die Löschung erst als abgeschlossen, wenn dies gesondert bestätigt wurde.</p>
+<h2 data-deletion-id="scope-title">3. Was wird gelöscht?</h2>
+<ul><li data-deletion-id="account-data"><strong>Konto:</strong> E-Mail-Adresse und Authentifizierungsdatensätze (Supabase)</li><li data-deletion-id="cloud-data"><strong>Cloud-Daten:</strong> synchronisierte Tracking- und Tagesaufzeichnungen sowie Backups</li><li data-deletion-id="device-data"><strong>Gerätedaten:</strong> Bei der Löschung in der App wird auch die lokale verschlüsselte Datenbank gelöscht.</li></ul>
+<p data-deletion-id="retention">Das Protokoll des Löschvorgangs, das der sicheren und wiederholbaren Bearbeitung der Löschanfrage dient, sowie Dienstfehlerprotokolle und Sicherheits- oder Audit-Protokolle können aufbewahrt werden, solange betriebliche oder gesetzliche Anforderungen bestehen. Für diese Aufzeichnungen wird keine feste Löschfrist zugesagt. Kauf-, Rechnungs- und Abonnementverläufe können von Apple oder Google nach deren eigenen Aufbewahrungsrichtlinien und gesetzlichen Pflichten verwaltet werden.</p>
+<h2 data-deletion-id="billing-title">4. Wichtig: Abonnements</h2>
+<p data-deletion-id="billing-notice">Das Löschen deines Kontos <strong>kündigt ein Abonnement im App Store / Google Play nicht automatisch</strong>. Kündige dein Abonnement separat, um Verlängerungen zu stoppen:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Einstellungen → Deine Apple-ID → Abonnements</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Kontakt:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="fr" lang="fr" dir="ltr" aria-labelledby="deletion-fr-title">
+<h1 id="deletion-fr-title">Suppression du compte et des données</h1>
+<nav aria-label="Documents juridiques"><a href="index.html#privacy-fr">Politique de confidentialité</a>
+<a href="terms.html#terms-fr">Conditions de service</a>
+<a href="delete-account.html#fr">Suppression du compte et des données</a>
+<a href="https://lifeos-legal.vercel.app">Accueil</a></nav>
+<h2 data-deletion-id="inapp-title">1. Suppression depuis l’app (recommandé)</h2>
+<p data-deletion-id="inapp-intro">Vous pouvez demander la suppression de votre compte et des données de cet appareil directement dans l’app :</p>
+<ul><li data-deletion-id="inapp-path"><strong>Réglages → ACTIONS DU COMPTE → Supprimer définitivement mon compte</strong></li><li data-deletion-id="confirmation">Lorsque vous saisissez le mot de confirmation, l’app envoie la demande de suppression du compte à distance et tente d’effacer les données locales de cet appareil, quel que soit le résultat de la connexion réseau.</li></ul>
+<p data-deletion-id="remote-result">Si la suppression à distance réussit, votre compte Supabase et vos données utilisateur synchronisées sont supprimés. Si elle échoue, l’effacement local se poursuit quand même. L’app peut créer un enregistrement de l’opération de suppression et des informations sur l’erreur, mais les nouvelles tentatives automatiques ne sont pas garanties. La confirmation de l’effacement sur cet appareil ne constitue pas, à elle seule, une preuve indépendante que votre compte dans le cloud a également été supprimé.</p>
+<h2 data-deletion-id="without-title">2. Demander la suppression sans l’app</h2>
+<p data-deletion-id="email-request">Si vous avez désinstallé l’app ou ne pouvez plus y accéder, écrivez à <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> depuis votre adresse e-mail enregistrée, avec l’objet « Account Deletion Request ». Utilisez cette même démarche manuelle si la suppression à distance semble avoir échoué ou si vous souhaitez vérifier l’état de votre compte dans le cloud. Après vérification de votre identité, votre demande est traitée dans le délai légal applicable au titre de KVKK/GDPR. Ne considérez pas la suppression comme terminée tant qu’elle n’a pas été confirmée séparément.</p>
+<h2 data-deletion-id="scope-title">3. Qu’est-ce qui est supprimé ?</h2>
+<ul><li data-deletion-id="account-data"><strong>Compte :</strong> adresse e-mail et données d’authentification (Supabase)</li><li data-deletion-id="cloud-data"><strong>Données dans le cloud :</strong> données de suivi et relevés quotidiens synchronisés, sauvegardes</li><li data-deletion-id="device-data"><strong>Données de l’appareil :</strong> la base de données locale chiffrée est également effacée lors de la suppression depuis l’app.</li></ul>
+<p data-deletion-id="retention">L’enregistrement de l’opération de suppression, créé pour traiter la demande de manière sûre et reproductible, les journaux d’erreurs du service et les journaux de sécurité ou d’audit peuvent être conservés tant que des nécessités opérationnelles ou légales subsistent. Aucun délai fixe de suppression n’est promis pour ces enregistrements. Apple ou Google peuvent gérer l’historique des achats, des factures et des abonnements selon leurs propres politiques de conservation et obligations légales.</p>
+<h2 data-deletion-id="billing-title">4. Important : Abonnements</h2>
+<p data-deletion-id="billing-notice">La suppression de votre compte <strong>ne résilie pas automatiquement</strong> un abonnement App Store / Google Play. Résiliez votre abonnement séparément pour arrêter les renouvellements :</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS :</strong> Réglages → votre identifiant Apple → Abonnements</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Contact :</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="ja" lang="ja" dir="ltr" aria-labelledby="deletion-ja-title">
+<h1 id="deletion-ja-title">アカウントとデータの削除</h1>
+<nav aria-label="法的文書"><a href="index.html#privacy-ja">プライバシーポリシー</a>
+<a href="terms.html#terms-ja">利用規約</a>
+<a href="delete-account.html#ja">アカウントとデータの削除</a>
+<a href="https://lifeos-legal.vercel.app">ホーム</a></nav>
+<h2 data-deletion-id="inapp-title">1. アプリ内で削除する（推奨）</h2>
+<p data-deletion-id="inapp-intro">アプリから直接、アカウントとこの端末内のデータの削除をリクエストできます。</p>
+<ul><li data-deletion-id="inapp-path"><strong>設定 → アカウント操作 → アカウントを完全に削除</strong></li><li data-deletion-id="confirmation">確認用の言葉を入力すると、アプリはサーバー側のアカウント削除リクエストを送信し、通信結果にかかわらず、この端末のローカルデータの消去を試みます。</li></ul>
+<p data-deletion-id="remote-result">サーバー側の削除に成功すると、Supabaseアカウントと同期済みのユーザーデータが削除されます。サーバー側の削除に失敗した場合も、端末内の消去処理は続行されます。アプリは削除処理の記録とエラー情報を作成することがありますが、自動的に再試行される保証はありません。この端末での削除確認だけを、クラウド上のアカウントも削除されたことを示す独立した証拠とみなさないでください。</p>
+<h2 data-deletion-id="without-title">2. アプリを使わずに削除を依頼する</h2>
+<p data-deletion-id="email-request">アプリをアンインストールした場合やアクセスできない場合は、登録済みのメールアドレスから<a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a>宛てに、件名を「Account Deletion Request」としてメールを送信してください。サーバー側の削除に失敗したと思われる場合や、クラウド上のアカウントの状態を確認したい場合も、同じ手動の方法でお問い合わせください。本人確認後、リクエストはKVKK/GDPRに基づく適用法令上の期間内に処理されます。完了が別途確認されるまでは、削除が完了したと判断しないでください。</p>
+<h2 data-deletion-id="scope-title">3. 削除されるもの</h2>
+<ul><li data-deletion-id="account-data"><strong>アカウント：</strong>メールアドレスと認証記録（Supabase）</li><li data-deletion-id="cloud-data"><strong>クラウドデータ：</strong>同期済みのトラッカー記録と日々の記録、バックアップ</li><li data-deletion-id="device-data"><strong>端末内のデータ：</strong>アプリ内で削除すると、ローカルの暗号化データベースも消去されます。</li></ul>
+<p data-deletion-id="retention">削除リクエストを安全かつ繰り返し可能な形で処理するための削除処理記録、サービスのエラーログ、セキュリティ・監査記録は、運用上または法令上の必要性が続く間、保持されることがあります。これらの記録について、一定の期間内に削除することは約束されていません。購入、請求書、サブスクリプションの履歴は、AppleまたはGoogleがそれぞれの保持方針と法的義務に基づいて管理する場合があります。</p>
+<h2 data-deletion-id="billing-title">4. 重要：サブスクリプション</h2>
+<p data-deletion-id="billing-notice">アカウントを削除しても、App Store / Google Playのサブスクリプションは<strong>自動的には解約されません</strong>。更新を停止するには、サブスクリプションを別途解約してください。</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS：</strong>設定 → 自分のApple ID → サブスクリプション</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>お問い合わせ：</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="ar" lang="ar" dir="rtl" aria-labelledby="deletion-ar-title">
+<h1 id="deletion-ar-title">حذف الحساب والبيانات</h1>
+<nav aria-label="المستندات القانونية"><a href="index.html#privacy-ar">سياسة الخصوصية</a>
+<a href="terms.html#terms-ar">شروط الخدمة</a>
+<a href="delete-account.html#ar">حذف الحساب والبيانات</a>
+<a href="https://lifeos-legal.vercel.app">الرئيسية</a></nav>
+<h2 data-deletion-id="inapp-title">1. الحذف من داخل التطبيق (موصى به)</h2>
+<p data-deletion-id="inapp-intro">يمكنك بدء طلب لحذف حسابك والبيانات الموجودة على هذا الجهاز مباشرة من التطبيق:</p>
+<ul><li data-deletion-id="inapp-path"><strong>الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا</strong></li><li data-deletion-id="confirmation">عند إدخال كلمة التأكيد، يرسل التطبيق طلب حذف الحساب عن بُعد ويحاول مسح البيانات المحلية على هذا الجهاز، بغض النظر عن نتيجة الاتصال بالشبكة.</li></ul>
+<p data-deletion-id="remote-result">إذا نجح الحذف عن بُعد، يُحذف حسابك في Supabase وبيانات المستخدم التي تمت مزامنتها. وإذا فشل، يستمر المسح المحلي رغم ذلك؛ وقد ينشئ التطبيق سجلًا لعملية الحذف ومعلومات عن الخطأ، لكن إعادة المحاولة تلقائيًا ليست مضمونة. لا تعتبر تأكيد الحذف على هذا الجهاز وحده دليلًا مستقلًا على حذف حسابك السحابي أيضًا.</p>
+<h2 data-deletion-id="without-title">2. طلب الحذف دون استخدام التطبيق</h2>
+<p data-deletion-id="email-request">إذا أزلت التطبيق أو تعذّر عليك الوصول إليه، فأرسل من عنوان بريدك الإلكتروني المسجّل رسالة إلى <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> بعنوان «Account Deletion Request». استخدم هذه الطريقة اليدوية نفسها إذا بدا أن الحذف عن بُعد قد فشل، أو إذا أردت التحقق من حالة حسابك السحابي. بعد التحقق من هويتك، يُعالَج طلبك ضمن المهلة القانونية السارية بموجب KVKK/GDPR؛ ولا تعتبر الحذف مكتملًا إلا بعد تأكيد اكتماله بشكل منفصل.</p>
+<h2 data-deletion-id="scope-title">3. ما الذي يُحذف؟</h2>
+<ul><li data-deletion-id="account-data"><strong>الحساب:</strong> البريد الإلكتروني وسجلات المصادقة (Supabase)</li><li data-deletion-id="cloud-data"><strong>البيانات السحابية:</strong> سجلات التتبّع والسجلات اليومية التي تمت مزامنتها، والنسخ الاحتياطية</li><li data-deletion-id="device-data"><strong>بيانات الجهاز:</strong> عند الحذف من داخل التطبيق، تُمسح أيضًا قاعدة البيانات المحلية المشفّرة.</li></ul>
+<p data-deletion-id="retention">قد يُحتفَظ بسجل عملية الحذف الذي أُنشئ لمعالجة الطلب بأمان وبطريقة قابلة للتكرار، وبسجلات أخطاء الخدمة وسجلات الأمن أو التدقيق، ما دامت المتطلبات التشغيلية أو القانونية قائمة. ولا يُقدَّم وعد بمدة حذف ثابتة لهذه السجلات. وقد تدير Apple أو Google سجل المشتريات والفواتير والاشتراكات وفق سياسات الاحتفاظ والالتزامات القانونية الخاصة بكل منهما.</p>
+<h2 data-deletion-id="billing-title">4. مهم: الاشتراكات</h2>
+<p data-deletion-id="billing-notice">حذف الحساب <strong>لا يلغي تلقائيًا</strong> اشتراك App Store / Google Play. لإيقاف التجديد، ألغِ اشتراكك بشكل منفصل:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> الإعدادات ← Apple ID الخاص بك ← الاشتراكات</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>التواصل:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="it" lang="it" dir="ltr" aria-labelledby="deletion-it-title">
+<h1 id="deletion-it-title">Eliminazione dell&#39;account e dei dati</h1>
+<nav aria-label="Documenti legali"><a href="index.html#privacy-it">Informativa sulla privacy</a>
+<a href="terms.html#terms-it">Condizioni di servizio</a>
+<a href="delete-account.html#it">Eliminazione dell&#39;account e dei dati</a>
+<a href="https://lifeos-legal.vercel.app">Home</a></nav>
+<h2 data-deletion-id="inapp-title">1. Eliminazione nell&#39;app (consigliata)</h2>
+<p data-deletion-id="inapp-intro">Puoi avviare la richiesta di eliminazione dell&#39;account e dei dati su questo dispositivo direttamente nell&#39;app:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Impostazioni → AZIONI SULL&#39;ACCOUNT → Elimina definitivamente il mio account</strong></li><li data-deletion-id="confirmation">Quando inserisci la parola di conferma, l&#39;app invia la richiesta di eliminazione dell&#39;account remoto e tenta di cancellare i dati locali su questo dispositivo indipendentemente dall&#39;esito della rete.</li></ul>
+<p data-deletion-id="remote-result">Se l&#39;eliminazione remota riesce, il tuo account Supabase e i dati utente sincronizzati vengono eliminati. Se non riesce, la cancellazione locale continua comunque; l&#39;app può creare una ricevuta di eliminazione e informazioni sull&#39;errore, ma i tentativi automatici non sono garantiti. La sola conferma dell&#39;eliminazione su questo dispositivo non costituisce una prova indipendente dell&#39;eliminazione anche dell&#39;account cloud.</p>
+<h2 data-deletion-id="without-title">2. Richiedere l&#39;eliminazione senza l&#39;app</h2>
+<p data-deletion-id="email-request">Se hai disinstallato l&#39;app o non puoi accedervi, scrivi a <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> dall&#39;indirizzo email registrato, con oggetto &quot;Account Deletion Request&quot;. Usa la stessa procedura manuale se l&#39;eliminazione remota sembra non essere riuscita o vuoi verificare lo stato dell&#39;account cloud. Dopo la verifica dell&#39;identità, la richiesta viene elaborata entro il termine legale applicabile ai sensi di KVKK/GDPR; non considerare l&#39;eliminazione completata finché non ricevi una conferma separata.</p>
+<h2 data-deletion-id="scope-title">3. Che cosa viene eliminato?</h2>
+<ul><li data-deletion-id="account-data"><strong>Account:</strong> email e registri di autenticazione (Supabase)</li><li data-deletion-id="cloud-data"><strong>Dati cloud:</strong> tracker e registrazioni giornaliere sincronizzati, backup</li><li data-deletion-id="device-data"><strong>Dati del dispositivo:</strong> durante l&#39;eliminazione nell&#39;app viene cancellato anche il database locale crittografato.</li></ul>
+<p data-deletion-id="retention">La ricevuta di eliminazione creata per elaborare la richiesta in modo sicuro e ripetibile, i registri di errori del servizio e i registri di sicurezza/audit possono essere conservati finché permangono esigenze operative o legali. Per questi dati non viene promesso un termine fisso di eliminazione. La cronologia di acquisti, fatture e abbonamenti può essere gestita da Apple o Google secondo le rispettive politiche di conservazione e gli obblighi legali.</p>
+<h2 data-deletion-id="billing-title">4. Importante: abbonamenti</h2>
+<p data-deletion-id="billing-notice">L&#39;eliminazione dell&#39;account <strong>non annulla automaticamente</strong> un abbonamento App Store / Google Play. Annulla separatamente l&#39;abbonamento per interrompere i rinnovi:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Impostazioni → Il tuo Apple ID → Abbonamenti</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Contatti:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="ko" lang="ko" dir="ltr" aria-labelledby="deletion-ko-title">
+<h1 id="deletion-ko-title">계정 및 데이터 삭제</h1>
+<nav aria-label="법률 문서"><a href="index.html#privacy-ko">개인정보 처리방침</a>
+<a href="terms.html#terms-ko">이용약관</a>
+<a href="delete-account.html#ko">계정 및 데이터 삭제</a>
+<a href="https://lifeos-legal.vercel.app">홈</a></nav>
+<h2 data-deletion-id="inapp-title">1. 앱 내 삭제(권장)</h2>
+<p data-deletion-id="inapp-intro">앱에서 바로 계정과 이 기기의 데이터를 삭제하는 요청을 시작할 수 있습니다:</p>
+<ul><li data-deletion-id="inapp-path"><strong>설정 → 계정 작업 → 내 계정 영구 삭제</strong></li><li data-deletion-id="confirmation">확인 단어를 입력하면 앱은 원격 계정 삭제 요청을 보내고, 네트워크 결과와 관계없이 이 기기의 로컬 데이터 삭제를 시도합니다.</li></ul>
+<p data-deletion-id="remote-result">원격 삭제가 성공하면 Supabase 계정과 동기화된 사용자 데이터가 삭제됩니다. 원격 삭제가 실패해도 로컬 삭제는 계속됩니다. 앱이 삭제 확인 기록과 오류 정보를 생성할 수 있으나 자동 재시도는 보장되지 않습니다. 이 기기의 삭제 완료 안내만으로 클라우드 계정도 삭제되었다는 별도의 증거로 간주하지 마세요.</p>
+<h2 data-deletion-id="without-title">2. 앱 없이 삭제 요청하기</h2>
+<p data-deletion-id="email-request">앱을 삭제했거나 앱에 접근할 수 없다면, 등록한 이메일 주소에서 제목을 &quot;Account Deletion Request&quot;로 하여 <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a>으로 이메일을 보내세요. 원격 삭제가 실패한 것으로 보이거나 클라우드 계정의 상태를 확인하고 싶을 때도 같은 수동 절차를 이용하세요. 본인 확인 후 KVKK/GDPR에 따른 적용 법정 기간 내에 요청이 처리됩니다. 완료가 별도로 확인되기 전에는 삭제가 끝난 것으로 간주하지 마세요.</p>
+<h2 data-deletion-id="scope-title">3. 무엇이 삭제되나요?</h2>
+<ul><li data-deletion-id="account-data"><strong>계정:</strong> 이메일 및 인증 기록(Supabase)</li><li data-deletion-id="cloud-data"><strong>클라우드 데이터:</strong> 동기화된 트래커 및 일일 기록, 백업</li><li data-deletion-id="device-data"><strong>기기 데이터:</strong> 앱 내 삭제를 실행하면 로컬 암호화 데이터베이스도 비워집니다.</li></ul>
+<p data-deletion-id="retention">삭제 요청을 안전하고 반복 가능하게 처리하기 위해 생성된 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록은 운영상 또는 법적 필요가 지속되는 동안 보관될 수 있습니다. 이러한 기록에 대해 고정된 삭제 기한을 약속하지 않습니다. 구매, 청구서 및 구독 내역은 Apple 또는 Google이 각자의 보관 정책과 법적 의무에 따라 관리할 수 있습니다.</p>
+<h2 data-deletion-id="billing-title">4. 중요: 구독</h2>
+<p data-deletion-id="billing-notice">계정을 삭제해도 App Store / Google Play 구독이 <strong>자동으로 취소되지는 않습니다</strong>. 갱신을 중지하려면 구독을 별도로 취소하세요:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> 설정 → Apple ID → 구독</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>문의:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="id" lang="id" dir="ltr" aria-labelledby="deletion-id-title">
+<h1 id="deletion-id-title">Penghapusan Akun &amp; Data</h1>
+<nav aria-label="Dokumen hukum"><a href="index.html#privacy-id">Kebijakan Privasi</a>
+<a href="terms.html#terms-id">Ketentuan Layanan</a>
+<a href="delete-account.html#id">Penghapusan Akun &amp; Data</a>
+<a href="https://lifeos-legal.vercel.app">Beranda</a></nav>
+<h2 data-deletion-id="inapp-title">1. Penghapusan dalam aplikasi (disarankan)</h2>
+<p data-deletion-id="inapp-intro">Anda dapat memulai permintaan penghapusan akun dan data di perangkat ini langsung dari aplikasi:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen</strong></li><li data-deletion-id="confirmation">Saat Anda memasukkan kata konfirmasi, aplikasi mengirim permintaan penghapusan akun jarak jauh dan mencoba menghapus data lokal di perangkat ini terlepas dari hasil jaringan.</li></ul>
+<p data-deletion-id="remote-result">Jika penghapusan jarak jauh berhasil, akun Supabase dan data pengguna tersinkron Anda dihapus. Jika penghapusan jarak jauh gagal, penghapusan lokal tetap berjalan; aplikasi mungkin membuat tanda terima penghapusan dan informasi kesalahan, tetapi percobaan ulang otomatis tidak dijamin. Jangan menganggap konfirmasi penghapusan di perangkat ini saja sebagai bukti independen bahwa akun cloud Anda juga telah dihapus.</p>
+<h2 data-deletion-id="without-title">2. Minta penghapusan tanpa aplikasi</h2>
+<p data-deletion-id="email-request">Jika Anda sudah menghapus aplikasi atau tidak dapat mengaksesnya, kirim email ke <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> dari alamat email terdaftar Anda dengan subjek &quot;Account Deletion Request&quot;. Gunakan jalur manual yang sama jika penghapusan jarak jauh tampaknya gagal atau Anda ingin memverifikasi status akun cloud. Setelah verifikasi identitas, permintaan diproses dalam jangka waktu hukum yang berlaku berdasarkan KVKK/GDPR; jangan anggap penghapusan selesai sampai penyelesaiannya dikonfirmasi secara terpisah.</p>
+<h2 data-deletion-id="scope-title">3. Apa yang dihapus?</h2>
+<ul><li data-deletion-id="account-data"><strong>Akun:</strong> email dan catatan autentikasi (Supabase)</li><li data-deletion-id="cloud-data"><strong>Data cloud:</strong> catatan pelacak dan harian yang tersinkron, cadangan</li><li data-deletion-id="device-data"><strong>Data perangkat:</strong> database lokal terenkripsi juga dikosongkan selama penghapusan dalam aplikasi.</li></ul>
+<p data-deletion-id="retention">Tanda terima penghapusan yang dibuat untuk memproses permintaan secara aman dan berulang, log kesalahan layanan, serta catatan keamanan/audit dapat disimpan selama kebutuhan operasional atau hukum berlanjut. Tidak ada janji jangka waktu penghapusan tetap untuk catatan tersebut. Riwayat pembelian, faktur, dan langganan dapat dikelola Apple atau Google berdasarkan kebijakan retensi dan kewajiban hukum masing-masing.</p>
+<h2 data-deletion-id="billing-title">4. Penting: Langganan</h2>
+<p data-deletion-id="billing-notice">Penghapusan akun <strong>tidak otomatis membatalkan</strong> langganan App Store / Google Play. Batalkan langganan secara terpisah untuk menghentikan perpanjangan:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Pengaturan → ID Apple Anda → Langganan</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Kontak:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="pl" lang="pl" dir="ltr" aria-labelledby="deletion-pl-title">
+<h1 id="deletion-pl-title">Usunięcie konta i danych</h1>
+<nav aria-label="Dokumenty prawne"><a href="index.html#privacy-pl">Polityka prywatności</a>
+<a href="terms.html#terms-pl">Warunki świadczenia usług</a>
+<a href="delete-account.html#pl">Usunięcie konta i danych</a>
+<a href="https://lifeos-legal.vercel.app">Strona główna</a></nav>
+<h2 data-deletion-id="inapp-title">1. Usunięcie w aplikacji (zalecane)</h2>
+<p data-deletion-id="inapp-intro">Żądanie usunięcia konta i danych na tym urządzeniu możesz rozpocząć bezpośrednio w aplikacji:</p>
+<ul><li data-deletion-id="inapp-path"><strong>Ustawienia → DZIAŁANIA NA KONCIE → Trwale usuń moje konto</strong></li><li data-deletion-id="confirmation">Po wpisaniu słowa potwierdzenia aplikacja wysyła żądanie zdalnego usunięcia konta i próbuje usunąć dane lokalne na tym urządzeniu niezależnie od wyniku połączenia sieciowego.</li></ul>
+<p data-deletion-id="remote-result">Jeśli zdalne usunięcie się powiedzie, Twoje konto Supabase i zsynchronizowane dane użytkownika zostaną usunięte. Jeśli zdalne usunięcie się nie powiedzie, czyszczenie danych lokalnych będzie kontynuowane; aplikacja może utworzyć potwierdzenie usunięcia i informacje o błędzie, ale automatyczne ponowienia nie są gwarantowane. Nie traktuj samego potwierdzenia usunięcia na tym urządzeniu jako niezależnego dowodu, że usunięto również Twoje konto w chmurze.</p>
+<h2 data-deletion-id="without-title">2. Żądanie usunięcia bez aplikacji</h2>
+<p data-deletion-id="email-request">Jeśli aplikacja została odinstalowana lub nie masz do niej dostępu, wyślij wiadomość na <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> ze swojego zarejestrowanego adresu e-mail, wpisując temat „Account Deletion Request”. Skorzystaj z tej samej ręcznej ścieżki, jeśli zdalne usunięcie wygląda na nieudane lub chcesz sprawdzić stan konta w chmurze. Po weryfikacji tożsamości Twoje żądanie zostanie przetworzone w obowiązującym terminie prawnym zgodnie z KVKK/GDPR; nie uznawaj usunięcia za zakończone do czasu osobnego potwierdzenia jego wykonania.</p>
+<h2 data-deletion-id="scope-title">3. Co jest usuwane?</h2>
+<ul><li data-deletion-id="account-data"><strong>Konto:</strong> adres e-mail i zapisy uwierzytelniania (Supabase)</li><li data-deletion-id="cloud-data"><strong>Dane w chmurze:</strong> zsynchronizowane dane modułów śledzenia i zapisy dzienne, kopie zapasowe</li><li data-deletion-id="device-data"><strong>Dane na urządzeniu:</strong> podczas usuwania w aplikacji czyszczona jest również lokalna zaszyfrowana baza danych.</li></ul>
+<p data-deletion-id="retention">Potwierdzenie usunięcia tworzone w celu bezpiecznej i powtarzalnej obsługi żądania, logi błędów usługi oraz zapisy bezpieczeństwa lub audytu mogą być przechowywane tak długo, jak utrzymują się wymogi operacyjne lub prawne. Dla tych zapisów nie obiecuje się stałego terminu usunięcia. Historia zakupów, faktur i subskrypcji może być zarządzana przez Apple lub Google zgodnie z ich własnymi zasadami przechowywania i obowiązkami prawnymi.</p>
+<h2 data-deletion-id="billing-title">4. Ważne: subskrypcje</h2>
+<p data-deletion-id="billing-notice">Usunięcie konta <strong>nie anuluje automatycznie</strong> subskrypcji App Store / Google Play. Aby zatrzymać odnowienia, anuluj subskrypcję osobno:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> Ustawienia → Twoje Apple ID → Subskrypcje</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>Kontakt:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="hi" lang="hi" dir="ltr" aria-labelledby="deletion-hi-title">
+<h1 id="deletion-hi-title">खाता और डेटा मिटाना</h1>
+<nav aria-label="कानूनी दस्तावेज़"><a href="index.html#privacy-hi">गोपनीयता नीति</a>
+<a href="terms.html#terms-hi">सेवा की शर्तें</a>
+<a href="delete-account.html#hi">खाता और डेटा मिटाना</a>
+<a href="https://lifeos-legal.vercel.app">होम</a></nav>
+<h2 data-deletion-id="inapp-title">1. ऐप में मिटाना (सुझाया गया)</h2>
+<p data-deletion-id="inapp-intro">आप अपना खाता और इस डिवाइस का डेटा मिटाने का अनुरोध सीधे ऐप में शुरू कर सकते हैं:</p>
+<ul><li data-deletion-id="inapp-path"><strong>सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ</strong></li><li data-deletion-id="confirmation">पुष्टि का शब्द दर्ज करने पर ऐप दूरस्थ खाता मिटाने का अनुरोध भेजता है और नेटवर्क के नतीजे के बावजूद इस डिवाइस का स्थानीय डेटा मिटाने की कोशिश करता है।</li></ul>
+<p data-deletion-id="remote-result">दूरस्थ रूप से मिटाना सफल हो तो आपका Supabase खाता और सिंक किया गया उपयोगकर्ता डेटा मिटा दिया जाता है। दूरस्थ रूप से मिटाना विफल हो तो भी स्थानीय डेटा मिटाना जारी रहता है; ऐप मिटाने की रसीद और त्रुटि जानकारी बना सकता है, लेकिन अपने आप दोबारा कोशिश की गारंटी नहीं है। केवल इस डिवाइस से मिटने की पुष्टि को क्लाउड खाता भी मिट जाने का स्वतंत्र प्रमाण न मानें।</p>
+<h2 data-deletion-id="without-title">2. ऐप के बिना मिटाने का अनुरोध</h2>
+<p data-deletion-id="email-request">ऐप अनइंस्टॉल कर दिया हो या उसे खोल न पा रहे हों तो अपने पंजीकृत ईमेल पते से <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a> पर &quot;Account Deletion Request&quot; विषय के साथ ईमेल भेजें। दूरस्थ मिटाना विफल लगा हो या क्लाउड खाते की स्थिति जाँचनी हो तो भी यही मैन्युअल तरीका अपनाएँ। पहचान की पुष्टि के बाद KVKK/GDPR के तहत लागू कानूनी अवधि में अनुरोध पर काम होता है; अलग से पूरा होने की पुष्टि मिलने तक मिटाना पूरा न मानें।</p>
+<h2 data-deletion-id="scope-title">3. क्या मिटाया जाता है?</h2>
+<ul><li data-deletion-id="account-data"><strong>खाता:</strong> ईमेल और प्रमाणीकरण रिकॉर्ड (Supabase)</li><li data-deletion-id="cloud-data"><strong>क्लाउड डेटा:</strong> सिंक किए गए ट्रैकर और दैनिक रिकॉर्ड, बैकअप</li><li data-deletion-id="device-data"><strong>डिवाइस डेटा:</strong> ऐप में मिटाने के दौरान स्थानीय एन्क्रिप्टेड डेटाबेस भी साफ़ होता है।</li></ul>
+<p data-deletion-id="retention">मिटाने के अनुरोध को सुरक्षित और दोहराने योग्य ढंग से संसाधित करने के लिए बनी मिटाने की रसीद, सेवा त्रुटि लॉग और सुरक्षा/ऑडिट रिकॉर्ड संचालन या कानूनी ज़रूरत रहने तक रखे जा सकते हैं। इन रिकॉर्ड के लिए मिटाने की तय अवधि का वादा नहीं है। खरीद, बिल और सदस्यता का इतिहास Apple या Google की अपनी संरक्षण नीतियों और कानूनी ज़िम्मेदारियों के अनुसार प्रबंधित हो सकता है।</p>
+<h2 data-deletion-id="billing-title">4. महत्वपूर्ण: सदस्यताएँ</h2>
+<p data-deletion-id="billing-notice">खाता मिटाने से App Store / Google Play की सदस्यता <strong>अपने आप रद्द नहीं होती</strong>। नवीनीकरण रोकने के लिए सदस्यता अलग से रद्द करें:</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS:</strong> सेटिंग → आपकी Apple ID → सदस्यताएँ</li><li data-deletion-id="android-cancel"><strong>Android:</strong> <a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>संपर्क:</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+<section id="zh-Hans" lang="zh-Hans" dir="ltr" aria-labelledby="deletion-zh-Hans-title">
+<h1 id="deletion-zh-Hans-title">删除账户与数据</h1>
+<nav aria-label="法律文档"><a href="index.html#privacy-zh-Hans">隐私政策</a>
+<a href="terms.html#terms-zh-Hans">服务条款</a>
+<a href="delete-account.html#zh-Hans">删除账户与数据</a>
+<a href="https://lifeos-legal.vercel.app">首页</a></nav>
+<h2 data-deletion-id="inapp-title">1. 在应用内删除（推荐）</h2>
+<p data-deletion-id="inapp-intro">你可以直接在应用中发起删除账户及此设备上数据的请求：</p>
+<ul><li data-deletion-id="inapp-path"><strong>设置 → 账户操作 → 永久删除我的账户</strong></li><li data-deletion-id="confirmation">输入确认词后，应用会发送远程账户删除请求，并尝试清除此设备上的本地数据，无论网络请求结果如何。</li></ul>
+<p data-deletion-id="remote-result">如果远程删除成功，你的 Supabase 账户及已同步的用户数据将被删除。如果远程删除失败，本地清除仍会继续；应用可能生成删除回执和错误信息，但不保证自动重试。仅确认此设备上的数据已删除，并不能独立证明你的云端账户也已删除。</p>
+<h2 data-deletion-id="without-title">2. 不通过应用申请删除</h2>
+<p data-deletion-id="email-request">如果你已卸载应用或无法访问应用，请使用注册邮箱发送电子邮件至 <a href="mailto:support@yulalab.com?subject=Account%20Deletion%20Request">support@yulalab.com</a>，邮件主题为“Account Deletion Request”。如果远程删除似乎失败，或你希望核实云端账户状态，也请使用此人工处理途径。核实身份后，你的请求将根据 KVKK/GDPR 在适用的法定期限内处理；在另行收到完成确认之前，请勿认为删除已经完成。</p>
+<h2 data-deletion-id="scope-title">3. 会删除哪些内容？</h2>
+<ul><li data-deletion-id="account-data"><strong>账户：</strong>电子邮箱及身份验证记录（Supabase）</li><li data-deletion-id="cloud-data"><strong>云端数据：</strong>已同步的跟踪项目和每日记录、备份</li><li data-deletion-id="device-data"><strong>设备数据：</strong>在应用内删除时，本地加密数据库也会被清除。</li></ul>
+<p data-deletion-id="retention">为安全、可重复地处理删除请求而生成的删除回执、服务错误日志及安全/审计记录，可能会在运营或法律要求仍然存在期间保留。这些记录没有承诺固定的删除期限。购买、发票及订阅历史可能由 Apple 或 Google 按照各自的数据保留政策和法律义务管理。</p>
+<h2 data-deletion-id="billing-title">4. 重要：订阅</h2>
+<p data-deletion-id="billing-notice">删除账户<strong>不会自动取消</strong> App Store / Google Play 订阅。请单独取消订阅，以停止续订：</p>
+<ul><li data-deletion-id="ios-cancel"><strong>iOS：</strong>设置 → 你的 Apple ID → 订阅</li><li data-deletion-id="android-cancel"><strong>Android：</strong><a href="https://play.google.com/store/account/subscriptions">play.google.com/store/account/subscriptions</a></li></ul>
+<p class="contact"><strong>联系：</strong> <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</section>
+</main>
+<footer>
     © 2026 YULA Lab · LifeOS — <a href="index.html" style="color: var(--ink-3);">Gizlilik</a> · <a href="terms.html" style="color: var(--ink-3);">Koşullar</a>
   </footer>
 </body>

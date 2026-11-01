@@ -1,16 +1,30 @@
+import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/localization/stored_locale.dart';
+import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show Color, Locale, PlatformDispatcher;
+import 'dart:ui' show Color, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/features/brain/domain/mentor_notice.dart';
+import 'package:lifeos/features/brain/presentation/insight_text.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/domain/compute/asset_reminders.dart';
+import 'package:lifeos/domain/compute/finance_reflection.dart';
+import 'package:lifeos/domain/compute/reengagement.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 
 /// Boundary around the platform notification scheduler.
@@ -22,20 +36,52 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 abstract class RoutineNotificationService {
   /// One-time init at app boot (request permissions, configure channels).
   /// Idempotent — safe to call multiple times.
-  Future<void> init();
+  /// Initialize the notification channel and, when [requestPermission] is
+  /// true, ask for the OS notification permission if not yet decided. The
+  /// onboarding "enable reminders" step uses the default (prompt in context);
+  /// boot-time rehydrate passes false to set up channels WITHOUT a prompt so
+  /// it never pre-empts that contextual ask.
+  /// Returns the actual OS permission, not whether the request completed.
+  Future<bool> init({bool requestPermission = true});
 
   /// Schedule (or reschedule) the daily reminder for [routine]. If the
-  /// routine has no `metadata.reminderTime`, this is a no-op.
-  Future<void> schedule(Routine routine);
+  /// routine has no `metadata.reminderTime`, any old schedule is cancelled.
+  /// Returns plugin acknowledgement, not proof of delivery on a device.
+  Future<bool> schedule(Routine routine);
 
   /// Cancel any pending notification for this routine id.
-  Future<void> cancel(String routineId);
+  /// Returns false on a platform failure so interactive callers can retry.
+  Future<bool> cancel(String routineId);
 
   /// On app boot (or after sign-in / restore), iterate every active
   /// routine and re-call `schedule` so the OS scheduler matches our DB
   /// state. iOS / Android both wipe scheduled notifications on
   /// reinstall + many crashes, so rehydration is essential.
   Future<void> rehydrateAll();
+
+  /// v2 L2.4 — tek bekleyen "geçmişine bak" yeniden-aktivasyon bildirimini
+  /// [at] anına kurar (sabit id: her çağrı öncekini DEĞİŞTİRİR — aktivite
+  /// sürdükçe an ileri kayar, aktif kullanıcı bunu hiç görmez).
+  Future<void> scheduleReengagement(DateTime at);
+
+  /// A/1: (re)arms the single finance-due reminder from the CURRENT finance
+  /// owner's recurring items only, or cancels it when that owner has none.
+  /// Call after an account/guest change so another owner's due timing is
+  /// never kept armed.
+  Future<void> rearmFinanceDue();
+
+  /// FK1 / K5 — tek bekleyen mentör bildirimini, onaylı kayıtlardan türemiş
+  /// hafıza olgusundan kurar. Sıklık kapalıysa ya da uygun olgu yoksa
+  /// bekleyen bildirimi iptal eder. Hafıza ya da tercih değişince çağrılır.
+  Future<void> rearmMentorNotice();
+
+  /// LIFEOS-P0-03: cancels EVERY scheduled notification this service can
+  /// own — every per-routine reminder plus the fixed one-offs
+  /// (reengagement/early-window/finance-due/reflection/asset-due). Used by
+  /// the "delete my data" flow; unlike [cancel] this needs no routine id
+  /// enumeration first, so it still works after local routine rows are
+  /// already gone.
+  Future<void> cancelAll();
 }
 
 /// Test/E2E double — logs the intent but does nothing platform-side.
@@ -47,31 +93,55 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
   final _log = Logger('NoOpRoutineNotificationService');
 
   @override
-  Future<void> init() async {
+  Future<bool> init({bool requestPermission = true}) async {
     _log.fine('init() — noop');
+    return false; // A test/no-op implementation cannot prove OS permission.
   }
 
   @override
-  Future<void> schedule(Routine routine) async {
+  Future<bool> schedule(Routine routine) async {
     final t = _extractReminderTime(routine.metadataJson);
     if (t == null) {
       _log.fine('schedule(${routine.id}) — no reminderTime, skipping');
-      return;
+      return false;
     }
     _log.info(
-        'schedule(${routine.id}) — would fire daily at $t (no-op until faz 1.1.2)');
+      'schedule(${routine.id}) — would fire daily at $t (no-op until faz 1.1.2)',
+    );
+    return false;
   }
 
   @override
-  Future<void> cancel(String routineId) async {
+  Future<bool> cancel(String routineId) async {
     _log.fine('cancel($routineId) — noop');
+    return false;
+  }
+
+  @override
+  Future<void> scheduleReengagement(DateTime at) async {
+    _log.fine('scheduleReengagement($at) — noop');
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    _log.fine('cancelAll() — noop');
+  }
+
+  @override
+  Future<void> rearmFinanceDue() async {
+    _log.fine('rearmFinanceDue() — noop');
+  }
+
+  @override
+  Future<void> rearmMentorNotice() async {
+    _log.fine('rearmMentorNotice() — noop');
   }
 
   @override
   Future<void> rehydrateAll() async {
-    final rows = await (_db.select(_db.routines)
-          ..where((r) => r.deletedAt.isNull()))
-        .get();
+    final rows = await (_db.select(
+      _db.routines,
+    )..where((r) => r.deletedAt.isNull())).get();
     int withReminder = 0;
     for (final row in rows) {
       final r = RoutineMapper.fromData(row);
@@ -82,7 +152,8 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
       }
     }
     _log.info(
-        'rehydrateAll — ${rows.length} routines scanned, $withReminder with reminders');
+      'rehydrateAll — ${rows.length} routines scanned, $withReminder with reminders',
+    );
   }
 
   static String? _extractReminderTime(String metadataJson) {
@@ -101,26 +172,38 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
 /// repeating daily notification for every routine that has a
 /// `metadata.reminderTime`. Handles permission, channel registration,
 /// and rehydration on app boot.
-class AwesomeRoutineNotificationService
-    implements RoutineNotificationService {
+class AwesomeRoutineNotificationService implements RoutineNotificationService {
   AwesomeRoutineNotificationService(this._db);
 
   final AppDatabase _db;
   final _log = Logger('AwesomeRoutineNotificationService');
   static const _channelKey = 'lifeos_routines';
 
-  /// Bildirim copy'si için l10n. Uygulama sistem dilini takip eder ve bu
-  /// serviste BuildContext yok → sistem locale'ini desteklenen 10 dile
-  /// çözüp `lookupAppLocalizations` kullanırız (eşleşme yoksa İngilizce).
-  /// Eski hâli hardcoded Türkçeydi — diğer 9 locale için i18n hatasıydı.
-  static AppLocalizations _l10n() {
-    final sys = PlatformDispatcher.instance.locale;
-    final match = AppLocalizations.supportedLocales.firstWhere(
-      (l) => l.languageCode == sys.languageCode,
-      orElse: () => const Locale('en'),
-    );
-    return lookupAppLocalizations(match);
-  }
+  /// v2 L2.4 — yeniden-aktivasyon ("geçmişine bak") daveti: ayrı, düşük
+  /// önemli kanal + sabit id (tek bekleyen davet; reschedule = replace).
+  static const _reengageChannelKey = 'lifeos_reengage';
+  static const _reengageNotifId = 900001;
+
+  /// v2 L2.6 — ilk-66-gün penceresi tek-seferlik dokunuşu (2. hafta).
+  static const _earlyWindowNotifId = 900002;
+
+  /// v2 L4 — finans vade hatırlatması (en yakın gelecek vade sabahı).
+  static const _financeDueNotifId = 900003;
+
+  /// v2 L4.5 — haftalık kakeibo-yansıma daveti (Pazar 20:00).
+  static const _reflectionNotifId = 900004;
+
+  /// v2 L5 — varlık vade hatırlatması (en yakın gelecek hatırlatma/garanti/
+  /// sigorta tarihi sabahı).
+  static const _assetDueNotifId = 900005;
+  static const _mentorNoticeNotifId = 900006;
+
+  /// Context-free copy follows the stored UI override, then the device.
+  static AppLocalizations _l10n() => lookupAppLocalizations(
+    AppLocale.resolve([
+      storedOrDeviceLocale(PlatformDispatcher.instance.locales),
+    ], AppLocalizations.supportedLocales),
+  );
 
   /// Faz 1.8: hatırlatma gövdesi mentor personasının sesinden gelir —
   /// bildirim "sistemden" değil karakterden gelince ton suçlamasız
@@ -133,7 +216,7 @@ class AwesomeRoutineNotificationService
       };
 
   @override
-  Future<void> init() async {
+  Future<bool> init({bool requestPermission = true}) async {
     try {
       final l10n = _l10n();
       await AwesomeNotifications().initialize(
@@ -149,42 +232,54 @@ class AwesomeRoutineNotificationService
             importance: NotificationImportance.High,
             channelShowBadge: true,
           ),
+          NotificationChannel(
+            channelKey: _reengageChannelKey,
+            channelName: l10n.reengageChannelName,
+            channelDescription: l10n.reengageChannelDesc,
+            defaultColor: const Color(0xFFC86B3C),
+            // Bilinçli düşük önem: dönüş daveti acil değildir (anti-nag).
+            importance: NotificationImportance.Default,
+            channelShowBadge: false,
+          ),
         ],
         debug: false,
       );
 
-      // Permissions are opt-in — only prompt if the user hasn't decided.
-      final allowed =
-          await AwesomeNotifications().isNotificationAllowed();
-      if (!allowed) {
-        await AwesomeNotifications()
-            .requestPermissionToSendNotifications();
+      // Permissions are opt-in — only prompt if the caller wants an
+      // interactive ask AND the user hasn't decided. Boot rehydrate passes
+      // requestPermission:false so it never pre-empts onboarding's prompt;
+      // channels are already set up above so already-granted users still work.
+      var allowed = await AwesomeNotifications().isNotificationAllowed();
+      if (requestPermission && !allowed) {
+        await AwesomeNotifications().requestPermissionToSendNotifications();
+        allowed = await AwesomeNotifications().isNotificationAllowed();
       }
+      return allowed;
     } catch (e) {
       _log.warning('init failed (ignoring): $e');
+      return false;
     }
   }
 
   @override
-  Future<void> schedule(Routine routine) async {
+  Future<bool> schedule(Routine routine) async {
     final reminder = _extractReminderTime(routine.metadataJson);
     if (reminder == null) {
       // Make sure any stale schedule is cancelled when the reminder
       // is cleared via edit.
-      await cancel(routine.id);
-      return;
+      return cancel(routine.id);
     }
     final parts = reminder.split(':');
-    if (parts.length != 2) return;
+    if (parts.length != 2) return false;
     final hour = int.tryParse(parts[0]);
     final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null) return;
+    if (hour == null || minute == null) return false;
 
     final id = _idFromRoutineId(routine.id);
     try {
       final l10n = _l10n();
       await AwesomeNotifications().cancel(id);
-      await AwesomeNotifications().createNotification(
+      final created = await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
           channelKey: _channelKey,
@@ -209,27 +304,47 @@ class AwesomeRoutineNotificationService
           ),
         ],
       );
-      _log.info('scheduled ${routine.id} at $reminder');
+      if (created) _log.info('scheduled ${routine.id} at $reminder');
+      return created;
     } catch (e) {
       _log.warning('schedule(${routine.id}) failed: $e');
+      return false;
     }
   }
 
   @override
-  Future<void> cancel(String routineId) async {
+  Future<bool> cancel(String routineId) async {
     final id = _idFromRoutineId(routineId);
     try {
       await AwesomeNotifications().cancel(id);
+      return true;
     } catch (e) {
       _log.fine('cancel($routineId) noop / failed: $e');
+      return false;
     }
   }
 
   @override
   Future<void> rehydrateAll() async {
-    final rows = await (_db.select(_db.routines)
-          ..where((r) => r.deletedAt.isNull()))
-        .get();
+    // Faz 1.7: skip the DB scan + reschedule loop entirely when the user
+    // hasn't granted notification permission — rehydration would be pure
+    // overhead (every schedule() call below would fail at the OS level
+    // anyway). Fails OPEN on an inconclusive permission check (still try)
+    // so a transient plugin glitch never blocks a legitimate rehydrate.
+    var allowed = true;
+    try {
+      allowed = await AwesomeNotifications().isNotificationAllowed();
+    } catch (e) {
+      _log.fine('rehydrateAll — permission check failed, proceeding: $e');
+    }
+    if (!allowed) {
+      _log.fine('rehydrateAll — notifications not permitted, skipping');
+      return;
+    }
+
+    final rows = await (_db.select(
+      _db.routines,
+    )..where((r) => r.deletedAt.isNull())).get();
     int scheduled = 0;
     for (final row in rows) {
       final r = RoutineMapper.fromData(row);
@@ -239,6 +354,250 @@ class AwesomeRoutineNotificationService
       }
     }
     _log.info('rehydrateAll — $scheduled reminders re-armed');
+
+    // v2 L2.4: yeniden-aktivasyon davetini son GERÇEK log tarihine göre
+    // ileri kur (aktivite sürdükçe hiç ateşlenmez; pasiflikte 7. günde
+    // "geçmişine bak" der — tekrar-logla baskısı değil).
+    try {
+      final lastRow =
+          await (_db.select(_db.routineLogs)
+                ..orderBy([(l) => OrderingTerm.desc(l.date)])
+                ..limit(1))
+              .getSingleOrNull();
+      final last = lastRow == null ? null : DateTime.tryParse(lastRow.date);
+      await scheduleReengagement(
+        reengagementFireTime(now: DateTime.now(), lastLogDate: last),
+      );
+    } catch (e) {
+      _log.fine('reengagement scheduling skipped: $e');
+    }
+
+    // v2 L2.6: ilk-66-gün penceresi — onboarding'den 14 gün sonra tek
+    // seferlik affedici dokunuş (an geçmişse hiç kurulmaz).
+    try {
+      final ob = await (_db.select(
+        _db.onboardingStates,
+      )..limit(1)).getSingleOrNull();
+      final touchAt = earlyWindowTouchTime(
+        now: DateTime.now(),
+        onboardingCompletedAt: ob?.completedAt,
+      );
+      if (touchAt != null) {
+        final l10n = _l10n();
+        await _armOneOff(
+          id: _earlyWindowNotifId,
+          title: l10n.earlyWindowTitle,
+          body: l10n.earlyWindowBody,
+          at: touchAt,
+          label: 'early-window',
+        );
+      }
+    } catch (e) {
+      _log.fine('early-window scheduling skipped: $e');
+    }
+
+    // v2 L4: finans vade hatırlatması — en yakın GELECEK vade sabahı.
+    // Hub'daki "vadesi gelenler" kartı asıl yüzeydir; bu nazik bir yedek.
+    // Onay yine kullanıcıda (bildirim hiçbir şey kaydetmez).
+    await rearmFinanceDue();
+
+    // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
+    // ileri kurulur (idempotent re-arm), geçmişe asla kurulmaz.
+    try {
+      final l10n = _l10n();
+      await _armOneOff(
+        id: _reflectionNotifId,
+        title: l10n.financeReflectNotifTitle,
+        body: l10n.financeReflectNotifBody,
+        at: weeklyReflectionFireTime(now: DateTime.now()),
+        label: 'weekly-reflection',
+      );
+    } catch (e) {
+      _log.fine('reflection scheduling skipped: $e');
+    }
+
+    // v2 L5: varlık vade hatırlatması — aktif hatırlatmaların dueDate'i +
+    // tüm varlıkların garanti/sigorta tarihleri arasından en yakın GELECEK
+    // tarih. Detay ekranındaki hatırlatma bölümü asıl yüzeydir; bu nazik bir
+    // yedek — bildirim hiçbir şey KAYDETMEZ, spesifik varlık adı vermez.
+    try {
+      final now = DateTime.now();
+      DateTime? earliest;
+      void consider(String? iso) {
+        if (iso == null) return;
+        final d = DateTime.tryParse(iso);
+        if (d == null || !d.isAfter(now)) return;
+        if (earliest == null || d.isBefore(earliest!)) earliest = d;
+      }
+
+      final reminders =
+          await (_db.select(_db.assetReminders)
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.dueDate.isNotNull()))
+              .get();
+      for (final r in reminders) {
+        consider(r.dueDate);
+      }
+
+      final assets = await (_db.select(
+        _db.physicalAssets,
+      )..where((t) => t.deletedAt.isNull())).get();
+      for (final a in assets) {
+        consider(a.warrantyUntil);
+        consider(a.insuranceRenewal);
+      }
+
+      if (earliest != null) {
+        final l10n = _l10n();
+        await _armOneOff(
+          id: _assetDueNotifId,
+          title: l10n.assetsDueNotifTitle,
+          body: l10n.assetsDueNotifBody,
+          at: assetDueFireTime(now: now, dueDate: earliest!),
+          label: 'asset-due',
+        );
+      }
+    } catch (e) {
+      _log.fine('asset-due scheduling skipped: $e');
+    }
+
+    await rearmMentorNotice();
+  }
+
+  @override
+  Future<void> rearmMentorNotice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final fireAt = mentorNoticeFireTime(
+        now: DateTime.now(),
+        frequency: MentorNoticePreferences.read(prefs),
+      );
+      final enabled = MemoryCategoryPreferences.enabledIn(prefs);
+      final fact = fireAt == null
+          ? null
+          : pickMentorNoticeFact(
+              MemoryFactsService().all(),
+              fireAt: fireAt,
+              enabledSensitive: enabled,
+            );
+      final days = fact == null ? null : mentorNoticeSampleSize(fact);
+      if (fireAt == null || fact == null || days == null) {
+        await AwesomeNotifications().cancel(_mentorNoticeNotifId);
+        _log.fine('mentor notice cancelled (off or nothing grounded)');
+        return;
+      }
+      final l10n = _l10n();
+      final sentence = insightSentenceFor(
+        l10n,
+        a: fact.sourceRefs[0],
+        b: fact.sourceRefs[1],
+        lagDays: fact.lagDays ?? 0,
+        positive: fact.positive!,
+      );
+      await _armOneOff(
+        id: _mentorNoticeNotifId,
+        title: l10n.mentorNoticeTitle,
+        body: l10n.mentorNoticeBody(sentence, days),
+        at: fireAt,
+        label: 'mentor-notice',
+      );
+    } catch (e) {
+      _log.fine('mentor notice scheduling skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> scheduleReengagement(DateTime at) => _armOneOff(
+    id: _reengageNotifId,
+    title: _l10n().reengageTitle,
+    body: _l10n().reengageBody,
+    at: at,
+    label: 'reengagement',
+  );
+
+  @override
+  Future<void> rearmFinanceDue() async {
+    final owner = FinanceOwner.tryCapture();
+    try {
+      if (owner == null) {
+        await AwesomeNotifications().cancel(_financeDueNotifId);
+        return;
+      }
+      final subs =
+          await (_db.select(_db.subscriptions)
+                ..where((t) => t.ownerRef.equals(owner.ref))
+                ..where((t) => t.deletedAt.isNull())
+                ..where((t) => t.nextChargeDate.isNotNull()))
+              .get();
+      // A newer call owns the new finance owner's reminder.
+      if (!owner.isCurrent) return;
+      DateTime? earliest;
+      for (final s in subs) {
+        final d = DateTime.tryParse(s.nextChargeDate!);
+        if (d == null) continue;
+        if (earliest == null || d.isBefore(earliest)) earliest = d;
+      }
+      if (earliest == null) {
+        await AwesomeNotifications().cancel(_financeDueNotifId);
+        return;
+      }
+      final l10n = _l10n();
+      await _armOneOff(
+        id: _financeDueNotifId,
+        title: l10n.financeDueNotifTitle,
+        body: l10n.financeDueNotifBody,
+        at: financeDueFireTime(now: DateTime.now(), dueDate: earliest),
+        label: 'finance-due',
+      );
+      if (!owner.isCurrent) {
+        // The owner changed while the native arm was in flight: revoke the
+        // stale timing, then arm again for whoever is current now.
+        await AwesomeNotifications().cancel(_financeDueNotifId);
+        unawaited(rearmFinanceDue());
+      }
+    } catch (e) {
+      _log.fine('finance-due scheduling skipped: $e');
+    }
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    try {
+      await AwesomeNotifications().cancelAll();
+      _log.info('cancelAll — every scheduled notification cancelled');
+    } catch (e) {
+      _log.warning('cancelAll failed: $e');
+    }
+  }
+
+  /// Nazik kanalda tek-seferlik bildirim kurar; aynı [id] ile tekrar çağrı
+  /// öncekini değiştirir (idempotent re-arm).
+  Future<void> _armOneOff({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    required String label,
+  }) async {
+    try {
+      await AwesomeNotifications().createNotification(
+        content: NotificationContent(
+          id: id,
+          channelKey: _reengageChannelKey,
+          title: title,
+          body: body,
+          notificationLayout: NotificationLayout.Default,
+        ),
+        schedule: NotificationCalendar.fromDate(
+          date: at,
+          preciseAlarm: false,
+          allowWhileIdle: false,
+        ),
+      );
+      _log.info('$label invite armed for $at');
+    } catch (e) {
+      _log.warning('$label scheduling failed: $e');
+    }
   }
 
   /// Awesome Notifications requires a non-negative 32-bit int id; we
@@ -266,8 +625,9 @@ class AwesomeRoutineNotificationService
 
 /// Production override target. Returns the awesome_notifications impl;
 /// tests can override to a no-op via Riverpod's `overrideWithProvider`.
-final routineNotificationServiceProvider =
-    Provider<RoutineNotificationService>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  return AwesomeRoutineNotificationService(db);
-});
+final routineNotificationServiceProvider = Provider<RoutineNotificationService>(
+  (ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return AwesomeRoutineNotificationService(db);
+  },
+);

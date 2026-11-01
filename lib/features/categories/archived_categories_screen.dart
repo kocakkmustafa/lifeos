@@ -6,18 +6,22 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/utils/icon_resolver.dart';
 import 'package:lifeos/features/common/state_view.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class ArchivedCategoriesScreen extends ConsumerWidget {
   const ArchivedCategoriesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     try {
       final categories = ref.watch(allCategoriesProvider);
       final archived = categories.where((c) => !c.isActive).toList();
 
       final appBar = AppBar(
-        title: const Text('Archived Categories'),
+        title: Text(l10n.archivedCatsTitle),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
@@ -27,8 +31,8 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
         return Scaffold(
           appBar: appBar,
           body: StateView.empty(
-            title: 'No archived titles',
-            message: 'Archive a category to see it here.',
+            title: l10n.archivedCatsEmptyTitle,
+            message: l10n.archivedCatsEmptyMessage,
           ),
         );
       }
@@ -45,32 +49,46 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
                     backgroundColor: _parseColor(category.colorHex),
                     child: Icon(
                       iconFromCodePoint(category.iconCodePoint),
-                      color: Colors.white,
+                      color: LifePalette.contrastingInk(
+                        _parseColor(category.colorHex),
+                      ),
                     ),
                   ),
                   title: Text(category.title),
                   subtitle: Text(
-                    '${_typeLabel(category.valueType)}'
-                    '${category.unit.isNotEmpty ? ' • Unit: ${category.unit}' : ''}',
+                    '${_typeLabel(l10n, category.valueType)}'
+                    '${category.unit.isNotEmpty ? ' • ${l10n.archivedCatsUnitLabel(category.unit)}' : ''}',
                   ),
                   trailing: IconButton(
-                    tooltip: 'Unarchive',
+                    tooltip: l10n.archivedCatsUnarchiveTooltip,
                     icon: const Icon(Icons.unarchive),
                     onPressed: () async {
                       try {
                         await CategoryWriter.setCategoryActive(
-                            category.id, true);
+                          category.id,
+                          true,
+                        );
                         ref.read(appRefreshProvider.notifier).bump();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Category unarchived')),
+                            SnackBar(
+                              content: Text(l10n.archivedCatsUnarchivedSnack),
+                            ),
+                          );
+                        }
+                      } on TrackerLimitReached {
+                        if (context.mounted) {
+                          await showPaywall(
+                            context,
+                            contextLabel: l10n.paywallLabelTrackers,
                           );
                         }
                       } catch (_) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Action failed')),
+                            SnackBar(
+                              content: Text(l10n.archivedCatsActionFailedSnack),
+                            ),
                           );
                         }
                       }
@@ -85,29 +103,29 @@ class ArchivedCategoriesScreen extends ConsumerWidget {
     } catch (_) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Archived Categories'),
+          title: Text(l10n.archivedCatsTitle),
           leading: Navigator.of(context).canPop()
               ? BackButton(onPressed: () => Navigator.of(context).maybePop())
               : null,
         ),
         body: StateView.error(
-          title: 'Failed to load archived categories',
-          message: 'Please try again.',
+          title: l10n.archivedCatsErrorTitle,
+          message: l10n.archivedCatsErrorMessage,
         ),
       );
     }
   }
 
-  String _typeLabel(CategoryValueType type) {
+  String _typeLabel(AppLocalizations l10n, CategoryValueType type) {
     switch (type) {
       case CategoryValueType.boolean:
-        return 'Boolean';
+        return l10n.archivedCatsTypeBoolean;
       case CategoryValueType.text:
-        return 'Text';
+        return l10n.archivedCatsTypeText;
       case CategoryValueType.scale:
-        return 'Scale';
+        return l10n.archivedCatsTypeScale;
       case CategoryValueType.numeric:
-        return 'Numeric';
+        return l10n.archivedCatsTypeNumeric;
     }
   }
 }

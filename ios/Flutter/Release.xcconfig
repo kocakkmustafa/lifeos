@@ -1,2 +1,8 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
+
+// App Store distribution team (matches the "iPhone Distribution: ... (T5HZGYBWK8)"
+// certificate + the App Store Connect team that owns com.mustafakaankocak.lifeos).
+// Without an explicit team, CLI automatic signing can't resolve the distribution
+// identity and archive/export fails intermittently.
+DEVELOPMENT_TEAM = T5HZGYBWK8

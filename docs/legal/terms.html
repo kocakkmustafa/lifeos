@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LifeOS — Kullanım Koşulları</title>
+  <title>LifeOS — Kullanım Koşulları / Terms of Service</title>
   <style>
     :root {
-      --bg: #FAF9F6;
-      --bg-inset: #ECE9E2;
-      --ink: #1F1E1B;
-      --ink-2: #5C5A53;
-      --ink-3: #8A887F;
-      --accent: #C86B3C;
-      --line: #E2DFD7;
+      --bg: #F4F2F7;
+      --bg-inset: #EEE8F4;
+      --ink: #302C3C;
+      --ink-2: #62596F;
+      --ink-3: #70677D;
+      --accent: #76558F;
+      --line: #E0D9E7;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       background: var(--bg);
       color: var(--ink);
       max-width: 720px;
@@ -24,70 +24,478 @@
       padding: 60px 24px 80px;
       line-height: 1.6;
     }
-    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-family: 'Fraunces', Georgia, serif; font-size: 36px; margin: 0 0 8px; }
+    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); margin-bottom: 8px; }
+    h1 { font-family: inherit; font-size: 36px; margin: 0 0 8px; }
     .updated { font-size: 13px; color: var(--ink-3); margin-bottom: 40px; }
     nav { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 40px; }
     nav a { color: var(--accent); text-decoration: none; font-size: 14px; margin-right: 16px; }
     nav a:hover { text-decoration: underline; }
-    h2 { font-family: 'Fraunces', Georgia, serif; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
+    h2 { font-family: inherit; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
     p, li { font-size: 15px; color: var(--ink-2); }
     li { margin-bottom: 6px; }
     .contact { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-top: 24px; font-size: 13px; }
     footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    nav a { display: inline-block; padding: 8px 0; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    article + article { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); }
+    article, section { scroll-margin-top: 24px; }
+    p, li { overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
-  <div class="label">LifeOS · Yasal Bilgiler</div>
-  <h1>Kullanım Koşulları</h1>
-  <p class="updated">Son güncelleme: 14 Mayıs 2026</p>
+<div class="label"><span lang="en">LifeOS</span> · <span lang="tr">Yasal Bilgiler</span> / <span lang="en">Legal Information</span></div>
 
-  <nav>
-    <a href="index.html">Gizlilik Politikası</a>
-    <a href="#terms">Kullanım Koşulları</a>
-    <a href="https://lifeos-legal.vercel.app">Ana sayfa</a>
-  </nav>
-
-  <section id="terms">
-    <h2>1. Hizmet tanımı</h2>
-    <p>LifeOS, kullanıcının sağlık, finans, eğitim, yaşam ve araç verilerini tek bir uygulamada takip etmesine yardım eden kişisel yaşam işletim sistemidir. Bilgi amaçlıdır — <strong>tıbbi, finansal veya hukuki tavsiye DEĞİLDİR.</strong></p>
-
-    <h2>2. Hesap sorumluluğu</h2>
-    <p>Hesap güvenliğin senin sorumluluğundadır. Şifrenin gizliliğini sen korursun. Hesabın izinsiz kullanıldığında en kısa sürede bize bildirim ver.</p>
-
-    <h2>3. Abonelik ve ücretler</h2>
-    <p>LifeOS temel özellikleri ücretsizdir. Plus / Pro abonelikler aylık veya yıllık ücretlidir.</p>
-    <p>Abonelik App Store / Google Play hesabından otomatik yenilenir. Yenilemeden 24 saat önceye kadar iptal etmezsen sonraki dönem ücretlendirilirsin.</p>
-    <p><strong>İptal:</strong> App Store → Settings → Subscriptions veya Google Play → Subscriptions üzerinden istediğin zaman iptal edebilirsin.</p>
-
-    <h2>4. Yasak kullanımlar</h2>
-    <p>LifeOS'i şu amaçlarla kullanmak yasaktır:</p>
-    <ul>
-      <li>Yasa dışı faaliyetler</li>
-      <li>Başka kullanıcıların verilerine yetkisiz erişim</li>
-      <li>Servisin tersine mühendisliği veya reverse engineering</li>
-      <li>Spam, sahte hesap üretimi, otomatik veri çekme (scraping)</li>
-    </ul>
-
-    <h2>5. Tıbbi/finansal disclaimer</h2>
-    <p>LifeOS'in sağlık önerileri ve AI içgörüleri sadece bilgi amaçlıdır. <strong>Tıbbi durum için doktorunuza, finansal kararlar için mali müşavirinize danışın.</strong></p>
-
-    <h2>6. Sorumluluk sınırı</h2>
-    <p>LifeOS "olduğu gibi" sunulur. Kesintisiz veya hatasız çalışacağı garanti edilmez. Veri kaybı, doğrudan veya dolaylı zararlar için sorumluluk üstlenmiyoruz — düzenli yedek alman önerilir.</p>
-
-    <h2>7. Fesih</h2>
-    <p>Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ben → Hesabımı sil).</p>
-
-    <h2>8. Uygulanacak hukuk</h2>
-    <p>Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.</p>
-
-    <div class="contact">
-      <strong>İletişim:</strong> Hukuki sorular ve şikayetler için: <a href="mailto:legal@yulalab.com" style="color: var(--accent);">legal@yulalab.com</a>
-    </div>
-  </section>
-
-  <footer>
-    LifeOS · v1.5.0 · © 2026 YULAlab. Offline-first kişisel yaşam işletim sistemi.
-  </footer>
+<nav aria-label="Dil / Language"><a lang="tr" hreflang="tr" dir="ltr" href="#terms">Türkçe</a>
+<a lang="en" hreflang="en" dir="ltr" href="#terms-en">English</a>
+<a lang="es-419" hreflang="es-419" dir="ltr" href="#terms-es-419">Español (Latinoamérica)</a>
+<a lang="pt-BR" hreflang="pt-BR" dir="ltr" href="#terms-pt-BR">Português (Brasil)</a>
+<a lang="de" hreflang="de" dir="ltr" href="#terms-de">Deutsch</a>
+<a lang="fr" hreflang="fr" dir="ltr" href="#terms-fr">Français</a>
+<a lang="ja" hreflang="ja" dir="ltr" href="#terms-ja">日本語</a>
+<a lang="ar" hreflang="ar" dir="rtl" href="#terms-ar">العربية</a>
+<a lang="it" hreflang="it" dir="ltr" href="#terms-it">Italiano</a>
+<a lang="ko" hreflang="ko" dir="ltr" href="#terms-ko">한국어</a>
+<a lang="id" hreflang="id" dir="ltr" href="#terms-id">Bahasa Indonesia</a>
+<a lang="pl" hreflang="pl" dir="ltr" href="#terms-pl">Polski</a>
+<a lang="hi" hreflang="hi" dir="ltr" href="#terms-hi">हिन्दी</a>
+<a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="#terms-zh-Hans">简体中文</a></nav>
+<main>
+<article id="terms" lang="tr" dir="ltr" aria-labelledby="terms-title">
+<h1 id="terms-title" data-legal-key="legalTermsTitle">Kullanım Koşulları</h1>
+<p class="updated">Son güncelleme: <time data-legal-key="legalTermsUpdatedDate">20 Ekim 2026</time></p>
+<nav aria-label="Yasal belgeler"><a href="index.html#privacy">Gizlilik Politikası</a>
+<a href="terms.html#terms">Kullanım Koşulları</a>
+<a href="delete-account.html#tr">Hesap ve Veri Silme</a>
+<a href="https://lifeos-legal.vercel.app">Ana sayfa</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Hizmet tanımı</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS, kullanıcının sağlık, finans, eğitim, yaşam ve araç verilerini tek bir uygulamada takip etmesine yardım eden kişisel yaşam işletim sistemidir. Bilgi amaçlıdır — tıbbi, finansal veya hukuki tavsiye DEĞİLDİR.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Hesap sorumluluğu</h2>
+<p data-legal-key="legalTermsS2P1">Hesap güvenliğin senin sorumluluğundadır. Şifrenin gizliliğini sen korursun. Hesabın izinsiz kullanıldığında en kısa sürede bize bildirim ver.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Abonelik ve ücretler</h2>
+<p data-legal-key="legalTermsS3P1">LifeOS temel özellikleri ücretsizdir. Kullanılabilir plan adları, dönemler, fiyatlar ve satış uygunluğu yalnız satın alma anındaki imzalı App Store veya Google Play satın alma yüzeyinde gösterildiği kadardır. Eski satın alımlar geri yükleme veya geçiş için ayrıca tanınabilir; bu belge belirli bir plan teklifi değildir.</p>
+<p data-legal-key="legalTermsS3P2">Abonelikler, mağazanızın gösterdiği fiyat, faturalama dönemi ve yenileme koşullarına göre otomatik yenilenir. Yenilemeyi mağazanızın koşullarına göre bir sonraki faturalama tarihinden önce yönetin veya iptal edin. LifeOS uygulamasını kaldırmak ya da LifeOS hesabınızı silmek, mağaza aboneliğini otomatik olarak iptal etmez.</p>
+<p data-legal-key="legalTermsS3P3">Aboneliğinizi yönetmek veya iade istemek için satın aldığınız mağazayı kullanın. Apple: https://support.apple.com/118428 ve https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 ve https://support.google.com/googleplay/answer/2479637. İade uygunluğu ve iptal kuralları ülkeye veya bölgeye göre değişir. Emredici yasal haklarınız saklıdır.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Yasak kullanımlar</h2>
+<p data-legal-key="legalTermsS4P1">LifeOS&#39;i şu amaçlarla kullanmak yasaktır:</p>
+<p data-legal-key="legalTermsS4P2">• Yasa dışı faaliyetler</p>
+<p data-legal-key="legalTermsS4P3">• Başka kullanıcıların verilerine yetkisiz erişim</p>
+<p data-legal-key="legalTermsS4P4">• Servisin tersine mühendisliği veya reverse engineering</p>
+<p data-legal-key="legalTermsS4P5">• Spam, sahte hesap üretimi, otomatik veri çekme (scraping)</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Tıbbi/finansal disclaimer</h2>
+<p data-legal-key="legalTermsS5P1">LifeOS&#39;in sağlık önerileri ve AI içgörüleri sadece bilgi amaçlıdır. Tıbbi durum için doktorunuza, finansal kararlar için mali müşavirinize danışın.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Sorumluluk sınırı</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS &quot;olduğu gibi&quot; sunulur. Kesintisiz veya hatasız çalışacağı garanti edilmez. Veri kaybı, doğrudan veya dolaylı zararlar için sorumluluk üstlenmiyoruz — düzenli yedek alman önerilir.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Fesih</h2>
+<p data-legal-key="legalTermsS7P1">Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Uygulanacak hukuk</h2>
+<p data-legal-key="legalTermsS8P1">Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.</p>
+<p class="contact" data-legal-key="legalTermsContact">Hukuki sorular ve şikayetler için: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-en" lang="en" dir="ltr" aria-labelledby="terms-en-title">
+<h1 id="terms-en-title" data-legal-key="legalTermsTitle">Terms of Service</h1>
+<p class="updated">Last updated: <time data-legal-key="legalTermsUpdatedDate">20 October 2026</time></p>
+<nav aria-label="Legal documents"><a href="index.html#privacy-en">Privacy Policy</a>
+<a href="terms.html#terms-en">Terms of Service</a>
+<a href="delete-account.html#en">Account &amp; Data Deletion</a>
+<a href="https://lifeos-legal.vercel.app">Home</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Service description</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS is a personal life operating system that helps you track your health, finance, education, life, and vehicle data in a single app. It is for informational purposes only — it is NOT medical, financial, or legal advice.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Account responsibility</h2>
+<p data-legal-key="legalTermsS2P1">Your account security is your responsibility. You keep your password confidential. Notify us as soon as possible if your account is used without authorization.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Subscriptions and fees</h2>
+<p data-legal-key="legalTermsS3P1">LifeOS core features are free. Available plan names, billing periods, prices, and sale availability are exactly those shown by the signed App Store or Google Play purchase surface at purchase time. Legacy purchases may also be recognized for restore or migration; this document is not an offer of any specific plan.</p>
+<p data-legal-key="legalTermsS3P2">Subscriptions renew automatically under the price, billing period and renewal terms shown by your store. Manage or cancel renewal before the next billing date according to that store’s terms. Uninstalling LifeOS or deleting your LifeOS account does not automatically cancel a store subscription.</p>
+<p data-legal-key="legalTermsS3P3">Use the store where you purchased to manage your subscription or request a refund. Apple: https://support.apple.com/118428 and https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 and https://support.google.com/googleplay/answer/2479637. Refund eligibility and cancellation rules vary by country or region. Your mandatory statutory rights remain unaffected.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Prohibited uses</h2>
+<p data-legal-key="legalTermsS4P1">Using LifeOS for the following is prohibited:</p>
+<p data-legal-key="legalTermsS4P2">• Illegal activities</p>
+<p data-legal-key="legalTermsS4P3">• Unauthorized access to other users&#39; data</p>
+<p data-legal-key="legalTermsS4P4">• Reverse engineering of the service</p>
+<p data-legal-key="legalTermsS4P5">• Spam, fake account creation, automated data scraping</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Medical / financial disclaimer</h2>
+<p data-legal-key="legalTermsS5P1">LifeOS health suggestions and AI insights are for informational purposes only. Consult your doctor for medical conditions and a financial advisor for financial decisions.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Limitation of liability</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS is provided &quot;as is&quot;. It is not guaranteed to operate uninterrupted or error-free. We accept no liability for data loss or direct or indirect damages — regular backups are recommended.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Termination</h2>
+<p data-legal-key="legalTermsS7P1">If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Governing law</h2>
+<p data-legal-key="legalTermsS8P1">These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.</p>
+<p class="contact" data-legal-key="legalTermsContact">For legal questions and complaints: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-es-419" lang="es-419" dir="ltr" aria-labelledby="terms-es-419-title">
+<h1 id="terms-es-419-title" data-legal-key="legalTermsTitle">Términos del servicio</h1>
+<p class="updated">Última actualización: <time data-legal-key="legalTermsUpdatedDate">20 de octubre de 2026</time></p>
+<nav aria-label="Documentos legales"><a href="index.html#privacy-es-419">Política de privacidad</a>
+<a href="terms.html#terms-es-419">Términos del servicio</a>
+<a href="delete-account.html#es-419">Eliminación de cuenta y datos</a>
+<a href="https://lifeos-legal.vercel.app">Inicio</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Descripción del servicio</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS es un sistema operativo personal que te ayuda a registrar datos de salud, finanzas, educación, vida y vehículos en una sola app. Es únicamente informativo: NO constituye asesoramiento médico, financiero ni legal.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Responsabilidad de la cuenta</h2>
+<p data-legal-key="legalTermsS2P1">La seguridad de tu cuenta es tu responsabilidad. Debes mantener tu contraseña confidencial. Avísanos lo antes posible si se usa tu cuenta sin autorización.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Suscripciones y tarifas</h2>
+<p data-legal-key="legalTermsS3P1">Las funciones principales de LifeOS son gratuitas. Los nombres de planes, períodos de cobro, precios y disponibilidad de venta son exactamente los que muestra la pantalla de compra firmada de App Store o Google Play en el momento de la compra. También se pueden reconocer compras anteriores para restauración o migración; este documento no ofrece un plan específico.</p>
+<p data-legal-key="legalTermsS3P2">Las suscripciones se renuevan automáticamente según el precio, el período de cobro y las condiciones de renovación que muestra tu tienda. Administra o cancela la renovación antes de la próxima fecha de cobro conforme a las condiciones de esa tienda. Desinstalar LifeOS o eliminar tu cuenta de LifeOS no cancela automáticamente una suscripción de la tienda.</p>
+<p data-legal-key="legalTermsS3P3">Usa la tienda donde compraste para administrar tu suscripción o solicitar un reembolso. Apple: https://support.apple.com/118428 y https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 y https://support.google.com/googleplay/answer/2479637. Los requisitos de reembolso y las reglas de cancelación varían según el país o la región. Tus derechos legales obligatorios no se ven afectados.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Usos prohibidos</h2>
+<p data-legal-key="legalTermsS4P1">Está prohibido usar LifeOS para:</p>
+<p data-legal-key="legalTermsS4P2">• Actividades ilegales</p>
+<p data-legal-key="legalTermsS4P3">• Acceso no autorizado a datos de otros usuarios</p>
+<p data-legal-key="legalTermsS4P4">• Ingeniería inversa del servicio</p>
+<p data-legal-key="legalTermsS4P5">• Spam, creación de cuentas falsas, extracción automatizada de datos</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Aviso médico / financiero</h2>
+<p data-legal-key="legalTermsS5P1">Las sugerencias de salud y los análisis de IA de LifeOS son solo informativos. Consulta a tu médico por problemas de salud y a un asesor financiero para decisiones financieras.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Limitación de responsabilidad</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS se ofrece “tal cual”. No se garantiza un funcionamiento ininterrumpido ni sin errores. No asumimos responsabilidad por pérdida de datos ni daños directos o indirectos; se recomienda realizar copias de seguridad periódicas.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Terminación</h2>
+<p data-legal-key="legalTermsS7P1">Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Ley aplicable</h2>
+<p data-legal-key="legalTermsS8P1">Estos términos se rigen por las leyes de la República de Türkiye. Las controversias están sujetas a la jurisdicción de los tribunales de Estambul.</p>
+<p class="contact" data-legal-key="legalTermsContact">Consultas legales y quejas: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-pt-BR" lang="pt-BR" dir="ltr" aria-labelledby="terms-pt-BR-title">
+<h1 id="terms-pt-BR-title" data-legal-key="legalTermsTitle">Termos de Serviço</h1>
+<p class="updated">Última atualização: <time data-legal-key="legalTermsUpdatedDate">20 de outubro de 2026</time></p>
+<nav aria-label="Documentos legais"><a href="index.html#privacy-pt-BR">Política de Privacidade</a>
+<a href="terms.html#terms-pt-BR">Termos de Serviço</a>
+<a href="delete-account.html#pt-BR">Exclusão de conta e dados</a>
+<a href="https://lifeos-legal.vercel.app">Início</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Descrição do serviço</h2>
+<p data-legal-key="legalTermsS1P1">O LifeOS é um sistema operacional pessoal de vida que ajuda você a acompanhar dados de saúde, finanças, educação, vida e veículos em um único app. É apenas para fins informativos — NÃO é orientação médica, financeira ou jurídica.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Responsabilidade pela conta</h2>
+<p data-legal-key="legalTermsS2P1">A segurança da sua conta é sua responsabilidade. Você deve manter sua senha em sigilo. Avise-nos o mais rápido possível se sua conta for usada sem autorização.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Assinaturas e tarifas</h2>
+<p data-legal-key="legalTermsS3P1">Os recursos principais do LifeOS são gratuitos. Os nomes de planos, períodos de cobrança, preços e disponibilidade de venda são exatamente os exibidos na interface de compra assinada da App Store ou do Google Play no momento da compra. Compras legadas também podem ser reconhecidas para restauração ou migração; este documento não é uma oferta de nenhum plano específico.</p>
+<p data-legal-key="legalTermsS3P2">As assinaturas são renovadas automaticamente conforme o preço, período de cobrança e condições de renovação mostrados pela loja. Gerencie ou cancele a renovação antes da próxima cobrança, conforme os termos da loja. Desinstalar o LifeOS ou excluir sua conta LifeOS não cancela automaticamente uma assinatura da loja.</p>
+<p data-legal-key="legalTermsS3P3">Use a loja onde fez a compra para gerenciar sua assinatura ou solicitar reembolso. Apple: https://support.apple.com/118428 e https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 e https://support.google.com/googleplay/answer/2479637. A elegibilidade ao reembolso e as regras de cancelamento variam por país ou região. Seus direitos legais obrigatórios permanecem inalterados.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Usos proibidos</h2>
+<p data-legal-key="legalTermsS4P1">É proibido usar o LifeOS para:</p>
+<p data-legal-key="legalTermsS4P2">• Atividades ilegais</p>
+<p data-legal-key="legalTermsS4P3">• Acesso não autorizado aos dados de outros usuários</p>
+<p data-legal-key="legalTermsS4P4">• Engenharia reversa do serviço</p>
+<p data-legal-key="legalTermsS4P5">• Spam, criação de contas falsas, coleta automatizada de dados</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Aviso médico / financeiro</h2>
+<p data-legal-key="legalTermsS5P1">As sugestões de saúde e análises de IA do LifeOS são apenas informativas. Consulte seu médico sobre condições médicas e um consultor financeiro para decisões financeiras.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Limitação de responsabilidade</h2>
+<p data-legal-key="legalTermsS6P1">O LifeOS é fornecido &quot;no estado em que se encontra&quot;. Não há garantia de funcionamento ininterrupto ou sem erros. Não assumimos responsabilidade por perda de dados ou danos diretos ou indiretos — recomendamos backups regulares.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Encerramento</h2>
+<p data-legal-key="legalTermsS7P1">Se você violar estes termos, reservamo-nos o direito de suspender ou encerrar sua conta. Você também pode excluir sua conta quando quiser (Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Lei aplicável</h2>
+<p data-legal-key="legalTermsS8P1">Estes termos são regidos pelas leis da República da Türkiye. Os litígios estão sujeitos à jurisdição dos tribunais de Istambul.</p>
+<p class="contact" data-legal-key="legalTermsContact">Para dúvidas jurídicas e reclamações: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-de" lang="de" dir="ltr" aria-labelledby="terms-de-title">
+<h1 id="terms-de-title" data-legal-key="legalTermsTitle">Dienstbedingungen</h1>
+<p class="updated">Zuletzt aktualisiert: <time data-legal-key="legalTermsUpdatedDate">20. Oktober 2026</time></p>
+<nav aria-label="Rechtliche Dokumente"><a href="index.html#privacy-de">Datenschutzerklärung</a>
+<a href="terms.html#terms-de">Dienstbedingungen</a>
+<a href="delete-account.html#de">Konto und Daten löschen</a>
+<a href="https://lifeos-legal.vercel.app">Startseite</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Dienstbeschreibung</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS ist ein persönliches Lebensbetriebssystem, mit dem du Gesundheits-, Finanz-, Bildungs-, Lebens- und Fahrzeugdaten in einer App erfasst. Es dient nur der Information — es ist KEINE medizinische Beratung, Finanzberatung oder Rechtsberatung.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Verantwortung für das Konto</h2>
+<p data-legal-key="legalTermsS2P1">Du bist für die Sicherheit deines Kontos verantwortlich. Halte dein Passwort geheim. Informiere uns so schnell wie möglich, wenn dein Konto unbefugt genutzt wird.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Abonnements und Gebühren</h2>
+<p data-legal-key="legalTermsS3P1">Die Grundfunktionen von LifeOS sind kostenlos. Verfügbare Tarifnamen, Abrechnungszeiträume, Preise und Kaufmöglichkeiten entsprechen genau den Angaben der signierten Kaufoberfläche von App Store oder Google Play zum Kaufzeitpunkt. Frühere Käufe können auch zur Wiederherstellung oder Migration anerkannt werden; dieses Dokument ist kein Angebot für einen bestimmten Tarif.</p>
+<p data-legal-key="legalTermsS3P2">Abonnements verlängern sich automatisch zum Preis, Abrechnungszeitraum und unter den Verlängerungsbedingungen, die dein Store anzeigt. Verwalte oder kündige die Verlängerung vor dem nächsten Abrechnungstermin gemäß den Bedingungen dieses Stores. Die Deinstallation von LifeOS oder die Löschung deines LifeOS-Kontos kündigt ein Store-Abonnement nicht automatisch.</p>
+<p data-legal-key="legalTermsS3P3">Nutze den Store, in dem du gekauft hast, um dein Abonnement zu verwalten oder eine Erstattung anzufordern. Apple: https://support.apple.com/118428 und https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 und https://support.google.com/googleplay/answer/2479637. Erstattungsansprüche und Kündigungsregeln unterscheiden sich je nach Land oder Region. Deine zwingenden gesetzlichen Rechte bleiben unberührt.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Untersagte Nutzung</h2>
+<p data-legal-key="legalTermsS4P1">Die Nutzung von LifeOS für Folgendes ist untersagt:</p>
+<p data-legal-key="legalTermsS4P2">• Rechtswidrige Tätigkeiten</p>
+<p data-legal-key="legalTermsS4P3">• Unbefugter Zugriff auf Daten anderer Nutzer</p>
+<p data-legal-key="legalTermsS4P4">• Reverse Engineering des Dienstes</p>
+<p data-legal-key="legalTermsS4P5">• Spam, Erstellung gefälschter Konten, automatisiertes Auslesen von Daten</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Medizinischer und finanzieller Haftungsausschluss</h2>
+<p data-legal-key="legalTermsS5P1">Gesundheitsvorschläge und KI-Erkenntnisse von LifeOS dienen nur der Information. Wende dich bei medizinischen Fragen an deine Ärztin oder deinen Arzt und bei Finanzentscheidungen an eine Finanzberatung.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Haftungsbeschränkung</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS wird „wie besehen“ bereitgestellt. Ein unterbrechungsfreier oder fehlerfreier Betrieb wird nicht garantiert. Wir übernehmen keine Haftung für Datenverlust oder direkte oder indirekte Schäden — regelmäßige Datensicherungen werden empfohlen.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Beendigung</h2>
+<p data-legal-key="legalTermsS7P1">Bei einem Verstoß gegen diese Bedingungen behalten wir uns vor, dein Konto zu sperren oder zu schließen. Du kannst dein Konto auch jederzeit selbst löschen (Einstellungen → KONTOAKTIONEN → Mein Konto dauerhaft löschen).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Anwendbares Recht</h2>
+<p data-legal-key="legalTermsS8P1">Diese Bedingungen unterliegen dem Recht der Republik Türkiye. Für Streitigkeiten sind die Gerichte in Istanbul zuständig.</p>
+<p class="contact" data-legal-key="legalTermsContact">Für rechtliche Fragen und Beschwerden: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-fr" lang="fr" dir="ltr" aria-labelledby="terms-fr-title">
+<h1 id="terms-fr-title" data-legal-key="legalTermsTitle">Conditions de service</h1>
+<p class="updated">Dernière mise à jour : <time data-legal-key="legalTermsUpdatedDate">20 octobre 2026</time></p>
+<nav aria-label="Documents juridiques"><a href="index.html#privacy-fr">Politique de confidentialité</a>
+<a href="terms.html#terms-fr">Conditions de service</a>
+<a href="delete-account.html#fr">Suppression du compte et des données</a>
+<a href="https://lifeos-legal.vercel.app">Accueil</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Description du service</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS est un système d’exploitation personnel qui vous aide à suivre vos données de santé, financières, d’études, de vie et de véhicule dans une seule application. Il est fourni uniquement à titre informatif et ne constitue PAS un conseil médical, financier ou juridique.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Responsabilité du compte</h2>
+<p data-legal-key="legalTermsS2P1">Vous êtes responsable de la sécurité de votre compte et de la confidentialité de votre mot de passe. Prévenez-nous dès que possible en cas d’utilisation non autorisée de votre compte.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Abonnements et frais</h2>
+<p data-legal-key="legalTermsS3P1">Les fonctions essentielles de LifeOS sont gratuites. Les noms des offres disponibles, périodes de facturation, prix et disponibilités à la vente sont exactement ceux affichés par l’interface d’achat signée de l’App Store ou de Google Play au moment de l’achat. Les achats antérieurs peuvent aussi être reconnus pour une restauration ou une migration ; ce document ne constitue pas une proposition d’offre précise.</p>
+<p data-legal-key="legalTermsS3P2">Les abonnements se renouvellent automatiquement selon le prix, la période de facturation et les conditions de renouvellement affichés par votre boutique. Gérez ou résiliez le renouvellement avant la prochaine date de facturation, conformément aux conditions de cette boutique. Désinstaller LifeOS ou supprimer votre compte LifeOS ne résilie pas automatiquement un abonnement souscrit dans une boutique.</p>
+<p data-legal-key="legalTermsS3P3">Utilisez la boutique où vous avez effectué l’achat pour gérer votre abonnement ou demander un remboursement. Apple : https://support.apple.com/118428 et https://support.apple.com/118223. Google Play : https://support.google.com/googleplay/answer/7018481 et https://support.google.com/googleplay/answer/2479637. L’éligibilité au remboursement et les règles de résiliation varient selon le pays ou la région. Vos droits légaux impératifs restent inchangés.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Utilisations interdites</h2>
+<p data-legal-key="legalTermsS4P1">Les utilisations suivantes de LifeOS sont interdites :</p>
+<p data-legal-key="legalTermsS4P2">• Activités illégales</p>
+<p data-legal-key="legalTermsS4P3">• Accès non autorisé aux données d’autres utilisateurs</p>
+<p data-legal-key="legalTermsS4P4">• Ingénierie inverse du service</p>
+<p data-legal-key="legalTermsS4P5">• Spam, création de faux comptes, collecte automatisée de données</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Avertissement médical / financier</h2>
+<p data-legal-key="legalTermsS5P1">Les suggestions de santé et observations de l’IA de LifeOS sont uniquement informatives. Consultez votre médecin pour toute question médicale et un conseiller financier pour vos décisions financières.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Limitation de responsabilité</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS est fourni « en l’état ». Son fonctionnement ininterrompu ou sans erreur n’est pas garanti. Nous déclinons toute responsabilité en cas de perte de données ou de dommages directs ou indirects ; des sauvegardes régulières sont recommandées.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Résiliation</h2>
+<p data-legal-key="legalTermsS7P1">En cas de violation de ces conditions, nous nous réservons le droit de suspendre ou de fermer votre compte. Vous pouvez aussi le supprimer à tout moment (Réglages → ACTIONS DU COMPTE → Supprimer définitivement mon compte).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Droit applicable</h2>
+<p data-legal-key="legalTermsS8P1">Ces conditions sont régies par le droit de la République de Türkiye. Les litiges relèvent de la compétence des tribunaux d’Istanbul.</p>
+<p class="contact" data-legal-key="legalTermsContact">Pour les questions juridiques et réclamations : <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-ja" lang="ja" dir="ltr" aria-labelledby="terms-ja-title">
+<h1 id="terms-ja-title" data-legal-key="legalTermsTitle">利用規約</h1>
+<p class="updated">最終更新日：<time data-legal-key="legalTermsUpdatedDate">2026年10月20日</time></p>
+<nav aria-label="法的文書"><a href="index.html#privacy-ja">プライバシーポリシー</a>
+<a href="terms.html#terms-ja">利用規約</a>
+<a href="delete-account.html#ja">アカウントとデータの削除</a>
+<a href="https://lifeos-legal.vercel.app">ホーム</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. サービスの内容</h2>
+<p data-legal-key="legalTermsS1P1">LifeOSは、健康、家計、学習、暮らし、車両のデータを一つのアプリで記録できる、個人の暮らしのためのOSです。情報提供のみを目的とし、医療、金融、法律上の助言ではありません。</p>
+<h2 data-legal-key="legalTermsS2Heading">2. アカウントに関する責任</h2>
+<p data-legal-key="legalTermsS2P1">アカウントの安全性はご自身で管理するものとします。パスワードを秘密に保ってください。不正に利用された場合は、できるだけ速やかにご連絡ください。</p>
+<h2 data-legal-key="legalTermsS3Heading">3. サブスクリプションと料金</h2>
+<p data-legal-key="legalTermsS3P1">LifeOSの基本機能は無料です。利用できるプラン名、請求期間、価格、販売状況は、購入時に署名済みのApp StoreまたはGoogle Play購入画面に表示される内容に従います。過去の購入が復元や移行のために認識される場合もあります。本書は特定のプランを提供する申し出ではありません。</p>
+<p data-legal-key="legalTermsS3P2">サブスクリプションは、ストアに表示される価格、請求期間、更新条件に従って自動更新されます。次回の請求日前に、ストアの条件に従って更新の管理や解約を行ってください。LifeOSのアンインストールやLifeOSアカウントの削除だけでは、ストアのサブスクリプションは自動で解約されません。</p>
+<p data-legal-key="legalTermsS3P3">サブスクリプションの管理や返金の申請は、購入したストアで行ってください。Apple：https://support.apple.com/118428 および https://support.apple.com/118223。Google Play：https://support.google.com/googleplay/answer/7018481 および https://support.google.com/googleplay/answer/2479637。返金の対象条件や解約の規則は、国や地域によって異なります。法令により保障される権利は影響を受けません。</p>
+<h2 data-legal-key="legalTermsS4Heading">4. 禁止される利用</h2>
+<p data-legal-key="legalTermsS4P1">LifeOSを次の目的で利用することは禁止されています。</p>
+<p data-legal-key="legalTermsS4P2">• 違法行為</p>
+<p data-legal-key="legalTermsS4P3">• 他の利用者のデータへの不正アクセス</p>
+<p data-legal-key="legalTermsS4P4">• サービスのリバースエンジニアリング</p>
+<p data-legal-key="legalTermsS4P5">• スパム、偽アカウントの作成、自動的なデータ収集</p>
+<h2 data-legal-key="legalTermsS5Heading">5. 医療・金融に関する免責事項</h2>
+<p data-legal-key="legalTermsS5P1">LifeOSの健康に関する提案やAI分析は、情報提供のみを目的とします。持病や症状については医師に、お金に関する判断は金融の専門家にご相談ください。</p>
+<h2 data-legal-key="legalTermsS6Heading">6. 責任の制限</h2>
+<p data-legal-key="legalTermsS6P1">LifeOSは「現状有姿」で提供されます。中断やエラーがなく動作することは保証されません。データの喪失や、直接・間接の損害について責任を負いません。定期的なバックアップをおすすめします。</p>
+<h2 data-legal-key="legalTermsS7Heading">7. 利用の終了</h2>
+<p data-legal-key="legalTermsS7P1">本規約に違反した場合、アカウントを停止または閉鎖する権利を留保します。ご自身でもいつでも削除できます（「設定」→「アカウント操作」→「アカウントを完全に削除」）。</p>
+<h2 data-legal-key="legalTermsS8Heading">8. 準拠法</h2>
+<p data-legal-key="legalTermsS8P1">本規約はトルコ共和国の法律に準拠します。紛争はイスタンブールの裁判所の管轄に属します。</p>
+<p class="contact" data-legal-key="legalTermsContact">法律上のご質問や苦情：<a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-ar" lang="ar" dir="rtl" aria-labelledby="terms-ar-title">
+<h1 id="terms-ar-title" data-legal-key="legalTermsTitle">شروط الخدمة</h1>
+<p class="updated">آخر تحديث: <time data-legal-key="legalTermsUpdatedDate">20 أكتوبر 2026</time></p>
+<nav aria-label="المستندات القانونية"><a href="index.html#privacy-ar">سياسة الخصوصية</a>
+<a href="terms.html#terms-ar">شروط الخدمة</a>
+<a href="delete-account.html#ar">حذف الحساب والبيانات</a>
+<a href="https://lifeos-legal.vercel.app">الرئيسية</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. وصف الخدمة</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS نظام تشغيل شخصي للحياة يساعدك على تتبّع بيانات الصحة والمال والتعليم والحياة والمركبة في تطبيق واحد. وهو للمعلومات فقط؛ وليس مشورة طبية أو مالية أو قانونية.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. مسؤولية الحساب</h2>
+<p data-legal-key="legalTermsS2P1">أنت مسؤول عن أمان حسابك وعن الحفاظ على سرية كلمة مرورك. أخطرنا بأسرع وقت ممكن إذا استُخدم حسابك دون إذن.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. الاشتراكات والرسوم</h2>
+<p data-legal-key="legalTermsS3P1">ميزات LifeOS الأساسية مجانية. أسماء الخطط وفترات الفوترة والأسعار وإتاحة البيع هي بالضبط ما تعرضه واجهة الشراء المعتمدة في App Store أو Google Play وقت الشراء. قد يُعترَف أيضًا بالمشتريات السابقة للاستعادة أو الترحيل؛ وهذه الوثيقة ليست عرضًا لأي خطة محدّدة.</p>
+<p data-legal-key="legalTermsS3P2">تتجدّد الاشتراكات تلقائيًا وفق السعر وفترة الفوترة وشروط التجديد التي يعرضها متجرك. أدِر التجديد أو ألغِه قبل موعد الفوترة التالي وفق شروط المتجر. لا يؤدي إلغاء تثبيت LifeOS أو حذف حسابك فيه إلى إلغاء اشتراك المتجر تلقائيًا.</p>
+<p data-legal-key="legalTermsS3P3">استخدم المتجر الذي اشتريت منه لإدارة اشتراكك أو طلب استرداد المبلغ. Apple: https://support.apple.com/118428 و https://support.apple.com/118223 . Google Play: https://support.google.com/googleplay/answer/7018481 و https://support.google.com/googleplay/answer/2479637 . تختلف أهلية الاسترداد وقواعد الإلغاء بحسب البلد أو المنطقة. لا تتأثر حقوقك القانونية الإلزامية.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. الاستخدامات المحظورة</h2>
+<p data-legal-key="legalTermsS4P1">يُحظَر استخدام LifeOS فيما يلي:</p>
+<p data-legal-key="legalTermsS4P2">• الأنشطة غير القانونية</p>
+<p data-legal-key="legalTermsS4P3">• الوصول غير المصرّح به إلى بيانات مستخدمين آخرين</p>
+<p data-legal-key="legalTermsS4P4">• الهندسة العكسية للخدمة</p>
+<p data-legal-key="legalTermsS4P5">• الرسائل المزعجة وإنشاء الحسابات الوهمية واستخلاص البيانات آليًا</p>
+<h2 data-legal-key="legalTermsS5Heading">5. إخلاء المسؤولية الطبية / المالية</h2>
+<p data-legal-key="legalTermsS5P1">اقتراحات LifeOS الصحية ورؤى الذكاء الاصطناعي للمعلومات فقط. استشر طبيبك بشأن الحالات الطبية ومستشارًا ماليًا بشأن القرارات المالية.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. حدود المسؤولية</h2>
+<p data-legal-key="legalTermsS6P1">يُقدَّم LifeOS «كما هو». لا نضمن تشغيله دون انقطاع أو أخطاء. لا نتحمّل مسؤولية فقدان البيانات أو الأضرار المباشرة أو غير المباشرة؛ ونوصي بالنسخ الاحتياطي المنتظم.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. الإنهاء</h2>
+<p data-legal-key="legalTermsS7P1">إذا خالفت هذه الشروط، نحتفظ بحق تعليق حسابك أو إغلاقه. يمكنك أيضًا حذف حسابك في أي وقت (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. القانون الحاكم</h2>
+<p data-legal-key="legalTermsS8P1">تخضع هذه الشروط لقوانين جمهورية تركيا. وتختص محاكم إسطنبول بالنظر في المنازعات.</p>
+<p class="contact" data-legal-key="legalTermsContact">للأسئلة القانونية والشكاوى: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-it" lang="it" dir="ltr" aria-labelledby="terms-it-title">
+<h1 id="terms-it-title" data-legal-key="legalTermsTitle">Condizioni di servizio</h1>
+<p class="updated">Ultimo aggiornamento: <time data-legal-key="legalTermsUpdatedDate">20 ottobre 2026</time></p>
+<nav aria-label="Documenti legali"><a href="index.html#privacy-it">Informativa sulla privacy</a>
+<a href="terms.html#terms-it">Condizioni di servizio</a>
+<a href="delete-account.html#it">Eliminazione dell&#39;account e dei dati</a>
+<a href="https://lifeos-legal.vercel.app">Home</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Descrizione del servizio</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS è un sistema operativo personale per la vita che aiuta a monitorare dati di salute, finanze, formazione, vita e veicoli in un&#39;unica app. Ha solo scopo informativo: NON fornisce consigli medici, finanziari o legali.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Responsabilità dell&#39;account</h2>
+<p data-legal-key="legalTermsS2P1">La sicurezza del tuo account è una tua responsabilità. Mantieni riservata la password. Avvisaci il prima possibile in caso di utilizzo non autorizzato dell&#39;account.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Abbonamenti e costi</h2>
+<p data-legal-key="legalTermsS3P1">Le funzioni di base di LifeOS sono gratuite. I nomi dei piani disponibili, i periodi di fatturazione, i prezzi e la disponibilità alla vendita sono esattamente quelli mostrati nell&#39;interfaccia di acquisto firmata di App Store o Google Play al momento dell&#39;acquisto. Gli acquisti precedenti possono essere riconosciuti anche per il ripristino o la migrazione; questo documento non costituisce un&#39;offerta di un piano specifico.</p>
+<p data-legal-key="legalTermsS3P2">Gli abbonamenti si rinnovano automaticamente al prezzo, per il periodo di fatturazione e secondo le condizioni di rinnovo mostrati dallo store. Gestisci o annulla il rinnovo prima della prossima data di addebito, secondo le condizioni dello store. Disinstallare LifeOS o eliminare l&#39;account LifeOS non annulla automaticamente un abbonamento dello store.</p>
+<p data-legal-key="legalTermsS3P3">Usa lo store in cui hai effettuato l&#39;acquisto per gestire l&#39;abbonamento o richiedere un rimborso. Apple: https://support.apple.com/118428 e https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 e https://support.google.com/googleplay/answer/2479637. L&#39;idoneità al rimborso e le regole di annullamento variano in base al paese o alla regione. Restano impregiudicati i tuoi diritti inderogabili previsti dalla legge.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Utilizzi vietati</h2>
+<p data-legal-key="legalTermsS4P1">È vietato utilizzare LifeOS per:</p>
+<p data-legal-key="legalTermsS4P2">• Attività illegali</p>
+<p data-legal-key="legalTermsS4P3">• Accesso non autorizzato ai dati di altri utenti</p>
+<p data-legal-key="legalTermsS4P4">• Ingegneria inversa del servizio</p>
+<p data-legal-key="legalTermsS4P5">• Spam, creazione di account falsi, estrazione automatizzata di dati</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Esclusione di consulenza medica / finanziaria</h2>
+<p data-legal-key="legalTermsS5P1">I suggerimenti sanitari e le analisi IA di LifeOS hanno solo scopo informativo. Consulta il medico per condizioni mediche e un consulente finanziario per decisioni finanziarie.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Limitazione di responsabilità</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS viene fornito «così com&#39;è». Non è garantito un funzionamento ininterrotto o privo di errori. Non assumiamo responsabilità per perdita di dati o danni diretti o indiretti; si consigliano backup regolari.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Cessazione</h2>
+<p data-legal-key="legalTermsS7P1">In caso di violazione di queste condizioni, ci riserviamo il diritto di sospendere o chiudere l&#39;account. Puoi anche eliminare il tuo account in qualsiasi momento (Impostazioni → AZIONI SULL&#39;ACCOUNT → Elimina definitivamente il mio account).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Legge applicabile</h2>
+<p data-legal-key="legalTermsS8P1">Queste condizioni sono disciplinate dalle leggi della Repubblica di Türkiye. Le controversie sono soggette alla giurisdizione dei tribunali di Istanbul.</p>
+<p class="contact" data-legal-key="legalTermsContact">Per domande legali e reclami: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-ko" lang="ko" dir="ltr" aria-labelledby="terms-ko-title">
+<h1 id="terms-ko-title" data-legal-key="legalTermsTitle">이용약관</h1>
+<p class="updated">최근 업데이트: <time data-legal-key="legalTermsUpdatedDate">2026년 10월 20일</time></p>
+<nav aria-label="법률 문서"><a href="index.html#privacy-ko">개인정보 처리방침</a>
+<a href="terms.html#terms-ko">이용약관</a>
+<a href="delete-account.html#ko">계정 및 데이터 삭제</a>
+<a href="https://lifeos-legal.vercel.app">홈</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. 서비스 설명</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS는 건강, 재정, 학습, 생활 및 차량 데이터를 하나의 앱에서 기록하도록 돕는 개인 생활 운영체제입니다. 정보 제공용이며 의료, 재무 또는 법률 조언이 아닙니다.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. 계정 책임</h2>
+<p data-legal-key="legalTermsS2P1">계정 보안에 대한 책임은 본인에게 있습니다. 비밀번호를 비밀로 유지해야 합니다. 계정이 무단으로 사용된 경우 가능한 한 빨리 알려 주세요.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. 구독 및 요금</h2>
+<p data-legal-key="legalTermsS3P1">LifeOS의 핵심 기능은 무료입니다. 이용 가능한 요금제 이름, 결제 주기, 가격 및 판매 가능 여부는 구매 시점에 서명된 App Store 또는 Google Play 구매 화면에 표시되는 내용과 정확히 같습니다. 기존 구매는 복원이나 이전을 위해 인정될 수도 있습니다. 이 문서는 특정 요금제의 판매 제안이 아닙니다.</p>
+<p data-legal-key="legalTermsS3P2">구독은 스토어에 표시된 가격, 결제 주기 및 갱신 조건에 따라 자동으로 갱신됩니다. 해당 스토어의 조건에 따라 다음 결제일 전에 갱신을 관리하거나 취소하세요. LifeOS 앱을 삭제하거나 LifeOS 계정을 삭제해도 스토어 구독이 자동으로 취소되지는 않습니다.</p>
+<p data-legal-key="legalTermsS3P3">구독을 관리하거나 환불을 요청하려면 구매한 스토어를 이용하세요. Apple: https://support.apple.com/118428 및 https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 및 https://support.google.com/googleplay/answer/2479637. 환불 자격과 취소 규칙은 국가 또는 지역에 따라 다릅니다. 법률상 강행 규정에 따른 권리는 영향을 받지 않습니다.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. 금지된 사용</h2>
+<p data-legal-key="legalTermsS4P1">다음 목적으로 LifeOS를 사용하는 것은 금지됩니다:</p>
+<p data-legal-key="legalTermsS4P2">• 불법 활동</p>
+<p data-legal-key="legalTermsS4P3">• 다른 사용자 데이터에 대한 무단 접근</p>
+<p data-legal-key="legalTermsS4P4">• 서비스 역공학</p>
+<p data-legal-key="legalTermsS4P5">• 스팸, 허위 계정 생성, 자동 데이터 수집</p>
+<h2 data-legal-key="legalTermsS5Heading">5. 의료 / 재무 면책 안내</h2>
+<p data-legal-key="legalTermsS5P1">LifeOS의 건강 제안과 AI 분석은 정보 제공용입니다. 질환은 의사와, 재정적 결정은 재무 전문가와 상담하세요.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. 책임 제한</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS는 ‘있는 그대로’ 제공됩니다. 중단이나 오류 없이 작동하는 것을 보장하지 않습니다. 데이터 손실이나 직접적·간접적 손해에 대해 책임을 지지 않으며, 정기적인 백업을 권장합니다.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. 종료</h2>
+<p data-legal-key="legalTermsS7P1">이 약관을 위반하면 계정을 정지하거나 폐쇄할 권리가 있습니다. 언제든 계정을 직접 삭제할 수도 있습니다(설정 → 계정 작업 → 내 계정 영구 삭제).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. 준거법</h2>
+<p data-legal-key="legalTermsS8P1">이 약관은 튀르키예 공화국 법률의 적용을 받습니다. 분쟁은 이스탄불 법원의 관할에 따릅니다.</p>
+<p class="contact" data-legal-key="legalTermsContact">법률 문의 및 불만 접수: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-id" lang="id" dir="ltr" aria-labelledby="terms-id-title">
+<h1 id="terms-id-title" data-legal-key="legalTermsTitle">Ketentuan Layanan</h1>
+<p class="updated">Terakhir diperbarui: <time data-legal-key="legalTermsUpdatedDate">20 Oktober 2026</time></p>
+<nav aria-label="Dokumen hukum"><a href="index.html#privacy-id">Kebijakan Privasi</a>
+<a href="terms.html#terms-id">Ketentuan Layanan</a>
+<a href="delete-account.html#id">Penghapusan Akun &amp; Data</a>
+<a href="https://lifeos-legal.vercel.app">Beranda</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Deskripsi layanan</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS adalah sistem operasi kehidupan pribadi yang membantu Anda melacak data kesehatan, keuangan, pendidikan, kehidupan, dan kendaraan dalam satu aplikasi. Aplikasi ini hanya untuk informasi — BUKAN saran medis, keuangan, atau hukum.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Tanggung jawab akun</h2>
+<p data-legal-key="legalTermsS2P1">Keamanan akun adalah tanggung jawab Anda. Jaga kerahasiaan kata sandi Anda. Beri tahu kami sesegera mungkin jika akun Anda digunakan tanpa izin.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Langganan dan biaya</h2>
+<p data-legal-key="legalTermsS3P1">Fitur inti LifeOS gratis. Nama paket, periode penagihan, harga, dan ketersediaan penjualan yang tersedia persis seperti yang ditampilkan oleh antarmuka pembelian resmi App Store atau Google Play saat pembelian. Pembelian lama juga dapat dikenali untuk pemulihan atau migrasi; dokumen ini bukan penawaran paket tertentu.</p>
+<p data-legal-key="legalTermsS3P2">Langganan diperpanjang otomatis sesuai harga, periode penagihan, dan ketentuan perpanjangan yang ditampilkan oleh toko aplikasi Anda. Kelola atau batalkan perpanjangan sebelum tanggal penagihan berikutnya sesuai ketentuan toko tersebut. Menghapus LifeOS atau akun LifeOS Anda tidak otomatis membatalkan langganan toko aplikasi.</p>
+<p data-legal-key="legalTermsS3P3">Gunakan toko aplikasi tempat Anda membeli untuk mengelola langganan atau meminta pengembalian dana. Apple: https://support.apple.com/118428 dan https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 dan https://support.google.com/googleplay/answer/2479637. Kelayakan pengembalian dana dan aturan pembatalan berbeda menurut negara atau wilayah. Hak wajib Anda berdasarkan hukum tetap tidak terpengaruh.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Penggunaan yang dilarang</h2>
+<p data-legal-key="legalTermsS4P1">Menggunakan LifeOS untuk hal berikut dilarang:</p>
+<p data-legal-key="legalTermsS4P2">• Aktivitas ilegal</p>
+<p data-legal-key="legalTermsS4P3">• Akses tanpa izin ke data pengguna lain</p>
+<p data-legal-key="legalTermsS4P4">• Rekayasa balik layanan</p>
+<p data-legal-key="legalTermsS4P5">• Spam, pembuatan akun palsu, pengambilan data otomatis</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Penafian medis / keuangan</h2>
+<p data-legal-key="legalTermsS5P1">Saran kesehatan dan wawasan AI LifeOS hanya untuk informasi. Konsultasikan kondisi medis dengan dokter dan keputusan keuangan dengan penasihat keuangan.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Batasan tanggung jawab</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS disediakan &quot;sebagaimana adanya&quot;. Tidak ada jaminan layanan berjalan tanpa gangguan atau kesalahan. Kami tidak bertanggung jawab atas kehilangan data atau kerugian langsung maupun tidak langsung — pencadangan rutin disarankan.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Pengakhiran</h2>
+<p data-legal-key="legalTermsS7P1">Jika Anda melanggar ketentuan ini, kami berhak menangguhkan atau menutup akun Anda. Anda juga dapat menghapus akun kapan saja (Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Hukum yang berlaku</h2>
+<p data-legal-key="legalTermsS8P1">Ketentuan ini diatur oleh hukum Republik Türkiye. Sengketa berada di bawah yurisdiksi pengadilan Istanbul.</p>
+<p class="contact" data-legal-key="legalTermsContact">Untuk pertanyaan hukum dan keluhan: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-pl" lang="pl" dir="ltr" aria-labelledby="terms-pl-title">
+<h1 id="terms-pl-title" data-legal-key="legalTermsTitle">Warunki świadczenia usług</h1>
+<p class="updated">Ostatnia aktualizacja: <time data-legal-key="legalTermsUpdatedDate">20 października 2026</time></p>
+<nav aria-label="Dokumenty prawne"><a href="index.html#privacy-pl">Polityka prywatności</a>
+<a href="terms.html#terms-pl">Warunki świadczenia usług</a>
+<a href="delete-account.html#pl">Usunięcie konta i danych</a>
+<a href="https://lifeos-legal.vercel.app">Strona główna</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. Opis usługi</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS to osobisty system zarządzania życiem, który pomaga śledzić dane zdrowotne, finansowe, edukacyjne, życiowe i dotyczące pojazdu w jednej aplikacji. Ma wyłącznie charakter informacyjny — NIE stanowi porady medycznej, finansowej ani prawnej.</p>
+<h2 data-legal-key="legalTermsS2Heading">2. Odpowiedzialność za konto</h2>
+<p data-legal-key="legalTermsS2P1">Odpowiadasz za bezpieczeństwo swojego konta i zachowanie hasła w poufności. Jak najszybciej powiadom nas o nieuprawnionym użyciu konta.</p>
+<h2 data-legal-key="legalTermsS3Heading">3. Subskrypcje i opłaty</h2>
+<p data-legal-key="legalTermsS3P1">Podstawowe funkcje LifeOS są bezpłatne. Dostępne nazwy planów, okresy rozliczeniowe, ceny i możliwość zakupu odpowiadają dokładnie temu, co pokazuje podpisany ekran zakupu App Store lub Google Play w chwili zakupu. Wcześniejsze zakupy mogą też być rozpoznawane przy przywracaniu lub migracji; ten dokument nie jest ofertą konkretnego planu.</p>
+<p data-legal-key="legalTermsS3P2">Subskrypcje odnawiają się automatycznie według ceny, okresu rozliczeniowego i zasad odnowienia pokazanych w sklepie. Zarządzaj odnowieniem lub anuluj je przed następną datą rozliczenia zgodnie z warunkami sklepu. Odinstalowanie LifeOS lub usunięcie konta LifeOS nie anuluje automatycznie subskrypcji sklepowej.</p>
+<p data-legal-key="legalTermsS3P3">Do zarządzania subskrypcją lub złożenia wniosku o zwrot użyj sklepu, w którym dokonano zakupu. Apple: https://support.apple.com/118428 i https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 i https://support.google.com/googleplay/answer/2479637. Uprawnienie do zwrotu i zasady anulowania różnią się zależnie od kraju lub regionu. Twoje bezwzględnie obowiązujące prawa ustawowe pozostają nienaruszone.</p>
+<h2 data-legal-key="legalTermsS4Heading">4. Zabronione zastosowania</h2>
+<p data-legal-key="legalTermsS4P1">Zabronione jest korzystanie z LifeOS do:</p>
+<p data-legal-key="legalTermsS4P2">• Działań niezgodnych z prawem</p>
+<p data-legal-key="legalTermsS4P3">• Nieuprawnionego dostępu do danych innych użytkowników</p>
+<p data-legal-key="legalTermsS4P4">• Inżynierii wstecznej usługi</p>
+<p data-legal-key="legalTermsS4P5">• Spamu, tworzenia fałszywych kont i automatycznego pobierania danych</p>
+<h2 data-legal-key="legalTermsS5Heading">5. Zastrzeżenie medyczne / finansowe</h2>
+<p data-legal-key="legalTermsS5P1">Sugestie zdrowotne i spostrzeżenia AI w LifeOS mają wyłącznie charakter informacyjny. W sprawach zdrowotnych skonsultuj się z lekarzem, a w decyzjach finansowych z doradcą finansowym.</p>
+<h2 data-legal-key="legalTermsS6Heading">6. Ograniczenie odpowiedzialności</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS jest udostępniany „w stanie, w jakim jest”. Nie gwarantujemy nieprzerwanego ani bezbłędnego działania. Nie ponosimy odpowiedzialności za utratę danych ani szkody bezpośrednie lub pośrednie — zalecamy regularne kopie zapasowe.</p>
+<h2 data-legal-key="legalTermsS7Heading">7. Zakończenie korzystania</h2>
+<p data-legal-key="legalTermsS7P1">W razie naruszenia warunków zastrzegamy prawo do zawieszenia lub zamknięcia konta. Możesz też usunąć konto w dowolnej chwili (Ustawienia → DZIAŁANIA NA KONCIE → Trwale usuń moje konto).</p>
+<h2 data-legal-key="legalTermsS8Heading">8. Prawo właściwe</h2>
+<p data-legal-key="legalTermsS8P1">Te warunki podlegają prawu Republiki Turcji. Spory podlegają jurysdykcji sądów w Stambule.</p>
+<p class="contact" data-legal-key="legalTermsContact">Pytania prawne i skargi: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-hi" lang="hi" dir="ltr" aria-labelledby="terms-hi-title">
+<h1 id="terms-hi-title" data-legal-key="legalTermsTitle">सेवा की शर्तें</h1>
+<p class="updated">पिछला अपडेट: <time data-legal-key="legalTermsUpdatedDate">20 अक्टूबर 2026</time></p>
+<nav aria-label="कानूनी दस्तावेज़"><a href="index.html#privacy-hi">गोपनीयता नीति</a>
+<a href="terms.html#terms-hi">सेवा की शर्तें</a>
+<a href="delete-account.html#hi">खाता और डेटा मिटाना</a>
+<a href="https://lifeos-legal.vercel.app">होम</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. सेवा का विवरण</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS जीवन प्रबंधन का निजी सिस्टम है जो एक ऐप में आपके स्वास्थ्य, वित्त, शिक्षा, जीवन और वाहन के डेटा को ट्रैक करने में मदद करता है। यह केवल जानकारी के लिए है — यह चिकित्सा, वित्तीय या कानूनी सलाह नहीं है।</p>
+<h2 data-legal-key="legalTermsS2Heading">2. खाते की ज़िम्मेदारी</h2>
+<p data-legal-key="legalTermsS2P1">अपने खाते की सुरक्षा आपकी ज़िम्मेदारी है। अपना पासवर्ड गोपनीय रखें। खाते का बिना अनुमति इस्तेमाल होने पर हमें जल्द से जल्द बताएँ।</p>
+<h2 data-legal-key="legalTermsS3Heading">3. सदस्यताएँ और शुल्क</h2>
+<p data-legal-key="legalTermsS3P1">LifeOS की मुख्य सुविधाएँ मुफ़्त हैं। उपलब्ध योजनाओं के नाम, बिलिंग अवधि, कीमतें और बिक्री की उपलब्धता वही हैं जो खरीद के समय आधिकारिक App Store या Google Play खरीद स्क्रीन पर दिखाई जाती हैं। बहाली या माइग्रेशन के लिए पुरानी खरीद भी पहचानी जा सकती है; यह दस्तावेज़ किसी खास योजना का प्रस्ताव नहीं है।</p>
+<p data-legal-key="legalTermsS3P2">आपके स्टोर में दिखाई गई कीमत, बिलिंग अवधि और नवीनीकरण की शर्तों के अनुसार सदस्यताएँ अपने आप नवीनीकृत होती हैं। अगली बिलिंग तारीख से पहले उसी स्टोर की शर्तों के अनुसार नवीनीकरण प्रबंधित या रद्द करें। LifeOS अनइंस्टॉल करने या अपना LifeOS खाता मिटाने से स्टोर की सदस्यता अपने आप रद्द नहीं होती।</p>
+<p data-legal-key="legalTermsS3P3">सदस्यता प्रबंधित करने या रिफ़ंड माँगने के लिए वही स्टोर इस्तेमाल करें जहाँ खरीद की थी। Apple: https://support.apple.com/118428 और https://support.apple.com/118223। Google Play: https://support.google.com/googleplay/answer/7018481 और https://support.google.com/googleplay/answer/2479637। रिफ़ंड की पात्रता और रद्द करने के नियम देश या क्षेत्र के अनुसार अलग होते हैं। आपके अनिवार्य वैधानिक अधिकार प्रभावित नहीं होते।</p>
+<h2 data-legal-key="legalTermsS4Heading">4. निषिद्ध इस्तेमाल</h2>
+<p data-legal-key="legalTermsS4P1">इन कामों के लिए LifeOS का इस्तेमाल निषिद्ध है:</p>
+<p data-legal-key="legalTermsS4P2">• गैरकानूनी गतिविधियाँ</p>
+<p data-legal-key="legalTermsS4P3">• दूसरे उपयोगकर्ताओं के डेटा तक अनधिकृत पहुँच</p>
+<p data-legal-key="legalTermsS4P4">• सेवा की रिवर्स इंजीनियरिंग</p>
+<p data-legal-key="legalTermsS4P5">• स्पैम, नकली खाते बनाना, स्वचालित डेटा स्क्रैपिंग</p>
+<h2 data-legal-key="legalTermsS5Heading">5. चिकित्सा / वित्तीय अस्वीकरण</h2>
+<p data-legal-key="legalTermsS5P1">LifeOS के स्वास्थ्य सुझाव और AI जानकारी केवल जानकारी देने के लिए हैं। स्वास्थ्य समस्याओं के लिए अपने डॉक्टर और वित्तीय निर्णयों के लिए वित्तीय सलाहकार से सलाह लें।</p>
+<h2 data-legal-key="legalTermsS6Heading">6. देयता की सीमा</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS &quot;जैसा है&quot; के आधार पर उपलब्ध है। इसके बिना रुकावट या त्रुटि-मुक्त चलने की गारंटी नहीं है। डेटा खोने या प्रत्यक्ष अथवा अप्रत्यक्ष नुकसान के लिए हम देयता स्वीकार नहीं करते — नियमित बैकअप सुझाए जाते हैं।</p>
+<h2 data-legal-key="legalTermsS7Heading">7. समाप्ति</h2>
+<p data-legal-key="legalTermsS7P1">इन शर्तों का उल्लंघन करने पर हम आपका खाता निलंबित या बंद करने का अधिकार रखते हैं। आप भी कभी भी अपना खाता मिटा सकते हैं (सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ)।</p>
+<h2 data-legal-key="legalTermsS8Heading">8. लागू कानून</h2>
+<p data-legal-key="legalTermsS8P1">ये शर्तें Türkiye गणराज्य के कानूनों के अधीन हैं। विवाद इस्तांबुल की अदालतों के अधिकार क्षेत्र में आते हैं।</p>
+<p class="contact" data-legal-key="legalTermsContact">कानूनी सवालों और शिकायतों के लिए: <a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+<article id="terms-zh-Hans" lang="zh-Hans" dir="ltr" aria-labelledby="terms-zh-Hans-title">
+<h1 id="terms-zh-Hans-title" data-legal-key="legalTermsTitle">服务条款</h1>
+<p class="updated">最后更新：<time data-legal-key="legalTermsUpdatedDate">2026年10月20日</time></p>
+<nav aria-label="法律文档"><a href="index.html#privacy-zh-Hans">隐私政策</a>
+<a href="terms.html#terms-zh-Hans">服务条款</a>
+<a href="delete-account.html#zh-Hans">删除账户与数据</a>
+<a href="https://lifeos-legal.vercel.app">首页</a></nav>
+<h2 data-legal-key="legalTermsS1Heading">1. 服务说明</h2>
+<p data-legal-key="legalTermsS1P1">LifeOS 是个人生活操作系统，帮助你在一个应用中追踪健康、财务、教育、生活和车辆数据。它仅供信息参考，不构成医疗、财务或法律建议。</p>
+<h2 data-legal-key="legalTermsS2Heading">2. 账户责任</h2>
+<p data-legal-key="legalTermsS2P1">你有责任维护账户安全并对密码保密。如发现账户被未经授权使用，请尽快通知我们。</p>
+<h2 data-legal-key="legalTermsS3Heading">3. 订阅与费用</h2>
+<p data-legal-key="legalTermsS3P1">LifeOS 核心功能免费。可用方案名称、计费周期、价格和销售状态，以购买时 App Store 或 Google Play 的已签名购买界面所示内容为准。旧版购买也可能被识别，用于恢复或迁移；本文件不构成任何特定方案的要约。</p>
+<p data-legal-key="legalTermsS3P2">订阅将按照商店显示的价格、计费周期和续订条款自动续订。请根据该商店的条款，在下一计费日期前管理或取消续订。卸载 LifeOS 或删除 LifeOS 账户，并不会自动取消商店订阅。</p>
+<p data-legal-key="legalTermsS3P3">请通过购买订阅的商店管理订阅或申请退款。Apple：https://support.apple.com/118428 和 https://support.apple.com/118223。Google Play：https://support.google.com/googleplay/answer/7018481 和 https://support.google.com/googleplay/answer/2479637。退款资格和取消规则因国家或地区而异。你的强制性法定权利不受影响。</p>
+<h2 data-legal-key="legalTermsS4Heading">4. 禁止用途</h2>
+<p data-legal-key="legalTermsS4P1">禁止将 LifeOS 用于以下行为：</p>
+<p data-legal-key="legalTermsS4P2">• 非法活动</p>
+<p data-legal-key="legalTermsS4P3">• 未经授权访问其他用户的数据</p>
+<p data-legal-key="legalTermsS4P4">• 对服务进行逆向工程</p>
+<p data-legal-key="legalTermsS4P5">• 发送垃圾信息、创建虚假账户、自动抓取数据</p>
+<h2 data-legal-key="legalTermsS5Heading">5. 医疗 / 财务免责声明</h2>
+<p data-legal-key="legalTermsS5P1">LifeOS 健康建议和 AI 洞察仅供信息参考。医疗问题请咨询医生，财务决策请咨询财务顾问。</p>
+<h2 data-legal-key="legalTermsS6Heading">6. 责任限制</h2>
+<p data-legal-key="legalTermsS6P1">LifeOS 按“现状”提供，不保证不间断或无错误运行。我们不承担数据丢失或直接、间接损害责任，建议定期备份。</p>
+<h2 data-legal-key="legalTermsS7Heading">7. 终止</h2>
+<p data-legal-key="legalTermsS7P1">如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账户操作 → 永久删除我的账户）。</p>
+<h2 data-legal-key="legalTermsS8Heading">8. 适用法律</h2>
+<p data-legal-key="legalTermsS8P1">本条款适用土耳其共和国法律。争议由伊斯坦布尔法院管辖。</p>
+<p class="contact" data-legal-key="legalTermsContact">法律问题与投诉请联系：<a href="mailto:support@yulalab.com">support@yulalab.com</a></p>
+</article>
+</main>
+<footer>LifeOS · © 2026 YULAlab. <span lang="tr">Offline-first kişisel yaşam işletim sistemi.</span> <span lang="en">Offline-first personal life operating system.</span></footer>
 </body>
 </html>

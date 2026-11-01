@@ -1,0 +1,157 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import 'package:lifeos/core/services/scope_service.dart';
+
+/// A backup operation lost its account/device lifetime. Unlike an ordinary
+/// export IO error, this must also abort the restore taking a safety export.
+final class BackupOperationCancelled implements Exception {
+  const BackupOperationCancelled();
+
+  @override
+  String toString() => 'Backup operation is no longer current';
+}
+
+final class BackupOperation {
+  BackupOperation._(this._revision);
+
+  final int _revision;
+  final _finished = Completer<void>();
+  bool _cancelled = false;
+
+  bool get isCurrent =>
+      !_cancelled &&
+      !_finished.isCompleted &&
+      !BackupLifecycle.isWiping &&
+      _revision == BackupLifecycle.revision;
+
+  void checkCurrent() {
+    if (!isCurrent) throw const BackupOperationCancelled();
+  }
+
+  /// Revokes publication without releasing the wipe's drain barrier early.
+  void cancel() => _cancelled = true;
+
+  void close() {
+    if (_finished.isCompleted) return;
+    BackupLifecycle._active.remove(this);
+    _finished.complete();
+  }
+}
+
+/// Owns backup lifetimes independently of a screen/provider instance. Wipes
+/// invalidate first, drain existing readers/writers, and only then delete.
+/// A nested safety export shares the restore's operation rather than waiting
+/// for itself on a second queue.
+abstract final class BackupLifecycle {
+  static final _changes = ValueNotifier<int>(0);
+  static final _erasureChanges = ValueNotifier<int>(0);
+  static final _active = <BackupOperation>{};
+  static var _revision = 0;
+  static var _pendingWipes = 0;
+  static var _listening = false;
+  static Future<void> _wipeTail = Future<void>.value();
+
+  static void _listenToScope() {
+    if (_listening) return;
+    _listening = true;
+    ScopeService.changes.addListener(_invalidate);
+  }
+
+  static void _invalidate() {
+    _revision++;
+    _changes.value++;
+  }
+
+  static int get revision {
+    _listenToScope();
+    return _revision;
+  }
+
+  static Listenable get changes {
+    _listenToScope();
+    return _changes;
+  }
+
+  static bool get isWiping => _pendingWipes != 0;
+
+  /// Explicit erasure only. Ordinary account changes retain device-local data.
+  static int get erasureRevision => _erasureChanges.value;
+  static ValueListenable<int> get erasureChanges => _erasureChanges;
+
+  static BackupOperation begin() {
+    _listenToScope();
+    if (isWiping) throw const BackupOperationCancelled();
+    final operation = BackupOperation._(_revision);
+    _active.add(operation);
+    return operation;
+  }
+
+  static Future<T> run<T>(
+    Future<T> Function(BackupOperation operation) action, {
+    BackupOperation? operation,
+  }) async {
+    final lease = operation ?? begin();
+    try {
+      lease.checkCurrent();
+      final result = await action(lease);
+      lease.checkCurrent();
+      return result;
+    } finally {
+      if (operation == null) lease.close();
+    }
+  }
+
+  static Future<T> wipe<T>(Future<T> Function() action) {
+    _listenToScope();
+    // Synchronous, including guest -> guest and two queued wipe requests.
+    _pendingWipes++;
+    _erasureChanges.value++;
+    _invalidate();
+    final previous = _wipeTail;
+    final draining = _active.map((op) => op._finished.future).toList();
+    final result = () async {
+      try {
+        await previous;
+        await Future.wait(draining);
+        return await action();
+      } finally {
+        _pendingWipes--;
+        _erasureChanges.value++;
+        _changes.value++;
+      }
+    }();
+    // A failed wipe must not prevent a later explicit retry from running.
+    _wipeTail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return result;
+  }
+
+  static Directory managedDirectory(Directory documents) =>
+      Directory(p.join(documents.path, 'lifeos_backups'));
+
+  /// Only mobile exports belong to the app. macOS output is an explicit user
+  /// file in Documents/Downloads/HOME and is never selected for deletion.
+  /// An injected directory lets tests exercise cleanup without a mobile host.
+  static Future<void> deleteManagedFiles({Directory? documentsDir}) async {
+    if (documentsDir == null && !Platform.isIOS && !Platform.isAndroid) return;
+    final documents = documentsDir ?? await getApplicationDocumentsDirectory();
+    final root = managedDirectory(documents);
+    final type = await FileSystemEntity.type(root.path, followLinks: false);
+    if (type == FileSystemEntityType.notFound) return;
+    if (type == FileSystemEntityType.link) {
+      // Never follow a substituted root into a user-owned directory.
+      await Link(root.path).delete();
+    } else if (type == FileSystemEntityType.directory) {
+      await root.delete(recursive: true);
+    } else {
+      throw FileSystemException(
+        'Managed backup directory is not a directory',
+        root.path,
+      );
+    }
+  }
+}

@@ -3,8 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Keys used in the (now secure) settings store for the persona feature.
 const String _kPersonaKey = 'user.persona';
@@ -14,11 +15,12 @@ const String _kPersonaSelectedAtKey = 'user.persona.selectedAt';
 /// One-shot migration from SharedPreferences → encrypted Hive secure settings.
 /// On first read after the upgrade, we pick up the legacy value (if any),
 /// move it into Hive, and wipe the plaintext SharedPreferences copy.
-Future<void> _migratePersonaFromSharedPrefs() async {
+Future<void> _migratePersonaFromSharedPrefs(BackupOperation operation) async {
   // If Hive already holds a value we've already migrated — nothing to do.
   if (HiveService.readSecureSetting(_kPersonaKey) != null) return;
 
   final prefs = await SharedPreferences.getInstance();
+  operation.checkCurrent();
   final legacyId = prefs.getString(_kPersonaKey);
   if (legacyId == null) return;
 
@@ -26,14 +28,21 @@ Future<void> _migratePersonaFromSharedPrefs() async {
   final legacySelectedAt = prefs.getInt(_kPersonaSelectedAtKey);
 
   await HiveService.writeSecureSetting(_kPersonaKey, legacyId);
+  operation.checkCurrent();
   await HiveService.writeSecureSetting(
-      _kPersonaDashboardsKey, legacyDashboards);
+    _kPersonaDashboardsKey,
+    legacyDashboards,
+  );
   if (legacySelectedAt != null) {
+    operation.checkCurrent();
     await HiveService.writeSecureSetting(
-        _kPersonaSelectedAtKey, legacySelectedAt);
+      _kPersonaSelectedAtKey,
+      legacySelectedAt,
+    );
   }
 
   // Wipe the plaintext copy so it can't be harvested by a root reader.
+  operation.checkCurrent();
   await prefs.remove(_kPersonaKey);
   await prefs.remove(_kPersonaDashboardsKey);
   await prefs.remove(_kPersonaSelectedAtKey);
@@ -147,26 +156,39 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
   }
 
   Future<void> _confirm() async {
-    if (_selected == null) return;
+    final selected = _selected;
+    if (selected == null || _saving || BackupLifecycle.isWiping) return;
     setState(() => _saving = true);
-
-    // Lazy migration: lift any legacy plaintext prefs → encrypted Hive.
-    await _migratePersonaFromSharedPrefs();
-
-    await HiveService.writeSecureSetting(_kPersonaKey, _selected!);
-    await HiveService.writeSecureSetting(
-      _kPersonaDashboardsKey,
-      _personas.firstWhere((p) => p.id == _selected!).defaultDashboards,
-    );
-    await HiveService.writeSecureSetting(
-      _kPersonaSelectedAtKey,
-      DateTime.now().millisecondsSinceEpoch,
-    );
+    try {
+      await BackupLifecycle.run((operation) async {
+        await _migratePersonaFromSharedPrefs(operation);
+        operation.checkCurrent();
+        await HiveService.writeSecureSetting(_kPersonaKey, selected);
+        operation.checkCurrent();
+        await HiveService.writeSecureSetting(
+          _kPersonaDashboardsKey,
+          _personas.firstWhere((p) => p.id == selected).defaultDashboards,
+        );
+        operation.checkCurrent();
+        await HiveService.writeSecureSetting(
+          _kPersonaSelectedAtKey,
+          DateTime.now().millisecondsSinceEpoch,
+        );
+      });
+    } catch (_) {
+      if (mounted && !BackupLifecycle.isWiping) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
     if (!mounted) return;
-    setState(() => _saving = false);
     // Pop back, or navigate to /home if part of onboarding chain
     if (context.canPop()) {
-      context.pop(_selected);
+      context.pop(selected);
     } else {
       context.go('/home');
     }
@@ -174,11 +196,11 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? GlassTheme.bgPrimary : GlassTheme.lightBg;
-    final fg = isDark ? Colors.white : GlassTheme.lightOnSurface;
-    final muted = isDark ? const Color(0xFF8A887F) : GlassTheme.lightOnSurfaceVariant;
-    final accent = isDark ? GlassTheme.primary : GlassTheme.lightPrimary;
+    // Resolve the active palette without changing the onboarding layout.
+    final bg = LifePalette.of(context).bgPrimary;
+    final fg = LifePalette.of(context).inkPrimary;
+    final muted = LifePalette.of(context).inkSecondary;
+    final accent = LifePalette.of(context).accent;
 
     return Scaffold(
       backgroundColor: bg,
@@ -199,7 +221,9 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context)!.onboardingPersonaHeaderLabel,
+                      AppLocalizations.of(
+                        context,
+                      )!.onboardingPersonaHeaderLabel,
                       style: TextStyle(
                         color: muted,
                         fontSize: 12,
@@ -228,11 +252,7 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   const SizedBox(height: 8),
                   Text(
                     AppLocalizations.of(context)!.onboardingPersonaSubtitle,
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 14,
-                      height: 1.4,
-                    ),
+                    style: TextStyle(color: muted, fontSize: 14, height: 1.4),
                   ),
                 ],
               ),
@@ -247,12 +267,12 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   for (final p in _personas)
                     _PersonaCard(
                       persona: p,
-                      title: _personaTitle(
-                          AppLocalizations.of(context)!, p.id),
+                      title: _personaTitle(AppLocalizations.of(context)!, p.id),
                       tagline: _personaTagline(
-                          AppLocalizations.of(context)!, p.id),
+                        AppLocalizations.of(context)!,
+                        p.id,
+                      ),
                       selected: _selected == p.id,
-                      isDark: isDark,
                       fg: fg,
                       muted: muted,
                       onTap: () => setState(() => _selected = p.id),
@@ -272,9 +292,8 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                   onPressed: _selected == null || _saving ? null : _confirm,
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: isDark ? Colors.black : Colors.white,
-                    disabledBackgroundColor:
-                        muted.withValues(alpha: 0.2),
+                    foregroundColor: LifePalette.of(context).onAccent,
+                    disabledBackgroundColor: muted.withValues(alpha: 0.2),
                     disabledForegroundColor: muted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -289,15 +308,17 @@ class _PersonaSelectionScreenState extends State<PersonaSelectionScreen> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
                         )
-                      : Text(_selected == null
-                          ? AppLocalizations.of(context)!
-                              .onboardingPersonaConfirmEmpty
-                          : AppLocalizations.of(context)!
-                              .onboardingPersonaConfirmSelected),
+                      : Text(
+                          _selected == null
+                              ? AppLocalizations.of(
+                                  context,
+                                )!.onboardingPersonaConfirmEmpty
+                              : AppLocalizations.of(
+                                  context,
+                                )!.onboardingPersonaConfirmSelected,
+                        ),
                 ),
               ),
             ),
@@ -327,7 +348,6 @@ class _PersonaCard extends StatelessWidget {
   final String title;
   final String tagline;
   final bool selected;
-  final bool isDark;
   final Color fg;
   final Color muted;
   final VoidCallback onTap;
@@ -337,7 +357,6 @@ class _PersonaCard extends StatelessWidget {
     required this.title,
     required this.tagline,
     required this.selected,
-    required this.isDark,
     required this.fg,
     required this.muted,
     required this.onTap,
@@ -353,17 +372,11 @@ class _PersonaCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: selected
-              ? persona.color.withValues(alpha: isDark ? 0.18 : 0.12)
-              : (isDark
-                  ? Colors.white.withValues(alpha: 0.04)
-                  : Colors.white),
+              ? persona.color.withValues(alpha: 0.12)
+              : LifePalette.of(context).bgElevated,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected
-                ? persona.color
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : GlassTheme.lightOutlineVariant),
+            color: selected ? persona.color : LifePalette.of(context).line,
             width: selected ? 2 : 1,
           ),
           boxShadow: selected
@@ -372,7 +385,7 @@ class _PersonaCard extends StatelessWidget {
                     color: persona.color.withValues(alpha: 0.35),
                     blurRadius: 24,
                     spreadRadius: 1,
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -384,9 +397,7 @@ class _PersonaCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: persona.color.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: persona.color.withValues(alpha: 0.4),
-                ),
+                border: Border.all(color: persona.color.withValues(alpha: 0.4)),
               ),
               child: Icon(persona.icon, color: persona.color, size: 28),
             ),
@@ -404,38 +415,33 @@ class _PersonaCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    tagline,
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 13,
-                    ),
-                  ),
+                  Text(tagline, style: TextStyle(color: muted, fontSize: 13)),
                   if (persona.defaultDashboards.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
                       children: persona.defaultDashboards
-                          .map((d) => Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
+                          .map(
+                            (d) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: persona.color.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                d,
+                                style: TextStyle(
+                                  color: persona.color,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: persona.color
-                                      .withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  d,
-                                  style: TextStyle(
-                                    color: persona.color,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ))
+                              ),
+                            ),
+                          )
                           .toList(),
                     ),
                   ],
@@ -445,11 +451,7 @@ class _PersonaCard extends StatelessWidget {
             AnimatedScale(
               scale: selected ? 1 : 0,
               duration: const Duration(milliseconds: 200),
-              child: Icon(
-                Icons.check_circle,
-                color: persona.color,
-                size: 28,
-              ),
+              child: Icon(Icons.check_circle, color: persona.color, size: 28),
             ),
           ],
         ),

@@ -4,24 +4,58 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+
+final class HiveWipeIncomplete implements Exception {
+  const HiveWipeIncomplete(this.failedSteps);
+  final int failedSteps;
+  @override
+  String toString() => 'Hive erasure incomplete ($failedSteps steps)';
+}
+
+final class _HiveWipeProgress {
+  int failures = 0;
+  Future<void> attempt(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      failures++;
+    }
+  }
+}
 
 class HiveService {
   static bool _initialized = false;
   static bool get isInitialized => _initialized;
+
+  /// Test seam: lets a suite reproduce "storage is not open yet", which is the
+  /// state LifeOSApp.initState actually runs in (BootScreen owns init() and is
+  /// built later). Nothing in production resets this.
+  @visibleForTesting
+  static void debugResetInitializedForTesting() {
+    _initialized = false;
+  }
+
   static void Function()? _onDataChanged;
   static const String _legacyBoxName = 'lifeos_daily';
   static const String _categoriesBoxName = 'lifeos_categories';
   static const String _entriesBoxName = 'lifeos_category_entries';
   static const String _plansBoxName = 'lifeos_category_plans';
-  static const String _dailyNotesBoxName = 'lifeos_daily_notes';
+  // v2 L-089: legacy 'lifeos_daily_notes' kutusu söküldü — hiçbir mağaza
+  // build'i o kutuya yazmadı; günlüğün tek kaynağı ana kutudaki
+  // `journal_entries`. Eski yedeklerin 'notes' bölümü restore sınırında
+  // journal girdisine çevrilir.
   static const String _tombstonesBoxName = 'lifeos_tombstones';
   static const String _metaBoxName = 'app_meta';
   static const String _appHealthLogsBoxName = 'app_health_logs';
@@ -57,6 +91,19 @@ class HiveService {
   static const String _streakDayStatusesBoxName = 'streak_day_statuses';
   static const String _streakUserStatusBoxName = 'streak_user_status';
 
+  /// 30-day rolling health baselines (HRV/RMSSD, resting HR, sleep, steps
+  /// history). Raw biometrics → must be encrypted at rest. Values are
+  /// `List<dynamic>` (not Map), so this box is opened untyped.
+  static const String _healthBaselinesRollingBoxName =
+      'health_baselines_rolling';
+
+  /// Vehicle records (make/model/mileage, insurance expiry, service dates,
+  /// expense history). Reveals ownership + financial/PII info → encrypted.
+  static const String _vehiclesDataBoxName = 'vehicles_data';
+
+  /// "Z raporu" voice-journal entries — transcripts + AI summaries of the
+  /// user's day. Personal narrative content → encrypted.
+
   /// AI Companion long-term memory cards — small JSON-ish records the AI
   /// references for continuity. Encrypted because facts can be sensitive
   /// (allergies, medications, relationships).
@@ -78,8 +125,31 @@ class HiveService {
   /// Initialised during [init] and passed to [_openAllBoxes].
   static HiveAesCipher? _cipher;
 
+  /// Test seam for [init]'s key read (host tests otherwise always get the
+  /// macOS debug key). Production leaves it null.
+  @visibleForTesting
+  static Future<HiveAesCipher> Function()? debugCipherProvider;
+
+  /// v2 P0 (adversarial tur sonrası, 2026-07-28) — `'lifeos'` ANA KUTUSU
+  /// HİÇBİR SÜRÜMDE AÇILMAMIŞTI.
+  ///
+  /// `readBox`/`writeBox` bu kutuya `Hive.box('lifeos')` ile erişiyor ama
+  /// `_openAllBoxes` onu hiç açmıyordu (`git log -S "openBox('lifeos')"` →
+  /// 0 sonuç). Sonuç: kutu bulunamıyor →
+  ///   • `readBox` `catch → null` (sessiz)
+  ///   • `writeBox` L-046'dan beri FIRLATIYOR
+  /// Yani GÜNLÜK ÖZELLİĞİ HİÇ KALICI OLMADI — L-046 sessizliği kapattı ama
+  /// kök neden buydu. Yeni başarı-yolu testi (`silent_write_loss_l046_test`)
+  /// bunu yakaladı; iki adversarial skeptik de kaçırmıştı çünkü ikisi de
+  /// yalnız init-ÖNCESİ yolu sınamıştı.
+  ///
+  /// Kutu hiç var olmadığı için mevcut kullanıcıda içinde veri YOK →
+  /// şifreli açmak migration riski taşımaz (günlük metni kişisel veridir).
+  static const String _mainBoxName = 'lifeos';
+
   /// Box names that contain sensitive user data and must be encrypted.
   static const Set<String> _sensitiveBoxNames = {
+    _mainBoxName,
     _dailySummariesBoxName,
     _healthV2CacheBoxName,
     _healthDailyEntriesBoxName,
@@ -90,7 +160,6 @@ class HiveService {
     _educationDailyProgressBoxName,
     _educationDailyCompletionBoxName,
     _entriesBoxName,
-    _dailyNotesBoxName,
     _tombstonesBoxName,
     _lifeCenterEntriesBoxName,
     _lifeCenterAlignmentSnapshotsBoxName,
@@ -101,6 +170,17 @@ class HiveService {
     _secureSettingsBoxName,
     _aiMemoryFactsBoxName,
     _financeRulesBoxName,
+    _healthBaselinesRollingBoxName,
+    _vehiclesDataBoxName,
+  };
+
+  /// Sensitive boxes whose on-disk value type is NOT `Box<Map>`.
+  /// [_migrateUnencryptedBoxes] must open these untyped (`Box<dynamic>`) so the
+  /// legacy-format read does not trip Hive's value-type guard.
+  /// - [_healthBaselinesRollingBoxName] stores `List<dynamic>` values.
+  static const Set<String> _sensitiveDynamicBoxNames = {
+    _healthBaselinesRollingBoxName,
+    _mainBoxName,
   };
 
   static Future<void> init() async {
@@ -110,34 +190,50 @@ class HiveService {
       final dir = await getApplicationSupportDirectory();
       debugPrint("Hive DB Path: ${dir.path}");
       Hive.init(dir.path);
+      _hiveDirPath = dir.path;
 
-      Hive.registerAdapter(DailyHealthDataAdapter());
-      Hive.registerAdapter(DailyMealAdapter());
-      Hive.registerAdapter(WorkoutExerciseAdapter());
-      Hive.registerAdapter(DailyMedAdapter());
-      Hive.registerAdapter(DailyEducationDataAdapter());
-      Hive.registerAdapter(DailyTaskAdapter());
-      Hive.registerAdapter(DailyFinanceDataAdapter());
-      Hive.registerAdapter(DailyLifeDataAdapter());
-      Hive.registerAdapter(DailySummaryAdapter());
+      // Hive.close() closes boxes, but preserves the process-wide adapters.
+      // Interrupted recovery can initialize these stores again without exit.
+      void register<T>(TypeAdapter<T> adapter) {
+        if (!Hive.isAdapterRegistered(adapter.typeId)) {
+          Hive.registerAdapter<T>(adapter);
+        }
+      }
+
+      register(DailyHealthDataAdapter());
+      register(DailyMealAdapter());
+      register(WorkoutExerciseAdapter());
+      register(DailyMedAdapter());
+      register(DailyEducationDataAdapter());
+      register(DailyTaskAdapter());
+      register(DailyFinanceDataAdapter());
+      register(DailyLifeDataAdapter());
+      register(DailySummaryAdapter());
 
       // V3 Event Sourcing Adapters (Legacy/Intermediate)
-      Hive.registerAdapter(TrackedValueAdapter());
-      Hive.registerAdapter(ComputedStressAdapter());
-      Hive.registerAdapter(StressFactorAdapter());
+      register(TrackedValueAdapter());
+      register(ComputedStressAdapter());
+      register(StressFactorAdapter());
 
       // V2 Offline-First Adapters (New Architecture)
       // JSON Storage used for V2, no adapters needed for these models.
       // Hive.registerAdapter(LifeOSSourceAdapter());
 
       // Obtain the AES cipher for encrypting sensitive boxes.
-      try {
-        _cipher = await HiveEncryptionService.getEncryptionCipher();
-      } catch (e) {
-        debugPrint('HiveService: failed to obtain encryption cipher, '
-            'sensitive boxes will be opened unencrypted: $e');
-        _cipher = null;
-      }
+      //
+      // ⚠️ v2 P0-1 ikizi (adversarial tur 2026-07-29): eskiden hata yutulup
+      // `_cipher = null` yapılıyor ve 22 HASSAS kutu DÜZ açılıyordu. Mevcut
+      // kullanıcıda o kutular ŞİFRELİ olduğu için düz açmak = Hive'ın
+      // "Recovering corrupted box" yoluyla içeriği SESSİZCE SİLMESİ
+      // (L-091). Yani "şifresiz de olsa açalım" davranışı, korumaya
+      // çalıştığı veriyi yok ediyordu.
+      //
+      // Doğrusu: anahtar alınamıyorsa şifreli depoya HİÇ dokunma; hatayı
+      // yukarı taşı — BootScreen bunu yakalayıp kurtarma ekranı gösterir
+      // (kullanıcı verisi diskte, şifreli ve BOZULMAMIŞ hâlde kalır).
+      _cipher =
+          await (debugCipherProvider ??
+              HiveEncryptionService.getEncryptionCipher)();
 
       await _openV2Boxes();
       await _migrateUnencryptedBoxes(dir.path);
@@ -151,8 +247,23 @@ class HiveService {
         rethrow;
       }
     }
+    // v2 L-088: HiveService'in şifreli açtığı kutular EncryptedBoxOpener
+    // defterine işlenir. Bir feature repo aynı kutuyu boot yarışında
+    // açıcıdan isterse düz-metin denemesi yapılmaz — Hive yanlış cipher'da
+    // FIRLATMAYIP "Recovering corrupted box" ile içeriği SİLDİĞİ için bu
+    // kayıt veri koruması demektir.
+    if (_cipher != null) {
+      await EncryptedBoxOpener.registerExternallyEncrypted(_sensitiveBoxNames);
+    }
     await _migrateUnscopedToGuest();
     _initialized = true;
+    // LO-T3-D07: a restore interrupted by a crash/kill is rolled back to its
+    // exact pre-restore content before anything reads these boxes.
+    try {
+      await recoverInterruptedRestore();
+    } catch (e) {
+      debugPrint('HiveService: interrupted restore recovery deferred: $e');
+    }
   }
 
   static Future<void> _releaseLocks() async {
@@ -177,15 +288,135 @@ class HiveService {
     }
   }
 
-  static Future<void> initForTesting(String path) async {
+  /// Test entry point mirroring [init].
+  ///
+  /// Pass [cipher] to exercise the encrypted path exactly as production does.
+  /// Registration is guarded on the cipher for the same reason production
+  /// guards it: without a cipher the boxes are written in the CLEAR, and
+  /// registering them would have the ledger claim 23 boxes are encrypted
+  /// while their bytes say otherwise — a later `EncryptedBoxOpener.open()`
+  /// then fails with a checksum error. R2 finding F10, 2026-08-19: the first
+  /// version of this method registered unconditionally and diverged from
+  /// production in the opposite direction to the bug it fixed.
+  static Future<void> initForTesting(
+    String path, {
+    HiveAesCipher? cipher,
+  }) async {
     if (_initialized) {
       await Hive.close();
       _initialized = false;
     }
     Hive.init(path);
+    _hiveDirPath = path;
+    _cipher = cipher;
+    // Same order as init(): the V2 string boxes open first. Omitting them
+    // here was another way this harness diverged from production — anything
+    // touching lifeos_events/lifeos_snapshots simply failed in tests.
+    await _openV2Boxes();
     await _openAllBoxes();
+    // Mirrors init()'s registration step. Without it this harness diverged
+    // from production in a way that made wipe coverage unmeasurable: tests
+    // that opened a box through EncryptedBoxOpener saw it registered (because
+    // it was not already open), while production — where _openAllBoxes() runs
+    // first — hits open()'s `isBoxOpen` short-circuit and registers nothing.
+    if (_cipher != null) {
+      await EncryptedBoxOpener.registerExternallyEncrypted(_sensitiveBoxNames);
+    }
     await _migrateUnscopedToGuest();
     _initialized = true;
+  }
+
+  /// Directory passed to `Hive.init`. Recorded so a full wipe can enumerate
+  /// box files from DISK rather than trusting any in-memory list — see
+  /// [clearAllUserData].
+  static String? _hiveDirPath;
+
+  /// Every box that exists on disk, derived from the `.hive` files Hive
+  /// writes. This is the wipe's authority instead of a hand-kept list or the
+  /// EncryptedBoxOpener registry: both have already drifted once (L-145), and
+  /// the registry structurally cannot see boxes HiveService opened itself.
+  static List<String> _boxNamesOnDisk() {
+    final path = _hiveDirPath;
+    // Failing open here would silently under-delete: the wipe would report
+    // success having skipped every box the registry cannot see. Both current
+    // Hive.init call sites set this, so a null means a third one was added
+    // without it — say so rather than quietly returning nothing.
+    if (path == null) {
+      debugPrint(
+        'HiveService: _hiveDirPath is null; the wipe cannot enumerate '
+        'boxes from disk and will only cover the registry.',
+      );
+      return const [];
+    }
+    final dir = Directory(path);
+    if (!dir.existsSync()) return const [];
+    final names = <String>[];
+    for (final entity in dir.listSync(followLinks: false)) {
+      if (entity is! File) continue;
+      final base = entity.uri.pathSegments.last;
+      if (!base.endsWith('.hive')) continue;
+      names.add(base.substring(0, base.length - '.hive'.length));
+    }
+    return names;
+  }
+
+  /// Full corruption recovery, not account erasure: every local scope goes.
+  /// Works before init/with an unreadable registry; direct disk inventory is
+  /// authoritative. Only Hive files and their corresponding locks are selected.
+  static Future<void> wipeAllDeviceBoxes({Directory? supportDir}) async {
+    final root =
+        supportDir ??
+        (_hiveDirPath == null
+            ? await getApplicationSupportDirectory()
+            : Directory(_hiveDirPath!));
+    final type = await FileSystemEntity.type(root.path, followLinks: false);
+    if (type != FileSystemEntityType.directory &&
+        type != FileSystemEntityType.notFound) {
+      throw const HiveWipeIncomplete(1);
+    }
+    final progress = _HiveWipeProgress();
+    // A box unregisters and closes its handles before deleting its lock file,
+    // so a failed close (e.g. an undeletable lock) leaves only files behind:
+    // the inventory below retries them and the wipe reports incomplete.
+    await progress.attempt(Hive.close);
+    _initialized = false;
+    _appHealthLogsBox = null;
+    _cipher = null;
+    if (type == FileSystemEntityType.notFound) {
+      if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
+      return;
+    }
+    final files = await root.list(followLinks: false).toList();
+    final boxNames = <String>{};
+    for (final file in files) {
+      final name = p.basename(file.path);
+      if (name.endsWith('.hive')) {
+        boxNames.add(name.substring(0, name.length - 5));
+      }
+      if (name.endsWith('.hivec')) {
+        boxNames.add(name.substring(0, name.length - 6));
+      }
+    }
+    for (final name in boxNames) {
+      for (final extension in ['.hive', '.hivec', '.lock']) {
+        final path = p.join(root.path, '$name$extension');
+        await progress.attempt(() async {
+          final kind = await FileSystemEntity.type(path, followLinks: false);
+          if (kind == FileSystemEntityType.link) {
+            await Link(path).delete();
+          } else if (kind == FileSystemEntityType.file) {
+            await File(path).delete();
+          } else if (kind != FileSystemEntityType.notFound) {
+            throw const HiveWipeIncomplete(1);
+          }
+          if (await FileSystemEntity.type(path, followLinks: false) !=
+              FileSystemEntityType.notFound) {
+            throw const HiveWipeIncomplete(1);
+          }
+        });
+      }
+    }
+    if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
   }
 
   /// Opens a [Box<Map>] with optional encryption if the box is in the
@@ -199,6 +430,27 @@ class HiveService {
       name,
       compactionStrategy: compactionStrategy,
       encryptionCipher: cipher,
+      // L-091/F2: with recovery on, a wrong key makes Hive truncate the
+      // encrypted box to zero bytes without throwing. Fail loudly instead;
+      // BootScreen turns the HiveError into the recovery screen.
+      crashRecovery: cipher == null,
+    );
+  }
+
+  /// Opens an untyped [Box] with optional encryption if the box is in the
+  /// sensitive set and a cipher is available. Used for sensitive boxes that
+  /// store non-Map values (e.g. `List<dynamic>`).
+  static Future<Box<dynamic>> _openDynamicBox(
+    String name, {
+    required bool Function(int, int) compactionStrategy,
+  }) {
+    final cipher = _sensitiveBoxNames.contains(name) ? _cipher : null;
+    return Hive.openBox<dynamic>(
+      name,
+      compactionStrategy: compactionStrategy,
+      encryptionCipher: cipher,
+      // Same wrong-key truncation guard as [_openMapBox].
+      crashRecovery: cipher == null,
     );
   }
 
@@ -212,7 +464,6 @@ class HiveService {
       _openMapBox(_categoriesBoxName, compactionStrategy: strategy),
       _openMapBox(_entriesBoxName, compactionStrategy: strategy),
       _openMapBox(_plansBoxName, compactionStrategy: strategy),
-      _openMapBox(_dailyNotesBoxName, compactionStrategy: strategy),
       _openMapBox(_tombstonesBoxName, compactionStrategy: strategy),
       _openMapBox(_metaBoxName, compactionStrategy: strategy),
       _openMapBox(_lifestyleBoxName, compactionStrategy: strategy),
@@ -225,22 +476,46 @@ class HiveService {
       _openMapBox(_healthV2CacheBoxName, compactionStrategy: strategy),
       Hive.openBox<DailySummary>(
         _dailySummariesBoxName,
-        encryptionCipher:
-            _sensitiveBoxNames.contains(_dailySummariesBoxName) ? _cipher : null,
+        encryptionCipher: _sensitiveBoxNames.contains(_dailySummariesBoxName)
+            ? _cipher
+            : null,
+        // v2 F2 (adversarial tur 2026-07-29): crashRecovery KAPALI.
+        // Açık hâlde Hive, checksum uymayan (ör. yanlış/eksik cipher) kutuyu
+        // FIRLATMADAN truncate(0) ediyor — sessiz veri imhası. Kapalıyken
+        // HiveError fırlar; BootScreen bunu kurtarma ekranına çevirir.
+        crashRecovery: false,
       ),
       _openMapBox(_healthDailyEntriesBoxName, compactionStrategy: strategy),
       _openMapBox(_educationTasksBoxName, compactionStrategy: strategy),
       _openMapBox(_educationDailyProgressBoxName, compactionStrategy: strategy),
-      _openMapBox(_educationDailyCompletionBoxName, compactionStrategy: strategy),
+      _openMapBox(
+        _educationDailyCompletionBoxName,
+        compactionStrategy: strategy,
+      ),
       _openMapBox(_financeDailyEntriesBoxName, compactionStrategy: strategy),
       _openMapBox(_financePortfolioAssetsBoxName, compactionStrategy: strategy),
-      _openMapBox(_financePortfolioSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(
+        _financePortfolioSnapshotsBoxName,
+        compactionStrategy: strategy,
+      ),
       _openMapBox(_lifeCenterEntriesBoxName, compactionStrategy: strategy),
-      _openMapBox(_lifeCenterAlignmentSnapshotsBoxName, compactionStrategy: strategy),
+      _openMapBox(
+        _lifeCenterAlignmentSnapshotsBoxName,
+        compactionStrategy: strategy,
+      ),
       _openMapBox(_streakDayStatusesBoxName, compactionStrategy: strategy),
       _openMapBox(_streakUserStatusBoxName, compactionStrategy: strategy),
       _openMapBox(_aiMemoryFactsBoxName, compactionStrategy: strategy),
       _openMapBox(_financeRulesBoxName, compactionStrategy: strategy),
+      // health_baselines_rolling stores List<dynamic> values → untyped box.
+      _openDynamicBox(
+        _healthBaselinesRollingBoxName,
+        compactionStrategy: strategy,
+      ),
+      // v2 P0: ana 'lifeos' kutusu — `readBox`/`writeBox`'ın hedefi.
+      // Değerler List/Map karışık olduğu için untyped.
+      _openDynamicBox(_mainBoxName, compactionStrategy: strategy),
+      _openMapBox(_vehiclesDataBoxName, compactionStrategy: strategy),
       _openSecureSettingsBox(),
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
@@ -267,6 +542,8 @@ class HiveService {
     return Hive.openBox<dynamic>(
       _secureSettingsBoxName,
       encryptionCipher: _cipher,
+      // v2 F2: sessiz truncate yerine gürültülü hata (yukarıdaki not).
+      crashRecovery: false,
     );
   }
 
@@ -345,7 +622,9 @@ class HiveService {
       return;
     }
 
-    debugPrint('HiveService: starting encryption migration for sensitive boxes');
+    debugPrint(
+      'HiveService: starting encryption migration for sensitive boxes',
+    );
 
     for (final boxName in _sensitiveBoxNames) {
       try {
@@ -356,16 +635,39 @@ class HiveService {
         // Attempt to open the box WITHOUT encryption (legacy format).
         // If the box was never created, this creates a new empty one that
         // we can safely delete.
+        // crashRecovery: false is load-bearing, not tidiness. Opening an
+        // ALREADY-ENCRYPTED box without a cipher does not throw by default —
+        // Hive decides the file is corrupt, prints "Recovering corrupted box"
+        // and TRUNCATES it to zero bytes, silently. The catch below was
+        // written expecting an exception that never arrived. With recovery
+        // off Hive throws instead, the catch fires, and the box is skipped
+        // with its data intact. (R2 finding F2, 2026-08-19: measured as
+        // 75 bytes -> 0, no exception.)
         Box<dynamic> unencrypted;
         try {
           if (boxName == _dailySummariesBoxName) {
-            unencrypted = await Hive.openBox<DailySummary>(boxName);
+            unencrypted = await Hive.openBox<DailySummary>(
+              boxName,
+              crashRecovery: false,
+            );
+          } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
+            // Non-Map value boxes (e.g. List<dynamic>) — open untyped so the
+            // legacy read does not trip Hive's value-type guard.
+            unencrypted = await Hive.openBox<dynamic>(
+              boxName,
+              crashRecovery: false,
+            );
           } else {
-            unencrypted = await Hive.openBox<Map>(boxName);
+            unencrypted = await Hive.openBox<Map>(
+              boxName,
+              crashRecovery: false,
+            );
           }
         } catch (e) {
           // Box may already be encrypted from a partial migration — skip.
-          debugPrint('HiveService: skipping migration for $boxName (already encrypted or corrupt): $e');
+          debugPrint(
+            'HiveService: skipping migration for $boxName (already encrypted or corrupt): $e',
+          );
           continue;
         }
 
@@ -391,6 +693,11 @@ class HiveService {
             boxName,
             encryptionCipher: _cipher,
           );
+        } else if (_sensitiveDynamicBoxNames.contains(boxName)) {
+          encrypted = await Hive.openBox<dynamic>(
+            boxName,
+            encryptionCipher: _cipher,
+          );
         } else {
           encrypted = await Hive.openBox<Map>(
             boxName,
@@ -402,7 +709,9 @@ class HiveService {
         }
         await encrypted.close();
 
-        debugPrint('HiveService: migrated $boxName (${entries.length} entries)');
+        debugPrint(
+          'HiveService: migrated $boxName (${entries.length} entries)',
+        );
       } catch (e) {
         debugPrint('HiveService: failed to migrate $boxName: $e');
         // Non-fatal — the box will be opened unencrypted as fallback.
@@ -418,7 +727,6 @@ class HiveService {
     await _migrateBoxToGuest(_categoriesBox);
     await _migrateBoxToGuest(_entriesBox);
     await _migrateBoxToGuest(_plansBox);
-    await _migrateBoxToGuest(_dailyNotesBox);
     await _migrateBoxToGuest(_tombstonesBox);
     await _migrateBoxToGuest(_lifestyleBox);
   }
@@ -438,7 +746,17 @@ class HiveService {
   }
 
   static void setOnDataChanged(void Function() callback) {
-    _onDataChanged ??= callback;
+    _onDataChanged = callback;
+  }
+
+  static void removeOnDataChanged(void Function() callback) {
+    if (identical(_onDataChanged, callback)) _onDataChanged = null;
+  }
+
+  /// Test seam. Production removes the exact callback when its app UI detaches.
+  @visibleForTesting
+  static void debugClearOnDataChangedForTesting() {
+    _onDataChanged = null;
   }
 
   static void _notifyDataChanged() {
@@ -451,7 +769,6 @@ class HiveService {
   static Box<Map> get _categoriesBox => Hive.box<Map>(_categoriesBoxName);
   static Box<Map> get _entriesBox => Hive.box<Map>(_entriesBoxName);
   static Box<Map> get _plansBox => Hive.box<Map>(_plansBoxName);
-  static Box<Map> get _dailyNotesBox => Hive.box<Map>(_dailyNotesBoxName);
   static Box<Map> get _tombstonesBox => Hive.box<Map>(_tombstonesBoxName);
   static Box<Map> get _metaBox => Hive.box<Map>(_metaBoxName);
   static Box<Map> get _lifestyleBox => Hive.box<Map>(_lifestyleBoxName);
@@ -534,7 +851,8 @@ class HiveService {
   }
 
   static Future<void> addDailyLog(Map<String, dynamic> entry) async {
-    final id = entry['id'] as String? ??
+    final id =
+        entry['id'] as String? ??
         DateTime.now().millisecondsSinceEpoch.toString();
     // Ensure timestamp is string for storage
     if (entry['timestamp'] is DateTime) {
@@ -597,9 +915,10 @@ class HiveService {
 
   static List<String> trackerIds() {
     final scope = _scope();
-    return _scopedKeys(_categoriesBox, scope)
-        .map((e) => _stripScope(e.toString()))
-        .toList();
+    return _scopedKeys(
+      _categoriesBox,
+      scope,
+    ).map((e) => _stripScope(e.toString())).toList();
   }
 
   static Map<String, dynamic>? readTracker(String id) {
@@ -612,7 +931,24 @@ class HiveService {
   }
 
   static Future<void> writeTracker(String id, Map<String, dynamic> data) async {
+    _checkNotErased(id);
     await _categoriesBox.put(_scopedKey(_scope(), id), data);
+    _notifyDataChanged();
+  }
+
+  /// One local transaction for a preflighted group; bind every key to one scope.
+  static Future<void> writeTrackers(
+    Map<String, Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    for (final id in records.keys) {
+      _checkNotErased(id);
+    }
+    final scope = _scope();
+    await _categoriesBox.putAll({
+      for (final entry in records.entries)
+        _scopedKey(scope, entry.key): entry.value,
+    });
     _notifyDataChanged();
   }
 
@@ -630,9 +966,10 @@ class HiveService {
 
   static List<String> entryIds() {
     final scope = _scope();
-    return _scopedKeys(_entriesBox, scope)
-        .map((e) => _stripScope(e.toString()))
-        .toList();
+    return _scopedKeys(
+      _entriesBox,
+      scope,
+    ).map((e) => _stripScope(e.toString())).toList();
   }
 
   static Map<String, dynamic>? readEntry(String id) {
@@ -645,8 +982,33 @@ class HiveService {
   }
 
   static Future<void> writeTrackerEntry(
-      String id, Map<String, dynamic> data) async {
-    await _entriesBox.put(_scopedKey(_scope(), id), data);
+    String id,
+    Map<String, dynamic> data, {
+    bool? pendingSync,
+    bool? locallyCreated,
+    bool? createAttempted,
+  }) async {
+    _checkNotErased(id, trackerId: data['trackerId'] ?? data['categoryId']);
+    // The intent and content share one durable Hive write. A wall-clock sync
+    // timestamp cannot acknowledge a manual edit made during an HTTP await.
+    // This local-only field is not part of TrackerEntryDto's remote payload.
+    final stored = Map<String, dynamic>.from(data)
+      ..remove('localSyncPending')
+      ..remove('localSyncCreated')
+      ..remove('localSyncCreateAttempted');
+    final current = readEntry(id);
+    if (pendingSync ?? current?['localSyncPending'] == true) {
+      stored['localSyncPending'] = true;
+      // Editing a legacy row does not authorize recreating an absent remote
+      // row. Only an actual create/restore records that upload intent.
+      if (locallyCreated ?? current?['localSyncCreated'] == true) {
+        stored['localSyncCreated'] = true;
+        if (createAttempted ?? current?['localSyncCreateAttempted'] == true) {
+          stored['localSyncCreateAttempted'] = true;
+        }
+      }
+    }
+    await _entriesBox.put(_scopedKey(_scope(), id), stored);
     _notifyDataChanged();
   }
 
@@ -675,8 +1037,9 @@ class HiveService {
   static List<Map<String, dynamic>> readCategoryEntries() =>
       readTrackerEntries();
   static Future<void> writeCategoryEntry(
-          String id, Map<String, dynamic> data) =>
-      writeTrackerEntry(id, data);
+    String id,
+    Map<String, dynamic> data,
+  ) => writeTrackerEntry(id, data);
   static Future<void> deleteCategoryEntry(String id) => deleteTrackerEntry(id);
   static Future<void> deleteEntriesByCategoryId(String categoryId) =>
       deleteEntriesByTrackerId(categoryId);
@@ -687,8 +1050,11 @@ class HiveService {
   }) async {
     final scope = _scope();
     final keysToDelete = <dynamic>[];
-    final entryDateMs = DateTime(entryDate.year, entryDate.month, entryDate.day)
-        .millisecondsSinceEpoch;
+    final entryDateMs = DateTime(
+      entryDate.year,
+      entryDate.month,
+      entryDate.day,
+    ).millisecondsSinceEpoch;
     for (final key in _scopedKeys(_entriesBox, scope)) {
       final raw = _entriesBox.get(key);
       if (raw is Map &&
@@ -709,8 +1075,16 @@ class HiveService {
     return _scopedValues(_plansBox, _scope());
   }
 
+  static Map<String, dynamic>? readTrackerPlan(String id) {
+    final value = _plansBox.get(_scopedKey(_scope(), id));
+    return value == null ? null : Map<String, dynamic>.from(value);
+  }
+
   static Future<void> writeTrackerPlan(
-      String id, Map<String, dynamic> data) async {
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    _checkNotErased(id, trackerId: data['trackerId'] ?? data['categoryId']);
     await _plansBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -744,53 +1118,50 @@ class HiveService {
   static Future<void> deletePlansByCategoryId(String categoryId) =>
       deletePlansByTrackerId(categoryId);
 
-  static String? readDailyNote(String dateKey) {
-    final raw = _dailyNotesBox.get(_scopedKey(_scope(), dateKey));
-    if (raw is Map && raw['note'] is String) {
-      return raw['note'] as String;
+  // ── Günlük (journal) okuma yardımcıları ────────────────────────────
+  //
+  // v2 L-089 (2026-07-29): legacy `lifeos_daily_notes` hattı SÖKÜLDÜ.
+  // Kanıt zinciri: kutuya yeni kayıt yazan tek UI v3.3'te (2026-02) kalktı,
+  // ilk mağaza build'i Haziran 2026 → hiçbir gerçek kullanıcıda legacy not
+  // yok; `migrateLegacyNotes()` 0 çağıranlıydı ve idempotent değildi.
+  // Günlüğün tek doğruluk kaynağı ana kutudaki `journal_entries` listesi
+  // (JournalProvider yazar). Eski bir yedeğin 'notes' bölümü restore
+  // sınırında journal girdisine ÇEVRİLİR — veri kaybı yolu yok.
+
+  static const String _journalEntriesKey = 'journal_entries';
+
+  /// Ana kutudaki `journal_entries` listesinin ham kopyası.
+  static List<Map<String, dynamic>> readJournalEntriesRaw() {
+    final raw = readBox(_journalEntriesKey);
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item is Map) Map<String, dynamic>.from(item),
+    ];
+  }
+
+  /// Günlük girişi olan günlerin `YYYY-MM-DD` anahtarları (streak kaynağı).
+  ///
+  /// L-089'dan önce streak'in 'journal' kategorisi legacy kutuyu okuyordu —
+  /// kutu hiç dolmadığı için günlük streak'i YAPISAL olarak hep 0'dı.
+  static List<String> readJournalEntryDateKeys() {
+    final out = <String>{};
+    for (final map in readJournalEntriesRaw()) {
+      final content = (map['content'] as String? ?? '').trim();
+      if (content.isEmpty) continue;
+      final parsed = DateTime.tryParse(map['date'] as String? ?? '');
+      if (parsed == null) continue;
+      out.add(
+        '${parsed.year.toString().padLeft(4, '0')}-'
+        '${parsed.month.toString().padLeft(2, '0')}-'
+        '${parsed.day.toString().padLeft(2, '0')}',
+      );
     }
-    return null;
-  }
-
-  static Future<void> writeDailyNote(String dateKey, String note) async {
-    final deviceId = await getOrCreateDeviceId();
-    await _dailyNotesBox.put(_scopedKey(_scope(), dateKey), {
-      'note': note,
-      'deviceId': deviceId,
-      'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
-    });
-  }
-
-  static Future<void> writeDailyNoteRaw({
-    required String dateKey,
-    required String note,
-    required int updatedAtEpochMs,
-    String? deviceId,
-  }) async {
-    await _dailyNotesBox.put(_scopedKey(_scope(), dateKey), {
-      'note': note,
-      'deviceId': deviceId,
-      'updatedAtEpochMs': updatedAtEpochMs,
-    });
-  }
-
-  static List<Map<String, dynamic>> readDailyNotes() {
-    final scope = _scope();
-    final out = <Map<String, dynamic>>[];
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      final raw = _dailyNotesBox.get(key);
-      if (raw is Map) {
-        out.add({
-          'dateKey': _stripScope(key.toString()),
-          ...Map<String, dynamic>.from(raw),
-        });
-      }
-    }
-    return out;
+    return out.toList();
   }
 
   static List<({String storageKey, Map<String, dynamic> value})>
-      readTrackerRecords() {
+  readTrackerRecords() {
     final scope = _scope();
     final out = <({String storageKey, Map<String, dynamic> value})>[];
     for (final key in _scopedKeys(_categoriesBox, scope)) {
@@ -798,7 +1169,7 @@ class HiveService {
       if (raw is Map) {
         out.add((
           storageKey: key.toString(),
-          value: Map<String, dynamic>.from(raw)
+          value: Map<String, dynamic>.from(raw),
         ));
       }
     }
@@ -806,7 +1177,7 @@ class HiveService {
   }
 
   static List<({String storageKey, Map<String, dynamic> value})>
-      readEntryRecords() {
+  readEntryRecords() {
     final scope = _scope();
     final out = <({String storageKey, Map<String, dynamic> value})>[];
     for (final key in _scopedKeys(_entriesBox, scope)) {
@@ -814,7 +1185,7 @@ class HiveService {
       if (raw is Map) {
         out.add((
           storageKey: key.toString(),
-          value: Map<String, dynamic>.from(raw)
+          value: Map<String, dynamic>.from(raw),
         ));
       }
     }
@@ -822,7 +1193,7 @@ class HiveService {
   }
 
   static List<({String storageKey, Map<String, dynamic> value})>
-      readPlanRecords() {
+  readPlanRecords() {
     final scope = _scope();
     final out = <({String storageKey, Map<String, dynamic> value})>[];
     for (final key in _scopedKeys(_plansBox, scope)) {
@@ -830,27 +1201,6 @@ class HiveService {
       if (raw is Map) {
         out.add((
           storageKey: key.toString(),
-          value: Map<String, dynamic>.from(raw)
-        ));
-      }
-    }
-    return out;
-  }
-
-  static List<({String storageKey, String dateKey, Map<String, dynamic> value})>
-      readDailyNoteRecords() {
-    final scope = _scope();
-    final out =
-        <({String storageKey, String dateKey, Map<String, dynamic> value})>[];
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      final raw = _dailyNotesBox.get(key);
-      if (raw is Map) {
-        final keyStr = key.toString();
-        final dateKey =
-            keyStr.contains('::') ? keyStr.split('::').last : keyStr;
-        out.add((
-          storageKey: keyStr,
-          dateKey: dateKey,
           value: Map<String, dynamic>.from(raw),
         ));
       }
@@ -873,11 +1223,6 @@ class HiveService {
     _notifyDataChanged();
   }
 
-  static Future<void> deleteNoteByStorageKey(String key) async {
-    await _dailyNotesBox.delete(key);
-    _notifyDataChanged();
-  }
-
   // ── Lifestyle Activities ───────────────────────────────────────────
 
   static List<Map<String, dynamic>> readLifestyleActivities() {
@@ -885,7 +1230,9 @@ class HiveService {
   }
 
   static Future<void> writeLifestyleActivity(
-      String id, Map<String, dynamic> data) async {
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     await _lifestyleBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -903,11 +1250,57 @@ class HiveService {
     return _scopedValues(_tombstonesBox, _scope());
   }
 
+  static Map<String, dynamic>? readTombstone(String id) {
+    final value = _tombstonesBox.get(_scopedKey(_scope(), id));
+    return value == null ? null : Map<String, dynamic>.from(value);
+  }
+
+  static bool isPermanentlyErased(String id, {String? trackerId}) =>
+      readTombstone(id)?['permanent'] == true ||
+      (trackerId != null && readTombstone(trackerId)?['permanent'] == true);
+
+  static void _checkNotErased(String id, {Object? trackerId}) {
+    if (isPermanentlyErased(
+      id,
+      trackerId: trackerId is String ? trackerId : null,
+    )) {
+      throw StateError('Record was permanently erased');
+    }
+  }
+
+  /// Durable intent precedes content deletion. One box transaction binds all
+  /// identifiers to one account and carries no title, note or plan content.
+  static Future<void> writePermanentErasures(Map<String, String> ids) async {
+    if (ids.isEmpty) return;
+    if (ids.entries.any(
+      (e) =>
+          e.key.isEmpty ||
+          !const {'tracker', 'entry', 'plan'}.contains(e.value),
+    )) {
+      throw const FormatException('Invalid erasure intent');
+    }
+    final scope = _scope();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _tombstonesBox.putAll({
+      for (final e in ids.entries)
+        if (!isPermanentlyErased(e.key))
+          _scopedKey(scope, e.key): {
+            'id': e.key,
+            'entityType': e.value,
+            'deletedAtEpochMs': now,
+            'deviceId': null,
+            'permanent': true,
+          },
+    });
+    _notifyDataChanged();
+  }
+
   static Future<void> writeTombstone({
     required String id,
     required String entityType,
     required String deviceId,
   }) async {
+    if (isPermanentlyErased(id)) return;
     await _tombstonesBox.put(_scopedKey(_scope(), id), {
       'id': id,
       'entityType': entityType,
@@ -916,12 +1309,18 @@ class HiveService {
     });
   }
 
+  static Future<void> deleteTombstone(String id) async {
+    if (isPermanentlyErased(id)) return;
+    await _tombstonesBox.delete(_scopedKey(_scope(), id));
+    _notifyDataChanged();
+  }
+
   /// Generic Hive box read method.
   /// Reads a value from the main 'lifeos' box by key.
   static dynamic readBox(String key) {
     if (!_initialized) return null;
     try {
-      final box = Hive.box('lifeos');
+      final box = Hive.box<dynamic>(_mainBoxName);
       return box.get(key);
     } catch (_) {
       return null;
@@ -930,19 +1329,136 @@ class HiveService {
 
   /// Generic Hive box write method.
   /// Writes a value to the main 'lifeos' box by key.
+  /// v2 L-046 — SESSİZ YAZMA KAYBI KAPANDI.
+  ///
+  /// Eski sürüm iki yerden birden susuyordu: `if (!_initialized) return;`
+  /// (hiç yazmadan başarı gibi dönüyordu) ve `catch (_) {}`. Günlük
+  /// kalıcılığı bu metodun ÜSTÜNDE duruyor: `JournalProvider.addEntry`
+  /// zaten hatayı yakalayıp `state.error`'a yazacak şekilde yazılmıştı ama
+  /// buradan hiçbir zaman istisna çıkmadığı için o dal HİÇ çalışmıyordu —
+  /// kullanıcı "Günlüğe kaydedildi" görüyor, metin hiçbir yere yazılmıyordu.
+  ///
+  /// Artık başarısızlık YUKARI taşınır; çağıran karar verir.
   static Future<void> writeBox(String key, dynamic data) async {
-    if (!_initialized) return;
-    try {
-      final box = Hive.box('lifeos');
-      await box.put(key, data);
-      _notifyDataChanged();
-    } catch (_) {}
+    if (!_initialized) {
+      throw StateError(
+        'HiveService.writeBox("$key") called before init — nothing written.',
+      );
+    }
+    final box = Hive.box<dynamic>(_mainBoxName);
+    await box.put(key, data);
+    _notifyDataChanged();
   }
 
   static Map<String, dynamic>? readAppMeta() {
     if (!_initialized) return null;
     final value = _metaBox.get('meta');
     return value == null ? null : Map<String, dynamic>.from(value);
+  }
+
+  /// Sub-key of the per-scope `app_meta` slice holding the paid entitlement.
+  ///
+  /// LIFEOS-P0-05: the entitlement used to live at the TOP level of `app_meta`,
+  /// next to `deviceId` and `schemaVersion`. That half of the map is
+  /// device-wide on purpose — most of what it holds identifies the INSTALL —
+  /// and the entitlement inherited that visibility, so the second account to
+  /// sign in on a shared or resold phone read the first account's paid tier.
+  ///
+  /// The other half, `meta['scopes'][scope]`, already existed and is already
+  /// handled correctly everywhere that matters: [_wipeAppMetaForCurrentScope]
+  /// removes only the current scope's slice and leaves other accounts' alone.
+  /// Putting the entitlement there rather than in a new parallel map means an
+  /// account deletion cannot take every other account's entitlement with it.
+  ///
+  /// Nested under one sub-key rather than spread across the slice so it cannot
+  /// collide with the other scoped-meta writers, and so a field added later
+  /// lands inside the account boundary by construction.
+  static const String _entitlementKey = 'entitlement';
+
+  /// The current account's entitlement record, or null if it has none.
+  ///
+  /// There is deliberately NO fallback to the legacy top-level keys: a
+  /// fallback read is exactly the leak this replaces, since every scope would
+  /// fall back to the same map. Legacy state is MOVED once, by
+  /// `PremiumService.adoptLegacyEntitlementForCurrentScope`.
+  static Map<String, dynamic>? readEntitlement() {
+    if (!_initialized) return null;
+    final raw = readScopedMeta()[_entitlementKey];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+
+  static Future<void> writeEntitlement(Map<String, dynamic> record) async {
+    await updateScopedMeta({_entitlementKey: record});
+    // writeAppMeta does NOT notify, so without this an entitlement confirmed
+    // by the app-resume reconcile changes nothing on screen: the repair banner
+    // keeps telling a user whose subscription the server has just confirmed
+    // that it could not be confirmed. Notifying here rather than in
+    // writeAppMeta keeps the churn to the one key that drives UI — deviceId
+    // and migration bookkeeping share that map and rebuild nothing.
+    _notifyDataChanged();
+  }
+
+  /// Reads another scope's entitlement. Used only by the guest-provisional
+  /// claim in `PremiumService.adoptLegacyEntitlementForCurrentScope`, which is
+  /// the one place a scope legitimately reaches across the boundary — it is
+  /// moving a record it is about to own.
+  static Map<String, dynamic>? readEntitlementForScope(String scope) {
+    if (!_initialized) return null;
+    final scopes = (readAppMeta()?['scopes'] as Map?) ?? {};
+    final slice = scopes[scope];
+    if (slice is! Map) return null;
+    final raw = slice[_entitlementKey];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+
+  static Future<void> clearEntitlementForScope(String scope) async {
+    final meta = readAppMeta() ?? {};
+    final rawScopes = meta['scopes'];
+    if (rawScopes is! Map) return;
+    final scopes = Map<String, dynamic>.from(rawScopes);
+    final slice = scopes[scope];
+    if (slice is! Map) return;
+    final updated = Map<String, dynamic>.from(slice)..remove(_entitlementKey);
+    scopes[scope] = updated;
+    await writeAppMeta({...meta, 'scopes': scopes});
+    _notifyDataChanged();
+  }
+
+  /// Kullanıcı profili (Ben → Kimliğin). `app_meta` içinde tek harita.
+  ///
+  /// NEDEN BURADA (DEFTER L-023, 2026-07-25): profil ekranı mock değerlerle
+  /// açılıyor ve "Kaydet" HİÇBİR ŞEY yazmıyordu — 600 ms sahte gecikme +
+  /// "Profil güncellendi" mesajı (`// Simulate save`). Kullanıcı gerçek
+  /// boy/kilo/kan grubu/kronik hastalık girip onay alıyor, veri kayboluyordu.
+  ///
+  /// Drift'teki `userProfiles` tablosu KULLANILMADI: onu besleyen tek yol
+  /// ulaşılamaz eski modül-onboarding'i ve okuyucusu yok (L-022) — canlı
+  /// ayarlar zaten app_meta'da yaşıyor (reduceMotion, hydrationGoalMl…).
+  static Map<String, dynamic>? readUserProfile() {
+    final raw = readAppMeta()?['userProfile'];
+    return raw == null ? null : Map<String, dynamic>.from(raw as Map);
+  }
+
+  static Future<void> writeUserProfile(Map<String, dynamic> profile) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({...meta, 'userProfile': profile});
+  }
+
+  /// Günlük su hedefi (ml). Varsayılan **2500** — onboarding ekran 5'teki
+  /// "hedef 2.5 L" ifadesiyle aynı sayı (DEFTER L-019: uygulama 3000 ml
+  /// gösterirken onboarding 2.5 L diyordu; ayrıca değer hiçbir ekrandan
+  /// değiştirilemiyordu).
+  static int readHydrationGoalMl() {
+    final meta = readAppMeta();
+    final raw = meta?['hydrationGoalMl'];
+    if (raw is int && raw > 0) return raw;
+    if (raw is num && raw > 0) return raw.toInt();
+    return 2500;
+  }
+
+  static Future<void> writeHydrationGoalMl(int value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({...meta, 'hydrationGoalMl': value});
   }
 
   static bool readReduceMotion() {
@@ -952,10 +1468,7 @@ class HiveService {
 
   static Future<void> writeReduceMotion(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'reduceMotion': value,
-    });
+    await writeAppMeta({...meta, 'reduceMotion': value});
   }
 
   static bool readOnboardingCompleted() {
@@ -965,10 +1478,7 @@ class HiveService {
 
   static Future<void> writeOnboardingCompleted(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'onboardingCompleted': value,
-    });
+    await writeAppMeta({...meta, 'onboardingCompleted': value});
   }
 
   /// Read the onboarding exit mode from the fast Hive cache.
@@ -990,19 +1500,13 @@ class HiveService {
   /// Persist the medical-disclaimer acceptance flag. Idempotent.
   static Future<void> writeMedicalDisclaimerAccepted(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'medicalDisclaimerAccepted': value,
-    });
+    await writeAppMeta({...meta, 'medicalDisclaimerAccepted': value});
   }
 
   /// Write the onboarding exit mode to the Hive cache.
   static Future<void> writeOnboardingExitMode(String mode) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'onboardingExitMode': mode,
-    });
+    await writeAppMeta({...meta, 'onboardingExitMode': mode});
   }
 
   static LogVerbosity readDiagnosticsVerbosity() {
@@ -1020,14 +1524,71 @@ class HiveService {
 
   static Future<void> writeDiagnosticsVerbosity(LogVerbosity value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'diagnosticsVerbosity': value.name,
-    });
+    await writeAppMeta({...meta, 'diagnosticsVerbosity': value.name});
+  }
+
+  /// Crash-reporting (Sentry) opt-in flag. Default FALSE (reporting OFF):
+  /// LIFEOS-P0-01 — no telemetry may leave the device before the user has
+  /// explicitly consented. Both the "never written yet" case and any read
+  /// failure (e.g. the meta box not yet open during very early boot) resolve
+  /// to OFF, so an uncertain state never accidentally starts transmitting.
+  static bool readCrashReportingEnabled() {
+    try {
+      final v = readAppMeta()?['crashReportingEnabled'];
+      return v is bool ? v : false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> writeCrashReportingEnabled(bool value) async {
+    final meta = readAppMeta() ?? {};
+    await writeAppMeta({...meta, 'crashReportingEnabled': value});
   }
 
   static Future<void> writeAppMeta(Map<String, dynamic> data) async {
     await _metaBox.put('meta', data);
+  }
+
+  static bool readProviderCredentialDenied(String provider) {
+    try {
+      final denied = readAppMeta()?['providerCredentialDenied'];
+      return denied is Map && denied[provider] == true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> writeProviderCredentialDenied(
+    String provider,
+    bool denied,
+  ) async {
+    final meta = readAppMeta() ?? <String, dynamic>{};
+    final current = Map<String, dynamic>.from(
+      (meta['providerCredentialDenied'] as Map?) ?? const {},
+    );
+    current[provider] = denied;
+    await writeAppMeta({...meta, 'providerCredentialDenied': current});
+  }
+
+  static String? readProviderAccountBinding() {
+    try {
+      final value = readAppMeta()?['providerCredentialAccountBinding'];
+      return value is String && value.isNotEmpty ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> writeProviderAccountBinding(String? binding) async {
+    final meta = readAppMeta() ?? <String, dynamic>{};
+    final next = Map<String, dynamic>.from(meta);
+    if (binding == null) {
+      next.remove('providerCredentialAccountBinding');
+    } else {
+      next['providerCredentialAccountBinding'] = binding;
+    }
+    await writeAppMeta(next);
   }
 
   static int readSchemaVersion() {
@@ -1040,10 +1601,7 @@ class HiveService {
 
   static Future<void> writeSchemaVersion(int v) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'schemaVersion': v,
-    });
+    await writeAppMeta({...meta, 'schemaVersion': v});
   }
 
   static bool readDebugPremiumOverride() {
@@ -1053,10 +1611,7 @@ class HiveService {
 
   static Future<void> writeDebugPremiumOverride(bool value) async {
     final meta = readAppMeta() ?? {};
-    await writeAppMeta({
-      ...meta,
-      'debugPremiumOverride': value,
-    });
+    await writeAppMeta({...meta, 'debugPremiumOverride': value});
   }
 
   // ── AI Context (Smart Memory) ─────────────────────────────────────
@@ -1066,7 +1621,9 @@ class HiveService {
   }
 
   static Future<void> writeAiContextSummary(
-      String id, Map<String, dynamic> data) async {
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     await _aiContextBox.put(_scopedKey(_scope(), id), data);
     _notifyDataChanged();
   }
@@ -1094,10 +1651,7 @@ class HiveService {
     final meta = readAppMeta() ?? {};
     final scopes = Map<String, dynamic>.from((meta['scopes'] as Map?) ?? {});
     scopes[_scope()] = data;
-    await writeAppMeta({
-      ...meta,
-      'scopes': scopes,
-    });
+    await writeAppMeta({...meta, 'scopes': scopes});
   }
 
   static Future<void> updateScopedMeta(Map<String, dynamic> data) async {
@@ -1205,14 +1759,30 @@ class HiveService {
     return jsonEncode(logs);
   }
 
-  static Future<Map<String, dynamic>> exportBackupMap() async {
+  static Future<Map<String, dynamic>> exportBackupMap({
+    BackupOperation? operation,
+  }) => BackupLifecycle.run((lease) async {
     final deviceId = await getOrCreateDeviceId();
+    lease.checkCurrent();
     final schemaVersion = readSchemaVersion();
     final exportedAt = DateTime.now().toIso8601String();
     final categories = readTrackers();
-    final entries = readTrackerEntries();
+    final entries = readTrackerEntries().map((entry) {
+      return Map<String, dynamic>.from(entry)
+        ..remove('localSyncPending')
+        ..remove('localSyncCreated')
+        ..remove('localSyncCreateAttempted');
+    }).toList();
     final plans = readTrackerPlans();
-    final notes = readDailyNotes();
+    // v2 L-089: yedek artık GERÇEK günlüğü taşıyor (`journal_entries`).
+    // Eski 'notes' bölümü legacy kutuyla birlikte söküldü; eski yedeklerin
+    // 'notes' bölümü restore sınırında journal girdisine çevrilir.
+    final journal = readJournalEntriesRaw();
+    // Tombstones are deletion RECORDS, not deleted data. A backup without
+    // them is a resurrection machine: restore onto a new device, sync, and
+    // every entry the user deleted comes back, because the only evidence the
+    // deletion happened lived in a box the backup skipped.
+    final tombstones = readTombstones();
     final meta = <String, dynamic>{
       'schemaVersion': schemaVersion,
       'exportedAt': exportedAt,
@@ -1222,7 +1792,8 @@ class HiveService {
         'categories': categories.length,
         'entries': entries.length,
         'plans': plans.length,
-        'notes': notes.length,
+        'journal': journal.length,
+        'tombstones': tombstones.length,
       },
     };
     return {
@@ -1231,32 +1802,61 @@ class HiveService {
         'categories': categories,
         'entries': entries,
         'plans': plans,
-        'notes': notes,
+        'journal': journal,
+        'tombstones': tombstones,
       },
     };
-  }
+  }, operation: operation);
 
-  static Future<String> exportBackupJson() async {
-    final map = await exportBackupMap();
-    return jsonEncode(map);
-  }
+  static Future<String> exportBackupJson({BackupOperation? operation}) =>
+      BackupLifecycle.run((lease) async {
+        final map = await exportBackupMap(operation: lease);
+        lease.checkCurrent();
+        return jsonEncode(map);
+      }, operation: operation);
 
-  static Future<String> exportBackupToFile() async {
-    final json = await exportBackupJson();
-    final path = _backupExportPath();
-    if (path == null) {
-      await _logHealth('error', 'backup_export_failed', data: {
-        'reason': 'no_export_path',
-      });
-      throw StateError('Export not supported');
+  static Future<String> exportBackupToFile({
+    BackupOperation? operation,
+  }) => BackupLifecycle.run((lease) async {
+    final json = await exportBackupJson(operation: lease);
+    lease.checkCurrent();
+    final mobile = _usesMobileBackupPath;
+    final path = await _backupExportPath(lease);
+    try {
+      lease.checkCurrent();
+      if (path == null) {
+        await _logHealth(
+          'error',
+          'backup_export_failed',
+          data: {'reason': 'no_export_path'},
+        );
+        throw StateError('Export not supported');
+      }
+      final file = File(path);
+      if (mobile) {
+        final partial = File('$path.partial');
+        await partial.writeAsString(json, flush: true);
+        lease.checkCurrent();
+        await partial.rename(path);
+      } else {
+        await file.writeAsString(json);
+      }
+      lease.checkCurrent();
+      await _logHealth('info', 'backup_exported', data: {'path': path});
+      lease.checkCurrent();
+      return path;
+    } catch (_) {
+      // Only this operation's unique app-owned child. Never delete macOS or
+      // test-directory exports, which may be an existing user-selected file.
+      if (mobile && path != null) {
+        final destination = File(path).parent;
+        if (await destination.exists()) {
+          await destination.delete(recursive: true);
+        }
+      }
+      rethrow;
     }
-    final file = File(path);
-    await file.writeAsString(json);
-    await _logHealth('info', 'backup_exported', data: {
-      'path': path,
-    });
-    return path;
-  }
+  }, operation: operation);
 
   static Future<BackupPreview> previewBackupFromJson(String json) async {
     try {
@@ -1265,18 +1865,29 @@ class HiveService {
         throw const FormatException('Backup is not a JSON object');
       }
       final map = Map<String, dynamic>.from(decoded);
-      final meta =
-          map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
-      final data =
-          map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+      final meta = map['meta'] is Map
+          ? Map<String, dynamic>.from(map['meta'])
+          : {};
+      final data = map['data'] is Map
+          ? Map<String, dynamic>.from(map['data'])
+          : {};
       final schemaVersion = _parseInt(meta['schemaVersion']) ?? 0;
       final exportedAt = meta['exportedAt']?.toString() ?? '-';
       final categories = _readList(data['categories']);
       final entries = _readList(data['entries']);
       final plans = _readList(data['plans']);
-      final notes = _readList(data['notes']);
-      final invalidCount =
-          _countInvalidRecords(categories, entries, plans, notes);
+      // v2 L-089: yeni yedekler 'journal' taşır; ESKİ yedeklerin 'notes'
+      // bölümü restore'da journal girdisine çevrildiği için önizlemede de
+      // journal sayısına katılır.
+      final journal = _readList(data['journal']);
+      final legacyNotes = _readList(data['notes']);
+      final invalidCount = _countInvalidRecords(
+        categories,
+        entries,
+        plans,
+        journal,
+        legacyNotes,
+      );
       return BackupPreview(
         schemaVersion: schemaVersion,
         exportedAt: exportedAt,
@@ -1286,26 +1897,187 @@ class HiveService {
         categoriesCount: categories.length,
         entriesCount: entries.length,
         plansCount: plans.length,
-        notesCount: notes.length,
+        journalCount: journal.length + legacyNotes.length,
         invalidCount: invalidCount,
       );
     } catch (error) {
-      await _logHealth('error', 'backup_preview_failed', data: {
-        'error': error.toString(),
-      });
+      await _logHealth(
+        'error',
+        'backup_preview_failed',
+        data: {'error': error.toString()},
+      );
       rethrow;
     }
+  }
+
+  /// Backup section name -> the scoped box that section owns. Both
+  /// [exportBackupMap] and restore's pre-restore clear derive from this one
+  /// declaration, so restore can never clear more than it is able to put
+  /// back. Adding a section to the backup means adding it here in the same
+  /// change.
+  ///
+  /// The journal is deliberately absent: it lives under a single key in the
+  /// main box and restore replaces it wholesale via writeBox().
+  static const Map<String, String> _backupSectionBoxes = {
+    'categories': _categoriesBoxName,
+    'entries': _entriesBoxName,
+    'plans': _plansBoxName,
+    'tombstones': _tombstonesBoxName,
+  };
+
+  /// Clears the current scope's rows in the boxes owned by the sections this
+  /// particular backup actually carries.
+  ///
+  /// Conditional on purpose. A backup written before a section existed cannot
+  /// restore it, so clearing that box would delete data the file has no way
+  /// to put back — the same mistake, one version later, that made restore
+  /// call clearAllUserData().
+  static Future<void> _clearBackupOwnedData(
+    Set<String> restorableSections,
+    BackupOperation operation,
+  ) async {
+    operation.checkCurrent();
+    final scope = _scope();
+    for (final entry in _backupSectionBoxes.entries) {
+      if (!restorableSections.contains(entry.key)) continue;
+      final box = Hive.box<Map>(entry.value);
+      for (final key in _scopedKeys(box, scope)) {
+        operation.checkCurrent();
+        // Restore replaces content, not a prior explicit permanent-erasure
+        // decision. Ordinary LWW tombstones keep their existing contract.
+        if (entry.key == 'tombstones' && box.get(key)?['permanent'] == true) {
+          continue;
+        }
+        await box.delete(key);
+      }
+    }
+  }
+
+  /// Restores a tombstone verbatim. Deliberately NOT [writeTombstone], which
+  /// stamps deletedAtEpochMs with now() — that would reset every restored
+  /// tombstone's ordering against concurrent edits from other devices.
+  static Future<bool> writeTombstoneRaw(Map<String, dynamic> data) async {
+    // A backup file is untrusted input. Only the fields a tombstone is
+    // defined by are carried across, so a crafted file cannot smuggle extra
+    // keys or wrong-typed values into the box and out again through sync.
+    // The id is re-scoped by _scopedKey, so an id containing "::" cannot
+    // reach another scope. R2 finding F12, 2026-08-19.
+    final id = data['id'];
+    final entityType = data['entityType'];
+    final deletedAt = data['deletedAtEpochMs'];
+    final deviceId = data['deviceId'];
+    if (id is! String || id.isEmpty) return false;
+    if (entityType is! String || entityType.isEmpty) return false;
+    if (deletedAt is! int) return false;
+    if (isPermanentlyErased(id)) return false;
+    await _tombstonesBox.put(_scopedKey(_scope(), id), {
+      'id': id,
+      'entityType': entityType,
+      'deletedAtEpochMs': deletedAt,
+      'deviceId': deviceId is String ? deviceId : null,
+    });
+    _notifyDataChanged();
+    return true;
+  }
+
+  /// LO-T3-D07: encrypted box holding at most one restore intent per scope:
+  /// the raw pre-restore content of every restore-owned key (scoped tracker
+  /// boxes + the journal) written in ONE put and flushed before the first
+  /// destructive step. Present only while a restore is in flight.
+  static const String restoreIntentBoxName = 'restore_intent_v1';
+
+  /// Test-only seam: runs between restore steps; may throw to inject an IO
+  /// fault (e.g. disk full) or [HiveRestoreSimulatedCrash].
+  @visibleForTesting
+  static Future<void> Function(String step)? debugRestoreFault;
+
+  static Future<void> _restoreStep(String step) async {
+    final fault = debugRestoreFault;
+    if (fault != null) await fault(step);
+  }
+
+  static Future<Box<Map>> _restoreIntentBox() async =>
+      Hive.isBoxOpen(restoreIntentBoxName)
+      ? Hive.box<Map>(restoreIntentBoxName)
+      : await EncryptedBoxOpener.open<Map>(restoreIntentBoxName);
+
+  /// Raw content of every key a restore of [scope] may delete or overwrite.
+  static Map<String, dynamic> _restoreSnapshot(String scope) => {
+    for (final boxName in _backupSectionBoxes.values)
+      boxName: {
+        for (final key in _scopedKeys(Hive.box<Map>(boxName), scope))
+          key.toString(): Hive.box<Map>(boxName).get(key),
+      },
+    _journalEntriesKey: Hive.box<dynamic>(_mainBoxName).get(_journalEntriesKey),
+  };
+
+  /// Puts [snapshot] back byte-for-byte with explicit keys, so it never
+  /// depends on the current scope. Keys added by the interrupted restore are
+  /// removed; nothing outside the snapshot's scope is touched.
+  static Future<void> _rollbackRestore(
+    String scope,
+    Map<dynamic, dynamic> snapshot,
+  ) async {
+    for (final boxName in _backupSectionBoxes.values) {
+      final box = Hive.box<Map>(boxName);
+      final original = Map<dynamic, dynamic>.from(
+        (snapshot[boxName] as Map?) ?? const {},
+      );
+      for (final key in _scopedKeys(box, scope).toList()) {
+        if (!original.containsKey(key.toString())) await box.delete(key);
+      }
+      for (final entry in original.entries) {
+        await box.put(
+          entry.key,
+          Map<dynamic, dynamic>.from(entry.value as Map),
+        );
+      }
+      await box.flush();
+    }
+    final main = Hive.box<dynamic>(_mainBoxName);
+    final journal = snapshot[_journalEntriesKey];
+    if (journal == null) {
+      await main.delete(_journalEntriesKey);
+    } else {
+      await main.put(_journalEntriesKey, journal);
+    }
+    await main.flush();
+    _notifyDataChanged();
+  }
+
+  /// Rolls back any restore that a crash, kill or fault left unfinished.
+  /// Safe to call at every start; returns how many scopes were recovered.
+  /// An intent stays (and is retried) if its rollback cannot complete.
+  static Future<int> recoverInterruptedRestore() async {
+    final box = await _restoreIntentBox();
+    var recovered = 0;
+    for (final key in box.keys.toList()) {
+      final intent = box.get(key);
+      if (intent == null) continue;
+      await _rollbackRestore(
+        intent['scope'] as String,
+        Map<dynamic, dynamic>.from(intent['snapshot'] as Map),
+      );
+      await box.delete(key);
+      await box.flush();
+      recovered++;
+    }
+    if (recovered != 0) await box.compact();
+    return recovered;
   }
 
   static Future<void> restoreBackupFromJson(
     String json, {
     required RestoreMode mode,
-  }) async {
+    BackupOperation? operation,
+  }) => BackupLifecycle.run((lease) async {
     final decoded = jsonDecode(json);
     if (decoded is! Map) {
-      await _logHealth('error', 'backup_restore_failed', data: {
-        'reason': 'invalid_json',
-      });
+      await _logHealth(
+        'error',
+        'backup_restore_failed',
+        data: {'reason': 'invalid_json'},
+      );
       throw const FormatException('Invalid backup JSON');
     }
     if (mode == RestoreMode.merge) {
@@ -1313,84 +2085,77 @@ class HiveService {
       throw UnsupportedError('Merge restore not supported');
     }
     final map = Map<String, dynamic>.from(decoded);
-    final meta =
-        map['meta'] is Map ? Map<String, dynamic>.from(map['meta']) : {};
-    final data =
-        map['data'] is Map ? Map<String, dynamic>.from(map['data']) : {};
+    final meta = map['meta'] is Map
+        ? Map<String, dynamic>.from(map['meta'])
+        : {};
+    final data = map['data'] is Map
+        ? Map<String, dynamic>.from(map['data'])
+        : {};
     final categories = _readList(data['categories']);
     final entries = _readList(data['entries']);
     final plans = _readList(data['plans']);
-    final notes = _readList(data['notes']);
+    // v2 L-089: yeni yedeklerde 'journal', eski yedeklerde 'notes' bölümü.
+    final journal = _readList(data['journal']);
+    final legacyNotes = _readList(data['notes']);
+    final tombstones = _readList(data['tombstones']);
 
     try {
-      await exportBackupToFile();
+      await exportBackupToFile(operation: lease);
+    } on BackupOperationCancelled {
+      rethrow;
     } catch (_) {
+      lease.checkCurrent();
       await _logHealth('warn', 'backup_restore_safety_export_failed');
+      // Preserve the current data when its recovery copy could not be written.
+      rethrow;
     }
+    lease.checkCurrent();
 
-    await clearAllUserData();
-
+    // Keep the safety-export/error priority above, then complete the existing
+    // pure journal/legacy conversions before destructive replace. A legacy
+    // epoch can be outside DateTime's range even when preview accepts its
+    // dateKey/note. Keep the same valid/skipped rules; conversion errors must
+    // leave current backup-owned content untouched rather than fail mid-apply.
     int skipped = 0;
-    int restoredCategories = 0;
-    int restoredEntries = 0;
-    int restoredPlans = 0;
-    int restoredNotes = 0;
-
-    for (final item in categories) {
-      if (item is Map && item['id'] is String) {
-        await writeTracker(
-            item['id'] as String, Map<String, dynamic>.from(item));
-        restoredCategories++;
+    final restoredJournal = <Map<String, dynamic>>[];
+    // v2 L-089: günlük tek listede yaşar — geçerli kayıtlar toplanıp
+    // `journal_entries` anahtarına TEK yazımla konur (replace modu).
+    for (final item in journal) {
+      if (item is Map &&
+          item['date'] is String &&
+          DateTime.tryParse(item['date'] as String) != null) {
+        restoredJournal.add(Map<String, dynamic>.from(item));
       } else {
         skipped++;
       }
     }
-
-    for (final item in entries) {
-      if (item is Map && item['id'] is String) {
-        final trackerId = item['trackerId'] ?? item['categoryId'];
-        if (trackerId is String) {
-          await writeTrackerEntry(
-              item['id'] as String, Map<String, dynamic>.from(item));
-          restoredEntries++;
-        } else {
-          skipped++;
-        }
-      } else {
-        skipped++;
-      }
-    }
-
-    for (final item in plans) {
-      if (item is Map && item['id'] is String) {
-        final trackerId = item['trackerId'] ?? item['categoryId'];
-        if (trackerId is String) {
-          await writeTrackerPlan(
-              item['id'] as String, Map<String, dynamic>.from(item));
-          restoredPlans++;
-        } else {
-          skipped++;
-        }
-      } else {
-        skipped++;
-      }
-    }
-
-    for (final item in notes) {
+    // ESKİ yedeklerin 'notes' bölümü journal girdisine ÇEVRİLİR — bu,
+    // `migrateLegacyNotes`'un doğru yeri: legacy verinin sisteme
+    // girebildiği tek sınır artık burası. Deterministik id sayesinde
+    // aynı yedeği iki kez geri yüklemek çift kayıt üretmez.
+    for (final item in legacyNotes) {
       if (item is Map) {
         final mapItem = Map<String, dynamic>.from(item);
         final dateKey = mapItem['dateKey']?.toString();
-        final note = mapItem['note']?.toString();
-        if (dateKey != null && note != null) {
-          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']) ??
-              DateTime.now().millisecondsSinceEpoch;
-          await writeDailyNoteRaw(
-            dateKey: dateKey,
-            note: note,
-            updatedAtEpochMs: updatedAt,
-            deviceId: mapItem['deviceId']?.toString(),
-          );
-          restoredNotes++;
+        final note = mapItem['note']?.toString().trim();
+        final date = dateKey == null ? null : DateTime.tryParse(dateKey);
+        if (date != null && note != null && note.isNotEmpty) {
+          final updatedAt = _parseInt(mapItem['updatedAtEpochMs']);
+          final updatedIso =
+              (updatedAt == null
+                      ? DateTime.now()
+                      : DateTime.fromMillisecondsSinceEpoch(updatedAt))
+                  .toIso8601String();
+          restoredJournal.add({
+            'id': 'legacy-note-$dateKey',
+            'date': date.toIso8601String(),
+            'title': note.split('\n').first,
+            'content': note,
+            'sentiment': 'neutral',
+            'tags': const <String>[],
+            'createdAt': updatedIso,
+            'updatedAt': updatedIso,
+          });
         } else {
           skipped++;
         }
@@ -1398,53 +2163,545 @@ class HiveService {
         skipped++;
       }
     }
+    // NOT clearAllUserData(). That primitive means "erase this account",
+    // which is what its OTHER caller (AccountDeletionService) needs. Restore
+    // means "replace what this backup carries" — and the backup carries only
+    // the sections listed in _backupOwnedScopedBoxNames plus the journal.
+    //
+    // Restore used to call clearAllUserData() and got away with it while that
+    // method touched five boxes. When L-145 (commit 05e0de4) correctly widened
+    // it to every box for account deletion, restore silently became: delete
+    // finance, education, habits, bloodwork, vehicles, brain memory and the
+    // rest, then put back four sections. The pre-restore safety export above
+    // is no safety net — it holds those same four sections.
+    // Keyed on RESTORABLE sections, not merely present ones. Presence is not
+    // validity: `{"entries": {...}}` or `{"journal": "bozuk"}` satisfies
+    // containsKey, so a malformed file used to clear the box and then restore
+    // nothing — the same shape as the restore bug this method exists to fix,
+    // one level down. _readList() yields const [] for a non-list, so a
+    // section that is not a List can restore nothing and must clear nothing.
+    // R2 finding F4, 2026-08-19.
+    // Durable recovery intent BEFORE the first destructive step: raw content
+    // of every restore-owned key, encrypted, one put + flush. If this cannot
+    // be written (e.g. disk full) nothing has been changed yet.
+    final scope = _scope();
+    final intentBox = await _restoreIntentBox();
+    lease.checkCurrent();
+    await recoverInterruptedRestore();
+    lease.checkCurrent();
+    final snapshot = _restoreSnapshot(scope);
+    await _restoreStep('intent');
+    await intentBox.put(scope, {
+      'scope': scope,
+      'startedAt': DateTime.now().toUtc().toIso8601String(),
+      'snapshot': snapshot,
+    });
+    await intentBox.flush();
+    lease.checkCurrent();
 
-    final schemaVersion = _parseInt(meta['schemaVersion']);
-    if (schemaVersion != null) {
-      await writeSchemaVersion(schemaVersion);
+    int restoredCategories = 0;
+    int restoredEntries = 0;
+    int restoredPlans = 0;
+    int restoredTombstones = 0;
+    try {
+      await _clearBackupOwnedData({
+        for (final entry in data.entries)
+          if (entry.value is List) entry.key.toString(),
+      }, lease);
+      await _restoreStep('cleared');
+
+      for (final item in categories) {
+        lease.checkCurrent();
+        if (item is Map && item['id'] is String) {
+          if (isPermanentlyErased(item['id'] as String)) {
+            skipped++;
+            continue;
+          }
+          await writeTracker(
+            item['id'] as String,
+            Map<String, dynamic>.from(item),
+          );
+          restoredCategories++;
+        } else {
+          skipped++;
+        }
+      }
+      await _restoreStep('categories');
+
+      for (final item in entries) {
+        lease.checkCurrent();
+        if (item is Map && item['id'] is String) {
+          final trackerId = item['trackerId'] ?? item['categoryId'];
+          if (trackerId is String) {
+            if (isPermanentlyErased(
+              item['id'] as String,
+              trackerId: trackerId,
+            )) {
+              skipped++;
+              continue;
+            }
+            await writeTrackerEntry(
+              item['id'] as String,
+              Map<String, dynamic>.from(item),
+            );
+            restoredEntries++;
+          } else {
+            skipped++;
+          }
+        } else {
+          skipped++;
+        }
+      }
+      await _restoreStep('entries');
+
+      for (final item in plans) {
+        lease.checkCurrent();
+        if (item is Map && item['id'] is String) {
+          final trackerId = item['trackerId'] ?? item['categoryId'];
+          if (trackerId is String) {
+            if (isPermanentlyErased(
+              item['id'] as String,
+              trackerId: trackerId,
+            )) {
+              skipped++;
+              continue;
+            }
+            await writeTrackerPlan(
+              item['id'] as String,
+              Map<String, dynamic>.from(item),
+            );
+            restoredPlans++;
+          } else {
+            skipped++;
+          }
+        } else {
+          skipped++;
+        }
+      }
+      await _restoreStep('plans');
+
+      for (final item in tombstones) {
+        lease.checkCurrent();
+        // Counted on what was actually written: writeTombstoneRaw rejects a
+        // malformed record, and reporting it as restored made the success log
+        // over-report. R2 round-2 finding R6.
+        if (item is Map &&
+            await writeTombstoneRaw(Map<String, dynamic>.from(item))) {
+          restoredTombstones++;
+        } else {
+          skipped++;
+        }
+      }
+
+      // Same rule for the journal, which is replaced wholesale rather than
+      // cleared per-box: only a section that could actually be read replaces
+      // what is already there.
+      await _restoreStep('tombstones');
+      if (data['journal'] is List || restoredJournal.isNotEmpty) {
+        lease.checkCurrent();
+        await writeBox(_journalEntriesKey, restoredJournal);
+      }
+      await _restoreStep('journal');
+
+      final schemaVersion = _parseInt(meta['schemaVersion']);
+      if (schemaVersion != null) {
+        lease.checkCurrent();
+        await writeSchemaVersion(schemaVersion);
+      }
+    } on HiveRestoreSimulatedCrash {
+      rethrow; // Test-only: the process "died"; the intent stays on disk.
+    } catch (error, stack) {
+      // Clear/apply failed part-way (IO error, disk full, cancellation).
+      // Roll back to the exact pre-restore content unless an erasure is
+      // running (it removes everything anyway; never resurrect). If the
+      // rollback itself fails, the intent stays for recoverInterruptedRestore.
+      if (!BackupLifecycle.isWiping) {
+        try {
+          await _rollbackRestore(scope, snapshot);
+          await intentBox.delete(scope);
+          await intentBox.flush();
+        } catch (_) {}
+      }
+      await _logHealth('error', 'backup_restore_rolled_back');
+      Error.throwWithStackTrace(error, stack);
+    }
+    await intentBox.delete(scope);
+    await intentBox.flush();
+
+    lease.checkCurrent();
+    await selfCheckAndLog();
+    lease.checkCurrent();
+    await _logHealth(
+      'info',
+      'backup_restore_success',
+      data: {
+        'categories': restoredCategories,
+        'entries': restoredEntries,
+        'plans': restoredPlans,
+        'journal': restoredJournal.length,
+        'tombstones': restoredTombstones,
+        'skipped': skipped,
+      },
+    );
+  }, operation: operation);
+
+  /// Boxes whose keys are prefixed by [ScopeService.currentScope()] — a
+  /// single box can hold MULTIPLE scopes' data (e.g. guest-mode entries
+  /// alongside a later-logged-in user's), so wiping "my data" means
+  /// deleting only my scope's keys, never the whole box. Found 2026-08-19
+  /// (LIFEOS-P0-03) by checking every box HiveService owns for
+  /// ScopeService usage — [clearAllUserData] previously only knew about
+  /// the first five; the other four (_aiContextBox/_weeklyInsightsBox/
+  /// _dailyLogEntriesBox/_healthInventoryBox) are ALSO scoped but were
+  /// never cleared, meaning a user's AI-summary cache, weekly insights,
+  /// daily log entries, and health inventory all survived "delete my
+  /// data" untouched.
+  static const Set<String> _scopedBoxNames = {
+    _categoriesBoxName,
+    _entriesBoxName,
+    _plansBoxName,
+    _tombstonesBoxName,
+    _lifestyleBoxName,
+    _aiContextBoxName,
+    _weeklyInsightsBoxName,
+    _dailyLogEntriesBoxName,
+    _healthInventoryBoxName,
+    // Keyed '<scope>::current' (see readUserIdentity), so wholesale deletion
+    // destroyed the guest scope's and every other user's identity along with
+    // this one. R2 finding F7, 2026-08-19.
+    _userIdentityBoxName,
+  };
+
+  /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
+  /// per-scope boxes and its app-meta scope slice, then compacts every box it
+  /// changed so the deleted rows do not linger in the append-only box file.
+  /// Other scopes, the guest area, unscoped legacy rows and every
+  /// device-global box are left untouched — unlike [clearAllUserData], which
+  /// assumes one scope per device and deletes device-global boxes wholesale.
+  /// Returns how many keys were deleted; throws [HiveWipeIncomplete] if any
+  /// of [scope]'s keys survived.
+  static Future<int> clearScopeData(String scope) async {
+    final progress = _HiveWipeProgress();
+    var deleted = 0;
+    for (final boxName in _scopedBoxNames) {
+      await progress.attempt(() async {
+        final box = Hive.box<Map>(boxName);
+        final keys = _scopedKeys(box, scope).toList();
+        for (final key in keys) {
+          await box.delete(key);
+          deleted++;
+        }
+        if (_scopedKeys(box, scope).isNotEmpty) {
+          throw const HiveWipeIncomplete(1);
+        }
+        if (keys.isNotEmpty) await _compactSafely(box, progress);
+      });
+    }
+    await progress.attempt(() async {
+      final meta = readAppMeta() ?? {};
+      final rawScopes = meta['scopes'];
+      if (rawScopes is! Map || !rawScopes.containsKey(scope)) return;
+      final scopes = Map<String, dynamic>.from(rawScopes)..remove(scope);
+      await writeAppMeta({...meta, 'scopes': scopes});
+      deleted++;
+    });
+    await progress.attempt(() async {
+      if (!Hive.isBoxOpen(restoreIntentBoxName)) return;
+      final box = Hive.box<Map>(restoreIntentBoxName);
+      if (!box.containsKey(scope)) return;
+      await box.delete(scope);
+      await box.compact();
+      deleted++;
+    });
+    if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
+    _notifyDataChanged();
+    return deleted;
+  }
+
+  /// Deletes ALL of the current scope's data — every Hive box, not just a
+  /// hand-picked subset. Two complementary passes:
+  ///  1. [_scopedBoxNames]: per-key deletion (only THIS scope's keys —
+  ///     these boxes can hold other scopes' data too).
+  ///  2. Every other box any feature has ever opened via
+  ///     [EncryptedBoxOpener] (registry-driven, so new features are
+  ///     covered automatically — see [EncryptedBoxOpener.registeredBoxNames]
+  ///     doc comment for why this replaces a hand-maintained list) plus
+  ///     [_onboardingBox], the one HiveService-owned box that's neither
+  ///     scoped nor EncryptedBoxOpener-registered. These are wholesale-
+  ///     deleted: single-scope-per-device today, so nothing else's data
+  ///     is ever at risk from clearing them entirely.
+  static Future<void> clearAllUserData() async {
+    final progress = _HiveWipeProgress();
+    final scope = _scope();
+    for (final boxName in _scopedBoxNames) {
+      await progress.attempt(() async {
+        final box = Hive.box<Map>(boxName);
+        // Snapshotted: box.keys is a LIVE view over the keystore, and delete()
+        // inside the loop mutates it. Safe with the current skip-list at the
+        // sizes measured (400 keys), but iterating a collection while mutating
+        // it is not a property worth depending on.
+        for (final key in _scopedKeys(box, scope).toList()) {
+          await box.delete(key);
+        }
+        // Per-key deletion only reaches '<scope>::' keys, so a row written
+        // without a scope prefix would survive every wipe forever. No code path
+        // writes one today and _migrateUnscopedToGuest() covers 5 of these 10
+        // boxes, so the invariant that makes this pass complete is unenforced —
+        // enforce it here instead of trusting it. R2 round-2 finding R3.
+        for (final key in box.keys.toList()) {
+          if (!key.toString().contains('::')) {
+            await box.delete(key);
+          }
+        }
+        // A Hive box file is an append-only log: delete() APPENDS a deletion
+        // record and leaves the original bytes in place. Without compaction the
+        // wiped rows are still readable with a hex editor — and two of these
+        // boxes (app_meta, lifeos_categories) are not in _sensitiveBoxNames, so
+        // that residue is plaintext. For a privacy wipe "the getter returns
+        // null" is not the bar.
+        if (_scopedKeys(box, scope).isNotEmpty ||
+            box.keys.any((key) => !key.toString().contains('::'))) {
+          throw const HiveWipeIncomplete(1);
+        }
+        await _compactSafely(box, progress);
+      });
+      // These boxes are cleared per key, never deleted, so they never reach
+      // _deleteBoxFromDiskSafely — their sidecars are only cleaned as a side
+      // effect of compact(), which returns early when nothing was deleted. A
+      // stale sidecar here is destroyed at the next open by Hive's own
+      // cleanup, so this is belt-and-braces rather than a live fix.
+      await _deleteCompactionSidecar(boxName, progress);
     }
 
-    await selfCheckAndLog();
-    await _logHealth('info', 'backup_restore_success', data: {
-      'categories': restoredCategories,
-      'entries': restoredEntries,
-      'plans': restoredPlans,
-      'notes': restoredNotes,
-      'skipped': skipped,
+    await progress.attempt(() async {
+      await _onboardingBox.clear();
+      if (_onboardingBox.isNotEmpty) throw const HiveWipeIncomplete(1);
+      await _compactSafely(_onboardingBox, progress);
+    });
+    await _deleteCompactionSidecar(_onboardingBoxName, progress);
+
+    // Union of two INDEPENDENT sources, because neither alone is complete:
+    //  - the EncryptedBoxOpener registry sees boxes features opened through
+    //    it, but structurally CANNOT see boxes HiveService opened itself
+    //    (open() short-circuits on `isBoxOpen` before it registers);
+    //  - the disk scan sees every box that actually exists, including ones
+    //    written by a version of the app that no longer opens them.
+    // Measured 2026-08-19: registry-only missed streak_day_statuses,
+    // streak_user_status, lifeos_events and lifeos_snapshots in production.
+    final wipeTargets = <String>{};
+    await progress.attempt(() async {
+      wipeTargets.addAll(await EncryptedBoxOpener.registeredBoxNames());
+    });
+    await progress.attempt(() async {
+      wipeTargets.addAll(_boxNamesOnDisk());
+    });
+    for (final name in wipeTargets) {
+      if (_scopedBoxNames.contains(name)) continue;
+      if (_wipeExcludedBoxNames.contains(name)) continue;
+      await _deleteBoxFromDiskSafely(name, progress);
+    }
+
+    // The registry survives a wipe. Reset pending migration phases only after
+    // every file/compaction-sidecar deletion succeeded; reopening a missing
+    // source in an ordinary interrupted migration must still fail closed.
+    if (progress.failures == 0) {
+      await progress.attempt(
+        () => EncryptedBoxOpener.completeWipe(
+          wipeTargets.where(
+            (name) =>
+                !_scopedBoxNames.contains(name) &&
+                !_wipeExcludedBoxNames.contains(name),
+          ),
+        ),
+      );
+    }
+
+    // Deleting a box from disk CLOSES it. Without reopening, the app is left
+    // holding closed boxes and the next write anywhere throws
+    // "HiveError: Box not found" — reachable in production because init()
+    // returns early when _initialized is true, so nothing reopens them: delete
+    // the account, land back on onboarding, write anything, crash. Found
+    // 2026-08-19 by restoring a backup onto a wiped device in a test.
+    //
+    // Attempt independent cleanup even when a file failed. The final receipt
+    // must still report that failure; continuing is not equivalent to success.
+    await progress.attempt(() async {
+      await _openV2Boxes();
+    });
+    await progress.attempt(() async {
+      await _openAllBoxes();
+    });
+
+    // Inside best-effort handling for the same reason the reopen is: this is
+    // the tail of the wipe, and anything that escapes here skips the caller's
+    // remaining steps — key resets, widget and notification clears, the guest
+    // scope pass and the receipt. R2 round-2 finding R2, 2026-08-19.
+    await progress.attempt(() => _wipeAppMetaForCurrentScope(progress));
+    _notifyDataChanged();
+    if (progress.failures != 0) throw HiveWipeIncomplete(progress.failures);
+  }
+
+  /// app_meta keys that survive a wipe. An ALLOWLIST on purpose: a key added
+  /// later is user data until someone argues otherwise, and the safe default
+  /// for a privacy wipe is deletion.
+  ///
+  /// Both entries describe the INSTALLATION, not the person. Dropping the
+  /// schema version would make the next launch believe it is at version 0 and
+  /// re-run migrations against already-migrated storage.
+  static const Set<String> _appMetaKeysSurvivingWipe = {
+    'schemaVersion',
+    'migrationVersion',
+    // LIFEOS-P0-05 (R2 review): the one-shot legacy-entitlement adoption
+    // marker. It describes the INSTALL — "the flat app_meta entitlement has
+    // already been moved into a scope" — and that stays true after a wipe.
+    // Dropping it re-arms the exact threat the one-shot exists to stop: a
+    // restore from an old backup re-introduces the legacy keys, and whichever
+    // account signs in next adopts them.
+    'entitlementScopeAdopted',
+    'entitlementAdoptedBy',
+  };
+
+  /// Clears this scope's app_meta slice AND every unscoped key that is not in
+  /// [_appMetaKeysSurvivingWipe].
+  ///
+  /// The previous `writeScopedMeta({})` only ever emptied
+  /// meta['scopes'][scope]. Everything at the top level survived — including
+  /// `userProfile`, which holds the user's blood type and chronic conditions
+  /// (see writeUserProfile), in a box that is not encrypted at rest. Found by
+  /// independent review 2026-08-19 (R2 finding F1).
+  static Future<void> _wipeAppMetaForCurrentScope(
+    _HiveWipeProgress progress,
+  ) async {
+    final meta = readAppMeta() ?? {};
+    // Type-checked rather than cast: a corrupt or hand-edited app_meta with a
+    // non-Map under 'scopes' would otherwise throw a _TypeError out of the
+    // wipe. Nothing writes one today, which is exactly why an unguarded cast
+    // here is the kind of thing that only fails in the field.
+    final rawScopes = meta['scopes'];
+    final scopes = rawScopes is Map
+        ? Map<String, dynamic>.from(rawScopes)
+        : <String, dynamic>{};
+    scopes.remove(_scope());
+
+    final kept = <String, dynamic>{
+      for (final key in _appMetaKeysSurvivingWipe)
+        if (meta.containsKey(key)) key: meta[key],
+      if (scopes.isNotEmpty) 'scopes': scopes,
+    };
+    await writeAppMeta(kept);
+    final readback = readAppMeta() ?? {};
+    final remainingScopes = readback['scopes'];
+    if ((remainingScopes is Map && remainingScopes.containsKey(_scope())) ||
+        readback.keys.any(
+          (key) => key != 'scopes' && !_appMetaKeysSurvivingWipe.contains(key),
+        )) {
+      throw const HiveWipeIncomplete(1);
+    }
+    await _compactSafely(_metaBox, progress);
+    await _deleteCompactionSidecar(_metaBoxName, progress);
+  }
+
+  /// Compaction is best-effort for the same reason deletion is: one box's
+  /// failure must not abort the rest of the wipe.
+  static Future<void> _compactSafely(Box box, _HiveWipeProgress progress) =>
+      progress.attempt(box.compact);
+
+  /// The scoped-box set, for tests that need to build a Hive world matching
+  /// what this class expects to be open.
+  ///
+  /// Exposed because two test harnesses had hand-copied this list with a
+  /// "mirrors HiveService's private _scopedBoxNames" comment, and adding a
+  /// box here silently broke both. A duplicated list is the same failure mode
+  /// this whole area keeps hitting; deriving it is the fix.
+  @visibleForTesting
+  static Set<String> get scopedBoxNamesForTesting => _scopedBoxNames;
+
+  /// Boxes the wholesale disk pass must NOT delete, each for a stated reason.
+  /// Anything not listed here is user data and gets deleted.
+  static const Set<String> _wipeExcludedBoxNames = {
+    // Holds EVERY scope's metadata under one 'scopes' map, so deleting the
+    // file would destroy other users' metadata. This scope's slice is cleared
+    // by the writeScopedMeta({}) call at the end of clearAllUserData.
+    _metaBoxName,
+    // Already emptied wholesale by _onboardingBox.clear() above.
+    _onboardingBoxName,
+    // NOT user data — bookkeeping whose loss is destructive. Deleting the
+    // marker re-arms _migrateUnencryptedBoxes on the next cold start, and
+    // that pass opens all 23 sensitive boxes; anything written between the
+    // wipe and that restart would be destroyed by it.
+    'hive_encryption_migration',
+    // The ledger EncryptedBoxOpener exists to keep. Losing it means the next
+    // plain open of a SURVIVING encrypted box destroys that box — the exact
+    // scenario that class was written to prevent.
+    'box_cipher_registry',
+  };
+
+  /// Best-effort delete: one box's failure (e.g. an unreadable/corrupted
+  /// file) must not abort clearing every OTHER box in the same wipe.
+  /// Deliberately does NOT try to reference/close the box itself first —
+  /// boxes here were opened by many different callers with many different
+  /// generic types (`Box<Map>`, `Box<String>`, ...), and asking Hive for a
+  /// mismatched type on an already-open box throws. `deleteBoxFromDisk`
+  /// closes an open box internally regardless of its type, so this stays
+  /// type-agnostic by construction.
+  static Future<void> _deleteBoxFromDiskSafely(
+    String name,
+    _HiveWipeProgress progress,
+  ) async {
+    await progress.attempt(() => Hive.deleteBoxFromDisk(name));
+    // deleteBoxFromDisk branches on whether the box is OPEN. During a wipe
+    // every box is open, so it takes the path that deletes ONLY the .hive and
+    // leaves the .hivec compaction sidecar behind. On the next open Hive sees
+    // no .hive but a .hivec, logs "Restoring compacted file." and RENAMES the
+    // sidecar into place — so the deleted rows come back LIVE through the
+    // normal API, not merely as bytes on disk. The post-wipe reopen triggers
+    // that inside this very wipe, and the compaction pass above opens the
+    // window for it. R2 round-2 finding R1, 2026-08-19.
+    //
+    // Stays filesystem-level, so this helper still never has to know a box's
+    // generic type — the reason it does not close the box itself.
+    await _deleteCompactionSidecar(name, progress);
+    await progress.attempt(() async {
+      final dir = _hiveDirPath;
+      if (dir != null &&
+          await FileSystemEntity.type('$dir/$name.hive', followLinks: false) !=
+              FileSystemEntityType.notFound) {
+        throw const HiveWipeIncomplete(1);
+      }
     });
   }
 
-  static Future<void> clearAllUserData() async {
-    final scope = _scope();
-    for (final key in _scopedKeys(_categoriesBox, scope)) {
-      await _categoriesBox.delete(key);
-    }
-    for (final key in _scopedKeys(_entriesBox, scope)) {
-      await _entriesBox.delete(key);
-    }
-    for (final key in _scopedKeys(_plansBox, scope)) {
-      await _plansBox.delete(key);
-    }
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      await _dailyNotesBox.delete(key);
-    }
-    for (final key in _scopedKeys(_tombstonesBox, scope)) {
-      await _tombstonesBox.delete(key);
-    }
-    for (final key in _scopedKeys(_lifestyleBox, scope)) {
-      await _lifestyleBox.delete(key);
-    }
-    await writeScopedMeta({});
-    _notifyDataChanged();
+  /// Removes an orphaned `<name>.hivec`.
+  ///
+  /// Deliberately NOT the `.lock`: Hive deletes that itself on both branches
+  /// of deleteBoxFromDisk, so removing it here is a no-op in the happy path,
+  /// and in the unhappy one (deleteBoxFromDisk threw and left the box open)
+  /// it makes that box's eventual close() throw PathNotFoundException.
+  static Future<void> _deleteCompactionSidecar(
+    String name,
+    _HiveWipeProgress progress,
+  ) async {
+    final dir = _hiveDirPath;
+    if (dir == null) return;
+    await progress.attempt(() async {
+      final f = File('$dir/$name.hivec');
+      if (f.existsSync()) await f.delete();
+      if (await FileSystemEntity.type(f.path, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+        throw const HiveWipeIncomplete(1);
+      }
+    });
   }
 
   static Future<void> selfCheckAndLog() async {
     final trackerCount = readTrackers().length;
     final entryCount = readTrackerEntries().length;
     final planCount = readTrackerPlans().length;
-    final noteCount = readDailyNotes().length;
-    final trackerIds =
-        readTrackers().map((e) => e['id']).whereType<String>().toSet();
+    final journalCount = readJournalEntriesRaw().length;
+    final trackerIds = readTrackers()
+        .map((e) => e['id'])
+        .whereType<String>()
+        .toSet();
     final entries = readTrackerEntries();
     int missingTracker = 0;
     for (final entry in entries) {
@@ -1453,13 +2710,17 @@ class HiveService {
         missingTracker++;
       }
     }
-    await _logHealth('info', 'backup_self_check', data: {
-      'categories': trackerCount,
-      'entries': entryCount,
-      'plans': planCount,
-      'notes': noteCount,
-      'missingTrackerRefs': missingTracker,
-    });
+    await _logHealth(
+      'info',
+      'backup_self_check',
+      data: {
+        'categories': trackerCount,
+        'entries': entryCount,
+        'plans': planCount,
+        'journal': journalCount,
+        'missingTrackerRefs': missingTracker,
+      },
+    );
   }
 
   static List<dynamic> _readList(Object? value) {
@@ -1477,6 +2738,7 @@ class HiveService {
     List<dynamic> categories,
     List<dynamic> entries,
     List<dynamic> plans,
+    List<dynamic> journal,
     List<dynamic> notes,
   ) {
     int invalid = 0;
@@ -1499,15 +2761,135 @@ class HiveService {
       final trackerId = item['trackerId'] ?? item['categoryId'];
       if (trackerId is! String) invalid++;
     }
+    for (final item in journal) {
+      if (item is! Map ||
+          item['date'] is! String ||
+          DateTime.tryParse(item['date'] as String) == null) {
+        invalid++;
+      }
+    }
+    // Legacy 'notes' bölümü (eski yedekler) — restore'da journal'a çevrilir.
     for (final item in notes) {
       if (item is! Map || item['note'] == null) invalid++;
     }
     return invalid;
   }
 
-  static String? _backupExportPath() {
-    if (!Platform.isMacOS) return null;
-    final home = Platform.environment['HOME'];
+  /// Test seam: redirects backup file writes away from the developer's real
+  /// `~/Documents`. `restoreBackupFromJson` takes a pre-restore safety export
+  /// before it clears anything, so without this seam every restore test
+  /// writes fixture data into the home directory of whoever runs
+  /// `flutter test` — exactly the "user data must not reach test artifacts"
+  /// boundary roadmap §8 draws for this zone.
+  @visibleForTesting
+  static String? debugBackupExportDirectory;
+
+  /// Exercises the real platform branch without overriding its destination.
+  @visibleForTesting
+  static String? debugBackupOperatingSystem;
+
+  /// Keeps macOS fallback tests inside their own fixture directory.
+  @visibleForTesting
+  static String? debugBackupHomeDirectory;
+
+  static bool get _usesMobileBackupPath {
+    if (debugBackupExportDirectory != null) return false;
+    final os = debugBackupOperatingSystem ?? Platform.operatingSystem;
+    return os == 'ios' || os == 'android';
+  }
+
+  static String? _managedBackupRelativePath(String path) {
+    if (!p.posix.isAbsolute(path) || p.posix.normalize(path) != path) {
+      return null;
+    }
+    final parts = p.posix.split(path);
+    if (parts.length < 4 ||
+        parts.where((part) => part == 'lifeos_backups').length != 1 ||
+        parts[parts.length - 3] != 'lifeos_backups' ||
+        !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
+        !RegExp(
+          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
+        ).hasMatch(parts.last)) {
+      return null;
+    }
+    return p.posix.joinAll(parts.sublist(parts.length - 3));
+  }
+
+  /// Only the app's exact mobile export layout can survive a container move.
+  /// Explicit external imports and macOS user-owned exports are not relocated.
+  static bool canResolveBackupHistoryPath(String path) =>
+      _usesMobileBackupPath && _managedBackupRelativePath(path) != null;
+
+  static Future<String> resolveBackupHistoryPath(
+    String path, {
+    required BackupOperation operation,
+  }) async {
+    operation.checkCurrent();
+    if (!_usesMobileBackupPath) return path;
+    final relative = _managedBackupRelativePath(path);
+    if (relative == null) return path;
+    final documents = await getApplicationDocumentsDirectory();
+    operation.checkCurrent();
+    final candidate = p.join(documents.path, relative);
+    // No basename search, metadata rewrite, or following links out of the
+    // managed root. A missing exact file leaves the historical path intact.
+    final components = [
+      BackupLifecycle.managedDirectory(documents).path,
+      p.dirname(candidate),
+      candidate,
+    ];
+    for (var index = 0; index < components.length; index++) {
+      final type = await FileSystemEntity.type(
+        components[index],
+        followLinks: false,
+      );
+      operation.checkCurrent();
+      if (type == FileSystemEntityType.link) {
+        throw FileSystemException(
+          'Managed backup path is a link',
+          components[index],
+        );
+      }
+      final expected = index == components.length - 1
+          ? FileSystemEntityType.file
+          : FileSystemEntityType.directory;
+      if (type != expected) return path;
+    }
+    return candidate;
+  }
+
+  static Future<String?> _backupExportPath(BackupOperation operation) async {
+    operation.checkCurrent();
+    final override = debugBackupExportDirectory;
+    if (override != null) return '$override/${_backupFileName()}';
+    if (_usesMobileBackupPath) {
+      final documents = await getApplicationDocumentsDirectory();
+      operation.checkCurrent();
+      final backups = BackupLifecycle.managedDirectory(documents);
+      if (await FileSystemEntity.type(backups.path, followLinks: false) ==
+          FileSystemEntityType.link) {
+        throw FileSystemException(
+          'Managed backup directory is a link',
+          backups.path,
+        );
+      }
+      operation.checkCurrent();
+      await backups.create(recursive: true);
+      operation.checkCurrent();
+      // A unique child of persistent Documents, not the system cache/temp.
+      final destination = await backups.createTemp('export_');
+      try {
+        operation.checkCurrent();
+        return '${destination.path}/${_backupFileName()}';
+      } catch (_) {
+        await destination.delete(recursive: true);
+        rethrow;
+      }
+    }
+    final operatingSystem =
+        debugBackupOperatingSystem ?? Platform.operatingSystem;
+    if (operatingSystem != 'macos') return null;
+    final home = debugBackupHomeDirectory ?? Platform.environment['HOME'];
     if (home == null || home.isEmpty) return null;
     final docs = Directory('$home/Documents');
     final downloads = Directory('$home/Downloads');
@@ -1519,12 +2901,15 @@ class HiveService {
     } else {
       target = Directory(home);
     }
+    return '${target.path}/${_backupFileName()}';
+  }
+
+  static String _backupFileName() {
     final ts = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
-    final name = 'lifeos_backup_'
+    return 'lifeos_backup_'
         '${ts.year}${two(ts.month)}${two(ts.day)}_'
         '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
-    return '${target.path}/$name';
   }
 
   static Future<void> _logHealth(
@@ -1537,7 +2922,7 @@ class HiveService {
       'tag': 'backup',
       'message': message,
       'timestamp': DateTime.now().toIso8601String(),
-      if (data != null) 'data': data,
+      'data': ?data,
     });
   }
 
@@ -1586,10 +2971,8 @@ class HiveService {
     for (final key in _scopedKeys(_plansBox, scope)) {
       await _plansBox.delete(key);
     }
-    for (final key in _scopedKeys(_dailyNotesBox, scope)) {
-      await _dailyNotesBox.delete(key);
-    }
     for (final key in _scopedKeys(_tombstonesBox, scope)) {
+      if (_tombstonesBox.get(key)?['permanent'] == true) continue;
       await _tombstonesBox.delete(key);
     }
     _notifyDataChanged();
@@ -1606,10 +2989,7 @@ class HiveService {
     }
     logs.insert(0, log);
     if (logs.length > 50) logs.removeRange(50, logs.length);
-    await writeScopedMeta({
-      ...meta,
-      'syncLogs': logs,
-    });
+    await writeScopedMeta({...meta, 'syncLogs': logs});
   }
 
   // ── Module-specific entry accessors (for cross-domain analytics) ──
@@ -1621,23 +3001,32 @@ class HiveService {
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values
           .map((v) => Map<String, dynamic>.from(v))
-          .where((e) =>
-              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .where(
+            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
+          )
           .toList();
     } catch (_) {
       return [];
     }
   }
 
+  /// A/1: only the current finance owner's rows (legacy unclaimed and other
+  /// owners' rows never count). Note: finance rows serialize `date`, not
+  /// `dateKey`; that pre-existing contract gap is unchanged here.
   static List<Map<String, dynamic>> readRecentFinanceEntries(int days) {
     try {
+      final owner = FinanceOwner.tryCapture();
+      if (owner == null) return [];
+      final ownerRef = owner.ref;
       final box = Hive.box<Map>(_financeDailyEntriesBoxName);
       final cutoff = DateTime.now().subtract(Duration(days: days));
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values
+          .where((v) => FinanceOwnerEnvelope.owns(v, ownerRef))
           .map((v) => Map<String, dynamic>.from(v))
-          .where((e) =>
-              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .where(
+            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
+          )
           .toList();
     } catch (_) {
       return [];
@@ -1651,8 +3040,9 @@ class HiveService {
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values
           .map((v) => Map<String, dynamic>.from(v))
-          .where((e) =>
-              (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0)
+          .where(
+            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
+          )
           .toList();
     } catch (_) {
       return [];
@@ -1670,7 +3060,9 @@ class HiveService {
   }
 
   static Future<void> writeHealthEntry(
-      String dateKey, Map<String, dynamic> data) async {
+    String dateKey,
+    Map<String, dynamic> data,
+  ) async {
     try {
       final box = Hive.box<Map>(_healthDailyEntriesBoxName);
       await box.put(dateKey, data);
@@ -1700,7 +3092,9 @@ class HiveService {
 
   /// Write a streak day status for a specific date.
   static Future<void> writeStreakDayStatus(
-      String dateKey, dynamic status) async {
+    String dateKey,
+    dynamic status,
+  ) async {
     try {
       final box = Hive.box<Map>(_streakDayStatusesBoxName);
       await box.put(dateKey, {'status': status.toString().split('.').last});
@@ -1734,8 +3128,7 @@ class HiveService {
   static Future<void> writeCurrentUserStatus(dynamic status) async {
     try {
       final box = Hive.box<Map>(_streakUserStatusBoxName);
-      await box.put(
-          'current', {'status': status.toString().split('.').last});
+      await box.put('current', {'status': status.toString().split('.').last});
       _notifyDataChanged();
     } catch (_) {}
   }
@@ -1754,10 +3147,8 @@ class HiveService {
       for (final k in _plansBox.keys)
         k.toString(): Map<String, dynamic>.from(_plansBox.get(k) as Map),
     };
-    out['daily_notes'] = {
-      for (final k in _dailyNotesBox.keys)
-        k.toString(): Map<String, dynamic>.from(_dailyNotesBox.get(k) as Map),
-    };
+    // v2 L-089: 'daily_notes' bölümü kaldırıldı — legacy kutu söküldü,
+    // günlük ana kutudaki `journal_entries` listesinde yaşıyor.
     out['tombstones'] = {
       for (final k in _tombstonesBox.keys)
         k.toString(): Map<String, dynamic>.from(_tombstonesBox.get(k) as Map),
@@ -1769,3 +3160,8 @@ class HiveService {
     return out;
   }
 }
+
+/// Test-only marker for a process death between restore steps: the restore
+/// stops without its in-process rollback, leaving the durable intent.
+@visibleForTesting
+final class HiveRestoreSimulatedCrash extends Error {}

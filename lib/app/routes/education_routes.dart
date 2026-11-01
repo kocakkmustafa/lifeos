@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/education/education_screen.dart';
-import 'package:lifeos/features/paywall/paywall_sheet.dart';
-import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
+import 'package:lifeos/features/education/screens/courses_screen.dart';
+import 'package:lifeos/features/education/screens/course_form_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
 import 'package:lifeos/features/education/screens/education_analytics_screen.dart';
@@ -14,70 +17,78 @@ import 'package:lifeos/features/education/presentation/screens/education_history
 final List<RouteBase> educationRoutes = [
   GoRoute(
     path: '/education',
-    builder: (_, __) =>
-        const PremiumGate(domain: 'Education', child: EducationScreen()),
+    builder: (_, _) => const EducationScreen(),
   ),
   GoRoute(
-      path: '/education-dashboard', redirect: (_, __) => '/education'),
+      path: '/education-dashboard', redirect: (_, _) => '/education'),
+  // ── Courses (v2 L8.2 — gerçek kurs/sertifika CRUD) ─────
   GoRoute(
     path: '/education/courses',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Kurslar', items: [], emptyMessage: 'Henüz kurs eklemedin.')),
+    builder: (_, _) => const CoursesScreen(),
   ),
+  GoRoute(
+    path: '/education/courses/new',
+    // `?type=book` → kitap akışı (v2 L-045). Tanınmayan değer formda
+    // sessizce `online`'a düşer.
+    builder: (_, state) =>
+        CourseFormScreen(initialType: state.uri.queryParameters['type']),
+  ),
+  GoRoute(
+    path: '/education/courses/:id/edit',
+    builder: (_, state) =>
+        CourseFormScreen(courseId: state.pathParameters['id']),
+  ),
+
+  // ── v2 L-045 — üç "ekle" vaadi gerçek depolara bağlandı ────────────────
+  // ÖNCE: üçü de `DomainContentScreen(items: const [])` + `onAdd` YOK →
+  // hub satırı "Okuma listesine ekle" diyor, ekranda ekleme yolu yok.
+  // SONRA: hiçbiri yeni depo AÇMAZ — üçünün de kanonik deposu zaten vardı:
+  //   kitap        → `Courses` (type='book'); form chip'i ve `courseTypeBook`
+  //                  çevirisi zaten mevcuttu → filtreli GÖRÜNÜM
+  //   alışkanlık   → `/life/habits` (HabitsScreen + HabitRepository)
+  //   hedef        → `/life/goals/new` (GoalSettingScreen + LongTermGoals)
+  // İkinci bir depo açmak split-brain üretirdi (L-043'ün `bodyComp` vakası).
   GoRoute(
     path: '/education/books',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Kitaplar', items: [], emptyMessage: 'Henüz kitap eklemedin.')),
+    builder: (_, _) => const CoursesScreen(typeFilter: 'book'),
   ),
-  GoRoute(
-    path: '/education/habits',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Alışkanlıklar',
-            items: [],
-            emptyMessage: 'Henüz alışkanlık eklemedin.')),
-  ),
-  GoRoute(
-    path: '/education/goals',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Education',
-        child: DomainContentScreen(
-            title: 'Hedefler', items: [], emptyMessage: 'Henüz hedef eklemedin.')),
-  ),
+  // Bu ikisinin lib içinde HİÇ nav kaynağı yoktu (öksüz rota) ve çalışan
+  // ikizleri life modülünde duruyordu — derin bağlantılar kırılmasın diye
+  // silinmek yerine kanonik yüzeye yönlendirilir.
+  GoRoute(path: '/education/habits', redirect: (_, _) => '/life/habits'),
+  GoRoute(path: '/education/goals', redirect: (_, _) => '/life/goals/new'),
 
   // ── Pomodoro Timer (10 study techniques) ───────────────
   GoRoute(
       path: '/education/pomodoro',
-      builder: (_, __) => const PomodoroScreen()),
+      builder: (_, _) => const PomodoroScreen()),
 
   // ── Education Analytics (ROI + Flow State) ─────────────
   GoRoute(
       path: '/education/analytics',
-      builder: (_, __) => const EducationAnalyticsScreen()),
+      builder: (context, _) => PremiumFeatureGate(
+          feature: PremiumFeature.advancedAnalytics,
+          label: AppLocalizations.of(context)!.paywallLabelEducationAnalytics,
+          child: const EducationAnalyticsScreen())),
 
   // ── Deep education tools ──────────────────────────────
   GoRoute(
       path: '/education/weekly-plan',
-      builder: (_, __) => const WeeklyPlanningScreen()),
+      builder: (_, _) => const WeeklyPlanningScreen()),
   GoRoute(
       path: '/education/weekly-review',
-      builder: (_, __) => const WeeklyReviewScreen()),
+      builder: (_, _) => const WeeklyReviewScreen()),
   GoRoute(
       path: '/education/routines',
-      builder: (_, __) => const RoutineTemplateEditorScreen()),
+      builder: (_, _) => const RoutineTemplateEditorScreen()),
   GoRoute(
       path: '/education/history',
-      builder: (_, __) => const EducationHistoryScreen()),
+      builder: (_, _) => const EducationHistoryScreen()),
 
   // ── Quarterly Plan (redirect to life feature) ──────────
   GoRoute(
       path: '/education/quarterly-plan',
-      redirect: (_, __) => '/life/quarterly-plan'),
+      redirect: (_, _) => '/life/quarterly-plan'),
 
   // ── Today > Education front screens ────────────────────
   GoRoute(
@@ -85,8 +96,10 @@ final List<RouteBase> educationRoutes = [
     builder: (context, state) {
       final id = state.pathParameters['id'];
       if (id == null || id.isEmpty) {
-        return const Scaffold(
-            body: Center(child: Text('Missing task id')));
+        return Scaffold(
+            body: Center(
+                child: Text(
+                    AppLocalizations.of(context)!.routerMissingTaskId)));
       }
       return TaskDetailScreen(taskId: id);
     },

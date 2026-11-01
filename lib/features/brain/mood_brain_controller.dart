@@ -4,17 +4,34 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
 /// Günlük ruh hali + enerji girdisi (1..5). [factors] etkileyen faktör etiketleri.
+///
+/// v2 L-034/L-039 — [note] (günlük/serbest metin) ve [gratitude] (şükran notu)
+/// gün-başına saklanır. İki kaynak besler: kullanıcının kendi mood ekranı ve
+/// Daylio içe aktarımı (yıllarca tutulmuş günlük metni). Metin uçmasın diye
+/// yazım yolu TEK: mood hücresinin `data`'sı.
 class MoodEntry {
   final int mood;
   final int energy;
+
+  /// Raw daily user-stated anxiety, 1..10. null means absent/untouched.
+  final int? anxiety;
   final List<String> factors;
   final DateTime date;
+
+  /// Serbest günlük metni (Daylio import'unda: başlık + gövde + aktiviteler).
+  final String? note;
+
+  /// Şükran notu (yalnız uygulamanın kendi mood ekranı doldurur).
+  final String? gratitude;
 
   const MoodEntry({
     required this.mood,
     required this.energy,
+    this.anxiety,
     this.factors = const [],
     required this.date,
+    this.note,
+    this.gratitude,
   });
 }
 
@@ -32,24 +49,43 @@ class MoodBrainController {
   final BrainService _brain;
 
   /// Bugünün ruh hali + enerjisini beyne yazar (gün-başına üzerine yazar).
+  ///
+  /// v2 L-039 — [MoodEntry.note] / [MoodEntry.gratitude] doluysa mood
+  /// hücresine yazılır. BOŞ bırakılırsa o günün mevcut metni KORUNUR
+  /// (üzerine yazıp sessizce silmek, düzeltmeye çalıştığımız hatanın ta
+  /// kendisi olurdu).
   Future<void> submit(MoodEntry e) async {
+    final anxiety = e.anxiety;
+    if (anxiety != null && (anxiety < 1 || anxiety > 10)) {
+      throw ArgumentError.value(anxiety, 'anxiety', 'Must be an integer 1..10');
+    }
     final occurredAt = DateTime(e.date.year, e.date.month, e.date.day);
     final day = _dayKey(e.date);
+    final existing = await _brain.repo.cellById('mood:$day');
 
     Future<void> put(String kind, int value, String label) async {
+      final isMood = kind == 'mood';
+      final isAnxiety = kind == 'anxiety';
+      // Anxiety retains the supplied instant for latest-observation reads.
+      // Existing mood/energy IDs and midnight timestamps stay unchanged.
+      final instant = isAnxiety ? e.date.toLocal() : occurredAt;
       final cell = Cell(
-        id: '$kind:$day',
+        id: '$kind:${isAnxiety ? _dayKey(instant) : day}',
         family: CellFamily.measurement,
         domain: LifeDomain.health,
         kind: kind,
         label: label,
-        occurredAt: occurredAt,
+        occurredAt: instant,
         recordedAt: DateTime.now(),
         provenance: Provenance.userStated,
         confidence: 1.0,
         data: <String, Object?>{
           'value': value,
           if (e.factors.isNotEmpty) 'factors': e.factors,
+          if (isMood) ...{
+            'note': ?_keep(e.note, existing?.data['note']),
+            'gratitude': ?_keep(e.gratitude, existing?.data['gratitude']),
+          },
           'source': 'mood_checkin',
         },
       );
@@ -59,6 +95,64 @@ class MoodBrainController {
 
     await put('mood', e.mood.clamp(1, 5), 'Ruh hali');
     await put('energy', e.energy.clamp(1, 5), 'Enerji');
+    // Omission preserves an existing measurement; it never writes a default.
+    if (anxiety != null) await put('anxiety', anxiety, 'Kaygı');
+  }
+
+  /// Metin birleştirme kuralı:
+  ///  * dolu metin → yazılır;
+  ///  * **null** = "bu çağrı metne hiç dokunmuyor" (hızlı kayıt/import) →
+  ///    mevcut metin KORUNUR;
+  ///  * **boş string** = kullanıcı alanı bilerek TEMİZLEDİ → metin SİLİNİR.
+  ///
+  /// Denetim bulgusu: eskiden boş string de "koru" sayılıyordu; kullanıcı
+  /// yanlışlıkla yazdığı hassas bir günlüğü temizleyip kaydettiğinde eski
+  /// metin hücrede kalıyor ve listede görünmeye devam ediyordu.
+  static String? _keep(String? incoming, Object? existing) {
+    if (incoming != null) {
+      final fresh = incoming.trim();
+      return fresh.isEmpty ? null : fresh;
+    }
+    final old = existing is String ? existing.trim() : '';
+    return old.isEmpty ? null : old;
+  }
+
+  /// v2 L3 — yalnız mood yazımı (hızlı-kayıt "mood 4"). Energy CELL'İ
+  /// YAZILMAZ: kullanıcı beyan etmediği bir enerji değerini uydurmak
+  /// dürüstlük ihlali olur; check-in ekranı iki değeri de sormaya devam eder.
+  ///
+  /// v2 L-034 — [note] Daylio içe aktarımının günlük metnini taşır (hızlı
+  /// kayıt yolunda null). Not verilmezse o günün mevcut metni KORUNUR.
+  Future<void> submitMoodOnly(int mood, DateTime date, {String? note}) async {
+    final occurredAt = DateTime(date.year, date.month, date.day);
+    final day = _dayKey(date);
+    final existing = await _brain.repo.cellById('mood:$day');
+    final keptNote = _keep(note, existing?.data['note']);
+    final keptGratitude = _keep(null, existing?.data['gratitude']);
+    // Hızlı kayıt yalnız DEĞERİ beyan eder; check-in'de girilmiş faktörleri
+    // sessizce silmemeli (aynı sessiz-kayıp sınıfı).
+    final keptFactors = existing?.data['factors'];
+    final cell = Cell(
+      id: 'mood:$day',
+      family: CellFamily.measurement,
+      domain: LifeDomain.health,
+      kind: 'mood',
+      label: 'Ruh hali',
+      occurredAt: occurredAt,
+      recordedAt: DateTime.now(),
+      provenance: Provenance.userStated,
+      confidence: 1.0,
+      data: <String, Object?>{
+        'value': mood.clamp(1, 5),
+        'note': ?keptNote,
+        'gratitude': ?keptGratitude,
+        if (keptFactors is List && keptFactors.isNotEmpty)
+          'factors': keptFactors,
+        'source': 'quick_capture',
+      },
+    );
+    await _brain.repo.upsertCell(cell);
+    await _brain.indexAndLink(cell);
   }
 
   /// Bugün girildi mi? Girildiyse [MoodEntry], yoksa null (ekran "bugünkü mood"
@@ -67,13 +161,27 @@ class MoodBrainController {
     final key = _dayKey(day);
     final moodCell = await _brain.repo.cellById('mood:$key');
     final energyCell = await _brain.repo.cellById('energy:$key');
-    if (moodCell == null && energyCell == null) return null;
+    final localDay = day.toLocal();
+    final anxietyCells = await _brain.repo.queryCells(
+      domain: LifeDomain.health,
+      family: CellFamily.measurement,
+      kind: 'anxiety',
+      since: DateTime(localDay.year, localDay.month, localDay.day),
+      until: DateTime(localDay.year, localDay.month, localDay.day + 1),
+    );
+    final anxiety = _anxietyValue(
+      _latestAnxietyByDay(anxietyCells)[_dayKey(localDay)]?.data['value'],
+    );
+    if (moodCell == null && energyCell == null && anxiety == null) return null;
     final factors = moodCell?.data['factors'];
     return MoodEntry(
       mood: (moodCell?.data['value'] as num?)?.toInt() ?? 0,
       energy: (energyCell?.data['value'] as num?)?.toInt() ?? 0,
+      anxiety: anxiety,
       factors: factors is List ? factors.map((e) => '$e').toList() : const [],
       date: day,
+      note: _text(moodCell?.data['note']),
+      gratitude: _text(moodCell?.data['gratitude']),
     );
   }
 
@@ -84,24 +192,80 @@ class MoodBrainController {
         await _brain.repo.queryCells(family: CellFamily.measurement, kind: 'mood');
     final energyCells = await _brain.repo
         .queryCells(family: CellFamily.measurement, kind: 'energy');
+    final anxietyCells = await _brain.repo.queryCells(
+      domain: LifeDomain.health,
+      family: CellFamily.measurement,
+      kind: 'anxiety',
+    );
+    final anxietyByDay = _latestAnxietyByDay(anxietyCells);
+    // History is consumed as a current-device local calendar day by trend
+    // bars and note labels. Drift returns UTC instants; convert at this read
+    // boundary without changing storage, write IDs or historical travel policy.
     final energyByDay = <String, int>{
       for (final c in energyCells)
-        _dayKey(c.occurredAt): (c.data['value'] as num?)?.toInt() ?? 0,
+        _dayKey(c.occurredAt.toLocal()): (c.data['value'] as num?)?.toInt() ?? 0,
     };
     final out = <MoodEntry>[];
+    final moodDays = <String>{};
     for (final c in moodCells) {
       final v = c.data['value'];
       if (v is! num) continue;
+      final day = _dayKey(c.occurredAt.toLocal());
+      moodDays.add(day);
       final factors = c.data['factors'];
       out.add(MoodEntry(
         mood: v.toInt(),
-        energy: energyByDay[_dayKey(c.occurredAt)] ?? 0,
+        energy: energyByDay[_dayKey(c.occurredAt.toLocal())] ?? 0,
+        anxiety: _anxietyValue(anxietyByDay[day]?.data['value']),
         factors: factors is List ? factors.map((e) => '$e').toList() : const [],
-        date: c.occurredAt,
+        date: c.occurredAt.toLocal(),
+        note: _text(c.data['note']),
+        gratitude: _text(c.data['gratitude']),
+      ));
+    }
+    // A standalone measurement is visible without inventing a mood value.
+    for (final entry in anxietyByDay.entries) {
+      if (moodDays.contains(entry.key)) continue;
+      final anxiety = _anxietyValue(entry.value.data['value']);
+      if (anxiety == null) continue;
+      out.add(MoodEntry(
+        mood: 0,
+        energy: energyByDay[entry.key] ?? 0,
+        anxiety: anxiety,
+        date: entry.value.occurredAt.toLocal(),
       ));
     }
     out.sort((a, b) => b.date.compareTo(a.date)); // en yeni önce
     return out.take(days).toList();
+  }
+
+  Map<String, Cell> _latestAnxietyByDay(List<Cell> cells) {
+    final byDay = <String, Cell>{};
+    for (final cell in cells) {
+      final day = _dayKey(cell.occurredAt.toLocal());
+      final previous = byDay[day];
+      if (previous == null ||
+          cell.occurredAt.isAfter(previous.occurredAt) ||
+          (cell.occurredAt.isAtSameMomentAs(previous.occurredAt) &&
+              (cell.recordedAt.isAfter(previous.recordedAt) ||
+                  (cell.recordedAt.isAtSameMomentAs(previous.recordedAt) &&
+                      cell.id.compareTo(previous.id) > 0)))) {
+        byDay[day] = cell;
+      }
+    }
+    return byDay;
+  }
+
+  static int? _anxietyValue(Object? raw) {
+    if (raw is! num || !raw.isFinite || raw < 1 || raw > 10) return null;
+    final value = raw.toInt();
+    return raw == value ? value : null;
+  }
+
+  static String? _text(Object? raw) {
+    if (raw is! String) return null;
+    final t = raw.trim();
+    return t.isEmpty ? null : t;
   }
 
   String _dayKey(DateTime d) =>

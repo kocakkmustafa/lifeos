@@ -74,6 +74,13 @@ export interface SubscriptionRow {
   last_notification_type?: string | null;
   last_notification_subtype?: string | null;
   last_notification_at?: string | null;
+  /// Event time reported by the STORE (Apple signedDate / Google
+  /// eventTimeMillis) — NOT our receipt time. A retried notification reaches
+  /// us later than the original it replays, so last_notification_at orders
+  /// retries backwards. The trigger in
+  /// 20260820100000_subscriptions_reject_stale_notifications uses this to
+  /// discard a stale write.
+  store_event_at?: string | null;
   raw_payload?: unknown;
 }
 
@@ -82,6 +89,8 @@ export interface SubscriptionRow {
 // also referenced from `lib/core/services/subscription_service.dart`.
 
 export const PRODUCT_IDS = {
+  premiumMonthly: "lifeos.premium.monthly",
+  premiumYearly: "lifeos.premium.yearly",
   plusMonthly: "com.mustafakaankocak.lifeos.plus.monthly",
   plusYearly: "com.mustafakaankocak.lifeos.plus.yearly",
   proMonthly: "com.mustafakaankocak.lifeos.pro.monthly",
@@ -92,6 +101,8 @@ export const PRODUCT_IDS = {
 /** Resolve the LifeOS tier from a store product identifier. */
 export function tierFromProductId(productId: string): Tier {
   if (
+    productId === PRODUCT_IDS.premiumMonthly ||
+    productId === PRODUCT_IDS.premiumYearly ||
     productId === PRODUCT_IDS.proMonthly ||
     productId === PRODUCT_IDS.proYearly ||
     productId === PRODUCT_IDS.proLifetime
@@ -296,6 +307,7 @@ export interface GooglePlaySubscriptionPurchaseV2 {
   lineItems?: Array<{
     productId: string;
     expiryTime?: string; // RFC 3339
+    latestSuccessfulOrderId?: string; // Current V2 line-item order identifier.
     autoRenewingPlan?: {
       autoRenewEnabled?: boolean;
     };

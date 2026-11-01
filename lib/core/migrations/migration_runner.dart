@@ -2,62 +2,81 @@
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/health/data_self_check.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 class MigrationRunner {
   static const int CURRENT_SCHEMA_VERSION = 4;
 
   static Future<void> run() => ensureUpToDate();
 
-  static Future<void> ensureUpToDate() async {
+  static Future<void> ensureUpToDate({void Function()? checkCurrent}) async {
+    checkCurrent?.call();
     final storedVersion = HiveService.readSchemaVersion();
     if (storedVersion > CURRENT_SCHEMA_VERSION) {
-      await _log('error', 'schema_version_ahead', data: {
-        'stored': storedVersion,
-        'current': CURRENT_SCHEMA_VERSION,
-      });
+      await _log(
+        'error',
+        'schema_version_ahead',
+        data: {'stored': storedVersion, 'current': CURRENT_SCHEMA_VERSION},
+      );
       return;
     }
 
-    await _log('info', 'migration_start', data: {
-      'stored': storedVersion,
-      'current': CURRENT_SCHEMA_VERSION,
-    });
+    await _log(
+      'info',
+      'migration_start',
+      data: {'stored': storedVersion, 'current': CURRENT_SCHEMA_VERSION},
+    );
 
     final lastStep = storedVersion;
     final steps = _steps;
     for (var next = storedVersion + 1; next <= CURRENT_SCHEMA_VERSION; next++) {
+      checkCurrent?.call();
       final step = steps.firstWhere(
         (s) => s.to == next && s.from == next - 1,
         orElse: () => _NoopStep(from: next - 1, to: next),
       );
       final start = DateTime.now();
       try {
-        await step.run();
+        await step.run(checkCurrent: checkCurrent);
+        checkCurrent?.call();
         await HiveService.writeSchemaVersion(next);
-        await _log('info', 'migration_step_complete', data: {
-          'from': step.from,
-          'to': step.to,
-          'elapsedMs': DateTime.now().difference(start).inMilliseconds,
-        });
+        checkCurrent?.call();
+        await _log(
+          'info',
+          'migration_step_complete',
+          data: {
+            'from': step.from,
+            'to': step.to,
+            'elapsedMs': DateTime.now().difference(start).inMilliseconds,
+          },
+        );
+      } on BackupOperationCancelled {
+        rethrow;
       } catch (error) {
-        await _log('error', 'migration_step_failed', data: {
-          'from': step.from,
-          'to': step.to,
-          'error': error.toString(),
-        });
+        checkCurrent?.call();
+        await _log(
+          'error',
+          'migration_step_failed',
+          data: {'from': step.from, 'to': step.to, 'error': error.toString()},
+        );
         return;
       }
     }
 
+    checkCurrent?.call();
     final meta = HiveService.readAppMeta() ?? {};
     final lastCheckStr = meta['lastSelfCheckAt'] as String?;
-    final lastCheck = lastCheckStr != null ? DateTime.tryParse(lastCheckStr) : null;
-    final needsCheck = lastStep != CURRENT_SCHEMA_VERSION || 
-                       lastCheck == null || 
-                       DateTime.now().difference(lastCheck).inHours > 24;
+    final lastCheck = lastCheckStr != null
+        ? DateTime.tryParse(lastCheckStr)
+        : null;
+    final needsCheck =
+        lastStep != CURRENT_SCHEMA_VERSION ||
+        lastCheck == null ||
+        DateTime.now().difference(lastCheck).inHours > 24;
 
     if (needsCheck) {
-      final report = await runSelfCheck();
+      final report = await runSelfCheck(checkCurrent: checkCurrent);
+      checkCurrent?.call();
       await HiveService.writeAppMeta({
         ...HiveService.readAppMeta() ?? {},
         'schemaVersion': CURRENT_SCHEMA_VERSION,
@@ -65,11 +84,16 @@ class MigrationRunner {
         'lastSelfCheckAt': DateTime.now().toIso8601String(),
         'lastSelfCheckSummary': report.toJson(),
       });
-      await _log('info', 'self_check_complete', data: {
-        'summary': report.toHumanString(),
-        'issues': report.issues.take(3).toList(),
-        'fixes': report.fixesApplied.take(3).toList(),
-      });
+      checkCurrent?.call();
+      await _log(
+        'info',
+        'self_check_complete',
+        data: {
+          'summary': report.toHumanString(),
+          'issues': report.issues.take(3).toList(),
+          'fixes': report.fixesApplied.take(3).toList(),
+        },
+      );
     } else {
       await HiveService.writeAppMeta({
         ...meta,
@@ -77,13 +101,19 @@ class MigrationRunner {
       });
     }
 
-    await _log('info', 'migration_complete', data: {
-      'schemaVersion': CURRENT_SCHEMA_VERSION,
-      'selfCheckSkipped': !needsCheck,
-    });
+    checkCurrent?.call();
+    await _log(
+      'info',
+      'migration_complete',
+      data: {
+        'schemaVersion': CURRENT_SCHEMA_VERSION,
+        'selfCheckSkipped': !needsCheck,
+      },
+    );
   }
 
-  static Future<void> _migrationV2() async {
+  static Future<void> _migrationV2({void Function()? checkCurrent}) async {
+    checkCurrent?.call();
     final trackers = HiveService.readTrackers();
     final entries = HiveService.readTrackerEntries();
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -98,7 +128,8 @@ class MigrationRunner {
         icon: raw['icon']?.toString() ?? 'category',
         colorHex: raw['colorHex']?.toString() ?? '#5B8DEF',
         sortOrder: raw['orderIndex'] as int? ?? 0,
-        isArchived: (raw['isDeleted'] as bool? ?? false) ||
+        isArchived:
+            (raw['isDeleted'] as bool? ?? false) ||
             !(raw['isActive'] as bool? ?? true),
         pinnedRank: null,
         targetValue: null,
@@ -112,6 +143,7 @@ class MigrationRunner {
         createdAtEpochMs: raw['createdAtEpochMs'] as int? ?? now,
         updatedAtEpochMs: raw['updatedAtEpochMs'] as int? ?? now,
       );
+      checkCurrent?.call();
       await HiveService.writeTracker(id, tracker.toMap());
     }
 
@@ -121,8 +153,11 @@ class MigrationRunner {
       if (id == null) continue;
       final dateEpochMs = raw['dateEpochMs'] as int? ?? 0;
       final occurredAt = DateTime.fromMillisecondsSinceEpoch(dateEpochMs);
-      final entryDate =
-          DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+      final entryDate = DateTime(
+        occurredAt.year,
+        occurredAt.month,
+        occurredAt.day,
+      );
       final entry = TrackerEntry(
         id: id,
         trackerId: raw['categoryId']?.toString() ?? '',
@@ -138,22 +173,26 @@ class MigrationRunner {
         deviceId: raw['deviceId']?.toString(),
         isDeleted: raw['isDeleted'] as bool? ?? false,
       );
+      checkCurrent?.call();
       await HiveService.writeTrackerEntry(id, entry.toMap());
     }
   }
 
-  static Future<void> _migrationV3() async {
+  static Future<void> _migrationV3({void Function()? checkCurrent}) async {
+    checkCurrent?.call();
     final trackers = HiveService.readTrackers();
     for (final raw in trackers) {
       if (raw.containsKey('pinnedRank')) continue;
       final id = raw['id']?.toString();
       if (id == null) continue;
       final next = Map<String, dynamic>.from(raw)..['pinnedRank'] = null;
+      checkCurrent?.call();
       await HiveService.writeTracker(id, next);
     }
   }
 
-  static Future<void> _migrationV4() async {
+  static Future<void> _migrationV4({void Function()? checkCurrent}) async {
+    checkCurrent?.call();
     final trackers = HiveService.readTrackers();
     for (final raw in trackers) {
       final id = raw['id']?.toString();
@@ -164,6 +203,7 @@ class MigrationRunner {
         next['targetDirection'] = 'atLeast';
       }
       if (!next.containsKey('aggregation')) next['aggregation'] = 'sum';
+      checkCurrent?.call();
       await HiveService.writeTracker(id, next);
     }
   }
@@ -207,7 +247,7 @@ class MigrationRunner {
       'tag': 'migration',
       'message': message,
       'timestamp': DateTime.now().toIso8601String(),
-      if (data != null) 'data': data,
+      'data': ?data,
     });
   }
 }
@@ -215,7 +255,7 @@ class MigrationRunner {
 abstract class MigrationStep {
   int get from;
   int get to;
-  Future<void> run();
+  Future<void> run({void Function()? checkCurrent});
 }
 
 class _NoopStep extends MigrationStep {
@@ -225,7 +265,9 @@ class _NoopStep extends MigrationStep {
   @override
   final int to;
   @override
-  Future<void> run() async {}
+  Future<void> run({void Function()? checkCurrent}) async {
+    checkCurrent?.call();
+  }
 }
 
 class _MigrationV1Step extends MigrationStep {
@@ -235,7 +277,9 @@ class _MigrationV1Step extends MigrationStep {
   @override
   int get to => 1;
   @override
-  Future<void> run() async {}
+  Future<void> run({void Function()? checkCurrent}) async {
+    checkCurrent?.call();
+  }
 }
 
 class _MigrationV2Step extends MigrationStep {
@@ -245,8 +289,8 @@ class _MigrationV2Step extends MigrationStep {
   @override
   int get to => 2;
   @override
-  Future<void> run() async {
-    await MigrationRunner._migrationV2();
+  Future<void> run({void Function()? checkCurrent}) async {
+    await MigrationRunner._migrationV2(checkCurrent: checkCurrent);
   }
 }
 
@@ -257,8 +301,8 @@ class _MigrationV3Step extends MigrationStep {
   @override
   int get to => 3;
   @override
-  Future<void> run() async {
-    await MigrationRunner._migrationV3();
+  Future<void> run({void Function()? checkCurrent}) async {
+    await MigrationRunner._migrationV3(checkCurrent: checkCurrent);
   }
 }
 
@@ -269,8 +313,8 @@ class _MigrationV4Step extends MigrationStep {
   @override
   int get to => 4;
   @override
-  Future<void> run() async {
-    await MigrationRunner._migrationV4();
+  Future<void> run({void Function()? checkCurrent}) async {
+    await MigrationRunner._migrationV4(checkCurrent: checkCurrent);
   }
 }
 

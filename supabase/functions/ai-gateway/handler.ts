@@ -1,0 +1,595 @@
+// No provider SDK, prompt logging, retry, tool execution or background work.
+// Production and synthetic HTTP tests share this exact request boundary.
+export type Task =
+  | "journal_extract"
+  | "metrics_extract"
+  | "ask"
+  | "narrative_extract";
+export const CONSENT_VERSION = "ai-text-v2";
+export type Caller = { userId: string; sessionId: string };
+export type Policy = {
+  version: string;
+  enabled: boolean;
+  provider: string | null;
+  model: string | null;
+  billing_version: string | null;
+  daily_requests: number | null;
+  requests_per_minute: number | null;
+  concurrent_requests: number | null;
+  global_concurrent_requests: number | null;
+  max_input_bytes: number | null;
+  max_input_estimate_tokens: number | null;
+  input_context_ceiling_tokens: number | null; // Provider usage validity, not reservation.
+  estimate_margin_percent: number | null;
+  estimate_padding_tokens: number | null;
+  long_input_nano_usd_per_token: number | null;
+  long_output_nano_usd_per_token: number | null;
+  max_output_tokens: number | null;
+  max_output_bytes: number | null;
+  input_nano_usd_per_token: number | null;
+  output_nano_usd_per_token: number | null;
+  total_budget_nano_usd: number | null;
+};
+export type TerminalReceipt = {
+  providerRequestId: string;
+  messageId: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  responseSha256: string;
+  stopReason: string;
+};
+export type Provider = {
+  complete(input: {
+    task: Task;
+    text: string;
+    model: string;
+    maxOutputTokens: number;
+    thinking: "disabled";
+    signal: AbortSignal;
+    onTerminal?(receipt: TerminalReceipt): void;
+    onEstimate?(tokens: number): Promise<boolean>;
+  }): Promise<{ result: unknown; inputTokens: number; outputTokens: number }>;
+};
+export type Reservation = { outcome: string; lease?: string };
+export type Dependencies = {
+  providerDeadlineMs?: number; // Test port may shorten; production maximum is 20s.
+  authenticate(req: Request): Promise<Caller | null>;
+  policy(): Promise<Policy>;
+  provider(policy: Policy): Provider | null;
+  reserve(
+    caller: Caller,
+    id: string,
+    digest: string,
+    version: string,
+    task: Task,
+  ): Promise<Reservation>;
+  reviewRequired?(caller: Caller): Promise<boolean>;
+  estimateReservation?(
+    caller: Caller,
+    id: string,
+    lease: string,
+    tokens: number,
+  ): Promise<boolean>;
+  reconcile?(
+    caller: Caller,
+    id: string,
+    lease: string,
+    receipt: TerminalReceipt,
+  ): Promise<boolean>;
+  settle(
+    caller: Caller,
+    id: string,
+    lease: string,
+    cost: number,
+    outcome: "succeeded" | "uncertain",
+    usage?: { inputTokens: number; outputTokens: number },
+  ): Promise<boolean>;
+};
+
+async function withDeadline<T>(
+  ms: number,
+  run: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("deadline"));
+    }, ms);
+  });
+  try {
+    return await Promise.race([run(controller.signal), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const uuid =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const positive = (x: unknown): x is number =>
+  Number.isSafeInteger(x) && Number(x) > 0;
+const count = (x: unknown): x is number =>
+  Number.isSafeInteger(x) && Number(x) >= 0;
+const json = (status: number, error: string) =>
+  Response.json({ error }, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
+
+function validPolicy(p: Policy): boolean {
+  return p.enabled === true && !!p.version && !!p.provider && !!p.model &&
+    !!p.billing_version &&
+    [
+      p.daily_requests,
+      p.requests_per_minute,
+      p.concurrent_requests,
+      p.global_concurrent_requests,
+      p.max_input_bytes,
+      p.max_input_estimate_tokens,
+      p.input_context_ceiling_tokens,
+      p.max_output_tokens,
+      p.max_output_bytes,
+      p.input_nano_usd_per_token,
+      p.output_nano_usd_per_token,
+      p.long_input_nano_usd_per_token,
+      p.long_output_nano_usd_per_token,
+    ].every(positive) &&
+    // Owner decision 2026-10-21: no global ceiling. NULL = no cap; a value,
+    // if an operator configures one, must still be a positive amount.
+    (p.total_budget_nano_usd === null || positive(p.total_budget_nano_usd)) &&
+    count(p.estimate_margin_percent) && p.estimate_margin_percent! <= 100 &&
+    count(p.estimate_padding_tokens) && p.estimate_padding_tokens! <= 4096 &&
+    p.max_input_bytes! <= 16384 && p.max_input_estimate_tokens! <= 32768 &&
+    p.input_context_ceiling_tokens! <= 1048576 &&
+    p.global_concurrent_requests! <= 4 &&
+    p.max_output_tokens! <= 4096 && p.max_output_bytes! <= 32768 &&
+    positive(estimatedReserve(p)) &&
+    (!(p.provider === "anthropic" && p.model === "claude-haiku-5-5") ||
+      (p.input_context_ceiling_tokens! >= 1048576 &&
+        p.input_nano_usd_per_token! >= 100 &&
+        p.output_nano_usd_per_token! >= 500 &&
+        p.long_input_nano_usd_per_token! >= 500 &&
+        p.long_output_nano_usd_per_token! >= 2500 &&
+        p.max_input_estimate_tokens! <= 8192 && p.max_input_bytes! <= 4096 &&
+        p.max_output_tokens! <= 512 &&
+        p.billing_version === "haiku55-estimate-margin-20261016"));
+}
+// Engineering estimate, NOT a tokenizer proof or external invoice guarantee.
+export function estimatedReserve(
+  p: Policy,
+  tokens = p.max_input_estimate_tokens!,
+): number {
+  const padded = Math.ceil(tokens * (100 + p.estimate_margin_percent!) / 100) +
+    p.estimate_padding_tokens!;
+  return padded * p.long_input_nano_usd_per_token! +
+    p.max_output_tokens! * p.long_output_nano_usd_per_token!;
+}
+export function usageCost(p: Policy, inputs: number, outputs: number): number {
+  const long = inputs > 100000;
+  return inputs *
+      (long ? p.long_input_nano_usd_per_token! : p.input_nano_usd_per_token!) +
+    outputs *
+      (long ? p.long_output_nano_usd_per_token! : p.output_nano_usd_per_token!);
+}
+async function limitedBody(req: Request): Promise<string> {
+  // Stream cap also covers chunked requests and a dishonest Content-Length.
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("body");
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      bytes += part.value.byteLength;
+      if (bytes > 24576) throw new Error("body");
+      chunks.push(part.value);
+    }
+  } finally {
+    await reader.cancel();
+  }
+  const all = new Uint8Array(bytes);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.length;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(all);
+}
+
+function validResult(task: Task, value: unknown): boolean {
+  if (task === "ask") {
+    return typeof value === "string" && value.trim().length > 0;
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const v = value as Record<string, unknown>;
+  if (task === "narrative_extract") return validNarrative(v);
+  if (task === "metrics_extract") {
+    return Object.keys(v).every((k) => k === "metrics") &&
+      Array.isArray(v.metrics) &&
+      v.metrics.length <= 32 && v.metrics.every((m: unknown) => {
+        if (!m || typeof m !== "object" || Array.isArray(m)) return false;
+        const a = m as Record<string, unknown>;
+        return Object.keys(a).every((k) =>
+          ["metricKind", "domain", "value", "kind", "unit"].includes(k)
+        ) &&
+          typeof a.metricKind === "string" && a.metricKind.length <= 40 &&
+          ["health", "life", "education", "vehicle", "finance"].includes(
+            String(a.domain),
+          ) &&
+          typeof a.value === "number" && Number.isFinite(a.value) &&
+          ["total", "increment", "unknown"].includes(String(a.kind)) &&
+          typeof a.unit === "string" && a.unit.length <= 32;
+      });
+  }
+  return Object.keys(v).every((k) => ["confidence", "actions"].includes(k)) &&
+    typeof v.confidence === "number" && Number.isFinite(v.confidence) &&
+    v.confidence >= 0 && v.confidence <= 1 && Array.isArray(v.actions) &&
+    v.actions.length <= 32 && v.actions.every(validAction);
+}
+
+// F1.2 — mirror of the client registry (lib/domain/narrative/narrative_item.dart,
+// kNarrativeKinds). The client re-validates every item; this gate only keeps a
+// malformed or out-of-schema answer from being returned as a success.
+const narrativeKinds: Record<
+  string,
+  { domain: string; unit?: string; min?: number; max?: number; int?: boolean }
+> = {
+  expense: { domain: "finance", unit: "money", min: 0 },
+  income: { domain: "finance", unit: "money", min: 0 },
+  sleep_hours: { domain: "sleep", unit: "h", min: 0, max: 24 },
+  water_ml: { domain: "nutrition", unit: "ml", min: 0, max: 10000 },
+  caffeine_count: {
+    domain: "nutrition",
+    unit: "count",
+    min: 0,
+    max: 30,
+    int: true,
+  },
+  calories: { domain: "nutrition", unit: "kcal", min: 0, max: 10000 },
+  workout_minutes: { domain: "exercise", unit: "min", min: 0, max: 1440 },
+  steps: { domain: "exercise", unit: "count", min: 0, max: 200000, int: true },
+  study_minutes: { domain: "learning", unit: "min", min: 0, max: 1440 },
+  mood_score: { domain: "mood", unit: "score5", min: 1, max: 5, int: true },
+  energy_score: { domain: "mood", unit: "score5", min: 1, max: 5, int: true },
+  work_note: { domain: "work" },
+  relationship_note: { domain: "relationships" },
+  free_note: { domain: "note" },
+};
+const isoDate = (d: unknown): boolean =>
+  typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  Number.isFinite(Date.parse(d)) &&
+  new Date(d).toISOString().slice(0, 10) === d;
+
+function validNarrative(v: Record<string, unknown>): boolean {
+  if (
+    Object.keys(v).some((k) => !["items", "question"].includes(k)) ||
+    !Array.isArray(v.items) || v.items.length > 32 ||
+    ("question" in v &&
+      (typeof v.question !== "string" || !v.question.trim() ||
+        v.question.length > 280))
+  ) return false;
+  return v.items.every((raw: unknown) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+    const a = raw as Record<string, unknown>;
+    const spec = narrativeKinds[String(a.kind)];
+    if (
+      !spec ||
+      Object.keys(a).some((k) =>
+        ![
+          "domain",
+          "kind",
+          "value",
+          "unit",
+          "text",
+          "date",
+          "confidence",
+          "span",
+        ].includes(k)
+      ) ||
+      a.domain !== spec.domain || !isoDate(a.date) ||
+      typeof a.confidence !== "number" || !(a.confidence >= 0) ||
+      a.confidence > 1 || typeof a.span !== "string" || !a.span.trim() ||
+      a.span.length > 200
+    ) return false;
+    if (spec.unit === undefined) {
+      return typeof a.text === "string" && a.text.trim().length > 0 &&
+        a.text.length <= 280 && !("value" in a) && !("unit" in a);
+    }
+    const x = a.value;
+    return typeof x === "number" && Number.isFinite(x) &&
+      a.unit === spec.unit &&
+      (spec.unit === "money" ? x > 0 : x >= spec.min!) &&
+      (spec.max === undefined || x <= spec.max) &&
+      (!spec.int || Number.isSafeInteger(x)) &&
+      (!("text" in a) ||
+        (typeof a.text === "string" && a.text.length <= 280));
+  });
+}
+
+function validAction(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const a = value as Record<string, unknown>;
+  const date = a.date;
+  if (
+    (a.type !== "unknown" || "date" in a) && (typeof date !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0, 10) !== date)
+  ) return false;
+  const sets: Record<string, string[]> = {
+    health_log: [
+      "calories",
+      "protein_g",
+      "carbs_g",
+      "fats_g",
+      "water_ml",
+      "sleep_hours",
+      "cardio_minutes",
+      "workout_completed",
+      "stretch_completed",
+    ],
+    education_log: ["course_name", "minutes_studied", "completed"],
+    finance_tx: ["tx_type", "amount", "category", "note"],
+    life_alignment: ["alignment_score", "note"],
+    unknown: ["reason"],
+  };
+  const keys = sets[String(a.type)];
+  if (
+    !keys || Object.keys(a).some((k) => !["type", "date", ...keys].includes(k))
+  ) return false;
+  for (const [k, v] of Object.entries(a)) {
+    if (["type", "date"].includes(k)) continue;
+    if (
+      ["workout_completed", "stretch_completed", "completed"].includes(k)
+    ) {
+      if (typeof v !== "boolean") return false;
+    } else if (
+      ["course_name", "tx_type", "category", "note", "reason"].includes(k)
+    ) {
+      if (typeof v !== "string" || v.length > 512) return false;
+    } else if (
+      typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 1000000000 ||
+      (!["sleep_hours", "amount"].includes(k) && !Number.isSafeInteger(v))
+    ) return false;
+  }
+  if (a.type === "health_log") {
+    return keys.some((k) => k in a) &&
+      (!("sleep_hours" in a) || Number(a.sleep_hours) <= 24) &&
+      (!("cardio_minutes" in a) || Number(a.cardio_minutes) <= 1440);
+  }
+  if (a.type === "education_log") {
+    return typeof a.course_name === "string" &&
+      a.course_name.trim().length > 0 && Number(a.minutes_studied) > 0 &&
+      Number(a.minutes_studied) <= 1440;
+  }
+  if (a.type === "finance_tx") {
+    return ["income", "expense", "saving", "invest", "withdraw"].includes(
+      String(a.tx_type),
+    ) && Number(a.amount) > 0;
+  }
+  if (a.type === "life_alignment") {
+    return typeof a.alignment_score === "number" && a.alignment_score <= 100;
+  }
+  return typeof a.reason === "string" && a.reason.trim().length > 0;
+}
+
+export function createAiGateway(deps: Dependencies) {
+  return async (req: Request): Promise<Response> => {
+    if (!["POST", "GET"].includes(req.method)) {
+      return json(405, "method_not_allowed");
+    }
+    let caller: Caller | null;
+    let p: Policy;
+    try {
+      caller = await deps.authenticate(req);
+      if (
+        !caller || !uuid.test(caller.userId) || !uuid.test(caller.sessionId)
+      ) return json(401, "unauthorized");
+      p = await deps.policy();
+    } catch {
+      return json(503, "gateway_unavailable");
+    }
+    if (!p || typeof p !== "object" || !validPolicy(p)) {
+      return json(503, "gateway_disabled");
+    }
+    let provider: Provider | null;
+    try {
+      provider = deps.provider(p);
+    } catch {
+      return json(503, "provider_unconfigured");
+    }
+    if (!provider) return json(503, "provider_unconfigured");
+    try {
+      if (await deps.reviewRequired?.(caller)) {
+        return json(409, "review_required");
+      }
+    } catch {
+      return json(503, "review_unavailable");
+    }
+    if (req.method === "GET") {
+      return Response.json({
+        policyVersion: p.version,
+        provider: p.provider,
+        model: p.model,
+        consentVersion: CONSENT_VERSION,
+        dailyRequests: p.daily_requests,
+        maxInputBytes: p.max_input_bytes,
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    if (
+      req.headers.get("content-type")?.split(";")[0].trim() !==
+        "application/json"
+    ) {
+      return json(400, "invalid_request");
+    }
+    let body: Record<string, unknown>;
+    let task: Task;
+    let text: string;
+    let id: string;
+    let digest: string;
+    try {
+      body = JSON.parse(await limitedBody(req));
+      if (
+        !body || Array.isArray(body) ||
+        Object.keys(body).some((k) =>
+          !["id", "task", "text", "consentVersion", "policyVersion"].includes(k)
+        )
+      ) throw new Error("shape");
+      id = String(body.id);
+      task = body.task as Task;
+      if (
+        !uuid.test(id) ||
+        !["journal_extract", "metrics_extract", "ask", "narrative_extract"]
+          .includes(task) ||
+        body.policyVersion !== p.version ||
+        body.consentVersion !== CONSENT_VERSION || typeof body.text !== "string"
+      ) throw new Error("shape");
+      text = body.text;
+      if (
+        !text.trim() ||
+        new TextEncoder().encode(text).byteLength > p.max_input_bytes!
+      ) throw new Error("input");
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(JSON.stringify([task, text])),
+      );
+      digest = Array.from(
+        new Uint8Array(hash),
+        (b) => b.toString(16).padStart(2, "0"),
+      ).join("");
+    } catch {
+      return json(400, "invalid_request");
+    }
+    let reservation: Reservation;
+    try {
+      reservation = await deps.reserve(caller, id, digest, p.version, task);
+    } catch {
+      return json(503, "quota_unavailable");
+    }
+    if (
+      !reservation || typeof reservation !== "object" ||
+      reservation.outcome !== "reserved" || !reservation.lease ||
+      !uuid.test(reservation.lease)
+    ) {
+      const denied = reservation?.outcome;
+      if (["review_required", "request_not_retryable"].includes(denied)) {
+        return json(409, denied);
+      }
+      if (
+        [
+          "daily_limit",
+          "rate_limit",
+          "concurrent_limit",
+          "budget_limit",
+          "budget_overrun",
+        ]
+          .includes(denied)
+      ) return json(429, denied);
+      if (
+        ["pending", "succeeded", "uncertain", "idempotency_conflict"].includes(
+          denied,
+        )
+      ) return json(409, denied);
+      if (denied === "entitlement_required") {
+        return json(403, "entitlement_required");
+      }
+      if (denied === "unauthorized") return json(401, "unauthorized");
+      return json(503, "quota_unavailable");
+    }
+    const lease = reservation.lease;
+    let terminal: TerminalReceipt | undefined;
+    let reserveAmount = estimatedReserve(p);
+    let estimateStarted = false;
+    let estimateConfirmed = false;
+    let acceptingReceipt = true;
+    const reconcile = async () => {
+      if (!terminal || !deps.reconcile) return false;
+      try {
+        return await deps.reconcile(caller!, id, lease, terminal);
+      } catch {
+        return false;
+      } // No proof/DB confirmation: keep the hold.
+    };
+    try {
+      // Exactly one provider attempt. No automatic fallback provider or retries.
+      // Output tokens MUST include thinking/reasoning if an adapter ever allows it.
+      const out = await withDeadline(
+        Math.min(deps.providerDeadlineMs ?? 20000, 20000),
+        (signal) =>
+          provider!.complete({
+            task,
+            text,
+            model: p.model!,
+            maxOutputTokens: p.max_output_tokens!,
+            thinking: "disabled",
+            signal,
+            onEstimate: async (tokens) => {
+              if (
+                !acceptingReceipt || signal.aborted || estimateStarted ||
+                !positive(tokens) ||
+                tokens > p.max_input_estimate_tokens! ||
+                !deps.estimateReservation
+              ) return false;
+              estimateStarted = true;
+              const confirmed = await deps.estimateReservation(
+                caller!,
+                id,
+                lease,
+                tokens,
+              );
+              if (!confirmed || signal.aborted || !acceptingReceipt) {
+                return false;
+              }
+              reserveAmount = estimatedReserve(p, tokens);
+              estimateConfirmed = true;
+              return true;
+            },
+            onTerminal: (receipt) => {
+              if (acceptingReceipt) terminal = receipt;
+            },
+          }),
+      );
+      if (
+        (p.provider === "anthropic" && p.model === "claude-haiku-5-5" &&
+          !estimateConfirmed) ||
+        !count(out.inputTokens) || !count(out.outputTokens) ||
+        out.inputTokens > p.input_context_ceiling_tokens! ||
+        out.outputTokens > p.max_output_tokens! ||
+        !validResult(task, out.result) ||
+        new TextEncoder().encode(JSON.stringify(out.result)).byteLength >
+          p.max_output_bytes!
+      ) throw new Error("output");
+      const cost = usageCost(p, out.inputTokens, out.outputTokens);
+      if (!count(cost)) throw new Error("usage");
+      // Never clip known debt to the estimate. SQL records actual usage/cost
+      // atomically and freezes global admission on any reservation overrun.
+      if (
+        !await deps.settle(caller, id, lease, cost, "succeeded", {
+          inputTokens: out.inputTokens,
+          outputTokens: out.outputTokens,
+        })
+      ) {
+        await reconcile(); // Full charge only, never a refund on an ambiguous save.
+        return json(503, "settlement_unavailable");
+      }
+      return Response.json({ id, result: out.result }, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    } catch {
+      // An HTTP error/abort is not proof of zero bill. Keep/charge the entire
+      // estimated reservation (SQL reads the row, never stale local amount); never free it for a client retry or on a timer.
+      try {
+        await deps.settle(caller, id, lease, reserveAmount, "uncertain");
+      } catch { /* held in DB */ }
+      await reconcile();
+      return json(409, terminal ? "request_not_retryable" : "review_required");
+    } finally {
+      // No background DB work after a deadline/response. A late receipt is not
+      // an instruction to free a hold; a durable recovery path needs proof.
+      acceptingReceipt = false;
+    }
+  };
+}

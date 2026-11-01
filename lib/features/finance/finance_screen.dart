@@ -3,8 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/data/database/app_database.dart'
+    show FinanceTransactionData;
+import 'package:lifeos/features/finance/domain/recurring_service.dart';
+import 'package:lifeos/features/finance/finance_display.dart';
+import 'package:lifeos/domain/compute/finance_reflection.dart';
+import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
+import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
+import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/finance` — Claude Design V2 (REFACTORED).
@@ -31,7 +41,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       l10n.financePillBudget,
       l10n.financePillGoals,
       l10n.financePillSubscriptions,
-      l10n.financePillNews,
     ];
     return LifePageScaffold(
       topBar: LifeTopBar(
@@ -44,22 +53,29 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         children: [
           _hero(context),
           const SizedBox(height: LifeTokens.space5),
-          AiCard(
-            roleTag: l10n.financeRoleTagFinance,
-            body:
-                '"Bu ay 3 abonelik kullanılmıyor. ₺240\'lık iptal fırsatı var."',
-          ),
-          const SizedBox(height: LifeTokens.space4),
+          _dueCard(context),
+          _reflectionCard(context),
           PillNav(
             items: pills,
             selectedIndex: _pill,
             onChanged: (i) {
-              // Pill nav sadece alt listeyi değiştirir.
               setState(() => _pill = i);
+              switch (i) {
+                case 1:
+                  context.go('/finance/portfolio');
+                case 2:
+                  context.go('/finance/budget');
+                case 3:
+                  context.go('/finance/goals');
+                case 4:
+                  context.go('/finance/subscriptions');
+                default:
+                  break;
+              }
             },
           ),
           const SizedBox(height: LifeTokens.space4),
-          ..._pillContent(context),
+          _todayTimeline(context),
           const SizedBox(height: LifeTokens.space4),
           Align(
             alignment: Alignment.centerLeft,
@@ -76,286 +92,327 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   }
 
   // ════════════════════════════════════════════════════════════════════
-  // Pill-driven içerik — sayfa değişmiyor.
+  // Vadesi gelenler (v2 L4.1) — tek-dokunuş Onayla/Atla. SESSİZ otomatik
+  // kayıt YOK: her tekrar kullanıcı kararıyla deftere düşer. Boşken hiç
+  // görünmez.
   // ════════════════════════════════════════════════════════════════════
 
-  List<Widget> _pillContent(BuildContext context) {
-    switch (_pill) {
-      case 1:
-        return _portfolioList();
-      case 2:
-        return _budgetList();
-      case 3:
-        return _goalsList();
-      case 4:
-        return _subscriptionsList();
-      case 5:
-        return _newsList();
-      case 0:
-      default:
-        return _todayTimeline();
+  Widget _dueCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final due = ref.watch(dueSubscriptionsProvider).value ?? const [];
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    if (due.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: LifeTokens.space5),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      decoration: BoxDecoration(
+        color: LifePalette.of(context).bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifePalette.of(context).line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.financeDueTitle, style: LifeType.sectionLabel(context)),
+          for (final s in due)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.title,
+                          style: LifeType.h2(context).copyWith(fontSize: 15),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          formatFinanceAmount(
+                            s.amount,
+                            locale: Localizations.localeOf(
+                              context,
+                            ).toLanguageTag(),
+                            symbol: symbol,
+                          ),
+                          style: LifeType.caption(
+                            context,
+                          ).copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _skipDue(s),
+                    child: Text(
+                      l10n.financeDueSkip,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _confirmDue(s),
+                    child: Text(
+                      l10n.financeDueConfirm,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: LifePalette.of(context).accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmDue(SubscriptionView s) async {
+    final l10n = AppLocalizations.of(context)!;
+    await ref.read(recurringServiceProvider).confirm(s);
+    ref.invalidate(dueSubscriptionsProvider);
+    ref.invalidate(todayTransactionsProvider);
+    ref.invalidate(subscriptionsProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.financeDueLoggedSnack(s.title))),
+    );
+  }
+
+  Future<void> _skipDue(SubscriptionView s) async {
+    await ref.read(recurringServiceProvider).skip(s);
+    ref.invalidate(dueSubscriptionsProvider);
+    ref.invalidate(subscriptionsProvider);
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // Kakeibo-yansıma (v2 L4.5) — hafta sonu, veri-kanıtlı, yargısız.
+  // L1.5 kalıbı: gözlem (gerçek toplam + baş kategori) + yargısız soru.
+  // Not journal'a yazılır; bu hafta yazıldıysa kart görünmez.
+  // ════════════════════════════════════════════════════════════════════
+
+  Widget _reflectionCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    if (now.weekday < DateTime.saturday) return const SizedBox.shrink();
+    final data = ref.watch(weeklyReflectionProvider).value;
+    if (data == null || data.done || data.total <= 0) {
+      return const SizedBox.shrink();
     }
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: LifeTokens.space5),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LifePalette.of(context).bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: LifePalette.of(context).line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.financeReflectTitle, style: LifeType.sectionLabel(context)),
+          const SizedBox(height: 8),
+          Text(
+            l10n.financeReflectObservation(
+              formatFinanceAmount(
+                data.total,
+                locale: Localizations.localeOf(context).toLanguageTag(),
+                symbol: symbol,
+              ),
+              data.topCategory ?? '—',
+            ),
+            style: LifeType.body(context).copyWith(fontSize: 14, height: 1.5),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.financeReflectQuestion,
+            style: LifeType.caption(
+              context,
+            ).copyWith(fontSize: 12.5, height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _openReflectionNote,
+              child: Text(
+                l10n.financeReflectCta,
+                style: LifeType.body(context).copyWith(
+                  fontSize: 13,
+                  color: LifePalette.of(context).accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
-  /// 0 — Bugün: günlük işlemler + bugün yapılacak ödeme bildirimleri.
-  List<Widget> _todayTimeline() {
-    return const [
-      TimelineRow(
-        time: '07:42',
-        title: 'Maaş ödemesi',
-        detail: 'Banka transferi · Kaan A.',
-        trailing: '+₺18.500',
-        trailingColor: LifeTokens.success,
+  Future<void> _openReflectionNote() async {
+    final l10n = AppLocalizations.of(context)!;
+    final ctrl = TextEditingController();
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: LifePalette.of(context).bgPrimary,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      TimelineRow(
-        time: '09:15',
-        title: 'Kahve',
-        detail: 'Kahve · cafe',
-        trailing: '-₺45',
-        trailingColor: LifeTokens.danger,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.financeReflectTitle, style: LifeType.h2(ctx)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              maxLines: 4,
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: l10n.financeReflectQuestion,
+              ),
+            ),
+            const SizedBox(height: 12),
+            LifeButton.accent(
+              label: l10n.financeReflectCta,
+              icon: Icons.check,
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
       ),
-      TimelineRow(
-        time: '12:30',
-        title: 'Öğle yemeği',
-        detail: 'Yemek · ofis civarı',
-        trailing: '-₺140',
-        trailingColor: LifeTokens.danger,
-      ),
-      TimelineRow(
-        time: '14:20',
-        title: 'AAPL · 5 hisse',
-        detail: 'Borsa · ortalama maliyet',
-        trailing: '-₺3.420',
-      ),
-      TimelineRow(
-        time: '18:00',
-        title: 'Spotify — planlanmış',
-        detail: 'Aylık abonelik',
-        trailing: '-₺59',
-        dim: true,
-      ),
-      TimelineRow(
-        time: '23:00',
-        title: 'Kredi kartı ekstresi — planlanmış',
-        detail: 'Garanti BBVA · son ödeme yarın',
-        trailing: '-₺2.450',
-        dim: true,
-        showBottomBorder: true,
-      ),
-    ];
+    );
+    final text = ctrl.text.trim();
+    if (saved != true || text.isEmpty) {
+      ctrl.dispose();
+      return;
+    }
+
+    // v2 P0-1 (adversarial tur, 2026-07-28) — L-067'nin ÜÇÜNCÜ çağıranı
+    // atlanmıştı. Eski hâli üç şeyi birden yanlış yapıyordu:
+    //   1) `addEntry`'nin `bool` dönüşünü YOK SAYIYORDU,
+    //   2) haftayı `persistReflectionDone` ile "yapıldı" işaretliyordu →
+    //      soru bir daha sorulmuyor,
+    //   3) koşulsuz "Kaydedildi" gösteriyordu; üstelik `ctrl.dispose()`
+    //      metnin tek nüshasını çoktan imha etmişti.
+    // Yazma patlarsa kullanıcı metnini geri alamıyordu. Artık: yazma
+    // başarısızsa hafta İŞARETLENMEZ, dürüst hata gösterilir ve metin
+    // controller'da durur (dispose yalnız başarıdan sonra).
+    final written = await ref
+        .read(journalProvider.notifier)
+        .addEntry(
+          JournalEntry.create(
+            date: DateTime.now(),
+            title: l10n.financeReflectJournalTitle,
+            content: text,
+          ),
+        );
+    if (!mounted) {
+      ctrl.dispose();
+      return;
+    }
+    if (!written) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.lifeJournalSaveFailed),
+          backgroundColor: LifePalette.of(context).danger,
+        ),
+      );
+      return; // controller SAĞ — metin kaybolmasın.
+    }
+
+    ctrl.dispose();
+    await persistReflectionDone(weekKeyOf(DateTime.now()));
+    ref.invalidate(weeklyReflectionProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.financeReflectSaved)));
   }
 
-  /// 1 — Portföy: varlık dağılımı + tek tek pozisyonlar.
-  List<Widget> _portfolioList() {
-    return const [
-      TimelineRow(
-        time: 'Hisse',
-        title: 'BIST 100 endeks fonu',
-        detail: '₺85.200 · YTD %+12',
-        trailing: '34%',
+  // ════════════════════════════════════════════════════════════════════
+  // Bugün — gerçek işlemler (Drift). Diğer pill'ler dedicated ekrana gider.
+  // ════════════════════════════════════════════════════════════════════
+
+  Widget _todayTimeline(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final txAsync = ref.watch(todayTransactionsProvider);
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    return txAsync.when(
+      loading: () => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
+        ),
       ),
-      TimelineRow(
-        time: 'Hisse',
-        title: 'S&P 500 ETF',
-        detail: '\$420 · YTD %+18',
-        trailing: '8%',
-      ),
-      TimelineRow(
-        time: 'Kripto',
-        title: 'Bitcoin',
-        detail: '0.85 BTC · ortalama maliyet \$45.200',
-        trailing: '17%',
-      ),
-      TimelineRow(
-        time: 'Kripto',
-        title: 'Ethereum',
-        detail: '4.2 ETH',
-        trailing: '6%',
-      ),
-      TimelineRow(
-        time: 'Nakit',
-        title: 'TL mevduat',
-        detail: 'Akbank · %48 faiz',
-        trailing: '₺49.620',
-      ),
-      TimelineRow(
-        time: 'Nakit',
-        title: 'USD nakit',
-        detail: 'Yastık altı + banka',
-        trailing: '\$800',
-      ),
-      TimelineRow(
-        time: 'Diğer',
-        title: 'Altın (gram)',
-        detail: '48 g · ortalama ₺2.180',
-        trailing: '15%',
-        showBottomBorder: true,
-      ),
-    ];
+      error: (e, _) => const SizedBox.shrink(),
+      data: (txs) {
+        if (txs.isEmpty) {
+          return EmptyState(message: l10n.financeTodayNoTransactions);
+        }
+        return Column(
+          children: [
+            for (var i = 0; i < txs.length; i++)
+              _txRow(context, txs[i], symbol, last: i == txs.length - 1),
+          ],
+        );
+      },
+    );
   }
 
-  /// 2 — Bütçe: kategori bazlı bu ay harcaması.
-  List<Widget> _budgetList() {
-    return const [
-      TimelineRow(
-        time: '%82',
-        title: 'Market',
-        detail: '₺4.100 / ₺5.000',
-        trailing: '₺900 kaldı',
-      ),
-      TimelineRow(
-        time: '%48',
-        title: 'Restoran/Cafe',
-        detail: '₺1.440 / ₺3.000',
-        trailing: '₺1.560 kaldı',
-      ),
-      TimelineRow(
-        time: '%95',
-        title: 'Yakıt',
-        detail: '₺1.900 / ₺2.000',
-        trailing: '₺100 kaldı ⚠️',
-        trailingColor: LifeTokens.warning,
-      ),
-      TimelineRow(
-        time: '%30',
-        title: 'Eğlence',
-        detail: '₺450 / ₺1.500',
-        trailing: '₺1.050 kaldı',
-      ),
-      TimelineRow(
-        time: '%62',
-        title: 'Abonelikler',
-        detail: '₺620 / ₺1.000',
-        trailing: '₺380 kaldı',
-      ),
-      TimelineRow(
-        time: 'TOPLAM',
-        title: 'Bu ay harcama',
-        detail: '₺8.510 / ₺12.500 · %68',
-        trailing: '12 gün kaldı',
-        showBottomBorder: true,
-      ),
-    ];
-  }
-
-  /// 3 — Hedefler: finansal hedefler ve ilerleme.
-  List<Widget> _goalsList() {
-    return const [
-      TimelineRow(
-        time: '%72',
-        title: 'Acil fon (6 ay)',
-        detail: '₺162k / ₺225k · ETA 3 ay',
-        trailing: '₺63k',
-      ),
-      TimelineRow(
-        time: '%24',
-        title: 'Ev peşinatı',
-        detail: '₺240k / ₺1M · ETA 2027',
-        trailing: '₺760k',
-      ),
-      TimelineRow(
-        time: '%88',
-        title: 'Tatil — Japonya',
-        detail: '₺22k / ₺25k · ETA Mayıs',
-        trailing: '₺3k',
-      ),
-      TimelineRow(
-        time: '%55',
-        title: 'Yeni laptop',
-        detail: '₺33k / ₺60k',
-        trailing: '₺27k',
-        showBottomBorder: true,
-      ),
-    ];
-  }
-
-  /// 4 — Abonelikler: aktif + kullanılmayan tespiti.
-  List<Widget> _subscriptionsList() {
-    return const [
-      TimelineRow(
-        time: '₺59',
-        title: 'Spotify',
-        detail: 'Aktif · son 30 gün 240 dk dinleme',
-        trailing: 'aylık',
-        done: true,
-      ),
-      TimelineRow(
-        time: '₺149',
-        title: 'Netflix',
-        detail: 'Aktif · son 30 gün 5 saat izleme',
-        trailing: 'aylık',
-        done: true,
-      ),
-      TimelineRow(
-        time: '₺99',
-        title: 'iCloud 200GB',
-        detail: 'Aktif · 145 GB kullanım',
-        trailing: 'aylık',
-        done: true,
-      ),
-      TimelineRow(
-        time: '₺85',
-        title: 'Adobe Photoshop',
-        detail: 'Aktif · son kullanım 67 gün önce ⚠️',
-        trailing: 'aylık',
-        trailingColor: LifeTokens.warning,
-      ),
-      TimelineRow(
-        time: '₺45',
-        title: 'GymPass — premium',
-        detail: 'Aktif · son giriş 41 gün önce ⚠️',
-        trailing: 'aylık',
-        trailingColor: LifeTokens.warning,
-      ),
-      TimelineRow(
-        time: '₺120',
-        title: 'NYTimes digital',
-        detail: 'Aktif · son okuma 89 gün önce ⚠️',
-        trailing: 'aylık',
-        trailingColor: LifeTokens.warning,
-        showBottomBorder: true,
-      ),
-    ];
-  }
-
-  /// 5 — Haberler: piyasa + portföy uyarıları.
-  List<Widget> _newsList() {
-    return const [
-      TimelineRow(
-        time: '09:30',
-        title: 'TCMB faiz kararı',
-        detail: 'Faiz %50\'de sabit tutuldu — beklenti üstü',
-        trailing: 'önemli',
-      ),
-      TimelineRow(
-        time: '11:15',
-        title: 'BIST 100 günlük',
-        detail: '%+1.8 · bankacılık öncülüğünde',
-        trailing: '+1.8%',
-        trailingColor: LifeTokens.success,
-      ),
-      TimelineRow(
-        time: '14:00',
-        title: 'AAPL temettü açıklaması',
-        detail: 'Çeyrek temettü \$0.25 · ödeme 15 Mart',
-        trailing: 'sahip',
-      ),
-      TimelineRow(
-        time: '16:45',
-        title: 'BTC \$45k civarı',
-        detail: 'Son 7 gün %+3.2',
-        trailing: '+3.2%',
-        trailingColor: LifeTokens.success,
-      ),
-      TimelineRow(
-        time: '18:30',
-        title: 'USD/TRY 35.20',
-        detail: 'Günlük %-0.4',
-        trailing: '-0.4%',
-        trailingColor: LifeTokens.danger,
-        showBottomBorder: true,
-      ),
-    ];
+  Widget _txRow(
+    BuildContext context,
+    FinanceTransactionData tx,
+    String symbol, {
+    required bool last,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final typeLabel = switch (tx.type) {
+      'expense' => l10n.financeQuickSegmentExpense,
+      'income' => l10n.financeQuickSegmentIncome,
+      'saving' || 'savings' => l10n.financeEntryNounSavings,
+      'transfer' || 'investment_allocation' => l10n.financeQuickSegmentTransfer,
+      _ => l10n.financeEntryNounRecord,
+    };
+    // Toleranslı okuma: eski AI kayıtları 'saving' (tekil) yazmıştı; kanonik
+    // set 'savings'. Görüntü katmanı ikisini de pozitif akış sayar.
+    const positive = {'income', 'saving', 'savings', 'investment_allocation'};
+    final isIncome = positive.contains(tx.type);
+    final sign = isIncome ? '+' : '-';
+    final color = isIncome
+        ? LifePalette.of(context).success
+        : LifePalette.of(context).danger;
+    final t = tx.createdAt.toLocal();
+    final time =
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    return TimelineRow(
+      time: time,
+      title: tx.category,
+      detail: tx.note.isEmpty ? typeLabel : tx.note,
+      trailing:
+          '$sign${formatFinanceAmount(tx.amount, locale: Localizations.localeOf(context).toLanguageTag(), symbol: symbol)}',
+      trailingColor: color,
+      showBottomBorder: last,
+    );
   }
 
   // ════════════════════════════════════════════════════════════════════
@@ -364,142 +421,108 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
 
   void _openHubSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: LifeTokens.bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LifeTokens.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.financeHubSheetTitle,
-                    style: LifeType.h2(context).copyWith(fontSize: 18)),
-                const SizedBox(height: 4),
-                Text(
-                    l10n.financeHubSheetSubtitle,
-                    style: LifeType.caption(context)),
-                const SizedBox(height: LifeTokens.space4),
-
-                Text(l10n.financeSectionQuickTransaction,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.add, l10n.financeHubQuickEntryTitle,
-                    l10n.financeHubQuickEntrySub,
-                    '/finance/quick-entry'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(l10n.financeSectionFinanceTemplates,
-                    style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.pie_chart_outline,
-                    l10n.financeHubBudgetSystemsTitle,
-                    l10n.financeHubBudgetSystemsSub,
-                    '/templates/library/budget'),
-                _sheetRow(ctx, Icons.show_chart,
-                    l10n.financeHubInvestmentStrategiesTitle,
-                    l10n.financeHubInvestmentStrategiesSub,
-                    '/templates/library/investment'),
-                _sheetRow(ctx, Icons.payments_outlined,
-                    l10n.financeHubDebtPlansTitle,
-                    l10n.financeHubDebtPlansSub,
-                    '/templates/library/debt'),
-
-                const SizedBox(height: LifeTokens.space5),
-                Text(l10n.financeSectionManagement, style: LifeType.sectionLabel(context)),
-                const SizedBox(height: 8),
-                _sheetRow(ctx, Icons.account_balance_wallet,
-                    l10n.financeHubPortfolioMgmtTitle, l10n.financeHubPortfolioMgmtSub, '/finance/portfolio'),
-                _sheetRow(ctx, Icons.savings_outlined, l10n.financePillBudget,
-                    l10n.financeHubBudgetSub, '/finance/budget'),
-                _sheetRow(ctx, Icons.flag, l10n.financePillGoals,
-                    l10n.financeHubGoalsSub, '/finance/goals'),
-                _sheetRow(ctx, Icons.subscriptions_outlined,
-                    l10n.financePillSubscriptions, l10n.financeHubSubscriptionsSub,
-                    '/finance/subscriptions'),
-                _sheetRow(ctx, Icons.newspaper, l10n.financePillNews,
-                    l10n.financeHubNewsSub, '/finance/news'),
-                _sheetRow(ctx, Icons.rule, l10n.financeHubRulesTitle,
-                    l10n.financeHubRulesSub, '/settings/finance-rules',
-                    isLast: true),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sheetRow(BuildContext context, IconData icon, String title,
-      String sub, String route,
-      {bool isLast = false}) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.push(route);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isLast ? Colors.transparent : LifeTokens.line,
-            ),
-          ),
+    showHubSheet(
+      context,
+      title: l10n.financeHubSheetTitle,
+      subtitle: l10n.financeHubSheetSubtitle,
+      children: [
+        Text(
+          l10n.financeSectionQuickTransaction,
+          style: LifeType.sectionLabel(context),
         ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: LifeTokens.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(sub, style: LifeType.caption(context)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: LifeTokens.inkTertiary, size: 18),
-          ],
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.add,
+          title: l10n.financeHubQuickEntryTitle,
+          subtitle: l10n.financeHubQuickEntrySub,
+          route: '/finance/quick-entry',
         ),
-      ),
+
+        const SizedBox(height: LifeTokens.space5),
+        Text(
+          l10n.financeSectionFinanceTemplates,
+          style: LifeType.sectionLabel(context),
+        ),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.pie_chart_outline,
+          title: l10n.financeHubBudgetSystemsTitle,
+          subtitle: l10n.financeHubBudgetSystemsSub,
+          route: '/templates/library/budget',
+        ),
+        HubSheetRow(
+          icon: Icons.show_chart,
+          title: l10n.financeHubInvestmentStrategiesTitle,
+          subtitle: l10n.financeHubInvestmentStrategiesSub,
+          route: '/templates/library/investment',
+        ),
+        HubSheetRow(
+          icon: Icons.payments_outlined,
+          title: l10n.financeHubDebtPlansTitle,
+          subtitle: l10n.financeHubDebtPlansSub,
+          route: '/templates/library/debt',
+        ),
+
+        const SizedBox(height: LifeTokens.space5),
+        Text(
+          l10n.financeSectionManagement,
+          style: LifeType.sectionLabel(context),
+        ),
+        const SizedBox(height: 8),
+        HubSheetRow(
+          icon: Icons.account_balance_wallet,
+          title: l10n.financeHubPortfolioMgmtTitle,
+          subtitle: l10n.financeHubPortfolioMgmtSub,
+          route: '/finance/portfolio',
+        ),
+        HubSheetRow(
+          icon: Icons.savings_outlined,
+          title: l10n.financePillBudget,
+          subtitle: l10n.financeHubBudgetSub,
+          route: '/finance/budget',
+        ),
+        HubSheetRow(
+          icon: Icons.flag,
+          title: l10n.financePillGoals,
+          subtitle: l10n.financeHubGoalsSub,
+          route: '/finance/goals',
+        ),
+        HubSheetRow(
+          icon: Icons.subscriptions_outlined,
+          title: l10n.financePillSubscriptions,
+          subtitle: l10n.financeHubSubscriptionsSub,
+          route: '/finance/subscriptions',
+        ),
+        HubSheetRow(
+          icon: Icons.rule,
+          title: l10n.financeHubRulesTitle,
+          subtitle: l10n.financeHubRulesSub,
+          route: '/settings/finance-rules',
+          isLast: true,
+        ),
+      ],
     );
   }
 
   Widget _hero(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final netWorth = ref.watch(netWorthProvider).value ?? 0;
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.financeHeroNetWorthLabel, style: LifeType.sectionLabel(context)),
-        const SizedBox(height: 4),
-        Text('₺248.120', style: LifeType.numLarge(context)),
-        const SizedBox(height: 2),
         Text(
-          '+₺420 · %0.17 bugün',
-          style: LifeType.numCaption(context)
-              .copyWith(fontSize: 13, color: LifeTokens.success),
+          l10n.financeHeroNetWorthLabel,
+          style: LifeType.sectionLabel(context),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          formatFinanceAmount(
+            netWorth,
+            locale: Localizations.localeOf(context).toLanguageTag(),
+            symbol: symbol,
+          ),
+          style: LifeType.numLarge(context),
         ),
       ],
     );

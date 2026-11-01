@@ -6,12 +6,56 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/quick_add/presentation/quick_add_provider.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
-class QuickAddScreen extends ConsumerWidget {
+class QuickAddScreen extends ConsumerStatefulWidget {
   const QuickAddScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<QuickAddScreen> createState() => _QuickAddScreenState();
+}
+
+class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
+  // v2 perf-P0: satır içi TextField'lar her rebuild'de (onChanged → provider
+  // state değişimi → tüm ekran rebuild) satır içinde `TextEditingController(...)`
+  // ile yeniden yaratılıyor, referans saklanmadığı için hiç dispose edilmiyordu
+  // → her tuş vuruşunda sızan controller + imleç zıplaması. Anahtar (tracker id)
+  // başına TEK controller tutup yeniden kullanıyoruz; dışarıdan gelen değer
+  // (temizleme/undo) controller.text'ten farklıysa senkronize ediyoruz ama
+  // kullanıcı yazarken (metin zaten eşitken) imleci ZIPLATMIYORUZ.
+  final Map<String, TextEditingController> _valueControllers = {};
+  final Map<String, TextEditingController> _noteControllers = {};
+
+  TextEditingController _controllerFor(
+    Map<String, TextEditingController> pool,
+    String id,
+    String text,
+  ) {
+    final controller = pool.putIfAbsent(
+      id,
+      () => TextEditingController(text: text)
+        ..selection = TextSelection.collapsed(offset: text.length),
+    );
+    if (controller.text != text) {
+      controller.text = text;
+      controller.selection = TextSelection.collapsed(offset: text.length);
+    }
+    return controller;
+  }
+
+  @override
+  void dispose() {
+    for (final c in _valueControllers.values) {
+      c.dispose();
+    }
+    for (final c in _noteControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final pinned = ref.watch(pinnedTrackersProvider);
     final state = ref.watch(quickAddControllerProvider);
     final controller = ref.read(quickAddControllerProvider.notifier);
@@ -19,7 +63,7 @@ class QuickAddScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Quick Add'),
+        title: Text(AppLocalizations.of(context)!.quickAddTitle),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
@@ -28,14 +72,14 @@ class QuickAddScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Date: ${_formatDate(today)}',
+            AppLocalizations.of(context)!.quickAddDateLabel(_formatDate(today)),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
           if (pinned.isEmpty)
             StateView.empty(
-              title: 'No pinned categories',
-              message: 'Pin categories to use Quick Add.',
+              title: AppLocalizations.of(context)!.quickAddEmptyTitle,
+              message: AppLocalizations.of(context)!.quickAddEmptyMessage,
             )
           else ...[
             FilledButton.icon(
@@ -47,7 +91,11 @@ class QuickAddScreen extends ConsumerWidget {
                 if (!context.mounted) return;
                 if (result.entryIds.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Nothing to add')),
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context)!.quickAddNothingToAdd,
+                      ),
+                    ),
                   );
                   return;
                 }
@@ -56,16 +104,21 @@ class QuickAddScreen extends ConsumerWidget {
                   context,
                   ref,
                   result.entryIds,
-                  'Added ${result.entryIds.length} entries',
+                  AppLocalizations.of(context)!
+                      .quickAddAddedEntries(result.entryIds.length),
                 );
                 if (result.hadInvalid) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Invalid number')),
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context)!.quickAddInvalidNumber,
+                      ),
+                    ),
                   );
                 }
               },
               icon: const Icon(Icons.playlist_add),
-              label: const Text('Add All Filled'),
+              label: Text(AppLocalizations.of(context)!.quickAddAddAllFilled),
             ),
             const SizedBox(height: 12),
             ListView.builder(
@@ -122,7 +175,7 @@ class QuickAddScreen extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Note',
+                  tooltip: AppLocalizations.of(context)!.quickAddNoteTooltip,
                   icon: const Icon(Icons.sticky_note_2_outlined),
                   onPressed: () => controller.toggleNote(tracker.id),
                 ),
@@ -132,15 +185,14 @@ class QuickAddScreen extends ConsumerWidget {
             if (isBoolean)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Done'),
+                title: Text(AppLocalizations.of(context)!.quickAddDone),
                 value: boolValue,
                 onChanged: (v) => controller.setBool(tracker.id, v),
               )
             else
               TextField(
-                controller: TextEditingController(text: valueText)
-                  ..selection =
-                      TextSelection.collapsed(offset: valueText.length),
+                controller:
+                    _controllerFor(_valueControllers, tracker.id, valueText),
                 keyboardType: isText
                     ? TextInputType.text
                     : const TextInputType.numberWithOptions(
@@ -148,7 +200,9 @@ class QuickAddScreen extends ConsumerWidget {
                         decimal: true,
                       ),
                 decoration: InputDecoration(
-                  labelText: isText ? 'Text' : 'Value',
+                  labelText: isText
+                      ? AppLocalizations.of(context)!.quickAddTextLabel
+                      : AppLocalizations.of(context)!.quickAddValueLabel,
                   errorText: error,
                 ),
                 onChanged: (v) => controller.updateValue(tracker.id, v),
@@ -163,10 +217,11 @@ class QuickAddScreen extends ConsumerWidget {
             if (showNote) ...[
               const SizedBox(height: 8),
               TextField(
-                controller: TextEditingController(text: noteText)
-                  ..selection =
-                      TextSelection.collapsed(offset: noteText.length),
-                decoration: const InputDecoration(labelText: 'Note'),
+                controller:
+                    _controllerFor(_noteControllers, tracker.id, noteText),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.quickAddNoteLabel,
+                ),
                 onChanged: (v) => controller.updateNote(tracker.id, v),
               ),
             ],
@@ -180,7 +235,13 @@ class QuickAddScreen extends ConsumerWidget {
                   if (!context.mounted) return;
                   if (result.entryId == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(result.error ?? 'Invalid number')),
+                      SnackBar(
+                        content: Text(
+                          result.error ??
+                              AppLocalizations.of(context)!
+                                  .quickAddInvalidNumber,
+                        ),
+                      ),
                     );
                     return;
                   }
@@ -190,11 +251,12 @@ class QuickAddScreen extends ConsumerWidget {
                     context,
                     ref,
                     [result.entryId!],
-                    'Added: ${tracker.title}',
+                    AppLocalizations.of(context)!
+                        .quickAddAddedSingle(tracker.title),
                   );
                   _tryHaptic();
                 },
-                child: const Text('Add'),
+                child: Text(AppLocalizations.of(context)!.quickAddAddButton),
               ),
             ),
           ],
@@ -213,12 +275,14 @@ class QuickAddScreen extends ConsumerWidget {
       SnackBar(
         content: Text(message),
         action: SnackBarAction(
-          label: 'UNDO',
+          label: AppLocalizations.of(context)!.quickAddUndo,
           onPressed: () async {
             await ref.read(quickAddControllerProvider.notifier).undo(ids);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Undone')),
+                SnackBar(
+                  content: Text(AppLocalizations.of(context)!.quickAddUndone),
+                ),
               );
             }
           },

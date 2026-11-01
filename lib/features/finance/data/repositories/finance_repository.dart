@@ -1,10 +1,25 @@
+import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/core/storage/finance_entry_write_lock.dart';
+import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// Offline-first repository for Finance data.
 /// Three Hive boxes: entries, portfolio assets, portfolio snapshots.
+///
+/// A/1 owner isolation: entry and asset rows carry [FinanceOwnerEnvelope] in
+/// the same put as their business fields; snapshots use owner-qualified keys.
+/// Rows without this owner's envelope (legacy unclaimed archive, other
+/// owners) are never listed, summed, edited or deleted here. Mutating a known
+/// ID of another owner is denied; deleting one is a silent no-op.
 class FinanceRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String entriesBoxName = 'finance_daily_entries';
   static const String assetsBoxName = 'finance_portfolio_assets';
   static const String snapshotsBoxName = 'finance_portfolio_snapshots';
@@ -13,24 +28,48 @@ class FinanceRepository {
   Box<Map>? _assetsBox;
   Box<Map>? _snapshotsBox;
 
-  Future<void> ensureBoxOpen() async {
+  // Bind a single write attempt to the account lifetime before opening boxes.
+  // Opening an encrypted box awaits its key; cancellation after action() is
+  // too late to prevent a stale put/delete from reaching the shared file.
+  Future<T> _write<T>(Future<T> Function() action, {FinanceOwner? owner}) =>
+      _lifetime.run(() async {
+        final revision = BackupLifecycle.revision;
+        await _ensureBoxOpen();
+        if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision) {
+          throw const BackupOperationCancelled();
+        }
+        owner?.check();
+        return await action();
+      });
+
+  /// Current owner for a mutation; captured before the first await.
+  static FinanceOwner _owner() => FinanceOwner.capture();
+
+  Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<void> _ensureBoxOpen() async {
+    _lifetime.checkCurrent();
     _entriesBox ??= Hive.isBoxOpen(entriesBoxName)
         ? Hive.box<Map>(entriesBoxName)
-        : await Hive.openBox<Map>(entriesBoxName);
+        : await EncryptedBoxOpener.open<Map>(entriesBoxName);
+    _lifetime.checkCurrent();
     _assetsBox ??= Hive.isBoxOpen(assetsBoxName)
         ? Hive.box<Map>(assetsBoxName)
-        : await Hive.openBox<Map>(assetsBoxName);
+        : await EncryptedBoxOpener.open<Map>(assetsBoxName);
+    _lifetime.checkCurrent();
     _snapshotsBox ??= Hive.isBoxOpen(snapshotsBoxName)
         ? Hive.box<Map>(snapshotsBoxName)
-        : await Hive.openBox<Map>(snapshotsBoxName);
+        : await EncryptedBoxOpener.open<Map>(snapshotsBoxName);
   }
 
   bool get isReady =>
+      _lifetime.isCurrent &&
       (_entriesBox?.isOpen ?? false) &&
       (_assetsBox?.isOpen ?? false) &&
       (_snapshotsBox?.isOpen ?? false);
 
   Box<Map> get _entries {
+    _lifetime.checkCurrent();
     if (_entriesBox == null) {
       throw StateError(
         'FinanceRepository: _entriesBox is null. '
@@ -41,6 +80,7 @@ class FinanceRepository {
   }
 
   Box<Map> get _assets {
+    _lifetime.checkCurrent();
     if (_assetsBox == null) {
       throw StateError(
         'FinanceRepository: _assetsBox is null. '
@@ -51,6 +91,7 @@ class FinanceRepository {
   }
 
   Box<Map> get _snapshots {
+    _lifetime.checkCurrent();
     if (_snapshotsBox == null) {
       throw StateError(
         'FinanceRepository: _snapshotsBox is null. '
@@ -62,20 +103,270 @@ class FinanceRepository {
 
   // ── ENTRIES ────────────────────────────────────────────────────
 
-  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) async {
-    await ensureBoxOpen();
-    await _entries.put(entry.id, entry.toJson());
-    debugPrint('FinanceRepo: Added ${entry.type} ₺${entry.amount}');
-    return entry;
+  Future<T> _entryWrite<T>(
+    String id,
+    Future<T> Function(FinanceEntryWriteToken token, FinanceOwner owner)
+    action, {
+    FinanceEntryWriteToken? token,
+    FinanceOwner? owner,
+  }) {
+    final FinanceOwner bound;
+    try {
+      bound = owner ?? _owner();
+    } catch (error, stack) {
+      return Future<T>.error(error, stack);
+    }
+    if (token == null) {
+      return FinanceEntryWriteLock.run(
+        id,
+        (held) => _entryWrite(id, action, token: held, owner: bound),
+      );
+    }
+    final held = token;
+    held.check(id);
+    return _write(() async {
+      held.check(id);
+      return action(held, bound);
+    }, owner: bound);
   }
+
+  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) => _entryWrite(
+    entry.id,
+    (token, owner) async {
+      final previous = _entries.get(entry.id);
+      // A known ID of another owner or of the unclaimed archive is never
+      // overwritten; the denial does not reveal which of them it was.
+      if (previous != null && !FinanceOwnerEnvelope.owns(previous, owner.ref)) {
+        throw const FinanceOwnerMutationDenied();
+      }
+      final row = FinanceOwnerEnvelope.stamp(entry.toJson(), owner.ref);
+      if (previous != null &&
+          previous.containsKey(ManualFinanceIntent.metadataKey)) {
+        final original = ManualFinanceIntent.decode(previous, token.scope);
+        final state = ManualFinanceIntent.state(previous);
+        final changed = original.payload != ManualFinanceIntent.rowPayload(row);
+        if (state == 'cancelled' || (state == 'pending' && changed)) {
+          throw const ManualFinanceConflict();
+        }
+        // A legitimate edit after ACK supersedes the old replay receipt in
+        // the SAME row put. General two-store edit atomicity is unchanged.
+        row[ManualFinanceIntent.metadataKey] = state == 'complete' && changed
+            ? original.metadata('superseded')
+            : previous[ManualFinanceIntent.metadataKey];
+      }
+      token.check(entry.id);
+      await _entries.put(entry.id, row);
+      if (row.containsKey(ManualFinanceIntent.metadataKey)) {
+        token.check(entry.id);
+        await _entries.flush();
+        token.check(entry.id);
+      }
+      return entry;
+    },
+  );
+
+  Future<void> prepareManual(
+    ManualFinanceIntent intent,
+    FinanceEntryWriteToken token,
+  ) => _entryWrite(intent.id, (held, owner) async {
+    intent.checkCurrent();
+    final previous = _entries.get(intent.id);
+    if (previous != null) {
+      if (!FinanceOwnerEnvelope.owns(previous, owner.ref)) {
+        throw const ManualFinanceConflict();
+      }
+      final existing = ManualFinanceIntent.decode(previous, held.scope);
+      if (existing.payload != intent.payload ||
+          const {
+            'cancelled',
+            'superseded',
+          }.contains(ManualFinanceIntent.state(previous)) ||
+          ManualFinanceIntent.rowPayload(previous) != intent.payload) {
+        throw const ManualFinanceConflict();
+      }
+      return;
+    }
+    final row = FinanceOwnerEnvelope.stamp(intent.entry.toJson(), owner.ref)
+      ..[ManualFinanceIntent.metadataKey] = intent.metadata('pending');
+    held.check(intent.id);
+    // Business fields + pending metadata share one atomic Hive row put.
+    await _entries.put(intent.id, row);
+    held.check(intent.id);
+    await _entries.flush();
+    held.check(intent.id);
+  }, token: token);
+
+  Future<Map<dynamic, dynamic>> readManual(
+    String id,
+    FinanceEntryWriteToken token,
+  ) => _entryWrite(id, (held, owner) async {
+    final row = _ownedOrNull(id, owner);
+    if (row == null) throw const ManualFinanceConflict();
+    ManualFinanceIntent.decode(row, held.scope);
+    return Map<dynamic, dynamic>.from(row);
+  }, token: token);
+
+  /// The row only if it carries this owner's envelope.
+  Map<dynamic, dynamic>? _ownedOrNull(String id, FinanceOwner owner) {
+    final row = _entries.get(id);
+    return row != null && FinanceOwnerEnvelope.owns(row, owner.ref)
+        ? row
+        : null;
+  }
+
+  Future<void> flushManual(String id, FinanceEntryWriteToken token) =>
+      _entryWrite(id, (held, owner) async {
+        final row = _ownedOrNull(id, owner);
+        if (row == null) throw const ManualFinanceConflict();
+        ManualFinanceIntent.decode(row, held.scope);
+        held.check(id);
+        await _entries.flush();
+        held.check(id);
+      }, token: token);
+
+  Future<void> acknowledgeManual(
+    ManualFinanceIntent intent,
+    FinanceEntryWriteToken token,
+  ) => _entryWrite(intent.id, (held, owner) async {
+    final previous = _ownedOrNull(intent.id, owner);
+    if (previous == null) throw const ManualFinanceConflict();
+    final existing = ManualFinanceIntent.decode(previous, held.scope);
+    if (existing.payload != intent.payload ||
+        ManualFinanceIntent.state(previous) != 'pending' ||
+        ManualFinanceIntent.rowPayload(previous) != intent.payload) {
+      throw const ManualFinanceConflict();
+    }
+    final row = Map<dynamic, dynamic>.from(previous)
+      ..[ManualFinanceIntent.metadataKey] = intent.metadata('complete');
+    held.check(intent.id);
+    await _entries.put(intent.id, row);
+    held.check(intent.id);
+    await _entries.flush();
+    held.check(intent.id);
+  }, token: token);
+
+  /// Only new intent-managed IDs take the conditional path. Ownerless legacy
+  /// rows return false and retain their existing write semantics.
+  Future<bool> guardManualTransaction(
+    FinanceTransaction tx,
+    FinanceEntryWriteToken token,
+  ) => _entryWrite(tx.id, (held, owner) async {
+    final raw = _entries.get(tx.id);
+    if (raw == null || !raw.containsKey(ManualFinanceIntent.metadataKey)) {
+      return false;
+    }
+    // Another owner's managed row is never replayed, superseded or reused.
+    if (!FinanceOwnerEnvelope.owns(raw, owner.ref)) {
+      throw const ManualFinanceConflict();
+    }
+    final intent = ManualFinanceIntent.decode(raw, held.scope);
+    final expected = intent.transaction;
+    final state = ManualFinanceIntent.state(raw);
+    if (state == 'cancelled') throw const ManualFinanceConflict();
+    if (state == 'superseded') {
+      held.check(tx.id);
+      await _entries.flush();
+      held.check(tx.id);
+      return false;
+    }
+    final same =
+        tx.deletedAt == null &&
+        tx.date == expected.date &&
+        tx.type == expected.type &&
+        tx.amount == expected.amount &&
+        tx.category == expected.category &&
+        tx.note == expected.note &&
+        tx.createdAt.millisecondsSinceEpoch ~/ 1000 ==
+            expected.createdAt.millisecondsSinceEpoch ~/ 1000;
+    if (ManualFinanceIntent.rowPayload(raw) != intent.payload ||
+        (state == 'pending' && !same)) {
+      throw const ManualFinanceConflict();
+    }
+    if (same) return true;
+    // Preserve the old edit API after completion. Invalidate its original
+    // replay payload durably BEFORE the existing SQL edit may commit.
+    final superseded = Map<dynamic, dynamic>.from(raw)
+      ..[ManualFinanceIntent.metadataKey] = intent.metadata('superseded');
+    held.check(tx.id);
+    await _entries.put(tx.id, superseded);
+    held.check(tx.id);
+    await _entries.flush();
+    held.check(tx.id);
+    return false;
+  }, token: token);
+
+  /// Called under the SAME ID token before a Drift soft-delete, including when
+  /// no Drift row exists yet. Cancellation survives a crash between sinks.
+  Future<void> cancelManualBeforeDelete(
+    String id,
+    FinanceEntryWriteToken token,
+  ) => _entryWrite(
+    id,
+    (held, owner) => _cancelManualLocked(id, held, owner),
+    token: token,
+  );
+
+  Future<void> _cancelManualLocked(
+    String id,
+    FinanceEntryWriteToken token,
+    FinanceOwner owner,
+  ) async {
+    // Missing, legacy and foreign rows: the same no-op, nothing is touched.
+    final previous = _ownedOrNull(id, owner);
+    if (previous == null ||
+        !previous.containsKey(ManualFinanceIntent.metadataKey)) {
+      return;
+    }
+    final intent = ManualFinanceIntent.decode(previous, token.scope);
+    if (ManualFinanceIntent.state(previous) == 'cancelled') {
+      token.check(id);
+      await _entries.flush();
+      token.check(id);
+      return;
+    }
+    final row = Map<dynamic, dynamic>.from(previous)
+      ..[ManualFinanceIntent.metadataKey] = intent.metadata('cancelled');
+    token.check(id);
+    await _entries.put(id, row);
+    token.check(id);
+    await _entries.flush();
+    token.check(id);
+  }
+
+  Future<List<ManualFinanceIntent>> pendingManual(
+    String scope,
+    int expectedRevision,
+  ) => _write(() async {
+    if (expectedRevision != BackupLifecycle.revision) {
+      throw const BackupOperationCancelled();
+    }
+    final ownerRef = FinanceOwnerRefs.forScope(scope);
+    final pending = <ManualFinanceIntent>[];
+    for (final raw in _entries.values) {
+      if (!FinanceOwnerEnvelope.owns(raw, ownerRef)) continue;
+      if (!raw.containsKey(ManualFinanceIntent.metadataKey)) continue;
+      final metadata = ManualFinanceIntent.envelope(raw);
+      if (metadata['scope'] != scope) continue;
+      final intent = ManualFinanceIntent.decode(raw, scope);
+      if (metadata['state'] != 'pending') continue;
+      if (ManualFinanceIntent.rowPayload(raw) != intent.payload) {
+        throw const ManualFinanceConflict();
+      }
+      pending.add(intent);
+    }
+    return pending;
+  });
 
   List<DailyFinanceEntry> listEntriesByDate(DateTime date) {
     if (!isReady) return [];
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return [];
+    final ownerRef = owner.ref;
     final bucket = DateTime(date.year, date.month, date.day);
     final results = <DailyFinanceEntry>[];
     for (final key in _entries.keys) {
       final raw = _entries.get(key);
-      if (raw == null) continue;
+      if (raw == null || !FinanceOwnerEnvelope.owns(raw, ownerRef)) continue;
       try {
         final map = Map<String, dynamic>.from(raw);
         final d = DateTime.parse(map['date'] as String);
@@ -84,53 +375,84 @@ class FinanceRepository {
             d.day == bucket.day) {
           results.add(DailyFinanceEntry.fromJson(map));
         }
-      } catch (e) {
-        debugPrint('FinanceRepo: corrupt entry $key: $e');
+      } catch (_) {
+        debugPrint('FinanceRepo: Skipped corrupt entry');
       }
     }
     return results;
   }
 
-  Future<void> deleteEntry(String id) async {
-    await ensureBoxOpen();
+  Future<void> deleteEntry(String id) => _entryWrite(id, (token, owner) async {
+    // Missing, legacy and foreign IDs: the same no-op; nothing is deleted.
+    if (_ownedOrNull(id, owner) == null) return;
+    await _cancelManualLocked(id, token, owner);
+    token.check(id);
+    owner.check();
     await _entries.delete(id);
-  }
+  });
 
   // ── PORTFOLIO ASSETS ───────────────────────────────────────────
 
   List<PortfolioAsset> listAssets() {
     if (!isReady) return [];
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return [];
+    final ownerRef = owner.ref;
     final results = <PortfolioAsset>[];
     for (final key in _assets.keys) {
       final raw = _assets.get(key);
-      if (raw == null) continue;
+      if (raw == null || !FinanceOwnerEnvelope.owns(raw, ownerRef)) continue;
       try {
         results.add(PortfolioAsset.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('FinanceRepo: corrupt asset $key: $e');
+      } catch (_) {
+        debugPrint('FinanceRepo: Skipped corrupt asset');
       }
     }
     return results;
   }
 
-  Future<PortfolioAsset> saveAsset(PortfolioAsset asset) async {
-    await ensureBoxOpen();
-    await _assets.put(asset.id, asset.toJson());
-    return asset;
+  Future<PortfolioAsset> saveAsset(PortfolioAsset asset) {
+    final FinanceOwner owner;
+    try {
+      owner = _owner();
+    } catch (error, stack) {
+      return Future<PortfolioAsset>.error(error, stack);
+    }
+    return _write(() async {
+      final previous = _assets.get(asset.id);
+      if (previous != null && !FinanceOwnerEnvelope.owns(previous, owner.ref)) {
+        throw const FinanceOwnerMutationDenied();
+      }
+      await _assets.put(
+        asset.id,
+        FinanceOwnerEnvelope.stamp(asset.toJson(), owner.ref),
+      );
+      return asset;
+    }, owner: owner);
   }
 
-  Future<void> increaseAssetValue(String assetId, double amount) async {
-    await ensureBoxOpen();
-    final raw = _assets.get(assetId);
-    if (raw == null) return;
-    final asset = PortfolioAsset.fromJson(Map<String, dynamic>.from(raw));
-    final updated = asset.copyWith(
-      currentValue: asset.currentValue + amount,
-      lastUpdated: DateTime.now(),
-    );
-    await _assets.put(assetId, updated.toJson());
-    debugPrint(
-        'FinanceRepo: Asset "${asset.name}" +₺$amount = ₺${updated.currentValue}');
+  Future<void> increaseAssetValue(String assetId, double amount) {
+    final FinanceOwner owner;
+    try {
+      owner = _owner();
+    } catch (error, stack) {
+      return Future<void>.error(error, stack);
+    }
+    return _write(() async {
+      final raw = _assets.get(assetId);
+      // Missing, legacy and foreign assets: the same no-op.
+      if (raw == null || !FinanceOwnerEnvelope.owns(raw, owner.ref)) return;
+      final asset = PortfolioAsset.fromJson(Map<String, dynamic>.from(raw));
+      final updated = asset.copyWith(
+        currentValue: asset.currentValue + amount,
+        lastUpdated: DateTime.now(),
+      );
+      await _assets.put(
+        assetId,
+        FinanceOwnerEnvelope.stamp(updated.toJson(), owner.ref),
+      );
+      debugPrint('FinanceRepo: Updated asset value');
+    }, owner: owner);
   }
 
   double totalPortfolioValue() {
@@ -142,50 +464,63 @@ class FinanceRepository {
     return total;
   }
 
-  Future<void> seedAssetsIfEmpty() async {
-    await ensureBoxOpen();
-    if (_assets.isNotEmpty) return;
-    final assets = [
-      PortfolioAsset(
-          name: 'BIST 100 ETF', type: AssetType.stock, currentValue: 12500),
-      PortfolioAsset(
-          name: 'Bitcoin', type: AssetType.crypto, currentValue: 8200),
-      PortfolioAsset(
-          name: 'Gold (gram)', type: AssetType.gold, currentValue: 15000),
-      PortfolioAsset(
-          name: 'Emergency Fund', type: AssetType.cash, currentValue: 25000),
-    ];
-    for (final a in assets) {
-      await _assets.put(a.id, a.toJson());
-    }
-    debugPrint('FinanceRepo: Seeded ${assets.length} portfolio assets');
-  }
-
   // ── PORTFOLIO SNAPSHOTS ────────────────────────────────────────
 
-  String _snapshotKey(DateTime date) =>
-      DateTime(date.year, date.month, date.day).toIso8601String();
+  /// Owner-qualified physical key; legacy day-only keys never match it, so
+  /// a same-day snapshot of another owner or of the archive is never read.
+  static String _snapshotKey(String ownerRef, DateTime date) =>
+      FinanceOwnerEnvelope.qualifiedKey(
+        ownerRef,
+        DateTime(date.year, date.month, date.day).toIso8601String(),
+      );
 
   PortfolioSnapshot? getSnapshot(DateTime date) {
     if (!isReady) return null;
-    final raw = _snapshots.get(_snapshotKey(date));
-    if (raw == null) return null;
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return null;
+    final raw = _snapshots.get(_snapshotKey(owner.ref, date));
+    if (raw == null || !FinanceOwnerEnvelope.owns(raw, owner.ref)) return null;
     return PortfolioSnapshot.fromJson(Map<String, dynamic>.from(raw));
   }
 
-  Future<void> saveSnapshot(PortfolioSnapshot snapshot) async {
-    await ensureBoxOpen();
-    await _snapshots.put(_snapshotKey(snapshot.date), snapshot.toJson());
+  Future<void> saveSnapshot(PortfolioSnapshot snapshot) {
+    final FinanceOwner owner;
+    try {
+      owner = _owner();
+    } catch (error, stack) {
+      return Future<void>.error(error, stack);
+    }
+    return _write(() async {
+      await _snapshots.put(
+        _snapshotKey(owner.ref, snapshot.date),
+        FinanceOwnerEnvelope.stamp(snapshot.toJson(), owner.ref),
+      );
+    }, owner: owner);
   }
 
   /// Ensures yesterday's snapshot exists for daily gain computation.
-  Future<void> ensureYesterdaySnapshot() async {
-    await ensureBoxOpen();
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final existing = getSnapshot(yesterday);
-    if (existing != null) return;
-    final total = totalPortfolioValue();
-    await saveSnapshot(PortfolioSnapshot(date: yesterday, totalValue: total));
-    debugPrint('FinanceRepo: Created yesterday snapshot ₺$total');
+  Future<void> ensureYesterdaySnapshot() {
+    final FinanceOwner owner;
+    try {
+      owner = _owner();
+    } catch (error, stack) {
+      return Future<void>.error(error, stack);
+    }
+    return _write(() async {
+      _lifetime.checkCurrent();
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final existing = getSnapshot(yesterday);
+      if (existing != null) return;
+      final total = totalPortfolioValue();
+      owner.check();
+      await _snapshots.put(
+        _snapshotKey(owner.ref, yesterday),
+        FinanceOwnerEnvelope.stamp(
+          PortfolioSnapshot(date: yesterday, totalValue: total).toJson(),
+          owner.ref,
+        ),
+      );
+      debugPrint('FinanceRepo: Created yesterday snapshot');
+    }, owner: owner);
   }
 }

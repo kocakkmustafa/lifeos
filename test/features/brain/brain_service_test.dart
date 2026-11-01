@@ -7,10 +7,7 @@ import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 
 /// Konfigüre edilebilir sahte cihaz-içi AI (model olmadan akışı test etmek için).
 class _FakeAi implements LocalAiService {
-  _FakeAi({
-    this.extracted = const {},
-    this.gen = 'kişiye özgü öneri',
-  });
+  _FakeAi({this.extracted = const {}, this.gen = 'kişiye özgü öneri'});
   final List<double> embedVec = const [1.0, 0.0];
   final Map<String, Object?> extracted;
   final String gen;
@@ -20,18 +17,23 @@ class _FakeAi implements LocalAiService {
   @override
   Future<AiModelInfo> activeModel() async => AiModelInfo.none;
   @override
-  Future<String> generate(String prompt,
-          {int maxTokens = 1024, double temperature = 0.7}) async =>
-      gen;
+  Future<String> generate(
+    String prompt, {
+    int maxTokens = 1024,
+    double temperature = 0.7,
+  }) async => gen;
   @override
   Future<List<double>> embed(String text) async => embedVec;
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      extracted;
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => extracted;
   @override
-  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
-      '';
+  Future<String> transcribe(
+    String audioPath, {
+    String locale = 'tr-TR',
+  }) async => '';
   @override
   Future<String> describeImage(String imagePath, String prompt) async => '';
 }
@@ -43,12 +45,25 @@ void main() {
 
   group('parseExtractedMetrics (saf)', () {
     test('geçerli metrikleri ayrıştırır, bozukları atlar', () {
-      final parsed = parseExtractedMetrics(_metrics([
-        {'metricKind': 'water', 'domain': 'health', 'value': 2, 'kind': 'increment', 'unit': 'L'},
-        {'metricKind': 'bad'}, // value yok → atla
-        {'value': 5}, // metricKind yok → atla
-        {'metricKind': 'steps', 'domain': 'health', 'value': 8000, 'kind': 'total'},
-      ]));
+      final parsed = parseExtractedMetrics(
+        _metrics([
+          {
+            'metricKind': 'water',
+            'domain': 'health',
+            'value': 2,
+            'kind': 'increment',
+            'unit': 'L',
+          },
+          {'metricKind': 'bad'}, // value yok → atla
+          {'value': 5}, // metricKind yok → atla
+          {
+            'metricKind': 'steps',
+            'domain': 'health',
+            'value': 8000,
+            'kind': 'total',
+          },
+        ]),
+      );
       expect(parsed.length, 2);
       expect(parsed.first.metricKind, 'water');
       expect(parsed.first.kind, ObservationKind.increment);
@@ -65,8 +80,20 @@ void main() {
       final index = InMemorySemanticIndex();
       final ai = _FakeAi(
         extracted: _metrics([
-          {'metricKind': 'water', 'domain': 'health', 'value': 2, 'kind': 'increment', 'unit': 'L'},
-          {'metricKind': 'water', 'domain': 'health', 'value': 3, 'kind': 'total', 'unit': 'L'},
+          {
+            'metricKind': 'water',
+            'domain': 'health',
+            'value': 2,
+            'kind': 'increment',
+            'unit': 'L',
+          },
+          {
+            'metricKind': 'water',
+            'domain': 'health',
+            'value': 3,
+            'kind': 'total',
+            'unit': 'L',
+          },
         ]),
       );
       final svc = BrainService(repo: repo, index: index, ai: ai);
@@ -74,9 +101,13 @@ void main() {
       final res = await svc.ingestZReport('akşam raporu', day: day);
 
       expect(res.cells.length, 1); // tek water metriği
-      expect(res.cells.single.data['value'], 3); // 2+3=5 DEĞİL — mutabakat
+      expect(res.cells.single.data['value'], 3000); // 2+3=5 DEĞİL — mutabakat
       expect(res.needsConfirmation, isEmpty);
-      expect(await index.size(), 1); // hücre embed edilip indekslendi
+      expect(await repo.cellCount(), 0);
+      expect(await index.size(), 0);
+      await svc.confirmZReport(res, res.cells.map((c) => c.id).toSet());
+      expect(await repo.cellCount(), 1);
+      expect(await index.size(), 1);
     });
 
     test('answer: sorgu→embed→GraphRAG bağlam→Gemma (grounded)', () async {
@@ -84,12 +115,19 @@ void main() {
       final index = InMemorySemanticIndex();
       final ai = _FakeAi(
         extracted: _metrics([
-          {'metricKind': 'sleep', 'domain': 'health', 'value': 7, 'kind': 'total', 'unit': 'saat'},
+          {
+            'metricKind': 'sleep',
+            'domain': 'health',
+            'value': 7,
+            'kind': 'total',
+            'unit': 'saat',
+          },
         ]),
         gen: 'uykunu düzenli tut',
       );
       final svc = BrainService(repo: repo, index: index, ai: ai);
-      await svc.ingestZReport('uyudum', day: day); // hücre + indeks oluşur
+      final preview = await svc.ingestZReport('uyudum', day: day);
+      await svc.confirmZReport(preview, preview.cells.map((c) => c.id).toSet());
 
       final ans = await svc.answer('nasıl uyuyorum?');
       expect(ans.grounded, isTrue);
@@ -97,22 +135,24 @@ void main() {
       expect(ans.usedCells, isNotEmpty);
     });
 
-    test('model yokken (stub) güvenli: answer grounded=false, akış patlamaz',
-        () async {
-      final repo = InMemoryBrainRepository();
-      final index = InMemorySemanticIndex();
-      final svc = BrainService(
-        repo: repo,
-        index: index,
-        ai: const LocalAiServiceStub(),
-      );
-      // extractStructured boş döner → hücre yok; embed boş → indeks yok.
-      final res = await svc.ingestZReport('rapor', day: day);
-      expect(res.cells, isEmpty);
+    test(
+      'model yokken (stub) güvenli: answer grounded=false, akış patlamaz',
+      () async {
+        final repo = InMemoryBrainRepository();
+        final index = InMemorySemanticIndex();
+        final svc = BrainService(
+          repo: repo,
+          index: index,
+          ai: const LocalAiServiceStub(),
+        );
+        // extractStructured boş döner → hücre yok; embed boş → indeks yok.
+        final res = await svc.ingestZReport('rapor', day: day);
+        expect(res.cells, isEmpty);
 
-      final ans = await svc.answer('soru');
-      expect(ans.grounded, isFalse);
-      expect(ans.text, isEmpty);
-    });
+        final ans = await svc.answer('soru');
+        expect(ans.grounded, isFalse);
+        expect(ans.text, isEmpty);
+      },
+    );
   });
 }

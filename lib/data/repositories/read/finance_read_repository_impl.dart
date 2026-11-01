@@ -6,33 +6,56 @@ import 'package:lifeos/domain/models/finance/finance_profile.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/models/finance/portfolio_snapshot.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
+/// Every query is bound to the captured finance owner BEFORE ordering, LIMIT
+/// or folding. Unclaimed legacy and other owners' rows are never returned.
+/// Without a ready owner the reads degrade to an empty state.
 class FinanceReadRepositoryImpl implements FinanceReadRepository {
   final db.AppDatabase _db;
   FinanceReadRepositoryImpl(this._db);
 
   @override
   Future<FinanceProfile?> getFinanceProfile(String userId) async {
-    final data = await (_db.select(_db.financeProfiles)
-          ..where((t) => t.userId.equals(userId))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return null;
+    final data =
+        await (_db.select(_db.financeProfiles)
+              ..where((t) => t.ownerRef.equals(owner.ref))
+              ..where((t) => t.userId.equals(userId))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
+    owner.check();
     return data != null ? FinanceProfileMapper.fromData(data) : null;
   }
 
   @override
   Future<List<Asset>> getAssets() async {
-    final data = await (_db.select(_db.assets)..where((t) => t.deletedAt.isNull())).get();
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return const [];
+    final data =
+        await (_db.select(_db.assets)
+              ..where((t) => t.ownerRef.equals(owner.ref))
+              ..where((t) => t.deletedAt.isNull()))
+            .get();
+    owner.check();
     return data.map<Asset>(AssetMapper.fromData).toList();
   }
 
   @override
   Future<List<FinanceTransaction>> getTransactionsForDate(String date) async {
-    final data = await (_db.select(_db.financeTransactions)
-          ..where((t) => t.date.equals(date))
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
-    return data.map<FinanceTransaction>(FinanceTransactionMapper.fromData).toList();
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return const [];
+    final data =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(owner.ref))
+              ..where((t) => t.date.equals(date))
+              ..where((t) => t.deletedAt.isNull()))
+            .get();
+    owner.check();
+    return data
+        .map<FinanceTransaction>(FinanceTransactionMapper.fromData)
+        .toList();
   }
 
   @override
@@ -40,8 +63,11 @@ class FinanceReadRepositoryImpl implements FinanceReadRepository {
     required int limit,
     String? lastDate,
   }) async {
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return const [];
     // FinanceDailyLog is often modeled via snapshots in our new V11
     final query = _db.select(_db.portfolioSnapshots)
+      ..where((t) => t.ownerRef.equals(owner.ref))
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
         (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
@@ -53,6 +79,9 @@ class FinanceReadRepositoryImpl implements FinanceReadRepository {
     }
 
     final results = await query.get();
-    return results.map<FinanceDailyLog>(PortfolioSnapshotMapper.fromData).toList();
+    owner.check();
+    return results
+        .map<FinanceDailyLog>(PortfolioSnapshotMapper.fromData)
+        .toList();
   }
 }

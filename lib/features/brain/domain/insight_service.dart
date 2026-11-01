@@ -1,4 +1,5 @@
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 
 /// İki metrik arasında bulunan, dürüstçe derecelenmiş alanlar-arası içgörü.
@@ -10,8 +11,32 @@ class CrossMetricInsight {
   final int n;
   final CorrelationVerdict verdict;
 
-  /// "korelasyon ≠ nedensellik" uyarısı içeren Türkçe açıklama.
+  /// Motor-içi açıklama (Edge.rationale gibi dahili kayıtlar için).
+  /// UI bunu RENDER ETMEZ — görünür metin widget katmanında l10n ile kurulur
+  /// (servisler görünür-metin döndürmez kuralı).
   final String note;
+
+  /// Korelasyonun dayandığı ortak-gün penceresi (ilk/son gün). "Kaynak göster"
+  /// şeffaflığının parçası; commonDays boşsa null.
+  final DateTime? firstDay;
+  final DateTime? lastDay;
+
+  /// 0 = aynı gün; 1 = [metricA] ÖNCEKİ günün değeri, [metricB] o günün.
+  final int lagDays;
+
+  /// %95 güven aralığı (Fisher z); [BrainInsightService.scanV2] doldurur.
+  final double? ciLow;
+  final double? ciHigh;
+
+  /// Sade açıklama (medyan bölmesi): [metricA] medyanın üstünde/altındayken
+  /// [metricB]'nin ortalaması ve gün sayıları. Bölme kurulamazsa null.
+  final double? meanBWhenAHigh;
+  final double? meanBWhenALow;
+  final int? highDays;
+  final int? lowDays;
+
+  /// Bir ucu finans, diğeri finans dışı (tasarım: finans × sağlık öne çıkar).
+  final bool crossesFinance;
 
   const CrossMetricInsight({
     required this.metricA,
@@ -20,7 +45,47 @@ class CrossMetricInsight {
     required this.n,
     required this.verdict,
     required this.note,
+    this.firstDay,
+    this.lastDay,
+    this.lagDays = 0,
+    this.ciLow,
+    this.ciHigh,
+    this.meanBWhenAHigh,
+    this.meanBWhenALow,
+    this.highDays,
+    this.lowDays,
+    this.crossesFinance = false,
   });
+
+  /// Gizleme/kimlik anahtarı; gecikmeli çift aynı-gün çiftinden ayrılır.
+  String get key => lagDays == 0
+      ? '${metricA}__$metricB'
+      : '${metricA}__${metricB}__lag$lagDays';
+}
+
+/// Henüz yeterli ortak günü olmayan çift — "N gün daha" gösterimi için.
+class PendingInsightPair {
+  final String metricA;
+  final String metricB;
+  final int n;
+  final int daysNeeded;
+
+  const PendingInsightPair({
+    required this.metricA,
+    required this.metricB,
+    required this.n,
+    required this.daysNeeded,
+  });
+}
+
+/// [BrainInsightService.scanV2] sonucu.
+class InsightScan {
+  final List<CrossMetricInsight> insights;
+
+  /// En çok veriye sahip ilk birkaç bekleyen çift (n azalan).
+  final List<PendingInsightPair> pending;
+
+  const InsightScan({required this.insights, this.pending = const []});
 }
 
 /// Alanlar-arası içgörü motoru — beynin farklılaştığı yer: "X yaptığın günler Y"
@@ -45,7 +110,9 @@ class BrainInsightService {
       final byDay = <String, double>{};
       for (final c in cells) {
         final v = c.data['value'];
-        if (v is num) byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
+        if (v is num) {
+          byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
+        }
       }
       seriesByKind[kind] = byDay;
     }
@@ -66,14 +133,22 @@ class BrainInsightService {
         final res = pearson(xs, ys, minN: minN);
         if (res.verdict == CorrelationVerdict.strong ||
             res.verdict == CorrelationVerdict.candidate) {
-          insights.add(CrossMetricInsight(
-            metricA: a,
-            metricB: b,
-            r: res.r,
-            n: res.n,
-            verdict: res.verdict,
-            note: res.note,
-          ));
+          insights.add(
+            CrossMetricInsight(
+              metricA: a,
+              metricB: b,
+              r: res.r,
+              n: res.n,
+              verdict: res.verdict,
+              note: res.note,
+              firstDay: commonDays.isEmpty
+                  ? null
+                  : DateTime.parse(commonDays.first),
+              lastDay: commonDays.isEmpty
+                  ? null
+                  : DateTime.parse(commonDays.last),
+            ),
+          );
         }
       }
     }
@@ -83,6 +158,165 @@ class BrainInsightService {
     return insights;
   }
 
-  String _dayKey(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  /// İlişki motoru v2 (docs/design/anlati-alan-mentor.md §5). [scan]'den
+  /// farkları:
+  /// - Aynı-gün çiftlerine ek olarak gecikmeli çiftler: dünkü A ↔ bugünkü B
+  ///   (her iki yönde; bir metriğin kendisiyle gecikmesi taranmaz).
+  /// - Dürüstlük kapısı: strong/candidate olsa bile %95 aralığı 0'ı kesiyorsa
+  ///   içgörü verilmez.
+  /// - Sade açıklama için medyan bölmesi (A yüksek/düşük günlerde B ortalaması).
+  /// - n < [minN] olan ama en az 2 ortak günü bulunan çiftler [InsightScan.pending]
+  ///   olarak döner ("N gün daha").
+  /// - Sıralama: önce finans × finans-dışı çiftler ([domains] verilirse),
+  ///   sonra |r|.
+  Future<InsightScan> scanV2(
+    List<String> metricKinds, {
+    int minN = 5,
+    Map<String, LifeDomain> domains = const {},
+    int maxPending = 3,
+  }) async {
+    final seriesByKind = <String, Map<String, double>>{};
+    for (final kind in metricKinds) {
+      final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
+      final byDay = <String, double>{};
+      for (final c in cells) {
+        final v = c.data['value'];
+        if (v is num) {
+          byDay[_dayKey(c.occurredAt)] = v.toDouble(); // son kazanır
+        }
+      }
+      seriesByKind[kind] = byDay;
+    }
+
+    final insights = <CrossMetricInsight>[];
+    final pending = <PendingInsightPair>[];
+
+    void consider(String a, String b, int lag) {
+      final mapA = seriesByKind[a]!;
+      final mapB = seriesByKind[b]!;
+      // B'nin günü d; A'nın günü d - lag. Gün anahtarları yerel takvimden.
+      final days = <String>[];
+      final xs = <double>[];
+      final ys = <double>[];
+      final bDays = mapB.keys.toList()..sort();
+      for (final d in bDays) {
+        final aDay = lag == 0 ? d : _shiftDayKey(d, -lag);
+        final x = mapA[aDay];
+        if (x == null) continue;
+        days.add(d);
+        xs.add(x);
+        ys.add(mapB[d]!);
+      }
+      if (xs.length < minN) {
+        if (lag == 0 && xs.length >= 2) {
+          pending.add(
+            PendingInsightPair(
+              metricA: a,
+              metricB: b,
+              n: xs.length,
+              daysNeeded: minN - xs.length,
+            ),
+          );
+        }
+        return;
+      }
+      final res = pearson(xs, ys, minN: minN);
+      if (res.verdict != CorrelationVerdict.strong &&
+          res.verdict != CorrelationVerdict.candidate) {
+        return;
+      }
+      final ci = fisherInterval95(res.r, res.n);
+      if (!intervalExcludesZero(ci)) return;
+      final split = _medianSplit(xs, ys);
+      final finA = domains[a] == LifeDomain.finance;
+      final finB = domains[b] == LifeDomain.finance;
+      insights.add(
+        CrossMetricInsight(
+          metricA: a,
+          metricB: b,
+          r: res.r,
+          n: res.n,
+          verdict: res.verdict,
+          note: res.note,
+          firstDay: DateTime.parse(days.first),
+          lastDay: DateTime.parse(days.last),
+          lagDays: lag,
+          ciLow: ci!.low,
+          ciHigh: ci.high,
+          meanBWhenAHigh: split?.high,
+          meanBWhenALow: split?.low,
+          highDays: split?.highDays,
+          lowDays: split?.lowDays,
+          crossesFinance: finA != finB,
+        ),
+      );
+    }
+
+    for (var i = 0; i < metricKinds.length; i++) {
+      for (var j = 0; j < metricKinds.length; j++) {
+        if (i == j) continue;
+        final a = metricKinds[i];
+        final b = metricKinds[j];
+        if (i < j) consider(a, b, 0);
+        consider(a, b, 1);
+      }
+    }
+
+    insights.sort((x, y) {
+      if (x.crossesFinance != y.crossesFinance) {
+        return x.crossesFinance ? -1 : 1;
+      }
+      return y.r.abs().compareTo(x.r.abs());
+    });
+    pending.sort((x, y) => y.n.compareTo(x.n));
+    return InsightScan(
+      insights: insights,
+      pending: pending.take(maxPending).toList(),
+    );
+  }
+
+  /// A'nın medyanına göre böl: A ≥ medyan "yüksek", A < medyan "düşük".
+  /// Gruplardan biri boşsa (ör. A sabite yakın) null.
+  static ({double high, double low, int highDays, int lowDays})? _medianSplit(
+    List<double> xs,
+    List<double> ys,
+  ) {
+    final sorted = [...xs]..sort();
+    final mid = sorted.length ~/ 2;
+    final median = sorted.length.isOdd
+        ? sorted[mid]
+        : (sorted[mid - 1] + sorted[mid]) / 2;
+    var hiSum = 0.0, loSum = 0.0;
+    var hiN = 0, loN = 0;
+    for (var i = 0; i < xs.length; i++) {
+      if (xs[i] >= median) {
+        hiSum += ys[i];
+        hiN++;
+      } else {
+        loSum += ys[i];
+        loN++;
+      }
+    }
+    if (hiN == 0 || loN == 0) return null;
+    return (high: hiSum / hiN, low: loSum / loN, highDays: hiN, lowDays: loN);
+  }
+
+  /// 'YYYY-MM-DD' anahtarını takvim günü olarak kaydırır (DST'den bağımsız).
+  static String _shiftDayKey(String key, int days) {
+    final p = key.split('-');
+    final d = DateTime.utc(
+      int.parse(p[0]),
+      int.parse(p[1]),
+      int.parse(p[2]),
+    ).add(Duration(days: days));
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
+  String _dayKey(DateTime d) {
+    // Daily capture uses the device's local calendar day. Drift returns UTC
+    // instants; convert only at this daily grouping boundary, not in storage.
+    // This follows the current device timezone, without recording a travel zone.
+    final local = d.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
+  }
 }

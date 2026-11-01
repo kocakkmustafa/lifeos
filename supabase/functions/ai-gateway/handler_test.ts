@@ -1,0 +1,842 @@
+import {
+  CONSENT_VERSION,
+  createAiGateway,
+  Dependencies,
+  estimatedReserve,
+  Policy,
+  Provider,
+  usageCost,
+} from "./handler.ts";
+import { supabasePorts } from "./transport.ts";
+
+function assert(ok: unknown, message = "assertion failed"): asserts ok {
+  if (!ok) throw new Error(message);
+}
+const user = "10000000-0000-4000-8000-000000000001";
+const session = "20000000-0000-4000-8000-000000000001";
+const id = "30000000-0000-4000-8000-000000000001";
+const lease = "40000000-0000-4000-8000-000000000001";
+const policy: Policy = {
+  enabled: true,
+  version: id,
+  provider: "synthetic",
+  model: "fixture",
+  billing_version: "test-prices-not-live",
+  daily_requests: 2,
+  requests_per_minute: 2,
+  concurrent_requests: 1,
+  global_concurrent_requests: 1,
+  max_input_bytes: 100,
+  max_input_estimate_tokens: 200,
+  input_context_ceiling_tokens: 200,
+  estimate_margin_percent: 0,
+  estimate_padding_tokens: 0,
+  long_input_nano_usd_per_token: 10,
+  long_output_nano_usd_per_token: 20,
+  max_output_tokens: 50,
+  max_output_bytes: 500,
+  input_nano_usd_per_token: 10,
+  output_nano_usd_per_token: 20,
+  total_budget_nano_usd: 10000,
+};
+function fixture() {
+  const state = { calls: 0, reserves: 0, settlements: [] as unknown[][] };
+  const provider: Provider = {
+    complete: async () => {
+      state.calls++;
+      return { result: "synthetic answer", inputTokens: 30, outputTokens: 5 };
+    },
+  };
+  const deps: Dependencies = {
+    authenticate: async () => ({ userId: user, sessionId: session }),
+    policy: async () => ({ ...policy }),
+    provider: () => provider,
+    reserve: async () => {
+      state.reserves++;
+      return { outcome: "reserved", lease };
+    },
+    settle: async (...args) => {
+      state.settlements.push(args);
+      return true;
+    },
+  };
+  const request = (patch: Record<string, unknown> = {}) =>
+    new Request("https://fixture.invalid/ai-gateway", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        id,
+        task: "ask",
+        text: "Synthetic input",
+        consentVersion: CONSENT_VERSION,
+        policyVersion: policy.version,
+        ...patch,
+      }),
+    });
+  return { deps, state, provider, request };
+}
+
+Deno.test("authenticated text request reserves, calls once, settles before exposing output", async () => {
+  const f = fixture();
+  const res = await createAiGateway(f.deps)(f.request());
+  assert(res.status === 200 && f.state.calls === 1 && f.state.reserves === 1);
+  assert(
+    f.state.settlements[0][3] === 400 &&
+      f.state.settlements[0][4] === "succeeded",
+  );
+  assert(res.headers.get("cache-control") === "no-store");
+});
+Deno.test("auth, policy, provider and quota outages fail before provider dispatch", async () => {
+  for (
+    const change of [
+      (d: Dependencies) => {
+        d.authenticate = async () => null;
+      },
+      (d: Dependencies) => {
+        d.authenticate = async () => {
+          throw new Error("secret detail");
+        };
+      },
+      (d: Dependencies) => {
+        d.policy = async () => ({ ...policy, enabled: false });
+      },
+      (d: Dependencies) => {
+        d.policy = async () => ({ ...policy, daily_requests: null });
+      },
+      (d: Dependencies) => {
+        d.policy = async () => ({ ...policy, billing_version: null });
+      },
+      (d: Dependencies) => {
+        d.provider = () => null;
+      },
+      (d: Dependencies) => {
+        d.reserve = async () => {
+          throw new Error("secret detail");
+        };
+      },
+    ]
+  ) {
+    const f = fixture();
+    change(f.deps);
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status >= 400 && f.state.calls === 0 &&
+        !(await r.text()).includes("secret detail"),
+    );
+  }
+});
+Deno.test("consent version is v2", () => {
+  assert(CONSENT_VERSION === "ai-text-v2");
+});
+Deno.test("client cannot choose user/model/budget/media/context; missing consent denied", async () => {
+  for (
+    const patch of [
+      { userId: user },
+      { model: "cheap" },
+      { maxOutputTokens: 999 },
+      { context: ["medical record"] },
+      { image: "base64" },
+      { task: "embed" },
+      { consentVersion: undefined },
+      // Consent copy v2 (1.6.1(29)): a v1-approved client is never admitted.
+      { consentVersion: "ai-text-v1" },
+      { text: "é".repeat(51) },
+      { text: "" },
+    ]
+  ) {
+    const f = fixture();
+    const res = await createAiGateway(f.deps)(f.request(patch));
+    assert(res.status === 400 && f.state.calls === 0 && f.state.reserves === 0);
+  }
+});
+Deno.test("chunked body hard cap and UTF-8 input bound are checked before reservation", async () => {
+  const f = fixture();
+  const req = f.request({ text: "x".repeat(25000) });
+  assert((await createAiGateway(f.deps)(req)).status === 400);
+  assert(
+    (await createAiGateway(f.deps)(f.request({ text: "é".repeat(51) })))
+          .status === 400 &&
+      f.state.reserves === 0,
+  );
+});
+Deno.test("quota, concurrency, rate, budget, idempotency and in-flight denials do not dispatch", async () => {
+  for (
+    const outcome of [
+      "daily_limit",
+      "concurrent_limit",
+      "rate_limit",
+      "budget_limit",
+      "pending",
+      "succeeded",
+      "uncertain",
+      "idempotency_conflict",
+    ]
+  ) {
+    const f = fixture();
+    f.deps.reserve = async () => ({ outcome });
+    const res = await createAiGateway(f.deps)(f.request());
+    assert([409, 429].includes(res.status) && f.state.calls === 0);
+  }
+});
+Deno.test("uncertain HTTP and invalid usage/output charge worst case without retry or disclosure", async () => {
+  const failures: Provider["complete"][] = [
+    async () => {
+      throw new Error("upstream secret response");
+    },
+    async () => ({ result: "x", inputTokens: 201, outputTokens: 1 }),
+    async () => ({ result: "x", inputTokens: 1, outputTokens: 51 }),
+    async () => ({ result: "x", inputTokens: NaN, outputTokens: 1 }),
+    async () => ({ result: "x".repeat(501), inputTokens: 1, outputTokens: 1 }),
+    async () => ({ result: { tool: "run" }, inputTokens: 1, outputTokens: 1 }),
+  ];
+  for (const fail of failures) {
+    const f = fixture();
+    f.provider.complete = async (a) => {
+      f.state.calls++;
+      assert(a.thinking === "disabled" && a.maxOutputTokens === 50);
+      return await fail(a);
+    };
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status === 409 && f.state.calls === 1 &&
+        f.state.settlements[0][3] === 3000 &&
+        f.state.settlements[0][4] === "uncertain",
+    );
+    assert(!(await r.text()).includes("secret"));
+  }
+});
+Deno.test("unconfirmed settlement never returns AI result", async () => {
+  const f = fixture();
+  f.deps.settle = async () => false;
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 503 && !(await r.text()).includes("synthetic answer"));
+});
+Deno.test("deadline remains bounded even if provider ignores abort, without releasing budget", async () => {
+  const f = fixture();
+  f.deps.providerDeadlineMs = 5;
+  f.provider.complete = () => new Promise(() => {});
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 409 && f.state.settlements[0][3] === 3000);
+});
+Deno.test("concurrent HTTP replays dispatch once and user comes exclusively from auth port", async () => {
+  const f = fixture();
+  let admitted = false;
+  let release!: () => void;
+  const hold = new Promise<void>((r) => release = r);
+  f.deps.reserve = async (c) => {
+    assert(c.userId === user);
+    if (admitted) return { outcome: "pending" };
+    admitted = true;
+    return { outcome: "reserved", lease };
+  };
+  f.provider.complete = async () => {
+    f.state.calls++;
+    await hold;
+    return { result: "ok", inputTokens: 1, outputTokens: 1 };
+  };
+  const handler = createAiGateway(f.deps);
+  const first = handler(f.request());
+  // Yield until the provider boundary, without timing assumptions.
+  while (f.state.calls === 0) await new Promise((r) => setTimeout(r, 0));
+  const rest = await Promise.all(
+    Array.from({ length: 10 }, () => handler(f.request())),
+  );
+  assert(rest.every((r) => r.status === 409) && f.state.calls === 1);
+  release();
+  assert((await first).status === 200);
+});
+Deno.test("Auth transport rejects unsigned identity assumptions, anonymous and missing session", async () => {
+  const token = (claims: unknown) =>
+    `e30.${btoa(JSON.stringify(claims)).replace(/=/g, "")}.signature`;
+  for (
+    const [status, body, claims] of [
+      [401, {}, { sub: user, role: "authenticated", session_id: session }],
+      [200, { id: user, is_anonymous: true }, {
+        sub: user,
+        role: "authenticated",
+        session_id: session,
+      }],
+      [200, { id: user, is_anonymous: false }, {
+        sub: user,
+        role: "authenticated",
+      }],
+      [200, { id: user, is_anonymous: false }, {
+        sub: session,
+        role: "authenticated",
+        session_id: session,
+      }],
+    ] as const
+  ) {
+    const fakeFetch: typeof fetch = async (url, init) => {
+      assert(
+        String(url).endsWith("/auth/v1/user") && init?.redirect === "error",
+      );
+      return Response.json(body, { status });
+    };
+    const deps = supabasePorts(
+      "https://fixture.invalid",
+      "synthetic-service-key",
+      fakeFetch,
+    );
+    const result = await deps.authenticate(
+      new Request("https://fixture.invalid", {
+        headers: { authorization: `Bearer ${token(claims)}` },
+      }),
+    );
+    assert(result === null);
+  }
+});
+
+Deno.test("metadata contains only current disclosure; stale policy and invalid ledger response fail closed", async () => {
+  const f = fixture();
+  const h = createAiGateway(f.deps);
+  const res = await h(
+    new Request("https://fixture.invalid", { method: "GET" }),
+  );
+  const data = await res.json();
+  assert(
+    res.status === 200 && data.dailyRequests === 2 &&
+      data.policyVersion === policy.version,
+  );
+  assert(!("text" in data) && f.state.reserves === 0 && f.state.calls === 0);
+  for (const policyVersion of [undefined, "stale"]) {
+    assert((await h(f.request({ policyVersion }))).status === 400);
+  }
+  f.deps.reserve = async () => null as unknown as { outcome: string };
+  assert((await h(f.request())).status === 503 && f.state.calls === 0);
+});
+Deno.test("journal typed fields/date/nonempty actions validated before output disclosure", async () => {
+  const valid = {
+    confidence: 1,
+    actions: [{ type: "health_log", date: "2026-10-16", sleep_hours: 8 }],
+  };
+  for (
+    const [action, expected] of [
+      [valid.actions[0], 200],
+      [{ type: "health_log", date: "2026-10-16" }, 409],
+      [{ type: "health_log", date: "2026-02-30", sleep_hours: 8 }, 409],
+      [{ type: "health_log", date: "2026-10-16", sleep_hours: 25 }, 409],
+      [{ type: "health_log", date: "2026-10-16", water_ml: "100" }, 409],
+      [{
+        type: "education_log",
+        date: "2026-10-16",
+        course_name: "",
+        minutes_studied: 30,
+      }, 409],
+      [{
+        type: "finance_tx",
+        date: "2026-10-16",
+        tx_type: "expense",
+        amount: -1,
+      }, 409],
+      [
+        { type: "life_alignment", date: "2026-10-16", alignment_score: 101 },
+        409,
+      ],
+      [{ type: "unknown", reason: "unclear" }, 200],
+    ] as const
+  ) {
+    const f = fixture();
+    f.provider.complete = async () => ({
+      result: { ...valid, actions: [action] },
+      inputTokens: 20,
+      outputTokens: 10,
+    });
+    assert(
+      (await createAiGateway(f.deps)(f.request({ task: "journal_extract" })))
+        .status === expected,
+    );
+  }
+});
+Deno.test("verified Auth user/session and service RPC payload contracts use server credentials only", async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  const token = `e30.${
+    btoa(
+      JSON.stringify({ sub: user, role: "authenticated", session_id: session }),
+    ).replace(/=/g, "")
+  }.signature`;
+  const fetcher: typeof fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    if (String(url).endsWith("/auth/v1/user")) {
+      return Response.json({ id: user, is_anonymous: false });
+    }
+    if (String(url).endsWith("/ai_gateway_policy")) {
+      return Response.json(policy);
+    }
+    if (String(url).endsWith("/ai_gateway_reserve")) {
+      return Response.json({ outcome: "reserved", lease });
+    }
+    return Response.json(true);
+  };
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "server-only-fixture",
+    fetcher,
+  );
+  const c = await d.authenticate(
+    new Request("https://fixture.invalid", {
+      headers: { authorization: `Bearer ${token}` },
+    }),
+  );
+  assert(c?.userId === user && c.sessionId === session);
+  await d.policy();
+  await d.reserve(c, id, "a".repeat(64), policy.version, "ask");
+  assert(
+    await d.settle(c, id, lease, 400, "succeeded", {
+      inputTokens: 30,
+      outputTokens: 5,
+    }),
+  );
+  for (const call of calls.slice(1)) {
+    const headers = new Headers(call.init?.headers);
+    assert(
+      headers.get("authorization") === "Bearer server-only-fixture" &&
+        call.init?.redirect === "error",
+    );
+  }
+  const body = JSON.parse(String(calls[2].init?.body));
+  assert(
+    body.p_user === user && body.p_session === session && body.p_request === id,
+  );
+  const failing = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic",
+    async () => new Response("private detail", { status: 503 }),
+  );
+  let denied = false;
+  try {
+    await failing.policy();
+  } catch (e) {
+    denied = e instanceof Error && e.message === "database_unavailable";
+  }
+  assert(denied);
+});
+
+Deno.test("server entitlement rejection stops paid provider dispatch", async () => {
+  const f = fixture();
+  f.deps.reserve = async () => ({ outcome: "entitlement_required" });
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 403 && f.state.calls === 0);
+});
+
+const receipt = {
+  providerRequestId: "req_Synthetic00001",
+  messageId: "msg_Synthetic00001",
+  model: "fixture",
+  inputTokens: 30,
+  outputTokens: 5,
+  responseSha256: "c".repeat(64),
+  stopReason: "end_turn",
+};
+Deno.test("invalid output with terminal proof charges full and reconciles only exact authenticated lease", async () => {
+  const f = fixture();
+  let reconciled = 0;
+  f.provider.complete = async (i) => {
+    i.onTerminal?.(receipt);
+    throw new Error("synthetic invalid JSON");
+  };
+  f.deps.reconcile = async (c, r, l, proof) => {
+    assert(c.userId === user && r === id && l === lease && proof === receipt);
+    reconciled++;
+    return true;
+  };
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(
+    r.status === 409 && reconciled === 1 &&
+      f.state.settlements[0][3] === 3000 &&
+      f.state.settlements[0][4] === "uncertain",
+  );
+});
+Deno.test("timeout/no proof never reconciles; proof arriving after response cannot release a hold", async () => {
+  const f = fixture();
+  f.deps.providerDeadlineMs = 1;
+  let calls = 0;
+  let finish!: () => void;
+  const ready = new Promise<void>((resolve) => finish = resolve);
+  f.provider.complete = async (i) => {
+    await ready;
+    i.onTerminal?.(receipt);
+    return { result: "late", inputTokens: 30, outputTokens: 5 };
+  };
+  f.deps.reconcile = async () => {
+    calls++;
+    return true;
+  };
+  assert(
+    (await createAiGateway(f.deps)(f.request())).status === 409 && calls === 0,
+  );
+  finish();
+  await new Promise((r) => setTimeout(r, 0));
+  assert(calls === 0 && f.state.settlements[0][3] === 3000);
+});
+Deno.test("unconfirmed successful settlement uses full-charge proof recovery; DB failure stays closed", async () => {
+  for (const fail of [false, true]) {
+    const f = fixture();
+    let calls = 0;
+    f.provider.complete = async (i) => {
+      i.onTerminal?.(receipt);
+      return { result: "ok", inputTokens: 30, outputTokens: 5 };
+    };
+    f.deps.settle = async () => false;
+    f.deps.reconcile = async () => {
+      calls++;
+      if (fail) throw new Error("private failure");
+      return true;
+    };
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(r.status === 503 && calls === 1 && !(await r.text()).includes("ok"));
+  }
+});
+Deno.test("selected Haiku/count estimate alone cannot register a live provider", () => {
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server-key",
+    async () => Response.json({}),
+  );
+  assert(
+    d.provider({
+      ...policy,
+      provider: "anthropic",
+      model: "claude-haiku-5-5",
+      daily_requests: 20,
+    }) === null,
+  );
+});
+
+Deno.test("recovery REST port sends only fixed service-side lease and receipt fields", async () => {
+  let called = false;
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server",
+    async (url, init) => {
+      assert(
+        String(url) ===
+            "https://fixture.invalid/rest/v1/rpc/ai_gateway_reconcile" &&
+          init?.redirect === "error",
+      );
+      const b = JSON.parse(String(init?.body));
+      assert(
+        b.p_user === user && b.p_request === id && b.p_lease === lease &&
+          b.p_receipt.responseSha256 === receipt.responseSha256,
+      );
+      assert(Object.keys(b).length === 4);
+      called = true;
+      return Response.json(true);
+    },
+  );
+  assert(
+    await d.reconcile?.(
+      { userId: user, sessionId: session },
+      id,
+      lease,
+      receipt,
+    ),
+  );
+  assert(called);
+});
+
+Deno.test("review status stops metadata and POST without dispatch; reserve codes are public", async () => {
+  for (const method of ["GET", "POST"]) {
+    const f = fixture();
+    f.deps.reviewRequired = async () => true;
+    const r = await createAiGateway(f.deps)(
+      method === "GET" ? new Request("https://fixture.invalid") : f.request(),
+    );
+    assert(r.status === 409 && (await r.json()).error === "review_required");
+    assert(f.state.calls === 0 && f.state.reserves === 0);
+  }
+  for (const code of ["review_required", "request_not_retryable"]) {
+    const f = fixture();
+    f.deps.reserve = async () => ({ outcome: code });
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status === 409 && (await r.json()).error === code &&
+        f.state.calls === 0,
+    );
+  }
+});
+Deno.test("count admission estimate never becomes an exact input ceiling", async () => {
+  const f = fixture();
+  f.deps.policy = async () => ({
+    ...policy,
+    max_input_estimate_tokens: 8192,
+    input_context_ceiling_tokens: 1048576,
+    estimate_margin_percent: 25,
+    estimate_padding_tokens: 256,
+    long_input_nano_usd_per_token: 500,
+    long_output_nano_usd_per_token: 2500,
+    input_nano_usd_per_token: 500,
+    output_nano_usd_per_token: 2500,
+    total_budget_nano_usd: 1000000000,
+  });
+  f.provider.complete = async () => {
+    f.state.calls++;
+    return { result: "synthetic", inputTokens: 100001, outputTokens: 50 };
+  };
+  const r = await createAiGateway(f.deps)(f.request());
+  assert(r.status === 200 && f.state.settlements[0][3] === 50125500);
+});
+Deno.test("Haiku under-reservation and excess profile features fail before dispatch", async () => {
+  const profile = {
+    ...policy,
+    provider: "anthropic",
+    model: "claude-haiku-5-5",
+    billing_version: "haiku55-estimate-margin-20261016",
+    max_input_bytes: 4096,
+    max_input_estimate_tokens: 8192,
+    input_context_ceiling_tokens: 1048576,
+    estimate_margin_percent: 25,
+    estimate_padding_tokens: 256,
+    long_input_nano_usd_per_token: 500,
+    long_output_nano_usd_per_token: 2500,
+    max_output_tokens: 512,
+    input_nano_usd_per_token: 500,
+    output_nano_usd_per_token: 2500,
+    total_budget_nano_usd: 1000000000,
+  };
+  for (
+    const patch of [
+      { input_context_ceiling_tokens: 8192 },
+      { input_nano_usd_per_token: 99 },
+      { output_nano_usd_per_token: 499 },
+      { max_output_tokens: 513 },
+      { max_input_bytes: 4097 },
+      { billing_version: "old" },
+    ]
+  ) {
+    const f = fixture();
+    f.deps.policy = async () => ({ ...profile, ...patch });
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(r.status === 503 && f.state.calls === 0 && f.state.reserves === 0);
+  }
+});
+
+Deno.test("estimated reserve uses configurable margin and prices, not full model context", () => {
+  const p = {
+    ...policy,
+    max_input_estimate_tokens: 8192,
+    estimate_margin_percent: 25,
+    estimate_padding_tokens: 256,
+    max_output_tokens: 512,
+    input_nano_usd_per_token: 100,
+    output_nano_usd_per_token: 500,
+    long_input_nano_usd_per_token: 500,
+    long_output_nano_usd_per_token: 2500,
+  };
+  assert(
+    estimatedReserve(p) === 6528000 && estimatedReserve(p, 100) === 1470500,
+  );
+  assert(
+    estimatedReserve({
+      ...p,
+      estimate_margin_percent: 0,
+      estimate_padding_tokens: 0,
+    }, 100) === 1330000,
+  );
+  assert(
+    usageCost(p, 100000, 512) === 10256000 &&
+      usageCost(p, 100001, 512) === 51280500,
+  );
+});
+Deno.test("late or unconfirmed estimate prevents generation; known overrun debt is not clipped", async () => {
+  for (const confirmed of [true, false]) {
+    const f = fixture();
+    f.deps.estimateReservation = async () => confirmed;
+    f.provider.complete = async (input) => {
+      if (!await input.onEstimate!(1)) throw new Error("estimate_unconfirmed");
+      f.state.calls++;
+      return { result: "synthetic", inputTokens: 200, outputTokens: 50 };
+    };
+    const r = await createAiGateway(f.deps)(f.request());
+    assert(
+      r.status === (confirmed ? 200 : 409) &&
+        f.state.calls === (confirmed ? 1 : 0),
+    );
+    if (confirmed) {
+      assert(
+        f.state.settlements[0][3] === 3000 &&
+          JSON.stringify(f.state.settlements[0][5]) ===
+            JSON.stringify({ inputTokens: 200, outputTokens: 50 }),
+      );
+    }
+  }
+});
+Deno.test("global overrun stop rejects before count or generation", async () => {
+  const f = fixture();
+  f.deps.reserve = async () => ({ outcome: "budget_overrun" });
+  assert(
+    (await createAiGateway(f.deps)(f.request())).status === 429 &&
+      f.state.calls === 0,
+  );
+});
+Deno.test("REST accounting uses exact usage and server-owned unknown reserve, never client cost", async () => {
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "server-only",
+    async (url, init) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+      return Response.json(true);
+    },
+  );
+  const c = { userId: user, sessionId: session };
+  assert(await d.estimateReservation!(c, id, lease, 123));
+  assert(
+    await d.settle(c, id, lease, 999, "succeeded", {
+      inputTokens: 100,
+      outputTokens: 5,
+    }),
+  );
+  assert(await d.settle(c, id, lease, 999, "uncertain"));
+  assert(
+    calls[0].url.endsWith("/ai_gateway_estimate_reservation") &&
+      calls[0].body.p_estimate === 123,
+  );
+  assert(
+    calls[1].url.endsWith("/ai_gateway_settle_usage") &&
+      !("p_cost" in calls[1].body),
+  );
+  assert(
+    calls[2].url.endsWith("/ai_gateway_mark_uncertain") &&
+      !("p_cost" in calls[2].body),
+  );
+});
+Deno.test("deadline during repricing never starts generation after a late DB acknowledgement", async () => {
+  const f = fixture();
+  f.deps.providerDeadlineMs = 2;
+  f.deps.estimateReservation = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    return true;
+  };
+  f.provider.complete = async (input) => {
+    if (!await input.onEstimate!(30)) throw new Error("late_estimate");
+    f.state.calls++;
+    return { result: "late", inputTokens: 30, outputTokens: 5 };
+  };
+  const response = await createAiGateway(f.deps)(f.request());
+  assert(response.status === 409 && f.state.calls === 0);
+  const writes = f.state.settlements.length;
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert(f.state.calls === 0 && f.state.settlements.length === writes);
+});
+
+// Owner decision 2026-10-21: trial/subscriber rule lives in SQL admission;
+// no global ceiling; the Anthropic adapter is registered from the server
+// secret only, for an allowlisted model id selected by the policy row.
+Deno.test("server secret registers the adapter only for an allowlisted model", () => {
+  let networkCalls = 0;
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server-key",
+    async () => {
+      networkCalls++;
+      return Response.json({});
+    },
+    "synthetic-anthropic-key-not-real",
+  );
+  const haiku = { ...policy, provider: "anthropic", model: "claude-haiku-5-5" };
+  assert(d.provider(haiku) !== null, "anthropic + haiku registers");
+  assert(d.provider({ ...haiku, model: "claude-unknown" }) === null);
+  assert(d.provider({ ...haiku, provider: "synthetic" }) === null);
+  assert(d.provider({ ...haiku, model: null }) === null);
+  assert(networkCalls === 0, "registration performs no network call");
+  const keyless = supabasePorts(
+    "https://fixture.invalid",
+    "synthetic-server-key",
+    async () => Response.json({}),
+  );
+  assert(keyless.provider(haiku) === null, "no secret, no provider");
+});
+
+Deno.test("null global budget is a valid enabled policy; zero is not", async () => {
+  const open = fixture();
+  open.deps.policy = async () => ({ ...policy, total_budget_nano_usd: null });
+  const meta = await createAiGateway(open.deps)(
+    new Request("https://fixture.invalid/ai-gateway", { method: "GET" }),
+  );
+  assert(meta.status === 200, `no-cap policy enabled: ${meta.status}`);
+  const answer = await createAiGateway(open.deps)(open.request());
+  assert(answer.status === 200 && open.state.calls === 1);
+  const zero = fixture();
+  zero.deps.policy = async () => ({ ...policy, total_budget_nano_usd: 0 });
+  const closed = await createAiGateway(zero.deps)(zero.request());
+  assert(closed.status === 503 && zero.state.calls === 0);
+});
+
+Deno.test("trial admission passes through; exhausted trial is entitlement_required", async () => {
+  const trial = fixture();
+  trial.deps.reserve = async () =>
+    ({ outcome: "reserved", lease, plan: "trial" }) as never;
+  const ok = await createAiGateway(trial.deps)(trial.request());
+  assert(ok.status === 200 && trial.state.calls === 1);
+  const ended = fixture();
+  ended.deps.reserve = async () => ({ outcome: "entitlement_required" });
+  const denied = await createAiGateway(ended.deps)(ended.request());
+  assert(denied.status === 403 && ended.state.calls === 0);
+  assert((await denied.json()).error === "entitlement_required");
+  const daily = fixture();
+  daily.deps.reserve = async () => ({ outcome: "daily_limit" });
+  const limited = await createAiGateway(daily.deps)(daily.request());
+  assert(limited.status === 429 && daily.state.calls === 0);
+});
+Deno.test("narrative items are schema-checked before output disclosure", async () => {
+  const money = {
+    domain: "finance",
+    kind: "expense",
+    value: 45,
+    unit: "money",
+    date: "2026-11-01",
+    confidence: 0.9,
+    span: "kahve 45",
+  };
+  const note = {
+    domain: "relationships",
+    kind: "relationship_note",
+    text: "Ayşe aradı",
+    date: "2026-11-01",
+    confidence: 0.8,
+    span: "Ayşe aradı",
+  };
+  for (
+    const [result, expected] of [
+      [{ items: [money, note] }, 200],
+      [{ items: [], question: "Kahve mi, 45 TL mi?" }, 200],
+      [{ items: [{ ...money, kind: "rent" }] }, 409],
+      [{ items: [{ ...money, domain: "health" }] }, 409],
+      [{ items: [{ ...money, value: 0 }] }, 409],
+      [{ items: [{ ...money, unit: "TRY" }] }, 409],
+      [{ items: [{ ...money, date: "2026-02-30" }] }, 409],
+      [{ items: [{ ...money, confidence: 1.2 }] }, 409],
+      [{ items: [{ ...money, span: " " }] }, 409],
+      [{ items: [{ ...money, source: "aiInferred" }] }, 409],
+      [{
+        items: [{
+          ...money,
+          kind: "mood_score",
+          domain: "mood",
+          unit: "score5",
+          value: 3.5,
+        }],
+      }, 409],
+      [{ items: [{ ...note, text: "" }] }, 409],
+      [{ items: [{ ...note, value: 1 }] }, 409],
+      [{ items: [], question: "" }, 409],
+      [{ items: [], extra: true }, 409],
+      [{ actions: [] }, 409],
+    ] as const
+  ) {
+    const f = fixture();
+    f.provider.complete = async () => ({
+      result,
+      inputTokens: 20,
+      outputTokens: 10,
+    });
+    const res = await createAiGateway(f.deps)(
+      f.request({ task: "narrative_extract" }),
+    );
+    assert(
+      res.status === expected,
+      `${JSON.stringify(result)} → ${res.status}`,
+    );
+  }
+});

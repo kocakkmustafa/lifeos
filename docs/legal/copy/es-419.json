@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "es-419",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. Eliminar desde la app (recomendado)",
+    "inapp-intro": "Puedes iniciar una solicitud para eliminar tu cuenta y los datos de este dispositivo directamente desde la app:",
+    "inapp-path": "<strong>Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente</strong>",
+    "confirmation": "Al escribir la palabra de confirmación, la app envía la solicitud de eliminación remota de la cuenta e intenta borrar los datos locales de este dispositivo, independientemente del resultado de la conexión.",
+    "remote-result": "Si la eliminación remota se completa correctamente, se eliminan tu cuenta de Supabase y tus datos de usuario sincronizados. Si falla, el borrado local continúa de todos modos; la app puede generar un registro de la operación de eliminación e información sobre el error, pero no se garantizan reintentos automáticos. La confirmación del borrado en este dispositivo, por sí sola, no es una prueba independiente de que tu cuenta en la nube también se haya eliminado.",
+    "without-title": "2. Solicitar la eliminación sin la app",
+    "email-request": "Si desinstalaste la app o no puedes acceder a ella, escribe a <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> desde tu dirección de correo registrada con el asunto «Account Deletion Request». Usa esta misma vía manual si la eliminación remota parece haber fallado o si quieres verificar el estado de tu cuenta en la nube. Después de verificar tu identidad, la solicitud se procesa dentro del plazo legal aplicable según KVKK/GDPR; no des por terminada la eliminación hasta que recibas una confirmación por separado.",
+    "scope-title": "3. ¿Qué se elimina?",
+    "account-data": "<strong>Cuenta:</strong> correo electrónico y registros de autenticación (Supabase)",
+    "cloud-data": "<strong>Datos en la nube:</strong> registros de seguimiento y registros diarios sincronizados, respaldos",
+    "device-data": "<strong>Datos del dispositivo:</strong> al eliminar desde la app, también se borra la base de datos local cifrada.",
+    "retention": "El registro de la operación de eliminación, creado para procesar la solicitud de forma segura y repetible, los registros de errores del servicio y los registros de seguridad o auditoría pueden conservarse mientras existan necesidades operativas o legales. No se promete un plazo fijo de eliminación para estos registros. Apple o Google pueden gestionar el historial de compras, facturas y suscripciones según sus propias políticas de conservación y obligaciones legales.",
+    "billing-title": "4. Importante: Suscripciones",
+    "billing-notice": "Eliminar tu cuenta <strong>no cancela automáticamente</strong> una suscripción de App Store / Google Play. Para detener las renovaciones, cancela tu suscripción por separado:",
+    "ios-cancel": "<strong>iOS:</strong> Ajustes → tu Apple ID → Suscripciones",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Información legal",
+    "page-title": "Eliminación de cuenta y datos",
+    "language-navigation": "Idioma",
+    "language-name": "Español (Latinoamérica)",
+    "legal-navigation": "Documentos legales",
+    "privacy-policy": "Política de privacidad",
+    "terms-of-service": "Términos del servicio",
+    "contact": "Contacto:",
+    "home": "Inicio",
+    "web-deletion-steps": "pasos de eliminación en la web"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

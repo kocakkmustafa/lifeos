@@ -1,17 +1,23 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 /// `/onboarding` — V2 (Claude Design Brief A, handoff 2026-06-11).
 ///
@@ -48,10 +54,17 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   // Ekran 5
   int _cups = 0;
   bool _waterLogged = false;
+  bool _savingWater = false;
+  // Ekran 6: persist the choice before leaving; never borrow a fresh lifetime
+  // when the OS prompt returns after disposal or a private-data wipe.
+  bool _savingReminder = false;
+  final _reminderLifetime = PrivateDataLifetime();
   static const _steps = 7;
+  bool get _savingChoice => _savingReminder || _savingWater;
 
   @override
   void dispose() {
+    _reminderLifetime.dispose();
     _page.dispose();
     super.dispose();
   }
@@ -70,15 +83,28 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
 
   bool get _sleepIntent => _intent == OnboardingIntent.sleep;
 
-  String _routineName(AppLocalizations l10n, OnboardingIntent i) =>
-      switch (i) {
-        OnboardingIntent.sleep => l10n.onb2RoutineSleep,
-        OnboardingIntent.energy => l10n.onb2RoutineEnergy,
-        OnboardingIntent.money => l10n.onb2RoutineMoney,
-        OnboardingIntent.focus => l10n.onb2RoutineFocus,
-        OnboardingIntent.habit => l10n.onb2RoutineHabit,
-        OnboardingIntent.balance => l10n.onb2RoutineBalance,
-      };
+  /// Geri giderken bir ÖNCEKİ GERÇEKTEN GÖSTERİLMİŞ adıma döner.
+  ///
+  /// Adım 2 (ekran "3/7", uyku mikro-bağlamı) yalnızca hedef "daha iyi uyku"
+  /// ise ileri yönde gösteriliyor (bkz. 2/7 footer'ı: `_sleepIntent ? _go(2)
+  /// : _seedAndShow()`). Geri butonu ise koşulsuz `_step - 1` yapıyordu:
+  /// "Genel denge" seçen kullanıcı 4/7'den geri basınca hiç görmediği
+  /// "3/7 · DAHA İYİ UYKU" ekranına düşüyor, oradaki yatış/uyanma/uyku-hedefi
+  /// sorularını cevaplarsa istemediği uyku tercihleri seed'leniyordu.
+  int get _previousStep {
+    final target = _step - 1;
+    if (target == 2 && !_sleepIntent) return 1;
+    return target;
+  }
+
+  String _routineName(AppLocalizations l10n, OnboardingIntent i) => switch (i) {
+    OnboardingIntent.sleep => l10n.onb2RoutineSleep,
+    OnboardingIntent.energy => l10n.onb2RoutineEnergy,
+    OnboardingIntent.money => l10n.onb2RoutineMoney,
+    OnboardingIntent.focus => l10n.onb2RoutineFocus,
+    OnboardingIntent.habit => l10n.onb2RoutineHabit,
+    OnboardingIntent.balance => l10n.onb2RoutineBalance,
+  };
 
   Future<void> _acceptStart() async {
     // Ekran 1 CTA: disclaimer onayı = compliance flag'i (eski ayrı kapının
@@ -97,7 +123,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     if (_routineId == null && !_seeding) {
       setState(() => _seeding = true);
       try {
-        _routineId = await ref.read(onboardingV2SeederProvider).seedRoutine(
+        _routineId = await ref
+            .read(onboardingV2SeederProvider)
+            .seedRoutine(
               intent: intent,
               localizedName: _routineName(l10n, intent),
             );
@@ -111,39 +139,96 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   }
 
   Future<void> _logWaterAndContinue() async {
-    if (_cups > 0 && !_waterLogged) {
-      try {
+    if (_savingWater || _step != 4 || !_reminderLifetime.isCurrent) return;
+    setState(() => _savingWater = true);
+    try {
+      if (_cups > 0 && !_waterLogged) {
         await ref.read(onboardingV2SeederProvider).logFirstWater(cups: _cups);
-        _waterLogged = true;
-      } catch (_) {
-        // Yazım başarısızsa sessiz geç — aha kutlaması yine gösterildi.
+        if (!mounted || !_reminderLifetime.isCurrent) return;
+        setState(() => _waterLogged = true);
       }
+      if (mounted && _reminderLifetime.isCurrent) await _go(5);
+    } catch (_) {
+      if (mounted && _reminderLifetime.isCurrent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingWater = false);
     }
-    if (mounted) await _go(5);
   }
 
-  Future<void> _enableReminder() async {
-    // Spec: izin reddi akışı KESMEZ. init() OS iznini ister; schedule
-    // yalnız seed'lenen rutine kurulur.
+  Future<void> _setReminder({required bool enabled}) async {
+    if (_savingReminder) return;
+    setState(() => _savingReminder = true);
     try {
-      final svc = ref.read(routineNotificationServiceProvider);
-      await svc.init();
       final id = _routineId;
       if (id != null) {
-        final routine =
-            await ref.read(routineRepositoryProviderForOnb).byId(id);
-        if (routine != null) await svc.schedule(routine);
+        final svc = ref.read(routineNotificationServiceProvider);
+        final repository = ref.read(routineRepositoryProviderForOnb);
+        final intent = _intent ?? OnboardingIntent.balance;
+        // A user-controlled OS prompt holds no local IO lease.
+        final allowed = enabled && await svc.init();
+        if (!mounted || !_reminderLifetime.isCurrent) return;
+        await _reminderLifetime.run(() async {
+          final metadata = await repository.metadataFor(id);
+          _reminderLifetime.checkCurrent();
+          final time = allowed ? OnboardingV2Seeder.reminderFor(intent) : null;
+          if (time != null) {
+            metadata['reminderTime'] = time;
+          } else {
+            metadata.remove('reminderTime');
+          }
+          await repository.update(id, metadata: metadata);
+          _reminderLifetime.checkCurrent();
+          final current = await repository.byId(id);
+          _reminderLifetime.checkCurrent();
+          if (current == null) throw StateError('Reminder routine unavailable');
+          final readback = jsonDecode(current.metadataJson);
+          if (readback is! Map ||
+              readback['reminderTime'] != time ||
+              (time == null && readback.containsKey('reminderTime'))) {
+            throw StateError('Reminder choice was not saved');
+          }
+          // No time means cancel. Drain this short DB/platform operation
+          // before erasure clears all notifications; the OS prompt is above.
+          if (!await svc.schedule(current)) {
+            throw StateError('Reminder platform operation failed');
+          }
+        });
       }
+      if (mounted && _reminderLifetime.isCurrent) await _go(6);
     } catch (_) {
-      // best-effort
+      if (mounted && _reminderLifetime.isCurrent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingReminder = false);
     }
-    if (mounted) await _go(6);
   }
 
   Future<void> _complete({bool openPaywall = false}) async {
+    // Onboarding'in BİTTİ kaydı Drift'e (OnboardingStates) yazılmak ZORUNDA:
+    // Drift doğruluk kaynağı, Hive yalnız router'ın açılışta okuduğu hızlı
+    // önbellek. Açılışta `OnboardingRepository.normalize()` (boot manager'dan)
+    // Hive'ı HER ZAMAN Drift'ten yeniden kurar.
+    //
+    // ESKİ HATA (2026-07-25 canlı simülatör turunda reprodüke edildi):
+    // burada YALNIZ Hive bayrağı yazılıyordu; Drift'te exitMode 'none'
+    // kaldığı için normalize() bir sonraki açılışta bayrağı false'a çeviriyor
+    // ve kullanıcı onboarding anketine geri atılıyordu — her soğuk açılışta.
     try {
-      await HiveService.writeOnboardingCompleted(true);
-    } catch (_) {}
+      await ref.read(onboardingRepositoryProvider).complete();
+    } catch (_) {
+      // Drift erişilemiyorsa en azından hızlı bayrağı koy: kullanıcı bu
+      // oturumda ankete geri düşmesin (normalize sonraki açılışta düzeltir).
+      try {
+        await HiveService.writeOnboardingCompleted(true);
+      } catch (_) {}
+    }
     if (!mounted) return;
     if (openPaywall) {
       await showPaywall(context);
@@ -157,10 +242,14 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     final l10n = AppLocalizations.of(context)!;
     if (_routineId == null) {
       try {
-        _routineId = await ref.read(onboardingV2SeederProvider).seedRoutine(
+        _routineId = await ref
+            .read(onboardingV2SeederProvider)
+            .seedRoutine(
               intent: _intent ?? OnboardingIntent.balance,
-              localizedName:
-                  _routineName(l10n, _intent ?? OnboardingIntent.balance),
+              localizedName: _routineName(
+                l10n,
+                _intent ?? OnboardingIntent.balance,
+              ),
             );
       } catch (_) {}
     }
@@ -173,7 +262,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: Column(
           children: [
@@ -182,15 +271,25 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
               child: Row(
                 children: [
                   if (_step > 0)
-                    GestureDetector(
-                      onTap: () => _go(_step - 1),
-                      child: const Icon(Icons.arrow_back,
-                          size: 20, color: LifeTokens.inkTertiary),
+                    Semantics(
+                      button: true,
+                      enabled: !_savingChoice,
+                      label: l10n.onboardingBack,
+                      child: GestureDetector(
+                        onTap: _savingChoice ? null : () => _go(_previousStep),
+                        child: Icon(
+                          Icons.arrow_back,
+                          size: 20,
+                          color: LifePalette.of(context).inkTertiary,
+                        ),
+                      ),
                     )
                   else
                     const SizedBox(width: 20),
                   const SizedBox(width: 14),
-                  Expanded(child: _ProgressBar(total: _steps, current: _step)),
+                  Expanded(
+                    child: _ProgressBar(total: _steps, current: _step),
+                  ),
                 ],
               ),
             ),
@@ -227,9 +326,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
             padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
             children: [
               if (stepLabel != null) ...[
-                Text(stepLabel,
-                    style: LifeType.sectionLabel(context)
-                        .copyWith(color: LifeTokens.inkTertiary)),
+                Text(
+                  stepLabel,
+                  style: LifeType.sectionLabel(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkTertiary),
+                ),
                 const SizedBox(height: 14),
               ],
               ...children,
@@ -245,52 +347,60 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   }
 
   Widget _primaryCta(String label, VoidCallback? onTap) => SizedBox(
-        width: double.infinity,
-        height: 48,
-        child: FilledButton(
-          onPressed: onTap,
-          style: FilledButton.styleFrom(
-            backgroundColor: LifeTokens.accent,
-            foregroundColor: LifeTokens.bgPrimary,
-            disabledBackgroundColor: LifeTokens.accentSoft,
-            shape: const StadiumBorder(),
-            textStyle: LifeType.body(context)
-                .copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-          child: Text(label),
-        ),
-      );
+    width: double.infinity,
+    height: 48,
+    child: FilledButton(
+      onPressed: onTap,
+      style: FilledButton.styleFrom(
+        backgroundColor: LifePalette.of(context).accent,
+        foregroundColor: LifePalette.of(context).bgPrimary,
+        disabledBackgroundColor: LifePalette.of(context).accentSoft,
+        shape: const StadiumBorder(),
+        textStyle: LifeType.body(
+          context,
+        ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+      child: Text(label),
+    ),
+  );
 
-  Widget _footerRow(String secondary, VoidCallback onSecondary, String primary,
-          VoidCallback? onPrimary) =>
-      Row(
-        children: [
-          TextButton(
-            onPressed: onSecondary,
-            child: Text(secondary,
-                style: LifeType.body(context)
-                    .copyWith(fontSize: 14, color: LifeTokens.inkTertiary)),
+  Widget _footerRow(
+    String secondary,
+    VoidCallback? onSecondary,
+    String primary,
+    VoidCallback? onPrimary,
+  ) => Row(
+    children: [
+      TextButton(
+        onPressed: onSecondary,
+        child: Text(
+          secondary,
+          style: LifeType.body(
+            context,
+          ).copyWith(fontSize: 14, color: LifePalette.of(context).inkTertiary),
+        ),
+      ),
+      const Spacer(),
+      SizedBox(
+        height: 46,
+        child: FilledButton(
+          key: const ValueKey('onb2-next'),
+          onPressed: onPrimary,
+          style: FilledButton.styleFrom(
+            backgroundColor: LifePalette.of(context).accent,
+            foregroundColor: LifePalette.of(context).bgPrimary,
+            disabledBackgroundColor: LifePalette.of(context).accentSoft,
+            shape: const StadiumBorder(),
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            textStyle: LifeType.body(
+              context,
+            ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          const Spacer(),
-          SizedBox(
-            height: 46,
-            child: FilledButton(
-              key: const ValueKey('onb2-next'),
-              onPressed: onPrimary,
-              style: FilledButton.styleFrom(
-                backgroundColor: LifeTokens.accent,
-                foregroundColor: LifeTokens.bgPrimary,
-                disabledBackgroundColor: LifeTokens.accentSoft,
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                textStyle: LifeType.body(context)
-                    .copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-              child: Text(primary),
-            ),
-          ),
-        ],
-      );
+          child: Text(primary),
+        ),
+      ),
+    ],
+  );
 
   // ── 1/7 Açılış / Vaat ──
   Widget _promise(AppLocalizations l10n) {
@@ -298,58 +408,91 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
       stepLabel: null,
       children: [
         const SizedBox(height: 18),
-        const Center(
-          child: Twin(state: TwinState.empty, size: 64),
-        ),
+        const Center(child: Twin(state: TwinState.empty, size: 64)),
         const SizedBox(height: 18),
         Center(
-          child: Text('LifeOS',
-              style: LifeType.sectionLabel(context)
-                  .copyWith(color: LifeTokens.accent)),
+          child: Text(
+            'LifeOS',
+            style: LifeType.sectionLabel(
+              context,
+            ).copyWith(color: LifePalette.of(context).accent),
+          ),
         ),
         const SizedBox(height: 10),
-        Text(l10n.onb2HeroTitle,
-            textAlign: TextAlign.center,
-            style: LifeType.h1(context).copyWith(fontSize: 26, height: 1.15)),
+        Text(
+          // Owner rule 2026-10-23: no AI promise until the provider is live.
+          watchAiAvailable(ref) ? l10n.onb2HeroTitle : l10n.onb2HeroTitleNoAi,
+          textAlign: TextAlign.center,
+          style: LifeType.h1(context).copyWith(fontSize: 26, height: 1.15),
+        ),
         const SizedBox(height: 8),
-        Text('"${l10n.onb2HeroQuote}"',
-            textAlign: TextAlign.center,
-            style: LifeType.aiVoice(context)
-                .copyWith(color: LifeTokens.inkSecondary)),
+        Text(
+          '"${l10n.onb2HeroQuote}"',
+          textAlign: TextAlign.center,
+          style: LifeType.aiVoice(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkSecondary),
+        ),
         const SizedBox(height: 26),
         _ProofRow(title: l10n.onb2Proof1T, desc: l10n.onb2Proof1D),
         _ProofRow(title: l10n.onb2Proof2T, desc: l10n.onb2Proof2D),
-        _ProofRow(title: l10n.onb2Proof3T, desc: l10n.onb2Proof3D),
+        if (watchAiAvailable(ref))
+          _ProofRow(title: l10n.onb2Proof3T, desc: l10n.onb2Proof3D),
         const SizedBox(height: 22),
         // Medical disclaimer — ayrı kapı değil, vaade yedirilmiş onay satırı.
-        GestureDetector(
-          onTap: () => setState(() => _ack = !_ack),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  _ack ? Icons.check_circle : Icons.radio_button_unchecked,
-                  size: 18,
-                  color: _ack ? LifeTokens.success : LifeTokens.inkTertiary,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '${l10n.onb2Disclaimer} — ${l10n.onb2DisclaimerAck}',
-                    style: LifeType.caption(context)
-                        .copyWith(fontSize: 11.5, height: 1.5),
+        Semantics(
+          button: true,
+          enabled: true,
+          checked: _ack,
+          child: GestureDetector(
+            onTap: () => setState(() => _ack = !_ack),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: LifePalette.of(context).bgInset,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    _ack ? Icons.check_circle : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: _ack
+                        ? LifePalette.of(context).success
+                        : LifePalette.of(context).inkTertiary,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${l10n.onb2Disclaimer} — ${l10n.onb2DisclaimerAck}',
+                      style: LifeType.caption(
+                        context,
+                      ).copyWith(fontSize: 11.5, height: 1.5),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
+        const SizedBox(height: 14),
+        // 7.4 "telefonun yeter" anlatısı — akıllı saat/wearable şart
+        // değil, cihazdaki veriler + elle giriş yeterli (kısa varyantı
+        // health_screen'de HealthConnectCard'ın yanında tekrarlanır).
+        Text(
+          l10n.onboardingPhoneEnough,
+          textAlign: TextAlign.center,
+          style: LifeType.caption(context).copyWith(
+            fontSize: 11.5,
+            color: LifePalette.of(context).inkTertiary,
+          ),
+        ),
+        const SizedBox(height: 18),
+        // 10.4 aha-moment — "ilk 60 saniyede değer" kartı. ÖRNEK etiketli
+        // çapraz-alan korelasyon; SAHTE kişisel içgörü değil (_AhaExampleCard
+        // yapısal olarak etiketsiz render'ı imkansız kılar, bkz. tanımı).
+        _AhaExampleCard(l10n: l10n),
       ],
       footer: _primaryCta(l10n.onb2Start, _ack ? _acceptStart : null),
     );
@@ -366,14 +509,16 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
       (
         OnboardingIntent.balance,
         l10n.onb2IntentBalance,
-        l10n.onb2IntentBalanceD
+        l10n.onb2IntentBalanceD,
       ),
     ];
     return _frame(
       stepLabel: '2 / 7',
       children: [
-        Text(l10n.onb2IntentTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 23, height: 1.2)),
+        Text(
+          l10n.onb2IntentTitle,
+          style: LifeType.h1(context).copyWith(fontSize: 23, height: 1.2),
+        ),
         const SizedBox(height: 8),
         Text(l10n.onb2IntentSub, style: LifeType.caption(context)),
         const SizedBox(height: 18),
@@ -393,9 +538,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         l10n.onb2SkipForNow,
         _finishEarly,
         l10n.onb2Continue,
-        _intent == null
-            ? null
-            : () => _sleepIntent ? _go(2) : _seedAndShow(),
+        _intent == null ? null : () => _sleepIntent ? _go(2) : _seedAndShow(),
       ),
     );
   }
@@ -405,24 +548,37 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     return _frame(
       stepLabel: '3 / 7 · ${l10n.onb2IntentSleep.toUpperCase()}',
       children: [
-        Text(l10n.onb2ContextTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 23)),
+        Text(
+          l10n.onb2ContextTitle,
+          style: LifeType.h1(context).copyWith(fontSize: 23),
+        ),
         const SizedBox(height: 8),
         Text(l10n.onb2ContextSub, style: LifeType.caption(context)),
         const SizedBox(height: 20),
-        Text(l10n.onb2BedtimeQ,
-            style: LifeType.body(context)
-                .copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
+        Text(
+          l10n.onb2BedtimeQ,
+          style: LifeType.body(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
         const SizedBox(height: 10),
         _PillRow(
-          options: [l10n.onb2BedBefore22, '23:00', '00:00', l10n.onb2BedAfter01],
+          options: [
+            l10n.onb2BedBefore22,
+            '23:00',
+            '00:00',
+            l10n.onb2BedAfter01,
+          ],
           selected: _bedtime,
           onSelect: (v) => setState(() => _bedtime = v),
         ),
         const SizedBox(height: 18),
-        Text(l10n.onb2WakeQ,
-            style: LifeType.body(context)
-                .copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
+        Text(
+          l10n.onb2WakeQ,
+          style: LifeType.body(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
         const SizedBox(height: 10),
         _PillRow(
           options: ['06:00', '07:00', '08:00', l10n.onb2WakeVariable],
@@ -432,27 +588,44 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         const SizedBox(height: 22),
         Row(
           children: [
-            Text(l10n.onb2SleepTargetLabel,
-                style: LifeType.body(context)
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
+            Text(
+              l10n.onb2SleepTargetLabel,
+              style: LifeType.body(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
             const Spacer(),
-            Text('${_sleepTarget.toStringAsFixed(1)} h',
-                style: LifeType.numCaption(context)
-                    .copyWith(color: LifeTokens.accent)),
+            Text(
+              '${_sleepTarget.toStringAsFixed(1)} ${l10n.unitHourShort}',
+              style: LifeType.numCaption(
+                context,
+              ).copyWith(color: LifePalette.of(context).accent),
+            ),
           ],
         ),
-        Slider(
-          value: _sleepTarget,
-          min: 6,
-          max: 9,
-          divisions: 6,
-          activeColor: LifeTokens.accent,
-          inactiveColor: LifeTokens.bgInset,
-          onChanged: (v) => setState(() => _sleepTarget = v),
+        MergeSemantics(
+          child: Semantics(
+            label: l10n.onb2SleepTargetLabel,
+            child: Slider(
+              value: _sleepTarget,
+              semanticFormatterCallback: (value) =>
+                  '${value.toStringAsFixed(1)} ${l10n.settingsProfileUnitHours}',
+              min: 6,
+              max: 9,
+              divisions: 6,
+              activeColor: LifePalette.of(context).accent,
+              inactiveColor: LifePalette.of(context).bgInset,
+              onChanged: (v) => setState(() => _sleepTarget = v),
+            ),
+          ),
         ),
       ],
       footer: _footerRow(
-          l10n.onb2SkipStep, _seedAndShow, l10n.onb2Continue, _seedAndShow),
+        l10n.onb2SkipStep,
+        _seedAndShow,
+        l10n.onb2Continue,
+        _seedAndShow,
+      ),
     );
   }
 
@@ -465,26 +638,29 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         // Doğum anı (Brief D): seed gerçekleşince sparse + ilk iplik.
         Center(
           child: Twin(
-            state:
-                _routineId != null ? TwinState.sparse : TwinState.empty,
+            state: _routineId != null ? TwinState.sparse : TwinState.empty,
             size: 96,
             threads: _routineId != null ? 1 : 0,
           ),
         ),
         const SizedBox(height: 20),
-        Text(l10n.onb2TwinForming,
-            textAlign: TextAlign.center,
-            style: LifeType.h1(context).copyWith(fontSize: 24)),
+        Text(
+          l10n.onb2TwinForming,
+          textAlign: TextAlign.center,
+          style: LifeType.h1(context).copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 6),
-        Text(l10n.onb2TwinFormingSub,
-            textAlign: TextAlign.center, style: LifeType.caption(context)),
+        Text(
+          l10n.onb2TwinFormingSub,
+          textAlign: TextAlign.center,
+          style: LifeType.caption(context),
+        ),
         const SizedBox(height: 22),
         _SeedRow(
           done: _routineId != null,
           pending: _seeding,
           title: _routineName(l10n, intent),
-          sub:
-              '${l10n.onb2SeedRoutineSub} · ${OnboardingV2Seeder.reminderFor(intent)}',
+          sub: l10n.onb2SeedRoutineSub,
         ),
         _SeedRow(
           done: true,
@@ -506,41 +682,58 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     return _frame(
       stepLabel: '5 / 7',
       children: [
-        Text(l10n.onb2FirstTouchTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24)),
+        Text(
+          l10n.onb2FirstTouchTitle,
+          style: LifeType.h1(context).copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 8),
         Text(l10n.onb2FirstTouchSub, style: LifeType.caption(context)),
         const SizedBox(height: 26),
         Center(
           child: Column(
             children: [
-              Text(l10n.onb2WaterCup,
-                  style: LifeType.body(context)
-                      .copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                l10n.onb2WaterCup,
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 4),
-              Text(l10n.onb2WaterHint,
-                  style: LifeType.caption(context)
-                      .copyWith(color: LifeTokens.inkTertiary)),
+              Text(
+                l10n.onb2WaterHint,
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkTertiary),
+              ),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 1; i <= 5; i++)
-                    GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        setState(() => _cups = i);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Icon(
-                          i <= _cups
-                              ? Icons.local_drink
-                              : Icons.local_drink_outlined,
-                          size: 34,
-                          color: i <= _cups
-                              ? LifeTokens.domainHealth
-                              : LifeTokens.inkTertiary,
+                    Semantics(
+                      button: true,
+                      enabled: !_savingWater && !_waterLogged,
+                      selected: i == _cups,
+                      label:
+                          '${l10n.water}, ${MaterialLocalizations.of(context).formatDecimal(i * 250)} ml',
+                      child: GestureDetector(
+                        onTap: _savingWater || _waterLogged
+                            ? null
+                            : () {
+                                HapticFeedback.lightImpact();
+                                setState(() => _cups = i);
+                              },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Icon(
+                            i <= _cups
+                                ? Icons.local_drink
+                                : Icons.local_drink_outlined,
+                            size: 34,
+                            color: i <= _cups
+                                ? LifePalette.of(context).domainHealth
+                                : LifePalette.of(context).inkTertiary,
+                          ),
                         ),
                       ),
                     ),
@@ -555,17 +748,27 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
           opacity: _cups > 0 ? 1 : 0,
           child: Container(
             padding: const EdgeInsets.only(left: 12),
-            decoration: const BoxDecoration(
-              border:
-                  Border(left: BorderSide(color: LifeTokens.accent, width: 2)),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: LifePalette.of(context).accent,
+                  width: 2,
+                ),
+              ),
             ),
-            child: Text('"${l10n.onb2FirstLogCelebrate}"',
-                style: LifeType.aiVoice(context)),
+            child: Text(
+              '"${_waterLogged ? l10n.onb2WaterRecorded : l10n.onb2FirstLogCelebrate}"',
+              style: LifeType.aiVoice(context),
+            ),
           ),
         ),
       ],
-      footer: _footerRow(l10n.onb2DoLater, () => _go(5), l10n.onb2Continue,
-          _cups > 0 ? _logWaterAndContinue : null),
+      footer: _footerRow(
+        l10n.onb2DoLater,
+        _savingWater ? null : () => _go(5),
+        l10n.onb2Continue,
+        _cups > 0 && !_savingWater ? _logWaterAndContinue : null,
+      ),
     );
   }
 
@@ -574,17 +777,19 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     return _frame(
       stepLabel: '6 / 7',
       children: [
-        Text(l10n.onb2NotifTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24)),
+        Text(
+          l10n.onb2NotifTitle,
+          style: LifeType.h1(context).copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 8),
         Text(l10n.onb2NotifSub, style: LifeType.caption(context)),
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: LifeTokens.bgElevated,
+            color: LifePalette.of(context).bgElevated,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: LifeTokens.line),
+            border: Border.all(color: LifePalette.of(context).line),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,32 +799,41 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                 height: 34,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: LifeTokens.accentSoft,
+                  color: LifePalette.of(context).accentSoft,
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Text('L',
-                    style: LifeType.h2(context)
-                        .copyWith(fontSize: 16, color: LifeTokens.accent)),
+                child: Text(
+                  'L',
+                  style: LifeType.h2(context).copyWith(
+                    fontSize: 16,
+                    color: LifePalette.of(context).accent,
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.onb2NotifPreviewApp,
-                        style: LifeType.caption(context).copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: LifeTokens.inkSecondary)),
+                    Text(
+                      l10n.onb2NotifPreviewApp,
+                      style: LifeType.caption(context).copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text(l10n.onb2NotifPreviewBody,
-                        style:
-                            LifeType.body(context).copyWith(fontSize: 13.5)),
+                    Text(
+                      l10n.onb2NotifPreviewBody,
+                      style: LifeType.body(context).copyWith(fontSize: 13.5),
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                        OnboardingV2Seeder.reminderFor(
-                            _intent ?? OnboardingIntent.balance),
-                        style: LifeType.caption(context)
-                            .copyWith(fontSize: 11)),
+                      OnboardingV2Seeder.reminderFor(
+                        _intent ?? OnboardingIntent.balance,
+                      ),
+                      style: LifeType.caption(context).copyWith(fontSize: 11),
+                    ),
                   ],
                 ),
               ),
@@ -627,26 +841,57 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
           ),
         ),
         const SizedBox(height: 14),
-        Text(l10n.onb2NotifFootnote,
-            style: LifeType.caption(context)
-                .copyWith(fontSize: 11.5, color: LifeTokens.inkTertiary)),
+        Text(
+          l10n.onb2NotifFootnote,
+          style: LifeType.caption(context).copyWith(
+            fontSize: 11.5,
+            color: LifePalette.of(context).inkTertiary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        // 10.3 izin mikro-kopyası — her ayrı izin isteğinde kısa, bağlama
+        // özel teyit (bu ekran bildirim izni istiyor).
+        Text(
+          l10n.privacyHookPermissionMicro,
+          style: LifeType.caption(context).copyWith(
+            fontSize: 11.5,
+            color: LifePalette.of(context).inkTertiary,
+          ),
+        ),
       ],
-      footer: _footerRow(l10n.onb2NotifDecline, () => _go(6),
-          l10n.onb2NotifAccept, _enableReminder),
+      footer: _footerRow(
+        l10n.onb2NotifDecline,
+        _savingReminder ? null : () => _setReminder(enabled: false),
+        l10n.onb2NotifAccept,
+        _savingReminder ? null : () => _setReminder(enabled: true),
+      ),
     );
   }
 
   // ── 7/7 Soft paywall ──
   Widget _paywallStep(AppLocalizations l10n) {
     final products = ref.watch(subscriptionProductsProvider);
-    final pro = products.valueOrNull
-        ?.where((p) => p.tier == SubscriptionTier.pro)
+    // v2 P1-1 (adversarial tur 2026-07-29): burası `tier == pro` ile İLK
+    // ürünü alıyordu — L-077'nin paywall'da öldürdüğü desenin AYNISI, altıncı
+    // halka. `loadProducts` tier içinde YILLIĞI öne sıralıyor; yıllık SKU
+    // açıldığı gün bu kart "₺1.199,99" gösterip periyot yazmıyor, iki dokunuş
+    // sonraki paywall ise "₺149,99/ay" diyordu — aynı planın iki ekranda iki
+    // fiyatı. Onboarding'de kasıtlı olarak AYLIK gösterilir (giriş fiyatı).
+    final pro = products.value
+        ?.where(
+          (p) =>
+              SubscriptionService.isNewSaleProductId(p.id) &&
+              p.tier == SubscriptionTier.pro &&
+              p.period == SubscriptionPeriod.monthly,
+        )
         .firstOrNull;
     return _frame(
       stepLabel: '7 / 7',
       children: [
-        Text(l10n.onb2PaywallTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24)),
+        Text(
+          l10n.onb2PaywallTitle,
+          style: LifeType.h1(context).copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 8),
         Text(l10n.onb2PaywallSub, style: LifeType.caption(context)),
         const SizedBox(height: 20),
@@ -658,10 +903,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         ),
         const SizedBox(height: 10),
         _MiniPlanCard(
-          name: 'Pro',
+          name: 'Premium',
           // Fiyat YALNIZCA mağazadan (3.1.2); yoksa "—".
           price: pro?.price ?? '—',
-          features: l10n.onb2ProFeatures,
+          features: watchAiAvailable(ref)
+              ? l10n.onb2ProFeatures
+              : l10n.onb2ProFeaturesNoAi,
           highlighted: true,
         ),
       ],
@@ -694,7 +941,9 @@ class _ProgressBar extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               height: 3,
               decoration: BoxDecoration(
-                color: i <= current ? LifeTokens.accent : LifeTokens.bgInset,
+                color: i <= current
+                    ? LifePalette.of(context).accent
+                    : LifePalette.of(context).bgInset,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -720,18 +969,57 @@ class _ProofRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 96,
-            child: Text(title,
-                style: LifeType.body(context).copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: LifeTokens.accent)),
+            child: Text(
+              title,
+              style: LifeType.body(context).copyWith(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: LifePalette.of(context).accent,
+              ),
+            ),
           ),
           Expanded(
-            child: Text(desc,
-                style: LifeType.caption(context).copyWith(height: 1.45)),
+            child: Text(
+              desc,
+              style: LifeType.caption(context).copyWith(height: 1.45),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 10.4 "ilk 60 saniyede değer" kartı — ÖRNEK çapraz-alan korelasyon.
+///
+/// Dürüstlük sözleşmesi: bu henüz kullanıcının GERÇEK verisi değil, bir
+/// örnek. [AiCard.roleTag] (ÖRNEK İÇGÖRÜ etiketi) ve [AiCard.body] (örnek
+/// içgörü metni) AYNI [AiCard] çağrısında, birbirinden ayrılamaz şekilde
+/// verilir — kod yolunda etiketsiz içgörü render eden bir dal YOKTUR.
+/// Altındaki alt metin ("2 hafta veri girince...") örnekliği bir kez daha
+/// açıkça belirtir. Kilit testi: `onboarding_v2_screen_test.dart`.
+class _AhaExampleCard extends StatelessWidget {
+  const _AhaExampleCard({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AiCard(
+          roleTag: l10n.onboardingAhaExampleTag,
+          body: l10n.onboardingAhaExampleInsight,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.onboardingAhaExampleSubtitle,
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 11, color: LifePalette.of(context).inkTertiary),
+        ),
+      ],
     );
   }
 }
@@ -751,44 +1039,60 @@ class _IntentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        decoration: BoxDecoration(
-          color: selected ? LifeTokens.bgElevated : LifeTokens.bgPrimary,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? LifeTokens.accent : LifeTokens.line,
-            width: selected ? 1.5 : 1,
+    return Semantics(
+      button: true,
+      enabled: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          decoration: BoxDecoration(
+            color: selected
+                ? LifePalette.of(context).bgElevated
+                : LifePalette.of(context).bgPrimary,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? LifePalette.of(context).accent
+                  : LifePalette.of(context).line,
+              width: selected ? 1.5 : 1,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? LifeTokens.accent : LifeTokens.line,
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected
+                      ? LifePalette.of(context).accent
+                      : LifePalette.of(context).line,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: LifeType.body(context)
-                          .copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
-                  Text(sub,
-                      style: LifeType.caption(context).copyWith(fontSize: 12)),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      sub,
+                      style: LifeType.caption(context).copyWith(fontSize: 12),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -812,24 +1116,36 @@ class _PillRow extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final o in options)
-          GestureDetector(
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onSelect(o);
-            },
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color:
-                    selected == o ? LifeTokens.accentSoft : LifeTokens.bgInset,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: selected == o ? LifeTokens.accent : LifeTokens.line,
+          Semantics(
+            button: true,
+            enabled: true,
+            selected: selected == o,
+            child: GestureDetector(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onSelect(o);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: selected == o
+                      ? LifePalette.of(context).accentSoft
+                      : LifePalette.of(context).bgInset,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: selected == o
+                        ? LifePalette.of(context).accent
+                        : LifePalette.of(context).line,
+                  ),
+                ),
+                child: Text(
+                  o,
+                  style: LifeType.body(context).copyWith(fontSize: 13),
                 ),
               ),
-              child: Text(o,
-                  style: LifeType.body(context).copyWith(fontSize: 13)),
             ),
           ),
       ],
@@ -857,28 +1173,37 @@ class _SeedRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (pending)
-            const SizedBox(
+            SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(
-                  strokeWidth: 2, color: LifeTokens.accent),
+                strokeWidth: 2,
+                color: LifePalette.of(context).accent,
+              ),
             )
           else
             Icon(
               done ? Icons.check_circle : Icons.radio_button_unchecked,
               size: 18,
-              color: done ? LifeTokens.success : LifeTokens.inkTertiary,
+              color: done
+                  ? LifePalette.of(context).success
+                  : LifePalette.of(context).inkTertiary,
             ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: LifeType.body(context)
-                        .copyWith(fontSize: 14.5, fontWeight: FontWeight.w600)),
-                Text(sub,
-                    style: LifeType.caption(context).copyWith(fontSize: 12)),
+                Text(
+                  title,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontSize: 14.5, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  sub,
+                  style: LifeType.caption(context).copyWith(fontSize: 12),
+                ),
               ],
             ),
           ),
@@ -905,10 +1230,14 @@ class _MiniPlanCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: highlighted ? LifeTokens.bgElevated : LifeTokens.bgPrimary,
+        color: highlighted
+            ? LifePalette.of(context).bgElevated
+            : LifePalette.of(context).bgPrimary,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlighted ? LifeTokens.accent : LifeTokens.line,
+          color: highlighted
+              ? LifePalette.of(context).accent
+              : LifePalette.of(context).line,
           width: highlighted ? 1.5 : 1,
         ),
       ),
@@ -917,18 +1246,23 @@ class _MiniPlanCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(name,
-                  style: LifeType.h2(context).copyWith(fontSize: 16)),
+              Text(name, style: LifeType.h2(context).copyWith(fontSize: 16)),
               const Spacer(),
-              Text(price,
-                  style: LifeType.numCaption(context)
-                      .copyWith(color: LifeTokens.accent)),
+              Text(
+                price,
+                style: LifeType.numCaption(
+                  context,
+                ).copyWith(color: LifePalette.of(context).accent),
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(features,
-              style: LifeType.caption(context)
-                  .copyWith(fontSize: 12, height: 1.5)),
+          Text(
+            features,
+            style: LifeType.caption(
+              context,
+            ).copyWith(fontSize: 12, height: 1.5),
+          ),
         ],
       ),
     );

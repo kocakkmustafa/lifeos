@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/education_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_log.dart';
 import 'package:lifeos/features/education/domain/entities/education_settings.dart';

@@ -1,13 +1,15 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/health/health_screen.dart';
 import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
 import 'package:lifeos/features/health/screens/medication_detail_screen.dart';
-import 'package:lifeos/features/health/models/health_score_models.dart';
+import 'package:lifeos/features/health/screens/chronic_care_screen.dart';
 import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
 import 'package:lifeos/features/health/screens/body_measurements_screen.dart';
-import 'package:lifeos/features/health/screens/vitals_entry_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/workout_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/cardio_program_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/stretch_program_screen.dart';
@@ -24,7 +26,6 @@ import 'package:lifeos/features/health/presentation/screens/training_management_
 import 'package:lifeos/features/health/presentation/screens/meds_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/nutrition_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/health_timeline_screen.dart';
-import 'package:lifeos/features/health/presentation/screens/health_connect_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/recovery_detail_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/routine_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
@@ -32,40 +33,37 @@ import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 
 final List<RouteBase> healthRoutes = [
   // ── Domain dashboards ──────────────────────────────────
-  GoRoute(path: '/health', builder: (_, __) => const HealthScreen()),
-  GoRoute(path: '/health-dashboard', redirect: (_, __) => '/health'),
+  GoRoute(path: '/health', builder: (_, _) => const HealthScreen()),
+  GoRoute(path: '/health-dashboard', redirect: (_, _) => '/health'),
   GoRoute(
       path: '/health/workout',
-      builder: (_, __) => const FitnessDetailScreen()),
+      builder: (_, _) => const FitnessDetailScreen()),
   GoRoute(
       path: '/health/nutrition',
-      builder: (_, __) => const DietDetailScreen()),
+      builder: (_, _) => const DietDetailScreen()),
   GoRoute(
       path: '/health/biology',
-      builder: (_, __) => const BiologyDetailScreen()),
+      builder: (_, _) => const BiologyDetailScreen()),
   GoRoute(
       path: '/health/medications',
-      builder: (_, __) => const MedicationDetailScreen()),
+      builder: (_, _) => const MedicationDetailScreen()),
+  GoRoute(
+      path: '/health/chronic',
+      builder: (_, _) => const ChronicCareScreen()),
   GoRoute(
     path: '/health/score-detail',
-    builder: (context, state) {
-      final result = state.extra as HealthScoreResult?;
-      return HealthScoreDetailScreen(scoreResult: result);
-    },
+    builder: (_, _) => const HealthScoreDetailScreen(),
   ),
 
   // ── Health data entry ───────────────────────────────
   GoRoute(
       path: '/health/body-measurements',
-      builder: (_, __) => const BodyMeasurementsScreen()),
-  GoRoute(
-      path: '/health/vitals',
-      builder: (_, __) => const VitalsEntryScreen()),
+      builder: (_, _) => const BodyMeasurementsScreen()),
 
   // ── Bloodwork ───────────────────────────────────────
   GoRoute(
       path: '/health/bloodwork',
-      builder: (_, __) => const BloodworkScreen()),
+      builder: (_, _) => const BloodworkScreen()),
   GoRoute(
       path: '/health/bloodwork/panel/:id',
       builder: (ctx, state) =>
@@ -83,60 +81,60 @@ final List<RouteBase> healthRoutes = [
   // ── Health Analytics ───────────────────────────────
   GoRoute(
       path: '/health/analytics',
-      builder: (_, __) => const HealthAnalyticsScreen()),
+      builder: (context, _) => PremiumFeatureGate(
+          feature: PremiumFeature.advancedAnalytics,
+          label: AppLocalizations.of(context)!.paywallLabelHealthAnalytics,
+          child: const HealthAnalyticsScreen())),
 
   // ── Health management screens (deep settings/management) ─
   GoRoute(
       path: '/health/training/manage',
-      builder: (_, __) => const TrainingManagementScreen()),
+      builder: (_, _) => const TrainingManagementScreen()),
   GoRoute(
       path: '/health/meds/manage',
-      builder: (_, __) => const MedsManagementScreen()),
+      builder: (_, _) => const MedsManagementScreen()),
   GoRoute(
       path: '/health/nutrition/manage',
-      builder: (_, __) => const NutritionManagementScreen()),
+      builder: (_, _) => const NutritionManagementScreen()),
   GoRoute(
       path: '/health/routines/manage',
-      builder: (_, __) => const RoutineManagementScreen()),
+      builder: (_, _) => const RoutineManagementScreen()),
   GoRoute(
       path: '/health/timeline',
-      builder: (_, __) => const HealthTimelineScreen()),
-  GoRoute(
-      path: '/health/connect',
-      builder: (_, __) => const HealthConnectScreen()),
+      builder: (_, _) => const HealthTimelineScreen()),
   GoRoute(
       path: '/health/recovery',
-      builder: (_, __) => const RecoveryDetailScreen()),
+      builder: (_, _) => const RecoveryDetailScreen()),
   GoRoute(
       path: '/health/stress-analytics',
-      builder: (_, __) => const StressMindScreen()),
+      builder: (_, _) => const StressMindScreen()),
   GoRoute(
       path: '/health/pss10',
-      builder: (_, __) => const PSS10Screen()),
+      builder: (_, _) => const PSS10Screen()),
 
   // ── Today > Health front screens ───────────────────────
   GoRoute(
       path: '/today/health/program/workout',
-      builder: (_, __) => const WorkoutProgramScreen()),
+      builder: (_, _) => const WorkoutProgramScreen()),
   GoRoute(
       path: '/today/health/program/cardio',
-      builder: (_, __) => const CardioProgramScreen()),
+      builder: (_, _) => const CardioProgramScreen()),
   GoRoute(
       path: '/today/health/program/stretch',
-      builder: (_, __) => const StretchProgramScreen()),
+      builder: (_, _) => const StretchProgramScreen()),
   GoRoute(
       path: '/today/health/diet',
-      builder: (_, __) => const DietFrontScreen()),
+      builder: (_, _) => const DietFrontScreen()),
   GoRoute(
       path: '/today/health/hydration',
-      builder: (_, __) => const HydrationFrontScreen()),
+      builder: (_, _) => const HydrationFrontScreen()),
   GoRoute(
       path: '/today/health/sleep',
-      builder: (_, __) => const SleepFrontScreen()),
+      builder: (_, _) => const SleepFrontScreen()),
   GoRoute(
       path: '/today/health/stress',
-      builder: (_, __) => const StressFrontScreen()),
+      builder: (_, _) => const StressFrontScreen()),
   GoRoute(
       path: '/today/health/meds',
-      builder: (_, __) => const MedsFrontScreen()),
+      builder: (_, _) => const MedsFrontScreen()),
 ];

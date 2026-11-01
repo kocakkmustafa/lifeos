@@ -2,17 +2,26 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    </array>
     <key>com.apple.developer.healthkit</key>
     <true/>
     <key>com.apple.developer.healthkit.access</key>
     <array/>
-    <!-- NOT: com.apple.security.application-groups KALDIRILDI. Hiçbir kod / app
-         extension / widget `group.app.lifeos`'u kullanmıyordu; ama binary'de
-         beyan edilince auto-provisioning profile (grup atanmadığı için) eksik
-         üretiliyor, healthkit'i de düşürüyor → "Invalid Code Signing
-         Entitlements" → ASC ingestion sessiz reddi (build ASC'de hiç görünmedi).
-         Kullanılmayan app-group'u kaldırmak profili temiz üretir. Gelecekte
-         widget/extension eklenirse: App ID'ye grup oluştur+ata, sonra geri ekle. -->
+    <!-- App Group 2026-07-24'te GERİ EKLENDİ (v2 L9.1): LifeOSWidget extension'ı
+         gerçekten kullanıyor. TARİHSEL DERS (2026-06): kullanılmayan
+         `group.app.lifeos` beyanı, grup App ID'ye atanmadığı için
+         auto-provisioning profilini eksik üretip HealthKit'i de düşürüyordu →
+         "Invalid Code Signing Entitlements" → ASC ingestion sessiz reddi.
+         KORUNMA: grup App ID'lere atanmış olmalı (Runner + LifeOSWidget);
+         cihaz build'i + entitlement dump doğrulaması yapılmadan ASC'ye build
+         YÜKLEME. -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.com.mustafakaankocak.lifeos</string>
+    </array>
     <!-- flutter_gemma: büyük cihaz-içi modeller (Gemma 4 E2B ~2.4GB / E4B ~4.3GB)
          iOS varsayılan per-uygulama bellek limitini aşar → genişletilmiş bellek
          yetkileri ŞART, yoksa iOS modeli yüklerken uygulamayı OOM-kill eder.

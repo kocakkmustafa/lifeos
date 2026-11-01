@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/plan_providers.dart';
@@ -251,8 +253,11 @@ class HydrationFrontVM {
 final hydrationFrontVMProvider = Provider.family<HydrationFrontVM, DateTime>((ref, date) {
   final entries = ref.watch(healthEntriesProvider(date));
 
+  // Hedef kullanıcı ayarından gelir (DEFTER L-019) — eskiden
+  // computeHydration'ın sabit 3000 varsayılanı kullanılıyordu.
   final result = TodayComputeService.computeHydration(
     entries: entries,
+    targetMl: ref.watch(hydrationGoalMlProvider).round(),
   );
 
   return HydrationFrontVM(

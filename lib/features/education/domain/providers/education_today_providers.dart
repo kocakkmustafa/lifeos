@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
@@ -40,7 +41,9 @@ class EducationTasksNotifier extends StateNotifier<List<EducationTaskItem>> {
   Future<void> _initAndRefresh() async {
     try {
       await _taskRepo.ensureBoxOpen();
-      await _taskRepo.seedIfEmpty();
+      // No mock seeding: tasks start empty and are user-created. (Seeded demo
+      // tasks like "Review Pull Requests" read as placeholder/incomplete content
+      // to store reviewers and violate the no-mock-data product rule.)
       final tasks = _taskRepo.listTasksDueOn(_date);
       state = tasks;
       debugPrint(

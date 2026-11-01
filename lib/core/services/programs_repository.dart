@@ -125,36 +125,43 @@ class ProgramsRepository {
   Future<void> seedDefaultsIfEmpty() async {
     final now = DateTime.now().toUtc();
     for (final seed in _seedCatalogue) {
-      final existing = await (_db.select(_db.programs)
-            ..where((p) => p.id.equals(seed.id)))
-          .getSingleOrNull();
+      final existing = await (_db.select(
+        _db.programs,
+      )..where((p) => p.id.equals(seed.id))).getSingleOrNull();
       if (existing != null) continue;
 
       await _db.transaction(() async {
-        await _db.into(_db.programs).insert(RoutinesAreClean.programInsert(
-              id: seed.id,
-              name: seed.name,
-              description: seed.description,
-              durationDays: seed.durationDays,
-              source: seed.source,
-              now: now,
-            ));
+        await _db
+            .into(_db.programs)
+            .insert(
+              RoutinesAreClean.programInsert(
+                id: seed.id,
+                name: seed.name,
+                description: seed.description,
+                durationDays: seed.durationDays,
+                source: seed.source,
+                now: now,
+              ),
+            );
 
         final days = _daysFor(seed.id);
         final suggestions = _suggestedTemplatesFor(seed.id);
         for (final d in days) {
           final templateIds = suggestions[d.$1] ?? const <String>[];
-          await _db.into(_db.programDays).insert(ProgramDaysCompanion.insert(
-                id: '${seed.id}.day${d.$1}',
-                programId: seed.id,
-                dayNumber: d.$1,
-                title: d.$2,
-                instruction: d.$3,
-                suggestedTemplateIds:
-                    Value(jsonEncode(templateIds)),
-                createdAt: now,
-                updatedAt: now,
-              ));
+          await _db
+              .into(_db.programDays)
+              .insert(
+                ProgramDaysCompanion.insert(
+                  id: '${seed.id}.day${d.$1}',
+                  programId: seed.id,
+                  dayNumber: d.$1,
+                  title: d.$2,
+                  instruction: d.$3,
+                  suggestedTemplateIds: Value(jsonEncode(templateIds)),
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              );
         }
       });
     }
@@ -204,54 +211,73 @@ class ProgramsRepository {
   }
 
   Future<List<Program>> listAllPrograms() async {
-    final rows = await (_db.select(_db.programs)
-          ..where((p) => p.deletedAt.isNull())
-          ..orderBy([(p) => OrderingTerm.asc(p.name)]))
-        .get();
+    final rows =
+        await (_db.select(_db.programs)
+              ..where((p) => p.deletedAt.isNull())
+              ..orderBy([(p) => OrderingTerm.asc(p.name)]))
+            .get();
     return rows.map(_programFromRow).toList();
   }
 
   Future<Program?> programById(String id) async {
-    final row = await (_db.select(_db.programs)
-          ..where((p) => p.id.equals(id))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.programs)
+              ..where((p) => p.id.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
     return row == null ? null : _programFromRow(row);
   }
 
   Future<List<ProgramDay>> daysFor(String programId) async {
-    final rows = await (_db.select(_db.programDays)
-          ..where((d) => d.programId.equals(programId) & d.deletedAt.isNull())
-          ..orderBy([(d) => OrderingTerm.asc(d.dayNumber)]))
-        .get();
+    final rows =
+        await (_db.select(_db.programDays)
+              ..where(
+                (d) => d.programId.equals(programId) & d.deletedAt.isNull(),
+              )
+              ..orderBy([(d) => OrderingTerm.asc(d.dayNumber)]))
+            .get();
     return rows
-        .map((r) => ProgramDay(
-              id: r.id,
-              programId: r.programId,
-              dayNumber: r.dayNumber,
-              title: r.title,
-              instruction: r.instruction,
-              suggestedTemplateIds:
-                  _decodeStringList(r.suggestedTemplateIds),
-            ))
+        .map(
+          (r) => ProgramDay(
+            id: r.id,
+            programId: r.programId,
+            dayNumber: r.dayNumber,
+            title: r.title,
+            instruction: r.instruction,
+            suggestedTemplateIds: _decodeStringList(r.suggestedTemplateIds),
+          ),
+        )
         .toList();
   }
 
   Future<List<ProgramEnrollment>> activeEnrollments() async {
-    final rows = await (_db.select(_db.programEnrollments)
-          ..where((e) =>
-              e.deletedAt.isNull() & e.status.equals('active'))
-          ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
-        .get();
+    final rows =
+        await (_db.select(_db.programEnrollments)
+              ..where((e) => e.deletedAt.isNull() & e.status.equals('active'))
+              ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
+            .get();
     return rows.map(_enrollmentFromRow).toList();
   }
 
-  Future<String> enroll(String programId) async {
+  Future<String> enroll(String programId) => _db.transaction(() async {
+    final active =
+        await (_db.select(_db.programEnrollments)
+              ..where(
+                (e) =>
+                    e.programId.equals(programId) &
+                    e.deletedAt.isNull() &
+                    e.status.equals('active'),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (active != null) return active.id;
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
     final startDateStr =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    await _db.into(_db.programEnrollments).insert(
+    await _db
+        .into(_db.programEnrollments)
+        .insert(
           ProgramEnrollmentsCompanion.insert(
             id: id,
             programId: programId,
@@ -261,34 +287,57 @@ class ProgramsRepository {
           ),
         );
     return id;
-  }
+  });
+
+  /// Explicit user restart preserves history and starts a fresh active run.
+  /// Automatic enrollment retries continue to use [enroll].
+  Future<String> restart(String programId) => _db.transaction(() async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(_db.programEnrollments)..where(
+          (e) =>
+              e.programId.equals(programId) &
+              e.deletedAt.isNull() &
+              e.status.equals('active'),
+        ))
+        .write(
+          ProgramEnrollmentsCompanion(
+            status: const Value('completed'),
+            updatedAt: Value(now),
+          ),
+        );
+    return enroll(programId);
+  });
 
   Future<void> markDayCompleted(String enrollmentId, int dayNumber) async {
-    final row = await (_db.select(_db.programEnrollments)
-          ..where((e) => e.id.equals(enrollmentId))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.programEnrollments)
+              ..where((e) => e.id.equals(enrollmentId))
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) return;
     final existing = _decodeIntList(row.completedDaysJson).toSet();
     existing.add(dayNumber);
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.programEnrollments)
-          ..where((e) => e.id.equals(enrollmentId)))
-        .write(ProgramEnrollmentsCompanion(
-      completedDaysJson:
-          Value(jsonEncode(existing.toList()..sort())),
-      updatedAt: Value(now),
-    ));
+    await (_db.update(
+      _db.programEnrollments,
+    )..where((e) => e.id.equals(enrollmentId))).write(
+      ProgramEnrollmentsCompanion(
+        completedDaysJson: Value(jsonEncode(existing.toList()..sort())),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
   Future<void> abandonEnrollment(String enrollmentId) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.programEnrollments)
-          ..where((e) => e.id.equals(enrollmentId)))
-        .write(ProgramEnrollmentsCompanion(
-      status: const Value('abandoned'),
-      updatedAt: Value(now),
-    ));
+    await (_db.update(
+      _db.programEnrollments,
+    )..where((e) => e.id.equals(enrollmentId))).write(
+      ProgramEnrollmentsCompanion(
+        status: const Value('abandoned'),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
   /// Pause an active enrollment. Status flips to 'paused'; startDate
@@ -298,10 +347,11 @@ class ProgramsRepository {
   Future<void> pauseEnrollment(String enrollmentId) async {
     final now = DateTime.now().toUtc();
     final nowStr = now.toIso8601String();
-    final row = await (_db.select(_db.programEnrollments)
-          ..where((e) => e.id.equals(enrollmentId))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.programEnrollments)
+              ..where((e) => e.id.equals(enrollmentId))
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) return;
     // Stash the pause timestamp in metadata so resume can compute delta.
     // For now the enrollment table doesn't have a metadata column, so
@@ -309,12 +359,14 @@ class ProgramsRepository {
     // reading back via a parallel timestamp comparison on resume.
     // Simpler: just write status; resume uses today as the pause-end
     // marker and shifts startDate by the days between updatedAt and now.
-    await (_db.update(_db.programEnrollments)
-          ..where((e) => e.id.equals(enrollmentId)))
-        .write(ProgramEnrollmentsCompanion(
-      status: const Value('paused'),
-      updatedAt: Value(now),
-    ));
+    await (_db.update(
+      _db.programEnrollments,
+    )..where((e) => e.id.equals(enrollmentId))).write(
+      ProgramEnrollmentsCompanion(
+        status: const Value('paused'),
+        updatedAt: Value(now),
+      ),
+    );
     // Suppress unused — kept for future metadata storage.
     // ignore: unused_local_variable
     final _ = nowStr;
@@ -324,53 +376,51 @@ class ProgramsRepository {
   /// of days the program was paused so `currentDayFor` returns the same
   /// day the user paused on. Status flips back to 'active'.
   Future<void> resumeEnrollment(String enrollmentId) async {
-    final row = await (_db.select(_db.programEnrollments)
-          ..where((e) => e.id.equals(enrollmentId))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.programEnrollments)
+              ..where((e) => e.id.equals(enrollmentId))
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null || row.status != 'paused') return;
 
     final now = DateTime.now().toUtc();
     final pausedAt = row.updatedAt;
     final pauseDuration = now.difference(pausedAt).inDays;
-    final newStartDate = DateTime.parse(row.startDate)
-        .add(Duration(days: pauseDuration));
+    final newStartDate = DateTime.parse(
+      row.startDate,
+    ).add(Duration(days: pauseDuration));
     final newStartStr =
         '${newStartDate.year}-${newStartDate.month.toString().padLeft(2, '0')}-${newStartDate.day.toString().padLeft(2, '0')}';
 
-    await (_db.update(_db.programEnrollments)
-          ..where((e) => e.id.equals(enrollmentId)))
-        .write(ProgramEnrollmentsCompanion(
-      status: const Value('active'),
-      startDate: Value(newStartStr),
-      updatedAt: Value(now),
-    ));
+    await (_db.update(
+      _db.programEnrollments,
+    )..where((e) => e.id.equals(enrollmentId))).write(
+      ProgramEnrollmentsCompanion(
+        status: const Value('active'),
+        startDate: Value(newStartStr),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
-  /// Faz 2.2 evolver — walk a program day's `suggestedTemplateIds` and
-  /// auto-create routines for each via [RoutineRepository.createFromTemplate].
-  ///
-  /// Idempotent per (enrollmentId, templateId): tracks created routine
-  /// ids inside the enrollment's `completedDaysJson` metadata… wait,
-  /// for now we use a simpler approach — the suggested templates resolve
-  /// against [TemplateRegistry]; if a template is missing we skip it.
-  /// Re-running on the same day creates duplicates today; faz 2.2.1
-  /// will add dedup via an `evolverCreatedRoutineIds` JSON column.
-  ///
-  /// Returns the number of routines created (may be less than
-  /// `suggestedTemplateIds.length` if some IDs miss the registry).
+  /// Reuse active template-backed routines on retries and later program days.
+  /// Existing names/schedules/metadata remain as the user last edited them.
+  /// Returns only the number of newly created routines.
   Future<int> activateSuggestedTemplates({
     required String programId,
     required int dayNumber,
     required RoutineRepository routineRepository,
   }) async {
-    final row = await (_db.select(_db.programDays)
-          ..where((d) =>
-              d.programId.equals(programId) &
-              d.dayNumber.equals(dayNumber) &
-              d.deletedAt.isNull())
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.programDays)
+              ..where(
+                (d) =>
+                    d.programId.equals(programId) &
+                    d.dayNumber.equals(dayNumber) &
+                    d.deletedAt.isNull(),
+              )
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) return 0;
     final ids = _decodeStringList(row.suggestedTemplateIds);
     if (ids.isEmpty) return 0;
@@ -380,8 +430,7 @@ class ProgramsRepository {
       final template = TemplateRegistry.byId(id);
       if (template == null) continue;
       try {
-        await routineRepository.createFromTemplate(template);
-        created++;
+        if (await routineRepository.ensureFromTemplate(template)) created++;
       } catch (_) {
         // Silently skip individual failures; evolver is best-effort.
       }
@@ -392,10 +441,11 @@ class ProgramsRepository {
   /// Fetch every enrollment regardless of status — used by the detail
   /// screen so paused programs still show up under "Aktif".
   Future<List<ProgramEnrollment>> allEnrollments() async {
-    final rows = await (_db.select(_db.programEnrollments)
-          ..where((e) => e.deletedAt.isNull())
-          ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
-        .get();
+    final rows =
+        await (_db.select(_db.programEnrollments)
+              ..where((e) => e.deletedAt.isNull())
+              ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
+            .get();
     return rows.map(_enrollmentFromRow).toList();
   }
 
@@ -489,66 +539,131 @@ class _SeedProgram {
 
 /// (day#, title, instruction) — 21 days of progressive morning reset.
 List<(int, String, String)> _morningResetDays() => const [
-      (1, 'Suyu hatırla', 'Uyanır uyanmaz 1 bardak su iç. Tek hedef bu.'),
-      (2, 'Telefonu erteleme',
-          'İlk 15 dakika telefondan uzak dur. Suyu içtin mi? Devam.'),
-      (3, '3 dakika hareket',
-          'Yataktan çıkar çıkmaz 3 dakika esneme veya yürüme.'),
-      (4, 'Pencere aç', 'Doğal ışık + temiz hava. 2 dakika ön kapıda veya pencerede.'),
-      (5, '1 cümle niyet',
-          'Bugünün niyetini yazılı veya sözlü bir cümle olarak ifade et.'),
-      (6, 'Aynı saat',
-          'Aynı saatte kalk (±15 dk). Vücut tutarlılığa ihtiyaç duyar.'),
-      (7, '7. günü değerlendir',
-          'Bir hafta oldu. 1-10 arası nasıl hissediyorsun? Hangi adım kolaydı, hangisi zor?'),
-      (8, '10 dk hareket',
-          '3 dk yerine 10 dk hareket. Yürüyüş, esneme veya hafif egzersiz.'),
-      (9, 'Kafeini ertele',
-          'Uyandıktan 90 dakika sonra kahve/çay. Doğal kortizol pikine zaman tanı.'),
-      (10, 'Mini meditasyon', '5 dakika meditasyon veya nefes egzersizi.'),
-      (11, 'Gün planı',
-          '3 öncelik yaz. Yapamayacağın kadar ekleme; yapacağın 3 şeyi netleştir.'),
-      (12, 'Şükran',
-          'Dün için minnettar olduğun 1 şey yaz. Beyin pozitif takipte ayarlanır.'),
-      (13, 'Kahvaltı kalitesi',
-          'Protein + lif içeren bir kahvaltı seç. İşlenmiş şekerden kaçın.'),
-      (14, '2. hafta review',
-          'Hangi adım sana en çok katkı sağladı? Hangisini bırakıyorsun?'),
-      (15, '15 dk hareket',
-          '15 dk hareket. Yoga, koşu, ev egzersizi — fark etmez. Hareketsiz bitirme.'),
-      (16, 'Soğuk duş',
-          '30 saniyelik soğuk duş ile bitir. Uyanıklığa şok.'),
-      (17, 'Derin iş', 'Sabah ilk 90 dakika telefon yok, mail yok. Tek odak.'),
-      (18, 'Sosyal etkileşim',
-          'Bir sevdiğine sabah mesajı/aramaı yap. Bağ kurmak günü değiştirir.'),
-      (19, 'Doğa', 'Mümkünse 10 dk dışarıda yürü. Yeşillik + güneş.'),
-      (20, 'Düşünce notu',
-          'Sabah ilk düşüncelerini bir not defterine 5 dakika yaz.'),
-      (21, '21. gün — kalıcı akış',
-          'Programın bitti. Şimdi kendi sabah ritüelini yaz ve devam et.'),
-    ];
+  (1, 'Suyu hatırla', 'Uyanır uyanmaz 1 bardak su iç. Tek hedef bu.'),
+  (
+    2,
+    'Telefonu erteleme',
+    'İlk 15 dakika telefondan uzak dur. Suyu içtin mi? Devam.',
+  ),
+  (3, '3 dakika hareket', 'Yataktan çıkar çıkmaz 3 dakika esneme veya yürüme.'),
+  (
+    4,
+    'Pencere aç',
+    'Doğal ışık + temiz hava. 2 dakika ön kapıda veya pencerede.',
+  ),
+  (
+    5,
+    '1 cümle niyet',
+    'Bugünün niyetini yazılı veya sözlü bir cümle olarak ifade et.',
+  ),
+  (
+    6,
+    'Aynı saat',
+    'Aynı saatte kalk (±15 dk). Vücut tutarlılığa ihtiyaç duyar.',
+  ),
+  (
+    7,
+    '7. günü değerlendir',
+    'Bir hafta oldu. 1-10 arası nasıl hissediyorsun? Hangi adım kolaydı, hangisi zor?',
+  ),
+  (
+    8,
+    '10 dk hareket',
+    '3 dk yerine 10 dk hareket. Yürüyüş, esneme veya hafif egzersiz.',
+  ),
+  (
+    9,
+    'Kafeini ertele',
+    'Uyandıktan 90 dakika sonra kahve/çay. Doğal kortizol pikine zaman tanı.',
+  ),
+  (10, 'Mini meditasyon', '5 dakika meditasyon veya nefes egzersizi.'),
+  (
+    11,
+    'Gün planı',
+    '3 öncelik yaz. Yapamayacağın kadar ekleme; yapacağın 3 şeyi netleştir.',
+  ),
+  (
+    12,
+    'Şükran',
+    'Dün için minnettar olduğun 1 şey yaz. Beyin pozitif takipte ayarlanır.',
+  ),
+  (
+    13,
+    'Kahvaltı kalitesi',
+    'Protein + lif içeren bir kahvaltı seç. İşlenmiş şekerden kaçın.',
+  ),
+  (
+    14,
+    '2. hafta review',
+    'Hangi adım sana en çok katkı sağladı? Hangisini bırakıyorsun?',
+  ),
+  (
+    15,
+    '15 dk hareket',
+    '15 dk hareket. Yoga, koşu, ev egzersizi — fark etmez. Hareketsiz bitirme.',
+  ),
+  (16, 'Soğuk duş', '30 saniyelik soğuk duş ile bitir. Uyanıklığa şok.'),
+  (17, 'Derin iş', 'Sabah ilk 90 dakika telefon yok, mail yok. Tek odak.'),
+  (
+    18,
+    'Sosyal etkileşim',
+    'Bir sevdiğine sabah mesajı/aramaı yap. Bağ kurmak günü değiştirir.',
+  ),
+  (19, 'Doğa', 'Mümkünse 10 dk dışarıda yürü. Yeşillik + güneş.'),
+  (
+    20,
+    'Düşünce notu',
+    'Sabah ilk düşüncelerini bir not defterine 5 dakika yaz.',
+  ),
+  (
+    21,
+    '21. gün — kalıcı akış',
+    'Programın bitti. Şimdi kendi sabah ritüelini yaz ve devam et.',
+  ),
+];
 
 /// 7-Day Sleep Reset — Matthew Walker protokolü.
 List<(int, String, String)> _sleepReset7Days() => const [
-      (1, 'Sabit yatış saati',
-          'Bu hafta her gün aynı saatte yat (±15 dk). Vücut sirkadyen ritimi '
-              'tutarlılıkla rampaya kuruyor.'),
-      (2, 'Kafein 14:00 sonrası yok',
-          'Adenosin yarı-ömrü 6 saat. Öğle sonrası kafein gece uykuyu sezdirmeden zayıflatır.'),
-      (3, 'Yatak odası serin',
-          'Oda sıcaklığı 18-20°C. Vücut çekirdek ısısı düşmeden derin uykuya geçemez.'),
-      (4, '60 dk önce ekran kapalı',
-          'Mavi ışık melatonini bastırır. Yatış öncesi 1 saat ekran-kitabı/podcast/journaling.'),
-      (5, 'Karartma',
-          'Yatak odası mümkün olduğunca karanlık — perdesi yetmiyorsa göz bandı. '
-              '50 lux altına in.'),
-      (6, 'Alkol & ağır yemek yok',
-          'Yatış öncesi 3 saat. Alkol derin uyku ve REM\'i bozuyor; ağır yemek '
-              'sindirim ısısı veriyor.'),
-      (7, '7. gün — değerlendirme',
-          'Bir hafta oldu. 1-10 arası ortalama uyku kalitesi? Hangi adım en zor? '
-              'Devam etmeye değer mi?'),
-    ];
+  (
+    1,
+    'Sabit yatış saati',
+    'Bu hafta her gün aynı saatte yat (±15 dk). Vücut sirkadyen ritimi '
+        'tutarlılıkla rampaya kuruyor.',
+  ),
+  (
+    2,
+    'Kafein 14:00 sonrası yok',
+    'Adenosin yarı-ömrü 6 saat. Öğle sonrası kafein gece uykuyu sezdirmeden zayıflatır.',
+  ),
+  (
+    3,
+    'Yatak odası serin',
+    'Oda sıcaklığı 18-20°C. Vücut çekirdek ısısı düşmeden derin uykuya geçemez.',
+  ),
+  (
+    4,
+    '60 dk önce ekran kapalı',
+    'Mavi ışık melatonini bastırır. Yatış öncesi 1 saat ekran-kitabı/podcast/journaling.',
+  ),
+  (
+    5,
+    'Karartma',
+    'Yatak odası mümkün olduğunca karanlık — perdesi yetmiyorsa göz bandı. '
+        '50 lux altına in.',
+  ),
+  (
+    6,
+    'Alkol & ağır yemek yok',
+    'Yatış öncesi 3 saat. Alkol derin uyku ve REM\'i bozuyor; ağır yemek '
+        'sindirim ısısı veriyor.',
+  ),
+  (
+    7,
+    '7. gün — değerlendirme',
+    'Bir hafta oldu. 1-10 arası ortalama uyku kalitesi? Hangi adım en zor? '
+        'Devam etmeye değer mi?',
+  ),
+];
 
 /// 66-Day Habit Formation — Lally et al. protokolü.
 /// Faz 1: Setup (1-22), Faz 2: Reinforcement (23-44), Faz 3: Automation (45-66).
@@ -557,56 +672,107 @@ List<(int, String, String)> _habitFormation66Days() {
 
   // Faz 1 — SETUP (1-22): habit'i tanımla + tetikleyici kur.
   base.addAll([
-    (1, 'Habit\'i seç',
-        'Hangi habit\'i otomatikleştirmek istiyorsun? Spesifik yaz: "Sabah 7\'de 10 dk meditate" gibi.'),
-    (2, 'Tetikleyici tanımla',
-        'Bu habit\'i hangi mevcut eyleme bağlayacaksın? "Kahvemi yaparken" / "Diş fırçaladıktan sonra".'),
-    (3, 'Ödül belirle',
-        'Habit\'i yaptıktan sonra ne hissedeceksin? Küçük bir kutlama da bul: ✓ işaretle, derin bir nefes al.'),
-    (4, '2-dakika kuralı',
-        'Bu hafta habit\'in en küçük versiyonunu yap. "30 dk koşu" değil — "ayakkabıyı giy".'),
-    (5, 'Görünür yap',
-        'Habit\'i tetiklemek için gerekli eşyaları görür yere koy. Kitap masaya, gym kıyafeti yatağın yanına.'),
-    (6, 'Bağlam değiştir',
-        'Habit zorluysa, ortam değiştir. Telefonsuz oda, başka bir koltuk, sessiz saat.'),
-    (7, 'Hafta 1 review',
-        '7 günde kaç kere yaptın? Hangisi en zor adımdı? Habit\'i daha küçük yapman gerek mi?'),
+    (
+      1,
+      'Habit\'i seç',
+      'Hangi habit\'i otomatikleştirmek istiyorsun? Spesifik yaz: "Sabah 7\'de 10 dk meditate" gibi.',
+    ),
+    (
+      2,
+      'Tetikleyici tanımla',
+      'Bu habit\'i hangi mevcut eyleme bağlayacaksın? "Kahvemi yaparken" / "Diş fırçaladıktan sonra".',
+    ),
+    (
+      3,
+      'Ödül belirle',
+      'Habit\'i yaptıktan sonra ne hissedeceksin? Küçük bir kutlama da bul: ✓ işaretle, derin bir nefes al.',
+    ),
+    (
+      4,
+      '2-dakika kuralı',
+      'Bu hafta habit\'in en küçük versiyonunu yap. "30 dk koşu" değil — "ayakkabıyı giy".',
+    ),
+    (
+      5,
+      'Görünür yap',
+      'Habit\'i tetiklemek için gerekli eşyaları görür yere koy. Kitap masaya, gym kıyafeti yatağın yanına.',
+    ),
+    (
+      6,
+      'Bağlam değiştir',
+      'Habit zorluysa, ortam değiştir. Telefonsuz oda, başka bir koltuk, sessiz saat.',
+    ),
+    (
+      7,
+      'Hafta 1 review',
+      '7 günde kaç kere yaptın? Hangisi en zor adımdı? Habit\'i daha küçük yapman gerek mi?',
+    ),
   ]);
 
   for (int d = 8; d <= 21; d++) {
-    base.add((d, 'Gün $d — devam',
-        'Habit\'i bugün yap. Tetikleyici → habit → kutla. Bugün "neden yaptığını" bir cümleyle yaz.'));
+    base.add((
+      d,
+      'Gün $d — devam',
+      'Habit\'i bugün yap. Tetikleyici → habit → kutla. Bugün "neden yaptığını" bir cümleyle yaz.',
+    ));
   }
-  base.add((22, 'Hafta 3 review',
-      '22. gün. Setup fazı bitti. Habit otomatikleşmeye başladı mı? Pekiştirme fazına geçmeye hazır mısın?'));
+  base.add((
+    22,
+    'Hafta 3 review',
+    '22. gün. Setup fazı bitti. Habit otomatikleşmeye başladı mı? Pekiştirme fazına geçmeye hazır mısın?',
+  ));
 
   // Faz 2 — REINFORCEMENT (23-44): direnç + atlatma + tekrar.
   for (int d = 23; d <= 30; d++) {
-    base.add((d, 'Gün $d — pekiştirme',
-        'Habit\'i yap. Bugün biraz daha zor bir versiyonunu dene (2 dk → 5 dk).'));
+    base.add((
+      d,
+      'Gün $d — pekiştirme',
+      'Habit\'i yap. Bugün biraz daha zor bir versiyonunu dene (2 dk → 5 dk).',
+    ));
   }
-  base.add((31, 'Atlama kuralı',
-      'Bir gün atladıysan: "bir kere atladım, iki kere atlama" kuralını uygula. Yarın mutlaka geri dön.'));
+  base.add((
+    31,
+    'Atlama kuralı',
+    'Bir gün atladıysan: "bir kere atladım, iki kere atlama" kuralını uygula. Yarın mutlaka geri dön.',
+  ));
   for (int d = 32; d <= 43; d++) {
-    base.add((d, 'Gün $d — istikrar',
-        'Bugün de yap. Habit\'in artık daha az enerji harcaması gerekiyor. Akışta mısın?'));
+    base.add((
+      d,
+      'Gün $d — istikrar',
+      'Bugün de yap. Habit\'in artık daha az enerji harcaması gerekiyor. Akışta mısın?',
+    ));
   }
-  base.add((44, 'Hafta 6 review',
-      'Pekiştirme fazı bitti. Habit\'i düşünmeden yapmaya başladın mı? Otomatikleşme fazına geçiyoruz.'));
+  base.add((
+    44,
+    'Hafta 6 review',
+    'Pekiştirme fazı bitti. Habit\'i düşünmeden yapmaya başladın mı? Otomatikleşme fazına geçiyoruz.',
+  ));
 
   // Faz 3 — AUTOMATION (45-66): otomatikleşme + entegrasyon.
   for (int d = 45; d <= 60; d++) {
-    base.add((d, 'Gün $d — otomatikleşme',
-        'Habit\'i bugün de yap. Artık "habit\'i yapıyorum" demiyorsun, sadece yapıyorsun. Kayda al.'));
+    base.add((
+      d,
+      'Gün $d — otomatikleşme',
+      'Habit\'i bugün de yap. Artık "habit\'i yapıyorum" demiyorsun, sadece yapıyorsun. Kayda al.',
+    ));
   }
-  base.add((61, 'Zorluğu artır',
-      'Habit\'i bir adım büyüt. 5 dk → 10 dk, 1 sayfa → 3 sayfa. Otomatiklik korunarak yoğunluk artıyor.'));
+  base.add((
+    61,
+    'Zorluğu artır',
+    'Habit\'i bir adım büyüt. 5 dk → 10 dk, 1 sayfa → 3 sayfa. Otomatiklik korunarak yoğunluk artıyor.',
+  ));
   for (int d = 62; d <= 65; d++) {
-    base.add((d, 'Gün $d — devam',
-        'Yeni yoğunlukta yap. Otomatiklik bozulmasın — eski versiyona dönmek hâlâ ok.'));
+    base.add((
+      d,
+      'Gün $d — devam',
+      'Yeni yoğunlukta yap. Otomatiklik bozulmasın — eski versiyona dönmek hâlâ ok.',
+    ));
   }
-  base.add((66, '66. gün — kalıcı habit',
-      'Tebrikler. Araştırmaya göre habit artık otomatikleşmiş durumda. Şimdi yeni bir habit eklemek için programı tekrar başlat.'));
+  base.add((
+    66,
+    '66. gün — kalıcı habit',
+    'Tebrikler. Araştırmaya göre habit artık otomatikleşmiş durumda. Şimdi yeni bir habit eklemek için programı tekrar başlat.',
+  ));
 
   return base;
 }

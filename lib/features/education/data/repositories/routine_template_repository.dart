@@ -2,43 +2,53 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/routine_template.dart';
 import 'package:lifeos/features/education/data/models/routine_template_model.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// CRUD for weekly routine templates.
 /// Uses Hive box education_routine_templates.
 class RoutineTemplateRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String boxName = 'education_routine_templates';
   static const String activeTemplateIdKey = '_activeTemplateId';
   Box<Map>? _boxCache;
 
-  Future<Box<Map>> ensureBoxOpen() async {
+  Future<Box<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<Box<Map>> _ensureBoxOpen() async {
+    _lifetime.checkCurrent();
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
     } else {
-      _boxCache = await Hive.openBox<Map>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
+      _lifetime.checkCurrent();
     }
     return _boxCache!;
   }
 
   bool get isReady =>
-      (_boxCache != null && _boxCache!.isOpen) || Hive.isBoxOpen(boxName);
+      _lifetime.isCurrent &&
+      ((_boxCache != null && _boxCache!.isOpen) || Hive.isBoxOpen(boxName));
 
   Box<Map> get _box {
+    _lifetime.checkCurrent();
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
     if (Hive.isBoxOpen(boxName)) return Hive.box<Map>(boxName);
     throw HiveError('Box $boxName not open. Call ensureBoxOpen() first.');
   }
 
-  Future<WeeklyRoutineTemplate> save(WeeklyRoutineTemplate template) async {
-    final box = await ensureBoxOpen();
-    await box.put(template.id, templateToJson(template));
-    return template;
-  }
+  Future<WeeklyRoutineTemplate> save(WeeklyRoutineTemplate template) =>
+      _lifetime.run(() async {
+        final box = await _ensureBoxOpen();
+        await box.put(template.id, templateToJson(template));
+        return template;
+      });
 
-  Future<void> setActiveTemplateId(String? id) async {
-    final box = await ensureBoxOpen();
+  Future<void> setActiveTemplateId(String? id) => _lifetime.run(() async {
+    final box = await _ensureBoxOpen();
     await box.put(activeTemplateIdKey, <String, dynamic>{'id': id});
-  }
+  });
 
   String? getActiveTemplateId() {
     if (!isReady) return null;
@@ -81,11 +91,12 @@ class RoutineTemplateRepository {
     return list;
   }
 
-  Future<void> delete(String id) async {
-    final box = await ensureBoxOpen();
+  Future<void> delete(String id) => _lifetime.run(() async {
+    final box = await _ensureBoxOpen();
     await box.delete(id);
     if (getActiveTemplateId() == id) {
+      _lifetime.checkCurrent();
       await box.delete(activeTemplateIdKey);
     }
-  }
+  });
 }

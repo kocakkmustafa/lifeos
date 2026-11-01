@@ -6,6 +6,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/app/di/exports/health_models.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Dashboard management screen: medications & supplements stack.
 /// Intake marking remains Today-only.
@@ -15,17 +17,25 @@ class MedsManagementScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(medsManagementProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
         title: Text(
-          AppLocalizations.of(context)!.healthMedsManagementTitle,
-          style: const TextStyle(color: Color(0xFF1F1E1B), fontWeight: FontWeight.w600),
+          l10n.healthMedsManagementTitle,
+          style: TextStyle(
+            color: LifePalette.of(context).inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        backgroundColor: const Color(0xFFFAF9F6), scrolledUnderElevation: 0,
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        scrolledUnderElevation: 0,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1F1E1B), size: 18),
+        iconTheme: IconThemeData(
+          color: LifePalette.of(context).inkPrimary,
+          size: 18,
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/health'),
@@ -48,34 +58,46 @@ class MedsManagementScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: Color(0xFFA84A3A)),
+                        style: TextStyle(color: LifePalette.of(context).danger),
                       ),
                     ),
                   if (state.isLoading)
-                    const Center(
-                        child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(
-                          color: Color(0xFFC86B3C)),
-                    ))
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: CircularProgressIndicator(
+                          color: LifePalette.of(context).accent,
+                        ),
+                      ),
+                    )
+                  else if (state.items.isEmpty)
+                    EmptyState(
+                      message: l10n.healthMedsEmpty,
+                      icon: Icons.medication,
+                    )
                   else
-                    ...state.items.map((m) => _MedTile(
-                          med: m,
-                          onEdit: () => _showMedForm(context, ref, m),
-                          onDelete: () => ref
-                              .read(medsManagementProvider.notifier)
-                              .delete(m.id),
-                        )),
+                    ...state.items.map(
+                      (m) => _MedTile(
+                        med: m,
+                        onEdit: () => _showMedForm(context, ref, m),
+                        onDelete: () => ref
+                            .read(medsManagementProvider.notifier)
+                            .delete(m.id),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => _showMedForm(context, ref, null),
-                    icon: const Icon(Icons.add, color: Color(0xFFC86B3C)),
-                    label: const Text(
-                      'Add medication / supplement',
-                      style: TextStyle(color: Color(0xFFC86B3C)),
+                    icon: Icon(
+                      Icons.add,
+                      color: LifePalette.of(context).accent,
+                    ),
+                    label: Text(
+                      l10n.healthMedsAddItem,
+                      style: TextStyle(color: LifePalette.of(context).accent),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFC86B3C)),
+                      side: BorderSide(color: LifePalette.of(context).accent),
                     ),
                   ),
                 ],
@@ -88,17 +110,23 @@ class MedsManagementScreen extends ConsumerWidget {
   }
 
   void _showMedForm(
-      BuildContext context, WidgetRef ref, MedManagementModel? existing) {
+    BuildContext context,
+    WidgetRef ref,
+    MedManagementModel? existing,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
     final nameC = TextEditingController(text: existing?.name ?? '');
     final doseC = TextEditingController(text: existing?.dose ?? '');
     final notesC = TextEditingController(text: existing?.notes ?? '');
     var type = existing?.type ?? 'med';
     var frequency = existing?.frequency ?? 'daily';
     var active = existing?.isActive ?? true;
+    // v2 P2 (adversarial tur 2026-07-29): çift-dokunuş kilidi.
+    var saving = false;
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF1E1E24),
+      backgroundColor: LifePalette.of(context).bgElevated,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => Padding(
@@ -112,9 +140,11 @@ class MedsManagementScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  existing == null ? 'New item' : 'Edit item',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  existing == null
+                      ? l10n.healthMedsNewItem
+                      : l10n.healthMedsEditItem,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -122,52 +152,69 @@ class MedsManagementScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 TextField(
                   controller: nameC,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                  decoration: InputDecoration(
+                    labelText: l10n.healthMedsName,
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: type,
-                  dropdownColor: const Color(0xFF1E1E24),
-                  style: const TextStyle(color: Colors.white),
-                  items: const [
-                    DropdownMenuItem(value: 'med', child: Text('Medication')),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
+                  items: [
                     DropdownMenuItem(
-                        value: 'supplement', child: Text('Supplement')),
+                      value: 'med',
+                      child: Text(l10n.healthMedsTypeMedication),
+                    ),
+                    DropdownMenuItem(
+                      value: 'supplement',
+                      child: Text(l10n.healthMedsTypeSupplement),
+                    ),
                   ],
                   onChanged: (v) => setState(() => type = v ?? type),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: doseC,
-                  decoration: const InputDecoration(
-                    labelText: 'Dose',
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                  decoration: InputDecoration(
+                    labelText: l10n.healthMedsDose,
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
                   value: frequency,
-                  dropdownColor: const Color(0xFF1E1E24),
-                  style: const TextStyle(color: Colors.white),
-                  items: const [
-                    DropdownMenuItem(value: 'daily', child: Text('Daily')),
-                    DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
+                  dropdownColor: LifePalette.of(context).bgElevated,
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'daily',
+                      child: Text(l10n.healthMedsFrequencyDaily),
+                    ),
+                    DropdownMenuItem(
+                      value: 'weekly',
+                      child: Text(l10n.healthMedsFrequencyWeekly),
+                    ),
                   ],
                   onChanged: (v) => setState(() => frequency = v ?? frequency),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesC,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes',
-                    labelStyle: TextStyle(color: Color(0xFF8A887F)),
+                  decoration: InputDecoration(
+                    labelText: l10n.healthMedsNotes,
+                    labelStyle: TextStyle(
+                      color: LifePalette.of(context).inkTertiary,
+                    ),
                   ),
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: LifePalette.of(context).inkPrimary),
                   maxLines: 2,
                 ),
                 Row(
@@ -175,10 +222,14 @@ class MedsManagementScreen extends ConsumerWidget {
                     Checkbox(
                       value: active,
                       onChanged: (v) => setState(() => active = v ?? true),
-                      activeColor: const Color(0xFFC86B3C),
+                      activeColor: LifePalette.of(context).accent,
                     ),
-                    const Text('Active',
-                        style: TextStyle(color: Color(0xFF5C5A53))),
+                    Text(
+                      l10n.healthMedsActive,
+                      style: TextStyle(
+                        color: LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -186,37 +237,65 @@ class MedsManagementScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Cancel')),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(l10n.healthMedsCancel),
+                    ),
                     const SizedBox(width: 8),
                     FilledButton(
-                      onPressed: () {
-                        final now = DateTime.now();
-                        final model = MedManagementModel(
-                          id: existing?.id ?? '',
-                          name: nameC.text.trim().isEmpty
-                              ? 'Unnamed'
-                              : nameC.text.trim(),
-                          type: type,
-                          dose: doseC.text.trim().isEmpty
-                              ? '—'
-                              : doseC.text.trim(),
-                          frequency: frequency,
-                          notes: notesC.text.trim(),
-                          isActive: active,
-                          createdAt: existing?.createdAt ?? now,
-                          updatedAt: now,
-                        );
-                        if (existing != null) {
-                          ref
-                              .read(medsManagementProvider.notifier)
-                              .update(model.copyWith(id: existing.id));
-                        } else {
-                          ref.read(medsManagementProvider.notifier).add(model);
-                        }
-                        Navigator.pop(ctx);
-                      },
-                      child: const Text('Save'),
+                      // v2 P2 (adversarial tur 2026-07-29): çift-dokunuş
+                      // guard'ı. Yazma artık state'ten ÖNCE koştuğu için,
+                      // await sürerken başlayan ikinci kayıt listeyi ESKİ
+                      // state'ten kurar ve `saveAll` tam-liste değiştirme
+                      // olduğundan biri kaybolur.
+                      onPressed: saving
+                          ? null
+                          : () async {
+                              setState(() => saving = true);
+                              final now = DateTime.now();
+                              final model = MedManagementModel(
+                                id: existing?.id ?? '',
+                                name: nameC.text.trim().isEmpty
+                                    ? l10n.healthMedsUnnamed
+                                    : nameC.text.trim(),
+                                type: type,
+                                dose: doseC.text.trim().isEmpty
+                                    ? '—'
+                                    : doseC.text.trim(),
+                                frequency: frequency,
+                                notes: notesC.text.trim(),
+                                isActive: active,
+                                createdAt: existing?.createdAt ?? now,
+                                updatedAt: now,
+                              );
+                              // v2 P0: yazma await edilmeden pop ediliyordu —
+                              // başarısız kayıt sessizce kayboluyordu (denetim
+                              // 2026-07-29). Şimdi sonuç beklenir; başarısızsa
+                              // sheet AÇIK kalır ve hata gösterilir.
+                              final messenger = ScaffoldMessenger.of(context);
+                              try {
+                                if (existing != null) {
+                                  await ref
+                                      .read(medsManagementProvider.notifier)
+                                      .update(model.copyWith(id: existing.id));
+                                } else {
+                                  await ref
+                                      .read(medsManagementProvider.notifier)
+                                      .add(model);
+                                }
+                              } catch (_) {
+                                if (!ctx.mounted) return;
+                                setState(() => saving = false);
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.commonNotSavedSnack),
+                                  ),
+                                );
+                                return;
+                              }
+                              if (!ctx.mounted) return;
+                              Navigator.pop(ctx);
+                            },
+                      child: Text(l10n.healthMedsSave),
                     ),
                   ],
                 ),
@@ -242,8 +321,14 @@ class _MedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isSupplement = med.type == 'supplement';
-    final color = isSupplement ? const Color(0xFF6B8E5A) : const Color(0xFFC86B3C);
+    final color = isSupplement
+        ? LifePalette.of(context).success
+        : LifePalette.of(context).accent;
+    final frequencyLabel = med.frequency == 'weekly'
+        ? l10n.healthMedsFrequencyWeekly
+        : l10n.healthMedsFrequencyDaily;
 
     return GlassHealthCard(
       margin: const EdgeInsets.only(bottom: 8),
@@ -264,8 +349,8 @@ class _MedTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   med.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: LifePalette.of(context).inkPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -273,17 +358,22 @@ class _MedTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: Color(0xFFA84A3A), size: 20),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: LifePalette.of(context).danger,
+                  size: 20,
+                ),
                 onPressed: onDelete,
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            '${med.dose} · ${med.frequency}',
+            '${med.dose} · $frequencyLabel',
             style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+              color: LifePalette.of(context).inkSecondary,
+              fontSize: 12,
+            ),
           ),
         ],
       ),

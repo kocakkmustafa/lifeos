@@ -1,5 +1,6 @@
 import 'package:lifeos/domain/repositories/write/life_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/today/entities/domain_event_bus.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/data/mappers/life/life_mappers.dart';
@@ -9,9 +10,12 @@ import 'package:lifeos/domain/models/life/long_term_goal.dart';
 
 class LifeWriteRepositoryImpl implements LifeWriteRepository {
   final AppDatabase db;
+
+  /// v2 E4: bkz. FinanceWriteRepositoryImpl'deki not (L-056 kalan yarısı).
+  final DomainEventBus? domainEventBus;
   final _uuid = const Uuid();
 
-  LifeWriteRepositoryImpl(this.db);
+  LifeWriteRepositoryImpl(this.db, {this.domainEventBus});
 
   @override
   Future<void> insertLifeProfile(LifeProfile profile) async {
@@ -43,6 +47,15 @@ class LifeWriteRepositoryImpl implements LifeWriteRepository {
       updatedAt: Value(now),
     );
     await db.into(db.dailyAlignmentLogs).insert(prepared, mode: InsertMode.replace);
+
+    if (prepared.date.present && domainEventBus != null) {
+      domainEventBus!.broadcast(LogChangedEvent(
+        date: prepared.date.value,
+        module: 'life',
+        entityType: 'alignment_log',
+        change: ChangeType.created,
+      ));
+    }
   }
 
   @override

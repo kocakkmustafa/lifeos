@@ -24,6 +24,12 @@ class Courses extends Table {
   TextColumn get type => text()(); // school / online / book
   TextColumn get startDate => text()(); // YYYY-MM-DD
   TextColumn get endDate => text().nullable()();
+  // v20 (v2 L8.2) — serbest metin kaynak (Udemy/Coursera/okul adı vb.).
+  TextColumn get platform => text().nullable()();
+  // v20 (v2 L8.2) — kullanıcı beyanlı ilerleme yüzdesi (0-100).
+  RealColumn get progressPct => real().withDefault(const Constant(0.0))();
+  // v20 (v2 L8.2) — sertifika linki (http/https).
+  TextColumn get certificateUrl => text().nullable()();
 
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

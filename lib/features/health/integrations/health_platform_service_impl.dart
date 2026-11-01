@@ -227,18 +227,27 @@ health_pkg.HealthDataType? _safeHealthType(String name) {
 /// are done safely at runtime so the app compiles even if specific data types
 /// are unavailable.
 class HealthPlatformServiceImpl implements HealthPlatformService {
-  final health_pkg.Health _health = health_pkg.Health();
+  HealthPlatformServiceImpl({health_pkg.Health? health})
+    : _health = health ?? health_pkg.Health();
 
-  /// Safely resolve a list of type names, returning only those that exist.
+  final health_pkg.Health _health;
+
+  /// Enum presence alone is insufficient: HealthKit and Health Connect expose
+  /// different subsets. Do not send unsupported types to the native plugin.
   List<health_pkg.HealthDataType> _resolveTypes(List<String> names) {
-    return names.map(_safeHealthType).whereType<health_pkg.HealthDataType>().toList();
+    return names
+        .map(_safeHealthType)
+        .whereType<health_pkg.HealthDataType>()
+        .where(_health.isDataTypeAvailable)
+        .toSet()
+        .toList();
   }
 
   /// Resolve a single type with fallbacks. Returns the first match found.
   health_pkg.HealthDataType? _resolveFirst(List<String> names) {
     for (final name in names) {
       final t = _safeHealthType(name);
-      if (t != null) return t;
+      if (t != null && _health.isDataTypeAvailable(t)) return t;
     }
     return null;
   }
@@ -263,26 +272,40 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
   Future<Map<HealthDataType, HealthPermissionStatus>> requestPermissions(
     List<HealthDataType> types,
   ) async {
+    final result = <HealthDataType, HealthPermissionStatus>{
+      for (final type in types)
+        type: _mapSingleType(type) == null
+            ? HealthPermissionStatus.unavailable
+            : HealthPermissionStatus.denied,
+    };
+    final nativeTypes = _mapToHealthDataTypes(types);
+    if (nativeTypes.isEmpty) return result;
+    final readAccess = List.filled(
+      nativeTypes.length,
+      health_pkg.HealthDataAccess.READ,
+    );
+
     try {
-      final healthKitTypes = _mapToHealthDataTypes(types);
-      final requested = await _health.requestAuthorization(healthKitTypes);
+      // The native plugin may not answer a redundant authorization request.
+      // A READ check is non-mutating; iOS returns null, never a false grant.
+      final alreadyGranted = await _health.hasPermissions(
+        nativeTypes,
+        permissions: readAccess,
+      );
+      if (alreadyGranted == true) return await checkPermissions(types);
+      final requested = await _health.requestAuthorization(
+        nativeTypes,
+        permissions: readAccess,
+      );
+      if (!requested) return result;
 
-      final result = <HealthDataType, HealthPermissionStatus>{};
-      for (final type in types) {
-        if (requested) {
-          result[type] = HealthPermissionStatus.authorized;
-        } else {
-          result[type] = HealthPermissionStatus.denied;
-        }
-      }
-
-      debugPrint(
-          '[HealthPlatformService] Permissions: ${result.entries.where((e) => e.value == HealthPermissionStatus.authorized).length}/${types.length}');
-
-      return result;
+      // Android returns true for any partial grant; iOS returns true when the
+      // prompt completed, not when READ access was granted. Neither is an
+      // all-types authorization receipt.
+      return await checkPermissions(types);
     } catch (e) {
       debugPrint('[HealthPlatformService] requestPermissions error: $e');
-      return {for (final t in types) t: HealthPermissionStatus.denied};
+      return result;
     }
   }
 
@@ -304,9 +327,13 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
         try {
           final hasPermission = await _health.hasPermissions(
             [healthType],
+            permissions: const [health_pkg.HealthDataAccess.READ],
           );
           if (hasPermission == true) {
             result[type] = HealthPermissionStatus.authorized;
+          } else if (hasPermission == null &&
+              _health.platformType == health_pkg.HealthPlatformType.appleHealth) {
+            result[type] = HealthPermissionStatus.notDetermined;
           } else {
             result[type] = HealthPermissionStatus.denied;
           }
@@ -474,12 +501,12 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
     }
   }
 
-  /// Fetch HRV (Heart Rate Variability) readings.
+  /// Fetch legacy SDNN readings only. RMSSD must not be stored under the SDNN
+  /// field: these are distinct measurements, even though both use milliseconds.
   Future<List<HRVReading>> fetchHRV(DateTime from, DateTime to) async {
     try {
       final hrvType = _resolveFirst([
         'HEART_RATE_VARIABILITY_SDNN',
-        'HEART_RATE_VARIABILITY_RMSSD',
       ]);
       if (hrvType == null) return [];
 
@@ -580,6 +607,57 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
     } catch (e) {
       debugPrint('[HealthPlatformService] fetchWorkoutsSessions error: $e');
       return [];
+    }
+  }
+
+  /// Menstruation-flow log günlerini getirir (K18(a)). Genel [requestPermissions]
+  /// akışına DAHİL değildir — çağırmadan önce [requestMenstruationPermission]
+  /// ile ayrı, açık kullanıcı izni alınmış olmalı.
+  @override
+  Future<List<DateTime>> fetchMenstruationDays(
+    DateTime from,
+    DateTime to,
+  ) async {
+    try {
+      final menstruationType = _resolveFirst(['MENSTRUATION_FLOW']);
+      if (menstruationType == null) return [];
+
+      final readings = await _health.getHealthDataFromTypes(
+        types: [menstruationType],
+        startTime: from,
+        endTime: to,
+      );
+
+      // Saat bileşenini at, tekilleştir, artan sırala.
+      final days = <DateTime>{
+        for (final r in readings)
+          DateTime(r.dateFrom.year, r.dateFrom.month, r.dateFrom.day),
+      }.toList()
+        ..sort();
+
+      return days;
+    } catch (e) {
+      debugPrint('[HealthPlatformService] fetchMenstruationDays error: $e');
+      return [];
+    }
+  }
+
+  /// Menstruation-flow verisine salt-okunur erişim ister — genel sağlık
+  /// bağlantısından ayrı, yalnız döngü senkronu başlatıldığında çağrılır.
+  @override
+  Future<bool> requestMenstruationPermission() async {
+    try {
+      final menstruationType = _resolveFirst(['MENSTRUATION_FLOW']);
+      if (menstruationType == null) return false;
+
+      return await _health.requestAuthorization(
+        [menstruationType],
+        permissions: const [health_pkg.HealthDataAccess.READ],
+      );
+    } catch (e) {
+      debugPrint(
+          '[HealthPlatformService] requestMenstruationPermission error: $e');
+      return false;
     }
   }
 
@@ -701,6 +779,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
     return types
         .map((t) => _mapSingleType(t))
         .whereType<health_pkg.HealthDataType>()
+        .toSet()
         .toList();
   }
 
@@ -735,19 +814,6 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
         return _resolveFirst(['BLOOD_PRESSURE_SYSTOLIC']);
       case HealthDataType.bloodPressureDiastolic:
         return _resolveFirst(['BLOOD_PRESSURE_DIASTOLIC']);
-    }
-  }
-
-  @override
-  Future<bool> writeBiometric(BiometricReading reading) async {
-    try {
-      // Write biometric data to the health platform
-      // Note: This requires write permissions and may not be supported on all platforms
-      debugPrint('[HealthPlatformService] Writing biometric: ${reading.metricKey} = ${reading.value}');
-      return true;
-    } catch (e) {
-      debugPrint('[HealthPlatformService] writeBiometric error: $e');
-      return false;
     }
   }
 }

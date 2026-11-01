@@ -2,18 +2,23 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for EducationTaskItem records.
 /// Stores tasks as JSON maps in a dedicated Hive box.
 class EducationTaskRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String boxName = 'education_tasks';
-  final Clock _clock;
 
   Box<Map>? _boxCache;
 
-  EducationTaskRepository(this._clock);
+  /// [clock] is accepted for DI parity with other repositories; it is not
+  /// currently used since mock seeding was removed.
+  EducationTaskRepository(Clock clock);
 
   Box<Map> get _box {
+    _lifetime.checkCurrent();
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
@@ -22,30 +27,36 @@ class EducationTaskRepository {
     throw HiveError('Box $boxName not open. Call ensureBoxOpen() first.');
   }
 
-  Future<Box<Map>> ensureBoxOpen() async {
+  Future<Box<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<Box<Map>> _ensureBoxOpen() async {
+    _lifetime.checkCurrent();
     if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
     if (Hive.isBoxOpen(boxName)) {
       _boxCache = Hive.box<Map>(boxName);
     } else {
-      _boxCache = await Hive.openBox<Map>(boxName);
+      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
       debugPrint('EducationTaskRepo: Opened box $boxName on demand');
     }
     return _boxCache!;
   }
 
   bool get isReady {
+    if (!_lifetime.isCurrent) return false;
     if (_boxCache != null && _boxCache!.isOpen) return true;
     return Hive.isBoxOpen(boxName);
   }
 
   // ── CREATE ─────────────────────────────────────────────────────
 
-  Future<EducationTaskItem> addTask(EducationTaskItem task) async {
-    final box = await ensureBoxOpen();
-    await box.put(task.id, task.toJson());
-    debugPrint('EducationTaskRepo: Added task "${task.title}"');
-    return task;
-  }
+  Future<EducationTaskItem> addTask(EducationTaskItem task) =>
+      _lifetime.run(() async {
+        final box = await _ensureBoxOpen();
+        _lifetime.checkCurrent();
+        await box.put(task.id, task.toJson());
+        debugPrint('EducationTaskRepo: Added task');
+        return task;
+      });
 
   // ── READ ───────────────────────────────────────────────────────
 
@@ -57,8 +68,8 @@ class EducationTaskRepository {
       if (raw == null) continue;
       try {
         results.add(EducationTaskItem.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('EducationTaskRepo: corrupt task $key: $e');
+      } catch (_) {
+        debugPrint('EducationTaskRepo: Skipped corrupt task');
       }
     }
     return results;
@@ -79,78 +90,21 @@ class EducationTaskRepository {
 
   // ── UPDATE ─────────────────────────────────────────────────────
 
-  Future<EducationTaskItem> updateTask(EducationTaskItem task) async {
-    final box = await ensureBoxOpen();
-    await box.put(task.id, task.toJson());
-    debugPrint('EducationTaskRepo: Updated task "${task.title}"');
-    return task;
-  }
+  Future<EducationTaskItem> updateTask(EducationTaskItem task) =>
+      _lifetime.run(() async {
+        final box = await _ensureBoxOpen();
+        _lifetime.checkCurrent();
+        await box.put(task.id, task.toJson());
+        debugPrint('EducationTaskRepo: Updated task');
+        return task;
+      });
 
   // ── DELETE ─────────────────────────────────────────────────────
 
-  Future<void> deleteTask(String id) async {
-    final box = await ensureBoxOpen();
+  Future<void> deleteTask(String id) => _lifetime.run(() async {
+    final box = await _ensureBoxOpen();
+    _lifetime.checkCurrent();
     await box.delete(id);
-    debugPrint('EducationTaskRepo: Deleted task $id');
-  }
-
-  // ── SEED (MVP mock data) ──────────────────────────────────────
-
-  Future<void> seedIfEmpty() async {
-    final box = await ensureBoxOpen();
-    if (box.isNotEmpty) return;
-
-    final now = _clock.now();
-    final today = DateTime(now.year, now.month, now.day, 23, 59);
-
-    final tasks = [
-      EducationTaskItem(
-        title: 'Implement Riverpod Provider Architecture',
-        description:
-            'Build a clean provider architecture using Riverpod for state management.',
-        estimatedDurationMin: 90,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Read Chapter 4: Sharding & Partitioning',
-        description:
-            'System Design Interview Prep — distributed data storage strategies.',
-        estimatedDurationMin: 60,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Spanish Vocabulary: 50 New Words',
-        description: 'Anki flashcard session for conversational Spanish.',
-        estimatedDurationMin: 30,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Flutter Widget Testing Lab',
-        description: 'Write widget tests for the authentication flow screens.',
-        estimatedDurationMin: 45,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-      EducationTaskItem(
-        title: 'Review Pull Requests',
-        description: 'Code review for 3 open PRs on the main project repo.',
-        estimatedDurationMin: 40,
-        targetProgress: 100,
-        dueDate: today,
-        createdAt: now,
-      ),
-    ];
-
-    for (final task in tasks) {
-      await box.put(task.id, task.toJson());
-    }
-    debugPrint('EducationTaskRepo: Seeded ${tasks.length} mock tasks');
-  }
+    debugPrint('EducationTaskRepo: Deleted task');
+  });
 }

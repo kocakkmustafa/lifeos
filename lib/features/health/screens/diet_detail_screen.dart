@@ -1,106 +1,143 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/health/models/health_models.dart';
-import 'package:lifeos/features/health/providers/health_provider.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/domain/services/nutrition_analytics_service.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/health/nutrition` — Claude Design V2.
+/// `/health/diet` — günün beslenme özeti.
 ///
-/// Hero: serif başlık + italic AI line. Kalori/makro özet kartı,
-/// öğün timeline'ı, AI koç içgörüsü, analiz uyarısı.
+/// v2 L-043: ekran `nutrition` Hive anahtarını okuyordu; o anahtara YAZAN
+/// kod yoktu (`healthV2CacheBox.put` çağrılarının tamamı tarandı) → kalıcı
+/// boş. Kanonik depo `HealthRepositoryV2.getNutritionRecords` ve toplayıcı
+/// `NutritionAnalyticsService.aggregateDay`.
+///
+/// Hedefler (kalori/makro) kullanıcı ayarından gelir; UYDURULMAZ — hedef
+/// yoksa oran çubuğu çizilmez.
 class DietDetailScreen extends ConsumerWidget {
   const DietDetailScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final date = ref.watch(selectedDateProvider);
-    final nutritionAsync = ref.watch(nutritionProgressProvider(date));
+    final l10n = AppLocalizations.of(context)!;
+    final aggregateAsync = ref.watch(dailyNutritionAggregateProvider);
+    final recordsAsync = ref.watch(nutritionRecordsProvider);
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.healthNutritionTopBarLabel,
+        leftLabel: l10n.healthNutritionTopBarLabel,
         sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: l10n.healthLogMealTitle,
+            child: InkWell(
+              onTap: () => showMealLogSheet(context, ref),
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.add,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
-      child: nutritionAsync.when(
-        data: (data) => ListView(
+      child: aggregateAsync.when(
+        data: (aggregate) => ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            Text(AppLocalizations.of(context)!.healthDailyNutritionHeader,
-                style: LifeType.sectionLabel(context)),
+            Text(
+              l10n.healthDailyNutritionHeader,
+              style: LifeType.sectionLabel(context),
+            ),
             const SizedBox(height: 6),
-            Text(AppLocalizations.of(context)!.healthTodaysBalanceTitle,
-                style: LifeType.h1(context).copyWith(fontSize: 24)),
+            Text(
+              l10n.healthTodaysBalanceTitle,
+              style: LifeType.h1(context).copyWith(fontSize: 24),
+            ),
             const SizedBox(height: 16),
-            _macroSummary(context, data),
-            const SizedBox(height: LifeTokens.space5),
-            Text(AppLocalizations.of(context)!.healthMealTimelineHeader,
-                style: LifeType.sectionLabel(context)),
-            const SizedBox(height: 10),
-            const TimelineRow(
-              time: '08:00',
-              title: 'Kahvaltı',
-              detail: 'Yulaf & yumurta',
-              trailing: '+580 kcal',
-            ),
-            const TimelineRow(
-              time: '12:30',
-              title: 'Öğle yemeği',
-              detail: 'Tavuk salata',
-              trailing: '+640 kcal',
-              showBottomBorder: true,
-            ),
-            const SizedBox(height: LifeTokens.space5),
-            const AiCard(
-              roleTag: 'AI KOÇ',
-              body:
-                  '"Aktif gün — akşam karbonhidratı arttır. Kinoa ya da tatlı patates ideal olur."',
-            ),
-            const SizedBox(height: LifeTokens.space5),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: LifeTokens.accent.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                    color: LifeTokens.accent.withValues(alpha: 0.30)),
+            if (aggregate.mealCount == 0)
+              EmptyState(
+                icon: Icons.restaurant_outlined,
+                message: l10n.healthNoNutritionYet,
+                cta: l10n.healthLogMealTitle,
+                onCta: () => showMealLogSheet(context, ref),
+              )
+            else ...[
+              _MacroSummary(aggregate: aggregate),
+              const SizedBox(height: LifeTokens.space5),
+              Text(
+                l10n.healthMealTimelineHeader,
+                style: LifeType.sectionLabel(context),
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.warning_amber_rounded,
-                      color: LifeTokens.accent, size: 18),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      AppLocalizations.of(context)!.healthLowProteinWarning,
-                      style: LifeType.body(context),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 10),
+              recordsAsync.when(
+                data: (records) => records.isEmpty
+                    ? EmptyState(message: l10n.healthNoMealsLogged)
+                    : _MealTimeline(records: records),
+                loading: () => LinearProgressIndicator(
+                  color: LifePalette.of(context).accent,
+                  minHeight: 2,
+                ),
+                error: (e, _) => Text(
+                  l10n.genericError,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).danger),
+                ),
               ),
-            ),
+            ],
           ],
         ),
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: LifeTokens.accent),
+        loading: () => Center(
+          child: CircularProgressIndicator(
+            color: LifePalette.of(context).accent,
+          ),
         ),
-        error: (e, _) => Center(
-          child: Text('Hata: $e',
-              style: LifeType.body(context).copyWith(color: LifeTokens.danger)),
-        ),
+        error: (e, _) {
+          debugPrint('diet nutrition load failed: $e');
+          return Center(
+            child: Text(
+              l10n.genericError,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
+            ),
+          );
+        },
       ),
     );
   }
+}
 
-  Widget _macroSummary(BuildContext context, NutritionProgressModel data) {
-    final progress =
-        (data.caloriesConsumed / data.calorieTarget).clamp(0.0, 1.0);
+class _MacroSummary extends ConsumerWidget {
+  const _MacroSummary({required this.aggregate});
+  final DailyNutritionAggregate aggregate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final calorieTarget = ref.watch(calorieTargetProvider);
+    final proteinTarget = ref.watch(proteinTargetProvider);
+    final carbsTarget = ref.watch(carbsTargetProvider);
+    final fatsTarget = ref.watch(fatsTargetProvider);
+
+    final progress = calorieTarget <= 0
+        ? null
+        : (aggregate.totalCalories / calorieTarget).clamp(0.0, 1.0);
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -109,34 +146,57 @@ class DietDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(AppLocalizations.of(context)!.healthMacroCalories,
-                  style: LifeType.body(context)),
-              Text('${data.caloriesConsumed} / ${data.calorieTarget}',
-                  style: LifeType.numCaption(context)
-                      .copyWith(fontWeight: FontWeight.w600)),
+              Text(l10n.healthMacroCalories, style: LifeType.body(context)),
+              Text(
+                '${aggregate.totalCalories} / ${calorieTarget.round()}',
+                style: LifeType.numCaption(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 4,
-              color: LifeTokens.success,
-              backgroundColor: LifeTokens.line,
+          if (progress != null) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                color: LifePalette.of(context).success,
+                backgroundColor: LifePalette.of(context).line,
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _macroItem(context, AppLocalizations.of(context)!.healthMacroProtein,
-                  data.proteinConsumed, data.proteinTarget),
-              _macroItem(context, AppLocalizations.of(context)!.healthMacroCarbs,
-                  data.carbsConsumed, data.carbsTarget),
-              _macroItem(context, AppLocalizations.of(context)!.healthMacroFat,
-                  data.fatConsumed, data.fatTarget),
+              _macroItem(
+                context,
+                l10n.healthMacroProtein,
+                aggregate.totalProteinG,
+                proteinTarget,
+              ),
+              _macroItem(
+                context,
+                l10n.healthMacroCarbs,
+                aggregate.totalCarbsG,
+                carbsTarget,
+              ),
+              _macroItem(
+                context,
+                l10n.healthMacroFat,
+                aggregate.totalFatG,
+                fatsTarget,
+              ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.healthMealsCount(aggregate.mealCount),
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
           ),
         ],
       ),
@@ -144,15 +204,64 @@ class DietDetailScreen extends ConsumerWidget {
   }
 
   Widget _macroItem(
-      BuildContext context, String label, int current, int target) {
+    BuildContext context,
+    String label,
+    double current,
+    double target,
+  ) {
     return Column(
       children: [
-        Text('$current/$target g',
-            style: LifeType.numCaption(context)
-                .copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          '${current.round()}/${target.round()} g',
+          style: LifeType.numCaption(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 2),
         Text(label, style: LifeType.caption(context)),
       ],
     );
+  }
+}
+
+class _MealTimeline extends StatelessWidget {
+  const _MealTimeline({required this.records});
+  final List<NutritionRecord> records;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    final sorted = [...records]
+      ..sort((a, b) => (a.mealTime ?? a.date).compareTo(b.mealTime ?? b.date));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < sorted.length; i++)
+          TimelineRow(
+            time: DateFormat.Hm(
+              locale,
+            ).format(sorted[i].mealTime ?? sorted[i].date),
+            title: sorted[i].mealName?.trim().isNotEmpty == true
+                ? sorted[i].mealName!
+                : _mealTypeLabel(context, sorted[i].mealType),
+            showBottomBorder: i == sorted.length - 1,
+          ),
+      ],
+    );
+  }
+
+  /// Öğün türü etiketi UI'da çözülür — depoda enum saklanır, dile gömülü
+  /// metin YAZILMAZ (L-031 dil sızıntısı dersi).
+  static String _mealTypeLabel(BuildContext context, MealType type) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (type) {
+      MealType.breakfast => l10n.mealBreakfast,
+      MealType.lunch => l10n.mealLunch,
+      MealType.dinner => l10n.mealDinner,
+      MealType.snack => l10n.mealSnack,
+      MealType.preworkout => l10n.mealPreWorkout,
+      MealType.postworkout => l10n.mealPostWorkout,
+    };
   }
 }

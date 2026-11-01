@@ -6,6 +6,7 @@ import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
 import 'package:lifeos/features/routines/routine_analytics.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Loads every active routine + its completion logs and folds them into the
@@ -16,12 +17,16 @@ final routineAnalyticsProvider = FutureProvider<RoutineAnalytics>((ref) async {
   final inputs = <RoutineAnalyticsInput>[];
   for (final r in routines) {
     final logs = await repo.logsForRoutine(r.id);
-    inputs.add(RoutineAnalyticsInput(
-      name: r.name,
-      moduleType: r.moduleType,
-      completedDates:
-          logs.where((l) => l.completed).map((l) => l.date).toList(),
-    ));
+    inputs.add(
+      RoutineAnalyticsInput(
+        name: r.name,
+        moduleType: r.moduleType,
+        completedDates: logs
+            .where((l) => l.completed)
+            .map((l) => l.date)
+            .toList(),
+      ),
+    );
   }
   return computeRoutineAnalytics(inputs);
 });
@@ -61,8 +66,11 @@ class RoutineInsightsScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: Text(l10n.miscLoadFailed(e),
-                style: LifeType.body(context), textAlign: TextAlign.center),
+            child: Text(
+              l10n.miscLoadFailed(e),
+              style: LifeType.body(context),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
         data: (a) {
@@ -83,44 +91,82 @@ class RoutineInsightsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
-              Text(l10n.routinesInsightsHeading,
-                  style: LifeType.h1(context).copyWith(fontSize: 24)),
+              Text(
+                l10n.routinesInsightsHeading,
+                style: LifeType.h1(context).copyWith(fontSize: 24),
+              ),
               const SizedBox(height: LifeTokens.space5),
-              Row(children: [
-                _stat(context, l10n.routinesStatActive, '${a.activeRoutines}'),
-                const SizedBox(width: 12),
-                _stat(context, l10n.routinesStatTotalCompletions,
-                    '${a.totalCompletions}'),
-              ]),
+              Row(
+                children: [
+                  _stat(
+                    context,
+                    l10n.routinesStatActive,
+                    '${a.activeRoutines}',
+                  ),
+                  const SizedBox(width: 12),
+                  _stat(
+                    context,
+                    l10n.routinesStatTotalCompletions,
+                    '${a.totalCompletions}',
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
-              Row(children: [
-                _stat(context, l10n.routinesStatLast30,
-                    '${a.last30Completions}'),
-                const SizedBox(width: 12),
-                _stat(context, l10n.routinesStatConsistency,
-                    '%${(a.avgConsistency30d * 100).round()}'),
-              ]),
+              Row(
+                children: [
+                  _stat(
+                    context,
+                    l10n.routinesStatLast30,
+                    '${a.last30Completions}',
+                  ),
+                  const SizedBox(width: 12),
+                  _stat(
+                    context,
+                    l10n.routinesStatConsistency,
+                    l10n.weeklyValuePercent(
+                      (a.avgConsistency30d * 100).round(),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: LifeTokens.space6),
               if (a.topRoutineName != null)
-                _insightRow(context, Icons.emoji_events_outlined,
-                    l10n.routinesInsightMostConsistent,
-                    l10n.routinesInsightTopRoutine(
-                        a.topRoutineName!, a.topRoutineLast30)),
+                _insightRow(
+                  context,
+                  Icons.emoji_events_outlined,
+                  l10n.routinesInsightMostConsistent,
+                  l10n.routinesInsightTopRoutine(
+                    a.topRoutineName!,
+                    a.topRoutineLast30,
+                  ),
+                ),
               if (a.strongestWeekday != null)
-                _insightRow(context, Icons.calendar_today_outlined,
-                    l10n.routinesInsightStrongestWeekday, a.strongestWeekday!),
+                _insightRow(
+                  context,
+                  Icons.calendar_today_outlined,
+                  l10n.routinesInsightStrongestWeekday,
+                  WeekdayLabels.short(l10n, a.strongestWeekday!),
+                ),
               const SizedBox(height: LifeTokens.space6),
               if (modules.isNotEmpty) ...[
-                Text(l10n.routinesModuleBreakdownLabel,
-                    style: LifeType.sectionLabel(context)),
+                Text(
+                  l10n.routinesModuleBreakdownLabel,
+                  style: LifeType.sectionLabel(context),
+                ),
                 const SizedBox(height: 8),
                 for (final e in modules)
-                  _moduleBar(context, _moduleLabel(l10n, e.key) ?? e.key,
-                      e.value, a.totalCompletions),
+                  _moduleBar(
+                    context,
+                    _moduleLabel(l10n, e.key) ?? e.key,
+                    e.value,
+                    a.totalCompletions,
+                  ),
               ],
               const SizedBox(height: LifeTokens.space6),
-              Text(l10n.routinesHealthSectionLabel,
-                  style: LifeType.sectionLabel(context)),
+              Text(
+                l10n.routinesHealthSectionLabel,
+                style: LifeType.sectionLabel(context),
+              ),
               const SizedBox(height: 8),
               const _HealthSyncButton(),
               const SizedBox(height: 8),
@@ -140,9 +186,9 @@ class RoutineInsightsScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(c).bgInset,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(c).line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,18 +203,25 @@ class RoutineInsightsScreen extends ConsumerWidget {
   }
 
   Widget _insightRow(
-      BuildContext c, IconData icon, String label, String value) {
+    BuildContext c,
+    IconData icon,
+    String label,
+    String value,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: LifeTokens.accent),
+          Icon(icon, size: 18, color: LifePalette.of(c).accent),
           const SizedBox(width: 10),
           Text('$label: ', style: LifeType.caption(c)),
           Expanded(
-            child: Text(value,
-                style: LifeType.body(c)
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
+            child: Text(
+              value,
+              style: LifeType.body(
+                c,
+              ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
           ),
         ],
       ),
@@ -182,18 +235,20 @@ class RoutineInsightsScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Expanded(child: Text(label, style: LifeType.caption(c))),
-            Text('$value', style: LifeType.numCaption(c)),
-          ]),
+          Row(
+            children: [
+              Expanded(child: Text(label, style: LifeType.caption(c))),
+              Text('$value', style: LifeType.numCaption(c)),
+            ],
+          ),
           const SizedBox(height: 4),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: frac,
               minHeight: 6,
-              backgroundColor: LifeTokens.bgInset,
-              color: LifeTokens.accent,
+              backgroundColor: LifePalette.of(c).bgInset,
+              color: LifePalette.of(c).accent,
             ),
           ),
         ],
@@ -235,8 +290,8 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
           failed
               ? l10n.routinesHealthSyncFailed
               : completed > 0
-                  ? l10n.routinesHealthSyncCompleted(completed)
-                  : l10n.routinesHealthSyncNoMatch,
+              ? l10n.routinesHealthSyncCompleted(completed)
+              : l10n.routinesHealthSyncNoMatch,
         ),
       ),
     );
@@ -256,9 +311,9 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.favorite_outline, size: 18),
-        label: Text(_busy
-            ? l10n.routinesHealthSyncBusy
-            : l10n.routinesHealthSyncButton),
+        label: Text(
+          _busy ? l10n.routinesHealthSyncBusy : l10n.routinesHealthSyncButton,
+        ),
       ),
     );
   }

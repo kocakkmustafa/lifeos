@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/data/repositories/onboarding_repository.dart';

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -91,8 +93,10 @@ class MigrationOrchestrator {
       // Resume from crash
       state = journal.currentState;
       if (kDebugMode) {
-        debugPrint('[Migration] Resuming from ${state.name} '
-            '(${journal.copiedTables.length} tables already copied)');
+        debugPrint(
+          '[Migration] Resuming from ${state.name} '
+          '(${journal.copiedTables.length} tables already copied)',
+        );
       }
     } else if (await needsMigration()) {
       state = MigrationState.precheck;
@@ -114,6 +118,17 @@ class MigrationOrchestrator {
     AppDatabase? targetDb;
 
     try {
+      // A rollback (or OS temp eviction) invalidates table checkpoints belonging
+      // to that target. Recopy from the preserved source instead of skipping rows.
+      if ((state == MigrationState.copying ||
+              state == MigrationState.verifying) &&
+          !tempFile.existsSync() &&
+          !encryptedFile.existsSync() &&
+          plaintextFile.existsSync()) {
+        await journal.delete();
+        state = MigrationState.precheck;
+        await journal.writeState(state);
+      }
       while (state != MigrationState.done && state != MigrationState.idle) {
         _emitProgress(state, journal);
 
@@ -123,7 +138,8 @@ class MigrationOrchestrator {
             // Validate source exists
             if (!plaintextFile.existsSync()) {
               throw StateError(
-                  'Plaintext database not found: ${plaintextFile.path}');
+                'Plaintext database not found: ${plaintextFile.path}',
+              );
             }
 
             // Validate encryption key available
@@ -134,11 +150,13 @@ class MigrationOrchestrator {
 
             // Validate disk space (best-effort)
             final sourceSize = await plaintextFile.length();
-            final requiredSpace =
-                (sourceSize * _minDiskSpaceMultiplier).toInt();
+            final requiredSpace = (sourceSize * _minDiskSpaceMultiplier)
+                .toInt();
             if (kDebugMode) {
-              debugPrint('[Migration] Source: ${sourceSize}B, '
-                  'required: ${requiredSpace}B');
+              debugPrint(
+                '[Migration] Source: ${sourceSize}B, '
+                'required: ${requiredSpace}B',
+              );
             }
             // Note: Dart doesn't expose free disk space easily.
             // We do a best-effort check by trying to allocate space.
@@ -151,10 +169,8 @@ class MigrationOrchestrator {
           case MigrationState.copying:
             final key = await EncryptionKeyManager.getOrGenerateKey();
 
-            // Open source (plaintext, read-only)
-            sourceDb = AppDatabase.forTesting(
-              NativeDatabase(plaintextFile),
-            );
+            // Open the existing plaintext source (Drift may upgrade its schema).
+            sourceDb = AppDatabase.forTesting(NativeDatabase(plaintextFile));
 
             // Open/create temp encrypted target
             final cachebase = (await getTemporaryDirectory()).path;
@@ -185,12 +201,14 @@ class MigrationOrchestrator {
               journal: journal,
               batchSize: 500,
               onProgress: (copied, total, table) {
-                _progressController.add(MigrationProgress(
-                  state: MigrationState.copying,
-                  copiedTables: copied,
-                  totalTables: total,
-                  currentTable: table,
-                ));
+                _progressController.add(
+                  MigrationProgress(
+                    state: MigrationState.copying,
+                    copiedTables: copied,
+                    totalTables: total,
+                    currentTable: table,
+                  ),
+                );
               },
             );
             await copier.copyAll();
@@ -247,23 +265,56 @@ class MigrationOrchestrator {
 
           // ── SWAPPING ──────────────────────────────────────────────
           case MigrationState.swapping:
-            // Close both DBs before file operations
-            await sourceDb?.close();
-            await targetDb?.close();
-            sourceDb = null;
-            targetDb = null;
-
-            // Atomic swap: rename temp → final
-            if (encryptedFile.existsSync()) {
-              // Final already exists (maybe from a previous partial run)
-              // Delete temp since final is already there
-              if (tempFile.existsSync()) await tempFile.delete();
-            } else if (tempFile.existsSync()) {
-              await tempFile.rename(encryptedFile.path);
-            } else {
+            // A crash may leave committed rows only in temp-wal. Reopen the
+            // ORIGINAL filename, verify against source, then checkpoint before
+            // rename. Renaming just the main file loses those rows permanently.
+            if (!plaintextFile.existsSync()) {
+              throw StateError('Migration source missing before verified swap');
+            }
+            if (encryptedFile.existsSync() && tempFile.existsSync()) {
               throw StateError(
-                'Neither temp nor final encrypted file exists after copy',
+                'Ambiguous final and temporary migration targets',
               );
+            }
+            final candidate = tempFile.existsSync() ? tempFile : encryptedFile;
+            if (!candidate.existsSync()) {
+              throw StateError('Neither temp nor final encrypted file exists');
+            }
+            final swapKey = await EncryptionKeyManager.getOrGenerateKey();
+            sourceDb ??= AppDatabase.forTesting(NativeDatabase(plaintextFile));
+            targetDb ??= AppDatabase.forTesting(
+              NativeDatabase(
+                candidate,
+                setup: (db) {
+                  db.execute("PRAGMA cipher = 'sqlcipher'");
+                  db.execute('PRAGMA legacy = 4');
+                  db.execute("PRAGMA key = '${escapeSqlCipherKey(swapKey)}'");
+                  db.execute('PRAGMA foreign_keys = ON');
+                },
+              ),
+            );
+            final swapCheck = await MigrationVerifier(
+              source: sourceDb,
+              target: targetDb,
+            ).runMinimal();
+            if (!swapCheck.allPassed) {
+              throw StateError(
+                'Swap verification failed: ${swapCheck.failures.join("; ")}',
+              );
+            }
+            await _verifyRowContents(sourceDb, targetDb);
+            final checkpoint = await targetDb
+                .customSelect('PRAGMA wal_checkpoint(TRUNCATE)')
+                .getSingle();
+            if (checkpoint.read<int>('busy') != 0) {
+              throw StateError('Migration WAL is busy; source retained');
+            }
+            await targetDb.close();
+            targetDb = null;
+            await sourceDb.close();
+            sourceDb = null;
+            if (tempFile.existsSync()) {
+              await tempFile.rename(encryptedFile.path);
             }
 
             state = MigrationState.cleanup;
@@ -272,6 +323,62 @@ class MigrationOrchestrator {
 
           // ── CLEANUP ───────────────────────────────────────────────
           case MigrationState.cleanup:
+            if (tempFile.existsSync()) {
+              throw StateError('Ambiguous temporary target before cleanup');
+            }
+            // Never delete the source on a stale cleanup journal alone.
+            if (!encryptedFile.existsSync()) {
+              throw StateError('Encrypted target missing before cleanup');
+            }
+            if (plaintextFile.existsSync()) {
+              // Also cover cleanup journals written by older, unsafe swaps.
+              // A valid SQLite file alone does not prove its rows were copied.
+              final key = await EncryptionKeyManager.getOrGenerateKey();
+              sourceDb = AppDatabase.forTesting(NativeDatabase(plaintextFile));
+              targetDb = AppDatabase.forTesting(
+                NativeDatabase(
+                  encryptedFile,
+                  setup: (db) {
+                    db.execute("PRAGMA cipher = 'sqlcipher'");
+                    db.execute('PRAGMA legacy = 4');
+                    db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
+                  },
+                ),
+              );
+              final check = await MigrationVerifier(
+                source: sourceDb,
+                target: targetDb,
+              ).runMinimal();
+              if (!check.allPassed) {
+                throw StateError('Cleanup row verification failed');
+              }
+              await _verifyRowContents(sourceDb, targetDb);
+              await sourceDb.close();
+              sourceDb = null;
+              await targetDb.close();
+              targetDb = null;
+            } else if (['-wal', '-shm', '.backup'].any(
+              (suffix) => File('${plaintextFile.path}$suffix').existsSync(),
+            )) {
+              throw StateError(
+                'Orphaned source files need recovery before cleanup',
+              );
+            }
+            final cleanupDb = sqlite3.open(encryptedFile.path);
+            try {
+              final cleanupKey = await EncryptionKeyManager.getOrGenerateKey();
+              cleanupDb.execute("PRAGMA cipher = 'sqlcipher'");
+              cleanupDb.execute('PRAGMA legacy = 4');
+              cleanupDb.execute(
+                "PRAGMA key = '${escapeSqlCipherKey(cleanupKey)}'",
+              );
+              final check = cleanupDb.select('PRAGMA integrity_check');
+              if (check.length != 1 || check.single.values.single != 'ok') {
+                throw StateError('Encrypted target integrity check failed');
+              }
+            } finally {
+              cleanupDb.close();
+            }
             // Secure delete plaintext files (best-effort)
             for (final suffix in ['', '-wal', '-shm', '.backup']) {
               final file = File('${plaintextFile.path}$suffix');
@@ -281,10 +388,7 @@ class MigrationOrchestrator {
                   final size = await file.length();
                   if (size > 0 && size < 100 * 1024 * 1024) {
                     // Only overwrite files < 100MB
-                    await file.writeAsBytes(
-                      List.filled(size, 0),
-                      flush: true,
-                    );
+                    await file.writeAsBytes(List.filled(size, 0), flush: true);
                   }
                   await file.delete();
                   if (kDebugMode) {
@@ -339,19 +443,54 @@ class MigrationOrchestrator {
 
       await journal.writeError(state, error.toString());
 
-      // Rollback
-      await _rollback(tempFile, sourceDb, targetDb);
+      // Once verified promotion starts, retain every candidate for recovery.
+      // A collision or rename/checkpoint error cannot authorize deleting temp.
+      if (state == MigrationState.swapping || state == MigrationState.cleanup) {
+        try {
+          await sourceDb?.close();
+        } catch (_) {}
+        try {
+          await targetDb?.close();
+        } catch (_) {}
+      } else {
+        await _rollback(tempFile, sourceDb, targetDb);
+      }
 
       throw MigrationFailedException(state, error);
     }
   }
 
+  Future<void> _verifyRowContents(
+    AppDatabase source,
+    AppDatabase target,
+  ) async {
+    for (final table in source.allTables) {
+      final name = table.actualTableName;
+      final quoted = name.replaceAll('"', '""');
+      Future<List<String>> rows(AppDatabase db) async {
+        final result = await db.customSelect('SELECT * FROM "$quoted"').get();
+        return result
+            .map(
+              (row) => jsonEncode(SplayTreeMap<String, dynamic>.from(row.data)),
+            )
+            .toList()
+          ..sort();
+      }
+
+      if (!listEquals(await rows(source), await rows(target))) {
+        throw StateError('Migration row contents differ for $name');
+      }
+    }
+  }
+
   void _emitProgress(MigrationState state, MigrationJournal journal) {
-    _progressController.add(MigrationProgress(
-      state: state,
-      copiedTables: journal.copiedTables.length,
-      message: 'State: ${state.name}',
-    ));
+    _progressController.add(
+      MigrationProgress(
+        state: state,
+        copiedTables: journal.copiedTables.length,
+        message: 'State: ${state.name}',
+      ),
+    );
   }
 
   Future<void> _rollback(

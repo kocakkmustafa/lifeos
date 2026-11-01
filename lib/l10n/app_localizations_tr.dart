@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9,10 +10,180 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'LifeOS';
+  String get bloodCatalogRangeTitle => 'Bu aralıklar hakkında';
 
   @override
-  String get dashboard => 'Ana Sayfa';
+  String get bloodCatalogRangeBody =>
+      'Bunlar katalog aralıklarıdır; laboratuvar raporundaki aralıklar değildir. Kendi raporundaki birimleri ve referans aralığını kontrol et.';
+
+  @override
+  String get bloodCatalogReviewTitle => 'Sonuçlarını değerlendir';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      'Bu aralıkların içinde veya dışında bir değer, tek başına tanı koyamaz veya bir hastalığı dışlayamaz. Sonuçlarını bir hekimle değerlendir.';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      'Bu ekran acil durum değerlendirmesi yapmaz. Acil belirtiler için acil tıbbi yardım al.';
+
+  @override
+  String get lifeGratitudeGuidance =>
+      'Satırları boş bırakabilirsin. Hazır olduğunda kaydet.';
+
+  @override
+  String get lifeBreathingGuidance =>
+      'Bir ritim seç ve zamanlayıcıyı takip et. İstediğin zaman duraklatabilirsin.';
+
+  @override
+  String get settingsMentorSampleLabel => 'ÖRNEK ÜSLUP';
+
+  @override
+  String get settingsMentorCalmSample1 =>
+      'Bugün sana uygun gelen küçük bir adım seç.';
+
+  @override
+  String get settingsMentorCalmSample2 =>
+      'Planından vazgeçmeden onu değiştirebilirsin.';
+
+  @override
+  String get settingsMentorToughSample1 =>
+      'Sıradaki adımını seç ve ne zaman yapacağına karar ver.';
+
+  @override
+  String get settingsMentorToughSample2 =>
+      'Planı netleştir: ne, ne zaman ve nerede?';
+
+  @override
+  String get settingsMentorStoicSample1 =>
+      'Bugün etkileyebildiğin şeylere odaklan.';
+
+  @override
+  String get settingsMentorStoicSample2 =>
+      'Kontrolündeki bir sonraki adıma dön.';
+
+  @override
+  String get settingsMemoryCategoryEmpty =>
+      'Bu kategoride henüz kayıtlı not yok.';
+
+  @override
+  String get settingsMemoryEmpty =>
+      'Henüz kayıtlı not yok. Bir tercihi veya ayrıntıyı hatırlamak için yukarıdan not ekle.';
+
+  @override
+  String get settingsMemoryExamples =>
+      'Örnek: “Sabah egzersizini tercih ederim” veya “En iyi sessiz bir odada çalışırım”.';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return 'Eklenme: $date';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return 'UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = $wakeTime − $bedTime\n   = $tibMinutes dk  (${tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes dk  (${tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => 'Saat 07:00 — günün başında dene';
+
+  @override
+  String get routinesSuggestMindRationale =>
+      'Sabahına uyan sakin bir zaman dene.';
+
+  @override
+  String get routinesSuggestSleepHeadline => 'Saat 22:00 — yatış öncesi 1 saat';
+
+  @override
+  String get routinesSuggestSleepRationale =>
+      'Sana uyan, yatmadan önce düzenli bir zaman seç.';
+
+  @override
+  String get routinesSuggestMovementHeadline =>
+      'Saat 17:30 — geç öğleden sonra';
+
+  @override
+  String get routinesSuggestMovementRationale =>
+      'Bu saati dene ve programına göre ayarla.';
+
+  @override
+  String get routinesSuggestNutritionHeadline =>
+      'Saat 08:00 — kahvaltıya bağla';
+
+  @override
+  String get routinesSuggestNutritionRationale =>
+      'Rutinini hatırlamak için kahvaltıyı bir işaret olarak kullan.';
+
+  @override
+  String get routinesSuggestFocusHeadline =>
+      'Saat 09:30 — sabahın derin iş bloğu';
+
+  @override
+  String get routinesSuggestFocusRationale =>
+      'Gününe uyan bir odaklanma aralığı ayır.';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline =>
+      'Pazar 20:00 — haftalık değerlendirme';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale =>
+      'Mali durumunu değerlendirmek için haftalık bir zaman ayır.';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => 'Saat 07:30 önerisi';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale =>
+      'Gününe uyan düzenli bir zaman seç.';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline =>
+      'Haftalık değerlendirme düşün';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale =>
+      'Haftalık bir program dene ve ihtiyacına göre ayarla.';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline =>
+      'Saat 09:00 — sabah odak penceresi';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale =>
+      'Programına uyan bir çalışma zamanı seç.';
+
+  @override
+  String get financeMerchantLabel => 'İşletme';
+
+  @override
+  String get lifeJournalTemplatesSub =>
+      'Şükran, Stoacı günlük, Sabah Sayfaları';
+
+  @override
+  String get brainInsightsRecordedData => 'KAYDEDİLEN VERİLER';
+
+  @override
+  String get nightThemeSystem => 'Sistem';
+
+  @override
+  String get nightThemeLight => 'Açık';
+
+  @override
+  String get nightThemeDark => 'Koyu';
+
+  @override
+  String get nightThemeHelp => 'Sistem, cihazınızın görünümünü takip eder.';
 
   @override
   String get health => 'Sağlık';
@@ -28,9 +199,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profile => 'Profil';
-
-  @override
-  String get settings => 'Ayarlar';
 
   @override
   String get steps => 'Adımlar';
@@ -54,25 +222,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get journal => 'Günlük';
 
   @override
-  String get aiCompanion => 'AI Asistan';
-
-  @override
-  String get zReport => 'Z-Raporu';
-
-  @override
   String get vehicle => 'Araç';
 
   @override
   String get today => 'Bugün';
-
-  @override
-  String get goodMorning => 'Günaydın';
-
-  @override
-  String get goodAfternoon => 'İyi Günler';
-
-  @override
-  String get goodEvening => 'İyi Akşamlar';
 
   @override
   String get save => 'Kaydet';
@@ -102,37 +255,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get success => 'Başarılı';
 
   @override
-  String get noData => 'Veri bulunamadı';
-
-  @override
   String get retry => 'Tekrar Dene';
-
-  @override
-  String get letsStart => 'Başlayalım';
-
-  @override
-  String get dailySummary => 'Günlük Özet';
-
-  @override
-  String get weeklyReport => 'Haftalık Rapor';
-
-  @override
-  String get notifications => 'Bildirimler';
-
-  @override
-  String get darkMode => 'Karanlık Mod';
-
-  @override
-  String get language => 'Dil';
-
-  @override
-  String get dataSync => 'Veri Senkronizasyonu';
-
-  @override
-  String get privacy => 'Gizlilik';
-
-  @override
-  String get about => 'Hakkında';
 
   @override
   String get version => 'Versiyon';
@@ -160,7 +283,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get medicalDisclaimerBody =>
-      'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda 112\'yi ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.';
+      'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda bulunduğun bölgenin acil yardım numarasını hemen ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.';
 
   @override
   String get medicalDisclaimerAcceptCheckbox => 'Okudum ve kabul ediyorum';
@@ -178,87 +301,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restorePurchases => 'Geri Yükle';
 
   @override
-  String get restoreCompleted => 'Geri yükleme tamamlandı.';
+  String get restoreCompleted =>
+      'Geri yükleme istendi. Erişim, satın alma doğrulandıktan sonra görünür. Bir değişiklik olmazsa mağazada kullandığınız hesabı kontrol edin.';
 
   @override
   String get subscriptionActivated => 'Aboneliğin başarıyla aktifleşti.';
 
   @override
-  String get productsLoadError => 'Ürünler yüklenirken bir hata oluştu.';
-
-  @override
-  String get continueFree => 'Ücretsiz ile Devam Et';
-
-  @override
-  String get startSubscription => 'Aboneliği Başlat';
-
-  @override
-  String get premiumTagline =>
-      'Yaşamının her alanını birbirine bağlayan, AI destekli kişisel mentor.';
-
-  @override
-  String get deleteEntryTitle => 'Kaydı sil?';
-
-  @override
-  String get deleteEntryConfirm => 'Bu kaydı silmek istediğinden emin misin?';
-
-  @override
-  String get noVehiclesYet => 'Henüz araç eklemediniz';
-
-  @override
   String get addVehicle => 'Araç Ekle';
-
-  @override
-  String get vehicleMaintenanceTip =>
-      'Aracınızın bakım tarihi yaklaşıyor. Randevu almayı unutmayın!';
 
   @override
   String get invalidNumber => 'Lütfen geçerli bir sayı gir';
 
   @override
-  String get noSubscriptionsYet => 'Henüz abonelik eklenmemiş';
-
-  @override
-  String get addSubscriptionHint => 'Sağ üstteki + butonuyla ekleyin';
-
-  @override
-  String get pleaseEnterSubscriptionName => 'Lütfen abonelik adını girin';
-
-  @override
-  String get pleaseEnterValidAmount => 'Lütfen geçerli bir tutar girin';
-
-  @override
-  String get pleaseSelectCategory => 'Lütfen bir kategori seçin';
-
-  @override
-  String get searchMemoryFragments => 'Bellek parçalarında ara…';
-
-  @override
   String get biologicalAge => 'Biyolojik Yaş';
-
-  @override
-  String get lifeEnergyScore => 'Yaşam Enerjisi';
-
-  @override
-  String get mentorPersona => 'Mentor Karakteri';
-
-  @override
-  String get mentorCalm => 'Sakin Koç';
-
-  @override
-  String get mentorTough => 'Sert Koç';
-
-  @override
-  String get mentorStoic => 'Stoik Bilge';
-
-  @override
-  String get explainScore => 'Bu skor nasıl hesaplandı?';
-
-  @override
-  String get lifetimeAccess => 'Ömür Boyu';
-
-  @override
-  String get oneTimePayment => 'Tek seferlik ödeme';
 
   @override
   String get brainTopBarLabel => 'Beyin';
@@ -290,7 +346,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.';
+      'Henüz örüntü yok. Analiz için aynı günlerde kaydedilmiş en az 5 günlük ortak veri gerekir; örneğin ruh hâli ve uyku. Yeterli veri olsa da örüntü bulunması garanti edilmez.';
 
   @override
   String get brainInsightsEmptyCta => 'Şablonla başla';
@@ -314,14 +370,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get brainInsightsLast90Days => 'SON 90 GÜN';
-
-  @override
   String get brainNoStrongInFilter => 'Bu filtrede güçlü örüntü yok.';
 
   @override
   String get brainCorrelationFootnote =>
-      'Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
+      'Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 5 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -334,12 +387,389 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get brainInsightStrengthLabel => 'güç';
+  String get brainVerdictStrong => 'güçlü';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\n$n ortak günde ölçüldü (r = $r).';
+  String get brainVerdictCandidate => 'olası';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return '$n ortak günde ölçüldü (r = $r).';
   }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Pencere: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Korelasyon, nedensellik değil — teşhis değil, izlemeye değer bir sinyal.';
+
+  @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '\"$a\" yüksek olan günün ertesinde \"$b\" da yüksek olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '\"$a\" yüksek olan günün ertesinde \"$b\" düşük olma eğiliminde.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r için %95 aralığı: $low ile $high arası.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" yüksek günler (n=$highDays): \"$b\" ortalaması $highMean · düşük günler (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\" yüksek günlerin ertesi (n=$highDays): \"$b\" ortalaması $highMean · düşük günlerin ertesi (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": henüz yeterli ortak gün yok — gereken ek gün: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS kilitli';
+
+  @override
+  String get appLockSubtitle =>
+      'Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.';
+
+  @override
+  String get appLockUnlock => 'Kilidi aç';
+
+  @override
+  String get appLockReason => 'Verilerini görmek için LifeOS kilidini aç';
+
+  @override
+  String get appLockUnavailable =>
+      'Uygulama kilidini kullanmak için Face ID, Touch ID, parmak izi ya da cihaz parolası ayarla.';
+
+  @override
+  String get appLockSettingTitle => 'Uygulama kilidi';
+
+  @override
+  String get appLockSettingSub =>
+      'LifeOS açılırken Face ID, parmak izi ya da cihaz parolası iste.';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      'Bir günü kaçırmak alışkanlığı bozmaz — araştırmalar tek bir atlamanın süreci geriletmediğini gösteriyor. Kaldığın yerden devam et.';
+
+  @override
+  String get reengageChannelName => 'Nazik hatırlamalar';
+
+  @override
+  String get reengageChannelDesc =>
+      'Twin\'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
+
+  @override
+  String get earlyWindowTitle => 'İkinci hafta — en zor viraj';
+
+  @override
+  String get earlyWindowBody =>
+      'Alışkanlıklar ortalama 66 günde oturur; çoğu kişi 2-3. haftada tökezler. Bir gün kaçırmak hiçbir şeyi geri almaz — küçük devamlar yeter.';
+
+  @override
+  String get reengageTitle => 'Sessiz bir hafta — sorun değil';
+
+  @override
+  String get reengageBody =>
+      'Twin\'inin senin hakkında öğrendiklerine bakmak için 2 dakika yeter. Log şart değil.';
+
+  @override
+  String get routinesTodayCompleteAction => 'Tamamla';
+
+  @override
+  String get routinesSkipToday => 'Bugünü bilinçli atla';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'Serine ve gücüne dokunmaz — bu bir kaçırma değil, tercih.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '$name bugün atlandı — serin güvende.';
+  }
+
+  @override
+  String get todayFreshStartKicker => 'TEMİZ SAYFA';
+
+  @override
+  String get todayFreshStartWeek =>
+      'Yeni hafta — küçük bir şeye başlamak için iyi bir an.';
+
+  @override
+  String get todayFreshStartMonth =>
+      'Yeni ay — küçük bir şeye başlamak için iyi bir an.';
+
+  @override
+  String get todayFreshStartCta => 'Programlara bak';
+
+  @override
+  String get todayFreshStartDismiss => 'Bugün değil';
+
+  @override
+  String get routinesStrengthLabel => 'ALIŞKANLIK GÜCÜ';
+
+  @override
+  String get routinesStrengthHint =>
+      'Yakın günler daha ağır sayılır — kaçırma azaltır, asla sıfırlamaz.';
+
+  @override
+  String get settingsRowYourDataTitle => 'Verileriniz hakkında';
+
+  @override
+  String get settingsRowYourDataSub =>
+      'Nerede durur, AI ne görür, ne senkronlanır';
+
+  @override
+  String get yourDataTitle => 'Verileriniz';
+
+  @override
+  String get yourDataHero => 'Yerel kayıt. Elle girişler çevrimdışı çalışır.';
+
+  @override
+  String get yourDataWhereTitle => 'NEREDE DURUYOR';
+
+  @override
+  String get yourDataWhereBody =>
+      'LifeOS kayıtları bu cihazda tutar. Bulut senkronunu açarsan desteklenen takip kayıtları hesabına da gönderilir. Depolama koruması platforma ve depolama türüne bağlıdır.';
+
+  @override
+  String get yourDataAiTitle => 'AI NE GÖRÜYOR';
+
+  @override
+  String get yourDataAiBody =>
+      'Çevrimiçi AI, her istek için ayrı onayda gösterilen metni ve gerekiyorsa yerel referans tarihini alır. Onayda sağlayıcı ve model belirtilir. Kayıt geçmişiniz, fotoğraflarınız ve sesiniz otomatik eklenmez. Manuel kayıt AI olmadan çevrimdışı çalışır.';
+
+  @override
+  String get yourDataSyncTitle => 'NE SENKRONLANIR — YALNIZ SEN AÇARSAN';
+
+  @override
+  String get yourDataSyncBody =>
+      'Bulut senkronu, oturum açılmış bir hesap için sen etkinleştirene kadar kapalıdır. Desteklenen takip öğelerini ve kayıtlarını kapsar; tüm alanların eksiksiz yedeği değildir. Senkronu veya dış veri kaynaklarını açmadan önce gizlilik ayrıntılarını incele.';
+
+  @override
+  String get yourDataProofTitle => 'KENDİN DOĞRULA';
+
+  @override
+  String get yourDataProofBody =>
+      'Manuel kayıt ve kullanılabilir yerel içgörüler çevrimdışı çalışır. İsteğe bağlı online AI için bağlantı, kullanılabilir hizmet ve her istekte tam metin onayın gerekir. Bulut senkronu ayrı bir seçimdir; AI kullanılamadığında manuel kayıt kullanılabilir.';
+
+  @override
+  String get yourDataYoursTitle => 'VERİ SENİN, GÖTÜREBİLİRSİN';
+
+  @override
+  String get yourDataBackupCta => 'Verini yedekle';
+
+  @override
+  String get yourDataPolicyCta => 'Gizlilik politikası';
+
+  @override
+  String get todayCaptureHint =>
+      'Yaz gitsin: \"kahve 45, su 500, 8 saat uyudum\"';
+
+  @override
+  String get todayCaptureVoiceStart => 'Gününü anlat';
+
+  @override
+  String get todayCaptureVoiceStop => 'Durdur ve metni ekle';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Sesli giriş bu cihazda ya da bu dilde kullanılamıyor. Yazarak girebilirsin.';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '$count kayıt eklendi';
+  }
+
+  @override
+  String get captureSheetTitle => 'ŞUNU ANLADIM';
+
+  @override
+  String get captureSheetUnknown => 'anlaşılmadı — yazılmayacak';
+
+  @override
+  String get captureSheetUnknownLabel => 'Anlaşılmadı';
+
+  @override
+  String get captureSheetLowConfidence => 'kontrol et';
+
+  @override
+  String get captureSheetEdit => 'Değeri düzelt';
+
+  @override
+  String get captureSheetEditInvalid => 'Bu değer bu kayıt türüne uymuyor.';
+
+  @override
+  String captureSheetApply(Object count) {
+    return '$count kaydı ekle';
+  }
+
+  @override
+  String get captureSheetCancel => 'Vazgeç';
+
+  @override
+  String get captureTypeExpense => 'Harcama';
+
+  @override
+  String get captureTypeIncome => 'Gelir';
+
+  @override
+  String get captureTypeWater => 'Su';
+
+  @override
+  String get captureTypeSleep => 'Uyku';
+
+  @override
+  String get captureTypeCaffeine => 'Kafein';
+
+  @override
+  String get captureTypeWorkout => 'Egzersiz';
+
+  @override
+  String get captureTypeSteps => 'Adım';
+
+  @override
+  String get captureTypeMood => 'Ruh hali';
+
+  @override
+  String get financeDueTitle => 'VADESİ GELENLER';
+
+  @override
+  String get financeDueConfirm => 'Onayla';
+
+  @override
+  String get financeDueSkip => 'Atla';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '$title kaydedildi';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / yıl';
+  }
+
+  @override
+  String get financeSubsDueBadge => 'vadesi geldi';
+
+  @override
+  String get financeSubKindSubscription => 'Abonelik';
+
+  @override
+  String get financeSubKindBill => 'Fatura';
+
+  @override
+  String get financeSubKindRent => 'Kira';
+
+  @override
+  String get financeSubKindSalary => 'Maaş';
+
+  @override
+  String get financeSubsFieldNextCharge => 'Sonraki vade (opsiyonel)';
+
+  @override
+  String get financeBudgetMethodFlat => 'Serbest';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => 'Sıfır-bazlı';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return 'Atanmamış: $amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return 'Fazla atanan: $amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => 'Her kuruşun bir görevi var.';
+
+  @override
+  String get financeBudgetNoIncomeNote =>
+      'Bu ay gelir kaydı yok — hedefler türetilemez; biz de uydurmuyoruz.';
+
+  @override
+  String get financeBudgetApply503020 => 'Gerçek gelire göre uygula';
+
+  @override
+  String get financeBudget503020Applied =>
+      'Bu ayın gerçek gelirinden 3 zarf oluşturuldu';
+
+  @override
+  String get financeBudgetCatNeeds => 'İhtiyaçlar';
+
+  @override
+  String get financeBudgetCatWants => 'İstekler';
+
+  @override
+  String get financeBudgetCatSavings => 'Birikim';
+
+  @override
+  String get financeReflectTitle => 'HAFTALIK YANSIMA';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return 'Bu hafta $amount harcadın — başı $category çekti.';
+  }
+
+  @override
+  String get financeReflectQuestion =>
+      'Hangisi iyi hissettirdi, hangisi alışkanlıktı? Yargı yok — sadece fark etmek.';
+
+  @override
+  String get financeReflectCta => 'Kısa not al';
+
+  @override
+  String get financeReflectJournalTitle => 'Haftalık para yansıması';
+
+  @override
+  String get financeReflectSaved => 'Günlüğüne kaydedildi';
+
+  @override
+  String get financeDueNotifTitle => 'Vadesi gelen kayıt var';
+
+  @override
+  String get financeDueNotifBody =>
+      'Finans ekranından onayla ya da atla — sensiz hiçbir şey yazılmaz.';
+
+  @override
+  String get financeReflectNotifTitle => '2 dakikalık para yansıması';
+
+  @override
+  String get financeReflectNotifBody =>
+      'Hafta kapanıyor — nereye gittiğine kısa bir bakış.';
 
   @override
   String get brainInsightHideWrong => 'Yanlış · gizle';
@@ -352,7 +782,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainAnswerNeedsModel =>
-      'Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → \"Beyin AI\'sını indir\"). O zamana dek yukarıdaki örüntüler, rutinlerini işaretledikçe verinden çıkan bağları gösterir.';
+      'AI kullanılamıyor. Kayıtlarınız ve yerel örüntüleriniz kullanılabilir.';
 
   @override
   String get brainAnswerRoleTag => 'BEYİN';
@@ -367,7 +797,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsSubtitle =>
-      'Cihaz-içi beyninin durumu, gizliliği ve yönetimi — hepsi senin kontrolünde.';
+      'Beynin kullanılabilirliğini, yerel depolamayı ve gizlilik seçimlerini yönet.';
 
   @override
   String get brainSettingsPrivacySection => '🔒 GİZLİLİK';
@@ -414,6 +844,38 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsStatsSection => '📊 BEYİN İSTATİSTİĞİ';
 
   @override
+  String get brainSettingsReportDesc =>
+      'Cihaz-içi AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
+
+  @override
+  String get aiReportTitle => 'AI yanıtını bildir';
+
+  @override
+  String get aiReportSubtitle =>
+      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.';
+
+  @override
+  String get aiReportReasonInaccurate => 'Yanlış';
+
+  @override
+  String get aiReportReasonInappropriate => 'Uygunsuz';
+
+  @override
+  String get aiReportReasonUnhelpful => 'Yararsız';
+
+  @override
+  String get aiReportReasonOther => 'Diğer';
+
+  @override
+  String get aiReportNoteHint => 'Detay ekle (isteğe bağlı)';
+
+  @override
+  String get aiReportSubmit => 'Raporu gönder';
+
+  @override
+  String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
+
+  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'Hücre sayısı okunamadı: $error';
   }
@@ -432,12 +894,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsResetButton => 'Beyni sıfırla';
 
   @override
+  String get brainSettingsDisclaimerPlain =>
+      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+
+  @override
   String get brainSettingsDisclaimer =>
-      'Beynin cihazında, şifreli kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+      'Beyin önerileri uygulamadaki mevcut bilgileri kullanır. Bilgilendirme amaçlıdır; teşhis veya yatırım tavsiyesi değildir.';
 
   @override
   String get brainSettingsPrivacyCard =>
-      'Beynin %100 cihazında, şifreli (sqlite3mc). Hiçbir kişisel veri dışarı çıkmaz. Yalnız fiyat/haber/hava için anonim sorgu gider.';
+      'Beyin kayıtları bu cihazda tutulur. Kayıtlar geçiciyse gösterilen uyarı dahil depolama durumu burada yer alır. İsteğe bağlı online AI yalnız her istekte onayladığın metni gönderir; bulut senkronu ve dış veri kaynakları ayrı seçimlerdir.';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      'Şifreli beyin veritabanı bu cihazda açılamadı; beyin geçici bellekte çalışıyor: bu oturumda yazılanlar KAYDEDİLMİYOR ve uygulamayı kapatınca kaybolacak. Uygulamayı yeniden başlatmak genellikle sorunu çözer.';
 
   @override
   String get brainSettingsModelNotDownloaded =>
@@ -510,7 +980,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsDownloadFailed =>
-      'Model yüklenemedi. Gereken: ağ + yeterli cihaz belleği (embedder/1B için HuggingFace token). Tekrar deneyebilirsin.';
+      'Model yüklenemedi. Kullanılabilir cihaz belleğini kontrol et. Yeni indirmeler ağ bağlantısı, indirme onayı ve doğrulanmış Hugging Face kimlik bilgisi gerektirir. Tekrar deneyebilirsin.';
 
   @override
   String get brainSettingsResetDone => 'Beynin sıfırlandı.';
@@ -533,7 +1003,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSetupSubtitle =>
-      'Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Hiçbiri buluta gönderilmez — istediğin kadarını paylaş, hepsi opsiyonel.';
+      'Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Online AI isteklerine otomatik olarak eklenmez — isteğe bağlı AI yalnız her seferinde onayladığın metni gönderir. İstediğin kadarını paylaş, hepsi opsiyonel.';
+
+  @override
+  String get privacyHook3 =>
+      'İsteğe bağlı online AI için bağlantı ve her istekte tam metin onayın gerekir. Onayda sağlayıcı ve model belirtilir. Manuel kayıtlar AI olmadan çalışır.';
 
   @override
   String get brainSetupHealthSection => '🩺 SAĞLIK PROFİLİ';
@@ -628,6 +1102,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSetupAddButton => 'Ekle';
 
   @override
+  String get brainZReportMicFailed =>
+      'Mikrofon başlatılamadı — kayıt başlamadı, hiçbir şey kaydedilmedi. Mikrofon iznini kontrol et ya da gününü aşağıya yazabilirsin.';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      'Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
+
+  @override
   String get brainZReportTopBar => 'Z-Rapor';
 
   @override
@@ -635,7 +1125,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportSubtitle =>
-      'Akşam birkaç cümleyle gününü anlat — beyin, yalnızca SENİN verinden, cihazında gizli kalarak öğrenir.';
+      'Akşam birkaç cümleyle gününü anlat — beyin yalnızca SENİN verinden öğrenir ve veri cihazında kalır. İşlemek için çevrimiçi AI\'ı kullanırsan yalnız onayladığın metin gönderilir.';
 
   @override
   String get brainZReportVoiceSection => '🎙 SESLİ RAPOR';
@@ -706,87 +1196,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportDisclaimer =>
-      'Yakalanan veriler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
-
-  @override
-  String get brainPaywallTopBar => 'Planlar';
-
-  @override
-  String get brainPaywallSubtitle =>
-      'Beynini ne kadar açacağını sen seç. Her zaman tek dokunuşla yükseltebilir ya da düşürebilirsin.';
-
-  @override
-  String get brainPaywallFootnote =>
-      'Abonelikler App Store / Google Play üzerinden yönetilir; dilediğin an iptal edebilirsin. Beynin her planda %100 cihazında ve şifreli kalır.';
-
-  @override
-  String get brainPaywallPlanFreeName => 'Free';
-
-  @override
-  String get brainPaywallPlanFreeTagline =>
-      'Tek alanda temel takip — ücretsiz başla.';
-
-  @override
-  String get brainPaywallPlanFreeCta => 'Ücretsiz devam et';
-
-  @override
-  String get brainPaywallPlanMidName => 'Orta';
-
-  @override
-  String get brainPaywallPlanMidTagline =>
-      'AI beyni + tüm alanlar + alanlar-arası içgörü.';
-
-  @override
-  String get brainPaywallPlanMidCta => 'Orta\'ya geç';
-
-  @override
-  String get brainPaywallPlanFullName => 'Tam';
-
-  @override
-  String get brainPaywallPlanFullTagline =>
-      'Her şey açık — canlı veri ve sınırsız geçmiş dahil.';
-
-  @override
-  String get brainPaywallPlanFullCta => 'Tam\'a yükselt';
-
-  @override
-  String get brainPaywallCapMultiDomain => 'Tüm yaşam alanları';
-
-  @override
-  String get brainPaywallCapAiBrain => 'AI beyni (cihaz-içi Gemma)';
-
-  @override
-  String get brainPaywallCapCrossDomain => 'Alanlar-arası içgörü';
-
-  @override
-  String get brainPaywallCapVoiceZReport => 'Sesli Z-rapor';
-
-  @override
-  String get brainPaywallCapPhotoAnalysis => 'Yemek fotoğrafı analizi';
-
-  @override
-  String get brainPaywallCapExternalData => 'Canlı fiyat/haber/hava';
-
-  @override
-  String get brainPaywallCapUnlimitedHistory => 'Sınırsız geçmiş';
-
-  @override
-  String get brainPaywallTrialBannerBold => '1 ay ücretsiz deneme';
-
-  @override
-  String get brainPaywallTrialBannerRest => ' — tüm alanlar açık.';
-
-  @override
-  String brainPaywallFreeLimitNote(Object days) {
-    return 'Tek alan · Son $days gün';
-  }
-
-  @override
-  String get brainPaywallRecommendedBadge => 'Önerilen';
-
-  @override
-  String get brainPaywallPurchaseSoon =>
-      'Abonelik satın alma yakında — store kurulumu tamamlandığında aktif olur.';
+      'Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
 
   @override
   String get brainCycleOptInQuestion => 'Regl / döngü takip etmek ister misin?';
@@ -852,6 +1262,52 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainCycleStatusRow => 'Durum';
+
+  @override
+  String get brainCycleRegularityRegular => 'Düzenli';
+
+  @override
+  String get brainCycleRegularityIrregular => 'Düzensiz';
+
+  @override
+  String get brainCycleStatusPregnancy => 'Gebelik';
+
+  @override
+  String get brainCycleStatusBreastfeeding => 'Emzirme';
+
+  @override
+  String get brainCycleStatusBirthControl => 'Doğum kontrolü';
+
+  @override
+  String get brainCycleStatusPerimenopause => 'Perimenopoz';
+
+  @override
+  String get brainCycleSyncAction => 'Sağlık verisinden güncelle';
+
+  @override
+  String get brainCycleSyncDialogTitle => 'Döngü çapası güncellensin mi?';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return 'Sağlık verinde son adet başlangıcı: $date. Döngü çapası bu tarihe güncellensin mi?';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => 'Güncelle';
+
+  @override
+  String get brainCycleSyncDialogCancel => 'Vazgeç';
+
+  @override
+  String get brainCycleSyncNoData => 'Sağlık verinde adet kaydı bulunamadı.';
+
+  @override
+  String get brainCycleSyncDenied =>
+      'İzin verilmedi. Senkron için Sağlık ayarlarından erişime izin ver.';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'Bu veri doğrudan Apple Health / Health Connect\'ten okunur. Cihazından çıkmaz.';
 
   @override
   String get brainMoodErrorRead =>
@@ -954,9 +1410,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainStreakBadgeDay => 'gün';
 
   @override
-  String get brainDomainDefaultEmpty => 'Henüz veri yok. İlk girişini yap.';
-
-  @override
   String get brainDomainAddAction => '+ Ekle';
 
   @override
@@ -979,6 +1432,60 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationPillBooks => 'Kitaplar';
 
   @override
+  String get educationCoursesEmpty => 'Henüz kurs eklemedin.';
+
+  @override
+  String get educationBooksEmpty => 'Henüz kitap eklemedin.';
+
+  @override
+  String get lifeDailySummaryTitle => 'Günlük Özet';
+
+  @override
+  String get domainContentEmptyDefault => 'Henüz veri yok. İlk girişini yap.';
+
+  @override
+  String get healthRoleCoach => 'KOÇ';
+
+  @override
+  String get brainMetricWater => 'Su';
+
+  @override
+  String get brainMetricSleep => 'Uyku';
+
+  @override
+  String get brainMetricSteps => 'Adım';
+
+  @override
+  String get brainMetricMood => 'Ruh hali';
+
+  @override
+  String get brainMetricWorkout => 'Antrenman';
+
+  @override
+  String get brainMetricWeight => 'Kilo';
+
+  @override
+  String get brainMetricCaffeine => 'Kafein';
+
+  @override
+  String get brainMetricScreenTime => 'Ekran süresi';
+
+  @override
+  String get brainMetricMeditation => 'Meditasyon';
+
+  @override
+  String get brainMetricReading => 'Okuma';
+
+  @override
+  String get brainMetricGratitude => 'Şükran';
+
+  @override
+  String get brainMetricEnergy => 'Enerji';
+
+  @override
+  String get brainMetricCyclePhase => 'Döngü fazı';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -988,7 +1495,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationPillReview => 'Değerlendirme';
 
   @override
-  String get educationAddTaskTemplateChip => '+ Görev / Şablon ekle';
+  String get educationAddTaskTemplateChip => 'Görev / Şablon ekle';
 
   @override
   String get educationHubSheetTitle => 'Eğitim · Görev / Şablon ekle';
@@ -1036,13 +1543,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationHubWeeklyPlanningTitle => 'Haftalık planlama';
 
   @override
-  String get educationHubWeeklyPlanningSub => '12 saat dağılımı';
+  String get educationHubWeeklyPlanningSub =>
+      'Derslere göre haftalık çalışma hedefleri';
 
   @override
   String get educationHubWeeklyReviewTitle => 'Haftalık değerlendirme';
 
   @override
-  String get educationHubWeeklyReviewSub => 'Saat, oturum, ROI özetleri';
+  String get educationHubWeeklyReviewSub =>
+      'Kaydedilen çalışma süresini haftalık planınla karşılaştır';
 
   @override
   String get educationHubRoutineTemplatesTitle => 'Rutin şablonları';
@@ -1054,7 +1563,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationHubHistoryTitle => 'Geçmiş';
 
   @override
-  String get educationHubHistorySub => 'Tüm tamamlanmış görevler';
+  String get educationHubHistorySub => 'Kaydedilen çalışma geçmişi';
 
   @override
   String get educationHeroThisWeek => 'BU HAFTA';
@@ -1092,10 +1601,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationPomodoroReset => 'Sıfırla';
 
   @override
-  String get educationPomodoroTodaySessions => 'BUGÜNKÜ OTURUMLAR';
+  String get educationPomodoroTodaySessions => 'Bugünkü çalışma kayıtları';
 
   @override
-  String get educationPomodoroTodayTotalFocus => 'Bugünkü toplam odak';
+  String get educationPomodoroTodayTotalFocus => 'Bugünkü çalışma süresi';
 
   @override
   String get educationHistoryAppBar => 'Eğitim · Geçmiş';
@@ -1105,6 +1614,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationHistorySubtitle => 'Tutarlılık ve son haftalar.';
+
+  @override
+  String get educationHistoryEmpty =>
+      'Henüz kayıtlı çalışma süresi yok. Tamamladığın Pomodoro oturumları (ve girdiğin çalışma kayıtları) geçmişini burada oluşturur.';
 
   @override
   String get educationHistoryRecentWeeks => 'SON HAFTALAR';
@@ -1327,642 +1840,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hedefleri Otomatik Ayarla';
 
   @override
-  String get educationTrackerSheetTitleRequired => 'Başlık gerekli';
-
-  @override
-  String get educationTrackerSheetEditLabel => 'TAKİPÇİ DÜZENLE';
-
-  @override
-  String get educationTrackerSheetAddLabel => 'TAKİPÇİ EKLE';
-
-  @override
-  String get educationTrackerSheetUpdateTitle => 'Takipçiyi Güncelle';
-
-  @override
-  String get educationTrackerSheetNewTitle => 'Yeni Takipçi';
-
-  @override
-  String get educationTrackerSheetType => 'Tür';
-
-  @override
-  String get educationTrackerSheetTitle => 'Başlık';
-
-  @override
-  String get educationTrackerSheetWeeklyHours => 'Haftalık (saat)';
-
-  @override
-  String get educationTrackerSheetMonthlyHours => 'Aylık (saat)';
-
-  @override
-  String get educationTrackerSheetYearlyHours => 'Yıllık (saat)';
-
-  @override
-  String get educationTrackerSheetDeadlineOptional => 'Son tarih (opsiyonel)';
-
-  @override
-  String get educationTrackerSheetNone => 'Yok';
-
-  @override
-  String get educationTrackerSheetClear => 'Temizle';
-
-  @override
-  String get educationTrackerSheetPick => 'Seç';
-
-  @override
-  String get educationTrackerSheetPriority => 'Öncelik';
-
-  @override
-  String get educationTrackerSheetLinkOptional => 'Link (opsiyonel)';
-
-  @override
-  String get educationTrackerSheetNotesOptional => 'Notlar (opsiyonel)';
-
-  @override
-  String get educationTrackerSheetSave => 'Kaydet';
-
-  @override
-  String get educationTrackerSheetAddTracker => 'Takipçi Ekle';
-
-  @override
-  String get educationTrackerTypeUniversityCourse => 'Üniversite dersi';
-
-  @override
-  String get educationTrackerTypeOnlineCourse => 'Online kurs';
-
-  @override
-  String get educationTrackerTypeExamPrep => 'Sınav hazırlığı';
-
-  @override
-  String get educationTrackerTypeReading => 'Okuma';
-
-  @override
-  String get educationTrackerTypeProjectLearning => 'Proje öğrenimi';
-
-  @override
-  String get educationTaskSheetNewTask => 'YENİ GÖREV';
-
-  @override
-  String get educationTaskSheetAddTask => 'Görev Ekle';
-
-  @override
-  String get educationTaskSheetDeadline => 'Son tarih';
-
-  @override
-  String get educationTaskSheetOptional => 'Opsiyonel';
-
-  @override
-  String get educationTaskSheetEstimatedMinutesOptional =>
-      'Tahmini dakika (opsiyonel)';
-
-  @override
-  String get educationTaskSheetTrackerOptional => 'Takipçi (opsiyonel)';
-
-  @override
-  String get educationInsightsLabel => 'İÇGÖRÜLER';
-
-  @override
-  String get educationInsightsTitle => 'Eğitim İçgörüleri';
-
-  @override
-  String get educationInsightsThisPeriod => 'BU PERİYOT';
-
-  @override
-  String educationInsightsStudyVsGoal(Object hours, Object percent) {
-    return '${hours}sa çalışma · hedefin %$percent';
-  }
-
-  @override
-  String educationInsightsTasksCompleted(Object done, Object total) {
-    return '$done/$total görev tamamlandı';
-  }
-
-  @override
-  String get educationInsightsTrackers => 'TAKİPÇİLER';
-
-  @override
-  String educationInsightsTopTracker(Object title) {
-    return 'En çok: $title';
-  }
-
-  @override
-  String educationInsightsBehindTracker(Object title, Object minutes) {
-    return 'Geride: $title (${minutes}dk)';
-  }
-
-  @override
-  String get educationInsightsDeadlineRisk => 'TESLİM RİSKİ';
-
-  @override
-  String educationInsightsRiskCounts(
-    Object overdue,
-    Object dueSoon,
-    Object ok,
-  ) {
-    return '$overdue gecikmiş · $dueSoon yakında · $ok planında';
-  }
-
-  @override
-  String get educationInsightsRecommendations => 'ÖNERİLER';
-
-  @override
-  String educationInsightsRecAddHours(Object hours) {
-    return 'Bu periyotta hedefe ulaşmak için ${hours}sa ekle.';
-  }
-
-  @override
-  String educationInsightsRecFocusBehind(Object title, Object minutes) {
-    return '\"$title\"e odaklan — ${minutes}dk geride.';
-  }
-
-  @override
-  String educationInsightsRecDeadlineSoon(Object title) {
-    return '$title yakında bitiyor — zaman ayır.';
-  }
-
-  @override
-  String educationInsightsRecBuildConsistency(Object percent) {
-    return 'Daha fazla gün çalışarak tutarlılık inşa et (%$percent).';
-  }
-
-  @override
-  String get educationInsightsRecOnTrack => 'Devam et — planındasın.';
-
-  @override
-  String get educationInsightsCloudBackup => 'BULUT YEDEK';
-
-  @override
-  String get educationInsightsSyncData => 'Eğitim verilerini senkronize et';
-
-  @override
-  String educationInsightsLastSync(Object date) {
-    return 'Son sync: $date';
-  }
-
-  @override
-  String educationInsightsTodayAt(Object hour, Object minute) {
-    return 'Bugün $hour:$minute';
-  }
-
-  @override
-  String get educationInsightsWeekly => 'Haftalık';
-
-  @override
-  String get educationInsightsCoach => 'Koç';
-
-  @override
-  String get educationInsightsRangeWeek => 'Bu hafta';
-
-  @override
-  String get educationInsightsRangeMonth => 'Bu ay';
-
-  @override
-  String get educationInsightsRangeYear => 'Bu yıl';
-
-  @override
-  String get educationWeeklyReviewSheetLabel => 'HAFTALIK DEĞERLENDIRME';
-
-  @override
-  String get educationWeeklyReviewSheetSummaryTitle => 'Bu haftanın özeti';
-
-  @override
-  String educationWeeklyReviewSheetHighlights(Object hours, Object topFocus) {
-    return 'Öne çıkanlar: ${hours}sa çalışma. $topFocus';
-  }
-
-  @override
-  String educationWeeklyReviewSheetTopFocus(Object title) {
-    return 'En çok odak: $title.';
-  }
-
-  @override
-  String educationWeeklyReviewSheetConsistency(
-    Object percent,
-    Object streak,
-    Object best,
-  ) {
-    return 'Tutarlılık: %$percent gün (seri $streak, en iyi $best).';
-  }
-
-  @override
-  String educationWeeklyReviewSheetProblem(Object title, Object minutes) {
-    return 'Sorun: $title ${minutes}dk geride.';
-  }
-
-  @override
-  String get educationWeeklyReviewSheetNextWeek =>
-      'Gelecek hafta: İvmeyi koru. Yaklaşan görevlere zaman ayır.';
-
-  @override
-  String get educationStudyCoachLabel => 'ÇALIŞMA KOÇU';
-
-  @override
-  String get educationStudyCoachTitle => 'Koç tavsiyeleri';
-
-  @override
-  String get educationStudyCoachWentWell => 'İYİ GİDEN';
-
-  @override
-  String get educationStudyCoachMeetingGoal =>
-      'Bu periyotta hedefini karşılıyor/aşıyorsun.';
-
-  @override
-  String educationStudyCoachStreak(Object days) {
-    return '$days günlük serin var.';
-  }
-
-  @override
-  String educationStudyCoachTasksDone(Object count) {
-    return '$count görev tamamlandı.';
-  }
-
-  @override
-  String get educationStudyCoachLoggedTime =>
-      'Çalışma süresi kaydettin — her bit önemli.';
-
-  @override
-  String get educationStudyCoachToImprove => 'GELİŞTİRİLMESİ GEREKEN';
-
-  @override
-  String educationStudyCoachAddHoursToGoal(Object hours) {
-    return 'Hedefe ulaşmak için ${hours}sa ekle.';
-  }
-
-  @override
-  String educationStudyCoachCatchUp(Object title) {
-    return '\"$title\" konusunda yetiş.';
-  }
-
-  @override
-  String educationStudyCoachOverdueTasks(Object count) {
-    return '$count gecikmiş görev var.';
-  }
-
-  @override
-  String get educationStudyCoachConsistencyMoreDays =>
-      'Tutarlılık için daha fazla gün çalış.';
-
-  @override
-  String get educationStudyCoachNoBigIssues => 'Büyük sorun yok — devam.';
-
-  @override
-  String get educationStudyCoachNextActions => 'SONRAKİ EYLEMLER';
-
-  @override
-  String educationStudyCoachAddToplan(Object title) {
-    return '\"$title\"i planına ekle.';
-  }
-
-  @override
-  String get educationStudyCoachAllocateTomorrow =>
-      'Yarın için en yüksek öncelikli takipçine zaman ayır.';
-
-  @override
-  String get educationStudyCoachReviewRoutine =>
-      'Haftalık rutinini gözden geçir.';
-
-  @override
-  String get educationGrowthProfileLabel => 'GELİŞİM PROFİLİ';
-
-  @override
-  String get educationGrowthProfileTitle => 'Profili Kişiselleştir';
-
-  @override
-  String get educationGrowthProfileSubtitle =>
-      'Öğrenme motorunu kişiselleştir.';
-
-  @override
-  String get educationGrowthProfileCareerGoal => 'Kariyer Hedefi';
-
-  @override
-  String get educationGrowthProfileCareerGoalHint => 'örn. Senior ML Engineer';
-
-  @override
-  String get educationGrowthProfileInterests => 'İlgi Alanları';
-
-  @override
-  String get educationGrowthProfileInterestsHint =>
-      'Virgülle ayır (örn. Python, Sistem Tasarımı)';
-
-  @override
-  String get educationGrowthProfileLevel => 'Seviye';
-
-  @override
-  String get educationGrowthProfileLearningPreference => 'Öğrenme Tercihi';
-
-  @override
-  String get educationGrowthProfileFocusIntensity => 'Odak Yoğunluğu';
-
-  @override
-  String get educationGrowthProfileSave => 'Profili Kaydet';
-
-  @override
-  String get educationPlanGenLabel => 'PLAN OLUŞTURUCU';
-
-  @override
-  String get educationPlanGenTitle => 'Yarın için plan';
-
-  @override
-  String get educationPlanGenTimeBudget => 'Zaman bütçesi';
-
-  @override
-  String get educationPlanGenFocus => 'Odak';
-
-  @override
-  String get educationPlanGenIncludeRoutineBlocks =>
-      'Rutin bloklarını dahil et';
-
-  @override
-  String get educationPlanGenGenerate => 'Oluştur';
-
-  @override
-  String get educationPlanGenWhyThisPlan => 'Neden bu plan?';
-
-  @override
-  String educationPlanGenTotalMinutes(Object minutes) {
-    return 'Toplam: $minutes dk';
-  }
-
-  @override
-  String get educationPlanGenSaveTomorrowPlan => 'Yarınki planı kaydet';
-
-  @override
-  String get educationPlanFocusBalanced => 'Dengeli';
-
-  @override
-  String get educationPlanFocusDeadlineFirst => 'Teslim önce';
-
-  @override
-  String get educationPlanFocusGoalFirst => 'Hedef önce';
-
-  @override
-  String get educationWeeklyBudgetLabel => 'HAFTALIK BÜTÇE';
-
-  @override
-  String get educationWeeklyBudgetTitle => 'Zaman Dağılımı';
-
-  @override
-  String get educationWeeklyBudgetPrompt => 'Bu hafta … dakikam var';
-
-  @override
-  String get educationWeeklyBudgetAutoAllocate => 'Otomatik dağıt';
-
-  @override
-  String get educationWeeklyBudgetSuggestedAllocation => 'ÖNERİLEN DAĞILIM';
-
-  @override
-  String educationHeatmapLastNDays(Object days) {
-    return 'Son $days gün';
-  }
-
-  @override
-  String get educationDeadlineRadarHeader => 'TESLİM TAKİBİ';
-
-  @override
-  String get educationDeadlineRadarOverdue => 'Gecikmiş';
-
-  @override
-  String educationDeadlineRadarDaysLeft(Object days) {
-    return '${days}g';
-  }
-
-  @override
-  String get educationBadgesTitle => 'BAŞARILAR';
-
-  @override
-  String educationBadgesError(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
-  String get educationSettingsLabel => 'AYARLAR';
-
-  @override
-  String get educationSettingsTitle => 'Eğitim Ayarları';
-
-  @override
-  String get educationSettingsCloudBackupSync => 'Bulut yedek & sync';
-
-  @override
-  String get educationSettingsSyncActive => 'Aktif (son sync: bugün)';
-
-  @override
-  String get educationSettingsDisabled => 'Devre dışı';
-
-  @override
-  String get educationSettingsDailyStudyGoal => 'Günlük çalışma hedefi';
-
-  @override
-  String educationSettingsMinutesForStreak(Object minutes) {
-    return 'Seri için $minutes dakika';
-  }
-
-  @override
-  String get educationSettingsDeveloperDebug => 'GELİŞTİRİCİ / DEBUG';
-
-  @override
-  String get educationSettingsSimulatePremium => 'Premium simüle et (Pro)';
-
-  @override
-  String get educationGrowthFeedTitle => 'GELİŞİM FEED\'İ';
-
-  @override
-  String get educationGrowthFeedArchivePremium =>
-      'Feed arşivi Premium ile kullanılabilir.';
-
-  @override
-  String educationGrowthFeedLoadError(Object error) {
-    return 'Feed yüklenemedi: $error';
-  }
-
-  @override
-  String get educationGrowthFeedEmptyState =>
-      'Kişisel öneriler için Gelişim Profilini tamamla.';
-
-  @override
-  String educationGrowthFeedSource(Object source) {
-    return 'Kaynak: $source';
-  }
-
-  @override
-  String get educationGrowthFeedReadNow => 'Şimdi oku';
-
-  @override
-  String get educationSkillRadarTitle => 'YETKİNLİK RADARI';
-
-  @override
-  String get educationSkillRadarDialogTitle => 'Yetkinlik Radarı';
-
-  @override
-  String get educationSkillRadarDialogBody =>
-      'Puanlar, takip ettiğin tüm konulardaki etkinlik zorluğu, tutarlılık ve odak disiplinine dayanır. Tarihsel trendler gelecek güncellemede gelecek.';
-
-  @override
-  String get educationSkillRadarOk => 'Tamam';
-
-  @override
-  String get educationSkillRadarEmpty => 'Henüz yetkinlik analizi yok.';
-
-  @override
-  String get educationSkillRadarFootnote =>
-      'Etkinlik zorluğu, tutarlılık ve odak temelinde.';
-
-  @override
-  String get educationSrcTapToReveal => 'Görmek için karta dokun';
-
-  @override
-  String educationSrcRepetitionInterval(Object count, Object days) {
-    return 'Tekrar #$count • Aralık: ${days}g';
-  }
-
-  @override
-  String get educationSrcNoDescription => 'Açıklama yok';
-
-  @override
-  String get educationSrcResponseAgain => 'Tekrar';
-
-  @override
-  String get educationSrcResponseHard => 'Zor';
-
-  @override
-  String get educationSrcResponseGood => 'İyi';
-
-  @override
-  String get educationSrcResponseEasy => 'Kolay';
-
-  @override
-  String get educationInsightsModalAcuteNoRisk => 'Acil teslim riski yok.';
-
-  @override
-  String get educationInsightsModalDeadlineRiskWarning =>
-      'Teslim Riski Uyarısı';
-
-  @override
-  String educationInsightsModalDeadlineRiskBody(Object title) {
-    return '\"$title\" yakında bitiyor. Bu konuda şu an gerideyiz.';
-  }
-
-  @override
-  String get educationInsightsModalRiskProbability => 'Risk Olasılığı: %68';
-
-  @override
-  String get educationInsightsModalStudyCoach => 'Çalışma Koçu';
-
-  @override
-  String get educationInsightsModalCoachTip1 =>
-      '• Pazartesileri tutarlılığın harika! Bu ivmeyi koru.';
-
-  @override
-  String get educationInsightsModalCoachTip2 =>
-      '• 2 Finans seansı kaçırdın. Haftasonuna yeniden planlamayı düşün.';
-
-  @override
-  String get educationInsightsModalFullWeeklyReview =>
-      'Tam Haftalık İnceleme (Premium)';
-
-  @override
-  String get educationInsightsModalThisPeriod => 'BU PERİYOT';
-
-  @override
-  String get educationInsightsModalThisWeek => 'BU HAFTA';
-
-  @override
-  String get educationInsightsModalThisMonth => 'BU AY';
-
-  @override
-  String get educationInsightsModalStatTotal => 'Toplam';
-
-  @override
-  String get educationInsightsModalStatTasks => 'Görev';
-
-  @override
-  String get educationInsightsModalStatCompletion => 'Tamamlama';
-
-  @override
-  String get educationSmartPlanLabel => 'AKILLI PLAN';
-
-  @override
-  String get educationSmartPlanTitle => 'Yarın için plan oluştur';
-
-  @override
-  String educationSmartPlanTimeBudget(Object minutes) {
-    return 'Zaman bütçesi: $minutes dk';
-  }
-
-  @override
-  String get educationSmartPlanFocusMode => 'Odak modu';
-
-  @override
-  String get educationSmartPlanIncludeRoutineBlocks =>
-      'Rutin bloklarını dahil et';
-
-  @override
-  String get educationSmartPlanGenerating => 'Oluşturuluyor…';
-
-  @override
-  String get educationSmartPlanGenerate => 'Plan Oluştur';
-
-  @override
-  String get educationSmartPlanCreated => 'Plan oluşturuldu!';
-
-  @override
-  String educationPomodoroMiniActive(Object time) {
-    return 'Aktif — $time';
-  }
-
-  @override
-  String get educationPomodoroMiniLabel => 'Pomodoro';
-
-  @override
-  String educationPomodoroMiniTodaySessions(Object sessions, Object minutes) {
-    return 'Bugün: $sessions oturum ($minutes dk)';
-  }
-
-  @override
-  String get educationRangeLabel => 'ARALIK';
-
-  @override
-  String get educationRangeSelectTitle => 'Aralık Seç';
-
-  @override
-  String get educationRangeWeek => 'Hafta';
-
-  @override
-  String get educationRangeMonth => 'Ay';
-
-  @override
-  String get educationRangeYear => 'Yıl';
-
-  @override
-  String get educationTomorrowPlanCardTitle => 'YARINKİ PLAN';
-
-  @override
-  String educationTomorrowPlanLoadError(Object error) {
-    return 'Plan yüklenemedi: $error';
-  }
-
-  @override
-  String get educationTomorrowPlanEmpty => 'Yarın için plan yok.';
-
-  @override
-  String get educationTomorrowPlanGenerateSmart => 'Akıllı Plan Oluştur';
-
-  @override
-  String get educationTomorrowPlanBudgetHint =>
-      'AI, hedeflere ve teslim tarihlerine göre zamanı bütçeleyecek.';
-
-  @override
-  String educationTomorrowPlanFocus(Object mode) {
-    return 'Odak: $mode';
-  }
-
-  @override
-  String get educationTomorrowPlanWhyDeadlineFirst =>
-      'Neden? Odak modu \"Teslim Önce\" ayarlandığı için sınav önceliklendirildi.';
-
-  @override
-  String get educationHeroPlanButton => 'Plan';
-
-  @override
   String get educationAnalyticsAppBar => 'Eğitim · Analytics';
 
   @override
@@ -1970,6 +1847,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationAnalyticsKpiTotalHours => 'Toplam saat';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'Çalışılan gün';
 
   @override
   String get educationAnalyticsKpiStreak => 'Streak';
@@ -2076,7 +1956,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeRoleTagCommentator => 'YORUMCU';
 
   @override
-  String get financeAddTransactionTemplateChip => '+ İşlem / Şablon ekle';
+  String get financeAddTransactionTemplateChip => 'İşlem / Şablon ekle';
 
   @override
   String get financeHubSheetTitle => 'Finans · İşlem / Şablon ekle';
@@ -2142,7 +2022,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeHubRulesTitle => 'Otomatik kategori kuralları';
 
   @override
-  String get financeHubRulesSub => 'Merchant → kategori';
+  String get financeHubRulesSub => 'İşletme → kategori';
 
   @override
   String get financeHeroNetWorthLabel => 'NET DEĞER';
@@ -2301,7 +2181,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeRulesFooterNote =>
-      'Kurallar sırayla işler. Eşleşme olmazsa AI kategori önerir — onayla ya da düzelt, sonraki sefer öğrenir.';
+      'Kurallar sırayla işler — ilk eşleşen kazanır. Yeni işlemler otomatik kategorilenir; kategoriyi istediğin zaman elle değiştirebilirsin.';
 
   @override
   String get financeRulesDismissDelete => 'Sil';
@@ -2351,7 +2231,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeRulesApplyNote =>
-      '\"Bu kuralı son 30 gün işlemine uygulayacağım — eşleşenler otomatik kategorize olur.\"';
+      '\"Bundan sonra bu kurala uyan işlemler, sen eklerken otomatik kategorilenir. Mevcut işlemler hâlihazırdaki kategorilerinde kalır.\"';
 
   @override
   String get financeRulesCancelButton => 'Vazgeç';
@@ -2367,12 +2247,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeGoalsHeaderLabel => 'TOPLAM HEDEF İLERLEMESİ';
-
-  @override
-  String get financeGoalsNewGoalChip => '+ yeni hedef';
-
-  @override
-  String get financeGoalsArchiveChip => 'arşiv';
 
   @override
   String get financeNewsSectionMarketSummary => 'PİYASA ÖZETİ';
@@ -2456,7 +2330,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthPillBloodwork => 'Kan tahlili';
 
   @override
-  String get healthAddRoutineLog => '+ Rutin / log ekle';
+  String get healthAddRoutineLog => 'Rutin / log ekle';
 
   @override
   String get healthStressNowLevel => 'ŞU AN STRES SEVİYESİ';
@@ -2555,6 +2429,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthNutritionPlansSub => 'Akdeniz, Keto, IF, Cut/Bulk · 9 plan';
 
   @override
+  String get healthHubMedsTitle => 'İlaçlar';
+
+  @override
+  String get healthHubMedsSub => 'Ne aldığını ve ne zaman aldığını takip et';
+
+  @override
+  String get healthHubStretchTitle => 'Esneme programı';
+
+  @override
+  String get healthHubStretchSub => 'Adım adım hareketlilik rutini';
+
+  @override
   String get healthSupplementStacks => 'Supplement stack\'leri';
 
   @override
@@ -2606,19 +2492,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, frekans';
 
   @override
-  String get healthPss10Menu => 'PSS-10 ölçeği';
-
-  @override
-  String get healthPss10MenuSub => '10 soru · algılanan stres';
-
-  @override
   String get healthIntegrationsMenu => 'Sağlık entegrasyonları';
 
   @override
   String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
 
   @override
-  String get healthReadinessLabel => 'READINESS';
+  String get healthAnalyticsMenuSub =>
+      'Korelasyon, performans ve eksiklik içgörüleri';
+
+  @override
+  String get healthBiologyMenu => 'Biyoloji & vitaller';
+
+  @override
+  String get healthBiologyMenuSub => 'Vital trendler, kan & besin panelleri';
+
+  @override
+  String get healthBodyMenu => 'Vücut ölçümleri';
+
+  @override
+  String get healthBodyMenuSub => 'Bel, kalça, göğüs & kol';
+
+  @override
+  String get healthBloodworkMenu => 'Kan tahlili';
+
+  @override
+  String get healthBloodworkMenuSub =>
+      'Marker\'lar, referans aralıkları & trendler';
+
+  @override
+  String get healthWellnessScoreMenu => 'Wellness skoru';
+
+  @override
+  String get healthWellnessScoreMenuSub => 'Günlük hazır olma & alan dağılımı';
+
+  @override
+  String get healthReadinessLabel => 'HAZIRLIK';
 
   @override
   String get healthMetricMovement => 'Hareket';
@@ -2680,18 +2589,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthBodyTrackingTitle => 'Vücut takibi.';
 
   @override
-  String get healthKpiWeight => 'Kilo';
-
-  @override
-  String get healthKpiWaist => 'Bel';
-
-  @override
-  String get healthKpiBodyFat => 'Yağ %';
-
-  @override
-  String get healthKpiMuscle => 'Kas %';
-
-  @override
   String get healthWeightTrend90d => 'KİLO TRENDİ · 90 GÜN';
 
   @override
@@ -2713,7 +2610,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthTodaysBalanceTitle => 'Bugünün dengesi.';
 
   @override
-  String get healthMealTimelineHeader => 'ÖĞÜN TİMELINE';
+  String get healthMealTimelineHeader => 'ÖĞÜN ZAMAN ÇİZELGESİ';
 
   @override
   String get healthLowProteinWarning =>
@@ -2793,6 +2690,69 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthDomainDistribution => 'ALAN DAĞILIMI';
 
   @override
+  String healthScoreWindow(Object start, Object end) {
+    return 'Son 7 gün · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return 'GÜVEN %$percent';
+  }
+
+  @override
+  String get healthScoreLoadError => 'Skor şu anda hesaplanamıyor.';
+
+  @override
+  String get healthDimFitness => 'Kondisyon';
+
+  @override
+  String get healthDimStrength => 'Kuvvet';
+
+  @override
+  String get healthDimSleep => 'Uyku';
+
+  @override
+  String get healthDimNutrition => 'Beslenme';
+
+  @override
+  String get healthDimStress => 'Stres';
+
+  @override
+  String get healthDimCardio => 'Kardiyometabolik';
+
+  @override
+  String get healthHowTitle => 'BU SKOR NASIL HESAPLANIYOR';
+
+  @override
+  String get healthHowShrinkage =>
+      'Her alan, logladığın veri miktarına göre bir güven seviyesi alır. Düşük güvenli alanlar nötr 70\'e çekilir ve daha az ağırlık taşır — az veri güçlü bir skor uyduramaz.';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return 'Ağırlık %$weight · güven %$confidence';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: dahil edilmedi — henüz yeterli veri yok';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return 'Sistem yükü düzeltmesi: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return 'Toparlanma dengesi düzeltmesi: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$total alandan $active tanesinde yeterli veri var · ortalama güven %$percent';
+  }
+
+  @override
   String get healthFactors => 'Faktörler';
 
   @override
@@ -2840,9 +2800,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthBloodworkTopBarLabel => 'Sağlık · Biyoloji · Kan tahlili';
-
-  @override
-  String get healthLastBloodworkMeta => 'SON TAHLİL · 14 ŞUBAT · PANEL 3';
 
   @override
   String get healthAllMarkersTitle => 'Tüm marker\'lar.';
@@ -2910,40 +2867,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthWhenHigh => 'Yüksek olduğunda';
 
   @override
-  String get healthCategoryHematology => 'Hematoloji';
+  String get healthImpactDisclaimer =>
+      'Olası ilişkiler; tanı değildir — sonuçları bir hekimle değerlendir.';
 
   @override
-  String get healthCategoryMetabolic => 'Metabolik';
+  String get bloodTrendTitle => 'Trend';
 
   @override
-  String get healthCategoryLipid => 'Lipid';
+  String get bloodTrendSingle =>
+      'Trend için en az iki test gerekli — sonraki tahlilinde burada eğrini göreceksin';
 
   @override
-  String get healthCategoryLiver => 'Karaciğer';
+  String get bloodTrendLatest => 'Son';
 
   @override
-  String get healthCategoryKidney => 'Böbrek';
+  String get bloodTrendPrevious => 'Önceki';
 
   @override
-  String get healthCategoryThyroid => 'Tiroid';
+  String get bloodTrendRising => 'Yükseliyor';
 
   @override
-  String get healthCategoryHormone => 'Hormon';
+  String get bloodTrendFalling => 'Düşüyor';
 
   @override
-  String get healthCategoryVitamin => 'Vitamin';
+  String get bloodTrendStable => 'Sabit';
 
   @override
-  String get healthCategoryMineral => 'Mineral';
+  String get bloodConsultPersistent =>
+      'Bu değer üst üste iki testte referans aralığının dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.';
 
   @override
-  String get healthCategoryInflammation => 'İltihap';
+  String get bloodConsultSevere =>
+      'Bu değer referans aralığının oldukça dışında görünüyor. Bir sağlık profesyoneline danışmayı düşünebilirsin.';
 
   @override
-  String get healthCategoryCardiac => 'Kardiyak';
-
-  @override
-  String get healthStatusBorderlineShort => 'Sınır';
+  String get bloodConsultDisclaimer =>
+      'LifeOS tanı koymaz; bu yalnız senin verinin özetidir. Kararlar için doktoruna danış.';
 
   @override
   String get healthTrainingManagementTitle => 'Antrenman Yönetimi';
@@ -2961,7 +2920,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthRoutinesManagementTitle => 'Günlük & Haftalık Rutinler';
 
   @override
-  String get healthPss10ScreenTitle => 'PSS-10 Değerlendirmesi';
+  String get healthPss10ScreenTitle => 'PSS-10 anketi';
 
   @override
   String get healthTimelineScreenTitle => 'Sağlık Zaman Çizelgesi';
@@ -3031,113 +2990,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String homeMetricHabits(Object count) {
+  String homeMetricHabits(num count) {
     return '$count alışkanlık';
   }
-
-  @override
-  String get homeFocusAllGood => 'Her sey yolunda — bugunu keyfine bak!';
-
-  @override
-  String get homeFocusActionDashboard => 'Panoya Git';
-
-  @override
-  String get homeFocusHealthDeclining =>
-      'Saglik metriklerin dususte — bugunu toparlanma gunu yap.';
-
-  @override
-  String get homeFocusActionHealthPanel => 'Saglik Paneli';
-
-  @override
-  String get homeFocusSleepDebt => 'Uyku borcun birikiyor — bu gece erken yat.';
-
-  @override
-  String get homeFocusActionSleepTracking => 'Uyku Takibi';
-
-  @override
-  String get homeFocusFitnessStreakBroken =>
-      'Antrenman serin kirildi — bugün yeniden basla.';
-
-  @override
-  String get homeFocusActionWorkout => 'Antrenman';
-
-  @override
-  String homeFocusFitnessIdleDays(Object days) {
-    return '$days gundur antrenman yapmadin.';
-  }
-
-  @override
-  String get homeFocusLowAdherence =>
-      'Haftalik saglik uyumun dusuk — kucuk adimlarla basla.';
-
-  @override
-  String get homeFocusEducationDeclining =>
-      'Ogrenme momentumun dusuyor — bugün 30 dk calis.';
-
-  @override
-  String get homeFocusActionLessonPlan => 'Ders Plani';
-
-  @override
-  String get homeFocusEducationStreakBroken =>
-      'Calisma serin kirildi — bugün yeniden basla.';
-
-  @override
-  String homeFocusLowWeeklyHours(Object hours) {
-    return 'Bu hafta sadece $hours saat calistin.';
-  }
-
-  @override
-  String get homeFocusActionStartStudying => 'Calismaya Basla';
-
-  @override
-  String get homeFocusLowCompletion =>
-      'Tamamlama oranin %50\\\'nin altinda — bir gorevi bitir.';
-
-  @override
-  String get homeFocusActionTasks => 'Gorevler';
-
-  @override
-  String get homeFocusFinanceDeclining =>
-      'Finansal sagligin dususte — harcamalarini gozden gecir.';
-
-  @override
-  String get homeFocusActionFinancePanel => 'Finans Paneli';
-
-  @override
-  String get homeFocusLowSavings =>
-      'Tasarruf oranin %10\\\'un altinda — butceni kontrol et.';
-
-  @override
-  String get homeFocusActionBudget => 'Butce';
-
-  @override
-  String homeFocusPortfolioLoss(Object percent) {
-    return 'Bu ay portfoyun %$percent deger kaybetti.';
-  }
-
-  @override
-  String get homeFocusActionPortfolio => 'Portfoy';
-
-  @override
-  String get homeFocusLifeDeclining =>
-      'Yasam dengen bozuluyor — oncelikleri gozden gecir.';
-
-  @override
-  String get homeFocusActionLifePanel => 'Yasam Paneli';
-
-  @override
-  String get homeFocusStrategicDrift =>
-      'Stratejik sapma uyarisi — hedeflerinle hizalan.';
-
-  @override
-  String get homeFocusActionGoals => 'Hedefler';
-
-  @override
-  String get homeFocusLowAlignment =>
-      'Hizalama skorun dusuk — vizyonunu guncelle.';
-
-  @override
-  String get homeFocusActionVision => 'Vizyon';
 
   @override
   String get lifeTopBarHome => 'Alanlar · Yaşam';
@@ -3194,7 +3049,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeRoleTagPsychologist => 'PSİKOLOG';
 
   @override
-  String get lifeAddLife => '+ Yaşam ekle';
+  String get lifeAddLife => 'Yaşam ekle';
 
   @override
   String get lifeHeroAlignmentThisMonth => 'BU AY HİZALAMA';
@@ -3231,6 +3086,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeGoalTotal => 'TOPLAM';
 
   @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '$goalCount hedef · ortalama $average · hafta $week/12',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lifeThisQuarter => 'Bu çeyrek';
 
   @override
@@ -3265,14 +3130,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lifeCharacterEmptyMessage =>
-      'Karakter özelliklerini dedike çiftlik ekranında yönet.';
+      'Karakter özellikleri, günlük ve alışkanlık verilerin yeterli hâle geldiğinde burada görünür.';
 
   @override
   String get lifeOpenCharacterFarm => 'Karakter çiftliğini aç';
 
   @override
   String get lifeVisionEmptyMessage =>
-      '1/3/5/10 yıl vizyonlarını dedike defterde yaz.';
+      'Henüz 10 yıllık vizyonunu yazmadın. Hayatının her alanı için nasıl bir gelecek istediğini buraya yaz.';
 
   @override
   String get lifeOpenVisionNotebook => 'Vizyon defterini aç';
@@ -3315,6 +3180,29 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lifeHubHabitsSub => 'Takip + ilerleme';
+
+  @override
+  String get lifeHubLifeCenter => 'Yaşam merkezi';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'Bugün önemli olanı yaz — hizalama skorunu besler';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ yaşam merkezi';
+
+  @override
+  String get lifeHubLifestyle => 'Yaşam Tarzı';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'Günlüğünden yakalanan film, dizi, kitap ve oyunlar';
+
+  @override
+  String get lifeHubTemplates => 'Şablon tarayıcı';
+
+  @override
+  String get lifeHubTemplatesSub => 'Her alan için hazır programlar';
 
   @override
   String get lifeHubSectionTemplates => 'YAŞAM ŞABLONLARI';
@@ -3421,6 +3309,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lifeFreqCustom => 'Özel';
+
+  @override
+  String get lifeFreqFlexible => 'Esnek';
+
+  @override
+  String get lifeWeeklyTargetLabel => 'Haftada kaç gün';
+
+  @override
+  String get lifeWeeklyTargetHint =>
+      'Bir gün kaçırmak hiçbir şeyi bozmaz — sadece hafta sayılır.';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return 'bu hafta $done/$target';
+  }
 
   @override
   String get lifeAddHabitButton => 'Alışkanlık Ekle';
@@ -3725,7 +3628,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeMeditationStart => 'PROGRAMI BAŞLAT';
 
   @override
-  String get lifeBreathingTitle => '4 dakika nefes.';
+  String get lifeBreathingTitle => 'Nefes zamanlayıcısı.';
 
   @override
   String get lifeBreathingPhaseInhale => 'nefes al';
@@ -3881,9 +3784,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lifeProjectRequiredResources => 'GEREKEN KAYNAKLAR';
 
   @override
-  String get lifeQpCardNoGoals => 'Henuz hedef eklenmedi';
-
-  @override
   String get miscVehicleTopBarLabel => 'Alanlar · Araç';
 
   @override
@@ -3970,74 +3870,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get miscVehicleKpiMonthlySub => 'yakıt + servis';
-
-  @override
-  String get miscExpenseDialogTitle => 'Harcama Ekle';
-
-  @override
-  String get miscExpenseTypeLabel => 'Harcama Tipi';
-
-  @override
-  String get miscExpenseTypeFuel => 'Yakit';
-
-  @override
-  String get miscExpenseTypeService => 'Bakim';
-
-  @override
-  String get miscExpenseTypeInsurance => 'Sigorta';
-
-  @override
-  String get miscExpenseTypeTax => 'Vergi';
-
-  @override
-  String get miscExpenseTypeOther => 'Diger';
-
-  @override
-  String get miscExpenseAmountLabel => 'Tutar (TL)';
-
-  @override
-  String get miscDateLabel => 'Tarih';
-
-  @override
-  String get miscNoteLabel => 'Not';
-
-  @override
-  String get miscNoteOptionalHint => 'Isteğe bağlı not...';
-
-  @override
-  String get miscExpenseAmountRequired => 'Lutfen tutari girin';
-
-  @override
-  String miscErrorWithDetail(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
-  String get miscAddVehicleTitle => 'Yeni Arac Ekle';
-
-  @override
-  String get miscVehicleNameLabel => 'Arac Adi';
-
-  @override
-  String get miscVehicleMakeLabel => 'Marka';
-
-  @override
-  String get miscVehicleModelLabel => 'Model';
-
-  @override
-  String get miscVehicleYearLabel => 'Yil';
-
-  @override
-  String get miscVehicleMileageLabel => 'Kilometre';
-
-  @override
-  String get miscVehicleFuelTypeLabel => 'Yakit Tipi';
-
-  @override
-  String get miscAddVehicleButton => 'Arac Ekle';
-
-  @override
-  String get miscVehicleAllFieldsRequired => 'Lutfen tum alanlari doldurun';
 
   @override
   String get miscProgramsTopBarLabel => 'Programlar';
@@ -4268,26 +4100,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscZRaporuProcessing => 'Rapor işleniyor...';
 
   @override
-  String get miscZRaporuSpeechUnavailable => 'Ses tanima ozelligi yuklenemiyor';
-
-  @override
-  String miscZRaporuProcessingError(Object error) {
-    return 'Rapor isleniyor: $error';
-  }
-
-  @override
-  String get miscPaywallHero => 'Premium ile\nderinleş.';
-
-  @override
-  String get miscPaywallTagline =>
-      '\"Cihaz-içi AI içgörüleri · alanlar-arası korelasyon · sınırsız takip.\"';
-
-  @override
-  String miscPaywallProductsLoadError(Object error) {
-    return '$error';
-  }
-
-  @override
   String get miscPaywallDisclaimerHeader => 'BİLGİLENDİRME';
 
   @override
@@ -4304,76 +4116,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscPaywallPrivacyNotice => 'KVKK aydınlatma';
 
   @override
-  String get miscPaywallTierFreeTagline => '\"Defteri tanı.\"';
-
-  @override
-  String get miscPaywallFreeFeature1 => '5 yaşam alanı — temel takip';
-
-  @override
-  String get miscPaywallFreeFeature2 => 'Hızlı ekleme + manuel kayıt';
-
-  @override
-  String get miscPaywallFreeFeature3 => 'Haftalık özet';
-
-  @override
-  String get miscPaywallFreeFeature4 => 'En fazla 5 aktif rutin';
-
-  @override
-  String get miscPaywallFreeCta => 'Mevcut planın';
-
-  @override
-  String get miscPaywallTierPlusTagline => '\"Defteri besle.\"';
-
-  @override
-  String get miscPaywallPlusFeature1 => 'Sınırsız tracker ve rutin';
-
-  @override
-  String get miscPaywallPlusFeature2 => 'Cihaz-içi AI günlük analizi';
-
-  @override
-  String get miscPaywallPlusFeature3 => 'Alanlar-arası korelasyon içgörüleri';
-
-  @override
-  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect senkronu';
-
-  @override
-  String get miscPaywallPlusFeature5 => 'Aylık özet';
-
-  @override
-  String get miscPaywallPlusCta => 'Plus\'a geç';
-
-  @override
-  String get miscPaywallTierProTagline => '\"Defter konuşsun.\"';
-
-  @override
-  String get miscPaywallProFeature1 => 'Plus\'taki her şey';
-
-  @override
-  String get miscPaywallProFeature2 =>
-      'Sesli Z-Raporu — AI akşam değerlendirmesi';
-
-  @override
-  String get miscPaywallProFeature3 => 'Gelişmiş analitik ve trendler';
-
-  @override
-  String get miscPaywallProFeature4 => 'Şifreli bulut senkron + yedekleme';
-
-  @override
-  String get miscPaywallProFeature5 => 'Veri dışa aktarımı (CSV/JSON)';
-
-  @override
-  String miscPaywallProCta(Object price) {
-    return 'Pro\'ya geç · $price';
-  }
-
-  @override
-  String get miscPaywallPeriodMonthly => '/ay';
-
-  @override
   String get miscPaywallFree => 'Ücretsiz';
-
-  @override
-  String get miscPaywallRecommended => 'ÖNERİLEN';
 
   @override
   String get miscPaywallProductUnavailable =>
@@ -4415,324 +4158,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get miscWeeklySectionEssence => 'BU HAFTANIN ÖZÜ';
 
   @override
-  String get miscWeeklyCardMood => 'Mood ortalama';
-
-  @override
-  String get miscWeeklyCardFocus => 'Odak saati';
-
-  @override
-  String get miscWeeklyCardHabit => 'Alışkanlık';
-
-  @override
-  String get miscWeeklyCardAlignment => 'Hizalama';
-
-  @override
   String get miscWeeklyAiRoleTag => 'REFLEKSİYON · YAPAY ZEKA';
 
   @override
-  String get miscWeeklySectionRetreat => '3 SORULUK İNZİVA';
-
-  @override
-  String get miscWeeklyQuestion1Label => 'soru 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => 'soru 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => 'soru 3';
-
-  @override
-  String get miscWeeklySectionThemes => 'TEMA BULUTLARI (SON 30G)';
-
-  @override
-  String get miscWeeklySaveReport => 'Haftalık raporu kaydet';
-
-  @override
-  String get miscWeeklyPastReports => 'Geçmiş raporlar (28)';
-
-  @override
-  String miscPlaceholderModuleDisabledTitle(Object module) {
-    return '$module devre dışı';
-  }
-
-  @override
-  String get miscPlaceholderModuleDisabledSubtitle =>
-      'Takip için Ayarlar > Profil\'den modülü aktifleştir.';
-
-  @override
-  String get miscPlaceholderGoToSettings => 'Ayarlara git';
-
-  @override
-  String miscPlaceholderNoLogsTitle(Object module) {
-    return 'Henüz $module verisi yok';
-  }
-
-  @override
-  String get miscPlaceholderNoLogsSubtitle =>
-      'Bugün ekranında log atınca analitik burada görünür.';
-
-  @override
-  String get miscPlaceholderGoToToday => 'Bugün\'e git';
-
-  @override
-  String get miscPlaceholderInsightsPreparingTitle => 'İçgörüler hazırlanıyor';
-
-  @override
-  String get miscPlaceholderInsightsPreparingSubtitle =>
-      'Birkaç günlük takipten sonra özetler burada belirir. Loglamaya devam!';
-
-  @override
-  String get miscPlaceholderDataCorruptedTitle => 'Bir şeyler ters gitti';
-
-  @override
-  String miscPlaceholderDataCorruptedSubtitle(Object module) {
-    return '$module verisi yüklenemedi. Lütfen sonra tekrar dene.';
-  }
+  String get miscWeeklySectionRetreat => 'HAFTALIK REFLEKSİYON';
 
   @override
   String get miscErrorStateTitle => 'Bir şeyler ters gitti';
-
-  @override
-  String get miscRetry => 'Tekrar dene';
-
-  @override
-  String get miscQuickAddTitle => 'Hizli Ekle';
-
-  @override
-  String get miscQuickAddBack => 'Geri';
-
-  @override
-  String get miscQuickAddWater => 'Su';
-
-  @override
-  String get miscQuickAddMeal => 'Yemek';
-
-  @override
-  String get miscQuickAddMedication => 'Ilac';
-
-  @override
-  String get miscQuickAddWeight => 'Kilo';
-
-  @override
-  String get miscQuickAddMood => 'Ruh Hali';
-
-  @override
-  String get miscQuickAddSleep => 'Uyku';
-
-  @override
-  String get miscQuickAddExpense => 'Harcama';
-
-  @override
-  String get miscQuickAddIncome => 'Gelir';
-
-  @override
-  String get miscQuickAddNote => 'Not';
-
-  @override
-  String get miscQuickAddExercise => 'Egzersiz';
-
-  @override
-  String get miscQuickAddSteps => 'Adim';
-
-  @override
-  String get miscQuickAddRoutine => 'Rutin';
-
-  @override
-  String get miscQuickAddSave => 'Kaydet';
-
-  @override
-  String get miscWaterFormTitle => 'Su Ekle';
-
-  @override
-  String get miscWaterFormSelectAmount => 'Miktar sec:';
-
-  @override
-  String get miscWeightFormTitle => 'Kilo Kaydet';
-
-  @override
-  String get miscWeightFormHint => 'Kilonuz (kg)';
-
-  @override
-  String get miscMoodFormTitle => 'Ruh Halin Nasil?';
-
-  @override
-  String get miscMoodVeryBad => 'Cok Kotu';
-
-  @override
-  String get miscMoodBad => 'Kotu';
-
-  @override
-  String get miscMoodNormal => 'Normal';
-
-  @override
-  String get miscMoodGood => 'Iyi';
-
-  @override
-  String get miscMoodGreat => 'Harika';
-
-  @override
-  String get miscExpenseFormTitle => 'Harcama Ekle';
-
-  @override
-  String get miscAmountTryHint => 'Tutar (TL)';
-
-  @override
-  String get miscCategoryLabel => 'Kategori:';
-
-  @override
-  String get miscExpenseCatFood => 'Yiyecek';
-
-  @override
-  String get miscExpenseCatTransport => 'Ulasim';
-
-  @override
-  String get miscExpenseCatShopping => 'Alisveris';
-
-  @override
-  String get miscExpenseCatBill => 'Fatura';
-
-  @override
-  String get miscExpenseCatHealth => 'Saglik';
-
-  @override
-  String get miscExpenseCatEducation => 'Egitim';
-
-  @override
-  String get miscExpenseCatEntertainment => 'Eglence';
-
-  @override
-  String get miscCategoryOther => 'Diger';
-
-  @override
-  String get miscIncomeFormTitle => 'Gelir Ekle';
-
-  @override
-  String get miscIncomeCatSalary => 'Maas';
-
-  @override
-  String get miscIncomeCatFreelance => 'Serbest';
-
-  @override
-  String get miscIncomeCatInvestment => 'Yatirim';
-
-  @override
-  String get miscIncomeCatGift => 'Hediye';
-
-  @override
-  String get miscIncomeCatRefund => 'Iade';
-
-  @override
-  String get miscNoteFormTitle => 'Hizli Not';
-
-  @override
-  String get miscNoteFormHint => 'Notunuzu yazin...';
-
-  @override
-  String get miscSleepFormTitle => 'Uyku Kaydet';
-
-  @override
-  String get miscSleepDurationLabel => 'Sure:';
-
-  @override
-  String miscSleepHoursValue(Object hours) {
-    return '$hours saat';
-  }
-
-  @override
-  String get miscSleepQualityLabel => 'Kalite:';
-
-  @override
-  String get miscMedicationFormTitle => 'Ilac Takibi';
-
-  @override
-  String get miscMedicationTodayLabel => 'Bugunun ilaclari:';
-
-  @override
-  String get miscMedVitaminD => 'Vitamin D';
-
-  @override
-  String get miscMedOmega3 => 'Omega 3';
-
-  @override
-  String get miscMedMultivitamin => 'Multivitamin';
-
-  @override
-  String get miscMedProbiotic => 'Probiyotik';
-
-  @override
-  String get miscMedIron => 'Demir';
-
-  @override
-  String get miscMedMagnesium => 'Magnezyum';
-
-  @override
-  String get miscExerciseFormTitle => 'Egzersiz Ekle';
-
-  @override
-  String get miscExerciseDurationHint => 'Sure (dakika)';
-
-  @override
-  String get miscExerciseTypeLabel => 'Tur:';
-
-  @override
-  String get miscExerciseRunning => 'Kosu';
-
-  @override
-  String get miscExerciseWalking => 'Yuruyus';
-
-  @override
-  String get miscExerciseWeights => 'Agirlik';
-
-  @override
-  String get miscExerciseYoga => 'Yoga';
-
-  @override
-  String get miscExerciseSwimming => 'Yuzme';
-
-  @override
-  String get miscExerciseCycling => 'Bisiklet';
-
-  @override
-  String get miscExercisePilates => 'Pilates';
-
-  @override
-  String get miscStepsFormTitle => 'Adim Sayisi';
-
-  @override
-  String get miscStepsFormHint => 'Adim sayisi';
-
-  @override
-  String get miscMealFormTitle => 'Yemek Ekle';
-
-  @override
-  String get miscMealNameHint => 'Yemek adi';
-
-  @override
-  String get miscMealCaloriesHint => 'Kalori (kcal)';
-
-  @override
-  String get miscRoutineFormTitle => 'Gunluk Rutinler';
-
-  @override
-  String get miscRoutineTodayLabel => 'Bugunun rutinleri:';
-
-  @override
-  String get miscRoutineMorningMeditation => 'Sabah meditasyonu';
-
-  @override
-  String get miscRoutineBreakfast => 'Kahvalti';
-
-  @override
-  String get miscRoutineExercise => 'Egzersiz';
-
-  @override
-  String get miscRoutineReading => 'Kitap okuma';
-
-  @override
-  String get miscRoutineJournaling => 'Jurnal yazma';
-
-  @override
-  String get miscRoutineEarlySleep => 'Erken yatma';
 
   @override
   String get onboardingConsentDialogTitle => 'Son onaylar';
@@ -5077,9 +4509,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingWizardBack => 'Geri';
 
   @override
-  String get onboardingWizardNext => 'İleri';
-
-  @override
   String get onboardingFinanceAppBarTitle => 'Finans Kurulumu';
 
   @override
@@ -5306,7 +4735,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesDelete => 'Sil';
 
   @override
-  String get routinesGentleStreakTooltip => 'Nazik streak: 1 atlama serbest';
+  String get routinesGentleStreakTooltip => 'Esnek seri: 1 atlama serbest';
 
   @override
   String get routinesCompleteTodayTooltip => 'Bugün tamamla';
@@ -5318,10 +4747,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesPillCritical => 'Kritik';
 
   @override
-  String get routinesPillGentleStreak => 'Nazik streak';
+  String get routinesPillGentleStreak => 'Esnek seri';
 
   @override
-  String get routinesPillStrictStreak => 'Sıkı streak';
+  String get routinesPillStrictStreak => 'Kesintisiz seri';
 
   @override
   String get routinesHeatmapSectionLabel => 'SON 12 HAFTA';
@@ -5338,9 +4767,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get routinesDeleteRoutineButton => 'Rutini sil';
-
-  @override
-  String get routinesTypeAvoidLabel => 'Bırakma';
 
   @override
   String get routinesTemplateSourceLabel => 'ŞABLON KAYNAĞI';
@@ -5453,12 +4879,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesBuilderPickDaySnack => 'En az bir gün seç';
 
   @override
-  String get routinesBuilderFreqEveryDay => 'Her gün';
-
-  @override
-  String get routinesBuilderFreqSpecificDaysValue => 'Haftada belirli günler';
-
-  @override
   String get routinesAvoidExplainer =>
       'Bırakma rutini: yapmak istemediğin bir şeyden kaçınırsın (alkol, ekran, sigara…). Temiz geçen her günü işaretle — serin \"temiz gün\" sayar.';
 
@@ -5521,6 +4941,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesReminderNone => 'Hatırlatma yok (ekle)';
 
   @override
+  String routinesReminderSuggestion(Object time) {
+    return 'Genelde $time civarında kaydediyorsun';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Kullan';
+
+  @override
   String get routinesReminderComingSoon =>
       'Bildirim sistemi sonraki güncellemeyle gelecek; şimdilik kayıtlı kalır.';
 
@@ -5532,11 +4960,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu rutini atlamak güne \"yarıda\" puanı verir';
 
   @override
-  String get routinesGentleStreakLabel => 'Nazik streak';
+  String get routinesGentleStreakLabel => 'Esnek seri';
 
   @override
   String get routinesGentleStreakSub =>
-      'Açık: 1 atlama serbest. Kapalı: sıkı, tek miss streak sıfırlar.';
+      'Açık: 1 atlama serbest. Kapalı: bir günü kaçırmak seriyi sıfırlar.';
 
   @override
   String get routinesSaveChangesButton => 'Değişiklikleri Kaydet';
@@ -5546,7 +4974,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get routinesNotifTrackerComingSoon =>
-      'Bildirim ve tracker bağlantısı sonraki güncellemede gelecek.';
+      'Bildirim ve izleyici bağlantısı sonraki güncellemede gelecek.';
 
   @override
   String get routinesInsightsTopBar => 'İçgörüler';
@@ -5632,7 +5060,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şablon kütüphanesinden seç ya da kendi rutinini oluştur';
 
   @override
-  String get routinesTodayGentleStreakTooltip => 'Nazik streak';
+  String get routinesTodayGentleStreakTooltip => 'Esnek seri';
 
   @override
   String get routinesTodayCompleteTooltip => 'Tamamla';
@@ -5674,34 +5102,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get routinesMonthDec => 'Ara';
 
   @override
-  String get routinesAnalyticsWeekdayMon => 'Pzt';
-
-  @override
-  String get routinesAnalyticsWeekdayTue => 'Sal';
-
-  @override
-  String get routinesAnalyticsWeekdayWed => 'Çar';
-
-  @override
-  String get routinesAnalyticsWeekdayThu => 'Per';
-
-  @override
-  String get routinesAnalyticsWeekdayFri => 'Cum';
-
-  @override
-  String get routinesAnalyticsWeekdaySat => 'Cmt';
-
-  @override
-  String get routinesAnalyticsWeekdaySun => 'Paz';
-
-  @override
   String get settingsTopBarTitle => 'Ayarlar';
 
   @override
   String get settingsHeroTitle => 'Ben.';
-
-  @override
-  String get settingsSectionAppearance => 'GÖRÜNÜM';
 
   @override
   String get settingsSectionProfile => 'PROFİL';
@@ -5710,7 +5114,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowIdentityTitle => 'Kimliğin';
 
   @override
-  String get settingsRowIdentitySub => 'Biyometriler, hedef, sleep window';
+  String get settingsRowIdentitySub => 'Biyometriler, hedefler, uyku aralığı';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Arşivlenen kategoriler';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'Arşivlediklerini gör ve geri getir';
 
   @override
   String get settingsRowMentorPersonaTitle => 'Mentor Persona';
@@ -5771,7 +5182,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowProgramsSub =>
-      'Çok günlük programlar — 21 gün sabah reset, vb.';
+      'Çok günlük programlar — 21 günlük sabah yenilenmesi, vb.';
 
   @override
   String get settingsRowHouseholdTitle => 'Hane';
@@ -5786,7 +5197,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowCategoryRulesTitle => 'Otomatik kategori kuralları';
 
   @override
-  String get settingsRowCategoryRulesSub => 'Merchant → kategori atama';
+  String get settingsRowCategoryRulesSub => 'İşletme → kategori atama';
 
   @override
   String get settingsRowSubscriptionsTitle => 'Abonelikler';
@@ -5821,6 +5232,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSignedOutSnack => 'Oturum kapatıldı.';
 
   @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      'Bu cihazda oturum kapatıldı. Sunucudaki oturum iptali doğrulanamadı.';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack =>
+      'Sağlayıcı bilgileri kaldırılamadı. Oturumu kapatmayı yeniden dene.';
+
+  @override
   String settingsSignOutFailedSnack(Object error) {
     return 'Oturum kapatılamadı: $error';
   }
@@ -5829,7 +5248,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowPlansTitle => 'Planlar / Yükselt';
 
   @override
-  String get settingsRowPlansSub => 'Free / Orta / Tam — 1 ay ücretsiz deneme';
+  String get settingsRowPlansSub => 'Free / Premium — mağaza seçenekleri';
 
   @override
   String get settingsSectionData => 'VERİ';
@@ -5839,6 +5258,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowCategoriesSub => 'Aktif + arşivli takip kategorileri';
+
+  @override
+  String get settingsRowTrackersTitle => 'Özel izleyiciler';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Kendi günlük metriklerinle her şeyi takip et';
 
   @override
   String get settingsRowTemplateLibraryTitle => 'Şablon kütüphanesi';
@@ -5851,10 +5277,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowSyncNowTitle => 'Şimdi senkronize et';
 
   @override
-  String get settingsRowSyncNowSub => 'Bulutla manuel sync';
+  String get settingsRowSyncNowSub => 'Bulutla elle senkronizasyon';
 
   @override
   String get settingsSyncStartedSnack => 'Senkronizasyon başlatıldı.';
+
+  @override
+  String get settingsSyncDoneSnack => 'Senkron tamamlandı — verilerin güncel.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'Senkron başarısız: $error';
+  }
 
   @override
   String get settingsRowExportTitle => 'Dışa aktar';
@@ -5897,7 +5331,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowBackupTitle => 'Yedek';
 
   @override
-  String get settingsRowBackupSub => 'iCloud / Google Drive';
+  String get settingsRowBackupSub => 'Kısmi yerel yedek';
 
   @override
   String get settingsRowArchiveTitle => 'Arşiv';
@@ -5912,19 +5346,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'Tanılama';
 
   @override
-  String get settingsRowDiagnosticsSub => 'App health logs, crash reports';
+  String get settingsRowDiagnosticsSub => 'Uygulama durumu ve çökme raporları';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Sağlık logları';
+  String get settingsRowHealthLogsTitle => 'Uygulama günlükleri';
 
   @override
-  String get settingsRowHealthLogsSub => 'Detaylı app health journal';
+  String get settingsRowHealthLogsSub => 'Uygulamanın ayrıntılı olay kayıtları';
 
   @override
   String get settingsRowPrivacyTitle => 'Gizlilik';
 
   @override
-  String get settingsRowPrivacySub => 'KVKK & Sentry opt-out';
+  String get settingsRowPrivacySub =>
+      'Veri kontrolleri ve isteğe bağlı çökme raporları';
 
   @override
   String get settingsRowPrivacyPolicyTitle => 'Gizlilik politikası';
@@ -5946,11 +5381,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Tüm verilerin silinir. Geri alınamaz.';
+      'Çevrimiçi silme istenir; bu cihazdaki kapsam içi veriler temizlenir.';
 
   @override
   String get settingsAppFooter =>
-      'LifeOS v1.5.0 · Offline-first kişisel yaşam işletim sistemi.';
+      'LifeOS · Çevrimdışı öncelikli kişisel yaşam işletim sistemi.';
 
   @override
   String get settingsDeleteDialogTitle => 'Hesabı sil';
@@ -5963,7 +5398,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Tüm verilerin (alışkanlık, hedef, log) silinir.';
+      '• Çevrimiçi hesabının ve eşzamanlanan kayıtlarının silinmesi istenir; bu cihazdaki kapsam içi veriler temizlenir. Çevrimiçi silme doğrulanamazsa ayrı bir uyarı gösterilir.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -5984,6 +5419,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsDeleteAccountButton => 'Hesabımı sil';
 
   @override
+  String get settingsRemoteDeletionUnconfirmedTitle =>
+      'Hesabının silindiği doğrulanamadı';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      'Bu cihazdaki veriler temizlendi. Hesabının ve buluttaki verilerinin silindiğini doğrulayamadık; bunlar hâlâ mevcut olabilir. Silme talebini tekrar göndermek için yeniden giriş yapabilir veya gizlilik politikasındaki iletişim bilgileriyle destek alabilirsin.';
+
+  @override
   String get settingsAccountDeletedSnack =>
       'Hesabın silindi. Çıkış yapılıyor...';
 
@@ -5991,15 +5434,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String settingsAccountDeleteFailedSnack(Object error) {
     return 'Hesap silinemedi: $error';
   }
-
-  @override
-  String get settingsThemeSystem => 'Sistem';
-
-  @override
-  String get settingsThemeLight => 'Açık';
-
-  @override
-  String get settingsThemeDark => 'Koyu';
 
   @override
   String get settingsHouseholdCreateDialogTitle => 'Hane oluştur';
@@ -6048,6 +5482,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String settingsHouseholdMembersShares(Object count) {
     return '$count ÜYE · 5 PAYLAŞIM';
   }
+
+  @override
+  String get settingsHouseholdFooterPreview =>
+      'Tercihlerin kaydediliyor ama henüz hiçbir şey paylaşılmıyor: üyeler arası paylaşım açık değil. Devreye girdiğinde, cihazından hiçbir şey çıkmadan önce neyin görüneceği sana açıkça söylenecek.';
+
+  @override
+  String get settingsHouseholdUnavailable =>
+      'Ortak hane şu an kullanılamıyor: bu cihaz hane servisine ulaşamıyor. Hiçbir şey kaydedilmedi ve paylaşılmadı. Kendi verine dokunulmadı.';
 
   @override
   String get settingsHouseholdFooter =>
@@ -6140,8 +5582,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMemoryComposerHint => 'Yeni bir gerçek ekle...';
 
   @override
-  String get settingsMemoryAddPreviewQuote =>
-      '\"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım.\"';
+  String get settingsMemorySaveUnconfirmed =>
+      'Kaydı doğrulayamadık. Yazdıklarını silmedik.';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed =>
+      'Silme işlemini doğrulayamadık.';
+
+  @override
+  String get settingsMemoryAddPreviewAi =>
+      'Bunu cihazında kategorileyip çıkan güven skoruyla kaydedeceğim.';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      'Cihaz-içi AI hazır değil. Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -6175,34 +5629,130 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMemoryFooter =>
-      'AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.';
+      'Bunlar kayıtlı notların. Buradan not ekleyebilir veya silebilirsin.';
 
   @override
-  String settingsMemoryFactMeta(Object date) {
-    return 'eklendi $date';
+  String get settingsMemoryCategoriesTitle => 'Hafızanın öğrenebilecekleri';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Onayladığın kayıtlardan öğrenilir. Bir kategoriyi kapatınca ondan öğrenilenler silinir.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'İlişkiler';
+
+  @override
+  String get settingsMemoryReset => 'Hafızayı sıfırla';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Hafızadaki her şey unutulsun mu? Öğrenilmiş örüntüler kendiliğinden geri gelmez.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Kayıtlarından öğrenildi · o kayıtlar silinirse silinir';
+
+  @override
+  String get mentorNoticeTitle => 'Mentörün';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence $days günlük kaydına dayanıyor.';
   }
 
   @override
-  String get settingsMemoryEmptyCategoryQuote =>
-      '\"Bu kategoride henüz bir şey kaydedilmedi.\"';
+  String get settingsMentorNoticeTitle => 'Mentör bildirimi';
 
   @override
-  String get settingsMemoryEmptyAllQuote =>
-      '\"Henüz seninle ilgili bir şey hatırlamıyorum. Kullandıkça öğrenirim — ya da yukarıdaki kutuya bir şey yazarsın.\"';
+  String get settingsMentorNoticeSub =>
+      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez.';
 
   @override
-  String get settingsMemoryEmptyExamples =>
-      'Örnek: \"Laktoz hassasım\", \"Sabah 9–11 odağım yüksek\", \"Pazartesi motivasyonum düşük\".';
+  String get settingsMentorNoticeDaily => 'Günlük';
 
   @override
-  String get settingsMentorSaveButton => 'Kaydet';
+  String get settingsMentorNoticeWeekly => 'Haftalık';
+
+  @override
+  String get settingsMentorNoticeOff => 'Kapalı';
+
+  @override
+  String get mentorAskSectionLabel => 'KAYITLARINA SOR';
+
+  @override
+  String get mentorAskHelper =>
+      'Yanıt yalnız onayladığın kayıtlardan kurulur; kaynağı altında yazar. Çevrimdışı çalışır.';
+
+  @override
+  String get mentorAskHint => 'ör. uykum nasıl gidiyor?';
+
+  @override
+  String get mentorAskButton => 'Sor';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: son 7 günde ortalama $recent ($recentDays gün), önceki 30 günde $baseline ($baselineDays gün).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: son 7 günde ortalama $recent ($recentDays gün); karşılaştıracak önceki kayıt yok.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: son 7 günde kayıt yok; önceki 30 günde ortalama $baseline ($baselineDays gün).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: son 37 günde kayıt yok.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Kaynak: $days günlük kaydın. Örüntü, neden değildir.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Bu soruyu kayıtlarından birine bağlayamadım. Kaydın olan alanlar: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Hafızaya eklendi: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Geri al';
+
+  @override
+  String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override
   String get settingsMentorSectionLabel => 'MENTOR PERSONA';
 
   @override
   String get settingsMentorIntroQuote =>
-      '\"Bir tonu seç. AI tüm cevaplarını bu sesle verecek.\"';
+      'Bir ton seç. Aşağıdaki örnekler her üslubu gösterir.';
 
   @override
   String get settingsMentorPersonaCalmName => 'Sakin Koç';
@@ -6215,7 +5765,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMentorFooter =>
-      'Persona, AI\'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.';
+      'Seçmek için bir üsluba dokun. Seçimini buradan değiştirebilirsin.';
 
   @override
   String get settingsProfileAppBarTitle => 'Profil';
@@ -6233,19 +5783,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsProfileFieldBirthDate => 'Dogum Tarihi';
 
   @override
-  String get settingsProfilePickerPlaceholder => 'Sec...';
-
-  @override
   String get settingsProfileFieldGender => 'Cinsiyet';
-
-  @override
-  String get settingsProfileGenderMale => 'Erkek';
-
-  @override
-  String get settingsProfileGenderFemale => 'Kadin';
-
-  @override
-  String get settingsProfileOptionOther => 'Diger';
 
   @override
   String get settingsProfileFieldHeight => 'Boy (cm)';
@@ -6254,25 +5792,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsProfileFieldWeight => 'Kilo (kg)';
 
   @override
+  String get settingsProfileGenderMale => 'Erkek';
+
+  @override
+  String get settingsProfileGenderFemale => 'Kadın';
+
+  @override
+  String get settingsProfileGenderOther => 'Diğer';
+
+  @override
   String get settingsProfileFieldBloodType => 'Kan Grubu';
 
   @override
   String get settingsProfileFieldChronicDiseases => 'Kronik Hastaliklar';
-
-  @override
-  String get settingsProfileChronicDiabetes => 'Diyabet';
-
-  @override
-  String get settingsProfileChronicHypertension => 'Hipertansiyon';
-
-  @override
-  String get settingsProfileChronicAsthma => 'Astim';
-
-  @override
-  String get settingsProfileChronicHeart => 'Kalp';
-
-  @override
-  String get settingsProfileChronicThyroid => 'Tiroid';
 
   @override
   String get settingsProfileFieldAllergies => 'Alerjiler';
@@ -6326,12 +5858,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsProfileUpdatedSnack => 'Profil guncellendi';
 
   @override
-  String get todaySectionDomains => 'BUGÜN ALANLARINDA';
-
-  @override
-  String get todayDomainHealth => 'Sağlık';
-
-  @override
   String get todayDomainFinance => 'Finans';
 
   @override
@@ -6342,34 +5868,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayDomainVehicle => 'Araç';
-
-  @override
-  String todayFinanceDailyNet(Object net) {
-    return '$net bugün';
-  }
-
-  @override
-  String todayEducationTasksPending(Object count) {
-    return '$count görev bekliyor';
-  }
-
-  @override
-  String todayLifeAlignment(Object score) {
-    return 'hizalama $score/10';
-  }
-
-  @override
-  String todayHealthSleepMetric(Object hours, Object minutes) {
-    return 'uyku ${hours}s ${minutes}d';
-  }
-
-  @override
-  String get todayVehicleNoneAdded => 'araç eklenmedi';
-
-  @override
-  String todayVehicleService(Object date) {
-    return 'servis $date';
-  }
 
   @override
   String get todayGreetingMorning => 'Günaydın';
@@ -6420,18 +5918,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayJournalDefaultTitle => 'Günlük';
-
-  @override
-  String get todayJournalSavedSnack => 'Günlük kaydedildi';
-
-  @override
-  String get todayZReportTitle => 'Bugünü 5 dakika anlat';
-
-  @override
-  String get todayZReportSubtitle => 'Z-Raporu · gün sonu debrief';
-
-  @override
-  String get todayZReportStart => 'Başla';
 
   @override
   String get todayMonthJanuary => 'Ocak';
@@ -6600,6 +6086,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayAddButton => 'Ekle';
 
   @override
+  String get todayHydrationGoalTitle => 'Günlük su hedefi';
+
+  @override
   String get todayHydrationTitle => 'Hidrasyon';
 
   @override
@@ -6612,7 +6101,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayHydrationTodaysLogHeader => 'BUGÜNÜN KAYITLARI';
 
   @override
-  String todayHydrationRecordCount(Object count) {
+  String todayHydrationRecordCount(num count) {
     return '$count kayıt';
   }
 
@@ -6782,10 +6271,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayLifestyleSavedSnack => 'Yaşam günlüğü kaydedildi';
 
   @override
-  String get todayAiParseTimeout =>
-      'AI servis zaman aşımına uğradı. Lütfen tekrar dene.';
-
-  @override
   String authResetLinkSent(Object email) {
     return 'Sıfırlama bağlantısı $email adresine gönderildi';
   }
@@ -6811,8 +6296,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String lifeDashboardGoalsStreak(Object habitCount, Object streak) {
-    return '$habitCount hedef aktif · $streak günlük seri';
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    return '$habitCount aktif alışkanlık · $streak günlük seri';
   }
 
   @override
@@ -6842,7 +6327,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
-    return '$cycle/$total döngü · kalp atışı 64 → 58 bpm';
+    return 'Döngü $cycle/$total';
   }
 
   @override
@@ -7111,12 +6596,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authSignIn => 'Giriş yap';
 
   @override
-  String get authContinueWithApple => 'Apple ile devam';
-
-  @override
-  String get authContinueWithGoogle => 'Google ile devam';
-
-  @override
   String get authLegalPrefix => 'Devam ederek ';
 
   @override
@@ -7182,29 +6661,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get routineReminderActionDone => 'Tamamladım';
-
-  @override
-  String get educationInsightsHeaderLabel => 'İÇGÖRÜLER';
-
-  @override
-  String educationInsightsLoadError(Object error) {
-    return 'Hata: $error';
-  }
-
-  @override
-  String get educationTaskTitleRequiredSnack => 'Başlık gerekli';
-
-  @override
-  String get educationTaskTitleLabel => 'Başlık';
-
-  @override
-  String get educationTaskPickDateButton => 'Seç';
-
-  @override
-  String get educationTaskPriorityLabel => 'Öncelik';
-
-  @override
-  String get educationTaskTrackerNone => 'Yok';
 
   @override
   String get logEditTopBarLabel => 'Log · Düzenle';
@@ -8081,16 +7537,47 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resetPasswordFailed => 'Şifre güncellenemedi. Lütfen tekrar dene.';
 
   @override
-  String get onb2HeroTitle => 'Hayatının tamamını gören tek AI.';
+  String get authErrorOffline =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.';
 
   @override
-  String get onb2HeroQuote => 'Hiçbir şey cihazından çıkmaz.';
+  String get authErrorRateLimited =>
+      'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.';
 
   @override
-  String get onb2Proof1T => 'Şifreli';
+  String get authErrorEmailUnconfirmed =>
+      'Oturum açmadan önce e-postanı onayla.';
 
   @override
-  String get onb2Proof1D => 'SQLCipher ile cihazda kilitli. Bulut opsiyonel.';
+  String get authErrorRecoveryExpired =>
+      'Bu sıfırlama bağlantısının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.';
+
+  @override
+  String get authErrorSessionExpired =>
+      'Oturumunun süresi dolmuş. Yeniden giriş yap.';
+
+  @override
+  String get authErrorSessionChanged =>
+      'Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.';
+
+  @override
+  String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
+
+  @override
+  String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
+
+  @override
+  String get onb2HeroTitleNoAi => 'Hayatının tamamı, tek bir yerde.';
+
+  @override
+  String get onb2HeroQuote => 'Yerel kayıt. Elle girişler çevrimdışı çalışır.';
+
+  @override
+  String get onb2Proof1T => 'Yerel kayıtlar';
+
+  @override
+  String get onb2Proof1D =>
+      'Günlük kayıtlarını cihazında tut. Bulut senkronu isteğe bağlıdır.';
 
   @override
   String get onb2Proof2T => 'Hesapsız';
@@ -8099,10 +7586,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2Proof2D => 'E-posta yok. İlk saniyeden tam kullanım.';
 
   @override
-  String get onb2Proof3T => 'Cihaz-içi AI';
+  String get onb2Proof3T => 'Onayınla AI';
 
   @override
-  String get onb2Proof3D => 'Gemma senin telefonunda çalışır — sunucu yok.';
+  String get onb2Proof3D =>
+      'Online AI kullanılabildiğinde göndermeden önce tam metni ve belirtilen sağlayıcıyı incele.';
 
   @override
   String get onb2Disclaimer =>
@@ -8113,6 +7601,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2Start => 'Başla';
+
+  @override
+  String get onboardingPhoneEnough =>
+      'Akıllı saat şart değil — LifeOS telefonundaki verilerle ve elle girdiklerinle eksiksiz çalışır.';
+
+  @override
+  String get onboardingAhaExampleTag => 'ÖRNEK İÇGÖRÜ';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'Uykun 6 saatin altına düştüğü haftalarda harcamaların %23 artıyor.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'LifeOS senin kaydettiğin verilerde ilişkiler arar. Bu yalnızca bir örnektir, bir öngörü değildir; örüntü bulunması yeterli ortak veriye bağlıdır ve garanti edilmez.';
 
   @override
   String get onb2IntentTitle => 'Şu an en çok neyi düzeltmek istiyorsun?';
@@ -8205,7 +7708,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2SeedTrackingT => 'Takip hazır';
 
   @override
-  String get onb2SeedTrackingD => 'Hızlı ekleme + manuel ya da HealthKit';
+  String get onb2SeedTrackingD => 'Hızlı ekleme ve manuel kayıtlar';
 
   @override
   String get onb2SeedInsightT => 'İlk içgörü hedefi';
@@ -8249,7 +7752,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2FirstLogCelebrate =>
-      'İlk logun düştü. Twin\'in öğrenmeye başladı — 5 günlük veriyle ilk örüntünü gösterecek.';
+      'Seçtiğin miktar Devam\'a dokunduğunda kaydedilir.';
+
+  @override
+  String get onb2WaterRecorded =>
+      'Bu miktar kaydedildi. Devam etmek yeniden kayıt eklemez.';
 
   @override
   String get onb2DoLater => 'Sonra yaparım';
@@ -8273,17 +7780,21 @@ class AppLocalizationsTr extends AppLocalizations {
       'Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.';
 
   @override
+  String get privacyHookPermissionMicro =>
+      'Hatırlatmalar cihazında planlanır — onlara dair hiçbir şey cihazdan çıkmaz.';
+
+  @override
   String get onb2NotifDecline => 'Şimdilik kapalı';
 
   @override
   String get onb2NotifAccept => 'Hatırlat';
 
   @override
-  String get onb2PaywallTitle => 'Twin\'in derinleşsin mi?';
+  String get onb2PaywallTitle => 'Üçü de tek uygulamada?';
 
   @override
   String get onb2PaywallSub =>
-      'Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.';
+      'Sağlık, para ve öğrenme tek yerde. Ücretsiz başlayabilir, Premium seçeneklerini inceleyebilirsin.';
 
   @override
   String get onb2FreeFeatures =>
@@ -8291,13 +7802,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2ProFeatures =>
-      'Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync';
+      'Daha fazla rutin · kullanılabildiğinde her istekte metin onaylı online AI · alanlar arası örüntüler · aylık özetler';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Daha fazla rutin · alanlar arası örüntüler · aylık özetler';
 
   @override
   String get onb2ContinueFree => 'Free ile devam et';
 
   @override
-  String get onb2TryPro => 'Pro\'yu dene';
+  String get onb2TryPro => 'Premium\'u incele';
 
   @override
   String get todayNowKickerRoutine => 'ŞİMDİ · RUTİN';
@@ -8342,11 +7857,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayArchiveRow => 'Arşiv — geçmiş günler';
 
   @override
-  String get pw2Hero => 'Twin\'in derinleşsin.';
+  String get pw2Hero => 'Sağlık, para ve öğrenme — tek ikizde.';
 
   @override
   String get pw2HeroSub =>
-      'Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar.';
+      'Ücretsiz katman kullanılabilir kalır. Premium, ek analiz ve bağlantı özellikleri sunar.';
 
   @override
   String get pw2TableTitle => 'Dürüst karşılaştırma';
@@ -8364,7 +7879,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2RowRoutines => 'Aktif rutin';
 
   @override
-  String get pw2RowAiJournal => 'Cihaz-içi AI günlük analiz';
+  String get pw2RowTrackers => 'Özel izleyici';
+
+  @override
+  String get pw2RowAiJournal =>
+      'Kullanılabildiğinde isteğe bağlı online AI günlük analizi';
 
   @override
   String get pw2RowCross => 'Alanlar-arası korelasyon';
@@ -8380,9 +7899,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2RowAnalytics => 'Gelişmiş analitik';
-
-  @override
-  String get pw2RowSync => 'Şifreli bulut sync + yedek';
 
   @override
   String get pw2RowExport => 'Veri dışa aktarımı';
@@ -8402,11 +7918,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pw2TrialN2T => '12. gün · hatırlatma';
+  String get pw2TrialN2T => '12. gün · hâlâ ücretsiz';
 
   @override
   String pw2TrialN2D(Object date) {
-    return '$date · \"2 gün sonra ücretlendirme\" bildirimi';
+    return '$date · 2 gün kaldı — mağazadan dilediğin an iptal edebilirsin';
   }
 
   @override
@@ -8421,7 +7937,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2TrialCta => '14 gün ücretsiz dene';
 
   @override
-  String get pw2GoPro => 'Pro\'ya geç';
+  String get pw2OfferConfirmationNote =>
+      'Onaylamadan önce mağaza fiyatı, faturalandırma koşullarını ve size sunulan teklifleri gösterir.';
+
+  @override
+  String get pw2GoPro => 'Premium\'a geç';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';
@@ -8430,6 +7950,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String pw2PriceCaption(Object price) {
     return '$price/ay · otomatik yenilenir · istediğin an iptal';
   }
+
+  @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/yıl · otomatik yenilenir · istediğin an iptal';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'Aylık';
+
+  @override
+  String get pw2PeriodYearly => 'Yıllık';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return '%$percent tasarruf';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'Ücretsiz deneme aylık planlarda geçerli — yıllık plan hemen başlar.';
 
   @override
   String get pw2NoTrialNote =>
@@ -8450,6 +7990,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2FreePrice => '₺0';
 
   @override
+  String get privacyHook5 =>
+      'Planın bulut senkronunu kendiliğinden açmaz. İsteğe bağlı bağlantılar ayarlarından ayrıca yönetilir.';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'Ücretsiz katman asla kaldırılmaz — bugün ücretsiz olan, ücretsiz kalır.';
+
+  @override
   String get twinStateEmpty => 'Henüz tanışıyoruz. Besledikçe netleşeceğim.';
 
   @override
@@ -8460,14 +8008,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Seni iyi tanıyorum. Sormak istediğin bir şey var mı?';
 
   @override
-  String get twinStateInsight => 'İki şeyin birbirine değdi.';
-
-  @override
   String get twinStateDormant =>
       'Buradayım, beklerim. Hazır olduğunda dönersin.';
-
-  @override
-  String get twinStateReturn => 'Tekrar hoş geldin. Kaldığımız yerden.';
 
   @override
   String get twinLabel => 'TWIN\'İN';
@@ -8477,7 +8019,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Adım, uyku, kalp atışı ve antrenmanlarını $source\'tan otomatik getir. Verilerin cihazında şifreli kalır.';
+    return '$source üzerinden izin verdiğin adım, uyku, kalp atışı ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
   }
 
   @override
@@ -8485,6 +8027,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthConnectConnected => 'Bağlı';
+
+  @override
+  String get healthConnectAppleRequestCompleted => 'Erişim isteği tamamlandı';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'Okuma erişimini Apple Sağlık\'tan yönet. LifeOS, hangi veri türlerine izin verdiğini doğrulayamaz.';
 
   @override
   String get healthConnectSyncNow => 'Şimdi senkronla';
@@ -8502,6 +8051,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'İzin gerekli — Ayarlar\'dan sağlık erişimini aç.';
 
   @override
+  String get healthPhoneEnough =>
+      'Akıllı saat yok mu? LifeOS sadece telefonunla da eksiksiz çalışır.';
+
+  @override
+  String get privacyHook2 =>
+      'Sağlık, alışkanlık ve rutinlerini tek yerde takip et. Sağlık erişimi ve bulut senkronu isteğe bağlıdır; kullanılabilir özellikler cihazına ve izinlerine bağlıdır.';
+
+  @override
   String get healthSourceApple => 'Apple Health';
 
   @override
@@ -8510,4 +8067,4712 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routinesTodayHealthTrackedTooltip =>
       'Sağlık verinden otomatik tamamlanır';
+
+  @override
+  String get healthCoachEmpty =>
+      'Verilerini logladıkça koçun burada konuşmaya başlar.';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      'Apple Health bağla ya da gün içi log ekle — hazırlık skorun ve metriklerin gerçek verinle burada oluşur.';
+
+  @override
+  String get healthEmptyToday =>
+      'Bugün için kayıt yok. Gün içi loglarını ekledikçe burada görünür.';
+
+  @override
+  String get healthEmptyWorkout => 'Henüz antrenman kaydı yok.';
+
+  @override
+  String get healthEmptyNutrition => 'Henüz öğün kaydı yok.';
+
+  @override
+  String get healthEmptySleep => 'Henüz uyku kaydı yok.';
+
+  @override
+  String get healthEmptyMedication => 'Henüz ilaç veya supplement kaydı yok.';
+
+  @override
+  String get healthEmptyBloodwork => 'Henüz tahlil kaydı yok.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes dk · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'P $p · K $c · Y $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '${hours}s ${minutes}dk uyku';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'Antrenman kaydet';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'Süre ve kaloriyle güç ya da kardiyo seansı';
+
+  @override
+  String get healthHubNutritionLogTitle => 'Öğün kaydet';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'Kalori ve makrolarla öğün — hiçbir değer tahmin edilmez';
+
+  @override
+  String get healthEmptyMeasurementHistory => 'Henüz ölçüm kaydı yok.';
+
+  @override
+  String get healthEmptyLogCta => 'Log ekle';
+
+  @override
+  String get chronicTitle => 'Kronik takip';
+
+  @override
+  String get chronicIntro =>
+      'Düzenli ilaç, ölçüm veya tahlil takibi yapanlar için tek yer.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'Aktif ilaç: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds => 'Henüz aktif ilaç yok. Eklemek için dokun.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'Son ölçüm: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'Henüz ölçüm kaydı yok. Eklemek için dokun.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '$count kayıtlı tahlil · son: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'Henüz tahlil kaydı yok. İlk panelini eklemek için dokun.';
+
+  @override
+  String get healthChronicRowTitle => 'Kronik takip';
+
+  @override
+  String get healthChronicRowSub =>
+      'İlaç, ölçüm ve tahlillerini tek yerde izle';
+
+  @override
+  String get educationMentorEmpty =>
+      'Çalışmalarını logladıkça mentorun burada konuşmaya başlar.';
+
+  @override
+  String get educationMentorRoleTag => 'MENTÖR';
+
+  @override
+  String get educationHeroEmptyHint =>
+      'Çalışma logladıkça haftalık toplamın ve günlük dağılımın burada oluşur.';
+
+  @override
+  String get educationEmptyToday => 'Bugün için çalışma kaydı yok.';
+
+  @override
+  String get educationEmptyCourses => 'Henüz kurs eklemedin.';
+
+  @override
+  String get educationEmptyBooks => 'Henüz kitap eklemedin.';
+
+  @override
+  String get educationEmptyPomodoro => 'Henüz pomodoro seansı yok.';
+
+  @override
+  String get educationEmptyPlan => 'Henüz haftalık plan yok.';
+
+  @override
+  String get educationEmptyReview =>
+      'Değerlendirme için en az birkaç günlük çalışma verisi gerekir.';
+
+  @override
+  String get educationEmptyAddCta => 'Görev / şablon ekle';
+
+  @override
+  String get miscVehicleEmpty =>
+      'Henüz araç eklemedin. Yakıt, servis ve maliyetlerini tek yerde takip etmek için aracını ekle.';
+
+  @override
+  String get miscVehicleEmptyCta => 'Araç ekle';
+
+  @override
+  String get healthBloodworkEmpty =>
+      'Henüz tahlil eklemedin. Panel sonuçlarını girdiğinde marker\'ların, referans aralıkların ve trendlerin burada görünür.';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      'Yaşamsal sinyaller, Apple Health veya Health Connect bağlandığında ya da veri girdikçe burada görünür.';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      'Henüz vücut ölçümü yok. İlk ölçümünü kaydettiğinde kilo, bel, yağ ve kas trendlerin burada görünecek.';
+
+  @override
+  String get weeklyEssenceEmpty =>
+      'Haftalık özetin için henüz yeterli veri yok. Ruh hâli, odak ve alışkanlıklarını takip ettikçe bu haftanın özü burada belirir.';
+
+  @override
+  String get weeklyReflectionEmpty =>
+      'Henüz refleksiyon yok. Yeterli günlük girdisi biriktiğinde haftalık bir özet burada görünür.';
+
+  @override
+  String get mealBreakfast => 'Kahvaltı';
+
+  @override
+  String get mealLunch => 'Öğle yemeği';
+
+  @override
+  String get mealDinner => 'Akşam yemeği';
+
+  @override
+  String get mealSnack => 'Atıştırmalık';
+
+  @override
+  String get mealPreWorkout => 'Antrenman öncesi';
+
+  @override
+  String get mealPostWorkout => 'Antrenman sonrası';
+
+  @override
+  String get healthLogWorkoutTitle => 'Antrenman ekle';
+
+  @override
+  String get healthLogCardioTitle => 'Kardiyo ekle';
+
+  @override
+  String get healthLogMealTitle => 'Öğün ekle';
+
+  @override
+  String get healthLogVitalTitle => 'Ölçüm ekle';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'Yalnız girdiğin kaydedilir — hiçbir değer tahmin edilmez.';
+
+  @override
+  String get healthFieldName => 'Ad (opsiyonel)';
+
+  @override
+  String get healthFieldDurationMin => 'Süre (dk)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'Kalori (kcal)';
+
+  @override
+  String get healthFieldActivityName => 'Aktivite';
+
+  @override
+  String get healthFieldDistanceKm => 'Mesafe (km, opsiyonel)';
+
+  @override
+  String get healthFieldProteinG => 'Protein (g)';
+
+  @override
+  String get healthFieldCarbsG => 'Karbonhidrat (g)';
+
+  @override
+  String get healthFieldFatG => 'Yağ (g)';
+
+  @override
+  String get healthFieldValue => 'Değer';
+
+  @override
+  String get healthLogSave => 'Kaydet';
+
+  @override
+  String get healthLogPositiveNumber => '0\'dan büyük bir sayı gir';
+
+  @override
+  String get healthLogSavedSnack => 'Kaydedildi';
+
+  @override
+  String get healthLogFailedSnack =>
+      'Kaydedilemedi — hiçbir şey yazılmadı, tekrar dene.';
+
+  @override
+  String get commonNotSavedSnack =>
+      'Uygulanamadı — hiçbir şey değişmedi, tekrar dene.';
+
+  @override
+  String get healthVitalRestingHr => 'Dinlenme nabzı';
+
+  @override
+  String get healthVitalSystolic => 'Büyük tansiyon';
+
+  @override
+  String get healthVitalDiastolic => 'Küçük tansiyon';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'Mobilite';
+
+  @override
+  String get healthTrainingTypeOther => 'Diğer';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count seans · $minutes dk';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'Tüm ölçümler';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'Son ölçüm: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'Bel';
+
+  @override
+  String healthMealsCount(int count) {
+    return '$count öğün';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'Önceki hafta';
+
+  @override
+  String get weeklyNextWeek => 'Sonraki hafta';
+
+  @override
+  String get weeklyMetricSleep => 'Uyku ortalaması';
+
+  @override
+  String get weeklyMetricWater => 'Su';
+
+  @override
+  String get weeklyMetricFocus => 'Odak süresi';
+
+  @override
+  String get monthlySummarySection => 'AY ÖZETİ';
+
+  @override
+  String get weeklyMetricHabits => 'Alışkanlık';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '$count tamamlama';
+  }
+
+  @override
+  String get weeklyMetricRoutines => 'Rutin tamamlama';
+
+  @override
+  String get weeklyMetricAlignment => 'Hizalama';
+
+  @override
+  String get weeklyMetricJournal => 'Günlük girişi';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '%$pct';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return '$start – $end arası notlardan';
+  }
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      'Özgürlük simülatörü gerçek net değer ve birikim verilerinle çalışır. Finans bölümüne varlıklarını ve aylık birikimini ekledikçe ne zaman finansal özgürlüğe ulaşacağını burada görürsün.';
+
+  @override
+  String get lifeProjectMilestonesEmpty =>
+      'Henüz kilometre taşı eklenmedi. Bu projeyi düzenleyerek hedeflerini ekle.';
+
+  @override
+  String get lifeProjectResourcesEmpty =>
+      'Henüz kaynak eklenmedi. Bu proje için bütçe ve zaman gibi kaynakları ekle.';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return 'Son tarih: $date';
+  }
+
+  @override
+  String get alignSuggestPushTask => 'Bugün bir kritik görevi tamamla.';
+
+  @override
+  String get alignSuggestFixPhysical => 'Fiziksel rutinini toparla.';
+
+  @override
+  String get alignSuggestControlSpending => 'Harcamanı kontrol et.';
+
+  @override
+  String get alignSuggestLogGoals =>
+      'Uzun vadeli hedeflerin için bir şey kaydet.';
+
+  @override
+  String get alignSuggestImproveSleep => 'Uyku kaliteni yükselt.';
+
+  @override
+  String get alignSuggestSolidDiscipline => 'Bugün disiplinin sağlam.';
+
+  @override
+  String get alignSuggestStartLogging =>
+      'Bugün bir şey kaydet — skor, gerçekten girdiğin veriden başlar.';
+
+  @override
+  String get alignNoDataYet => 'henüz veri yok';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1 — uzaktım · 10 — tam hizada · bugün $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => 'Diyabet';
+
+  @override
+  String get profileChronicHypertension => 'Hipertansiyon';
+
+  @override
+  String get profileChronicAsthma => 'Astım';
+
+  @override
+  String get profileChronicHeart => 'Kalp rahatsızlığı';
+
+  @override
+  String get profileChronicThyroid => 'Tiroid';
+
+  @override
+  String get profileChronicOther => 'Diğer';
+
+  @override
+  String get profileFieldSelectPlaceholder => 'Seç...';
+
+  @override
+  String get backupTitle => 'Yedekle ve Geri Yükle';
+
+  @override
+  String get backupLoadingTitle => 'Yükleniyor';
+
+  @override
+  String get backupLoadingMessage => 'Yedekleme araçları hazırlanıyor...';
+
+  @override
+  String get backupToolsUnavailable => 'Yedekleme araçları kullanılamıyor';
+
+  @override
+  String get backupSectionBackup => 'Yedekle';
+
+  @override
+  String get backupPartialScopeNotice =>
+      'Yalnızca takip kategorileri, takip kayıtları, takip planları, günlük girişleri ve silinme kayıtlarını içerir. Modül veritabanları ve uygulamanın diğer verileri dahil değildir. Bu, eksiksiz bir LifeOS yedeği değildir.';
+
+  @override
+  String get backupLocalFileNotice =>
+      'Aktarılan JSON dosyası şifrelenmez. Bu cihazda LifeOS içinde saklanır; bu ekran dosya paylaşmaz, iCloud veya Google Drive\'a aktarım yapmaz. Uygulamayı kaldırmak veya cihazı kaybetmek bu kopyayı silebilir.';
+
+  @override
+  String get backupExportToFile => 'Yedeği dosyaya aktar';
+
+  @override
+  String backupExportedTo(String path) {
+    return 'Şuraya aktarıldı: $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return 'Son aktarım: $path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return 'Aktarım zamanı: $dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => 'Geri Yükle';
+
+  @override
+  String get backupRestoreMode => 'Geri yükleme modu';
+
+  @override
+  String get backupModeReplace => 'Değiştir';
+
+  @override
+  String get backupModeMerge => 'Birleştir';
+
+  @override
+  String get backupMergeComingSoon => 'Birleştirme yakında geliyor.';
+
+  @override
+  String get backupFilePickerUnsupported => 'Dosya seçici henüz desteklenmiyor';
+
+  @override
+  String get backupChooseFile => 'Yedek dosyası seç';
+
+  @override
+  String get backupPasteFilePath => 'Dosya yolunu yapıştır';
+
+  @override
+  String get backupLoadPreview => 'Önizlemeyi yükle';
+
+  @override
+  String get backupReplaceWarning =>
+      'Değiştirme yerel verilerin üzerine yazar.';
+
+  @override
+  String get backupRestoreButton => 'Yedeği geri yükle';
+
+  @override
+  String get backupPreviewTitle => 'Önizleme';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return 'Şema: $version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return 'Aktarım zamanı: $date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return 'Kategoriler: $count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return 'Kayıtlar: $count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return 'Planlar: $count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return 'Günlük girişleri: $count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return 'Atlanan geçersiz: $count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => 'Yedek geri yüklensin mi?';
+
+  @override
+  String get backupRestoreDialogBody =>
+      'Bu işlem yerel verileri değiştirir. Güvenli bir yedeğinizin olduğundan emin olun.';
+
+  @override
+  String get backupCancel => 'İptal';
+
+  @override
+  String get backupRestoreConfirm => 'Geri Yükle';
+
+  @override
+  String get backupRestoreCompleted => 'Geri yükleme tamamlandı';
+
+  @override
+  String get privacyTitle => 'Gizlilik ve Veriler';
+
+  @override
+  String get privacyYourDataTitle => 'Verileriniz';
+
+  @override
+  String get privacyYourDataBody1 =>
+      'LifeOS verilerinizi öncelikli olarak cihazınızda saklar.';
+
+  @override
+  String get privacyYourDataBody2 =>
+      'Kayıtlar, kategoriler, planlar ve notlar uygulama deposu kullanılarak yerel olarak saklanır.';
+
+  @override
+  String get privacyYourDataBody3 =>
+      'İsteğe bağlı senkronizasyon, çevrimiçi AI, dış veri kaynakları ve çökme raporlama, kendi ayar veya onayları kapsamında ilgili sağlayıcılara veri gönderebilir.';
+
+  @override
+  String get privacySyncTitle => 'Senkronizasyon (İsteğe Bağlı)';
+
+  @override
+  String get privacySyncBody1 =>
+      'Oturum açılmış bir hesap için bulut senkronunu etkinleştirirseniz, desteklenen takip öğeleri ve kayıtları o hesaba kopyalanır.';
+
+  @override
+  String get privacySyncBody2 =>
+      'Senkronizasyon eksiksiz bir yedek değildir. Güncellemeler veya silmeler cihazlar arasındaki kayıtların yerini alabilir.';
+
+  @override
+  String get privacySyncBody3 =>
+      'LifeOS\'u senkronizasyonu etkinleştirmeden de kullanabilirsiniz.';
+
+  @override
+  String get privacyBackupTitle => 'Yedekleme ve Dışa Aktarma';
+
+  @override
+  String get privacyBackupBody1 =>
+      'Yedek araçları, yedek ekranında belirtilen desteklenen verileri dışa aktarır.';
+
+  @override
+  String get privacyBackupBody2 =>
+      'Yedek ekranı kapsamını ve dosyanın kaydedildiği konumu gösterir. Dışa aktarılan dosyalar bulut senkronundan ayrıdır.';
+
+  @override
+  String get privacyBackupBody3 =>
+      'Dışa aktarılan dosyalar hassas bilgiler içerebilir.';
+
+  @override
+  String get privacyLogsTitle => 'Günlükler ve Tanılama';
+
+  @override
+  String get privacyLogsBody1 =>
+      'LifeOS, sorunları tanılamaya yardımcı olmak için cihazınızda teknik günlükler tutar.';
+
+  @override
+  String get privacyLogsBody2 =>
+      'Yerel günlük ayrıntısı ve çökme raporu gönderimi ayrı ayarlardır.';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => 'Tanılama günlükleri';
+
+  @override
+  String get privacyVerbosityQuiet => 'Sessiz';
+
+  @override
+  String get privacyVerbosityNormal => 'Normal';
+
+  @override
+  String get privacyVerbosityVerbose => 'Ayrıntılı';
+
+  @override
+  String get privacyVerbosityHelp =>
+      'Sessiz yalnızca uyarıları ve hataları günlüğe kaydeder. Ayrıntılı, destek için daha fazla ayrıntı ekler.';
+
+  @override
+  String get privacyCrashReportsTitle => 'Çökme raporları';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'Çökme raporlama, siz açıkça etkinleştirene kadar kapalıdır. Kullanıcı ve e-posta alanları gönderimden önce kaldırılır; teknik hata bağlamı kalabilir. Daha sonra tekrar kapatabilirsiniz.';
+
+  @override
+  String get privacyCrashReportsToggle => 'İsteğe bağlı çökme raporu gönder';
+
+  @override
+  String get privacyControlTitle => 'Kontrol Sizde';
+
+  @override
+  String get privacyControlBody1 =>
+      'Verileri istediğiniz zaman silin veya arşivleyin';
+
+  @override
+  String get privacyControlBody2 =>
+      'Verilerinizi dışa aktarın veya geri yükleyin';
+
+  @override
+  String get privacyControlBody3 => 'Senkronizasyonu devre dışı bırakın';
+
+  @override
+  String get privacyControlBody4 => 'Günlükleri temizleyin';
+
+  @override
+  String get privacyPolicyTitle => 'Gizlilik Politikası';
+
+  @override
+  String get privacyPolicyButton => 'Gizlilik Politikasını Görüntüle';
+
+  @override
+  String get healthConnectAppleHealthDescription =>
+      'Otomatik veri senkronizasyonu için Apple Health\'e bağlanın';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      'Otomatik veri senkronizasyonu için Google Health Connect\'e bağlanın';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return 'Son senkronizasyon: $time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => 'Veri İzinleri';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return '$metric için izin reddedildi';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => 'Veri Çakışması Çözümü';
+
+  @override
+  String get healthConnectConflictResolutionDescription =>
+      'Aynı metrik için hem manuel hem otomatik veri bulunduğunda:';
+
+  @override
+  String get healthConnectPreferAutomaticLabel =>
+      'Otomatiği tercih et (varsayılan)';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      'Giyilebilir cihaz/API verisini kullanır. Manuel girişler referans olarak saklanır.';
+
+  @override
+  String get healthConnectPreferManualLabel => 'Manueli tercih et';
+
+  @override
+  String get healthConnectPreferManualDescription =>
+      'İkisi de varken manuel girişler otomatik veriyi geçersiz kılar.';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi üçüncü taraflarla paylaşmayız. Tek istisna, kullanmayı seçerseniz çevrimiçi AI\'dır: yalnız her istek için onayladığınız metin AI sağlayıcısına gönderilir.';
+
+  @override
+  String get healthConnectMetricSteps => 'Adımlar';
+
+  @override
+  String get healthConnectMetricWorkouts => 'Antrenmanlar';
+
+  @override
+  String get healthConnectMetricActiveMinutes => 'Aktif Dakikalar';
+
+  @override
+  String get healthConnectMetricSleepDuration => 'Uyku Süresi';
+
+  @override
+  String get healthConnectMetricSleepStages => 'Uyku Evreleri';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => 'Dinlenme Kalp Atışı';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV (RMSSD)';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => 'Kan Basıncı';
+
+  @override
+  String get quickAddTitle => 'Hızlı Ekle';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return 'Tarih: $date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => 'Sabitlenmiş kategori yok';
+
+  @override
+  String get quickAddEmptyMessage =>
+      'Hızlı Ekle\'yi kullanmak için kategori sabitleyin.';
+
+  @override
+  String get quickAddAddAllFilled => 'Doldurulanları Ekle';
+
+  @override
+  String get quickAddNothingToAdd => 'Eklenecek bir şey yok';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return '$count kayıt eklendi';
+  }
+
+  @override
+  String get quickAddInvalidNumber => 'Geçersiz sayı';
+
+  @override
+  String get quickAddNoteTooltip => 'Not';
+
+  @override
+  String get quickAddDone => 'Tamamlandı';
+
+  @override
+  String get quickAddTextLabel => 'Metin';
+
+  @override
+  String get quickAddValueLabel => 'Değer';
+
+  @override
+  String get quickAddNoteLabel => 'Not';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return 'Eklendi: $title';
+  }
+
+  @override
+  String get quickAddAddButton => 'Ekle';
+
+  @override
+  String get quickAddUndo => 'GERİ AL';
+
+  @override
+  String get quickAddUndone => 'Geri alındı';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty =>
+      'Daha fazla çalışma logladıkça mentorun bu verilere dayalı kişisel öneriler sunmaya başlar.';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      'Hazırlık skorun gerçek sağlık verinle hesaplanır. Apple Health bağla ya da uyku/aktivite/HRV logla — skorun burada oluşur.';
+
+  @override
+  String get healthScoreEmptyCta => 'Sağlık verisi bağla';
+
+  @override
+  String get financeDeleteConfirmTitle => 'Sil?';
+
+  @override
+  String get financeDeleteConfirmBody =>
+      'Bu kalemi silmek istediğine emin misin? Geri alınamaz.';
+
+  @override
+  String get financeDeleteCancel => 'Vazgeç';
+
+  @override
+  String get financeDeleteConfirm => 'Sil';
+
+  @override
+  String get healthStressHistoryEmpty => 'Henüz stres kaydı yok';
+
+  @override
+  String get healthTrainingEmpty =>
+      'Henüz antrenman programı yok. İlkini ekleyerek başla.';
+
+  @override
+  String get healthTrainingNewProgram => 'Yeni program';
+
+  @override
+  String get healthTrainingEditProgram => 'Programı düzenle';
+
+  @override
+  String get healthTrainingProgramName => 'Program adı';
+
+  @override
+  String get healthTrainingTypeStrength => 'Kuvvet';
+
+  @override
+  String get healthTrainingTypeCardio => 'Kardiyo';
+
+  @override
+  String get healthTrainingTypeStretch => 'Esneme';
+
+  @override
+  String get healthTrainingTypeSport => 'Spor';
+
+  @override
+  String get healthTrainingWeeklyFrequency => 'Haftalık sıklık';
+
+  @override
+  String get healthTrainingDurationMin => 'Süre (dk)';
+
+  @override
+  String get healthTrainingIntensityLow => 'Düşük';
+
+  @override
+  String get healthTrainingIntensityModerate => 'Orta';
+
+  @override
+  String get healthTrainingIntensityHigh => 'Yüksek';
+
+  @override
+  String get healthTrainingNotes => 'Notlar';
+
+  @override
+  String get healthTrainingActive => 'Aktif';
+
+  @override
+  String get healthTrainingCancel => 'İptal';
+
+  @override
+  String get healthTrainingSave => 'Kaydet';
+
+  @override
+  String get healthTrainingUnnamed => 'İsimsiz';
+
+  @override
+  String get healthTrainingPerWeekShort => 'x/hafta';
+
+  @override
+  String get healthTrainingMinutesShort => 'dk';
+
+  @override
+  String get healthNutritionEmpty =>
+      'Henüz beslenme planı yok. İlkini ekleyerek başla.';
+
+  @override
+  String get healthNutritionAddPlan => 'Plan ekle';
+
+  @override
+  String get healthNutritionNewPlan => 'Yeni plan';
+
+  @override
+  String get healthNutritionEditPlan => 'Planı düzenle';
+
+  @override
+  String get healthNutritionPlanName => 'Plan adı';
+
+  @override
+  String get healthNutritionTypeDaily => 'Günlük';
+
+  @override
+  String get healthNutritionTypeWeekly => 'Haftalık';
+
+  @override
+  String get healthNutritionTargetCalories => 'Hedef kalori';
+
+  @override
+  String get healthNutritionProteinG => 'Protein (g)';
+
+  @override
+  String get healthNutritionCarbsG => 'Karbonhidrat (g)';
+
+  @override
+  String get healthNutritionFatsG => 'Yağ (g)';
+
+  @override
+  String get healthNutritionMealsPerDay => 'Günlük öğün';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return '$count öğün';
+  }
+
+  @override
+  String get healthNutritionNotes => 'Notlar';
+
+  @override
+  String get healthNutritionActive => 'Aktif';
+
+  @override
+  String get healthNutritionCancel => 'İptal';
+
+  @override
+  String get healthNutritionSave => 'Kaydet';
+
+  @override
+  String get healthNutritionUnnamed => 'İsimsiz';
+
+  @override
+  String get healthNutritionKcalShort => 'kcal';
+
+  @override
+  String get healthMedsEmpty =>
+      'Henüz ilaç veya takviye yok. İlkini ekleyerek başla.';
+
+  @override
+  String get healthMedsAddItem => 'İlaç / takviye ekle';
+
+  @override
+  String get healthMedsNewItem => 'Yeni öğe';
+
+  @override
+  String get healthMedsEditItem => 'Öğeyi düzenle';
+
+  @override
+  String get healthMedsName => 'Ad';
+
+  @override
+  String get healthMedsTypeMedication => 'İlaç';
+
+  @override
+  String get healthMedsTypeSupplement => 'Takviye';
+
+  @override
+  String get healthMedsDose => 'Doz';
+
+  @override
+  String get healthMedsFrequencyDaily => 'Günlük';
+
+  @override
+  String get healthMedsFrequencyWeekly => 'Haftalık';
+
+  @override
+  String get healthMedsNotes => 'Notlar';
+
+  @override
+  String get healthMedsActive => 'Aktif';
+
+  @override
+  String get healthMedsCancel => 'İptal';
+
+  @override
+  String get healthMedsSave => 'Kaydet';
+
+  @override
+  String get healthMedsUnnamed => 'İsimsiz';
+
+  @override
+  String get healthRoutineEmpty => 'Henüz rutin yok. İlkini ekleyerek başla.';
+
+  @override
+  String get healthRoutineAddRoutine => 'Rutin ekle';
+
+  @override
+  String get healthRoutineNewRoutine => 'Yeni rutin';
+
+  @override
+  String get healthRoutineEditRoutine => 'Rutini düzenle';
+
+  @override
+  String get healthRoutineName => 'Rutin adı';
+
+  @override
+  String get healthRoutineTypeDaily => 'Günlük';
+
+  @override
+  String get healthRoutineTypeWeekly => 'Haftalık';
+
+  @override
+  String get healthRoutineCategoryHealth => 'Sağlık';
+
+  @override
+  String get healthRoutineCategoryMindset => 'Zihniyet';
+
+  @override
+  String get healthRoutineCategoryMobility => 'Mobilite';
+
+  @override
+  String get healthRoutineCategoryRecovery => 'Toparlanma';
+
+  @override
+  String get healthRoutineNotes => 'Notlar';
+
+  @override
+  String get healthRoutineReminder => 'Hatırlatıcı';
+
+  @override
+  String get healthRoutineActive => 'Aktif';
+
+  @override
+  String get healthRoutineCancel => 'İptal';
+
+  @override
+  String get healthRoutineSave => 'Kaydet';
+
+  @override
+  String get healthRoutineUnnamed => 'İsimsiz';
+
+  @override
+  String get healthRecoveryScreenTitle => 'Toparlanma Merkezi';
+
+  @override
+  String get healthRecoveryLogTooltip => 'Uyku verisi gir';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      'Uyku puanlaması AASM önerilerine dayanır. HRV ve Dinlenme Kalp Atışı evrensel eşikler yerine kişisel referans eğilimlerini kullanır.';
+
+  @override
+  String get healthRecoveryEmpty =>
+      'Henüz toparlanma verisi yok. Toparlanma içgörülerini görmek için uyku, HRV veya kalp atışı verisi kaydet.';
+
+  @override
+  String get healthRecoveryEmptyCta => 'Uyku verisi gir';
+
+  @override
+  String get healthRecoverySleepError => 'Uyku verisi yüklenemedi';
+
+  @override
+  String get healthRecoverySleepDurationTitle => 'Uyku Süresi';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return '7 günlük ort.: ${hours}sa';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => 'AASM\'yi karşılıyor';
+
+  @override
+  String get healthRecoveryBelowAasm => 'AASM altında (7sa+)';
+
+  @override
+  String get healthRecoverySleepDebtTitle => 'Uyku Borcu (7 gün)';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return 'AASM hedefinin $hours saat altında';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'HRV (RMSSD) Referansı';
+
+  @override
+  String get healthRecoveryHrvNote =>
+      'Kişisel 21 günlük referans. Evrensel eşik uygulanmaz.';
+
+  @override
+  String get healthRecoveryRhrTitle => 'Dinlenme Kalp Atışı Referansı';
+
+  @override
+  String get healthRecoveryRhrNote =>
+      'Kişisel referansın üzerindeki yüksek dinlenme kalp atışı eksik toparlanmaya işaret edebilir.';
+
+  @override
+  String get healthRecoveryUnitMs => 'ms';
+
+  @override
+  String get healthRecoveryUnitBpm => 'bpm';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return 'Şu an: $value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return 'Referans: $value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => 'Hazırlık Puanı';
+
+  @override
+  String get healthStressScreenTitle => 'Stres & Zihin';
+
+  @override
+  String get healthStressLogTooltip => 'Stres verisi gir';
+
+  @override
+  String get healthStressPss10Title => 'PSS-10 algılanan stres anketi';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return 'Son Puan: $score/40';
+  }
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return 'Tamamlandı: $date';
+  }
+
+  @override
+  String get healthStressPss10Citation =>
+      'PSS-10, kişinin bildirdiği algılanan stresi ölçer. Tanı veya puan eşikleri sunmaz.';
+
+  @override
+  String get healthStressDailyLogTitle => 'Günlük Stres Kaydı';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return 'Bu hafta: $count kayıt, $average';
+  }
+
+  @override
+  String get healthStressDailyHint =>
+      'Hızlı günlük giriş (0-10). PSS-10 yoksa kullanılır.';
+
+  @override
+  String get healthStressLogToday => 'Bugünkü Stresi Kaydet';
+
+  @override
+  String get healthStressBreathworkTitle => 'Nefes Çalışması & Meditasyon';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return 'Bu hafta $count seans';
+  }
+
+  @override
+  String get healthStressBreathworkNote =>
+      'Davranışsal değiştirici: stres puanına en fazla +5 ekler (üst sınır)';
+
+  @override
+  String get healthStressMoodTitle => 'Ruh Hali & Bilişsel';
+
+  @override
+  String get healthStressMoodEmpty =>
+      'Bu dönemde ruh hali kaydı yok. Ruh halini Bugün ekranından kaydet.';
+
+  @override
+  String get healthStressMoodSummaryTitle => 'Ruh Hali Özeti';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return 'Bu dönemde $count ruh hali kaydı';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => 'Korelasyon İçgörüleri';
+
+  @override
+  String get healthStressCorrelationEmpty =>
+      'Yeterli veri olduğunda Stres / Uyku / HRV korelasyonları burada görünecek.';
+
+  @override
+  String get healthStressCorrelationNote =>
+      'Korelasyon nedensellik anlamına gelmez. Bunlar yalnızca gözlemsel örüntülerdir.';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      'Bu puan geçen aydaki algılanan stresini yansıtır. Klinik bir tanı değildir. Belirgin stres yaşıyorsan bir sağlık uzmanına başvurmayı düşün.';
+
+  @override
+  String get healthPss10Reference =>
+      'Kaynak: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthTimelineMilestonesHeading => 'Sağlık Kilometre Taşları';
+
+  @override
+  String get healthTimelineEmpty =>
+      'Henüz kilometre taşı yok. Sağlık zaman çizelgeni oluşturmak için takibe devam et.';
+
+  @override
+  String get healthTimelineLoadError => 'Zaman çizelgesi yüklenemedi';
+
+  @override
+  String get healthTimelinePreventiveTitle => 'Önleyici Taramalar';
+
+  @override
+  String get healthTimelineDueOverdue => 'Zamanı Gelen / Gecikmiş';
+
+  @override
+  String get healthTimelineUpcoming => 'Yaklaşan';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer =>
+      'Genel sağlık farkındalığı hatırlatmaları. Kişiselleştirilmiş öneriler için sağlık uzmanına danış.';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => 'Korelasyon Matrisi';
+
+  @override
+  String get healthAnalyticsNeedsMoreData =>
+      'Analiz için en az birkaç hafta veri gerekir';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => 'Performans Analizi';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues =>
+      'Performans sorunu tespit edilmedi';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => 'Eksiklik Tespiti';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => 'Eksiklik tespit edilmedi';
+
+  @override
+  String get healthAnalyticsInjuryTitle => 'Sakatlanma Tahmini';
+
+  @override
+  String get healthAnalyticsLoadError => 'Veriler yüklenemedi';
+
+  @override
+  String get healthFitnessLoadError => 'Veriler yüklenemedi';
+
+  @override
+  String get educationAnalyticsEmpty =>
+      'Henüz çalışma kaydın yok. Ders ve oturum ekledikçe analizlerin burada belirir.';
+
+  @override
+  String get educationAnalyticsNoSubjects => 'Bu aralıkta kayıtlı çalışma yok.';
+
+  @override
+  String get educationAnalyticsError => 'Analizler yüklenemedi.';
+
+  @override
+  String get educationAnalyticsUnitHours => 'sa';
+
+  @override
+  String get educationAnalyticsUnitDays => 'gün';
+
+  @override
+  String get trackersTitle => 'İzleyiciler';
+
+  @override
+  String get trackersAddTooltip => 'İzleyici ekle';
+
+  @override
+  String get trackersSegmentActive => 'Etkin';
+
+  @override
+  String get trackersSegmentArchived => 'Arşivlenmiş';
+
+  @override
+  String get trackersEmptyActive => 'Henüz izleyici yok.';
+
+  @override
+  String get trackersEmptyArchived => 'Arşivlenmiş izleyici yok.';
+
+  @override
+  String get trackersMenuEdit => 'Düzenle';
+
+  @override
+  String get trackersMenuPin => 'Sabitle';
+
+  @override
+  String get trackersMenuUnpin => 'Sabitlemeyi kaldır';
+
+  @override
+  String get trackersMenuMoveUp => 'Sabitleneni yukarı taşı';
+
+  @override
+  String get trackersMenuMoveDown => 'Sabitleneni aşağı taşı';
+
+  @override
+  String get trackersMenuArchive => 'Arşivle';
+
+  @override
+  String get trackersMenuUnarchive => 'Arşivden çıkar';
+
+  @override
+  String get trackersMaxPinned => 'En fazla 6 sabitlenebilir';
+
+  @override
+  String get trackersInvalidTarget => 'Geçersiz hedef değeri';
+
+  @override
+  String get trackersSheetNewTitle => 'Yeni İzleyici';
+
+  @override
+  String get trackersSheetEditTitle => 'İzleyiciyi Düzenle';
+
+  @override
+  String get trackersFieldTitle => 'Başlık';
+
+  @override
+  String get trackersFieldValueType => 'Değer türü';
+
+  @override
+  String get trackersFieldUnit => 'Birim (isteğe bağlı)';
+
+  @override
+  String get trackersFieldEnableTarget => 'Hedefi etkinleştir';
+
+  @override
+  String get trackersFieldTargetValue => 'Hedef değeri';
+
+  @override
+  String get trackersFieldTargetDirection => 'Hedef yönü';
+
+  @override
+  String get trackersFieldAggregation => 'Toplama';
+
+  @override
+  String get trackersFieldScaleMin => 'Ölçek min';
+
+  @override
+  String get trackersFieldScaleMax => 'Ölçek maks';
+
+  @override
+  String get trackersFieldIcon => 'Simge';
+
+  @override
+  String get trackersFieldColor => 'Renk';
+
+  @override
+  String get trackersDirectionAtLeast => 'En az';
+
+  @override
+  String get trackersDirectionAtMost => 'En fazla';
+
+  @override
+  String get trackersDirectionExact => 'Tam olarak';
+
+  @override
+  String get trackersAggregationSum => 'Toplam';
+
+  @override
+  String get trackersAggregationAverage => 'Ortalama';
+
+  @override
+  String get trackersAggregationLast => 'Son';
+
+  @override
+  String get trackersButtonCancel => 'İptal';
+
+  @override
+  String get trackersButtonSave => 'Kaydet';
+
+  @override
+  String get trackersTypeBoolean => 'Evet/Hayır';
+
+  @override
+  String get trackersTypeText => 'Metin';
+
+  @override
+  String get trackersTypeScale => 'Ölçek';
+
+  @override
+  String get trackersTypeNumeric => 'Sayısal';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return 'Sayısal ($unit)';
+  }
+
+  @override
+  String get trackersIconFitness => 'Fitness';
+
+  @override
+  String get trackersIconFood => 'Yemek';
+
+  @override
+  String get trackersIconMoney => 'Para';
+
+  @override
+  String get trackersIconRead => 'Okuma';
+
+  @override
+  String get trackersIconMood => 'Ruh hâli';
+
+  @override
+  String get trackersIconWater => 'Su';
+
+  @override
+  String get trackersIconSleep => 'Uyku';
+
+  @override
+  String get trackersIconCheck => 'Onay';
+
+  @override
+  String get trackersIconStar => 'Yıldız';
+
+  @override
+  String get trackersColorDefault => 'Varsayılan';
+
+  @override
+  String get trackersColorBlue => 'Mavi';
+
+  @override
+  String get trackersColorGreen => 'Yeşil';
+
+  @override
+  String get trackersColorOrange => 'Turuncu';
+
+  @override
+  String get trackersColorPurple => 'Mor';
+
+  @override
+  String get trackersColorPink => 'Pembe';
+
+  @override
+  String get trackersColorRed => 'Kırmızı';
+
+  @override
+  String get trackersColorTeal => 'Turkuaz';
+
+  @override
+  String get trackerDetailDeletedEntriesTitle => 'Silinen kayıtlar';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty =>
+      'Geri yüklenecek silinmiş kayıt yok.';
+
+  @override
+  String get trackerDetailRestoreEntry => 'Geri yükle';
+
+  @override
+  String get trackerDetailRestoreExplanation =>
+      'Geri yükleme, aynı değer, tarih ve notu bu takipçiye yeniden ekler.';
+
+  @override
+  String get trackerDetailTitle => 'İzleyici';
+
+  @override
+  String get trackerDetailNotFound => 'İzleyici bulunamadı';
+
+  @override
+  String get trackerDetailAddEntryTooltip => 'Kayıt ekle';
+
+  @override
+  String get trackerDetailEmptyEntries => 'Henüz kayıt yok.';
+
+  @override
+  String get trackerDetailMenuEdit => 'Düzenle';
+
+  @override
+  String get trackerDetailMenuDelete => 'Sil';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => 'Kayıt silinsin mi?';
+
+  @override
+  String get trackerDetailDeleteDialogBody =>
+      'Bu, kaydı izleyicinizden kaldıracak.';
+
+  @override
+  String get trackerDetailButtonCancel => 'İptal';
+
+  @override
+  String get trackerDetailButtonDelete => 'Sil';
+
+  @override
+  String get trackerDetailButtonSave => 'Kaydet';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => 'Yeni Kayıt';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => 'Kaydı Düzenle';
+
+  @override
+  String get trackerDetailPickDate => 'Tarih seç';
+
+  @override
+  String get trackerDetailPickTime => 'Saat seç';
+
+  @override
+  String get trackerDetailEntryDone => 'Tamamlandı';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return 'Değer ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => 'Metin';
+
+  @override
+  String get trackerDetailEntryFieldValue => 'Değer';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return 'Değer ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => 'Not (isteğe bağlı)';
+
+  @override
+  String get trackerDetailValueDone => 'Tamamlandı';
+
+  @override
+  String get trackerDetailValueNotDone => 'Tamamlanmadı';
+
+  @override
+  String get trackerDetailValueText => 'Metin';
+
+  @override
+  String get trackerDetailTypeBoolean => 'Evet/Hayır';
+
+  @override
+  String get trackerDetailTypeText => 'Metin';
+
+  @override
+  String get trackerDetailTypeScale => 'Ölçek';
+
+  @override
+  String get trackerDetailTypeNumeric => 'Sayısal';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return 'Sayısal ($unit)';
+  }
+
+  @override
+  String get archiveTitle => 'Arşiv Merkezi';
+
+  @override
+  String get archiveActionCancel => 'İptal';
+
+  @override
+  String get archiveActionSelect => 'Seç';
+
+  @override
+  String get archiveSearchLabel => 'Arşivlenmiş kategorilerde ara';
+
+  @override
+  String get archiveEmptyTitle => 'Arşivlenmiş kategori yok';
+
+  @override
+  String get archiveEmptyMessage => 'Arşivlenmiş kategoriler burada görünecek.';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return 'Arşivlenme: $date';
+  }
+
+  @override
+  String get archiveMenuUnarchive => 'Arşivden çıkar';
+
+  @override
+  String get archiveMenuDeletePermanently => 'Kalıcı Olarak Sil';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return 'Seçili: $count';
+  }
+
+  @override
+  String get archiveBulkDelete => 'Sil';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return 'Arşivden çıkar ($count)';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return '\"$title\" arşivden çıkarılsın mı?';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle =>
+      'Seçili kategoriler arşivden çıkarılsın mı?';
+
+  @override
+  String get archiveDialogCancel => 'İptal';
+
+  @override
+  String get archiveDialogUnarchive => 'Arşivden çıkar';
+
+  @override
+  String get archiveDialogDeletePermanently => 'Kalıcı Olarak Sil';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return '\"$title\" kalıcı olarak silinsin mi?';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      'Bu işlem geri alınamaz. Bu izleyici, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return '$count kategori kalıcı olarak silinsin mi?';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      'Bu işlem geri alınamaz. Bu izleyiciler, kayıtları ve planları silinecek. Buluttan silme bağlantı gerektirir ve doğrulanana kadar beklemede kalır.';
+
+  @override
+  String get archiveRemotePending =>
+      'Buluttan silme henüz doğrulanmadı. İnternete bağlanıp yeniden deneyin.';
+
+  @override
+  String get archiveDeletedLocally =>
+      'Bu cihazdan silindi. Buluttan silme beklemede.';
+
+  @override
+  String get archiveRemoteConfirmed => 'Buluttan silme doğrulandı.';
+
+  @override
+  String get archiveSelectionChanged =>
+      'Arşiv değişti. Seçiminizi kontrol edip yeniden deneyin.';
+
+  @override
+  String get archiveSnackRestored => 'Geri yüklendi';
+
+  @override
+  String get archiveSnackDeleted => 'Kalıcı olarak silindi';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return '$count kategori kalıcı olarak silindi';
+  }
+
+  @override
+  String get archiveDateToday => 'bugün';
+
+  @override
+  String get archiveDateYesterday => 'dün';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return '$count gün önce';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return '$day.$month.$year';
+  }
+
+  @override
+  String get exportTitle => 'Dışa Aktar';
+
+  @override
+  String get exportSectionFormat => 'Biçim';
+
+  @override
+  String get exportSectionCategory => 'Kategori';
+
+  @override
+  String get exportSectionDateRange => 'Tarih aralığı';
+
+  @override
+  String get exportSectionPreview => 'Önizleme';
+
+  @override
+  String get exportAllCategories => 'Tüm kategoriler';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title (arşivlenmiş)';
+  }
+
+  @override
+  String get exportFieldCategory => 'Kategori';
+
+  @override
+  String get exportIncludeArchived => 'Arşivlenmiş kategorileri dahil et';
+
+  @override
+  String get exportRangeCustom => 'Özel';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return 'Dışa aktarılacak: $count kayıt';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return 'Atlanan geçersiz: $count';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return 'Aralık: $start → $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return 'Kategori: $label';
+  }
+
+  @override
+  String get exportButtonExport => 'Dosyaya aktar';
+
+  @override
+  String get exportButtonExporting => 'Dışa aktarılıyor...';
+
+  @override
+  String get exportLastPathTitle => 'Son dışa aktarma yolu';
+
+  @override
+  String get exportCopyPath => 'Yolu kopyala';
+
+  @override
+  String get exportSnackPathCopied => 'Yol kopyalandı';
+
+  @override
+  String get exportErrorTitle => 'Dışa aktarma başarısız';
+
+  @override
+  String get exportSnackFailed => 'Dışa aktarma başarısız';
+
+  @override
+  String get exportSnackDone => 'Dışa aktarıldı';
+
+  @override
+  String get searchTitle => 'Ara';
+
+  @override
+  String searchTabEntries(int count) {
+    return 'Kayıtlar ($count)';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return 'Kategoriler ($count)';
+  }
+
+  @override
+  String get searchLoadingTitle => 'Yükleniyor';
+
+  @override
+  String get searchLoadingMessage => 'Arama hazırlanıyor…';
+
+  @override
+  String get searchTypeToSearchTitle => 'Aramak için yazın';
+
+  @override
+  String get searchEntriesHint =>
+      'Kayıtları not, değer veya kategoriye göre arayın.';
+
+  @override
+  String get searchCategoriesHint => 'Kategorileri başlığa göre arayın.';
+
+  @override
+  String get searchNoResultsTitle => 'Sonuç yok';
+
+  @override
+  String get searchNoResultsMessage => 'Başka bir arama deneyin.';
+
+  @override
+  String searchShowingLatest(int count) {
+    return 'En son $count gösteriliyor (daha fazlası için daraltın)';
+  }
+
+  @override
+  String get searchFieldLabel => 'Ara';
+
+  @override
+  String get searchFilterAll => 'Tümü';
+
+  @override
+  String get searchFilterCustom => 'Özel';
+
+  @override
+  String get searchIncludeArchived => 'Arşivlenenleri dahil et';
+
+  @override
+  String get searchFieldCategory => 'Kategori';
+
+  @override
+  String get searchAllCategories => 'Tüm kategoriler';
+
+  @override
+  String get searchCategoryArchived => 'Arşivlenmiş';
+
+  @override
+  String get searchCategoryActive => 'Etkin';
+
+  @override
+  String get searchErrorTitle => 'Arama yüklenemedi';
+
+  @override
+  String get healthLogsTitle => 'Sağlık Günlükleri';
+
+  @override
+  String get healthLogsLoadingTitle => 'Günlükler yükleniyor';
+
+  @override
+  String get healthLogsLoadingMessage => 'Son sağlık günlükleri getiriliyor...';
+
+  @override
+  String get healthLogsErrorTitle => 'Günlükler yüklenemedi';
+
+  @override
+  String get healthLogsRetry => 'Yeniden dene';
+
+  @override
+  String get healthLogsFilterAll => 'Tümü';
+
+  @override
+  String get healthLogsFilterError => 'Hata';
+
+  @override
+  String get healthLogsFilterWarn => 'Uyarı';
+
+  @override
+  String get healthLogsFilterInfo => 'Bilgi';
+
+  @override
+  String get healthLogsCopy => 'Kopyala';
+
+  @override
+  String get healthLogsExport => 'Dışa aktar';
+
+  @override
+  String get healthLogsClear => 'Temizle';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return 'En son $count gösteriliyor';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => 'Henüz günlük yok';
+
+  @override
+  String get healthLogsEmptyMessage => 'Sağlık günlükleri burada görünecek.';
+
+  @override
+  String get healthLogsEmptyFilterTitle => 'Bu filtre için günlük yok';
+
+  @override
+  String get healthLogsEmptyFilterMessage => 'Başka bir filtre deneyin.';
+
+  @override
+  String get healthLogsSnackCopied => 'Kopyalandı';
+
+  @override
+  String get healthLogsExportUnsupported => 'Dışa aktarma henüz desteklenmiyor';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return 'Şuraya aktarıldı: $path';
+  }
+
+  @override
+  String get healthLogsExportFailed => 'Dışa aktarma başarısız';
+
+  @override
+  String get healthLogsClearDialogTitle =>
+      'Tüm sağlık günlükleri temizlensin mi?';
+
+  @override
+  String get healthLogsClearDialogBody =>
+      'Bu, tüm günlükleri kalıcı olarak kaldıracak.';
+
+  @override
+  String get healthLogsDialogCancel => 'İptal';
+
+  @override
+  String get healthLogsDialogClear => 'Temizle';
+
+  @override
+  String get healthLogsSnackCleared => 'Günlükler temizlendi';
+
+  @override
+  String get calendarTitle => 'Arşiv';
+
+  @override
+  String get calendarEmptyDay => 'Bu gün için kayıt yok.';
+
+  @override
+  String get calendarUnknownLabel => 'Bilinmeyen';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return 'Aylık • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => 'Önceki';
+
+  @override
+  String get monthlyNextTooltip => 'Sonraki';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return 'En iyi seri: $count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => 'Pzt';
+
+  @override
+  String get monthlyWeekdayTue => 'Sal';
+
+  @override
+  String get monthlyWeekdayWed => 'Çar';
+
+  @override
+  String get monthlyWeekdayThu => 'Per';
+
+  @override
+  String get monthlyWeekdayFri => 'Cum';
+
+  @override
+  String get monthlyWeekdaySat => 'Cmt';
+
+  @override
+  String get monthlyWeekdaySun => 'Paz';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return 'Yapıldı: $done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return '$count belirteç';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours saat';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks hafta';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '$days gün / hafta';
+  }
+
+  @override
+  String get templatesMetaFastCycle => 'Hızlı döngü';
+
+  @override
+  String get templatesMetaSustainable => 'Sürdürülebilir';
+
+  @override
+  String get templatesMetaLowCarbGrams => '< 100 g karb';
+
+  @override
+  String get templatesMetaMinuteRange => '45-60 dk';
+
+  @override
+  String get templatesMetaDaily => 'Günlük';
+
+  @override
+  String get templatesDomainBloodwork => 'Kan';
+
+  @override
+  String get templatesDomainBreathing => 'Nefes';
+
+  @override
+  String get templatesDomainRoutine => 'Rutin';
+
+  @override
+  String get templatesDomainDiet => 'Beslenme';
+
+  @override
+  String get templatesDomainWorkout => 'Antrenman';
+
+  @override
+  String get templatesDomainSleep => 'Uyku';
+
+  @override
+  String get templatesBreathingBoxTitle => 'Kutu nefes';
+
+  @override
+  String get templatesBreathingBoxTagline => 'Denge ve odaklanma';
+
+  @override
+  String get templatesBreathing478Title => '4-7-8 tekniği';
+
+  @override
+  String get templatesBreathing478Tagline => 'Uyku öncesi sakinleşme';
+
+  @override
+  String get templatesBreathingCoherentTitle => 'Tutarlı solunum';
+
+  @override
+  String get templatesBreathingCoherentTagline => 'Kalp atış hızı değişkenliği';
+
+  @override
+  String get templatesBreathingTriangleTitle => 'Üçgen nefes';
+
+  @override
+  String get templatesBreathingTriangleTagline => 'Basit başlangıç';
+
+  @override
+  String get templatesBreathingExtendedTitle => 'Uzatılmış nefes';
+
+  @override
+  String get templatesBreathingExtendedTagline => 'Parasempatik aktivasyon';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => 'Enerji ve dayanıklılık';
+
+  @override
+  String get templatesRoutineMorningTitle => 'Sabah rutini';
+
+  @override
+  String get templatesRoutineMorningTagline => 'İdeal bir güne başlangıç';
+
+  @override
+  String get templatesRoutineEveningTitle => 'Akşam rutini';
+
+  @override
+  String get templatesRoutineEveningTagline => 'Dinlenme ve hazırlık';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => 'Derin iş bloğu';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => '90 dk odak seansı';
+
+  @override
+  String get templatesDietMediterraneanTitle => 'Akdeniz diyeti';
+
+  @override
+  String get templatesDietMediterraneanTagline => 'Dengeli uzun vade';
+
+  @override
+  String get templatesDietLowCarbTitle => 'Düşük karbonhidrat';
+
+  @override
+  String get templatesDietLowCarbTagline => 'Kan şekeri kontrolü';
+
+  @override
+  String get templatesDietFasting168Title => 'Aralıklı oruç 16/8';
+
+  @override
+  String get templatesDietFasting168Tagline => 'Metabolik fleksibilite';
+
+  @override
+  String get templatesWorkoutPplTitle => 'Push / Pull / Legs';
+
+  @override
+  String get templatesWorkoutPplTagline => 'Klasik hipertrofi';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => 'Tüm vücut';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => 'Başlangıç düzeyi';
+
+  @override
+  String get templatesWorkoutZone2Title => 'Zone 2 kardiyo';
+
+  @override
+  String get templatesWorkoutZone2Tagline => 'Mitokondriyal kapasite';
+
+  @override
+  String get templatesSleepHygieneTitle => 'Uyku hijyeni protokolü';
+
+  @override
+  String get templatesSleepHygieneTagline => 'Sirkadiyen sıfırlama';
+
+  @override
+  String get templatesSleepBlueLightTitle => 'Mavi ışık diyeti';
+
+  @override
+  String get templatesSleepBlueLightTagline => 'Melatonin koruması';
+
+  @override
+  String get todayMoodTrendEmpty =>
+      'Henüz ruh hali kaydın yok. Bugünü kaydederek başla.';
+
+  @override
+  String get todayMoodSaveError => 'Kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get todayMoodEmotionHappy => 'Mutlu';
+
+  @override
+  String get todayMoodEmotionPeaceful => 'Huzurlu';
+
+  @override
+  String get todayMoodEmotionMotivated => 'Motive';
+
+  @override
+  String get todayMoodEmotionWorried => 'Endişeli';
+
+  @override
+  String get todayMoodEmotionStressed => 'Stresli';
+
+  @override
+  String get todayMoodEmotionTired => 'Yorgun';
+
+  @override
+  String get todayMoodEmotionSad => 'Üzgün';
+
+  @override
+  String get todayMoodEmotionAngry => 'Sinirli';
+
+  @override
+  String get todayMoodEmotionFocused => 'Odaklı';
+
+  @override
+  String get todayMoodEmotionJoyful => 'Neşeli';
+
+  @override
+  String get todayMoodEmotionGrateful => 'Minnettar';
+
+  @override
+  String get todayMoodEmotionAnxious => 'Kaygılı';
+
+  @override
+  String get todayMoodTriggerWork => 'İş';
+
+  @override
+  String get todayMoodTriggerFamily => 'Aile';
+
+  @override
+  String get todayMoodTriggerHealth => 'Sağlık';
+
+  @override
+  String get todayMoodTriggerMoney => 'Para';
+
+  @override
+  String get todayMoodTriggerRelationship => 'İlişki';
+
+  @override
+  String get todayMoodTriggerSleep => 'Uyku';
+
+  @override
+  String get todayMoodTriggerOther => 'Diğer';
+
+  @override
+  String get lifeMeditationOutlineNote =>
+      'Bu bir program taslağıdır — seanslar için yukarıdaki adımları kendi temponda uygula.';
+
+  @override
+  String get financePortfolioEmptyTitle => 'Henüz varlık eklemedin.';
+
+  @override
+  String get financePortfolioEmptyBody =>
+      'Sahip olduğun varlıkların güncel değerini gir; net değerin ve dağılımın burada görünür.';
+
+  @override
+  String get financePortfolioAddAssetButton => 'Varlık ekle';
+
+  @override
+  String get financePortfolioFormAddTitle => 'Varlık ekle';
+
+  @override
+  String get financePortfolioFormEditTitle => 'Varlığı düzenle';
+
+  @override
+  String get financePortfolioFieldName => 'Varlık adı';
+
+  @override
+  String get financePortfolioFieldType => 'Tür (örn. nakit, altın, fon)';
+
+  @override
+  String get financePortfolioFieldValue => 'Güncel değer';
+
+  @override
+  String get financeFormSaveButton => 'Kaydet';
+
+  @override
+  String get financeFormDeleteButton => 'Sil';
+
+  @override
+  String get financeAssetTypeOther => 'diğer';
+
+  @override
+  String get financeBudgetEmptyTitle => 'Henüz bütçe eklemedin.';
+
+  @override
+  String get financeBudgetEmptyBody =>
+      'Kategori başına aylık limit belirle; harcaman gerçek işlemlerden otomatik hesaplanır.';
+
+  @override
+  String get financeBudgetAddButton => 'Bütçe ekle';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ $total bütçe';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return '%$percent tüketildi';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => 'Bütçe ekle';
+
+  @override
+  String get financeBudgetFormEditTitle => 'Bütçeyi düzenle';
+
+  @override
+  String get financeBudgetFieldCategory => 'Kategori';
+
+  @override
+  String get financeBudgetFieldLimit => 'Aylık limit';
+
+  @override
+  String get financeGoalsEmptyTitle => 'Henüz hedef eklemedin.';
+
+  @override
+  String get financeGoalsEmptyBody =>
+      'Bir tasarruf hedefi belirle; ilerlemeni ve tahmini bitişini takip edelim.';
+
+  @override
+  String get financeGoalsAddButton => 'Hedef ekle';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return '$count aktif hedef · ortalama';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => 'tamamlandı';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return '~$months ay · ayda $amount';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution => 'aylık katkı belirlenmedi';
+
+  @override
+  String get financeGoalsFormAddTitle => 'Hedef ekle';
+
+  @override
+  String get financeGoalsFormEditTitle => 'Hedefi düzenle';
+
+  @override
+  String get financeGoalsFieldName => 'Hedef adı';
+
+  @override
+  String get financeGoalsFieldTarget => 'Hedef tutar';
+
+  @override
+  String get financeGoalsFieldCurrent => 'Mevcut tutar';
+
+  @override
+  String get financeGoalsFieldMonthly => 'Aylık katkı';
+
+  @override
+  String get financeSubsEmptyTitle => 'Henüz abonelik eklemedin.';
+
+  @override
+  String get financeSubsEmptyBody =>
+      'Aktif aboneliklerini ekle; aylık toplam maliyetini tek yerde gör.';
+
+  @override
+  String get financeSubsAddSubscriptionButton => 'Abonelik ekle';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return '$count aktif abonelik';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ ay';
+
+  @override
+  String get financeSubsPerYear => '/ yıl';
+
+  @override
+  String get financeSubsFormAddTitle => 'Abonelik ekle';
+
+  @override
+  String get financeSubsFormEditTitle => 'Aboneliği düzenle';
+
+  @override
+  String get financeSubsFieldName => 'Ad';
+
+  @override
+  String get financeSubsFieldAmount => 'Tutar';
+
+  @override
+  String get financeSubsFieldCategory => 'Kategori (örn. eğlence)';
+
+  @override
+  String get financeSubsPeriodMonthly => 'Aylık';
+
+  @override
+  String get financeSubsPeriodYearly => 'Yıllık';
+
+  @override
+  String get diagnosticsTopBarLabel => 'Ayar · Tanılama';
+
+  @override
+  String get diagnosticsTitle => 'Tanılama';
+
+  @override
+  String get diagnosticsIntro =>
+      'Bu dosya teknik bilgiyi ve son log\'ları içerir; sorun giderme için kullanılır.';
+
+  @override
+  String get diagnosticsGenerating => 'Üretiliyor...';
+
+  @override
+  String get diagnosticsGenerateExport => 'Oluştur ve Dışa Aktar';
+
+  @override
+  String get diagnosticsExportFailed => 'Dışa aktarma başarısız';
+
+  @override
+  String get diagnosticsExportSuccess => 'Tanılama dışa aktarıldı';
+
+  @override
+  String get diagnosticsLastGenerated => 'Son üretilen';
+
+  @override
+  String get diagnosticsCopyPath => 'Yolu kopyala';
+
+  @override
+  String get diagnosticsPathCopied => 'Yol kopyalandı';
+
+  @override
+  String get settingsHouseholdBackToSettings => 'Ayarlar';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack => 'Kod panoya kopyalandı';
+
+  @override
+  String get aiJournalTitle => 'Hızlı Giriş';
+
+  @override
+  String get aiJournalInstruction =>
+      'Bugün ne yaptığını anlat, senin için kaydedeyim.';
+
+  @override
+  String get aiJournalHint =>
+      'örn. \"45 dk antrenman yaptım, ~500 kalori tavuklu salata yedim, 2 L su içtim, 30 dk matematik çalıştım\"';
+
+  @override
+  String get aiJournalSubmitButton => 'Analiz Et ve Kaydet';
+
+  @override
+  String get aiJournalStatusAnalyzing => 'Analiz ediliyor…';
+
+  @override
+  String get aiJournalStatusApplying => 'Uygulanıyor…';
+
+  @override
+  String get aiJournalStatusCancelled => 'İptal edildi.';
+
+  @override
+  String get aiJournalNothingApplied =>
+      'Hiçbir şey kaydedilemedi — metnin duruyor. Tekrar dene ya da elle gir.';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return '$count işlem uygulandı';
+  }
+
+  @override
+  String get aiJournalCloudDisabled =>
+      'AI etkin değil. Metniniz korundu; manuel giriş yapabilirsiniz.';
+
+  @override
+  String aiJournalStatusError(String error) {
+    return 'Hata: $error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return 'Kaydedilemedi: $error';
+  }
+
+  @override
+  String get healthNoTrainingYet =>
+      'Henüz antrenman kaydı yok. Ekle butonuyla ilk antrenmanını kaydet.';
+
+  @override
+  String get healthNoBodyDataYet => 'Henüz vücut kompozisyonu verisi yok.';
+
+  @override
+  String get healthNoNutritionYet =>
+      'Henüz beslenme kaydı yok. Ekle butonuyla ilk öğününü kaydet.';
+
+  @override
+  String get healthNoMealsLogged => 'Bugün için kayıtlı öğün yok.';
+
+  @override
+  String get healthBiologyTopBarLabel => 'Sağlık · Biyoloji';
+
+  @override
+  String get healthNoVitalsYet =>
+      'Henüz vital ölçümü yok. Ekle butonuyla ilk ölçümünü kaydet.';
+
+  @override
+  String get healthNoBloodPanelYet => 'Henüz kan paneli kaydı yok.';
+
+  @override
+  String get healthNoNutrientPanelYet => 'Henüz besin paneli kaydı yok.';
+
+  @override
+  String get healthSupplementStackTitle => 'Bugünün takviyeleri';
+
+  @override
+  String get archivedCatsTitle => 'Arşivlenmiş Kategoriler';
+
+  @override
+  String get archivedCatsEmptyTitle => 'Arşivlenmiş başlık yok';
+
+  @override
+  String get archivedCatsEmptyMessage =>
+      'Burada görmek için bir kategoriyi arşivle.';
+
+  @override
+  String get archivedCatsErrorTitle => 'Arşivlenmiş kategoriler yüklenemedi';
+
+  @override
+  String get archivedCatsErrorMessage => 'Lütfen tekrar dene.';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return 'Birim: $unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => 'Arşivden çıkar';
+
+  @override
+  String get archivedCatsUnarchivedSnack => 'Kategori arşivden çıkarıldı';
+
+  @override
+  String get archivedCatsActionFailedSnack => 'İşlem başarısız';
+
+  @override
+  String get archivedCatsTypeBoolean => 'Evet/Hayır';
+
+  @override
+  String get archivedCatsTypeText => 'Metin';
+
+  @override
+  String get archivedCatsTypeScale => 'Ölçek';
+
+  @override
+  String get archivedCatsTypeNumeric => 'Sayısal';
+
+  @override
+  String get sysRecoverySecurityWarning => 'GÜVENLİK UYARISI';
+
+  @override
+  String get sysRecoveryDbFailed => 'Veritabanı açılamadı.';
+
+  @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      'Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.';
+
+  @override
+  String get sysRecoveryRetry => 'Tekrar dene';
+
+  @override
+  String get sysRecoveryResetLocalDestructive =>
+      'Yerel veriyi sıfırla (yıkıcı)';
+
+  @override
+  String get sysRecoveryResetTitle => 'Tüm Yerel Veriler Sıfırlansın mı?';
+
+  @override
+  String get sysRecoveryResetWarning =>
+      'Bu işlem tüm yerel sağlık, finans ve kişisel verilerini KALICI olarak silecek.';
+
+  @override
+  String get sysRecoveryResetIrreversible => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get sysRecoveryCancel => 'Vazgeç';
+
+  @override
+  String get sysRecoveryResetEverything => 'HER ŞEYİ SIFIRLA';
+
+  @override
+  String get sysRecoveryConfirmTitle => 'Sıfırlamayı Onayla';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return 'Onaylamak için \"$token\" yaz:';
+  }
+
+  @override
+  String get sysRecoveryConfirm => 'Onayla';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return 'Sıfırlama başarısız: $error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => 'KRİTİK HATA';
+
+  @override
+  String get safeRecoveryHeadline => 'Bir şey ters gitti.';
+
+  @override
+  String get safeRecoveryQuote =>
+      '\"LifeOS güvenle devam edemiyor. Uygulamayı yeniden başlatmayı dene.\"';
+
+  @override
+  String get safeRecoveryRestart => 'Uygulamayı yeniden başlat';
+
+  @override
+  String get safeRecoveryResetLocal => 'Yerel veriyi sıfırla';
+
+  @override
+  String get safeRecoveryResetDialogTitle => 'Veriyi sıfırla?';
+
+  @override
+  String get safeRecoveryResetDialogBody =>
+      'Tüm yerel veriler silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get safeRecoveryResetDialogCancel => 'Vazgeç';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => 'Sıfırla';
+
+  @override
+  String get backFabLabel => 'Geri';
+
+  @override
+  String get dosedTagAdd => 'Ekle';
+
+  @override
+  String get aiConfirmReviewTitle => 'Yapay Zeka Sonuçlarını İncele';
+
+  @override
+  String get aiConfirmActionsTitle => 'Eylemleri Onayla';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return 'Güven: %$percent';
+  }
+
+  @override
+  String get aiConfirmCancel => 'İptal';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eylemi uygula',
+      zero: 'Eylemi uygula',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty =>
+      'Henüz aktif hedef yok. Yukarıdan ilk hedefini oluştur.';
+
+  @override
+  String get educationPomodoroFocusTip =>
+      'Odak penceresini koru — en zorlu işi bu seansa al, dikkat dağıtanları sonraya bırak.';
+
+  @override
+  String get educationPomodoroFocusLabel => 'Odak seansı';
+
+  @override
+  String get educationPomodoroBreakLabel => 'Mola';
+
+  @override
+  String get educationPomodoroSessionsEmpty => 'Bugün çalışma kaydı yok.';
+
+  @override
+  String get educationPomodoroCourseLabel => 'KONU';
+
+  @override
+  String get educationPomodoroCoursePick => 'Konu seç';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'Odak sürenin kaydedilmesi ve analitiğinde görünmesi için önce bir konu ekle.';
+
+  @override
+  String get educationPomodoroAddCourse => 'Konu ekle';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    return '$count tamamlanan odak bloğu kaydedilemedi.';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'Bugün kaydedilen';
+
+  @override
+  String get educationPomodoroStatusDone => 'tamam';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}sa ${minutes}dk';
+  }
+
+  @override
+  String get stressLevelOptimal => 'İyi durumda – Hazır';
+
+  @override
+  String get stressLevelLow => 'Düşük Stres';
+
+  @override
+  String get stressLevelModerate => 'Orta Düzey Yük';
+
+  @override
+  String get stressLevelHigh => 'Yüksek Zorlanma';
+
+  @override
+  String get stressLevelOverreached => 'Aşırı Yüklenme';
+
+  @override
+  String get stressFactorHrv => 'HRV (RMSSD)';
+
+  @override
+  String get stressFactorRestingHr => 'İstirahat Nabzı';
+
+  @override
+  String get stressFactorSleepDebt => 'Uyku Borcu';
+
+  @override
+  String get stressFactorTrainingLoad => 'Antrenman Yükü';
+
+  @override
+  String get stressFactorNasaTlx => 'Öznel (NASA-TLX)';
+
+  @override
+  String get recoveryLevelReady => 'Hazır';
+
+  @override
+  String get recoveryLevelModerate => 'Orta';
+
+  @override
+  String get recoveryLevelFatigued => 'Yorgun';
+
+  @override
+  String get recoveryLevelRest => 'Dinlenme';
+
+  @override
+  String get recoveryRecHrvBelowBaseline =>
+      'HRV temel seviyenin altında, hafif bir gün düşünün';
+
+  @override
+  String get recoveryRecHrvSuppressed =>
+      'HRV belirgin şekilde baskılanmış, dinlenmeye öncelik verin';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return 'İstirahat nabzı $bpm bpm yükselmiş';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return 'Dün gece yalnızca $hours saat uyku';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return '$hours saatlik birikmiş uyku borcu';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad =>
+      'Son zamanlarda yüksek antrenman yükü, toparlanmayı izleyin';
+
+  @override
+  String get recoveryRecGood =>
+      'Toparlanma iyi görünüyor, antrenmana hazırsınız';
+
+  @override
+  String get financeTodayNoTransactions => 'Bugün için işlem yok.';
+
+  @override
+  String get categoriesHeading => 'Kategoriler';
+
+  @override
+  String get brainMoodSaveFailed => 'Kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get brainMoodScaleVeryBad => 'çok kötü';
+
+  @override
+  String get brainMoodScaleBad => 'kötü';
+
+  @override
+  String get brainMoodScaleOkay => 'orta';
+
+  @override
+  String get brainMoodScaleGood => 'iyi';
+
+  @override
+  String get brainMoodScaleVeryGood => 'çok iyi';
+
+  @override
+  String get brainEnergyScaleVeryLow => 'çok düşük';
+
+  @override
+  String get brainEnergyScaleLow => 'düşük';
+
+  @override
+  String get brainEnergyScaleMedium => 'orta';
+
+  @override
+  String get brainEnergyScaleHigh => 'yüksek';
+
+  @override
+  String get brainEnergyScaleVeryHigh => 'çok yüksek';
+
+  @override
+  String get brainCycleSaveFailed => 'Kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual =>
+      'Döngünün başı. Kendine alan tanı.';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular =>
+      'Enerji yükselir. Yeni şeylere iyi zaman.';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => 'Tepe enerji penceresi.';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal =>
+      'Yavaşlama dönemi. Dinlenmeye öncelik.';
+
+  @override
+  String get brainCyclePhaseMenstrual => 'Adet';
+
+  @override
+  String get brainCyclePhaseFollicular => 'Foliküler';
+
+  @override
+  String get brainCyclePhaseOvulation => 'Ovülasyon';
+
+  @override
+  String get brainCyclePhaseLuteal => 'Luteal';
+
+  @override
+  String get onboardingRecoAddFailed => 'Eklenemedi. Lütfen tekrar dene.';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ $count rutin + 1 program eklendi';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ $count rutin eklendi';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => '7 Günlük Uyku Reset';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 => '21 Günlük Sabah Reset';
+
+  @override
+  String get onboardingRecoProgramHabit66 => '66 Günlük Yeni Habit';
+
+  @override
+  String get todayHydrationAddButton => 'Ekle';
+
+  @override
+  String get healthInsightSleepDebtTitle => 'Birikmiş Uyku Borcu';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return 'Geçtiğimiz haftada $hours saatlik uyku borcu tespit edildi. AASM gecede 7+ saat önerir.';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 =>
+      'Önümüzdeki birkaç gece 30-60 dakika ekstra uyumayı hedefleyin';
+
+  @override
+  String get healthInsightSleepDebtStep2 =>
+      'Tutarlı bir uyku programı sürdürün';
+
+  @override
+  String get healthInsightSleepDebtStep3 =>
+      'Yatmadan 1 saat önce ekran süresini sınırlayın';
+
+  @override
+  String get healthInsightLoadSpikeTitle => 'Antrenman Yükü Sıçraması';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return 'Haftalık antrenman yükü geçen haftaya göre %$percent arttı. Hızlı yük artışları yaralanma riskini yükseltebilir.';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 =>
+      'Daha hafif bir seans veya aktif toparlanma günü düşünün';
+
+  @override
+  String get healthInsightLoadSpikeStep2 =>
+      'Olağandışı yorgunluk veya eklem rahatsızlığı için kendinizi izleyin';
+
+  @override
+  String get healthInsightLoadSpikeStep3 =>
+      'Antrenman yükünü haftada %10-15 oranında kademeli artırın';
+
+  @override
+  String get healthInsightStressHighTitle => 'Yüksek Stres Tespit Edildi';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return 'Stres puanınız $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 =>
+      '5 dakikalık bir nefes egzersizi deneyin';
+
+  @override
+  String get healthInsightStressHighStep2 =>
+      'Mümkünse dışarıda kısa bir yürüyüş yapın';
+
+  @override
+  String get healthInsightStressHighStep3 =>
+      'Farkındalık için stresinize neyin yol açtığını not etmeyi düşünün';
+
+  @override
+  String get healthInsightNutritionTitle => 'Beslenme Hedef Dışı';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return 'Beslenme uyum puanınız $score/100.';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 =>
+      'Kalori ve makro hedeflerinizi gözden geçirin';
+
+  @override
+  String get healthInsightNutritionStep2 =>
+      'Önümüzdeki 2-3 gün için öğünlerinizi önceden planlayın';
+
+  @override
+  String get healthInsightNutritionStep3 =>
+      'Takip zorsa önce protein alımına odaklanın';
+
+  @override
+  String get healthInsightCardioTitle => 'Kardiyometabolik Metrikler';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return 'Bazı kardiyometabolik göstergeler normal aralığın dışında. $detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 =>
+      'Bu eğilimleri sağlık uzmanınızla görüşün';
+
+  @override
+  String get healthInsightCardioStep2 => 'Düzenli takibi sürdürün';
+
+  @override
+  String get healthInsightCardioDisclaimer =>
+      'Bu bir tıbbi teşhis değildir. Klinik yorum için lütfen bir sağlık uzmanına danışın.';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => 'Sistem Yükü Yüksek';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => 'Sistem Yükü Artmış';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return 'Bileşik yük puanı: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor =>
+      'Birden fazla stres sinyali tespit edildi.';
+
+  @override
+  String get healthInsightSystemStrainStep1 =>
+      'Bu gece 8+ saat uykuya öncelik verin';
+
+  @override
+  String get healthInsightSystemStrainStep2 =>
+      'Bir dinlenme veya aktif toparlanma günü düşünün';
+
+  @override
+  String get healthInsightSystemStrainStep3 =>
+      'Kafein ve uyarıcı alımını azaltın';
+
+  @override
+  String get healthInsightAutonomicTitle => 'Sempatik Aktivite Artmış';
+
+  @override
+  String get healthInsightAutonomicStep1 =>
+      'Derin nefes veya kutu nefesi (4-7-8 düzeni) uygulayın';
+
+  @override
+  String get healthInsightAutonomicStep2 =>
+      'Yüksek yoğunluklu antrenmanı geçici olarak sınırlayın';
+
+  @override
+  String get healthInsightAutonomicStep3 =>
+      'Parasempatik aktivasyona odaklanın: doğa yürüyüşleri, meditasyon';
+
+  @override
+  String get healthInsightCardioRiskTitle => 'Kardiyometabolik Risk Artmış';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return 'Risk puanı: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor =>
+      'Birden fazla risk faktörü belirlendi.';
+
+  @override
+  String get healthInsightCardioRiskStep1 =>
+      'Risk profilinizi sağlık uzmanınızla görüşün';
+
+  @override
+  String get healthInsightCardioRiskStep2 =>
+      'Değiştirilebilir faktörlere odaklanın: egzersiz, beslenme, stres yönetimi';
+
+  @override
+  String get healthInsightCrpSpikeTitle =>
+      'İltihaplanma Sıçraması Tespit Edildi';
+
+  @override
+  String get healthInsightCrpSpikeStep1 =>
+      'Belirtileri izleyin ve herhangi bir hastalığı kaydedin';
+
+  @override
+  String get healthInsightCrpSpikeStep2 =>
+      'Yeterli dinlenme ve toparlanma sağlayın';
+
+  @override
+  String get healthInsightCrpSpikeStep3 =>
+      '2-4 hafta içinde takip CRP testi düşünün';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    return '$count Tarama Zamanı Geldi';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Planlanması gerekebilecek $count koruyucu taramanız var.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 =>
+      'Sağlık Zaman Tüneli\'nde tarama programınızı gözden geçirin';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 =>
+      'Zamanı geçmiş kontrolleri sağlık uzmanınızla planlayın';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      'Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return 'Puan: $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => 'Fitness Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightFitnessModerateTitle => 'Fitness Geliştirilebilir';
+
+  @override
+  String get healthInsightStrengthLowTitle => 'Kuvvet Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightStrengthModerateTitle => 'Kuvvet Geliştirilebilir';
+
+  @override
+  String get healthInsightSleepLowTitle => 'Uyku Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightSleepModerateTitle => 'Uyku Geliştirilebilir';
+
+  @override
+  String get healthInsightNutritionLowTitle => 'Beslenme Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightNutritionModerateTitle => 'Beslenme Geliştirilebilir';
+
+  @override
+  String get healthInsightStressLowTitle => 'Stres Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightStressModerateTitle => 'Stres Geliştirilebilir';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle =>
+      'Kardiyometabolik Dikkat Gerektiriyor';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle =>
+      'Kardiyometabolik Geliştirilebilir';
+
+  @override
+  String get healthInsightFitnessActionStep1 =>
+      'Haftada 150+ dakika orta yoğunlukta aktivite hedefleyin (WHO)';
+
+  @override
+  String get healthInsightFitnessActionStep2 =>
+      '10 dakikalık yürüyüş seanslarıyla başlayıp kademeli artırın';
+
+  @override
+  String get healthInsightStrengthActionStep1 =>
+      'Haftada 2+ kuvvet antrenmanı gününü hedefleyin (WHO)';
+
+  @override
+  String get healthInsightStrengthActionStep2 =>
+      'Büyük kas grupları için bileşik hareketlere odaklanın';
+
+  @override
+  String get healthInsightSleepActionStep1 =>
+      'Gecede 7+ saat uykuyu hedefleyin (AASM)';
+
+  @override
+  String get healthInsightSleepActionStep2 => 'Tutarlı bir uyku programı tutun';
+
+  @override
+  String get healthInsightNutritionActionStep1 =>
+      'Daha iyi takip için öğünleri tutarlı şekilde kaydedin';
+
+  @override
+  String get healthInsightNutritionActionStep2 =>
+      'Önce protein hedeflerine ulaşmaya odaklanın';
+
+  @override
+  String get healthInsightStressActionStep1 =>
+      'Son stres kayıtlarınızı gözden geçirin';
+
+  @override
+  String get healthInsightStressActionStep2 =>
+      'Her gün 5 dakika nefes çalışması veya meditasyon deneyin';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 =>
+      'Düzenli takibi sürdürün';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 =>
+      'Yorum için sağlık uzmanınıza danışın';
+
+  @override
+  String get screeningAnnualCheckupTitle => 'Yıllık Sağlık Kontrolü';
+
+  @override
+  String get screeningAnnualCheckupRationale =>
+      'Tüm yetişkinler için yılda bir önerilir.';
+
+  @override
+  String get screeningBloodPanelTitle => 'Yıllık Kan Paneli';
+
+  @override
+  String get screeningBloodPanelRationale =>
+      'Temel değerlerin takibi için yıllık kapsamlı kan tahlili.';
+
+  @override
+  String get screeningDentalTitle => 'Diş Kontrolü';
+
+  @override
+  String get screeningDentalRationale =>
+      'Ağız sağlığı için 6 ayda bir önerilir.';
+
+  @override
+  String get screeningEyeExamTitle => 'Göz Muayenesi';
+
+  @override
+  String get screeningEyeExamRationale =>
+      'Göz muayeneleri 1-2 yılda bir önerilir.';
+
+  @override
+  String get screeningEyeExamRationaleSenior =>
+      '60 yaş ve üzeri yetişkinler için yıllık göz muayenesi önerilir.';
+
+  @override
+  String get screeningBloodPressureTitle => 'Tansiyon Ölçümü';
+
+  @override
+  String get screeningBloodPressureRationale =>
+      'Tüm yetişkinler için düzenli tansiyon takibi önerilir.';
+
+  @override
+  String get screeningLipidPanelTitle => 'Lipit Paneli';
+
+  @override
+  String get screeningLipidPanelRationale =>
+      '40 yaş altı yetişkinler için 4-6 yılda bir lipit taraması.';
+
+  @override
+  String get screeningLipidPanelRationaleSenior =>
+      '40 yaş ve üzeri yetişkinler için yıllık lipit testi önerilir.';
+
+  @override
+  String get screeningDiabetesTitle => 'Diyabet Taraması (HbA1c/Açlık Glukozu)';
+
+  @override
+  String get screeningDiabetesRationale =>
+      '35 yaş ve üzeri yetişkinler için 3 yılda bir diyabet taraması önerilir.';
+
+  @override
+  String get screeningColonTitle => 'Kolorektal Kanser Taraması';
+
+  @override
+  String get screeningColonRationale =>
+      'Kolorektal tarama 45 yaşından itibaren önerilir.';
+
+  @override
+  String get screeningSkinTitle => 'Cilt Kanseri Taraması';
+
+  @override
+  String get screeningSkinRationale => 'Yıllık cilt muayenesi önerilir.';
+
+  @override
+  String get healthAnalyticsEmpty =>
+      'Sağlık analitiği için henüz yeterli veri yok. Egzersiz, uyku ve beslenme verilerinizi kaydetmeye başladıkça kişisel içgörüler burada görünecek.';
+
+  @override
+  String get genericError => 'Bir hata oluştu. Lütfen tekrar deneyin.';
+
+  @override
+  String get paywallUpgradeCta => 'Yükselt';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => 'Aylık Özet';
+
+  @override
+  String get paywallLabelHealthAnalytics => 'Sağlık Analitiği';
+
+  @override
+  String get paywallLabelEducationAnalytics => 'Eğitim Analitiği';
+
+  @override
+  String get appShellOfflineBanner =>
+      'Çevrimdışı — değişikliklerin yerel kaydediliyor';
+
+  @override
+  String get paywallLabelAiJournal => 'AI Günlüğü';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'Kaydedilemedi — metnin kutuda duruyor, tekrar dene.';
+
+  @override
+  String get paywallLabelTrackers => 'Takipçiler';
+
+  @override
+  String get paywallLabelCrossDomain => 'Alanlar Arası İçgörüler';
+
+  @override
+  String get paywallLabelZReport => 'Z-Raporu';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value dk';
+  }
+
+  @override
+  String get unitHourShort => 'sa';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target dk';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value gün';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '${hours}s ${minutes}d';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => 'Bırakma';
+
+  @override
+  String get bloodCategoryHematology => 'Hematoloji';
+
+  @override
+  String get bloodCategoryMetabolic => 'Metabolik';
+
+  @override
+  String get bloodCategoryLipid => 'Lipid';
+
+  @override
+  String get bloodCategoryLiver => 'Karaciğer';
+
+  @override
+  String get bloodCategoryKidney => 'Böbrek';
+
+  @override
+  String get bloodCategoryThyroid => 'Tiroid';
+
+  @override
+  String get bloodCategoryHormone => 'Hormon';
+
+  @override
+  String get bloodCategoryVitamin => 'Vitamin';
+
+  @override
+  String get bloodCategoryMineral => 'Mineral';
+
+  @override
+  String get bloodCategoryInflammation => 'İltihap';
+
+  @override
+  String get bloodCategoryCardiac => 'Kardiyak';
+
+  @override
+  String get meditationLevelBeginner => 'Başlangıç';
+
+  @override
+  String get meditationLevelIntermediate => 'Orta';
+
+  @override
+  String get meditationLevelAdvanced => 'İleri';
+
+  @override
+  String get meditationProg1Title => '7 Günlük Mindfulness';
+
+  @override
+  String get meditationProg1Style => 'Mindfulness';
+
+  @override
+  String get meditationProg1Duration => '7 gün × 10 dk';
+
+  @override
+  String get meditationProg1Desc =>
+      'Nefese dönüş, vücut taraması, anı fark etme.';
+
+  @override
+  String get meditationProg1S1 => 'Gün 1 — Sadece nefes (10 dk)';
+
+  @override
+  String get meditationProg1S2 => 'Gün 2 — Vücut taraması (10 dk)';
+
+  @override
+  String get meditationProg1S3 => 'Gün 3 — Düşüncelere bakma (12 dk)';
+
+  @override
+  String get meditationProg1S4 => 'Gün 4 — Sesli farkındalık (10 dk)';
+
+  @override
+  String get meditationProg1S5 => 'Gün 5 — Yürüyüş meditasyonu (15 dk)';
+
+  @override
+  String get meditationProg1S6 => 'Gün 6 — Açık farkındalık (15 dk)';
+
+  @override
+  String get meditationProg1S7 => 'Gün 7 — Şükran + niyet (12 dk)';
+
+  @override
+  String get meditationProg2Title => 'Metta (Sevgi-Şefkat)';
+
+  @override
+  String get meditationProg2Style => 'Loving-Kindness';
+
+  @override
+  String get meditationProg2Duration => '14 gün × 12 dk';
+
+  @override
+  String get meditationProg2Desc =>
+      'Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.';
+
+  @override
+  String get meditationProg2S1 => 'Hafta 1 — Kendine sevgi';
+
+  @override
+  String get meditationProg2S2 =>
+      'Hafta 2 — Sevdiklerine, tanımadıklarına, herkese';
+
+  @override
+  String get meditationProg3Title => 'Nefes Çalışması Programı';
+
+  @override
+  String get meditationProg3Style => 'Pranayama';
+
+  @override
+  String get meditationProg3Duration => '21 gün × 15 dk';
+
+  @override
+  String get meditationProg3Desc =>
+      '4-7-8, kutu nefes, alternatif burun deliği teknikleri.';
+
+  @override
+  String get meditationProg3S1 => 'Hafta 1 — 4-7-8 nefes';
+
+  @override
+  String get meditationProg3S2 => 'Hafta 2 — Kutu nefes (4-4-4-4)';
+
+  @override
+  String get meditationProg3S3 => 'Hafta 3 — Nadi Shodhana (alternatif burun)';
+
+  @override
+  String get meditationProg4Title => 'Uyku Meditasyonu';
+
+  @override
+  String get meditationProg4Style => 'Yoga Nidra';
+
+  @override
+  String get meditationProg4Duration => 'Esnek × 20 dk';
+
+  @override
+  String get meditationProg4Desc =>
+      'Yatakta yapılan tam vücut gevşeme + bilinç kaybetme.';
+
+  @override
+  String get meditationProg4S1 => 'Vücut taraması (20 dk)';
+
+  @override
+  String get meditationProg4S2 => 'Yoga Nidra rotation (20 dk)';
+
+  @override
+  String get meditationProg4S3 => 'Sayma + nefes (15 dk)';
+
+  @override
+  String get meditationProg5Title => 'Odak Geliştirme';
+
+  @override
+  String get meditationProg5Style => 'Concentration';
+
+  @override
+  String get meditationProg5Duration => '30 gün × 12 dk';
+
+  @override
+  String get meditationProg5Desc =>
+      'Tek noktaya yöneliş, dikkatin sürekliliği.';
+
+  @override
+  String get meditationProg5S1 => 'Hafta 1 — Mum aleve bakma';
+
+  @override
+  String get meditationProg5S2 => 'Hafta 2 — Mantra tekrarı';
+
+  @override
+  String get meditationProg5S3 => 'Hafta 3 — Sayma (1-10)';
+
+  @override
+  String get meditationProg5S4 => 'Hafta 4 — Açık dikkat';
+
+  @override
+  String get meditationProg6Title => 'Vipassana (Insight)';
+
+  @override
+  String get meditationProg6Style => 'Insight';
+
+  @override
+  String get meditationProg6Duration => '60 gün × 30 dk';
+
+  @override
+  String get meditationProg6Desc =>
+      'Düşünce ve duyguların geçici doğasını gözlemleme.';
+
+  @override
+  String get meditationProg6S1 => 'Ay 1 — Anapana (nefes farkındalığı)';
+
+  @override
+  String get meditationProg6S2 => 'Ay 2 — Vipassana (vücut sansasyonu)';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'Son güncelleme: $date';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'Gizlilik Politikası';
+
+  @override
+  String get legalPrivacyUpdatedDate => '20 Ekim 2026';
+
+  @override
+  String get legalPrivacyContact =>
+      'Veri silme, taşıma veya itiraz talepleri için: support@yulalab.com — KVKK kapsamında 30 gün içinde yanıtlanır.';
+
+  @override
+  String get legalPrivacyS1Heading => '1. Toplanan veriler';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS, sağlık, finans, eğitim ve yaşam verilerini öncelikle cihazında işler. Hesap oluşturursan e-posta adresin ve kimlik doğrulama kaydın Supabase\'de saklanır. Uygulama, kurulumunu ve senkronizasyon çakışmalarını ayırt etmek için rastgele üretilen bir cihaz kimliği kullanır.';
+
+  @override
+  String get legalPrivacyS1P2 => 'Toplanabilecek veriler:';
+
+  @override
+  String get legalPrivacyS1P3 => '• Hesap: e-posta, hash\'lenmiş şifre';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Health Connect\'ten okuduğun veriler dahil)';
+
+  @override
+  String get legalPrivacyS1P5 =>
+      '• Finans: işlem, bütçe, hedef, abonelik kayıtları';
+
+  @override
+  String get legalPrivacyS1P6 => '• Yaşam: alışkanlık, journal, şükran, vizyon';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• Tanılama: Sentry hata raporları yalnızca crash reporting seçeneğini açıkça etkinleştirirsen gönderilir. Kullanıcı ve e-posta alanları gönderimden önce kaldırılır; teknik cihaz, işletim sistemi ve hata bağlamı kalabilir.';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI: çevrimiçi metin işleme her istek için ayrı onay gerektirir. Onayda seçilen metin, varsa yerel referans tarihi, sağlayıcı ve model gösterilir. Bulut senkronizasyonu onayı AI paylaşımını kapsamaz.';
+
+  @override
+  String get legalPrivacyS1P9 =>
+      '• Teknik tanımlayıcı: rastgele cihaz kimliği, uygulama sürümü ve senkronizasyon durum bilgileri';
+
+  @override
+  String get legalPrivacyS2Heading => '2. Veri depolama';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'LifeOS kayıtları cihazdaki uygulama depolarında tutar. Koruma platforma ve depolama türüne bağlıdır; Beyin Ayarları güncel depolama durumunu gösterir. İsteğe bağlı bulut senkronu siz etkinleştirene kadar kapalıdır.';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      'Bulut senkronunu açıkça etkinleştirirseniz desteklenen takip içeriği, cihaz kimliği ve zaman damgaları Supabase altyapısına aktarılır. Erişim, hesap kimliği ve Row Level Security politikalarıyla sınırlandırılır; hiçbir çevrimiçi sistem için mutlak erişim veya kesintisizlik garantisi verilmez.';
+
+  @override
+  String get legalPrivacyS3Heading => '3. Üçüncü taraf servisler';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase (hesap + isteğe bağlı senkronizasyon): e-posta ve kimlik doğrulama kaydını, senkronizasyon açıldığında desteklenen takip içeriğini ve teknik senkronizasyon alanlarını işler.';
+
+  @override
+  String get legalPrivacyS3P2 =>
+      '• Çevrimiçi AI isteğe bağlıdır ve her istek için tam metnin ayrı onayını gerektirir. Manuel kayıt AI olmadan çalışır.';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry (isteğe bağlı tanılama): yalnız crash reporting\'i açıkça etkinleştirirsen hata ve performans olayları gönderebilir. Otomatik oturum takibi kapalıdır; kullanıcı ve e-posta alanları temizlenir, teknik bağlam kalabilir.';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing: abonelik yönetimi.';
+
+  @override
+  String get legalPrivacyS3P5 =>
+      '• Apple Health / Health Connect: sadece sen izin verirsen okunur.';
+
+  @override
+  String get legalPrivacyS4Heading => '4. AI veri kullanımı';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      'Çevrimiçi AI kullanılabilir olduğunda, onaylanan metin kimlik doğrulamalı LifeOS geçidi üzerinden onayda belirtilen sağlayıcıya iletilir. Yalnız seçilen metin ve gerekli referans tarihi gönderilir; kayıt geçmişi, ses ve fotoğraflar otomatik eklenmez. Geçit; erişim ve kullanım kontrolü için istek kimliklerini, hesap/oturum kimliklerini, kota zamanlarını ve token/maliyet sayaçlarını saklar; ham metin ve model yanıtlarını kota defterine kaydetmez. Sağlayıcının işlemesi ilgili sağlayıcının geçerli koşullarına tabidir. Yerel manuel kayıt AI veya bulut senkronizasyonu gerektirmez.';
+
+  @override
+  String get legalPrivacyS5Heading => '5. KVKK / GDPR hakların';
+
+  @override
+  String get legalPrivacyS5P1 =>
+      'KVKK ve GDPR çerçevesinde şu haklara sahipsin:';
+
+  @override
+  String get legalPrivacyS5P2 =>
+      '• Verilerine erişme ve kopyasını isteme (Ben → Dışa aktar)';
+
+  @override
+  String get legalPrivacyS5P3 => '• Verilerini düzeltme';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• Hesabının ve verilerinin silinmesini talep etme (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil veya web silme adımları). Yerel sonuç, uzak hesabın silindiğini kanıtlamaz; ayrı tamamlanma onayı beklenmelidir. Silme işlem kayıtları, hizmet hata günlükleri, güvenlik veya audit kayıtları ve mağaza faturalama geçmişi operasyonel ya da yasal gereklilik sürdüğü ölçüde saklanabilir.';
+
+  @override
+  String get legalPrivacyS5P5 => '• İşlemeye itiraz etme';
+
+  @override
+  String get legalPrivacyS5P6 =>
+      '• Verilerini başka servise taşıma (JSON export)';
+
+  @override
+  String get legalPrivacyS6Heading => '6. Çocukların gizliliği';
+
+  @override
+  String get legalPrivacyS6P1 =>
+      'LifeOS 13 yaş altı kullanıcılara yönelik değildir. 13-18 yaş arası kullanım için ebeveyn onayı tavsiye edilir.';
+
+  @override
+  String get legalPrivacyS7Heading => '7. Değişiklikler';
+
+  @override
+  String get legalPrivacyS7P1 =>
+      'Bu politika değiştirildiğinde uygulama içi bildirim göndereceğiz. Önemli değişikliklerde tekrar onay isteyeceğiz.';
+
+  @override
+  String get legalTermsTitle => 'Kullanım Koşulları';
+
+  @override
+  String get legalTermsUpdatedDate => '20 Ekim 2026';
+
+  @override
+  String get legalTermsContact =>
+      'Hukuki sorular ve şikayetler için: support@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. Hizmet tanımı';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS, kullanıcının sağlık, finans, eğitim, yaşam ve araç verilerini tek bir uygulamada takip etmesine yardım eden kişisel yaşam işletim sistemidir. Bilgi amaçlıdır — tıbbi, finansal veya hukuki tavsiye DEĞİLDİR.';
+
+  @override
+  String get legalTermsS2Heading => '2. Hesap sorumluluğu';
+
+  @override
+  String get legalTermsS2P1 =>
+      'Hesap güvenliğin senin sorumluluğundadır. Şifrenin gizliliğini sen korursun. Hesabın izinsiz kullanıldığında en kısa sürede bize bildirim ver.';
+
+  @override
+  String get legalTermsS3Heading => '3. Abonelik ve ücretler';
+
+  @override
+  String get legalTermsS3P1 =>
+      'LifeOS temel özellikleri ücretsizdir. Kullanılabilir plan adları, dönemler, fiyatlar ve satış uygunluğu yalnız satın alma anındaki imzalı App Store veya Google Play satın alma yüzeyinde gösterildiği kadardır. Eski satın alımlar geri yükleme veya geçiş için ayrıca tanınabilir; bu belge belirli bir plan teklifi değildir.';
+
+  @override
+  String get legalTermsS3P2 =>
+      'Abonelikler, mağazanızın gösterdiği fiyat, faturalama dönemi ve yenileme koşullarına göre otomatik yenilenir. Yenilemeyi mağazanızın koşullarına göre bir sonraki faturalama tarihinden önce yönetin veya iptal edin. LifeOS uygulamasını kaldırmak ya da LifeOS hesabınızı silmek, mağaza aboneliğini otomatik olarak iptal etmez.';
+
+  @override
+  String get legalTermsS3P3 =>
+      'Aboneliğinizi yönetmek veya iade istemek için satın aldığınız mağazayı kullanın. Apple: https://support.apple.com/118428 ve https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 ve https://support.google.com/googleplay/answer/2479637. İade uygunluğu ve iptal kuralları ülkeye veya bölgeye göre değişir. Emredici yasal haklarınız saklıdır.';
+
+  @override
+  String get legalTermsS4Heading => '4. Yasak kullanımlar';
+
+  @override
+  String get legalTermsS4P1 => 'LifeOS\'i şu amaçlarla kullanmak yasaktır:';
+
+  @override
+  String get legalTermsS4P2 => '• Yasa dışı faaliyetler';
+
+  @override
+  String get legalTermsS4P3 =>
+      '• Başka kullanıcıların verilerine yetkisiz erişim';
+
+  @override
+  String get legalTermsS4P4 =>
+      '• Servisin tersine mühendisliği veya reverse engineering';
+
+  @override
+  String get legalTermsS4P5 =>
+      '• Spam, sahte hesap üretimi, otomatik veri çekme (scraping)';
+
+  @override
+  String get legalTermsS5Heading => '5. Tıbbi/finansal disclaimer';
+
+  @override
+  String get legalTermsS5P1 =>
+      'LifeOS\'in sağlık önerileri ve AI içgörüleri sadece bilgi amaçlıdır. Tıbbi durum için doktorunuza, finansal kararlar için mali müşavirinize danışın.';
+
+  @override
+  String get legalTermsS6Heading => '6. Sorumluluk sınırı';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS \"olduğu gibi\" sunulur. Kesintisiz veya hatasız çalışacağı garanti edilmez. Veri kaybı, doğrudan veya dolaylı zararlar için sorumluluk üstlenmiyoruz — düzenli yedek alman önerilir.';
+
+  @override
+  String get legalTermsS7Heading => '7. Fesih';
+
+  @override
+  String get legalTermsS7P1 =>
+      'Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil).';
+
+  @override
+  String get legalTermsS8Heading => '8. Uygulanacak hukuk';
+
+  @override
+  String get legalTermsS8P1 =>
+      'Bu koşullar Türkiye Cumhuriyeti hukukuna tabidir. Anlaşmazlıklar İstanbul mahkemelerinin yetkisindedir.';
+
+  @override
+  String get routerMissingDateParam => 'Eksik tarih parametresi';
+
+  @override
+  String get routerMissingTrackerId => 'Eksik izleyici ID\'si';
+
+  @override
+  String get routerMissingTaskId => 'Eksik görev ID\'si';
+
+  @override
+  String get routerNotFoundTitle => 'Sayfa bulunamadı';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'Aradığını bulamadık.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Ana sayfaya dön';
+
+  @override
+  String get homeDomainAssets => 'Varlıklar';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count varlık',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vadesi geldi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => 'Varlıklar';
+
+  @override
+  String get assetsEmpty =>
+      'Henüz varlık yok. İlkini ekle — bir araç, beyaz eşya ya da takip etmek istediğin başka bir şey.';
+
+  @override
+  String get assetsEmptyCta => 'Varlık ekle';
+
+  @override
+  String get assetsKindVehicle => 'Araç';
+
+  @override
+  String get assetsKindAppliance => 'Beyaz eşya';
+
+  @override
+  String get assetsKindElectronics => 'Elektronik';
+
+  @override
+  String get assetsKindOther => 'Diğer';
+
+  @override
+  String get assetsFuelGasoline => 'Benzin';
+
+  @override
+  String get assetsFuelDiesel => 'Dizel';
+
+  @override
+  String get assetsFuelHybrid => 'Hibrit';
+
+  @override
+  String get assetsFuelEv => 'Elektrikli (EV)';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => 'Diğer';
+
+  @override
+  String get assetsFieldName => 'Ad';
+
+  @override
+  String get assetsFieldPurchaseDate => 'Satın alma tarihi (opsiyonel)';
+
+  @override
+  String get assetsFieldPurchaseCost => 'Satın alma tutarı (opsiyonel)';
+
+  @override
+  String get assetsFieldWarrantyUntil => 'Garanti bitişi (opsiyonel)';
+
+  @override
+  String get assetsFieldInsuranceRenewal => 'Sigorta yenileme (opsiyonel)';
+
+  @override
+  String get assetsFieldSerialNo => 'Seri numarası (opsiyonel)';
+
+  @override
+  String get assetsFieldMake => 'Marka';
+
+  @override
+  String get assetsFieldModel => 'Model';
+
+  @override
+  String get assetsFieldModelYear => 'Model yılı';
+
+  @override
+  String get assetsFieldMileage => 'Kilometre (km)';
+
+  @override
+  String get assetsSectionVehicleDetails => 'Araç detayları';
+
+  @override
+  String get assetsSave => 'Kaydet';
+
+  @override
+  String get assetsFormAddTitle => 'Varlık ekle';
+
+  @override
+  String get assetsFormEditTitle => 'Varlığı düzenle';
+
+  @override
+  String get assetsValidationNameRequired => 'Ad zorunludur';
+
+  @override
+  String get assetsEditButton => 'Düzenle';
+
+  @override
+  String get assetsSectionReminders => 'HATIRLATMALAR';
+
+  @override
+  String get assetsSectionRecords => 'KAYITLAR';
+
+  @override
+  String get assetsReminderKindOilChange => 'Yağ değişimi';
+
+  @override
+  String get assetsReminderKindInspection => 'Muayene';
+
+  @override
+  String get assetsReminderKindTireSeasonal => 'Mevsimlik lastik';
+
+  @override
+  String get assetsReminderKindBattery12v => '12V akü';
+
+  @override
+  String get assetsReminderKindBrakeFluid => 'Fren hidroliği';
+
+  @override
+  String get assetsReminderKindService => 'Bakım';
+
+  @override
+  String get assetsReminderKindCustom => 'Hatırlatma';
+
+  @override
+  String get assetsReminderWarranty => 'Garanti bitiyor';
+
+  @override
+  String get assetsReminderInsurance => 'Sigorta yenileme';
+
+  @override
+  String get assetsDueBadge => 'vadesi geldi';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün içinde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '$km km kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => 'Bakım şablonlarını kur';
+
+  @override
+  String get assetsApplyTemplatesSub =>
+      'Bu aracın yakıt tipine göre standart hatırlatmalar ekler (yağ değişimi, lastik, muayene…).';
+
+  @override
+  String get assetsApplyTemplatesDone =>
+      'Bakım hatırlatmaları kuruldu — tarihleri yaklaştıkça burada görünecek.';
+
+  @override
+  String get assetsRemindersEmpty => 'Henüz hatırlatma yok.';
+
+  @override
+  String get assetsRecordsEmpty => 'Henüz kayıt yok.';
+
+  @override
+  String get assetsRecordAdd => 'Kayıt ekle';
+
+  @override
+  String get assetsRecordTypeService => 'Bakım';
+
+  @override
+  String get assetsRecordTypeFuel => 'Yakıt';
+
+  @override
+  String get assetsRecordTypeCharge => 'Şarj';
+
+  @override
+  String get assetsRecordTypeInsurance => 'Sigorta';
+
+  @override
+  String get assetsRecordTypeTax => 'Vergi';
+
+  @override
+  String get assetsRecordTypeRepair => 'Tamir';
+
+  @override
+  String get assetsRecordTypeInspection => 'Muayene';
+
+  @override
+  String get assetsRecordTypeOther => 'Diğer';
+
+  @override
+  String get assetsRecordFieldAmount => 'Tutar (opsiyonel)';
+
+  @override
+  String get assetsRecordFieldDate => 'Tarih';
+
+  @override
+  String get assetsRecordFieldOdometer => 'Kilometre (opsiyonel)';
+
+  @override
+  String get assetsRecordFieldEnergy => 'Enerji (kWh, opsiyonel)';
+
+  @override
+  String get assetsRecordFieldNote => 'Not (opsiyonel)';
+
+  @override
+  String get assetsDeleteConfirmTitle => 'Varlık silinsin mi?';
+
+  @override
+  String get assetsDeleteConfirmBody =>
+      'Bu, bağlı kayıtları ve hatırlatmaları da silecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get assetsDeleteConfirmConfirm => 'Sil';
+
+  @override
+  String get assetsDeleteConfirmCancel => 'Vazgeç';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => 'Kayıt silinsin mi?';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get assetsMileageUpdate => 'Kilometreyi güncelle';
+
+  @override
+  String get assetsMileageUpdateField => 'Güncel kilometre (km)';
+
+  @override
+  String get assetsRecordFinanceToggle => 'Finans\'a harcama olarak da kaydet';
+
+  @override
+  String get assetsRecordFinanceSnack => 'Kayıt eklendi · Finans\'a işlendi';
+
+  @override
+  String get assetsRecordBridgedTag => 'Finans\'ta';
+
+  @override
+  String get assetsDueNotifTitle => 'Bir varlığının yaklaşan tarihi var';
+
+  @override
+  String get assetsDueNotifBody =>
+      'Hatırlatmalarına bak — senin onayın olmadan hiçbir şey kaydedilmez.';
+
+  @override
+  String get importTitle => 'Veri içe aktar';
+
+  @override
+  String get importIntro =>
+      'Verin senin. Başka bir uygulamadan dışa aktardığın dosyayı buraya getir — LifeOS\'a hiçbir şey yazılmadan önce her satırı görüp onaylarsın.';
+
+  @override
+  String get importSupportedFormats =>
+      'Desteklenen formatlar: Fuelio · Drivvo · Daylio · Loop Habit Tracker · Genel CSV';
+
+  @override
+  String get importPickFile => 'Dosya seç';
+
+  @override
+  String get importDrivvoUnsupported =>
+      'Bu Drivvo varyantını doğrulayamadık — dosyanı paylaşırsan bu varyantı da ekleriz.';
+
+  @override
+  String get importGenericPreviewTitle => 'İlk 5 satır';
+
+  @override
+  String get importHasHeader => 'İlk satır başlık';
+
+  @override
+  String get importColumnDate => 'Tarih *';
+
+  @override
+  String get importColumnAmount => 'Tutar *';
+
+  @override
+  String get importColumnType => 'Tür';
+
+  @override
+  String get importColumnCategory => 'Kategori';
+
+  @override
+  String get importColumnNote => 'Not';
+
+  @override
+  String get importColumnNone => 'Yok';
+
+  @override
+  String importColumnGeneric(int index) {
+    return 'Kolon $index';
+  }
+
+  @override
+  String get importPreviewButton => 'Önizle';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '$read satır okundu · $errors hata';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return 'Satır $line: $reason';
+  }
+
+  @override
+  String get importReasonBadDate => 'Tarih okunamadı';
+
+  @override
+  String get importReasonBadNumber => 'Sayı okunamadı';
+
+  @override
+  String get importReasonMissingField => 'Zorunlu bir alan eksik';
+
+  @override
+  String get importReasonUnknownMood => 'Tanınmayan ruh hâli etiketi';
+
+  @override
+  String get importReasonEmptyRow => 'Boş satır';
+
+  @override
+  String get importReasonTooFewColumns => 'Kolon sayısı yetersiz';
+
+  @override
+  String get importWarnMultiVehicle =>
+      'Bu dosyada birden fazla araç var — yalnız ilk aracın kayıtları okundu.';
+
+  @override
+  String importFormatDetected(String format) {
+    return 'Format: $format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => 'Genel CSV';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
+
+  @override
+  String get importTargetVehicleLabel => 'Hedef araç';
+
+  @override
+  String get importTargetVehicleMissing =>
+      'Önce Varlıklar\'dan bir araç ekle — yakıt ve gider satırlarının bir hedefi olmalı.';
+
+  @override
+  String get importTargetVehicleMissingCta => 'Varlıklar\'a git';
+
+  @override
+  String get importTargetHabitsTitle => 'Alışkanlık eşlemesi';
+
+  @override
+  String get importSkipHabit => 'Atla';
+
+  @override
+  String get importIncludeDuplicates => 'Mükerrer olanları da ekle';
+
+  @override
+  String get importIncludeDuplicatesWarn =>
+      'Mükerrer kayıtlar da yazılır — gün toplamları şişebilir.';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '$apply yazılacak · $duplicate mükerrer · $noTarget hedefsiz';
+  }
+
+  @override
+  String get importDecisionApply => 'Uygula';
+
+  @override
+  String get importDecisionDuplicate => 'Mükerrer';
+
+  @override
+  String get importDecisionNoTarget => 'Hedefsiz';
+
+  @override
+  String get importApplyCta => 'İçe aktar';
+
+  @override
+  String get importResultTitle => 'İçe aktarma tamamlandı';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '$written yazıldı · $duplicates mükerrer atlandı · $noTarget hedefsiz atlandı';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '$parts yazıldı';
+  }
+
+  @override
+  String get importKindFinanceExpense => 'harcama';
+
+  @override
+  String get importKindFinanceIncome => 'gelir';
+
+  @override
+  String get importKindMood => 'ruh hâli';
+
+  @override
+  String get importKindFuelRecord => 'yakıt kaydı';
+
+  @override
+  String get importKindCostRecord => 'gider kaydı';
+
+  @override
+  String get importKindHabitCheck => 'alışkanlık işareti';
+
+  @override
+  String get importDoneCta => 'Bitti';
+
+  @override
+  String get importRestartCta => 'Başka dosya aktar';
+
+  @override
+  String get settingsRowImportTitle => 'Veri içe aktar';
+
+  @override
+  String get settingsRowImportSub =>
+      'Fuelio, Daylio, Loop ya da bir CSV dosyasından veri getir';
+
+  @override
+  String get yourDataNoLockIn =>
+      'Verin senin: istediğin an dışa aktar, başka uygulamadan getir.';
+
+  @override
+  String get exportNoLockInIntro =>
+      'Kilitlenme yok: burada dışa aktardığın her şey senindir.';
+
+  @override
+  String get importMoodMapTitle => 'Ruh hâli etiketlerini eşle';
+
+  @override
+  String get importMoodMapSub =>
+      'Bu dosya varsayılan olarak tanımadığımız özel ruh hâli etiketleri kullanıyor. Her birini bir seviyeyle eşleştir ya da atla.';
+
+  @override
+  String get importMoodMapSkip => 'Atla';
+
+  @override
+  String get importMoodLevel1 => '1 Çok kötü';
+
+  @override
+  String get importMoodLevel2 => '2 Kötü';
+
+  @override
+  String get importMoodLevel3 => '3 Orta';
+
+  @override
+  String get importMoodLevel4 => '4 İyi';
+
+  @override
+  String get importMoodLevel5 => '5 Harika';
+
+  @override
+  String get importMoodMapContinue => 'Devam';
+
+  @override
+  String get importDecimalSep => 'Ondalık ayracı';
+
+  @override
+  String get importDecimalSepAuto => 'Otomatik';
+
+  @override
+  String get importDecimalSepDot => 'Nokta (1234.56)';
+
+  @override
+  String get importDecimalSepComma => 'Virgül (1234,56)';
+
+  @override
+  String get importReasonAmbiguousNumber =>
+      'Belirsiz sayı — ondalık ayracı seçin';
+
+  @override
+  String get importWarnMultiMood =>
+      'Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.';
+
+  @override
+  String importErrorRead(String error) {
+    return 'Dosya okunamadı: $error';
+  }
+
+  @override
+  String get coursesTitle => 'Kurslar';
+
+  @override
+  String get coursesEmpty =>
+      'Henüz kurs eklemedin. İlkini ekle — okul, bir online kurs ya da çalıştığın bir kitap.';
+
+  @override
+  String get coursesEmptyCta => 'Kurs ekle';
+
+  @override
+  String get booksAddCta => 'Kitap ekle';
+
+  @override
+  String get booksEditTitle => 'Kitabı düzenle';
+
+  @override
+  String get courseFormAddTitle => 'Kurs ekle';
+
+  @override
+  String get courseFormEditTitle => 'Kursu düzenle';
+
+  @override
+  String get courseFormFieldName => 'Ad';
+
+  @override
+  String get courseFormFieldPlatform => 'Platform (opsiyonel)';
+
+  @override
+  String get courseFormFieldStartDate => 'Başlangıç tarihi';
+
+  @override
+  String get courseFormFieldEndDate => 'Bitiş tarihi (opsiyonel)';
+
+  @override
+  String get courseFormFieldProgress => 'İlerleme (%)';
+
+  @override
+  String get courseFormFieldCertificateUrl => 'Sertifika linki (opsiyonel)';
+
+  @override
+  String get courseFormSave => 'Kaydet';
+
+  @override
+  String get courseFormValidationNameRequired => 'Ad zorunlu';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      'Geçerli bir link gir (http:// ya da https:// ile başlamalı)';
+
+  @override
+  String get courseFormValidationEndDate =>
+      'Bitiş tarihi başlangıçtan önce olamaz';
+
+  @override
+  String get courseTypeSchool => 'Okul';
+
+  @override
+  String get courseTypeOnline => 'Online';
+
+  @override
+  String get courseTypeSelfStudy => 'Kendi çalışmam';
+
+  @override
+  String get courseTypeBook => 'Kitap';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '%$pct';
+  }
+
+  @override
+  String get coursesCertificateOpen => 'Sertifikayı aç';
+
+  @override
+  String get coursesDeleteConfirmTitle => 'Kurs silinsin mi?';
+
+  @override
+  String get coursesDeleteConfirmBody => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get coursesDeleteConfirmConfirm => 'Sil';
+
+  @override
+  String get coursesDeleteConfirmCancel => 'Vazgeç';
+
+  @override
+  String get daySummaryPrefix => 'Bugün:';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rutin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count antrenman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entitlementRepairTitle => 'Aboneliğini doğrulayamadık';
+
+  @override
+  String get entitlementRepairBody =>
+      'Abonelik bu hesap için doğrulanamadı. Satın almayı yaptığınız LifeOS hesabıyla giriş yapıp yeniden deneyin. Sorun sürerse destekle iletişime geçin.';
+
+  @override
+  String get entitlementRepairAction => 'Doğrulamayı yeniden dene';
+
+  @override
+  String get entitlementRepairBusy => 'Doğrulanıyor…';
+
+  @override
+  String get providerKeysTitle => 'Sağlayıcı anahtarları';
+
+  @override
+  String get providerKeysSubtitle => 'Cihaz güvenli sağlayıcı erişimini yönet';
+
+  @override
+  String get providerStateNotConfigured => 'Yapılandırılmadı';
+
+  @override
+  String get providerStateStoredUnverified => 'Doğrulanmadan saklandı';
+
+  @override
+  String get providerStateActiveVerified => 'Etkin ve doğrulandı';
+
+  @override
+  String get providerStateAccessDisabled => 'Erişim devre dışı';
+
+  @override
+  String get providerStateStorageUnavailable => 'Güvenli depo kullanılamıyor';
+
+  @override
+  String get providerKeyFieldLabel => 'Sağlayıcı anahtarı';
+
+  @override
+  String get providerSaveUnverified => 'Doğrulamadan kaydet';
+
+  @override
+  String get providerVerify => 'Doğrula';
+
+  @override
+  String get providerRemoveKey => 'Anahtarı kaldır';
+
+  @override
+  String get providerKeyRemoved => 'Anahtar kaldırıldı';
+
+  @override
+  String get providerKeyRemovalIncomplete =>
+      'Sağlayıcı erişimi kapatıldı; güvenli kaldırma tamamlanmadı';
+
+  @override
+  String get v6AppearanceTitle => 'Görünüm';
+
+  @override
+  String get v6ReduceGlass => 'Camı azalt';
+
+  @override
+  String get v6ReduceGlassHelp =>
+      'Daha rahat okumak için opak yüzeyler kullan.';
+
+  @override
+  String get v6ReduceMotion => 'Hareketi azalt';
+
+  @override
+  String get v6AppearanceSaveFailed => 'Tercih kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get v6DailyFlow => 'Günün akışı';
+
+  @override
+  String get v6Mood => 'Ruh hâli';
+
+  @override
+  String v6OpenArea(String area) {
+    return '$area araçları';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return '$area kaydı ekle';
+  }
+
+  @override
+  String get v6RecordsUnavailable => 'Kayıtlar yüklenemedi';
+
+  @override
+  String get v6TodayRecords => 'Bugünün kayıtları';
+
+  @override
+  String get v6Pending => 'Vadesi gelenler';
+
+  @override
+  String get v6JournalFocus => 'Not ekle';
+
+  @override
+  String get v6Tasks => 'Görevler';
+
+  @override
+  String get v6Inventory => 'Envanter';
+
+  @override
+  String get v6Study => 'Çalışma';
+
+  @override
+  String get v6NoRecords => 'Henüz kayıt yok';
+
+  @override
+  String get nightBootPreparing => 'Alanların hazırlanıyor…';
+
+  @override
+  String get nightBootMigrating => 'Yerel veriler güncelleniyor…';
+
+  @override
+  String get nightBootMigrationHint => 'Bu işlem birkaç saniye sürebilir.';
+
+  @override
+  String get nightBootSecurity => 'Güvenli depolama hazırlanıyor…';
+
+  @override
+  String get nightBootKeepOpen => 'Lütfen LifeOS’u açık bırak.';
+
+  @override
+  String get todayCaptureUncertain =>
+      'Bazı kayıtlar kaydedilmiş olabilir. Düzeltilmiş bir giriş yapmadan önce kayıtlarınızı kontrol edin. Bu taslak tekrar gönderilmeyecek.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'Onay açılamadı. Hiçbir şey kaydedilmedi; taslağınız yeniden denemeye hazır.';
+
+  @override
+  String get brainZReportPreviewTitle => 'Kaydetmeden önce kontrol et';
+
+  @override
+  String get brainZReportPreviewBody =>
+      'Henüz kayıt yapılmadı. Miktarları kontrol edip kaydedilecek yeni ölçümleri seç. Mevcut ölçümler ve Bugün kayıtları değişmez.';
+
+  @override
+  String get brainZReportAlreadyRecorded =>
+      'Bu gün için bir ölçüm zaten kayıtlı. Korunacak ve yeniden eklenmeyecek.';
+
+  @override
+  String get brainZReportRejected =>
+      'Bazı ölçümlerin birimi desteklenmiyor veya verileri çelişiyor; önizlemeye alınmadı. Asıl kaydı kontrol et.';
+
+  @override
+  String get brainZReportConfirmSelected => 'Seçili ölçümleri kaydet';
+
+  @override
+  String get brainZReportDiscardPreview => 'Önizlemeyi iptal et';
+
+  @override
+  String get brainZReportUndoSaved => 'Bu kaydı geri al';
+
+  @override
+  String get brainZReportUndoScope =>
+      'Bu ekran açıkken ve kayıtlar değişmediyse bu kaydı geri alabilirsin.';
+
+  @override
+  String get brainZReportReviewFailed =>
+      'Kaydetme veya geri alma tamamlanamadı. Mevcut veriler korundu. Yeniden önizle; kayıtlar değiştiyse asıl kaydı kontrol et.';
+
+  @override
+  String get brainZReportSaveUndone =>
+      'Bu kayıt geri alındı. Önceki kayıtların değişmedi.';
+
+  @override
+  String get aiGatewayTitle => 'ÇEVRİMİÇİ AI';
+
+  @override
+  String get aiGatewayDescription =>
+      'Çevrimiçi AI her metin için ayrı onay kullanır. AI sağlayıcısına yalnız onayladığın metin gönderilir; AI kullanmazsan hiçbir şey paylaşılmaz. Günlük limitler ve kullanılabilirlik sunucuda belirlenir. Manuel kayıt AI olmadan çalışır.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'Çevrimiçi AI kullanılabilir.';
+
+  @override
+  String get aiGatewayStatusUnavailable =>
+      'Çevrimiçi AI şu anda kullanılamıyor.';
+
+  @override
+  String get aiGatewayUnavailable =>
+      'AI kullanılamıyor veya oturumunuzun kontrol edilmesi gerekiyor. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiGatewayLimit =>
+      'AI kullanım sınırına ulaşıldı. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiShareTitle => 'Bu metin AI ile paylaşılsın mı?';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return 'Bu metin, inceleyebileceğin kayıtlara dönüştürülmek ya da sorduğun soruyu yanıtlamak için LifeOS sunucusu üzerinden $provider hizmetine (model: $model) gönderilecek. Metin, yazdığın sağlık veya başka hassas kişisel bilgiler içerebilir; Amerika Birleşik Devletleri\'ne aktarılır ve orada işlenir. Başka kayıt, ses veya fotoğraf eklenmez. LifeOS metni ve AI yanıtını sunucusunda saklamaz; Anthropic bunları kendi ticari şartlarına göre saklar. Anthropic\'in ticari şartlarına göre bunlar model eğitiminde kullanılmaz. Gönderildikten sonra metin geri alınamaz. Günlük sınır: $limit AI isteği. Aşağıdaki metni kontrol et.';
+  }
+
+  @override
+  String get aiShareSend => 'Onaylıyorum, gönder';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Bu metnin, içerebileceği sağlık bilgileri dahil, bu istek için ABD\'de Anthropic tarafından işlenmesine açıkça rıza veriyorum.';
+
+  @override
+  String get aiSharePrivacyLink => 'Gizlilik politikası';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (ABD)';
+
+  @override
+  String get aiAnswerQuestionOnly =>
+      'Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
+
+  @override
+  String get supportSummaryTitle => 'Destek özeti';
+
+  @override
+  String get supportSummaryDescription =>
+      'Kopyalamadan önce özeti incele. Yalnız uygulama ve derleme sürümü, işletim sistemi, UTC üretim zamanı, veri şeması sürümü ve kaydedilmiş senkronizasyon durum kodları bulunur. Eksik değerler bilinmiyor olarak kalır. Loglar ve kişisel içerik eklenmez. Hiçbir şey otomatik gönderilmez.';
+
+  @override
+  String get supportSummaryGenerate => 'Özet oluştur';
+
+  @override
+  String get supportSummaryRefresh => 'Özeti yenile';
+
+  @override
+  String get supportSummaryCopy => 'Özeti kopyala';
+
+  @override
+  String get supportSummaryCopied => 'Özet kopyalandı';
+
+  @override
+  String get supportSummaryCopyFailed => 'Özet kopyalanamadı. Tekrar dene.';
+
+  @override
+  String get supportSummaryGenerateFailed =>
+      'Özet oluşturulamadı. Tekrar dene.';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      'Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Kullanım izinleri ve dil uyarlamaları incelenirken yeni PSS-10 anketleri geçici olarak kullanılamıyor. Mevcut kayıtlar değişmedi. Diğer stres takibi özelliklerini kullanmaya devam edebilirsin.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Önceki bir kayıt tamamlanmamış olabilir. Bu kayda devam edin veya ayrı bir kayıt başlatmak için “Finans · Yeni işlem” seçeneğini seçin.';
+
+  @override
+  String get financeManualResumeButton => 'Kayda devam et';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Hesaba özel güvenli silme şu anda doğrulanamıyor. Hesap veya yerel kayıtlar silinmedi.';
+
+  @override
+  String get todayStressComputationHeader =>
+      'STRES ENDEKSİ — NASIL HESAPLANIYOR\n\nPuan = Σ (ağırlık × normalize değer) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   Ham değer: $raw\n   $formula\n   Normalize: $normalized\n   Ağırlık: $weight\n   Katkı: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return 'Toplam = $total\nPuan = $score/100 ($level)\n\nKaynaklar\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 Sağlık: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '$value g protein';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '$value ml su';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '$value sa uyku';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '$value dk kardiyo';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'antrenman ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => 'Yatırım';
+
+  @override
+  String get aiSummaryTxWithdraw => 'Para çekme';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 Çalışma: $minutes dk';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 Uyum: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ Anlaşılamadı: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return 'ort.: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => 'Yaş';
+
+  @override
+  String get healthCardioFactorSystolic => 'Sistolik kan basıncı';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => 'Toplam kolesterol';
+
+  @override
+  String get healthCardioFactorMaleSex => 'Erkek cinsiyet';
+
+  @override
+  String get healthCardioFactorSmoking => 'Aktif sigara kullanımı';
+
+  @override
+  String get receiptScanAction => 'Fiş tara';
+
+  @override
+  String get receiptScanRationaleTitle => 'Fişi tara';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Kamera yalnız bu tarama için açılır. Fiş cihazında okunur; görüntü saklanmaz ve hiçbir yere gönderilmez. Bulunan tutar, tarih ve satıcı onayına sunulur.';
+
+  @override
+  String get receiptScanContinue => 'Devam';
+
+  @override
+  String get receiptScanCancel => 'Vazgeç';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Fiş tarama şu an kullanılamıyor. Tutarı yazarak ekleyebilirsin.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Bu fişte toplam bulunamadı. Fişin tamamı görünecek şekilde yeniden dene ya da tutarı yaz.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Fiş';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Fiş tarihi: $date. Görüntü cihazında okundu ve saklanmadı.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
+  }
 }

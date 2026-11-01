@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
@@ -21,18 +22,23 @@ class _StubAi implements LocalAiService {
   @override
   Future<AiModelInfo> activeModel() async => AiModelInfo.none;
   @override
-  Future<String> generate(String prompt,
-          {int maxTokens = 1024, double temperature = 0.7}) async =>
-      '';
+  Future<String> generate(
+    String prompt, {
+    int maxTokens = 1024,
+    double temperature = 0.7,
+  }) async => '';
   @override
   Future<List<double>> embed(String text) async => const [];
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      const {};
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => const {};
   @override
-  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
-      '';
+  Future<String> transcribe(
+    String audioPath, {
+    String locale = 'tr-TR',
+  }) async => '';
   @override
   Future<String> describeImage(String imagePath, String prompt) async => '';
 }
@@ -58,11 +64,11 @@ Widget _harness({
     routes: [
       GoRoute(
         path: '/brain/setup',
-        builder: (_, __) => const BrainSetupScreen(),
+        builder: (_, _) => const BrainSetupScreen(),
       ),
       GoRoute(
         path: '/today',
-        builder: (_, __) =>
+        builder: (_, _) =>
             const Scaffold(body: Center(child: Text('TODAY_STUB'))),
       ),
     ],
@@ -72,6 +78,9 @@ Widget _harness({
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
       localAiServiceProvider.overrideWithValue(ai),
+      // L-027: normal (şifreli kalıcı) oturum; düşüş kipinde kurulum ekranı
+      // başarı yerine uyarı gösterir (brain_storage_honesty_test.dart).
+      brainStorageModeProvider.overrideWithValue(BrainStorageMode.encrypted),
     ],
     child: MaterialApp.router(
       routerConfig: router,
@@ -83,8 +92,9 @@ Widget _harness({
 }
 
 void main() {
-  testWidgets('ekran exception\'sız render olur ve tüm bölümler görünür',
-      (tester) async {
+  testWidgets('ekran exception\'sız render olur ve tüm bölümler görünür', (
+    tester,
+  ) async {
     _useTallView(tester);
     await tester.pumpWidget(
       _harness(
@@ -98,6 +108,13 @@ void main() {
     // Başlık + üst açıklama (cihazda kalır / gizlilik vurgusu).
     expect(find.text('Beynini tohumla'), findsOneWidget);
     expect(find.textContaining('CİHAZINDA kalır'), findsOneWidget);
+    // Local AI availability is conditional; optional network use is disclosed.
+    // privacyHook3 since 04d1947b: optional online AI needs per-request consent.
+    expect(
+      find.textContaining('İsteğe bağlı online AI için bağlantı'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('internete hiç çıkmadan'), findsNothing);
 
     // Tüm bölüm etiketleri.
     expect(find.text('🩺 SAĞLIK PROFİLİ'), findsOneWidget);
@@ -112,8 +129,7 @@ void main() {
     expect(find.text('Takviyeler'), findsOneWidget);
 
     // Aksiyon butonları.
-    expect(
-        find.widgetWithText(LifeButton, 'Beynimi oluştur'), findsOneWidget);
+    expect(find.widgetWithText(LifeButton, 'Beynimi oluştur'), findsOneWidget);
     expect(find.widgetWithText(LifeButton, 'Şimdilik geç'), findsOneWidget);
 
     // Disclaimer dipnotu daima var.
@@ -121,38 +137,33 @@ void main() {
   });
 
   testWidgets(
-      'bilgi yokken "Beynimi oluştur" → uyarı, beyne dokunmaz (cellCount 0)',
-      (tester) async {
-    _useTallView(tester);
-    final repo = InMemoryBrainRepository();
-    await tester.pumpWidget(
-      _harness(
-        repo: repo,
-        index: InMemorySemanticIndex(),
-        ai: _StubAi(),
-      ),
-    );
-    await tester.pump();
+    'bilgi yokken "Beynimi oluştur" → uyarı, beyne dokunmaz (cellCount 0)',
+    (tester) async {
+      _useTallView(tester);
+      final repo = InMemoryBrainRepository();
+      await tester.pumpWidget(
+        _harness(repo: repo, index: InMemorySemanticIndex(), ai: _StubAi()),
+      );
+      await tester.pump();
 
-    await tester.tap(find.widgetWithText(LifeButton, 'Beynimi oluştur'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.widgetWithText(LifeButton, 'Beynimi oluştur'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
-    // Hiç bilgi yok → nazik uyarı, hücre oluşmadı.
-    expect(find.textContaining('en az bir bilgi ekle'), findsOneWidget);
-    expect(await repo.cellCount(), 0);
-  });
+      // Hiç bilgi yok → nazik uyarı, hücre oluşmadı.
+      expect(find.textContaining('en az bir bilgi ekle'), findsOneWidget);
+      expect(await repo.cellCount(), 0);
+    },
+  );
 
-  testWidgets(
-      'hastalık + hedef ekle + şu-anki-ben yaz → "Beynimi oluştur" → '
-      'beyinde disease + stated_goal + current_self hücreleri oluşur',
-      (tester) async {
+  testWidgets('hastalık + hedef ekle + şu-anki-ben yaz → "Beynimi oluştur" → '
+      'beyinde disease + stated_goal + current_self hücreleri oluşur', (
+    tester,
+  ) async {
     _useTallView(tester);
     final repo = InMemoryBrainRepository();
     final index = InMemorySemanticIndex();
-    await tester.pumpWidget(
-      _harness(repo: repo, index: index, ai: _StubAi()),
-    );
+    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _StubAi()));
     await tester.pump();
 
     // 1) Bir hastalık ekle (Hastalıklar bölümünün TextField'ı → "Ekle").
@@ -208,17 +219,21 @@ void main() {
     expect(await repo.cellCount(), greaterThan(0));
 
     final cells = await repo.queryCells();
-    expect(cells.any((c) => c.kind == 'disease' && c.label == 'Tip 2 diyabet'),
-        isTrue);
     expect(
-        cells.any(
-            (c) => c.kind == 'stated_goal' && c.label == 'Maraton koşmak'),
-        isTrue);
+      cells.any((c) => c.kind == 'disease' && c.label == 'Tip 2 diyabet'),
+      isTrue,
+    );
     expect(
-        cells.any((c) =>
-            c.kind == 'current_self' &&
-            c.label == 'Yorgun ama umutlu biriyim'),
-        isTrue);
+      cells.any((c) => c.kind == 'stated_goal' && c.label == 'Maraton koşmak'),
+      isTrue,
+    );
+    expect(
+      cells.any(
+        (c) =>
+            c.kind == 'current_self' && c.label == 'Yorgun ama umutlu biriyim',
+      ),
+      isTrue,
+    );
 
     // Aile/provenance doğrulaması: hepsi userStated.
     final disease = cells.firstWhere((c) => c.kind == 'disease');
@@ -237,8 +252,7 @@ void main() {
     expect(find.text('TODAY_STUB'), findsOneWidget);
   });
 
-  testWidgets('eklenen etiket × ile kaldırılır',
-      (tester) async {
+  testWidgets('eklenen etiket × ile kaldırılır', (tester) async {
     _useTallView(tester);
     await tester.pumpWidget(
       _harness(

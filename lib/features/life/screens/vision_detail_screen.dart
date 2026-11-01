@@ -7,10 +7,9 @@ import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/life/vision/:id` — Claude Design V2.
 ///
-/// 1:1 port of `Life Sub-Screens.html` → screen-vision. "10 yıl sonra."
-/// header + AI cumle, write date + edit link, notebook pad (bg-elevated
-/// with ruled lines) with 4 italic Fraunces paragraphs (last 2 faded
-/// for static), + prompt chips at bottom.
+/// "10 yıl sonra." header + the user's own pillar descriptions in a
+/// notebook pad. When the user has not written anything yet, an honest
+/// empty state prompts them to write their vision.
 class VisionDetailScreen extends StatelessWidget {
   final LifeVision vision;
 
@@ -32,111 +31,50 @@ class VisionDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final paras = _paragraphs();
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.lifeTopBarVision,
+        leftLabel: l10n.lifeTopBarVision,
         sync: SyncStatus.synced,
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(_timeframeLabel(context, vision.timeframe),
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.only(left: 14),
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(color: LifeTokens.accent, width: 2),
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.lifeVisionReadQuote(paras.length - 2),
-              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-            ),
+          Text(
+            _timeframeLabel(context, vision.timeframe),
+            style: LifeType.h1(context).copyWith(fontSize: 24),
           ),
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                'YAZILMA · ARA 2025 · SON GÖZDEN GEÇİRME · 12 NİS 2026',
-                style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
+          if (paras.isEmpty)
+            EmptyState(
+              icon: Icons.auto_stories_outlined,
+              message: l10n.lifeVisionEmptyMessage,
+            )
+          else
+            Container(
+              padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
+              decoration: BoxDecoration(
+                color: LifePalette.of(context).bgElevated,
+                borderRadius: BorderRadius.circular(14),
               ),
-              Text(AppLocalizations.of(context)!.lifeVisionEdit,
-                  style: LifeType.body(context).copyWith(
-                    fontSize: 13,
-                    color: LifeTokens.accent,
-                  )),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
-            decoration: BoxDecoration(
-              color: LifeTokens.bgElevated,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < paras.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 18),
-                  Text(
-                    '"${paras[i]}"',
-                    style: LifeType.aiVoice(context).copyWith(
-                      fontSize: 16,
-                      height: 1.7,
-                      color: i >= 2
-                          ? LifeTokens.inkSecondary
-                          : LifeTokens.inkPrimary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final p in [
-                AppLocalizations.of(context)!.lifeVisionChipFamily,
-                AppLocalizations.of(context)!.lifeVisionChipPlace,
-                AppLocalizations.of(context)!.lifeVisionChipWork,
-                AppLocalizations.of(context)!.lifeVisionChipHabit,
-                AppLocalizations.of(context)!.lifeVisionChipRelationship,
-              ])
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: LifeTokens.bgInset,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(p,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < paras.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 18),
+                    Text(
+                      '"${paras[i]}"',
                       style: LifeType.aiVoice(context).copyWith(
-                        fontSize: 12,
-                        color: LifeTokens.inkSecondary,
-                      )),
-                ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Container(
-            padding: const EdgeInsets.only(top: 18),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: LifeTokens.line)),
+                        fontSize: 16,
+                        height: 1.7,
+                        color: LifePalette.of(context).inkPrimary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-            child: Text(
-              AppLocalizations.of(context)!.lifeVisionFooter,
-              style: LifeType.caption(context).copyWith(fontSize: 12),
-            ),
-          ),
         ],
       ),
     );
@@ -148,14 +86,6 @@ class VisionDetailScreen extends StatelessWidget {
     for (final pillar in LifeArea.values) {
       final desc = pillars[pillar];
       if (desc != null && desc.isNotEmpty) list.add(desc);
-    }
-    if (list.isEmpty) {
-      return [
-        'Sabah 6\'da kalkıyorum, kahvemi yavaş içiyorum. Telefon değil — pencere. Y. uyanmadan önce 30 dakika kendime kalıyor.',
-        'Çalıştığım iş benim seçtiğim, müdürüm yok. Pazartesi sabahları korkmuyorum, hatta iple çekiyorum çünkü hafta sonu zaten çalışıyordum.',
-        'Borç yok. Acil fonum 12 aylık gideri karşılıyor. Para konuşmak Y. ile gergin değil, sıkıcı.',
-        'Vücudum 35 yaşında değil sanki — 40\'lı yaşların başı gibi sağlam. Spor günlük rutin, plate üzerinde sebze. Yıllık check-up arızasız.',
-      ];
     }
     return list;
   }

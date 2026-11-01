@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
-import 'package:lifeos/features/paywall/paywall_sheet.dart';
-import 'package:lifeos/features/brain/presentation/domain_content_screen.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
-import 'package:lifeos/features/vehicle/vehicle_screen.dart';
-import 'package:lifeos/features/z_raporu/z_raporu_screen.dart';
+import 'package:lifeos/features/assets/screens/assets_list_screen.dart';
+import 'package:lifeos/features/assets/screens/asset_form_screen.dart';
+import 'package:lifeos/features/assets/screens/asset_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/life/screens/breathing_screen.dart';
 import 'package:lifeos/features/templates/universal_template_screen.dart';
@@ -24,82 +24,87 @@ final List<RouteBase> lifeRoutes = [
   // ── Life — canonical route ────────────────────────────
   GoRoute(
     path: '/life-dashboard',
-    builder: (_, __) => const LifeDashboardScreen(),
+    builder: (_, _) => const LifeDashboardScreen(),
   ),
-  GoRoute(path: '/life', redirect: (_, __) => '/life-dashboard'),
-  GoRoute(path: '/life-center', redirect: (_, __) => '/life-dashboard'),
+  GoRoute(path: '/life', redirect: (_, _) => '/life-dashboard'),
+  GoRoute(path: '/life-center', redirect: (_, _) => '/life-dashboard'),
   GoRoute(
     path: '/life/goals/new',
-    builder: (_, __) => const GoalSettingScreen(),
+    builder: (_, _) => const GoalSettingScreen(),
   ),
   // Journal — redirected to Today; legacy screen removed.
   GoRoute(
     path: '/life/journal',
-    redirect: (_, __) => '/today',
+    redirect: (_, _) => '/today',
+  ),
+  // ── Assets (v2 L5 — vehicle_screen'in yerini alır) ──
+  GoRoute(
+      path: '/assets',
+      builder: (_, _) => const AssetsListScreen()),
+  GoRoute(
+      path: '/assets/new',
+      builder: (_, _) => const AssetFormScreen()),
+  GoRoute(
+    path: '/assets/:id',
+    builder: (context, state) =>
+        AssetDetailScreen(id: state.pathParameters['id']!),
   ),
   GoRoute(
-    path: '/life/daily-summary',
-    builder: (_, __) => const PremiumGate(
-        domain: 'Life',
-        child: DomainContentScreen(
-            title: 'Günlük Özet',
-            items: [],
-            emptyMessage: 'Bugünün özeti birikince burada belirir.')),
+    path: '/assets/:id/edit',
+    builder: (context, state) =>
+        AssetFormScreen(assetId: state.pathParameters['id']!),
   ),
-  // ── Vehicle ──────────────────────────────────────────
-  GoRoute(
-      path: '/vehicle',
-      builder: (_, __) => const VehicleScreen()),
+  // Eski `/vehicle` rotası — geriye dönük uyumluluk için yönlendirme.
+  GoRoute(path: '/vehicle', redirect: (_, _) => '/assets'),
 
-  // ── Z-Raporu (Daily Debrief) ────────────────────────
-  GoRoute(
-      path: '/z-raporu',
-      builder: (_, __) => const ZRaporuScreen()),
+  // v2 L-021 triyajı — SİLİNDİ. `/z-raporu` → `ZRaporuScreen`, ama ÇALIŞAN
+  // Z-Rapor ayrı bir sınıf: `ZReportScreen` @ `/brain/z-report` (Ayarlar +
+  // NowCard'dan ulaşılıyor). Bu, eski bir paralel implementasyondu.
 
   // ── Cross-Domain Insights ───────────────────────────
   GoRoute(
       path: '/insights/cross-domain',
-      builder: (_, __) => const BrainInsightsScreen(asTab: true)),
+      builder: (_, _) => const BrainInsightsScreen(asTab: true)),
 
   // ── Breathing ────────────────────────────────────────
   GoRoute(
       path: '/life/breathing',
-      builder: (_, __) => const BreathingScreen()),
+      builder: (_, _) => const BreathingScreen()),
 
   // ── Universal template / library browser ────────────
   GoRoute(
       path: '/templates',
-      builder: (_, __) => const UniversalTemplateScreen()),
+      builder: (_, _) => const UniversalTemplateScreen()),
 
   // ── Habit programs (8 programs, 30/60/90 day) ──────
   GoRoute(
       path: '/life/habits',
-      builder: (_, __) => const HabitsScreen()),
+      builder: (_, _) => const HabitsScreen()),
 
   // ── Lifestyle activities ───────────────────────────
   GoRoute(
       path: '/life/lifestyle',
-      builder: (_, __) => const LifestyleActivitiesScreen()),
+      builder: (_, _) => const LifestyleActivitiesScreen()),
 
   // ── Quarterly plan ─────────────────────────────────
   GoRoute(
       path: '/life/quarterly-plan',
-      builder: (_, __) => const QuarterlyPlanScreen()),
+      builder: (_, _) => const QuarterlyPlanScreen()),
 
   // ── Gratitude Journal (full screen) ───────────────
   GoRoute(
       path: '/life/gratitude',
-      builder: (_, __) => const GratitudeJournalScreen()),
+      builder: (_, _) => const GratitudeJournalScreen()),
 
   // ── Meditation Programs (6 programs) ──────────────
   GoRoute(
       path: '/life/meditation',
-      builder: (_, __) => const MeditationProgramsScreen()),
+      builder: (_, _) => const MeditationProgramsScreen()),
 
   // ── Character ────────────────────────────────────
   GoRoute(
     path: '/life/character',
-    builder: (_, __) => CharacterDetailScreen(
+    builder: (_, _) => CharacterDetailScreen(
       trait: CharacterTrait(
         id: 'overview',
         name: 'Sabır',
@@ -113,7 +118,7 @@ final List<RouteBase> lifeRoutes = [
   // ── Vision ───────────────────────────────────────
   GoRoute(
     path: '/life/vision',
-    builder: (_, __) => LifeVision(
+    builder: (_, _) => LifeVision(
       id: 'default-10yr',
       timeframe: VisionTimeframe.year10,
     ).let((v) => VisionDetailScreen(vision: v)),
@@ -122,22 +127,24 @@ final List<RouteBase> lifeRoutes = [
   // ── Freedom Simulator ────────────────────────────
   GoRoute(
     path: '/life/freedom',
-    builder: (_, __) => FreedomSimulatorScreen(
+    builder: (_, _) => FreedomSimulatorScreen(
       freedomScore: LifeMetric(label: 'Özgürlük Skoru', value: 64, trend: 2.4),
       currentRunway: 18,
     ),
   ),
 
   // ── Project detail ───────────────────────────────
+  // No real project data source yet (deep-link only, no UI navigation).
+  // Build an empty project so the screen shows honest EmptyStates instead
+  // of fabricated financial milestones (st-03). progress 0 + empty
+  // milestones → EmptyState path in ProjectDetailScreen.
   GoRoute(
     path: '/life/project',
-    builder: (_, __) => ProjectDetailScreen(
+    builder: (context, _) => ProjectDetailScreen(
       project: LifeProject(
         id: 'default',
-        title: 'Acil fon · 6 ay gider',
-        category: ProjectCategory.financial,
-        progress: 0.72,
-        milestones: const ['₺50k', '₺100k', '₺162k', '₺225k'],
+        title: AppLocalizations.of(context)!.lifeHubProjects,
+        category: ProjectCategory.other,
       ),
     ),
   ),
@@ -145,7 +152,7 @@ final List<RouteBase> lifeRoutes = [
   // ── Lifestyle journal ────────────────────────────
   GoRoute(
       path: '/life/lifestyle-journal',
-      builder: (_, __) => const LifestyleJournalScreen()),
+      builder: (_, _) => const LifestyleJournalScreen()),
 ];
 
 /// Tiny helper to inline-build screens that need a constructed model.

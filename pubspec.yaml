@@ -16,13 +16,11 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.5.0+16
+version: 1.6.1+27
 
 environment:
-  # Raised for the Brain v2 unblock stack: flutter_gemma 0.16.x wants >=3.6.0,
-  # json_serializable 6.13.x wants >=3.9.0, and drift 2.33 wants >=3.10.0 — so
-  # the binding floor is drift's 3.10.0. (Toolchain in use is Dart 3.11.)
-  sdk: '>=3.10.0 <4.0.0'
+  # flutter_gemma's modular 1.x packages require Dart >=3.12 / Flutter >=3.44.
+  sdk: '>=3.12.0 <4.0.0'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -39,7 +37,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.9
-  flutter_riverpod: ^2.5.1
+  flutter_riverpod: ^3.3.2
   go_router: ^17.3.0
   freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
@@ -53,7 +51,7 @@ dependencies:
   shared_preferences: ^2.5.4
   speech_to_text: ^7.3.0
   permission_handler: ^12.0.1
-  awesome_notifications: ^0.10.1
+  awesome_notifications: ^0.12.1
   path_provider: ^2.1.5
   image_picker: ^1.2.2
   # Brain v2 capture I/O (real impls behind capture_services.dart abstractions):
@@ -63,7 +61,17 @@ dependencies:
   # record 7.x needs Dart >=3.12; this toolchain is 3.11, so pinned to the 6.x
   # line (last supporting Dart 3.11). Bump to ^7 once the SDK floor rises.
   record: ^6.2.1
-  geolocator: ^14.0.2
+  # v2 L-047: `geolocator` KALDIRILDI — Dart tarafında 0 çağrısı vardı ve
+  # `NSLocation*` purpose string'i yoktu. Ayrıca Android'de yalnız bu paket
+  # `foregroundServiceType="location"` bir servis merge ediyordu; o da gitti.
+  # Konum yakalamanın gerçek impl'i (capture_services stub'larının arkası)
+  # yazıldığında purpose string'lerle BİRLİKTE geri gelir.
+  #
+  # ⚠️ DÜZELTME (adversarial tur, 2026-07-27): bu kaldırma CoreLocation'ı
+  # binary'den ÇIKARMAZ. `permission_handler_apple` varsayılanda TÜM izin
+  # handler'larını derler ve Podfile'da `PERMISSION_LOCATION=0` makrosu YOK.
+  # Yani "konum API'si artık binary'de yok" DİYE BEYAN VERME — yanlış olur.
+  # İddiayı doğru yapmak isteyen Podfile `post_install`'a makro setini ekler.
   fl_chart: ^1.1.1
   table_calendar: ^3.2.0
   timeago: ^3.7.1
@@ -75,21 +83,26 @@ dependencies:
   # see the `hooks:` block at the bottom of this file). PRAGMA cipher='sqlcipher'
   # + PRAGMA legacy=4 in db_factory.dart open existing stock-v4 SQLCipher DBs
   # transparently (no custom kdf_iter/page_size in LifeOS).
-  drift: ^2.33.0
+  drift: ^2.34.3
   sqlite3: ^3.3.1
   path: ^1.9.1
   crypto: ^3.0.7
   rxdart: ^0.28.0
   intl: ^0.20.2
+  # v2 (adversarial tur 2026-07-28): `@useResult` anotasyonu için. Yazma
+  # sonucunu YOK SAYAN çağıranları `flutter analyze` yakalasın diye — metin
+  # taramalı kapı bunu göremiyordu (çağrı yazma DENİYOR, sonucu kontrol
+  # edilmiyordu; finans refleksiyonunda metin kaybına yol açmıştı).
+  meta: ^1.16.0
   equatable: ^2.0.8
   url_launcher: ^6.3.2
   health: ^13.3.1
-  google_fonts: ^6.2.1
+  google_fonts: ^8.1.0
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
-  in_app_purchase: ^3.2.0
+  in_app_purchase: ^3.3.0
   in_app_purchase_storekit: ^0.4.0
-  in_app_purchase_android: ^0.4.0
+  in_app_purchase_android: ^0.5.0
   # Positive-moment store review prompts (SKStoreReviewController / Play
   # In-App Review). Policy-safe usage lives in ReviewPromptService.
   in_app_review: ^2.0.10
@@ -102,15 +115,29 @@ dependencies:
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
   sentry_flutter: ^9.6.0
-  # Brain v2 / on-device AI: now UNBLOCKED (drift 2.33 + sqlite3 3.3 above).
-  # flutter_gemma drives the on-device Gemma engine + EmbeddingGemma (RAG).
+  # Brain v2 / on-device AI: modular core + the single LiteRT-LM engine used
+  # by all LifeOS model profiles and EmbeddingGemma. LifeOS owns GraphRAG in
+  # Drift, so no flutter_gemma RAG/vector-store module is linked.
   # The engine wrapper at
-  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart is still
-  # a SAFE SKELETON (its flutter_gemma import stays commented until activation —
-  # a separate step). Pinned to avoid the package's fast-moving API surprises.
-  flutter_gemma: ^0.16.4
+  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart calls
+  # the real flutter_gemma API (no longer a stub/skeleton — see that file's
+  # header for details). Exact compatible minor lines keep native assets stable.
+  flutter_gemma: ^1.7.0
+  flutter_gemma_litertlm: ^1.6.1
+  # v2 L6 WP3 — import akışı: dosya seçimi (Fuelio/Daylio/Loop/genel CSV) +
+  # Loop'un ZIP export'unu saf-Dart açmak için.
+  file_selector: ^1.0.3
+  archive: ^4.0.2
+  # v2 L9.2 — Android ana ekran widget'ı (bugün X/Y rutin özeti). Flutter ↔
+  # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
+  # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).
+  home_widget: ^0.7.0
+  cryptography: ^2.9.0
+  local_auth: ^3.0.2
 
 dev_dependencies:
+  # Test-only storage seam; pin the already resolved transitive version.
+  background_downloader: 9.5.9
   flutter_test:
     sdk: flutter
   integration_test:
@@ -123,7 +150,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   build_runner: ^2.4.13
   freezed: ^3.2.5
   json_serializable: ^6.8.0
@@ -163,13 +190,18 @@ flutter:
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Medium.ttf
 
-flutter_icons:
+flutter_launcher_icons:
   android: true
   ios: true
-  macos: true
-  image_path: "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png"
+  image_path: "assets/brand/aurora-dark-l-master.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#101322"
+  adaptive_icon_foreground: "assets/brand/aurora-dark-l-master.png"
+  adaptive_icon_foreground_inset: 16
+  min_sdk_android: 26
+  macos:
+    generate: true
+    image_path: "assets/brand/aurora-dark-l-master.png"
 
   # To add assets to your application, add an assets section, like this:
   # assets:

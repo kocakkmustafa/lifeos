@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -19,10 +20,6 @@ import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/education_onboarding_flow.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/finance_onboarding_flow.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/life_onboarding_flow.dart';
-import 'package:lifeos/features/onboarding/presentation/screens/health_onboarding_flow.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 import 'package:lifeos/features/trackers/trackers_screen.dart';
@@ -30,9 +27,10 @@ import 'package:lifeos/features/trackers/tracker_detail_screen.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/features/home/home_screen.dart';
 // Legacy journal_screen.dart removed; /journal now redirects to /today.
-import 'package:lifeos/features/calendar/calendar_page.dart';
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
 import 'package:lifeos/features/templates/screens/template_library_screen.dart';
 import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
@@ -40,7 +38,6 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/features/legal/legal_screen.dart';
 // Legacy analytics_screen.dart removed; /analytics now redirects to /weekly.
 import 'package:lifeos/features/onboarding/screens/persona_selection_screen.dart';
-import 'package:lifeos/features/onboarding/screens/medical_disclaimer_screen.dart';
 
 // Import route groups
 import 'package:lifeos/app/routes/health_routes.dart';
@@ -56,7 +53,6 @@ import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
-import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
 final router = GoRouter(
@@ -71,7 +67,6 @@ final router = GoRouter(
 
     // 1. ALLOW-LIST: never redirect these paths
     if (path == '/auth') return null;
-    if (path == '/medical-disclaimer') return null;
     // Password-recovery deep link must always reach its screen — even on a
     // fresh install where disclaimer/onboarding gates would otherwise fire.
     if (path == '/reset-password') return null;
@@ -108,51 +103,22 @@ final router = GoRouter(
     return null;
   },
   routes: [
-    GoRoute(
-      path: '/',
-      redirect: (_, __) => '/home',
-    ),
-    GoRoute(
-      path: '/auth',
-      builder: (_, __) => const AuthScreen(),
-    ),
+    GoRoute(path: '/', redirect: (_, _) => '/home'),
+    GoRoute(path: '/auth', builder: (_, _) => const AuthScreen()),
     GoRoute(
       path: '/reset-password',
-      builder: (_, __) => const ResetPasswordScreen(),
+      builder: (_, _) => const ResetPasswordScreen(),
     ),
-    GoRoute(
-      path: '/medical-disclaimer',
-      builder: (_, __) => const MedicalDisclaimerScreen(),
-    ),
-    GoRoute(
-      path: '/onboarding',
-      builder: (_, __) => const OnboardingV2Screen(),
-    ),
-    GoRoute(
-      path: '/onboarding/education',
-      builder: (_, __) => const EducationOnboardingFlow(),
-    ),
-    GoRoute(
-      path: '/onboarding/finance',
-      builder: (_, __) => const FinanceOnboardingFlow(),
-    ),
-    GoRoute(
-      path: '/onboarding/life',
-      builder: (_, __) => const LifeOnboardingFlow(),
-    ),
-    GoRoute(
-      path: '/onboarding/health',
-      builder: (_, __) => const HealthOnboardingFlow(),
-    ),
+    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
 
     // ── Shell Route: persistent bottom bar on all screens ──────
     ShellRoute(
       builder: (context, state, child) => AppShell(child: child),
       routes: [
         // ── Main tabs ──────────────────────────────────────────
-        GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-        GoRoute(path: '/today', builder: (_, __) => const TodayScreen()),
-        GoRoute(path: '/journal', redirect: (_, __) => '/today'),
+        GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+        GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
+        GoRoute(path: '/journal', redirect: (_, _) => '/today'),
 
         // ── Imported route groups ──────────────────────────────
         ...healthRoutes,
@@ -163,62 +129,78 @@ final router = GoRouter(
 
         // ── Today > Life Center ────────────────────────────────
         GoRoute(
-            path: '/today/lifecenter',
-            builder: (_, __) => const LifeCenterScreen()),
+          path: '/today/lifecenter',
+          builder: (_, _) => const LifeCenterScreen(),
+        ),
 
         // ── Archive ────────────────────────────────────────────
-        GoRoute(path: '/archive', builder: (_, __) => const CalendarPage()),
-        GoRoute(path: '/weekly', builder: (_, __) => const WeeklyScreen()),
-        GoRoute(path: '/monthly', builder: (_, __) => const MonthlyScreen()),
+        // v2 L-021 triyajı — SİLİNDİ. `/archive` → `CalendarPage`, hiçbir
+        // provider okumayan 137 satırlık iskelet ve öksüz rota.
+        GoRoute(path: '/weekly', builder: (_, _) => const WeeklyScreen()),
+        GoRoute(
+          path: '/monthly',
+          builder: (context, _) => PremiumFeatureGate(
+            feature: PremiumFeature.monthlyDigest,
+            label: AppLocalizations.of(context)!.paywallLabelMonthlySummary,
+            child: const MonthlyScreen(),
+          ),
+        ),
 
         // ── Quick add & Search ─────────────────────────────────
-        GoRoute(path: '/quick-add', builder: (_, __) => const QuickAddScreen()),
-        GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
+        GoRoute(path: '/quick-add', builder: (_, _) => const QuickAddScreen()),
+        GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
         GoRoute(
-            path: '/recommend',
-            builder: (_, __) => const RecommendationScreen()),
+          path: '/recommend',
+          builder: (_, _) => const RecommendationScreen(),
+        ),
         GoRoute(
-            path: '/routines/insights',
-            builder: (_, __) => const RoutineInsightsScreen()),
+          path: '/routines/insights',
+          builder: (_, _) => const RoutineInsightsScreen(),
+        ),
 
         // ── Brain (v2) — kişiye özel içgörü + "beyne sor" ──────────
         GoRoute(
-            path: '/brain/insights',
-            builder: (_, __) => const BrainInsightsScreen()),
+          path: '/brain/insights',
+          builder: (_, _) => const BrainInsightsScreen(),
+        ),
 
         // ── Brain (v2) — Z-Rapor (akşam günlük yakalama) ───────────
         GoRoute(
-            path: '/brain/z-report',
-            builder: (_, __) => const ZReportScreen()),
+          path: '/brain/z-report',
+          builder: (_, _) => const ZReportScreen(),
+        ),
 
         // ── Brain (v2) — Beyin Kurulumu (ilk açılış anketi) ────────
         GoRoute(
-            path: '/brain/setup',
-            builder: (_, __) => const BrainSetupScreen()),
+          path: '/brain/setup',
+          builder: (_, _) => const BrainSetupScreen(),
+        ),
 
         // ── Brain (v2) — Beyin Ayarları (model durumu + gizlilik + sıfırla) ──
         GoRoute(
-            path: '/brain/settings',
-            builder: (_, __) => const BrainSettingsScreen()),
-        GoRoute(
-            path: '/mood', builder: (_, __) => const MoodHistoryScreen()),
-
+          path: '/brain/settings',
+          builder: (_, _) => const BrainSettingsScreen(),
+        ),
         // NOT: '/paywall' YALNIZCA settingsRoutes'taki GERÇEK IAP paywall'ında
         // kayıtlı. Buradaki brain stub-paywall route'u kaldırıldı (çift kayıttı;
         // ileride sıralama değişirse satın-almasız paywall'ı sessizce devreye
         // sokabilirdi). Brain PaywallScreen widget'ı duruyor (ileride kullanılır).
         GoRoute(
-            path: '/templates/play/:id',
-            builder: (_, state) => TemplatePlayerScreen(
-                templateId: state.pathParameters['id'] ?? '')),
+          path: '/templates/play/:id',
+          builder: (_, state) => TemplatePlayerScreen(
+            templateId: state.pathParameters['id'] ?? '',
+          ),
+        ),
 
         // ── Categories ─────────────────────────────────────────
         GoRoute(
-            path: '/categories',
-            builder: (_, __) => const CategoriesScreen()),
+          path: '/categories',
+          builder: (_, _) => const CategoriesScreen(),
+        ),
         GoRoute(
-            path: '/categories/archived',
-            builder: (_, __) => const ArchivedCategoriesScreen()),
+          path: '/categories/archived',
+          builder: (_, _) => const ArchivedCategoriesScreen(),
+        ),
         GoRoute(
           path: '/categories/:id',
           builder: (ctx, state) => CategoryDetailScreen(
@@ -230,22 +212,32 @@ final router = GoRouter(
           builder: (context, state) {
             final date = state.uri.queryParameters['date'];
             if (date == null || date.isEmpty) {
-              return const Scaffold(
-                  body: Center(child: Text('Missing date parameter')));
+              return Scaffold(
+                body: Center(
+                  child: Text(
+                    AppLocalizations.of(context)!.routerMissingDateParam,
+                  ),
+                ),
+              );
             }
             return LogEditScreen(dateKey: date);
           },
         ),
 
         // ── Trackers ───────────────────────────────────────────
-        GoRoute(path: '/trackers', builder: (_, __) => const TrackersScreen()),
+        GoRoute(path: '/trackers', builder: (_, _) => const TrackersScreen()),
         GoRoute(
           path: '/trackers/:id',
           builder: (context, state) {
             final id = state.pathParameters['id'];
             if (id == null || id.isEmpty) {
-              return const Scaffold(
-                  body: Center(child: Text('Missing tracker id')));
+              return Scaffold(
+                body: Center(
+                  child: Text(
+                    AppLocalizations.of(context)!.routerMissingTrackerId,
+                  ),
+                ),
+              );
             }
             return TrackerDetailScreen(trackerId: id);
           },
@@ -253,57 +245,64 @@ final router = GoRouter(
 
         // ── AI Journal entry ──────────────────────────────────
         GoRoute(
-            path: '/ai-journal',
-            builder: (_, __) => const AiJournalEntryScreen()),
+          path: '/ai-journal',
+          builder: (_, _) => const AiJournalEntryScreen(),
+        ),
 
         // ── Mood tracker ────────────────────────────────────
         GoRoute(
-            path: '/today/mood',
-            builder: (_, __) => const MoodTrackerScreen()),
+          path: '/today/mood',
+          builder: (_, _) => const MoodTrackerScreen(),
+        ),
 
         // ── Legacy redirect: /routines/templates → unified library ──
         GoRoute(
-            path: '/routines/templates',
-            redirect: (_, __) => '/templates/library'),
+          path: '/routines/templates',
+          redirect: (_, _) => '/templates/library',
+        ),
 
         // ── Smart Routine Builder (custom routine create) ─────────
         GoRoute(
-            path: '/routines/new',
-            builder: (_, __) => const SmartRoutineBuilderScreen()),
+          path: '/routines/new',
+          builder: (_, _) => const SmartRoutineBuilderScreen(),
+        ),
 
         // ── Smart Routine Builder (edit) ──────────────────────────
         GoRoute(
-            path: '/routines/:id/edit',
-            builder: (ctx, state) => SmartRoutineBuilderScreen(
-                  editingRoutineId: state.pathParameters['id'],
-                )),
+          path: '/routines/:id/edit',
+          builder: (ctx, state) => SmartRoutineBuilderScreen(
+            editingRoutineId: state.pathParameters['id'],
+          ),
+        ),
 
         // ── Active routines list ──────────────────────────────────
         GoRoute(
-            path: '/routines',
-            builder: (_, __) => const RoutinesListScreen()),
+          path: '/routines',
+          builder: (_, _) => const RoutinesListScreen(),
+        ),
 
         // ── Routine detail (heatmap + stats) ──────────────────────
         GoRoute(
-            path: '/routines/:id',
-            builder: (ctx, state) => RoutineDetailScreen(
-                  routineId: state.pathParameters['id'] ?? '',
-                )),
+          path: '/routines/:id',
+          builder: (ctx, state) =>
+              RoutineDetailScreen(routineId: state.pathParameters['id'] ?? ''),
+        ),
 
         // ── Programs (Faz 2 — Fabulous Journeys) ──────────────────
         GoRoute(
-            path: '/programs',
-            builder: (_, __) => const ProgramsListScreen()),
+          path: '/programs',
+          builder: (_, _) => const ProgramsListScreen(),
+        ),
         GoRoute(
-            path: '/programs/:id',
-            builder: (ctx, state) => ProgramDetailScreen(
-                  programId: state.pathParameters['id'] ?? '',
-                )),
+          path: '/programs/:id',
+          builder: (ctx, state) =>
+              ProgramDetailScreen(programId: state.pathParameters['id'] ?? ''),
+        ),
 
         // ── Preset Şablon Kütüphanesi ──────────────────────
         GoRoute(
           path: '/templates/library',
-          builder: (_, __) => const TemplateLibraryScreen(),
+          builder: (_, _) => const TemplateLibraryScreen(),
         ),
         GoRoute(
           path: '/templates/library/:domain',
@@ -311,8 +310,9 @@ final router = GoRouter(
             final domainName = state.pathParameters['domain'] ?? '';
             TemplateDomain? domain;
             try {
-              domain = TemplateDomain.values
-                  .firstWhere((d) => d.name == domainName);
+              domain = TemplateDomain.values.firstWhere(
+                (d) => d.name == domainName,
+              );
             } catch (_) {
               domain = null;
             }
@@ -329,20 +329,21 @@ final router = GoRouter(
         // ── Legal: Gizlilik politikası + Kullanım koşulları ──
         GoRoute(
           path: '/legal/privacy',
-          builder: (_, __) => const LegalScreen(doc: privacyPolicyDoc),
+          builder: (_, _) => const LegalScreen(docType: LegalDocType.privacy),
         ),
         GoRoute(
           path: '/legal/terms',
-          builder: (_, __) => const LegalScreen(doc: termsOfServiceDoc),
+          builder: (_, _) => const LegalScreen(docType: LegalDocType.terms),
         ),
 
         // ── Analytics (legacy) → redirects to Weekly Summary
-        GoRoute(path: '/analytics', redirect: (_, __) => '/weekly'),
+        GoRoute(path: '/analytics', redirect: (_, _) => '/weekly'),
 
         // ── Persona Selection (7-archetype onboarding extension) ──
         GoRoute(
-            path: '/persona',
-            builder: (_, __) => const PersonaSelectionScreen()),
+          path: '/persona',
+          builder: (_, _) => const PersonaSelectionScreen(),
+        ),
       ],
     ),
   ],
@@ -365,27 +366,28 @@ class _RouteNotFoundScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.explore_off_outlined,
                 size: 56,
-                color: LifeTokens.inkTertiary,
+                color: LifePalette.of(context).inkTertiary,
               ),
               const SizedBox(height: LifeTokens.space4),
               Text(
-                'Page not found',
+                AppLocalizations.of(context)!.routerNotFoundTitle,
                 style: LifeType.h2(context),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space2),
               Text(
-                "We couldn't find what you were looking for.\n$location",
-                style: LifeType.body(context)
-                    .copyWith(color: LifeTokens.inkSecondary),
+                AppLocalizations.of(context)!.routerNotFoundMessage(location),
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space6),
               LifeButton(
-                label: 'Go home',
+                label: AppLocalizations.of(context)!.routerNotFoundGoHomeButton,
                 icon: Icons.home_outlined,
                 onPressed: () => context.go('/'),
               ),

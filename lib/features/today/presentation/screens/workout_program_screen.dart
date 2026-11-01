@@ -30,9 +30,14 @@ class WorkoutProgramScreen extends ConsumerWidget {
       title: AppLocalizations.of(context)!.todayWorkoutTitle,
       child: plan.exercises.isEmpty
           ? Center(
-              child: Text(AppLocalizations.of(context)!.todayWorkoutRestDay,
-                  style: LifeType.body(context).copyWith(
-                      color: LifeTokens.inkTertiary, fontSize: 16)))
+              child: Text(
+                AppLocalizations.of(context)!.todayWorkoutRestDay,
+                style: LifeType.body(context).copyWith(
+                  color: LifePalette.of(context).inkTertiary,
+                  fontSize: 16,
+                ),
+              ),
+            )
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
@@ -40,23 +45,35 @@ class WorkoutProgramScreen extends ConsumerWidget {
                 GlassSection(
                   child: Row(
                     children: [
-                      const Icon(Icons.fitness_center,
-                          color: LifeTokens.accent, size: 24),
+                      Icon(
+                        Icons.fitness_center,
+                        color: LifePalette.of(context).accent,
+                        size: 24,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(plan.programName,
-                                style: LifeType.numInline(context).copyWith(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600)),
+                            Text(
+                              plan.programName,
+                              style: LifeType.numInline(context).copyWith(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             const SizedBox(height: 4),
                             Text(
-                              AppLocalizations.of(context)!.todayWorkoutSetsCompleted(
-                                  completedKeys.length, plan.totalSets),
+                              AppLocalizations.of(
+                                context,
+                              )!.todayWorkoutSetsCompleted(
+                                completedKeys.length,
+                                plan.totalSets,
+                              ),
                               style: LifeType.caption(context).copyWith(
-                                  color: LifeTokens.accent, fontSize: 13),
+                                color: LifePalette.of(context).accent,
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
@@ -68,11 +85,13 @@ class WorkoutProgramScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
 
                 // Exercises
-                ...plan.exercises.map((exercise) => _ExerciseCard(
-                      exercise: exercise,
-                      completedKeys: completedKeys,
-                      date: date,
-                    )),
+                ...plan.exercises.map(
+                  (exercise) => _ExerciseCard(
+                    exercise: exercise,
+                    completedKeys: completedKeys,
+                    date: date,
+                  ),
+                ),
               ],
             ),
     );
@@ -88,13 +107,16 @@ class WorkoutProgramScreen extends ConsumerWidget {
         children: [
           CircularProgressIndicator(
             value: progress,
-            backgroundColor: LifeTokens.line,
-            color: LifeTokens.accent,
+            backgroundColor: LifePalette.of(context).line,
+            color: LifePalette.of(context).accent,
             strokeWidth: 4,
           ),
-          Text('${(progress * 100).toInt()}%',
-              style: LifeType.numCaption(context).copyWith(
-                  fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(
+            '${(progress * 100).toInt()}%',
+            style: LifeType.numCaption(
+              context,
+            ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -123,8 +145,9 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
   Widget build(BuildContext context) {
     final ex = widget.exercise;
     final allDone = List.generate(
-            ex.targetSets, (i) => widget.completedKeys.contains('${ex.id}:$i'))
-        .every((v) => v);
+      ex.targetSets,
+      (i) => widget.completedKeys.contains('${ex.id}:$i'),
+    ).every((v) => v);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -139,8 +162,8 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                   Icon(
                     allDone ? Icons.check_circle : Icons.radio_button_unchecked,
                     color: allDone
-                        ? LifeTokens.accent
-                        : LifeTokens.inkTertiary,
+                        ? LifePalette.of(context).accent
+                        : LifePalette.of(context).inkTertiary,
                     size: 20,
                   ),
                   const SizedBox(width: 12),
@@ -148,27 +171,31 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(ex.name,
-                            style: LifeType.body(context).copyWith(
-                              color: allDone
-                                  ? LifeTokens.inkTertiary
-                                  : LifeTokens.inkPrimary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                              decoration:
-                                  allDone ? TextDecoration.lineThrough : null,
-                            )),
+                        Text(
+                          ex.name,
+                          style: LifeType.body(context).copyWith(
+                            color: allDone
+                                ? LifePalette.of(context).inkTertiary
+                                : LifePalette.of(context).inkPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                            decoration: allDone
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
                         Text(
                           '${ex.targetSets}×${ex.targetReps}${ex.targetWeight != null ? ' @ ${ex.targetWeight}kg' : ''}',
-                          style: LifeType.numCaption(context)
-                              .copyWith(fontSize: 12),
+                          style: LifeType.numCaption(
+                            context,
+                          ).copyWith(fontSize: 12),
                         ),
                       ],
                     ),
                   ),
                   Icon(
                     _expanded ? Icons.expand_less : Icons.expand_more,
-                    color: LifeTokens.inkTertiary,
+                    color: LifePalette.of(context).inkTertiary,
                   ),
                 ],
               ),
@@ -197,10 +224,12 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
     if (isDone) {
       // Find and delete the entry
       final entries = ref.read(healthEntriesProvider(widget.date));
-      final match = entries.where((e) =>
-          e.trackerType == TrackerTypes.workoutSetDone &&
-          e.meta?['exerciseId'] == ex.id &&
-          e.meta?['setIndex'] == setIndex);
+      final match = entries.where(
+        (e) =>
+            e.trackerType == TrackerTypes.workoutSetDone &&
+            e.meta?['exerciseId'] == ex.id &&
+            e.meta?['setIndex'] == setIndex,
+      );
       if (match.isNotEmpty) {
         await ref
             .read(healthEntriesProvider(widget.date).notifier)
@@ -209,20 +238,22 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
     } else {
       await ref
           .read(healthEntriesProvider(widget.date).notifier)
-          .addEntry(DailyEntry(
-            date: widget.date,
-            trackerType: TrackerTypes.workoutSetDone,
-            value: 1,
-            unit: 'count',
-            source: EntrySources.manual,
-            meta: {
-              'exerciseId': ex.id,
-              'exerciseName': ex.name,
-              'setIndex': setIndex,
-              'targetReps': ex.targetReps,
-              'targetWeight': ex.targetWeight,
-            },
-          ));
+          .addEntry(
+            DailyEntry(
+              date: widget.date,
+              trackerType: TrackerTypes.workoutSetDone,
+              value: 1,
+              unit: 'count',
+              source: EntrySources.manual,
+              meta: {
+                'exerciseId': ex.id,
+                'exerciseName': ex.name,
+                'setIndex': setIndex,
+                'targetReps': ex.targetReps,
+                'targetWeight': ex.targetWeight,
+              },
+            ),
+          );
     }
   }
 }
@@ -252,27 +283,32 @@ class _SetRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: isDone
-                ? LifeTokens.accent.withValues(alpha: 0.10)
-                : LifeTokens.bgInset,
+                ? LifePalette.of(context).accent.withValues(alpha: 0.10)
+                : LifePalette.of(context).bgInset,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isDone
-                  ? LifeTokens.accent.withValues(alpha: 0.30)
-                  : LifeTokens.line,
+                  ? LifePalette.of(context).accent.withValues(alpha: 0.30)
+                  : LifePalette.of(context).line,
             ),
           ),
           child: Row(
             children: [
               Icon(
                 isDone ? Icons.check_box : Icons.check_box_outline_blank,
-                color: isDone ? LifeTokens.accent : LifeTokens.inkTertiary,
+                color: isDone
+                    ? LifePalette.of(context).accent
+                    : LifePalette.of(context).inkTertiary,
                 size: 20,
               ),
               const SizedBox(width: 12),
               Text(
-                AppLocalizations.of(context)!.todayWorkoutSetLabel(setIndex + 1),
-                style: LifeType.body(context).copyWith(
-                    fontSize: 14, fontWeight: FontWeight.w500),
+                AppLocalizations.of(
+                  context,
+                )!.todayWorkoutSetLabel(setIndex + 1),
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               const Spacer(),
               Text(

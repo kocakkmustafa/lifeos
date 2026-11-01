@@ -1,65 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import 'package:lifeos/core/config/ai_config.dart';
+import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
+import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/features/weekly/weekly_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/weekly` — Claude Design V2 Refleksiyon / Z-Raporu.
+/// `/weekly` — Refleksiyon / Z-Raporu.
 ///
-/// 1:1 port of `Life Details.html` → screen-reflection. Hero "Bu haftanın
-/// özü" with 4 summary cards (Mood / Odak / Alışkanlık / Hizalama),
-/// REFLEKSİYON · YAPAY ZEKA AI card, 3-soruluk inziva blocks
-/// (with elevated highlight on active question), 30g tema bulutu with
-/// Fraunces variable font sizes, action chips.
+/// v2 L-044: bu ekran 60 satırdı, `ref` hiç kullanılmıyordu ve ÜÇ bölümü de
+/// koşulsuz `EmptyState` gösteriyordu — ama metinleri *"…takip ettikçe burada
+/// belirir"* diyordu. Ekranın vaadi ile kodu arasındaki fark tam olarak bu
+/// dalganın avladığı sınıftı. Paywall'daki `pw2RowWeekly` satırı da üç tierde
+/// ✓ gösteriyordu, yani var olmayan bir yetenek satılıyordu.
+///
+/// Şimdi:
+///  • **Bu haftanın özü** → `WeeklySummaryCalculator` metriklerinden gerçek
+///    değerler. Veri olmayan metrik satırı ÇİZİLMEZ (sıfır göstermek "veri
+///    yok"tan farklı bir şey iddia eder); hiç kayıt yoksa dürüst boş durum.
+///  • **Refleksiyon** → `SmartMemoryService`'in Hive'a yazdığı ama bugüne
+///    kadar hiçbir ekranda GÖSTERİLMEYEN haftalık AI içgörüsü. Kayıt kendi
+///    tarih aralığıyla etiketlenir (7 günlük not bloğu takvim haftasıyla
+///    hizalı değil).
+///  • **Tema bulutu** → SÖKÜLDÜ. Kod tabanında onu üreten hiçbir şey yok
+///    (`themeCloud` araması: 0 sonuç) — L12.2'de Pro'ya paralı boş iki sağlık
+///    kartının sökülmesiyle aynı gerekçe.
 class WeeklyScreen extends ConsumerWidget {
   const WeeklyScreen({super.key});
-
-  List<_SummaryCard> _summaryCards(AppLocalizations l10n) => <_SummaryCard>[
-        _SummaryCard(
-          label: l10n.miscWeeklyCardMood,
-          value: '7.4',
-          delta: '+0.6',
-          detail: 'geçen hafta 6.8',
-          isPositive: true,
-        ),
-        _SummaryCard(
-          label: l10n.miscWeeklyCardFocus,
-          value: '18.5',
-          unit: 'sa',
-          detail: '+3.2 sa · zirvende',
-        ),
-        _SummaryCard(
-          label: l10n.miscWeeklyCardHabit,
-          value: '%82',
-          detail: '35/43 · −%4',
-        ),
-        _SummaryCard(
-          label: l10n.miscWeeklyCardAlignment,
-          value: '7.2',
-          detail: '+0.3 · sosyal düşük',
-        ),
-      ];
-
-  static const _themes = <_ThemeWord>[
-    _ThemeWord('odak', 22, LifeTokens.inkPrimary),
-    _ThemeWord('öğrenme', 18, LifeTokens.inkSecondary),
-    _ThemeWord('uyku', 26, LifeTokens.inkPrimary),
-    _ThemeWord('trafik', 14, LifeTokens.inkTertiary),
-    _ThemeWord('sosyal', 20, LifeTokens.inkSecondary, italic: true),
-    _ThemeWord('yorgunluk', 16, LifeTokens.inkSecondary),
-    _ThemeWord('akşam', 24, LifeTokens.accent, italic: true),
-    _ThemeWord('para', 13, LifeTokens.inkTertiary),
-    _ThemeWord('yürüyüş', 18, LifeTokens.inkSecondary),
-    _ThemeWord('aile', 15, LifeTokens.inkTertiary),
-    _ThemeWord('kitap', 17, LifeTokens.inkSecondary),
-    _ThemeWord('spor', 12, LifeTokens.inkTertiary),
-  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+
+    final cursor = ref.watch(weekCursorProvider);
+    final weekStart = _fmtKey(cursor);
+    final weekEnd = DateTime(cursor.year, cursor.month, cursor.day + 6);
+
+    final summaryAsync = ref.watch(weeklySummaryProvider(weekStart));
+    final insightAsync = ref.watch(weeklyInsightProvider(weekStart));
+    final atCurrentWeek = ref.watch(weekCursorAtCurrentProvider);
+
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: l10n.miscWeeklyTopBarLabel,
@@ -69,248 +55,298 @@ class WeeklyScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.miscWeeklyTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
-          const SizedBox(height: 10),
-          Text(l10n.miscWeeklySectionEssence,
-              style: LifeType.sectionLabel(context)),
+          Text(
+            l10n.miscWeeklyTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: LifeTokens.space3),
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.5,
-            children:
-                _summaryCards(l10n).map((c) => _summaryTile(context, c)).toList(),
+          _WeekNavigator(
+            label: l10n.weeklyRangeLabel(
+              _fmtShort(cursor, locale),
+              _fmtShort(weekEnd, locale),
+            ),
+            prevTooltip: l10n.weeklyPrevWeek,
+            nextTooltip: l10n.weeklyNextWeek,
+            onPrev: () => ref.read(weekCursorProvider.notifier).prev(),
+            onNext: atCurrentWeek
+                ? null
+                : () => ref.read(weekCursorProvider.notifier).next(),
           ),
           const SizedBox(height: LifeTokens.space5),
-          AiCard(
-            roleTag: l10n.miscWeeklyAiRoleTag,
-            body:
-                '"Bu hafta odak ve mood tarafında en güçlü 4 haftandasın. Sosyal ihmali ve uykuyu erteleme dürtün — buradan başlayalım mı?"',
+          Text(
+            l10n.miscWeeklySectionEssence,
+            style: LifeType.sectionLabel(context),
           ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(l10n.miscWeeklySectionRetreat,
-              style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          _refBlock(
-            context,
-            label: l10n.miscWeeklyQuestion1Label,
-            question: '"Bu hafta seni en çok besleyen tek an neydi?"',
-            answer:
-                '"Cumartesi sabah Beyoğlu\'nda yürüyüş, sonra Marquez başlamak. İçim doldu — uzun zamandır olmamıştı."',
-          ),
-          _refBlock(
-            context,
-            label: l10n.miscWeeklyQuestion2Label,
-            question: '"Hangi paterni gördün ama henüz değiştirmedin?"',
-            answer:
-                '"Akşam yemeğini hep 21\'den sonraya bırakıyorum. Sonra uyku da kayıyor. Niyet ediyorum ama ortam değişmiyor."',
-          ),
-          _refBlock(
-            context,
-            label: l10n.miscWeeklyQuestion3Label,
-            question: '"Önümüzdeki hafta için tek bir kasıtlı seçim?"',
-            answer: '— bekleniyor —',
-            pendingAnswer: true,
-            aiPrompt:
-                '"Sosyal" alanı alttan ikinci. Ailenle planlı bir akşam yemeği bu açığı tek hamlede kapatabilir.',
-            aiFollowup: 'Yarın akşam için davet açayım mı?',
-            elevated: true,
-          ),
-          const SizedBox(height: LifeTokens.space5),
-          Text(l10n.miscWeeklySectionThemes,
-              style: LifeType.sectionLabel(context)),
           const SizedBox(height: LifeTokens.space3),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: _themes.map((t) => _themeWord(context, t)).toList(),
-          ),
-          const SizedBox(height: LifeTokens.space5),
-          Wrap(
-            spacing: 8,
-            children: [
-              FilledButton(
-                onPressed: () {},
-                style: FilledButton.styleFrom(
-                  backgroundColor: LifeTokens.accent,
-                  foregroundColor: LifeTokens.bgPrimary,
-                  shape: const StadiumBorder(),
+          summaryAsync.when(
+            loading: () => Padding(
+              padding: const EdgeInsets.symmetric(vertical: LifeTokens.space5),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: LifePalette.of(context).accent,
                 ),
-                child: Text(l10n.miscWeeklySaveReport),
-              ),
-              OutlinedButton(
-                onPressed: () {},
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: LifeTokens.inkSecondary,
-                  side: const BorderSide(color: LifeTokens.line),
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(l10n.miscWeeklyPastReports),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _summaryTile(BuildContext context, _SummaryCard c) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        border: Border.all(color: LifeTokens.line),
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(c.label.toUpperCase(),
-              style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(c.value,
-                  style: LifeType.numLarge(context)
-                      .copyWith(fontSize: 22, height: 1)),
-              if (c.unit != null) ...[
-                const SizedBox(width: 4),
-                Text(c.unit!,
-                    style: LifeType.numCaption(context).copyWith(
-                      fontSize: 12,
-                      color: LifeTokens.inkTertiary,
-                    )),
-              ],
-              if (c.delta != null) ...[
-                const SizedBox(width: 6),
-                Text(c.delta!,
-                    style: LifeType.numCaption(context).copyWith(
-                      fontSize: 13,
-                      color: c.isPositive
-                          ? LifeTokens.success
-                          : LifeTokens.inkSecondary,
-                    )),
-              ],
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(c.detail,
-              style: LifeType.numCaption(context).copyWith(fontSize: 11)),
-        ],
-      ),
-    );
-  }
-
-  Widget _refBlock(
-    BuildContext context, {
-    required String label,
-    required String question,
-    required String answer,
-    bool pendingAnswer = false,
-    bool elevated = false,
-    String? aiPrompt,
-    String? aiFollowup,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: elevated ? LifeTokens.bgElevated : Colors.transparent,
-        border: Border.all(color: LifeTokens.line),
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: LifeType.sectionLabel(context).copyWith(fontSize: 10)),
-          const SizedBox(height: 8),
-          Text(question,
-              style: LifeType.aiVoice(context).copyWith(fontSize: 15)),
-          const SizedBox(height: 8),
-          Text(answer,
-              style: LifeType.body(context).copyWith(
-                fontSize: 14,
-                color: pendingAnswer
-                    ? LifeTokens.inkTertiary
-                    : LifeTokens.inkSecondary,
-                fontStyle:
-                    pendingAnswer ? FontStyle.normal : FontStyle.italic,
-              )),
-          if (aiPrompt != null) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              decoration: BoxDecoration(
-                color: LifeTokens.accentSoft,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(aiPrompt,
-                      style: LifeType.aiVoice(context).copyWith(
-                        fontSize: 13,
-                        color: LifeTokens.inkPrimary,
-                      )),
-                  if (aiFollowup != null) ...[
-                    const SizedBox(height: 6),
-                    Text(aiFollowup,
-                        style: LifeType.body(context).copyWith(
-                          fontSize: 13,
-                          color: LifeTokens.inkSecondary,
-                        )),
-                  ],
-                ],
               ),
             ),
-          ],
+            error: (_, _) => EmptyState(
+              icon: Icons.insights_outlined,
+              message: l10n.weeklyEssenceEmpty,
+            ),
+            data: (summary) => weeklySummaryHasData(summary)
+                ? _EssenceMetrics(summary: summary!, locale: locale)
+                : EmptyState(
+                    icon: Icons.insights_outlined,
+                    message: l10n.weeklyEssenceEmpty,
+                  ),
+          ),
+          // Refleksiyon bölümü — ÜRETİCİSİ ÇALIŞABİLİYORSA çizilir.
+          //
+          // Adversarial tur (2026-07-27) yakaladı: bu bölümü eklemek, tam da
+          // bu dalganın avladığı hatayı üretiyordu. Tek üreticisi
+          // `SmartMemoryService` ve o BULUT AI gerektiriyor; `build_store.sh`
+          // `ENABLE_CLOUD_AI`/`GEMINI_API_KEY` define'larını BİLİNÇLİ olarak
+          // geçmiyor (gizlilik kapısı). Yani mağaza build'inde bu bölüm
+          // YAPISAL OLARAK asla dolamazdı — ama boş-durum metni
+          // "…takip ettikçe burada görünür" diyordu. Karşılıksız söz.
+          //
+          // Kural: elde gösterilecek bir içgörü VARSA göster (eski bir
+          // build'den kalmış olabilir); yoksa yalnız üretici gerçekten
+          // koşabiliyorken "birikince gelecek" DE. İkisi de değilse bölümü
+          // hiç açma — olmayan bir şeyi vaat etme.
+          ...insightAsync.when(
+            loading: () => const <Widget>[SizedBox(height: LifeTokens.space5)],
+            error: (_, _) => const <Widget>[],
+            data: (insight) {
+              if (insight == null && !AiConfig.isConfigured) {
+                return const <Widget>[];
+              }
+              return <Widget>[
+                const SizedBox(height: LifeTokens.space5),
+                Text(
+                  l10n.miscWeeklySectionRetreat,
+                  style: LifeType.sectionLabel(context),
+                ),
+                const SizedBox(height: LifeTokens.space2),
+                if (insight == null)
+                  EmptyState(
+                    icon: Icons.self_improvement_outlined,
+                    message: l10n.weeklyReflectionEmpty,
+                  )
+                else
+                  _ReflectionCard(insight: insight, locale: locale),
+              ];
+            },
+          ),
         ],
       ),
     );
   }
 
-  Widget _themeWord(BuildContext context, _ThemeWord t) {
-    return Text(
-      t.word,
-      style: TextStyle(
-        fontFamily: 'Fraunces',
-        fontSize: t.size,
-        color: t.color,
-        fontStyle: t.italic ? FontStyle.italic : FontStyle.normal,
-        height: 1.1,
-      ),
+  static String _fmtKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  static String _fmtShort(DateTime d, String locale) =>
+      DateFormat.MMMd(locale).format(d);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _WeekNavigator extends StatelessWidget {
+  const _WeekNavigator({
+    required this.label,
+    required this.prevTooltip,
+    required this.nextTooltip,
+    required this.onPrev,
+    required this.onNext,
+  });
+
+  final String label;
+  final String prevTooltip;
+  final String nextTooltip;
+  final VoidCallback onPrev;
+
+  /// `null` → içinde bulunulan haftadayız; ileri gidilecek hafta yok.
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Tooltip(
+          message: prevTooltip,
+          child: InkWell(
+            onTap: onPrev,
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Icon(
+                Icons.chevron_left,
+                size: 22,
+                color: LifePalette.of(context).inkSecondary,
+              ),
+            ),
+          ),
+        ),
+        Text(
+          label,
+          style: LifeType.numCaption(
+            context,
+          ).copyWith(color: LifePalette.of(context).inkPrimary),
+        ),
+        Tooltip(
+          message: nextTooltip,
+          child: InkWell(
+            onTap: onNext,
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Icon(
+                Icons.chevron_right,
+                size: 22,
+                color: onNext == null
+                    ? LifePalette.of(context).inkTertiary
+                    : LifePalette.of(context).inkSecondary,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _SummaryCard {
-  final String label;
-  final String value;
-  final String? unit;
-  final String? delta;
-  final String detail;
-  final bool isPositive;
-  const _SummaryCard({
-    required this.label,
-    required this.value,
-    this.unit,
-    this.delta,
-    required this.detail,
-    this.isPositive = false,
-  });
+/// Yalnız GERÇEKTEN kaydı olan metrikler çizilir. Sıfır bir değer değil,
+/// veri yokluğudur — "0 sa uyku" göstermek uydurmadır.
+class _EssenceMetrics extends StatelessWidget {
+  const _EssenceMetrics({required this.summary, required this.locale});
+
+  final WeeklySummary summary;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final m = summary.metrics;
+    num n(String key) => m[key] as num? ?? 0;
+
+    final decimal = NumberFormat.decimalPattern(locale)
+      ..maximumFractionDigits = 1;
+
+    final rows = <(String, String)>[];
+
+    if (n(WeeklySummaryCalculator.kHealthLogCount) > 0) {
+      rows.add((
+        l10n.weeklyMetricSleep,
+        l10n.weeklyValueHours(
+          decimal.format(n(WeeklySummaryCalculator.kSleepAvg)),
+        ),
+      ));
+      final liters = n(WeeklySummaryCalculator.kWaterSum) / 1000.0;
+      if (liters > 0) {
+        rows.add((
+          l10n.weeklyMetricWater,
+          l10n.weeklyValueLiters(decimal.format(liters)),
+        ));
+      }
+    }
+
+    if (n(WeeklySummaryCalculator.kStudyLogCount) > 0) {
+      final mins = n(WeeklySummaryCalculator.kStudyMinutes).toInt();
+      rows.add((
+        l10n.weeklyMetricFocus,
+        l10n.unitHoursMinutesShort('${mins ~/ 60}', '${mins % 60}'),
+      ));
+    }
+
+    // v2 L-060: bu satır "Alışkanlık tamamlama" diye etiketliydi ama ölçtüğü
+    // şey Drift `routineLogs` — yani RUTİNLER. Uygulamada ayrı bir alışkanlık
+    // sistemi var (`/life/habits`, Hive `life_habits`) ve o buraya HİÇ
+    // girmiyor: kullanıcı 5 alışkanlık işaretleyip bu satırı boş görüyordu.
+    // Katman kuralı gereği domain-saf hesaplayıcı Hive'a uzanamaz, bu yüzden
+    // doğru düzeltme metriği GERÇEKTE ölçtüğü şeyle adlandırmaktır.
+    // Alışkanlıkların özete katılması ayrı bir iş (DEFTER L-060 notu).
+    if (n(WeeklySummaryCalculator.kRoutineLogCount) > 0) {
+      final pct = (n(WeeklySummaryCalculator.kRoutinesRate) * 100).round();
+      rows.add((l10n.weeklyMetricRoutines, l10n.weeklyValuePercent(pct)));
+    }
+
+    // v2 L-069: alışkanlıklar artık özete giriyor. ORAN DEĞİL SAYIM —
+    // "atlandı" logu olmadığı için dürüst bir payda üretilemez.
+    final habitCompletions = n(
+      WeeklySummaryCalculator.kHabitsCompleted,
+    ).toInt();
+    if (habitCompletions > 0) {
+      rows.add((
+        l10n.weeklyMetricHabits,
+        l10n.weeklyValueCompletions(habitCompletions),
+      ));
+    }
+
+    if (n(WeeklySummaryCalculator.kAlignmentDayCount) > 0) {
+      rows.add((
+        l10n.weeklyMetricAlignment,
+        l10n.weeklyValueScore(n(WeeklySummaryCalculator.kAlignmentAvg).round()),
+      ));
+    }
+
+    final journalDays = n(WeeklySummaryCalculator.kLifeEntryCount).toInt();
+    if (journalDays > 0) {
+      rows.add((l10n.weeklyMetricJournal, l10n.unitDaysShort('$journalDays')));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (int i = 0; i < rows.length; i++)
+          MetricRow(
+            label: rows[i].$1,
+            value: rows[i].$2,
+            showTopBorder: i == 0,
+          ),
+      ],
+    );
+  }
 }
 
-class _ThemeWord {
-  final String word;
-  final double size;
-  final Color color;
-  final bool italic;
-  const _ThemeWord(this.word, this.size, this.color, {this.italic = false});
+class _ReflectionCard extends StatelessWidget {
+  const _ReflectionCard({required this.insight, required this.locale});
+
+  final Map<String, dynamic> insight;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final body = '${insight['weekly_summary'] ?? ''}'.trim();
+    if (body.isEmpty) {
+      return EmptyState(
+        icon: Icons.self_improvement_outlined,
+        message: l10n.weeklyReflectionEmpty,
+      );
+    }
+
+    final start = DateTime.tryParse('${insight['startDate']}');
+    final end = DateTime.tryParse('${insight['endDate']}');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AiCard(body: body, roleTag: l10n.miscWeeklyAiRoleTag),
+        if (start != null && end != null) ...[
+          const SizedBox(height: LifeTokens.space2),
+          // İçgörü 7 günlük NOT bloğuna göre tarihlenir; takvim haftasıyla
+          // birebir örtüşmeyebilir → gerçek aralığı yazmak zorunda.
+          Text(
+            l10n.weeklyInsightRange(
+              DateFormat.MMMd(locale).format(start),
+              DateFormat.MMMd(locale).format(end),
+            ),
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
+        ],
+      ],
+    );
+  }
 }

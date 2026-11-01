@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "zh-Hans",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. 在应用内删除（推荐）",
+    "inapp-intro": "你可以直接在应用中发起删除账户及此设备上数据的请求：",
+    "inapp-path": "<strong>设置 → 账户操作 → 永久删除我的账户</strong>",
+    "confirmation": "输入确认词后，应用会发送远程账户删除请求，并尝试清除此设备上的本地数据，无论网络请求结果如何。",
+    "remote-result": "如果远程删除成功，你的 Supabase 账户及已同步的用户数据将被删除。如果远程删除失败，本地清除仍会继续；应用可能生成删除回执和错误信息，但不保证自动重试。仅确认此设备上的数据已删除，并不能独立证明你的云端账户也已删除。",
+    "without-title": "2. 不通过应用申请删除",
+    "email-request": "如果你已卸载应用或无法访问应用，请使用注册邮箱发送电子邮件至 <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a>，邮件主题为“Account Deletion Request”。如果远程删除似乎失败，或你希望核实云端账户状态，也请使用此人工处理途径。核实身份后，你的请求将根据 KVKK/GDPR 在适用的法定期限内处理；在另行收到完成确认之前，请勿认为删除已经完成。",
+    "scope-title": "3. 会删除哪些内容？",
+    "account-data": "<strong>账户：</strong>电子邮箱及身份验证记录（Supabase）",
+    "cloud-data": "<strong>云端数据：</strong>已同步的跟踪项目和每日记录、备份",
+    "device-data": "<strong>设备数据：</strong>在应用内删除时，本地加密数据库也会被清除。",
+    "retention": "为安全、可重复地处理删除请求而生成的删除回执、服务错误日志及安全/审计记录，可能会在运营或法律要求仍然存在期间保留。这些记录没有承诺固定的删除期限。购买、发票及订阅历史可能由 Apple 或 Google 按照各自的数据保留政策和法律义务管理。",
+    "billing-title": "4. 重要：订阅",
+    "billing-notice": "删除账户<strong>不会自动取消</strong> App Store / Google Play 订阅。请单独取消订阅，以停止续订：",
+    "ios-cancel": "<strong>iOS：</strong>设置 → 你的 Apple ID → 订阅",
+    "android-cancel": "<strong>Android：</strong><a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "法律信息",
+    "page-title": "删除账户与数据",
+    "language-navigation": "语言",
+    "language-name": "简体中文",
+    "legal-navigation": "法律文档",
+    "privacy-policy": "隐私政策",
+    "terms-of-service": "服务条款",
+    "contact": "联系：",
+    "home": "首页",
+    "web-deletion-steps": "网页删除步骤"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

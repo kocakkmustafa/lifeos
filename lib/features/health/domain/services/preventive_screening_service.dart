@@ -8,6 +8,8 @@
 /// screening recommendations.
 library;
 
+import 'package:lifeos/l10n/app_localizations.dart';
+
 /// Types of preventive screenings.
 enum ScreeningType {
   annualCheckup,
@@ -97,6 +99,7 @@ class PreventiveScreeningService {
   /// [age]: user's current age
   /// [completedScreenings]: map of ScreeningType -> last completed date
   static List<PreventiveReminder> generateReminders({
+    required AppLocalizations l10n,
     required int age,
     Map<ScreeningType, DateTime> completedScreenings = const {},
   }) {
@@ -106,77 +109,76 @@ class PreventiveScreeningService {
     // Annual checkup — all adults
     reminders.add(_reminder(
       type: ScreeningType.annualCheckup,
-      title: 'Annual Health Checkup',
+      title: l10n.screeningAnnualCheckupTitle,
       interval: const Duration(days: 365),
       lastCompleted: completedScreenings[ScreeningType.annualCheckup],
       now: now,
-      rationale: 'Recommended annually for all adults.',
+      rationale: l10n.screeningAnnualCheckupRationale,
     ));
 
     // Blood panel — annually for 18+
     reminders.add(_reminder(
       type: ScreeningType.bloodPanel,
-      title: 'Annual Blood Panel',
+      title: l10n.screeningBloodPanelTitle,
       interval: const Duration(days: 365),
       lastCompleted: completedScreenings[ScreeningType.bloodPanel],
       now: now,
-      rationale: 'Annual comprehensive blood work for baseline tracking.',
+      rationale: l10n.screeningBloodPanelRationale,
     ));
 
     // Dental — every 6 months
     reminders.add(_reminder(
       type: ScreeningType.dental,
-      title: 'Dental Checkup',
+      title: l10n.screeningDentalTitle,
       interval: const Duration(days: 180),
       lastCompleted: completedScreenings[ScreeningType.dental],
       now: now,
-      rationale: 'Recommended every 6 months for oral health.',
+      rationale: l10n.screeningDentalRationale,
     ));
 
     // Eye exam — every 1-2 years
     reminders.add(_reminder(
       type: ScreeningType.eyeExam,
-      title: 'Eye Examination',
+      title: l10n.screeningEyeExamTitle,
       interval: Duration(days: age >= 60 ? 365 : 730),
       lastCompleted: completedScreenings[ScreeningType.eyeExam],
       now: now,
       rationale: age >= 60
-          ? 'Annual eye exams recommended for adults 60+.'
-          : 'Eye exams recommended every 1-2 years.',
+          ? l10n.screeningEyeExamRationaleSenior
+          : l10n.screeningEyeExamRationale,
     ));
 
     // Blood pressure — at least annually, more if elevated
     reminders.add(_reminder(
       type: ScreeningType.bloodPressureCheck,
-      title: 'Blood Pressure Check',
+      title: l10n.screeningBloodPressureTitle,
       interval: const Duration(days: 180),
       lastCompleted: completedScreenings[ScreeningType.bloodPressureCheck],
       now: now,
-      rationale: 'Regular BP monitoring recommended for all adults.',
+      rationale: l10n.screeningBloodPressureRationale,
     ));
 
     // Lipid panel — every 5 years (20-39), every 1-2 years (40+)
     reminders.add(_reminder(
       type: ScreeningType.lipidPanel,
-      title: 'Lipid Panel',
+      title: l10n.screeningLipidPanelTitle,
       interval: Duration(days: age >= 40 ? 365 : 1825),
       lastCompleted: completedScreenings[ScreeningType.lipidPanel],
       now: now,
       rationale: age >= 40
-          ? 'Annual lipid testing recommended for adults 40+.'
-          : 'Lipid screening every 4-6 years for adults under 40.',
+          ? l10n.screeningLipidPanelRationaleSenior
+          : l10n.screeningLipidPanelRationale,
     ));
 
     // Diabetes screening — every 3 years (45+), or if overweight
     if (age >= 35) {
       reminders.add(_reminder(
         type: ScreeningType.diabetesScreening,
-        title: 'Diabetes Screening (HbA1c/Fasting Glucose)',
+        title: l10n.screeningDiabetesTitle,
         interval: const Duration(days: 1095),
         lastCompleted: completedScreenings[ScreeningType.diabetesScreening],
         now: now,
-        rationale:
-            'Diabetes screening recommended every 3 years for adults 35+.',
+        rationale: l10n.screeningDiabetesRationale,
       ));
     }
 
@@ -184,11 +186,11 @@ class PreventiveScreeningService {
     if (age >= 45) {
       reminders.add(_reminder(
         type: ScreeningType.colonScreening,
-        title: 'Colorectal Cancer Screening',
+        title: l10n.screeningColonTitle,
         interval: const Duration(days: 3650), // every 10 years
         lastCompleted: completedScreenings[ScreeningType.colonScreening],
         now: now,
-        rationale: 'Colorectal screening recommended starting at age 45.',
+        rationale: l10n.screeningColonRationale,
       ));
     }
 
@@ -196,11 +198,11 @@ class PreventiveScreeningService {
     if (age >= 30) {
       reminders.add(_reminder(
         type: ScreeningType.skinCheck,
-        title: 'Skin Cancer Screening',
+        title: l10n.screeningSkinTitle,
         interval: const Duration(days: 365),
         lastCompleted: completedScreenings[ScreeningType.skinCheck],
         now: now,
-        rationale: 'Annual skin examination recommended.',
+        rationale: l10n.screeningSkinRationale,
       ));
     }
 

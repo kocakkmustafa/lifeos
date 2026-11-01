@@ -1,11 +1,11 @@
-/// Validated questionnaire result storage.
+/// Questionnaire result storage.
 library;
 
 /// PSS-10 (Perceived Stress Scale) result.
 ///
-/// The PSS-10 is a validated 10-item instrument measuring perceived stress.
+/// Stores ten self-reported perceived-stress responses for personal tracking.
 /// Items are rated 0-4. Items 4,5,7,8 (0-indexed: 3,4,6,7) are reverse-scored.
-/// Total range: 0-40. Lower = less perceived stress.
+/// Total range: 0-40. The app does not assign clinical score categories.
 ///
 /// Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983).
 class PSS10Result {
@@ -36,52 +36,31 @@ class PSS10Result {
     return total;
   }
 
-  /// Interpret PSS-10 total score.
-  static String interpret(int total) {
-    if (total <= 13) return 'Low perceived stress';
-    if (total <= 26) return 'Moderate perceived stress';
-    return 'High perceived stress';
-  }
-
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'responses': responses,
-        'totalScore': totalScore,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'responses': responses,
+    'totalScore': totalScore,
+  };
 
   factory PSS10Result.fromJson(Map<String, dynamic> json) => PSS10Result(
-        id: json['id'] as String,
-        date: DateTime.parse(json['date'] as String),
-        responses: List<int>.from(json['responses'] ?? []),
-        totalScore: (json['totalScore'] as num).toInt(),
-      );
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    responses: List<int>.from(json['responses'] ?? []),
+    totalScore: (json['totalScore'] as num).toInt(),
+  );
 }
 
-/// The 10 PSS-10 question texts for UI rendering.
+/// PSS-10 scoring metadata.
+///
+/// The instrument's item and response wording is intentionally not shipped:
+/// new questionnaire collection is removed, while existing results keep their
+/// raw responses, JSON shape and total. Only what scoring needs remains.
 class PSS10Questions {
   PSS10Questions._();
 
-  static const List<String> items = [
-    'In the last month, how often have you been upset because of something that happened unexpectedly?',
-    'In the last month, how often have you felt that you were unable to control the important things in your life?',
-    'In the last month, how often have you felt nervous and stressed?',
-    'In the last month, how often have you felt confident about your ability to handle your personal problems?', // reverse
-    'In the last month, how often have you felt that things were going your way?', // reverse
-    'In the last month, how often have you found that you could not cope with all the things that you had to do?',
-    'In the last month, how often have you been able to control irritations in your life?', // reverse
-    'In the last month, how often have you felt that you were on top of things?', // reverse
-    'In the last month, how often have you been angered because of things that were outside of your control?',
-    'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?',
-  ];
-
-  static const List<String> options = [
-    'Never',
-    'Almost Never',
-    'Sometimes',
-    'Fairly Often',
-    'Very Often',
-  ];
+  /// Number of items in a stored response list.
+  static const itemCount = 10;
 
   /// Indices of reverse-scored items (0-based).
   static const reverseIndices = {3, 4, 6, 7};
@@ -109,18 +88,20 @@ class PSQIResult {
   bool get isGoodSleepQuality => globalScore <= 5;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'globalScore': globalScore,
-        'componentScores': componentScores,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'globalScore': globalScore,
+    'componentScores': componentScores,
+  };
 
   factory PSQIResult.fromJson(Map<String, dynamic> json) => PSQIResult(
-        id: json['id'] as String,
-        date: DateTime.parse(json['date'] as String),
-        globalScore: (json['globalScore'] as num).toInt(),
-        componentScores: (json['componentScores'] as Map?)
-                ?.map((k, v) => MapEntry(k as String, (v as num).toInt())) ??
-            {},
-      );
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    globalScore: (json['globalScore'] as num).toInt(),
+    componentScores:
+        (json['componentScores'] as Map?)?.map(
+          (k, v) => MapEntry(k as String, (v as num).toInt()),
+        ) ??
+        {},
+  );
 }

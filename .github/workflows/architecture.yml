@@ -1,20 +1,45 @@
-name: Architecture Gate
+name: Architecture and Honesty Gate
 
 on:
   pull_request:
     branches: [ develop, main ]
+  # develop commits are already checked by their PR; push only re-checks main.
   push:
-    branches: [ develop, main ]
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+# Replace stale PR runs only; push runs get a unique group and are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   architecture-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install ripgrep
         run: sudo apt-get install ripgrep -y
 
       - name: Run architecture purity check
         run: bash tool/architecture_check.sh
+
+      - name: Run honesty and legal page parity checks
+        run: |
+          bash tool/honesty_check.sh
+          # Use the runner's existing Node only. No setup/install/download fallback.
+          command -v node >/dev/null || { echo "Node is required for legal parity" >&2; exit 1; }
+          node -e "if (Number(process.versions.node.split('.')[0]) < 18) { console.error('Node >=18 is required'); process.exit(1); }"
+          node --test tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs
+
+      - name: Validate ordinary catalogue generation
+        run: |
+          # Python standard library only; never installs packages or runs an SDK.
+          command -v python3 >/dev/null || { echo "Python3 is required for catalogue parity" >&2; exit 1; }
+          python3 tool/tests/test_generate_catalog_locales.py
+          python3 tool/generate_catalog_locales.py --app-root . --check

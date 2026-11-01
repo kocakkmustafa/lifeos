@@ -19,7 +19,9 @@ class DriftSemanticIndex implements SemanticIndex {
 
   @override
   Future<void> put(String cellId, List<double> vector) async {
-    await _db.into(_db.vectors).insertOnConflictUpdate(
+    await _db
+        .into(_db.vectors)
+        .insertOnConflictUpdate(
           VectorsCompanion.insert(
             cellId: cellId,
             vectorJson: jsonEncode(vector),
@@ -42,19 +44,27 @@ class DriftSemanticIndex implements SemanticIndex {
 
   @override
   Future<List<ScoredId>> nearest(List<double> query, {int k = 8}) async {
+    if (k <= 0 || !isUsableEmbeddingVector(query)) return const [];
     final rows = await _db.select(_db.vectors).get();
-    final scored = rows
-        .map((r) => ScoredId(r.cellId, cosineSimilarity(query, _decode(r.vectorJson))))
-        .toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
+    final scored = <ScoredId>[];
+    for (final row in rows) {
+      final vector = _decode(row.vectorJson);
+      if (!isUsableEmbeddingVector(vector, dimension: query.length)) continue;
+      scored.add(ScoredId(row.cellId, cosineSimilarity(query, vector)));
+    }
+    scored.sort((a, b) => b.score.compareTo(a.score));
     return scored.take(k).toList();
   }
 
   List<double> _decode(String json) {
-    final decoded = jsonDecode(json);
-    if (decoded is List) {
-      return decoded.map((e) => (e as num).toDouble()).toList();
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is! List || decoded.any((value) => value is! num)) {
+        return const [];
+      }
+      return decoded.cast<num>().map((value) => value.toDouble()).toList();
+    } on FormatException {
+      return const [];
     }
-    return const [];
   }
 }

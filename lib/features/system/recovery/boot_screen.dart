@@ -1,5 +1,11 @@
+import 'dart:async';
+
+import 'package:lifeos/core/localization/locale_preferences.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
@@ -9,6 +15,8 @@ import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
 class BootScreen extends ConsumerStatefulWidget {
@@ -23,7 +31,6 @@ class BootScreen extends ConsumerStatefulWidget {
 class _BootScreenState extends ConsumerState<BootScreen> {
   DbBootStatus _status = DbBootStatus.idle;
   Object? _error;
-  String _migrationMessage = 'Preparing...';
   bool _didRefreshRouter = false;
 
   @override
@@ -34,13 +41,67 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
   Future<void> _initializeApp() async {
     StartupTracker.mark('T1.5: BootScreen initialization started');
-    await SecureWipeService.checkAndResumeWipe();
-    
-    // Move Hive Init and Migration here to not block main()
-    await HiveService.init();
-    await MigrationRunner.run();
-    StartupTracker.mark('T2.5: Hive & Migration done');
-    
+    // v2 L-098 (denetim 2026-07-29): bu metot try/catch'SİZ çağrılıyordu.
+    // `HiveService.init()` fırlatınca (kilit dosyası dışındaki HER hata
+    // rethrow edilir) hata hiçbir yerde yakalanmıyor, `_status` `idle`da
+    // kalıyor ve ekran SONSUZA DEK yükleme spinner'ında donuyordu — Drift
+    // tarafında aynı senaryo için RecoveryScreen varken Hive tarafında yoktu.
+    try {
+      await SecureWipeService.checkAndResumeWipe();
+
+      // Move Hive Init and Migration here to not block main()
+      await HiveService.init();
+      // Older releases kept the resume marker only in encrypted Hive. It was
+      // invisible to the cold check above; adopt it before migrations/UI read
+      // private data, then reopen the stores removed by the recovery.
+      if (await SecureWipeService.checkAndResumeWipe()) {
+        await HiveService.init();
+      }
+      await MigrationRunner.run();
+      // Owner rule 2026-10-23: crash reporting (incl. native handlers)
+      // starts only now, when the stored consent can be read.
+      unawaited(
+        CrashReportingRuntime.apply(HiveService.readCrashReportingEnabled()),
+      );
+      if (!mounted) return;
+      if (!ref
+          .read(appearancePreferencesProvider.notifier)
+          .hydrateFromStorage()) {
+        throw StateError('Appearance preferences could not be loaded.');
+      }
+      if (!ref.read(localePreferencesProvider.notifier).hydrateFromStorage()) {
+        throw StateError('Locale preferences could not be loaded.');
+      }
+      // LIFEOS-P0-05: move a pre-scoping entitlement into the account scope.
+      // HERE, not in LifeOSApp.initState, because this is the first point at
+      // which the Hive boxes it reads and writes are actually open. The scope
+      // was already set from the restored session in initState, so an
+      // upgrading subscriber adopts their own entitlement; if Supabase was not
+      // ready yet the record lands on 'guest' provisionally and the first real
+      // account to sign in claims it.
+      // Guarded on its own. This is the boot critical path: an exception here
+      // lands in the outer catch, flips the screen to failedStorageInit and
+      // the app never starts. _wipeAppMetaForCurrentScope type-guards this
+      // exact hazard with a comment saying why ("nothing writes one today,
+      // which is exactly why an unguarded cast here is the kind of thing that
+      // only fails in the field") — a corrupt app_meta scopes slice must cost
+      // an unadopted entitlement, recoverable on the next auth change, not a
+      // bricked launch.
+      try {
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      } catch (e) {
+        debugPrint('BootScreen: legacy entitlement adoption failed: $e');
+      }
+      StartupTracker.mark('T2.5: Hive & Migration done');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _status = DbBootStatus.failedStorageInit;
+        _error = e;
+      });
+      return;
+    }
+
     await _tryBootstrap();
   }
 
@@ -49,12 +110,11 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     setState(() {
       _status = DbBootStatus.loading;
       _error = null;
-      _migrationMessage = 'Preparing...';
     });
 
     final db = ref.read(appDatabaseProvider);
     final status = await DbOpenGuard.open(db);
-    
+
     if (status == DbBootStatus.success) {
       StartupTracker.mark('T3: DB open complete');
     }
@@ -71,11 +131,14 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_status == DbBootStatus.success) {
       if (!_didRefreshRouter) {
         _didRefreshRouter = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          StartupTracker.mark('T5: first frame rendered');
+          // A post-frame callback after DB success, before router refresh.
+          // It is not the first presented application frame or useful-task time.
+          StartupTracker.mark('T5: DB-ready post-frame callback');
           StartupTracker.report();
           // Re-evaluate router redirect now that Hive is initialized
           if (mounted) {
@@ -91,7 +154,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         _status == DbBootStatus.migrating) {
       final isMigrating = _status == DbBootStatus.migrating;
       return Scaffold(
-        backgroundColor: const Color(0xFFFAF9F6), // LifeTokens.bgPrimary
+        backgroundColor: LifePalette.of(
+          context,
+        ).bgPrimary, // LifeTokens.bgPrimary
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -99,34 +164,36 @@ class _BootScreenState extends ConsumerState<BootScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'LifeOS',
                   style: TextStyle(
-                    fontFamily: 'Fraunces',
                     fontSize: 32,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF1F1E1B), // inkPrimary
+                    color: LifePalette.of(context).inkPrimary, // inkPrimary
                     height: 1.1,
                   ),
                 ),
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.only(left: 14),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(
                       left: BorderSide(
-                          color: Color(0xFFC86B3C), width: 2), // accent
+                        color: LifePalette.of(context).accent,
+                        width: 2,
+                      ), // accent
                     ),
                   ),
                   child: Text(
                     isMigrating
-                        ? '"Veritabanı güncelleniyor. Birkaç saniye sürebilir."'
-                        : '"Defteri hazırlıyorum…"',
-                    style: const TextStyle(
-                      fontFamily: 'Fraunces',
+                        ? l10n.nightBootMigrationHint
+                        : l10n.nightBootPreparing,
+                    style: TextStyle(
                       fontStyle: FontStyle.italic,
                       fontSize: 16,
-                      color: Color(0xFF5C5A53), // inkSecondary
+                      color: LifePalette.of(
+                        context,
+                      ).inkSecondary, // inkSecondary
                       height: 1.5,
                     ),
                   ),
@@ -134,25 +201,28 @@ class _BootScreenState extends ConsumerState<BootScreen> {
                 const SizedBox(height: 32),
                 Row(
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          Color(0xFFC86B3C), // accent terracotta
+                          LifePalette.of(context).accent, // accent terracotta
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      isMigrating
-                          ? 'Veritabanı yükseltiliyor…'
-                          : 'Güvenlik hazırlığı…',
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13,
-                        color: Color(0xFF8A887F), // inkTertiary
+                    Expanded(
+                      child: Text(
+                        isMigrating
+                            ? l10n.nightBootMigrating
+                            : l10n.nightBootSecurity,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: LifePalette.of(
+                            context,
+                          ).inkTertiary, // inkTertiary
+                        ),
                       ),
                     ),
                   ],
@@ -160,22 +230,20 @@ class _BootScreenState extends ConsumerState<BootScreen> {
                 if (isMigrating) ...[
                   const SizedBox(height: 18),
                   Text(
-                    _migrationMessage,
-                    style: const TextStyle(
-                      fontFamily: 'JetBrainsMono',
+                    l10n.nightBootMigrating,
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF8A887F),
+                      color: LifePalette.of(context).inkTertiary,
                       height: 1.5,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Lütfen uygulamayı kapatma.',
+                  Text(
+                    l10n.nightBootKeepOpen,
                     style: TextStyle(
-                      fontFamily: 'Inter',
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFFB88A3E), // warning amber
+                      color: LifePalette.of(context).warning, // warning amber
                     ),
                   ),
                 ],
@@ -189,7 +257,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     return RecoveryScreen(
       status: _status,
       error: _error,
-      onRetry: _tryBootstrap,
+      onRetry: _status == DbBootStatus.failedStorageInit
+          ? _initializeApp
+          : _tryBootstrap,
     );
   }
 }

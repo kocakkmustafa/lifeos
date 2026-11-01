@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LifeOS — Yasal Bilgiler</title>
+  <title>LifeOS — Gizlilik Politikası / Privacy Policy</title>
   <style>
     :root {
-      --bg: #FAF9F6;
-      --bg-inset: #ECE9E2;
-      --ink: #1F1E1B;
-      --ink-2: #5C5A53;
-      --ink-3: #8A887F;
-      --accent: #C86B3C;
-      --line: #E2DFD7;
+      --bg: #F4F2F7;
+      --bg-inset: #EEE8F4;
+      --ink: #302C3C;
+      --ink-2: #62596F;
+      --ink-3: #70677D;
+      --accent: #76558F;
+      --line: #E0D9E7;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       background: var(--bg);
       color: var(--ink);
       max-width: 720px;
@@ -24,81 +24,632 @@
       padding: 60px 24px 80px;
       line-height: 1.6;
     }
-    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-family: 'Fraunces', Georgia, serif; font-size: 36px; margin: 0 0 8px; }
+    .label { font-size: 11px; letter-spacing: 2px; color: var(--ink-3); margin-bottom: 8px; }
+    h1 { font-family: inherit; font-size: 36px; margin: 0 0 8px; }
     .updated { font-size: 13px; color: var(--ink-3); margin-bottom: 40px; }
     nav { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 40px; }
     nav a { color: var(--accent); text-decoration: none; font-size: 14px; margin-right: 16px; }
     nav a:hover { text-decoration: underline; }
-    h2 { font-family: 'Fraunces', Georgia, serif; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
+    h2 { font-family: inherit; font-size: 22px; margin-top: 36px; margin-bottom: 12px; }
     p, li { font-size: 15px; color: var(--ink-2); }
     li { margin-bottom: 6px; }
     .contact { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-top: 24px; font-size: 13px; }
     footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    nav a { display: inline-block; padding: 8px 0; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    article + article { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); }
+    article, section { scroll-margin-top: 24px; }
+    p, li { overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
-  <div class="label">LifeOS · Yasal Bilgiler</div>
-  <h1>Gizlilik Politikası</h1>
-  <p class="updated">Son güncelleme: 14 Mayıs 2026</p>
+<div class="label"><span lang="en">LifeOS</span> · <span lang="tr">Yasal Bilgiler</span> / <span lang="en">Legal Information</span></div>
 
-  <nav>
-    <a href="#privacy">Gizlilik Politikası</a>
-    <a href="terms.html">Kullanım Koşulları</a>
-    <a href="https://lifeos-legal.vercel.app">Ana sayfa</a>
-  </nav>
-
-  <section id="privacy">
-    <h2>1. Toplanan veriler</h2>
-    <p>LifeOS, sağlık, finans, eğitim ve yaşam verilerini cihazda işler. Hesap oluşturursan e-posta ve şifrenin hash'i Supabase'de saklanır.</p>
-    <ul>
-      <li><strong>Hesap:</strong> e-posta, hash'lenmiş şifre</li>
-      <li><strong>Sağlık:</strong> uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Google Fit'ten okuduğun veriler dahil)</li>
-      <li><strong>Finans:</strong> işlem, bütçe, hedef, abonelik kayıtları</li>
-      <li><strong>Yaşam:</strong> alışkanlık, journal, şükran, vizyon</li>
-      <li><strong>Kullanım:</strong> oturum süreleri, crash raporları (Sentry, opt-out mümkün)</li>
-      <li><strong>AI:</strong> tüm AI analizi cihaz üzerinde çalışır — bulut AI bu sürümde kapalıdır; soruların ve günlüklerin cihazdan çıkmaz</li>
-    </ul>
-
-    <h2>2. Veri depolama</h2>
-    <p>Tüm sağlık ve finans verilerin cihazda <strong>AES-256</strong> ile şifrelenmiş olarak tutulur (SQLCipher + Hive). Bulut senkronizasyonu opsiyoneldir.</p>
-    <p>Bulut sync'i açtığında veriler <strong>Supabase (EU sunucuları)</strong> üzerinde Row Level Security politikalarıyla korunur — başka bir kullanıcı verilerine erişemez.</p>
-
-    <h2>3. Üçüncü taraf servisler</h2>
-    <ul>
-      <li><strong>Supabase</strong> (auth + sync): EU/Almanya bölgesi, GDPR uyumlu.</li>
-      <li><strong>Bulut AI</strong>: bu sürümde devre dışı — AI asistan ve mentor cihaz-içi modelle (Gemma) çalışır.</li>
-      <li><strong>Sentry</strong>: crash takibi (kişisel veri içermez, opt-out edilebilir).</li>
-      <li><strong>Apple App Store / Google Play Billing</strong>: abonelik yönetimi.</li>
-      <li><strong>Apple Health / Google Fit</strong>: sadece sen izin verirsen okunur.</li>
-    </ul>
-
-    <h2>4. AI veri kullanımı</h2>
-    <p>AI analizi <strong>cihaz-içi modelle (Gemma)</strong> yapılır; günlüklerin ve soruların cihazdan çıkmaz. Bulut AI bu sürümde kapalıdır — ileride açılırsa, veri gönderilmeden önce ayrı ve açık onayın istenir. Verilerin AI eğitiminde KULLANILMAZ. AI özelliğini tamamen kapatmak için: Ben → Gizlilik → AI'yi devre dışı bırak.</p>
-
-    <h2>5. KVKK / GDPR hakların</h2>
-    <p>KVKK ve GDPR çerçevesinde şu haklara sahipsin:</p>
-    <ul>
-      <li>Verilerine erişme ve kopyasını isteme (Ben → Dışa aktar)</li>
-      <li>Verilerini düzeltme</li>
-      <li>Hesabını ve tüm verilerini silme (Ben → Hesabımı sil)</li>
-      <li>İşlemeye itiraz etme</li>
-      <li>Verilerini başka servise taşıma (JSON export)</li>
-    </ul>
-
-    <h2>6. Çocukların gizliliği</h2>
-    <p>LifeOS 13 yaş altı kullanıcılara yönelik değildir. 13-18 yaş arası kullanım için ebeveyn onayı tavsiye edilir.</p>
-
-    <h2>7. Değişiklikler</h2>
-    <p>Bu politika değiştirildiğinde uygulama içi bildirim göndereceğiz. Önemli değişikliklerde tekrar onay isteyeceğiz.</p>
-
-    <div class="contact">
-      <strong>İletişim:</strong> Veri silme, taşıma veya itiraz talepleri için: <a href="mailto:privacy@yulalab.com" style="color: var(--accent);">privacy@yulalab.com</a> — KVKK kapsamında 30 gün içinde yanıtlanır.
-    </div>
-  </section>
-
-  <footer>
-    LifeOS · v1.5.0 · © 2026 YULAlab. Offline-first kişisel yaşam işletim sistemi.
-  </footer>
+<nav aria-label="Dil / Language"><a lang="tr" hreflang="tr" dir="ltr" href="#privacy">Türkçe</a>
+<a lang="en" hreflang="en" dir="ltr" href="#privacy-en">English</a>
+<a lang="es-419" hreflang="es-419" dir="ltr" href="#privacy-es-419">Español (Latinoamérica)</a>
+<a lang="pt-BR" hreflang="pt-BR" dir="ltr" href="#privacy-pt-BR">Português (Brasil)</a>
+<a lang="de" hreflang="de" dir="ltr" href="#privacy-de">Deutsch</a>
+<a lang="fr" hreflang="fr" dir="ltr" href="#privacy-fr">Français</a>
+<a lang="ja" hreflang="ja" dir="ltr" href="#privacy-ja">日本語</a>
+<a lang="ar" hreflang="ar" dir="rtl" href="#privacy-ar">العربية</a>
+<a lang="it" hreflang="it" dir="ltr" href="#privacy-it">Italiano</a>
+<a lang="ko" hreflang="ko" dir="ltr" href="#privacy-ko">한국어</a>
+<a lang="id" hreflang="id" dir="ltr" href="#privacy-id">Bahasa Indonesia</a>
+<a lang="pl" hreflang="pl" dir="ltr" href="#privacy-pl">Polski</a>
+<a lang="hi" hreflang="hi" dir="ltr" href="#privacy-hi">हिन्दी</a>
+<a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="#privacy-zh-Hans">简体中文</a></nav>
+<main>
+<article id="privacy" lang="tr" dir="ltr" aria-labelledby="privacy-title">
+<h1 id="privacy-title" data-legal-key="legalPrivacyTitle">Gizlilik Politikası</h1>
+<p class="updated">Son güncelleme: <time data-legal-key="legalPrivacyUpdatedDate">20 Ekim 2026</time></p>
+<nav aria-label="Yasal belgeler"><a href="index.html#privacy">Gizlilik Politikası</a>
+<a href="terms.html#terms">Kullanım Koşulları</a>
+<a href="delete-account.html#tr">Hesap ve Veri Silme</a>
+<a href="https://lifeos-legal.vercel.app">Ana sayfa</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Toplanan veriler</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS, sağlık, finans, eğitim ve yaşam verilerini öncelikle cihazında işler. Hesap oluşturursan e-posta adresin ve kimlik doğrulama kaydın Supabase&#39;de saklanır. Uygulama, kurulumunu ve senkronizasyon çakışmalarını ayırt etmek için rastgele üretilen bir cihaz kimliği kullanır.</p>
+<p data-legal-key="legalPrivacyS1P2">Toplanabilecek veriler:</p>
+<p data-legal-key="legalPrivacyS1P3">• Hesap: e-posta, hash&#39;lenmiş şifre</p>
+<p data-legal-key="legalPrivacyS1P4">• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Health Connect&#39;ten okuduğun veriler dahil)</p>
+<p data-legal-key="legalPrivacyS1P5">• Finans: işlem, bütçe, hedef, abonelik kayıtları</p>
+<p data-legal-key="legalPrivacyS1P6">• Yaşam: alışkanlık, journal, şükran, vizyon</p>
+<p data-legal-key="legalPrivacyS1P9">• Teknik tanımlayıcı: rastgele cihaz kimliği, uygulama sürümü ve senkronizasyon durum bilgileri</p>
+<p data-legal-key="legalPrivacyS1P7">• Tanılama: Sentry hata raporları yalnızca crash reporting seçeneğini açıkça etkinleştirirsen gönderilir. Kullanıcı ve e-posta alanları gönderimden önce kaldırılır; teknik cihaz, işletim sistemi ve hata bağlamı kalabilir.</p>
+<p data-legal-key="legalPrivacyS1P8">• AI: çevrimiçi metin işleme her istek için ayrı onay gerektirir. Onayda seçilen metin, varsa yerel referans tarihi, sağlayıcı ve model gösterilir. Bulut senkronizasyonu onayı AI paylaşımını kapsamaz.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Veri depolama</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS kayıtları cihazdaki uygulama depolarında tutar. Koruma platforma ve depolama türüne bağlıdır; Beyin Ayarları güncel depolama durumunu gösterir. İsteğe bağlı bulut senkronu siz etkinleştirene kadar kapalıdır.</p>
+<p data-legal-key="legalPrivacyS2P2">Bulut senkronunu açıkça etkinleştirirseniz desteklenen takip içeriği, cihaz kimliği ve zaman damgaları Supabase altyapısına aktarılır. Erişim, hesap kimliği ve Row Level Security politikalarıyla sınırlandırılır; hiçbir çevrimiçi sistem için mutlak erişim veya kesintisizlik garantisi verilmez.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Üçüncü taraf servisler</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (hesap + isteğe bağlı senkronizasyon): e-posta ve kimlik doğrulama kaydını, senkronizasyon açıldığında desteklenen takip içeriğini ve teknik senkronizasyon alanlarını işler.</p>
+<p data-legal-key="legalPrivacyS3P2">• Çevrimiçi AI isteğe bağlıdır ve her istek için tam metnin ayrı onayını gerektirir. Manuel kayıt AI olmadan çalışır.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (isteğe bağlı tanılama): yalnız crash reporting&#39;i açıkça etkinleştirirsen hata ve performans olayları gönderebilir. Otomatik oturum takibi kapalıdır; kullanıcı ve e-posta alanları temizlenir, teknik bağlam kalabilir.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: abonelik yönetimi.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: sadece sen izin verirsen okunur.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. AI veri kullanımı</h2>
+<p data-legal-key="legalPrivacyS4P1">Çevrimiçi AI kullanılabilir olduğunda, onaylanan metin kimlik doğrulamalı LifeOS geçidi üzerinden onayda belirtilen sağlayıcıya iletilir. Yalnız seçilen metin ve gerekli referans tarihi gönderilir; kayıt geçmişi, ses ve fotoğraflar otomatik eklenmez. Geçit; erişim ve kullanım kontrolü için istek kimliklerini, hesap/oturum kimliklerini, kota zamanlarını ve token/maliyet sayaçlarını saklar; ham metin ve model yanıtlarını kota defterine kaydetmez. Sağlayıcının işlemesi ilgili sağlayıcının geçerli koşullarına tabidir. Yerel manuel kayıt AI veya bulut senkronizasyonu gerektirmez.</p>
+<p data-legal-key="legalPrivacyS4P2">Sesli günlük ve Z-Report, sistemin konuşma tanıma hizmetini kullanabilir. Cihazına, işletim sistemine ve ayarlarına göre ses, konuşma hizmeti sağlayıcısı tarafından ağ üzerinden işlenebilir. Kullanılabilirlik ve işlemenin tamamen cihazında yapılması garanti değildir. Bunun yerine elle yazmayı seçebilirsin.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. KVKK / GDPR hakların</h2>
+<p data-legal-key="legalPrivacyS5P1">KVKK ve GDPR çerçevesinde şu haklara sahipsin:</p>
+<p data-legal-key="legalPrivacyS5P2">• Verilerine erişme ve kopyasını isteme (Ben → Dışa aktar)</p>
+<p data-legal-key="legalPrivacyS5P3">• Verilerini düzeltme</p>
+<p data-legal-key="legalPrivacyS5P4">• Hesabının ve verilerinin silinmesini talep etme (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil veya <a href="delete-account.html#tr">web silme adımları</a>). Yerel sonuç, uzak hesabın silindiğini kanıtlamaz; ayrı tamamlanma onayı beklenmelidir. Silme işlem kayıtları, hizmet hata günlükleri, güvenlik veya audit kayıtları ve mağaza faturalama geçmişi operasyonel ya da yasal gereklilik sürdüğü ölçüde saklanabilir.</p>
+<p data-legal-key="legalPrivacyS5P5">• İşlemeye itiraz etme</p>
+<p data-legal-key="legalPrivacyS5P6">• Verilerini başka servise taşıma (JSON export)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Çocukların gizliliği</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS 13 yaş altı kullanıcılara yönelik değildir. 13-18 yaş arası kullanım için ebeveyn onayı tavsiye edilir.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Değişiklikler</h2>
+<p data-legal-key="legalPrivacyS7P1">Bu politika değiştirildiğinde uygulama içi bildirim göndereceğiz. Önemli değişikliklerde tekrar onay isteyeceğiz.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Veri silme, taşıma veya itiraz talepleri için: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — KVKK kapsamında 30 gün içinde yanıtlanır.</p>
+</article>
+<article id="privacy-en" lang="en" dir="ltr" aria-labelledby="privacy-en-title">
+<h1 id="privacy-en-title" data-legal-key="legalPrivacyTitle">Privacy Policy</h1>
+<p class="updated">Last updated: <time data-legal-key="legalPrivacyUpdatedDate">20 October 2026</time></p>
+<nav aria-label="Legal documents"><a href="index.html#privacy-en">Privacy Policy</a>
+<a href="terms.html#terms-en">Terms of Service</a>
+<a href="delete-account.html#en">Account &amp; Data Deletion</a>
+<a href="https://lifeos-legal.vercel.app">Home</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Data we collect</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS primarily processes your health, finance, education, and life data on your device. If you create an account, your email address and authentication record are stored in Supabase. The app uses a randomly generated device identifier to distinguish installations and sync conflicts.</p>
+<p data-legal-key="legalPrivacyS1P2">Data that may be collected:</p>
+<p data-legal-key="legalPrivacyS1P3">• Account: email, hashed password</p>
+<p data-legal-key="legalPrivacyS1P4">• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)</p>
+<p data-legal-key="legalPrivacyS1P5">• Finance: transaction, budget, goal, and subscription records</p>
+<p data-legal-key="legalPrivacyS1P6">• Life: habits, journal, gratitude, vision</p>
+<p data-legal-key="legalPrivacyS1P9">• Technical identifier: randomly generated device identifier, app version, and synchronization status information</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnostics: Sentry error reports are sent only if you explicitly enable crash reporting. User and email fields are removed before transmission; technical device, operating-system, and error context may remain.</p>
+<p data-legal-key="legalPrivacyS1P8">• AI: online text processing requires separate approval for each request. The approval shows the selected text, any local reference date, provider and model. Cloud sync consent does not authorize AI sharing.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Data storage</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS keeps records in local app storage. Protection depends on the platform and storage type; Brain Settings shows the current storage status. Optional cloud sync is off until you enable it.</p>
+<p data-legal-key="legalPrivacyS2P2">If you explicitly enable cloud sync, supported tracker content, the device identifier, and timestamps are sent to Supabase. Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Third-party services</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (account + optional sync): processes email and authentication records, plus supported tracker content and technical sync fields when sync is enabled.</p>
+<p data-legal-key="legalPrivacyS3P2">• Online AI is optional and requires separate approval of the exact text for each request. Manual logging works without AI.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (optional diagnostics): may send error and performance events only if you explicitly enable crash reporting. Automatic session tracking is off; user and email fields are removed, while technical context may remain.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: subscription management.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: read only with your permission.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. AI data usage</h2>
+<p data-legal-key="legalPrivacyS4P1">When online AI is available, approved text passes through the authenticated LifeOS gateway to the provider named in the approval. Only the selected text and required reference date are sent; saved records, audio and photos are not automatically attached. Request identifiers, account/session identifiers, quota timestamps and token/cost counters are retained by the gateway for access and usage controls; raw prompts and model replies are not stored in its quota ledger. Provider processing is subject to that provider’s applicable terms. Local manual logging does not require AI or cloud sync.</p>
+<p data-legal-key="legalPrivacyS4P2">Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. Your GDPR / KVKK rights</h2>
+<p data-legal-key="legalPrivacyS5P1">Under GDPR and KVKK you have the following rights:</p>
+<p data-legal-key="legalPrivacyS5P2">• Access your data and request a copy (Me → Export)</p>
+<p data-legal-key="legalPrivacyS5P3">• Correct your data</p>
+<p data-legal-key="legalPrivacyS5P4">• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the <a href="delete-account.html#en">web deletion steps</a>). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.</p>
+<p data-legal-key="legalPrivacyS5P5">• Object to processing</p>
+<p data-legal-key="legalPrivacyS5P6">• Port your data to another service (JSON export)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Children&#39;s privacy</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS is not intended for users under 13. Parental consent is recommended for use between ages 13 and 18.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Changes</h2>
+<p data-legal-key="legalPrivacyS7P1">When this policy changes, we will send an in-app notification. For significant changes, we will request your consent again.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">For data deletion, portability, or objection requests: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — answered within 30 days under GDPR/KVKK.</p>
+</article>
+<article id="privacy-es-419" lang="es-419" dir="ltr" aria-labelledby="privacy-es-419-title">
+<h1 id="privacy-es-419-title" data-legal-key="legalPrivacyTitle">Política de privacidad</h1>
+<p class="updated">Última actualización: <time data-legal-key="legalPrivacyUpdatedDate">20 de octubre de 2026</time></p>
+<nav aria-label="Documentos legales"><a href="index.html#privacy-es-419">Política de privacidad</a>
+<a href="terms.html#terms-es-419">Términos del servicio</a>
+<a href="delete-account.html#es-419">Eliminación de cuenta y datos</a>
+<a href="https://lifeos-legal.vercel.app">Inicio</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Datos que recopilamos</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS procesa tus datos de salud, finanzas, educación y vida principalmente en tu dispositivo. Si creas una cuenta, tu correo y el registro de autenticación se guardan en Supabase. La app usa un identificador aleatorio del dispositivo para distinguir instalaciones y conflictos de sincronización.</p>
+<p data-legal-key="legalPrivacyS1P2">Datos que pueden recopilarse:</p>
+<p data-legal-key="legalPrivacyS1P3">• Cuenta: correo, contraseña con hash</p>
+<p data-legal-key="legalPrivacyS1P4">• Salud: sueño, entrenamiento, alimentación, medicamentos y signos vitales, incluidos datos leídos de Apple Health / Health Connect</p>
+<p data-legal-key="legalPrivacyS1P5">• Finanzas: transacciones, presupuestos, metas y suscripciones</p>
+<p data-legal-key="legalPrivacyS1P6">• Vida: hábitos, diario, gratitud, visión</p>
+<p data-legal-key="legalPrivacyS1P9">• Identificador técnico: identificador aleatorio del dispositivo, versión de la app e información del estado de sincronización</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnóstico: los reportes de errores de Sentry solo se envían si activas expresamente los reportes de fallos. Los campos de usuario y correo se eliminan antes de transmitirlos; puede permanecer contexto técnico del dispositivo, sistema operativo y error.</p>
+<p data-legal-key="legalPrivacyS1P8">• IA: el procesamiento de texto en línea requiere autorización separada para cada solicitud. La autorización muestra el texto elegido, cualquier fecha de referencia local, el proveedor y el modelo. El consentimiento de sincronización en la nube no autoriza compartir con IA.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Almacenamiento de datos</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS guarda los registros en el almacenamiento local de la app. La protección depende de la plataforma y del tipo de almacenamiento; Configuración del Cerebro muestra el estado actual. La sincronización en la nube opcional está desactivada hasta que la habilites.</p>
+<p data-legal-key="legalPrivacyS2P2">Si activas expresamente la sincronización en la nube, se envían a Supabase el contenido de seguimiento compatible, el identificador del dispositivo y las marcas de tiempo. El acceso está limitado por la identidad de la cuenta y Row Level Security; no se garantiza el acceso ni la disponibilidad absolutos de un sistema en línea.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Servicios de terceros</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (cuenta y sincronización opcional): procesa el correo y los registros de autenticación, además del contenido de seguimiento compatible y los campos técnicos cuando activas la sincronización.</p>
+<p data-legal-key="legalPrivacyS3P2">• La IA en línea es opcional y requiere autorización separada del texto exacto para cada solicitud. El registro manual funciona sin IA.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (diagnóstico opcional): puede enviar eventos de errores y rendimiento solo si activas expresamente los reportes de fallos. El seguimiento automático de sesiones está desactivado; se eliminan los campos de usuario y correo, aunque puede permanecer contexto técnico.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: administración de suscripciones.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: lectura solo con tu permiso.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. Uso de datos por la IA</h2>
+<p data-legal-key="legalPrivacyS4P1">Cuando la IA en línea está disponible, el texto autorizado pasa por la pasarela autenticada de LifeOS al proveedor indicado en la autorización. Solo se envían el texto elegido y la fecha de referencia necesaria; no se adjuntan automáticamente registros guardados, audios ni fotos. La pasarela conserva identificadores de solicitudes, cuentas y sesiones, marcas de tiempo de cuotas y contadores de tokens/costos para controlar el acceso y el uso; su registro de cuotas no guarda los textos originales ni las respuestas del modelo. El procesamiento del proveedor se rige por sus condiciones aplicables. El registro manual local no requiere IA ni sincronización en la nube.</p>
+<p data-legal-key="legalPrivacyS4P2">El diario por voz y Z-Report pueden usar el reconocimiento de voz del sistema. Según tu dispositivo, sistema operativo y configuración, el proveedor del servicio de voz puede procesar el audio a través de una red. No se garantizan la disponibilidad ni el procesamiento exclusivo en tu dispositivo. Puedes elegir escribir en su lugar.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. Tus derechos conforme a GDPR / KVKK</h2>
+<p data-legal-key="legalPrivacyS5P1">Conforme a GDPR y KVKK, tienes los siguientes derechos:</p>
+<p data-legal-key="legalPrivacyS5P2">• Acceder a tus datos y solicitar una copia (Yo → Exportar)</p>
+<p data-legal-key="legalPrivacyS5P3">• Corregir tus datos</p>
+<p data-legal-key="legalPrivacyS5P4">• Solicitar la eliminación de tu cuenta y datos (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente, o los <a href="delete-account.html#es-419">pasos de eliminación en la web</a>). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.</p>
+<p data-legal-key="legalPrivacyS5P5">• Oponerte al procesamiento</p>
+<p data-legal-key="legalPrivacyS5P6">• Transferir tus datos a otro servicio (exportación JSON)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Privacidad de menores</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS no está destinado a menores de 13 años. Se recomienda consentimiento parental para su uso entre los 13 y los 18 años.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Cambios</h2>
+<p data-legal-key="legalPrivacyS7P1">Cuando esta política cambie, enviaremos una notificación en la app. Si los cambios son importantes, volveremos a solicitar tu consentimiento.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Solicitudes de eliminación, portabilidad u oposición: <a href="mailto:support@yulalab.com">support@yulalab.com</a>; se responden en un plazo de 30 días conforme a GDPR/KVKK.</p>
+</article>
+<article id="privacy-pt-BR" lang="pt-BR" dir="ltr" aria-labelledby="privacy-pt-BR-title">
+<h1 id="privacy-pt-BR-title" data-legal-key="legalPrivacyTitle">Política de Privacidade</h1>
+<p class="updated">Última atualização: <time data-legal-key="legalPrivacyUpdatedDate">20 de outubro de 2026</time></p>
+<nav aria-label="Documentos legais"><a href="index.html#privacy-pt-BR">Política de Privacidade</a>
+<a href="terms.html#terms-pt-BR">Termos de Serviço</a>
+<a href="delete-account.html#pt-BR">Exclusão de conta e dados</a>
+<a href="https://lifeos-legal.vercel.app">Início</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Dados que coletamos</h2>
+<p data-legal-key="legalPrivacyS1P1">O LifeOS processa seus dados de saúde, finanças, educação e vida principalmente no dispositivo. Se você criar uma conta, seu e-mail e registro de autenticação serão armazenados no Supabase. O app usa um identificador de dispositivo gerado aleatoriamente para distinguir instalações e conflitos de sincronização.</p>
+<p data-legal-key="legalPrivacyS1P2">Dados que podem ser coletados:</p>
+<p data-legal-key="legalPrivacyS1P3">• Conta: e-mail, senha com hash</p>
+<p data-legal-key="legalPrivacyS1P4">• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais (incluindo dados lidos do Apple Health / Health Connect)</p>
+<p data-legal-key="legalPrivacyS1P5">• Finanças: registros de transações, orçamentos, metas e assinaturas</p>
+<p data-legal-key="legalPrivacyS1P6">• Vida: hábitos, diário, gratidão, visão</p>
+<p data-legal-key="legalPrivacyS1P9">• Identificador técnico: identificador de dispositivo gerado aleatoriamente, versão do app e informações de status da sincronização</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnóstico: relatórios de erros do Sentry são enviados somente se você ativar explicitamente o envio de relatórios de falhas. Os campos de usuário e e-mail são removidos antes do envio; contexto técnico de dispositivo, sistema operacional e erro pode permanecer.</p>
+<p data-legal-key="legalPrivacyS1P8">• IA: o processamento online de texto exige aprovação separada para cada solicitação. A aprovação mostra o texto selecionado, qualquer data de referência local, o provedor e o modelo. O consentimento para sincronização na nuvem não autoriza o compartilhamento com IA.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Armazenamento de dados</h2>
+<p data-legal-key="legalPrivacyS2P1">O LifeOS mantém registros no armazenamento local do app. A proteção depende da plataforma e do tipo de armazenamento; as Configurações do Brain mostram o status atual. A sincronização opcional na nuvem fica desativada até você habilitá-la.</p>
+<p data-legal-key="legalPrivacyS2P2">Se você ativar explicitamente a sincronização na nuvem, o conteúdo dos rastreadores compatíveis, o identificador do dispositivo e os carimbos de data/hora serão enviados ao Supabase. O acesso é limitado pela identidade da conta e pela Row Level Security; não é dada garantia absoluta de acesso ou disponibilidade para um sistema online.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Serviços de terceiros</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (conta + sincronização opcional): processa e-mail e registros de autenticação, além do conteúdo dos rastreadores compatíveis e campos técnicos quando a sincronização está ativada.</p>
+<p data-legal-key="legalPrivacyS3P2">• A IA online é opcional e exige aprovação separada do texto exato de cada solicitação. O registro manual funciona sem IA.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (diagnóstico opcional): pode enviar eventos de erro e desempenho somente se você ativar explicitamente os relatórios de falhas. O acompanhamento automático de sessões está desativado; os campos de usuário e e-mail são removidos, mas o contexto técnico pode permanecer.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: gerenciamento de assinaturas.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: leitura somente com sua permissão.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. Uso de dados pela IA</h2>
+<p data-legal-key="legalPrivacyS4P1">Quando a IA online estiver disponível, o texto aprovado passa pelo gateway autenticado do LifeOS até o provedor informado na aprovação. Somente o texto selecionado e a data de referência necessária são enviados; registros salvos, áudio e fotos não são anexados automaticamente. Identificadores de solicitação, de conta/sessão, horários de cota e contadores de tokens/custos são mantidos pelo gateway para controles de acesso e uso; prompts brutos e respostas do modelo não são armazenados no registro de cotas. O processamento pelo provedor está sujeito aos termos aplicáveis desse provedor. O registro manual local não exige IA nem sincronização na nuvem.</p>
+<p data-legal-key="legalPrivacyS4P2">O diário por voz e o Z-Report podem usar o reconhecimento de fala do sistema. Dependendo do dispositivo, do sistema operacional e das configurações, o provedor do serviço de fala pode processar o áudio pela rede. A disponibilidade e o processamento inteiramente no dispositivo não são garantidos. Você pode optar por digitar.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. Seus direitos conforme GDPR / KVKK</h2>
+<p data-legal-key="legalPrivacyS5P1">Conforme o GDPR e a KVKK, você tem os seguintes direitos:</p>
+<p data-legal-key="legalPrivacyS5P2">• Acessar seus dados e solicitar uma cópia (Eu → Exportar)</p>
+<p data-legal-key="legalPrivacyS5P3">• Corrigir seus dados</p>
+<p data-legal-key="legalPrivacyS5P4">• Solicitar a exclusão da sua conta e dos dados (Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente ou as <a href="delete-account.html#pt-BR">etapas de exclusão na web</a>). Um resultado local não comprova a exclusão remota; aguarde uma confirmação separada. Comprovantes de exclusão, logs de erros do serviço, registros de segurança ou auditoria e histórico de cobrança das lojas podem ser mantidos quando exigido por razões operacionais ou legais.</p>
+<p data-legal-key="legalPrivacyS5P5">• Opor-se ao tratamento</p>
+<p data-legal-key="legalPrivacyS5P6">• Transferir seus dados para outro serviço (exportação JSON)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Privacidade de crianças</h2>
+<p data-legal-key="legalPrivacyS6P1">O LifeOS não se destina a usuários menores de 13 anos. O consentimento dos responsáveis é recomendado para uso entre 13 e 18 anos.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Alterações</h2>
+<p data-legal-key="legalPrivacyS7P1">Quando esta política mudar, enviaremos uma notificação no app. Para mudanças significativas, solicitaremos seu consentimento novamente.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Para solicitações de exclusão, portabilidade ou oposição ao tratamento de dados: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — respondidas em até 30 dias conforme GDPR/KVKK.</p>
+</article>
+<article id="privacy-de" lang="de" dir="ltr" aria-labelledby="privacy-de-title">
+<h1 id="privacy-de-title" data-legal-key="legalPrivacyTitle">Datenschutzerklärung</h1>
+<p class="updated">Zuletzt aktualisiert: <time data-legal-key="legalPrivacyUpdatedDate">20. Oktober 2026</time></p>
+<nav aria-label="Rechtliche Dokumente"><a href="index.html#privacy-de">Datenschutzerklärung</a>
+<a href="terms.html#terms-de">Dienstbedingungen</a>
+<a href="delete-account.html#de">Konto und Daten löschen</a>
+<a href="https://lifeos-legal.vercel.app">Startseite</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Von uns erhobene Daten</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS verarbeitet deine Gesundheits-, Finanz-, Bildungs- und Lebensdaten hauptsächlich auf deinem Gerät. Wenn du ein Konto erstellst, werden deine E-Mail-Adresse und Authentifizierungsdaten in Supabase gespeichert. Die App verwendet eine zufällig erzeugte Gerätekennung, um Installationen und Synchronisierungskonflikte zu unterscheiden.</p>
+<p data-legal-key="legalPrivacyS1P2">Möglicherweise erhobene Daten:</p>
+<p data-legal-key="legalPrivacyS1P3">• Konto: E-Mail, Passwort-Hash</p>
+<p data-legal-key="legalPrivacyS1P4">• Gesundheit: Schlaf-, Trainings-, Ernährungs-, Medikamenten- und Vitalwertaufzeichnungen (einschließlich aus Apple Health / Health Connect gelesener Daten)</p>
+<p data-legal-key="legalPrivacyS1P5">• Finanzen: Buchungs-, Budget-, Ziel- und Abonnementaufzeichnungen</p>
+<p data-legal-key="legalPrivacyS1P6">• Leben: Gewohnheiten, Tagebuch, Dankbarkeit, Vision</p>
+<p data-legal-key="legalPrivacyS1P9">• Technische Kennung: zufällig erzeugte Gerätekennung, App-Version und Synchronisierungsstatus</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnose: Sentry-Fehlerberichte werden nur gesendet, wenn du Absturzberichte ausdrücklich aktivierst. Benutzer- und E-Mail-Felder werden vor der Übertragung entfernt; technischer Geräte-, Betriebssystem- und Fehlerkontext kann enthalten bleiben.</p>
+<p data-legal-key="legalPrivacyS1P8">• KI: Die Online-Textverarbeitung benötigt für jede Anfrage eine gesonderte Freigabe. Sie zeigt den ausgewählten Text, gegebenenfalls ein lokales Bezugsdatum, Anbieter und Modell. Die Zustimmung zur Cloud-Synchronisierung erlaubt keine KI-Weitergabe.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Datenspeicherung</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS speichert Aufzeichnungen im lokalen App-Speicher. Der Schutz hängt von Plattform und Speichertyp ab; die Brain-Einstellungen zeigen den aktuellen Speicherstatus. Die optionale Cloud-Synchronisierung bleibt aus, bis du sie aktivierst.</p>
+<p data-legal-key="legalPrivacyS2P2">Wenn du die Cloud-Synchronisierung ausdrücklich aktivierst, werden unterstützte Tracker-Inhalte, Gerätekennung und Zeitstempel an Supabase gesendet. Der Zugriff wird durch Kontoidentität und Row Level Security begrenzt; für ein Online-System wird keine absolute Zugriffs- oder Verfügbarkeitsgarantie gegeben.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Drittanbieterdienste</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (Konto und optionale Synchronisierung): verarbeitet E-Mail- und Authentifizierungsdaten sowie bei aktivierter Synchronisierung unterstützte Tracker-Inhalte und technische Synchronisierungsfelder.</p>
+<p data-legal-key="legalPrivacyS3P2">• Online-KI ist optional und benötigt für jede Anfrage die gesonderte Freigabe des genauen Texts. Manuelles Erfassen funktioniert ohne KI.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (optionale Diagnose): kann Fehler- und Leistungsereignisse nur senden, wenn du Absturzberichte ausdrücklich aktivierst. Automatische Sitzungserfassung ist aus; Benutzer- und E-Mail-Felder werden entfernt, technischer Kontext kann enthalten bleiben.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: Abonnementverwaltung.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: Lesezugriff nur mit deiner Erlaubnis.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. KI-Datennutzung</h2>
+<p data-legal-key="legalPrivacyS4P1">Wenn Online-KI verfügbar ist, wird freigegebener Text über das authentifizierte LifeOS-Gateway an den in der Freigabe genannten Anbieter geleitet. Nur der ausgewählte Text und das erforderliche Bezugsdatum werden gesendet; gespeicherte Aufzeichnungen, Audio und Fotos werden nicht automatisch angehängt. Anfragekennungen, Konto-/Sitzungskennungen, Kontingentzeitstempel sowie Token-/Kostenzähler werden vom Gateway für Zugriffs- und Nutzungskontrollen gespeichert; ursprüngliche Prompts und Modellantworten werden nicht in seinem Kontingentprotokoll gespeichert. Die Verarbeitung beim Anbieter unterliegt dessen geltenden Bedingungen. Lokales manuelles Erfassen erfordert weder KI noch Cloud-Synchronisierung.</p>
+<p data-legal-key="legalPrivacyS4P2">Das Sprachtagebuch und Z-Report können die Spracherkennung des Betriebssystems nutzen. Je nach Gerät, Betriebssystem und Einstellungen kann der Anbieter des Spracherkennungsdienstes Audio über ein Netzwerk verarbeiten. Verfügbarkeit und Verarbeitung ausschließlich auf deinem Gerät sind nicht garantiert. Du kannst stattdessen Text eingeben.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. Deine Rechte nach DSGVO / KVKK</h2>
+<p data-legal-key="legalPrivacyS5P1">Nach DSGVO und KVKK hast du die folgenden Rechte:</p>
+<p data-legal-key="legalPrivacyS5P2">• Auf deine Daten zugreifen und eine Kopie anfordern (Ich → Exportieren)</p>
+<p data-legal-key="legalPrivacyS5P3">• Deine Daten berichtigen</p>
+<p data-legal-key="legalPrivacyS5P4">• Die Löschung deines Kontos und deiner Daten anfordern (Einstellungen → KONTOAKTIONEN → Mein Konto dauerhaft löschen oder über die <a href="delete-account.html#de">Web-Löschanleitung</a>). Ein lokales Ergebnis beweist keine entfernte Löschung; warte auf eine gesonderte Bestätigung. Löschbelege, Dienstfehlerprotokolle, Sicherheits- oder Prüfaufzeichnungen und der Abrechnungsverlauf der Stores können aufbewahrt werden, soweit dies betrieblich oder rechtlich erforderlich ist.</p>
+<p data-legal-key="legalPrivacyS5P5">• Der Verarbeitung widersprechen</p>
+<p data-legal-key="legalPrivacyS5P6">• Deine Daten zu einem anderen Dienst übertragen (JSON-Export)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Datenschutz für Kinder</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS richtet sich nicht an Personen unter 13 Jahren. Für die Nutzung zwischen 13 und 18 Jahren wird die Zustimmung der Eltern empfohlen.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Änderungen</h2>
+<p data-legal-key="legalPrivacyS7P1">Bei Änderungen dieser Erklärung senden wir eine Benachrichtigung in der App. Bei wesentlichen Änderungen holen wir deine Zustimmung erneut ein.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Anfragen zu Datenlöschung, Datenübertragbarkeit oder Widerspruch: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — Beantwortung innerhalb von 30 Tagen gemäß DSGVO/KVKK.</p>
+</article>
+<article id="privacy-fr" lang="fr" dir="ltr" aria-labelledby="privacy-fr-title">
+<h1 id="privacy-fr-title" data-legal-key="legalPrivacyTitle">Politique de confidentialité</h1>
+<p class="updated">Dernière mise à jour : <time data-legal-key="legalPrivacyUpdatedDate">20 octobre 2026</time></p>
+<nav aria-label="Documents juridiques"><a href="index.html#privacy-fr">Politique de confidentialité</a>
+<a href="terms.html#terms-fr">Conditions de service</a>
+<a href="delete-account.html#fr">Suppression du compte et des données</a>
+<a href="https://lifeos-legal.vercel.app">Accueil</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Données que nous collectons</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS traite principalement vos données de santé, financières, d’études et de vie sur votre appareil. Si vous créez un compte, votre adresse e-mail et vos données d’authentification sont stockées dans Supabase. L’application utilise un identifiant d’appareil aléatoire pour distinguer les installations et les conflits de synchronisation.</p>
+<p data-legal-key="legalPrivacyS1P2">Données susceptibles d’être collectées :</p>
+<p data-legal-key="legalPrivacyS1P3">• Compte : adresse e-mail, mot de passe haché</p>
+<p data-legal-key="legalPrivacyS1P4">• Santé : sommeil, entraînement, nutrition, médicaments et constantes (y compris les données lues depuis Apple Health / Health Connect)</p>
+<p data-legal-key="legalPrivacyS1P5">• Finances : transactions, budgets, objectifs et abonnements</p>
+<p data-legal-key="legalPrivacyS1P6">• Vie : habitudes, journal, gratitude, vision</p>
+<p data-legal-key="legalPrivacyS1P9">• Identifiant technique : identifiant d’appareil aléatoire, version de l’application et informations d’état de synchronisation</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnostic : les rapports d’erreur Sentry ne sont envoyés que si vous activez explicitement les rapports de plantage. Les champs utilisateur et e-mail sont retirés avant l’envoi ; des informations techniques sur l’appareil, le système d’exploitation et l’erreur peuvent subsister.</p>
+<p data-legal-key="legalPrivacyS1P8">• IA : le traitement de texte en ligne nécessite un accord distinct pour chaque demande. L’écran d’accord présente le texte sélectionné, toute date de référence locale, le fournisseur et le modèle. Le consentement à la synchronisation cloud n’autorise pas le partage avec l’IA.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Stockage des données</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS conserve les données dans le stockage local de l’application. La protection dépend de la plateforme et du type de stockage ; les réglages du cerveau indiquent l’état actuel du stockage. La synchronisation cloud facultative reste désactivée jusqu’à votre activation.</p>
+<p data-legal-key="legalPrivacyS2P2">Si vous activez explicitement la synchronisation cloud, les contenus de suivi pris en charge, l’identifiant d’appareil et les horodatages sont envoyés à Supabase. L’accès est limité par l’identité du compte et la sécurité au niveau des lignes ; aucune garantie absolue d’accès ou de disponibilité n’est donnée pour un système en ligne.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Services tiers</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (compte et synchronisation facultative) : traite l’adresse e-mail et les données d’authentification, ainsi que les contenus de suivi pris en charge et les champs techniques de synchronisation lorsque celle-ci est activée.</p>
+<p data-legal-key="legalPrivacyS3P2">• L’IA en ligne est facultative et nécessite un accord distinct sur le texte exact de chaque demande. La saisie manuelle fonctionne sans IA.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (diagnostic facultatif) : peut envoyer des événements d’erreur et de performance uniquement si vous activez explicitement les rapports de plantage. Le suivi automatique des sessions est désactivé ; les champs utilisateur et e-mail sont retirés, mais un contexte technique peut subsister.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing : gestion des abonnements.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect : lecture uniquement avec votre autorisation.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. Utilisation des données par l’IA</h2>
+<p data-legal-key="legalPrivacyS4P1">Lorsque l’IA en ligne est disponible, le texte approuvé passe par la passerelle LifeOS authentifiée vers le fournisseur nommé dans l’écran d’accord. Seuls le texte sélectionné et la date de référence nécessaire sont envoyés ; les données enregistrées, l’audio et les photos ne sont pas joints automatiquement. Les identifiants de demande, de compte et de session, les horodatages de quota et les compteurs de jetons et de coûts sont conservés par la passerelle pour contrôler les accès et l’utilisation ; les requêtes brutes et les réponses du modèle ne sont pas stockées dans son registre de quotas. Le traitement par le fournisseur est soumis à ses conditions applicables. La saisie manuelle locale ne nécessite ni IA ni synchronisation cloud.</p>
+<p data-legal-key="legalPrivacyS4P2">Le journal vocal et Z-Report peuvent utiliser la reconnaissance vocale du système. Selon votre appareil, votre système d’exploitation et vos réglages, le fournisseur du service vocal peut traiter l’audio via un réseau. La disponibilité et le traitement entièrement sur l’appareil ne sont pas garantis. Vous pouvez choisir de saisir le texte à la place.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. Vos droits au titre du RGPD / KVKK</h2>
+<p data-legal-key="legalPrivacyS5P1">Le RGPD et le KVKK vous accordent les droits suivants :</p>
+<p data-legal-key="legalPrivacyS5P2">• Accéder à vos données et en demander une copie (Moi → Exporter)</p>
+<p data-legal-key="legalPrivacyS5P3">• Rectifier vos données</p>
+<p data-legal-key="legalPrivacyS5P4">• Demander la suppression de votre compte et de vos données (Réglages → ACTIONS DU COMPTE → Supprimer définitivement mon compte, ou les <a href="delete-account.html#fr">étapes de suppression sur le Web</a>). Un résultat local ne prouve pas la suppression à distance ; attendez une confirmation distincte. Les reçus de suppression, journaux d’erreurs de service, données de sécurité ou d’audit et historiques de facturation des boutiques peuvent être conservés si le fonctionnement du service ou la loi l’exigent.</p>
+<p data-legal-key="legalPrivacyS5P5">• Vous opposer au traitement</p>
+<p data-legal-key="legalPrivacyS5P6">• Transférer vos données vers un autre service (exportation JSON)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Confidentialité des enfants</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS n’est pas destiné aux moins de 13 ans. Le consentement parental est recommandé entre 13 et 18 ans.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Modifications</h2>
+<p data-legal-key="legalPrivacyS7P1">En cas de modification de cette politique, nous vous informerons dans l’application. Pour les changements importants, nous demanderons à nouveau votre consentement.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Pour toute demande de suppression, de portabilité ou d’opposition : <a href="mailto:support@yulalab.com">support@yulalab.com</a> — réponse sous 30 jours conformément au RGPD/KVKK.</p>
+</article>
+<article id="privacy-ja" lang="ja" dir="ltr" aria-labelledby="privacy-ja-title">
+<h1 id="privacy-ja-title" data-legal-key="legalPrivacyTitle">プライバシーポリシー</h1>
+<p class="updated">最終更新日：<time data-legal-key="legalPrivacyUpdatedDate">2026年10月20日</time></p>
+<nav aria-label="法的文書"><a href="index.html#privacy-ja">プライバシーポリシー</a>
+<a href="terms.html#terms-ja">利用規約</a>
+<a href="delete-account.html#ja">アカウントとデータの削除</a>
+<a href="https://lifeos-legal.vercel.app">ホーム</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. 収集するデータ</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOSは主に、健康、家計、学習、暮らしのデータを端末内で処理します。アカウントを作成すると、メールアドレスと認証記録がSupabaseに保存されます。また、インストール環境や同期の競合を区別するため、無作為に生成した端末識別子を使います。</p>
+<p data-legal-key="legalPrivacyS1P2">収集される可能性のあるデータ：</p>
+<p data-legal-key="legalPrivacyS1P3">• アカウント：メールアドレス、ハッシュ化されたパスワード</p>
+<p data-legal-key="legalPrivacyS1P4">• 健康：睡眠、運動、栄養、薬、バイタルの記録（Appleヘルスケア／Health Connectから読み取るデータを含む）</p>
+<p data-legal-key="legalPrivacyS1P5">• 家計：取引、予算、目標、サブスクリプションの記録</p>
+<p data-legal-key="legalPrivacyS1P6">• 暮らし：習慣、日記、感謝、ビジョン</p>
+<p data-legal-key="legalPrivacyS1P9">• 技術的識別情報：無作為に生成した端末識別子、アプリのバージョン、同期状態の情報</p>
+<p data-legal-key="legalPrivacyS1P7">• 診断情報：Sentryのエラーレポートは、クラッシュレポートを明示的に有効にした場合のみ送信されます。送信前にユーザーとメールアドレスの項目は削除されますが、端末、OS、エラーに関する技術情報は残る場合があります。</p>
+<p data-legal-key="legalPrivacyS1P8">• AI：オンラインでのテキスト処理には、リクエストごとに個別の承認が必要です。承認画面には、選択したテキスト、必要な端末上の基準日、提供元、モデルが表示されます。クラウド同期への同意は、AIへの共有を許可するものではありません。</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. データの保存</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOSは端末内のアプリ領域に記録を保存します。保護の方法はプラットフォームと保存方式によって異なり、現在の保存状態はBrain設定に表示されます。任意のクラウド同期は、有効にするまでオフです。</p>
+<p data-legal-key="legalPrivacyS2P2">クラウド同期を明示的に有効にすると、対応するトラッカーの内容、端末識別子、タイムスタンプがSupabaseに送信されます。アカウントの識別と行レベルセキュリティによりアクセスを制限しますが、オンラインシステムにおけるアクセスや可用性の絶対的な保証は行いません。</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. 第三者サービス</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase（アカウントと任意の同期）：メールアドレスと認証記録に加え、同期を有効にした場合は対応するトラッカーの内容と技術的な同期項目を処理します。</p>
+<p data-legal-key="legalPrivacyS3P2">• オンラインAIは任意であり、リクエストごとに送信するテキストへの個別承認が必要です。手動の記録はAIなしで利用できます。</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry（任意の診断情報）：クラッシュレポートを明示的に有効にした場合のみ、エラーとパフォーマンスのイベントが送信される場合があります。自動セッション追跡はオフです。ユーザーとメールアドレスの項目は削除されますが、技術情報は残る場合があります。</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store／Google Play Billing：サブスクリプションの管理。</p>
+<p data-legal-key="legalPrivacyS3P5">• Appleヘルスケア／Health Connect：許可された場合にのみ読み取ります。</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. AIによるデータの利用</h2>
+<p data-legal-key="legalPrivacyS4P1">オンラインAIが利用可能な場合、承認したテキストは認証済みのLifeOSゲートウェイを経由して、承認画面で指定された提供元に送られます。送られるのは選択したテキストと必要な基準日だけで、保存済み記録、音声、写真が自動添付されることはありません。アクセスと利用の管理のため、リクエスト識別子、アカウント・セッション識別子、利用枠のタイムスタンプ、トークン・費用のカウンターをゲートウェイに保持します。生のプロンプトやモデルの回答は、利用枠の台帳に保存しません。提供元での処理には、その提供元の適用される規約が適用されます。端末内の手動記録にAIやクラウド同期は必要ありません。</p>
+<p data-legal-key="legalPrivacyS4P2">音声日記とZ-Reportでは、システムの音声認識を使用する場合があります。お使いの端末、OS、設定によっては、音声サービスの提供元がネットワーク経由で音声を処理する場合があります。利用可能性や端末内だけでの処理は保証されません。代わりにテキストを手入力することもできます。</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. GDPR／KVKKに基づく権利</h2>
+<p data-legal-key="legalPrivacyS5P1">GDPRおよびKVKKに基づき、次の権利があります。</p>
+<p data-legal-key="legalPrivacyS5P2">• データへのアクセスとコピーの請求（「自分」→「書き出し」）</p>
+<p data-legal-key="legalPrivacyS5P3">• データの訂正</p>
+<p data-legal-key="legalPrivacyS5P4">• アカウントとデータの削除請求（「設定」→「アカウント操作」→「アカウントを完全に削除」、または<a href="delete-account.html#ja">ウェブ上の削除手順</a>）。端末内の結果だけでは、リモートでの削除は証明されません。別途確認をお待ちください。運用上または法律上必要な場合、削除の受領記録、サービスのエラーログ、セキュリティや監査の記録、ストアの請求履歴を保持する場合があります。</p>
+<p data-legal-key="legalPrivacyS5P5">• 処理への異議申し立て</p>
+<p data-legal-key="legalPrivacyS5P6">• 別のサービスへのデータの移行（JSON書き出し）</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. 子どものプライバシー</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOSは13歳未満の方を対象としていません。13〜18歳の利用には保護者の同意を推奨します。</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. 変更</h2>
+<p data-legal-key="legalPrivacyS7P1">このポリシーを変更する場合は、アプリ内で通知します。重要な変更については、改めて同意を求めます。</p>
+<p class="contact" data-legal-key="legalPrivacyContact">データの削除、ポータビリティ、処理への異議申し立ては、<a href="mailto:support@yulalab.com">support@yulalab.com</a>までご連絡ください。GDPR／KVKKに基づき、30日以内に回答します。</p>
+</article>
+<article id="privacy-ar" lang="ar" dir="rtl" aria-labelledby="privacy-ar-title">
+<h1 id="privacy-ar-title" data-legal-key="legalPrivacyTitle">سياسة الخصوصية</h1>
+<p class="updated">آخر تحديث: <time data-legal-key="legalPrivacyUpdatedDate">20 أكتوبر 2026</time></p>
+<nav aria-label="المستندات القانونية"><a href="index.html#privacy-ar">سياسة الخصوصية</a>
+<a href="terms.html#terms-ar">شروط الخدمة</a>
+<a href="delete-account.html#ar">حذف الحساب والبيانات</a>
+<a href="https://lifeos-legal.vercel.app">الرئيسية</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. البيانات التي نجمعها</h2>
+<p data-legal-key="legalPrivacyS1P1">يعالج LifeOS بيانات الصحة والمال والتعليم والحياة على جهازك بشكل أساسي. إذا أنشأت حسابًا، يُخزَّن بريدك الإلكتروني وسجل المصادقة في Supabase. يستخدم التطبيق معرّف جهاز مولّدًا عشوائيًا لتمييز عمليات التثبيت وتعارضات المزامنة.</p>
+<p data-legal-key="legalPrivacyS1P2">البيانات التي قد تُجمَع:</p>
+<p data-legal-key="legalPrivacyS1P3">• الحساب: البريد الإلكتروني وكلمة المرور المُجزّأة</p>
+<p data-legal-key="legalPrivacyS1P4">• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية (بما فيها البيانات المقروءة من Apple Health / Health Connect)</p>
+<p data-legal-key="legalPrivacyS1P5">• المال: سجلات المعاملات والميزانيات والأهداف والاشتراكات</p>
+<p data-legal-key="legalPrivacyS1P6">• الحياة: العادات واليوميات والامتنان والرؤية</p>
+<p data-legal-key="legalPrivacyS1P9">• المعرّف التقني: معرّف جهاز مولّد عشوائيًا، وإصدار التطبيق، ومعلومات حالة المزامنة</p>
+<p data-legal-key="legalPrivacyS1P7">• التشخيصات: تُرسَل تقارير أخطاء Sentry فقط إذا فعّلت تقارير الأعطال صراحةً. تُزال حقول المستخدم والبريد الإلكتروني قبل الإرسال؛ وقد يبقى سياق تقني للجهاز ونظام التشغيل والخطأ.</p>
+<p data-legal-key="legalPrivacyS1P8">• الذكاء الاصطناعي: تتطلّب معالجة النصوص عبر الإنترنت موافقة منفصلة لكل طلب. تعرض الموافقة النص المحدّد وأي تاريخ مرجعي محلي والمزوّد والنموذج. الموافقة على المزامنة السحابية لا تسمح بمشاركة البيانات مع الذكاء الاصطناعي.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. تخزين البيانات</h2>
+<p data-legal-key="legalPrivacyS2P1">يحتفظ LifeOS بالسجلات في مساحة تخزين التطبيق المحلية. تختلف الحماية بحسب المنصة ونوع التخزين؛ وتعرض إعدادات العقل حالة التخزين الحالية. تظل المزامنة السحابية الاختيارية معطّلة حتى تفعّلها.</p>
+<p data-legal-key="legalPrivacyS2P2">إذا فعّلت المزامنة السحابية صراحةً، تُرسَل محتويات المتتبّعات المدعومة ومعرّف الجهاز والطوابع الزمنية إلى Supabase. يُقيَّد الوصول بهوية الحساب وأمان مستوى الصفوف؛ ولا يُقدَّم ضمان مطلق للوصول أو الإتاحة في نظام عبر الإنترنت.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. خدمات الجهات الخارجية</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (الحساب والمزامنة الاختيارية): يعالج البريد الإلكتروني وسجلات المصادقة، إضافة إلى محتويات المتتبّعات المدعومة والحقول التقنية عند تفعيل المزامنة.</p>
+<p data-legal-key="legalPrivacyS3P2">• الذكاء الاصطناعي عبر الإنترنت اختياري، ويتطلّب موافقة منفصلة على النص المحدّد لكل طلب. يعمل التسجيل اليدوي دون ذكاء اصطناعي.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (تشخيصات اختيارية): قد يرسل أحداث الأخطاء والأداء فقط إذا فعّلت تقارير الأعطال صراحةً. تتبّع الجلسات التلقائي معطّل؛ وتُزال حقول المستخدم والبريد الإلكتروني، وقد يبقى السياق التقني.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: إدارة الاشتراكات.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: قراءة فقط بإذنك.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. استخدام البيانات للذكاء الاصطناعي</h2>
+<p data-legal-key="legalPrivacyS4P1">عند إتاحة الذكاء الاصطناعي عبر الإنترنت، يمر النص الموافق عليه عبر بوابة LifeOS الموثّقة إلى المزوّد المذكور في الموافقة. يُرسَل النص المحدّد والتاريخ المرجعي المطلوب فقط؛ ولا تُرفق السجلات المحفوظة أو الصوت أو الصور تلقائيًا. تحتفظ البوابة بمعرّفات الطلبات والحساب/الجلسة والطوابع الزمنية للحصة وعدادات الرموز والتكلفة لضبط الوصول والاستخدام؛ ولا تُخزَّن المطالبات الخام أو ردود النموذج في سجل الحصص. تخضع معالجة المزوّد لشروطه المعمول بها. لا يتطلّب التسجيل اليدوي المحلي ذكاءً اصطناعيًا أو مزامنة سحابية.</p>
+<p data-legal-key="legalPrivacyS4P2">قد يستخدم التدوين الصوتي وZ-Report خدمة التعرّف على الكلام في النظام. وقد يعالج مقدّم خدمة الكلام الصوت عبر الشبكة حسب الجهاز ونظام التشغيل والإعدادات. لا تتوفر ضمانات لإتاحة الخدمة أو اقتصار المعالجة على الجهاز. يمكنك اختيار كتابة النص بدلًا من ذلك.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. حقوقك بموجب GDPR / KVKK</h2>
+<p data-legal-key="legalPrivacyS5P1">لديك الحقوق التالية بموجب GDPR وKVKK:</p>
+<p data-legal-key="legalPrivacyS5P2">• الوصول إلى بياناتك وطلب نسخة منها (أنا ← تصدير)</p>
+<p data-legal-key="legalPrivacyS5P3">• تصحيح بياناتك</p>
+<p data-legal-key="legalPrivacyS5P4">• طلب حذف حسابك وبياناتك (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا، أو <a href="delete-account.html#ar">خطوات الحذف على الويب</a>). لا تثبت النتيجة المحلية الحذف البعيد؛ انتظر تأكيدًا منفصلًا. قد يُحتفَظ بإيصالات الحذف وسجلات أخطاء الخدمة وسجلات الأمان أو التدقيق وسجل فوترة المتجر عند الضرورة التشغيلية أو القانونية.</p>
+<p data-legal-key="legalPrivacyS5P5">• الاعتراض على المعالجة</p>
+<p data-legal-key="legalPrivacyS5P6">• نقل بياناتك إلى خدمة أخرى (تصدير JSON)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. خصوصية الأطفال</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS غير مخصّص لمن تقل أعمارهم عن 13 سنة. يُنصح بموافقة الوالدين للاستخدام بين 13 و18 سنة.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. التغييرات</h2>
+<p data-legal-key="legalPrivacyS7P1">عند تغيير هذه السياسة، سنرسل إشعارًا داخل التطبيق. وللتغييرات الجوهرية، سنطلب موافقتك مجددًا.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">لطلبات حذف البيانات أو نقلها أو الاعتراض على معالجتها: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — يُرَد خلال 30 يومًا بموجب GDPR/KVKK.</p>
+</article>
+<article id="privacy-it" lang="it" dir="ltr" aria-labelledby="privacy-it-title">
+<h1 id="privacy-it-title" data-legal-key="legalPrivacyTitle">Informativa sulla privacy</h1>
+<p class="updated">Ultimo aggiornamento: <time data-legal-key="legalPrivacyUpdatedDate">20 ottobre 2026</time></p>
+<nav aria-label="Documenti legali"><a href="index.html#privacy-it">Informativa sulla privacy</a>
+<a href="terms.html#terms-it">Condizioni di servizio</a>
+<a href="delete-account.html#it">Eliminazione dell&#39;account e dei dati</a>
+<a href="https://lifeos-legal.vercel.app">Home</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Dati che raccogliamo</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS elabora principalmente sul dispositivo i tuoi dati sanitari, finanziari, formativi e di vita. Se crei un account, il tuo indirizzo email e il registro di autenticazione vengono conservati in Supabase. L&#39;app usa un identificatore del dispositivo generato casualmente per distinguere installazioni e conflitti di sincronizzazione.</p>
+<p data-legal-key="legalPrivacyS1P2">Dati che possono essere raccolti:</p>
+<p data-legal-key="legalPrivacyS1P3">• Account: email, password sottoposta a hashing</p>
+<p data-legal-key="legalPrivacyS1P4">• Salute: dati di sonno, allenamento, alimentazione, farmaci e parametri vitali (inclusi i dati letti da Apple Health / Health Connect)</p>
+<p data-legal-key="legalPrivacyS1P5">• Finanze: dati di transazioni, budget, obiettivi e abbonamenti</p>
+<p data-legal-key="legalPrivacyS1P6">• Vita: abitudini, diario, gratitudine, visione</p>
+<p data-legal-key="legalPrivacyS1P9">• Identificatore tecnico: identificatore del dispositivo generato casualmente, versione dell&#39;app e informazioni sullo stato della sincronizzazione</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnostica: le segnalazioni di errore Sentry vengono inviate solo se attivi esplicitamente l&#39;invio di segnalazioni di arresto anomalo. I campi utente ed email vengono rimossi prima della trasmissione; possono rimanere informazioni tecniche sul dispositivo, sul sistema operativo e sull&#39;errore.</p>
+<p data-legal-key="legalPrivacyS1P8">• IA: l&#39;elaborazione di testo online richiede un&#39;approvazione separata per ogni richiesta. L&#39;approvazione mostra il testo selezionato, l&#39;eventuale data di riferimento locale, il fornitore e il modello. Il consenso alla sincronizzazione cloud non autorizza la condivisione con l&#39;IA.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Conservazione dei dati</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS conserva i dati nell&#39;archivio locale dell&#39;app. La protezione dipende dalla piattaforma e dal tipo di archivio; le Impostazioni di Brain mostrano lo stato attuale. La sincronizzazione cloud facoltativa resta disattivata finché non la attivi.</p>
+<p data-legal-key="legalPrivacyS2P2">Se attivi esplicitamente la sincronizzazione cloud, i contenuti dei tracker supportati, l&#39;identificatore del dispositivo e i timestamp vengono inviati a Supabase. L&#39;accesso è limitato dall&#39;identità dell&#39;account e dalla Row Level Security; per un sistema online non viene fornita alcuna garanzia assoluta di accesso o disponibilità.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Servizi di terzi</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (account e sincronizzazione facoltativa): elabora email e registri di autenticazione, oltre ai contenuti dei tracker supportati e ai campi tecnici quando la sincronizzazione è attiva.</p>
+<p data-legal-key="legalPrivacyS3P2">• L&#39;IA online è facoltativa e richiede un&#39;approvazione separata del testo esatto per ogni richiesta. La registrazione manuale funziona senza IA.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (diagnostica facoltativa): può inviare eventi di errore e prestazioni solo se attivi esplicitamente le segnalazioni di arresto anomalo. Il monitoraggio automatico delle sessioni è disattivato; i campi utente ed email vengono rimossi, mentre il contesto tecnico può rimanere.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: gestione degli abbonamenti.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: sola lettura con la tua autorizzazione.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. Utilizzo dei dati da parte dell&#39;IA</h2>
+<p data-legal-key="legalPrivacyS4P1">Quando l&#39;IA online è disponibile, il testo approvato passa attraverso il gateway autenticato di LifeOS al fornitore indicato nell&#39;approvazione. Vengono inviati solo il testo selezionato e la data di riferimento necessaria; registrazioni salvate, audio e foto non vengono allegati automaticamente. Il gateway conserva identificativi delle richieste, identificativi di account/sessione, timestamp delle quote e contatori di token/costi per controllare accesso e utilizzo; i prompt originali e le risposte del modello non vengono conservati nel registro delle quote. L&#39;elaborazione del fornitore è soggetta alle sue condizioni applicabili. La registrazione manuale locale non richiede IA né sincronizzazione cloud.</p>
+<p data-legal-key="legalPrivacyS4P2">Il diario vocale e Z-Report possono usare il riconoscimento vocale del sistema. A seconda del dispositivo, del sistema operativo e delle impostazioni, il fornitore del servizio vocale può elaborare l&#39;audio tramite rete. La disponibilità e l&#39;elaborazione interamente sul dispositivo non sono garantite. Puoi scegliere di scrivere invece di parlare.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. I tuoi diritti ai sensi di GDPR / KVKK</h2>
+<p data-legal-key="legalPrivacyS5P1">Ai sensi di GDPR e KVKK hai i seguenti diritti:</p>
+<p data-legal-key="legalPrivacyS5P2">• Accedere ai dati e richiederne una copia (Io → Esporta)</p>
+<p data-legal-key="legalPrivacyS5P3">• Rettificare i dati</p>
+<p data-legal-key="legalPrivacyS5P4">• Richiedere l&#39;eliminazione dell&#39;account e dei dati (Impostazioni → AZIONI SULL&#39;ACCOUNT → Elimina definitivamente il mio account oppure le <a href="delete-account.html#it">istruzioni di eliminazione sul web</a>). Un risultato locale non dimostra l&#39;eliminazione remota: attendi una conferma separata. Ricevute di eliminazione, registri di errori del servizio, registri di sicurezza o audit e cronologia di fatturazione dello store possono essere conservati quando necessario per esigenze operative o legali.</p>
+<p data-legal-key="legalPrivacyS5P5">• Opporsi al trattamento</p>
+<p data-legal-key="legalPrivacyS5P6">• Trasferire i dati a un altro servizio (esportazione JSON)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Privacy dei minori</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS non è destinato a utenti di età inferiore a 13 anni. Per l&#39;utilizzo tra i 13 e i 18 anni è consigliato il consenso dei genitori.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Modifiche</h2>
+<p data-legal-key="legalPrivacyS7P1">Quando questa informativa cambia, invieremo una notifica nell&#39;app. Per modifiche significative richiederemo nuovamente il consenso.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Per richieste di eliminazione, portabilità o opposizione al trattamento dei dati: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — risposta entro 30 giorni ai sensi di GDPR/KVKK.</p>
+</article>
+<article id="privacy-ko" lang="ko" dir="ltr" aria-labelledby="privacy-ko-title">
+<h1 id="privacy-ko-title" data-legal-key="legalPrivacyTitle">개인정보 처리방침</h1>
+<p class="updated">최근 업데이트: <time data-legal-key="legalPrivacyUpdatedDate">2026년 10월 20일</time></p>
+<nav aria-label="법률 문서"><a href="index.html#privacy-ko">개인정보 처리방침</a>
+<a href="terms.html#terms-ko">이용약관</a>
+<a href="delete-account.html#ko">계정 및 데이터 삭제</a>
+<a href="https://lifeos-legal.vercel.app">홈</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. 수집하는 데이터</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS는 건강, 재정, 학습 및 생활 데이터를 주로 기기에서 처리합니다. 계정을 만들면 이메일 주소와 인증 기록이 Supabase에 저장됩니다. 앱은 설치 기기와 동기화 충돌을 구분하기 위해 무작위로 생성된 기기 식별자를 사용합니다.</p>
+<p data-legal-key="legalPrivacyS1P2">수집될 수 있는 데이터:</p>
+<p data-legal-key="legalPrivacyS1P3">• 계정: 이메일, 해시 처리된 비밀번호</p>
+<p data-legal-key="legalPrivacyS1P4">• 건강: 수면, 운동, 영양, 복약 및 활력 징후 기록(Apple Health / Health Connect에서 읽은 데이터 포함)</p>
+<p data-legal-key="legalPrivacyS1P5">• 재정: 거래, 예산, 목표 및 구독 기록</p>
+<p data-legal-key="legalPrivacyS1P6">• 생활: 습관, 일기, 감사, 비전</p>
+<p data-legal-key="legalPrivacyS1P9">• 기술 식별 정보: 무작위로 생성된 기기 식별자, 앱 버전 및 동기화 상태 정보</p>
+<p data-legal-key="legalPrivacyS1P7">• 진단 정보: Sentry 오류 보고서는 오류 보고를 명시적으로 켠 경우에만 전송됩니다. 전송 전에 사용자 및 이메일 필드는 제거되지만, 기기·운영체제·오류에 관한 기술적 맥락은 남을 수 있습니다.</p>
+<p data-legal-key="legalPrivacyS1P8">• AI: 온라인 텍스트 처리에는 요청마다 별도의 승인이 필요합니다. 승인 화면에는 선택한 텍스트, 현지 기준 날짜, 제공업체 및 모델이 표시됩니다. 클라우드 동기화에 동의해도 AI 공유를 허용한 것은 아닙니다.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. 데이터 저장</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS는 앱의 로컬 저장 공간에 기록을 보관합니다. 보호 수준은 플랫폼과 저장 방식에 따라 다르며, 브레인 설정에서 현재 저장 상태를 확인할 수 있습니다. 선택 사항인 클라우드 동기화는 직접 켜기 전까지 꺼져 있습니다.</p>
+<p data-legal-key="legalPrivacyS2P2">클라우드 동기화를 명시적으로 켜면 지원되는 트래커 콘텐츠, 기기 식별자 및 타임스탬프가 Supabase로 전송됩니다. 접근은 계정 신원과 Row Level Security로 제한되며, 온라인 시스템의 접근이나 이용 가능성이 절대적으로 보장되지는 않습니다.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. 제3자 서비스</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase(계정 + 선택적 동기화): 이메일과 인증 기록을 처리하며, 동기화를 켜면 지원되는 트래커 콘텐츠와 기술적 동기화 필드도 처리합니다.</p>
+<p data-legal-key="legalPrivacyS3P2">• 온라인 AI는 선택 사항이며 요청마다 정확한 텍스트에 대한 별도의 승인이 필요합니다. 수동 기록은 AI 없이 작동합니다.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry(선택적 진단): 오류 보고를 명시적으로 켠 경우에만 오류 및 성능 이벤트를 전송할 수 있습니다. 자동 세션 추적은 꺼져 있습니다. 사용자 및 이메일 필드는 제거되지만 기술적 맥락은 남을 수 있습니다.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: 구독 관리.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: 허용한 경우에만 읽기.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. AI 데이터 사용</h2>
+<p data-legal-key="legalPrivacyS4P1">온라인 AI를 사용할 수 있을 때 승인한 텍스트가 인증된 LifeOS 게이트웨이를 거쳐 승인 화면에 표시된 제공업체로 전달됩니다. 선택한 텍스트와 필요한 기준 날짜만 전송되며, 저장된 기록·음성·사진은 자동으로 첨부되지 않습니다. 게이트웨이는 접근 및 사용량 관리를 위해 요청 식별자, 계정/세션 식별자, 할당량 타임스탬프 및 토큰/비용 카운터를 보관합니다. 원문 프롬프트와 모델 응답은 할당량 원장에 저장되지 않습니다. 제공업체의 처리에는 해당 업체의 적용 약관이 적용됩니다. 기기 내 수동 기록에는 AI나 클라우드 동기화가 필요하지 않습니다.</p>
+<p data-legal-key="legalPrivacyS4P2">음성 일기와 Z-Report는 시스템 음성 인식을 사용할 수 있습니다. 기기, 운영체제 및 설정에 따라 음성 서비스 제공업체가 네트워크를 통해 음성을 처리할 수 있습니다. 서비스 이용 가능 여부와 모든 처리가 기기 내에서 이루어지는 것은 보장되지 않습니다. 대신 직접 입력할 수 있습니다.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. GDPR / KVKK에 따른 권리</h2>
+<p data-legal-key="legalPrivacyS5P1">GDPR 및 KVKK에 따라 다음 권리가 있습니다:</p>
+<p data-legal-key="legalPrivacyS5P2">• 데이터 접근 및 사본 요청(나 → 내보내기)</p>
+<p data-legal-key="legalPrivacyS5P3">• 데이터 정정</p>
+<p data-legal-key="legalPrivacyS5P4">• 계정 및 데이터 삭제 요청(설정 → 계정 작업 → 내 계정 영구 삭제 또는 <a href="delete-account.html#ko">웹 삭제 절차</a>). 기기 내 결과만으로 원격 삭제가 입증되지는 않으므로 별도의 확인을 기다리세요. 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록 및 스토어 결제 내역은 운영상 또는 법적 필요에 따라 보관될 수 있습니다.</p>
+<p data-legal-key="legalPrivacyS5P5">• 처리에 대한 이의 제기</p>
+<p data-legal-key="legalPrivacyS5P6">• 다른 서비스로 데이터 이동(JSON 내보내기)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. 아동 개인정보 보호</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS는 13세 미만 사용자를 대상으로 하지 않습니다. 13세 이상 18세 이하 사용자는 부모의 동의를 받는 것이 권장됩니다.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. 변경</h2>
+<p data-legal-key="legalPrivacyS7P1">이 방침이 변경되면 앱 내 알림을 보냅니다. 중요한 변경 사항에 대해서는 다시 동의를 요청합니다.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">데이터 삭제, 이동 또는 처리 이의 제기 요청: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — GDPR/KVKK에 따라 30일 이내에 답변합니다.</p>
+</article>
+<article id="privacy-id" lang="id" dir="ltr" aria-labelledby="privacy-id-title">
+<h1 id="privacy-id-title" data-legal-key="legalPrivacyTitle">Kebijakan Privasi</h1>
+<p class="updated">Terakhir diperbarui: <time data-legal-key="legalPrivacyUpdatedDate">20 Oktober 2026</time></p>
+<nav aria-label="Dokumen hukum"><a href="index.html#privacy-id">Kebijakan Privasi</a>
+<a href="terms.html#terms-id">Ketentuan Layanan</a>
+<a href="delete-account.html#id">Penghapusan Akun &amp; Data</a>
+<a href="https://lifeos-legal.vercel.app">Beranda</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Data yang kami kumpulkan</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS terutama memproses data kesehatan, keuangan, pendidikan, dan kehidupan Anda di perangkat Anda. Jika Anda membuat akun, alamat email dan catatan autentikasi Anda disimpan di Supabase. Aplikasi menggunakan pengenal perangkat yang dibuat secara acak untuk membedakan instalasi dan konflik sinkronisasi.</p>
+<p data-legal-key="legalPrivacyS1P2">Data yang dapat dikumpulkan:</p>
+<p data-legal-key="legalPrivacyS1P3">• Akun: email, kata sandi yang di-hash</p>
+<p data-legal-key="legalPrivacyS1P4">• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital (termasuk data yang dibaca dari Apple Health / Health Connect)</p>
+<p data-legal-key="legalPrivacyS1P5">• Keuangan: catatan transaksi, anggaran, target, dan langganan</p>
+<p data-legal-key="legalPrivacyS1P6">• Kehidupan: kebiasaan, jurnal, syukur, visi</p>
+<p data-legal-key="legalPrivacyS1P9">• Pengenal teknis: pengenal perangkat yang dibuat secara acak, versi aplikasi, dan informasi status sinkronisasi</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnostik: laporan kesalahan Sentry hanya dikirim jika Anda mengaktifkan pelaporan kerusakan secara eksplisit. Kolom pengguna dan email dihapus sebelum pengiriman; konteks teknis perangkat, sistem operasi, dan kesalahan mungkin tetap ada.</p>
+<p data-legal-key="legalPrivacyS1P8">• AI: pemrosesan teks daring memerlukan persetujuan terpisah untuk setiap permintaan. Persetujuan menampilkan teks terpilih, tanggal rujukan lokal bila ada, penyedia, dan model. Persetujuan sinkronisasi cloud tidak mengizinkan berbagi dengan AI.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Penyimpanan data</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS menyimpan catatan di penyimpanan aplikasi lokal. Perlindungan bergantung pada platform dan jenis penyimpanan; Pengaturan Otak menampilkan status penyimpanan saat ini. Sinkronisasi cloud opsional nonaktif sampai Anda mengaktifkannya.</p>
+<p data-legal-key="legalPrivacyS2P2">Jika Anda mengaktifkan sinkronisasi cloud secara eksplisit, konten pelacak yang didukung, pengenal perangkat, dan stempel waktu dikirim ke Supabase. Akses dibatasi oleh identitas akun dan Row Level Security; tidak ada jaminan mutlak atas akses atau ketersediaan sistem daring.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Layanan pihak ketiga</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (akun + sinkronisasi opsional): memproses email dan catatan autentikasi, serta konten pelacak yang didukung dan kolom sinkronisasi teknis saat sinkronisasi diaktifkan.</p>
+<p data-legal-key="legalPrivacyS3P2">• AI daring opsional dan memerlukan persetujuan terpisah atas teks persis untuk setiap permintaan. Pencatatan manual berfungsi tanpa AI.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (diagnostik opsional): dapat mengirim peristiwa kesalahan dan kinerja hanya jika Anda mengaktifkan pelaporan kerusakan secara eksplisit. Pelacakan sesi otomatis nonaktif; kolom pengguna dan email dihapus, sedangkan konteks teknis mungkin tetap ada.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: pengelolaan langganan.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: hanya membaca dengan izin Anda.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. Penggunaan data AI</h2>
+<p data-legal-key="legalPrivacyS4P1">Saat AI daring tersedia, teks yang disetujui melewati gateway LifeOS terautentikasi ke penyedia yang disebutkan dalam persetujuan. Hanya teks terpilih dan tanggal rujukan yang diperlukan yang dikirim; catatan tersimpan, audio, dan foto tidak dilampirkan secara otomatis. Pengenal permintaan, pengenal akun/sesi, stempel waktu kuota, dan penghitung token/biaya disimpan oleh gateway untuk kontrol akses dan penggunaan; prompt mentah dan balasan model tidak disimpan dalam buku kuotanya. Pemrosesan oleh penyedia tunduk pada ketentuan penyedia yang berlaku. Pencatatan manual lokal tidak memerlukan AI atau sinkronisasi cloud.</p>
+<p data-legal-key="legalPrivacyS4P2">Jurnal suara dan Z-Report dapat menggunakan pengenalan ucapan sistem. Bergantung pada perangkat, sistem operasi, dan pengaturan Anda, penyedia layanan ucapan dapat memproses audio melalui jaringan. Ketersediaan dan pemrosesan sepenuhnya di perangkat Anda tidak dijamin. Anda dapat memilih untuk mengetik sebagai gantinya.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. Hak GDPR / KVKK Anda</h2>
+<p data-legal-key="legalPrivacyS5P1">Berdasarkan GDPR dan KVKK, Anda memiliki hak berikut:</p>
+<p data-legal-key="legalPrivacyS5P2">• Mengakses data Anda dan meminta salinan (Saya → Ekspor)</p>
+<p data-legal-key="legalPrivacyS5P3">• Memperbaiki data Anda</p>
+<p data-legal-key="legalPrivacyS5P4">• Meminta penghapusan akun dan data Anda (Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen atau <a href="delete-account.html#id">langkah penghapusan web</a>). Hasil lokal tidak membuktikan penghapusan jarak jauh; tunggu konfirmasi terpisah. Tanda terima penghapusan, log kesalahan layanan, catatan keamanan atau audit, serta riwayat penagihan toko aplikasi dapat disimpan jika diperlukan secara operasional atau hukum.</p>
+<p data-legal-key="legalPrivacyS5P5">• Menolak pemrosesan</p>
+<p data-legal-key="legalPrivacyS5P6">• Memindahkan data Anda ke layanan lain (ekspor JSON)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Privasi anak</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS tidak ditujukan bagi pengguna di bawah 13 tahun. Persetujuan orang tua disarankan untuk penggunaan pada usia 13 hingga 18 tahun.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Perubahan</h2>
+<p data-legal-key="legalPrivacyS7P1">Saat kebijakan ini berubah, kami akan mengirim notifikasi dalam aplikasi. Untuk perubahan signifikan, kami akan meminta persetujuan Anda lagi.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Untuk permintaan penghapusan, portabilitas data, atau keberatan: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — dijawab dalam 30 hari berdasarkan GDPR/KVKK.</p>
+</article>
+<article id="privacy-pl" lang="pl" dir="ltr" aria-labelledby="privacy-pl-title">
+<h1 id="privacy-pl-title" data-legal-key="legalPrivacyTitle">Polityka prywatności</h1>
+<p class="updated">Ostatnia aktualizacja: <time data-legal-key="legalPrivacyUpdatedDate">20 października 2026</time></p>
+<nav aria-label="Dokumenty prawne"><a href="index.html#privacy-pl">Polityka prywatności</a>
+<a href="terms.html#terms-pl">Warunki świadczenia usług</a>
+<a href="delete-account.html#pl">Usunięcie konta i danych</a>
+<a href="https://lifeos-legal.vercel.app">Strona główna</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. Zbierane dane</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS przetwarza dane dotyczące zdrowia, finansów, edukacji i życia głównie na Twoim urządzeniu. Jeśli utworzysz konto, adres e-mail i zapis uwierzytelniania są przechowywane w Supabase. Aplikacja używa losowo wygenerowanego identyfikatora urządzenia do rozróżniania instalacji i konfliktów synchronizacji.</p>
+<p data-legal-key="legalPrivacyS1P2">Dane, które mogą być zbierane:</p>
+<p data-legal-key="legalPrivacyS1P3">• Konto: e-mail, skrót hasła</p>
+<p data-legal-key="legalPrivacyS1P4">• Zdrowie: zapisy snu, treningów, odżywiania, leków i parametrów życiowych (w tym dane odczytane z Apple Health / Health Connect)</p>
+<p data-legal-key="legalPrivacyS1P5">• Finanse: zapisy transakcji, budżetów, celów i subskrypcji</p>
+<p data-legal-key="legalPrivacyS1P6">• Życie: nawyki, dziennik, wdzięczność, wizja</p>
+<p data-legal-key="legalPrivacyS1P9">• Identyfikator techniczny: losowy identyfikator urządzenia, wersja aplikacji i informacje o stanie synchronizacji</p>
+<p data-legal-key="legalPrivacyS1P7">• Diagnostyka: raporty błędów Sentry są wysyłane tylko po wyraźnym włączeniu raportowania awarii. Pola użytkownika i e-mail są usuwane przed wysłaniem; techniczny kontekst urządzenia, systemu operacyjnego i błędu może pozostać.</p>
+<p data-legal-key="legalPrivacyS1P8">• AI: przetwarzanie tekstu online wymaga osobnego zatwierdzenia każdego żądania. Zatwierdzenie pokazuje wybrany tekst, ewentualną lokalną datę odniesienia, dostawcę i model. Zgoda na synchronizację w chmurze nie upoważnia do udostępniania AI.</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. Przechowywanie danych</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS przechowuje zapisy w lokalnej pamięci aplikacji. Ochrona zależy od platformy i rodzaju pamięci; Ustawienia Brain pokazują jej aktualny stan. Opcjonalna synchronizacja w chmurze pozostaje wyłączona, dopóki jej nie włączysz.</p>
+<p data-legal-key="legalPrivacyS2P2">Jeśli wyraźnie włączysz synchronizację w chmurze, obsługiwana treść modułów śledzenia, identyfikator urządzenia i znaczniki czasu są wysyłane do Supabase. Dostęp jest ograniczony przez tożsamość konta i Row Level Security; systemowi online nie przypisuje się bezwzględnej gwarancji dostępu ani dostępności.</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. Usługi stron trzecich</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (konto i opcjonalna synchronizacja): przetwarza e-mail i zapisy uwierzytelniania, a po włączeniu synchronizacji także obsługiwaną treść modułów śledzenia i techniczne pola synchronizacji.</p>
+<p data-legal-key="legalPrivacyS3P2">• AI online jest opcjonalne i wymaga osobnego zatwierdzenia dokładnego tekstu każdego żądania. Ręczne zapisy działają bez AI.</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (opcjonalna diagnostyka): może wysyłać zdarzenia błędów i wydajności tylko po wyraźnym włączeniu raportowania awarii. Automatyczne śledzenie sesji jest wyłączone; pola użytkownika i e-mail są usuwane, ale kontekst techniczny może pozostać.</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: zarządzanie subskrypcjami.</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: odczyt wyłącznie za Twoją zgodą.</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. Wykorzystanie danych przez AI</h2>
+<p data-legal-key="legalPrivacyS4P1">Gdy AI online jest dostępne, zatwierdzony tekst przechodzi przez uwierzytelnioną bramę LifeOS do dostawcy wskazanego przy zatwierdzeniu. Wysyłane są tylko wybrany tekst i wymagana data odniesienia; zapisane dane, dźwięk i zdjęcia nie są automatycznie dołączane. Brama przechowuje identyfikatory żądań, kont i sesji, znaczniki czasu limitów oraz liczniki tokenów i kosztów do kontroli dostępu i użycia; surowe prompty i odpowiedzi modelu nie są przechowywane w rejestrze limitów. Przetwarzanie przez dostawcę podlega jego obowiązującym warunkom. Lokalne ręczne zapisy nie wymagają AI ani synchronizacji w chmurze.</p>
+<p data-legal-key="legalPrivacyS4P2">Dziennik głosowy i Z-Report mogą korzystać z systemowego rozpoznawania mowy. Zależnie od urządzenia, systemu operacyjnego i ustawień dostawca usługi rozpoznawania mowy może przetwarzać dźwięk przez sieć. Dostępność i przetwarzanie wyłącznie na urządzeniu nie są gwarantowane. Możesz zamiast tego wpisać tekst ręcznie.</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. Twoje prawa wynikające z RODO / KVKK</h2>
+<p data-legal-key="legalPrivacyS5P1">Na mocy RODO i KVKK masz następujące prawa:</p>
+<p data-legal-key="legalPrivacyS5P2">• Dostęp do danych i żądanie kopii (Ja → Eksport)</p>
+<p data-legal-key="legalPrivacyS5P3">• Sprostowanie danych</p>
+<p data-legal-key="legalPrivacyS5P4">• Żądanie usunięcia konta i danych (Ustawienia → DZIAŁANIA NA KONCIE → Trwale usuń moje konto lub <a href="delete-account.html#pl">kroki usunięcia przez stronę</a>). Wynik lokalny nie dowodzi usunięcia zdalnego; poczekaj na osobne potwierdzenie. Potwierdzenia usunięcia, logi błędów usługi, zapisy bezpieczeństwa lub audytu i historia rozliczeń sklepu mogą być zachowane, gdy jest to wymagane operacyjnie lub prawnie.</p>
+<p data-legal-key="legalPrivacyS5P5">• Sprzeciw wobec przetwarzania</p>
+<p data-legal-key="legalPrivacyS5P6">• Przeniesienie danych do innej usługi (eksport JSON)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. Prywatność dzieci</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS nie jest przeznaczony dla osób poniżej 13. roku życia. Dla użytkowników w wieku 13–18 lat zalecana jest zgoda rodzica.</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. Zmiany</h2>
+<p data-legal-key="legalPrivacyS7P1">Gdy ta polityka ulegnie zmianie, wyślemy powiadomienie w aplikacji. Przy istotnych zmianach ponownie poprosimy o zgodę.</p>
+<p class="contact" data-legal-key="legalPrivacyContact">Wnioski o usunięcie danych, przeniesienie lub sprzeciw: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — odpowiedź w ciągu 30 dni zgodnie z RODO/KVKK.</p>
+</article>
+<article id="privacy-hi" lang="hi" dir="ltr" aria-labelledby="privacy-hi-title">
+<h1 id="privacy-hi-title" data-legal-key="legalPrivacyTitle">गोपनीयता नीति</h1>
+<p class="updated">पिछला अपडेट: <time data-legal-key="legalPrivacyUpdatedDate">20 अक्टूबर 2026</time></p>
+<nav aria-label="कानूनी दस्तावेज़"><a href="index.html#privacy-hi">गोपनीयता नीति</a>
+<a href="terms.html#terms-hi">सेवा की शर्तें</a>
+<a href="delete-account.html#hi">खाता और डेटा मिटाना</a>
+<a href="https://lifeos-legal.vercel.app">होम</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. हम कौन-सा डेटा एकत्र करते हैं</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS मुख्य रूप से आपके स्वास्थ्य, वित्त, शिक्षा और जीवन के डेटा को आपके डिवाइस पर संसाधित करता है। खाता बनाने पर आपका ईमेल पता और प्रमाणीकरण रिकॉर्ड Supabase में संग्रहीत होते हैं। इंस्टॉलेशन और सिंक टकरावों में अंतर करने के लिए ऐप एक बेतरतीब ढंग से बनाया गया डिवाइस पहचानकर्ता इस्तेमाल करता है।</p>
+<p data-legal-key="legalPrivacyS1P2">एकत्र किया जा सकने वाला डेटा:</p>
+<p data-legal-key="legalPrivacyS1P3">• खाता: ईमेल, हैश किया गया पासवर्ड</p>
+<p data-legal-key="legalPrivacyS1P4">• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के रिकॉर्ड (Apple Health / Health Connect से पढ़ा गया डेटा भी)</p>
+<p data-legal-key="legalPrivacyS1P5">• वित्त: लेन-देन, बजट, लक्ष्य और सदस्यता रिकॉर्ड</p>
+<p data-legal-key="legalPrivacyS1P6">• जीवन: आदतें, डायरी, कृतज्ञता, भविष्य की कल्पना</p>
+<p data-legal-key="legalPrivacyS1P9">• तकनीकी पहचानकर्ता: बेतरतीब ढंग से बनाया गया डिवाइस पहचानकर्ता, ऐप संस्करण और सिंक स्थिति की जानकारी</p>
+<p data-legal-key="legalPrivacyS1P7">• निदान: Sentry त्रुटि रिपोर्ट केवल तभी भेजी जाती हैं जब आप स्पष्ट रूप से क्रैश रिपोर्टिंग चालू करते हैं। भेजने से पहले उपयोगकर्ता और ईमेल फ़ील्ड हटा दिए जाते हैं; डिवाइस, ऑपरेटिंग सिस्टम और त्रुटि का तकनीकी संदर्भ रह सकता है।</p>
+<p data-legal-key="legalPrivacyS1P8">• AI: ऑनलाइन टेक्स्ट प्रोसेसिंग के हर अनुरोध के लिए अलग अनुमति चाहिए। अनुमति में चुना हुआ टेक्स्ट, कोई स्थानीय संदर्भ तारीख, प्रदाता और मॉडल दिखते हैं। क्लाउड सिंक की सहमति AI के साथ साझा करने की अनुमति नहीं देती।</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. डेटा का भंडारण</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS रिकॉर्ड को स्थानीय ऐप स्टोरेज में रखता है। सुरक्षा प्लेटफ़ॉर्म और स्टोरेज के प्रकार पर निर्भर करती है; ब्रेन सेटिंग में वर्तमान स्टोरेज स्थिति दिखती है। वैकल्पिक क्लाउड सिंक आपके चालू करने तक बंद रहता है।</p>
+<p data-legal-key="legalPrivacyS2P2">स्पष्ट रूप से क्लाउड सिंक चालू करने पर समर्थित ट्रैकर सामग्री, डिवाइस पहचानकर्ता और टाइमस्टैम्प Supabase को भेजे जाते हैं। एक्सेस खाता पहचान और Row Level Security से सीमित है; किसी ऑनलाइन सिस्टम के लिए एक्सेस या उपलब्धता की पूर्ण गारंटी नहीं दी जाती।</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. तृतीय-पक्ष सेवाएँ</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase (खाता + वैकल्पिक सिंक): ईमेल और प्रमाणीकरण रिकॉर्ड को संसाधित करता है; सिंक चालू होने पर समर्थित ट्रैकर सामग्री और तकनीकी सिंक फ़ील्ड भी।</p>
+<p data-legal-key="legalPrivacyS3P2">• ऑनलाइन AI वैकल्पिक है और हर अनुरोध में ठीक उसी टेक्स्ट के लिए अलग अनुमति चाहिए। AI के बिना भी खुद रिकॉर्ड दर्ज किए जा सकते हैं।</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry (वैकल्पिक निदान): केवल आपके स्पष्ट रूप से क्रैश रिपोर्टिंग चालू करने पर त्रुटि और प्रदर्शन इवेंट भेज सकता है। अपने आप सत्र ट्रैक करना बंद है; उपयोगकर्ता और ईमेल फ़ील्ड हटा दिए जाते हैं, जबकि तकनीकी संदर्भ रह सकता है।</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing: सदस्यता प्रबंधन।</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect: केवल आपकी अनुमति से डेटा पढ़ते हैं।</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. AI द्वारा डेटा का इस्तेमाल</h2>
+<p data-legal-key="legalPrivacyS4P1">ऑनलाइन AI उपलब्ध होने पर अनुमोदित टेक्स्ट, प्रमाणित LifeOS गेटवे से अनुमति में बताए गए प्रदाता तक जाता है। केवल चुना हुआ टेक्स्ट और ज़रूरी संदर्भ तारीख भेजी जाती है; सहेजे हुए रिकॉर्ड, ऑडियो और फ़ोटो अपने आप नहीं जोड़े जाते। एक्सेस और उपयोग नियंत्रण के लिए गेटवे अनुरोध पहचानकर्ता, खाता/सत्र पहचानकर्ता, कोटा टाइमस्टैम्प और टोकन/लागत काउंटर रखता है; मूल प्रॉम्प्ट और मॉडल के जवाब उसके कोटा लेजर में संग्रहीत नहीं होते। प्रदाता की प्रोसेसिंग उसकी लागू शर्तों के अधीन है। स्थानीय रूप से खुद रिकॉर्ड दर्ज करने के लिए AI या क्लाउड सिंक ज़रूरी नहीं है।</p>
+<p data-legal-key="legalPrivacyS4P2">आवाज़ की डायरी और Z-Report में सिस्टम की वाक् पहचान का इस्तेमाल हो सकता है। आपके डिवाइस, ऑपरेटिंग सिस्टम और सेटिंग के अनुसार वाक् सेवा प्रदाता नेटवर्क के ज़रिए ऑडियो प्रोसेस कर सकता है। सेवा की उपलब्धता और पूरी प्रोसेसिंग आपके डिवाइस पर ही होने की गारंटी नहीं है। आप इसकी जगह लिखना चुन सकते हैं।</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. आपके GDPR / KVKK अधिकार</h2>
+<p data-legal-key="legalPrivacyS5P1">GDPR और KVKK के तहत आपको ये अधिकार हैं:</p>
+<p data-legal-key="legalPrivacyS5P2">• अपना डेटा देखें और उसकी प्रति माँगें (मैं → निर्यात)</p>
+<p data-legal-key="legalPrivacyS5P3">• अपना डेटा सुधारें</p>
+<p data-legal-key="legalPrivacyS5P4">• अपना खाता और डेटा मिटाने का अनुरोध करें (सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ या <a href="delete-account.html#hi">वेब पर दिए मिटाने के चरण</a>)। स्थानीय नतीजा दूरस्थ रूप से मिटाने का प्रमाण नहीं है; अलग पुष्टि का इंतज़ार करें। संचालन या कानून की ज़रूरत के अनुसार मिटाने की रसीदें, सेवा त्रुटि लॉग, सुरक्षा या ऑडिट रिकॉर्ड और स्टोर बिलिंग इतिहास रखा जा सकता है।</p>
+<p data-legal-key="legalPrivacyS5P5">• प्रोसेसिंग पर आपत्ति करें</p>
+<p data-legal-key="legalPrivacyS5P6">• अपना डेटा दूसरी सेवा में ले जाएँ (JSON निर्यात)</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. बच्चों की गोपनीयता</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS 13 साल से कम उम्र के उपयोगकर्ताओं के लिए नहीं है। 13 से 18 साल की उम्र में इस्तेमाल के लिए अभिभावक की सहमति सुझाई जाती है।</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. बदलाव</h2>
+<p data-legal-key="legalPrivacyS7P1">इस नीति में बदलाव होने पर हम ऐप में सूचना भेजेंगे। महत्वपूर्ण बदलावों के लिए हम आपकी सहमति फिर माँगेंगे।</p>
+<p class="contact" data-legal-key="legalPrivacyContact">डेटा मिटाने, स्थानांतरित करने या आपत्ति संबंधी अनुरोधों के लिए: <a href="mailto:support@yulalab.com">support@yulalab.com</a> — GDPR/KVKK के तहत 30 दिनों में उत्तर दिया जाता है।</p>
+</article>
+<article id="privacy-zh-Hans" lang="zh-Hans" dir="ltr" aria-labelledby="privacy-zh-Hans-title">
+<h1 id="privacy-zh-Hans-title" data-legal-key="legalPrivacyTitle">隐私政策</h1>
+<p class="updated">最后更新：<time data-legal-key="legalPrivacyUpdatedDate">2026年10月20日</time></p>
+<nav aria-label="法律文档"><a href="index.html#privacy-zh-Hans">隐私政策</a>
+<a href="terms.html#terms-zh-Hans">服务条款</a>
+<a href="delete-account.html#zh-Hans">删除账户与数据</a>
+<a href="https://lifeos-legal.vercel.app">首页</a></nav>
+<h2 data-legal-key="legalPrivacyS1Heading">1. 我们收集的数据</h2>
+<p data-legal-key="legalPrivacyS1P1">LifeOS 主要在设备上处理健康、财务、教育和生活数据。如果创建账户，邮箱和身份验证记录会存储在 Supabase 中。应用使用随机生成的设备标识符，区分安装实例和同步冲突。</p>
+<p data-legal-key="legalPrivacyS1P2">可能收集的数据：</p>
+<p data-legal-key="legalPrivacyS1P3">• 账户：邮箱、经过哈希处理的密码</p>
+<p data-legal-key="legalPrivacyS1P4">• 健康：睡眠、训练、饮食、药物和生命体征记录（包括从 Apple Health / Health Connect 读取的数据）</p>
+<p data-legal-key="legalPrivacyS1P5">• 财务：交易、预算、目标和订阅记录</p>
+<p data-legal-key="legalPrivacyS1P6">• 生活：习惯、日记、感恩、愿景</p>
+<p data-legal-key="legalPrivacyS1P9">• 技术标识：随机生成的设备标识符、应用版本和同步状态信息</p>
+<p data-legal-key="legalPrivacyS1P7">• 诊断：仅在你明确启用崩溃报告时发送 Sentry 错误报告。发送前会移除用户和邮箱字段，但可能保留设备、操作系统及错误的技术背景。</p>
+<p data-legal-key="legalPrivacyS1P8">• AI：在线文本处理需要每次请求单独批准。批准界面会显示所选文本、相关本地参考日期、提供方和模型。云同步同意并不授权 AI 数据共享。</p>
+<h2 data-legal-key="legalPrivacyS2Heading">2. 数据存储</h2>
+<p data-legal-key="legalPrivacyS2P1">LifeOS 在应用本地存储中保存记录。保护措施取决于平台和存储类型；大脑设置会显示当前存储状态。可选云同步在你启用前保持关闭。</p>
+<p data-legal-key="legalPrivacyS2P2">如果你明确启用云同步，受支持的追踪器内容、设备标识符及时间戳将发送至 Supabase。访问受账户身份和行级安全性限制；对在线系统不作绝对访问或可用性保证。</p>
+<h2 data-legal-key="legalPrivacyS3Heading">3. 第三方服务</h2>
+<p data-legal-key="legalPrivacyS3P1">• Supabase（账户及可选同步）：处理邮箱和身份验证记录；启用同步后，还会处理受支持的追踪器内容和同步技术字段。</p>
+<p data-legal-key="legalPrivacyS3P2">• 在线 AI 为可选功能，每次请求均需单独批准确切文本。手动记录无需 AI。</p>
+<p data-legal-key="legalPrivacyS3P3">• Sentry（可选诊断）：仅在你明确启用崩溃报告时，才可能发送错误和性能事件。自动会话追踪已关闭；用户和邮箱字段会移除，但可能保留技术背景。</p>
+<p data-legal-key="legalPrivacyS3P4">• Apple App Store / Google Play Billing：订阅管理。</p>
+<p data-legal-key="legalPrivacyS3P5">• Apple Health / Health Connect：仅经你许可后读取。</p>
+<h2 data-legal-key="legalPrivacyS4Heading">4. AI 数据使用</h2>
+<p data-legal-key="legalPrivacyS4P1">在线 AI 可用时，已批准文本经身份验证的 LifeOS 网关传递给批准界面具名的提供方。仅发送所选文本及所需参考日期，不会自动附加已保存记录、音频或照片。网关会保留请求标识符、账户 / 会话标识符、配额时间戳及令牌 / 费用计数，用于访问和用量控制；配额账本不存储原始提示词或模型回复。提供方处理受其适用条款约束。本地手动记录不需要 AI 或云同步。</p>
+<p data-legal-key="legalPrivacyS4P2">语音日记和 Z-Report 可能使用系统语音识别。根据设备、操作系统和设置，语音服务提供方可能通过网络处理音频。不保证服务始终可用，也不保证全部处理均在设备上完成。你可以选择键入文本。</p>
+<h2 data-legal-key="legalPrivacyS5Heading">5. 你的 GDPR / KVKK 权利</h2>
+<p data-legal-key="legalPrivacyS5P1">依据 GDPR 和 KVKK，你享有以下权利：</p>
+<p data-legal-key="legalPrivacyS5P2">• 访问数据并索取副本（我 → 导出）</p>
+<p data-legal-key="legalPrivacyS5P3">• 更正数据</p>
+<p data-legal-key="legalPrivacyS5P4">• 请求删除账户和数据（设置 → 账户操作 → 永久删除我的账户，或使用<a href="delete-account.html#zh-Hans">网页删除步骤</a>）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。</p>
+<p data-legal-key="legalPrivacyS5P5">• 反对处理</p>
+<p data-legal-key="legalPrivacyS5P6">• 将数据迁移至其他服务（JSON 导出）</p>
+<h2 data-legal-key="legalPrivacyS6Heading">6. 儿童隐私</h2>
+<p data-legal-key="legalPrivacyS6P1">LifeOS 不面向 13 岁以下用户。建议 13 至 18 岁用户取得家长同意后使用。</p>
+<h2 data-legal-key="legalPrivacyS7Heading">7. 变更</h2>
+<p data-legal-key="legalPrivacyS7P1">政策变更时，我们会发送应用内通知。对于重大变更，我们会再次征求你的同意。</p>
+<p class="contact" data-legal-key="legalPrivacyContact">数据删除、可携带或反对处理请求请联系：<a href="mailto:support@yulalab.com">support@yulalab.com</a>。依据 GDPR / KVKK，将在 30 天内答复。</p>
+</article>
+</main>
+<footer>LifeOS · © 2026 YULAlab. <span lang="tr">Offline-first kişisel yaşam işletim sistemi.</span> <span lang="en">Offline-first personal life operating system.</span></footer>
 </body>
 </html>

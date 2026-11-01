@@ -1,22 +1,29 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for Quarterly Plans using Hive.
 class QuarterlyPlanRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String boxName = 'quarterly_plans';
 
   Box<Map>? _box;
 
-  Future<void> ensureBoxOpen() async {
+  Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<void> _ensureBoxOpen() async {
+    _lifetime.checkCurrent();
     _box ??= Hive.isBoxOpen(boxName)
         ? Hive.box<Map>(boxName)
-        : await Hive.openBox<Map>(boxName);
+        : await EncryptedBoxOpener.open<Map>(boxName);
   }
 
-  bool get isReady => _box?.isOpen ?? false;
+  bool get isReady => _lifetime.isCurrent && (_box?.isOpen ?? false);
 
   Box<Map> get _plans {
+    _lifetime.checkCurrent();
     if (_box == null) {
       throw StateError(
         'QuarterlyPlanRepository: box is null. '
@@ -32,8 +39,7 @@ class QuarterlyPlanRepository {
     final now = DateTime.now();
     for (final raw in _plans.values) {
       try {
-        final plan =
-            QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw));
+        final plan = QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw));
         if (!now.isBefore(plan.startDate) && !now.isAfter(plan.endDate)) {
           return plan;
         }
@@ -50,8 +56,7 @@ class QuarterlyPlanRepository {
     final plans = <QuarterlyPlan>[];
     for (final raw in _plans.values) {
       try {
-        plans.add(
-            QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw)));
+        plans.add(QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw)));
       } catch (e) {
         debugPrint('QuarterlyPlanRepository: skipping invalid plan: $e');
       }
@@ -74,16 +79,16 @@ class QuarterlyPlanRepository {
   }
 
   /// Save or update a plan.
-  Future<void> savePlan(QuarterlyPlan plan) async {
-    await ensureBoxOpen();
+  Future<void> savePlan(QuarterlyPlan plan) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     await _plans.put(plan.id, plan.toJson());
-  }
+  });
 
   /// Delete a plan by id.
-  Future<void> deletePlan(String id) async {
-    await ensureBoxOpen();
+  Future<void> deletePlan(String id) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     await _plans.delete(id);
-  }
+  });
 
   /// Update progress on a specific goal within a plan.
   Future<void> updateGoalProgress(

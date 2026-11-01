@@ -1,0 +1,12881 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get bloodCatalogRangeTitle => 'Tentang rentang ini';
+
+  @override
+  String get bloodCatalogRangeBody =>
+      'Ini adalah rentang dari katalog, bukan dari hasil laboratorium Anda. Periksa satuan dan rentang rujukan pada hasil Anda sendiri.';
+
+  @override
+  String get bloodCatalogReviewTitle => 'Tinjau hasil Anda';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      'Nilai di dalam atau di luar rentang ini tidak dapat digunakan sendirian untuk mendiagnosis atau menyingkirkan suatu kondisi. Diskusikan hasil Anda dengan tenaga medis yang berkualifikasi.';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      'Layar ini tidak menilai keadaan darurat. Jika ada gejala mendesak, segera cari pertolongan medis.';
+
+  @override
+  String get lifeGratitudeGuidance =>
+      'Anda boleh membiarkan baris kosong. Simpan saat Anda siap.';
+
+  @override
+  String get lifeBreathingGuidance =>
+      'Pilih irama dan ikuti pengatur waktu. Anda dapat menjeda kapan saja.';
+
+  @override
+  String get settingsMentorSampleLabel => 'CONTOH GAYA';
+
+  @override
+  String get settingsMentorCalmSample1 =>
+      'Pilih satu langkah kecil yang terasa sanggup Anda lakukan hari ini.';
+
+  @override
+  String get settingsMentorCalmSample2 =>
+      'Anda dapat menyesuaikan rencana tanpa meninggalkannya.';
+
+  @override
+  String get settingsMentorToughSample1 =>
+      'Pilih tindakan berikutnya dan tentukan kapan Anda akan melakukannya.';
+
+  @override
+  String get settingsMentorToughSample2 =>
+      'Buat rencana yang spesifik: apa, kapan, dan di mana?';
+
+  @override
+  String get settingsMentorStoicSample1 =>
+      'Fokuslah pada hal yang dapat Anda pengaruhi hari ini.';
+
+  @override
+  String get settingsMentorStoicSample2 =>
+      'Kembali ke langkah berikutnya yang berada dalam kendali Anda.';
+
+  @override
+  String get settingsMemoryCategoryEmpty =>
+      'Belum ada catatan tersimpan dalam kategori ini.';
+
+  @override
+  String get settingsMemoryEmpty =>
+      'Belum ada catatan tersimpan. Tambahkan catatan di atas untuk mengingat preferensi atau detail.';
+
+  @override
+  String get settingsMemoryExamples =>
+      'Contoh: “Saya lebih suka berolahraga pagi” atau “Saya belajar paling baik di ruangan yang tenang”.';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return 'Ditambahkan $date';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return 'METRIK TIDUR — CARA PERHITUNGAN\n\n1) Waktu di Tempat Tidur (TIB)\n   = Waktu Bangun − Waktu Tidur\n   = $wakeTime − $bedTime\n   = $tibMinutes menit  (${tibHours}j)\n\n2) Total Waktu Tidur (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes menit  (${tstHours}j)\n\n3) Efisiensi Tidur (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nDefinisi\n  SOL  = Latensi Mulai Tidur (waktu hingga tertidur)\n  WASO = Terjaga Setelah Mulai Tidur (waktu terjaga pada malam hari)\n\nRujukan: Buysse et al. PSQI 1989; AASM Standards\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => '07:00 — coba pada awal hari';
+
+  @override
+  String get routinesSuggestMindRationale =>
+      'Cobalah waktu tenang yang cocok dengan pagi Anda.';
+
+  @override
+  String get routinesSuggestSleepHeadline => '22:00 — satu jam sebelum tidur';
+
+  @override
+  String get routinesSuggestSleepRationale =>
+      'Pilih waktu tetap sebelum tidur yang sesuai untuk Anda.';
+
+  @override
+  String get routinesSuggestMovementHeadline => '17:30 — sore hari';
+
+  @override
+  String get routinesSuggestMovementRationale =>
+      'Coba waktu ini dan sesuaikan dengan jadwal Anda.';
+
+  @override
+  String get routinesSuggestNutritionHeadline =>
+      '08:00 — padukan dengan sarapan';
+
+  @override
+  String get routinesSuggestNutritionRationale =>
+      'Gunakan sarapan sebagai pengingat rutinitas Anda.';
+
+  @override
+  String get routinesSuggestFocusHeadline => '09:30 — sesi fokus pagi';
+
+  @override
+  String get routinesSuggestFocusRationale =>
+      'Sisihkan sesi fokus yang sesuai dengan kegiatan Anda.';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline =>
+      'Minggu 20:00 — tinjauan mingguan';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale =>
+      'Sisihkan waktu setiap minggu untuk meninjau keuangan Anda.';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => 'Coba pukul 07:30';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale =>
+      'Pilih waktu tetap yang sesuai dengan kegiatan Anda.';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline =>
+      'Pertimbangkan tinjauan mingguan';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale =>
+      'Coba jadwal mingguan dan sesuaikan sesuai kebutuhan.';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline =>
+      '09:00 — waktu fokus pagi';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale =>
+      'Pilih waktu belajar yang sesuai dengan jadwal Anda.';
+
+  @override
+  String get financeMerchantLabel => 'Penjual';
+
+  @override
+  String get lifeJournalTemplatesSub => 'Syukur, Stoa, Catatan Pagi';
+
+  @override
+  String get brainInsightsRecordedData => 'DATA TERCATAT';
+
+  @override
+  String get nightThemeSystem => 'Sistem';
+
+  @override
+  String get nightThemeLight => 'Terang';
+
+  @override
+  String get nightThemeDark => 'Gelap';
+
+  @override
+  String get nightThemeHelp => 'Sistem mengikuti tampilan perangkat Anda.';
+
+  @override
+  String get health => 'Kesehatan';
+
+  @override
+  String get finance => 'Keuangan';
+
+  @override
+  String get education => 'Pendidikan';
+
+  @override
+  String get life => 'Kehidupan';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get steps => 'Langkah';
+
+  @override
+  String get sleep => 'Tidur';
+
+  @override
+  String get heartRate => 'Detak Jantung';
+
+  @override
+  String get weight => 'Berat Badan';
+
+  @override
+  String get budget => 'Anggaran';
+
+  @override
+  String get goals => 'Target';
+
+  @override
+  String get journal => 'Jurnal';
+
+  @override
+  String get vehicle => 'Kendaraan';
+
+  @override
+  String get today => 'Hari Ini';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get add => 'Tambah';
+
+  @override
+  String get search => 'Cari';
+
+  @override
+  String get loading => 'Memuat...';
+
+  @override
+  String get error => 'Kesalahan';
+
+  @override
+  String get success => 'Berhasil';
+
+  @override
+  String get retry => 'Coba Lagi';
+
+  @override
+  String get version => 'Versi';
+
+  @override
+  String get calories => 'Kalori';
+
+  @override
+  String get protein => 'Protein';
+
+  @override
+  String get carbs => 'Karbohidrat';
+
+  @override
+  String get fat => 'Lemak';
+
+  @override
+  String get fiber => 'Serat';
+
+  @override
+  String get water => 'Air';
+
+  @override
+  String get medicalDisclaimerTitle => 'Penafian Medis';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'LifeOS adalah alat yang dirancang untuk membantu Anda mencatat metrik kesehatan pribadi. Aplikasi ini tidak dimaksudkan untuk mendiagnosis, mengobati, atau memberikan saran medis. Data dan wawasan dalam aplikasi tidak menggantikan tenaga kesehatan yang berkualifikasi.\n\nJangan membuat keputusan kesehatan hanya berdasarkan data LifeOS. Konsultasikan dengan tenaga kesehatan berlisensi sebelum mengubah obat, perawatan, atau memulai program baru.\n\nDalam keadaan darurat, segera hubungi nomor darurat setempat.\n\nDengan menggunakan LifeOS, Anda menerima penafian ini.';
+
+  @override
+  String get medicalDisclaimerAcceptCheckbox =>
+      'Saya telah membaca dan menerima penafian ini';
+
+  @override
+  String get medicalDisclaimerAcceptButton => 'Lanjutkan';
+
+  @override
+  String get medicalDisclaimerCloseButton => 'Tutup';
+
+  @override
+  String get close => 'Tutup';
+
+  @override
+  String get restorePurchases => 'Pulihkan';
+
+  @override
+  String get restoreCompleted =>
+      'Pemulihan diminta. Akses akan muncul setelah pembelian diverifikasi. Jika tidak ada perubahan, periksa akun yang digunakan di toko aplikasi Anda.';
+
+  @override
+  String get subscriptionActivated => 'Langganan Anda kini aktif.';
+
+  @override
+  String get addVehicle => 'Tambah Kendaraan';
+
+  @override
+  String get invalidNumber => 'Masukkan angka yang valid';
+
+  @override
+  String get biologicalAge => 'Usia Biologis';
+
+  @override
+  String get brainTopBarLabel => 'Otak';
+
+  @override
+  String get brainCrossPatternsHero => 'Pola lintas data.';
+
+  @override
+  String brainInsightsLoadError(Object error) {
+    return 'Tidak dapat memuat wawasan: $error';
+  }
+
+  @override
+  String get brainAskSectionLabel => 'TANYA OTAK';
+
+  @override
+  String get brainAskHelper =>
+      'Ajukan pertanyaan berdasarkan data kehidupan Anda sendiri — misalnya, \"apa yang saya lakukan pada hari-hari ketika tidur saya paling baik?\"';
+
+  @override
+  String get brainAskThinking => 'Otak sedang berpikir…';
+
+  @override
+  String get brainAskButton => 'Tanya otak';
+
+  @override
+  String get brainDisclaimerShort =>
+      'Saran hanya untuk informasi; bukan saran diagnosis atau investasi.';
+
+  @override
+  String get brainInsightsEmpty =>
+      'Belum ada pola. Analisis memerlukan setidaknya 5 hari dengan data yang beririsan, misalnya suasana hati dan tidur pada hari yang sama. Pola tidak dijamin akan ditemukan, meskipun datanya cukup.';
+
+  @override
+  String get brainInsightsEmptyCta => 'Mulai dengan templat';
+
+  @override
+  String get brainInsightActionCta => 'Jadikan ini rutinitas';
+
+  @override
+  String brainInsightsSummary(Object total, Object strong) {
+    return 'Saya menemukan $total hubungan — $strong sinyal kuat. Mana yang ingin Anda lihat?';
+  }
+
+  @override
+  String brainFilterAll(Object count) {
+    return 'Semua · $count';
+  }
+
+  @override
+  String brainFilterStrong(Object count) {
+    return 'Kuat · $count';
+  }
+
+  @override
+  String get brainNoStrongInFilter => 'Tidak ada pola kuat dalam filter ini.';
+
+  @override
+  String get brainCorrelationFootnote =>
+      'Pola adalah korelasi. Kekuatan ≥ 0,85 kuat · 0,60–0,85 mungkin · minimal 5 hari yang sama. Ini tidak menyiratkan sebab akibat — hanya sinyal yang bergerak bersama.';
+
+  @override
+  String brainInsightSentencePositive(Object a, Object b) {
+    return 'Saat \"$a\" meningkat, \"$b\" cenderung ikut meningkat.';
+  }
+
+  @override
+  String brainInsightSentenceNegative(Object a, Object b) {
+    return 'Saat \"$a\" meningkat, \"$b\" cenderung menurun.';
+  }
+
+  @override
+  String get brainVerdictStrong => 'kuat';
+
+  @override
+  String get brainVerdictCandidate => 'mungkin';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return 'Diukur selama $n hari yang sama (r = $r).';
+  }
+
+  @override
+  String brainInsightDetailRange(Object start, Object end) {
+    return 'Rentang: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      'Korelasi, bukan sebab akibat — sinyal yang layak diamati, bukan diagnosis.';
+
+  @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih tinggi keesokan harinya.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi, \"$b\" cenderung lebih rendah keesokan harinya.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'Rentang 95% untuk r: $low hingga $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" $highMean · hari lebih rendah (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return 'Setelah hari dengan \"$a\" lebih tinggi (n=$highDays): rata-rata \"$b\" keesokan harinya $highMean · setelah hari lebih rendah (n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": belum cukup hari bersama — masih dibutuhkan: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS terkunci';
+
+  @override
+  String get appLockSubtitle =>
+      'Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.';
+
+  @override
+  String get appLockUnlock => 'Buka kunci';
+
+  @override
+  String get appLockReason => 'Buka kunci LifeOS untuk melihat datamu';
+
+  @override
+  String get appLockUnavailable =>
+      'Atur Face ID, Touch ID, sidik jari, atau kode sandi perangkat untuk memakai kunci aplikasi.';
+
+  @override
+  String get appLockSettingTitle => 'Kunci aplikasi';
+
+  @override
+  String get appLockSettingSub =>
+      'Minta Face ID, sidik jari, atau kode sandi perangkat saat LifeOS dibuka.';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      'Melewatkan satu hari tidak memutus kebiasaan — penelitian menunjukkan bahwa satu kali terlewat tidak membuat Anda mundur. Lanjutkan dari tempat Anda berhenti.';
+
+  @override
+  String get reengageChannelName => 'Pengingat ringan';
+
+  @override
+  String get reengageChannelDesc =>
+      'Ajakan sesekali yang ramah untuk melihat kembali apa yang dipelajari kembaran digital Anda — tanpa mendesak.';
+
+  @override
+  String get earlyWindowTitle => 'Minggu kedua — bagian tersulit';
+
+  @override
+  String get earlyWindowBody =>
+      'Kebiasaan terbentuk rata-rata dalam sekitar 66 hari, dan minggu ke-2–3 adalah saat kebanyakan orang mulai melewatkannya. Melewatkan satu hari tidak membatalkan apa pun — melanjutkan sedikit demi sedikit sudah cukup.';
+
+  @override
+  String get reengageTitle => 'Minggu yang tenang — tidak apa-apa';
+
+  @override
+  String get reengageBody =>
+      'Dua menit cukup untuk melihat apa yang dipelajari kembaran digital tentang Anda. Tidak perlu mencatat.';
+
+  @override
+  String get routinesTodayCompleteAction => 'Selesai';
+
+  @override
+  String get routinesSkipToday => 'Sengaja lewati hari ini';
+
+  @override
+  String get routinesSkipTodaySub =>
+      'Tidak mengurangi rentetan atau kekuatan kebiasaan — ini pilihan, bukan kelalaian.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '$name dilewati hari ini — rentetan Anda tetap aman.';
+  }
+
+  @override
+  String get todayFreshStartKicker => 'AWAL BARU';
+
+  @override
+  String get todayFreshStartWeek =>
+      'Minggu baru — saat yang tepat untuk memulai sesuatu yang kecil.';
+
+  @override
+  String get todayFreshStartMonth =>
+      'Bulan baru — saat yang tepat untuk memulai sesuatu yang kecil.';
+
+  @override
+  String get todayFreshStartCta => 'Jelajahi program';
+
+  @override
+  String get todayFreshStartDismiss => 'Tidak hari ini';
+
+  @override
+  String get routinesStrengthLabel => 'KEKUATAN KEBIASAAN';
+
+  @override
+  String get routinesStrengthHint =>
+      'Hari-hari terbaru berbobot lebih besar — satu kali terlewat menguranginya, tetapi tidak pernah mengulangnya dari nol.';
+
+  @override
+  String get settingsRowYourDataTitle => 'Tentang data Anda';
+
+  @override
+  String get settingsRowYourDataSub =>
+      'Tempat penyimpanan, apa yang dilihat AI, dan apa yang disinkronkan';
+
+  @override
+  String get yourDataTitle => 'Data Anda';
+
+  @override
+  String get yourDataHero =>
+      'Pencatatan lokal. Entri manual berfungsi secara offline.';
+
+  @override
+  String get yourDataWhereTitle => 'TEMPAT PENYIMPANAN';
+
+  @override
+  String get yourDataWhereBody =>
+      'LifeOS menyimpan catatan di perangkat ini. Jika Anda mengaktifkan sinkronisasi cloud, catatan pelacak yang didukung juga dikirim ke akun Anda. Perlindungan penyimpanan bergantung pada platform dan jenis penyimpanannya.';
+
+  @override
+  String get yourDataAiTitle => 'APA YANG DILIHAT AI';
+
+  @override
+  String get yourDataAiBody =>
+      'AI daring hanya menerima teks yang ditampilkan dalam persetujuan terpisah untuk setiap permintaan, termasuk tanggal rujukan lokal bila diperlukan. Persetujuan tersebut menyebutkan penyedia dan modelnya. Riwayat tersimpan, foto, dan audio Anda tidak dilampirkan secara otomatis. Pencatatan manual dapat dilakukan secara luring tanpa AI.';
+
+  @override
+  String get yourDataSyncTitle =>
+      'YANG DISINKRONKAN — HANYA JIKA ANDA MENGAKTIFKANNYA';
+
+  @override
+  String get yourDataSyncBody =>
+      'Sinkronisasi cloud tidak aktif sampai Anda mengaktifkannya untuk akun yang sudah masuk. Sinkronisasi mencakup pelacak dan entri yang didukung; ini bukan cadangan lengkap untuk setiap bagian. Tinjau rincian privasi sebelum mengaktifkan sinkronisasi atau sumber data eksternal.';
+
+  @override
+  String get yourDataProofTitle => 'LIHAT SENDIRI';
+
+  @override
+  String get yourDataProofBody =>
+      'Pencatatan manual dan wawasan lokal yang tersedia dapat digunakan secara luring. AI daring opsional memerlukan koneksi, layanan yang tersedia, dan persetujuan Anda atas teks persis untuk setiap permintaan. Sinkronisasi cloud adalah pilihan terpisah; entri manual tetap tersedia saat AI tidak tersedia.';
+
+  @override
+  String get yourDataYoursTitle => 'DATA INI MILIK ANDA UNTUK DIBAWA';
+
+  @override
+  String get yourDataBackupCta => 'Cadangkan data Anda';
+
+  @override
+  String get yourDataPolicyCta => 'Kebijakan privasi';
+
+  @override
+  String get todayCaptureHint => 'Ketik: \"kopi 45, air 500, tidur 8 jam\"';
+
+  @override
+  String get todayCaptureVoiceStart => 'Ceritakan harimu';
+
+  @override
+  String get todayCaptureVoiceStop => 'Berhenti dan sisipkan teks';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      'Input suara tidak tersedia di perangkat atau bahasa ini. Kamu bisa mengetik.';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '$count entri disimpan';
+  }
+
+  @override
+  String get captureSheetTitle => 'INI YANG SAYA PAHAMI';
+
+  @override
+  String get captureSheetUnknown => 'tidak dipahami — tidak akan disimpan';
+
+  @override
+  String get captureSheetUnknownLabel => 'Tidak dipahami';
+
+  @override
+  String get captureSheetLowConfidence => 'periksa ini';
+
+  @override
+  String get captureSheetEdit => 'Perbaiki nilai';
+
+  @override
+  String get captureSheetEditInvalid =>
+      'Nilai ini tidak sesuai untuk jenis entri ini.';
+
+  @override
+  String captureSheetApply(Object count) {
+    return 'Tambah $count entri';
+  }
+
+  @override
+  String get captureSheetCancel => 'Batal';
+
+  @override
+  String get captureTypeExpense => 'Pengeluaran';
+
+  @override
+  String get captureTypeIncome => 'Pemasukan';
+
+  @override
+  String get captureTypeWater => 'Air';
+
+  @override
+  String get captureTypeSleep => 'Tidur';
+
+  @override
+  String get captureTypeCaffeine => 'Kafein';
+
+  @override
+  String get captureTypeWorkout => 'Olahraga';
+
+  @override
+  String get captureTypeSteps => 'Langkah';
+
+  @override
+  String get captureTypeMood => 'Suasana Hati';
+
+  @override
+  String get financeDueTitle => 'JATUH TEMPO SEKARANG';
+
+  @override
+  String get financeDueConfirm => 'Catat';
+
+  @override
+  String get financeDueSkip => 'Lewati';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '$title dicatat';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / tahun';
+  }
+
+  @override
+  String get financeSubsDueBadge => 'jatuh tempo sekarang';
+
+  @override
+  String get financeSubKindSubscription => 'Langganan';
+
+  @override
+  String get financeSubKindBill => 'Tagihan';
+
+  @override
+  String get financeSubKindRent => 'Sewa';
+
+  @override
+  String get financeSubKindSalary => 'Gaji';
+
+  @override
+  String get financeSubsFieldNextCharge =>
+      'Tanggal jatuh tempo berikutnya (opsional)';
+
+  @override
+  String get financeBudgetMethodFlat => 'Bebas';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => 'Anggaran berbasis nol';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return 'Belum dialokasikan: $amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return 'Alokasi berlebih: $amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => 'Setiap satuan uang memiliki tujuan.';
+
+  @override
+  String get financeBudgetNoIncomeNote =>
+      'Belum ada pemasukan tercatat bulan ini — target tidak dapat dihitung, dan kami tidak mengarangnya.';
+
+  @override
+  String get financeBudgetApply503020 => 'Terapkan dari pemasukan nyata';
+
+  @override
+  String get financeBudget503020Applied =>
+      '3 amplop ditetapkan dari pemasukan nyata bulan ini';
+
+  @override
+  String get financeBudgetCatNeeds => 'Kebutuhan';
+
+  @override
+  String get financeBudgetCatWants => 'Keinginan';
+
+  @override
+  String get financeBudgetCatSavings => 'Tabungan';
+
+  @override
+  String get financeReflectTitle => 'REFLEKSI MINGGUAN';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return 'Minggu ini Anda membelanjakan $amount — paling banyak untuk $category.';
+  }
+
+  @override
+  String get financeReflectQuestion =>
+      'Mana yang terasa tepat, mana yang sekadar kebiasaan? Tanpa menghakimi — cukup mengamati.';
+
+  @override
+  String get financeReflectCta => 'Tulis catatan singkat';
+
+  @override
+  String get financeReflectJournalTitle => 'Refleksi keuangan mingguan';
+
+  @override
+  String get financeReflectSaved => 'Disimpan ke jurnal Anda';
+
+  @override
+  String get financeDueNotifTitle => 'Ada item berulang yang jatuh tempo';
+
+  @override
+  String get financeDueNotifBody =>
+      'Konfirmasikan atau lewati di layar Keuangan — tidak ada yang dicatat tanpa tindakan Anda.';
+
+  @override
+  String get financeReflectNotifTitle => 'Refleksi keuangan 2 menit';
+
+  @override
+  String get financeReflectNotifBody =>
+      'Minggu akan berakhir — lihat sekilas ke mana uang Anda digunakan.';
+
+  @override
+  String get brainInsightHideWrong => 'Salah · sembunyikan';
+
+  @override
+  String get brainMiniChartInsufficient => 'data tidak cukup';
+
+  @override
+  String get brainAskFieldHint => 'Ajukan pertanyaan kepada otak Anda…';
+
+  @override
+  String get brainAnswerNeedsModel =>
+      'AI tidak tersedia. Data tersimpan dan pola lokal Anda tetap tersedia.';
+
+  @override
+  String get brainAnswerRoleTag => 'OTAK';
+
+  @override
+  String brainAnswerGroundedCells(Object count) {
+    return 'Berdasarkan $count sel — hanya data Anda.';
+  }
+
+  @override
+  String get brainSettingsTopBar => 'Pengaturan Otak';
+
+  @override
+  String get brainSettingsSubtitle =>
+      'Kelola ketersediaan Otak, penyimpanan lokal, dan pilihan privasi.';
+
+  @override
+  String get brainSettingsPrivacySection => '🔒 PRIVASI';
+
+  @override
+  String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
+
+  @override
+  String brainSettingsModelReadError(Object error) {
+    return 'Tidak dapat membaca status model: $error';
+  }
+
+  @override
+  String get brainSettingsPreparing => 'Menyiapkan…';
+
+  @override
+  String get brainSettingsDownloadAi => 'Unduh AI Otak';
+
+  @override
+  String get brainModelDownloadConfirmTitle => 'Unduh model AI?';
+
+  @override
+  String get brainModelDownloadConfirmBody =>
+      'Model AI di perangkat memerlukan unduhan besar (~2,4 GB). Wi-Fi disarankan — data seluler dapat dikenai biaya. Ini opsional: semua fitur LifeOS lainnya tetap berfungsi tanpanya, dan data Anda tidak pernah meninggalkan perangkat.';
+
+  @override
+  String get brainModelDownloadConfirmCta => 'Unduh';
+
+  @override
+  String get brainSettingsCycleSection => '🩸 PELACAKAN MENSTRUASI / SIKLUS';
+
+  @override
+  String get brainSettingsCycleDesc =>
+      'Seluruhnya tetap di perangkat Anda. Jika diaktifkan, kartu siklus muncul di layar Hari Ini; informasi fase melengkapi wawasan Anda bersama suasana hati/tidur.';
+
+  @override
+  String get brainSettingsOpenCycleTracking => 'Aktifkan pelacakan siklus';
+
+  @override
+  String get brainSettingsCycleCardOpened =>
+      'Kartu siklus diaktifkan di layar Hari Ini.';
+
+  @override
+  String get brainSettingsStatsSection => '📊 STATISTIK OTAK';
+
+  @override
+  String get brainSettingsReportDesc =>
+      'Ada respons AI di perangkat yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.';
+
+  @override
+  String get aiReportTitle => 'Laporkan respons AI';
+
+  @override
+  String get aiReportSubtitle =>
+      'Tandai keluaran AI yang tidak akurat atau tidak pantas. Laporan Anda hanya disimpan di perangkat ini.';
+
+  @override
+  String get aiReportReasonInaccurate => 'Tidak akurat';
+
+  @override
+  String get aiReportReasonInappropriate => 'Tidak pantas';
+
+  @override
+  String get aiReportReasonUnhelpful => 'Tidak membantu';
+
+  @override
+  String get aiReportReasonOther => 'Lainnya';
+
+  @override
+  String get aiReportNoteHint => 'Tambahkan detail (opsional)';
+
+  @override
+  String get aiReportSubmit => 'Kirim laporan';
+
+  @override
+  String get aiReportSaved =>
+      'Terima kasih — laporan Anda disimpan di perangkat ini.';
+
+  @override
+  String brainSettingsCellCountReadError(Object error) {
+    return 'Tidak dapat membaca jumlah sel: $error';
+  }
+
+  @override
+  String get brainSettingsResetSection => '🗑 RESET OTAK';
+
+  @override
+  String get brainSettingsResetDesc =>
+      'Menghapus secara permanen semua sel pengetahuan di otak Anda. Tindakan ini tidak dapat dibatalkan — berhati-hatilah.';
+
+  @override
+  String get brainSettingsResetting => 'Mereset…';
+
+  @override
+  String get brainSettingsResetButton => 'Reset otak';
+
+  @override
+  String get brainSettingsDisclaimerPlain =>
+      'Otak Anda tetap di perangkat ini; AI daring hanya menerima teks yang Anda setujui untuk setiap permintaan. Saran bersifat informatif; bukan saran medis atau investasi.';
+
+  @override
+  String get brainSettingsDisclaimer =>
+      'Saran Otak menggunakan informasi yang tersedia di aplikasi. Saran ini hanya untuk informasi, bukan saran diagnosis atau investasi.';
+
+  @override
+  String get brainSettingsPrivacyCard =>
+      'Catatan Otak disimpan di perangkat ini. Status penyimpanan ditampilkan di sini, termasuk peringatan jika catatan bersifat sementara. AI daring opsional hanya mengirim teks yang Anda setujui untuk setiap permintaan; sinkronisasi cloud dan sumber data eksternal adalah pilihan terpisah.';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      'Database Otak terenkripsi tidak dapat dibuka di perangkat ini, sehingga Otak berjalan di memori sementara: apa pun yang ditulis dalam sesi ini TIDAK disimpan dan akan hilang saat Anda menutup aplikasi. Memulai ulang aplikasi biasanya mengatasinya.';
+
+  @override
+  String get brainSettingsModelNotDownloaded =>
+      'AI Otak belum diunduh. Setelah diunduh, AI menyusun hari-hari Anda secara otomatis dan Anda dapat mengajukan pertanyaan pribadi kepada Otak. Sampai saat itu, Otak hanya menemukan pola dari informasi yang Anda masukkan secara manual.';
+
+  @override
+  String get brainSettingsModelLabel => 'Model';
+
+  @override
+  String get brainSettingsTierLabel => 'Tingkat';
+
+  @override
+  String get brainSettingsStatusLabel => 'Status';
+
+  @override
+  String get brainSettingsStatusLoaded => 'Dimuat';
+
+  @override
+  String get brainSettingsStatusDownloaded => 'Diunduh';
+
+  @override
+  String get brainSettingsStatusNotDownloaded => 'Belum diunduh';
+
+  @override
+  String get brainSettingsCapabilitiesLabel => 'Kemampuan';
+
+  @override
+  String get brainTierBasic => 'Dasar (hanya teks)';
+
+  @override
+  String get brainTierStandard => 'Standar (teks + RAG)';
+
+  @override
+  String get brainTierFull => 'Lengkap (multimodal)';
+
+  @override
+  String get brainTierNone => 'Tidak ada';
+
+  @override
+  String get brainCapabilityGenerate => 'Pembuatan teks';
+
+  @override
+  String get brainCapabilityEmbed => 'Pencarian semantik';
+
+  @override
+  String get brainCapabilityFunctionCall => 'Ekstraksi terstruktur';
+
+  @override
+  String get brainCapabilityTranscribe => 'Ucapan ke teks';
+
+  @override
+  String get brainCapabilityVision => 'Pemahaman visual';
+
+  @override
+  String get brainSettingsCellCountEmpty =>
+      'Otak Anda belum memiliki sel pengetahuan. Isi awal melalui \"Pengaturan Otak\" atau proses hari Anda dengan \"Z-Report\".';
+
+  @override
+  String brainSettingsCellCount(Object count) {
+    return 'Otak Anda memiliki $count sel pengetahuan.';
+  }
+
+  @override
+  String get brainSettingsDownloadSnack =>
+      'Mengunduh/memuat model AI… Model pertama berukuran besar (~2,4GB) — Wi-Fi disarankan. Status akan diperbarui setelah selesai.';
+
+  @override
+  String get brainSettingsDownloadSuccess =>
+      'AI Otak siap ✅ — saran kini akan dibuat di perangkat.';
+
+  @override
+  String get brainSettingsDownloadFailed =>
+      'Tidak dapat memuat model. Periksa memori perangkat yang tersedia. Unduhan baru memerlukan koneksi jaringan, persetujuan pengunduhan, dan kredensial Hugging Face yang terverifikasi. Anda dapat mencoba lagi.';
+
+  @override
+  String get brainSettingsResetDone => 'Otak Anda telah direset.';
+
+  @override
+  String get brainSettingsResetDialogBody =>
+      'SEMUA sel pengetahuan di otak Anda (profil kesehatan, target, hari yang diproses, pola yang diekstrak) akan dihapus secara permanen.';
+
+  @override
+  String get brainSettingsResetIrreversible =>
+      'Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get brainSettingsCancel => 'Batal';
+
+  @override
+  String get brainSetupTopBar => 'Pengaturan Otak';
+
+  @override
+  String get brainSetupTitle => 'Isi awal otak Anda';
+
+  @override
+  String get brainSetupSubtitle =>
+      'Informasi yang Anda berikan tetap DI PERANGKAT ANDA dan membangun otak pribadi Anda. Informasi ini tidak dilampirkan secara otomatis ke permintaan AI daring — AI opsional hanya mengirim teks yang Anda setujui setiap kali. Bagikan sebanyak yang Anda inginkan, semuanya opsional.';
+
+  @override
+  String get privacyHook3 =>
+      'AI daring opsional memerlukan koneksi dan persetujuan Anda atas teks persis untuk setiap permintaan. Persetujuan menyebutkan penyedia dan modelnya. Entri manual dapat dilakukan tanpa AI.';
+
+  @override
+  String get brainSetupHealthSection => '🩺 PROFIL KESEHATAN';
+
+  @override
+  String get brainSetupHealthDesc =>
+      'Agar Otak menjaga keamanan sarannya — informasi yang Anda tambahkan bukan diagnosis, hanya konteks.';
+
+  @override
+  String get brainSetupDiseasesLabel => 'Kondisi';
+
+  @override
+  String get brainSetupDiseasesHint => 'mis. Diabetes tipe 2';
+
+  @override
+  String get brainSetupAllergiesLabel => 'Alergi';
+
+  @override
+  String get brainSetupAllergiesHint => 'mis. Kacang tanah, serbuk sari';
+
+  @override
+  String get brainSetupMedicationsLabel => 'Obat';
+
+  @override
+  String get brainSetupMedicationsHint => 'mis. Metformin';
+
+  @override
+  String get brainSetupSupplementsLabel => 'Suplemen';
+
+  @override
+  String get brainSetupSupplementsHint => 'mis. Vitamin D, omega-3';
+
+  @override
+  String get brainSetupCurrentSelfSection => '🪞 DIRI SAYA SAAT INI';
+
+  @override
+  String get brainSetupCurrentSelfHint =>
+      'Bagaimana Anda menggambarkan diri Anda saat ini?';
+
+  @override
+  String get brainSetupDreamSelfSection => '✨ DIRI IMPIAN SAYA';
+
+  @override
+  String get brainSetupDreamSelfHint => 'Anda ingin menjadi seperti apa?';
+
+  @override
+  String get brainSetupGoalsSection => '🎯 TARGET';
+
+  @override
+  String get brainSetupGoalsDesc => 'Bisa konkret atau abstrak.';
+
+  @override
+  String get brainSetupGoalsLabel => 'Target Anda';
+
+  @override
+  String get brainSetupGoalsHint => 'Lari maraton / Kurangi waktu layar…';
+
+  @override
+  String get brainSetupSeeding => 'Membangun otak…';
+
+  @override
+  String get brainSetupBuildButton => 'Bangun otak saya';
+
+  @override
+  String get brainSetupSkipButton => 'Lewati untuk sekarang';
+
+  @override
+  String get brainSetupNeedAtLeastOne =>
+      'Tambahkan setidaknya satu informasi untuk membangun otak Anda (kondisi, target, atau \"diri saya saat ini\").';
+
+  @override
+  String brainSetupBuiltSnack(Object count) {
+    return 'Otak Anda dibangun dengan $count informasi.';
+  }
+
+  @override
+  String brainSetupResultSuccess(Object count) {
+    return 'Otak Anda dibangun dengan $count informasi. Kini siap membaca hari-hari Anda hanya dari data Anda sendiri.';
+  }
+
+  @override
+  String get brainSetupResultEmpty =>
+      'Tidak ditemukan informasi untuk ditambahkan ke Otak. Isi kolom dan coba lagi jika Anda mau.';
+
+  @override
+  String get brainSetupResultRoleTag => 'OTAK · DIBANGUN';
+
+  @override
+  String get brainSetupDisclaimer =>
+      'Informasi yang Anda berikan tetap di perangkat Anda. Saran hanya untuk informasi; bukan saran diagnosis atau investasi.';
+
+  @override
+  String get brainSetupAddButton => 'Tambah';
+
+  @override
+  String get brainZReportMicFailed =>
+      'Mikrofon tidak dapat dimulai — perekaman tidak dimulai dan tidak ada yang direkam. Periksa izin mikrofon, atau ketik cerita hari Anda di bawah.';
+
+  @override
+  String get brainZReportPhotoPrompt =>
+      'Jelaskan makanan dan minuman yang Anda lihat di foto ini, beserta perkiraan porsinya. Jawab dalam satu kalimat pendek. Jika tidak yakin, katakan demikian daripada menebak.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      'Beberapa foto tidak dapat dianalisis dan tidak disertakan. Periksa teks di atas sebelum memproses.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      'Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.';
+
+  @override
+  String get brainZReportTopBar => 'Z-Report';
+
+  @override
+  String get brainZReportTitle => 'Proses hari Anda ke dalam Otak';
+
+  @override
+  String get brainZReportSubtitle =>
+      'Pada malam hari, ceritakan hari Anda dalam beberapa kalimat — Otak belajar hanya dari data ANDA, yang tetap ada di perangkat Anda. Jika Anda memakai AI daring untuk memprosesnya, hanya teks yang Anda setujui yang dikirim.';
+
+  @override
+  String get brainZReportVoiceSection => '🎙 LAPORAN SUARA';
+
+  @override
+  String get brainZReportVoiceDesc =>
+      'Mulai merekam, ceritakan hari Anda, lalu hentikan. Setelah ditranskripsikan, Anda dapat mengedit teks di bawah — atau mengetiknya sendiri.';
+
+  @override
+  String get brainZReportFoodSection => '🍽 FOTO MAKANAN';
+
+  @override
+  String get brainZReportFoodDesc =>
+      'Foto makanan Anda — setelah AI siap, setiap foto dianalisis secara otomatis (jenis makanan + porsi).';
+
+  @override
+  String get brainZReportTakePhoto => 'Ambil foto';
+
+  @override
+  String get brainZReportPickGallery => 'Pilih dari galeri';
+
+  @override
+  String get brainZReportAutoAnalyzed =>
+      'Dianalisis secara otomatis setelah AI siap.';
+
+  @override
+  String get brainZReportProcessSection => '📝 PROSES HARI INI';
+
+  @override
+  String get brainZReportProcessing => 'Otak sedang memproses…';
+
+  @override
+  String get brainZReportEmptyNote =>
+      'Untuk memproses, ceritakan hari Anda dalam beberapa kalimat atau tambahkan foto makanan terlebih dahulu.';
+
+  @override
+  String get brainZReportNoMetrics =>
+      'Belum ada hal terukur yang dapat diekstrak dari laporan ini. Setelah AI Otak diunduh, AI menyusun hari Anda secara otomatis.';
+
+  @override
+  String brainZReportResultProcessed(Object count) {
+    return '$count pengukuran diproses ke dalam Otak. Hari Anda kini menjadi bagian dari pola lintas bidang Anda.';
+  }
+
+  @override
+  String get brainZReportResultRoleTag => 'OTAK · DIPROSES';
+
+  @override
+  String brainZReportNeedsConfirmation(Object metrics) {
+    return 'Metrik ini menunggu konfirmasi (kemungkinan hitung ganda): $metrics.';
+  }
+
+  @override
+  String get brainZReportTranscriptHint =>
+      'Apa yang Anda lakukan hari ini? mis. \"Saya minum 2 liter air, berjalan 8.000 langkah, berjalan kaki 30 menit pada sore hari…\"';
+
+  @override
+  String get brainZReportTranscribing => 'Mentranskripsikan…';
+
+  @override
+  String get brainZReportStopRecording => 'Hentikan perekaman';
+
+  @override
+  String get brainZReportStartRecording => 'Mulai merekam';
+
+  @override
+  String get brainZReportRecordingPulse => 'Merekam';
+
+  @override
+  String get brainZReportDisclaimer =>
+      'Saran hanya untuk informasi; bukan saran diagnosis atau investasi.';
+
+  @override
+  String get brainCycleOptInQuestion =>
+      'Ingin melacak menstruasi / siklus Anda?';
+
+  @override
+  String get brainCycleOptInPrivacy =>
+      'Seluruhnya tetap di perangkat Anda dan tidak pernah keluar. Anda dapat menonaktifkannya dan menghapus semua data kapan saja.';
+
+  @override
+  String get brainCycleOptInYes => 'Ya, atur';
+
+  @override
+  String get brainCycleOptInNo => 'Tidak';
+
+  @override
+  String get brainCycleOptInSkip => 'Lewati untuk sekarang';
+
+  @override
+  String get brainCycleSetupTitle => 'PENGATURAN SIKLUS';
+
+  @override
+  String get brainCycleAvgLength => 'Panjang siklus rata-rata';
+
+  @override
+  String get brainCycleLastPeriodStart => 'Awal menstruasi terakhir';
+
+  @override
+  String get brainCycleRegularityLabel => 'Keteraturan';
+
+  @override
+  String get brainCycleStatusOptional => 'Status (opsional)';
+
+  @override
+  String get brainCycleClear => 'hapus';
+
+  @override
+  String get brainCycleSaving => 'Menyimpan…';
+
+  @override
+  String get brainCycleSave => 'Simpan';
+
+  @override
+  String brainCycleStepperDays(Object value) {
+    return '$value hari';
+  }
+
+  @override
+  String get brainCycleChange => 'ubah';
+
+  @override
+  String get brainCycleTodaysPhase => 'FASE HARI INI';
+
+  @override
+  String get brainCycleEdit => 'Edit';
+
+  @override
+  String get brainCycleLengthRow => 'Panjang siklus';
+
+  @override
+  String brainCycleLengthDaysValue(Object count) {
+    return '$count hari';
+  }
+
+  @override
+  String get brainCycleStatusRow => 'Status';
+
+  @override
+  String get brainCycleRegularityRegular => 'Teratur';
+
+  @override
+  String get brainCycleRegularityIrregular => 'Tidak teratur';
+
+  @override
+  String get brainCycleStatusPregnancy => 'Kehamilan';
+
+  @override
+  String get brainCycleStatusBreastfeeding => 'Menyusui';
+
+  @override
+  String get brainCycleStatusBirthControl => 'Kontrasepsi';
+
+  @override
+  String get brainCycleStatusPerimenopause => 'Perimenopause';
+
+  @override
+  String get brainCycleSyncAction => 'Perbarui dari data kesehatan';
+
+  @override
+  String get brainCycleSyncDialogTitle => 'Perbarui tanggal acuan siklus?';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return 'Data kesehatan Anda menunjukkan awal menstruasi terakhir pada $date. Perbarui tanggal acuan siklus ke tanggal ini?';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => 'Perbarui';
+
+  @override
+  String get brainCycleSyncDialogCancel => 'Batal';
+
+  @override
+  String get brainCycleSyncNoData =>
+      'Tidak ditemukan catatan menstruasi dalam data kesehatan Anda.';
+
+  @override
+  String get brainCycleSyncDenied =>
+      'Izin ditolak. Aktifkan akses di pengaturan Kesehatan untuk menyinkronkan.';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'Membaca langsung dari Apple Health / Health Connect. Tidak ada yang meninggalkan perangkat Anda.';
+
+  @override
+  String get brainMoodErrorRead =>
+      'Tidak dapat membaca saat ini. Data Anda aman di perangkat Anda.';
+
+  @override
+  String get brainMoodRetry => 'Coba lagi';
+
+  @override
+  String get brainMoodTodayLabel => 'HARI INI';
+
+  @override
+  String get brainMoodEditLink => 'edit';
+
+  @override
+  String get brainMoodRow => 'Suasana hati Anda';
+
+  @override
+  String get brainEnergyRow => 'Energi';
+
+  @override
+  String get brainMoodFormTitle => 'BAGAIMANA PERASAAN ANDA HARI INI?';
+
+  @override
+  String get brainMoodLabel => 'Suasana Hati';
+
+  @override
+  String get brainMoodFactorsLabel => 'Faktor yang berkontribusi';
+
+  @override
+  String get brainMoodFactorsHide => 'sembunyikan';
+
+  @override
+  String get brainMoodFactorsAdd => 'tambah';
+
+  @override
+  String get brainMoodSaving => 'Menyimpan…';
+
+  @override
+  String get brainMoodSave => 'Simpan';
+
+  @override
+  String get brainMoodHistoryDisconnected =>
+      'Tidak dapat terhubung. Data Anda aman di perangkat Anda.';
+
+  @override
+  String get brainMoodHistoryEmpty =>
+      'Anda belum memiliki entri suasana hati. Buat entri pertama Anda.';
+
+  @override
+  String get brainMoodHistoryLast30 => '30 hari terakhir';
+
+  @override
+  String get brainMoodHistorySubtitle =>
+      'Suasana hati Anda dari hari ke hari. Lebih tinggi = lebih baik.';
+
+  @override
+  String get brainMoodHistoryRecentEntries => 'ENTRI TERBARU';
+
+  @override
+  String brainMoodHistoryEntryValue(Object mood, Object energy) {
+    return '$mood · energi $energy/5';
+  }
+
+  @override
+  String get brainStreakCurrent => 'Rentetan saat ini';
+
+  @override
+  String get brainStreakLongest => 'Terpanjang';
+
+  @override
+  String brainStreakRestart(Object days) {
+    return 'Mulai lagi — rekor Anda $days hari 💪';
+  }
+
+  @override
+  String get brainStreakOneDay => '1 hari';
+
+  @override
+  String brainStreakDays(Object count) {
+    return '$count hari';
+  }
+
+  @override
+  String get brainStreakFreezeActive =>
+      'Pembekuan aktif — rentetan Anda terlindungi';
+
+  @override
+  String get brainStreakHeatmapEmpty =>
+      'Belum ada data. Selesaikan hari pertama Anda.';
+
+  @override
+  String get brainStreakLegendCompleted => 'selesai';
+
+  @override
+  String get brainStreakLegendSkipped => 'dilewati';
+
+  @override
+  String get brainStreakLegendMissed => 'terlewat';
+
+  @override
+  String get brainStreakBadgeDay => 'hari';
+
+  @override
+  String get brainDomainAddAction => '+ Tambah';
+
+  @override
+  String get brainDomainTodayLabel => 'HARI INI';
+
+  @override
+  String get brainDomainDailySummaryEmpty =>
+      'Belum ada ringkasan untuk hari ini. Ringkasan akan terisi seiring berjalannya hari.';
+
+  @override
+  String get educationAreaTitle => 'Bidang · Pendidikan';
+
+  @override
+  String get educationPillToday => 'Hari Ini';
+
+  @override
+  String get educationPillCourses => 'Mata Pelajaran';
+
+  @override
+  String get educationPillBooks => 'Buku';
+
+  @override
+  String get educationCoursesEmpty => 'Anda belum menambahkan mata pelajaran.';
+
+  @override
+  String get educationBooksEmpty => 'Anda belum menambahkan buku.';
+
+  @override
+  String get lifeDailySummaryTitle => 'Ringkasan Harian';
+
+  @override
+  String get domainContentEmptyDefault =>
+      'Belum ada data. Buat entri pertama Anda.';
+
+  @override
+  String get healthRoleCoach => 'PELATIH';
+
+  @override
+  String get brainMetricWater => 'Air';
+
+  @override
+  String get brainMetricSleep => 'Tidur';
+
+  @override
+  String get brainMetricSteps => 'Langkah';
+
+  @override
+  String get brainMetricMood => 'Suasana Hati';
+
+  @override
+  String get brainMetricWorkout => 'Latihan Fisik';
+
+  @override
+  String get brainMetricWeight => 'Berat Badan';
+
+  @override
+  String get brainMetricCaffeine => 'Kafein';
+
+  @override
+  String get brainMetricScreenTime => 'Waktu layar';
+
+  @override
+  String get brainMetricMeditation => 'Meditasi';
+
+  @override
+  String get brainMetricReading => 'Membaca';
+
+  @override
+  String get brainMetricGratitude => 'Syukur';
+
+  @override
+  String get brainMetricEnergy => 'Energi';
+
+  @override
+  String get brainMetricCyclePhase => 'Fase siklus';
+
+  @override
+  String get educationPillPomodoro => 'Pomodoro';
+
+  @override
+  String get educationPillPlan => 'Rencana';
+
+  @override
+  String get educationPillReview => 'Tinjau';
+
+  @override
+  String get educationAddTaskTemplateChip => 'Tambah tugas / templat';
+
+  @override
+  String get educationHubSheetTitle => 'Pendidikan · Tambah tugas / templat';
+
+  @override
+  String get educationHubSheetSubtitle =>
+      'Tugas cepat, templat siap pakai, atau alat lanjutan.';
+
+  @override
+  String get educationSectionQuickAdd => 'TAMBAH CEPAT';
+
+  @override
+  String get educationHubNewTaskTitle => 'Tugas baru';
+
+  @override
+  String get educationHubNewTaskSub => 'Tambah mata pelajaran, buku, tugas';
+
+  @override
+  String get educationHubNewBookTitle => 'Buku baru';
+
+  @override
+  String get educationHubNewBookSub => 'Tambah ke daftar bacaan';
+
+  @override
+  String get educationSectionStudyTemplates => 'TEMPLAT BELAJAR';
+
+  @override
+  String get educationHubPomodoroVariantsTitle => 'Variasi Pomodoro';
+
+  @override
+  String get educationHubPomodoroVariantsSub =>
+      'Klasik 25/5, 52/17, 90 menit · 5 variasi';
+
+  @override
+  String get educationHubStudyTechniquesTitle => 'Teknik belajar';
+
+  @override
+  String get educationHubStudyTechniquesSub =>
+      'Pengulangan berjarak, Mengingat aktif, Feynman';
+
+  @override
+  String get educationSectionAdvancedTools => 'ALAT LANJUTAN';
+
+  @override
+  String get educationHubWeeklyPlanningTitle => 'Perencanaan mingguan';
+
+  @override
+  String get educationHubWeeklyPlanningSub =>
+      'Target belajar mingguan per mata pelajaran';
+
+  @override
+  String get educationHubWeeklyReviewTitle => 'Tinjauan mingguan';
+
+  @override
+  String get educationHubWeeklyReviewSub =>
+      'Bandingkan waktu belajar yang tercatat dengan rencana mingguan Anda';
+
+  @override
+  String get educationHubRoutineTemplatesTitle => 'Templat rutinitas';
+
+  @override
+  String get educationHubRoutineTemplatesSub => 'Sesi belajar pagi';
+
+  @override
+  String get educationHubHistoryTitle => 'Riwayat';
+
+  @override
+  String get educationHubHistorySub => 'Riwayat belajar tercatat';
+
+  @override
+  String get educationHeroThisWeek => 'MINGGU INI';
+
+  @override
+  String get educationHeroStudyLabel => 'belajar';
+
+  @override
+  String get educationPomodoroAppBar => 'Pendidikan · Pomodoro';
+
+  @override
+  String educationPomodoroSessionHeadline(Object session, Object minutes) {
+    return 'Sesi $session · tersisa $minutes menit.';
+  }
+
+  @override
+  String get educationPomodoroFocusMode => 'mode fokus';
+
+  @override
+  String get educationPomodoroShortBreak => 'istirahat singkat';
+
+  @override
+  String get educationPomodoroLongBreak => 'istirahat panjang';
+
+  @override
+  String get educationPomodoroPause => 'Jeda';
+
+  @override
+  String get educationPomodoroResume => 'Lanjutkan';
+
+  @override
+  String get educationPomodoroBreak => 'Istirahat';
+
+  @override
+  String get educationPomodoroReset => 'Reset';
+
+  @override
+  String get educationPomodoroTodaySessions => 'Catatan belajar hari ini';
+
+  @override
+  String get educationPomodoroTodayTotalFocus => 'Waktu belajar hari ini';
+
+  @override
+  String get educationHistoryAppBar => 'Pendidikan · Riwayat';
+
+  @override
+  String get educationHistoryStudyHistory => 'RIWAYAT BELAJAR';
+
+  @override
+  String get educationHistorySubtitle =>
+      'Konsistensi dan beberapa minggu terakhir.';
+
+  @override
+  String get educationHistoryEmpty =>
+      'Belum ada waktu belajar tercatat. Sesi Pomodoro yang selesai (dan catatan belajar yang Anda masukkan) akan membentuk riwayat di sini.';
+
+  @override
+  String get educationHistoryRecentWeeks => 'MINGGU-MINGGU TERAKHIR';
+
+  @override
+  String get educationHistoryThisWeek => 'Minggu Ini';
+
+  @override
+  String get educationHistoryLastWeek => 'Minggu Lalu';
+
+  @override
+  String get educationHistoryTwoWeeksAgo => '2 Minggu Lalu';
+
+  @override
+  String get educationHistoryThreeWeeksAgo => '3 Minggu Lalu';
+
+  @override
+  String get educationHistoryConsistencyHeatmap => 'Peta Panas Konsistensi';
+
+  @override
+  String get educationHistoryLast90Days => '90 hari terakhir';
+
+  @override
+  String get educationRoutineEditorAppBar => 'Pendidikan · Edit Jadwal';
+
+  @override
+  String get educationRoutineEditorNoBlocks => 'Tidak ada sesi untuk hari ini';
+
+  @override
+  String get educationRoutineEditorAddBlock => 'Tambah Sesi';
+
+  @override
+  String get educationRoutineEditorNewBlock => 'SESI BARU';
+
+  @override
+  String get educationRoutineEditorAddStudyBlock => 'Tambah sesi belajar';
+
+  @override
+  String get educationRoutineEditorTitleHint => 'Judul (mis. Belajar Pagi)';
+
+  @override
+  String educationRoutineEditorStartTime(Object time) {
+    return 'Mulai: $time';
+  }
+
+  @override
+  String educationRoutineEditorEndTime(Object time) {
+    return 'Selesai: $time';
+  }
+
+  @override
+  String get educationRoutineEditorSubjectOptional => 'Subjek (Opsional)';
+
+  @override
+  String get educationTaskDetailTitleFallback => 'Tugas';
+
+  @override
+  String get educationTaskDetailNotFound => 'Tugas tidak ditemukan.';
+
+  @override
+  String get educationTaskDetailNoEstimate => 'Tidak ada estimasi';
+
+  @override
+  String get educationTaskDetailCompleted => 'Selesai';
+
+  @override
+  String get educationTaskDetailInProgress => 'Sedang berlangsung';
+
+  @override
+  String educationTaskDetailMinutesWorkedToday(Object minutes) {
+    return 'Belajar $minutes menit hari ini';
+  }
+
+  @override
+  String get educationTaskDetailProgress => 'KEMAJUAN';
+
+  @override
+  String get educationTaskDetailAddSession => 'TAMBAH SESI BELAJAR';
+
+  @override
+  String get educationTaskDetailMinutesHint => 'Menit';
+
+  @override
+  String get educationTaskDetailAddSessionButton => 'Tambah sesi';
+
+  @override
+  String get educationTaskDetailMarkCompleted => 'Tandai selesai';
+
+  @override
+  String get educationTaskDetailTaskCompleted => 'Tugas selesai';
+
+  @override
+  String get educationTaskDetailTodayActivity => 'AKTIVITAS HARI INI';
+
+  @override
+  String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
+    return '$percent% · belajar $minutes menit';
+  }
+
+  @override
+  String educationTaskDetailSnackSaved(Object minutes, Object percent) {
+    return '$minutes menit · $percent% tersimpan';
+  }
+
+  @override
+  String get educationTrackerDetailAppBarFallback => 'Pendidikan · Pelacak';
+
+  @override
+  String get educationTrackerDetailNotFound => 'Pelacak tidak ditemukan.';
+
+  @override
+  String get educationTrackerDetailCurrentProgress => 'KEMAJUAN SAAT INI';
+
+  @override
+  String get educationTrackerDetailThisWeek => 'Minggu ini';
+
+  @override
+  String educationTrackerDetailBehindByMinutes(Object minutes) {
+    return 'Kurang $minutes menit dari target';
+  }
+
+  @override
+  String get educationTrackerDetailOnPlan => 'Sesuai rencana';
+
+  @override
+  String get educationTrackerDetailGoals => 'TARGET';
+
+  @override
+  String get educationTrackerDetailWeeklyGoal => 'Target mingguan';
+
+  @override
+  String get educationTrackerDetailMonthlyGoal => 'Target bulanan';
+
+  @override
+  String get educationTrackerDetailDeadline => 'Tenggat';
+
+  @override
+  String get educationTrackerDetailHealthScore => 'SKOR KESEHATAN PELACAK';
+
+  @override
+  String educationTrackerDetailScore(Object score) {
+    return 'Skor: $score/100';
+  }
+
+  @override
+  String get educationTrackerDetailHealthAllGreat => '• Semuanya tampak bagus!';
+
+  @override
+  String get educationTrackerDetailHealthLockedScore => 'Skor: 85/100';
+
+  @override
+  String get educationTrackerDetailHealthLockedReason =>
+      '• Pencatatan konsisten...';
+
+  @override
+  String get educationTrackerDetailForecast => 'PROYEKSI JANGKA PANJANG';
+
+  @override
+  String get educationTrackerDetailForecastLocked =>
+      'Dengan laju saat ini (rata-rata 140 menit/minggu), Anda akan mencapai ~78% target tahunan.';
+
+  @override
+  String get educationTrackerDetailAdaptiveSuggestion => 'Saran target adaptif';
+
+  @override
+  String educationTrackerDetailCrushingGoal(Object percent) {
+    return 'Anda jauh melampaui target mingguan ($percent%)! Naikkan sebesar 10%?';
+  }
+
+  @override
+  String get educationTrackerDetailApply => 'Terapkan';
+
+  @override
+  String get educationTrackerDetailAddToTomorrow =>
+      'Tambah ke rencana besok (+30 menit)';
+
+  @override
+  String get educationTrackerDetailAddToWeeklyPackage =>
+      'Tambah ke paket mingguan';
+
+  @override
+  String get educationWeeklyReviewAppBar => 'Pendidikan · Tinjauan Mingguan';
+
+  @override
+  String get educationWeeklyReviewExporting => 'Mengekspor laporan...';
+
+  @override
+  String educationWeeklyReviewError(Object error) {
+    return 'Kesalahan: $error';
+  }
+
+  @override
+  String get educationWeeklyReviewThisWeek => 'MINGGU INI';
+
+  @override
+  String get educationWeeklyReviewSubtitle => 'Kinerja mingguan Anda.';
+
+  @override
+  String get educationWeeklyReviewWeeklyPerformance => 'KINERJA MINGGUAN';
+
+  @override
+  String educationWeeklyReviewStudyTotal(Object hours) {
+    return 'Belajar $hours';
+  }
+
+  @override
+  String educationWeeklyReviewGoalsCompleted(Object score) {
+    return 'Anda menyelesaikan $score% target minggu ini.';
+  }
+
+  @override
+  String get educationWeeklyReviewBySubject => 'PER SUBJEK';
+
+  @override
+  String get educationWeeklyReviewAiCoachTag => 'PELATIH AI · MINGGU DEPAN';
+
+  @override
+  String get educationWeeklyReviewAutoAdjustGoals =>
+      'Sesuaikan Target Otomatis';
+
+  @override
+  String get educationAnalyticsAppBar => 'Pendidikan · Analitik';
+
+  @override
+  String get educationAnalyticsSubtitle => 'Peta 30 hari Anda.';
+
+  @override
+  String get educationAnalyticsKpiTotalHours => 'Total jam';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => 'Hari aktif';
+
+  @override
+  String get educationAnalyticsKpiStreak => 'Rentetan';
+
+  @override
+  String get educationAnalyticsKpiFocusPercent => 'Fokus %';
+
+  @override
+  String get educationAnalyticsDailyHours => '30 HARI TERAKHIR · JAM HARIAN';
+
+  @override
+  String get educationAnalyticsLegendLow => 'rendah';
+
+  @override
+  String get educationAnalyticsLegendHigh => 'tinggi';
+
+  @override
+  String get educationAnalyticsLegendToday => 'hari ini';
+
+  @override
+  String get educationAnalyticsFocusByHour => 'INTENSITAS FOKUS PER JAM';
+
+  @override
+  String get educationAnalyticsSubjectDistribution => 'DISTRIBUSI SUBJEK';
+
+  @override
+  String get educationAnalyticsFootnote =>
+      'Fokus % memperhitungkan gangguan saat Pomodoro dan penggunaan ponsel. Intensitas per jam menggunakan 90 hari berjalan.';
+
+  @override
+  String get educationWeeklyPlanAppBar => 'Pendidikan · Rencana Mingguan';
+
+  @override
+  String get educationWeeklyPlanGoalLabel => 'TARGET MINGGUAN';
+
+  @override
+  String get educationWeeklyPlanSetGoal => 'Tetapkan target Anda.';
+
+  @override
+  String get educationWeeklyPlanTotalHours => 'Total jam mingguan';
+
+  @override
+  String get educationWeeklyPlanAllocate => 'ALOKASIKAN WAKTU';
+
+  @override
+  String get educationWeeklyPlanDistribute =>
+      'Bagikan jam target Anda ke mata pelajaran aktif.';
+
+  @override
+  String get educationWeeklyPlanNoCourses =>
+      'Tidak ada mata pelajaran untuk direncanakan.';
+
+  @override
+  String get educationWeeklyPlanSave => 'Simpan Rencana Mingguan';
+
+  @override
+  String get educationWeeklyPlanSaved => 'Rencana disimpan!';
+
+  @override
+  String get financePillToday => 'Hari Ini';
+
+  @override
+  String get financePillPortfolio => 'Portofolio';
+
+  @override
+  String get financePillBudget => 'Anggaran';
+
+  @override
+  String get financePillGoals => 'Target';
+
+  @override
+  String get financePillSubscriptions => 'Langganan';
+
+  @override
+  String get financePillNews => 'Berita';
+
+  @override
+  String get financeTopBarHome => 'Bidang · Keuangan';
+
+  @override
+  String get financeTopBarPortfolio => 'Keuangan · Portofolio';
+
+  @override
+  String get financeTopBarBudget => 'Keuangan · Anggaran';
+
+  @override
+  String get financeTopBarGoals => 'Keuangan · Target';
+
+  @override
+  String get financeTopBarNews => 'Keuangan · Berita';
+
+  @override
+  String get financeTopBarNewEntry => 'Keuangan · Transaksi baru';
+
+  @override
+  String get financeRoleTagFinance => 'KEUANGAN';
+
+  @override
+  String get financeRoleTagPlanner => 'PERENCANA';
+
+  @override
+  String get financeRoleTagGuide => 'PANDUAN';
+
+  @override
+  String get financeRoleTagCommentator => 'ANALIS';
+
+  @override
+  String get financeAddTransactionTemplateChip => 'Tambah transaksi / templat';
+
+  @override
+  String get financeHubSheetTitle => 'Keuangan · Tambah transaksi / templat';
+
+  @override
+  String get financeHubSheetSubtitle =>
+      'Transaksi cepat, templat keuangan siap pakai, atau pengelolaan.';
+
+  @override
+  String get financeSectionQuickTransaction => 'TRANSAKSI CEPAT';
+
+  @override
+  String get financeHubQuickEntryTitle => 'Entri transaksi cepat';
+
+  @override
+  String get financeHubQuickEntrySub =>
+      'Pemasukan, pengeluaran, transfer · dalam satu formulir';
+
+  @override
+  String get financeSectionFinanceTemplates => 'TEMPLAT KEUANGAN';
+
+  @override
+  String get financeHubBudgetSystemsTitle => 'Sistem anggaran';
+
+  @override
+  String get financeHubBudgetSystemsSub =>
+      '50/30/20, Berbasis nol, Amplop · 4 sistem';
+
+  @override
+  String get financeHubInvestmentStrategiesTitle => 'Strategi investasi';
+
+  @override
+  String get financeHubInvestmentStrategiesSub =>
+      'DCA, 3-Fund, 60/40, All Weather, FIRE';
+
+  @override
+  String get financeHubDebtPlansTitle => 'Rencana pelunasan utang';
+
+  @override
+  String get financeHubDebtPlansSub => 'Bola salju, Longsoran, Konsolidasi';
+
+  @override
+  String get financeSectionManagement => 'PENGELOLAAN';
+
+  @override
+  String get financeHubPortfolioMgmtTitle => 'Pengelolaan portofolio';
+
+  @override
+  String get financeHubPortfolioMgmtSub => 'Alokasi aset';
+
+  @override
+  String get financeHubBudgetSub => 'Batas kategori';
+
+  @override
+  String get financeHubGoalsSub => 'Dana darurat, rumah, liburan';
+
+  @override
+  String get financeHubSubscriptionsSub => 'Lihat aktif + tidak digunakan';
+
+  @override
+  String get financeHubNewsSub => 'Pasar + portofolio';
+
+  @override
+  String get financeHubRulesTitle => 'Aturan kategori otomatis';
+
+  @override
+  String get financeHubRulesSub => 'Penjual → kategori';
+
+  @override
+  String get financeHeroNetWorthLabel => 'KEKAYAAN BERSIH';
+
+  @override
+  String get financeEntryAddIncomeTitle => 'Tambah Pemasukan';
+
+  @override
+  String get financeEntryAddExpenseTitle => 'Tambah Pengeluaran';
+
+  @override
+  String get financeEntryAddSavingsTitle => 'Tambah Tabungan';
+
+  @override
+  String get financeEntryDefaultTitle => 'Keuangan';
+
+  @override
+  String get financeEntryNounIncome => 'Pemasukan';
+
+  @override
+  String get financeEntryNounExpense => 'Pengeluaran';
+
+  @override
+  String get financeEntryNounSavings => 'Tabungan';
+
+  @override
+  String get financeEntryNounRecord => 'Catat';
+
+  @override
+  String get financeEntryTodaysTotal => 'Total hari ini';
+
+  @override
+  String get financeEntryAmountLabel => 'JUMLAH';
+
+  @override
+  String get financeEntryCategoryLabel => 'KATEGORI';
+
+  @override
+  String get financeEntryTargetInvestmentLabel => 'INVESTASI SASARAN';
+
+  @override
+  String get financeEntryNoteHint => 'Catatan (opsional)';
+
+  @override
+  String financeEntrySaveButton(Object noun) {
+    return 'Simpan $noun';
+  }
+
+  @override
+  String financeEntryTodaysRecords(Object noun) {
+    return 'CATATAN $noun HARI INI';
+  }
+
+  @override
+  String get financeEntryInvalidAmountSnack => 'Masukkan jumlah yang valid';
+
+  @override
+  String get financeQuickSaveButton => 'Simpan transaksi';
+
+  @override
+  String get financeQuickSegmentExpense => 'Pengeluaran';
+
+  @override
+  String get financeQuickSegmentIncome => 'Pemasukan';
+
+  @override
+  String get financeQuickSegmentTransfer => 'Transfer';
+
+  @override
+  String get financeQuickFieldDescription => 'Deskripsi';
+
+  @override
+  String get financeQuickFieldDate => 'Tanggal';
+
+  @override
+  String get financeQuickFieldAccount => 'Akun';
+
+  @override
+  String get financeQuickFieldTag => 'Tag';
+
+  @override
+  String get financeQuickAddTagPlaceholder => '+ tambah tag';
+
+  @override
+  String get financeQuickCategoryLabel => 'KATEGORI';
+
+  @override
+  String get financeCategoryGroceries => 'Belanja Harian';
+
+  @override
+  String get financeCategoryFood => 'Makanan';
+
+  @override
+  String get financeCategoryTransport => 'Transportasi';
+
+  @override
+  String get financeCategoryBills => 'Tagihan';
+
+  @override
+  String get financeCategoryHealth => 'Kesehatan';
+
+  @override
+  String get financeCategoryEntertainment => 'Hiburan';
+
+  @override
+  String get financeCategoryEducation => 'Pendidikan';
+
+  @override
+  String get financeCategoryOther => 'Lainnya';
+
+  @override
+  String get financeQuickAiCategorized =>
+      'Saya menandainya sebagai kategori \"Belanja Harian\".';
+
+  @override
+  String get financeQuickAiCategorizedDetail =>
+      'Lokasi + jumlah + waktu → cocok dengan pola belanja Migros. Jika salah, ubah di bawah.';
+
+  @override
+  String get financeBudgetSectionCategories => 'KATEGORI';
+
+  @override
+  String get financeBudgetSectionFixedExpenses =>
+      'PENGELUARAN TETAP (otomatis)';
+
+  @override
+  String get financeRulesBackLabel => 'Keuangan';
+
+  @override
+  String get financeRulesNewRuleLink => '+ Aturan baru';
+
+  @override
+  String get financeRulesHeroTitle => 'Aturan kategori\notomatis.';
+
+  @override
+  String financeRulesActiveCountLabel(Object count) {
+    return 'ATURAN KATEGORI OTOMATIS · $count AKTIF';
+  }
+
+  @override
+  String get financeRulesHeroSubtitle =>
+      '\"Saat transaksi masuk, aturan ini diperiksa berurutan; kategori pertama yang cocok akan ditetapkan.\"';
+
+  @override
+  String get financeRulesStatActive => 'aturan aktif';
+
+  @override
+  String get financeRulesStatTotal => 'total aturan';
+
+  @override
+  String get financeRulesStatAccuracy => 'tingkat akurasi';
+
+  @override
+  String financeRulesDeletedSnack(Object name) {
+    return 'Aturan \"$name\" dihapus';
+  }
+
+  @override
+  String get financeRulesFooterNote =>
+      'Aturan dijalankan berurutan — kecocokan pertama yang digunakan. Transaksi baru dikategorikan secara otomatis; Anda selalu dapat mengubah kategorinya secara manual.';
+
+  @override
+  String get financeRulesDismissDelete => 'Hapus';
+
+  @override
+  String financeRulesPriorityLabel(Object priority) {
+    return 'prioritas $priority';
+  }
+
+  @override
+  String get financeRulesEmptyState =>
+      '\"Belum ada aturan. Tambahkan aturan agar transaksi mendatang dikategorikan secara otomatis.\"';
+
+  @override
+  String get financeRulesCreateFirstButton => '+ Buat aturan pertama';
+
+  @override
+  String get financeRulesEditorTitle => 'Aturan baru.';
+
+  @override
+  String get financeRulesEditorSubtitle =>
+      '\"Tulis kondisi, pilih kategori sasaran. Saya akan mengujinya pada transaksi pertama.\"';
+
+  @override
+  String get financeRulesEditorIfLabel => 'JIKA';
+
+  @override
+  String get financeRulesFieldDescription => 'deskripsi';
+
+  @override
+  String get financeRulesFieldAmount => 'jumlah';
+
+  @override
+  String get financeRulesFieldAccount => 'akun';
+
+  @override
+  String get financeRulesContainsLabel => 'MENGANDUNG';
+
+  @override
+  String get financeRulesValueHint => 'starbucks, kedai kopi';
+
+  @override
+  String get financeRulesAssignCategoryLabel => 'TETAPKAN KATEGORI';
+
+  @override
+  String get financeRulesCategoryHint => 'kafe';
+
+  @override
+  String get financeRulesApplyNote =>
+      '\"Mulai sekarang, transaksi yang cocok dengan aturan ini akan dikategorikan secara otomatis saat Anda menambahkannya. Transaksi lama tetap menggunakan kategorinya.\"';
+
+  @override
+  String get financeRulesCancelButton => 'Batal';
+
+  @override
+  String get financeRulesSaveButton => 'Simpan aturan';
+
+  @override
+  String get financeGoalsSectionActive => 'TARGET AKTIF';
+
+  @override
+  String get financeGoalsSectionCompleted => 'SELESAI';
+
+  @override
+  String get financeGoalsHeaderLabel => 'TOTAL KEMAJUAN TARGET';
+
+  @override
+  String get financeNewsSectionMarketSummary => 'RINGKASAN PASAR';
+
+  @override
+  String get financeNewsHeroTitle => 'Berita utama hari ini.';
+
+  @override
+  String get financeNewsEmptyState => 'Tidak ada berita.';
+
+  @override
+  String financeNewsErrorPrefix(Object error) {
+    return 'Kesalahan: $error';
+  }
+
+  @override
+  String get financeNewsSentimentPositive => 'Bullish';
+
+  @override
+  String get financeNewsSentimentNegative => 'Bearish';
+
+  @override
+  String get financeNewsSentimentNeutral => 'Netral';
+
+  @override
+  String get financePortfolioSectionAllocation => 'ALOKASI';
+
+  @override
+  String get financePortfolioSectionHoldings => 'ASET YANG DIMILIKI';
+
+  @override
+  String get financePortfolioSectionMonthlySummary => 'RINGKASAN BULANAN';
+
+  @override
+  String get financePortfolioNetWorthLabel => 'KEKAYAAN BERSIH';
+
+  @override
+  String get financePortfolioLast30Days => '30 hari terakhir';
+
+  @override
+  String get financeSubsBackLabel => 'Keuangan';
+
+  @override
+  String get financeSubsAddButton => '+ Tambah langganan';
+
+  @override
+  String get financeSubsCancelBothLink => 'Batalkan keduanya →';
+
+  @override
+  String get financeSubsFooterNote =>
+      'Data penggunaan dihitung dari laporan bank tersimpan Anda + seberapa sering Anda membuka aplikasi.';
+
+  @override
+  String get financeSubsUnusedBadge => 'Tidak digunakan';
+
+  @override
+  String get healthTopBarLabel => 'Bidang · Kesehatan';
+
+  @override
+  String get healthPillToday => 'Hari Ini';
+
+  @override
+  String get healthPillTraining => 'Latihan';
+
+  @override
+  String get healthPillNutrition => 'Nutrisi';
+
+  @override
+  String get healthPillSleep => 'Tidur';
+
+  @override
+  String get healthPillStress => 'Stres';
+
+  @override
+  String get healthPillMedication => 'Obat';
+
+  @override
+  String get healthPillMeasurement => 'Pengukuran';
+
+  @override
+  String get healthPillBloodwork => 'Tes Darah';
+
+  @override
+  String get healthAddRoutineLog => 'Tambah rutinitas / catatan';
+
+  @override
+  String get healthStressNowLevel => 'TINGKAT STRES SAAT INI';
+
+  @override
+  String get healthStressCalm => 'Tenang';
+
+  @override
+  String get healthStressVeryHigh => 'Sangat tinggi';
+
+  @override
+  String get healthStressSaveNow => 'Catat sekarang';
+
+  @override
+  String get healthLast24Hours => '24 JAM TERAKHIR';
+
+  @override
+  String get healthStressLevelLabel => 'Tingkat stres';
+
+  @override
+  String healthStressSavedSnack(Object level) {
+    return 'Stres $level/10 disimpan';
+  }
+
+  @override
+  String get healthNewMeasurement => 'PENGUKURAN BARU';
+
+  @override
+  String get healthMeasurementType => 'Jenis pengukuran';
+
+  @override
+  String get healthMeasureWeight => 'Berat badan (kg)';
+
+  @override
+  String get healthMeasureBodyFat => 'Lemak tubuh (%)';
+
+  @override
+  String get healthMeasureWaist => 'Pinggang (cm)';
+
+  @override
+  String get healthMeasureHip => 'Pinggul (cm)';
+
+  @override
+  String get healthMeasureChest => 'Dada (cm)';
+
+  @override
+  String get healthMeasureArm => 'Lengan (cm)';
+
+  @override
+  String get healthValueLabel => 'Nilai';
+
+  @override
+  String get healthValueHintExample => 'mis. 75,5';
+
+  @override
+  String get healthSaveButton => 'Simpan';
+
+  @override
+  String get healthRecentMeasurements => 'PENGUKURAN TERBARU';
+
+  @override
+  String healthMeasurementSavedSnack(Object type, Object value) {
+    return '$type: $value disimpan';
+  }
+
+  @override
+  String get healthHubSheetTitle => 'Kesehatan · Tambah rutinitas / catatan';
+
+  @override
+  String get healthHubSheetSubtitle =>
+      'Pilih pencatatan cepat, templat siap pakai, atau pusat pengelolaan.';
+
+  @override
+  String get healthQuickLog => 'CATAT CEPAT';
+
+  @override
+  String get healthAddActivity => 'Tambah aktivitas';
+
+  @override
+  String get healthAddActivitySub =>
+      'Latihan, makanan, pengukuran — dalam satu formulir';
+
+  @override
+  String get healthReadyTemplates => 'TEMPLAT SIAP PAKAI';
+
+  @override
+  String get healthWorkoutPrograms => 'Program latihan';
+
+  @override
+  String get healthWorkoutProgramsSub =>
+      'StrongLifts, PPL, Couch to 5K · 8 program';
+
+  @override
+  String get healthNutritionPlans => 'Rencana nutrisi';
+
+  @override
+  String get healthNutritionPlansSub =>
+      'Mediterania, Keto, IF, Cut/Bulk · 9 rencana';
+
+  @override
+  String get healthHubMedsTitle => 'Obat';
+
+  @override
+  String get healthHubMedsSub => 'Catat apa yang Anda konsumsi dan kapan';
+
+  @override
+  String get healthHubStretchTitle => 'Program peregangan';
+
+  @override
+  String get healthHubStretchSub => 'Rutinitas mobilitas, langkah demi langkah';
+
+  @override
+  String get healthSupplementStacks => 'Kombinasi suplemen';
+
+  @override
+  String get healthSupplementStacksSub =>
+      'Pagi, malam, sebelum latihan · 8 kombinasi';
+
+  @override
+  String get healthManagement => 'PENGELOLAAN';
+
+  @override
+  String get healthTrainingManagementMenu => 'Pengelolaan latihan';
+
+  @override
+  String get healthTrainingManagementMenuSub => 'Rencana, set, kemajuan';
+
+  @override
+  String get healthNutritionManagementMenu => 'Pengelolaan nutrisi';
+
+  @override
+  String get healthNutritionManagementMenuSub =>
+      'Target makro, templat makanan';
+
+  @override
+  String get healthMedsSupplementMenu => 'Obat & suplemen';
+
+  @override
+  String get healthMedsSupplementMenuSub => 'Regimen aktif';
+
+  @override
+  String get healthRoutinesMenu => 'Rutinitas';
+
+  @override
+  String get healthRoutinesMenuSub => 'Protokol pagi/malam';
+
+  @override
+  String get healthTimelineMenu => 'Linimasa kesehatan';
+
+  @override
+  String get healthTimelineMenuSub => 'Peristiwa, tonggak';
+
+  @override
+  String get healthRecoveryMenu => 'Analisis pemulihan';
+
+  @override
+  String get healthRecoveryMenuSub => 'HRV, tidur, beban stres';
+
+  @override
+  String get healthStressAnalyticsMenu => 'Analitik stres';
+
+  @override
+  String get healthStressAnalyticsMenuSub => 'NASA-TLX, frekuensi';
+
+  @override
+  String get healthIntegrationsMenu => 'Integrasi kesehatan';
+
+  @override
+  String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
+
+  @override
+  String get healthAnalyticsMenuSub => 'Korelasi, wawasan kinerja & kekurangan';
+
+  @override
+  String get healthBiologyMenu => 'Biologi & tanda vital';
+
+  @override
+  String get healthBiologyMenuSub => 'Tren tanda vital, panel darah & nutrisi';
+
+  @override
+  String get healthBodyMenu => 'Ukuran tubuh';
+
+  @override
+  String get healthBodyMenuSub => 'Pinggang, pinggul, dada & lengan';
+
+  @override
+  String get healthBloodworkMenu => 'Tes Darah';
+
+  @override
+  String get healthBloodworkMenuSub => 'Penanda, rentang rujukan & tren';
+
+  @override
+  String get healthWellnessScoreMenu => 'Skor kebugaran menyeluruh';
+
+  @override
+  String get healthWellnessScoreMenuSub =>
+      'Kesiapan harian & rincian per bidang';
+
+  @override
+  String get healthReadinessLabel => 'KESIAPAN';
+
+  @override
+  String get healthMetricMovement => 'Gerak';
+
+  @override
+  String healthErrorWithDetail(Object error) {
+    return 'Kesalahan: $error';
+  }
+
+  @override
+  String get healthBiologyVitalsHeader => 'BIOLOGI & TANDA VITAL';
+
+  @override
+  String get healthVitalTrendsTitle => 'Tren dan panel tanda vital.';
+
+  @override
+  String get healthVitalTrendsHeader => 'TREN TANDA VITAL';
+
+  @override
+  String get healthBloodPanelHeader => 'PANEL DARAH';
+
+  @override
+  String get healthLastBloodPanel => 'Panel darah terbaru';
+
+  @override
+  String get healthStatusNormal => 'Normal';
+
+  @override
+  String get healthNutrientPanelHeader => 'PANEL NUTRISI';
+
+  @override
+  String get healthStatusLow => 'Rendah';
+
+  @override
+  String get healthRecordsHeader => 'CATATAN KESEHATAN';
+
+  @override
+  String get healthAllergies => 'Alergi';
+
+  @override
+  String get healthNotRecorded => 'Belum dicatat';
+
+  @override
+  String get healthVitalHeartRate => 'Detak jantung';
+
+  @override
+  String get healthVitalBloodOxygen => 'Oksigen darah';
+
+  @override
+  String get healthVitalBodyTemp => 'Suhu tubuh';
+
+  @override
+  String get healthVitalBloodGlucose => 'Glukosa darah';
+
+  @override
+  String get healthBodyTopBarLabel => 'Kesehatan · Tubuh';
+
+  @override
+  String get healthBodyTrackingTitle => 'Pelacakan tubuh.';
+
+  @override
+  String get healthWeightTrend90d => 'TREN BERAT BADAN · 90 HARI';
+
+  @override
+  String get healthLast5Measurements => '5 PENGUKURAN TERAKHIR';
+
+  @override
+  String get healthNewMeasurementButton => '+ Pengukuran baru';
+
+  @override
+  String get healthFromSmartScale => 'Ambil dari timbangan pintar';
+
+  @override
+  String get healthNutritionTopBarLabel => 'Kesehatan · Nutrisi';
+
+  @override
+  String get healthDailyNutritionHeader => 'NUTRISI HARIAN';
+
+  @override
+  String get healthTodaysBalanceTitle => 'Keseimbangan hari ini.';
+
+  @override
+  String get healthMealTimelineHeader => 'LINIMASA MAKANAN';
+
+  @override
+  String get healthLowProteinWarning =>
+      'Asupan protein rendah — Anda dapat mempertimbangkan minuman protein.';
+
+  @override
+  String get healthMacroCalories => 'Kalori';
+
+  @override
+  String get healthMacroProtein => 'Protein';
+
+  @override
+  String get healthMacroCarbs => 'Karbohidrat';
+
+  @override
+  String get healthMacroFat => 'Lemak';
+
+  @override
+  String get healthTrainingTopBarLabel => 'Kesehatan · Latihan';
+
+  @override
+  String get healthFitnessBodyHeader => 'KEBUGARAN & TUBUH';
+
+  @override
+  String get healthTrainingFormTitle => 'Latihan dan kebugaran.';
+
+  @override
+  String get healthWeeklyProgressHeader => 'KEMAJUAN MINGGUAN';
+
+  @override
+  String get healthSparklineSoon => 'Grafik mini (segera)';
+
+  @override
+  String get healthTrainingProgramHeader => 'PROGRAM LATIHAN';
+
+  @override
+  String get healthNoPlan => 'Tidak ada rencana';
+
+  @override
+  String healthActiveMinutes(Object minutes) {
+    return '$minutes menit aktif';
+  }
+
+  @override
+  String get healthBodyCompositionHeader => 'KOMPOSISI TUBUH';
+
+  @override
+  String get healthNoDataYet => 'Belum ada data.';
+
+  @override
+  String get healthStatWeight => 'Berat Badan';
+
+  @override
+  String get healthStatFat => 'Lemak';
+
+  @override
+  String get healthStatMuscle => 'Otot';
+
+  @override
+  String get healthWellnessTopBarLabel =>
+      'Kesehatan · Skor Kebugaran Menyeluruh';
+
+  @override
+  String get healthWellnessScoreTitle => 'Skor Kebugaran Menyeluruh';
+
+  @override
+  String get healthDailyReadinessSubtitle => 'Kesiapan harian';
+
+  @override
+  String get healthTotalWellness => 'Kebugaran Menyeluruh Total';
+
+  @override
+  String healthLowConfidenceWarning(Object percent) {
+    return 'Keyakinan rendah ($percent%). Beberapa data tidak tersedia (Tidur, HRV, atau Aktivitas).';
+  }
+
+  @override
+  String get healthDomainDistribution => 'RINCIAN PER BIDANG';
+
+  @override
+  String healthScoreWindow(Object start, Object end) {
+    return '7 hari terakhir · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return 'KEYAKINAN $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => 'Skor tidak dapat dihitung saat ini.';
+
+  @override
+  String get healthDimFitness => 'Kebugaran';
+
+  @override
+  String get healthDimStrength => 'Kekuatan';
+
+  @override
+  String get healthDimSleep => 'Tidur';
+
+  @override
+  String get healthDimNutrition => 'Nutrisi';
+
+  @override
+  String get healthDimStress => 'Stres';
+
+  @override
+  String get healthDimCardio => 'Kardiometabolik';
+
+  @override
+  String get healthHowTitle => 'CARA SKOR INI DIHITUNG';
+
+  @override
+  String get healthHowShrinkage =>
+      'Setiap bidang mendapat tingkat keyakinan berdasarkan banyaknya data yang Anda catat. Bidang berkeyakinan rendah ditarik mendekati nilai netral 70 dan diberi bobot lebih kecil — data yang sedikit tidak dapat menghasilkan skor kuat semu.';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return 'Bobot $weight% · keyakinan $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: tidak disertakan — data belum cukup';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return 'Penyesuaian beban sistem: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return 'Penyesuaian keseimbangan pemulihan: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$active dari $total bidang memiliki cukup data · keyakinan rata-rata $percent%';
+  }
+
+  @override
+  String get healthFactors => 'Faktor';
+
+  @override
+  String get healthSuggestion => 'Saran';
+
+  @override
+  String get healthMedicalDisclaimer => 'Untuk informasi; bukan saran medis.';
+
+  @override
+  String get healthMedTopBarLabel => 'Kesehatan · Obat';
+
+  @override
+  String get healthMedSupplementHeader => 'OBAT & SUPLEMEN';
+
+  @override
+  String get healthTodaysScheduleTitle => 'Jadwal hari ini.';
+
+  @override
+  String get healthTodaysScheduleHeader => 'JADWAL HARI INI';
+
+  @override
+  String get healthNoMedsToday => 'Tidak ada obat terjadwal hari ini.';
+
+  @override
+  String get healthInteractionWarning => 'Peringatan interaksi';
+
+  @override
+  String get healthInteractionWarningBody =>
+      'Magnesium dan antibiotik dapat berinteraksi jika diminum dalam selang waktu 2 jam.';
+
+  @override
+  String get healthSupplementStackHeader => 'KOMBINASI SUPLEMEN';
+
+  @override
+  String healthMedSaveFailedSnack(Object error) {
+    return 'Tidak dapat menyimpan obat: $error';
+  }
+
+  @override
+  String get healthVitalsTopBarLabel => 'Kesehatan · Tanda Vital';
+
+  @override
+  String get healthVitalSignalsTitle => 'Sinyal vital.';
+
+  @override
+  String get healthBloodworkTopBarLabel => 'Kesehatan · Biologi · Tes Darah';
+
+  @override
+  String get healthAllMarkersTitle => 'Semua penanda.';
+
+  @override
+  String healthMarkersOutOfRangeMeta(Object count) {
+    return '$count PENANDA · 3 DI LUAR RENTANG';
+  }
+
+  @override
+  String get healthAddPanelButton => '+ Tambah panel';
+
+  @override
+  String get healthDownloadPdf => 'Unduh sebagai PDF';
+
+  @override
+  String get healthShareWithDoctor => 'Bagikan dengan dokter';
+
+  @override
+  String get healthBloodworkFooterHelp =>
+      'Seret dan lepas PDF panel atau ambil foto — AI mengekstrak penanda secara otomatis. Rentang rujukan dinormalisasi per laboratorium.';
+
+  @override
+  String get healthBloodworkEntryTitle => 'Entri baru';
+
+  @override
+  String get healthMarkerLabel => 'Penanda';
+
+  @override
+  String get healthNoteOptionalHint => 'Catatan (opsional)';
+
+  @override
+  String healthMarkerSavedSnack(Object marker) {
+    return '$marker disimpan';
+  }
+
+  @override
+  String get healthMarkerSearchHint => 'Cari penanda…';
+
+  @override
+  String get healthStatusOutOfOptimal => 'Di luar optimal';
+
+  @override
+  String get healthMarkerNotFound => 'Penanda tidak ditemukan';
+
+  @override
+  String get healthEnterNewValue => 'Masukkan nilai baru';
+
+  @override
+  String get healthReferenceRange => 'Rentang rujukan';
+
+  @override
+  String get healthStatusOptimal => 'Optimal';
+
+  @override
+  String get healthStatusBorderlineLong => 'Batas';
+
+  @override
+  String get healthStatusHigh => 'Tinggi';
+
+  @override
+  String get healthWhenLow => 'Saat rendah';
+
+  @override
+  String get healthWhenHigh => 'Saat tinggi';
+
+  @override
+  String get healthImpactDisclaimer =>
+      'Kemungkinan keterkaitan, bukan diagnosis — diskusikan setiap hasil dengan tenaga medis.';
+
+  @override
+  String get bloodTrendTitle => 'Tren';
+
+  @override
+  String get bloodTrendSingle =>
+      'Anda memerlukan setidaknya dua tes untuk melihat tren — kurva Anda akan muncul di sini setelah tes berikutnya.';
+
+  @override
+  String get bloodTrendLatest => 'Terbaru';
+
+  @override
+  String get bloodTrendPrevious => 'Sebelumnya';
+
+  @override
+  String get bloodTrendRising => 'Meningkat';
+
+  @override
+  String get bloodTrendFalling => 'Menurun';
+
+  @override
+  String get bloodTrendStable => 'Stabil';
+
+  @override
+  String get bloodConsultPersistent =>
+      'Nilai ini berada di luar rentang rujukan pada dua tes terakhir Anda. Pertimbangkan untuk berbicara dengan tenaga kesehatan.';
+
+  @override
+  String get bloodConsultSevere =>
+      'Nilai ini jauh di luar rentang rujukan. Pertimbangkan untuk berbicara dengan tenaga kesehatan.';
+
+  @override
+  String get bloodConsultDisclaimer =>
+      'LifeOS tidak mendiagnosis; ini hanya ringkasan data Anda sendiri. Bicarakan keputusan dengan dokter Anda.';
+
+  @override
+  String get healthTrainingManagementTitle => 'Pengelolaan Latihan';
+
+  @override
+  String get healthAddProgram => 'Tambah program';
+
+  @override
+  String get healthMedsManagementTitle => 'Obat & Suplemen';
+
+  @override
+  String get healthNutritionLabTitle => 'Lab Nutrisi';
+
+  @override
+  String get healthRoutinesManagementTitle => 'Rutinitas Harian & Mingguan';
+
+  @override
+  String get healthPss10ScreenTitle => 'Kuesioner PSS-10';
+
+  @override
+  String get healthTimelineScreenTitle => 'Linimasa Kesehatan';
+
+  @override
+  String get healthConnectScreenTitle => 'Integrasi Kesehatan';
+
+  @override
+  String get healthAnalyticsScreenTitle => 'Analitik Kesehatan';
+
+  @override
+  String homeTopBarAreas(Object date) {
+    return '5 bidang · $date';
+  }
+
+  @override
+  String get homeDomainHealth => 'Kesehatan';
+
+  @override
+  String get homeDomainFinance => 'Keuangan';
+
+  @override
+  String get homeDomainEducation => 'Pendidikan';
+
+  @override
+  String get homeDomainLife => 'Kehidupan';
+
+  @override
+  String get homeDomainVehicle => 'Kendaraan';
+
+  @override
+  String homeVehicleWithName(Object name) {
+    return 'Kendaraan · $name';
+  }
+
+  @override
+  String get homeVehicleNoneAdded => 'belum ada kendaraan';
+
+  @override
+  String homeVehicleService(Object date) {
+    return 'servis $date';
+  }
+
+  @override
+  String homeMetricSleep(Object hours) {
+    return 'tidur ${hours}j';
+  }
+
+  @override
+  String homeMetricStreak(Object days) {
+    return 'Rentetan $days hari';
+  }
+
+  @override
+  String homeMetricMinutesToday(Object minutes) {
+    return '$minutes menit hari ini';
+  }
+
+  @override
+  String homeMetricTasks(Object completed, Object total) {
+    return '$completed/$total tugas';
+  }
+
+  @override
+  String homeMetricAlignment(Object score) {
+    return 'Keselarasan $score/10';
+  }
+
+  @override
+  String homeMetricHabits(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kebiasaan',
+      one: '1 kebiasaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTopBarHome => 'Bidang · Kehidupan';
+
+  @override
+  String get lifeTopBarHabits => 'Kehidupan · Kebiasaan';
+
+  @override
+  String get lifeTopBarQuarterlyPlan => 'Kehidupan · Rencana Triwulanan';
+
+  @override
+  String get lifeTopBarGoals => 'Kehidupan · Target';
+
+  @override
+  String get lifeTopBarCharacter => 'Kehidupan · Karakter';
+
+  @override
+  String get lifeTopBarMeditation => 'Kehidupan · Meditasi';
+
+  @override
+  String get lifeTopBarBreathing => 'Kehidupan · Pernapasan';
+
+  @override
+  String get lifeTopBarVision => 'Kehidupan · Visi';
+
+  @override
+  String get lifeTopBarLifestyle => 'Kehidupan · Gaya Hidup';
+
+  @override
+  String get lifeTopBarFreedom => 'Kehidupan · Simulator kebebasan';
+
+  @override
+  String get lifeTopBarGratitude => 'Kehidupan · Syukur';
+
+  @override
+  String get lifeCenterScreenTitle => 'Pusat Kehidupan';
+
+  @override
+  String get lifePillToday => 'Hari Ini';
+
+  @override
+  String get lifePillGoals => 'Target';
+
+  @override
+  String get lifePillAlignment => 'Keselarasan';
+
+  @override
+  String get lifePillCharacter => 'Karakter';
+
+  @override
+  String get lifePillVision => 'Visi';
+
+  @override
+  String get lifeRoleTagPsychologist => 'PSIKOLOG';
+
+  @override
+  String get lifeAddLife => 'Tambah kehidupan';
+
+  @override
+  String get lifeHeroAlignmentThisMonth => 'KESELARASAN BULAN INI';
+
+  @override
+  String get lifeTodayAlignmentQuestion =>
+      'SEBERAPA SELARAS ANDA DENGAN NILAI-NILAI ANDA HARI INI?';
+
+  @override
+  String get lifeTodayHabits => 'KEBIASAAN HARI INI';
+
+  @override
+  String get lifeTodayJournal => 'JURNAL HARI INI';
+
+  @override
+  String get lifeHabitsLoading => 'Memuat kebiasaan…';
+
+  @override
+  String get lifeNoHabitsYet => 'Belum ada kebiasaan.';
+
+  @override
+  String get lifeAddHabit => 'Tambah kebiasaan';
+
+  @override
+  String get lifeGoalsLoading => 'Memuat target…';
+
+  @override
+  String get lifeNoActiveQuarterlyPlan => 'Tidak ada rencana triwulanan aktif.';
+
+  @override
+  String get lifeCreateQuarterlyPlanCta => 'Buat rencana triwulanan';
+
+  @override
+  String get lifeGoalTotal => 'TOTAL';
+
+  @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '$goalCount target · rata-rata $average · minggu $week/12',
+      one: '1 target · rata-rata $average · minggu $week/12',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeThisQuarter => 'Triwulan ini';
+
+  @override
+  String get lifeMonthlyAlignmentTrend => 'TREN KESELARASAN BULANAN';
+
+  @override
+  String get lifeTrendThisWeek => 'Minggu ini';
+
+  @override
+  String get lifeTrendAverage => 'Rata-rata';
+
+  @override
+  String get lifeTrendLastWeek => 'Minggu lalu';
+
+  @override
+  String get lifeTrendTwoWeeksAgo => '2 minggu lalu';
+
+  @override
+  String get lifeTrendThreeWeeksAgo => '3 minggu lalu';
+
+  @override
+  String get lifeTrendMonthly => 'Bulanan';
+
+  @override
+  String get lifeTrendRising => 'meningkat';
+
+  @override
+  String get lifeTrendFalling => 'menurun';
+
+  @override
+  String get lifeTrendNotEnoughData => 'Data belum cukup';
+
+  @override
+  String get lifeCharacterEmptyMessage =>
+      'Sifat karakter Anda akan muncul di sini setelah data jurnal dan kebiasaan Anda cukup.';
+
+  @override
+  String get lifeOpenCharacterFarm => 'Buka kebun karakter';
+
+  @override
+  String get lifeVisionEmptyMessage =>
+      'Anda belum menulis visi 10 tahun. Gambarkan masa depan yang Anda inginkan untuk setiap bidang kehidupan di sini.';
+
+  @override
+  String get lifeOpenVisionNotebook => 'Buka buku visi';
+
+  @override
+  String get lifeJournalHint => 'Apa yang Anda pikirkan hari ini?';
+
+  @override
+  String get lifeSaveArrow => 'Simpan →';
+
+  @override
+  String get lifeJournalDefaultTitle => 'Jurnal';
+
+  @override
+  String get lifeJournalSaved => 'Jurnal disimpan';
+
+  @override
+  String get lifeHubTitle => 'Kehidupan · Tambah';
+
+  @override
+  String get lifeHubSubtitle =>
+      'Target, templat, alat — semuanya dalam satu menu.';
+
+  @override
+  String get lifeHubSectionGoalMgmt => 'TARGET & PENGELOLAAN';
+
+  @override
+  String get lifeHubNewGoal => 'Target baru';
+
+  @override
+  String get lifeHubNewGoalSub => 'Buat target SMART';
+
+  @override
+  String get lifeHubQuarterlyPlan => 'Rencana triwulanan';
+
+  @override
+  String get lifeHubQuarterlyPlanSub => '12 minggu · visi → tugas';
+
+  @override
+  String get lifeHubHabits => 'Kebiasaan';
+
+  @override
+  String get lifeHubHabitsSub => 'Pelacakan + kemajuan';
+
+  @override
+  String get lifeHubLifeCenter => 'Pusat kehidupan';
+
+  @override
+  String get lifeHubLifeCenterSub =>
+      'Catat hal yang bermakna hari ini — ini membantu menghitung skor keselarasan Anda';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ pusat kehidupan';
+
+  @override
+  String get lifeHubLifestyle => 'Gaya hidup';
+
+  @override
+  String get lifeHubLifestyleSub =>
+      'Film, serial, buku, dan game yang diambil dari jurnal Anda';
+
+  @override
+  String get lifeHubTemplates => 'Penjelajah templat';
+
+  @override
+  String get lifeHubTemplatesSub => 'Program siap pakai untuk setiap bidang';
+
+  @override
+  String get lifeHubSectionTemplates => 'TEMPLAT KEHIDUPAN';
+
+  @override
+  String get lifeHubHabitFrameworks => 'Kerangka kebiasaan';
+
+  @override
+  String get lifeHubMeditationPrograms => 'Program meditasi';
+
+  @override
+  String get lifeHubBreathingExercises => 'Latihan pernapasan';
+
+  @override
+  String get lifeHubGratitudeJournalTemplate => 'Syukur & jurnal';
+
+  @override
+  String get lifeHubGoalFrameworks => 'Kerangka target';
+
+  @override
+  String get lifeHubSectionTools => 'ALAT KEHIDUPAN';
+
+  @override
+  String get lifeHubProjects => 'Proyek';
+
+  @override
+  String get lifeHubProjectsSub => 'Proyek triwulan aktif';
+
+  @override
+  String get lifeHubCharacterFarm => 'Kebun karakter';
+
+  @override
+  String get lifeHubCharacterFarmSub => '6 sifat · kebiasaan jangka panjang';
+
+  @override
+  String get lifeHubVisionNotebook => 'Buku visi';
+
+  @override
+  String get lifeHubVisionNotebookSub => 'Impian 1/3/5/10 tahun';
+
+  @override
+  String get lifeHubFreedomSimulator => 'Simulator kebebasan';
+
+  @override
+  String get lifeHubFreedomSimulatorSub =>
+      'Pendapatan pasif vs ketahanan biaya hidup';
+
+  @override
+  String get lifeHubLifeJournal => 'Jurnal kehidupan';
+
+  @override
+  String get lifeHubLifeJournalSub => 'Perasaan saat ini + refleksi harian';
+
+  @override
+  String get lifeHubBreathingSub => 'Layar latihan';
+
+  @override
+  String get lifeHubGratitudeJournal => 'Jurnal syukur';
+
+  @override
+  String get lifeHubGratitudeJournalSub => '3 hal · ritual malam';
+
+  @override
+  String get lifeHubMeditationProgramsSub => '6 program · 7–30 hari';
+
+  @override
+  String get lifeHabitsTitle => 'Kebiasaan';
+
+  @override
+  String get lifeHabitsEmptyTitle => 'Belum ada kebiasaan ditambahkan';
+
+  @override
+  String get lifeHabitsEmptyHint => 'Ketuk tombol + di bawah untuk memulai';
+
+  @override
+  String get lifeHabitsAllDone => 'Hebat! Semua kebiasaan selesai!';
+
+  @override
+  String get lifeHabitsKeepGoing => 'Teruskan, sebentar lagi selesai!';
+
+  @override
+  String get lifeHabitChained => 'Berantai';
+
+  @override
+  String get lifeNewHabit => 'Kebiasaan Baru';
+
+  @override
+  String get lifeHabitNameHint => 'Nama kebiasaan...';
+
+  @override
+  String get lifeChooseIcon => 'Pilih ikon';
+
+  @override
+  String get lifeFrequency => 'Frekuensi';
+
+  @override
+  String get lifeFreqDaily => 'Setiap hari';
+
+  @override
+  String get lifeFreqWeekdays => 'Hari kerja';
+
+  @override
+  String get lifeFreqWeekends => 'Akhir pekan';
+
+  @override
+  String get lifeFreqCustom => 'Khusus';
+
+  @override
+  String get lifeFreqFlexible => 'Fleksibel';
+
+  @override
+  String get lifeWeeklyTargetLabel => 'Hari per minggu';
+
+  @override
+  String get lifeWeeklyTargetHint =>
+      'Melewatkan satu hari tidak memutus apa pun — hanya jumlah mingguan yang dihitung.';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return '$done/$target minggu ini';
+  }
+
+  @override
+  String get lifeAddHabitButton => 'Tambah Kebiasaan';
+
+  @override
+  String get lifeQpEmptyTitle => 'Tidak ada rencana triwulanan aktif';
+
+  @override
+  String get lifeQpEmptyBody =>
+      'Buat rencana 12 minggu dan\narahkan energi Anda pada hal yang penting.';
+
+  @override
+  String get lifeQpCreateButton => 'Buat Rencana Triwulanan';
+
+  @override
+  String get lifeQpNotStarted => 'Rencana belum dimulai';
+
+  @override
+  String get lifeQpCompleted => 'Rencana selesai';
+
+  @override
+  String get lifeQpVision => 'Visi';
+
+  @override
+  String get lifeQpVisionPlaceholder =>
+      'Ketuk untuk menulis visi triwulan Anda...';
+
+  @override
+  String get lifeQpAddFirstGoal =>
+      'Ketuk tombol + untuk menambahkan target pertama Anda (maksimal 4)';
+
+  @override
+  String get lifeQpTimelineTitle => 'Linimasa 12 Minggu';
+
+  @override
+  String get lifeQpVisionStatementTitle => 'Pernyataan Visi';
+
+  @override
+  String get lifeQpVisionHint =>
+      'Apa yang ingin Anda utamakan dalam triwulan ini?';
+
+  @override
+  String get lifeSave => 'Simpan';
+
+  @override
+  String get lifeNewGoalTitle => 'Target Baru';
+
+  @override
+  String get lifeEditGoalTitle => 'Edit Target';
+
+  @override
+  String get lifeGoalName => 'Nama Target';
+
+  @override
+  String get lifeDescriptionOptional => 'Deskripsi (opsional)';
+
+  @override
+  String get lifeModule => 'Modul';
+
+  @override
+  String get lifeTargetValue => 'Nilai Target';
+
+  @override
+  String get lifeUnit => 'Satuan';
+
+  @override
+  String get lifeCurrentValue => 'Nilai Saat Ini';
+
+  @override
+  String get lifePriorityRange => 'Prioritas (1-4)';
+
+  @override
+  String get lifeAdd => 'Tambah';
+
+  @override
+  String get lifeUpdate => 'Perbarui';
+
+  @override
+  String get lifeModuleHealth => 'Kesehatan';
+
+  @override
+  String get lifeModuleEducation => 'Pendidikan';
+
+  @override
+  String get lifeModuleFinance => 'Keuangan';
+
+  @override
+  String get lifeModuleLife => 'Kehidupan';
+
+  @override
+  String get lifeDeleteGoalTitle => 'Hapus Target';
+
+  @override
+  String get lifeCancel => 'Batal';
+
+  @override
+  String get lifeDelete => 'Hapus';
+
+  @override
+  String get lifeDeletePlanTitle => 'Hapus Rencana';
+
+  @override
+  String get lifeDeletePlanConfirm =>
+      'Yakin ingin menghapus rencana triwulanan ini?';
+
+  @override
+  String get lifeCenterDailyAlignment => 'KESELARASAN HARIAN';
+
+  @override
+  String get lifeCenterScoreEducation => 'Pendidikan';
+
+  @override
+  String get lifeCenterScoreHealth => 'Kesehatan';
+
+  @override
+  String get lifeCenterScoreFinance => 'Keuangan';
+
+  @override
+  String get lifeCenterScoreLifeCenter => 'Pusat Kehidupan';
+
+  @override
+  String get lifeCenterScoreSleep => 'Tidur';
+
+  @override
+  String get lifeCenterLongTermQuestion =>
+      'APA YANG ANDA LAKUKAN HARI INI UNTUK TARGET JANGKA PANJANG ANDA?';
+
+  @override
+  String get lifeCenterEntryHint =>
+      'Mis. belajar 2 jam untuk ujian, mengirim 3 lamaran kerja...';
+
+  @override
+  String get lifeCenterCategory => 'KATEGORI';
+
+  @override
+  String get lifeCenterAddEntry => 'Tambah entri';
+
+  @override
+  String get lifeCenterNoEntries => 'Belum ada entri. Renungkan kemajuan Anda.';
+
+  @override
+  String get lifeCenterEmptyEntryWarning =>
+      'Tulis sesuatu tentang kemajuan Anda';
+
+  @override
+  String get lifeGoalCreateTitle => 'Buat Target';
+
+  @override
+  String get lifeGoalCreateSubtitle => 'Tentukan target SMART';
+
+  @override
+  String get lifeGoalInfoSection => 'Detail Target';
+
+  @override
+  String get lifeGoalFieldTitle => 'Judul';
+
+  @override
+  String get lifeGoalTitleHint => 'Nama target Anda';
+
+  @override
+  String get lifeGoalFieldDescription => 'Deskripsi';
+
+  @override
+  String get lifeGoalDescriptionHint => 'Jelaskan target Anda secara rinci';
+
+  @override
+  String get lifeGoalCategory => 'Kategori';
+
+  @override
+  String get lifeGoalCatHealth => 'Kesehatan';
+
+  @override
+  String get lifeGoalCatFinance => 'Keuangan';
+
+  @override
+  String get lifeGoalCatEducation => 'Pendidikan';
+
+  @override
+  String get lifeGoalCatCareer => 'Karier';
+
+  @override
+  String get lifeGoalCatRelationships => 'Hubungan';
+
+  @override
+  String get lifeGoalCatPersonalGrowth => 'Pengembangan Diri';
+
+  @override
+  String get lifeGoalTermType => 'Jenis Jangka Waktu';
+
+  @override
+  String get lifeGoalTermShort => 'Jangka Pendek';
+
+  @override
+  String get lifeGoalTermShortRange => '1-3 bulan';
+
+  @override
+  String get lifeGoalTermMedium => 'Jangka Menengah';
+
+  @override
+  String get lifeGoalTermMediumRange => '3-12 bulan';
+
+  @override
+  String get lifeGoalTermLong => 'Jangka Panjang';
+
+  @override
+  String get lifeGoalTermLongRange => '1-5 tahun';
+
+  @override
+  String get lifeGoalMeasurable => 'Target Terukur';
+
+  @override
+  String get lifeGoalTargetValue => 'Nilai Target';
+
+  @override
+  String get lifeGoalUnit => 'Satuan';
+
+  @override
+  String get lifeGoalUnitHint => 'km, \$, buku...';
+
+  @override
+  String get lifeGoalDeadline => 'Tenggat';
+
+  @override
+  String get lifeGoalPickDate => 'Pilih tanggal...';
+
+  @override
+  String get lifeGoalMilestones => 'Tonggak';
+
+  @override
+  String get lifeGoalAddMilestone => 'Tambah Tonggak';
+
+  @override
+  String get lifeGoalPriority => 'Prioritas';
+
+  @override
+  String get lifeGoalPriorityLow => 'Rendah';
+
+  @override
+  String get lifeGoalPriorityMedium => 'Sedang';
+
+  @override
+  String get lifeGoalPriorityHigh => 'Tinggi';
+
+  @override
+  String get lifeGoalPriorityCritical => 'Kritis';
+
+  @override
+  String get lifeGoalCreateButton => 'Buat Target';
+
+  @override
+  String get lifeGoalActiveGoals => 'Target Aktif';
+
+  @override
+  String get lifeMilestoneDialogTitle => 'Tonggak';
+
+  @override
+  String get lifeMilestoneNameHint => 'Nama subtarget';
+
+  @override
+  String get lifeMilestoneDateOptional => 'Pilih tanggal (opsional)';
+
+  @override
+  String get lifeGoalEmptyTitleWarning => 'Masukkan judul target';
+
+  @override
+  String get lifeGoalCreated => 'Target dibuat';
+
+  @override
+  String get lifeLifestyleHubTitle => 'Pusat Gaya Hidup';
+
+  @override
+  String get lifeLifestyleTabWatch => 'Menonton';
+
+  @override
+  String get lifeLifestyleTabLibrary => 'Pustaka';
+
+  @override
+  String get lifeLifestyleTabPlay => 'Game';
+
+  @override
+  String get lifeLifestyleAddComingSoon => 'Segera hadir: Tambah aktivitas';
+
+  @override
+  String get lifeLifestyleEmptyWatch => 'Belum ada film atau serial';
+
+  @override
+  String get lifeLifestyleEmptyRead => 'Belum ada buku';
+
+  @override
+  String get lifeLifestyleEmptyPlay => 'Belum ada game atau hobi';
+
+  @override
+  String get lifeMeditationTitle => 'Program Meditasi';
+
+  @override
+  String get lifeMeditationSubtitle =>
+      'Latihan terpandu dari pemula hingga mahir';
+
+  @override
+  String get lifeMeditationSessions => 'SESI';
+
+  @override
+  String get lifeMeditationStart => 'MULAI PROGRAM';
+
+  @override
+  String get lifeBreathingTitle => 'Pengatur waktu pernapasan.';
+
+  @override
+  String get lifeBreathingPhaseInhale => 'tarik napas';
+
+  @override
+  String get lifeBreathingPhaseHold => 'tahan';
+
+  @override
+  String get lifeBreathingPhaseExhale => 'embuskan napas';
+
+  @override
+  String get lifeBreathingRhythm => 'IRAMA';
+
+  @override
+  String get lifeBreathingPatternBox => 'kotak';
+
+  @override
+  String get lifeBreathingPatternCalm => 'tenang';
+
+  @override
+  String get lifeBreathingPatternBalance => 'seimbang';
+
+  @override
+  String get lifeBreathingPatternLong => 'panjang';
+
+  @override
+  String get lifeBreathingPause => 'Jeda';
+
+  @override
+  String get lifeBreathingResume => 'Lanjutkan';
+
+  @override
+  String get lifeCharacterTitle => 'Kebun karakter.';
+
+  @override
+  String get lifeCharacterAvgLast30d => 'RATA-RATA · 30 HARI TERAKHIR';
+
+  @override
+  String get lifeCharacterFooter =>
+      'Skor sifat dihitung secara otomatis dari korelasi data jurnal, kebiasaan, keuangan, dan suasana hati. Skor tidak dapat diedit secara manual — skor berubah melalui cara Anda menjalani hidup.';
+
+  @override
+  String get lifeFreedomTitle => 'Seberapa jauh menuju kebebasan?';
+
+  @override
+  String get lifeFreedomNetWorth => 'Kekayaan bersih';
+
+  @override
+  String get lifeFreedomPassiveIncome => 'Pendapatan pasif';
+
+  @override
+  String get lifeFreedomPassiveIncomeDelta => '/ bln · dividen + bunga';
+
+  @override
+  String get lifeFreedomMonthlySpendLabel =>
+      'Pengeluaran yang Anda inginkan per bulan';
+
+  @override
+  String get lifeFreedomAssumptions => 'ASUMSI';
+
+  @override
+  String get lifeFreedomAssumptionMonthlyDca => 'DCA bulanan';
+
+  @override
+  String get lifeFreedomAssumptionExpectedReturn =>
+      'Imbal hasil tahunan yang diharapkan';
+
+  @override
+  String get lifeFreedomAssumptionInflation => 'Inflasi';
+
+  @override
+  String get lifeFreedomAssumptionSafeWithdrawal => 'Penarikan aman';
+
+  @override
+  String get lifeFreedomAssumptionTargetCapital => 'Modal sasaran';
+
+  @override
+  String get lifeFreedomDisclaimer =>
+      'Ini perkiraan, bukan saran investasi. Anda dapat menyesuaikan model melalui asumsi.';
+
+  @override
+  String get lifeGratitudeTitle => 'Syukur hari ini.';
+
+  @override
+  String get lifeGratitudePrompt => '\"3 hal untuk hari ini...\"';
+
+  @override
+  String get lifeGratitudeHint1 => 'Hal pertama...';
+
+  @override
+  String get lifeGratitudeHint2 => 'Hal kedua...';
+
+  @override
+  String get lifeGratitudeHint3 => 'Hal ketiga...';
+
+  @override
+  String get lifeGratitudeSkip => 'Lewati';
+
+  @override
+  String get lifeGratitudeSaved => 'Syukur hari ini disimpan.';
+
+  @override
+  String get lifeGratitudeLast7DaysPattern => 'POLA 7 HARI TERAKHIR';
+
+  @override
+  String get lifeVisionYear1 => '1 tahun dari sekarang.';
+
+  @override
+  String get lifeVisionYear3 => '3 tahun dari sekarang.';
+
+  @override
+  String get lifeVisionYear5 => '5 tahun dari sekarang.';
+
+  @override
+  String get lifeVisionYear10 => '10 tahun dari sekarang.';
+
+  @override
+  String get lifeVisionEdit => 'Edit';
+
+  @override
+  String get lifeVisionChipFamily => '+ keluarga';
+
+  @override
+  String get lifeVisionChipPlace => '+ tempat';
+
+  @override
+  String get lifeVisionChipWork => '+ pekerjaan';
+
+  @override
+  String get lifeVisionChipHabit => '+ kebiasaan';
+
+  @override
+  String get lifeVisionChipRelationship => '+ hubungan';
+
+  @override
+  String get lifeVisionFooter =>
+      'Visi Anda membantu membentuk target dan panel keselarasan. Lihat keselarasan target →';
+
+  @override
+  String get lifeProjectDetailHeader => 'DETAIL PROYEK';
+
+  @override
+  String get lifeProjectStatus => 'STATUS';
+
+  @override
+  String get lifeProjectCompleted => 'Selesai';
+
+  @override
+  String get lifeProjectInProgress => 'Sedang berlangsung';
+
+  @override
+  String get lifeProjectMilestones => 'TONGGAK';
+
+  @override
+  String get lifeProjectRequiredResources => 'SUMBER DAYA YANG DIPERLUKAN';
+
+  @override
+  String get miscVehicleTopBarLabel => 'Bidang · Kendaraan';
+
+  @override
+  String get miscVehicleHubChip => '+ Bahan Bakar / Servis / Templat';
+
+  @override
+  String get miscVehiclePillToday => 'Hari Ini';
+
+  @override
+  String get miscVehiclePillService => 'Servis';
+
+  @override
+  String get miscVehiclePillInsurance => 'Asuransi';
+
+  @override
+  String get miscVehiclePillFuel => 'Bahan Bakar';
+
+  @override
+  String get miscVehiclePillCost => 'Biaya';
+
+  @override
+  String get miscVehiclePillVehicles => 'Kendaraan';
+
+  @override
+  String get miscVehicleHubSheetTitle => 'Kendaraan · Tambah';
+
+  @override
+  String get miscVehicleHubSheetSubtitle =>
+      'Tambah pengisian bahan bakar, servis, pengeluaran, atau templat perawatan.';
+
+  @override
+  String get miscVehicleSectionQuickAdd => 'TAMBAH CEPAT';
+
+  @override
+  String get miscVehicleQuickFuelTitle => 'Isi bahan bakar';
+
+  @override
+  String get miscVehicleQuickFuelSub => 'Liter, harga, SPBU';
+
+  @override
+  String get miscVehicleQuickServiceTitle => 'Catatan servis';
+
+  @override
+  String get miscVehicleQuickServiceSub => 'Oli, filter, suku cadang';
+
+  @override
+  String get miscVehicleQuickExpenseTitle => 'Pengeluaran';
+
+  @override
+  String get miscVehicleQuickExpenseSub => 'Parkir, tol, asuransi';
+
+  @override
+  String get miscVehicleSectionTemplates => 'TEMPLAT PERAWATAN';
+
+  @override
+  String get miscVehicleTplScheduleTitle => 'Jadwal servis';
+
+  @override
+  String get miscVehicleTplScheduleSub => '10K/20K/40K/60K km · standar';
+
+  @override
+  String get miscVehicleTplByFuelTitle => 'Menurut jenis bahan bakar';
+
+  @override
+  String get miscVehicleTplByFuelSub => 'Khusus bensin, diesel, hibrida/EV';
+
+  @override
+  String get miscVehicleTplSeasonalTitle => 'Persiapan musim';
+
+  @override
+  String get miscVehicleTplSeasonalSub => 'Dingin (Oktober) · Panas (Maret)';
+
+  @override
+  String get miscVehicleKpiConsumption => 'KONSUMSI';
+
+  @override
+  String get miscVehicleKpiConsumptionSub => 'rata-rata 30 hari terakhir';
+
+  @override
+  String get miscVehicleKpiThisMonth => 'BULAN INI';
+
+  @override
+  String get miscVehicleKpiMonthly => 'BULANAN';
+
+  @override
+  String get miscVehicleKpiMonthlySub => 'bahan bakar + servis';
+
+  @override
+  String get miscProgramsTopBarLabel => 'Program';
+
+  @override
+  String get miscProgramsHeroSubtitle =>
+      'Struktur beberapa hari, perubahan bertahap. Perubahan yang jauh lebih mendalam daripada satu kebiasaan.';
+
+  @override
+  String get miscSectionActive => 'AKTIF';
+
+  @override
+  String get miscProgramUnknown => 'Tidak diketahui';
+
+  @override
+  String get miscProgramsSectionLibrary => 'PUSTAKA';
+
+  @override
+  String miscProgramDayCounter(Object currentDay, Object total) {
+    return 'Hari $currentDay / $total';
+  }
+
+  @override
+  String miscProgramDurationDays(Object days) {
+    return '$days hari';
+  }
+
+  @override
+  String get miscProgramCtaActive => 'Aktif';
+
+  @override
+  String get miscProgramStart => 'Mulai Program';
+
+  @override
+  String miscProgramStartedSnack(Object name) {
+    return '✓ Anda memulai program \"$name\"';
+  }
+
+  @override
+  String miscLoadFailed(Object error) {
+    return 'Gagal memuat: $error';
+  }
+
+  @override
+  String get miscProgramDetailTopBarLabel => 'Program';
+
+  @override
+  String miscProgramDayProgressPill(
+    Object currentDay,
+    Object completed,
+    Object total,
+  ) {
+    return 'Hari $currentDay · $completed/$total';
+  }
+
+  @override
+  String miscProgramResumedSnack(Object name) {
+    return '\"$name\" dilanjutkan';
+  }
+
+  @override
+  String miscProgramDayDoneWithRoutines(Object day, Object count) {
+    return '✓ Hari $day selesai · $count rutinitas baru ditambahkan';
+  }
+
+  @override
+  String miscProgramDayDone(Object day) {
+    return '✓ Hari $day selesai';
+  }
+
+  @override
+  String miscProgramRestartedSnack(Object name) {
+    return '\"$name\" dimulai ulang';
+  }
+
+  @override
+  String miscProgramStartedSnackDetail(Object name) {
+    return '✓ Anda memulai program \"$name\"';
+  }
+
+  @override
+  String get miscProgramStartButton => 'Mulai Program';
+
+  @override
+  String get miscProgramSectionDays => 'HARI';
+
+  @override
+  String get miscProgramPauseButton => 'Jeda program';
+
+  @override
+  String miscProgramPausedSnack(Object name) {
+    return '\"$name\" dijeda — lanjutkan kapan pun Anda mau';
+  }
+
+  @override
+  String get miscProgramAbandonTitle => 'Keluar dari program?';
+
+  @override
+  String miscProgramAbandonBody(Object name) {
+    return '\"$name\" akan dihentikan. Kemajuan Anda disimpan dan Anda dapat memulai ulang kapan saja.';
+  }
+
+  @override
+  String get miscCancel => 'Batal';
+
+  @override
+  String get miscProgramAbandonConfirm => 'Keluar';
+
+  @override
+  String miscProgramStoppedSnack(Object name) {
+    return '\"$name\" dihentikan';
+  }
+
+  @override
+  String get miscProgramAbandonFooter => 'Keluar dari program';
+
+  @override
+  String miscProgramDayLabel(Object day) {
+    return 'Hari $day';
+  }
+
+  @override
+  String get miscProgramPausedBadge => 'DIJEDA';
+
+  @override
+  String miscProgramPausedBannerBody(Object name) {
+    return '\"$name\" sedang dijeda. Lanjutkan kapan pun Anda mau — Anda melanjutkan dari hari terakhir, tanpa kehilangan hari.';
+  }
+
+  @override
+  String get miscProgramResumeButton => 'Lanjutkan';
+
+  @override
+  String miscProgramTodayDayBadge(Object day) {
+    return 'HARI INI — HARI $day';
+  }
+
+  @override
+  String get miscProgramTodayDone => 'Selesai hari ini ✓';
+
+  @override
+  String get miscProgramCompleteToday => 'Selesaikan hari ini';
+
+  @override
+  String get miscProgramFinishedBadge => 'SELESAI';
+
+  @override
+  String miscProgramDaysCompleted(Object days) {
+    return '$days hari selesai 🎉';
+  }
+
+  @override
+  String get miscProgramCreateOwnRoutine =>
+      'Bangun rutinitas Anda sendiri di Smart Builder';
+
+  @override
+  String get miscProgramRestartButton => 'Mulai ulang program';
+
+  @override
+  String miscProgramWeeklyLetterBadge(Object week) {
+    return 'MINGGU $week · SURAT ANDA';
+  }
+
+  @override
+  String get miscProgramLetterPreparing => 'Menyiapkan surat Anda…';
+
+  @override
+  String get miscZRaporuTopBarLabel => 'Kehidupan · Z-Report';
+
+  @override
+  String miscZRaporuReportCount(Object count) {
+    return '$count laporan';
+  }
+
+  @override
+  String get miscZRaporuTitle => 'Z-Report Harian';
+
+  @override
+  String get miscZRaporuSubtitle => 'Rangkum hari Anda dalam 5 menit';
+
+  @override
+  String get miscZRaporuMicroTip =>
+      'Tingkatkan konsistensi Z-Report harian Anda! Anda telah mengirim 4 laporan dalam 7 hari terakhir.';
+
+  @override
+  String get miscZRaporuRecording => 'Merekam...';
+
+  @override
+  String get miscZRaporuTapToSpeak => 'Ketuk untuk berbicara';
+
+  @override
+  String get miscZRaporuTextHint => 'Atau ketik di sini...';
+
+  @override
+  String get miscZRaporuExtractFields => 'Kolom yang diekstrak';
+
+  @override
+  String get miscZRaporuModuleHealth => 'Kesehatan';
+
+  @override
+  String get miscZRaporuModuleFinance => 'Keuangan';
+
+  @override
+  String get miscZRaporuModuleEducation => 'Pendidikan';
+
+  @override
+  String get miscZRaporuModuleLife => 'Kehidupan';
+
+  @override
+  String get miscZRaporuSubmit => 'Kirim Laporan Saya';
+
+  @override
+  String get miscZRaporuExtractedData => 'Data yang Diekstrak';
+
+  @override
+  String get miscZRaporuPreviousReports => 'Laporan Sebelumnya';
+
+  @override
+  String miscZRaporuDataExtractedCount(Object count) {
+    return '$count titik data diekstrak';
+  }
+
+  @override
+  String get miscZRaporuEnterTextOrRecord => 'Masukkan teks atau rekam';
+
+  @override
+  String get miscZRaporuProcessing => 'Memproses laporan...';
+
+  @override
+  String get miscPaywallDisclaimerHeader => 'PENGUNGKAPAN';
+
+  @override
+  String get miscPaywallDisclaimerBody =>
+      'Langganan diperpanjang otomatis pada akhir setiap periode; Anda dapat membatalkannya kapan saja. Pembayaran ditagih melalui App Store / Google Play. ';
+
+  @override
+  String get miscPaywallRightOfWithdrawal => 'Hak penarikan diri';
+
+  @override
+  String get miscPaywallTermsOfUse => 'Ketentuan penggunaan';
+
+  @override
+  String get miscPaywallPrivacyNotice => 'Pemberitahuan privasi';
+
+  @override
+  String get miscPaywallFree => 'Gratis';
+
+  @override
+  String get miscPaywallProductUnavailable =>
+      'Produk yang dipilih tidak dapat diambil dari toko aplikasi saat ini. Coba lagi beberapa detik kemudian.';
+
+  @override
+  String get miscPaywallPurchasePending =>
+      'Pembelian Anda menunggu persetujuan. Anda akan diberi tahu setelah dikonfirmasi.';
+
+  @override
+  String miscPaywallRestoreFailed(Object error) {
+    return 'Pemulihan gagal: $error';
+  }
+
+  @override
+  String miscPaywallPurchaseFailed(Object error) {
+    return 'Pembelian gagal: $error';
+  }
+
+  @override
+  String miscPaywallLockedTitle(Object domain) {
+    return '$domain adalah fitur Premium';
+  }
+
+  @override
+  String get miscPaywallLockedBody =>
+      'Mulai langganan Anda untuk membuka semua bidang dan mengakses analitik lanjutan.';
+
+  @override
+  String get miscPaywallUpgrade => 'Tingkatkan';
+
+  @override
+  String get miscWeeklyTopBarLabel => 'Kehidupan · Refleksi';
+
+  @override
+  String get miscWeeklyTitle => 'Z-Report';
+
+  @override
+  String get miscWeeklySectionEssence => 'INTISARI MINGGU INI';
+
+  @override
+  String get miscWeeklyAiRoleTag => 'REFLEKSI · AI';
+
+  @override
+  String get miscWeeklySectionRetreat => 'REFLEKSI MINGGUAN';
+
+  @override
+  String get miscErrorStateTitle => 'Terjadi kesalahan';
+
+  @override
+  String get onboardingConsentDialogTitle => 'Konfirmasi akhir';
+
+  @override
+  String get onboardingConsentIntro =>
+      'Sebelum mulai menggunakan LifeOS, kami memerlukan konfirmasi berikut:';
+
+  @override
+  String get onboardingConsentPrivacyTitle =>
+      'Saya telah membaca dan menerima kebijakan privasi';
+
+  @override
+  String get onboardingConsentPrivacyLink => 'Baca kebijakan privasi';
+
+  @override
+  String get onboardingConsentTermsTitle =>
+      'Saya menerima ketentuan penggunaan';
+
+  @override
+  String get onboardingConsentTermsLink => 'Baca ketentuan';
+
+  @override
+  String get onboardingConsentAiTitle =>
+      'Aktifkan fitur AI (kueri dikirim ke Google Gemini)';
+
+  @override
+  String get onboardingConsentAiHint =>
+      'Data lama Anda TIDAK digunakan untuk melatih AI. Anda dapat menonaktifkannya nanti dari Saya → Privasi.';
+
+  @override
+  String get onboardingConsentSyncTitle => 'Sinkronisasi cloud (opsional)';
+
+  @override
+  String get onboardingConsentSyncHint =>
+      'Untuk menyinkronkan antarperangkat. Biarkan nonaktif jika Anda lebih suka.';
+
+  @override
+  String get onboardingConsentCancelButton => 'Batal';
+
+  @override
+  String get onboardingConsentConfirmButton => 'Konfirmasi & Mulai';
+
+  @override
+  String get onboardingRecoTopBar => 'Disarankan untuk Anda';
+
+  @override
+  String get onboardingRecoTitle => 'Dari mana kita mulai?';
+
+  @override
+  String get onboardingRecoSubtitle =>
+      'Pilih bidang — saya akan menyarankan paket awal berbasis sains.';
+
+  @override
+  String get onboardingRecoFocusSleep => 'Tidur lebih baik';
+
+  @override
+  String get onboardingRecoFocusFitness => 'Gerak';
+
+  @override
+  String get onboardingRecoFocusMind => 'Pikiran / stres';
+
+  @override
+  String get onboardingRecoFocusLearning => 'Belajar / fokus';
+
+  @override
+  String get onboardingRecoFocusNutrition => 'Nutrisi';
+
+  @override
+  String get onboardingRecoFocusNewHabit => 'Kebiasaan baru';
+
+  @override
+  String get onboardingRecoSeededNote =>
+      'Dipilih dari jawaban orientasi Anda — ubah jika Anda mau.';
+
+  @override
+  String get onboardingRecoDailyTimeLabel => 'WAKTU HARIAN';
+
+  @override
+  String get onboardingRecoTimeLow => 'Ringan · 5 menit';
+
+  @override
+  String get onboardingRecoTimeMedium => 'Sedang · 15 menit';
+
+  @override
+  String get onboardingRecoTimeHigh => 'Banyak · 45 menit';
+
+  @override
+  String get onboardingRecoStructureTitle => 'Saya ingin program terpandu';
+
+  @override
+  String get onboardingRecoStructureSubtitle =>
+      'Menambahkan perjalanan bertahap selama beberapa hari.';
+
+  @override
+  String get onboardingRecoForYouLabel => 'UNTUK ANDA';
+
+  @override
+  String get onboardingRecoProgramLabel => 'PROGRAM';
+
+  @override
+  String get onboardingRecoProgramSubtitle => 'Perjalanan terpandu';
+
+  @override
+  String get onboardingRecoRoutinesLabel => 'RUTINITAS';
+
+  @override
+  String get onboardingRecoAddAllButton => 'Tambah semua';
+
+  @override
+  String get onboardingRecoSkip => 'Lewati untuk sekarang';
+
+  @override
+  String get onboardingPersonaHeaderLabel => 'PEMILIHAN IDENTITAS';
+
+  @override
+  String get onboardingPersonaTitle => 'Siapa Anda?';
+
+  @override
+  String get onboardingPersonaSubtitle =>
+      'Pilihan Anda membentuk LifeOS sesuai diri Anda — dasbor, target default, dan saran AI disesuaikan dengannya.';
+
+  @override
+  String get onboardingPersonaConfirmEmpty => 'PILIH IDENTITAS';
+
+  @override
+  String get onboardingPersonaConfirmSelected =>
+      'KONFIRMASIKAN IDENTITAS SAYA →';
+
+  @override
+  String get onboardingPersonaAthleteTitle => 'Atlet';
+
+  @override
+  String get onboardingPersonaAthleteTagline => 'Kinerja, pemulihan, latihan';
+
+  @override
+  String get onboardingPersonaProfessionalTitle => 'Profesional';
+
+  @override
+  String get onboardingPersonaProfessionalTagline =>
+      'Produktivitas, keuangan, keseimbangan';
+
+  @override
+  String get onboardingPersonaStudentTitle => 'Pelajar';
+
+  @override
+  String get onboardingPersonaStudentTagline => 'Belajar, kartu belajar, fokus';
+
+  @override
+  String get onboardingPersonaParentTitle => 'Orang Tua';
+
+  @override
+  String get onboardingPersonaParentTagline =>
+      'Keluarga, rutinitas, perencanaan';
+
+  @override
+  String get onboardingPersonaRetireeTitle => 'Pensiunan';
+
+  @override
+  String get onboardingPersonaRetireeTagline => 'Kesehatan, sosial, hobi';
+
+  @override
+  String get onboardingPersonaEntrepreneurTitle => 'Wirausaha';
+
+  @override
+  String get onboardingPersonaEntrepreneurTagline => 'OKR, metrik, pertumbuhan';
+
+  @override
+  String get onboardingPersonaCustomTitle => 'Khusus';
+
+  @override
+  String get onboardingPersonaCustomTagline =>
+      'Semua dasbor aktif, atur sendiri';
+
+  @override
+  String get onboardingHealthAppBarTitle => 'Profil Kesehatan';
+
+  @override
+  String get onboardingHealthStep1Title => 'Informasi Dasar';
+
+  @override
+  String get onboardingHealthStep1Desc =>
+      'Kami memerlukan ini untuk menghitung BMR dan TDEE Anda secara akurat.';
+
+  @override
+  String get onboardingHealthFillAllError => 'Isi semua kolom';
+
+  @override
+  String get onboardingHealthGenderMale => 'Laki-laki';
+
+  @override
+  String get onboardingHealthGenderFemale => 'Perempuan';
+
+  @override
+  String get onboardingHealthFieldAge => 'Usia';
+
+  @override
+  String get onboardingHealthFieldHeight => 'Tinggi Badan';
+
+  @override
+  String get onboardingHealthFieldWeight => 'Berat Badan';
+
+  @override
+  String get onboardingHealthStep2Title => 'Riwayat Medis';
+
+  @override
+  String get onboardingHealthStep2Desc =>
+      'Ada kondisi aktif, alergi, atau obat yang dikonsumsi?';
+
+  @override
+  String get onboardingHealthAddMedicalItem => 'Tambah Item Medis (Opsional)';
+
+  @override
+  String get onboardingHealthStep3Title => 'Target Utama';
+
+  @override
+  String get onboardingHealthStep3Desc => 'Apa yang ingin Anda capai?';
+
+  @override
+  String get onboardingHealthGoalCut => 'Penurunan Lemak';
+
+  @override
+  String get onboardingHealthGoalBulk => 'Penambahan Massa';
+
+  @override
+  String get onboardingHealthGoalMaintain => 'Pertahankan';
+
+  @override
+  String get onboardingHealthGoalRecomp => 'Rekomposisi';
+
+  @override
+  String get onboardingHealthStep4Title => 'Tingkat Aktivitas';
+
+  @override
+  String get onboardingHealthStep4Desc => 'Seberapa aktif Anda rata-rata?';
+
+  @override
+  String get onboardingHealthActivitySedentary => 'Sedenter (1,2)';
+
+  @override
+  String get onboardingHealthActivityLight => 'Ringan (1,375)';
+
+  @override
+  String get onboardingHealthActivityModerate => 'Sedang (1,55)';
+
+  @override
+  String get onboardingHealthActivityActive => 'Aktif (1,725)';
+
+  @override
+  String get onboardingHealthStep5Title => 'Preferensi Pola Makan';
+
+  @override
+  String get onboardingHealthStep5Desc =>
+      'Bagaimana Anda ingin membagi makronutrien?';
+
+  @override
+  String get onboardingHealthDietBalanced => 'Seimbang';
+
+  @override
+  String get onboardingHealthDietHighProtein => 'Tinggi Protein';
+
+  @override
+  String get onboardingHealthDietLowCarb => 'Rendah Karbohidrat';
+
+  @override
+  String get onboardingHealthStep6Title => 'Struktur Latihan';
+
+  @override
+  String get onboardingHealthStep6Desc =>
+      'Tentukan pembagian latihan mingguan Anda.';
+
+  @override
+  String get onboardingHealthStep6Placeholder =>
+      'Draf struktur pembagian... Untuk saat ini, ketuk Berikutnya.';
+
+  @override
+  String get onboardingHealthStep7Title => 'Penyusun Latihan';
+
+  @override
+  String get onboardingHealthStep7Desc => 'Pilih latihan untuk setiap hari.';
+
+  @override
+  String get onboardingHealthStep7Placeholder =>
+      'Susun rutinitas Anda... Ketuk Berikutnya untuk lanjut ke kardio';
+
+  @override
+  String get onboardingHealthStep8Title => 'Target Kardio';
+
+  @override
+  String get onboardingHealthStep8Desc => 'Target menit mingguan.';
+
+  @override
+  String get onboardingHealthFieldMinPerWeek => 'Menit / Minggu';
+
+  @override
+  String get onboardingHealthStep9Title => 'Target Air';
+
+  @override
+  String get onboardingHealthStep9Desc =>
+      'Kami menyarankan 35 ml per kg berat badan.';
+
+  @override
+  String get onboardingHealthFieldMlPerDay => 'ml / Hari';
+
+  @override
+  String get onboardingHealthStep10Title => 'Target Tidur';
+
+  @override
+  String get onboardingHealthStep10Desc => 'Upayakan 7–9 jam per malam.';
+
+  @override
+  String get onboardingHealthFieldHours => 'Jam';
+
+  @override
+  String get onboardingHealthStep11Title => 'Tinjau & Bangun Mesin';
+
+  @override
+  String get onboardingHealthStep11Desc =>
+      'Berikut nilai dasar Anda yang telah dihitung.';
+
+  @override
+  String get onboardingHealthSummaryGoal => 'Target';
+
+  @override
+  String get onboardingHealthSummaryTargetCalories => 'Target Kalori';
+
+  @override
+  String get onboardingHealthSummaryProtein => 'Protein';
+
+  @override
+  String get onboardingHealthSummaryFat => 'Lemak';
+
+  @override
+  String get onboardingHealthSummaryCarbs => 'Karbohidrat';
+
+  @override
+  String get onboardingHealthSubmitBuilding => 'Membangun...';
+
+  @override
+  String get onboardingHealthSubmitButton => 'Selesaikan Pengaturan';
+
+  @override
+  String get onboardingWizardBack => 'Kembali';
+
+  @override
+  String get onboardingFinanceAppBarTitle => 'Pengaturan Keuangan';
+
+  @override
+  String get onboardingFinanceSkip => 'Lewati';
+
+  @override
+  String get onboardingFinanceStep1Title => 'Jenis Pemasukan';
+
+  @override
+  String get onboardingFinanceStep1Subtitle =>
+      'Bagaimana Anda memperoleh pemasukan utama?';
+
+  @override
+  String get onboardingFinanceIncomeSalary => 'Gaji';
+
+  @override
+  String get onboardingFinanceIncomeSelfEmployed => 'Wiraswasta';
+
+  @override
+  String get onboardingFinanceIncomeMixed => 'Campuran';
+
+  @override
+  String get onboardingFinancePayFreqLabel => 'FREKUENSI GAJI';
+
+  @override
+  String get onboardingFinancePayWeekly => 'Mingguan';
+
+  @override
+  String get onboardingFinancePayBiweekly => 'Dua mingguan';
+
+  @override
+  String get onboardingFinancePayMonthly => 'Bulanan';
+
+  @override
+  String get onboardingFinanceStep2Title => 'Angka Bulanan';
+
+  @override
+  String get onboardingFinanceStep2Subtitle =>
+      'Masukkan perkiraan jumlah bulanan Anda.';
+
+  @override
+  String get onboardingFinanceFieldMonthlyIncome => 'Pemasukan Bulanan';
+
+  @override
+  String get onboardingFinanceFieldMonthlyFixedExpense =>
+      'Pengeluaran Tetap Bulanan';
+
+  @override
+  String get onboardingFinanceDailyNetBudget => 'Anggaran Bersih Harian';
+
+  @override
+  String get onboardingFinanceStep3Title => 'Kewajiban';
+
+  @override
+  String get onboardingFinanceStep3Subtitle =>
+      'Apakah Anda memiliki utang aktif atau kewajiban berjalan?';
+
+  @override
+  String get onboardingFinanceDebtNo => 'Tanpa Utang';
+
+  @override
+  String get onboardingFinanceDebtYes => 'Memiliki Utang';
+
+  @override
+  String get onboardingFinanceObligationLabel => 'TINGKAT KEWAJIBAN';
+
+  @override
+  String get onboardingFinanceLevelLow => 'Rendah';
+
+  @override
+  String get onboardingFinanceLevelMedium => 'Sedang';
+
+  @override
+  String get onboardingFinanceLevelHigh => 'Tinggi';
+
+  @override
+  String get onboardingFinanceStep4Title => 'Profil Risiko';
+
+  @override
+  String get onboardingFinanceStep4Subtitle =>
+      'Seberapa nyaman Anda dengan risiko investasi?';
+
+  @override
+  String get onboardingFinanceRiskConservative => 'Konservatif';
+
+  @override
+  String get onboardingFinanceRiskBalanced => 'Seimbang';
+
+  @override
+  String get onboardingFinanceRiskAggressive => 'Agresif';
+
+  @override
+  String get onboardingFinanceHorizonLabel => 'JANGKA WAKTU INVESTASI';
+
+  @override
+  String get onboardingFinanceHorizonShort => 'Pendek (< 2 tahun)';
+
+  @override
+  String get onboardingFinanceHorizonMedium => 'Menengah (2–5 tahun)';
+
+  @override
+  String get onboardingFinanceHorizonLong => 'Panjang (5+ tahun)';
+
+  @override
+  String get onboardingFinanceStep5Title => 'Portofolio';
+
+  @override
+  String get onboardingFinanceStep5Subtitle =>
+      'Tambahkan aset yang sudah Anda miliki jika mau. Anda dapat melewati langkah ini.';
+
+  @override
+  String get onboardingFinanceAddAsset => 'Tambah Aset';
+
+  @override
+  String get onboardingFinanceStep6Title => 'Target Tabungan';
+
+  @override
+  String get onboardingFinanceStep6Subtitle => 'Tetapkan target keuangan Anda.';
+
+  @override
+  String get onboardingFinanceSavingsRate => 'Tingkat Tabungan';
+
+  @override
+  String get onboardingFinanceEmergencyFund => 'Dana Darurat';
+
+  @override
+  String get onboardingFinanceMonthlySavings => 'Tabungan Bulanan';
+
+  @override
+  String get onboardingFinanceEmergencyFundTarget => 'Target Dana Darurat';
+
+  @override
+  String get onboardingFinanceStep7Title => 'Tinjau & Buat';
+
+  @override
+  String get onboardingFinanceStep7Subtitle => 'Lingkungan keuangan Anda siap.';
+
+  @override
+  String get onboardingFinanceSubmitButton => 'Selesaikan Pengaturan';
+
+  @override
+  String get onboardingFinanceSummaryIncomeType => 'Jenis Pemasukan';
+
+  @override
+  String get onboardingFinanceSummaryPayFreq => 'Frekuensi Gaji';
+
+  @override
+  String get onboardingFinanceSummaryFixedExpense => 'Pengeluaran Tetap';
+
+  @override
+  String get onboardingFinanceSummaryRiskProfile => 'Profil Risiko';
+
+  @override
+  String get onboardingFinanceSummaryHorizon => 'Jangka Waktu';
+
+  @override
+  String get onboardingFinanceSummaryAssets => 'Aset';
+
+  @override
+  String get onboardingFinanceSummaryTargetSavings => 'Target Tabungan';
+
+  @override
+  String get onboardingFinanceAddAssetDialogTitle => 'Tambah Aset';
+
+  @override
+  String get onboardingFinanceAssetFieldType => 'Jenis';
+
+  @override
+  String get onboardingFinanceAssetFieldName => 'Nama (opsional)';
+
+  @override
+  String get onboardingFinanceDialogCancel => 'Batal';
+
+  @override
+  String get onboardingFinanceDialogAdd => 'Tambah';
+
+  @override
+  String get routinesTopBarTitle => 'Rutinitas Saya';
+
+  @override
+  String get routinesNewFab => 'Rutinitas baru';
+
+  @override
+  String get routinesModuleAll => 'Semua';
+
+  @override
+  String get routinesModuleHealth => 'Kesehatan';
+
+  @override
+  String get routinesModuleLife => 'Kehidupan';
+
+  @override
+  String get routinesModuleEducation => 'Pendidikan';
+
+  @override
+  String get routinesModuleFinance => 'Keuangan';
+
+  @override
+  String get routinesActiveHeading => 'Rutinitas aktif';
+
+  @override
+  String get routinesSearchHint => 'Cari rutinitas…';
+
+  @override
+  String get routinesNoFilterMatch =>
+      'Tidak ada rutinitas yang cocok dengan filter';
+
+  @override
+  String get routinesEmptyTitle => 'Anda belum memiliki rutinitas';
+
+  @override
+  String get routinesEmptySubtitle =>
+      'Pilih dari pustaka templat atau buat sendiri dari awal.';
+
+  @override
+  String get routinesBrowseTemplates => 'Jelajahi templat';
+
+  @override
+  String get routinesDeleteDialogTitle => 'Hapus rutinitas?';
+
+  @override
+  String get routinesCancel => 'Batal';
+
+  @override
+  String get routinesDelete => 'Hapus';
+
+  @override
+  String get routinesGentleStreakTooltip =>
+      'Rentetan fleksibel: boleh lewati 1 kali';
+
+  @override
+  String get routinesCompleteTodayTooltip => 'Selesaikan hari ini';
+
+  @override
+  String get routinesDetailTopBarTitle => 'Rutinitas';
+
+  @override
+  String get routinesPillCritical => 'Kritis';
+
+  @override
+  String get routinesPillGentleStreak => 'Rentetan fleksibel';
+
+  @override
+  String get routinesPillStrictStreak => 'Rentetan ketat';
+
+  @override
+  String get routinesHeatmapSectionLabel => '12 MINGGU TERAKHIR';
+
+  @override
+  String get routinesConsistencySectionLabel =>
+      'KONSISTENSI · RATA-RATA 7 HARI';
+
+  @override
+  String get routinesEditButton => 'Edit';
+
+  @override
+  String get routinesCompleteTodayButton => 'Selesaikan hari ini';
+
+  @override
+  String get routinesDeleteRoutineButton => 'Hapus rutinitas';
+
+  @override
+  String get routinesTemplateSourceLabel => 'SUMBER TEMPLAT';
+
+  @override
+  String get routinesIdentityLabel => 'IDENTITAS · ALASAN';
+
+  @override
+  String get routinesNotesLabel => 'CATATAN';
+
+  @override
+  String get routinesConsistencyChartEmpty =>
+      'Kurva konsistensi Anda akan muncul di sini setelah Anda menyelesaikan beberapa hari.';
+
+  @override
+  String get routinesBuilderEditTopBar => 'Edit';
+
+  @override
+  String get routinesBuilderNewTopBar => 'Rutinitas Baru';
+
+  @override
+  String get routinesBuilderEditHeading => 'Edit rutinitas';
+
+  @override
+  String get routinesBuilderNewHeading => 'Rutinitas dari awal';
+
+  @override
+  String get routinesBuilderEditSubtitle =>
+      'Perbarui kolom rutinitas ini. Penyelesaian sebelumnya tetap disimpan.';
+
+  @override
+  String get routinesBuilderNewSubtitle =>
+      'Tambahkan milik Anda sendiri alih-alih templat. Semuanya dalam satu layar.';
+
+  @override
+  String get routinesBuilderNameLabel => 'Nama';
+
+  @override
+  String get routinesBuilderNameHint => 'mis. meditasi pagi 10 menit';
+
+  @override
+  String get routinesBuilderIdentityLabel => 'Identitas · Alasan (opsional)';
+
+  @override
+  String get routinesBuilderIdentityHelp =>
+      'Rutinitas ini membentuk Anda menjadi siapa? Kebiasaan berbasis identitas bertahan lebih lama.';
+
+  @override
+  String get routinesBuilderIdentityHint =>
+      'mis. Saya ingin menjadi orang yang sehat dan disiplin';
+
+  @override
+  String get routinesBuilderTrackTypeLabel => 'Bagaimana cara Anda melacaknya?';
+
+  @override
+  String get routinesKindCheckbox => 'Centang';
+
+  @override
+  String get routinesKindQuantity => 'Hitungan';
+
+  @override
+  String get routinesKindDuration => 'Durasi (menit)';
+
+  @override
+  String get routinesKindTargetByDate => 'Menurut tanggal';
+
+  @override
+  String get routinesKindAvoid => 'Keluar';
+
+  @override
+  String get routinesHealthSourceSteps => 'Langkah';
+
+  @override
+  String get routinesHealthSourceSleep => 'Tidur';
+
+  @override
+  String get routinesHealthSourceWorkout => 'Latihan Fisik';
+
+  @override
+  String get routinesModuleLifeChip => 'Kehidupan';
+
+  @override
+  String get routinesWeekdayMon => 'Sen';
+
+  @override
+  String get routinesWeekdayTue => 'Sel';
+
+  @override
+  String get routinesWeekdayWed => 'Rab';
+
+  @override
+  String get routinesWeekdayThu => 'Kam';
+
+  @override
+  String get routinesWeekdayFri => 'Jum';
+
+  @override
+  String get routinesWeekdaySat => 'Sab';
+
+  @override
+  String get routinesWeekdaySun => 'Min';
+
+  @override
+  String get routinesBuilderNotFoundSnack => 'Rutinitas tidak ditemukan';
+
+  @override
+  String get routinesBuilderNameRequiredSnack => 'Rutinitas memerlukan nama';
+
+  @override
+  String get routinesBuilderPickDaySnack => 'Pilih setidaknya satu hari';
+
+  @override
+  String get routinesAvoidExplainer =>
+      'Rutinitas berhenti: Anda menghindari hal yang tidak ingin dilakukan (alkohol, layar, merokok…). Tandai setiap hari bebas dari hal itu — rentetan Anda menghitung \"hari bersih\".';
+
+  @override
+  String get routinesTargetHint3 => 'Target (mis. 3)';
+
+  @override
+  String get routinesUnitHintGlass => 'Satuan (mis. gelas)';
+
+  @override
+  String get routinesDurationHint20 => 'Durasi dalam menit (mis. 20)';
+
+  @override
+  String get routinesTargetHint5 => 'Target (mis. 5)';
+
+  @override
+  String get routinesUnitHintKg => 'Satuan (mis. kg)';
+
+  @override
+  String get routinesPickEndDate => 'Pilih tanggal akhir';
+
+  @override
+  String get routinesHealthAutoLabel =>
+      'Selesaikan otomatis dari Kesehatan (opsional)';
+
+  @override
+  String get routinesHealthStepsExplainer =>
+      'Apple Health / Health Connect menandai rutinitas ini secara otomatis setelah langkah harian Anda melewati 7.000. Izin diminta di perangkat.';
+
+  @override
+  String get routinesHealthSleepExplainer =>
+      'Rutinitas ini selesai secara otomatis setelah tidur malam Anda melewati 6 jam (360 menit). Izin diminta di perangkat.';
+
+  @override
+  String get routinesHealthWorkoutExplainer =>
+      'Rutinitas ini selesai secara otomatis ketika ada latihan yang dicatat pada hari itu. Izin diminta di perangkat.';
+
+  @override
+  String get routinesAreaLabel => 'Bidang mana?';
+
+  @override
+  String get routinesFrequencyLabel => 'Frekuensi';
+
+  @override
+  String get routinesFreqDailySegment => 'Setiap hari';
+
+  @override
+  String get routinesFreqSpecificDaysSegment => 'Hari tertentu';
+
+  @override
+  String get routinesDescriptionLabel => 'Deskripsi (opsional)';
+
+  @override
+  String get routinesDescriptionHint => 'mis. Setiap hari tepat setelah bangun';
+
+  @override
+  String get routinesReminderLabel => 'Pengingat';
+
+  @override
+  String get routinesReminderNone => 'Tanpa pengingat (tambahkan)';
+
+  @override
+  String routinesReminderSuggestion(Object time) {
+    return 'Anda biasanya mencatat sekitar $time';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => 'Gunakan';
+
+  @override
+  String get routinesReminderComingSoon =>
+      'Sistem notifikasi akan hadir pada pembaruan mendatang; untuk saat ini hanya disimpan.';
+
+  @override
+  String get routinesCriticalLabel => 'Rutinitas penting';
+
+  @override
+  String get routinesCriticalSub =>
+      'Melewatkan rutinitas ini memberi hari tersebut skor \"setengah selesai\"';
+
+  @override
+  String get routinesGentleStreakLabel => 'Rentetan fleksibel';
+
+  @override
+  String get routinesGentleStreakSub =>
+      'Aktif: boleh lewati 1 kali. Nonaktif: ketat — sekali terlewat akan mereset rentetan.';
+
+  @override
+  String get routinesSaveChangesButton => 'Simpan Perubahan';
+
+  @override
+  String get routinesSaveRoutineButton => 'Simpan Rutinitas';
+
+  @override
+  String get routinesNotifTrackerComingSoon =>
+      'Notifikasi dan pengaitan pelacak akan hadir pada pembaruan mendatang.';
+
+  @override
+  String get routinesInsightsTopBar => 'Wawasan';
+
+  @override
+  String get routinesInsightsEmpty =>
+      'Belum ada rutinitas. Wawasan Anda akan muncul di sini setelah Anda menambah dan menyelesaikan beberapa rutinitas.';
+
+  @override
+  String get routinesInsightsHeading => 'Wawasan Rutinitas';
+
+  @override
+  String get routinesStatActive => 'Rutinitas aktif';
+
+  @override
+  String get routinesStatTotalCompletions => 'Total penyelesaian';
+
+  @override
+  String get routinesStatLast30 => '30 hari terakhir';
+
+  @override
+  String get routinesStatConsistency => 'Konsistensi';
+
+  @override
+  String get routinesInsightMostConsistent => 'Paling konsisten';
+
+  @override
+  String get routinesInsightStrongestWeekday => 'Hari terkuat Anda';
+
+  @override
+  String get routinesModuleBreakdownLabel => 'RINCIAN MODUL';
+
+  @override
+  String get routinesHealthSectionLabel => 'KESEHATAN';
+
+  @override
+  String get routinesHealthSyncDescription =>
+      'Membaca data langkah, tidur, dan latihan dari Apple Health / Health Connect serta menyelesaikan rutinitas yang cocok secara otomatis. Izin diminta di perangkat.';
+
+  @override
+  String get routinesHealthSyncFailed =>
+      'Tidak dapat membaca data kesehatan — izin diperlukan di perangkat.';
+
+  @override
+  String get routinesHealthSyncNoMatch =>
+      'Tidak ditemukan data kesehatan yang cocok untuk menyelesaikan rutinitas.';
+
+  @override
+  String get routinesHealthSyncBusy => 'Menyinkronkan…';
+
+  @override
+  String get routinesHealthSyncButton => 'Sinkronkan dengan data kesehatan';
+
+  @override
+  String get routinesValueCheckInEnterValue => 'Masukkan nilai hari ini';
+
+  @override
+  String get routinesValueCheckInValueHint => 'Nilai';
+
+  @override
+  String get routinesValueCheckInNoteHint => 'Catatan (opsional)';
+
+  @override
+  String get routinesValueCheckInInvalidNumber => 'Masukkan angka yang valid';
+
+  @override
+  String get routinesValueCheckInCancel => 'Batal';
+
+  @override
+  String get routinesSaveButton => 'Simpan';
+
+  @override
+  String get routinesTodaySectionLabel => 'RUTINITAS SAYA';
+
+  @override
+  String get routinesTodaySeeAll => 'Lihat semua';
+
+  @override
+  String get routinesTodayEmptyTitle => 'Anda belum memiliki rutinitas';
+
+  @override
+  String get routinesTodayEmptySubtitle =>
+      'Pilih dari pustaka templat atau buat rutinitas sendiri';
+
+  @override
+  String get routinesTodayGentleStreakTooltip => 'Rentetan fleksibel';
+
+  @override
+  String get routinesTodayCompleteTooltip => 'Selesai';
+
+  @override
+  String get routinesMonthJan => 'Jan';
+
+  @override
+  String get routinesMonthFeb => 'Feb';
+
+  @override
+  String get routinesMonthMar => 'Mar';
+
+  @override
+  String get routinesMonthApr => 'Apr';
+
+  @override
+  String get routinesMonthMay => 'Mei';
+
+  @override
+  String get routinesMonthJun => 'Jun';
+
+  @override
+  String get routinesMonthJul => 'Jul';
+
+  @override
+  String get routinesMonthAug => 'Agu';
+
+  @override
+  String get routinesMonthSep => 'Sep';
+
+  @override
+  String get routinesMonthOct => 'Okt';
+
+  @override
+  String get routinesMonthNov => 'Nov';
+
+  @override
+  String get routinesMonthDec => 'Des';
+
+  @override
+  String get settingsTopBarTitle => 'Pengaturan';
+
+  @override
+  String get settingsHeroTitle => 'Saya.';
+
+  @override
+  String get settingsSectionProfile => 'PROFIL';
+
+  @override
+  String get settingsRowIdentityTitle => 'Identitas Anda';
+
+  @override
+  String get settingsRowIdentitySub => 'Biometrik, target, waktu tidur';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => 'Kategori diarsipkan';
+
+  @override
+  String get settingsRowArchivedCategoriesSub =>
+      'Lihat dan pulihkan yang Anda arsipkan';
+
+  @override
+  String get settingsRowMentorPersonaTitle => 'Persona Mentor';
+
+  @override
+  String get settingsRowMentorPersonaSub => 'Pilih nada bimbingan AI';
+
+  @override
+  String get settingsRowAiMemoryTitle => 'Memori AI';
+
+  @override
+  String get settingsRowAiMemorySub => 'Fakta tentang Anda yang diingat AI';
+
+  @override
+  String get settingsRowRoutinesTitle => 'Rutinitas saya';
+
+  @override
+  String get settingsRowRoutinesSub =>
+      'Lihat, selesaikan, dan edit rutinitas aktif';
+
+  @override
+  String get settingsRowInsightsTitle => 'Wawasan';
+
+  @override
+  String get settingsRowInsightsSub =>
+      'Konsistensi, rutinitas paling stabil, rincian modul';
+
+  @override
+  String get settingsRowBrainSetupTitle => 'Pengaturan Otak';
+
+  @override
+  String get settingsRowBrainSetupSub =>
+      'Isi awal Otak dengan profil kesehatan + diri saat ini/impian + target';
+
+  @override
+  String get settingsRowBrainInsightsTitle => 'Wawasan Otak';
+
+  @override
+  String get settingsRowBrainInsightsSub =>
+      'Pola lintas bidang + ajukan pertanyaan pribadi kepada Otak';
+
+  @override
+  String get settingsRowZReportTitle => 'Z-Report (Harian)';
+
+  @override
+  String get settingsRowZReportSub =>
+      'Catat hari Anda ke dalam Otak setiap malam melalui suara atau teks';
+
+  @override
+  String get settingsRowBrainSettingsTitle => 'Pengaturan Otak';
+
+  @override
+  String get settingsRowBrainSettingsSub =>
+      'Status model + unduh + privasi + reset Otak';
+
+  @override
+  String get settingsRowProgramsTitle => 'Program';
+
+  @override
+  String get settingsRowProgramsSub =>
+      'Program beberapa hari — reset pagi 21 hari, dan lainnya.';
+
+  @override
+  String get settingsRowHouseholdTitle => 'Rumah Tangga';
+
+  @override
+  String get settingsRowHouseholdSub =>
+      'Berbagi data dengan keluarga / pasangan';
+
+  @override
+  String get settingsSectionFinance => 'KEUANGAN';
+
+  @override
+  String get settingsRowCategoryRulesTitle => 'Aturan kategori otomatis';
+
+  @override
+  String get settingsRowCategoryRulesSub => 'Penjual → penetapan kategori';
+
+  @override
+  String get settingsRowSubscriptionsTitle => 'Langganan';
+
+  @override
+  String get settingsRowSubscriptionsSub =>
+      'Lacak langganan aktif + tidak digunakan';
+
+  @override
+  String get settingsSectionAccount => 'AKUN';
+
+  @override
+  String get settingsRowSignInTitle => 'Masuk / Daftar';
+
+  @override
+  String get settingsRowSignInSub => 'Untuk sinkronisasi cloud';
+
+  @override
+  String get settingsRowSignOutTitle => 'Keluar';
+
+  @override
+  String get settingsRowSignOutSub =>
+      'Sinkronisasi cloud berhenti di perangkat ini';
+
+  @override
+  String get settingsSignOutDialogTitle => 'Keluar?';
+
+  @override
+  String get settingsSignOutDialogBody =>
+      'Data lokal Anda tetap di perangkat ini. Sinkronisasi cloud dijeda sampai Anda masuk lagi.';
+
+  @override
+  String get settingsSignedOutSnack => 'Berhasil keluar.';
+
+  @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      'Berhasil keluar di perangkat ini. Kami tidak dapat memastikan pencabutan sesi server.';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack =>
+      'Kredensial penyedia tidak dapat dihapus. Coba keluar lagi.';
+
+  @override
+  String settingsSignOutFailedSnack(Object error) {
+    return 'Gagal keluar: $error';
+  }
+
+  @override
+  String get settingsRowPlansTitle => 'Paket / Tingkatkan';
+
+  @override
+  String get settingsRowPlansSub => 'Gratis / Premium — pilihan toko aplikasi';
+
+  @override
+  String get settingsSectionData => 'DATA';
+
+  @override
+  String get settingsRowCategoriesTitle => 'Kategori';
+
+  @override
+  String get settingsRowCategoriesSub =>
+      'Kategori pelacakan aktif + diarsipkan';
+
+  @override
+  String get settingsRowTrackersTitle => 'Pelacak khusus';
+
+  @override
+  String get settingsRowTrackersSub =>
+      'Lacak apa saja dengan metrik harian Anda sendiri';
+
+  @override
+  String get settingsRowTemplateLibraryTitle => 'Pustaka templat';
+
+  @override
+  String get settingsRowTemplateLibrarySub =>
+      '60+ rencana siap pakai · latihan, nutrisi, keuangan, kebiasaan';
+
+  @override
+  String get settingsRowSyncNowTitle => 'Sinkronkan sekarang';
+
+  @override
+  String get settingsRowSyncNowSub => 'Sinkronisasi manual dengan cloud';
+
+  @override
+  String get settingsSyncStartedSnack => 'Sinkronisasi dimulai.';
+
+  @override
+  String get settingsSyncDoneSnack =>
+      'Sinkronisasi selesai — data Anda sudah terbaru.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return 'Sinkronisasi gagal: $error';
+  }
+
+  @override
+  String get settingsRowExportTitle => 'Ekspor';
+
+  @override
+  String get settingsRowExportSub => 'Unduh JSON / CSV';
+
+  @override
+  String get settingsRowDoctorReportTitle => 'Laporan dokter (PDF)';
+
+  @override
+  String get settingsRowDoctorReportSub =>
+      'Bagikan ringkasan data kesehatan Anda yang jelas';
+
+  @override
+  String get doctorReportPeriodTitle => 'Periode laporan';
+
+  @override
+  String get doctorReportPeriod7 => '7 hari terakhir';
+
+  @override
+  String get doctorReportPeriod30 => '30 hari terakhir';
+
+  @override
+  String get doctorReportPeriod90 => '90 hari terakhir';
+
+  @override
+  String get doctorReportNote =>
+      'PDF dibuat dalam bahasa Inggris agar mudah dibagikan dengan tenaga medis. Tidak ada yang meninggalkan perangkat kecuali Anda memilih untuk membagikannya.';
+
+  @override
+  String get doctorReportGenerate => 'Buat & bagikan';
+
+  @override
+  String doctorReportFailed(Object error) {
+    return 'Tidak dapat membuat laporan: $error';
+  }
+
+  @override
+  String get settingsRowBackupTitle => 'Cadangan';
+
+  @override
+  String get settingsRowBackupSub => 'Cadangan lokal sebagian';
+
+  @override
+  String get settingsRowArchiveTitle => 'Arsip';
+
+  @override
+  String get settingsRowArchiveSub => 'Semua laporan bulanan';
+
+  @override
+  String get settingsSectionDiagnostics => 'DIAGNOSTIK';
+
+  @override
+  String get settingsRowDiagnosticsTitle => 'Diagnostik';
+
+  @override
+  String get settingsRowDiagnosticsSub =>
+      'Log kesehatan aplikasi, laporan kerusakan';
+
+  @override
+  String get settingsRowHealthLogsTitle => 'Log kesehatan';
+
+  @override
+  String get settingsRowHealthLogsSub => 'Jurnal kesehatan aplikasi terperinci';
+
+  @override
+  String get settingsRowPrivacyTitle => 'Privasi';
+
+  @override
+  String get settingsRowPrivacySub =>
+      'Kontrol data dan laporan kerusakan opsional';
+
+  @override
+  String get settingsRowPrivacyPolicyTitle => 'Kebijakan privasi';
+
+  @override
+  String get settingsRowPrivacyPolicySub => 'Penggunaan data, GDPR, KVKK';
+
+  @override
+  String get settingsRowTermsTitle => 'Ketentuan penggunaan';
+
+  @override
+  String get settingsRowTermsSub => 'Ketentuan layanan, aturan langganan';
+
+  @override
+  String get settingsSectionAccountActions => 'TINDAKAN AKUN';
+
+  @override
+  String get settingsRowDeleteAccountTitle => 'Hapus akun saya secara permanen';
+
+  @override
+  String get settingsRowDeleteAccountSub =>
+      'Meminta penghapusan daring dan menghapus data dalam cakupan di perangkat ini.';
+
+  @override
+  String get settingsAppFooter =>
+      'LifeOS · Sistem operasi kehidupan pribadi yang mengutamakan penggunaan luring.';
+
+  @override
+  String get settingsDeleteDialogTitle => 'Hapus akun';
+
+  @override
+  String get settingsDeleteConfirmWord => 'DELETE';
+
+  @override
+  String get settingsDeleteDialogIntro =>
+      'Jika Anda menghapus akun, berikut yang terjadi:';
+
+  @override
+  String get settingsDeleteDialogBulletData =>
+      '• Aplikasi meminta penghapusan akun daring dan catatan tersinkron Anda, serta menghapus data perangkat dalam cakupan. Jika penghapusan daring tidak dapat dipastikan, Anda akan melihat peringatan terpisah.';
+
+  @override
+  String get settingsDeleteDialogBulletSubscription =>
+      '• Jika Anda memiliki langganan aktif, Anda juga harus membatalkannya secara terpisah di App Store/Play.';
+
+  @override
+  String get settingsDeleteDialogBulletIrreversible =>
+      '• Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get settingsDeleteConfirmPrompt =>
+      'Untuk mengonfirmasi, ketik \"DELETE\" di bawah:';
+
+  @override
+  String get settingsCancelButton => 'Batal';
+
+  @override
+  String get settingsDeleteAccountButton => 'Hapus akun saya';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedTitle =>
+      'Penghapusan akun daring belum dikonfirmasi';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      'Data di perangkat ini telah dihapus. Kami tidak dapat memastikan penghapusan akun daring dan data cloud Anda; data itu mungkin masih ada. Masuk lagi untuk meminta penghapusan, atau hubungi dukungan melalui rincian di kebijakan privasi.';
+
+  @override
+  String get settingsAccountDeletedSnack =>
+      'Akun Anda telah dihapus. Sedang keluar...';
+
+  @override
+  String settingsAccountDeleteFailedSnack(Object error) {
+    return 'Tidak dapat menghapus akun: $error';
+  }
+
+  @override
+  String get settingsHouseholdCreateDialogTitle => 'Buat rumah tangga';
+
+  @override
+  String get settingsHouseholdCreateDialogHint => 'Beranda';
+
+  @override
+  String get settingsHouseholdJoinDialogTitle => 'Gabung dengan kode';
+
+  @override
+  String get settingsHouseholdJoinedSnack =>
+      'Anda bergabung dengan rumah tangga.';
+
+  @override
+  String get settingsHouseholdOfflineSnack =>
+      'Untuk berbagi rumah tangga, buat akun terlebih dahulu — Pengaturan → Akun.';
+
+  @override
+  String get settingsDialogDismissButton => 'Tutup';
+
+  @override
+  String get settingsDialogConfirmButton => 'OK';
+
+  @override
+  String get settingsHouseholdEmptyHero => 'Rumah Tangga.';
+
+  @override
+  String get settingsHouseholdEmptyLabel => 'BELUM ADA RUMAH TANGGA';
+
+  @override
+  String get settingsHouseholdEmptyQuote =>
+      '\"Buat rumah tangga — pasangan, anak, atau tamu dapat berbagi bidang yang Anda pilih dengan Anda.\"';
+
+  @override
+  String get settingsHouseholdCreateButton => 'Buat rumah tangga';
+
+  @override
+  String get settingsHouseholdJoinButton => 'Gabung dengan kode';
+
+  @override
+  String settingsHouseholdDetailHero(Object name) {
+    return 'Rumah tangga: $name.';
+  }
+
+  @override
+  String settingsHouseholdMembersShares(Object count) {
+    return '$count ANGGOTA · 5 BERBAGI';
+  }
+
+  @override
+  String get settingsHouseholdFooterPreview =>
+      'Pilihan Anda disimpan, tetapi belum ada yang dibagikan: berbagi antaranggota belum diaktifkan. Saat tersedia, Anda akan diberi tahu persis apa yang dapat terlihat sebelum ada yang meninggalkan perangkat.';
+
+  @override
+  String get settingsHouseholdUnavailable =>
+      'Rumah tangga bersama tidak tersedia saat ini: perangkat ini tidak dapat menjangkau layanan rumah tangga. Tidak ada yang disimpan atau dibagikan. Data pribadi Anda tidak berubah.';
+
+  @override
+  String get settingsHouseholdFooter =>
+      'Berbagi berlangsung secara waktu nyata; catatan dari satu anggota langsung muncul untuk semua. Pemilik selalu dapat mengakses semua data.';
+
+  @override
+  String get settingsHouseholdSelf => 'Anda';
+
+  @override
+  String get settingsHouseholdRoleOwnerQuoted => '\"pemilik\"';
+
+  @override
+  String settingsHouseholdMemberSince(Object date) {
+    return 'anggota\n$date';
+  }
+
+  @override
+  String settingsHouseholdRoleQuoted(Object role) {
+    return '\"$role\"';
+  }
+
+  @override
+  String get settingsHouseholdRoleOwner => 'pemilik';
+
+  @override
+  String get settingsHouseholdRolePartner => 'pasangan';
+
+  @override
+  String get settingsHouseholdRoleGuest => 'tamu';
+
+  @override
+  String get settingsHouseholdShareLevelFull => 'akses penuh';
+
+  @override
+  String get settingsHouseholdShareLevelReadOnly => 'hanya baca';
+
+  @override
+  String get settingsHouseholdShareNotShared => 'tidak dibagikan';
+
+  @override
+  String get settingsDomainFinance => 'Keuangan';
+
+  @override
+  String get settingsDomainLife => 'Kehidupan';
+
+  @override
+  String get settingsDomainHealth => 'Kesehatan';
+
+  @override
+  String get settingsDomainVehicle => 'Kendaraan';
+
+  @override
+  String get settingsDomainCalendar => 'Kalender';
+
+  @override
+  String get settingsDomainEducation => 'Pendidikan';
+
+  @override
+  String get settingsHouseholdGenerateInviteLoading => 'Membuat kode undangan…';
+
+  @override
+  String get settingsHouseholdGenerateInvite => 'Buat kode undangan';
+
+  @override
+  String get settingsHouseholdInviteHintQuote =>
+      '\"Kode berlaku selama 72 jam. Anggota baru hanya melihat izin yang Anda berikan.\"';
+
+  @override
+  String get settingsHouseholdShareCodeQuote =>
+      '\"Bagikan kode ini — berlaku sampai satu orang bergabung.\"';
+
+  @override
+  String get settingsHouseholdCodeValid72h => 'Berlaku selama 72 jam';
+
+  @override
+  String get settingsHouseholdCopyButton => 'Salin';
+
+  @override
+  String get settingsHouseholdShareButton => 'Bagikan';
+
+  @override
+  String get settingsMemoryHero => 'Yang diingat AI.';
+
+  @override
+  String settingsMemoryFactsCount(Object count) {
+    return '$count FAKTA DISIMPAN';
+  }
+
+  @override
+  String get settingsMemoryComposerHint => 'Tambahkan fakta baru...';
+
+  @override
+  String get settingsMemorySaveUnconfirmed =>
+      'Kami tidak dapat memastikan penyimpanan. Masukan Anda belum kami hapus.';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed =>
+      'Kami tidak dapat memastikan penghapusan.';
+
+  @override
+  String get settingsMemoryAddPreviewAi =>
+      'Saya akan mengategorikan ini di perangkat Anda dan menyimpan catatan beserta skor keyakinannya.';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      'AI di perangkat belum siap. Saya akan menyimpannya sesuai tulisan Anda, tanpa kategori.';
+
+  @override
+  String settingsMemoryFilterAll(Object count) {
+    return 'Semua · $count';
+  }
+
+  @override
+  String settingsMemoryFilterHealth(Object count) {
+    return 'Kesehatan · $count';
+  }
+
+  @override
+  String settingsMemoryFilterFinance(Object count) {
+    return 'Keuangan · $count';
+  }
+
+  @override
+  String settingsMemoryFilterEducation(Object count) {
+    return 'Pendidikan · $count';
+  }
+
+  @override
+  String settingsMemoryFilterLife(Object count) {
+    return 'Kehidupan · $count';
+  }
+
+  @override
+  String settingsMemoryFilterVehicle(Object count) {
+    return 'Kendaraan · $count';
+  }
+
+  @override
+  String get settingsMemoryFooter =>
+      'Ini adalah catatan tersimpan Anda. Anda dapat menambah atau menghapusnya di sini.';
+
+  @override
+  String get settingsMemoryCategoriesTitle => 'Yang boleh dipelajari memori';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      'Dipelajari dari catatan yang kamu konfirmasi. Mematikan kategori menghapus yang dipelajari darinya.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => 'Hubungan';
+
+  @override
+  String get settingsMemoryReset => 'Atur ulang memori';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      'Lupakan semua isi memori? Pola yang dipelajari tidak akan kembali sendiri.';
+
+  @override
+  String get settingsMemoryDerivedMeta =>
+      'Dipelajari dari catatanmu · dihapus jika catatan itu dihapus';
+
+  @override
+  String get mentorNoticeTitle => 'Mentormu';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence Berdasarkan $days hari catatanmu.';
+  }
+
+  @override
+  String get settingsMentorNoticeTitle => 'Pemberitahuan mentor';
+
+  @override
+  String get settingsMentorNoticeSub =>
+      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya.';
+
+  @override
+  String get settingsMentorNoticeDaily => 'Harian';
+
+  @override
+  String get settingsMentorNoticeWeekly => 'Mingguan';
+
+  @override
+  String get settingsMentorNoticeOff => 'Mati';
+
+  @override
+  String get mentorAskSectionLabel => 'TANYA CATATANMU';
+
+  @override
+  String get mentorAskHelper =>
+      'Jawaban hanya dari catatan yang kamu konfirmasi, dengan sumber di bawahnya. Berfungsi offline.';
+
+  @override
+  String get mentorAskHint => 'mis. bagaimana tidurku?';
+
+  @override
+  String get mentorAskButton => 'Tanya';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: rata-rata $recent dalam 7 hari terakhir ($recentDays hari), $baseline dalam 30 hari sebelumnya ($baselineDays hari).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: rata-rata $recent dalam 7 hari terakhir ($recentDays hari); tidak ada data sebelumnya untuk dibandingkan.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: tidak ada catatan dalam 7 hari terakhir; rata-rata $baseline dalam 30 hari sebelumnya ($baselineDays hari).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: tidak ada catatan dalam 37 hari terakhir.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return 'Sumber: $days hari catatanmu. Pola bukan sebab.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return 'Pertanyaan ini tidak bisa kuhubungkan dengan catatanmu. Kamu punya catatan untuk: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return 'Ditambahkan ke memori: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => 'Urungkan';
+
+  @override
+  String get settingsMentorSaveButton => 'Pilih gaya';
+
+  @override
+  String get settingsMentorSectionLabel => 'PERSONA MENTOR';
+
+  @override
+  String get settingsMentorIntroQuote =>
+      'Pilih nada. Contoh di bawah menunjukkan setiap gaya.';
+
+  @override
+  String get settingsMentorPersonaCalmName => 'Pelatih Tenang';
+
+  @override
+  String get settingsMentorPersonaToughName => 'Pelatih Tegas';
+
+  @override
+  String get settingsMentorPersonaStoicName => 'Bijak Stoa';
+
+  @override
+  String get settingsMentorFooter =>
+      'Ketuk gaya untuk memilihnya. Anda dapat mengubah pilihan di sini.';
+
+  @override
+  String get settingsProfileAppBarTitle => 'Profil';
+
+  @override
+  String get settingsProfileSectionPersonal => 'Informasi Pribadi';
+
+  @override
+  String get settingsProfileFieldFullName => 'Nama Lengkap';
+
+  @override
+  String get settingsProfileFieldEmail => 'Email';
+
+  @override
+  String get settingsProfileFieldBirthDate => 'Tanggal Lahir';
+
+  @override
+  String get settingsProfileFieldGender => 'Jenis Kelamin';
+
+  @override
+  String get settingsProfileFieldHeight => 'Tinggi Badan (cm)';
+
+  @override
+  String get settingsProfileFieldWeight => 'Berat badan (kg)';
+
+  @override
+  String get settingsProfileGenderMale => 'Laki-laki';
+
+  @override
+  String get settingsProfileGenderFemale => 'Perempuan';
+
+  @override
+  String get settingsProfileGenderOther => 'Lainnya';
+
+  @override
+  String get settingsProfileFieldBloodType => 'Golongan Darah';
+
+  @override
+  String get settingsProfileFieldChronicDiseases => 'Kondisi Kronis';
+
+  @override
+  String get settingsProfileFieldAllergies => 'Alergi';
+
+  @override
+  String get settingsProfileAllergiesHint => 'Pisahkan dengan koma';
+
+  @override
+  String get settingsProfileSectionGoals => 'Target';
+
+  @override
+  String get settingsProfileGoalDailyCalories => 'Kalori Harian';
+
+  @override
+  String get settingsProfileGoalDailyWater => 'Air Harian';
+
+  @override
+  String get settingsProfileGoalSleep => 'Target Tidur';
+
+  @override
+  String get settingsProfileGoalWeeklyExercise => 'Olahraga Mingguan';
+
+  @override
+  String get settingsProfileGoalMonthlySavings => 'Tabungan Bulanan';
+
+  @override
+  String get settingsProfileGoalYearlyReading => 'Bacaan Tahunan';
+
+  @override
+  String get settingsProfileUnitHours => 'jam';
+
+  @override
+  String get settingsProfileUnitDays => 'hari';
+
+  @override
+  String get settingsProfileUnitBooks => 'buku';
+
+  @override
+  String get settingsProfileSectionPreferences => 'Preferensi';
+
+  @override
+  String get settingsProfileFieldLanguage => 'Bahasa';
+
+  @override
+  String get settingsProfileFieldTheme => 'Tema';
+
+  @override
+  String get settingsProfileUpdateButton => 'Perbarui Profil';
+
+  @override
+  String get settingsProfileUpdatedSnack => 'Profil diperbarui';
+
+  @override
+  String get todayDomainFinance => 'Keuangan';
+
+  @override
+  String get todayDomainEducation => 'Pendidikan';
+
+  @override
+  String get todayDomainLife => 'Kehidupan';
+
+  @override
+  String get todayDomainVehicle => 'Kendaraan';
+
+  @override
+  String get todayGreetingMorning => 'Selamat pagi';
+
+  @override
+  String get todayGreetingAfternoon => 'Selamat siang';
+
+  @override
+  String get todayGreetingEvening => 'Selamat sore';
+
+  @override
+  String get todayGreetingNight => 'Selamat malam';
+
+  @override
+  String todayStreakDays(Object days) {
+    return '$days hari';
+  }
+
+  @override
+  String get todaySectionQuickAdd => 'TAMBAH CEPAT';
+
+  @override
+  String get todayQuickChipWeight => '+ berat badan';
+
+  @override
+  String get todayQuickChipMeal => '+ makanan';
+
+  @override
+  String get todayQuickChipTransaction => '+ transaksi';
+
+  @override
+  String get todayQuickChipPomodoro => '+ pomodoro';
+
+  @override
+  String get todayQuickChipMood => '+ suasana hati';
+
+  @override
+  String get todayQuickChipKm => '+ km';
+
+  @override
+  String get todaySectionJournal => 'JURNAL';
+
+  @override
+  String get todayJournalHint => 'Apa yang Anda pikirkan hari ini?';
+
+  @override
+  String get todayJournalSave => 'Simpan →';
+
+  @override
+  String get todayJournalDefaultTitle => 'Jurnal';
+
+  @override
+  String get todayMonthJanuary => 'Januari';
+
+  @override
+  String get todayMonthFebruary => 'Februari';
+
+  @override
+  String get todayMonthMarch => 'Maret';
+
+  @override
+  String get todayMonthApril => 'April';
+
+  @override
+  String get todayMonthMay => 'Mei';
+
+  @override
+  String get todayMonthJune => 'Juni';
+
+  @override
+  String get todayMonthJuly => 'Juli';
+
+  @override
+  String get todayMonthAugust => 'Agustus';
+
+  @override
+  String get todayMonthSeptember => 'September';
+
+  @override
+  String get todayMonthOctober => 'Oktober';
+
+  @override
+  String get todayMonthNovember => 'November';
+
+  @override
+  String get todayMonthDecember => 'Desember';
+
+  @override
+  String get todayWeekdayMonday => 'Senin';
+
+  @override
+  String get todayWeekdayTuesday => 'Selasa';
+
+  @override
+  String get todayWeekdayWednesday => 'Rabu';
+
+  @override
+  String get todayWeekdayThursday => 'Kamis';
+
+  @override
+  String get todayWeekdayFriday => 'Jumat';
+
+  @override
+  String get todayWeekdaySaturday => 'Sabtu';
+
+  @override
+  String get todayWeekdaySunday => 'Minggu';
+
+  @override
+  String get todayWeekdayShortMon => 'Sen';
+
+  @override
+  String get todayWeekdayShortTue => 'Sel';
+
+  @override
+  String get todayWeekdayShortWed => 'Rab';
+
+  @override
+  String get todayWeekdayShortThu => 'Kam';
+
+  @override
+  String get todayWeekdayShortFri => 'Jum';
+
+  @override
+  String get todayWeekdayShortSat => 'Sab';
+
+  @override
+  String get todayWeekdayShortSun => 'Min';
+
+  @override
+  String get todayTabToday => 'Hari Ini';
+
+  @override
+  String get todayTabAreas => 'Bidang';
+
+  @override
+  String get todayTabInsights => 'Wawasan';
+
+  @override
+  String get todayTabMe => 'Saya';
+
+  @override
+  String get todayHowComputedHeader => 'CARA PERHITUNGAN';
+
+  @override
+  String get todaySleepTitle => 'Tidur';
+
+  @override
+  String get todaySleepManualEntryHeader => 'ENTRI TIDUR MANUAL';
+
+  @override
+  String get todaySleepBedtime => 'Waktu tidur';
+
+  @override
+  String get todaySleepWaketime => 'Waktu bangun';
+
+  @override
+  String get todaySleepSol => 'Waktu hingga tertidur (SOL)';
+
+  @override
+  String get todaySleepWaso => 'Terjaga malam hari (WASO)';
+
+  @override
+  String todayMinutesShort(Object count) {
+    return '$count menit';
+  }
+
+  @override
+  String get todaySleepSave => 'Simpan data tidur';
+
+  @override
+  String get todaySaved => 'Disimpan';
+
+  @override
+  String get todaySectionLast7Days => '7 HARI TERAKHIR';
+
+  @override
+  String get todayStressTitle => 'Stres';
+
+  @override
+  String get todayStressFactorBreakdownHeader => 'RINCIAN FAKTOR';
+
+  @override
+  String get todayStressManualInputsHeader => 'MASUKAN MANUAL (OPSIONAL)';
+
+  @override
+  String get todayStressInputRmssd => 'HRV RMSSD (ms)';
+
+  @override
+  String get todayStressInputRestingHr => 'Detak jantung istirahat (bpm)';
+
+  @override
+  String get todayStressInputNasaTlx => 'NASA-TLX (0-100)';
+
+  @override
+  String get todayStressSave => 'Simpan skor stres';
+
+  @override
+  String get todayStressFactorDefaultSuffix => ' (default)';
+
+  @override
+  String get todayDietTitle => 'Nutrisi';
+
+  @override
+  String todayDietRemainingKcal(Object kcal) {
+    return 'Sisa $kcal kkal';
+  }
+
+  @override
+  String get todayDietCustomFoodHeader => 'TAMBAH MAKANAN KHUSUS';
+
+  @override
+  String get todayDietFoodNameHint => 'Nama makanan';
+
+  @override
+  String get todayAddButton => 'Tambah';
+
+  @override
+  String get todayHydrationGoalTitle => 'Target air harian';
+
+  @override
+  String get todayHydrationTitle => 'Hidrasi';
+
+  @override
+  String get todaySectionQuickAddShort => 'TAMBAH CEPAT';
+
+  @override
+  String get todayHydrationCustomMlHint => 'ml khusus';
+
+  @override
+  String get todayHydrationTodaysLogHeader => 'CATATAN HARI INI';
+
+  @override
+  String todayHydrationRecordCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan',
+      one: '1 catatan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayHydrationEmpty => 'Belum ada catatan.';
+
+  @override
+  String get todayMedsTitle => 'Obat & Suplemen';
+
+  @override
+  String todayMedsTakenCount(Object taken, Object total) {
+    return '$taken / $total Dikonsumsi';
+  }
+
+  @override
+  String todayMedsRemainingCount(Object count) {
+    return 'Sisa $count';
+  }
+
+  @override
+  String get todayMedsGroupMeds => 'OBAT';
+
+  @override
+  String get todayMedsGroupSupplements => 'SUPLEMEN';
+
+  @override
+  String todayMedsMissingHeader(Object count) {
+    return 'TERLEWAT HARI INI ($count)';
+  }
+
+  @override
+  String get todayMedsTaken => 'Dikonsumsi';
+
+  @override
+  String get todayMedsTapToTake => 'Ketuk untuk mengonsumsi';
+
+  @override
+  String get todayMoodTitle => 'Pelacakan suasana hati';
+
+  @override
+  String get todayMoodEnergyLevel => 'Tingkat energi';
+
+  @override
+  String get todayMoodAnxietyLevel => 'Tingkat kecemasan';
+
+  @override
+  String get todayMoodEmotionsHeader => 'EMOSI';
+
+  @override
+  String get todayMoodStressTriggersHeader => 'PEMICU STRES';
+
+  @override
+  String get todayMoodGratitudeHeader => 'APA YANG ANDA SYUKURI HARI INI?';
+
+  @override
+  String get todayMoodGratitudeHint => 'Catatan syukur Anda...';
+
+  @override
+  String get todayMoodJournalNoteHeader => 'CATATAN JURNAL';
+
+  @override
+  String get todayMoodJournalNoteHint => 'Bagaimana hari Anda...';
+
+  @override
+  String get todayMoodSelectorHeader => 'BAGAIMANA PERASAAN ANDA HARI INI?';
+
+  @override
+  String get todayMoodLabelVeryBad => 'Sangat Buruk';
+
+  @override
+  String get todayMoodLabelBad => 'Buruk';
+
+  @override
+  String get todayMoodLabelNormal => 'Normal';
+
+  @override
+  String get todayMoodLabelGood => 'Baik';
+
+  @override
+  String get todayMoodLabelVeryGood => 'Sangat Baik';
+
+  @override
+  String get todayMoodSavedSnack => 'Suasana hati Anda disimpan';
+
+  @override
+  String get todaySaveButton => 'Simpan';
+
+  @override
+  String get todayCardioTitle => 'Kardio';
+
+  @override
+  String get todayCardioCustomMinutesHint => 'Menit khusus';
+
+  @override
+  String get todaySaveButtonAlt => 'Simpan';
+
+  @override
+  String get todayWorkoutTitle => 'Latihan Fisik';
+
+  @override
+  String get todayWorkoutRestDay => 'Hari istirahat — tanpa latihan.';
+
+  @override
+  String todayWorkoutSetsCompleted(Object done, Object total) {
+    return '$done/$total set selesai';
+  }
+
+  @override
+  String todayWorkoutSetLabel(Object number) {
+    return 'Set $number';
+  }
+
+  @override
+  String todayWorkoutRepsLabel(Object count) {
+    return '$count repetisi';
+  }
+
+  @override
+  String get todayStretchTitle => 'Peregangan & Mobilitas';
+
+  @override
+  String get todayLifestyleTitle => 'Jurnal Gaya Hidup';
+
+  @override
+  String get todayLifestyleCaffeine => 'Kafein';
+
+  @override
+  String get todayLifestyleCaffeineSub => 'cangkir hari ini';
+
+  @override
+  String get todayLifestyleAlcohol => 'Alkohol';
+
+  @override
+  String get todayLifestyleAlcoholSub => 'unit hari ini';
+
+  @override
+  String get todayLifestyleScreenTime => 'Waktu Layar';
+
+  @override
+  String get todayLifestyleOutdoorTime => 'Waktu di Luar Ruangan';
+
+  @override
+  String get todayLifestyleSocial => 'Interaksi Sosial';
+
+  @override
+  String get todayLifestyleSocialSub => 'hubungan bermakna';
+
+  @override
+  String get todayLifestyleStressLevel => 'Tingkat Stres';
+
+  @override
+  String get todayLifestyleStressCalm => 'Tenang';
+
+  @override
+  String get todayLifestyleStressMax => 'Maks';
+
+  @override
+  String get todayLifestyleNotes => 'Catatan';
+
+  @override
+  String get todayLifestyleNotesHint => 'Hal penting hari ini...';
+
+  @override
+  String get todayLifestyleSave => 'Simpan jurnal';
+
+  @override
+  String get todayLifestyleSavedSnack => 'Jurnal gaya hidup disimpan';
+
+  @override
+  String authResetLinkSent(Object email) {
+    return 'Tautan reset dikirim ke $email';
+  }
+
+  @override
+  String authResetFailed(Object error) {
+    return 'Tidak dapat mengirim reset: $error';
+  }
+
+  @override
+  String categoriesValueWithUnit(Object unit) {
+    return 'Nilai ($unit)';
+  }
+
+  @override
+  String educationTrackerTitle(Object title) {
+    return 'Pendidikan · $title';
+  }
+
+  @override
+  String financeBudgetOverLimit(Object percent) {
+    return '$percent% · batas terlampaui';
+  }
+
+  @override
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '$habitCount kebiasaan aktif · rentetan $streak hari',
+      one: '1 kebiasaan aktif · rentetan $streak hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeHabitsTodayCompleted(Object completed, Object total) {
+    return '$completed/$total selesai hari ini';
+  }
+
+  @override
+  String lifeQpWeeksLeft(Object weeks) {
+    return 'Sisa $weeks minggu';
+  }
+
+  @override
+  String lifeQpPriority(Object priority) {
+    return 'Prioritas $priority';
+  }
+
+  @override
+  String lifeQpDeleteGoalConfirm(Object title) {
+    return 'Yakin ingin menghapus target \"$title\"?';
+  }
+
+  @override
+  String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
+    return '$rhythm · siklus $cycle/$total';
+  }
+
+  @override
+  String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
+    return 'Siklus $cycle/$total';
+  }
+
+  @override
+  String lifeFreedomAgeQuote(Object age) {
+    return '\"Dengan laju saat ini — yaitu DCA triwulanan, tabungan 38% — Anda bebas pada usia $age.\"';
+  }
+
+  @override
+  String lifeFreedomYearsSwr(Object years) {
+    return 'dalam $years tahun · tingkat penarikan aman 4%';
+  }
+
+  @override
+  String lifeMeditationProgramStarted(Object title) {
+    return 'Program $title dimulai';
+  }
+
+  @override
+  String lifeProjectTitle(Object title) {
+    return 'Kehidupan · $title';
+  }
+
+  @override
+  String lifeVisionReadQuote(Object count) {
+    return '\"Anda menulisnya pada Desember 2025 dan membacanya 3 kali dalam 4 bulan terakhir. $count paragraf masih belum berubah.\"';
+  }
+
+  @override
+  String lifeCenterTodayEntries(Object count) {
+    return 'ENTRI HARI INI ($count)';
+  }
+
+  @override
+  String logEditValueUnitRecords(Object value, Object unit, Object count) {
+    return '$value $unit • $count catatan';
+  }
+
+  @override
+  String logEditRecordsCount(Object count) {
+    return '$count catatan';
+  }
+
+  @override
+  String logEditValueLabel(Object value, Object unit) {
+    return 'Nilai: $value $unit';
+  }
+
+  @override
+  String onboardingItemsCount(Object count) {
+    return '$count item';
+  }
+
+  @override
+  String onboardingSetupFailedRetry(Object error) {
+    return 'Pengaturan gagal: $error. Coba lagi.';
+  }
+
+  @override
+  String onboardingSetupFailed(Object error) {
+    return 'Pengaturan gagal: $error';
+  }
+
+  @override
+  String programsDurationDays(Object days) {
+    return '$days hari';
+  }
+
+  @override
+  String programsGraduationSummary(
+    Object programName,
+    Object completed,
+    Object total,
+    Object consistency,
+    Object missedSuffix,
+  ) {
+    return 'Perjalanan \"$programName\" Anda selesai. Anda menandai $completed/$total hari (konsistensi $consistency%)$missedSuffix.';
+  }
+
+  @override
+  String programsGraduationMissedSuffix(Object missedDays) {
+    return ' · Anda melewatkan $missedDays hari';
+  }
+
+  @override
+  String programsWeeklyLetterHigh(Object week, Object days, Object program) {
+    return 'Minggu $week selesai dan Anda menandai hampir setiap hari ($days/7). Anda mulai terbiasa dengan irama \"$program\" — jangan lupakan betapa sulitnya hal yang Anda lewatkan minggu ini dulu terasa. Minggu lalu mungkin tampak jauh; kini mulai menjadi kebiasaan. Laju ini luar biasa.';
+  }
+
+  @override
+  String programsWeeklyLetterMid(Object week, Object days) {
+    return 'Anda mengambil langkah pada $days/7 hari di minggu $week. Tubuh dan pikiran sedang beradaptasi — Anda melewati separuhnya dan itu laju yang dapat dipertahankan. Apa kesamaan hari-hari ketika Anda tidak melewatkannya? Coba pertahankan lingkungan itu minggu depan.';
+  }
+
+  @override
+  String programsWeeklyLetterLow(Object week, Object days) {
+    return '$days/7 untuk minggu $week. Itu tidak sedikit — lebih baik daripada nol. Jangan menyalahkan diri atas hari yang terlewat; alasannya bukan kemalasan, tetapi pemicu yang belum ada atau tingkat kesulitan yang terlalu tinggi. Perkecil satu langkah: misalnya, coba 3 menit alih-alih 10. Mulai minggu depan.';
+  }
+
+  @override
+  String programsWeeklyLetterZero(Object week) {
+    return 'Minggu $week berakhir. Kebiasaan belum melekat, dan tidak apa-apa. Kebanyakan orang jatuh, bangkit, dan mencoba lagi di awal. Program ini tidak memburu Anda — Anda dapat mulai dari hari 1 kapan pun mau. Apa yang kurang minggu ini? Perbaiki itu dan kembali ke program.';
+  }
+
+  @override
+  String routinesEveryDayAt(Object time) {
+    return 'Setiap hari pukul $time';
+  }
+
+  @override
+  String routinesInsightTopRoutine(Object name, Object count) {
+    return '$name · $count kali dalam 30 hari terakhir';
+  }
+
+  @override
+  String routinesHealthSyncCompleted(Object count) {
+    return '✓ $count rutinitas diselesaikan dari data kesehatan.';
+  }
+
+  @override
+  String routinesCompletedToday(Object name) {
+    return '✓ \"$name\" selesai untuk hari ini';
+  }
+
+  @override
+  String routinesCountRegistered(Object total) {
+    return '$total rutinitas disimpan';
+  }
+
+  @override
+  String routinesCountFromTemplate(Object base) {
+    return '$base · dari templat atau dari awal';
+  }
+
+  @override
+  String routinesCountShown(Object base, Object shown) {
+    return '$base · $shown ditampilkan';
+  }
+
+  @override
+  String routinesDeleteConfirm(Object name) {
+    return '\"$name\" akan dihapus. Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String routinesReminderAt(Object time) {
+    return 'Pengingat $time';
+  }
+
+  @override
+  String routinesUpdatedSnack(Object name) {
+    return '✓ \"$name\" diperbarui';
+  }
+
+  @override
+  String routinesCreatedSnack(Object name) {
+    return '✓ Rutinitas \"$name\" dibuat';
+  }
+
+  @override
+  String routinesEndDate(Object day, Object month, Object year) {
+    return 'Berakhir: $day.$month.$year';
+  }
+
+  @override
+  String routinesValueCheckInTarget(Object target) {
+    return 'Target: $target · apa yang Anda lakukan hari ini?';
+  }
+
+  @override
+  String templatesExpertDesignsTagline(Object count) {
+    return '$count rancangan ahli · pilih → sesuaikan → gunakan';
+  }
+
+  @override
+  String templatesCount(Object count) {
+    return '$count templat';
+  }
+
+  @override
+  String templatesStepsCount(Object count) {
+    return '$count langkah';
+  }
+
+  @override
+  String templatesDomainTitle(Object domain) {
+    return '$domain · Templat';
+  }
+
+  @override
+  String templatesItemsCount(Object count) {
+    return '$count item';
+  }
+
+  @override
+  String templatesCustomizeSoon(Object title) {
+    return 'Penyesuaian \"$title\" segera hadir';
+  }
+
+  @override
+  String templatesNoResults(Object query) {
+    return 'Tidak ada hasil untuk \"$query\"';
+  }
+
+  @override
+  String get authErrorEmailPasswordRequired =>
+      '\"Email dan kata sandi wajib diisi.\"';
+
+  @override
+  String get authErrorPasswordPolicy =>
+      '\"Kata sandi tidak memenuhi persyaratan keamanan.\"';
+
+  @override
+  String get authConfirmEmailNotice =>
+      '\"Periksa email Anda — konfirmasikan akun Anda.\"';
+
+  @override
+  String get authErrorCredentialsMismatch =>
+      '\"Email atau kata sandi tidak cocok. Ingin mencoba lagi?\"';
+
+  @override
+  String get authForgotPasswordTitle => 'Reset kata sandi';
+
+  @override
+  String get authForgotPasswordBody =>
+      'Tautan reset akan dikirim ke alamat email Anda.';
+
+  @override
+  String get authEmailHint => 'Email';
+
+  @override
+  String get authCancel => 'Batal';
+
+  @override
+  String get authSend => 'Kirim';
+
+  @override
+  String get authErrorValidEmailRequired => '\"Email yang valid diperlukan.\"';
+
+  @override
+  String get authWelcomeTitle => 'Selamat datang di\nLifeOS.';
+
+  @override
+  String get authWelcomeSubtitle => '\"Data Anda adalah milik Anda.\"';
+
+  @override
+  String get authEmailLabel => 'EMAIL';
+
+  @override
+  String get authEmailSampleHint => 'name@example.com';
+
+  @override
+  String get authPasswordLabel => 'KATA SANDI';
+
+  @override
+  String get authForgotPasswordLink => 'Lupa kata sandi';
+
+  @override
+  String get authPasswordMinHint => 'minimal 8 karakter';
+
+  @override
+  String get authErrorLabel => 'KESALAHAN';
+
+  @override
+  String get authCreateAccount => 'Buat akun';
+
+  @override
+  String get authSignIn => 'Masuk';
+
+  @override
+  String get authLegalPrefix => 'Dengan melanjutkan, Anda menerima ';
+
+  @override
+  String get authTermsOfUse => 'Ketentuan Penggunaan';
+
+  @override
+  String get authLegalAnd => ' dan ';
+
+  @override
+  String get authPrivacyPolicy => 'Kebijakan Privasi';
+
+  @override
+  String get authLegalSuffix => '.';
+
+  @override
+  String get authSignInTab => 'Masuk';
+
+  @override
+  String get authSignUpTab => 'Daftar';
+
+  @override
+  String get routinesDeleteConfirmTitle => 'Hapus rutinitas?';
+
+  @override
+  String get routinesDeleteCancel => 'Batal';
+
+  @override
+  String get routinesDeleteConfirmButton => 'Hapus';
+
+  @override
+  String routinesCompletedSnack(Object name) {
+    return '✓ \"$name\" selesai hari ini';
+  }
+
+  @override
+  String routinesDeletedSnack(Object name) {
+    return '\"$name\" dihapus';
+  }
+
+  @override
+  String routinesTodayCompletedSnack(Object name) {
+    return '✓ \"$name\" selesai';
+  }
+
+  @override
+  String get routineReminderChannelName => 'Pengingat rutinitas';
+
+  @override
+  String get routineReminderChannelDesc =>
+      'Pengingat harian untuk rutinitas Anda';
+
+  @override
+  String get routineReminderBodyCalm =>
+      'Pengingat ringan: rutinitas Anda menunggu — kapan pun Anda siap.';
+
+  @override
+  String get routineReminderBodyTough =>
+      'Tanpa alasan. Selesaikan rutinitas hari ini — sekarang.';
+
+  @override
+  String get routineReminderBodyStoic =>
+      'Yang ada dalam kendali Anda: rutinitas ini. Rawatlah.';
+
+  @override
+  String get routineReminderActionDone => 'Selesai';
+
+  @override
+  String get logEditTopBarLabel => 'Catat · Edit';
+
+  @override
+  String get logEditTitle => 'Lapor Harian';
+
+  @override
+  String get logEditSearchHint => 'Cari kategori';
+
+  @override
+  String get logEditNoValueYet => 'Belum ada nilai';
+
+  @override
+  String get logEditNoRecordsYet => 'Belum ada catatan';
+
+  @override
+  String get logEditSaveButton => 'Simpan';
+
+  @override
+  String get logEditCancelButton => 'Batal';
+
+  @override
+  String get logEditTextLabel => 'Teks';
+
+  @override
+  String get lifeMilestoneCancelButton => 'Batal';
+
+  @override
+  String get lifeMilestoneAddButton => 'Tambah';
+
+  @override
+  String get healthBodyLastMeasurementMeta =>
+      'PENGUKURAN TERAKHIR · PAGI INI 07:14';
+
+  @override
+  String get healthVitalsLastUpdatedMeta =>
+      'PEMBARUAN TERAKHIR · 04:18 · APPLE WATCH';
+
+  @override
+  String get healthBloodworkValueLabel => 'Nilai';
+
+  @override
+  String get healthBloodworkSaveButton => 'Simpan';
+
+  @override
+  String get financeBudgetMonthHeader => 'BULAN INI · APRIL';
+
+  @override
+  String get financeSubsRoleTagFinance => 'KEUANGAN';
+
+  @override
+  String get financeSubsSectionActive => 'AKTIF · 5';
+
+  @override
+  String get financeSubsSectionUnused => 'TIDAK DIGUNAKAN · 2';
+
+  @override
+  String get onboardingFlowLifeAppBarTitle => 'Pengaturan Kehidupan';
+
+  @override
+  String get onboardingFlowSkip => 'Lewati';
+
+  @override
+  String get onboardingFlowNext => 'Berikutnya';
+
+  @override
+  String get onboardingFlowBuilding => 'Membangun...';
+
+  @override
+  String get onboardingFlowLifeIdentityTitle => 'Anda Ingin Menjadi Siapa?';
+
+  @override
+  String get onboardingFlowLifeIdentitySubtitle =>
+      'Gambarkan sosok yang ingin Anda capai.';
+
+  @override
+  String get onboardingFlowLifeIdentityHint =>
+      'mis. Kreator disiplin yang mandiri secara finansial dan hidup dengan caranya sendiri.';
+
+  @override
+  String get onboardingFlowLifeIdentityTagsLabel => 'TAG IDENTITAS';
+
+  @override
+  String get onboardingFlowLifeDomainTitle => 'Prioritas Kehidupan';
+
+  @override
+  String get onboardingFlowLifeDomainSubtitle =>
+      'Nilai seberapa penting setiap bidang dalam hidup Anda (1–5).';
+
+  @override
+  String get onboardingFlowLifeDomainHealth => 'Kesehatan';
+
+  @override
+  String get onboardingFlowLifeDomainFinance => 'Keuangan';
+
+  @override
+  String get onboardingFlowLifeDomainEducation => 'Pendidikan';
+
+  @override
+  String get onboardingFlowLifeDomainRelationships => 'Hubungan';
+
+  @override
+  String get onboardingFlowLifeDomainMindset => 'Pola Pikir';
+
+  @override
+  String get onboardingFlowLifeDomainFreedom => 'Kebebasan';
+
+  @override
+  String get onboardingFlowLifeVisionTitle => 'Visi Jangka Panjang';
+
+  @override
+  String get onboardingFlowLifeVisionSubtitle =>
+      'Tambahkan target untuk berbagai jangka waktu.';
+
+  @override
+  String get onboardingFlowLifeAddGoal => 'Tambah Target';
+
+  @override
+  String get onboardingFlowLifeGoalHorizonLabel => 'Jangka Waktu';
+
+  @override
+  String get onboardingFlowLifeGoalTitleLabel => 'Judul';
+
+  @override
+  String get onboardingFlowLifeGoalTargetLabel => 'Target Terukur';
+
+  @override
+  String get onboardingFlowLifeGoalTargetHint => 'mis. kekayaan bersih \$100k';
+
+  @override
+  String get onboardingFlowCancel => 'Batal';
+
+  @override
+  String get onboardingFlowAdd => 'Tambah';
+
+  @override
+  String get onboardingFlowLifeDirectionTitle => 'Arah Strategis';
+
+  @override
+  String get onboardingFlowLifeDirectionSubtitle =>
+      'Apa yang memandu keputusan Anda tahun ini?';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusLabel => 'FOKUS UTAMA TAHUN INI';
+
+  @override
+  String get onboardingFlowLifePrimaryFocusHint =>
+      'mis. Membangun kemandirian finansial melalui startup saya';
+
+  @override
+  String get onboardingFlowLifeChangeLabel => 'YANG HARUS BERUBAH';
+
+  @override
+  String get onboardingFlowLifeChangeHint =>
+      'mis. Berhenti menunda sesi kerja mendalam';
+
+  @override
+  String get onboardingFlowLifeAlignmentTitle => 'Aturan Keselarasan';
+
+  @override
+  String get onboardingFlowLifeAlignmentSubtitle =>
+      'Kapan suatu hari dianggap selaras dengan target Anda?';
+
+  @override
+  String get onboardingFlowLifeAlignmentMinTask =>
+      'Selesaikan minimal 1 tugas penting';
+
+  @override
+  String get onboardingFlowLifeAlignmentProductiveHours =>
+      'Catat minimal 3 jam produktif';
+
+  @override
+  String get onboardingFlowLifeAlignmentFollowRoutine =>
+      'Ikuti rutinitas harian saya';
+
+  @override
+  String get onboardingFlowLifeAlignmentCustom => 'Aturan khusus';
+
+  @override
+  String get onboardingFlowLifeFinishButton =>
+      'Selesaikan Pengaturan Kehidupan';
+
+  @override
+  String get onboardingFlowEducationAppBarTitle => 'Pengaturan Pendidikan';
+
+  @override
+  String get onboardingFlowEducationFocusTitle => 'Fokus Saat Ini';
+
+  @override
+  String get onboardingFlowEducationFocusSubtitle =>
+      'Apa target pendidikan atau karier utama Anda saat ini?';
+
+  @override
+  String get onboardingFlowEducationFocusUniversity => 'UNIVERSITAS';
+
+  @override
+  String get onboardingFlowEducationFocusExam => 'UJIAN';
+
+  @override
+  String get onboardingFlowEducationFocusCareerSwitch => 'PINDAH KARIER';
+
+  @override
+  String get onboardingFlowEducationFocusSkillBuilding =>
+      'PENGEMBANGAN KETERAMPILAN';
+
+  @override
+  String get onboardingFlowEducationInterestTagsLabel => 'Tag Minat';
+
+  @override
+  String get onboardingFlowEducationWeeklyTarget => 'Target Mingguan';
+
+  @override
+  String get onboardingFlowEducationItemsTitle => 'Topik Belajar';
+
+  @override
+  String get onboardingFlowEducationItemsSubtitle =>
+      'Tambahkan mata pelajaran, buku, atau proyek yang sedang Anda kerjakan.';
+
+  @override
+  String get onboardingFlowEducationAddItem => 'Tambah Topik';
+
+  @override
+  String get onboardingFlowEducationAddItemHint =>
+      'mis. Kalkulus 101, Bootcamp Python';
+
+  @override
+  String get onboardingFlowEducationAvailabilityTitle =>
+      'Waktu Belajar Mingguan';
+
+  @override
+  String get onboardingFlowEducationAvailabilitySubtitle =>
+      'Hari apa saja Anda dapat belajar?';
+
+  @override
+  String get onboardingFlowDayMonday => 'Senin';
+
+  @override
+  String get onboardingFlowDayTuesday => 'Selasa';
+
+  @override
+  String get onboardingFlowDayWednesday => 'Rabu';
+
+  @override
+  String get onboardingFlowDayThursday => 'Kamis';
+
+  @override
+  String get onboardingFlowDayFriday => 'Jumat';
+
+  @override
+  String get onboardingFlowDaySaturday => 'Sabtu';
+
+  @override
+  String get onboardingFlowDaySunday => 'Minggu';
+
+  @override
+  String get onboardingFlowEducationScheduleTitle => 'Penyusun Jadwal';
+
+  @override
+  String get onboardingFlowEducationScheduleSubtitle =>
+      'Kami membagi menit mingguan Anda secara merata. Sesuaikan jika diperlukan.';
+
+  @override
+  String get onboardingFlowEducationScheduleEmpty => 'Belum ada jadwal dibuat.';
+
+  @override
+  String get onboardingFlowEducationReviewTitle => 'Tinjau & Buat';
+
+  @override
+  String get onboardingFlowEducationReviewSubtitle =>
+      'Lingkungan belajar Anda siap.';
+
+  @override
+  String get onboardingFlowEducationReviewFocusLabel => 'Fokus';
+
+  @override
+  String get onboardingFlowEducationReviewActiveItems => 'Topik Aktif';
+
+  @override
+  String get onboardingFlowEducationFinishButton => 'Selesaikan Pengaturan';
+
+  @override
+  String get onboardingFlowFinanceAssetValueLabel => 'Nilai Saat Ini (\$)';
+
+  @override
+  String get templatesLibraryTitle => 'Pustaka Templat';
+
+  @override
+  String templatesLibraryDomainHeader(Object domain) {
+    return 'Templat · $domain';
+  }
+
+  @override
+  String get templatesScratchRoutine => 'Rutinitas dari awal';
+
+  @override
+  String get templatesReadyHeading => 'Templat Siap Pakai';
+
+  @override
+  String get templatesRecommendCta =>
+      'Belum tahu harus mulai dari mana? Izinkan saya menyarankan titik awal berbasis sains.';
+
+  @override
+  String get templatesSearchHint => 'Cari templat...';
+
+  @override
+  String get templatesDomainAll => 'Semua';
+
+  @override
+  String get templatesNoMatch => 'Tidak ada templat yang cocok';
+
+  @override
+  String get templatesNotFoundTitle => 'Templat tidak ditemukan';
+
+  @override
+  String get templatesNotFoundHeading => 'Templat ini tidak ada';
+
+  @override
+  String templatesIdLabel(Object id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get templatesSectionDescription => 'DESKRIPSI';
+
+  @override
+  String get templatesSectionWhy => 'MENGAPA INI?';
+
+  @override
+  String get templatesSectionContents => 'ISI';
+
+  @override
+  String get templatesSectionEvidence => 'DASAR ILMIAH';
+
+  @override
+  String get templatesUseCta => 'Gunakan Templat Ini';
+
+  @override
+  String get templatesCustomizeFirst => 'Sesuaikan dahulu';
+
+  @override
+  String get templatesStartStepByStep => 'Mulai langkah demi langkah';
+
+  @override
+  String templatesSaveFailed(Object error) {
+    return 'Tidak dapat menyimpan rutinitas: $error';
+  }
+
+  @override
+  String templatesAddedToList(Object title) {
+    return '✓ \"$title\" ditambahkan ke daftar rutinitas Anda';
+  }
+
+  @override
+  String get templatesPlayerTitle => 'Langkah demi langkah';
+
+  @override
+  String get templatesNoSteps => 'Templat ini tidak memiliki langkah';
+
+  @override
+  String templatesPlayerProgress(Object title, Object current, Object total) {
+    return '$title · $current/$total';
+  }
+
+  @override
+  String templatesStepNumber(Object number) {
+    return 'LANGKAH $number';
+  }
+
+  @override
+  String get templatesBack => 'Kembali';
+
+  @override
+  String get templatesFinishAddRoutine => 'Selesaikan dan tambah ke rutinitas';
+
+  @override
+  String get templatesNextStep => 'Langkah berikutnya';
+
+  @override
+  String templatesAddFailed(Object error) {
+    return 'Tidak dapat menambahkan: $error';
+  }
+
+  @override
+  String get templatesUniversalTitle => 'Pustaka';
+
+  @override
+  String get templatesUniversalSearchHint => 'Cari templat, panel, protokol…';
+
+  @override
+  String get templatesUniversalEmptyCategory =>
+      'Tidak ada konten dalam kategori ini';
+
+  @override
+  String get categoriesTitle => 'Kategori';
+
+  @override
+  String get categoriesArchive => 'Arsip';
+
+  @override
+  String get categoriesEmptyTitle => 'Belum ada kategori';
+
+  @override
+  String get categoriesEmptyMessage =>
+      'Tambahkan kategori pertama Anda untuk memulai.';
+
+  @override
+  String get categoriesSearchHint => 'Cari kategori';
+
+  @override
+  String get categoriesNoMatchTitle => 'Tidak ada kecocokan';
+
+  @override
+  String get categoriesNoMatchMessage => 'Coba pencarian lain.';
+
+  @override
+  String get categoriesInactive => 'Tidak aktif';
+
+  @override
+  String get categoriesBuiltIn => 'Bawaan';
+
+  @override
+  String get categoriesUnarchived => 'Kategori dipulihkan dari arsip';
+
+  @override
+  String get categoriesArchived => 'Kategori diarsipkan';
+
+  @override
+  String get categoriesActionFailed => 'Tindakan gagal';
+
+  @override
+  String get categoriesLoadFailedTitle => 'Tidak dapat memuat kategori';
+
+  @override
+  String get categoriesTryAgain => 'Silakan coba lagi.';
+
+  @override
+  String get categoriesNewCategory => 'Kategori Baru';
+
+  @override
+  String get categoriesFieldTitle => 'Judul';
+
+  @override
+  String get categoriesFieldType => 'Jenis';
+
+  @override
+  String get categoriesTypeBoolean => 'Boolean (selesai / belum selesai)';
+
+  @override
+  String get categoriesTypeNumeric => 'Numerik (kg, menit, ₺, jumlah)';
+
+  @override
+  String get categoriesTypeText => 'Teks';
+
+  @override
+  String get categoriesTypeScale => 'Skala (1-10, 0-5)';
+
+  @override
+  String get categoriesFieldUnit => 'Satuan';
+
+  @override
+  String get categoriesFieldMin => 'Min';
+
+  @override
+  String get categoriesFieldMax => 'Maks';
+
+  @override
+  String get categoriesFieldColor => 'Warna';
+
+  @override
+  String get categoriesFieldIcon => 'Ikon';
+
+  @override
+  String get categoriesCancel => 'Batal';
+
+  @override
+  String get categoriesCreate => 'Buat';
+
+  @override
+  String get categoriesNameRequired => 'Nama wajib diisi';
+
+  @override
+  String get categoriesNameTaken => 'Nama sudah digunakan';
+
+  @override
+  String get categoriesCreated => 'Kategori dibuat';
+
+  @override
+  String get categoriesCreateFailed => 'Tidak dapat membuat kategori';
+
+  @override
+  String get categoriesTypeShortBoolean => 'Boolean';
+
+  @override
+  String get categoriesTypeShortScale => 'Skala';
+
+  @override
+  String get categoriesTypeShortNumeric => 'Numerik';
+
+  @override
+  String get categoriesDetailFallback => 'Kategori';
+
+  @override
+  String get categoriesNotFound => 'Kategori tidak ditemukan';
+
+  @override
+  String categoriesDetailHeader(Object title) {
+    return 'Kategori · $title';
+  }
+
+  @override
+  String get categoriesSectionDetails => 'Detail';
+
+  @override
+  String get categoriesActive => 'Aktif';
+
+  @override
+  String get categoriesSave => 'Simpan';
+
+  @override
+  String get categoriesSectionLogs => 'Entri Catatan';
+
+  @override
+  String get categoriesNoEntries => 'Belum ada entri.';
+
+  @override
+  String get categoriesSectionPlans => 'Rencana';
+
+  @override
+  String get categoriesAddPlan => 'Tambah rencana';
+
+  @override
+  String get categoriesNoPlans => 'Belum ada rencana.';
+
+  @override
+  String get categoriesYes => 'Ya';
+
+  @override
+  String get categoriesNo => 'Tidak';
+
+  @override
+  String categoriesSourceLabel(Object source) {
+    return 'Sumber: $source';
+  }
+
+  @override
+  String get categoriesFilterAll => 'Semua';
+
+  @override
+  String get categoriesCadenceDaily => 'Harian';
+
+  @override
+  String get categoriesCadenceWeekly => 'Mingguan';
+
+  @override
+  String get categoriesCadenceMonthly => 'Bulanan';
+
+  @override
+  String get categoriesCadenceYearly => 'Tahunan';
+
+  @override
+  String get categoriesFilterWithNotes => 'Dengan catatan';
+
+  @override
+  String get categoriesFilterRecent => 'Terbaru';
+
+  @override
+  String get categoriesFilter7d => '7h';
+
+  @override
+  String get categoriesFilter30d => '30h';
+
+  @override
+  String get categoriesFilter90d => '90h';
+
+  @override
+  String get categoriesSummaryCount => 'Entri';
+
+  @override
+  String get categoriesSummaryTotal => 'Total';
+
+  @override
+  String get categoriesSummaryAvg => 'Rata-rata';
+
+  @override
+  String get categoriesNewEntry => 'Entri Baru';
+
+  @override
+  String get categoriesEditEntry => 'Edit Entri';
+
+  @override
+  String get categoriesPickDate => 'Pilih tanggal';
+
+  @override
+  String get categoriesCompleted => 'Selesai';
+
+  @override
+  String get categoriesFieldNote => 'Catatan';
+
+  @override
+  String get categoriesFieldSource => 'Sumber';
+
+  @override
+  String get categoriesDeleteConfirmTitle => 'Hapus kategori?';
+
+  @override
+  String get categoriesDeleteConfirmBody =>
+      'Semua entri dalam kategori ini akan dihapus.';
+
+  @override
+  String get categoriesDelete => 'Hapus';
+
+  @override
+  String get categoriesNewPlan => 'Rencana Baru';
+
+  @override
+  String get categoriesEditPlan => 'Edit Rencana';
+
+  @override
+  String get categoriesFieldCadence => 'Frekuensi';
+
+  @override
+  String get categoriesFieldDetailOptional => 'Detail (opsional)';
+
+  @override
+  String get categoriesDeletePlanTitle => 'Hapus rencana?';
+
+  @override
+  String get categoriesDeletePlanBody =>
+      'Rencana ini akan dihapus secara permanen.';
+
+  @override
+  String onboardingStepOf(Object step, Object total) {
+    return 'LANGKAH $step DARI $total';
+  }
+
+  @override
+  String get onboardingBack => 'Kembali';
+
+  @override
+  String get onboardingContinue => 'Lanjutkan';
+
+  @override
+  String get onboardingInitialize => 'Inisialisasi LifeOS';
+
+  @override
+  String get onboardingOptionalSuffix => '(opsional)';
+
+  @override
+  String get onboardingStepActorTitle => 'Sang Pelaku';
+
+  @override
+  String get onboardingStepActorSubtitle =>
+      'Biometrik Anda menjadi dasar setiap metrik yang dihitung LifeOS.';
+
+  @override
+  String get onboardingGenderLabel => 'JENIS KELAMIN';
+
+  @override
+  String get onboardingGenderMale => 'Laki-laki';
+
+  @override
+  String get onboardingGenderFemale => 'Perempuan';
+
+  @override
+  String get onboardingAgeLabel => 'Usia';
+
+  @override
+  String get onboardingUnitYears => 'tahun';
+
+  @override
+  String get onboardingHeightLabel => 'Tinggi Badan';
+
+  @override
+  String get onboardingUnitCm => 'cm';
+
+  @override
+  String get onboardingUnitFt => 'ft';
+
+  @override
+  String get onboardingWeightLabel => 'Berat Badan';
+
+  @override
+  String get onboardingUnitKg => 'kg';
+
+  @override
+  String get onboardingUnitLb => 'lb';
+
+  @override
+  String get onboardingStepEngineTitle => 'Sang Mesin';
+
+  @override
+  String get onboardingStepEngineSubtitle =>
+      'Kondisi aktif, obat, dan suplemen — digunakan untuk menjaga saran AI tetap aman dan sesuai diri Anda.';
+
+  @override
+  String get onboardingConditionsLabel => 'Kondisi medis';
+
+  @override
+  String get onboardingConditionsHint => 'mis. asma, hipertensi';
+
+  @override
+  String get onboardingMedicationsLabel => 'Obat yang sedang dikonsumsi';
+
+  @override
+  String get onboardingMedicationNamePlaceholder => 'Nama obat';
+
+  @override
+  String get onboardingMedicationDosePlaceholder => 'Dosis (mis. 10 mg)';
+
+  @override
+  String get onboardingMedicationFreqPlaceholder => 'Frekuensi (mis. 1×/hari)';
+
+  @override
+  String get onboardingSupplementsLabel => 'Suplemen';
+
+  @override
+  String get onboardingSupplementNamePlaceholder => 'Nama suplemen';
+
+  @override
+  String get onboardingSupplementDosePlaceholder => 'Dosis (mis. 1000 IU)';
+
+  @override
+  String get onboardingSupplementFreqPlaceholder =>
+      'Frekuensi (mis. setiap hari)';
+
+  @override
+  String get onboardingAllergiesLabel => 'Alergi';
+
+  @override
+  String get onboardingAllergiesHint => 'mis. kacang tanah, penisilin';
+
+  @override
+  String get onboardingStepMotionTitle => 'Sang Gerak';
+
+  @override
+  String get onboardingStepMotionSubtitle =>
+      'Tetapkan dasar aktivitas dan hari-hari ketika Anda dapat rutin berlatih.';
+
+  @override
+  String get onboardingActivityLevelLabel => 'TINGKAT AKTIVITAS';
+
+  @override
+  String get onboardingActivitySedentary => 'Sedenter';
+
+  @override
+  String get onboardingActivitySedentaryDesc => 'Kerja meja, kebanyakan duduk.';
+
+  @override
+  String get onboardingActivityLight => 'Aktif ringan';
+
+  @override
+  String get onboardingActivityLightDesc => '1–3 sesi ringan/minggu.';
+
+  @override
+  String get onboardingActivityModerate => 'Aktif sedang';
+
+  @override
+  String get onboardingActivityModerateDesc => '3–5 sesi sedang/minggu.';
+
+  @override
+  String get onboardingActivityVery => 'Sangat aktif';
+
+  @override
+  String get onboardingActivityVeryDesc => 'Minimal 6 sesi intens/minggu.';
+
+  @override
+  String get onboardingActivitySuper => 'Luar biasa aktif';
+
+  @override
+  String get onboardingActivitySuperDesc => 'Atlet / pekerjaan fisik.';
+
+  @override
+  String get onboardingWorkoutDaysLabel => 'HARI LATIHAN';
+
+  @override
+  String get onboardingDayMon => 'S';
+
+  @override
+  String get onboardingDayTue => 'S';
+
+  @override
+  String get onboardingDayWed => 'R';
+
+  @override
+  String get onboardingDayThu => 'K';
+
+  @override
+  String get onboardingDayFri => 'J';
+
+  @override
+  String get onboardingDaySat => 'S';
+
+  @override
+  String get onboardingDaySun => 'M';
+
+  @override
+  String get onboardingStepRechargeTitle => 'Sang Pengisi Daya';
+
+  @override
+  String get onboardingStepRechargeSubtitle =>
+      'Tidur berkualitas menjadi dasar setiap metrik lainnya.';
+
+  @override
+  String get onboardingSleepTargetLabel => 'Target durasi tidur';
+
+  @override
+  String get onboardingUnitHours => 'jam';
+
+  @override
+  String get onboardingScheduleLabel => 'JADWAL';
+
+  @override
+  String get onboardingBedtimeLabel => 'Waktu tidur';
+
+  @override
+  String get onboardingWakeUpLabel => 'Bangun';
+
+  @override
+  String get onboardingStepNorthStarTitle => 'Bintang Penuntun';
+
+  @override
+  String get onboardingStepNorthStarSubtitle =>
+      'Pilih arah Anda. Sisanya akan kami hitung.';
+
+  @override
+  String get onboardingGoalLose => 'Turunkan';
+
+  @override
+  String get onboardingGoalLoseDesc =>
+      'Defisit kalori berkelanjutan sambil mempertahankan massa tanpa lemak.';
+
+  @override
+  String get onboardingGoalMaintain => 'Pertahankan';
+
+  @override
+  String get onboardingGoalMaintainDesc =>
+      'Berat badan tetap, fokus pada kinerja dan pemulihan.';
+
+  @override
+  String get onboardingGoalGain => 'Naikkan';
+
+  @override
+  String get onboardingGoalGainDesc => 'Surplus untuk hipertrofi otot.';
+
+  @override
+  String get onboardingDailyFuelLabel => 'BAHAN BAKAR HARIAN ANDA';
+
+  @override
+  String onboardingDailyCalories(Object calories) {
+    return '$calories kkal';
+  }
+
+  @override
+  String get onboardingBmrLabel => 'BMR';
+
+  @override
+  String get onboardingTdeeLabel => 'TDEE';
+
+  @override
+  String get onboardingProteinLabel => 'PROTEIN';
+
+  @override
+  String onboardingProteinGrams(Object grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get resetPasswordTitle => 'Tetapkan kata sandi baru';
+
+  @override
+  String get resetPasswordBody => 'Masukkan kata sandi baru untuk akun Anda.';
+
+  @override
+  String get resetPasswordSubmit => 'Perbarui kata sandi';
+
+  @override
+  String get resetPasswordSuccess => 'Kata sandi Anda telah diperbarui.';
+
+  @override
+  String get resetPasswordFailed =>
+      'Tidak dapat memperbarui kata sandi. Silakan coba lagi.';
+
+  @override
+  String get authErrorOffline =>
+      'Anda sedang luring. Periksa koneksi dan coba lagi.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.';
+
+  @override
+  String get authErrorEmailUnconfirmed =>
+      'Konfirmasikan email Anda sebelum masuk.';
+
+  @override
+  String get authErrorRecoveryExpired =>
+      'Tautan reset ini kedaluwarsa atau sudah digunakan. Minta tautan baru.';
+
+  @override
+  String get authErrorSessionExpired => 'Sesi Anda kedaluwarsa. Masuk lagi.';
+
+  @override
+  String get authErrorSessionChanged =>
+      'Sesi Anda berubah. Buka tautan reset baru untuk melanjutkan.';
+
+  @override
+  String get authErrorUnavailable =>
+      'Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.';
+
+  @override
+  String get onb2HeroTitle => 'AI yang melihat seluruh kehidupan Anda.';
+
+  @override
+  String get onb2HeroTitleNoAi => 'Seluruh hidup Anda, di satu tempat.';
+
+  @override
+  String get onb2HeroQuote =>
+      'Pencatatan lokal. Entri manual berfungsi secara offline.';
+
+  @override
+  String get onb2Proof1T => 'Catatan lokal';
+
+  @override
+  String get onb2Proof1D =>
+      'Simpan catatan harian di perangkat Anda. Sinkronisasi cloud opsional.';
+
+  @override
+  String get onb2Proof2T => 'Tanpa akun';
+
+  @override
+  String get onb2Proof2D =>
+      'Tanpa email. Penggunaan penuh sejak detik pertama.';
+
+  @override
+  String get onb2Proof3T => 'AI dengan persetujuan Anda';
+
+  @override
+  String get onb2Proof3D =>
+      'Saat AI daring tersedia, tinjau teks persis dan nama penyedianya sebelum mengirim.';
+
+  @override
+  String get onb2Disclaimer =>
+      'LifeOS bukan aplikasi medis; aplikasi ini tidak mendiagnosis atau mengobati. Pola yang ditampilkan adalah korelasi, bukan sebab akibat.';
+
+  @override
+  String get onb2DisclaimerAck => 'Mengerti';
+
+  @override
+  String get onb2Start => 'Mulai';
+
+  @override
+  String get onboardingPhoneEnough =>
+      'Jam tangan pintar tidak diperlukan — LifeOS berfungsi penuh dengan data ponsel dan catatan manual Anda.';
+
+  @override
+  String get onboardingAhaExampleTag => 'CONTOH WAWASAN';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      'Pada minggu ketika tidur Anda kurang dari 6 jam, pengeluaran Anda naik 23%.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'LifeOS mencari hubungan dalam data yang Anda pilih untuk dicatat. Ini contoh ilustratif, bukan prediksi; penemuan pola bergantung pada data beririsan yang cukup dan tidak dijamin.';
+
+  @override
+  String get onb2IntentTitle => 'Apa yang paling ingin Anda perbaiki saat ini?';
+
+  @override
+  String get onb2IntentSub =>
+      'Pilih satu — kembaran digital Anda mulai di sini. Anda selalu dapat mengubahnya nanti.';
+
+  @override
+  String get onb2IntentSleep => 'Tidur lebih baik';
+
+  @override
+  String get onb2IntentSleepD => 'Irama + istirahat';
+
+  @override
+  String get onb2IntentEnergy => 'Lebih berenergi';
+
+  @override
+  String get onb2IntentEnergyD => 'Gerak + nutrisi';
+
+  @override
+  String get onb2IntentMoney => 'Kendali keuangan';
+
+  @override
+  String get onb2IntentMoneyD => 'Anggaran + tabungan';
+
+  @override
+  String get onb2IntentFocus => 'Fokus & belajar';
+
+  @override
+  String get onb2IntentFocusD => 'Kerja mendalam';
+
+  @override
+  String get onb2IntentHabit => 'Konsistensi kebiasaan';
+
+  @override
+  String get onb2IntentHabitD => 'Rutinitas + rentetan';
+
+  @override
+  String get onb2IntentBalance => 'Keseimbangan menyeluruh';
+
+  @override
+  String get onb2IntentBalanceD => 'Sedikit dari semuanya';
+
+  @override
+  String get onb2SkipForNow => 'Lewati untuk sekarang';
+
+  @override
+  String get onb2Continue => 'Lanjutkan';
+
+  @override
+  String get onb2ContextTitle => 'Beberapa pertanyaan ringan.';
+
+  @override
+  String get onb2ContextSub =>
+      'Hal yang lebih berat (obat, biometrik) menyusul — saat Anda pertama menggunakan fitur itu.';
+
+  @override
+  String get onb2BedtimeQ => 'Pukul berapa Anda biasanya tidur?';
+
+  @override
+  String get onb2BedBefore22 => 'Sebelum 22:00';
+
+  @override
+  String get onb2BedAfter01 => 'Setelah 01:00';
+
+  @override
+  String get onb2WakeQ => 'Target waktu bangun?';
+
+  @override
+  String get onb2WakeVariable => 'bervariasi';
+
+  @override
+  String get onb2SleepTargetLabel => 'Target tidur';
+
+  @override
+  String get onb2SkipStep => 'Lewati';
+
+  @override
+  String get onb2TwinForming => 'Kembaran digital Anda sedang terbentuk.';
+
+  @override
+  String get onb2TwinFormingSub =>
+      'Merangkai awal yang nyata dari pilihan Anda.';
+
+  @override
+  String get onb2SeedRoutineSub => '3 langkah · setiap hari';
+
+  @override
+  String get onb2SeedTrackingT => 'Pelacakan siap';
+
+  @override
+  String get onb2SeedTrackingD => 'Tambah cepat dan entri manual';
+
+  @override
+  String get onb2SeedInsightT => 'Target wawasan pertama';
+
+  @override
+  String get onb2SeedInsightD => 'Pola pertama Anda dengan data 5 hari';
+
+  @override
+  String get onb2Ready => 'Siap';
+
+  @override
+  String get onb2RoutineSleep => 'Rutinitas tenang menjelang tidur';
+
+  @override
+  String get onb2RoutineEnergy => 'Rutinitas energi pagi';
+
+  @override
+  String get onb2RoutineMoney => 'Catatan pengeluaran malam';
+
+  @override
+  String get onb2RoutineFocus => 'Sesi fokus mendalam';
+
+  @override
+  String get onb2RoutineHabit => 'Rutinitas jangkar harian';
+
+  @override
+  String get onb2RoutineBalance => 'Rutinitas keseimbangan malam';
+
+  @override
+  String get onb2FirstTouchTitle => 'Satu ketukan untuk hari ini.';
+
+  @override
+  String get onb2FirstTouchSub =>
+      'Catat air Anda — di sinilah kembaran digital mulai belajar.';
+
+  @override
+  String get onb2WaterCup => 'Segelas air';
+
+  @override
+  String get onb2WaterHint => 'Isi saat Anda minum · target 2,5 L';
+
+  @override
+  String get onb2FirstLogCelebrate =>
+      'Jumlah yang Anda pilih disimpan saat mengetuk Lanjutkan.';
+
+  @override
+  String get onb2WaterRecorded =>
+      'Jumlah ini sudah dicatat. Melanjutkan tidak akan menambahkannya lagi.';
+
+  @override
+  String get onb2DoLater => 'Saya lakukan nanti';
+
+  @override
+  String get onb2NotifTitle => 'Ingin pengingat untuk rutinitas malam?';
+
+  @override
+  String get onb2NotifSub =>
+      'Dengan suara mentor Anda, paling banyak 1 sehari. Nonaktifkan kapan saja.';
+
+  @override
+  String get onb2NotifPreviewApp => 'LifeOS · Mentor';
+
+  @override
+  String get onb2NotifPreviewBody =>
+      '\"Rutinitas menjelang tidur segera tiba. Siap menutup hari?\"';
+
+  @override
+  String get onb2NotifFootnote =>
+      'Tanpa spam. Satu pengingat ringan, hanya pada waktu rutinitas Anda.';
+
+  @override
+  String get privacyHookPermissionMicro =>
+      'Pengingat dijadwalkan di perangkat Anda — tidak ada informasi tentangnya yang keluar.';
+
+  @override
+  String get onb2NotifDecline => 'Tidak sekarang';
+
+  @override
+  String get onb2NotifAccept => 'Ingatkan saya';
+
+  @override
+  String get onb2PaywallTitle => 'Satu aplikasi untuk ketiganya?';
+
+  @override
+  String get onb2PaywallSub =>
+      'Kesehatan, keuangan, dan pembelajaran di satu tempat. Mulai dengan Gratis dan jelajahi pilihan Premium.';
+
+  @override
+  String get onb2FreeFeatures =>
+      '5 bidang · tambah cepat · ringkasan mingguan · 5 rutinitas aktif';
+
+  @override
+  String get onb2ProFeatures =>
+      'Lebih banyak rutinitas · AI daring opsional saat tersedia, dengan persetujuan teks per permintaan · pola lintas bidang · ringkasan bulanan';
+
+  @override
+  String get onb2ProFeaturesNoAi =>
+      'Lebih banyak rutinitas · pola lintas bidang · ringkasan bulanan';
+
+  @override
+  String get onb2ContinueFree => 'Lanjutkan dengan Gratis';
+
+  @override
+  String get onb2TryPro => 'Jelajahi Premium';
+
+  @override
+  String get todayNowKickerRoutine => 'SEKARANG · RUTINITAS';
+
+  @override
+  String get todayNowKickerBreak => 'SEKARANG · TARIK NAPAS';
+
+  @override
+  String get todayNowKickerEvening => 'SEKARANG · AKHIR HARI';
+
+  @override
+  String get todayNowMoodSub => 'lapor siang · 10 detik';
+
+  @override
+  String get todayNowEveningTitle => 'Ceritakan hari Anda dalam 5 menit.';
+
+  @override
+  String get todayNowEveningSub => 'Z-Report · suara atau teks';
+
+  @override
+  String get todayNowStartZ => 'Mulai Z-Report';
+
+  @override
+  String get todayNowTomorrow => 'Besok';
+
+  @override
+  String get todayNowComplete => 'Selesai';
+
+  @override
+  String get todayNowSnooze => 'Nanti';
+
+  @override
+  String get todayNowAllDone =>
+      'Semuanya selesai hari ini — cukup amati denyutnya.';
+
+  @override
+  String get todayNowTodayTag => 'hari ini';
+
+  @override
+  String get todaySectionPulse => 'Denyut bidang';
+
+  @override
+  String get todayArchiveRow => 'Arsip — hari-hari sebelumnya';
+
+  @override
+  String get pw2Hero =>
+      'Kesehatan, keuangan, dan pembelajaran — satu kembaran digital.';
+
+  @override
+  String get pw2HeroSub =>
+      'Paket gratis tetap tersedia. Premium menambahkan fitur analisis dan koneksi.';
+
+  @override
+  String get pw2TableTitle => 'Perbandingan jujur';
+
+  @override
+  String get pw2RowDomains => 'Pelacakan dasar 5 bidang';
+
+  @override
+  String get pw2RowQuickAdd => 'Tambah cepat';
+
+  @override
+  String get pw2RowWeekly => 'Ringkasan mingguan';
+
+  @override
+  String get pw2RowRoutines => 'Rutinitas aktif';
+
+  @override
+  String get pw2RowTrackers => 'Pelacak khusus';
+
+  @override
+  String get pw2RowAiJournal =>
+      'Analisis jurnal AI daring opsional, saat tersedia';
+
+  @override
+  String get pw2RowCross => 'Korelasi lintas bidang';
+
+  @override
+  String get pw2RowHealth => 'HealthKit / Health Connect';
+
+  @override
+  String get pw2RowMonthly => 'Ringkasan bulanan';
+
+  @override
+  String get pw2RowVoiceZ => 'Z-Report Suara';
+
+  @override
+  String get pw2RowAnalytics => 'Analitik lanjutan';
+
+  @override
+  String get pw2RowExport => 'Ekspor data';
+
+  @override
+  String get pw2TrialTitle => 'Uji coba 14 hari · apa yang terjadi dan kapan';
+
+  @override
+  String get pw2TrialNoSurprise => 'Tanpa kejutan. Tanggalnya jelas.';
+
+  @override
+  String get pw2TrialN1T => 'Hari ini · akses penuh';
+
+  @override
+  String pw2TrialN1D(Object date) {
+    return '$date · semua fitur Pro';
+  }
+
+  @override
+  String get pw2TrialN2T => 'Hari 12 · masih gratis';
+
+  @override
+  String pw2TrialN2D(Object date) {
+    return '$date · tersisa 2 hari — batalkan kapan saja di toko aplikasi';
+  }
+
+  @override
+  String get pw2TrialN3T => 'Hari 14 · penagihan dimulai';
+
+  @override
+  String pw2TrialN3D(Object date) {
+    return '$date · toko aplikasi menagih kecuali Anda membatalkan';
+  }
+
+  @override
+  String get pw2TrialCta => 'Coba gratis 14 hari';
+
+  @override
+  String get pw2OfferConfirmationNote =>
+      'Sebelum Anda mengonfirmasi, toko aplikasi menampilkan harga, ketentuan penagihan, dan penawaran yang tersedia bagi Anda.';
+
+  @override
+  String get pw2GoPro => 'Beralih ke Premium';
+
+  @override
+  String get pw2GoPlus => 'Beralih ke Plus';
+
+  @override
+  String pw2PriceCaption(Object price) {
+    return '$price/bln · diperpanjang otomatis · batalkan kapan saja';
+  }
+
+  @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/thn · diperpanjang otomatis · batalkan kapan saja';
+  }
+
+  @override
+  String get pw2PeriodMonthly => 'Bulanan';
+
+  @override
+  String get pw2PeriodYearly => 'Tahunan';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return 'Hemat $percent%';
+  }
+
+  @override
+  String get pw2YearlyTrialNote =>
+      'Uji coba gratis berlaku untuk paket bulanan — paket tahunan langsung dimulai.';
+
+  @override
+  String get pw2NoTrialNote =>
+      'Tanpa uji coba untuk produk ini — tetapi Gratis selalu lengkap dan tanpa batas. Cobalah dahulu jika Anda mau.';
+
+  @override
+  String get pw2StoreFailMsg =>
+      'Tidak dapat menghubungi toko aplikasi. Harga tidak dimuat — periksa koneksi Anda.';
+
+  @override
+  String get pw2CtaWaitsPrice => 'aktif setelah harga dimuat';
+
+  @override
+  String get pw2FreeWorks =>
+      'Gratis selalu berfungsi penuh, selamanya — meskipun harga gagal dimuat.';
+
+  @override
+  String get pw2FreePrice => '₺0';
+
+  @override
+  String get privacyHook5 =>
+      'Paket Anda tidak mengaktifkan sinkronisasi cloud. Koneksi opsional dikelola secara terpisah di pengaturan.';
+
+  @override
+  String get paywallFreeTierPromise =>
+      'Paket gratis tidak akan dicabut begitu saja — yang gratis hari ini tetap gratis.';
+
+  @override
+  String get twinStateEmpty =>
+      'Kita baru berkenalan. Saya akan makin paham saat Anda memberi data.';
+
+  @override
+  String get twinStateSparse => 'Saya mulai terbentuk — beberapa hari lagi.';
+
+  @override
+  String get twinStateRich =>
+      'Kini saya mengenal Anda dengan baik. Ada yang ingin ditanyakan?';
+
+  @override
+  String get twinStateDormant =>
+      'Saya di sini, saya akan menunggu. Kembalilah saat Anda siap.';
+
+  @override
+  String get twinLabel => 'KEMBARAN DIGITAL ANDA';
+
+  @override
+  String get healthConnectTitle => 'Hubungkan data kesehatan Anda';
+
+  @override
+  String healthConnectBody(String source) {
+    return 'Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
+  }
+
+  @override
+  String get healthConnectCta => 'Hubungkan';
+
+  @override
+  String get healthConnectConnected => 'Terhubung';
+
+  @override
+  String get healthConnectAppleRequestCompleted => 'Permintaan akses selesai';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'Kelola akses baca di Apple Health. LifeOS tidak dapat memeriksa jenis data mana yang Anda izinkan.';
+
+  @override
+  String get healthConnectSyncNow => 'Sinkronkan sekarang';
+
+  @override
+  String get healthConnectSyncing => 'Menyinkronkan…';
+
+  @override
+  String healthConnectStepsToday(String steps) {
+    return '$steps langkah hari ini';
+  }
+
+  @override
+  String get healthConnectDenied =>
+      'Izin diperlukan — aktifkan akses kesehatan di Pengaturan.';
+
+  @override
+  String get healthPhoneEnough =>
+      'Tidak memakai wearable? LifeOS berfungsi penuh hanya dengan ponsel Anda.';
+
+  @override
+  String get privacyHook2 =>
+      'Lacak kesehatan, kebiasaan, dan rutinitas di satu tempat. Akses kesehatan dan sinkronisasi cloud bersifat opsional; fitur yang tersedia bergantung pada perangkat dan izin Anda.';
+
+  @override
+  String get healthSourceApple => 'Apple Health';
+
+  @override
+  String get healthSourceAndroid => 'Health Connect';
+
+  @override
+  String get routinesTodayHealthTrackedTooltip =>
+      'Diselesaikan otomatis dari data kesehatan Anda';
+
+  @override
+  String get healthCoachEmpty =>
+      'Pelatih Anda mulai berbicara di sini saat Anda mencatat data.';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      'Hubungkan Apple Health atau tambahkan catatan — skor kesiapan dan metrik Anda terbentuk di sini dari data nyata Anda.';
+
+  @override
+  String get healthEmptyToday =>
+      'Belum ada entri hari ini. Catatan hari Anda akan muncul di sini saat ditambahkan.';
+
+  @override
+  String get healthEmptyWorkout => 'Belum ada latihan tercatat.';
+
+  @override
+  String get healthEmptyNutrition => 'Belum ada makanan tercatat.';
+
+  @override
+  String get healthEmptySleep => 'Belum ada tidur tercatat.';
+
+  @override
+  String get healthEmptyMedication => 'Belum ada obat atau suplemen tercatat.';
+
+  @override
+  String get healthEmptyBloodwork => 'Belum ada tes darah tercatat.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes menit · $kcal kkal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return 'P $p · K $c · L $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return 'Tidur ${hours}j ${minutes}m';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => 'Catat latihan';
+
+  @override
+  String get healthHubWorkoutLogSub =>
+      'Sesi kekuatan atau kardio dengan durasi dan kalori';
+
+  @override
+  String get healthHubNutritionLogTitle => 'Catat makanan';
+
+  @override
+  String get healthHubNutritionLogSub =>
+      'Makanan dengan kalori dan makro — tidak ada perkiraan';
+
+  @override
+  String get healthEmptyMeasurementHistory => 'Belum ada pengukuran tercatat.';
+
+  @override
+  String get healthEmptyLogCta => 'Tambah catatan';
+
+  @override
+  String get chronicTitle => 'Pelacakan kondisi kronis';
+
+  @override
+  String get chronicIntro =>
+      'Untuk siapa pun yang rutin mencatat obat, pengukuran, atau tes darah — semuanya di satu tempat.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return 'Obat aktif: $count';
+  }
+
+  @override
+  String get chronicEmptyMeds =>
+      'Belum ada obat aktif. Ketuk untuk menambahkan.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return 'Pengukuran terakhir: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements =>
+      'Belum ada pengukuran tercatat. Ketuk untuk menambahkan.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '$count panel tercatat · terakhir: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork =>
+      'Belum ada tes darah tercatat. Ketuk untuk menambah panel pertama Anda.';
+
+  @override
+  String get healthChronicRowTitle => 'Pelacakan kondisi kronis';
+
+  @override
+  String get healthChronicRowSub =>
+      'Lacak obat, pengukuran, dan tes darah Anda di satu tempat';
+
+  @override
+  String get educationMentorEmpty =>
+      'Mentor Anda mulai berbicara di sini saat Anda mencatat belajar.';
+
+  @override
+  String get educationMentorRoleTag => 'MENTOR';
+
+  @override
+  String get educationHeroEmptyHint =>
+      'Total mingguan dan rincian harian Anda terbentuk di sini saat Anda mencatat waktu belajar.';
+
+  @override
+  String get educationEmptyToday => 'Belum ada belajar tercatat hari ini.';
+
+  @override
+  String get educationEmptyCourses => 'Anda belum menambahkan mata pelajaran.';
+
+  @override
+  String get educationEmptyBooks => 'Anda belum menambahkan buku.';
+
+  @override
+  String get educationEmptyPomodoro => 'Belum ada sesi Pomodoro.';
+
+  @override
+  String get educationEmptyPlan => 'Belum ada rencana mingguan.';
+
+  @override
+  String get educationEmptyReview =>
+      'Tinjauan memerlukan setidaknya beberapa hari data belajar.';
+
+  @override
+  String get educationEmptyAddCta => 'Tambah tugas / templat';
+
+  @override
+  String get miscVehicleEmpty =>
+      'Anda belum menambahkan kendaraan. Tambahkan untuk melacak bahan bakar, servis, dan biaya di satu tempat.';
+
+  @override
+  String get miscVehicleEmptyCta => 'Tambah kendaraan';
+
+  @override
+  String get healthBloodworkEmpty =>
+      'Belum ada tes darah ditambahkan. Saat Anda memasukkan hasil panel, penanda, rentang rujukan, dan tren akan muncul di sini.';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      'Tanda vital Anda akan muncul di sini setelah Apple Health atau Health Connect terhubung, atau saat Anda mencatat data.';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      'Belum ada ukuran tubuh. Setelah pengukuran pertama dicatat, tren berat badan, pinggang, lemak tubuh, dan otot Anda akan muncul di sini.';
+
+  @override
+  String get weeklyEssenceEmpty =>
+      'Data belum cukup untuk ringkasan mingguan Anda. Saat Anda melacak suasana hati, fokus, dan kebiasaan, intisari minggu ini akan muncul di sini.';
+
+  @override
+  String get weeklyReflectionEmpty =>
+      'Belum ada refleksi. Setelah cukup banyak entri jurnal terkumpul, ringkasan mingguan muncul di sini.';
+
+  @override
+  String get mealBreakfast => 'Sarapan';
+
+  @override
+  String get mealLunch => 'Makan Siang';
+
+  @override
+  String get mealDinner => 'Makan Malam';
+
+  @override
+  String get mealSnack => 'Camilan';
+
+  @override
+  String get mealPreWorkout => 'Sebelum latihan';
+
+  @override
+  String get mealPostWorkout => 'Setelah latihan';
+
+  @override
+  String get healthLogWorkoutTitle => 'Catat latihan';
+
+  @override
+  String get healthLogCardioTitle => 'Catat kardio';
+
+  @override
+  String get healthLogMealTitle => 'Catat makanan';
+
+  @override
+  String get healthLogVitalTitle => 'Catat pengukuran';
+
+  @override
+  String get healthLogSheetSubtitle =>
+      'Hanya yang Anda masukkan yang disimpan — tidak ada perkiraan.';
+
+  @override
+  String get healthFieldName => 'Nama (opsional)';
+
+  @override
+  String get healthFieldDurationMin => 'Durasi (menit)';
+
+  @override
+  String get healthFieldCaloriesKcal => 'Kalori (kkal)';
+
+  @override
+  String get healthFieldActivityName => 'Aktivitas';
+
+  @override
+  String get healthFieldDistanceKm => 'Jarak (km, opsional)';
+
+  @override
+  String get healthFieldProteinG => 'Protein (g)';
+
+  @override
+  String get healthFieldCarbsG => 'Karbohidrat (g)';
+
+  @override
+  String get healthFieldFatG => 'Lemak (g)';
+
+  @override
+  String get healthFieldValue => 'Nilai';
+
+  @override
+  String get healthLogSave => 'Simpan';
+
+  @override
+  String get healthLogPositiveNumber => 'Masukkan angka lebih besar dari 0';
+
+  @override
+  String get healthLogSavedSnack => 'Disimpan';
+
+  @override
+  String get healthLogFailedSnack =>
+      'Tidak dapat menyimpan — tidak ada yang ditulis, coba lagi.';
+
+  @override
+  String get commonNotSavedSnack =>
+      'Tidak dapat menerapkan — tidak ada perubahan. Coba lagi.';
+
+  @override
+  String get healthVitalRestingHr => 'Detak jantung istirahat';
+
+  @override
+  String get healthVitalSystolic => 'Sistolik';
+
+  @override
+  String get healthVitalDiastolic => 'Diastolik';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => 'Mobilitas';
+
+  @override
+  String get healthTrainingTypeOther => 'Lainnya';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count sesi · $minutes menit';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => 'Semua pengukuran';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return 'Terbaru: $date';
+  }
+
+  @override
+  String get healthStatWaist => 'Pinggang';
+
+  @override
+  String healthMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count makanan',
+      one: '1 makanan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => 'Minggu sebelumnya';
+
+  @override
+  String get weeklyNextWeek => 'Minggu berikutnya';
+
+  @override
+  String get weeklyMetricSleep => 'Rata-rata tidur';
+
+  @override
+  String get weeklyMetricWater => 'Air';
+
+  @override
+  String get weeklyMetricFocus => 'Waktu fokus';
+
+  @override
+  String get monthlySummarySection => 'RINGKASAN BULAN';
+
+  @override
+  String get weeklyMetricHabits => 'Kebiasaan';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '$count penyelesaian';
+  }
+
+  @override
+  String get weeklyMetricRoutines => 'Penyelesaian rutinitas';
+
+  @override
+  String get weeklyMetricAlignment => 'Keselarasan';
+
+  @override
+  String get weeklyMetricJournal => 'Entri jurnal';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours j';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return 'Dari catatan antara $start – $end';
+  }
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      'Simulator kebebasan menggunakan data kekayaan bersih dan tabungan nyata Anda. Tambahkan aset dan tabungan bulanan di Keuangan, dan Anda akan melihat di sini kapan Anda mencapai kebebasan finansial.';
+
+  @override
+  String get lifeProjectMilestonesEmpty =>
+      'Belum ada tonggak. Edit proyek ini untuk menambahkan target Anda.';
+
+  @override
+  String get lifeProjectResourcesEmpty =>
+      'Belum ada sumber daya. Tambahkan sumber daya seperti anggaran dan waktu untuk proyek ini.';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return 'Tenggat: $date';
+  }
+
+  @override
+  String get alignSuggestPushTask => 'Majukan satu tugas penting.';
+
+  @override
+  String get alignSuggestFixPhysical => 'Perbaiki rutinitas fisik Anda.';
+
+  @override
+  String get alignSuggestControlSpending => 'Kendalikan pengeluaran Anda.';
+
+  @override
+  String get alignSuggestLogGoals =>
+      'Catat sesuatu untuk target jangka panjang Anda.';
+
+  @override
+  String get alignSuggestImproveSleep => 'Tingkatkan kualitas tidur Anda.';
+
+  @override
+  String get alignSuggestSolidDiscipline => 'Disiplin yang kuat hari ini.';
+
+  @override
+  String get alignSuggestStartLogging =>
+      'Catat satu hal hari ini — skor Anda dimulai dari apa yang benar-benar Anda catat.';
+
+  @override
+  String get alignNoDataYet => 'belum ada data';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1 — menyimpang · 10 — sepenuhnya selaras · hari ini $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => 'Diabetes';
+
+  @override
+  String get profileChronicHypertension => 'Hipertensi';
+
+  @override
+  String get profileChronicAsthma => 'Asma';
+
+  @override
+  String get profileChronicHeart => 'Kondisi jantung';
+
+  @override
+  String get profileChronicThyroid => 'Tiroid';
+
+  @override
+  String get profileChronicOther => 'Lainnya';
+
+  @override
+  String get profileFieldSelectPlaceholder => 'Pilih...';
+
+  @override
+  String get backupTitle => 'Cadangkan & Pulihkan';
+
+  @override
+  String get backupLoadingTitle => 'Memuat';
+
+  @override
+  String get backupLoadingMessage => 'Menyiapkan alat pencadangan...';
+
+  @override
+  String get backupToolsUnavailable => 'Alat pencadangan tidak tersedia';
+
+  @override
+  String get backupSectionBackup => 'Cadangan';
+
+  @override
+  String get backupPartialScopeNotice =>
+      'Hanya mencakup kategori pelacak, entri pelacak, rencana pelacak, entri jurnal, dan catatan penghapusan. Database modul dan data aplikasi lainnya tidak disertakan. Ini bukan cadangan LifeOS lengkap.';
+
+  @override
+  String get backupLocalFileNotice =>
+      'File JSON yang diekspor tidak terenkripsi. File disimpan di dalam LifeOS pada perangkat ini; layar ini tidak membagikan file atau memindahkannya ke iCloud atau Google Drive. Menghapus aplikasi atau kehilangan perangkat dapat menghapus salinan ini.';
+
+  @override
+  String get backupExportToFile => 'Ekspor cadangan ke file';
+
+  @override
+  String backupExportedTo(String path) {
+    return 'Diekspor ke $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return 'Ekspor terakhir: $path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return 'Waktu ekspor: $dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => 'Pulihkan';
+
+  @override
+  String get backupRestoreMode => 'Mode pemulihan';
+
+  @override
+  String get backupModeReplace => 'Ganti';
+
+  @override
+  String get backupModeMerge => 'Gabung';
+
+  @override
+  String get backupMergeComingSoon => 'Penggabungan segera hadir.';
+
+  @override
+  String get backupFilePickerUnsupported => 'Pemilih file belum didukung';
+
+  @override
+  String get backupChooseFile => 'Pilih file cadangan';
+
+  @override
+  String get backupPasteFilePath => 'Tempel jalur file';
+
+  @override
+  String get backupLoadPreview => 'Muat pratinjau';
+
+  @override
+  String get backupReplaceWarning => 'Mengganti akan menimpa data lokal.';
+
+  @override
+  String get backupRestoreButton => 'Pulihkan cadangan';
+
+  @override
+  String get backupPreviewTitle => 'Pratinjau';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return 'Skema: $version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return 'Diekspor pada: $date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return 'Kategori: $count';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return 'Entri: $count';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return 'Rencana: $count';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return 'Entri jurnal: $count';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return 'Data tidak valid dilewati: $count';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => 'Pulihkan cadangan?';
+
+  @override
+  String get backupRestoreDialogBody =>
+      'Ini akan mengganti data lokal. Pastikan Anda memiliki cadangan yang aman.';
+
+  @override
+  String get backupCancel => 'Batal';
+
+  @override
+  String get backupRestoreConfirm => 'Pulihkan';
+
+  @override
+  String get backupRestoreCompleted => 'Pemulihan selesai';
+
+  @override
+  String get privacyTitle => 'Privasi & Data';
+
+  @override
+  String get privacyYourDataTitle => 'Data Anda';
+
+  @override
+  String get privacyYourDataBody1 =>
+      'LifeOS terutama menyimpan data Anda di perangkat Anda.';
+
+  @override
+  String get privacyYourDataBody2 =>
+      'Entri, kategori, rencana, dan catatan disimpan secara lokal menggunakan penyimpanan aplikasi.';
+
+  @override
+  String get privacyYourDataBody3 =>
+      'Sinkronisasi opsional, AI daring, sumber data eksternal, dan pelaporan kerusakan dapat mengirim data ke penyedianya sesuai pengaturan atau persetujuan masing-masing.';
+
+  @override
+  String get privacySyncTitle => 'Sinkronisasi (Opsional)';
+
+  @override
+  String get privacySyncBody1 =>
+      'Jika Anda mengaktifkan sinkronisasi cloud untuk akun yang sudah masuk, pelacak dan entri yang didukung disalin ke akun tersebut.';
+
+  @override
+  String get privacySyncBody2 =>
+      'Sinkronisasi bukan cadangan lengkap. Pembaruan atau penghapusan dapat mengganti catatan di seluruh perangkat.';
+
+  @override
+  String get privacySyncBody3 =>
+      'Anda dapat menggunakan LifeOS tanpa mengaktifkan sinkronisasi.';
+
+  @override
+  String get privacyBackupTitle => 'Cadangan & Ekspor';
+
+  @override
+  String get privacyBackupBody1 =>
+      'Alat pencadangan mengekspor data yang didukung sebagaimana ditampilkan di layar cadangan.';
+
+  @override
+  String get privacyBackupBody2 =>
+      'Layar cadangan menampilkan cakupan dan lokasi file tersimpan. File yang diekspor terpisah dari sinkronisasi cloud.';
+
+  @override
+  String get privacyBackupBody3 =>
+      'File yang diekspor dapat memuat informasi sensitif.';
+
+  @override
+  String get privacyLogsTitle => 'Log & Diagnostik';
+
+  @override
+  String get privacyLogsBody1 =>
+      'LifeOS menyimpan log teknis di perangkat Anda untuk membantu mendiagnosis masalah.';
+
+  @override
+  String get privacyLogsBody2 =>
+      'Detail log lokal dan pengiriman laporan kerusakan adalah pengaturan terpisah.';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => 'Log diagnostik';
+
+  @override
+  String get privacyVerbosityQuiet => 'Ringkas';
+
+  @override
+  String get privacyVerbosityNormal => 'Normal';
+
+  @override
+  String get privacyVerbosityVerbose => 'Terperinci';
+
+  @override
+  String get privacyVerbosityHelp =>
+      'Log ringkas hanya mencatat peringatan dan kesalahan. Log terperinci menambahkan detail untuk dukungan.';
+
+  @override
+  String get privacyCrashReportsTitle => 'Laporan kerusakan';
+
+  @override
+  String get privacyCrashReportsBody =>
+      'Pelaporan kerusakan nonaktif sampai Anda mengaktifkannya secara eksplisit. Kolom pengguna dan email dihapus sebelum pengiriman; konteks kesalahan teknis mungkin tetap ada. Anda dapat menonaktifkannya lagi.';
+
+  @override
+  String get privacyCrashReportsToggle => 'Kirim laporan kerusakan opsional';
+
+  @override
+  String get privacyControlTitle => 'Kendali Anda';
+
+  @override
+  String get privacyControlBody1 => 'Hapus atau arsipkan data kapan saja';
+
+  @override
+  String get privacyControlBody2 => 'Ekspor atau pulihkan data Anda';
+
+  @override
+  String get privacyControlBody3 => 'Nonaktifkan sinkronisasi';
+
+  @override
+  String get privacyControlBody4 => 'Hapus log';
+
+  @override
+  String get privacyPolicyTitle => 'Kebijakan Privasi';
+
+  @override
+  String get privacyPolicyButton => 'Lihat Kebijakan Privasi';
+
+  @override
+  String get healthConnectAppleHealthDescription =>
+      'Hubungkan ke Apple Health untuk sinkronisasi data otomatis';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      'Hubungkan ke Google Health Connect untuk sinkronisasi data otomatis';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return 'Sinkronisasi terakhir: $time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => 'Izin Data';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return 'Izin ditolak untuk $metric';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle =>
+      'Penyelesaian Konflik Data';
+
+  @override
+  String get healthConnectConflictResolutionDescription =>
+      'Ketika data manual dan otomatis tersedia untuk metrik yang sama:';
+
+  @override
+  String get healthConnectPreferAutomaticLabel => 'Utamakan otomatis (default)';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      'Menggunakan data wearable/API. Entri manual disimpan sebagai rujukan.';
+
+  @override
+  String get healthConnectPreferManualLabel => 'Utamakan manual';
+
+  @override
+  String get healthConnectPreferManualDescription =>
+      'Entri manual mengesampingkan data otomatis ketika keduanya tersedia.';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      'Data kesehatan Anda disimpan secara lokal di perangkat Anda dan dienkripsi sebelum sinkronisasi cloud apa pun. Kami tidak membagikan data kesehatan Anda kepada pihak ketiga. Satu-satunya pengecualian adalah AI daring jika Anda memilih menggunakannya: hanya teks yang Anda setujui untuk setiap permintaan yang dikirim ke penyedia AI.';
+
+  @override
+  String get healthConnectMetricSteps => 'Langkah';
+
+  @override
+  String get healthConnectMetricWorkouts => 'Latihan';
+
+  @override
+  String get healthConnectMetricActiveMinutes => 'Menit Aktif';
+
+  @override
+  String get healthConnectMetricSleepDuration => 'Durasi Tidur';
+
+  @override
+  String get healthConnectMetricSleepStages => 'Tahap Tidur';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => 'Detak Jantung Istirahat';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV (RMSSD)';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => 'Tekanan Darah';
+
+  @override
+  String get quickAddTitle => 'Tambah Cepat';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return 'Tanggal: $date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => 'Tidak ada kategori disematkan';
+
+  @override
+  String get quickAddEmptyMessage =>
+      'Sematkan kategori untuk menggunakan Tambah Cepat.';
+
+  @override
+  String get quickAddAddAllFilled => 'Tambah Semua yang Terisi';
+
+  @override
+  String get quickAddNothingToAdd => 'Tidak ada yang ditambahkan';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return '$count entri ditambahkan';
+  }
+
+  @override
+  String get quickAddInvalidNumber => 'Angka tidak valid';
+
+  @override
+  String get quickAddNoteTooltip => 'Catatan';
+
+  @override
+  String get quickAddDone => 'Selesai';
+
+  @override
+  String get quickAddTextLabel => 'Teks';
+
+  @override
+  String get quickAddValueLabel => 'Nilai';
+
+  @override
+  String get quickAddNoteLabel => 'Catatan';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return 'Ditambahkan: $title';
+  }
+
+  @override
+  String get quickAddAddButton => 'Tambah';
+
+  @override
+  String get quickAddUndo => 'URUNGKAN';
+
+  @override
+  String get quickAddUndone => 'Diurungkan';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty =>
+      'Saat Anda mencatat lebih banyak waktu belajar, mentor akan mulai memberikan saran pribadi berdasarkan data ini.';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      'Skor kesiapan Anda dihitung dari data kesehatan nyata Anda. Hubungkan Apple Health atau catat tidur/aktivitas/HRV — skor Anda akan muncul di sini.';
+
+  @override
+  String get healthScoreEmptyCta => 'Hubungkan data kesehatan';
+
+  @override
+  String get financeDeleteConfirmTitle => 'Hapus?';
+
+  @override
+  String get financeDeleteConfirmBody =>
+      'Yakin ingin menghapus item ini? Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get financeDeleteCancel => 'Batal';
+
+  @override
+  String get financeDeleteConfirm => 'Hapus';
+
+  @override
+  String get healthStressHistoryEmpty => 'Belum ada entri stres';
+
+  @override
+  String get healthTrainingEmpty =>
+      'Belum ada program latihan. Tambahkan yang pertama untuk memulai.';
+
+  @override
+  String get healthTrainingNewProgram => 'Program baru';
+
+  @override
+  String get healthTrainingEditProgram => 'Edit program';
+
+  @override
+  String get healthTrainingProgramName => 'Nama program';
+
+  @override
+  String get healthTrainingTypeStrength => 'Kekuatan';
+
+  @override
+  String get healthTrainingTypeCardio => 'Kardio';
+
+  @override
+  String get healthTrainingTypeStretch => 'Peregangan';
+
+  @override
+  String get healthTrainingTypeSport => 'Olahraga';
+
+  @override
+  String get healthTrainingWeeklyFrequency => 'Frekuensi mingguan';
+
+  @override
+  String get healthTrainingDurationMin => 'Durasi (menit)';
+
+  @override
+  String get healthTrainingIntensityLow => 'Rendah';
+
+  @override
+  String get healthTrainingIntensityModerate => 'Sedang';
+
+  @override
+  String get healthTrainingIntensityHigh => 'Tinggi';
+
+  @override
+  String get healthTrainingNotes => 'Catatan';
+
+  @override
+  String get healthTrainingActive => 'Aktif';
+
+  @override
+  String get healthTrainingCancel => 'Batal';
+
+  @override
+  String get healthTrainingSave => 'Simpan';
+
+  @override
+  String get healthTrainingUnnamed => 'Tanpa nama';
+
+  @override
+  String get healthTrainingPerWeekShort => 'x/minggu';
+
+  @override
+  String get healthTrainingMinutesShort => 'menit';
+
+  @override
+  String get healthNutritionEmpty =>
+      'Belum ada rencana nutrisi. Tambahkan yang pertama untuk memulai.';
+
+  @override
+  String get healthNutritionAddPlan => 'Tambah rencana';
+
+  @override
+  String get healthNutritionNewPlan => 'Rencana baru';
+
+  @override
+  String get healthNutritionEditPlan => 'Edit rencana';
+
+  @override
+  String get healthNutritionPlanName => 'Nama rencana';
+
+  @override
+  String get healthNutritionTypeDaily => 'Harian';
+
+  @override
+  String get healthNutritionTypeWeekly => 'Mingguan';
+
+  @override
+  String get healthNutritionTargetCalories => 'Target kalori';
+
+  @override
+  String get healthNutritionProteinG => 'Protein (g)';
+
+  @override
+  String get healthNutritionCarbsG => 'Karbohidrat (g)';
+
+  @override
+  String get healthNutritionFatsG => 'Lemak (g)';
+
+  @override
+  String get healthNutritionMealsPerDay => 'Makanan per hari';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return '$count makanan';
+  }
+
+  @override
+  String get healthNutritionNotes => 'Catatan';
+
+  @override
+  String get healthNutritionActive => 'Aktif';
+
+  @override
+  String get healthNutritionCancel => 'Batal';
+
+  @override
+  String get healthNutritionSave => 'Simpan';
+
+  @override
+  String get healthNutritionUnnamed => 'Tanpa nama';
+
+  @override
+  String get healthNutritionKcalShort => 'kkal';
+
+  @override
+  String get healthMedsEmpty =>
+      'Belum ada obat atau suplemen. Tambahkan yang pertama untuk memulai.';
+
+  @override
+  String get healthMedsAddItem => 'Tambah obat / suplemen';
+
+  @override
+  String get healthMedsNewItem => 'Item baru';
+
+  @override
+  String get healthMedsEditItem => 'Edit item';
+
+  @override
+  String get healthMedsName => 'Nama';
+
+  @override
+  String get healthMedsTypeMedication => 'Obat';
+
+  @override
+  String get healthMedsTypeSupplement => 'Suplemen';
+
+  @override
+  String get healthMedsDose => 'Dosis';
+
+  @override
+  String get healthMedsFrequencyDaily => 'Harian';
+
+  @override
+  String get healthMedsFrequencyWeekly => 'Mingguan';
+
+  @override
+  String get healthMedsNotes => 'Catatan';
+
+  @override
+  String get healthMedsActive => 'Aktif';
+
+  @override
+  String get healthMedsCancel => 'Batal';
+
+  @override
+  String get healthMedsSave => 'Simpan';
+
+  @override
+  String get healthMedsUnnamed => 'Tanpa nama';
+
+  @override
+  String get healthRoutineEmpty =>
+      'Belum ada rutinitas. Tambahkan yang pertama untuk memulai.';
+
+  @override
+  String get healthRoutineAddRoutine => 'Tambah rutinitas';
+
+  @override
+  String get healthRoutineNewRoutine => 'Rutinitas baru';
+
+  @override
+  String get healthRoutineEditRoutine => 'Edit rutinitas';
+
+  @override
+  String get healthRoutineName => 'Nama rutinitas';
+
+  @override
+  String get healthRoutineTypeDaily => 'Harian';
+
+  @override
+  String get healthRoutineTypeWeekly => 'Mingguan';
+
+  @override
+  String get healthRoutineCategoryHealth => 'Kesehatan';
+
+  @override
+  String get healthRoutineCategoryMindset => 'Pola Pikir';
+
+  @override
+  String get healthRoutineCategoryMobility => 'Mobilitas';
+
+  @override
+  String get healthRoutineCategoryRecovery => 'Pemulihan';
+
+  @override
+  String get healthRoutineNotes => 'Catatan';
+
+  @override
+  String get healthRoutineReminder => 'Pengingat';
+
+  @override
+  String get healthRoutineActive => 'Aktif';
+
+  @override
+  String get healthRoutineCancel => 'Batal';
+
+  @override
+  String get healthRoutineSave => 'Simpan';
+
+  @override
+  String get healthRoutineUnnamed => 'Tanpa nama';
+
+  @override
+  String get healthRecoveryScreenTitle => 'Pusat Pemulihan';
+
+  @override
+  String get healthRecoveryLogTooltip => 'Catat data tidur';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      'Penilaian tidur berdasarkan rekomendasi AASM. HRV dan detak jantung istirahat menggunakan tren dasar pribadi, bukan ambang universal.';
+
+  @override
+  String get healthRecoveryEmpty =>
+      'Belum ada data pemulihan. Catat tidur, HRV, atau data detak jantung untuk melihat wawasan pemulihan Anda.';
+
+  @override
+  String get healthRecoveryEmptyCta => 'Catat data tidur';
+
+  @override
+  String get healthRecoverySleepError => 'Kesalahan memuat data tidur';
+
+  @override
+  String get healthRecoverySleepDurationTitle => 'Durasi Tidur';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return 'Rata-rata 7 hari: ${hours}j';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => 'Memenuhi AASM';
+
+  @override
+  String get healthRecoveryBelowAasm => 'Di bawah AASM (minimal 7j)';
+
+  @override
+  String get healthRecoverySleepDebtTitle => 'Utang Tidur (7 hari)';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return '$hours jam di bawah target AASM';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'Nilai Dasar HRV (RMSSD)';
+
+  @override
+  String get healthRecoveryHrvNote =>
+      'Nilai dasar pribadi 21 hari. Tidak menggunakan ambang universal.';
+
+  @override
+  String get healthRecoveryRhrTitle => 'Nilai Dasar Detak Jantung Istirahat';
+
+  @override
+  String get healthRecoveryRhrNote =>
+      'Detak jantung istirahat yang meningkat di atas nilai dasar pribadi dapat menandakan pemulihan yang belum lengkap.';
+
+  @override
+  String get healthRecoveryUnitMs => 'ms';
+
+  @override
+  String get healthRecoveryUnitBpm => 'bpm';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return 'Saat ini: $value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return 'Nilai dasar: $value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => 'Skor Kesiapan';
+
+  @override
+  String get healthStressScreenTitle => 'Stres & Pikiran';
+
+  @override
+  String get healthStressLogTooltip => 'Catat data stres';
+
+  @override
+  String get healthStressPss10Title => 'Kuesioner stres yang dirasakan PSS-10';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return 'Skor Terbaru: $score/40';
+  }
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return 'Diselesaikan: $date';
+  }
+
+  @override
+  String get healthStressPss10Citation =>
+      'PSS-10 mengukur stres yang dirasakan berdasarkan laporan diri. Ini tidak memberikan diagnosis atau batas skor.';
+
+  @override
+  String get healthStressDailyLogTitle => 'Catatan Stres Harian';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return 'Minggu ini: $count entri, $average';
+  }
+
+  @override
+  String get healthStressDailyHint =>
+      'Masukan harian cepat (0-10). Digunakan saat PSS-10 tidak tersedia.';
+
+  @override
+  String get healthStressLogToday => 'Catat Stres Hari Ini';
+
+  @override
+  String get healthStressBreathworkTitle => 'Latihan Napas & Meditasi';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return '$count sesi minggu ini';
+  }
+
+  @override
+  String get healthStressBreathworkNote =>
+      'Penyesuaian perilaku: menambah hingga +5 pada skor stres (batas)';
+
+  @override
+  String get healthStressMoodTitle => 'Suasana Hati & Kognitif';
+
+  @override
+  String get healthStressMoodEmpty =>
+      'Tidak ada entri suasana hati pada periode ini. Catat suasana hati dari layar Hari Ini.';
+
+  @override
+  String get healthStressMoodSummaryTitle => 'Ringkasan Suasana Hati';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return '$count entri suasana hati pada periode ini';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => 'Wawasan Korelasi';
+
+  @override
+  String get healthStressCorrelationEmpty =>
+      'Korelasi Stres vs Tidur vs HRV akan muncul di sini saat data cukup tersedia.';
+
+  @override
+  String get healthStressCorrelationNote =>
+      'Korelasi tidak menyiratkan sebab akibat. Ini hanya pola pengamatan.';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      'Skor ini mencerminkan stres yang Anda rasakan selama sebulan terakhir. Ini bukan diagnosis klinis. Jika Anda mengalami stres yang berat, pertimbangkan untuk berbicara dengan tenaga kesehatan.';
+
+  @override
+  String get healthPss10Reference =>
+      'Rujukan: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthTimelineMilestonesHeading => 'Tonggak Kesehatan';
+
+  @override
+  String get healthTimelineEmpty =>
+      'Belum ada tonggak. Terus mencatat untuk membangun linimasa kesehatan Anda.';
+
+  @override
+  String get healthTimelineLoadError => 'Kesalahan memuat linimasa';
+
+  @override
+  String get healthTimelinePreventiveTitle => 'Skrining Pencegahan';
+
+  @override
+  String get healthTimelineDueOverdue => 'Jatuh Tempo / Terlambat';
+
+  @override
+  String get healthTimelineUpcoming => 'Mendatang';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer =>
+      'Pengingat kesadaran kesehatan umum. Konsultasikan dengan tenaga kesehatan untuk rekomendasi pribadi.';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => 'Matriks Korelasi';
+
+  @override
+  String get healthAnalyticsNeedsMoreData =>
+      'Analisis memerlukan setidaknya beberapa minggu data';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => 'Analisis Kinerja';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues =>
+      'Tidak terdeteksi masalah kinerja';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => 'Deteksi Kekurangan';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => 'Tidak terdeteksi kekurangan';
+
+  @override
+  String get healthAnalyticsInjuryTitle => 'Prediksi Cedera';
+
+  @override
+  String get healthAnalyticsLoadError => 'Tidak dapat memuat data';
+
+  @override
+  String get healthFitnessLoadError => 'Tidak dapat memuat data';
+
+  @override
+  String get educationAnalyticsEmpty =>
+      'Belum ada aktivitas belajar. Analitik Anda muncul di sini setelah Anda menambah subjek dan mencatat sesi.';
+
+  @override
+  String get educationAnalyticsNoSubjects =>
+      'Tidak ada belajar tercatat dalam rentang ini.';
+
+  @override
+  String get educationAnalyticsError => 'Tidak dapat memuat analitik.';
+
+  @override
+  String get educationAnalyticsUnitHours => 'j';
+
+  @override
+  String get educationAnalyticsUnitDays => 'hari';
+
+  @override
+  String get trackersTitle => 'Pelacak';
+
+  @override
+  String get trackersAddTooltip => 'Tambah pelacak';
+
+  @override
+  String get trackersSegmentActive => 'Aktif';
+
+  @override
+  String get trackersSegmentArchived => 'Diarsipkan';
+
+  @override
+  String get trackersEmptyActive => 'Belum ada pelacak.';
+
+  @override
+  String get trackersEmptyArchived => 'Tidak ada pelacak diarsipkan.';
+
+  @override
+  String get trackersMenuEdit => 'Edit';
+
+  @override
+  String get trackersMenuPin => 'Sematkan';
+
+  @override
+  String get trackersMenuUnpin => 'Lepas sematan';
+
+  @override
+  String get trackersMenuMoveUp => 'Pindahkan sematan ke atas';
+
+  @override
+  String get trackersMenuMoveDown => 'Pindahkan sematan ke bawah';
+
+  @override
+  String get trackersMenuArchive => 'Arsip';
+
+  @override
+  String get trackersMenuUnarchive => 'Pulihkan dari arsip';
+
+  @override
+  String get trackersMaxPinned => 'Maksimal 6 sematan';
+
+  @override
+  String get trackersInvalidTarget => 'Nilai target tidak valid';
+
+  @override
+  String get trackersSheetNewTitle => 'Pelacak Baru';
+
+  @override
+  String get trackersSheetEditTitle => 'Edit Pelacak';
+
+  @override
+  String get trackersFieldTitle => 'Judul';
+
+  @override
+  String get trackersFieldValueType => 'Jenis nilai';
+
+  @override
+  String get trackersFieldUnit => 'Satuan (opsional)';
+
+  @override
+  String get trackersFieldEnableTarget => 'Aktifkan target';
+
+  @override
+  String get trackersFieldTargetValue => 'Nilai target';
+
+  @override
+  String get trackersFieldTargetDirection => 'Arah target';
+
+  @override
+  String get trackersFieldAggregation => 'Agregasi';
+
+  @override
+  String get trackersFieldScaleMin => 'Skala minimum';
+
+  @override
+  String get trackersFieldScaleMax => 'Skala maksimum';
+
+  @override
+  String get trackersFieldIcon => 'Ikon';
+
+  @override
+  String get trackersFieldColor => 'Warna';
+
+  @override
+  String get trackersDirectionAtLeast => 'Minimal';
+
+  @override
+  String get trackersDirectionAtMost => 'Maksimal';
+
+  @override
+  String get trackersDirectionExact => 'Persis';
+
+  @override
+  String get trackersAggregationSum => 'Jumlah';
+
+  @override
+  String get trackersAggregationAverage => 'Rata-rata';
+
+  @override
+  String get trackersAggregationLast => 'Terakhir';
+
+  @override
+  String get trackersButtonCancel => 'Batal';
+
+  @override
+  String get trackersButtonSave => 'Simpan';
+
+  @override
+  String get trackersTypeBoolean => 'Boolean';
+
+  @override
+  String get trackersTypeText => 'Teks';
+
+  @override
+  String get trackersTypeScale => 'Skala';
+
+  @override
+  String get trackersTypeNumeric => 'Numerik';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return 'Numerik ($unit)';
+  }
+
+  @override
+  String get trackersIconFitness => 'Kebugaran';
+
+  @override
+  String get trackersIconFood => 'Makanan';
+
+  @override
+  String get trackersIconMoney => 'Uang';
+
+  @override
+  String get trackersIconRead => 'Baca';
+
+  @override
+  String get trackersIconMood => 'Suasana Hati';
+
+  @override
+  String get trackersIconWater => 'Air';
+
+  @override
+  String get trackersIconSleep => 'Tidur';
+
+  @override
+  String get trackersIconCheck => 'Centang';
+
+  @override
+  String get trackersIconStar => 'Bintang';
+
+  @override
+  String get trackersColorDefault => 'Default';
+
+  @override
+  String get trackersColorBlue => 'Biru';
+
+  @override
+  String get trackersColorGreen => 'Hijau';
+
+  @override
+  String get trackersColorOrange => 'Oranye';
+
+  @override
+  String get trackersColorPurple => 'Ungu';
+
+  @override
+  String get trackersColorPink => 'Merah Muda';
+
+  @override
+  String get trackersColorRed => 'Merah';
+
+  @override
+  String get trackersColorTeal => 'Hijau Kebiruan';
+
+  @override
+  String get trackerDetailDeletedEntriesTitle => 'Entri dihapus';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty =>
+      'Tidak ada entri terhapus untuk dipulihkan.';
+
+  @override
+  String get trackerDetailRestoreEntry => 'Pulihkan';
+
+  @override
+  String get trackerDetailRestoreExplanation =>
+      'Pemulihan menambahkan kembali nilai, tanggal, dan catatan yang sama ke pelacak ini.';
+
+  @override
+  String get trackerDetailTitle => 'Pelacak';
+
+  @override
+  String get trackerDetailNotFound => 'Pelacak tidak ditemukan';
+
+  @override
+  String get trackerDetailAddEntryTooltip => 'Tambah entri';
+
+  @override
+  String get trackerDetailEmptyEntries => 'Belum ada entri.';
+
+  @override
+  String get trackerDetailMenuEdit => 'Edit';
+
+  @override
+  String get trackerDetailMenuDelete => 'Hapus';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => 'Hapus entri?';
+
+  @override
+  String get trackerDetailDeleteDialogBody =>
+      'Ini akan menghapus entri dari pelacak Anda.';
+
+  @override
+  String get trackerDetailButtonCancel => 'Batal';
+
+  @override
+  String get trackerDetailButtonDelete => 'Hapus';
+
+  @override
+  String get trackerDetailButtonSave => 'Simpan';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => 'Entri Baru';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => 'Edit Entri';
+
+  @override
+  String get trackerDetailPickDate => 'Pilih tanggal';
+
+  @override
+  String get trackerDetailPickTime => 'Pilih waktu';
+
+  @override
+  String get trackerDetailEntryDone => 'Selesai';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return 'Nilai ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => 'Teks';
+
+  @override
+  String get trackerDetailEntryFieldValue => 'Nilai';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return 'Nilai ($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => 'Catatan (opsional)';
+
+  @override
+  String get trackerDetailValueDone => 'Selesai';
+
+  @override
+  String get trackerDetailValueNotDone => 'Belum selesai';
+
+  @override
+  String get trackerDetailValueText => 'Teks';
+
+  @override
+  String get trackerDetailTypeBoolean => 'Boolean';
+
+  @override
+  String get trackerDetailTypeText => 'Teks';
+
+  @override
+  String get trackerDetailTypeScale => 'Skala';
+
+  @override
+  String get trackerDetailTypeNumeric => 'Numerik';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return 'Numerik ($unit)';
+  }
+
+  @override
+  String get archiveTitle => 'Pusat Arsip';
+
+  @override
+  String get archiveActionCancel => 'Batal';
+
+  @override
+  String get archiveActionSelect => 'Pilih';
+
+  @override
+  String get archiveSearchLabel => 'Cari kategori diarsipkan';
+
+  @override
+  String get archiveEmptyTitle => 'Tidak ada kategori diarsipkan';
+
+  @override
+  String get archiveEmptyMessage =>
+      'Kategori yang diarsipkan akan muncul di sini.';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return 'Diarsipkan $date';
+  }
+
+  @override
+  String get archiveMenuUnarchive => 'Pulihkan dari arsip';
+
+  @override
+  String get archiveMenuDeletePermanently => 'Hapus Permanen';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return 'Dipilih: $count';
+  }
+
+  @override
+  String get archiveBulkDelete => 'Hapus';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return 'Pulihkan dari arsip ($count)';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return 'Pulihkan \"$title\" dari arsip?';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle =>
+      'Pulihkan kategori terpilih dari arsip?';
+
+  @override
+  String get archiveDialogCancel => 'Batal';
+
+  @override
+  String get archiveDialogUnarchive => 'Pulihkan dari arsip';
+
+  @override
+  String get archiveDialogDeletePermanently => 'Hapus Permanen';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return 'Hapus \"$title\" secara permanen?';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      'Tindakan ini tidak dapat dibatalkan. Pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return 'Hapus $count kategori secara permanen?';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      'Tindakan ini tidak dapat dibatalkan. Pelacak-pelacak ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.';
+
+  @override
+  String get archiveRemotePending =>
+      'Penghapusan cloud belum dikonfirmasi. Hubungkan ke internet dan coba lagi.';
+
+  @override
+  String get archiveDeletedLocally =>
+      'Dihapus dari perangkat ini. Penghapusan cloud tertunda.';
+
+  @override
+  String get archiveRemoteConfirmed => 'Penghapusan cloud dikonfirmasi.';
+
+  @override
+  String get archiveSelectionChanged =>
+      'Arsip telah berubah. Tinjau pilihan Anda dan coba lagi.';
+
+  @override
+  String get archiveSnackRestored => 'Dipulihkan';
+
+  @override
+  String get archiveSnackDeleted => 'Dihapus secara permanen';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return '$count kategori dihapus secara permanen';
+  }
+
+  @override
+  String get archiveDateToday => 'hari ini';
+
+  @override
+  String get archiveDateYesterday => 'kemarin';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return '$count hari lalu';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return 'pada $month/$day/$year';
+  }
+
+  @override
+  String get exportTitle => 'Ekspor';
+
+  @override
+  String get exportSectionFormat => 'Format';
+
+  @override
+  String get exportSectionCategory => 'Kategori';
+
+  @override
+  String get exportSectionDateRange => 'Rentang tanggal';
+
+  @override
+  String get exportSectionPreview => 'Pratinjau';
+
+  @override
+  String get exportAllCategories => 'Semua kategori';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title (diarsipkan)';
+  }
+
+  @override
+  String get exportFieldCategory => 'Kategori';
+
+  @override
+  String get exportIncludeArchived => 'Sertakan kategori diarsipkan';
+
+  @override
+  String get exportRangeCustom => 'Khusus';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return 'Akan diekspor: $count entri';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return 'Data tidak valid dilewati: $count';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return 'Rentang: $start → $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return 'Kategori: $label';
+  }
+
+  @override
+  String get exportButtonExport => 'Ekspor ke file';
+
+  @override
+  String get exportButtonExporting => 'Mengekspor...';
+
+  @override
+  String get exportLastPathTitle => 'Jalur ekspor terakhir';
+
+  @override
+  String get exportCopyPath => 'Salin jalur';
+
+  @override
+  String get exportSnackPathCopied => 'Jalur disalin';
+
+  @override
+  String get exportErrorTitle => 'Ekspor gagal';
+
+  @override
+  String get exportSnackFailed => 'Ekspor gagal';
+
+  @override
+  String get exportSnackDone => 'Diekspor';
+
+  @override
+  String get searchTitle => 'Cari';
+
+  @override
+  String searchTabEntries(int count) {
+    return 'Entri ($count)';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return 'Kategori ($count)';
+  }
+
+  @override
+  String get searchLoadingTitle => 'Memuat';
+
+  @override
+  String get searchLoadingMessage => 'Menyiapkan pencarian…';
+
+  @override
+  String get searchTypeToSearchTitle => 'Ketik untuk mencari';
+
+  @override
+  String get searchEntriesHint =>
+      'Cari entri berdasarkan catatan, nilai, atau kategori.';
+
+  @override
+  String get searchCategoriesHint => 'Cari kategori berdasarkan judul.';
+
+  @override
+  String get searchNoResultsTitle => 'Tidak ada hasil';
+
+  @override
+  String get searchNoResultsMessage => 'Coba pencarian lain.';
+
+  @override
+  String searchShowingLatest(int count) {
+    return 'Menampilkan $count terbaru (persempit pencarian untuk melihat lebih banyak)';
+  }
+
+  @override
+  String get searchFieldLabel => 'Cari';
+
+  @override
+  String get searchFilterAll => 'Semua';
+
+  @override
+  String get searchFilterCustom => 'Khusus';
+
+  @override
+  String get searchIncludeArchived => 'Sertakan yang diarsipkan';
+
+  @override
+  String get searchFieldCategory => 'Kategori';
+
+  @override
+  String get searchAllCategories => 'Semua kategori';
+
+  @override
+  String get searchCategoryArchived => 'Diarsipkan';
+
+  @override
+  String get searchCategoryActive => 'Aktif';
+
+  @override
+  String get searchErrorTitle => 'Gagal memuat pencarian';
+
+  @override
+  String get healthLogsTitle => 'Log Kesehatan';
+
+  @override
+  String get healthLogsLoadingTitle => 'Memuat log';
+
+  @override
+  String get healthLogsLoadingMessage => 'Mengambil log kesehatan terbaru...';
+
+  @override
+  String get healthLogsErrorTitle => 'Gagal memuat log';
+
+  @override
+  String get healthLogsRetry => 'Coba Lagi';
+
+  @override
+  String get healthLogsFilterAll => 'Semua';
+
+  @override
+  String get healthLogsFilterError => 'Kesalahan';
+
+  @override
+  String get healthLogsFilterWarn => 'Peringatan';
+
+  @override
+  String get healthLogsFilterInfo => 'Info';
+
+  @override
+  String get healthLogsCopy => 'Salin';
+
+  @override
+  String get healthLogsExport => 'Ekspor';
+
+  @override
+  String get healthLogsClear => 'Hapus';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return 'Menampilkan $count terbaru';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => 'Belum ada log';
+
+  @override
+  String get healthLogsEmptyMessage => 'Log kesehatan akan muncul di sini.';
+
+  @override
+  String get healthLogsEmptyFilterTitle => 'Tidak ada log untuk filter ini';
+
+  @override
+  String get healthLogsEmptyFilterMessage => 'Coba filter lain.';
+
+  @override
+  String get healthLogsSnackCopied => 'Disalin';
+
+  @override
+  String get healthLogsExportUnsupported => 'Ekspor belum didukung';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return 'Diekspor ke $path';
+  }
+
+  @override
+  String get healthLogsExportFailed => 'Ekspor gagal';
+
+  @override
+  String get healthLogsClearDialogTitle => 'Hapus semua log kesehatan?';
+
+  @override
+  String get healthLogsClearDialogBody =>
+      'Ini akan menghapus semua log secara permanen.';
+
+  @override
+  String get healthLogsDialogCancel => 'Batal';
+
+  @override
+  String get healthLogsDialogClear => 'Hapus';
+
+  @override
+  String get healthLogsSnackCleared => 'Log dihapus';
+
+  @override
+  String get calendarTitle => 'Arsip';
+
+  @override
+  String get calendarEmptyDay => 'Tidak ada entri untuk hari ini.';
+
+  @override
+  String get calendarUnknownLabel => 'Tidak diketahui';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories kkal';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return 'Bulanan • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => 'Sblm';
+
+  @override
+  String get monthlyNextTooltip => 'Berikutnya';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return 'Rentetan terbaik: $count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => 'Sen';
+
+  @override
+  String get monthlyWeekdayTue => 'Sel';
+
+  @override
+  String get monthlyWeekdayWed => 'Rab';
+
+  @override
+  String get monthlyWeekdayThu => 'Kam';
+
+  @override
+  String get monthlyWeekdayFri => 'Jum';
+
+  @override
+  String get monthlyWeekdaySat => 'Sab';
+
+  @override
+  String get monthlyWeekdaySun => 'Min';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return 'Selesai: $done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return '$count penanda';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes menit';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours jam';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks minggu';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '$days hari / minggu';
+  }
+
+  @override
+  String get templatesMetaFastCycle => 'Siklus cepat';
+
+  @override
+  String get templatesMetaSustainable => 'Berkelanjutan';
+
+  @override
+  String get templatesMetaLowCarbGrams => '< 100 g karbohidrat';
+
+  @override
+  String get templatesMetaMinuteRange => '45-60 menit';
+
+  @override
+  String get templatesMetaDaily => 'Harian';
+
+  @override
+  String get templatesDomainBloodwork => 'Darah';
+
+  @override
+  String get templatesDomainBreathing => 'Pernapasan';
+
+  @override
+  String get templatesDomainRoutine => 'Rutinitas';
+
+  @override
+  String get templatesDomainDiet => 'Pola Makan';
+
+  @override
+  String get templatesDomainWorkout => 'Latihan Fisik';
+
+  @override
+  String get templatesDomainSleep => 'Tidur';
+
+  @override
+  String get templatesBreathingBoxTitle => 'Pernapasan kotak';
+
+  @override
+  String get templatesBreathingBoxTagline => 'Keseimbangan dan fokus';
+
+  @override
+  String get templatesBreathing478Title => 'Teknik 4-7-8';
+
+  @override
+  String get templatesBreathing478Tagline => 'Tenang sebelum tidur';
+
+  @override
+  String get templatesBreathingCoherentTitle => 'Pernapasan koheren';
+
+  @override
+  String get templatesBreathingCoherentTagline => 'Variabilitas detak jantung';
+
+  @override
+  String get templatesBreathingTriangleTitle => 'Pernapasan segitiga';
+
+  @override
+  String get templatesBreathingTriangleTagline => 'Awal yang sederhana';
+
+  @override
+  String get templatesBreathingExtendedTitle => 'Embusan napas panjang';
+
+  @override
+  String get templatesBreathingExtendedTagline => 'Aktivasi parasimpatis';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => 'Energi dan ketahanan';
+
+  @override
+  String get templatesRoutineMorningTitle => 'Rutinitas pagi';
+
+  @override
+  String get templatesRoutineMorningTagline => 'Awal hari yang ideal';
+
+  @override
+  String get templatesRoutineEveningTitle => 'Rutinitas malam';
+
+  @override
+  String get templatesRoutineEveningTagline => 'Beristirahat dan bersiap';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => 'Sesi kerja mendalam';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => 'Sesi fokus 90 menit';
+
+  @override
+  String get templatesDietMediterraneanTitle => 'Pola makan Mediterania';
+
+  @override
+  String get templatesDietMediterraneanTagline =>
+      'Seimbang untuk jangka panjang';
+
+  @override
+  String get templatesDietLowCarbTitle => 'Rendah karbohidrat';
+
+  @override
+  String get templatesDietLowCarbTagline => 'Kendali gula darah';
+
+  @override
+  String get templatesDietFasting168Title => 'Puasa intermiten 16/8';
+
+  @override
+  String get templatesDietFasting168Tagline => 'Fleksibilitas metabolik';
+
+  @override
+  String get templatesWorkoutPplTitle => 'Dorong / Tarik / Kaki';
+
+  @override
+  String get templatesWorkoutPplTagline => 'Hipertrofi klasik';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => 'Seluruh tubuh';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => 'Tingkat pemula';
+
+  @override
+  String get templatesWorkoutZone2Title => 'Kardio Zona 2';
+
+  @override
+  String get templatesWorkoutZone2Tagline => 'Kapasitas mitokondria';
+
+  @override
+  String get templatesSleepHygieneTitle => 'Protokol kebiasaan tidur sehat';
+
+  @override
+  String get templatesSleepHygieneTagline => 'Reset sirkadian';
+
+  @override
+  String get templatesSleepBlueLightTitle => 'Pembatasan cahaya biru';
+
+  @override
+  String get templatesSleepBlueLightTagline => 'Perlindungan melatonin';
+
+  @override
+  String get todayMoodTrendEmpty =>
+      'Belum ada entri suasana hati. Mulai dengan mencatat hari ini.';
+
+  @override
+  String get todayMoodSaveError => 'Tidak dapat menyimpan. Silakan coba lagi.';
+
+  @override
+  String get todayMoodEmotionHappy => 'Bahagia';
+
+  @override
+  String get todayMoodEmotionPeaceful => 'Damai';
+
+  @override
+  String get todayMoodEmotionMotivated => 'Termotivasi';
+
+  @override
+  String get todayMoodEmotionWorried => 'Khawatir';
+
+  @override
+  String get todayMoodEmotionStressed => 'Tertekan';
+
+  @override
+  String get todayMoodEmotionTired => 'Lelah';
+
+  @override
+  String get todayMoodEmotionSad => 'Sedih';
+
+  @override
+  String get todayMoodEmotionAngry => 'Marah';
+
+  @override
+  String get todayMoodEmotionFocused => 'Fokus';
+
+  @override
+  String get todayMoodEmotionJoyful => 'Gembira';
+
+  @override
+  String get todayMoodEmotionGrateful => 'Bersyukur';
+
+  @override
+  String get todayMoodEmotionAnxious => 'Cemas';
+
+  @override
+  String get todayMoodTriggerWork => 'Pekerjaan';
+
+  @override
+  String get todayMoodTriggerFamily => 'Keluarga';
+
+  @override
+  String get todayMoodTriggerHealth => 'Kesehatan';
+
+  @override
+  String get todayMoodTriggerMoney => 'Uang';
+
+  @override
+  String get todayMoodTriggerRelationship => 'Hubungan';
+
+  @override
+  String get todayMoodTriggerSleep => 'Tidur';
+
+  @override
+  String get todayMoodTriggerOther => 'Lainnya';
+
+  @override
+  String get lifeMeditationOutlineNote =>
+      'Ini kerangka program — jalani langkah-langkah di atas sesuai laju Anda sendiri.';
+
+  @override
+  String get financePortfolioEmptyTitle => 'Anda belum menambahkan aset.';
+
+  @override
+  String get financePortfolioEmptyBody =>
+      'Masukkan nilai terkini aset yang Anda miliki; kekayaan bersih dan alokasi Anda akan muncul di sini.';
+
+  @override
+  String get financePortfolioAddAssetButton => 'Tambah aset';
+
+  @override
+  String get financePortfolioFormAddTitle => 'Tambah aset';
+
+  @override
+  String get financePortfolioFormEditTitle => 'Edit aset';
+
+  @override
+  String get financePortfolioFieldName => 'Nama aset';
+
+  @override
+  String get financePortfolioFieldType =>
+      'Jenis (mis. uang tunai, emas, reksa dana)';
+
+  @override
+  String get financePortfolioFieldValue => 'Nilai terkini';
+
+  @override
+  String get financeFormSaveButton => 'Simpan';
+
+  @override
+  String get financeFormDeleteButton => 'Hapus';
+
+  @override
+  String get financeAssetTypeOther => 'lainnya';
+
+  @override
+  String get financeBudgetEmptyTitle => 'Anda belum menambahkan anggaran.';
+
+  @override
+  String get financeBudgetEmptyBody =>
+      'Tetapkan batas bulanan per kategori; pengeluaran Anda dihitung secara otomatis dari transaksi nyata.';
+
+  @override
+  String get financeBudgetAddButton => 'Tambah anggaran';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ $total anggaran';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return '$percent% digunakan';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => 'Tambah anggaran';
+
+  @override
+  String get financeBudgetFormEditTitle => 'Edit anggaran';
+
+  @override
+  String get financeBudgetFieldCategory => 'Kategori';
+
+  @override
+  String get financeBudgetFieldLimit => 'Batas bulanan';
+
+  @override
+  String get financeGoalsEmptyTitle => 'Anda belum menambahkan target.';
+
+  @override
+  String get financeGoalsEmptyBody =>
+      'Tetapkan target tabungan; kami akan melacak kemajuan dan perkiraan waktu selesainya.';
+
+  @override
+  String get financeGoalsAddButton => 'Tambah target';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return '$count target aktif · rata-rata';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => 'selesai';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return '~$months bulan · $amount/bulan';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution =>
+      'kontribusi bulanan belum ditetapkan';
+
+  @override
+  String get financeGoalsFormAddTitle => 'Tambah target';
+
+  @override
+  String get financeGoalsFormEditTitle => 'Edit target';
+
+  @override
+  String get financeGoalsFieldName => 'Nama target';
+
+  @override
+  String get financeGoalsFieldTarget => 'Jumlah target';
+
+  @override
+  String get financeGoalsFieldCurrent => 'Jumlah saat ini';
+
+  @override
+  String get financeGoalsFieldMonthly => 'Kontribusi bulanan';
+
+  @override
+  String get financeSubsEmptyTitle => 'Anda belum menambahkan langganan.';
+
+  @override
+  String get financeSubsEmptyBody =>
+      'Tambahkan langganan aktif Anda; lihat total biaya bulanan di satu tempat.';
+
+  @override
+  String get financeSubsAddSubscriptionButton => 'Tambah langganan';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return '$count langganan aktif';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ bln';
+
+  @override
+  String get financeSubsPerYear => '/ thn';
+
+  @override
+  String get financeSubsFormAddTitle => 'Tambah langganan';
+
+  @override
+  String get financeSubsFormEditTitle => 'Edit langganan';
+
+  @override
+  String get financeSubsFieldName => 'Nama';
+
+  @override
+  String get financeSubsFieldAmount => 'Jumlah';
+
+  @override
+  String get financeSubsFieldCategory => 'Kategori (mis. hiburan)';
+
+  @override
+  String get financeSubsPeriodMonthly => 'Bulanan';
+
+  @override
+  String get financeSubsPeriodYearly => 'Tahunan';
+
+  @override
+  String get diagnosticsTopBarLabel => 'Pengaturan · Diagnostik';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostik';
+
+  @override
+  String get diagnosticsIntro =>
+      'File ini berisi informasi teknis dan log terbaru; digunakan untuk pemecahan masalah.';
+
+  @override
+  String get diagnosticsGenerating => 'Membuat...';
+
+  @override
+  String get diagnosticsGenerateExport => 'Buat & Ekspor';
+
+  @override
+  String get diagnosticsExportFailed => 'Ekspor gagal';
+
+  @override
+  String get diagnosticsExportSuccess => 'Diagnostik diekspor';
+
+  @override
+  String get diagnosticsLastGenerated => 'Terakhir dibuat';
+
+  @override
+  String get diagnosticsCopyPath => 'Salin jalur';
+
+  @override
+  String get diagnosticsPathCopied => 'Jalur disalin';
+
+  @override
+  String get settingsHouseholdBackToSettings => 'Pengaturan';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack => 'Kode disalin ke papan klip';
+
+  @override
+  String get aiJournalTitle => 'Entri Cepat';
+
+  @override
+  String get aiJournalInstruction =>
+      'Ceritakan apa yang Anda lakukan hari ini dan saya akan mencatatnya.';
+
+  @override
+  String get aiJournalHint =>
+      'mis. \"Latihan selama 45 menit, makan salad ayam ~500 kalori, minum 2L air, belajar matematika selama 30 menit\"';
+
+  @override
+  String get aiJournalSubmitButton => 'Analisis & Catat';
+
+  @override
+  String get aiJournalStatusAnalyzing => 'Menganalisis…';
+
+  @override
+  String get aiJournalStatusApplying => 'Menerapkan…';
+
+  @override
+  String get aiJournalStatusCancelled => 'Dibatalkan.';
+
+  @override
+  String get aiJournalNothingApplied =>
+      'Tidak ada yang dapat disimpan — teks Anda masih di sini. Coba lagi atau catat secara manual.';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return '$count tindakan diterapkan';
+  }
+
+  @override
+  String get aiJournalCloudDisabled =>
+      'AI belum diaktifkan. Teks Anda dipertahankan; entri manual tetap tersedia.';
+
+  @override
+  String aiJournalStatusError(String error) {
+    return 'Kesalahan: $error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return 'Tidak dapat menyimpan: $error';
+  }
+
+  @override
+  String get healthNoTrainingYet =>
+      'Belum ada latihan tercatat. Gunakan tombol tambah untuk mencatat sesi pertama Anda.';
+
+  @override
+  String get healthNoBodyDataYet => 'Belum ada data komposisi tubuh.';
+
+  @override
+  String get healthNoNutritionYet =>
+      'Belum ada nutrisi tercatat. Gunakan tombol tambah untuk mencatat makanan pertama Anda.';
+
+  @override
+  String get healthNoMealsLogged => 'Belum ada makanan tercatat hari ini.';
+
+  @override
+  String get healthBiologyTopBarLabel => 'Kesehatan · Biologi';
+
+  @override
+  String get healthNoVitalsYet =>
+      'Belum ada pengukuran tanda vital. Gunakan tombol tambah untuk mencatat pengukuran pertama Anda.';
+
+  @override
+  String get healthNoBloodPanelYet => 'Belum ada panel darah tercatat.';
+
+  @override
+  String get healthNoNutrientPanelYet => 'Belum ada panel nutrisi tercatat.';
+
+  @override
+  String get healthSupplementStackTitle => 'Suplemen hari ini';
+
+  @override
+  String get archivedCatsTitle => 'Kategori Diarsipkan';
+
+  @override
+  String get archivedCatsEmptyTitle => 'Tidak ada judul diarsipkan';
+
+  @override
+  String get archivedCatsEmptyMessage =>
+      'Arsipkan kategori untuk melihatnya di sini.';
+
+  @override
+  String get archivedCatsErrorTitle => 'Gagal memuat kategori diarsipkan';
+
+  @override
+  String get archivedCatsErrorMessage => 'Silakan coba lagi.';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return 'Satuan: $unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => 'Pulihkan dari arsip';
+
+  @override
+  String get archivedCatsUnarchivedSnack => 'Kategori dipulihkan dari arsip';
+
+  @override
+  String get archivedCatsActionFailedSnack => 'Tindakan gagal';
+
+  @override
+  String get archivedCatsTypeBoolean => 'Boolean';
+
+  @override
+  String get archivedCatsTypeText => 'Teks';
+
+  @override
+  String get archivedCatsTypeScale => 'Skala';
+
+  @override
+  String get archivedCatsTypeNumeric => 'Numerik';
+
+  @override
+  String get sysRecoverySecurityWarning => 'PERINGATAN KEAMANAN';
+
+  @override
+  String get sysRecoveryDbFailed => 'Database tidak dapat dibuka.';
+
+  @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      'Aplikasi tidak dapat mengakses kunci keamanan data Anda saat ini. Coba lagi saat penyimpanan aman tersedia, atau hubungi dukungan. Mereset data lokal tidak akan memulihkan akses kunci.';
+
+  @override
+  String get sysRecoveryRetry => 'Coba lagi';
+
+  @override
+  String get sysRecoveryResetLocalDestructive =>
+      'Reset data lokal (menghapus data)';
+
+  @override
+  String get sysRecoveryResetTitle => 'Reset Semua Data Lokal?';
+
+  @override
+  String get sysRecoveryResetWarning =>
+      'Ini akan menghapus secara PERMANEN semua data kesehatan, keuangan, dan pribadi lokal Anda.';
+
+  @override
+  String get sysRecoveryResetIrreversible =>
+      'Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get sysRecoveryCancel => 'Batal';
+
+  @override
+  String get sysRecoveryResetEverything => 'RESET SEMUANYA';
+
+  @override
+  String get sysRecoveryConfirmTitle => 'Konfirmasi Reset';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return 'Ketik \"$token\" untuk mengonfirmasi:';
+  }
+
+  @override
+  String get sysRecoveryConfirm => 'Konfirmasi';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return 'Gagal mereset: $error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => 'KESALAHAN KRITIS';
+
+  @override
+  String get safeRecoveryHeadline => 'Terjadi kesalahan.';
+
+  @override
+  String get safeRecoveryQuote =>
+      '\"LifeOS tidak dapat melanjutkan dengan aman. Coba mulai ulang aplikasi.\"';
+
+  @override
+  String get safeRecoveryRestart => 'Mulai ulang aplikasi';
+
+  @override
+  String get safeRecoveryResetLocal => 'Reset data lokal';
+
+  @override
+  String get safeRecoveryResetDialogTitle => 'Reset data?';
+
+  @override
+  String get safeRecoveryResetDialogBody =>
+      'Semua data lokal akan dihapus. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get safeRecoveryResetDialogCancel => 'Batal';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => 'Reset';
+
+  @override
+  String get backFabLabel => 'Kembali';
+
+  @override
+  String get dosedTagAdd => 'Tambah';
+
+  @override
+  String get aiConfirmReviewTitle => 'Tinjau Hasil AI';
+
+  @override
+  String get aiConfirmActionsTitle => 'Konfirmasi Tindakan';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return 'Keyakinan: $percent%';
+  }
+
+  @override
+  String get aiConfirmCancel => 'Batal';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Terapkan $count tindakan',
+      one: 'Terapkan $count tindakan',
+      zero: 'Terapkan tindakan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty =>
+      'Belum ada target aktif. Buat target pertama Anda di atas.';
+
+  @override
+  String get educationPomodoroFocusTip =>
+      'Lindungi waktu fokus Anda — kerjakan tugas tersulit dalam sesi ini dan tunda gangguan untuk nanti.';
+
+  @override
+  String get educationPomodoroFocusLabel => 'Sesi fokus';
+
+  @override
+  String get educationPomodoroBreakLabel => 'Istirahat';
+
+  @override
+  String get educationPomodoroSessionsEmpty =>
+      'Belum ada catatan belajar hari ini.';
+
+  @override
+  String get educationPomodoroCourseLabel => 'SUBJEK';
+
+  @override
+  String get educationPomodoroCoursePick => 'Pilih subjek';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      'Tambahkan subjek terlebih dahulu agar waktu fokus Anda tersimpan dan muncul dalam analitik.';
+
+  @override
+  String get educationPomodoroAddCourse => 'Tambah subjek';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sesi fokus yang selesai tidak dapat disimpan.',
+      one: '1 sesi fokus yang selesai tidak dapat disimpan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => 'Disimpan hari ini';
+
+  @override
+  String get educationPomodoroStatusDone => 'selesai';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes menit';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}j ${minutes}mnt';
+  }
+
+  @override
+  String get stressLevelOptimal => 'Optimal – Siap';
+
+  @override
+  String get stressLevelLow => 'Stres Rendah';
+
+  @override
+  String get stressLevelModerate => 'Beban Sedang';
+
+  @override
+  String get stressLevelHigh => 'Beban Tinggi';
+
+  @override
+  String get stressLevelOverreached => 'Melebihi Kapasitas';
+
+  @override
+  String get stressFactorHrv => 'HRV (RMSSD)';
+
+  @override
+  String get stressFactorRestingHr => 'Detak Jantung Istirahat';
+
+  @override
+  String get stressFactorSleepDebt => 'Utang Tidur';
+
+  @override
+  String get stressFactorTrainingLoad => 'Beban Latihan';
+
+  @override
+  String get stressFactorNasaTlx => 'Subjektif (NASA-TLX)';
+
+  @override
+  String get recoveryLevelReady => 'Siap';
+
+  @override
+  String get recoveryLevelModerate => 'Sedang';
+
+  @override
+  String get recoveryLevelFatigued => 'Kelelahan';
+
+  @override
+  String get recoveryLevelRest => 'Istirahat';
+
+  @override
+  String get recoveryRecHrvBelowBaseline =>
+      'HRV di bawah nilai dasar, pertimbangkan hari yang ringan';
+
+  @override
+  String get recoveryRecHrvSuppressed => 'HRV jauh menurun, utamakan istirahat';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return 'Detak jantung istirahat naik $bpm bpm';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return 'Tidur hanya ${hours}j tadi malam';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return 'Utang tidur terakumulasi ${hours}j';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad =>
+      'Beban latihan tinggi belakangan ini, pantau pemulihan';
+
+  @override
+  String get recoveryRecGood => 'Pemulihan tampak baik, siap berlatih';
+
+  @override
+  String get financeTodayNoTransactions => 'Tidak ada transaksi hari ini.';
+
+  @override
+  String get categoriesHeading => 'Kategori';
+
+  @override
+  String get brainMoodSaveFailed => 'Tidak dapat menyimpan. Silakan coba lagi.';
+
+  @override
+  String get brainMoodScaleVeryBad => 'sangat buruk';
+
+  @override
+  String get brainMoodScaleBad => 'buruk';
+
+  @override
+  String get brainMoodScaleOkay => 'cukup';
+
+  @override
+  String get brainMoodScaleGood => 'baik';
+
+  @override
+  String get brainMoodScaleVeryGood => 'sangat baik';
+
+  @override
+  String get brainEnergyScaleVeryLow => 'sangat rendah';
+
+  @override
+  String get brainEnergyScaleLow => 'rendah';
+
+  @override
+  String get brainEnergyScaleMedium => 'sedang';
+
+  @override
+  String get brainEnergyScaleHigh => 'tinggi';
+
+  @override
+  String get brainEnergyScaleVeryHigh => 'sangat tinggi';
+
+  @override
+  String get brainCycleSaveFailed =>
+      'Tidak dapat menyimpan. Silakan coba lagi.';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual =>
+      'Awal siklus. Beri ruang untuk diri Anda.';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular =>
+      'Energi meningkat. Saat yang baik untuk hal baru.';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => 'Masa energi puncak.';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal => 'Fase melambat. Utamakan istirahat.';
+
+  @override
+  String get brainCyclePhaseMenstrual => 'Menstruasi';
+
+  @override
+  String get brainCyclePhaseFollicular => 'Folikular';
+
+  @override
+  String get brainCyclePhaseOvulation => 'Ovulasi';
+
+  @override
+  String get brainCyclePhaseLuteal => 'Luteal';
+
+  @override
+  String get onboardingRecoAddFailed =>
+      'Tidak dapat menambahkan. Silakan coba lagi.';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ $count rutinitas + 1 program ditambahkan';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ $count rutinitas ditambahkan';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => 'Reset Tidur 7 Hari';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 => 'Reset Pagi 21 Hari';
+
+  @override
+  String get onboardingRecoProgramHabit66 => 'Kebiasaan Baru 66 Hari';
+
+  @override
+  String get todayHydrationAddButton => 'Tambah';
+
+  @override
+  String get healthInsightSleepDebtTitle => 'Utang Tidur Terakumulasi';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return 'Utang tidur $hours jam terdeteksi selama minggu lalu. AASM menyarankan minimal 7 jam/malam.';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 =>
+      'Upayakan tambahan tidur 30-60 menit selama beberapa malam berikutnya';
+
+  @override
+  String get healthInsightSleepDebtStep2 =>
+      'Pertahankan jadwal tidur yang konsisten';
+
+  @override
+  String get healthInsightSleepDebtStep3 =>
+      'Batasi waktu layar 1 jam sebelum tidur';
+
+  @override
+  String get healthInsightLoadSpikeTitle => 'Lonjakan Beban Latihan';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return 'Beban latihan mingguan meningkat $percent% dibanding minggu lalu. Kenaikan beban yang cepat dapat meningkatkan risiko cedera.';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 =>
+      'Pertimbangkan sesi yang lebih ringan atau hari pemulihan aktif';
+
+  @override
+  String get healthInsightLoadSpikeStep2 =>
+      'Pantau kelelahan yang tidak biasa atau rasa tidak nyaman pada sendi';
+
+  @override
+  String get healthInsightLoadSpikeStep3 =>
+      'Naikkan beban latihan secara bertahap sebesar 10-15% per minggu';
+
+  @override
+  String get healthInsightStressHighTitle => 'Stres Tinggi Terdeteksi';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return 'Skor stres Anda $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 =>
+      'Coba latihan pernapasan selama 5 menit';
+
+  @override
+  String get healthInsightStressHighStep2 =>
+      'Berjalan singkat di luar ruangan jika memungkinkan';
+
+  @override
+  String get healthInsightStressHighStep3 =>
+      'Pertimbangkan mencatat penyebab stres untuk meningkatkan kesadaran';
+
+  @override
+  String get healthInsightNutritionTitle => 'Nutrisi Tidak Sesuai Target';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return 'Skor kepatuhan nutrisi Anda $score/100.';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 =>
+      'Tinjau target kalori dan makro Anda';
+
+  @override
+  String get healthInsightNutritionStep2 =>
+      'Rencanakan makanan untuk 2-3 hari ke depan';
+
+  @override
+  String get healthInsightNutritionStep3 =>
+      'Fokus pada asupan protein terlebih dahulu jika pencatatan terasa sulit';
+
+  @override
+  String get healthInsightCardioTitle => 'Metrik Kardiometabolik';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return 'Beberapa indikator kardiometabolik berada di luar rentang normal. $detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 =>
+      'Diskusikan tren ini dengan tenaga kesehatan Anda';
+
+  @override
+  String get healthInsightCardioStep2 => 'Lanjutkan pemantauan rutin';
+
+  @override
+  String get healthInsightCardioDisclaimer =>
+      'Ini bukan diagnosis medis. Konsultasikan dengan tenaga kesehatan untuk penafsiran klinis.';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => 'Beban Sistem Tinggi';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => 'Beban Sistem Meningkat';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return 'Skor beban gabungan: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor =>
+      'Beberapa sinyal stres terdeteksi.';
+
+  @override
+  String get healthInsightSystemStrainStep1 =>
+      'Utamakan tidur minimal 8 jam malam ini';
+
+  @override
+  String get healthInsightSystemStrainStep2 =>
+      'Pertimbangkan hari istirahat atau pemulihan aktif';
+
+  @override
+  String get healthInsightSystemStrainStep3 =>
+      'Kurangi asupan kafein dan stimulan';
+
+  @override
+  String get healthInsightAutonomicTitle => 'Aktivitas Simpatis Meningkat';
+
+  @override
+  String get healthInsightAutonomicStep1 =>
+      'Latih napas dalam atau pernapasan kotak (pola 4-7-8)';
+
+  @override
+  String get healthInsightAutonomicStep2 =>
+      'Batasi latihan intensitas tinggi untuk sementara';
+
+  @override
+  String get healthInsightAutonomicStep3 =>
+      'Fokus pada aktivasi parasimpatis: berjalan di alam, meditasi';
+
+  @override
+  String get healthInsightCardioRiskTitle => 'Risiko Kardiometabolik Meningkat';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return 'Skor risiko: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor =>
+      'Beberapa faktor risiko teridentifikasi.';
+
+  @override
+  String get healthInsightCardioRiskStep1 =>
+      'Diskusikan profil risiko dengan tenaga kesehatan Anda';
+
+  @override
+  String get healthInsightCardioRiskStep2 =>
+      'Fokus pada faktor yang dapat diubah: olahraga, pola makan, pengelolaan stres';
+
+  @override
+  String get healthInsightCrpSpikeTitle => 'Lonjakan Peradangan Terdeteksi';
+
+  @override
+  String get healthInsightCrpSpikeStep1 =>
+      'Pantau gejala dan catat penyakit yang dialami';
+
+  @override
+  String get healthInsightCrpSpikeStep2 =>
+      'Pastikan istirahat dan pemulihan cukup';
+
+  @override
+  String get healthInsightCrpSpikeStep3 =>
+      'Pertimbangkan tes CRP lanjutan dalam 2-4 minggu';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Skrining Jatuh Tempo',
+      one: '1 Skrining Jatuh Tempo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 =>
+      'Tinjau jadwal skrining di Linimasa Kesehatan';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 =>
+      'Jadwalkan pemeriksaan yang terlambat dengan tenaga kesehatan Anda';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      'Pengingat kesadaran umum. Tenaga kesehatan Anda menentukan jadwal skrining yang sebenarnya.';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return 'Skor: $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => 'Kebugaran Perlu Perhatian';
+
+  @override
+  String get healthInsightFitnessModerateTitle =>
+      'Kebugaran Dapat Ditingkatkan';
+
+  @override
+  String get healthInsightStrengthLowTitle => 'Kekuatan Perlu Perhatian';
+
+  @override
+  String get healthInsightStrengthModerateTitle =>
+      'Kekuatan Dapat Ditingkatkan';
+
+  @override
+  String get healthInsightSleepLowTitle => 'Tidur Perlu Perhatian';
+
+  @override
+  String get healthInsightSleepModerateTitle => 'Tidur Dapat Ditingkatkan';
+
+  @override
+  String get healthInsightNutritionLowTitle => 'Nutrisi Perlu Perhatian';
+
+  @override
+  String get healthInsightNutritionModerateTitle =>
+      'Nutrisi Dapat Ditingkatkan';
+
+  @override
+  String get healthInsightStressLowTitle => 'Stres Perlu Perhatian';
+
+  @override
+  String get healthInsightStressModerateTitle => 'Stres Dapat Ditingkatkan';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle =>
+      'Kardiometabolik Perlu Perhatian';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle =>
+      'Kardiometabolik Dapat Ditingkatkan';
+
+  @override
+  String get healthInsightFitnessActionStep1 =>
+      'Upayakan minimal 150 menit aktivitas sedang per minggu (WHO)';
+
+  @override
+  String get healthInsightFitnessActionStep2 =>
+      'Mulai dengan sesi berjalan 10 menit dan tingkatkan bertahap';
+
+  @override
+  String get healthInsightStrengthActionStep1 =>
+      'Targetkan minimal 2 hari latihan kekuatan per minggu (WHO)';
+
+  @override
+  String get healthInsightStrengthActionStep2 =>
+      'Fokus pada gerakan majemuk untuk kelompok otot utama';
+
+  @override
+  String get healthInsightSleepActionStep1 =>
+      'Upayakan minimal 7 jam per malam (AASM)';
+
+  @override
+  String get healthInsightSleepActionStep2 =>
+      'Jaga jadwal tidur yang konsisten';
+
+  @override
+  String get healthInsightNutritionActionStep1 =>
+      'Catat makanan secara konsisten agar pelacakan lebih baik';
+
+  @override
+  String get healthInsightNutritionActionStep2 =>
+      'Fokus mencapai target protein terlebih dahulu';
+
+  @override
+  String get healthInsightStressActionStep1 =>
+      'Tinjau catatan stres terbaru Anda';
+
+  @override
+  String get healthInsightStressActionStep2 =>
+      'Coba latihan napas atau meditasi 5 menit setiap hari';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 =>
+      'Lanjutkan pemantauan rutin';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 =>
+      'Konsultasikan penafsiran dengan tenaga kesehatan';
+
+  @override
+  String get screeningAnnualCheckupTitle => 'Pemeriksaan Kesehatan Tahunan';
+
+  @override
+  String get screeningAnnualCheckupRationale =>
+      'Disarankan setiap tahun untuk semua orang dewasa.';
+
+  @override
+  String get screeningBloodPanelTitle => 'Panel Darah Tahunan';
+
+  @override
+  String get screeningBloodPanelRationale =>
+      'Tes darah menyeluruh tahunan untuk pelacakan nilai dasar.';
+
+  @override
+  String get screeningDentalTitle => 'Pemeriksaan Gigi';
+
+  @override
+  String get screeningDentalRationale =>
+      'Disarankan setiap 6 bulan untuk kesehatan mulut.';
+
+  @override
+  String get screeningEyeExamTitle => 'Pemeriksaan Mata';
+
+  @override
+  String get screeningEyeExamRationale =>
+      'Pemeriksaan mata disarankan setiap 1-2 tahun.';
+
+  @override
+  String get screeningEyeExamRationaleSenior =>
+      'Pemeriksaan mata tahunan disarankan untuk orang dewasa berusia minimal 60 tahun.';
+
+  @override
+  String get screeningBloodPressureTitle => 'Pemeriksaan Tekanan Darah';
+
+  @override
+  String get screeningBloodPressureRationale =>
+      'Pemantauan tekanan darah rutin disarankan untuk semua orang dewasa.';
+
+  @override
+  String get screeningLipidPanelTitle => 'Panel Lipid';
+
+  @override
+  String get screeningLipidPanelRationale =>
+      'Skrining lipid setiap 4-6 tahun untuk orang dewasa di bawah 40 tahun.';
+
+  @override
+  String get screeningLipidPanelRationaleSenior =>
+      'Tes lipid tahunan disarankan untuk orang dewasa berusia minimal 40 tahun.';
+
+  @override
+  String get screeningDiabetesTitle =>
+      'Skrining Diabetes (HbA1c/Glukosa Puasa)';
+
+  @override
+  String get screeningDiabetesRationale =>
+      'Skrining diabetes disarankan setiap 3 tahun untuk orang dewasa berusia minimal 35 tahun.';
+
+  @override
+  String get screeningColonTitle => 'Skrining Kanker Kolorektal';
+
+  @override
+  String get screeningColonRationale =>
+      'Skrining kolorektal disarankan mulai usia 45 tahun.';
+
+  @override
+  String get screeningSkinTitle => 'Skrining Kanker Kulit';
+
+  @override
+  String get screeningSkinRationale => 'Pemeriksaan kulit tahunan disarankan.';
+
+  @override
+  String get healthAnalyticsEmpty =>
+      'Data kesehatan belum cukup untuk analitik. Saat Anda mulai mencatat aktivitas, tidur, dan nutrisi, wawasan pribadi akan muncul di sini.';
+
+  @override
+  String get genericError => 'Terjadi kesalahan. Silakan coba lagi.';
+
+  @override
+  String get paywallUpgradeCta => 'Tingkatkan';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · Premium';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => 'Ringkasan Bulanan';
+
+  @override
+  String get paywallLabelHealthAnalytics => 'Analitik Kesehatan';
+
+  @override
+  String get paywallLabelEducationAnalytics => 'Analitik Pendidikan';
+
+  @override
+  String get appShellOfflineBanner =>
+      'Luring — perubahan Anda sedang disimpan secara lokal';
+
+  @override
+  String get paywallLabelAiJournal => 'Jurnal AI';
+
+  @override
+  String get lifeJournalSaveFailed =>
+      'Tidak dapat menyimpan — teks Anda masih di kotak, coba lagi.';
+
+  @override
+  String get paywallLabelTrackers => 'Pelacak';
+
+  @override
+  String get paywallLabelCrossDomain => 'Wawasan Lintas Bidang';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value menit';
+  }
+
+  @override
+  String get unitHourShort => 'j';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target menit';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value h';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '${hours}j ${minutes}m';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => 'Keluar';
+
+  @override
+  String get bloodCategoryHematology => 'Hematologi';
+
+  @override
+  String get bloodCategoryMetabolic => 'Metabolik';
+
+  @override
+  String get bloodCategoryLipid => 'Lipid';
+
+  @override
+  String get bloodCategoryLiver => 'Hati';
+
+  @override
+  String get bloodCategoryKidney => 'Ginjal';
+
+  @override
+  String get bloodCategoryThyroid => 'Tiroid';
+
+  @override
+  String get bloodCategoryHormone => 'Hormon';
+
+  @override
+  String get bloodCategoryVitamin => 'Vitamin';
+
+  @override
+  String get bloodCategoryMineral => 'Mineral';
+
+  @override
+  String get bloodCategoryInflammation => 'Peradangan';
+
+  @override
+  String get bloodCategoryCardiac => 'Jantung';
+
+  @override
+  String get meditationLevelBeginner => 'Pemula';
+
+  @override
+  String get meditationLevelIntermediate => 'Menengah';
+
+  @override
+  String get meditationLevelAdvanced => 'Mahir';
+
+  @override
+  String get meditationProg1Title => 'Kesadaran Penuh 7 Hari';
+
+  @override
+  String get meditationProg1Style => 'Kesadaran Penuh';
+
+  @override
+  String get meditationProg1Duration => '7 hari × 10 menit';
+
+  @override
+  String get meditationProg1Desc =>
+      'Kembali ke napas, pemindaian tubuh, menyadari momen kini.';
+
+  @override
+  String get meditationProg1S1 => 'Hari 1 — Hanya bernapas (10 menit)';
+
+  @override
+  String get meditationProg1S2 => 'Hari 2 — Pemindaian tubuh (10 menit)';
+
+  @override
+  String get meditationProg1S3 => 'Hari 3 — Mengamati pikiran (12 menit)';
+
+  @override
+  String get meditationProg1S4 => 'Hari 4 — Kesadaran suara (10 menit)';
+
+  @override
+  String get meditationProg1S5 => 'Hari 5 — Meditasi berjalan (15 menit)';
+
+  @override
+  String get meditationProg1S6 => 'Hari 6 — Kesadaran terbuka (15 menit)';
+
+  @override
+  String get meditationProg1S7 => 'Hari 7 — Syukur + niat (12 menit)';
+
+  @override
+  String get meditationProg2Title => 'Metta (Cinta Kasih)';
+
+  @override
+  String get meditationProg2Style => 'Cinta Kasih';
+
+  @override
+  String get meditationProg2Duration => '14 hari × 12 menit';
+
+  @override
+  String get meditationProg2Desc =>
+      'Mengirimkan kasih sayang terlebih dahulu kepada diri sendiri, lalu orang tercinta, kemudian semua orang.';
+
+  @override
+  String get meditationProg2S1 => 'Minggu 1 — Kasih untuk diri sendiri';
+
+  @override
+  String get meditationProg2S2 =>
+      'Minggu 2 — Untuk orang tercinta, orang asing, dan semua orang';
+
+  @override
+  String get meditationProg3Title => 'Program Latihan Napas';
+
+  @override
+  String get meditationProg3Style => 'Pranayama';
+
+  @override
+  String get meditationProg3Duration => '21 hari × 15 menit';
+
+  @override
+  String get meditationProg3Desc =>
+      'Teknik 4-7-8, pernapasan kotak, dan napas bergantian lubang hidung.';
+
+  @override
+  String get meditationProg3S1 => 'Minggu 1 — Pernapasan 4-7-8';
+
+  @override
+  String get meditationProg3S2 => 'Minggu 2 — Pernapasan kotak (4-4-4-4)';
+
+  @override
+  String get meditationProg3S3 =>
+      'Minggu 3 — Nadi Shodhana (bergantian lubang hidung)';
+
+  @override
+  String get meditationProg4Title => 'Meditasi Tidur';
+
+  @override
+  String get meditationProg4Style => 'Yoga Nidra';
+
+  @override
+  String get meditationProg4Duration => 'Fleksibel × 20 menit';
+
+  @override
+  String get meditationProg4Desc =>
+      'Relaksasi seluruh tubuh di tempat tidur, beralih perlahan ke tidur.';
+
+  @override
+  String get meditationProg4S1 => 'Pemindaian tubuh (20 menit)';
+
+  @override
+  String get meditationProg4S2 => 'Rotasi Yoga Nidra (20 menit)';
+
+  @override
+  String get meditationProg4S3 => 'Menghitung + napas (15 menit)';
+
+  @override
+  String get meditationProg5Title => 'Membangun Fokus';
+
+  @override
+  String get meditationProg5Style => 'Konsentrasi';
+
+  @override
+  String get meditationProg5Duration => '30 hari × 12 menit';
+
+  @override
+  String get meditationProg5Desc =>
+      'Fokus pada satu titik dan perhatian berkelanjutan.';
+
+  @override
+  String get meditationProg5S1 => 'Minggu 1 — Menatap nyala lilin';
+
+  @override
+  String get meditationProg5S2 => 'Minggu 2 — Pengulangan mantra';
+
+  @override
+  String get meditationProg5S3 => 'Minggu 3 — Menghitung (1-10)';
+
+  @override
+  String get meditationProg5S4 => 'Minggu 4 — Perhatian terbuka';
+
+  @override
+  String get meditationProg6Title => 'Vipassana (Wawasan)';
+
+  @override
+  String get meditationProg6Style => 'Wawasan';
+
+  @override
+  String get meditationProg6Duration => '60 hari × 30 menit';
+
+  @override
+  String get meditationProg6Desc =>
+      'Mengamati sifat pikiran dan perasaan yang selalu berubah.';
+
+  @override
+  String get meditationProg6S1 => 'Bulan 1 — Anapana (kesadaran napas)';
+
+  @override
+  String get meditationProg6S2 => 'Bulan 2 — Vipassana (sensasi tubuh)';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'Terakhir diperbarui: $date';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'Kebijakan Privasi';
+
+  @override
+  String get legalPrivacyUpdatedDate => '20 Oktober 2026';
+
+  @override
+  String get legalPrivacyContact =>
+      'Untuk permintaan penghapusan, portabilitas data, atau keberatan: support@yulalab.com — dijawab dalam 30 hari berdasarkan GDPR/KVKK.';
+
+  @override
+  String get legalPrivacyS1Heading => '1. Data yang kami kumpulkan';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS terutama memproses data kesehatan, keuangan, pendidikan, dan kehidupan Anda di perangkat Anda. Jika Anda membuat akun, alamat email dan catatan autentikasi Anda disimpan di Supabase. Aplikasi menggunakan pengenal perangkat yang dibuat secara acak untuk membedakan instalasi dan konflik sinkronisasi.';
+
+  @override
+  String get legalPrivacyS1P2 => 'Data yang dapat dikumpulkan:';
+
+  @override
+  String get legalPrivacyS1P3 => '• Akun: email, kata sandi yang di-hash';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital (termasuk data yang dibaca dari Apple Health / Health Connect)';
+
+  @override
+  String get legalPrivacyS1P5 =>
+      '• Keuangan: catatan transaksi, anggaran, target, dan langganan';
+
+  @override
+  String get legalPrivacyS1P6 => '• Kehidupan: kebiasaan, jurnal, syukur, visi';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• Diagnostik: laporan kesalahan Sentry hanya dikirim jika Anda mengaktifkan pelaporan kerusakan secara eksplisit. Kolom pengguna dan email dihapus sebelum pengiriman; konteks teknis perangkat, sistem operasi, dan kesalahan mungkin tetap ada.';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI: pemrosesan teks daring memerlukan persetujuan terpisah untuk setiap permintaan. Persetujuan menampilkan teks terpilih, tanggal rujukan lokal bila ada, penyedia, dan model. Persetujuan sinkronisasi cloud tidak mengizinkan berbagi dengan AI.';
+
+  @override
+  String get legalPrivacyS1P9 =>
+      '• Pengenal teknis: pengenal perangkat yang dibuat secara acak, versi aplikasi, dan informasi status sinkronisasi';
+
+  @override
+  String get legalPrivacyS2Heading => '2. Penyimpanan data';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'LifeOS menyimpan catatan di penyimpanan aplikasi lokal. Perlindungan bergantung pada platform dan jenis penyimpanan; Pengaturan Otak menampilkan status penyimpanan saat ini. Sinkronisasi cloud opsional nonaktif sampai Anda mengaktifkannya.';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      'Jika Anda mengaktifkan sinkronisasi cloud secara eksplisit, konten pelacak yang didukung, pengenal perangkat, dan stempel waktu dikirim ke Supabase. Akses dibatasi oleh identitas akun dan Row Level Security; tidak ada jaminan mutlak atas akses atau ketersediaan sistem daring.';
+
+  @override
+  String get legalPrivacyS3Heading => '3. Layanan pihak ketiga';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase (akun + sinkronisasi opsional): memproses email dan catatan autentikasi, serta konten pelacak yang didukung dan kolom sinkronisasi teknis saat sinkronisasi diaktifkan.';
+
+  @override
+  String get legalPrivacyS3P2 =>
+      '• AI daring opsional dan memerlukan persetujuan terpisah atas teks persis untuk setiap permintaan. Pencatatan manual berfungsi tanpa AI.';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry (diagnostik opsional): dapat mengirim peristiwa kesalahan dan kinerja hanya jika Anda mengaktifkan pelaporan kerusakan secara eksplisit. Pelacakan sesi otomatis nonaktif; kolom pengguna dan email dihapus, sedangkan konteks teknis mungkin tetap ada.';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing: pengelolaan langganan.';
+
+  @override
+  String get legalPrivacyS3P5 =>
+      '• Apple Health / Health Connect: hanya membaca dengan izin Anda.';
+
+  @override
+  String get legalPrivacyS4Heading => '4. Penggunaan data AI';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      'Saat AI daring tersedia, teks yang disetujui melewati gateway LifeOS terautentikasi ke penyedia yang disebutkan dalam persetujuan. Hanya teks terpilih dan tanggal rujukan yang diperlukan yang dikirim; catatan tersimpan, audio, dan foto tidak dilampirkan secara otomatis. Pengenal permintaan, pengenal akun/sesi, stempel waktu kuota, dan penghitung token/biaya disimpan oleh gateway untuk kontrol akses dan penggunaan; prompt mentah dan balasan model tidak disimpan dalam buku kuotanya. Pemrosesan oleh penyedia tunduk pada ketentuan penyedia yang berlaku. Pencatatan manual lokal tidak memerlukan AI atau sinkronisasi cloud.';
+
+  @override
+  String get legalPrivacyS5Heading => '5. Hak GDPR / KVKK Anda';
+
+  @override
+  String get legalPrivacyS5P1 =>
+      'Berdasarkan GDPR dan KVKK, Anda memiliki hak berikut:';
+
+  @override
+  String get legalPrivacyS5P2 =>
+      '• Mengakses data Anda dan meminta salinan (Saya → Ekspor)';
+
+  @override
+  String get legalPrivacyS5P3 => '• Memperbaiki data Anda';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• Meminta penghapusan akun dan data Anda (Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen atau langkah penghapusan web). Hasil lokal tidak membuktikan penghapusan jarak jauh; tunggu konfirmasi terpisah. Tanda terima penghapusan, log kesalahan layanan, catatan keamanan atau audit, serta riwayat penagihan toko aplikasi dapat disimpan jika diperlukan secara operasional atau hukum.';
+
+  @override
+  String get legalPrivacyS5P5 => '• Menolak pemrosesan';
+
+  @override
+  String get legalPrivacyS5P6 =>
+      '• Memindahkan data Anda ke layanan lain (ekspor JSON)';
+
+  @override
+  String get legalPrivacyS6Heading => '6. Privasi anak';
+
+  @override
+  String get legalPrivacyS6P1 =>
+      'LifeOS tidak ditujukan bagi pengguna di bawah 13 tahun. Persetujuan orang tua disarankan untuk penggunaan pada usia 13 hingga 18 tahun.';
+
+  @override
+  String get legalPrivacyS7Heading => '7. Perubahan';
+
+  @override
+  String get legalPrivacyS7P1 =>
+      'Saat kebijakan ini berubah, kami akan mengirim notifikasi dalam aplikasi. Untuk perubahan signifikan, kami akan meminta persetujuan Anda lagi.';
+
+  @override
+  String get legalTermsTitle => 'Ketentuan Layanan';
+
+  @override
+  String get legalTermsUpdatedDate => '20 Oktober 2026';
+
+  @override
+  String get legalTermsContact =>
+      'Untuk pertanyaan hukum dan keluhan: support@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. Deskripsi layanan';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS adalah sistem operasi kehidupan pribadi yang membantu Anda melacak data kesehatan, keuangan, pendidikan, kehidupan, dan kendaraan dalam satu aplikasi. Aplikasi ini hanya untuk informasi — BUKAN saran medis, keuangan, atau hukum.';
+
+  @override
+  String get legalTermsS2Heading => '2. Tanggung jawab akun';
+
+  @override
+  String get legalTermsS2P1 =>
+      'Keamanan akun adalah tanggung jawab Anda. Jaga kerahasiaan kata sandi Anda. Beri tahu kami sesegera mungkin jika akun Anda digunakan tanpa izin.';
+
+  @override
+  String get legalTermsS3Heading => '3. Langganan dan biaya';
+
+  @override
+  String get legalTermsS3P1 =>
+      'Fitur inti LifeOS gratis. Nama paket, periode penagihan, harga, dan ketersediaan penjualan yang tersedia persis seperti yang ditampilkan oleh antarmuka pembelian resmi App Store atau Google Play saat pembelian. Pembelian lama juga dapat dikenali untuk pemulihan atau migrasi; dokumen ini bukan penawaran paket tertentu.';
+
+  @override
+  String get legalTermsS3P2 =>
+      'Langganan diperpanjang otomatis sesuai harga, periode penagihan, dan ketentuan perpanjangan yang ditampilkan oleh toko aplikasi Anda. Kelola atau batalkan perpanjangan sebelum tanggal penagihan berikutnya sesuai ketentuan toko tersebut. Menghapus LifeOS atau akun LifeOS Anda tidak otomatis membatalkan langganan toko aplikasi.';
+
+  @override
+  String get legalTermsS3P3 =>
+      'Gunakan toko aplikasi tempat Anda membeli untuk mengelola langganan atau meminta pengembalian dana. Apple: https://support.apple.com/118428 dan https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 dan https://support.google.com/googleplay/answer/2479637. Kelayakan pengembalian dana dan aturan pembatalan berbeda menurut negara atau wilayah. Hak wajib Anda berdasarkan hukum tetap tidak terpengaruh.';
+
+  @override
+  String get legalTermsS4Heading => '4. Penggunaan yang dilarang';
+
+  @override
+  String get legalTermsS4P1 => 'Menggunakan LifeOS untuk hal berikut dilarang:';
+
+  @override
+  String get legalTermsS4P2 => '• Aktivitas ilegal';
+
+  @override
+  String get legalTermsS4P3 => '• Akses tanpa izin ke data pengguna lain';
+
+  @override
+  String get legalTermsS4P4 => '• Rekayasa balik layanan';
+
+  @override
+  String get legalTermsS4P5 =>
+      '• Spam, pembuatan akun palsu, pengambilan data otomatis';
+
+  @override
+  String get legalTermsS5Heading => '5. Penafian medis / keuangan';
+
+  @override
+  String get legalTermsS5P1 =>
+      'Saran kesehatan dan wawasan AI LifeOS hanya untuk informasi. Konsultasikan kondisi medis dengan dokter dan keputusan keuangan dengan penasihat keuangan.';
+
+  @override
+  String get legalTermsS6Heading => '6. Batasan tanggung jawab';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS disediakan \"sebagaimana adanya\". Tidak ada jaminan layanan berjalan tanpa gangguan atau kesalahan. Kami tidak bertanggung jawab atas kehilangan data atau kerugian langsung maupun tidak langsung — pencadangan rutin disarankan.';
+
+  @override
+  String get legalTermsS7Heading => '7. Pengakhiran';
+
+  @override
+  String get legalTermsS7P1 =>
+      'Jika Anda melanggar ketentuan ini, kami berhak menangguhkan atau menutup akun Anda. Anda juga dapat menghapus akun kapan saja (Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen).';
+
+  @override
+  String get legalTermsS8Heading => '8. Hukum yang berlaku';
+
+  @override
+  String get legalTermsS8P1 =>
+      'Ketentuan ini diatur oleh hukum Republik Türkiye. Sengketa berada di bawah yurisdiksi pengadilan Istanbul.';
+
+  @override
+  String get routerMissingDateParam => 'Parameter tanggal tidak ada';
+
+  @override
+  String get routerMissingTrackerId => 'ID pelacak tidak ada';
+
+  @override
+  String get routerMissingTaskId => 'ID tugas tidak ada';
+
+  @override
+  String get routerNotFoundTitle => 'Halaman tidak ditemukan';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return 'Kami tidak menemukan yang Anda cari.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => 'Ke beranda';
+
+  @override
+  String get homeDomainAssets => 'Aset';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aset',
+      one: '1 aset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jatuh tempo',
+      one: '1 jatuh tempo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => 'Aset';
+
+  @override
+  String get assetsEmpty =>
+      'Belum ada aset. Tambahkan yang pertama — kendaraan, peralatan rumah, atau apa pun yang ingin Anda lacak.';
+
+  @override
+  String get assetsEmptyCta => 'Tambah aset';
+
+  @override
+  String get assetsKindVehicle => 'Kendaraan';
+
+  @override
+  String get assetsKindAppliance => 'Peralatan Rumah';
+
+  @override
+  String get assetsKindElectronics => 'Elektronik';
+
+  @override
+  String get assetsKindOther => 'Lainnya';
+
+  @override
+  String get assetsFuelGasoline => 'Bensin';
+
+  @override
+  String get assetsFuelDiesel => 'Diesel';
+
+  @override
+  String get assetsFuelHybrid => 'Hibrida';
+
+  @override
+  String get assetsFuelEv => 'Listrik (EV)';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => 'Lainnya';
+
+  @override
+  String get assetsFieldName => 'Nama';
+
+  @override
+  String get assetsFieldPurchaseDate => 'Tanggal pembelian (opsional)';
+
+  @override
+  String get assetsFieldPurchaseCost => 'Biaya pembelian (opsional)';
+
+  @override
+  String get assetsFieldWarrantyUntil => 'Garansi hingga (opsional)';
+
+  @override
+  String get assetsFieldInsuranceRenewal => 'Perpanjangan asuransi (opsional)';
+
+  @override
+  String get assetsFieldSerialNo => 'Nomor seri (opsional)';
+
+  @override
+  String get assetsFieldMake => 'Merek';
+
+  @override
+  String get assetsFieldModel => 'Model';
+
+  @override
+  String get assetsFieldModelYear => 'Tahun model';
+
+  @override
+  String get assetsFieldMileage => 'Jarak tempuh (km)';
+
+  @override
+  String get assetsSectionVehicleDetails => 'Detail kendaraan';
+
+  @override
+  String get assetsSave => 'Simpan';
+
+  @override
+  String get assetsFormAddTitle => 'Tambah aset';
+
+  @override
+  String get assetsFormEditTitle => 'Edit aset';
+
+  @override
+  String get assetsValidationNameRequired => 'Nama wajib diisi';
+
+  @override
+  String get assetsEditButton => 'Edit';
+
+  @override
+  String get assetsSectionReminders => 'PENGINGAT';
+
+  @override
+  String get assetsSectionRecords => 'CATATAN';
+
+  @override
+  String get assetsReminderKindOilChange => 'Ganti oli';
+
+  @override
+  String get assetsReminderKindInspection => 'Inspeksi';
+
+  @override
+  String get assetsReminderKindTireSeasonal => 'Ban musiman';
+
+  @override
+  String get assetsReminderKindBattery12v => 'Aki 12V';
+
+  @override
+  String get assetsReminderKindBrakeFluid => 'Minyak rem';
+
+  @override
+  String get assetsReminderKindService => 'Servis';
+
+  @override
+  String get assetsReminderKindCustom => 'Pengingat';
+
+  @override
+  String get assetsReminderWarranty => 'Garansi akan berakhir';
+
+  @override
+  String get assetsReminderInsurance => 'Perpanjangan asuransi';
+
+  @override
+  String get assetsDueBadge => 'jatuh tempo sekarang';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'dalam $days hari',
+      one: 'dalam 1 hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: 'sisa $km km',
+      one: 'sisa 1 km',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => 'Atur jadwal perawatan';
+
+  @override
+  String get assetsApplyTemplatesSub =>
+      'Menambahkan pengingat standar (ganti oli, ban, inspeksi…) berdasarkan jenis bahan bakar kendaraan ini.';
+
+  @override
+  String get assetsApplyTemplatesDone =>
+      'Pengingat perawatan dijadwalkan — akan muncul di sini saat tanggalnya mendekat.';
+
+  @override
+  String get assetsRemindersEmpty => 'Belum ada pengingat.';
+
+  @override
+  String get assetsRecordsEmpty => 'Belum ada catatan.';
+
+  @override
+  String get assetsRecordAdd => 'Tambah catatan';
+
+  @override
+  String get assetsRecordTypeService => 'Servis';
+
+  @override
+  String get assetsRecordTypeFuel => 'Bahan Bakar';
+
+  @override
+  String get assetsRecordTypeCharge => 'Pengisian Daya';
+
+  @override
+  String get assetsRecordTypeInsurance => 'Asuransi';
+
+  @override
+  String get assetsRecordTypeTax => 'Pajak';
+
+  @override
+  String get assetsRecordTypeRepair => 'Perbaikan';
+
+  @override
+  String get assetsRecordTypeInspection => 'Inspeksi';
+
+  @override
+  String get assetsRecordTypeOther => 'Lainnya';
+
+  @override
+  String get assetsRecordFieldAmount => 'Jumlah (opsional)';
+
+  @override
+  String get assetsRecordFieldDate => 'Tanggal';
+
+  @override
+  String get assetsRecordFieldOdometer => 'Odometer (km, opsional)';
+
+  @override
+  String get assetsRecordFieldEnergy => 'Energi (kWh, opsional)';
+
+  @override
+  String get assetsRecordFieldNote => 'Catatan (opsional)';
+
+  @override
+  String get assetsDeleteConfirmTitle => 'Hapus aset?';
+
+  @override
+  String get assetsDeleteConfirmBody =>
+      'Ini juga akan menghapus catatan dan pengingatnya. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get assetsDeleteConfirmConfirm => 'Hapus';
+
+  @override
+  String get assetsDeleteConfirmCancel => 'Batal';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => 'Hapus catatan?';
+
+  @override
+  String get assetsRecordDeleteConfirmBody =>
+      'Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get assetsMileageUpdate => 'Perbarui jarak tempuh';
+
+  @override
+  String get assetsMileageUpdateField => 'Jarak tempuh saat ini (km)';
+
+  @override
+  String get assetsRecordFinanceToggle =>
+      'Catat juga sebagai pengeluaran di Keuangan';
+
+  @override
+  String get assetsRecordFinanceSnack =>
+      'Catatan ditambahkan · Dicatat di Keuangan';
+
+  @override
+  String get assetsRecordBridgedTag => 'Di Keuangan';
+
+  @override
+  String get assetsDueNotifTitle =>
+      'Ada tanggal mendatang untuk salah satu aset Anda';
+
+  @override
+  String get assetsDueNotifBody =>
+      'Periksa pengingatnya — tidak ada yang dicatat tanpa tindakan Anda.';
+
+  @override
+  String get importTitle => 'Impor data';
+
+  @override
+  String get importIntro =>
+      'Data Anda milik Anda. Bawa file yang diekspor dari aplikasi lain — Anda akan melihat dan menyetujui setiap baris sebelum apa pun masuk ke LifeOS.';
+
+  @override
+  String get importSupportedFormats =>
+      'Format yang didukung: Fuelio · Drivvo · Daylio · Loop Habit Tracker · CSV Umum';
+
+  @override
+  String get importPickFile => 'Pilih file';
+
+  @override
+  String get importDrivvoUnsupported =>
+      'Kami tidak dapat memverifikasi varian file Drivvo ini — bagikan dengan kami dan kami akan menambahkan dukungannya.';
+
+  @override
+  String get importGenericPreviewTitle => '5 baris pertama';
+
+  @override
+  String get importHasHeader => 'Baris pertama adalah header';
+
+  @override
+  String get importColumnDate => 'Tanggal *';
+
+  @override
+  String get importColumnAmount => 'Jumlah *';
+
+  @override
+  String get importColumnType => 'Jenis';
+
+  @override
+  String get importColumnCategory => 'Kategori';
+
+  @override
+  String get importColumnNote => 'Catatan';
+
+  @override
+  String get importColumnNone => 'Tidak ada';
+
+  @override
+  String importColumnGeneric(int index) {
+    return 'Kolom $index';
+  }
+
+  @override
+  String get importPreviewButton => 'Pratinjau';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '$read baris dibaca · $errors kesalahan';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return 'Baris $line: $reason';
+  }
+
+  @override
+  String get importReasonBadDate => 'Tidak dapat membaca tanggal';
+
+  @override
+  String get importReasonBadNumber => 'Tidak dapat membaca angka';
+
+  @override
+  String get importReasonMissingField => 'Kolom wajib tidak diisi';
+
+  @override
+  String get importReasonUnknownMood => 'Label suasana hati tidak dikenal';
+
+  @override
+  String get importReasonEmptyRow => 'Baris kosong';
+
+  @override
+  String get importReasonTooFewColumns => 'Kolom tidak cukup';
+
+  @override
+  String get importWarnMultiVehicle =>
+      'File ini memiliki lebih dari satu kendaraan — hanya catatan kendaraan pertama yang dibaca.';
+
+  @override
+  String importFormatDetected(String format) {
+    return 'Format: $format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => 'CSV Umum';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
+
+  @override
+  String get importTargetVehicleLabel => 'Kendaraan sasaran';
+
+  @override
+  String get importTargetVehicleMissing =>
+      'Tambahkan kendaraan di Aset terlebih dahulu — baris bahan bakar dan biaya memerlukan sasaran.';
+
+  @override
+  String get importTargetVehicleMissingCta => 'Ke Aset';
+
+  @override
+  String get importTargetHabitsTitle => 'Pemetaan kebiasaan';
+
+  @override
+  String get importSkipHabit => 'Lewati';
+
+  @override
+  String get importIncludeDuplicates => 'Tambahkan juga duplikat';
+
+  @override
+  String get importIncludeDuplicatesWarn =>
+      'Baris duplikat juga akan ditulis — total harian dapat membengkak.';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '$apply untuk ditulis · $duplicate duplikat · $noTarget tanpa sasaran';
+  }
+
+  @override
+  String get importDecisionApply => 'Terapkan';
+
+  @override
+  String get importDecisionDuplicate => 'Duplikat';
+
+  @override
+  String get importDecisionNoTarget => 'Tanpa sasaran';
+
+  @override
+  String get importApplyCta => 'Impor';
+
+  @override
+  String get importResultTitle => 'Impor selesai';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '$written ditulis · $duplicates duplikat dilewati · $noTarget baris tanpa sasaran dilewati';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '$parts ditulis';
+  }
+
+  @override
+  String get importKindFinanceExpense => 'pengeluaran';
+
+  @override
+  String get importKindFinanceIncome => 'entri pemasukan';
+
+  @override
+  String get importKindMood => 'entri suasana hati';
+
+  @override
+  String get importKindFuelRecord => 'catatan bahan bakar';
+
+  @override
+  String get importKindCostRecord => 'catatan pengeluaran';
+
+  @override
+  String get importKindHabitCheck => 'centang kebiasaan';
+
+  @override
+  String get importDoneCta => 'Selesai';
+
+  @override
+  String get importRestartCta => 'Impor file lain';
+
+  @override
+  String get settingsRowImportTitle => 'Impor data';
+
+  @override
+  String get settingsRowImportSub =>
+      'Masukkan data dari Fuelio, Daylio, Loop, atau file CSV';
+
+  @override
+  String get yourDataNoLockIn =>
+      'Data Anda milik Anda: ekspor kapan saja, atau masukkan dari aplikasi lain.';
+
+  @override
+  String get exportNoLockInIntro =>
+      'Tanpa keterikatan: semua yang Anda ekspor di sini milik Anda untuk disimpan.';
+
+  @override
+  String get importMoodMapTitle => 'Cocokkan label suasana hati Anda';
+
+  @override
+  String get importMoodMapSub =>
+      'File ini menggunakan label suasana hati khusus yang tidak kami kenali secara default. Cocokkan masing-masing ke suatu tingkat, atau lewati.';
+
+  @override
+  String get importMoodMapSkip => 'Lewati';
+
+  @override
+  String get importMoodLevel1 => '1 Sangat Buruk';
+
+  @override
+  String get importMoodLevel2 => '2 Buruk';
+
+  @override
+  String get importMoodLevel3 => '3 Biasa Saja';
+
+  @override
+  String get importMoodLevel4 => '4 Baik';
+
+  @override
+  String get importMoodLevel5 => '5 Sangat Baik';
+
+  @override
+  String get importMoodMapContinue => 'Lanjutkan';
+
+  @override
+  String get importDecimalSep => 'Pemisah desimal';
+
+  @override
+  String get importDecimalSepAuto => 'Otomatis';
+
+  @override
+  String get importDecimalSepDot => 'Titik (1234.56)';
+
+  @override
+  String get importDecimalSepComma => 'Koma (1234,56)';
+
+  @override
+  String get importReasonAmbiguousNumber =>
+      'Angka ambigu — pilih pemisah desimal';
+
+  @override
+  String get importWarnMultiMood =>
+      'Beberapa hari memiliki lebih dari satu entri suasana hati — hanya yang terakhir dalam file yang dipertahankan.';
+
+  @override
+  String importErrorRead(String error) {
+    return 'Tidak dapat membaca file: $error';
+  }
+
+  @override
+  String get coursesTitle => 'Mata Pelajaran';
+
+  @override
+  String get coursesEmpty =>
+      'Belum ada mata pelajaran. Tambahkan yang pertama — sekolah, kursus daring, atau buku yang Anda pelajari.';
+
+  @override
+  String get coursesEmptyCta => 'Tambah mata pelajaran';
+
+  @override
+  String get booksAddCta => 'Tambah buku';
+
+  @override
+  String get booksEditTitle => 'Edit buku';
+
+  @override
+  String get courseFormAddTitle => 'Tambah mata pelajaran';
+
+  @override
+  String get courseFormEditTitle => 'Edit mata pelajaran';
+
+  @override
+  String get courseFormFieldName => 'Nama';
+
+  @override
+  String get courseFormFieldPlatform => 'Platform (opsional)';
+
+  @override
+  String get courseFormFieldStartDate => 'Tanggal mulai';
+
+  @override
+  String get courseFormFieldEndDate => 'Tanggal akhir (opsional)';
+
+  @override
+  String get courseFormFieldProgress => 'Kemajuan (%)';
+
+  @override
+  String get courseFormFieldCertificateUrl => 'URL sertifikat (opsional)';
+
+  @override
+  String get courseFormSave => 'Simpan';
+
+  @override
+  String get courseFormValidationNameRequired => 'Nama wajib diisi';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      'Masukkan tautan yang valid (dimulai dengan http:// atau https://)';
+
+  @override
+  String get courseFormValidationEndDate =>
+      'Tanggal akhir tidak boleh sebelum tanggal mulai';
+
+  @override
+  String get courseTypeSchool => 'Sekolah';
+
+  @override
+  String get courseTypeOnline => 'Daring';
+
+  @override
+  String get courseTypeSelfStudy => 'Belajar Mandiri';
+
+  @override
+  String get courseTypeBook => 'Buku';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get coursesCertificateOpen => 'Buka sertifikat';
+
+  @override
+  String get coursesDeleteConfirmTitle => 'Hapus mata pelajaran?';
+
+  @override
+  String get coursesDeleteConfirmBody => 'Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get coursesDeleteConfirmConfirm => 'Hapus';
+
+  @override
+  String get coursesDeleteConfirmCancel => 'Batal';
+
+  @override
+  String get daySummaryPrefix => 'Hari ini:';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pelajaran',
+      one: '1 pelajaran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rutinitas',
+      one: '1 rutinitas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count latihan',
+      one: '1 latihan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entitlementRepairTitle =>
+      'Kami tidak dapat mengonfirmasi langganan Anda';
+
+  @override
+  String get entitlementRepairBody =>
+      'Kami tidak dapat memverifikasi langganan ini untuk akun Anda. Masuk ke akun LifeOS yang Anda gunakan untuk pembelian, lalu coba lagi. Jika masalah berlanjut, hubungi dukungan.';
+
+  @override
+  String get entitlementRepairAction => 'Coba verifikasi lagi';
+
+  @override
+  String get entitlementRepairBusy => 'Memverifikasi…';
+
+  @override
+  String get providerKeysTitle => 'Kunci penyedia';
+
+  @override
+  String get providerKeysSubtitle =>
+      'Kelola akses penyedia melalui penyimpanan aman perangkat';
+
+  @override
+  String get providerStateNotConfigured => 'Belum dikonfigurasi';
+
+  @override
+  String get providerStateStoredUnverified => 'Disimpan, belum diverifikasi';
+
+  @override
+  String get providerStateActiveVerified => 'Aktif dan terverifikasi';
+
+  @override
+  String get providerStateAccessDisabled => 'Akses dinonaktifkan';
+
+  @override
+  String get providerStateStorageUnavailable => 'Penyimpanan tidak tersedia';
+
+  @override
+  String get providerKeyFieldLabel => 'Kunci penyedia';
+
+  @override
+  String get providerSaveUnverified => 'Simpan tanpa verifikasi';
+
+  @override
+  String get providerVerify => 'Verifikasi';
+
+  @override
+  String get providerRemoveKey => 'Hapus kunci';
+
+  @override
+  String get providerKeyRemoved => 'Kunci dihapus';
+
+  @override
+  String get providerKeyRemovalIncomplete =>
+      'Akses penyedia dinonaktifkan; penghapusan aman belum lengkap';
+
+  @override
+  String get v6AppearanceTitle => 'Tampilan';
+
+  @override
+  String get v6ReduceGlass => 'Kurangi efek kaca';
+
+  @override
+  String get v6ReduceGlassHelp =>
+      'Gunakan permukaan buram agar lebih mudah dibaca.';
+
+  @override
+  String get v6ReduceMotion => 'Kurangi gerakan';
+
+  @override
+  String get v6AppearanceSaveFailed =>
+      'Preferensi tidak dapat disimpan. Coba lagi.';
+
+  @override
+  String get v6DailyFlow => 'Alur harian';
+
+  @override
+  String get v6Mood => 'Suasana Hati';
+
+  @override
+  String v6OpenArea(String area) {
+    return 'Alat $area';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return 'Tambah catatan di $area';
+  }
+
+  @override
+  String get v6RecordsUnavailable => 'Catatan tidak dapat dimuat';
+
+  @override
+  String get v6TodayRecords => 'Catatan hari ini';
+
+  @override
+  String get v6Pending => 'Pengingat jatuh tempo';
+
+  @override
+  String get v6JournalFocus => 'Tambah catatan';
+
+  @override
+  String get v6Tasks => 'Tugas';
+
+  @override
+  String get v6Inventory => 'Inventaris';
+
+  @override
+  String get v6Study => 'Belajar';
+
+  @override
+  String get v6NoRecords => 'Belum ada catatan';
+
+  @override
+  String get nightBootPreparing => 'Menyiapkan ruang kerja Anda…';
+
+  @override
+  String get nightBootMigrating => 'Memperbarui data lokal…';
+
+  @override
+  String get nightBootMigrationHint => 'Ini mungkin memerlukan beberapa detik.';
+
+  @override
+  String get nightBootSecurity => 'Menyiapkan penyimpanan aman…';
+
+  @override
+  String get nightBootKeepOpen => 'Biarkan LifeOS tetap terbuka.';
+
+  @override
+  String get todayCaptureUncertain =>
+      'Beberapa entri mungkin telah disimpan. Periksa catatan Anda sebelum memasukkan hasil tangkapan yang diperbaiki. Draf ini tidak akan dikirim lagi.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      'Konfirmasi tidak dapat dibuka. Tidak ada yang disimpan; draf Anda siap dicoba lagi.';
+
+  @override
+  String get brainZReportPreviewTitle => 'Tinjau sebelum menyimpan';
+
+  @override
+  String get brainZReportPreviewBody =>
+      'Belum ada yang disimpan. Periksa jumlahnya dan pilih pengukuran baru untuk disimpan. Pengukuran yang sudah ada dan entri Hari Ini tetap tidak berubah.';
+
+  @override
+  String get brainZReportAlreadyRecorded =>
+      'Pengukuran sudah dicatat untuk hari ini. Pengukuran itu dipertahankan dan tidak akan ditambahkan lagi.';
+
+  @override
+  String get brainZReportRejected =>
+      'Beberapa pengukuran memiliki satuan yang tidak didukung atau data yang bertentangan dan tidak disertakan. Periksa pada entri aslinya.';
+
+  @override
+  String get brainZReportConfirmSelected => 'Simpan pengukuran terpilih';
+
+  @override
+  String get brainZReportDiscardPreview => 'Buang pratinjau';
+
+  @override
+  String get brainZReportUndoSaved => 'Urungkan penyimpanan ini';
+
+  @override
+  String get brainZReportUndoScope =>
+      'Anda dapat mengurungkan penyimpanan ini selama layar ini masih terbuka, asalkan catatan belum berubah.';
+
+  @override
+  String get brainZReportReviewFailed =>
+      'Penyimpanan atau pembatalan penyimpanan tidak dapat diselesaikan. Data yang sudah ada dipertahankan. Tinjau lagi; jika catatan berubah, periksa pada entri aslinya.';
+
+  @override
+  String get brainZReportSaveUndone =>
+      'Penyimpanan ini diurungkan. Catatan Anda sebelumnya tidak berubah.';
+
+  @override
+  String get aiGatewayTitle => 'AI DARING';
+
+  @override
+  String get aiGatewayDescription =>
+      'AI daring menggunakan persetujuan terpisah untuk setiap teks. Hanya teks yang Anda setujui yang dikirim ke penyedia AI; jika Anda tidak menggunakan AI, tidak ada yang dibagikan. Server mengendalikan batas harian dan ketersediaan. Pencatatan manual berfungsi tanpa AI.';
+
+  @override
+  String get aiGatewayStatusAvailable => 'AI daring tersedia.';
+
+  @override
+  String get aiGatewayStatusUnavailable => 'AI daring saat ini tidak tersedia.';
+
+  @override
+  String get aiGatewayUnavailable =>
+      'AI tidak tersedia atau sesi Anda perlu diperiksa. Teks Anda dipertahankan. Anda dapat menggunakan entri manual.';
+
+  @override
+  String get aiGatewayLimit =>
+      'Batas penggunaan AI tercapai. Teks Anda dipertahankan. Entri manual tetap tersedia.';
+
+  @override
+  String get aiShareTitle => 'Bagikan teks ini dengan AI?';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return 'Teks ini akan dikirim melalui server LifeOS ke $provider, model $model, untuk diubah menjadi catatan yang dapat Anda tinjau atau untuk menjawab pertanyaan Anda. Teks ini dapat berisi informasi kesehatan atau informasi pribadi sensitif lain yang Anda tulis, dan akan ditransfer ke serta diproses di Amerika Serikat. Tidak ada catatan lain, audio, atau foto yang ditambahkan. LifeOS tidak menyimpan teks maupun balasan AI di servernya; Anthropic menyimpannya sesuai ketentuan komersialnya. Menurut ketentuan komersial Anthropic, keduanya tidak digunakan untuk melatih model. Setelah dikirim, teks tidak dapat ditarik kembali. Batas harian: $limit permintaan AI. Tinjau teks di bawah.';
+  }
+
+  @override
+  String get aiShareSend => 'Saya setuju, kirim';
+
+  @override
+  String get aiShareConsentLabel =>
+      'Saya secara tegas menyetujui teks ini, termasuk informasi kesehatan apa pun di dalamnya, diproses oleh Anthropic di AS untuk permintaan ini.';
+
+  @override
+  String get aiSharePrivacyLink => 'Kebijakan privasi';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC (AS)';
+
+  @override
+  String get aiAnswerQuestionOnly =>
+      'Hanya berdasarkan pertanyaan Anda. Riwayat tersimpan Anda tidak dibagikan.';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.';
+
+  @override
+  String get supportSummaryTitle => 'Ringkasan dukungan';
+
+  @override
+  String get supportSummaryDescription =>
+      'Tinjau ringkasan sebelum menyalin. Ringkasan memuat versi aplikasi dan build, sistem operasi, waktu pembuatan UTC, versi skema data, dan kode status sinkronisasi tersimpan. Nilai yang tidak ada tetap tidak diketahui. Log dan konten pribadi tidak disertakan. Tidak ada yang dikirim otomatis.';
+
+  @override
+  String get supportSummaryGenerate => 'Buat ringkasan';
+
+  @override
+  String get supportSummaryRefresh => 'Perbarui ringkasan';
+
+  @override
+  String get supportSummaryCopy => 'Salin ringkasan';
+
+  @override
+  String get supportSummaryCopied => 'Ringkasan disalin';
+
+  @override
+  String get supportSummaryCopyFailed =>
+      'Tidak dapat menyalin ringkasan. Coba lagi.';
+
+  @override
+  String get supportSummaryGenerateFailed =>
+      'Tidak dapat membuat ringkasan. Coba lagi.';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      'Jurnal suara dan Z-Report dapat menggunakan pengenalan ucapan sistem. Bergantung pada perangkat, sistem operasi, dan pengaturan Anda, penyedia layanan ucapan dapat memproses audio melalui jaringan. Ketersediaan dan pemrosesan sepenuhnya di perangkat Anda tidak dijamin. Anda dapat memilih untuk mengetik sebagai gantinya.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      'Kuesioner PSS-10 baru untuk sementara tidak tersedia selama izin penggunaan kuesioner dan versi bahasanya ditinjau. Catatan yang sudah ada tidak berubah. Pelacakan stres lainnya tetap tersedia.';
+
+  @override
+  String get financeManualPendingNotice =>
+      'Catatan sebelumnya mungkin belum selesai. Lanjutkan catatan itu atau pilih “Keuangan · Transaksi baru” untuk memulai catatan terpisah.';
+
+  @override
+  String get financeManualResumeButton => 'Lanjutkan catatan';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      'Penghapusan aman yang khusus untuk akun ini belum dapat diverifikasi saat ini. Akun dan catatan lokal belum dihapus.';
+
+  @override
+  String get todayStressComputationHeader =>
+      'INDEKS STRES — CARA PERHITUNGAN\n\nSkor = Σ (bobot × nilai ternormalisasi) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   Nilai mentah: $raw\n   $formula\n   Ternormalisasi: $normalized\n   Bobot: $weight\n   Kontribusi: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return 'Total = $total\nSkor = $score/100 ($level)\n\nReferensi\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 Kesehatan: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '$value kkal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '$value g protein';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '$value ml air';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '$value jam tidur';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '$value menit kardio';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => 'latihan ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => 'Investasi';
+
+  @override
+  String get aiSummaryTxWithdraw => 'Penarikan';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 Belajar: $minutes menit';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 Keselarasan: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ Tidak dipahami: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return 'rata-rata: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => 'Usia';
+
+  @override
+  String get healthCardioFactorSystolic => 'Tekanan darah sistolik';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => 'Kolesterol total';
+
+  @override
+  String get healthCardioFactorMaleSex => 'Jenis kelamin laki-laki';
+
+  @override
+  String get healthCardioFactorSmoking => 'Merokok saat ini';
+
+  @override
+  String get receiptScanAction => 'Pindai struk';
+
+  @override
+  String get receiptScanRationaleTitle => 'Pindai struk';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Kamera hanya terbuka untuk pemindaian ini. Struk dibaca di perangkatmu; gambarnya tidak disimpan dan tidak dikirim ke mana pun. Jumlah, tanggal, dan nama toko yang ditemukan ditampilkan untuk kamu konfirmasi.';
+
+  @override
+  String get receiptScanContinue => 'Lanjut';
+
+  @override
+  String get receiptScanCancel => 'Batal';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Pemindaian struk sedang tidak tersedia. Kamu bisa mengetik jumlahnya.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Total tidak ditemukan pada struk ini. Coba lagi dengan seluruh struk terlihat, atau ketik jumlahnya.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Struk';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Tanggal struk: $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
+}

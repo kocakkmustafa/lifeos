@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
@@ -28,7 +30,8 @@ class LifestyleJournalScreen extends ConsumerStatefulWidget {
 class _LifestyleJournalScreenState
     extends ConsumerState<LifestyleJournalScreen> {
   final _notesController = TextEditingController();
-  static const _repo = LifestyleRepository();
+  final _repo = LifestyleRepository();
+  final _lifetime = PrivateDataLifetime();
 
   @override
   void initState() {
@@ -40,6 +43,7 @@ class _LifestyleJournalScreenState
     final existing = _repo.getToday();
     if (existing != null) {
       Future.microtask(() {
+        if (!mounted || !_lifetime.isCurrent) return;
         ref.read(_caffeineCupsProvider.notifier).state = existing.caffeineCups;
         ref.read(_alcoholUnitsProvider.notifier).state = existing.alcoholUnits;
         ref.read(_screenTimeProvider.notifier).state =
@@ -56,6 +60,7 @@ class _LifestyleJournalScreenState
 
   @override
   void dispose() {
+    _lifetime.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -148,8 +153,7 @@ class _LifestyleJournalScreenState
             sublabel: AppLocalizations.of(context)!.todayLifestyleSocialSub,
             value: social,
             max: 10,
-            onChanged: (v) =>
-                ref.read(_socialCountProvider.notifier).state = v,
+            onChanged: (v) => ref.read(_socialCountProvider.notifier).state = v,
           ),
           const SizedBox(height: 12),
 
@@ -167,31 +171,38 @@ class _LifestyleJournalScreenState
                     const SizedBox(width: 10),
                     Text(
                       AppLocalizations.of(context)!.todayLifestyleStressLevel,
-                      style: LifeType.body(context).copyWith(
-                          fontSize: 15, fontWeight: FontWeight.w600),
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     const Spacer(),
                     Text(
                       '$stress/10',
-                      style: LifeType.numCaption(context).copyWith(
-                          fontSize: 14, fontWeight: FontWeight.w600),
+                      style: LifeType.numCaption(
+                        context,
+                      ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(AppLocalizations.of(context)!.todayLifestyleStressCalm,
-                        style: LifeType.caption(context).copyWith(
-                            fontSize: 10, color: LifeTokens.inkTertiary)),
+                    Text(
+                      AppLocalizations.of(context)!.todayLifestyleStressCalm,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 10,
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
+                    ),
                     Expanded(
                       child: SliderTheme(
                         data: SliderThemeData(
                           activeTrackColor: _stressColor(stress),
-                          inactiveTrackColor: LifeTokens.line,
+                          inactiveTrackColor: LifePalette.of(context).line,
                           thumbColor: _stressColor(stress),
-                          overlayColor:
-                              _stressColor(stress).withValues(alpha: 0.2),
+                          overlayColor: _stressColor(
+                            stress,
+                          ).withValues(alpha: 0.2),
                           trackHeight: 4,
                         ),
                         child: Slider(
@@ -199,15 +210,19 @@ class _LifestyleJournalScreenState
                           min: 1,
                           max: 10,
                           divisions: 9,
-                          onChanged: (v) => ref
-                              .read(_stressLevelProvider.notifier)
-                              .state = v.toInt(),
+                          onChanged: (v) =>
+                              ref.read(_stressLevelProvider.notifier).state = v
+                                  .toInt(),
                         ),
                       ),
                     ),
-                    Text(AppLocalizations.of(context)!.todayLifestyleStressMax,
-                        style: LifeType.caption(context).copyWith(
-                            fontSize: 10, color: LifeTokens.inkTertiary)),
+                    Text(
+                      AppLocalizations.of(context)!.todayLifestyleStressMax,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 10,
+                        color: LifePalette.of(context).inkTertiary,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -222,13 +237,17 @@ class _LifestyleJournalScreenState
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.edit_note,
-                        color: LifeTokens.inkTertiary, size: 20),
+                    Icon(
+                      Icons.edit_note,
+                      color: LifePalette.of(context).inkTertiary,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       AppLocalizations.of(context)!.todayLifestyleNotes,
-                      style: LifeType.body(context).copyWith(
-                          fontSize: 15, fontWeight: FontWeight.w600),
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -238,23 +257,29 @@ class _LifestyleJournalScreenState
                   maxLines: 4,
                   style: LifeType.body(context),
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context)!.todayLifestyleNotesHint,
-                    hintStyle: LifeType.body(context)
-                        .copyWith(color: LifeTokens.inkTertiary),
+                    hintText: AppLocalizations.of(
+                      context,
+                    )!.todayLifestyleNotesHint,
+                    hintStyle: LifeType.body(
+                      context,
+                    ).copyWith(color: LifePalette.of(context).inkTertiary),
                     filled: true,
-                    fillColor: LifeTokens.bgInset,
+                    fillColor: LifePalette.of(context).bgInset,
                     contentPadding: const EdgeInsets.all(12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: LifeTokens.line),
+                      borderSide: BorderSide(
+                        color: LifePalette.of(context).line,
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: LifeTokens.line),
+                      borderSide: BorderSide(
+                        color: LifePalette.of(context).line,
+                      ),
                     ),
                   ),
-                  onChanged: (v) =>
-                      ref.read(_notesProvider.notifier).state = v,
+                  onChanged: (v) => ref.read(_notesProvider.notifier).state = v,
                 ),
               ],
             ),
@@ -266,21 +291,26 @@ class _LifestyleJournalScreenState
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: saved ? LifeTokens.bgInset : LifeTokens.accent,
-                foregroundColor:
-                    saved ? LifeTokens.inkSecondary : LifeTokens.bgPrimary,
+                backgroundColor: saved
+                    ? LifePalette.of(context).bgInset
+                    : LifePalette.of(context).accent,
+                foregroundColor: saved
+                    ? LifePalette.of(context).inkSecondary
+                    : LifePalette.of(context).bgPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: saved ? null : _save,
               child: Text(
                 saved
                     ? AppLocalizations.of(context)!.todaySaved
                     : AppLocalizations.of(context)!.todayLifestyleSave,
-                style: LifeType.body(context)
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -309,21 +339,28 @@ class _LifestyleJournalScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: LifeType.body(context).copyWith(
-                        fontSize: 15, fontWeight: FontWeight.w600)),
-                Text(sublabel,
-                    style: LifeType.caption(context)
-                        .copyWith(fontSize: 11, color: LifeTokens.inkTertiary)),
+                Text(
+                  label,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  sublabel,
+                  style: LifeType.caption(context).copyWith(
+                    fontSize: 11,
+                    color: LifePalette.of(context).inkTertiary,
+                  ),
+                ),
               ],
             ),
           ),
           // Stepper controls
           Container(
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: LifeTokens.line),
+              border: Border.all(color: LifePalette.of(context).line),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -337,8 +374,9 @@ class _LifestyleJournalScreenState
                   child: Text(
                     '$value',
                     textAlign: TextAlign.center,
-                    style: LifeType.numInline(context).copyWith(
-                        fontSize: 18, fontWeight: FontWeight.w600),
+                    style: LifeType.numInline(
+                      context,
+                    ).copyWith(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ),
                 _stepperButton(
@@ -361,8 +399,8 @@ class _LifestyleJournalScreenState
         child: Icon(
           icon,
           color: onTap != null
-              ? LifeTokens.inkSecondary
-              : LifeTokens.inkTertiary,
+              ? LifePalette.of(context).inkSecondary
+              : LifePalette.of(context).inkTertiary,
           size: 20,
         ),
       ),
@@ -387,23 +425,29 @@ class _LifestyleJournalScreenState
             children: [
               Text(icon, style: const TextStyle(fontSize: 22)),
               const SizedBox(width: 10),
-              Text(label,
-                  style: LifeType.body(context).copyWith(
-                      fontSize: 15, fontWeight: FontWeight.w600)),
+              Text(
+                label,
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
               const Spacer(),
               Text(
                 format(value),
-                style: LifeType.numCaption(context).copyWith(
-                    fontSize: 14, fontWeight: FontWeight.w600),
+                style: LifeType.numCaption(
+                  context,
+                ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ],
           ),
           SliderTheme(
             data: SliderThemeData(
-              activeTrackColor: LifeTokens.accent,
-              inactiveTrackColor: LifeTokens.line,
-              thumbColor: LifeTokens.accent,
-              overlayColor: LifeTokens.accent.withValues(alpha: 0.15),
+              activeTrackColor: LifePalette.of(context).accent,
+              inactiveTrackColor: LifePalette.of(context).line,
+              thumbColor: LifePalette.of(context).accent,
+              overlayColor: LifePalette.of(
+                context,
+              ).accent.withValues(alpha: 0.15),
               trackHeight: 4,
             ),
             child: Slider(
@@ -428,12 +472,13 @@ class _LifestyleJournalScreenState
   }
 
   Color _stressColor(int level) {
-    if (level <= 3) return LifeTokens.success;
-    if (level <= 6) return LifeTokens.warning;
-    return LifeTokens.danger;
+    if (level <= 3) return LifePalette.of(context).success;
+    if (level <= 6) return LifePalette.of(context).warning;
+    return LifePalette.of(context).danger;
   }
 
   Future<void> _save() async {
+    if (!mounted || !_lifetime.isCurrent) return;
     final factor = LifestyleFactor(
       date: DateTime.now(),
       caffeineCups: ref.read(_caffeineCupsProvider),
@@ -442,24 +487,27 @@ class _LifestyleJournalScreenState
       outdoorMinutes: ref.read(_outdoorTimeProvider),
       socialInteractions: ref.read(_socialCountProvider),
       stressLevel: ref.read(_stressLevelProvider),
-      notes: ref.read(_notesProvider).isEmpty
-          ? null
-          : ref.read(_notesProvider),
+      notes: ref.read(_notesProvider).isEmpty ? null : ref.read(_notesProvider),
     );
 
     await _repo.save(factor);
+    if (!mounted || !_lifetime.isCurrent) return;
     ref.read(_savedProvider.notifier).state = true;
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)!.todayLifestyleSavedSnack,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.bgPrimary)),
-          backgroundColor: LifeTokens.success,
+          content: Text(
+            AppLocalizations.of(context)!.todayLifestyleSavedSnack,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).bgPrimary),
+          ),
+          backgroundColor: LifePalette.of(context).success,
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }

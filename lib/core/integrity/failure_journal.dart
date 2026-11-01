@@ -4,18 +4,21 @@ import 'package:lifeos/core/storage/hive_service.dart';
 
 /// Tracks integrity / DB-open failures and wipe state.
 ///
-/// Persistence note — values live in the encrypted `secure_settings` Hive box
-/// (AES-GCM via `HiveEncryptionService`) when Hive is initialised. Because
+/// Failure details live in the encrypted `secure_settings` Hive box when
+/// Hive is initialised. The content-free wipe marker always lives outside
+/// Hive, in SharedPreferences, so deleting Hive cannot lose a pending recovery.
+/// Because
 /// this journal is also the place where DB-open failures are recorded, we
 /// transparently fall back to SharedPreferences whenever Hive is not yet
 /// available (cold start, test harness, or post-corruption recovery loop).
 /// A lazy migration runs on the first access after a Hive-backed run: any
-/// legacy SharedPreferences entries are copied into Hive and then wiped.
+/// legacy failure-detail entries are copied into Hive and then wiped.
 class FailureJournal {
   static const _keyRetryCount = 'integrity_retry_count';
   static const _keyLastFailureType = 'integrity_last_failure_type';
   static const _keyLastFailureTime = 'integrity_last_failure_time';
-  static const _keyWipeState = 'integrity_wipe_state';
+  static const wipeStatePreferenceKey = 'integrity_wipe_state';
+  static const _keyWipeState = wipeStatePreferenceKey;
 
   static bool _migrationDone = false;
 
@@ -39,21 +42,17 @@ class FailureJournal {
 
     final alreadyHaveInHive =
         HiveService.readSecureSetting(_keyRetryCount) != null ||
-            HiveService.readSecureSetting(_keyLastFailureType) != null ||
-            HiveService.readSecureSetting(_keyLastFailureTime) != null ||
-            HiveService.readSecureSetting(_keyWipeState) != null;
+        HiveService.readSecureSetting(_keyLastFailureType) != null ||
+        HiveService.readSecureSetting(_keyLastFailureTime) != null ||
+        HiveService.readSecureSetting(_keyWipeState) != null;
     if (alreadyHaveInHive) return;
 
     final prefs = await SharedPreferences.getInstance();
     final legacyCount = prefs.getInt(_keyRetryCount);
     final legacyType = prefs.getString(_keyLastFailureType);
     final legacyTime = prefs.getString(_keyLastFailureTime);
-    final legacyWipe = prefs.getString(_keyWipeState);
 
-    if (legacyCount == null &&
-        legacyType == null &&
-        legacyTime == null &&
-        legacyWipe == null) {
+    if (legacyCount == null && legacyType == null && legacyTime == null) {
       return;
     }
 
@@ -68,10 +67,6 @@ class FailureJournal {
     if (legacyTime != null) {
       await HiveService.writeSecureSetting(_keyLastFailureTime, legacyTime);
       await prefs.remove(_keyLastFailureTime);
-    }
-    if (legacyWipe != null) {
-      await HiveService.writeSecureSetting(_keyWipeState, legacyWipe);
-      await prefs.remove(_keyWipeState);
     }
   }
 
@@ -150,13 +145,25 @@ class FailureJournal {
   }
 
   static Future<void> setWipeState(String state) async {
-    await _ensureMigrated();
-    await _writeRaw(_keyWipeState, state);
+    // This content-free recovery marker must survive deletion of Hive itself.
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setString(_keyWipeState, state)) {
+      throw StateError('Recovery marker was not persisted');
+    }
+    await prefs.reload();
+    if (prefs.get(_keyWipeState) != state) {
+      throw StateError('Recovery marker readback failed');
+    }
   }
 
   static Future<String?> getWipeState() async {
-    await _ensureMigrated();
+    final prefs = await SharedPreferences.getInstance();
+    final current = prefs.get(_keyWipeState);
+    if (current is String) return current;
+    // Adopt the old Hive-only marker before a recovery can delete that box.
     final raw = await _readRaw(_keyWipeState);
-    return raw is String ? raw : null;
+    if (raw is! String) return null;
+    await setWipeState(raw);
+    return raw;
   }
 }

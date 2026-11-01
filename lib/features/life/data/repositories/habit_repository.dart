@@ -1,28 +1,38 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for habits and habit logs using Hive.
 class HabitRepository {
+  final _lifetime = PrivateDataLifetime();
   static const String habitsBoxName = 'life_habits';
   static const String logsBoxName = 'life_habit_logs';
 
   Box<Map>? _habitsBox;
   Box<Map>? _logsBox;
 
-  Future<void> ensureBoxOpen() async {
+  Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<void> _ensureBoxOpen() async {
+    _lifetime.checkCurrent();
     _habitsBox ??= Hive.isBoxOpen(habitsBoxName)
         ? Hive.box<Map>(habitsBoxName)
-        : await Hive.openBox<Map>(habitsBoxName);
+        : await EncryptedBoxOpener.open<Map>(habitsBoxName);
+    _lifetime.checkCurrent();
     _logsBox ??= Hive.isBoxOpen(logsBoxName)
         ? Hive.box<Map>(logsBoxName)
-        : await Hive.openBox<Map>(logsBoxName);
+        : await EncryptedBoxOpener.open<Map>(logsBoxName);
   }
 
   bool get isReady =>
-      (_habitsBox?.isOpen ?? false) && (_logsBox?.isOpen ?? false);
+      _lifetime.isCurrent &&
+      (_habitsBox?.isOpen ?? false) &&
+      (_logsBox?.isOpen ?? false);
 
   Box<Map> get _habits {
+    _lifetime.checkCurrent();
     if (_habitsBox == null) {
       throw StateError(
         'HabitRepository: _habitsBox is null. '
@@ -33,6 +43,7 @@ class HabitRepository {
   }
 
   Box<Map> get _logs {
+    _lifetime.checkCurrent();
     if (_logsBox == null) {
       throw StateError(
         'HabitRepository: _logsBox is null. '
@@ -44,36 +55,36 @@ class HabitRepository {
 
   // ── HABITS CRUD ──────────────────────────────────────────────
 
-  Future<List<Habit>> getHabits() async {
-    await ensureBoxOpen();
+  Future<List<Habit>> getHabits() => _lifetime.run(() async {
+    await _ensureBoxOpen();
     final results = <Habit>[];
     for (final key in _habits.keys) {
       final raw = _habits.get(key);
       if (raw == null) continue;
       try {
         results.add(Habit.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('HabitRepo: corrupt habit $key: $e');
+      } catch (_) {
+        debugPrint('HabitRepo: Skipped corrupt habit');
       }
     }
     results.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return results;
-  }
+  });
 
-  Future<Habit> addHabit(Habit habit) async {
-    await ensureBoxOpen();
+  Future<Habit> addHabit(Habit habit) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     await _habits.put(habit.id, habit.toJson());
-    debugPrint('HabitRepo: Added habit "${habit.name}"');
+    debugPrint('HabitRepo: Added habit');
     return habit;
-  }
+  });
 
-  Future<void> updateHabit(Habit habit) async {
-    await ensureBoxOpen();
+  Future<void> updateHabit(Habit habit) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     await _habits.put(habit.id, habit.toJson());
-  }
+  });
 
-  Future<void> deleteHabit(String id) async {
-    await ensureBoxOpen();
+  Future<void> deleteHabit(String id) => _lifetime.run(() async {
+    await _ensureBoxOpen();
     await _habits.delete(id);
     // Also remove all logs for this habit
     final keysToDelete = _logs.keys
@@ -82,25 +93,26 @@ class HabitRepository {
     for (final key in keysToDelete) {
       await _logs.delete(key);
     }
-    debugPrint('HabitRepo: Deleted habit $id and ${keysToDelete.length} logs');
-  }
+    debugPrint('HabitRepo: Deleted habit and its logs');
+  });
 
   // ── HABIT LOGS ───────────────────────────────────────────────
 
-  Future<void> toggleHabit(String habitId, DateTime date) async {
-    await ensureBoxOpen();
-    final log = HabitLog(habitId: habitId, date: date);
-    final existing = _logs.get(log.storageKey);
-    if (existing != null) {
-      // Already logged today -> remove (un-toggle)
-      await _logs.delete(log.storageKey);
-      debugPrint('HabitRepo: Untoggled habit $habitId for $date');
-    } else {
-      // Not logged -> add
-      await _logs.put(log.storageKey, log.toJson());
-      debugPrint('HabitRepo: Toggled habit $habitId for $date');
-    }
-  }
+  Future<void> toggleHabit(String habitId, DateTime date) =>
+      _lifetime.run(() async {
+        await _ensureBoxOpen();
+        final log = HabitLog(habitId: habitId, date: date);
+        final existing = _logs.get(log.storageKey);
+        if (existing != null) {
+          // Already logged today -> remove (un-toggle)
+          await _logs.delete(log.storageKey);
+          debugPrint('HabitRepo: Untoggled habit');
+        } else {
+          // Not logged -> add
+          await _logs.put(log.storageKey, log.toJson());
+          debugPrint('HabitRepo: Toggled habit');
+        }
+      });
 
   bool isHabitDone(String habitId, DateTime date) {
     if (!isReady) return false;
@@ -118,8 +130,8 @@ class HabitRepository {
       if (raw == null) continue;
       try {
         results.add(HabitLog.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('HabitRepo: corrupt log $key: $e');
+      } catch (_) {
+        debugPrint('HabitRepo: Skipped corrupt log');
       }
     }
     results.sort((a, b) => a.date.compareTo(b.date));
@@ -137,8 +149,8 @@ class HabitRepository {
       if (raw == null) continue;
       try {
         results.add(HabitLog.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('HabitRepo: corrupt log $key: $e');
+      } catch (_) {
+        debugPrint('HabitRepo: Skipped corrupt log');
       }
     }
     return results;
@@ -157,8 +169,7 @@ class HabitRepository {
     int currentStreak = 0;
     DateTime checkDate = today;
     while (true) {
-      final key =
-          '${habit.id}_${checkDate.toIso8601String().split('T').first}';
+      final key = '${habit.id}_${checkDate.toIso8601String().split('T').first}';
       if (_logs.containsKey(key)) {
         currentStreak++;
         checkDate = checkDate.subtract(const Duration(days: 1));
@@ -173,8 +184,7 @@ class HabitRepository {
     DateTime? prevDate;
     for (final log in logs) {
       final logDay = DateTime(log.date.year, log.date.month, log.date.day);
-      if (prevDate != null &&
-          logDay.difference(prevDate).inDays == 1) {
+      if (prevDate != null && logDay.difference(prevDate).inDays == 1) {
         tempStreak++;
       } else {
         tempStreak = 1;
@@ -185,9 +195,60 @@ class HabitRepository {
 
     // Completion rate (last 30 days)
     final thirtyDaysAgo = today.subtract(const Duration(days: 30));
-    final recentLogs =
-        logs.where((l) => l.date.isAfter(thirtyDaysAgo)).length;
+    final recentLogs = logs.where((l) => l.date.isAfter(thirtyDaysAgo)).length;
     final completionRate = (recentLogs / 30.0).clamp(0.0, 1.0);
+
+    // ── v2 esnek hedef (araştırma turu 2026-07-29) ────────────────────
+    //
+    // Terk nedeni #1: bir gün kaçınca streak sıfırlanıyor, utanç sarmalı,
+    // takip tamamen bırakılıyor. `flexible` alışkanlıklarda ölçü GÜN değil
+    // HAFTA: hedef tutulan ardışık hafta sayısı sayılır, tek gün kaçırmak
+    // hiçbir şeyi sıfırlamaz.
+    //
+    // Gün aritmetiği takvim tabanlı (DST dersi: L-062/L-085) —
+    // `Duration(days: n)` DST sınırında günü kaydırıyor.
+    final weekStart = DateTime(
+      today.year,
+      today.month,
+      today.day - (today.weekday - DateTime.monday),
+    );
+    int completionsInWeek(DateTime start) {
+      final end = DateTime(start.year, start.month, start.day + 7);
+      final days = <String>{};
+      for (final l in logs) {
+        final d = DateTime(l.date.year, l.date.month, l.date.day);
+        if (!d.isBefore(start) && d.isBefore(end)) {
+          days.add(d.toIso8601String().split('T').first);
+        }
+      }
+      return days.length; // aynı güne birden çok log = 1 gün
+    }
+
+    final weekCompletions = completionsInWeek(weekStart);
+
+    // Haftalık seri: BU hafta henüz bitmediği için hedefi tutmuş olması
+    // seriyi uzatır, tutmamış olması BOZMAZ (hafta sürüyor) — ceza ancak
+    // hafta kapandığında işler.
+    int weeklyStreak = 0;
+    if (habit.frequency == HabitFrequency.flexible) {
+      final target = habit.weeklyTarget.clamp(1, 7);
+      if (weekCompletions >= target) weeklyStreak++;
+      var cursor = DateTime(weekStart.year, weekStart.month, weekStart.day - 7);
+      // Alışkanlığın oluşturulmasından öncesine bakma.
+      final createdDay = DateTime(
+        habit.createdAt.year,
+        habit.createdAt.month,
+        habit.createdAt.day,
+      );
+      while (!cursor.isBefore(createdDay)) {
+        if (completionsInWeek(cursor) >= target) {
+          weeklyStreak++;
+          cursor = DateTime(cursor.year, cursor.month, cursor.day - 7);
+        } else {
+          break;
+        }
+      }
+    }
 
     return HabitStats(
       habit: habit,
@@ -195,6 +256,8 @@ class HabitRepository {
       longestStreak: longestStreak,
       completionRate: completionRate,
       totalCompletions: logs.length,
+      weekCompletions: weekCompletions,
+      weeklyStreak: weeklyStreak,
     );
   }
 }

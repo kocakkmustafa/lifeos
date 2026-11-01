@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "ar",
+  "direction": "rtl",
+  "deletion": {
+    "inapp-title": "1. الحذف من داخل التطبيق (موصى به)",
+    "inapp-intro": "يمكنك بدء طلب لحذف حسابك والبيانات الموجودة على هذا الجهاز مباشرة من التطبيق:",
+    "inapp-path": "<strong>الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا</strong>",
+    "confirmation": "عند إدخال كلمة التأكيد، يرسل التطبيق طلب حذف الحساب عن بُعد ويحاول مسح البيانات المحلية على هذا الجهاز، بغض النظر عن نتيجة الاتصال بالشبكة.",
+    "remote-result": "إذا نجح الحذف عن بُعد، يُحذف حسابك في Supabase وبيانات المستخدم التي تمت مزامنتها. وإذا فشل، يستمر المسح المحلي رغم ذلك؛ وقد ينشئ التطبيق سجلًا لعملية الحذف ومعلومات عن الخطأ، لكن إعادة المحاولة تلقائيًا ليست مضمونة. لا تعتبر تأكيد الحذف على هذا الجهاز وحده دليلًا مستقلًا على حذف حسابك السحابي أيضًا.",
+    "without-title": "2. طلب الحذف دون استخدام التطبيق",
+    "email-request": "إذا أزلت التطبيق أو تعذّر عليك الوصول إليه، فأرسل من عنوان بريدك الإلكتروني المسجّل رسالة إلى <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> بعنوان «Account Deletion Request». استخدم هذه الطريقة اليدوية نفسها إذا بدا أن الحذف عن بُعد قد فشل، أو إذا أردت التحقق من حالة حسابك السحابي. بعد التحقق من هويتك، يُعالَج طلبك ضمن المهلة القانونية السارية بموجب KVKK/GDPR؛ ولا تعتبر الحذف مكتملًا إلا بعد تأكيد اكتماله بشكل منفصل.",
+    "scope-title": "3. ما الذي يُحذف؟",
+    "account-data": "<strong>الحساب:</strong> البريد الإلكتروني وسجلات المصادقة (Supabase)",
+    "cloud-data": "<strong>البيانات السحابية:</strong> سجلات التتبّع والسجلات اليومية التي تمت مزامنتها، والنسخ الاحتياطية",
+    "device-data": "<strong>بيانات الجهاز:</strong> عند الحذف من داخل التطبيق، تُمسح أيضًا قاعدة البيانات المحلية المشفّرة.",
+    "retention": "قد يُحتفَظ بسجل عملية الحذف الذي أُنشئ لمعالجة الطلب بأمان وبطريقة قابلة للتكرار، وبسجلات أخطاء الخدمة وسجلات الأمن أو التدقيق، ما دامت المتطلبات التشغيلية أو القانونية قائمة. ولا يُقدَّم وعد بمدة حذف ثابتة لهذه السجلات. وقد تدير Apple أو Google سجل المشتريات والفواتير والاشتراكات وفق سياسات الاحتفاظ والالتزامات القانونية الخاصة بكل منهما.",
+    "billing-title": "4. مهم: الاشتراكات",
+    "billing-notice": "حذف الحساب <strong>لا يلغي تلقائيًا</strong> اشتراك App Store / Google Play. لإيقاف التجديد، ألغِ اشتراكك بشكل منفصل:",
+    "ios-cancel": "<strong>iOS:</strong> الإعدادات ← Apple ID الخاص بك ← الاشتراكات",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "المعلومات القانونية",
+    "page-title": "حذف الحساب والبيانات",
+    "language-navigation": "اللغة",
+    "language-name": "العربية",
+    "legal-navigation": "المستندات القانونية",
+    "privacy-policy": "سياسة الخصوصية",
+    "terms-of-service": "شروط الخدمة",
+    "contact": "التواصل:",
+    "home": "الرئيسية",
+    "web-deletion-steps": "خطوات الحذف على الويب"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

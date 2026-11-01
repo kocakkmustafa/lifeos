@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:lifeos/shared/theme/glass_theme.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Categorization for grouping markers in the UI.
 enum BloodMarkerCategory {
@@ -18,30 +19,32 @@ enum BloodMarkerCategory {
 }
 
 extension BloodMarkerCategoryX on BloodMarkerCategory {
-  String get label {
+  /// Localized category label. Pass the active [AppLocalizations] so the
+  /// label follows the device language instead of being hardcoded Turkish.
+  String labelOf(AppLocalizations l10n) {
     switch (this) {
       case BloodMarkerCategory.hematology:
-        return 'Hematoloji';
+        return l10n.bloodCategoryHematology;
       case BloodMarkerCategory.metabolic:
-        return 'Metabolik';
+        return l10n.bloodCategoryMetabolic;
       case BloodMarkerCategory.lipid:
-        return 'Lipid';
+        return l10n.bloodCategoryLipid;
       case BloodMarkerCategory.liver:
-        return 'Karaciğer';
+        return l10n.bloodCategoryLiver;
       case BloodMarkerCategory.kidney:
-        return 'Böbrek';
+        return l10n.bloodCategoryKidney;
       case BloodMarkerCategory.thyroid:
-        return 'Tiroid';
+        return l10n.bloodCategoryThyroid;
       case BloodMarkerCategory.hormone:
-        return 'Hormon';
+        return l10n.bloodCategoryHormone;
       case BloodMarkerCategory.vitamin:
-        return 'Vitamin';
+        return l10n.bloodCategoryVitamin;
       case BloodMarkerCategory.mineral:
-        return 'Mineral';
+        return l10n.bloodCategoryMineral;
       case BloodMarkerCategory.inflammation:
-        return 'İltihap';
+        return l10n.bloodCategoryInflammation;
       case BloodMarkerCategory.cardiac:
-        return 'Kardiyak';
+        return l10n.bloodCategoryCardiac;
     }
   }
 
@@ -77,25 +80,37 @@ extension BloodMarkerCategoryX on BloodMarkerCategory {
 enum BloodMarkerStatus { low, optimal, borderline, high }
 
 extension BloodMarkerStatusX on BloodMarkerStatus {
-  String get label {
+  /// Localized status label. Pass the active [AppLocalizations] so a non-TR
+  /// user never sees the Turkish literal (reuses the health status keys).
+  String labelOf(AppLocalizations l10n) {
     switch (this) {
       case BloodMarkerStatus.low:
-        return 'Düşük';
+        return l10n.healthStatusLow;
       case BloodMarkerStatus.optimal:
-        return 'Optimal';
+        return l10n.healthStatusOptimal;
       case BloodMarkerStatus.borderline:
-        return 'Sınır';
+        return l10n.healthStatusBorderlineLong;
       case BloodMarkerStatus.high:
-        return 'Yüksek';
+        return l10n.healthStatusHigh;
     }
   }
+
+  /// Status identity and medical thresholds do not change with appearance.
+  Color colorOf(LifePalette palette) => !palette.isDark
+      ? color
+      : switch (this) {
+          BloodMarkerStatus.low => palette.domainEducation,
+          BloodMarkerStatus.optimal => palette.accent,
+          BloodMarkerStatus.borderline => palette.warning,
+          BloodMarkerStatus.high => palette.danger,
+        };
 
   Color get color {
     switch (this) {
       case BloodMarkerStatus.low:
         return const Color(0xFF60A5FA); // cool blue
       case BloodMarkerStatus.optimal:
-        return GlassTheme.primary;
+        return LifeTokens.accent;
       case BloodMarkerStatus.borderline:
         return const Color(0xFFF59E0B);
       case BloodMarkerStatus.high:
@@ -187,8 +202,7 @@ const List<BloodMarker> kBloodMarkers = [
     optimalHigh: 16.0,
     category: BloodMarkerCategory.hematology,
     description: 'Kırmızı kan hücrelerinde oksijen taşıyan protein.',
-    lowImpact:
-        'Anemi işareti. Yorgunluk, nefes darlığı, soğuk eller/ayaklar.',
+    lowImpact: 'Anemi işareti. Yorgunluk, nefes darlığı, soğuk eller/ayaklar.',
     highImpact:
         'Dehidrasyon veya polisitemi; yüksek irtifada yaşayanlarda normal.',
   ),
@@ -633,8 +647,7 @@ const List<BloodMarker> kBloodMarkers = [
     optimalHigh: 80,
     category: BloodMarkerCategory.vitamin,
     description: 'Güneş vitamini; kemik, bağışıklık, hormon.',
-    lowImpact:
-        '<30 eksiklik; kemik sağlığı, bağışıklık, ruh hali etkilenir.',
+    lowImpact: '<30 eksiklik; kemik sağlığı, bağışıklık, ruh hali etkilenir.',
     highImpact: '>100 toksisite.',
   ),
   BloodMarker(
@@ -862,17 +875,16 @@ const List<BloodPanel> kBloodPanels = [
         'Temel kan hücresi sayımı. Anemi, enfeksiyon ve pıhtılaşma sorunlarını tespit eder.',
     markerIds: ['hgb', 'hct', 'rbc', 'wbc', 'plt', 'mcv'],
     icon: Icons.water_drop_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
   BloodPanel(
     id: 'metabolic',
     name: 'Metabolik Panel',
     tagline: '4 marker · şeker & insülin',
-    description:
-        'Kan şekeri, insülin direnci ve uzun vadeli glikoz kontrolü.',
+    description: 'Kan şekeri, insülin direnci ve uzun vadeli glikoz kontrolü.',
     markerIds: ['glucose', 'hba1c', 'insulin', 'homa_ir'],
     icon: Icons.local_fire_department_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
   BloodPanel(
     id: 'lipid_full',
@@ -882,7 +894,7 @@ const List<BloodPanel> kBloodPanels = [
         'Klasik lipid panelin ötesinde ApoB ile daha hassas risk değerlendirmesi.',
     markerIds: ['total_chol', 'ldl', 'hdl', 'trig', 'apob'],
     icon: Icons.opacity_rounded,
-    accent: GlassTheme.secondary,
+    accent: LifeTokens.success,
   ),
   BloodPanel(
     id: 'liver_kidney',
@@ -902,7 +914,7 @@ const List<BloodPanel> kBloodPanels = [
       'uric',
     ],
     icon: Icons.shield_rounded,
-    accent: GlassTheme.secondary,
+    accent: LifeTokens.success,
   ),
   BloodPanel(
     id: 'thyroid',
@@ -912,7 +924,7 @@ const List<BloodPanel> kBloodPanels = [
         'Sadece TSH yetmez. FT3, FT4 ve anti-TPO ile tam tiroid değerlendirmesi.',
     markerIds: ['tsh', 'ft4', 'ft3', 'tpo_ab'],
     icon: Icons.radio_button_checked_rounded,
-    accent: GlassTheme.educationColor,
+    accent: LifeTokens.domainEducation,
   ),
   BloodPanel(
     id: 'vit_min',
@@ -931,7 +943,7 @@ const List<BloodPanel> kBloodPanels = [
       'zinc',
     ],
     icon: Icons.wb_sunny_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
   BloodPanel(
     id: 'longevity',
@@ -948,7 +960,7 @@ const List<BloodPanel> kBloodPanels = [
       'vitamin_d',
     ],
     icon: Icons.auto_awesome_rounded,
-    accent: GlassTheme.primary,
+    accent: LifeTokens.accent,
   ),
 ];
 

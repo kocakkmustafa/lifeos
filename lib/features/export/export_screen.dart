@@ -7,6 +7,8 @@ import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/common/back_fab.dart';
 import 'package:lifeos/features/export/presentation/export_providers.dart';
 import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class ExportScreen extends ConsumerStatefulWidget {
   const ExportScreen({super.key});
@@ -18,6 +20,7 @@ class ExportScreen extends ConsumerStatefulWidget {
 class _ExportScreenState extends ConsumerState<ExportScreen> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final filters = ref.watch(exportFiltersProvider);
     final preview = ref.watch(exportPreviewProvider);
     final exportState = ref.watch(exportControllerProvider);
@@ -25,7 +28,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Export'),
+        title: Text(l10n.exportTitle),
         leading: Navigator.of(context).canPop()
             ? BackButton(onPressed: () => Navigator.of(context).maybePop())
             : null,
@@ -33,7 +36,13 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _sectionTitle('Format'),
+          // v2 L6 WP3 — "kilitlenme yok" anlatısı (your_data_screen'deki
+          // aynı vaadin dışa-aktarım tarafı).
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(l10n.exportNoLockInIntro),
+          ),
+          _sectionTitle(l10n.exportSectionFormat),
           const SizedBox(height: 8),
           SegmentedButton<ExportFormat>(
             segments: const [
@@ -45,30 +54,32 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                 ref.read(exportFiltersProvider.notifier).setFormat(value.first),
           ),
           const SizedBox(height: 16),
-          _sectionTitle('Category'),
+          _sectionTitle(l10n.exportSectionCategory),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             initialValue: filters.categoryId,
             items: [
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: null,
-                child: Text('All categories'),
+                child: Text(l10n.exportAllCategories),
               ),
               ...categories.map(
                 (c) => DropdownMenuItem(
                   value: c.id,
                   child: Text(
-                    c.isArchived ? '${c.title} (archived)' : c.title,
+                    c.isArchived
+                        ? l10n.exportCategoryArchivedSuffix(c.title)
+                        : c.title,
                   ),
                 ),
               ),
             ],
             onChanged: (value) =>
                 ref.read(exportFiltersProvider.notifier).setCategoryId(value),
-            decoration: const InputDecoration(labelText: 'Category'),
+            decoration: InputDecoration(labelText: l10n.exportFieldCategory),
           ),
           const SizedBox(height: 16),
-          _sectionTitle('Date range'),
+          _sectionTitle(l10n.exportSectionDateRange),
           const SizedBox(height: 8),
           _rangeChips(context, filters),
           if (filters.rangePreset == ExportRangePreset.custom) ...[
@@ -78,14 +89,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Include archived categories'),
+            title: Text(l10n.exportIncludeArchived),
             value: filters.includeArchived,
             onChanged: (value) => ref
                 .read(exportFiltersProvider.notifier)
                 .setIncludeArchived(value),
           ),
           const SizedBox(height: 16),
-          _sectionTitle('Preview'),
+          _sectionTitle(l10n.exportSectionPreview),
           const SizedBox(height: 8),
           Card(
             child: Padding(
@@ -93,15 +104,18 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Will export: ${preview.exportedCount} entries'),
+                  Text(l10n.exportPreviewWillExport(preview.exportedCount)),
                   const SizedBox(height: 4),
-                  Text('Skipped invalid: ${preview.skippedInvalid}'),
+                  Text(l10n.exportPreviewSkipped(preview.skippedInvalid)),
                   const SizedBox(height: 4),
                   Text(
-                    'Range: ${_dateKey(preview.start)} → ${_dateKey(preview.end)}',
+                    l10n.exportPreviewRange(
+                      _dateKey(preview.start),
+                      _dateKey(preview.end),
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Text('Category: ${preview.categoryLabel}'),
+                  Text(l10n.exportPreviewCategory(preview.categoryLabel)),
                 ],
               ),
             ),
@@ -109,7 +123,11 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: exportState.isBusy ? null : () => _export(context),
-            child: Text(exportState.isBusy ? 'Exporting...' : 'Export to file'),
+            child: Text(
+              exportState.isBusy
+                  ? l10n.exportButtonExporting
+                  : l10n.exportButtonExport,
+            ),
           ),
           if (exportState.lastPath != null) ...[
             const SizedBox(height: 12),
@@ -119,9 +137,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Last export path',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    Text(
+                      l10n.exportLastPathTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 6),
                     Text(exportState.lastPath!),
@@ -132,11 +150,11 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                           ClipboardData(text: exportState.lastPath!),
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Path copied')),
+                          SnackBar(content: Text(l10n.exportSnackPathCopied)),
                         );
                       },
                       icon: const Icon(Icons.copy),
-                      label: const Text('Copy path'),
+                      label: Text(l10n.exportCopyPath),
                     ),
                   ],
                 ),
@@ -146,7 +164,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           if (exportState.error != null) ...[
             const SizedBox(height: 8),
             StateView.error(
-              title: 'Export failed',
+              title: l10n.exportErrorTitle,
               message: exportState.error!,
             ),
           ],
@@ -165,6 +183,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   }
 
   Widget _rangeChips(BuildContext context, ExportFilters filters) {
+    final l10n = AppLocalizations.of(context)!;
     bool isPreset(ExportRangePreset preset) => filters.rangePreset == preset;
     return Row(
       children: [
@@ -185,7 +204,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         ),
         const SizedBox(width: 8),
         _chip(
-          label: 'Custom',
+          label: l10n.exportRangeCustom,
           selected: isPreset(ExportRangePreset.custom),
           onTap: () async {
             final picked = await showDateRangePicker(
@@ -219,8 +238,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                   start: filters.startDate,
                   end: filters.endDate,
                 ),
-                firstDate:
-                    DateTime.now().subtract(const Duration(days: 365 * 5)),
+                firstDate: DateTime.now().subtract(
+                  const Duration(days: 365 * 5),
+                ),
                 lastDate: DateTime.now(),
               );
               if (picked == null) return;
@@ -246,24 +266,26 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       onTap: onTap,
       child: Chip(
         label: Text(label),
-        backgroundColor: selected ? null : const Color(0xFF8A887F),
+        backgroundColor: selected
+            ? LifePalette.of(context).accentSoft
+            : LifePalette.of(context).bgInset,
       ),
     );
   }
 
   Future<void> _export(BuildContext context) async {
-    final path =
-        await ref.read(exportControllerProvider.notifier).exportToFile();
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await ref.read(exportControllerProvider.notifier).exportToFile();
     if (!mounted) return;
-    if (path == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Export failed')),
-      );
+    if (!ok) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.exportSnackFailed)));
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Exported')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.exportSnackDone)));
   }
 
   String _dateKey(DateTime dt) {

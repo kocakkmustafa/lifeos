@@ -1,0 +1,366 @@
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/tracker_mutations.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+
+class TrackerErasureResult {
+  const TrackerErasureResult(this.deletedCount, {this.remotePending = false});
+  final int deletedCount;
+  final bool remotePending;
+}
+
+/// Permanent erasure is not a newer LWW edit. Minimal immutable identifiers
+/// survive offline operation, stale pulls and backups; private content does not.
+abstract final class TrackerErasureService {
+  @visibleForTesting
+  static SupabaseClient? clientForTesting;
+
+  static bool get isPending =>
+      HiveService.readScopedMeta()['trackerErasurePending'] == true;
+
+  static Map<String, String> _known() => {
+    for (final m in HiveService.readTombstones())
+      if (m['permanent'] == true) m['id'] as String: m['entityType'] as String,
+  };
+
+  static Future<TrackerErasureResult> deleteArchived(
+    Iterable<String> ids,
+  ) async {
+    final revision = BackupLifecycle.revision;
+    final count = await TrackerMutations.run((lease) async {
+      final selected = <String, String>{};
+      for (final id in ids.toSet()) {
+        final raw = HiveService.readTracker(id);
+        // The stored state, not an archived model retained by an old screen.
+        if (raw != null && Tracker.fromMap(raw).isArchived) {
+          selected[id] = 'tracker';
+        }
+      }
+      if (selected.isEmpty) return 0;
+      await HiveService.writePermanentErasures(selected);
+      lease.checkCurrent();
+      await HiveService.updateScopedMeta({
+        'trackerErasurePending': ScopeService.currentUserId() != null,
+      });
+      lease.checkCurrent();
+      await _purge(lease);
+      return selected.length;
+    });
+    if (BackupLifecycle.revision != revision || BackupLifecycle.isWiping) {
+      throw const BackupOperationCancelled();
+    }
+    if (count == 0 || ScopeService.currentUserId() == null) {
+      return TrackerErasureResult(count);
+    }
+    return TrackerErasureResult(count, remotePending: !await synchronize());
+  }
+
+  /// Mark every local descendant before deleting any of its content. Repeating
+  /// this after an interrupted disk write finishes the same intent safely.
+  static Future<void> _purge(BackupOperation lease) async {
+    final records = [
+      for (final m in HiveService.readTrackerEntries()) ('entry', m),
+      for (final m in HiveService.readTrackerPlans()) ('plan', m),
+      for (final m in HiveService.readTrackers()) ('tracker', m),
+    ];
+    final selected = <String, String>{};
+    for (final (type, record) in records) {
+      final id = record['id'] as String;
+      final parent = record['trackerId'] ?? record['categoryId'];
+      if (HiveService.isPermanentlyErased(
+        id,
+        trackerId: parent is String ? parent : null,
+      )) {
+        selected[id] = type;
+      }
+    }
+    await HiveService.writePermanentErasures(selected);
+    lease.checkCurrent();
+    // Children first, root last: a partial failure remains visible/retryable.
+    for (final (type, record) in records) {
+      final id = record['id'] as String;
+      if (!selected.containsKey(id)) continue;
+      lease.checkCurrent();
+      switch (type) {
+        case 'entry':
+          await HiveService.deleteTrackerEntry(id);
+        case 'plan':
+          await HiveService.deleteTrackerPlan(id);
+        case 'tracker':
+          await HiveService.deleteTracker(id);
+      }
+      lease.checkCurrent();
+    }
+  }
+
+  /// Runs before ordinary sync, or from the explicit pending-erasure action.
+  /// Never enables sync, uploads live content, changes auth, or uses service role.
+  /// Missing migration, permissions, keys or readback => pending, never success.
+  static Future<bool> synchronize({SupabaseClient? client}) async {
+    client ??=
+        clientForTesting ??
+        (SupabaseService.isConfigured ? SupabaseService.client : null);
+    if (client == null ||
+        client.auth.currentSession == null ||
+        client.auth.currentUser?.id != ScopeService.currentUserId()) {
+      return false;
+    }
+    final guard = _ErasureLifetime(client);
+    try {
+      await _pullMarkers(guard);
+      if (_known().isEmpty) {
+        await guard.local(
+          (_) => HiveService.updateScopedMeta({'trackerErasurePending': false}),
+        );
+        return true;
+      }
+      await guard.local(
+        (_) => HiveService.updateScopedMeta({'trackerErasurePending': true}),
+      );
+      // Erase known content immediately, even if a rotated key later prevents
+      // identifying remote-only encrypted descendants.
+      await _send(guard);
+      final discovered = await _discoverEncrypted(guard, collect: true);
+      await _send(guard);
+      final acknowledged = await _pullMarkers(
+        guard,
+      ); // server-only children too
+      final verifying = _known();
+      final plainGone = await _plaintextAbsent(guard);
+      final encryptedGone = await _discoverEncrypted(guard, collect: false);
+      return await guard.local((_) async {
+        // A second deletion may begin while readback is in flight. Its new
+        // intent must not be acknowledged by this older verification pass.
+        final complete =
+            discovered &&
+            plainGone &&
+            encryptedGone &&
+            mapEquals(verifying, _known()) &&
+            verifying.entries.every((e) => acknowledged[e.key] == e.value);
+        await HiveService.updateScopedMeta({
+          'trackerErasurePending': !complete,
+        });
+        return complete;
+      });
+    } on BackupOperationCancelled {
+      rethrow;
+    } catch (_) {
+      // No raw HTTP exception, ciphertext, user ID or private content in logs.
+      guard.checkCurrent();
+      return false;
+    }
+  }
+
+  static final _uuid = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  );
+
+  /// Keyset pagination ends only on an empty page, not a server-capped short
+  /// page. Reject repeats/out-of-order IDs instead of claiming full coverage.
+  static Stream<Map<String, dynamic>> _pages(
+    _ErasureLifetime guard,
+    String table,
+  ) async* {
+    String? after;
+    for (var page = 0; page < 1000; page++) {
+      guard.checkCurrent();
+      var query = guard.client.from(table).select().eq('user_id', guard.userId);
+      if (after != null) query = query.gt('id', after);
+      final rows = await query
+          .order('id', ascending: true)
+          .limit(200)
+          .timeout(const Duration(seconds: 15));
+      guard.checkCurrent();
+      if (rows.isEmpty) return;
+      for (final row in rows) {
+        final id = row['id'];
+        if (row['user_id'] != guard.userId ||
+            id is! String ||
+            !_uuid.hasMatch(id) ||
+            (after != null && id.compareTo(after) <= 0)) {
+          throw const FormatException('Incomplete erasure readback');
+        }
+        after = id;
+        yield row;
+      }
+    }
+    throw StateError('Erasure pagination limit reached');
+  }
+
+  static Future<Map<String, String>> _pullMarkers(
+    _ErasureLifetime guard,
+  ) async {
+    final markers = <String, String>{};
+    await for (final row in _pages(guard, 'tracker_erasure_markers')) {
+      final type = row['entity_type'];
+      if (type is! String ||
+          !const {'tracker', 'entry', 'plan'}.contains(type) ||
+          DateTime.tryParse(row['deleted_at']?.toString() ?? '') == null) {
+        throw const FormatException('Invalid erasure marker');
+      }
+      markers[row['id'] as String] = type;
+    }
+    await guard.local((lease) async {
+      await HiveService.writePermanentErasures(markers);
+      lease.checkCurrent();
+      await _purge(lease);
+    });
+    return markers;
+  }
+
+  static Iterable<List<MapEntry<String, String>>> _batches(
+    Map<String, String> ids,
+  ) sync* {
+    final entries = ids.entries.toList();
+    for (var start = 0; start < entries.length; start += 200) {
+      yield entries.sublist(start, (start + 200).clamp(0, entries.length));
+    }
+  }
+
+  static Future<void> _send(_ErasureLifetime guard) async {
+    for (final batch in _batches(_known())) {
+      guard.checkCurrent();
+      if (batch.any((e) => !_uuid.hasMatch(e.key))) {
+        throw const FormatException('Invalid remote erasure identifier');
+      }
+      final accepted = await guard.client
+          .rpc(
+            'erase_tracker_records',
+            params: {
+              for (final type in ['tracker', 'entry', 'plan'])
+                '${type}_ids': batch
+                    .where((e) => e.value == type)
+                    .map((e) => e.key)
+                    .toList(),
+            },
+          )
+          .timeout(const Duration(seconds: 15));
+      guard.checkCurrent();
+      if (accepted != true) throw StateError('Erasure not acknowledged');
+    }
+  }
+
+  static Future<bool> _discoverEncrypted(
+    _ErasureLifetime guard, {
+    required bool collect,
+  }) async {
+    final known = _known();
+    final roots = known.entries
+        .where((e) => e.value == 'tracker')
+        .map((e) => e.key)
+        .toSet();
+    var covered = true;
+    final found = <String, String>{};
+    // The parent ID lives inside authenticated ciphertext. Inspect existing
+    // encrypted rows even when the encrypted-write feature flag is now OFF.
+    await for (final row in _pages(guard, kEncryptedSyncTable)) {
+      final id = row['id'] as String;
+      if (known.containsKey(id)) {
+        found[id] = known[id]!;
+        continue;
+      }
+      if (roots.isEmpty) continue;
+      final type = row['record_type'];
+      if (type == 'tracker' || type == 'tombstone') continue;
+      if (type != 'entry' && type != 'plan') {
+        covered = false;
+        continue;
+      }
+      try {
+        final record = await EncryptedSyncRowCodec.fromRow(
+          row: row,
+          keyResolver: (owner, version) => guard.local(
+            (_) => SyncKeyService.getKeyForVersion(owner, version),
+          ),
+        );
+        guard.checkCurrent();
+        final parent =
+            record.payload['trackerId'] ?? record.payload['categoryId'];
+        if (record.payload['id'] != id ||
+            parent is! String ||
+            !_uuid.hasMatch(parent)) {
+          covered = false;
+        } else if (roots.contains(parent)) {
+          found[id] = type as String;
+        }
+      } on BackupOperationCancelled {
+        rethrow;
+      } catch (_) {
+        covered = false;
+      }
+    }
+    if (collect && found.isNotEmpty) {
+      await guard.local((lease) async {
+        await HiveService.writePermanentErasures(found);
+        lease.checkCurrent();
+        await _purge(lease);
+      });
+    }
+    return covered && (collect || found.isEmpty);
+  }
+
+  static Future<bool> _plaintextAbsent(_ErasureLifetime guard) async {
+    for (final batch in _batches(_known())) {
+      for (final (type, table, field) in [
+        ('tracker', 'trackers', 'id'),
+        ('tracker', 'tracker_entries', 'tracker_id'),
+        ('entry', 'tracker_entries', 'id'),
+      ]) {
+        final ids = batch
+            .where((e) => e.value == type)
+            .map((e) => e.key)
+            .toList();
+        if (ids.isEmpty) continue;
+        guard.checkCurrent();
+        final rows = await guard.client
+            .from(table)
+            .select('id')
+            .eq('user_id', guard.userId)
+            .inFilter(field, ids)
+            .limit(1)
+            .timeout(const Duration(seconds: 15));
+        guard.checkCurrent();
+        if (rows.isNotEmpty) return false;
+      }
+    }
+    return true;
+  }
+}
+
+final class _ErasureLifetime {
+  _ErasureLifetime(this.client)
+    : session = client.auth.currentSession!,
+      userId = client.auth.currentUser!.id,
+      revision = BackupLifecycle.revision;
+  final SupabaseClient client;
+  final Session session;
+  final String userId;
+  final int revision;
+
+  void checkCurrent() {
+    if (BackupLifecycle.isWiping ||
+        revision != BackupLifecycle.revision ||
+        ScopeService.currentUserId() != userId ||
+        !identical(client.auth.currentSession, session)) {
+      throw const BackupOperationCancelled();
+    }
+  }
+
+  Future<T> local<T>(Future<T> Function(BackupOperation) action) {
+    checkCurrent();
+    return TrackerMutations.run((lease) async {
+      checkCurrent();
+      final result = await action(lease);
+      checkCurrent();
+      lease.checkCurrent();
+      return result;
+    });
+  }
+}

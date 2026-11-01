@@ -9,6 +9,9 @@ build/
 # build, iCloud-codesign sorunu nedeniyle ~/lifeos_buildout'a SYMLINK'tir;
 # `build/` dizin pattern'i symlink dosyasını yakalamaz — ikisini de ignore et.
 /build
+# .dart_tool aynı nedenle ~/lifeos_dart_tool'a SYMLINK'tir (§1.11 antidote,
+# 2026-08-19 — 1,4 GB iCloud'da git status'u donduruyordu); aynı çift-pattern.
+/.dart_tool
 
 # IDE / OS
 *.iml
@@ -35,6 +38,9 @@ macos/Flutter/ephemeral/
 *.pem
 secrets.json
 
+# Android local compiler sessions (not source; never commit live state)
+android/.kotlin/
+
 # Android signing
 android/key.properties
 android/*.jks
@@ -56,6 +62,7 @@ GoogleService-Info.plist
 # Supabase / backend
 supabase/.temp/
 supabase/config.toml
+supabase/.branches/
 
 # Logs
 logs/
@@ -72,6 +79,9 @@ test_results*.txt
 
 # Python scripts (local tooling)
 *.py
+__pycache__/
+!tool/android_16kb_elf_check.py
+!tool/tests/test_android_16kb_elf_check.py
 
 # Cursor / AI tools
 .cursor/
@@ -80,3 +90,13 @@ test_results*.txt
 # Git worktree artifacts
 .claude/worktrees/
 .claude/settings.local.json
+
+# ── iCloud çakışma kopyaları (v2 L-071) ─────────────────────────────────
+# Repo iCloud-senkron bir dizinde (~/Documents/YULAlab-AI). Eşzamanlı yazımda
+# macOS "dosya 2.dart" / "dosya 3.dart" kopyaları üretiyor. 2026-07-28'de 7
+# adet belirdi ve İKİ kapıyı birden kırdı: `flutter analyze` (file_names lint)
+# ve `honesty_fake_save_test` (kopyadaki `_handleSave` allowlist yolunu
+# tutturamıyor). Kopyalar orijinalle bayt-bayt aynıydı — commit'e sızmasınlar.
+* 2.*
+* 3.*
+.synthetic-monitor.log.jsonl

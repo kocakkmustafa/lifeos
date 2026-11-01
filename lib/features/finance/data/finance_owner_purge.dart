@@ -1,0 +1,121 @@
+import 'package:drift/drift.dart';
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
+import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
+import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+
+/// Thrown when an owner's finance rows survived a purge pass.
+final class FinanceOwnerPurgeIncomplete implements Exception {
+  const FinanceOwnerPurgeIncomplete(this.store);
+  final String store;
+  @override
+  String toString() => 'FinanceOwnerPurgeIncomplete($store)';
+}
+
+/// lifeos-02 account-only purge for finance: hard-deletes exactly ONE finance
+/// owner's records in every finance store and nothing else. The shared SQLite
+/// file and its key, other accounts, the guest area and the unclaimed legacy
+/// archive are left byte-for-byte (verified by the account purge tests).
+///
+/// [ownerRef] is an explicit, already-authorized target (the deleted
+/// account), never derived from the current scope inside this class, so a
+/// retry after sign-out still targets the same owner and nobody else.
+final class FinanceOwnerPurge {
+  FinanceOwnerPurge(this._db);
+
+  final AppDatabase _db;
+
+  static const _rowBoxes = [
+    FinanceRepository.entriesBoxName,
+    FinanceRepository.assetsBoxName,
+    'finance_rules',
+    FinanceBridgeJournal.boxName,
+  ];
+  static const _keyedBoxes = [
+    FinanceRepository.snapshotsBoxName,
+    financePrefsBoxName,
+  ];
+
+  Future<int> purge(String ownerRef) async {
+    if (ownerRef.isEmpty || ownerRef == FinanceOwnerRefs.unclaimed) {
+      // The archive has no owner to erase it on behalf of.
+      throw ArgumentError.value(ownerRef, 'ownerRef');
+    }
+    var deleted = 0;
+    await _db.transaction(() async {
+      for (final table in financeRollbackTables) {
+        deleted += await _db.customUpdate(
+          'DELETE FROM "$table" WHERE owner_ref = ?',
+          variables: [Variable.withString(ownerRef)],
+          updateKind: UpdateKind.delete,
+        );
+      }
+      for (final table in financeRollbackTables) {
+        final left = await _db
+            .customSelect(
+              'SELECT COUNT(*) AS n FROM "$table" WHERE owner_ref = ?',
+              variables: [Variable.withString(ownerRef)],
+            )
+            .getSingle();
+        if (left.read<int>('n') != 0) {
+          throw FinanceOwnerPurgeIncomplete(table);
+        }
+      }
+    });
+    for (final name in _rowBoxes) {
+      final box = await _openMap(name);
+      final keys = [
+        for (final key in box.keys)
+          if (FinanceOwnerEnvelope.owns(box.get(key) ?? const {}, ownerRef))
+            key,
+      ];
+      deleted += await _deleteAndCompact(box, keys, name);
+      if (box.values.any((row) => FinanceOwnerEnvelope.owns(row, ownerRef))) {
+        throw FinanceOwnerPurgeIncomplete(name);
+      }
+    }
+    final prefix = FinanceOwnerEnvelope.qualifiedKey(ownerRef, '');
+    for (final name in _keyedBoxes) {
+      final box = name == financePrefsBoxName
+          ? await _openDynamic(name)
+          : await _openMap(name);
+      final keys = [
+        for (final key in box.keys)
+          if (key.toString().startsWith(prefix)) key,
+      ];
+      deleted += await _deleteAndCompact(box, keys, name);
+      if (box.keys.any((key) => key.toString().startsWith(prefix))) {
+        throw FinanceOwnerPurgeIncomplete(name);
+      }
+    }
+    return deleted;
+  }
+
+  static Future<int> _deleteAndCompact(
+    Box<dynamic> box,
+    List<dynamic> keys,
+    String name,
+  ) async {
+    if (keys.isEmpty) return 0;
+    await box.deleteAll(keys);
+    await box.flush();
+    // Hive files are append-only logs: compact so the erased rows' bytes do
+    // not remain readable in the file after deletion.
+    await box.compact();
+    return keys.length;
+  }
+
+  static Future<Box<Map>> _openMap(String name) async => Hive.isBoxOpen(name)
+      ? Hive.box<Map>(name)
+      : await EncryptedBoxOpener.open<Map>(name);
+
+  static Future<Box<dynamic>> _openDynamic(String name) async =>
+      Hive.isBoxOpen(name)
+      ? Hive.box<dynamic>(name)
+      : await EncryptedBoxOpener.open<dynamic>(name);
+}

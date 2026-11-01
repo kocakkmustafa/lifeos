@@ -26,17 +26,37 @@ class ScoredId {
   String toString() => 'ScoredId($id, ${score.toStringAsFixed(3)})';
 }
 
-/// İki vektör arası cosine benzerliği. Boş/uyumsuz/sıfır-norm → 0.
+/// Numerical validity only; it cannot prove model/tokenizer/space identity.
+bool isUsableEmbeddingVector(List<double> vector, {int? dimension}) =>
+    vector.isNotEmpty &&
+    (dimension == null || vector.length == dimension) &&
+    vector.every((value) => value.isFinite) &&
+    vector.any((value) => value != 0);
+
+/// Stable cosine for finite nonzero vectors. Invalid/incompatible inputs → 0.
 double cosineSimilarity(List<double> a, List<double> b) {
-  if (a.isEmpty || a.length != b.length) return 0;
+  if (!isUsableEmbeddingVector(a) ||
+      !isUsableEmbeddingVector(b, dimension: a.length)) {
+    return 0;
+  }
+  // Scaling before products avoids overflow/underflow on finite legacy rows.
+  final scaleA = a.fold<double>(
+    0,
+    (scale, value) => math.max(scale, value.abs()),
+  );
+  final scaleB = b.fold<double>(
+    0,
+    (scale, value) => math.max(scale, value.abs()),
+  );
   var dot = 0.0;
   var na = 0.0;
   var nb = 0.0;
   for (var i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
+    final x = a[i] / scaleA;
+    final y = b[i] / scaleB;
+    dot += x * y;
+    na += x * x;
+    nb += y * y;
   }
-  if (na == 0 || nb == 0) return 0;
-  return dot / (math.sqrt(na) * math.sqrt(nb));
+  return (dot / (math.sqrt(na) * math.sqrt(nb))).clamp(-1.0, 1.0);
 }

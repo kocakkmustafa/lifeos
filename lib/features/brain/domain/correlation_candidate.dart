@@ -67,7 +67,8 @@ CorrelationResult pearson(List<double> xs, List<double> ys, {int minN = 5}) {
       r: 0,
       n: 0,
       verdict: CorrelationVerdict.insufficient,
-      note: 'Seriler farklı uzunlukta; eşleşik gün yok, korelasyon '
+      note:
+          'Seriler farklı uzunlukta; eşleşik gün yok, korelasyon '
           'hesaplanamaz. Not: korelasyon ≠ nedensellik.',
     );
   }
@@ -80,7 +81,8 @@ CorrelationResult pearson(List<double> xs, List<double> ys, {int minN = 5}) {
       r: 0,
       n: n,
       verdict: CorrelationVerdict.insufficient,
-      note: 'Yetersiz veri: $n gözlem (en az $minN gerekli). Korelasyon '
+      note:
+          'Yetersiz veri: $n gözlem (en az $minN gerekli). Korelasyon '
           'adayı üretmek için daha çok eşleşik gün gerekiyor. '
           'Not: korelasyon ≠ nedensellik.',
     );
@@ -114,7 +116,8 @@ CorrelationResult pearson(List<double> xs, List<double> ys, {int minN = 5}) {
       r: 0,
       n: n,
       verdict: CorrelationVerdict.insufficient,
-      note: 'Serilerden biri sabit (değişim yok); korelasyon tanımsız. '
+      note:
+          'Serilerden biri sabit (değişim yok); korelasyon tanımsız. '
           'Not: korelasyon ≠ nedensellik.',
     );
   }
@@ -148,8 +151,31 @@ CorrelationResult pearson(List<double> xs, List<double> ys, {int minN = 5}) {
     r: r,
     n: n,
     verdict: verdict,
-    note: 'İki seri $direction $strength birlikte hareket ediyor '
+    note:
+        'İki seri $direction $strength birlikte hareket ediyor '
         '(r=$rStr, n=$n). Bu yalnızca bir ipucudur; '
         'korelasyon ≠ nedensellik.',
   );
 }
+
+/// Pearson r için %95 güven aralığı (Fisher z dönüşümü). n ≤ 3 için aralık
+/// tanımsızdır → null. |r| = 1 sonsuz z verir; uçlar sıkıştırılır.
+///
+/// İçgörü motoru bunu "dürüstlük kapısı" olarak kullanır: aralık 0'ı
+/// kesiyorsa yön bile belirsizdir ve örüntü aday sayılmaz.
+({double low, double high})? fisherInterval95(double r, int n) {
+  if (n <= 3 || !r.isFinite) return null;
+  final clamped = r.clamp(-0.999999, 0.999999).toDouble();
+  final z = 0.5 * math.log((1 + clamped) / (1 - clamped));
+  final se = 1 / math.sqrt(n - 3);
+  double back(double v) {
+    final e = math.exp(2 * v);
+    return (e - 1) / (e + 1);
+  }
+
+  return (low: back(z - 1.96 * se), high: back(z + 1.96 * se));
+}
+
+/// Aralık 0'ı dışarıda bırakıyorsa (yön belirli) true.
+bool intervalExcludesZero(({double low, double high})? ci) =>
+    ci != null && (ci.low > 0 || ci.high < 0);

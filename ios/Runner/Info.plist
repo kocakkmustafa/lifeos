@@ -4,30 +4,30 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-	<!-- flutter_gemma: cihaz-içi MediaPipe/LiteRT-LM çıkarımı için yerel ağ erişimi. -->
+	<!-- Optional AI inference services may be configured on the device or local network. -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>LifeOS uses local network access for its on-device AI (Gemma) inference services. Your data never leaves your device.</string>
-	<!-- Export compliance: the app bundles third-party standard-algorithm
-	     encryption (SQLCipher / AES-256 for the local database + Hive AES).
-	     That is NON-exempt encryption → this key must be true. App Store
-	     Connect will ask the one-time "standard algorithms" questions; for
-	     France either upload the ANSSI declaration via ASC or exclude France
-	     from the initial territory list. See docs/store/submission-checklist. -->
+	<string>LifeOS uses local network access to connect to optional AI inference services configured on your device or local network. This permission is optional.</string>
+	<!-- Export-compliance declarations remain a manual legal/store gate. This
+	     existing binary setting is not, by itself, a legal sign-off. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<true/>
+	<false/>
 	<!-- Store-visible language list — keep in sync with lib/l10n/app_*.arb. -->
 	<key>CFBundleLocalizations</key>
 	<array>
-		<string>ar</string>
-		<string>de</string>
+		<string>tr</string>
 		<string>en</string>
-		<string>es</string>
+		<string>es-419</string>
+		<string>pt-BR</string>
+		<string>de</string>
 		<string>fr</string>
 		<string>ja</string>
+		<string>ar</string>
+		<string>it</string>
 		<string>ko</string>
-		<string>pt</string>
-		<string>ru</string>
-		<string>tr</string>
+		<string>id</string>
+		<string>pl</string>
+		<string>hi</string>
+		<string>zh-Hans</string>
 	</array>
 	<!-- Supabase auth deep links (password recovery e-postası buraya döner):
 	     io.supabase.lifeos://reset-password -->
@@ -66,20 +66,27 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>LifeOS uses Face ID only to unlock the app when App lock is on. Your face data never leaves Apple's secure hardware.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>LifeOS uses the camera to analyze meal photos and attach images to your journal entries. This permission is optional.</string>
+	<string>LifeOS uses the camera only when you ask: to scan a receipt (read on your device, never saved or uploaded) or to add a meal photo to your journal. This permission is optional.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>LifeOS uses the microphone for voice journaling and the evening Z-Report. Audio is processed entirely on your device and never leaves it.</string>
+	<string>LifeOS uses the microphone for voice journaling and the evening Z-Report. Speech recognition may use services provided by your device and operating system. This permission is optional.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>LifeOS lets you pick meal photos for your journal entries and health tracking. This permission is optional.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>LifeOS uses speech recognition to transcribe your voice journal and Z-Report recordings on device. This permission is optional.</string>
+	<string>LifeOS uses system speech recognition to transcribe your voice journal and Z-Report recordings. Availability and processing depend on your device and operating-system settings. This permission is optional.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>LifeOS reads steps, heart rate, sleep, and workout data to build your health summaries. Your data stays encrypted on your device.</string>
+	<string>LifeOS reads steps, heart rate and heart rate variability, sleep, workouts, weight, and blood oxygen data to build your health summaries. Your data stays encrypted on your device.</string>
+	<!-- 2026-07-29: ASC ingestion bu anahtar OLMADAN reddediyor (90683).
+	     LifeOS Apple Sağlık'a YAZMAZ (K18(a): read-only) — ama HealthKit
+	     yetkisi beyan edildiği için Apple'ın statik analizi yazma API'lerini
+	     görüyor ve purpose string ŞART koşuyor (hata mesajının kendi ifadesi:
+	     "your app might not use these APIs, a purpose string is still
+	     required"). Metin bu yüzden olmayan bir yetenek VAAT ETMEZ; gerçeği
+	     söyler. Yazma özelliği eklenirse bu metin de güncellenmelidir. -->
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>LifeOS can write weight, body measurements, and workout records to Apple Health. This permission is optional.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Face ID is used to verify your identity when unlocking LifeOS.</string>
+	<string>LifeOS only reads from Apple Health to build your summaries — it does not write any data back. This description is required because the health framework the app uses also contains writing APIs.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

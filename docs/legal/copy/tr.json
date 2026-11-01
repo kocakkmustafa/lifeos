@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "tr",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. Uygulama içinden silme (önerilen)",
+    "inapp-intro": "Hesabını ve bu cihazdaki verilerini doğrudan uygulamadan silme talebi başlatabilirsin:",
+    "inapp-path": "<strong>Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil</strong>",
+    "confirmation": "Onay kelimesini yazdığında uygulama uzak hesap silme isteğini gönderir ve ağ sonucundan bağımsız olarak bu cihazdaki yerel verileri silmeye çalışır.",
+    "remote-result": "Uzak silme başarılıysa Supabase hesabın ve senkronize edilmiş kullanıcı verilerin silinir. Uzak silme başarısız olursa yerel silme yine devam eder; uygulama bir silme işlem kaydı ve hata bilgisi üretebilir, ancak otomatik yeniden deneme garantisi yoktur. Bu nedenle yalnızca cihazdaki silme onayını, bulut hesabının da silindiğine dair bağımsız kanıt sayma.",
+    "without-title": "2. Uygulama olmadan silme talebi",
+    "email-request": "Uygulamayı kaldırdıysan veya erişemiyorsan, kayıtlı e-posta adresinden <a href=\"mailto:support@yulalab.com?subject=Hesap%20Silme%20Talebi\">support@yulalab.com</a> adresine \"Hesap Silme Talebi\" konulu bir e-posta gönder. Uzak silme başarısız görünüyorsa veya bulut hesabının durumunu doğrulamak istiyorsan aynı manuel yolu kullan. Kimlik doğrulamasından sonra talebin KVKK/GDPR kapsamındaki yasal süre içinde işlenir; tamamlandığı ayrıca doğrulanmadan silinmiş kabul etme.",
+    "scope-title": "3. Neler silinir?",
+    "account-data": "<strong>Hesap:</strong> e-posta ve kimlik doğrulama kayıtları (Supabase)",
+    "cloud-data": "<strong>Bulut verileri:</strong> senkronize edilmiş tracker ve günlük kayıtları, yedekler",
+    "device-data": "<strong>Cihazdaki veriler:</strong> uygulama içi silmede yerel şifreli veritabanı da temizlenir.",
+    "retention": "Silme isteğinin güvenli ve tekrarlanabilir işlenmesi için oluşturulan silme işlem kaydı, hizmet hata günlükleri ve güvenlik/audit kayıtları operasyonel veya yasal gereklilik sürdüğü ölçüde tutulabilir. Bu kayıtlara sabit bir silinme süresi taahhüt edilmez. Satın alma, fatura ve abonelik geçmişi Apple veya Google tarafından kendi saklama ve yasal yükümlülükleri kapsamında yönetilebilir.",
+    "billing-title": "4. Önemli: Abonelikler",
+    "billing-notice": "Hesap silme, App Store / Google Play aboneliğini <strong>otomatik iptal etmez</strong>. Yenilenmeyi durdurmak için aboneliğini ayrıca iptal et:",
+    "ios-cancel": "<strong>iOS:</strong> Ayarlar → Apple Kimliğin → Abonelikler",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Yasal Bilgiler",
+    "page-title": "Hesap ve Veri Silme",
+    "language-navigation": "Dil",
+    "language-name": "Türkçe",
+    "legal-navigation": "Yasal belgeler",
+    "privacy-policy": "Gizlilik Politikası",
+    "terms-of-service": "Kullanım Koşulları",
+    "contact": "İletişim:",
+    "home": "Ana sayfa",
+    "web-deletion-steps": "web silme adımları"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Hesap%20Silme%20Talebi",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html",
+    "terms-of-service": "terms.html"
+  }
+}

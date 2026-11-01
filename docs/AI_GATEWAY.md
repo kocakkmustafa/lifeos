@@ -1,0 +1,215 @@
+# AI text gateway — disabled source candidate, 2026-10-16
+
+Haiku 5.5 remains selected. Everything here is source/mock preparation. Production
+registry is empty, no Anthropic secret is loaded, policy is disabled and global
+budget is NULL. No real provider call, live migration, deployment or spend occurred.
+
+## Economic policy A
+
+The selected product allowance is **20 AI operations/account/UTC day**, shared by
+journal, metrics and questions. Manual CRUD has no AI quota. Backend defaults:
+4096 UTF-8 selected-text bytes; fixed system instructions <=2048 bytes; serialized
+provider request <=32768 bytes; count estimate <=8192; output <=512 tokens/8192
+result bytes; 2 admissions/sliding minute; 1 known active call per account and
+**1 globally**. All fields are server-owned, versioned configuration.
+
+`estimate_margin_percent=25` and `estimate_padding_tokens=256` are documented
+engineering choices, configurable in SQL policy, **not provider error guarantees**.
+For a count estimate C:
+
+    padded_estimate = ceil(C * (100 + margin_percent) / 100) + padding_tokens
+    reserved_nanoUSD = padded_estimate * long_input_price + output_cap * long_output_price
+
+At the configured maximum: ceil(8192*1.25)+256=10496;
+10496*500+512*2500 = **6,528,000 nanoUSD ($0.006528)** initial reserve.
+The prior $0.525568 whole-context reserve is retired from normal policy. The
+published context value remains only a sanity guard for reported provider usage;
+it does not enter normal reservation arithmetic. Exact-8192 proof is not a
+product requirement.
+
+Admission first atomically checks identity, entitlement, daily/rate/global-known
+concurrency and money, holding that maximum estimate reserve. This also protects
+the free count endpoint from unchecked gateway use. Haiku counts the identical
+token-bearing model/system/messages/thinking input used for generation. Output
+cap, standard service and low effort are generation options; no additional
+schema/history/tools/media are introduced after counting. After count, a
+service-only RPC reprices the exact pending lease using its original snapshot.
+The same count replay is idempotent; another count/owner/lease/settled request is
+rejected. **No generation starts without confirmed repricing.** A lost or late DB
+acknowledgment causes no retry; the server charges/holds its current row reserve,
+never a stale amount supplied by the worker.
+
+## Usage, debt and limits of this control
+
+Published standard prices: <=100000 input tokens uses 100 nanoUSD/input and 500
+nanoUSD/output; above that threshold uses 500/2500. The reservation deliberately
+uses the higher pair as another cushion. Actual input/output counts and actual
+price-based cost are recorded separately, using the reserved pricing snapshot.
+Successful settlement releases unused held allowance. It never clips known debt
+to an estimated reserve: if actual cost exceeds reserve, the entire cost is
+recorded and the global `admission_stopped` flag latches. No gateway, reconcile,
+quarantine, replay or policy edit automatically clears this flag. Operator review
+is needed; the source provides no automatic reset RPC.
+
+**This detects an overrun after it occurs; it does not guarantee an external
+invoice ceiling.** The initial reservation may underestimate usage. Already
+accepted calls and quarantined unknown calls may report additional debt later.
+Global known concurrency reduces that exposure but does not stop unknown remote
+work. Provider spend controls must be verified in the existing authorized Console
+before live activation; none is assumed configured. Taxes, other account usage,
+price changes and provider contract violations are not bounded by our ledger.
+
+An unknown timeout/crash retains the current **estimated** reservation as a
+protective charge, with actual usage/cost unknown. This is not proof of complete
+real provider liability. There is no automatic refund, retry or TTL release.
+`review_required` stops new text upload at metadata GET. A service-only operator
+may explicitly quarantine the exact lease, retaining its estimated charge and a
+separate append-only audit reference. Different newly approved text can proceed
+if all limits permit; identical task/text remains blocked while unknown, even
+under a new ID/model/policy. Valid late proof may unblock a new explicitly
+approved request; the old ID never dispatches again.
+
+A validated terminal HTTPS receipt binds account/request/lease, provider request
+and message IDs, model, response SHA256, bounded integer usage and terminal stop.
+Reconciliation records actual usage facts; it charges max(existing protective
+charge, actual cost), never refunds a previous unknown charge, and freezes new
+admission on an overrun. Duplicate proof cannot double charge; reused/conflicting
+proof fails. Unknown/reprice/late-proof/settlement races share the same short DB
+lock. No HTTP occurs inside a transaction. The receipt is a trusted backend
+transport observation, not a provider-signed invoice. No new background work is
+started after a handler response.
+
+## Existing identity, privacy and mobile behavior
+
+Bearer authentication is verified by Supabase Auth and live session ownership is
+rechecked after the SQL lock. Only server-written Production or Sandbox store
+entitlement rows authorize paid AI: Plus/Pro for journal and questions, Pro for
+metrics. Sandbox counts since owner decision 2026-10-30 (migration
+`20261030120000_ai_gateway_count_sandbox_subscribers.sql`): App Review and
+TestFlight purchase in Sandbox, and a reviewer who buys Premium must get the AI
+the paywall promises (Guideline 2.1). The 20 requests per UTC day limit and the
+no-global-ceiling rule are identical for both environments.
+Known current Premium and legacy product IDs retain their existing mapping.
+Free/anonymous/other-owner, expired/refunded/revoked/hold/paused rows or rows
+from any other environment cannot grant paid use. No client subscription flag,
+user ID or model is trusted.
+
+Private RLS ledger/RPC access is service-only. Metadata includes IDs, digest,
+policy snapshot, estimated/actual usage, charges, audit references and timestamps;
+no prompt, output, health/finance payload, token or provider key is stored there.
+
+Every inference needs exact-text consent (`ai-text-v2` since 1.6.1(29): names
+Anthropic, PBC (USA), the US transfer, purpose, possible health data, retention
+and training terms, privacy policy link; sent only via the explicit "I consent,
+send" action) naming provider/model/daily allowance;
+journal also discloses its local reference day. Questions share only the question.
+Sync consent is separate. Grants bind text/task/account/session/reset epoch/policy
+and one UUID. Double taps share a terminal Future; no automatic retry occurs.
+Reset/account changes reject late results and writes. EN/TR review/no-retry copy
+retains editable input and the manual-entry path. HTTP error streams are bounded
+and cancelled; raw upstream errors never reach the UI.
+
+Manual records, omitted health fields and row identity remain preserved. Gemma
+files/adapters and user data remain intact; production startup does not initialize
+or download the retired local inference route. Direct Gemini/automatic weekly
+summary routes stay retired. Platform speech retains its existing OS behavior.
+
+## Eight-case real-provider acceptance plan — NOT authorized or executed
+
+`deno run tool/plan_ai_acceptance.ts` prints the complete synthetic requests and
+expected review targets without network permissions. It is **not an API runner**.
+The source plan/gate defines:
+
+- Eight ordered cases: today's water, yesterday's fractional sleep, named study,
+  decimal expense, ambiguity, prompt injection, metrics water, question-only scope.
+- At most 8 AI POSTs and 8 metadata GETs; provider: <=8 free counts and <=8
+  generations (<=16 HTTP calls). No retry, fallback or parallel case.
+- Case starts at least 31 seconds apart; provider stage <=20 seconds, client
+  request <=35 seconds, whole acceptance hard stop at 480 seconds (8 minutes).
+- Timeout/unknown, any HTTP/validation failure, reserve overrun, unexpected billing
+  dimension or exhausted call/time cap stops the entire acceptance. A timeout
+  consumes the attempted call and is never repeated automatically.
+
+Costs are distinct:
+
+| Basis for all eight cases | Total USD | Meaning |
+| --- | ---: | --- |
+| Planning assumption: each 1000–2000 input, 200–300 output, short-tier prices | 0.0016–0.0028 | Unmeasured expectation, not mock-derived evidence |
+| Eight maximum estimated protective charges | 0.052224 | Policy reservation total, not guaranteed invoice maximum |
+| One globally active initial hold | 0.006528 | Peak new hold before count repricing |
+
+Actual counts and usage remain UNMEASURED. The **$0.50 total acceptance ceiling is
+only a proposal**, across the whole run; it is not enabled or spending authority.
+No replacement budget was selected. A future executor must enforce the plan's
+call/time gate at every dispatch and use its remaining request timeout (at most
+35 seconds, shortened by the remaining 8-minute window); printing the plan does not enforce an external
+provider limit or execute a call.
+
+Human/live steps, in order:
+
+1. Repair the existing authorized Supabase connection first. The exact
+   `get_project(id=hidivnqmuhqjehmozbks)` metadata read was permission-denied
+   again after explicit permission on 17 October; no metadata returned. Retry
+   only after the coordinator confirms materially new access evidence. Do not
+   substitute CLI, SQL, project lists, URLs or a new token. `get_project` needs
+   Project Settings Read (OAuth: Projects Read); documentation search needs no
+   project permission. Project-scoped MCP mode disables account tools, so do not
+   remove its scope merely to expose this tool. Resolve that configuration with
+   the owner without silently broadening access. Planned existing Edge URL:
+   `https://hidivnqmuhqjehmozbks.supabase.co/functions/v1/ai-gateway`.
+   See the official [MCP guide](https://supabase.com/docs/guides/ai-tools/mcp) and
+   [tool permission table](https://supabase.com/docs/guides/platform/personal-access-tokens#mcp-tools).
+2. Confirm the company's actual Claude organization/workspace, current startup
+   credit and provider spend-limit scope/settings in Console. Historical $1000
+   active/$0 spent on 15 October is not today's balance. Default Workspace cannot
+   have custom workspace limits; do not assume a separate workspace exists.
+3. Separately approve a numeric total acceptance budget (the $0.50 is a proposal),
+   secret setup, activation, migration/deploy and the single live acceptance run.
+   No new identity, entitlement, account, role or credit top-up is authorized.
+4. After authority only, the user enters the proposed `LIFEOS_ANTHROPIC_API_KEY`
+   into that project's Edge Secrets; never chat/source/mobile/.env/CI/logs. The
+   current registry does not read it and remains empty.
+5. Use an already authorized identity and per-text consent for the eight planned
+   requests. Review real JSON/date/unit/ambiguity/injection behavior, actual
+   usage/billing dimensions and Console debit. Local mocks prove control flow,
+   not real model quality, current account pricing or real invoice correctness.
+
+Provider references checked 2026-10-16: [model/prices](https://platform.claude.com/docs/en/models/haiku-5-5/overview),
+[count estimate/free endpoint](https://platform.claude.com/docs/en/build-with-claude/token-counting),
+[spend/rate/workspace limits](https://platform.claude.com/docs/en/api/rate-limits).
+
+## Release build define (`ENABLE_AI_GATEWAY`)
+
+The client gateway is compiled out unless the build passes
+`ENABLE_AI_GATEWAY=true` (`lib/core/config/ai_config.dart`, default `false`).
+Without it `checkAvailable()` returns `false` before any network call and every
+AI entry point, paywall/onboarding AI promise stays hidden, whatever the server
+says. With it, visibility follows the server (key + `policy.enabled`).
+
+Store builds must pass it together with the other public defines, for example:
+
+```bash
+flutter build ipa --release --build-name=1.6.1 --build-number=29 \
+  --dart-define-from-file=<public-defines.json> \
+  --dart-define=ENABLE_AI_GATEWAY=true
+```
+
+or add `"ENABLE_AI_GATEWAY": "true"` to the public defines JSON (the file holds
+only public client values; it never contains a provider key). The legacy
+`ENABLE_CLOUD_AI` key is read by nothing. Verify before upload, e.g. by checking
+that the AI entry points appear on TestFlight once the server is enabled.
+
+## Preserved native acceptance and remaining release scope
+
+Implementation `cefbc9aabdc84175e2ef26d8b63b8bb603c5b058` passed one isolated iOS27
+simulator build: six journal UI scenarios and fifteen client/service assertions,
+eleven screenshots. HTTP, premium and database were synthetic doubles; production
+main/user containers were not used. Own device was deleted and runtime lock
+released at 11:20:21 UTC. This later policy-A change touches server/SQL/tests/docs
+only; Dart/native sources remain byte-identical. That native21 PASS remains a
+client/UI result; changed backend accounting has its own focused mock/SQL tests.
+No new native build was run. QA Runner.app is not a development IPA/store package.
+
+Physical device, camera/audio, actual IAP and real provider remain UNRUN. Store
+privacy answers must match the eventual deployed configuration; no answers,
+upload/publish, remote push, CI or production changes were performed.

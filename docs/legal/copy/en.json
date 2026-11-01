@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "en",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. In-app deletion (recommended)",
+    "inapp-intro": "You can start a request to delete your account and the data on this device directly in the app:",
+    "inapp-path": "<strong>Settings → ACCOUNT ACTIONS → Permanently delete my account</strong>",
+    "confirmation": "When you enter the confirmation word, the app sends the remote account deletion request and attempts to erase local data on this device regardless of the network result.",
+    "remote-result": "If remote deletion succeeds, your Supabase account and synchronized user data are deleted. If remote deletion fails, the local wipe still continues; the app may create a deletion receipt and error information, but automatic retries are not guaranteed. Do not treat confirmation of deletion on this device alone as independent proof that your cloud account was also deleted.",
+    "without-title": "2. Request deletion without the app",
+    "email-request": "If you have uninstalled the app or cannot access it, email <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> from your registered email address with the subject \"Account Deletion Request\". Use the same manual route if remote deletion appears to have failed or you want to verify your cloud account's status. After identity verification, your request is processed within the applicable legal period under KVKK/GDPR; do not consider deletion complete until completion is separately confirmed.",
+    "scope-title": "3. What is deleted?",
+    "account-data": "<strong>Account:</strong> email and authentication records (Supabase)",
+    "cloud-data": "<strong>Cloud data:</strong> synchronized tracker and daily records, backups",
+    "device-data": "<strong>Device data:</strong> the local encrypted database is also cleared during in-app deletion.",
+    "retention": "The deletion receipt created to process the deletion request safely and repeatably, service-error logs, and security/audit records may be retained while operational or legal requirements continue. A fixed deletion period is not promised for these records. Purchase, invoice, and subscription history may be managed by Apple or Google under their own retention policies and legal obligations.",
+    "billing-title": "4. Important: Subscriptions",
+    "billing-notice": "Account deletion <strong>does not automatically cancel</strong> an App Store / Google Play subscription. Cancel your subscription separately to stop renewals:",
+    "ios-cancel": "<strong>iOS:</strong> Settings → Your Apple ID → Subscriptions",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Legal Information",
+    "page-title": "Account & Data Deletion",
+    "language-navigation": "Language",
+    "language-name": "English",
+    "legal-navigation": "Legal documents",
+    "privacy-policy": "Privacy Policy",
+    "terms-of-service": "Terms of Service",
+    "contact": "Contact:",
+    "home": "Home",
+    "web-deletion-steps": "web deletion steps"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

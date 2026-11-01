@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
-import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
-import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
-import 'package:lifeos/features/vehicle/providers/vehicle_provider.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/domain/compute/asset_reminders.dart';
 
 /// `/home` — five life-domain rows.
 ///
@@ -32,19 +35,75 @@ class HomeScreen extends ConsumerWidget {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!
-            .homeTopBarAreas(_formatDayMonth(date)),
+        leftLabel: AppLocalizations.of(
+          context,
+        )!.homeTopBarAreas(_formatDayMonth(context, date)),
         sync: SyncStatus.synced,
+        trailing: [
+          Tooltip(
+            message: AppLocalizations.of(context)!.searchTitle,
+            child: InkWell(
+              onTap: () => context.push('/search'),
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.search,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+              ),
+            ),
+          ),
+          Tooltip(
+            message: AppLocalizations.of(
+              context,
+            )!.monthlyTitle(date.year, date.month.toString().padLeft(2, '0')),
+            child: InkWell(
+              onTap: () => context.push('/monthly'),
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.calendar_month_outlined,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+              ),
+            ),
+          ),
+          Tooltip(
+            message: AppLocalizations.of(context)!.miscWeeklyTopBarLabel,
+            child: InkWell(
+              onTap: () => context.push('/weekly'),
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.auto_stories_outlined,
+                  size: 20,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
+          // Apple Health / Health Connect primary-feature surface (Apple 2.5.1):
+          // visible on the landing screen until the user connects, then hides.
+          if (!ref.watch(healthSyncProvider).connected) ...[
+            const HealthConnectCard(compact: true),
+            const SizedBox(height: 16),
+          ],
           _buildHealthRow(context, ref, date),
           _buildFinanceRow(context, ref),
+          _buildAssetsRow(context, ref),
           _buildEducationRow(context, ref, date),
           _buildLifeRow(context, ref, date),
-          _buildVehicleRow(context, ref),
         ],
       ),
     );
@@ -53,16 +112,14 @@ class HomeScreen extends ConsumerWidget {
   // ── Health ─────────────────────────────────────────────────────────
   Widget _buildHealthRow(BuildContext context, WidgetRef ref, DateTime date) {
     final health = ref.watch(healthAggregatesProvider(date));
-    final streak =
-        StreakService.computeModuleStreak(module: 'health').currentStreak;
 
     final metrics = <String>['${health.dietKcal} kcal'];
     if (health.sleepTstMinutes > 0) {
-      metrics.add(AppLocalizations.of(context)!
-          .homeMetricSleep(health.sleepHours.toStringAsFixed(1)));
-    }
-    if (streak > 0) {
-      metrics.add(AppLocalizations.of(context)!.homeMetricStreak(streak));
+      metrics.add(
+        AppLocalizations.of(
+          context,
+        )!.homeMetricSleep(health.sleepHours.toStringAsFixed(1)),
+      );
     }
 
     return _DomainRow(
@@ -84,26 +141,72 @@ class HomeScreen extends ConsumerWidget {
         metrics: const [],
         route: '/finance',
       ),
-      error: (_, __) => _DomainRow(
+      error: (_, _) => _DomainRow(
         domain: LifeDomain.finance,
         label: AppLocalizations.of(context)!.homeDomainFinance,
         metrics: const [],
         route: '/finance',
       ),
       data: (vm) {
-        final pct = vm.monthlyChangePercent;
-        final sign = pct >= 0 ? '+' : '';
+        // v2 L4 dürüstlük: eski satır hardcoded %0.0 "aylık değişim" ve hep
+        // boş bir sparkline basıyordu (uydurma metrik). Gerçek değişim için
+        // snapshot hattı yok — olmayan trend GÖSTERİLMEZ; net varlık yeter.
         return _DomainRow(
           domain: LifeDomain.finance,
           label: AppLocalizations.of(context)!.homeDomainFinance,
-          metrics: [
-            vm.formattedNetWorth,
-            '$sign${pct.toStringAsFixed(1)}%',
-          ],
-          metricColors: const [null, LifeTokens.inkTertiary],
-          // The one row with a real series.
-          spark: vm.history.map((s) => s.y).toList(),
+          metrics: [vm.formattedNetWorth],
           route: '/finance',
+        );
+      },
+    );
+  }
+
+  // ── Assets (v2 L5) ─────────────────────────────────────────────────
+  Widget _buildAssetsRow(BuildContext context, WidgetRef ref) {
+    final assetsAsync = ref.watch(assetsListProvider);
+    final label = AppLocalizations.of(context)!.homeDomainAssets;
+
+    return assetsAsync.when(
+      loading: () => _DomainRow(
+        domain: LifeDomain.vehicle,
+        label: label,
+        metrics: const [],
+        route: '/assets',
+      ),
+      error: (_, _) => _DomainRow(
+        domain: LifeDomain.vehicle,
+        label: label,
+        metrics: const [],
+        route: '/assets',
+      ),
+      data: (assets) {
+        if (assets.isEmpty) {
+          // v2 L5 dürüstlük: varlık yoksa uydurma metrik gösterilmez.
+          return _DomainRow(
+            domain: LifeDomain.vehicle,
+            label: label,
+            metrics: const [],
+            route: '/assets',
+          );
+        }
+        final dueCount =
+            ref
+                .watch(assetDueItemsProvider)
+                .value
+                ?.where((item) => item.status == AssetDueStatus.due)
+                .length ??
+            0;
+        final metrics = <String>[
+          AppLocalizations.of(context)!.assetsHomeCount(assets.length),
+        ];
+        if (dueCount > 0) {
+          metrics.add(AppLocalizations.of(context)!.assetsHomeDue(dueCount));
+        }
+        return _DomainRow(
+          domain: LifeDomain.vehicle,
+          label: label,
+          metrics: metrics,
+          route: '/assets',
         );
       },
     );
@@ -111,35 +214,39 @@ class HomeScreen extends ConsumerWidget {
 
   // ── Education ──────────────────────────────────────────────────────
   Widget _buildEducationRow(
-      BuildContext context, WidgetRef ref, DateTime date) {
+    BuildContext context,
+    WidgetRef ref,
+    DateTime date,
+  ) {
     final summary = ref.watch(educationSummaryProvider(date));
 
     final metrics = <String>[
-      AppLocalizations.of(context)!.homeMetricMinutesToday(summary.totalMinutes)
+      AppLocalizations.of(
+        context,
+      )!.homeMetricMinutesToday(summary.totalMinutes),
     ];
     if (summary.totalTasks > 0) {
-      metrics.add(AppLocalizations.of(context)!
-          .homeMetricTasks(summary.completedTasks, summary.totalTasks));
+      metrics.add(
+        AppLocalizations.of(
+          context,
+        )!.homeMetricTasks(summary.completedTasks, summary.totalTasks),
+      );
     }
 
     return _DomainRow(
       domain: LifeDomain.education,
       label: AppLocalizations.of(context)!.homeDomainEducation,
       metrics: metrics,
-      metricColors: const [null, LifeTokens.inkTertiary],
+      metricColors: [null, LifePalette.of(context).inkTertiary],
       route: '/education',
     );
   }
 
   // ── Life ───────────────────────────────────────────────────────────
   Widget _buildLifeRow(BuildContext context, WidgetRef ref, DateTime date) {
-    final alignment = ref.watch(alignmentScoreProvider(date));
     final habitCount = ref.watch(habitProvider).habits.length;
 
-    final metrics = <String>[
-      AppLocalizations.of(context)!
-          .homeMetricAlignment((alignment.score / 10).toStringAsFixed(1)),
-    ];
+    final metrics = <String>[];
     if (habitCount > 0) {
       metrics.add(AppLocalizations.of(context)!.homeMetricHabits(habitCount));
     }
@@ -147,82 +254,29 @@ class HomeScreen extends ConsumerWidget {
     return _DomainRow(
       domain: LifeDomain.life,
       label: AppLocalizations.of(context)!.homeDomainLife,
-      aiLine: alignment.suggestion.isNotEmpty
-          ? '"${alignment.suggestion}"'
-          : null,
+
       metrics: metrics,
       route: '/life-dashboard',
-    );
-  }
-
-  // ── Vehicle ────────────────────────────────────────────────────────
-  Widget _buildVehicleRow(BuildContext context, WidgetRef ref) {
-    final vehicles = ref.watch(vehicleProvider);
-
-    if (vehicles.isEmpty) {
-      return _DomainRow(
-        domain: LifeDomain.vehicle,
-        label: AppLocalizations.of(context)!.homeDomainVehicle,
-        metrics: [AppLocalizations.of(context)!.homeVehicleNoneAdded],
-        metricColors: const [LifeTokens.inkTertiary],
-        isLast: true,
-        route: '/vehicle',
-      );
-    }
-
-    final v = vehicles.first;
-    final label = '${v.make} ${v.model}'.trim();
-    final metrics = <String>[
-      '${v.mileage.toStringAsFixed(0)} km',
-    ];
-    if (v.nextServiceDate != null) {
-      metrics.add(AppLocalizations.of(context)!
-          .homeVehicleService(_formatDayMonth(v.nextServiceDate!)));
-    }
-
-    return _DomainRow(
-      domain: LifeDomain.vehicle,
-      label: label.isEmpty
-          ? AppLocalizations.of(context)!.homeDomainVehicle
-          : AppLocalizations.of(context)!.homeVehicleWithName(label),
-      metrics: metrics,
-      metricColors: metrics.length > 1
-          ? const [null, LifeTokens.inkTertiary]
-          : null,
       isLast: true,
-      route: '/vehicle',
     );
   }
 }
 
-// ── Turkish day · month formatter ─────────────────────────────────────
+// ── Locale-aware day · month formatter ────────────────────────────────
 //
-// e.g. DateTime(2025, 4, 29) → "29 Nis". Local to this screen; matches the
-// abbreviation style used across the other domain screens.
-const List<String> _trMonthsShort = [
-  'Oca',
-  'Şub',
-  'Mar',
-  'Nis',
-  'May',
-  'Haz',
-  'Tem',
-  'Ağu',
-  'Eyl',
-  'Eki',
-  'Kas',
-  'Ara',
-];
-
-String _formatDayMonth(DateTime d) => '${d.day} ${_trMonthsShort[d.month - 1]}';
+// e.g. DateTime(2025, 4, 29) → "29 Nis" (tr) / "Apr 29" (en) / "29 Apr" (de) …
+// Uses intl DateFormat.MMMd with the active locale so the month abbreviation
+// is rendered in the user's language instead of a hardcoded Turkish array.
+String _formatDayMonth(BuildContext context, DateTime d) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  return DateFormat.MMMd(locale).format(d);
+}
 
 class _DomainRow extends StatelessWidget {
   final LifeDomain domain;
   final String label;
-  final String? aiLine;
   final List<String> metrics;
   final List<Color?>? metricColors;
-  final List<double>? spark;
   final bool isLast;
   final String route;
 
@@ -231,27 +285,17 @@ class _DomainRow extends StatelessWidget {
     required this.label,
     required this.metrics,
     required this.route,
-    this.aiLine,
     this.metricColors,
-    this.spark,
     this.isLast = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final spark = this.spark;
-    return InkWell(
-      onTap: () => context.push(route),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 22),
-        decoration: BoxDecoration(
-          border: Border(
-            top: const BorderSide(color: LifeTokens.line),
-            bottom: isLast
-                ? const BorderSide(color: LifeTokens.line)
-                : BorderSide.none,
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: LifeGlass(
+        onTap: () => context.push(route),
+        padding: const EdgeInsets.all(17),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -259,30 +303,24 @@ class _DomainRow extends StatelessWidget {
               children: [
                 DomainDot(domain: domain, size: 7),
                 const SizedBox(width: 8),
-                Text(
-                  label.toUpperCase(),
-                  style: LifeType.sectionLabel(context),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: LifePalette.of(context).inkTertiary,
                 ),
               ],
             ),
-            if (aiLine != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                aiLine!,
-                style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-              ),
-            ],
             if (metrics.isNotEmpty) ...[
               const SizedBox(height: 8),
               _MetricsLine(metrics: metrics, colors: metricColors),
-            ],
-            if (spark != null && spark.length >= 2) ...[
-              const SizedBox(height: 12),
-              Sparkline(
-                values: spark,
-                color: LifeTokens.domain(domain),
-                height: 24,
-              ),
             ],
           ],
         ),
@@ -300,23 +338,27 @@ class _MetricsLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final spans = <InlineSpan>[];
     for (var i = 0; i < metrics.length; i++) {
-      spans.add(TextSpan(
-        text: metrics[i],
-        style: LifeType.numInline(context).copyWith(
-          fontSize: 13,
-          color: colors != null && i < colors!.length && colors![i] != null
-              ? colors![i]
-              : LifeTokens.inkPrimary,
-        ),
-      ));
-      if (i < metrics.length - 1) {
-        spans.add(TextSpan(
-          text: '  ·  ',
-          style: LifeType.caption(context).copyWith(
-            color: LifeTokens.inkTertiary,
+      spans.add(
+        TextSpan(
+          text: metrics[i],
+          style: LifeType.numInline(context).copyWith(
             fontSize: 13,
+            color: colors != null && i < colors!.length && colors![i] != null
+                ? colors![i]
+                : LifePalette.of(context).inkPrimary,
           ),
-        ));
+        ),
+      );
+      if (i < metrics.length - 1) {
+        spans.add(
+          TextSpan(
+            text: '  ·  ',
+            style: LifeType.caption(context).copyWith(
+              color: LifePalette.of(context).inkTertiary,
+              fontSize: 13,
+            ),
+          ),
+        );
       }
     }
     return Text.rich(TextSpan(children: spans));

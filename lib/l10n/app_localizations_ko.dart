@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9,10 +10,156 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'LifeOS';
+  String get bloodCatalogRangeTitle => '이 범위에 관하여';
 
   @override
-  String get dashboard => '대시보드';
+  String get bloodCatalogRangeBody =>
+      '이 범위는 카탈로그에 제시된 범위이며, 본인의 검사 결과지에 나온 범위가 아닙니다. 결과지의 단위와 참고 범위를 확인하세요.';
+
+  @override
+  String get bloodCatalogReviewTitle => '검사 결과 확인';
+
+  @override
+  String get bloodCatalogReviewBody =>
+      '값이 이 범위 안이나 밖에 있다는 사실만으로 질환을 진단하거나 배제할 수는 없습니다. 자격을 갖춘 의료진과 결과를 상의하세요.';
+
+  @override
+  String get bloodCatalogUrgentNotice =>
+      '이 화면은 응급 상황을 판단하지 않습니다. 긴급한 증상이 있으면 즉시 응급 진료를 받으세요.';
+
+  @override
+  String get lifeGratitudeGuidance => '빈칸으로 두어도 됩니다. 준비되면 저장하세요.';
+
+  @override
+  String get lifeBreathingGuidance =>
+      '호흡 리듬을 선택하고 타이머에 맞춰 따라 하세요. 언제든 일시 정지할 수 있습니다.';
+
+  @override
+  String get settingsMentorSampleLabel => '말투 예시';
+
+  @override
+  String get settingsMentorCalmSample1 => '오늘 감당할 수 있는 작은 한 걸음을 골라 보세요.';
+
+  @override
+  String get settingsMentorCalmSample2 => '계획을 포기하지 않고도 조정할 수 있어요.';
+
+  @override
+  String get settingsMentorToughSample1 => '다음에 할 행동을 정하고 언제 실행할지 결정하세요.';
+
+  @override
+  String get settingsMentorToughSample2 => '계획을 구체화하세요. 무엇을, 언제, 어디서 할 건가요?';
+
+  @override
+  String get settingsMentorStoicSample1 => '오늘 영향을 줄 수 있는 일에 집중하세요.';
+
+  @override
+  String get settingsMentorStoicSample2 => '스스로 통제할 수 있는 다음 단계로 돌아오세요.';
+
+  @override
+  String get settingsMemoryCategoryEmpty => '이 카테고리에 저장된 메모가 아직 없습니다.';
+
+  @override
+  String get settingsMemoryEmpty => '저장된 메모가 아직 없습니다. 기억해 둘 취향이나 정보를 위에 추가하세요.';
+
+  @override
+  String get settingsMemoryExamples => '예: ‘아침 운동을 선호해요’, ‘조용한 방에서 공부가 잘돼요’.';
+
+  @override
+  String settingsMemoryAddedOn(String date) {
+    return '추가일: $date';
+  }
+
+  @override
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  ) {
+    return '수면 지표 — 계산 방법\n\n1) 침대에 머문 시간(TIB)\n   = 기상 시각 − 취침 시각\n   = $wakeTime − $bedTime\n   = $tibMinutes분  ($tibHours시간)\n\n2) 총 수면 시간(TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes분  ($tstHours시간)\n\n3) 수면 효율(SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\n용어\n  SOL  = 수면 잠복기(잠드는 데 걸린 시간)\n  WASO = 수면 시작 후 각성 시간(밤중에 깨어 있던 시간)\n\n참고: Buysse et al. PSQI 1989; AASM Standards\n';
+  }
+
+  @override
+  String get routinesSuggestMindHeadline => '07:00 — 하루를 시작할 때 해 보세요';
+
+  @override
+  String get routinesSuggestMindRationale => '아침 일정에 맞는 조용한 시간을 찾아보세요.';
+
+  @override
+  String get routinesSuggestSleepHeadline => '22:00 — 취침 한 시간 전';
+
+  @override
+  String get routinesSuggestSleepRationale => '자신에게 맞는 일정한 취침 전 시간을 정하세요.';
+
+  @override
+  String get routinesSuggestMovementHeadline => '17:30 — 늦은 오후';
+
+  @override
+  String get routinesSuggestMovementRationale => '이 시간에 시도해 보고 일정에 맞게 조정하세요.';
+
+  @override
+  String get routinesSuggestNutritionHeadline => '08:00 — 아침 식사와 함께';
+
+  @override
+  String get routinesSuggestNutritionRationale => '아침 식사를 루틴을 떠올리는 계기로 삼으세요.';
+
+  @override
+  String get routinesSuggestFocusHeadline => '09:30 — 아침 집중 시간';
+
+  @override
+  String get routinesSuggestFocusRationale => '하루 일정에 맞는 집중 시간을 확보하세요.';
+
+  @override
+  String get routinesSuggestFinanceWeeklyHeadline => '일요일 20:00 — 주간 점검';
+
+  @override
+  String get routinesSuggestFinanceWeeklyRationale => '매주 재정을 돌아볼 시간을 마련하세요.';
+
+  @override
+  String get routinesSuggestHealthFallbackHeadline => '07:30에 해 보세요';
+
+  @override
+  String get routinesSuggestHealthFallbackRationale =>
+      '하루 일정에 맞는 규칙적인 시간을 정하세요.';
+
+  @override
+  String get routinesSuggestFinanceFallbackHeadline => '주간 점검을 고려해 보세요';
+
+  @override
+  String get routinesSuggestFinanceFallbackRationale =>
+      '주간 일정으로 시작하고 필요에 따라 조정하세요.';
+
+  @override
+  String get routinesSuggestEducationFallbackHeadline => '09:00 — 아침 집중 시간대';
+
+  @override
+  String get routinesSuggestEducationFallbackRationale => '일정에 맞는 공부 시간을 정하세요.';
+
+  @override
+  String get financeMerchantLabel => '가맹점';
+
+  @override
+  String get lifeJournalTemplatesSub => '감사 일기, 스토아식 일기, 모닝 페이지';
+
+  @override
+  String get brainInsightsRecordedData => '기록된 데이터';
+
+  @override
+  String get nightThemeSystem => '시스템 설정';
+
+  @override
+  String get nightThemeLight => '라이트';
+
+  @override
+  String get nightThemeDark => '다크';
+
+  @override
+  String get nightThemeHelp => '시스템 설정을 선택하면 기기의 화면 모드를 따릅니다.';
 
   @override
   String get health => '건강';
@@ -21,19 +168,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finance => '재정';
 
   @override
-  String get education => '교육';
+  String get education => '학습';
 
   @override
-  String get life => '라이프';
+  String get life => '생활';
 
   @override
   String get profile => '프로필';
 
   @override
-  String get settings => '설정';
-
-  @override
-  String get steps => '걸음';
+  String get steps => '걸음 수';
 
   @override
   String get sleep => '수면';
@@ -54,25 +198,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get journal => '일기';
 
   @override
-  String get aiCompanion => 'AI 어시스턴트';
-
-  @override
-  String get zReport => 'Z 보고서';
-
-  @override
   String get vehicle => '차량';
 
   @override
   String get today => '오늘';
-
-  @override
-  String get goodMorning => '좋은 아침입니다';
-
-  @override
-  String get goodAfternoon => '좋은 오후입니다';
-
-  @override
-  String get goodEvening => '좋은 저녁입니다';
 
   @override
   String get save => '저장';
@@ -84,7 +213,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get delete => '삭제';
 
   @override
-  String get edit => '편집';
+  String get edit => '수정';
 
   @override
   String get add => '추가';
@@ -93,46 +222,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get search => '검색';
 
   @override
-  String get loading => '로드 중...';
+  String get loading => '불러오는 중...';
 
   @override
   String get error => '오류';
 
   @override
-  String get success => '성공';
-
-  @override
-  String get noData => '데이터 없음';
+  String get success => '완료';
 
   @override
   String get retry => '다시 시도';
-
-  @override
-  String get letsStart => '시작하기';
-
-  @override
-  String get dailySummary => '일일 요약';
-
-  @override
-  String get weeklyReport => '주간 보고서';
-
-  @override
-  String get notifications => '알림';
-
-  @override
-  String get darkMode => '다크 모드';
-
-  @override
-  String get language => '언어';
-
-  @override
-  String get dataSync => '데이터 동기화';
-
-  @override
-  String get privacy => '개인정보';
-
-  @override
-  String get about => '정보';
 
   @override
   String get version => '버전';
@@ -156,14 +255,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get water => '물';
 
   @override
-  String get medicalDisclaimerTitle => '의학적 면책 조항';
+  String get medicalDisclaimerTitle => '의료 관련 면책 안내';
 
   @override
   String get medicalDisclaimerBody =>
-      'LifeOS는 개인의 건강 지표를 기록하기 위한 도구입니다. 본 앱은 질병의 진단, 치료 또는 의료적 조언 제공을 목적으로 하지 않습니다. 앱의 데이터와 인사이트는 자격을 갖춘 의료 전문가를 대체할 수 없습니다.\n\nLifeOS 데이터만을 근거로 건강 관련 결정을 내리지 마세요. 약물, 치료 또는 새로운 생활 습관을 변경하기 전에 반드시 면허가 있는 의료 제공자와 상담하세요.\n\n응급 상황에서는 즉시 현지 응급 전화번호로 연락하세요.\n\nLifeOS를 사용함으로써 본 면책 조항에 동의한 것으로 간주됩니다.';
+      'LifeOS는 개인 건강 지표를 기록하도록 돕는 도구입니다. 진단, 치료 또는 의학적 조언을 제공하기 위한 앱이 아닙니다. 앱의 데이터와 분석은 자격을 갖춘 의료 전문가를 대신할 수 없습니다.\n\nLifeOS 데이터만으로 건강에 관한 결정을 내리지 마세요. 약물이나 치료를 변경하거나 새로운 관리 방법을 시작하기 전에 면허를 가진 의료진과 상담하세요.\n\n응급 상황에서는 즉시 해당 지역의 응급 전화번호로 연락하세요.\n\nLifeOS를 사용하면 이 면책 안내에 동의한 것으로 간주됩니다.';
 
   @override
-  String get medicalDisclaimerAcceptCheckbox => '면책 조항을 읽었으며 동의합니다';
+  String get medicalDisclaimerAcceptCheckbox => '이 면책 안내를 읽었으며 동의합니다';
 
   @override
   String get medicalDisclaimerAcceptButton => '계속';
@@ -175,129 +274,64 @@ class AppLocalizationsKo extends AppLocalizations {
   String get close => '닫기';
 
   @override
-  String get restorePurchases => '복원';
+  String get restorePurchases => '구매 복원';
 
   @override
-  String get restoreCompleted => '복원이 완료되었습니다.';
+  String get restoreCompleted =>
+      '복원을 요청했습니다. 구매 확인이 완료되면 이용 권한이 표시됩니다. 변경 사항이 없으면 스토어에서 사용한 계정을 확인하세요.';
 
   @override
   String get subscriptionActivated => '구독이 활성화되었습니다.';
 
   @override
-  String get productsLoadError => '제품을 불러오지 못했습니다. 다시 시도해 주세요.';
-
-  @override
-  String get continueFree => '무료로 계속하기';
-
-  @override
-  String get startSubscription => '구독 시작';
-
-  @override
-  String get premiumTagline => '삶의 모든 영역을 연결해 주는 AI 기반 개인 멘토.';
-
-  @override
-  String get deleteEntryTitle => '항목 삭제?';
-
-  @override
-  String get deleteEntryConfirm => '이 항목을 삭제하시겠습니까?';
-
-  @override
-  String get noVehiclesYet => '아직 차량을 추가하지 않았습니다';
-
-  @override
   String get addVehicle => '차량 추가';
 
   @override
-  String get vehicleMaintenanceTip => '차량 점검일이 다가왔습니다. 예약을 잊지 마세요!';
-
-  @override
-  String get invalidNumber => '유효한 숫자를 입력하세요';
-
-  @override
-  String get noSubscriptionsYet => '아직 구독이 추가되지 않았습니다';
-
-  @override
-  String get addSubscriptionHint => '오른쪽 상단 + 버튼으로 추가하세요';
-
-  @override
-  String get pleaseEnterSubscriptionName => '구독 이름을 입력하세요';
-
-  @override
-  String get pleaseEnterValidAmount => '유효한 금액을 입력하세요';
-
-  @override
-  String get pleaseSelectCategory => '카테고리를 선택하세요';
-
-  @override
-  String get searchMemoryFragments => '메모리 조각 검색…';
+  String get invalidNumber => '올바른 숫자를 입력하세요';
 
   @override
   String get biologicalAge => '생물학적 나이';
 
   @override
-  String get lifeEnergyScore => '라이프 에너지';
-
-  @override
-  String get mentorPersona => '멘토 페르소나';
-
-  @override
-  String get mentorCalm => '차분한 코치';
-
-  @override
-  String get mentorTough => '엄격한 코치';
-
-  @override
-  String get mentorStoic => '스토아 현인';
-
-  @override
-  String get explainScore => '이 점수는 어떻게 계산되나요?';
-
-  @override
-  String get lifetimeAccess => '평생 이용';
-
-  @override
-  String get oneTimePayment => '1회 결제';
-
-  @override
   String get brainTopBarLabel => '브레인';
 
   @override
-  String get brainCrossPatternsHero => '교차 패턴.';
+  String get brainCrossPatternsHero => '서로 연결된 패턴.';
 
   @override
   String brainInsightsLoadError(Object error) {
-    return '인사이트를 불러오지 못했습니다: $error';
+    return '분석을 불러오지 못했습니다: $error';
   }
 
   @override
-  String get brainAskSectionLabel => '브레인에게 묻기';
+  String get brainAskSectionLabel => '브레인에 질문하기';
 
   @override
   String get brainAskHelper =>
-      '당신의 생활 데이터를 바탕으로 질문해 보세요 — 예: \"가장 잘 잔 날엔 무엇을 하고 있나요?\"';
+      '자신의 생활 데이터를 바탕으로 질문해 보세요. 예: ‘잠을 가장 잘 잔 날에는 무엇을 하나요?’';
 
   @override
-  String get brainAskThinking => '브레인이 생각 중…';
+  String get brainAskThinking => '브레인이 생각하고 있어요…';
 
   @override
-  String get brainAskButton => '브레인에게 묻기';
+  String get brainAskButton => '브레인에 질문하기';
 
   @override
   String get brainDisclaimerShort => '제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
 
   @override
   String get brainInsightsEmpty =>
-      '아직 패턴이 없어요 — 브레인에는 최소 5일의 겹치는 데이터가 필요합니다.\n같은 두 가지(예: 기분 + 수면)를 5일간 기록하면 첫 번째 영역 간 연결이 여기에 나타납니다.';
+      '아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 5일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.';
 
   @override
   String get brainInsightsEmptyCta => '템플릿으로 시작하기';
 
   @override
-  String get brainInsightActionCta => '이것을 루틴으로 만들기';
+  String get brainInsightActionCta => '루틴으로 만들기';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
-    return '$total개의 관계를 포착했어요 — 그중 $strong개가 강한 신호입니다. 어떤 걸 살펴볼까요?';
+    return '$total개의 관계를 찾았어요. 그중 $strong개는 강한 신호예요. 어떤 것을 살펴볼까요?';
   }
 
   @override
@@ -311,62 +345,429 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get brainInsightsLast90Days => '지난 90일';
-
-  @override
   String get brainNoStrongInFilter => '이 필터에는 강한 패턴이 없습니다.';
 
   @override
   String get brainCorrelationFootnote =>
-      '패턴은 상관관계입니다. 강도 ≥ 0.7 확실 · 0.5–0.7 가능. 인과관계를 의미하지 않으며, 함께 움직이는 신호입니다.';
+      '패턴은 상관관계입니다. 강도 ≥ 0.85: 강함 · 0.60–0.85: 가능성 있음 · 공통 기록 최소 5일. 인과관계를 뜻하지 않으며, 함께 움직이는 신호입니다.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
-    return '\"$a\"이(가) 올라갈수록 \"$b\"도 올라가는 경향이 있습니다.';
+    return '‘$a’가 높아지면 ‘$b’도 높아지는 경향이 있습니다.';
   }
 
   @override
   String brainInsightSentenceNegative(Object a, Object b) {
-    return '\"$a\"이(가) 올라갈수록 \"$b\"는 내려가는 경향이 있습니다.';
+    return '‘$a’가 높아지면 ‘$b’는 낮아지는 경향이 있습니다.';
   }
 
   @override
-  String get brainInsightStrengthLabel => '강도';
+  String get brainVerdictStrong => '강함';
 
   @override
-  String brainInsightDetailMeasured(Object note, Object n, Object r) {
-    return '$note\n공통 $n일 동안 측정됨 (r = $r).';
+  String get brainVerdictCandidate => '가능성 있음';
+
+  @override
+  String brainInsightDetailStats(Object n, Object r) {
+    return '공통 기록 $n일을 기준으로 측정했습니다(r = $r).';
   }
 
   @override
-  String get brainInsightHideWrong => '틀림 · 숨기기';
+  String brainInsightDetailRange(Object start, Object end) {
+    return '기간: $start – $end';
+  }
+
+  @override
+  String get brainInsightNotCausation =>
+      '인과관계가 아닌 상관관계입니다. 살펴볼 만한 신호이며 진단은 아닙니다.';
+
+  @override
+  String brainInsightSentenceLaggedPositive(Object a, Object b) {
+    return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"도 높은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightSentenceLaggedNegative(Object a, Object b) {
+    return '\"$a\"이(가) 높았던 다음 날에는 \"$b\"이(가) 낮은 경향이 있습니다.';
+  }
+
+  @override
+  String brainInsightDetailInterval(Object low, Object high) {
+    return 'r의 95% 범위: $low ~ $high.';
+  }
+
+  @override
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\"이(가) 높은 날(n=$highDays): \"$b\" 평균 $highMean · 낮은 날(n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  ) {
+    return '\"$a\"이(가) 높은 날의 다음 날(n=$highDays): \"$b\" 평균 $highMean · 낮은 날의 다음 날(n=$lowDays): $lowMean.';
+  }
+
+  @override
+  String brainInsightPendingNote(Object a, Object b, Object days) {
+    return '\"$a\" × \"$b\": 아직 공통 기록일이 부족합니다 — 더 필요한 일수: $days.';
+  }
+
+  @override
+  String get appLockTitle => 'LifeOS가 잠겨 있습니다';
+
+  @override
+  String get appLockSubtitle => '데이터는 이 기기에 암호화된 상태로 유지됩니다. 계속하려면 잠금을 해제하세요.';
+
+  @override
+  String get appLockUnlock => '잠금 해제';
+
+  @override
+  String get appLockReason => '데이터를 보려면 LifeOS 잠금을 해제하세요';
+
+  @override
+  String get appLockUnavailable =>
+      '앱 잠금을 사용하려면 Face ID, Touch ID, 지문 또는 기기 암호를 설정하세요.';
+
+  @override
+  String get appLockSettingTitle => '앱 잠금';
+
+  @override
+  String get appLockSettingSub => 'LifeOS를 열 때 Face ID, 지문 또는 기기 암호를 요청합니다.';
+
+  @override
+  String get brainStreakForgivenessNote =>
+      '하루를 건너뛰어도 습관이 무너지지는 않아요. 연구에 따르면 한 번 빠지는 것이 그동안의 노력을 되돌리지는 않습니다. 멈춘 곳에서 다시 시작하세요.';
+
+  @override
+  String get reengageChannelName => '부드러운 안부 알림';
+
+  @override
+  String get reengageChannelDesc =>
+      '디지털 트윈이 배운 내용을 돌아보도록 가끔 다정하게 초대합니다. 재촉하지 않습니다.';
+
+  @override
+  String get earlyWindowTitle => '둘째 주 — 가장 까다로운 고비';
+
+  @override
+  String get earlyWindowBody =>
+      '습관이 자리 잡는 데에는 평균 약 66일이 걸리며, 2–3주 차에 가장 많이 흐트러집니다. 하루를 놓쳐도 이전 노력이 사라지지 않아요. 작게 계속하는 것으로 충분합니다.';
+
+  @override
+  String get reengageTitle => '조용한 한 주였어도 괜찮아요';
+
+  @override
+  String get reengageBody =>
+      '디지털 트윈이 나에 대해 배운 내용을 살펴보는 데 2분이면 충분해요. 새로 기록하지 않아도 됩니다.';
+
+  @override
+  String get routinesTodayCompleteAction => '완료';
+
+  @override
+  String get routinesSkipToday => '오늘은 의도적으로 건너뛰기';
+
+  @override
+  String get routinesSkipTodaySub =>
+      '연속 기록이나 습관 강도가 줄지 않습니다. 빠뜨린 것이 아니라 선택한 거예요.';
+
+  @override
+  String routinesTodaySkippedSnack(Object name) {
+    return '오늘 $name을(를) 건너뛰었습니다. 연속 기록은 유지됩니다.';
+  }
+
+  @override
+  String get todayFreshStartKicker => '새로운 시작';
+
+  @override
+  String get todayFreshStartWeek => '새로운 한 주예요. 작은 일을 시작하기 좋은 때입니다.';
+
+  @override
+  String get todayFreshStartMonth => '새로운 달이에요. 작은 일을 시작하기 좋은 때입니다.';
+
+  @override
+  String get todayFreshStartCta => '프로그램 둘러보기';
+
+  @override
+  String get todayFreshStartDismiss => '오늘은 안 할게요';
+
+  @override
+  String get routinesStrengthLabel => '습관 강도';
+
+  @override
+  String get routinesStrengthHint =>
+      '최근 기록일수록 더 크게 반영됩니다. 하루를 놓치면 조금 낮아지지만 초기화되지는 않습니다.';
+
+  @override
+  String get settingsRowYourDataTitle => '내 데이터 알아보기';
+
+  @override
+  String get settingsRowYourDataSub => '저장 위치, AI에 전달되는 내용, 동기화 범위';
+
+  @override
+  String get yourDataTitle => '내 데이터';
+
+  @override
+  String get yourDataHero => '기기에 기록. 수동 입력은 오프라인에서도 작동합니다.';
+
+  @override
+  String get yourDataWhereTitle => '데이터 저장 위치';
+
+  @override
+  String get yourDataWhereBody =>
+      'LifeOS는 이 기기에 기록을 보관합니다. 클라우드 동기화를 켜면 지원되는 트래커 기록이 계정으로도 전송됩니다. 저장 보호 수준은 플랫폼과 저장 방식에 따라 다릅니다.';
+
+  @override
+  String get yourDataAiTitle => 'AI에 전달되는 내용';
+
+  @override
+  String get yourDataAiBody =>
+      '온라인 AI에는 요청마다 별도의 승인 화면에 표시된 텍스트만 전달되며, 필요한 경우 현지 기준 날짜가 포함됩니다. 승인 화면에는 제공업체와 모델이 표시됩니다. 저장된 기록, 사진, 음성은 자동으로 첨부되지 않습니다. 수동 기록은 AI 없이 오프라인에서도 사용할 수 있습니다.';
+
+  @override
+  String get yourDataSyncTitle => '동기화를 켰을 때만 전송되는 내용';
+
+  @override
+  String get yourDataSyncBody =>
+      '클라우드 동기화는 로그인한 계정에서 직접 켜기 전까지 꺼져 있습니다. 지원되는 트래커와 기록이 동기화되며, 모든 영역의 완전한 백업은 아닙니다. 동기화나 외부 데이터 출처를 사용하기 전에 개인정보 안내를 확인하세요.';
+
+  @override
+  String get yourDataProofTitle => '직접 확인하기';
+
+  @override
+  String get yourDataProofBody =>
+      '수동 기록과 사용 가능한 기기 내 분석은 오프라인에서도 작동합니다. 선택 사항인 온라인 AI에는 인터넷 연결, 이용 가능한 서비스, 요청마다 정확한 텍스트에 대한 승인이 필요합니다. 클라우드 동기화는 별도의 선택 사항이며, AI를 이용할 수 없어도 수동 입력은 계속할 수 있습니다.';
+
+  @override
+  String get yourDataYoursTitle => '직접 가져갈 수 있는 내 데이터';
+
+  @override
+  String get yourDataBackupCta => '데이터 백업';
+
+  @override
+  String get yourDataPolicyCta => '개인정보 처리방침';
+
+  @override
+  String get todayCaptureHint => '입력해 보세요: ‘커피 45, 물 500, 8시간 수면’';
+
+  @override
+  String get todayCaptureVoiceStart => '하루를 말해 보세요';
+
+  @override
+  String get todayCaptureVoiceStop => '중지하고 텍스트 넣기';
+
+  @override
+  String get todayCaptureVoiceUnavailable =>
+      '이 기기나 언어에서는 음성 입력을 사용할 수 없습니다. 직접 입력할 수 있습니다.';
+
+  @override
+  String todayCaptureSaved(Object count) {
+    return '기록 $count개를 저장했습니다';
+  }
+
+  @override
+  String get captureSheetTitle => '이렇게 이해했어요';
+
+  @override
+  String get captureSheetUnknown => '이해하지 못함 — 저장되지 않습니다';
+
+  @override
+  String get captureSheetUnknownLabel => '이해하지 못함';
+
+  @override
+  String get captureSheetLowConfidence => '확인해 주세요';
+
+  @override
+  String get captureSheetEdit => '값 수정';
+
+  @override
+  String get captureSheetEditInvalid => '이 값은 이 기록 유형에 맞지 않습니다.';
+
+  @override
+  String captureSheetApply(Object count) {
+    return '기록 $count개 추가';
+  }
+
+  @override
+  String get captureSheetCancel => '취소';
+
+  @override
+  String get captureTypeExpense => '지출';
+
+  @override
+  String get captureTypeIncome => '수입';
+
+  @override
+  String get captureTypeWater => '물';
+
+  @override
+  String get captureTypeSleep => '수면';
+
+  @override
+  String get captureTypeCaffeine => '카페인';
+
+  @override
+  String get captureTypeWorkout => '운동';
+
+  @override
+  String get captureTypeSteps => '걸음 수';
+
+  @override
+  String get captureTypeMood => '기분';
+
+  @override
+  String get financeDueTitle => '지금 납부할 항목';
+
+  @override
+  String get financeDueConfirm => '기록하기';
+
+  @override
+  String get financeDueSkip => '건너뛰기';
+
+  @override
+  String financeDueLoggedSnack(Object title) {
+    return '$title을(를) 기록했습니다';
+  }
+
+  @override
+  String financeSubsYearlyTotal(Object amount) {
+    return '≈ $amount / 년';
+  }
+
+  @override
+  String get financeSubsDueBadge => '납부일 도래';
+
+  @override
+  String get financeSubKindSubscription => '구독';
+
+  @override
+  String get financeSubKindBill => '청구서';
+
+  @override
+  String get financeSubKindRent => '임대료';
+
+  @override
+  String get financeSubKindSalary => '급여';
+
+  @override
+  String get financeSubsFieldNextCharge => '다음 납부일(선택 사항)';
+
+  @override
+  String get financeBudgetMethodFlat => '자유 형식';
+
+  @override
+  String get financeBudgetMethod503020 => '50/30/20';
+
+  @override
+  String get financeBudgetMethodZeroBased => '제로 기반';
+
+  @override
+  String financeBudgetUnassigned(Object amount) {
+    return '미배정: $amount';
+  }
+
+  @override
+  String financeBudgetOverAssigned(Object amount) {
+    return '초과 배정: $amount';
+  }
+
+  @override
+  String get financeBudgetAllAssigned => '모든 금액에 용도가 정해졌어요.';
+
+  @override
+  String get financeBudgetNoIncomeNote =>
+      '이번 달에 기록된 수입이 없어 목표를 계산할 수 없습니다. 임의로 만들지 않습니다.';
+
+  @override
+  String get financeBudgetApply503020 => '실제 수입을 기준으로 적용';
+
+  @override
+  String get financeBudget503020Applied => '이번 달 실제 수입을 기준으로 예산 봉투 3개를 설정했습니다';
+
+  @override
+  String get financeBudgetCatNeeds => '필수 지출';
+
+  @override
+  String get financeBudgetCatWants => '원하는 지출';
+
+  @override
+  String get financeBudgetCatSavings => '저축';
+
+  @override
+  String get financeReflectTitle => '주간 돌아보기';
+
+  @override
+  String financeReflectObservation(Object amount, Object category) {
+    return '이번 주 지출은 $amount이며, 가장 큰 항목은 $category입니다.';
+  }
+
+  @override
+  String get financeReflectQuestion =>
+      '어떤 지출이 만족스러웠고, 어떤 지출이 습관적이었나요? 판단하지 말고 가볍게 살펴보세요.';
+
+  @override
+  String get financeReflectCta => '메모 남기기';
+
+  @override
+  String get financeReflectJournalTitle => '한 주의 재정 돌아보기';
+
+  @override
+  String get financeReflectSaved => '일기에 저장했습니다';
+
+  @override
+  String get financeDueNotifTitle => '정기 항목의 납부일입니다';
+
+  @override
+  String get financeDueNotifBody =>
+      '재정 화면에서 확인하거나 건너뛰세요. 직접 확인하기 전에는 기록되지 않습니다.';
+
+  @override
+  String get financeReflectNotifTitle => '2분 재정 돌아보기';
+
+  @override
+  String get financeReflectNotifBody => '한 주가 마무리되어 가요. 어디에 썼는지 잠깐 살펴보세요.';
+
+  @override
+  String get brainInsightHideWrong => '잘못됨 · 숨기기';
 
   @override
   String get brainMiniChartInsufficient => '데이터 부족';
 
   @override
-  String get brainAskFieldHint => '브레인에게 질문해 보세요…';
+  String get brainAskFieldHint => '브레인에 질문해 보세요…';
 
   @override
   String get brainAnswerNeedsModel =>
-      '채팅에는 기기 내 AI 모델이 필요합니다(설정 → \"브레인 AI 다운로드\"). 그전까지는 위 패턴이 루틴을 기록할수록 데이터에서 드러나는 연결을 보여줍니다.';
+      'AI를 이용할 수 없습니다. 저장된 데이터와 기기 내 패턴은 계속 확인할 수 있습니다.';
 
   @override
   String get brainAnswerRoleTag => '브레인';
 
   @override
   String brainAnswerGroundedCells(Object count) {
-    return '$count개 셀 기반 — 오직 당신의 데이터.';
+    return '$count개의 셀을 바탕으로 했으며, 본인의 데이터만 사용했습니다.';
   }
 
   @override
   String get brainSettingsTopBar => '브레인 설정';
 
   @override
-  String get brainSettingsSubtitle => '기기 내 브레인의 상태, 개인정보, 관리 — 모두 당신의 통제 아래에.';
+  String get brainSettingsSubtitle =>
+      '브레인 이용 가능 여부, 기기 내 저장 공간 및 개인정보 설정을 관리합니다.';
 
   @override
-  String get brainSettingsPrivacySection => '🔒 개인정보';
+  String get brainSettingsPrivacySection => '🔒 개인정보 보호';
 
   @override
   String get brainSettingsAiModelSection => '🧩 AI 모델 상태';
@@ -387,26 +788,58 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainModelDownloadConfirmBody =>
-      '온디바이스 AI 모델은 대용량 다운로드입니다(약 2.4 GB). Wi-Fi 권장 — 모바일 데이터 사용 시 요금이 발생할 수 있습니다. 선택 사항입니다: LifeOS의 다른 모든 기능은 모델 없이도 작동하며, 데이터는 기기 밖으로 나가지 않습니다.';
+      '기기 내 AI 모델은 용량이 큰 파일입니다(약 2.4 GB). Wi-Fi 사용을 권장하며, 모바일 데이터 요금이 발생할 수 있습니다. 다운로드는 선택 사항입니다. 모델 없이도 LifeOS의 다른 모든 기능을 사용할 수 있으며, 데이터는 기기 밖으로 나가지 않습니다.';
 
   @override
   String get brainModelDownloadConfirmCta => '다운로드';
 
   @override
-  String get brainSettingsCycleSection => '🩸 생리 / 주기 추적';
+  String get brainSettingsCycleSection => '🩸 생리 / 주기 기록';
 
   @override
   String get brainSettingsCycleDesc =>
-      '전부 기기에만 저장됩니다. 켜면 오늘 화면에 주기 카드가 나타나고, 단계 정보가 기분/수면과 함께 인사이트에 반영됩니다.';
+      '모든 정보는 이 기기에만 보관됩니다. 켜면 오늘 화면에 주기 카드가 표시되고, 기분·수면과 함께 주기 단계 정보가 분석에 반영됩니다.';
 
   @override
-  String get brainSettingsOpenCycleTracking => '주기 추적 켜기';
+  String get brainSettingsOpenCycleTracking => '주기 기록 켜기';
 
   @override
   String get brainSettingsCycleCardOpened => '오늘 화면에 주기 카드를 켰습니다.';
 
   @override
   String get brainSettingsStatsSection => '📊 브레인 통계';
+
+  @override
+  String get brainSettingsReportDesc =>
+      '기기 내 AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.';
+
+  @override
+  String get aiReportTitle => 'AI 응답 신고';
+
+  @override
+  String get aiReportSubtitle =>
+      '부정확하거나 부적절한 AI 응답을 표시하세요. 신고 내용은 이 기기에만 보관됩니다.';
+
+  @override
+  String get aiReportReasonInaccurate => '부정확함';
+
+  @override
+  String get aiReportReasonInappropriate => '부적절함';
+
+  @override
+  String get aiReportReasonUnhelpful => '도움이 되지 않음';
+
+  @override
+  String get aiReportReasonOther => '기타';
+
+  @override
+  String get aiReportNoteHint => '자세한 내용 추가(선택 사항)';
+
+  @override
+  String get aiReportSubmit => '신고 제출';
+
+  @override
+  String get aiReportSaved => '감사합니다. 신고 내용을 이 기기에 저장했습니다.';
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -427,16 +860,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsResetButton => '브레인 초기화';
 
   @override
+  String get brainSettingsDisclaimerPlain =>
+      '브레인은 이 기기에 보관되며, 온라인 AI는 요청마다 승인한 텍스트만 받습니다. 제안은 정보 제공용이며, 의료 또는 투자 조언이 아닙니다.';
+
+  @override
   String get brainSettingsDisclaimer =>
-      '당신의 브레인은 암호화되어 기기에 남습니다. 제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
+      '브레인의 제안은 앱에서 이용할 수 있는 정보를 사용합니다. 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
 
   @override
   String get brainSettingsPrivacyCard =>
-      '당신의 브레인은 100% 기기 내에 있으며 암호화되어 있습니다(sqlite3mc). 개인 데이터는 절대 외부로 나가지 않습니다. 가격/뉴스/날씨를 위한 익명 쿼리만 전송됩니다.';
+      '브레인 기록은 이 기기에 저장됩니다. 임시 기록인 경우의 경고를 포함하여 저장 상태가 여기에 표시됩니다. 선택 사항인 온라인 AI에는 요청마다 승인한 텍스트만 전달됩니다. 클라우드 동기화와 외부 데이터 출처는 별도로 선택합니다.';
+
+  @override
+  String get brainStorageFallbackWarning =>
+      '이 기기에서 암호화된 브레인 데이터베이스를 열지 못해 임시 메모리에서 실행 중입니다. 이번 실행 중에 작성한 내용은 저장되지 않으며 앱을 닫으면 사라집니다. 일반적으로 앱을 다시 시작하면 해결됩니다.';
 
   @override
   String get brainSettingsModelNotDownloaded =>
-      'AI 브레인이 아직 다운로드되지 않았습니다. 다운로드하면 하루를 자동으로 구성하고 브레인에 개인적인 질문을 할 수 있습니다. 그전까지는 직접 입력한 정보에서만 패턴을 찾습니다.';
+      '브레인 AI를 아직 다운로드하지 않았습니다. 다운로드하면 하루를 자동으로 정리하고 브레인에 개인적인 질문을 할 수 있습니다. 그전에는 수동으로 입력한 정보에서만 패턴을 찾습니다.';
 
   @override
   String get brainSettingsModelLabel => '모델';
@@ -448,25 +889,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsStatusLabel => '상태';
 
   @override
-  String get brainSettingsStatusLoaded => '로드됨';
+  String get brainSettingsStatusLoaded => '불러옴';
 
   @override
   String get brainSettingsStatusDownloaded => '다운로드됨';
 
   @override
-  String get brainSettingsStatusNotDownloaded => '다운로드 안 됨';
+  String get brainSettingsStatusNotDownloaded => '다운로드되지 않음';
 
   @override
   String get brainSettingsCapabilitiesLabel => '기능';
 
   @override
-  String get brainTierBasic => '기본 (텍스트만)';
+  String get brainTierBasic => '기본(텍스트 전용)';
 
   @override
-  String get brainTierStandard => '표준 (텍스트 + RAG)';
+  String get brainTierStandard => '표준(텍스트 + RAG)';
 
   @override
-  String get brainTierFull => '전체 (멀티모달)';
+  String get brainTierFull => '전체(멀티모달)';
 
   @override
   String get brainTierNone => '없음';
@@ -475,44 +916,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCapabilityGenerate => '텍스트 생성';
 
   @override
-  String get brainCapabilityEmbed => '의미 검색';
+  String get brainCapabilityEmbed => '의미 기반 검색';
 
   @override
-  String get brainCapabilityFunctionCall => '구조화된 추출';
+  String get brainCapabilityFunctionCall => '구조화된 정보 추출';
 
   @override
   String get brainCapabilityTranscribe => '음성을 텍스트로 변환';
 
   @override
-  String get brainCapabilityVision => '시각적 이해';
+  String get brainCapabilityVision => '이미지 이해';
 
   @override
   String get brainSettingsCellCountEmpty =>
-      '브레인에 아직 지식 셀이 없습니다. \"브레인 설정\"으로 시드하거나 \"Z-리포트\"로 하루를 처리하세요.';
+      '브레인에 아직 지식 셀이 없습니다. ‘브레인 설정’으로 정보를 추가하거나 ‘Z-Report’로 하루를 처리하세요.';
 
   @override
   String brainSettingsCellCount(Object count) {
-    return '브레인에 $count개의 지식 셀이 있습니다.';
+    return '브레인에 지식 셀이 $count개 있습니다.';
   }
 
   @override
   String get brainSettingsDownloadSnack =>
-      'AI 모델을 다운로드/로드하는 중… 첫 모델은 크므로(~2.4GB) Wi-Fi를 권장합니다. 완료되면 상태가 업데이트됩니다.';
+      'AI 모델을 다운로드하거나 불러오는 중입니다… 첫 모델은 용량이 큽니다(약 2.4GB). Wi-Fi 사용을 권장합니다. 완료되면 상태가 업데이트됩니다.';
 
   @override
   String get brainSettingsDownloadSuccess =>
-      'AI 브레인 준비 완료 ✅ — 이제 제안이 기기에서 생성됩니다.';
+      '브레인 AI가 준비되었습니다 ✅ 이제 기기 내에서 제안이 생성됩니다.';
 
   @override
   String get brainSettingsDownloadFailed =>
-      '모델을 로드하지 못했습니다. 필요 사항: 네트워크 + 충분한 기기 메모리(embedder/1B용 HuggingFace 토큰). 다시 시도할 수 있습니다.';
+      '모델을 불러오지 못했습니다. 기기의 여유 메모리를 확인하세요. 새로 다운로드하려면 네트워크 연결, 다운로드 동의 및 확인된 Hugging Face 인증 정보가 필요합니다. 다시 시도할 수 있습니다.';
 
   @override
-  String get brainSettingsResetDone => '브레인이 초기화되었습니다.';
+  String get brainSettingsResetDone => '브레인을 초기화했습니다.';
 
   @override
   String get brainSettingsResetDialogBody =>
-      '브레인의 모든 지식 셀(건강 프로필, 목표, 처리된 날들, 추출된 패턴)이 영구적으로 삭제됩니다.';
+      '브레인의 모든 지식 셀(건강 프로필, 목표, 처리한 일자, 추출된 패턴)이 영구적으로 삭제됩니다.';
 
   @override
   String get brainSettingsResetIrreversible => '이 작업은 되돌릴 수 없습니다.';
@@ -524,18 +965,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSetupTopBar => '브레인 설정';
 
   @override
-  String get brainSetupTitle => '브레인을 시드하기';
+  String get brainSetupTitle => '브레인에 정보 추가하기';
 
   @override
   String get brainSetupSubtitle =>
-      '입력하는 정보는 기기에 저장되어 당신만의 브레인을 만듭니다. 클라우드로 전송되지 않으며, 원하는 만큼만 공유하면 됩니다 — 모두 선택 사항입니다.';
+      '입력한 정보는 이 기기에 보관되며 개인 브레인의 바탕이 됩니다. 온라인 AI 요청에 자동으로 첨부되지 않으며, 선택 사항인 AI는 매번 승인한 텍스트만 전송합니다. 원하는 만큼 알려 주세요. 모두 선택 사항입니다.';
+
+  @override
+  String get privacyHook3 =>
+      '선택 사항인 온라인 AI에는 연결과 요청마다 정확한 텍스트에 대한 승인이 필요합니다. 승인 화면에는 제공업체와 모델이 표시됩니다. 수동 입력은 AI 없이 사용할 수 있습니다.';
 
   @override
   String get brainSetupHealthSection => '🩺 건강 프로필';
 
   @override
   String get brainSetupHealthDesc =>
-      '브레인이 제안을 안전하게 유지하도록 하기 위함입니다 — 입력하는 내용은 진단이 아니라 맥락일 뿐입니다.';
+      '브레인이 안전한 제안을 하는 데 참고합니다. 입력한 내용은 진단이 아니라 배경 정보입니다.';
 
   @override
   String get brainSetupDiseasesLabel => '질환';
@@ -550,7 +995,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSetupAllergiesHint => '예: 땅콩, 꽃가루';
 
   @override
-  String get brainSetupMedicationsLabel => '약물';
+  String get brainSetupMedicationsLabel => '복용 중인 약';
 
   @override
   String get brainSetupMedicationsHint => '예: 메트포르민';
@@ -562,13 +1007,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSetupSupplementsHint => '예: 비타민 D, 오메가-3';
 
   @override
-  String get brainSetupCurrentSelfSection => '🪞 지금의 나';
+  String get brainSetupCurrentSelfSection => '🪞 현재의 나';
 
   @override
-  String get brainSetupCurrentSelfHint => '지금의 자신을 어떻게 표현하나요?';
+  String get brainSetupCurrentSelfHint => '지금 자신을 어떻게 설명하고 싶나요?';
 
   @override
-  String get brainSetupDreamSelfSection => '✨ 꿈꾸는 나';
+  String get brainSetupDreamSelfSection => '✨ 내가 꿈꾸는 모습';
 
   @override
   String get brainSetupDreamSelfHint => '어떤 사람이 되고 싶나요?';
@@ -577,16 +1022,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSetupGoalsSection => '🎯 목표';
 
   @override
-  String get brainSetupGoalsDesc => '구체적이어도, 추상적이어도 됩니다.';
+  String get brainSetupGoalsDesc => '구체적이거나 추상적인 목표 모두 괜찮습니다.';
 
   @override
-  String get brainSetupGoalsLabel => '당신의 목표';
+  String get brainSetupGoalsLabel => '나의 목표';
 
   @override
-  String get brainSetupGoalsHint => '마라톤 완주 / 화면 시간 줄이기…';
+  String get brainSetupGoalsHint => '마라톤 완주 / 화면 보는 시간 줄이기…';
 
   @override
-  String get brainSetupSeeding => '브레인 생성 중…';
+  String get brainSetupSeeding => '브레인을 만드는 중…';
 
   @override
   String get brainSetupBuildButton => '내 브레인 만들기';
@@ -596,82 +1041,97 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSetupNeedAtLeastOne =>
-      '브레인을 만들려면 정보를 하나 이상 추가하세요(질환, 목표, 또는 \"지금의 나\").';
+      '브레인을 만들려면 정보(질환, 목표 또는 ‘현재의 나’)를 하나 이상 추가하세요.';
 
   @override
   String brainSetupBuiltSnack(Object count) {
-    return '브레인이 $count개의 정보로 만들어졌습니다.';
+    return '$count개의 정보로 브레인을 만들었습니다.';
   }
 
   @override
   String brainSetupResultSuccess(Object count) {
-    return '브레인이 $count개의 정보로 만들어졌습니다. 이제 오직 당신의 데이터만으로 하루를 읽을 준비가 되었습니다.';
+    return '$count개의 정보로 브레인을 만들었습니다. 이제 본인의 데이터만으로 하루를 살펴볼 준비가 되었습니다.';
   }
 
   @override
   String get brainSetupResultEmpty =>
-      '브레인에 추가할 정보를 찾지 못했습니다. 원한다면 항목을 채우고 다시 시도하세요.';
+      '브레인에 추가할 정보를 찾지 못했습니다. 원하면 항목을 입력하고 다시 시도하세요.';
 
   @override
   String get brainSetupResultRoleTag => '브레인 · 생성됨';
 
   @override
   String get brainSetupDisclaimer =>
-      '입력한 정보는 기기에 남습니다. 제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
+      '입력한 정보는 기기에 보관됩니다. 제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
 
   @override
   String get brainSetupAddButton => '추가';
 
   @override
-  String get brainZReportTopBar => 'Z-리포트';
+  String get brainZReportMicFailed =>
+      '마이크를 시작하지 못해 녹음이 시작되지 않았으며 아무것도 수집되지 않았습니다. 마이크 권한을 확인하거나 아래에 하루를 직접 입력하세요.';
 
   @override
-  String get brainZReportTitle => '하루를 브레인에 처리하기';
+  String get brainZReportPhotoPrompt =>
+      '이 사진에 보이는 음식과 음료를 대략적인 분량과 함께 설명하세요. 짧은 문장 하나로 답하세요. 확실하지 않으면 추측하지 말고 그렇다고 말하세요.';
+
+  @override
+  String get brainZReportPhotosPartlyAnalyzed =>
+      '일부 사진은 분석하지 못해 제외했습니다. 처리하기 전에 위의 텍스트를 확인하세요.';
+
+  @override
+  String get brainZReportPhotosNotAnalyzed =>
+      '사진을 분석하지 못했습니다. 기기 내 AI가 준비되지 않았거나 이 모델이 이미지를 읽을 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
+
+  @override
+  String get brainZReportTopBar => 'Z-Report';
+
+  @override
+  String get brainZReportTitle => '하루를 브레인에 반영하기';
 
   @override
   String get brainZReportSubtitle =>
-      '저녁에 몇 문장으로 하루를 이야기하세요 — 브레인은 오직 당신의 데이터에서만 배우며 기기 안에서 비공개로 유지됩니다.';
+      '저녁에 몇 문장으로 하루를 설명하세요. 브레인은 본인의 데이터만으로 학습하며, 데이터는 기기에 보관됩니다. 온라인 AI로 처리하면 승인한 텍스트만 전송됩니다.';
 
   @override
-  String get brainZReportVoiceSection => '🎙 음성 리포트';
+  String get brainZReportVoiceSection => '🎙 음성 보고서';
 
   @override
   String get brainZReportVoiceDesc =>
-      '녹음을 시작하고 하루를 이야기한 뒤 멈추세요. 변환되면 아래 텍스트를 편집할 수 있으며, 직접 입력할 수도 있습니다.';
+      '녹음을 시작하고 하루를 이야기한 뒤 중지하세요. 텍스트로 변환되면 아래에서 수정하거나 직접 입력할 수 있습니다.';
 
   @override
   String get brainZReportFoodSection => '🍽 음식 사진';
 
   @override
   String get brainZReportFoodDesc =>
-      '식사를 촬영하세요 — AI가 준비되면 각 사진을 자동으로 분석합니다(음식 종류 + 양).';
+      '식사 사진을 찍으세요. AI가 준비되면 각 사진을 자동으로 분석합니다(음식 종류 + 분량).';
 
   @override
-  String get brainZReportTakePhoto => '사진 찍기';
+  String get brainZReportTakePhoto => '사진 촬영';
 
   @override
   String get brainZReportPickGallery => '갤러리에서 선택';
 
   @override
-  String get brainZReportAutoAnalyzed => 'AI가 준비되면 자동으로 분석됩니다.';
+  String get brainZReportAutoAnalyzed => 'AI가 준비되면 자동으로 분석합니다.';
 
   @override
-  String get brainZReportProcessSection => '📝 하루 처리하기';
+  String get brainZReportProcessSection => '📝 하루 처리';
 
   @override
-  String get brainZReportProcessing => '브레인이 처리 중…';
+  String get brainZReportProcessing => '브레인이 처리 중입니다…';
 
   @override
-  String get brainZReportEmptyNote =>
-      '처리하려면 먼저 하루를 몇 문장으로 이야기하거나 음식 사진을 추가하세요.';
+  String get brainZReportEmptyNote => '처리하려면 먼저 몇 문장으로 하루를 설명하거나 음식 사진을 추가하세요.';
 
   @override
   String get brainZReportNoMetrics =>
-      '이 리포트에서는 아직 측정 가능한 것을 추출하지 못했습니다. AI 브레인을 다운로드하면 하루를 자동으로 구성합니다.';
+      '이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다. 브레인 AI를 다운로드하면 하루를 자동으로 정리합니다.';
 
   @override
   String brainZReportResultProcessed(Object count) {
-    return '$count개의 측정값이 브레인에 처리되었습니다. 당신의 하루가 영역 간 패턴의 일부가 되었습니다.';
+    return '측정값 $count개를 브레인에 반영했습니다. 이제 오늘 기록이 여러 영역의 패턴에 포함됩니다.';
   }
 
   @override
@@ -679,15 +1139,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String brainZReportNeedsConfirmation(Object metrics) {
-    return '다음 지표는 확인을 기다리고 있습니다(중복 집계 의심): $metrics.';
+    return '다음 지표는 중복 집계 가능성이 있어 확인을 기다리고 있습니다: $metrics.';
   }
 
   @override
   String get brainZReportTranscriptHint =>
-      '오늘 무엇을 했나요? 예: \"물 2리터를 마시고, 8천 보를 걷고, 저녁에 30분 산책했어요…\"';
+      '오늘 무엇을 했나요? 예: ‘물 2리터를 마시고 8,000보를 걸었으며 저녁에 30분 산책했어요…’';
 
   @override
-  String get brainZReportTranscribing => '변환 중…';
+  String get brainZReportTranscribing => '텍스트로 변환 중…';
 
   @override
   String get brainZReportStopRecording => '녹음 중지';
@@ -699,92 +1159,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainZReportRecordingPulse => '녹음 중';
 
   @override
-  String get brainZReportDisclaimer =>
-      '수집된 데이터는 기기에 남습니다. 제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
+  String get brainZReportDisclaimer => '제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.';
 
   @override
-  String get brainPaywallTopBar => '요금제';
-
-  @override
-  String get brainPaywallSubtitle =>
-      '브레인을 얼마나 잠금 해제할지 직접 선택하세요. 언제든 한 번의 탭으로 업그레이드하거나 다운그레이드할 수 있습니다.';
-
-  @override
-  String get brainPaywallFootnote =>
-      '구독은 App Store / Google Play를 통해 관리되며 언제든 취소할 수 있습니다. 모든 요금제에서 브레인은 100% 기기 내에 암호화된 상태로 유지됩니다.';
-
-  @override
-  String get brainPaywallPlanFreeName => 'Free';
-
-  @override
-  String get brainPaywallPlanFreeTagline => '한 영역의 기본 추적 — 무료로 시작하세요.';
-
-  @override
-  String get brainPaywallPlanFreeCta => '무료로 계속';
-
-  @override
-  String get brainPaywallPlanMidName => '미드';
-
-  @override
-  String get brainPaywallPlanMidTagline => 'AI 브레인 + 모든 영역 + 영역 간 인사이트.';
-
-  @override
-  String get brainPaywallPlanMidCta => '미드로 전환';
-
-  @override
-  String get brainPaywallPlanFullName => '풀';
-
-  @override
-  String get brainPaywallPlanFullTagline => '모든 것 잠금 해제 — 실시간 데이터와 무제한 기록 포함.';
-
-  @override
-  String get brainPaywallPlanFullCta => '풀로 업그레이드';
-
-  @override
-  String get brainPaywallCapMultiDomain => '모든 삶의 영역';
-
-  @override
-  String get brainPaywallCapAiBrain => 'AI 브레인 (기기 내 Gemma)';
-
-  @override
-  String get brainPaywallCapCrossDomain => '영역 간 인사이트';
-
-  @override
-  String get brainPaywallCapVoiceZReport => '음성 Z-리포트';
-
-  @override
-  String get brainPaywallCapPhotoAnalysis => '음식 사진 분석';
-
-  @override
-  String get brainPaywallCapExternalData => '실시간 가격/뉴스/날씨';
-
-  @override
-  String get brainPaywallCapUnlimitedHistory => '무제한 기록';
-
-  @override
-  String get brainPaywallTrialBannerBold => '1개월 무료 체험';
-
-  @override
-  String get brainPaywallTrialBannerRest => ' — 모든 영역 잠금 해제.';
-
-  @override
-  String brainPaywallFreeLimitNote(Object days) {
-    return '한 영역 · 지난 $days일';
-  }
-
-  @override
-  String get brainPaywallRecommendedBadge => '추천';
-
-  @override
-  String get brainPaywallPurchaseSoon =>
-      '구독 구매는 곧 제공됩니다 — 스토어 설정이 완료되면 활성화됩니다.';
-
-  @override
-  String get brainCycleOptInQuestion => '생리 / 주기를 추적하시겠어요?';
+  String get brainCycleOptInQuestion => '생리 / 주기를 기록할까요?';
 
   @override
   String get brainCycleOptInPrivacy =>
-      '전부 기기에만 저장되며 절대 외부로 나가지 않습니다. 언제든 끄고 모든 데이터를 삭제할 수 있습니다.';
+      '모든 정보는 이 기기에만 보관되며 외부로 전송되지 않습니다. 언제든 끄고 모든 데이터를 삭제할 수 있습니다.';
 
   @override
   String get brainCycleOptInYes => '네, 설정할게요';
@@ -808,7 +1190,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCycleRegularityLabel => '규칙성';
 
   @override
-  String get brainCycleStatusOptional => '상태 (선택)';
+  String get brainCycleStatusOptional => '상태(선택 사항)';
 
   @override
   String get brainCycleClear => '지우기';
@@ -828,10 +1210,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCycleChange => '변경';
 
   @override
-  String get brainCycleTodaysPhase => '오늘의 단계';
+  String get brainCycleTodaysPhase => '오늘의 주기 단계';
 
   @override
-  String get brainCycleEdit => '편집';
+  String get brainCycleEdit => '수정';
 
   @override
   String get brainCycleLengthRow => '주기 길이';
@@ -845,7 +1227,52 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainCycleStatusRow => '상태';
 
   @override
-  String get brainMoodErrorRead => '지금은 읽을 수 없습니다. 데이터는 기기에서 안전합니다.';
+  String get brainCycleRegularityRegular => '규칙적';
+
+  @override
+  String get brainCycleRegularityIrregular => '불규칙적';
+
+  @override
+  String get brainCycleStatusPregnancy => '임신';
+
+  @override
+  String get brainCycleStatusBreastfeeding => '수유';
+
+  @override
+  String get brainCycleStatusBirthControl => '피임';
+
+  @override
+  String get brainCycleStatusPerimenopause => '폐경 이행기';
+
+  @override
+  String get brainCycleSyncAction => '건강 데이터에서 업데이트';
+
+  @override
+  String get brainCycleSyncDialogTitle => '주기 기준일을 업데이트할까요?';
+
+  @override
+  String brainCycleSyncDialogBody(String date) {
+    return '건강 데이터의 마지막 생리 시작일은 $date입니다. 주기 기준일을 이 날짜로 업데이트할까요?';
+  }
+
+  @override
+  String get brainCycleSyncDialogConfirm => '업데이트';
+
+  @override
+  String get brainCycleSyncDialogCancel => '취소';
+
+  @override
+  String get brainCycleSyncNoData => '건강 데이터에서 생리 기록을 찾지 못했습니다.';
+
+  @override
+  String get brainCycleSyncDenied => '권한이 거부되었습니다. 동기화하려면 건강 설정에서 접근을 허용하세요.';
+
+  @override
+  String get brainCycleSyncPrivacyNote =>
+      'Apple Health / Health Connect에서 직접 읽습니다. 기기 밖으로 전송되지 않습니다.';
+
+  @override
+  String get brainMoodErrorRead => '지금은 읽을 수 없습니다. 데이터는 기기에 안전하게 보관되어 있습니다.';
 
   @override
   String get brainMoodRetry => '다시 시도';
@@ -854,16 +1281,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainMoodTodayLabel => '오늘';
 
   @override
-  String get brainMoodEditLink => '편집';
+  String get brainMoodEditLink => '수정';
 
   @override
-  String get brainMoodRow => '당신의 기분';
+  String get brainMoodRow => '나의 기분';
 
   @override
   String get brainEnergyRow => '에너지';
 
   @override
-  String get brainMoodFormTitle => '오늘 기분은 어때요?';
+  String get brainMoodFormTitle => '오늘 기분이 어떤가요?';
 
   @override
   String get brainMoodLabel => '기분';
@@ -884,16 +1311,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainMoodSave => '저장';
 
   @override
-  String get brainMoodHistoryDisconnected => '연결할 수 없습니다. 데이터는 기기에서 안전합니다.';
+  String get brainMoodHistoryDisconnected =>
+      '연결하지 못했습니다. 데이터는 기기에 안전하게 보관되어 있습니다.';
 
   @override
   String get brainMoodHistoryEmpty => '아직 기분 기록이 없습니다. 첫 기록을 남겨 보세요.';
 
   @override
-  String get brainMoodHistoryLast30 => '지난 30일';
+  String get brainMoodHistoryLast30 => '최근 30일';
 
   @override
-  String get brainMoodHistorySubtitle => '날마다의 기분. 높을수록 좋습니다.';
+  String get brainMoodHistorySubtitle => '날짜별 기분입니다. 높을수록 기분이 좋습니다.';
 
   @override
   String get brainMoodHistoryRecentEntries => '최근 기록';
@@ -904,14 +1332,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get brainStreakCurrent => '현재 연속';
+  String get brainStreakCurrent => '현재 연속 기록';
 
   @override
-  String get brainStreakLongest => '최장';
+  String get brainStreakLongest => '최장 연속 기록';
 
   @override
   String brainStreakRestart(Object days) {
-    return '다시 시작해요 — 최고 기록은 $days일이었어요 💪';
+    return '다시 시작해 보세요. 최고 기록은 $days일이었어요 💪';
   }
 
   @override
@@ -923,13 +1351,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get brainStreakFreezeActive => '프리즈 활성 — 연속 기록이 보호됩니다';
+  String get brainStreakFreezeActive => '보호 기능 사용 중 — 연속 기록이 유지됩니다';
 
   @override
-  String get brainStreakHeatmapEmpty => '아직 데이터가 없습니다. 첫날을 완료하세요.';
+  String get brainStreakHeatmapEmpty => '아직 데이터가 없습니다. 첫날을 완료해 보세요.';
 
   @override
-  String get brainStreakLegendCompleted => '완료';
+  String get brainStreakLegendCompleted => '완료함';
 
   @override
   String get brainStreakLegendSkipped => '건너뜀';
@@ -941,19 +1369,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainStreakBadgeDay => '일';
 
   @override
-  String get brainDomainDefaultEmpty => '아직 데이터가 없습니다. 첫 기록을 남겨 보세요.';
-
-  @override
   String get brainDomainAddAction => '+ 추가';
 
   @override
   String get brainDomainTodayLabel => '오늘';
 
   @override
-  String get brainDomainDailySummaryEmpty => '오늘의 요약이 아직 없습니다. 하루가 지나면서 채워집니다.';
+  String get brainDomainDailySummaryEmpty =>
+      '오늘 요약이 아직 없습니다. 하루 동안 기록이 쌓이면 채워집니다.';
 
   @override
-  String get educationAreaTitle => '영역 · 교육';
+  String get educationAreaTitle => '영역 · 학습';
 
   @override
   String get educationPillToday => '오늘';
@@ -965,28 +1391,82 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationPillBooks => '도서';
 
   @override
-  String get educationPillPomodoro => '뽀모도로';
+  String get educationCoursesEmpty => '아직 추가한 강의가 없습니다.';
+
+  @override
+  String get educationBooksEmpty => '아직 추가한 도서가 없습니다.';
+
+  @override
+  String get lifeDailySummaryTitle => '하루 요약';
+
+  @override
+  String get domainContentEmptyDefault => '아직 데이터가 없습니다. 첫 기록을 남겨 보세요.';
+
+  @override
+  String get healthRoleCoach => '코치';
+
+  @override
+  String get brainMetricWater => '물';
+
+  @override
+  String get brainMetricSleep => '수면';
+
+  @override
+  String get brainMetricSteps => '걸음 수';
+
+  @override
+  String get brainMetricMood => '기분';
+
+  @override
+  String get brainMetricWorkout => '운동';
+
+  @override
+  String get brainMetricWeight => '체중';
+
+  @override
+  String get brainMetricCaffeine => '카페인';
+
+  @override
+  String get brainMetricScreenTime => '화면 사용 시간';
+
+  @override
+  String get brainMetricMeditation => '명상';
+
+  @override
+  String get brainMetricReading => '독서';
+
+  @override
+  String get brainMetricGratitude => '감사';
+
+  @override
+  String get brainMetricEnergy => '에너지';
+
+  @override
+  String get brainMetricCyclePhase => '주기 단계';
+
+  @override
+  String get educationPillPomodoro => '포모도로';
 
   @override
   String get educationPillPlan => '계획';
 
   @override
-  String get educationPillReview => '평가';
+  String get educationPillReview => '돌아보기';
 
   @override
-  String get educationAddTaskTemplateChip => '+ 작업 / 템플릿 추가';
+  String get educationAddTaskTemplateChip => '할 일 / 템플릿 추가';
 
   @override
-  String get educationHubSheetTitle => '교육 · 작업 / 템플릿 추가';
+  String get educationHubSheetTitle => '학습 · 할 일 / 템플릿 추가';
 
   @override
-  String get educationHubSheetSubtitle => '빠른 작업, 준비된 템플릿 또는 고급 도구.';
+  String get educationHubSheetSubtitle => '빠른 할 일, 준비된 템플릿 또는 고급 도구.';
 
   @override
   String get educationSectionQuickAdd => '빠른 추가';
 
   @override
-  String get educationHubNewTaskTitle => '새 작업';
+  String get educationHubNewTaskTitle => '새 할 일';
 
   @override
   String get educationHubNewTaskSub => '강의, 도서, 과제 추가';
@@ -995,22 +1475,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationHubNewBookTitle => '새 도서';
 
   @override
-  String get educationHubNewBookSub => '읽기 목록에 추가';
+  String get educationHubNewBookSub => '읽을 책 목록에 추가';
 
   @override
   String get educationSectionStudyTemplates => '학습 템플릿';
 
   @override
-  String get educationHubPomodoroVariantsTitle => '뽀모도로 변형';
+  String get educationHubPomodoroVariantsTitle => '포모도로 방식';
 
   @override
-  String get educationHubPomodoroVariantsSub => '클래식 25/5, 52/17, 90분 · 5가지';
+  String get educationHubPomodoroVariantsSub => '기본 25/5, 52/17, 90분 · 5가지 방식';
 
   @override
   String get educationHubStudyTechniquesTitle => '학습 기법';
 
   @override
-  String get educationHubStudyTechniquesSub => '분산 반복, 능동 회상, 파인만';
+  String get educationHubStudyTechniquesSub => '간격 반복, 능동 회상, 파인만 기법';
 
   @override
   String get educationSectionAdvancedTools => '고급 도구';
@@ -1019,38 +1499,38 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationHubWeeklyPlanningTitle => '주간 계획';
 
   @override
-  String get educationHubWeeklyPlanningSub => '12시간 배분';
+  String get educationHubWeeklyPlanningSub => '강의별 주간 학습 목표';
 
   @override
-  String get educationHubWeeklyReviewTitle => '주간 평가';
+  String get educationHubWeeklyReviewTitle => '주간 돌아보기';
 
   @override
-  String get educationHubWeeklyReviewSub => '시간, 세션, ROI 요약';
+  String get educationHubWeeklyReviewSub => '기록된 학습 시간을 주간 계획과 비교하세요';
 
   @override
   String get educationHubRoutineTemplatesTitle => '루틴 템플릿';
 
   @override
-  String get educationHubRoutineTemplatesSub => '아침 학습 블록';
+  String get educationHubRoutineTemplatesSub => '아침 학습 시간';
 
   @override
   String get educationHubHistoryTitle => '기록';
 
   @override
-  String get educationHubHistorySub => '완료된 모든 작업';
+  String get educationHubHistorySub => '기록된 학습 내역';
 
   @override
   String get educationHeroThisWeek => '이번 주';
 
   @override
-  String get educationHeroStudyLabel => '학습';
+  String get educationHeroStudyLabel => '학습함';
 
   @override
-  String get educationPomodoroAppBar => '교육 · 뽀모도로';
+  String get educationPomodoroAppBar => '학습 · 포모도로';
 
   @override
   String educationPomodoroSessionHeadline(Object session, Object minutes) {
-    return '$session번째 세션 · $minutes분 남음.';
+    return '세션 $session · $minutes분 남음.';
   }
 
   @override
@@ -1063,10 +1543,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationPomodoroLongBreak => '긴 휴식';
 
   @override
-  String get educationPomodoroPause => '일시정지';
+  String get educationPomodoroPause => '일시 정지';
 
   @override
-  String get educationPomodoroResume => '계속';
+  String get educationPomodoroResume => '다시 시작';
 
   @override
   String get educationPomodoroBreak => '휴식';
@@ -1075,19 +1555,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationPomodoroReset => '초기화';
 
   @override
-  String get educationPomodoroTodaySessions => '오늘의 세션';
+  String get educationPomodoroTodaySessions => '오늘의 학습 기록';
 
   @override
-  String get educationPomodoroTodayTotalFocus => '오늘 총 집중 시간';
+  String get educationPomodoroTodayTotalFocus => '오늘의 학습 시간';
 
   @override
-  String get educationHistoryAppBar => '교육 · 기록';
+  String get educationHistoryAppBar => '학습 · 기록';
 
   @override
   String get educationHistoryStudyHistory => '학습 기록';
 
   @override
-  String get educationHistorySubtitle => '일관성과 최근 몇 주.';
+  String get educationHistorySubtitle => '꾸준함과 최근 몇 주의 흐름.';
+
+  @override
+  String get educationHistoryEmpty =>
+      '아직 학습 시간이 기록되지 않았습니다. 완료한 포모도로 세션과 직접 입력한 학습 기록이 여기에 쌓입니다.';
 
   @override
   String get educationHistoryRecentWeeks => '최근 몇 주';
@@ -1105,28 +1589,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationHistoryThreeWeeksAgo => '3주 전';
 
   @override
-  String get educationHistoryConsistencyHeatmap => '일관성 히트맵';
+  String get educationHistoryConsistencyHeatmap => '꾸준함 히트맵';
 
   @override
   String get educationHistoryLast90Days => '최근 90일';
 
   @override
-  String get educationRoutineEditorAppBar => '교육 · 일정 편집';
+  String get educationRoutineEditorAppBar => '학습 · 시간표 수정';
 
   @override
-  String get educationRoutineEditorNoBlocks => '이 날의 블록이 없습니다';
+  String get educationRoutineEditorNoBlocks => '이날에는 시간 블록이 없습니다';
 
   @override
-  String get educationRoutineEditorAddBlock => '블록 추가';
+  String get educationRoutineEditorAddBlock => '시간 블록 추가';
 
   @override
-  String get educationRoutineEditorNewBlock => '새 블록';
+  String get educationRoutineEditorNewBlock => '새 시간 블록';
 
   @override
-  String get educationRoutineEditorAddStudyBlock => '학습 블록 추가';
+  String get educationRoutineEditorAddStudyBlock => '학습 시간 추가';
 
   @override
-  String get educationRoutineEditorTitleHint => '제목 (예: 아침 학습)';
+  String get educationRoutineEditorTitleHint => '제목(예: 아침 공부)';
 
   @override
   String educationRoutineEditorStartTime(Object time) {
@@ -1139,16 +1623,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get educationRoutineEditorSubjectOptional => '주제 (선택)';
+  String get educationRoutineEditorSubjectOptional => '과목(선택 사항)';
 
   @override
-  String get educationTaskDetailTitleFallback => '작업';
+  String get educationTaskDetailTitleFallback => '할 일';
 
   @override
-  String get educationTaskDetailNotFound => '작업을 찾을 수 없습니다.';
+  String get educationTaskDetailNotFound => '할 일을 찾지 못했습니다.';
 
   @override
-  String get educationTaskDetailNoEstimate => '예상 없음';
+  String get educationTaskDetailNoEstimate => '예상 시간 없음';
 
   @override
   String get educationTaskDetailCompleted => '완료됨';
@@ -1158,11 +1642,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String educationTaskDetailMinutesWorkedToday(Object minutes) {
-    return '오늘 $minutes분 학습함';
+    return '오늘 $minutes분 진행';
   }
 
   @override
-  String get educationTaskDetailProgress => '진행률';
+  String get educationTaskDetailProgress => '진행 상황';
 
   @override
   String get educationTaskDetailAddSession => '학습 세션 추가';
@@ -1177,40 +1661,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationTaskDetailMarkCompleted => '완료로 표시';
 
   @override
-  String get educationTaskDetailTaskCompleted => '작업 완료';
+  String get educationTaskDetailTaskCompleted => '할 일을 완료했습니다';
 
   @override
   String get educationTaskDetailTodayActivity => '오늘의 활동';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · $minutes분 학습함';
+    return '$percent% · $minutes분 진행';
   }
 
   @override
   String educationTaskDetailSnackSaved(Object minutes, Object percent) {
-    return '$minutes분 · $percent% 저장됨';
+    return '$minutes분 · $percent%를 저장했습니다';
   }
 
   @override
-  String get educationTrackerDetailAppBarFallback => '교육 · 트래커';
+  String get educationTrackerDetailAppBarFallback => '학습 · 트래커';
 
   @override
-  String get educationTrackerDetailNotFound => '트래커를 찾을 수 없습니다.';
+  String get educationTrackerDetailNotFound => '트래커를 찾지 못했습니다.';
 
   @override
-  String get educationTrackerDetailCurrentProgress => '현재 진행률';
+  String get educationTrackerDetailCurrentProgress => '현재 진행 상황';
 
   @override
   String get educationTrackerDetailThisWeek => '이번 주';
 
   @override
   String educationTrackerDetailBehindByMinutes(Object minutes) {
-    return '목표보다 $minutes분 뒤처짐';
+    return '목표보다 $minutes분 부족';
   }
 
   @override
-  String get educationTrackerDetailOnPlan => '계획대로';
+  String get educationTrackerDetailOnPlan => '계획대로 진행 중';
 
   @override
   String get educationTrackerDetailGoals => '목표';
@@ -1225,7 +1709,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationTrackerDetailDeadline => '마감일';
 
   @override
-  String get educationTrackerDetailHealthScore => '트래커 건강 점수';
+  String get educationTrackerDetailHealthScore => '트래커 상태 점수';
 
   @override
   String educationTrackerDetailScore(Object score) {
@@ -1233,7 +1717,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get educationTrackerDetailHealthAllGreat => '• 모든 것이 좋아 보여요!';
+  String get educationTrackerDetailHealthAllGreat => '• 모두 좋아 보여요!';
 
   @override
   String get educationTrackerDetailHealthLockedScore => '점수: 85/100';
@@ -1242,34 +1726,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationTrackerDetailHealthLockedReason => '• 꾸준한 기록...';
 
   @override
-  String get educationTrackerDetailForecast => '장기 예측';
+  String get educationTrackerDetailForecast => '장기 전망';
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      '현재 속도(주당 평균 140분)라면 연간 목표의 약 78%에 도달합니다.';
+      '현재 속도(주당 평균 140분)라면 연간 목표의 약 78%에 도달할 수 있습니다.';
 
   @override
-  String get educationTrackerDetailAdaptiveSuggestion => '적응형 목표 제안';
+  String get educationTrackerDetailAdaptiveSuggestion => '진행 상황에 맞춘 목표 제안';
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return '주간 목표를 초과 달성 중이에요($percent%)! 목표를 10% 올릴까요?';
+    return '주간 목표를 크게 앞서고 있어요($percent%)! 목표를 10% 높일까요?';
   }
 
   @override
   String get educationTrackerDetailApply => '적용';
 
   @override
-  String get educationTrackerDetailAddToTomorrow => '내일 계획에 추가 (+30분)';
+  String get educationTrackerDetailAddToTomorrow => '내일 계획에 추가(+30분)';
 
   @override
-  String get educationTrackerDetailAddToWeeklyPackage => '주간 패키지에 추가';
+  String get educationTrackerDetailAddToWeeklyPackage => '주간 묶음에 추가';
 
   @override
-  String get educationWeeklyReviewAppBar => '교육 · 주간 평가';
+  String get educationWeeklyReviewAppBar => '학습 · 주간 돌아보기';
 
   @override
-  String get educationWeeklyReviewExporting => '보고서를 내보내는 중...';
+  String get educationWeeklyReviewExporting => '보고서 내보내는 중...';
 
   @override
   String educationWeeklyReviewError(Object error) {
@@ -1280,7 +1764,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationWeeklyReviewThisWeek => '이번 주';
 
   @override
-  String get educationWeeklyReviewSubtitle => '주간 성과입니다.';
+  String get educationWeeklyReviewSubtitle => '한 주의 성과입니다.';
 
   @override
   String get educationWeeklyReviewWeeklyPerformance => '주간 성과';
@@ -1292,7 +1776,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String educationWeeklyReviewGoalsCompleted(Object score) {
-    return '이번 주 목표의 $score%를 달성했어요.';
+    return '이번 주 목표의 $score%를 완료했습니다.';
   }
 
   @override
@@ -1305,634 +1789,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationWeeklyReviewAutoAdjustGoals => '목표 자동 조정';
 
   @override
-  String get educationTrackerSheetTitleRequired => '제목이 필요합니다';
+  String get educationAnalyticsAppBar => '학습 · 분석';
 
   @override
-  String get educationTrackerSheetEditLabel => '트래커 편집';
-
-  @override
-  String get educationTrackerSheetAddLabel => '트래커 추가';
-
-  @override
-  String get educationTrackerSheetUpdateTitle => '트래커 업데이트';
-
-  @override
-  String get educationTrackerSheetNewTitle => '새 트래커';
-
-  @override
-  String get educationTrackerSheetType => '유형';
-
-  @override
-  String get educationTrackerSheetTitle => '제목';
-
-  @override
-  String get educationTrackerSheetWeeklyHours => '주간 (시간)';
-
-  @override
-  String get educationTrackerSheetMonthlyHours => '월간 (시간)';
-
-  @override
-  String get educationTrackerSheetYearlyHours => '연간 (시간)';
-
-  @override
-  String get educationTrackerSheetDeadlineOptional => '마감일 (선택)';
-
-  @override
-  String get educationTrackerSheetNone => '없음';
-
-  @override
-  String get educationTrackerSheetClear => '지우기';
-
-  @override
-  String get educationTrackerSheetPick => '선택';
-
-  @override
-  String get educationTrackerSheetPriority => '우선순위';
-
-  @override
-  String get educationTrackerSheetLinkOptional => '링크 (선택)';
-
-  @override
-  String get educationTrackerSheetNotesOptional => '메모 (선택)';
-
-  @override
-  String get educationTrackerSheetSave => '저장';
-
-  @override
-  String get educationTrackerSheetAddTracker => '트래커 추가';
-
-  @override
-  String get educationTrackerTypeUniversityCourse => '대학 강의';
-
-  @override
-  String get educationTrackerTypeOnlineCourse => '온라인 강의';
-
-  @override
-  String get educationTrackerTypeExamPrep => '시험 준비';
-
-  @override
-  String get educationTrackerTypeReading => '읽기';
-
-  @override
-  String get educationTrackerTypeProjectLearning => '프로젝트 학습';
-
-  @override
-  String get educationTaskSheetNewTask => '새 작업';
-
-  @override
-  String get educationTaskSheetAddTask => '작업 추가';
-
-  @override
-  String get educationTaskSheetDeadline => '마감일';
-
-  @override
-  String get educationTaskSheetOptional => '선택';
-
-  @override
-  String get educationTaskSheetEstimatedMinutesOptional => '예상 시간(분, 선택)';
-
-  @override
-  String get educationTaskSheetTrackerOptional => '트래커 (선택)';
-
-  @override
-  String get educationInsightsLabel => '인사이트';
-
-  @override
-  String get educationInsightsTitle => '교육 인사이트';
-
-  @override
-  String get educationInsightsThisPeriod => '이 기간';
-
-  @override
-  String educationInsightsStudyVsGoal(Object hours, Object percent) {
-    return '$hours시간 학습 · 목표의 $percent%';
-  }
-
-  @override
-  String educationInsightsTasksCompleted(Object done, Object total) {
-    return '$done/$total 작업 완료';
-  }
-
-  @override
-  String get educationInsightsTrackers => '트래커';
-
-  @override
-  String educationInsightsTopTracker(Object title) {
-    return '최다: $title';
-  }
-
-  @override
-  String educationInsightsBehindTracker(Object title, Object minutes) {
-    return '뒤처짐: $title ($minutes분)';
-  }
-
-  @override
-  String get educationInsightsDeadlineRisk => '마감 위험';
-
-  @override
-  String educationInsightsRiskCounts(
-    Object overdue,
-    Object dueSoon,
-    Object ok,
-  ) {
-    return '$overdue 기한 초과 · $dueSoon 곧 마감 · $ok 정상';
-  }
-
-  @override
-  String get educationInsightsRecommendations => '추천';
-
-  @override
-  String educationInsightsRecAddHours(Object hours) {
-    return '이번 기간 목표 달성을 위해 $hours시간을 추가하세요.';
-  }
-
-  @override
-  String educationInsightsRecFocusBehind(Object title, Object minutes) {
-    return '\"$title\"에 집중하세요 — $minutes분 뒤처졌어요.';
-  }
-
-  @override
-  String educationInsightsRecDeadlineSoon(Object title) {
-    return '$title의 마감이 곧이에요 — 시간을 확보하세요.';
-  }
-
-  @override
-  String educationInsightsRecBuildConsistency(Object percent) {
-    return '더 많은 날 학습하여 일관성을 키우세요($percent%).';
-  }
-
-  @override
-  String get educationInsightsRecOnTrack => '계속하세요 — 계획대로예요.';
-
-  @override
-  String get educationInsightsCloudBackup => '클라우드 백업';
-
-  @override
-  String get educationInsightsSyncData => '교육 데이터 동기화';
-
-  @override
-  String educationInsightsLastSync(Object date) {
-    return '마지막 동기화: $date';
-  }
-
-  @override
-  String educationInsightsTodayAt(Object hour, Object minute) {
-    return '오늘 $hour:$minute';
-  }
-
-  @override
-  String get educationInsightsWeekly => '주간';
-
-  @override
-  String get educationInsightsCoach => '코치';
-
-  @override
-  String get educationInsightsRangeWeek => '이번 주';
-
-  @override
-  String get educationInsightsRangeMonth => '이번 달';
-
-  @override
-  String get educationInsightsRangeYear => '올해';
-
-  @override
-  String get educationWeeklyReviewSheetLabel => '주간 평가';
-
-  @override
-  String get educationWeeklyReviewSheetSummaryTitle => '이번 주 요약';
-
-  @override
-  String educationWeeklyReviewSheetHighlights(Object hours, Object topFocus) {
-    return '주요 내용: $hours시간 학습. $topFocus';
-  }
-
-  @override
-  String educationWeeklyReviewSheetTopFocus(Object title) {
-    return '최다 집중: $title.';
-  }
-
-  @override
-  String educationWeeklyReviewSheetConsistency(
-    Object percent,
-    Object streak,
-    Object best,
-  ) {
-    return '일관성: $percent% 일수 (연속 $streak, 최고 $best).';
-  }
-
-  @override
-  String educationWeeklyReviewSheetProblem(Object title, Object minutes) {
-    return '문제: $title $minutes분 뒤처짐.';
-  }
-
-  @override
-  String get educationWeeklyReviewSheetNextWeek =>
-      '다음 주: 흐름을 유지하세요. 다가오는 작업에 시간을 확보하세요.';
-
-  @override
-  String get educationStudyCoachLabel => '학습 코치';
-
-  @override
-  String get educationStudyCoachTitle => '코치 조언';
-
-  @override
-  String get educationStudyCoachWentWell => '잘된 점';
-
-  @override
-  String get educationStudyCoachMeetingGoal => '이번 기간 목표를 달성/초과하고 있어요.';
-
-  @override
-  String educationStudyCoachStreak(Object days) {
-    return '$days일 연속 기록이 있어요.';
-  }
-
-  @override
-  String educationStudyCoachTasksDone(Object count) {
-    return '$count개 작업 완료.';
-  }
-
-  @override
-  String get educationStudyCoachLoggedTime => '학습 시간을 기록했어요 — 작은 노력도 소중해요.';
-
-  @override
-  String get educationStudyCoachToImprove => '개선할 점';
-
-  @override
-  String educationStudyCoachAddHoursToGoal(Object hours) {
-    return '목표 달성을 위해 $hours시간을 추가하세요.';
-  }
-
-  @override
-  String educationStudyCoachCatchUp(Object title) {
-    return '\"$title\"을(를) 따라잡으세요.';
-  }
-
-  @override
-  String educationStudyCoachOverdueTasks(Object count) {
-    return '기한이 지난 작업이 $count개 있어요.';
-  }
-
-  @override
-  String get educationStudyCoachConsistencyMoreDays => '일관성을 위해 더 많은 날 학습하세요.';
-
-  @override
-  String get educationStudyCoachNoBigIssues => '큰 문제 없음 — 계속하세요.';
-
-  @override
-  String get educationStudyCoachNextActions => '다음 행동';
-
-  @override
-  String educationStudyCoachAddToplan(Object title) {
-    return '\"$title\"을(를) 계획에 추가하세요.';
-  }
-
-  @override
-  String get educationStudyCoachAllocateTomorrow =>
-      '내일 가장 우선순위가 높은 트래커에 시간을 배정하세요.';
-
-  @override
-  String get educationStudyCoachReviewRoutine => '주간 루틴을 점검하세요.';
-
-  @override
-  String get educationGrowthProfileLabel => '성장 프로필';
-
-  @override
-  String get educationGrowthProfileTitle => '프로필 맞춤 설정';
-
-  @override
-  String get educationGrowthProfileSubtitle => '학습 엔진을 맞춤 설정하세요.';
-
-  @override
-  String get educationGrowthProfileCareerGoal => '경력 목표';
-
-  @override
-  String get educationGrowthProfileCareerGoalHint => '예: 시니어 ML 엔지니어';
-
-  @override
-  String get educationGrowthProfileInterests => '관심 분야';
-
-  @override
-  String get educationGrowthProfileInterestsHint =>
-      '쉼표로 구분 (예: Python, 시스템 설계)';
-
-  @override
-  String get educationGrowthProfileLevel => '수준';
-
-  @override
-  String get educationGrowthProfileLearningPreference => '학습 선호도';
-
-  @override
-  String get educationGrowthProfileFocusIntensity => '집중 강도';
-
-  @override
-  String get educationGrowthProfileSave => '프로필 저장';
-
-  @override
-  String get educationPlanGenLabel => '계획 생성기';
-
-  @override
-  String get educationPlanGenTitle => '내일 계획';
-
-  @override
-  String get educationPlanGenTimeBudget => '시간 예산';
-
-  @override
-  String get educationPlanGenFocus => '집중';
-
-  @override
-  String get educationPlanGenIncludeRoutineBlocks => '루틴 블록 포함';
-
-  @override
-  String get educationPlanGenGenerate => '생성';
-
-  @override
-  String get educationPlanGenWhyThisPlan => '왜 이 계획인가요?';
-
-  @override
-  String educationPlanGenTotalMinutes(Object minutes) {
-    return '합계: $minutes분';
-  }
-
-  @override
-  String get educationPlanGenSaveTomorrowPlan => '내일 계획 저장';
-
-  @override
-  String get educationPlanFocusBalanced => '균형';
-
-  @override
-  String get educationPlanFocusDeadlineFirst => '마감 우선';
-
-  @override
-  String get educationPlanFocusGoalFirst => '목표 우선';
-
-  @override
-  String get educationWeeklyBudgetLabel => '주간 예산';
-
-  @override
-  String get educationWeeklyBudgetTitle => '시간 배분';
-
-  @override
-  String get educationWeeklyBudgetPrompt => '이번 주에 … 분 있어요';
-
-  @override
-  String get educationWeeklyBudgetAutoAllocate => '자동 배분';
-
-  @override
-  String get educationWeeklyBudgetSuggestedAllocation => '추천 배분';
-
-  @override
-  String educationHeatmapLastNDays(Object days) {
-    return '최근 $days일';
-  }
-
-  @override
-  String get educationDeadlineRadarHeader => '마감 추적';
-
-  @override
-  String get educationDeadlineRadarOverdue => '기한 초과';
-
-  @override
-  String educationDeadlineRadarDaysLeft(Object days) {
-    return '$days일';
-  }
-
-  @override
-  String get educationBadgesTitle => '업적';
-
-  @override
-  String educationBadgesError(Object error) {
-    return '오류: $error';
-  }
-
-  @override
-  String get educationSettingsLabel => '설정';
-
-  @override
-  String get educationSettingsTitle => '교육 설정';
-
-  @override
-  String get educationSettingsCloudBackupSync => '클라우드 백업 및 동기화';
-
-  @override
-  String get educationSettingsSyncActive => '활성 (마지막 동기화: 오늘)';
-
-  @override
-  String get educationSettingsDisabled => '비활성화됨';
-
-  @override
-  String get educationSettingsDailyStudyGoal => '일일 학습 목표';
-
-  @override
-  String educationSettingsMinutesForStreak(Object minutes) {
-    return '연속 기록을 위해 $minutes분';
-  }
-
-  @override
-  String get educationSettingsDeveloperDebug => '개발자 / 디버그';
-
-  @override
-  String get educationSettingsSimulatePremium => '프리미엄 시뮬레이션 (Pro)';
-
-  @override
-  String get educationGrowthFeedTitle => '성장 피드';
-
-  @override
-  String get educationGrowthFeedArchivePremium => '피드 보관함은 프리미엄에서 사용할 수 있어요.';
-
-  @override
-  String educationGrowthFeedLoadError(Object error) {
-    return '피드를 불러오지 못했어요: $error';
-  }
-
-  @override
-  String get educationGrowthFeedEmptyState => '맞춤 추천을 받으려면 성장 프로필을 완성하세요.';
-
-  @override
-  String educationGrowthFeedSource(Object source) {
-    return '출처: $source';
-  }
-
-  @override
-  String get educationGrowthFeedReadNow => '지금 읽기';
-
-  @override
-  String get educationSkillRadarTitle => '역량 레이더';
-
-  @override
-  String get educationSkillRadarDialogTitle => '역량 레이더';
-
-  @override
-  String get educationSkillRadarDialogBody =>
-      '점수는 추적 중인 모든 과목의 활동 난이도, 일관성, 집중 규율을 기반으로 합니다. 과거 추세는 향후 업데이트에서 제공됩니다.';
-
-  @override
-  String get educationSkillRadarOk => '확인';
-
-  @override
-  String get educationSkillRadarEmpty => '아직 역량 분석이 없어요.';
-
-  @override
-  String get educationSkillRadarFootnote => '활동 난이도, 일관성, 집중을 기반으로 합니다.';
-
-  @override
-  String get educationSrcTapToReveal => '카드를 탭하여 확인';
-
-  @override
-  String educationSrcRepetitionInterval(Object count, Object days) {
-    return '복습 #$count • 간격: $days일';
-  }
-
-  @override
-  String get educationSrcNoDescription => '설명 없음';
-
-  @override
-  String get educationSrcResponseAgain => '다시';
-
-  @override
-  String get educationSrcResponseHard => '어려움';
-
-  @override
-  String get educationSrcResponseGood => '좋음';
-
-  @override
-  String get educationSrcResponseEasy => '쉬움';
-
-  @override
-  String get educationInsightsModalAcuteNoRisk => '긴급한 마감 위험이 없어요.';
-
-  @override
-  String get educationInsightsModalDeadlineRiskWarning => '마감 위험 경고';
-
-  @override
-  String educationInsightsModalDeadlineRiskBody(Object title) {
-    return '\"$title\"의 마감이 곧이에요. 현재 뒤처져 있어요.';
-  }
-
-  @override
-  String get educationInsightsModalRiskProbability => '위험 확률: 68%';
-
-  @override
-  String get educationInsightsModalStudyCoach => '학습 코치';
-
-  @override
-  String get educationInsightsModalCoachTip1 => '• 월요일 일관성이 훌륭해요! 이 흐름을 유지하세요.';
-
-  @override
-  String get educationInsightsModalCoachTip2 =>
-      '• 금융 세션 2회를 놓쳤어요. 주말로 일정을 다시 잡는 것을 고려하세요.';
-
-  @override
-  String get educationInsightsModalFullWeeklyReview => '전체 주간 평가 (프리미엄)';
-
-  @override
-  String get educationInsightsModalThisPeriod => '이 기간';
-
-  @override
-  String get educationInsightsModalThisWeek => '이번 주';
-
-  @override
-  String get educationInsightsModalThisMonth => '이번 달';
-
-  @override
-  String get educationInsightsModalStatTotal => '합계';
-
-  @override
-  String get educationInsightsModalStatTasks => '작업';
-
-  @override
-  String get educationInsightsModalStatCompletion => '완료율';
-
-  @override
-  String get educationSmartPlanLabel => '스마트 플랜';
-
-  @override
-  String get educationSmartPlanTitle => '내일 계획 만들기';
-
-  @override
-  String educationSmartPlanTimeBudget(Object minutes) {
-    return '시간 예산: $minutes분';
-  }
-
-  @override
-  String get educationSmartPlanFocusMode => '집중 모드';
-
-  @override
-  String get educationSmartPlanIncludeRoutineBlocks => '루틴 블록 포함';
-
-  @override
-  String get educationSmartPlanGenerating => '생성 중…';
-
-  @override
-  String get educationSmartPlanGenerate => '계획 생성';
-
-  @override
-  String get educationSmartPlanCreated => '계획이 생성되었어요!';
-
-  @override
-  String educationPomodoroMiniActive(Object time) {
-    return '활성 — $time';
-  }
-
-  @override
-  String get educationPomodoroMiniLabel => '뽀모도로';
-
-  @override
-  String educationPomodoroMiniTodaySessions(Object sessions, Object minutes) {
-    return '오늘: $sessions세션 ($minutes분)';
-  }
-
-  @override
-  String get educationRangeLabel => '범위';
-
-  @override
-  String get educationRangeSelectTitle => '범위 선택';
-
-  @override
-  String get educationRangeWeek => '주';
-
-  @override
-  String get educationRangeMonth => '월';
-
-  @override
-  String get educationRangeYear => '년';
-
-  @override
-  String get educationTomorrowPlanCardTitle => '내일 계획';
-
-  @override
-  String educationTomorrowPlanLoadError(Object error) {
-    return '계획을 불러오지 못했어요: $error';
-  }
-
-  @override
-  String get educationTomorrowPlanEmpty => '내일 계획이 없어요.';
-
-  @override
-  String get educationTomorrowPlanGenerateSmart => '스마트 플랜 생성';
-
-  @override
-  String get educationTomorrowPlanBudgetHint => 'AI가 목표와 마감일을 기준으로 시간을 배분해요.';
-
-  @override
-  String educationTomorrowPlanFocus(Object mode) {
-    return '집중: $mode';
-  }
-
-  @override
-  String get educationTomorrowPlanWhyDeadlineFirst =>
-      '왜요? 집중 모드가 \"마감 우선\"으로 설정되어 시험이 우선순위로 지정되었어요.';
-
-  @override
-  String get educationHeroPlanButton => '계획';
-
-  @override
-  String get educationAnalyticsAppBar => '교육 · 분석';
-
-  @override
-  String get educationAnalyticsSubtitle => '지난 30일의 지도.';
+  String get educationAnalyticsSubtitle => '지난 30일을 한눈에.';
 
   @override
   String get educationAnalyticsKpiTotalHours => '총 시간';
+
+  @override
+  String get educationAnalyticsKpiActiveDays => '활동 일수';
 
   @override
   String get educationAnalyticsKpiStreak => '연속 기록';
@@ -1941,13 +1807,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationAnalyticsKpiFocusPercent => '집중 %';
 
   @override
-  String get educationAnalyticsDailyHours => '최근 30일 · 일일 시간';
+  String get educationAnalyticsDailyHours => '최근 30일 · 일별 시간';
 
   @override
-  String get educationAnalyticsLegendLow => '적음';
+  String get educationAnalyticsLegendLow => '낮음';
 
   @override
-  String get educationAnalyticsLegendHigh => '많음';
+  String get educationAnalyticsLegendHigh => '높음';
 
   @override
   String get educationAnalyticsLegendToday => '오늘';
@@ -1956,14 +1822,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationAnalyticsFocusByHour => '시간대별 집중 강도';
 
   @override
-  String get educationAnalyticsSubjectDistribution => '과목 분포';
+  String get educationAnalyticsSubjectDistribution => '과목별 비중';
 
   @override
   String get educationAnalyticsFootnote =>
-      '집중 %는 뽀모도로 중 방해와 휴대폰 사용을 반영합니다. 시간별 강도는 최근 90일 이동 평균입니다.';
+      '집중 %에는 포모도로 중의 중단과 휴대전화 사용이 반영됩니다. 시간대별 강도는 최근 90일을 기준으로 합니다.';
 
   @override
-  String get educationWeeklyPlanAppBar => '교육 · 주간 계획';
+  String get educationWeeklyPlanAppBar => '학습 · 주간 계획';
 
   @override
   String get educationWeeklyPlanGoalLabel => '주간 목표';
@@ -1978,16 +1844,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get educationWeeklyPlanAllocate => '시간 배분';
 
   @override
-  String get educationWeeklyPlanDistribute => '목표 시간을 활성 강의에 배분하세요.';
+  String get educationWeeklyPlanDistribute => '목표 시간을 수강 중인 강의에 나누어 배정하세요.';
 
   @override
-  String get educationWeeklyPlanNoCourses => '계획할 강의가 없어요.';
+  String get educationWeeklyPlanNoCourses => '계획할 강의가 없습니다.';
 
   @override
   String get educationWeeklyPlanSave => '주간 계획 저장';
 
   @override
-  String get educationWeeklyPlanSaved => '계획이 저장되었어요!';
+  String get educationWeeklyPlanSaved => '계획을 저장했습니다!';
 
   @override
   String get financePillToday => '오늘';
@@ -2008,25 +1874,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financePillNews => '뉴스';
 
   @override
-  String get financeTopBarHome => '영역 · 재무';
+  String get financeTopBarHome => '영역 · 재정';
 
   @override
-  String get financeTopBarPortfolio => '재무 · 포트폴리오';
+  String get financeTopBarPortfolio => '재정 · 포트폴리오';
 
   @override
-  String get financeTopBarBudget => '재무 · 예산';
+  String get financeTopBarBudget => '재정 · 예산';
 
   @override
-  String get financeTopBarGoals => '재무 · 목표';
+  String get financeTopBarGoals => '재정 · 목표';
 
   @override
-  String get financeTopBarNews => '재무 · 뉴스';
+  String get financeTopBarNews => '재정 · 뉴스';
 
   @override
-  String get financeTopBarNewEntry => '재무 · 새 거래';
+  String get financeTopBarNewEntry => '재정 · 새 거래';
 
   @override
-  String get financeRoleTagFinance => '재무';
+  String get financeRoleTagFinance => '재정';
 
   @override
   String get financeRoleTagPlanner => '플래너';
@@ -2035,16 +1901,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeRoleTagGuide => '가이드';
 
   @override
-  String get financeRoleTagCommentator => '해설자';
+  String get financeRoleTagCommentator => '분석가';
 
   @override
-  String get financeAddTransactionTemplateChip => '+ 거래 / 템플릿 추가';
+  String get financeAddTransactionTemplateChip => '거래 / 템플릿 추가';
 
   @override
-  String get financeHubSheetTitle => '재무 · 거래 / 템플릿 추가';
+  String get financeHubSheetTitle => '재정 · 거래 / 템플릿 추가';
 
   @override
-  String get financeHubSheetSubtitle => '빠른 거래, 준비된 금융 템플릿 또는 관리.';
+  String get financeHubSheetSubtitle => '빠른 거래, 준비된 재정 템플릿 또는 관리.';
 
   @override
   String get financeSectionQuickTransaction => '빠른 거래';
@@ -2053,29 +1919,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeHubQuickEntryTitle => '빠른 거래 입력';
 
   @override
-  String get financeHubQuickEntrySub => '수입, 지출, 이체 · 하나의 양식에서';
+  String get financeHubQuickEntrySub => '수입, 지출, 이체를 하나의 양식으로';
 
   @override
-  String get financeSectionFinanceTemplates => '금융 템플릿';
+  String get financeSectionFinanceTemplates => '재정 템플릿';
 
   @override
-  String get financeHubBudgetSystemsTitle => '예산 시스템';
+  String get financeHubBudgetSystemsTitle => '예산 관리 방식';
 
   @override
-  String get financeHubBudgetSystemsSub => '50/30/20, 제로 기반, 봉투 · 4가지 시스템';
+  String get financeHubBudgetSystemsSub => '50/30/20, 제로 기반, 봉투 방식 · 4가지 방식';
 
   @override
   String get financeHubInvestmentStrategiesTitle => '투자 전략';
 
   @override
-  String get financeHubInvestmentStrategiesSub =>
-      'DCA, 3-Fund, 60/40, All Weather, FIRE';
+  String get financeHubInvestmentStrategiesSub => 'DCA, 3펀드, 60/40, 올웨더, FIRE';
 
   @override
   String get financeHubDebtPlansTitle => '부채 상환 계획';
 
   @override
-  String get financeHubDebtPlansSub => '스노우볼, 어밸런치, 통합';
+  String get financeHubDebtPlansSub => '눈덩이 방식, 고금리 우선 방식, 채무 통합';
 
   @override
   String get financeSectionManagement => '관리';
@@ -2093,7 +1958,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeHubGoalsSub => '비상금, 주택, 휴가';
 
   @override
-  String get financeHubSubscriptionsSub => '활성 + 미사용 보기';
+  String get financeHubSubscriptionsSub => '사용 중 및 미사용 항목 확인';
 
   @override
   String get financeHubNewsSub => '시장 + 포트폴리오';
@@ -2117,7 +1982,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeEntryAddSavingsTitle => '저축 추가';
 
   @override
-  String get financeEntryDefaultTitle => '재무';
+  String get financeEntryDefaultTitle => '재정';
 
   @override
   String get financeEntryNounIncome => '수입';
@@ -2132,7 +1997,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeEntryNounRecord => '기록';
 
   @override
-  String get financeEntryTodaysTotal => '오늘 총액';
+  String get financeEntryTodaysTotal => '오늘의 합계';
 
   @override
   String get financeEntryAmountLabel => '금액';
@@ -2141,10 +2006,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeEntryCategoryLabel => '카테고리';
 
   @override
-  String get financeEntryTargetInvestmentLabel => '대상 투자';
+  String get financeEntryTargetInvestmentLabel => '목표 투자';
 
   @override
-  String get financeEntryNoteHint => '메모 (선택 사항)';
+  String get financeEntryNoteHint => '메모(선택 사항)';
 
   @override
   String financeEntrySaveButton(Object noun) {
@@ -2157,7 +2022,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get financeEntryInvalidAmountSnack => '유효한 금액을 입력하세요';
+  String get financeEntryInvalidAmountSnack => '올바른 금액을 입력하세요';
 
   @override
   String get financeQuickSaveButton => '거래 저장';
@@ -2190,7 +2055,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeQuickCategoryLabel => '카테고리';
 
   @override
-  String get financeCategoryGroceries => '장보기';
+  String get financeCategoryGroceries => '식료품';
 
   @override
   String get financeCategoryFood => '음식';
@@ -2199,35 +2064,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeCategoryTransport => '교통';
 
   @override
-  String get financeCategoryBills => '청구서';
+  String get financeCategoryBills => '공과금';
 
   @override
   String get financeCategoryHealth => '건강';
 
   @override
-  String get financeCategoryEntertainment => '엔터테인먼트';
+  String get financeCategoryEntertainment => '여가';
 
   @override
-  String get financeCategoryEducation => '교육';
+  String get financeCategoryEducation => '학습';
 
   @override
   String get financeCategoryOther => '기타';
 
   @override
-  String get financeQuickAiCategorized => '\"장보기\" 카테고리로 표시했습니다.';
+  String get financeQuickAiCategorized => '‘식료품’ 카테고리로 분류했어요.';
 
   @override
   String get financeQuickAiCategorizedDetail =>
-      '위치 + 금액 + 시간 → Migros 마트 패턴과 일치했습니다. 잘못된 경우 아래에서 변경하세요.';
+      '위치 + 금액 + 시간 → Migros 식료품 패턴과 일치했습니다. 잘못되었다면 아래에서 변경하세요.';
 
   @override
   String get financeBudgetSectionCategories => '카테고리';
 
   @override
-  String get financeBudgetSectionFixedExpenses => '고정 지출 (자동)';
+  String get financeBudgetSectionFixedExpenses => '고정 지출(자동)';
 
   @override
-  String get financeRulesBackLabel => '재무';
+  String get financeRulesBackLabel => '재정';
 
   @override
   String get financeRulesNewRuleLink => '+ 새 규칙';
@@ -2242,7 +2107,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeRulesHeroSubtitle =>
-      '\"거래가 들어오면 이 규칙들을 순서대로 확인하여 가장 먼저 일치하는 카테고리가 지정됩니다.\"';
+      '‘거래가 추가되면 이 규칙을 순서대로 확인하고, 처음 일치하는 카테고리를 지정합니다.’';
 
   @override
   String get financeRulesStatActive => '활성 규칙';
@@ -2255,12 +2120,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String financeRulesDeletedSnack(Object name) {
-    return '\"$name\" 규칙이 삭제되었습니다';
+    return '‘$name’ 규칙을 삭제했습니다';
   }
 
   @override
   String get financeRulesFooterNote =>
-      '규칙은 순서대로 실행됩니다. 일치하는 항목이 없으면 AI가 카테고리를 제안합니다. 승인하거나 수정하면 다음에 학습합니다.';
+      '규칙은 순서대로 실행되며 처음 일치하는 규칙이 적용됩니다. 새 거래는 자동으로 분류되며, 언제든 카테고리를 직접 바꿀 수 있습니다.';
 
   @override
   String get financeRulesDismissDelete => '삭제';
@@ -2272,7 +2137,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeRulesEmptyState =>
-      '\"아직 규칙이 없습니다. 하나 추가하면 향후 거래가 자동으로 분류됩니다.\"';
+      '‘아직 규칙이 없습니다. 규칙을 추가하면 이후 거래가 자동으로 분류됩니다.’';
 
   @override
   String get financeRulesCreateFirstButton => '+ 첫 규칙 만들기';
@@ -2282,7 +2147,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeRulesEditorSubtitle =>
-      '\"조건을 작성하고 대상 카테고리를 선택하세요. 첫 거래에서 테스트하겠습니다.\"';
+      '‘조건을 입력하고 대상 카테고리를 선택하세요. 첫 거래에 적용해 볼게요.’';
 
   @override
   String get financeRulesEditorIfLabel => '조건';
@@ -2297,7 +2162,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeRulesFieldAccount => '계좌';
 
   @override
-  String get financeRulesContainsLabel => '포함하면';
+  String get financeRulesContainsLabel => '포함';
 
   @override
   String get financeRulesValueHint => '스타벅스, 커피숍';
@@ -2310,7 +2175,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeRulesApplyNote =>
-      '\"이 규칙을 지난 30일간의 거래에 적용합니다. 일치하는 항목은 자동으로 분류됩니다.\"';
+      '‘이제 이 규칙과 일치하는 거래를 추가하면 자동으로 분류됩니다. 기존 거래의 카테고리는 유지됩니다.’';
 
   @override
   String get financeRulesCancelButton => '취소';
@@ -2319,7 +2184,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeRulesSaveButton => '규칙 저장';
 
   @override
-  String get financeGoalsSectionActive => '활성 목표';
+  String get financeGoalsSectionActive => '진행 중인 목표';
 
   @override
   String get financeGoalsSectionCompleted => '완료됨';
@@ -2328,16 +2193,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeGoalsHeaderLabel => '전체 목표 진행률';
 
   @override
-  String get financeGoalsNewGoalChip => '+ 새 목표';
-
-  @override
-  String get financeGoalsArchiveChip => '보관함';
-
-  @override
   String get financeNewsSectionMarketSummary => '시장 요약';
 
   @override
-  String get financeNewsHeroTitle => '오늘의 헤드라인.';
+  String get financeNewsHeroTitle => '오늘의 주요 소식.';
 
   @override
   String get financeNewsEmptyState => '뉴스가 없습니다.';
@@ -2348,16 +2207,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get financeNewsSentimentPositive => '상승';
+  String get financeNewsSentimentPositive => '강세';
 
   @override
-  String get financeNewsSentimentNegative => '하락';
+  String get financeNewsSentimentNegative => '약세';
 
   @override
   String get financeNewsSentimentNeutral => '중립';
 
   @override
-  String get financePortfolioSectionAllocation => '배분';
+  String get financePortfolioSectionAllocation => '자산 배분';
 
   @override
   String get financePortfolioSectionHoldings => '보유 자산';
@@ -2369,10 +2228,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financePortfolioNetWorthLabel => '순자산';
 
   @override
-  String get financePortfolioLast30Days => '지난 30일';
+  String get financePortfolioLast30Days => '최근 30일';
 
   @override
-  String get financeSubsBackLabel => '재무';
+  String get financeSubsBackLabel => '재정';
 
   @override
   String get financeSubsAddButton => '+ 구독 추가';
@@ -2382,7 +2241,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeSubsFooterNote =>
-      '사용 데이터는 저장된 은행 명세서와 앱 실행 빈도를 기반으로 계산됩니다.';
+      '이용 데이터는 저장된 은행 명세서와 앱을 여는 빈도를 바탕으로 계산됩니다.';
 
   @override
   String get financeSubsUnusedBadge => '미사용';
@@ -2394,7 +2253,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthPillToday => '오늘';
 
   @override
-  String get healthPillTraining => '운동';
+  String get healthPillTraining => '훈련';
 
   @override
   String get healthPillNutrition => '영양';
@@ -2406,7 +2265,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthPillStress => '스트레스';
 
   @override
-  String get healthPillMedication => '약';
+  String get healthPillMedication => '복약';
 
   @override
   String get healthPillMeasurement => '측정';
@@ -2415,7 +2274,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthPillBloodwork => '혈액 검사';
 
   @override
-  String get healthAddRoutineLog => '+ 루틴 / 기록 추가';
+  String get healthAddRoutineLog => '루틴 / 기록 추가';
 
   @override
   String get healthStressNowLevel => '현재 스트레스 수준';
@@ -2430,39 +2289,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthStressSaveNow => '지금 기록';
 
   @override
-  String get healthLast24Hours => '지난 24시간';
+  String get healthLast24Hours => '최근 24시간';
 
   @override
   String get healthStressLevelLabel => '스트레스 수준';
 
   @override
   String healthStressSavedSnack(Object level) {
-    return '스트레스 $level/10 저장됨';
+    return '스트레스 $level/10을 저장했습니다';
   }
 
   @override
   String get healthNewMeasurement => '새 측정';
 
   @override
-  String get healthMeasurementType => '측정 유형';
+  String get healthMeasurementType => '측정 종류';
 
   @override
-  String get healthMeasureWeight => '체중 (kg)';
+  String get healthMeasureWeight => '체중(kg)';
 
   @override
-  String get healthMeasureBodyFat => '체지방률 (%)';
+  String get healthMeasureBodyFat => '체지방(%)';
 
   @override
-  String get healthMeasureWaist => '허리 (cm)';
+  String get healthMeasureWaist => '허리둘레(cm)';
 
   @override
-  String get healthMeasureHip => '엉덩이 (cm)';
+  String get healthMeasureHip => '엉덩이둘레(cm)';
 
   @override
-  String get healthMeasureChest => '가슴 (cm)';
+  String get healthMeasureChest => '가슴둘레(cm)';
 
   @override
-  String get healthMeasureArm => '팔 (cm)';
+  String get healthMeasureArm => '팔둘레(cm)';
 
   @override
   String get healthValueLabel => '값';
@@ -2478,14 +2337,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String healthMeasurementSavedSnack(Object type, Object value) {
-    return '$type: $value 저장됨';
+    return '$type: $value을(를) 저장했습니다';
   }
 
   @override
   String get healthHubSheetTitle => '건강 · 루틴 / 기록 추가';
 
   @override
-  String get healthHubSheetSubtitle => '빠른 기록, 준비된 템플릿 또는 관리 센터를 선택하세요.';
+  String get healthHubSheetSubtitle => '빠른 기록, 준비된 템플릿 또는 관리 메뉴를 선택하세요.';
 
   @override
   String get healthQuickLog => '빠른 기록';
@@ -2494,7 +2353,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthAddActivity => '활동 추가';
 
   @override
-  String get healthAddActivitySub => '운동, 식사, 측정 — 하나의 양식으로';
+  String get healthAddActivitySub => '운동, 식사, 측정을 하나의 양식으로';
 
   @override
   String get healthReadyTemplates => '준비된 템플릿';
@@ -2507,49 +2366,61 @@ class AppLocalizationsKo extends AppLocalizations {
       'StrongLifts, PPL, Couch to 5K · 8개 프로그램';
 
   @override
-  String get healthNutritionPlans => '영양 플랜';
+  String get healthNutritionPlans => '영양 계획';
 
   @override
-  String get healthNutritionPlansSub => '지중해식, 키토, 간헐적 단식, 감량/증량 · 9개 플랜';
+  String get healthNutritionPlansSub => '지중해식, 키토, IF, 감량/증량 · 9개 계획';
 
   @override
-  String get healthSupplementStacks => '보충제 스택';
+  String get healthHubMedsTitle => '복용 중인 약';
 
   @override
-  String get healthSupplementStacksSub => '아침, 저녁, 프리워크아웃 · 8개 스택';
+  String get healthHubMedsSub => '복용 항목과 시간을 기록하세요';
+
+  @override
+  String get healthHubStretchTitle => '스트레칭 프로그램';
+
+  @override
+  String get healthHubStretchSub => '단계별 가동성 루틴';
+
+  @override
+  String get healthSupplementStacks => '보충제 조합';
+
+  @override
+  String get healthSupplementStacksSub => '아침, 저녁, 운동 전 · 8개 조합';
 
   @override
   String get healthManagement => '관리';
 
   @override
-  String get healthTrainingManagementMenu => '운동 관리';
+  String get healthTrainingManagementMenu => '훈련 관리';
 
   @override
-  String get healthTrainingManagementMenuSub => '계획, 세트, 진행';
+  String get healthTrainingManagementMenuSub => '계획, 세트, 진행 상황';
 
   @override
   String get healthNutritionManagementMenu => '영양 관리';
 
   @override
-  String get healthNutritionManagementMenuSub => '매크로 목표, 식단 템플릿';
+  String get healthNutritionManagementMenuSub => '주요 영양소 목표, 식사 템플릿';
 
   @override
   String get healthMedsSupplementMenu => '약 및 보충제';
 
   @override
-  String get healthMedsSupplementMenuSub => '활성 요법';
+  String get healthMedsSupplementMenuSub => '현재 복용 계획';
 
   @override
   String get healthRoutinesMenu => '루틴';
 
   @override
-  String get healthRoutinesMenuSub => '아침/저녁 프로토콜';
+  String get healthRoutinesMenuSub => '아침/저녁 관리 절차';
 
   @override
   String get healthTimelineMenu => '건강 타임라인';
 
   @override
-  String get healthTimelineMenuSub => '이벤트, 마일스톤';
+  String get healthTimelineMenuSub => '이벤트, 주요 시점';
 
   @override
   String get healthRecoveryMenu => '회복 분석';
@@ -2564,22 +2435,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthStressAnalyticsMenuSub => 'NASA-TLX, 빈도';
 
   @override
-  String get healthPss10Menu => 'PSS-10 척도';
-
-  @override
-  String get healthPss10MenuSub => '10문항 · 인지된 스트레스';
-
-  @override
-  String get healthIntegrationsMenu => '건강 연동';
+  String get healthIntegrationsMenu => '건강 서비스 연동';
 
   @override
   String get healthIntegrationsMenuSub => 'Apple Health / Watch / Fit';
 
   @override
+  String get healthAnalyticsMenuSub => '상관관계, 성과 및 결핍 관련 분석';
+
+  @override
+  String get healthBiologyMenu => '생물학 및 활력 징후';
+
+  @override
+  String get healthBiologyMenuSub => '활력 징후 추이, 혈액 및 영양소 검사';
+
+  @override
+  String get healthBodyMenu => '신체 치수';
+
+  @override
+  String get healthBodyMenuSub => '허리, 엉덩이, 가슴 및 팔둘레';
+
+  @override
+  String get healthBloodworkMenu => '혈액 검사';
+
+  @override
+  String get healthBloodworkMenuSub => '지표, 참고 범위 및 추이';
+
+  @override
+  String get healthWellnessScoreMenu => '웰니스 점수';
+
+  @override
+  String get healthWellnessScoreMenuSub => '일일 준비도 및 영역별 분석';
+
+  @override
   String get healthReadinessLabel => '준비도';
 
   @override
-  String get healthMetricMovement => '활동량';
+  String get healthMetricMovement => '움직임';
 
   @override
   String healthErrorWithDetail(Object error) {
@@ -2587,25 +2479,25 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get healthBiologyVitalsHeader => '생체 & 활력 징후';
+  String get healthBiologyVitalsHeader => '생물학 및 활력 징후';
 
   @override
-  String get healthVitalTrendsTitle => '활력 징후 추세와 패널.';
+  String get healthVitalTrendsTitle => '활력 징후 추이와 검사.';
 
   @override
-  String get healthVitalTrendsHeader => '활력 징후 추세';
+  String get healthVitalTrendsHeader => '활력 징후 추이';
 
   @override
-  String get healthBloodPanelHeader => '혈액 패널';
+  String get healthBloodPanelHeader => '혈액 검사';
 
   @override
-  String get healthLastBloodPanel => '최근 혈액 패널';
+  String get healthLastBloodPanel => '최근 혈액 검사';
 
   @override
   String get healthStatusNormal => '정상';
 
   @override
-  String get healthNutrientPanelHeader => '영양소 패널';
+  String get healthNutrientPanelHeader => '영양소 검사';
 
   @override
   String get healthStatusLow => '낮음';
@@ -2635,22 +2527,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthBodyTopBarLabel => '건강 · 신체';
 
   @override
-  String get healthBodyTrackingTitle => '신체 추적.';
+  String get healthBodyTrackingTitle => '신체 기록.';
 
   @override
-  String get healthKpiWeight => '체중';
-
-  @override
-  String get healthKpiWaist => '허리';
-
-  @override
-  String get healthKpiBodyFat => '지방 %';
-
-  @override
-  String get healthKpiMuscle => '근육 %';
-
-  @override
-  String get healthWeightTrend90d => '체중 추세 · 90일';
+  String get healthWeightTrend90d => '체중 추이 · 90일';
 
   @override
   String get healthLast5Measurements => '최근 5회 측정';
@@ -2674,7 +2554,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthMealTimelineHeader => '식사 타임라인';
 
   @override
-  String get healthLowProteinWarning => '단백질 섭취가 부족합니다 — 프로틴 셰이크를 고려해 보세요.';
+  String get healthLowProteinWarning => '단백질 섭취가 적습니다. 단백질 셰이크를 고려해 볼 수 있습니다.';
 
   @override
   String get healthMacroCalories => '칼로리';
@@ -2689,33 +2569,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthMacroFat => '지방';
 
   @override
-  String get healthTrainingTopBarLabel => '건강 · 운동';
+  String get healthTrainingTopBarLabel => '건강 · 훈련';
 
   @override
-  String get healthFitnessBodyHeader => '피트니스 & 신체';
+  String get healthFitnessBodyHeader => '체력 및 신체';
 
   @override
-  String get healthTrainingFormTitle => '운동과 컨디션.';
+  String get healthTrainingFormTitle => '훈련과 체력.';
 
   @override
-  String get healthWeeklyProgressHeader => '주간 진행';
+  String get healthWeeklyProgressHeader => '주간 진행 상황';
 
   @override
-  String get healthSparklineSoon => '스파크라인 (곧 제공)';
+  String get healthSparklineSoon => '미니 추이 그래프(예정)';
 
   @override
-  String get healthTrainingProgramHeader => '운동 프로그램';
+  String get healthTrainingProgramHeader => '훈련 프로그램';
 
   @override
   String get healthNoPlan => '계획 없음';
 
   @override
   String healthActiveMinutes(Object minutes) {
-    return '활동 $minutes분';
+    return '활동 시간 $minutes분';
   }
 
   @override
-  String get healthBodyCompositionHeader => '신체 구성';
+  String get healthBodyCompositionHeader => '체성분';
 
   @override
   String get healthNoDataYet => '아직 데이터가 없습니다.';
@@ -2724,7 +2604,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthStatWeight => '체중';
 
   @override
-  String get healthStatFat => '지방';
+  String get healthStatFat => '체지방';
 
   @override
   String get healthStatMuscle => '근육';
@@ -2739,15 +2619,78 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthDailyReadinessSubtitle => '일일 준비도';
 
   @override
-  String get healthTotalWellness => '전체 웰니스';
+  String get healthTotalWellness => '종합 웰니스';
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return '신뢰도가 낮습니다 ($percent%). 일부 데이터가 없습니다 (수면, HRV 또는 활동).';
+    return '신뢰도가 낮습니다($percent%). 일부 데이터(수면, HRV 또는 활동)가 누락되었습니다.';
   }
 
   @override
-  String get healthDomainDistribution => '영역별 분포';
+  String get healthDomainDistribution => '영역별 분석';
+
+  @override
+  String healthScoreWindow(Object start, Object end) {
+    return '최근 7일 · $start – $end';
+  }
+
+  @override
+  String healthScoreConfidencePct(Object percent) {
+    return '신뢰도 $percent%';
+  }
+
+  @override
+  String get healthScoreLoadError => '지금은 점수를 계산할 수 없습니다.';
+
+  @override
+  String get healthDimFitness => '체력';
+
+  @override
+  String get healthDimStrength => '근력';
+
+  @override
+  String get healthDimSleep => '수면';
+
+  @override
+  String get healthDimNutrition => '영양';
+
+  @override
+  String get healthDimStress => '스트레스';
+
+  @override
+  String get healthDimCardio => '심혈관·대사';
+
+  @override
+  String get healthHowTitle => '점수 계산 방법';
+
+  @override
+  String get healthHowShrinkage =>
+      '각 영역의 신뢰도는 기록한 데이터의 양에 따라 정해집니다. 신뢰도가 낮은 영역은 중립값인 70에 가깝게 조정되고 가중치가 낮아져, 적은 데이터만으로 높은 점수가 나오지 않도록 합니다.';
+
+  @override
+  String healthHowWeightConf(Object weight, Object confidence) {
+    return '가중치 $weight% · 신뢰도 $confidence%';
+  }
+
+  @override
+  String healthHowExcludedNoData(Object dim) {
+    return '$dim: 제외됨 — 아직 데이터가 부족합니다';
+  }
+
+  @override
+  String healthHowStrain(Object delta) {
+    return '전신 부담 조정: $delta';
+  }
+
+  @override
+  String healthHowAutonomic(Object delta) {
+    return '회복 균형 조정: $delta';
+  }
+
+  @override
+  String healthHowDataQuality(Object active, Object total, Object percent) {
+    return '$total개 영역 중 $active개에 데이터가 충분합니다 · 평균 신뢰도 $percent%';
+  }
 
   @override
   String get healthFactors => '요인';
@@ -2756,13 +2699,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthSuggestion => '제안';
 
   @override
-  String get healthMedicalDisclaimer => '정보 제공 목적이며 의학적 조언이 아닙니다.';
+  String get healthMedicalDisclaimer => '정보 제공용이며, 의료 조언이 아닙니다.';
 
   @override
-  String get healthMedTopBarLabel => '건강 · 약';
+  String get healthMedTopBarLabel => '건강 · 복약';
 
   @override
-  String get healthMedSupplementHeader => '약 & 보충제';
+  String get healthMedSupplementHeader => '약 및 보충제';
 
   @override
   String get healthTodaysScheduleTitle => '오늘의 일정.';
@@ -2771,45 +2714,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthTodaysScheduleHeader => '오늘의 일정';
 
   @override
-  String get healthNoMedsToday => '오늘 예정된 약이 없습니다.';
+  String get healthNoMedsToday => '오늘 예정된 복약이 없습니다.';
 
   @override
   String get healthInteractionWarning => '상호작용 경고';
 
   @override
   String get healthInteractionWarningBody =>
-      '마그네슘과 항생제를 2시간 이내에 복용하면 상호작용이 있을 수 있습니다.';
+      '마그네슘과 항생제를 2시간 이내의 간격으로 복용하면 상호작용이 생길 수 있습니다.';
 
   @override
-  String get healthSupplementStackHeader => '보충제 스택';
+  String get healthSupplementStackHeader => '보충제 조합';
 
   @override
   String healthMedSaveFailedSnack(Object error) {
-    return '약을 저장할 수 없습니다: $error';
+    return '복약 정보를 저장하지 못했습니다: $error';
   }
 
   @override
   String get healthVitalsTopBarLabel => '건강 · 활력 징후';
 
   @override
-  String get healthVitalSignalsTitle => '활력 신호.';
+  String get healthVitalSignalsTitle => '활력 징후.';
 
   @override
-  String get healthBloodworkTopBarLabel => '건강 · 생체 · 혈액 검사';
+  String get healthBloodworkTopBarLabel => '건강 · 생물학 · 혈액 검사';
 
   @override
-  String get healthLastBloodworkMeta => '최근 검사 · 2월 14일 · 패널 3';
-
-  @override
-  String get healthAllMarkersTitle => '모든 마커.';
+  String get healthAllMarkersTitle => '모든 지표.';
 
   @override
   String healthMarkersOutOfRangeMeta(Object count) {
-    return '$count개 마커 · 3개 범위 초과';
+    return '지표 $count개 · 범위 밖 3개';
   }
 
   @override
-  String get healthAddPanelButton => '+ 패널 추가';
+  String get healthAddPanelButton => '+ 검사 묶음 추가';
 
   @override
   String get healthDownloadPdf => 'PDF로 다운로드';
@@ -2819,30 +2759,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthBloodworkFooterHelp =>
-      '패널 PDF를 드래그 앤 드롭하거나 사진을 찍으면 AI가 마커를 자동으로 추출합니다. 참고 범위는 검사실별로 정규화됩니다.';
+      '검사 결과 PDF를 끌어다 놓거나 사진을 찍으세요. AI가 지표를 자동으로 추출합니다. 참고 범위는 검사실별로 정규화됩니다.';
 
   @override
   String get healthBloodworkEntryTitle => '새 기록';
 
   @override
-  String get healthMarkerLabel => '마커';
+  String get healthMarkerLabel => '지표';
 
   @override
-  String get healthNoteOptionalHint => '메모 (선택)';
+  String get healthNoteOptionalHint => '메모(선택 사항)';
 
   @override
   String healthMarkerSavedSnack(Object marker) {
-    return '$marker 저장됨';
+    return '$marker을(를) 저장했습니다';
   }
 
   @override
-  String get healthMarkerSearchHint => '마커 검색…';
+  String get healthMarkerSearchHint => '지표 검색…';
 
   @override
-  String get healthStatusOutOfOptimal => '최적 범위 밖';
+  String get healthStatusOutOfOptimal => '적정 범위 밖';
 
   @override
-  String get healthMarkerNotFound => '마커를 찾을 수 없습니다';
+  String get healthMarkerNotFound => '지표를 찾지 못했습니다';
 
   @override
   String get healthEnterNewValue => '새 값 입력';
@@ -2851,7 +2791,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthReferenceRange => '참고 범위';
 
   @override
-  String get healthStatusOptimal => '최적';
+  String get healthStatusOptimal => '적정';
 
   @override
   String get healthStatusBorderlineLong => '경계';
@@ -2866,64 +2806,66 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthWhenHigh => '높을 때';
 
   @override
-  String get healthCategoryHematology => '혈액학';
+  String get healthImpactDisclaimer =>
+      '관련 가능성을 나타낼 뿐 진단이 아닙니다. 모든 결과는 의료진과 상의하세요.';
 
   @override
-  String get healthCategoryMetabolic => '대사';
+  String get bloodTrendTitle => '추이';
 
   @override
-  String get healthCategoryLipid => '지질';
+  String get bloodTrendSingle =>
+      '추이를 보려면 검사를 두 번 이상 받아야 합니다. 다음 검사 후 여기에 곡선이 표시됩니다.';
 
   @override
-  String get healthCategoryLiver => '간';
+  String get bloodTrendLatest => '최근';
 
   @override
-  String get healthCategoryKidney => '신장';
+  String get bloodTrendPrevious => '이전';
 
   @override
-  String get healthCategoryThyroid => '갑상선';
+  String get bloodTrendRising => '상승';
 
   @override
-  String get healthCategoryHormone => '호르몬';
+  String get bloodTrendFalling => '하락';
 
   @override
-  String get healthCategoryVitamin => '비타민';
+  String get bloodTrendStable => '안정적';
 
   @override
-  String get healthCategoryMineral => '미네랄';
+  String get bloodConsultPersistent =>
+      '최근 두 번의 검사에서 이 값이 참고 범위를 벗어났습니다. 의료 전문가와 상담을 고려해 볼 수 있습니다.';
 
   @override
-  String get healthCategoryInflammation => '염증';
+  String get bloodConsultSevere =>
+      '이 값은 참고 범위에서 크게 벗어났습니다. 의료 전문가와 상담을 고려해 볼 수 있습니다.';
 
   @override
-  String get healthCategoryCardiac => '심장';
+  String get bloodConsultDisclaimer =>
+      'LifeOS는 진단하지 않습니다. 본인의 데이터를 요약할 뿐입니다. 결정에 관해서는 의사와 상담하세요.';
 
   @override
-  String get healthStatusBorderlineShort => '경계';
-
-  @override
-  String get healthTrainingManagementTitle => '운동 관리';
+  String get healthTrainingManagementTitle => '훈련 관리';
 
   @override
   String get healthAddProgram => '프로그램 추가';
 
   @override
-  String get healthMedsManagementTitle => '약 & 보충제';
+  String get healthMedsManagementTitle => '약 및 보충제';
 
   @override
-  String get healthNutritionLabTitle => '영양 랩';
+  String get healthNutritionLabTitle => '영양 연구실';
 
   @override
-  String get healthRoutinesManagementTitle => '일일 & 주간 루틴';
+  String get healthRoutinesManagementTitle => '일일 및 주간 루틴';
 
   @override
-  String get healthPss10ScreenTitle => 'PSS-10 평가';
+  String get healthPss10ScreenTitle => 'PSS-10 설문';
 
   @override
   String get healthTimelineScreenTitle => '건강 타임라인';
 
   @override
-  String get healthConnectScreenTitle => '건강 연동';
+  String get healthConnectScreenTitle => '건강 서비스 연동';
 
   @override
   String get healthAnalyticsScreenTitle => '건강 분석';
@@ -2937,13 +2879,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeDomainHealth => '건강';
 
   @override
-  String get homeDomainFinance => '재무';
+  String get homeDomainFinance => '재정';
 
   @override
-  String get homeDomainEducation => '교육';
+  String get homeDomainEducation => '학습';
 
   @override
-  String get homeDomainLife => '라이프';
+  String get homeDomainLife => '생활';
 
   @override
   String get homeDomainVehicle => '차량';
@@ -2963,12 +2905,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String homeMetricSleep(Object hours) {
-    return '$hours시간 수면';
+    return '수면 $hours시간';
   }
 
   @override
   String homeMetricStreak(Object days) {
-    return '연속 $days일';
+    return '연속 기록 $days일';
   }
 
   @override
@@ -2978,147 +2920,60 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String homeMetricTasks(Object completed, Object total) {
-    return '$completed/$total 작업';
+    return '할 일 $completed/$total개';
   }
 
   @override
   String homeMetricAlignment(Object score) {
-    return '정렬 $score/10';
+    return '가치 일치도 $score/10';
   }
 
   @override
-  String homeMetricHabits(Object count) {
-    return '습관 $count개';
+  String homeMetricHabits(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '습관 $count개',
+      one: '습관 1개',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get homeFocusAllGood => '모두 순조롭습니다 — 오늘 하루를 즐기세요!';
+  String get lifeTopBarHome => '영역 · 생활';
 
   @override
-  String get homeFocusActionDashboard => '대시보드로 이동';
+  String get lifeTopBarHabits => '생활 · 습관';
 
   @override
-  String get homeFocusHealthDeclining => '건강 지표가 하락하고 있습니다 — 오늘은 회복하는 날로 삼으세요.';
+  String get lifeTopBarQuarterlyPlan => '생활 · 분기 계획';
 
   @override
-  String get homeFocusActionHealthPanel => '건강 패널';
+  String get lifeTopBarGoals => '생활 · 목표';
 
   @override
-  String get homeFocusSleepDebt => '수면 부채가 쌓이고 있습니다 — 오늘 밤은 일찍 주무세요.';
+  String get lifeTopBarCharacter => '생활 · 성격';
 
   @override
-  String get homeFocusActionSleepTracking => '수면 추적';
+  String get lifeTopBarMeditation => '생활 · 명상';
 
   @override
-  String get homeFocusFitnessStreakBroken => '운동 연속 기록이 끊겼습니다 — 오늘 다시 시작하세요.';
+  String get lifeTopBarBreathing => '생활 · 호흡';
 
   @override
-  String get homeFocusActionWorkout => '운동';
+  String get lifeTopBarVision => '생활 · 비전';
 
   @override
-  String homeFocusFitnessIdleDays(Object days) {
-    return '$days일 동안 운동하지 않았습니다.';
-  }
+  String get lifeTopBarLifestyle => '생활 · 라이프스타일';
 
   @override
-  String get homeFocusLowAdherence => '주간 건강 실천율이 낮습니다 — 작은 것부터 시작하세요.';
+  String get lifeTopBarFreedom => '생활 · 자유 시뮬레이터';
 
   @override
-  String get homeFocusEducationDeclining => '학습 흐름이 떨어지고 있습니다 — 오늘 30분 공부하세요.';
+  String get lifeTopBarGratitude => '생활 · 감사';
 
   @override
-  String get homeFocusActionLessonPlan => '학습 계획';
-
-  @override
-  String get homeFocusEducationStreakBroken => '학습 연속 기록이 끊겼습니다 — 오늘 다시 시작하세요.';
-
-  @override
-  String homeFocusLowWeeklyHours(Object hours) {
-    return '이번 주에 $hours시간밖에 공부하지 않았습니다.';
-  }
-
-  @override
-  String get homeFocusActionStartStudying => '공부 시작';
-
-  @override
-  String get homeFocusLowCompletion => '완료율이 50% 미만입니다 — 작업 하나를 끝내세요.';
-
-  @override
-  String get homeFocusActionTasks => '작업';
-
-  @override
-  String get homeFocusFinanceDeclining => '재무 건전성이 하락하고 있습니다 — 지출을 점검하세요.';
-
-  @override
-  String get homeFocusActionFinancePanel => '재무 패널';
-
-  @override
-  String get homeFocusLowSavings => '저축률이 10% 미만입니다 — 예산을 점검하세요.';
-
-  @override
-  String get homeFocusActionBudget => '예산';
-
-  @override
-  String homeFocusPortfolioLoss(Object percent) {
-    return '이번 달 포트폴리오 가치가 $percent% 하락했습니다.';
-  }
-
-  @override
-  String get homeFocusActionPortfolio => '포트폴리오';
-
-  @override
-  String get homeFocusLifeDeclining => '삶의 균형이 무너지고 있습니다 — 우선순위를 점검하세요.';
-
-  @override
-  String get homeFocusActionLifePanel => '라이프 패널';
-
-  @override
-  String get homeFocusStrategicDrift => '전략적 이탈 경고 — 목표와 다시 정렬하세요.';
-
-  @override
-  String get homeFocusActionGoals => '목표';
-
-  @override
-  String get homeFocusLowAlignment => '정렬 점수가 낮습니다 — 비전을 업데이트하세요.';
-
-  @override
-  String get homeFocusActionVision => '비전';
-
-  @override
-  String get lifeTopBarHome => '영역 · 라이프';
-
-  @override
-  String get lifeTopBarHabits => '라이프 · 습관';
-
-  @override
-  String get lifeTopBarQuarterlyPlan => '라이프 · 분기 계획';
-
-  @override
-  String get lifeTopBarGoals => '라이프 · 목표';
-
-  @override
-  String get lifeTopBarCharacter => '라이프 · 인격';
-
-  @override
-  String get lifeTopBarMeditation => '라이프 · 명상';
-
-  @override
-  String get lifeTopBarBreathing => '라이프 · 호흡';
-
-  @override
-  String get lifeTopBarVision => '라이프 · 비전';
-
-  @override
-  String get lifeTopBarLifestyle => '라이프 · 라이프스타일';
-
-  @override
-  String get lifeTopBarFreedom => '라이프 · 자유 시뮬레이터';
-
-  @override
-  String get lifeTopBarGratitude => '라이프 · 감사';
-
-  @override
-  String get lifeCenterScreenTitle => '라이프 센터';
+  String get lifeCenterScreenTitle => '생활 센터';
 
   @override
   String get lifePillToday => '오늘';
@@ -3127,31 +2982,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifePillGoals => '목표';
 
   @override
-  String get lifePillAlignment => '정렬';
+  String get lifePillAlignment => '가치 일치도';
 
   @override
-  String get lifePillCharacter => '인격';
+  String get lifePillCharacter => '성격';
 
   @override
   String get lifePillVision => '비전';
 
   @override
-  String get lifeRoleTagPsychologist => '심리상담사';
+  String get lifeRoleTagPsychologist => '심리학자';
 
   @override
-  String get lifeAddLife => '+ 라이프 추가';
+  String get lifeAddLife => '생활 추가';
 
   @override
-  String get lifeHeroAlignmentThisMonth => '이번 달 정렬';
+  String get lifeHeroAlignmentThisMonth => '이번 달의 가치 일치도';
 
   @override
-  String get lifeTodayAlignmentQuestion => '오늘 당신의 가치관과 얼마나 일치했나요?';
+  String get lifeTodayAlignmentQuestion => '오늘 자신의 가치에 얼마나 맞게 살았나요?';
 
   @override
   String get lifeTodayHabits => '오늘의 습관';
 
   @override
-  String get lifeTodayJournal => '오늘의 저널';
+  String get lifeTodayJournal => '오늘의 일기';
 
   @override
   String get lifeHabitsLoading => '습관 불러오는 중…';
@@ -3166,7 +3021,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeGoalsLoading => '목표 불러오는 중…';
 
   @override
-  String get lifeNoActiveQuarterlyPlan => '활성 분기 계획이 없습니다.';
+  String get lifeNoActiveQuarterlyPlan => '진행 중인 분기 계획이 없습니다.';
 
   @override
   String get lifeCreateQuarterlyPlanCta => '분기 계획 만들기';
@@ -3175,10 +3030,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeGoalTotal => '합계';
 
   @override
+  String lifeGoalsSummary(int goalCount, String average, int week) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goalCount,
+      locale: localeName,
+      other: '목표 $goalCount개 · 평균 $average · $week/12주',
+      one: '목표 1개 · 평균 $average · $week/12주',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lifeThisQuarter => '이번 분기';
 
   @override
-  String get lifeMonthlyAlignmentTrend => '월간 정렬 추세';
+  String get lifeMonthlyAlignmentTrend => '월별 가치 일치도 추이';
 
   @override
   String get lifeTrendThisWeek => '이번 주';
@@ -3205,37 +3071,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeTrendFalling => '하락';
 
   @override
-  String get lifeTrendNotEnoughData => '아직 데이터가 충분하지 않습니다';
+  String get lifeTrendNotEnoughData => '아직 데이터가 부족합니다';
 
   @override
-  String get lifeCharacterEmptyMessage => '전용 농장 화면에서 인격 특성을 관리하세요.';
+  String get lifeCharacterEmptyMessage =>
+      '일기와 습관 데이터가 충분히 쌓이면 여기에 성격 특성이 표시됩니다.';
 
   @override
-  String get lifeOpenCharacterFarm => '인격 농장 열기';
+  String get lifeOpenCharacterFarm => '성격 농장 열기';
 
   @override
-  String get lifeVisionEmptyMessage => '1/3/5/10년 비전을 전용 노트에 작성하세요.';
+  String get lifeVisionEmptyMessage =>
+      '아직 10년 후 비전을 작성하지 않았습니다. 삶의 각 영역에서 원하는 미래를 여기에 적어 보세요.';
 
   @override
   String get lifeOpenVisionNotebook => '비전 노트 열기';
 
   @override
-  String get lifeJournalHint => '오늘 무슨 생각을 하고 있나요?';
+  String get lifeJournalHint => '오늘 어떤 생각을 하고 있나요?';
 
   @override
   String get lifeSaveArrow => '저장 →';
 
   @override
-  String get lifeJournalDefaultTitle => '저널';
+  String get lifeJournalDefaultTitle => '일기';
 
   @override
-  String get lifeJournalSaved => '저널을 저장했습니다';
+  String get lifeJournalSaved => '일기를 저장했습니다';
 
   @override
-  String get lifeHubTitle => '라이프 · 추가';
+  String get lifeHubTitle => '생활 · 추가';
 
   @override
-  String get lifeHubSubtitle => '목표, 템플릿, 도구 — 모두 한 메뉴에.';
+  String get lifeHubSubtitle => '목표, 템플릿, 도구를 한 메뉴에서.';
 
   @override
   String get lifeHubSectionGoalMgmt => '목표 및 관리';
@@ -3250,19 +3118,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeHubQuarterlyPlan => '분기 계획';
 
   @override
-  String get lifeHubQuarterlyPlanSub => '12주 · 비전 → 작업';
+  String get lifeHubQuarterlyPlanSub => '12주 · 비전 → 할 일';
 
   @override
   String get lifeHubHabits => '습관';
 
   @override
-  String get lifeHubHabitsSub => '추적 + 진행 상황';
+  String get lifeHubHabitsSub => '기록 + 진행 상황';
 
   @override
-  String get lifeHubSectionTemplates => '라이프 템플릿';
+  String get lifeHubLifeCenter => '생활 센터';
 
   @override
-  String get lifeHubHabitFrameworks => '습관 프레임워크';
+  String get lifeHubLifeCenterSub => '오늘 중요했던 일을 기록하세요. 가치 일치도 점수에 반영됩니다';
+
+  @override
+  String get todayQuickChipLifeCenter => '+ 생활 센터';
+
+  @override
+  String get lifeHubLifestyle => '라이프스타일';
+
+  @override
+  String get lifeHubLifestyleSub => '일기에서 추출한 영화, 시리즈, 도서 및 게임';
+
+  @override
+  String get lifeHubTemplates => '템플릿 둘러보기';
+
+  @override
+  String get lifeHubTemplatesSub => '모든 영역을 위한 준비된 프로그램';
+
+  @override
+  String get lifeHubSectionTemplates => '생활 템플릿';
+
+  @override
+  String get lifeHubHabitFrameworks => '습관 형성 체계';
 
   @override
   String get lifeHubMeditationPrograms => '명상 프로그램';
@@ -3271,43 +3160,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeHubBreathingExercises => '호흡 운동';
 
   @override
-  String get lifeHubGratitudeJournalTemplate => '감사 및 저널';
+  String get lifeHubGratitudeJournalTemplate => '감사 및 일기';
 
   @override
-  String get lifeHubGoalFrameworks => '목표 프레임워크';
+  String get lifeHubGoalFrameworks => '목표 설정 체계';
 
   @override
-  String get lifeHubSectionTools => '라이프 도구';
+  String get lifeHubSectionTools => '생활 도구';
 
   @override
   String get lifeHubProjects => '프로젝트';
 
   @override
-  String get lifeHubProjectsSub => '진행 중인 분기 프로젝트';
+  String get lifeHubProjectsSub => '이번 분기에 진행 중인 프로젝트';
 
   @override
-  String get lifeHubCharacterFarm => '인격 농장';
+  String get lifeHubCharacterFarm => '성격 농장';
 
   @override
-  String get lifeHubCharacterFarmSub => '특성 6개 · 장기 습관';
+  String get lifeHubCharacterFarmSub => '6가지 특성 · 장기 습관';
 
   @override
   String get lifeHubVisionNotebook => '비전 노트';
 
   @override
-  String get lifeHubVisionNotebookSub => '1/3/5/10년 꿈';
+  String get lifeHubVisionNotebookSub => '1/3/5/10년 후의 꿈';
 
   @override
   String get lifeHubFreedomSimulator => '자유 시뮬레이터';
 
   @override
-  String get lifeHubFreedomSimulatorSub => '수동 소득 대 지출 런웨이';
+  String get lifeHubFreedomSimulatorSub => '수동 소득과 지출 지속 가능 기간 비교';
 
   @override
-  String get lifeHubLifeJournal => '라이프 저널';
+  String get lifeHubLifeJournal => '생활 일기';
 
   @override
-  String get lifeHubLifeJournalSub => '순간의 감정 + 매일의 성찰';
+  String get lifeHubLifeJournalSub => '순간의 감정 + 하루 돌아보기';
 
   @override
   String get lifeHubBreathingSub => '연습 화면';
@@ -3316,25 +3205,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeHubGratitudeJournal => '감사 일기';
 
   @override
-  String get lifeHubGratitudeJournalSub => '3가지 · 저녁 의식';
+  String get lifeHubGratitudeJournalSub => '3가지 항목 · 저녁 습관';
 
   @override
-  String get lifeHubMeditationProgramsSub => '프로그램 6개 · 7~30일';
+  String get lifeHubMeditationProgramsSub => '6개 프로그램 · 7–30일';
 
   @override
   String get lifeHabitsTitle => '습관';
 
   @override
-  String get lifeHabitsEmptyTitle => '아직 추가된 습관이 없습니다';
+  String get lifeHabitsEmptyTitle => '아직 추가한 습관이 없습니다';
 
   @override
-  String get lifeHabitsEmptyHint => '아래 + 버튼을 눌러 시작하세요';
+  String get lifeHabitsEmptyHint => '시작하려면 아래의 + 버튼을 누르세요';
 
   @override
-  String get lifeHabitsAllDone => '훌륭해요! 모든 습관 완료!';
+  String get lifeHabitsAllDone => '잘했어요! 모든 습관을 완료했어요!';
 
   @override
-  String get lifeHabitsKeepGoing => '계속하세요, 거의 다 왔어요!';
+  String get lifeHabitsKeepGoing => '계속해 보세요. 거의 다 왔어요!';
 
   @override
   String get lifeHabitChained => '연결됨';
@@ -3364,13 +3253,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeFreqCustom => '사용자 지정';
 
   @override
+  String get lifeFreqFlexible => '유연하게';
+
+  @override
+  String get lifeWeeklyTargetLabel => '주당 일수';
+
+  @override
+  String get lifeWeeklyTargetHint => '하루를 놓쳐도 괜찮아요. 한 주 전체로 계산합니다.';
+
+  @override
+  String lifeWeeklyProgress(Object done, Object target) {
+    return '이번 주 $done/$target';
+  }
+
+  @override
   String get lifeAddHabitButton => '습관 추가';
 
   @override
-  String get lifeQpEmptyTitle => '활성 분기 계획이 없습니다';
+  String get lifeQpEmptyTitle => '진행 중인 분기 계획이 없습니다';
 
   @override
-  String get lifeQpEmptyBody => '12주 계획을 세우고\n중요한 일에 에너지를 집중하세요.';
+  String get lifeQpEmptyBody => '12주 계획을 만들고\n중요한 일에 에너지를 집중하세요.';
 
   @override
   String get lifeQpCreateButton => '분기 계획 만들기';
@@ -3379,16 +3282,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeQpNotStarted => '계획이 아직 시작되지 않았습니다';
 
   @override
-  String get lifeQpCompleted => '계획 완료';
+  String get lifeQpCompleted => '계획을 완료했습니다';
 
   @override
   String get lifeQpVision => '비전';
 
   @override
-  String get lifeQpVisionPlaceholder => '분기 비전을 작성하려면 누르세요...';
+  String get lifeQpVisionPlaceholder => '눌러서 이번 분기 비전을 작성하세요...';
 
   @override
-  String get lifeQpAddFirstGoal => '+ 버튼을 눌러 첫 목표를 추가하세요 (최대 4개)';
+  String get lifeQpAddFirstGoal => '+ 버튼을 눌러 첫 목표를 추가하세요(최대 4개)';
 
   @override
   String get lifeQpTimelineTitle => '12주 타임라인';
@@ -3397,7 +3300,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeQpVisionStatementTitle => '비전 선언문';
 
   @override
-  String get lifeQpVisionHint => '이번 분기를 무엇에 관한 것으로 만들고 싶나요?';
+  String get lifeQpVisionHint => '이번 분기에 무엇에 집중하고 싶나요?';
 
   @override
   String get lifeSave => '저장';
@@ -3406,13 +3309,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeNewGoalTitle => '새 목표';
 
   @override
-  String get lifeEditGoalTitle => '목표 편집';
+  String get lifeEditGoalTitle => '목표 수정';
 
   @override
   String get lifeGoalName => '목표 이름';
 
   @override
-  String get lifeDescriptionOptional => '설명 (선택)';
+  String get lifeDescriptionOptional => '설명(선택 사항)';
 
   @override
   String get lifeModule => '모듈';
@@ -3424,10 +3327,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeUnit => '단위';
 
   @override
-  String get lifeCurrentValue => '현재값';
+  String get lifeCurrentValue => '현재 값';
 
   @override
-  String get lifePriorityRange => '우선순위 (1-4)';
+  String get lifePriorityRange => '우선순위(1-4)';
 
   @override
   String get lifeAdd => '추가';
@@ -3439,13 +3342,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeModuleHealth => '건강';
 
   @override
-  String get lifeModuleEducation => '교육';
+  String get lifeModuleEducation => '학습';
 
   @override
   String get lifeModuleFinance => '재정';
 
   @override
-  String get lifeModuleLife => '라이프';
+  String get lifeModuleLife => '생활';
 
   @override
   String get lifeDeleteGoalTitle => '목표 삭제';
@@ -3460,13 +3363,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeDeletePlanTitle => '계획 삭제';
 
   @override
-  String get lifeDeletePlanConfirm => '이 분기 계획을 삭제하시겠습니까?';
+  String get lifeDeletePlanConfirm => '이 분기 계획을 삭제할까요?';
 
   @override
-  String get lifeCenterDailyAlignment => '일일 정렬';
+  String get lifeCenterDailyAlignment => '일일 가치 일치도';
 
   @override
-  String get lifeCenterScoreEducation => '교육';
+  String get lifeCenterScoreEducation => '학습';
 
   @override
   String get lifeCenterScoreHealth => '건강';
@@ -3475,16 +3378,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeCenterScoreFinance => '재정';
 
   @override
-  String get lifeCenterScoreLifeCenter => '라이프 센터';
+  String get lifeCenterScoreLifeCenter => '생활 센터';
 
   @override
   String get lifeCenterScoreSleep => '수면';
 
   @override
-  String get lifeCenterLongTermQuestion => '오늘 장기 목표를 위해 무엇을 했나요?';
+  String get lifeCenterLongTermQuestion => '장기 목표를 위해 오늘 무엇을 했나요?';
 
   @override
-  String get lifeCenterEntryHint => '예: 시험공부 2시간, 입사 지원 3건...';
+  String get lifeCenterEntryHint => '예: 시험 공부 2시간, 입사지원서 3건 제출...';
 
   @override
   String get lifeCenterCategory => '카테고리';
@@ -3493,25 +3396,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeCenterAddEntry => '기록 추가';
 
   @override
-  String get lifeCenterNoEntries => '아직 기록이 없습니다. 진행 상황을 되돌아보세요.';
+  String get lifeCenterNoEntries => '아직 기록이 없습니다. 진행 상황을 돌아보세요.';
 
   @override
-  String get lifeCenterEmptyEntryWarning => '진행 상황에 대해 무언가 적어보세요';
+  String get lifeCenterEmptyEntryWarning => '진행 상황에 관해 적어 주세요';
 
   @override
   String get lifeGoalCreateTitle => '목표 만들기';
 
   @override
-  String get lifeGoalCreateSubtitle => 'SMART 목표 정의';
+  String get lifeGoalCreateSubtitle => 'SMART 목표 정의하기';
 
   @override
-  String get lifeGoalInfoSection => '목표 정보';
+  String get lifeGoalInfoSection => '목표 세부 정보';
 
   @override
   String get lifeGoalFieldTitle => '제목';
 
   @override
-  String get lifeGoalTitleHint => '목표 이름';
+  String get lifeGoalTitleHint => '목표의 이름';
 
   @override
   String get lifeGoalFieldDescription => '설명';
@@ -3529,19 +3432,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeGoalCatFinance => '재정';
 
   @override
-  String get lifeGoalCatEducation => '교육';
+  String get lifeGoalCatEducation => '학습';
 
   @override
-  String get lifeGoalCatCareer => '커리어';
+  String get lifeGoalCatCareer => '경력';
 
   @override
   String get lifeGoalCatRelationships => '관계';
 
   @override
-  String get lifeGoalCatPersonalGrowth => '자기계발';
+  String get lifeGoalCatPersonalGrowth => '개인 성장';
 
   @override
-  String get lifeGoalTermType => '기간 유형';
+  String get lifeGoalTermType => '목표 기간';
 
   @override
   String get lifeGoalTermShort => '단기';
@@ -3571,7 +3474,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeGoalUnit => '단위';
 
   @override
-  String get lifeGoalUnitHint => 'km, 원, 권...';
+  String get lifeGoalUnitHint => 'km, \$, 권...';
 
   @override
   String get lifeGoalDeadline => '마감일';
@@ -3580,10 +3483,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeGoalPickDate => '날짜 선택...';
 
   @override
-  String get lifeGoalMilestones => '마일스톤';
+  String get lifeGoalMilestones => '중간 목표';
 
   @override
-  String get lifeGoalAddMilestone => '마일스톤 추가';
+  String get lifeGoalAddMilestone => '중간 목표 추가';
 
   @override
   String get lifeGoalPriority => '우선순위';
@@ -3598,34 +3501,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeGoalPriorityHigh => '높음';
 
   @override
-  String get lifeGoalPriorityCritical => '긴급';
+  String get lifeGoalPriorityCritical => '매우 중요';
 
   @override
   String get lifeGoalCreateButton => '목표 만들기';
 
   @override
-  String get lifeGoalActiveGoals => '활성 목표';
+  String get lifeGoalActiveGoals => '진행 중인 목표';
 
   @override
-  String get lifeMilestoneDialogTitle => '마일스톤';
+  String get lifeMilestoneDialogTitle => '중간 목표';
 
   @override
   String get lifeMilestoneNameHint => '하위 목표 이름';
 
   @override
-  String get lifeMilestoneDateOptional => '날짜 선택 (선택)';
+  String get lifeMilestoneDateOptional => '날짜 선택(선택 사항)';
 
   @override
   String get lifeGoalEmptyTitleWarning => '목표 제목을 입력하세요';
 
   @override
-  String get lifeGoalCreated => '목표가 생성되었습니다';
+  String get lifeGoalCreated => '목표를 만들었습니다';
 
   @override
   String get lifeLifestyleHubTitle => '라이프스타일 허브';
 
   @override
-  String get lifeLifestyleTabWatch => '시청';
+  String get lifeLifestyleTabWatch => '시청 중';
 
   @override
   String get lifeLifestyleTabLibrary => '라이브러리';
@@ -3634,13 +3537,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeLifestyleTabPlay => '게임';
 
   @override
-  String get lifeLifestyleAddComingSoon => '곧 제공: 활동 추가';
+  String get lifeLifestyleAddComingSoon => '예정: 활동 추가';
 
   @override
-  String get lifeLifestyleEmptyWatch => '아직 영화나 드라마가 없습니다';
+  String get lifeLifestyleEmptyWatch => '아직 영화나 시리즈가 없습니다';
 
   @override
-  String get lifeLifestyleEmptyRead => '아직 책이 없습니다';
+  String get lifeLifestyleEmptyRead => '아직 도서가 없습니다';
 
   @override
   String get lifeLifestyleEmptyPlay => '아직 게임이나 취미가 없습니다';
@@ -3649,7 +3552,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeMeditationTitle => '명상 프로그램';
 
   @override
-  String get lifeMeditationSubtitle => '초급부터 고급까지 가이드 연습';
+  String get lifeMeditationSubtitle => '입문부터 고급까지 단계별 연습';
 
   @override
   String get lifeMeditationSessions => '세션';
@@ -3658,7 +3561,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeMeditationStart => '프로그램 시작';
 
   @override
-  String get lifeBreathingTitle => '4분 호흡.';
+  String get lifeBreathingTitle => '호흡 타이머.';
 
   @override
   String get lifeBreathingPhaseInhale => '들이쉬기';
@@ -3673,35 +3576,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeBreathingRhythm => '리듬';
 
   @override
-  String get lifeBreathingPatternBox => '박스';
+  String get lifeBreathingPatternBox => '박스 호흡';
 
   @override
-  String get lifeBreathingPatternCalm => '차분함';
+  String get lifeBreathingPatternCalm => '차분한 호흡';
 
   @override
-  String get lifeBreathingPatternBalance => '균형';
+  String get lifeBreathingPatternBalance => '균형 호흡';
 
   @override
-  String get lifeBreathingPatternLong => '롱';
+  String get lifeBreathingPatternLong => '긴 호흡';
 
   @override
-  String get lifeBreathingPause => '일시정지';
+  String get lifeBreathingPause => '일시 정지';
 
   @override
-  String get lifeBreathingResume => '계속';
+  String get lifeBreathingResume => '다시 시작';
 
   @override
-  String get lifeCharacterTitle => '인격 농장.';
+  String get lifeCharacterTitle => '성격 농장.';
 
   @override
   String get lifeCharacterAvgLast30d => '평균 · 최근 30일';
 
   @override
   String get lifeCharacterFooter =>
-      '특성 점수는 저널, 습관, 재정, 기분 데이터의 상관관계로부터 자동 계산됩니다. 직접 수정할 수 없으며, 살아가면서 변합니다.';
+      '특성 점수는 일기, 습관, 재정 및 기분 데이터의 상관관계로 자동 계산됩니다. 직접 수정할 수 없으며 생활하면서 변화합니다.';
 
   @override
-  String get lifeFreedomTitle => '자유까지 얼마나?';
+  String get lifeFreedomTitle => '자유까지 얼마나 남았을까요?';
 
   @override
   String get lifeFreedomNetWorth => '순자산';
@@ -3710,10 +3613,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeFreedomPassiveIncome => '수동 소득';
 
   @override
-  String get lifeFreedomPassiveIncomeDelta => '/ 월 · 배당 + 이자';
+  String get lifeFreedomPassiveIncomeDelta => '/ 월 · 배당금 + 이자';
 
   @override
-  String get lifeFreedomMonthlySpendLabel => '월별 지출 희망액';
+  String get lifeFreedomMonthlySpendLabel => '매달 쓰고 싶은 금액';
 
   @override
   String get lifeFreedomAssumptions => '가정';
@@ -3728,20 +3631,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeFreedomAssumptionInflation => '인플레이션';
 
   @override
-  String get lifeFreedomAssumptionSafeWithdrawal => '안전 인출';
+  String get lifeFreedomAssumptionSafeWithdrawal => '안전 인출률';
 
   @override
   String get lifeFreedomAssumptionTargetCapital => '목표 자본';
 
   @override
   String get lifeFreedomDisclaimer =>
-      '이것은 추정치이며 투자 조언이 아닙니다. 가정에서 모델을 조정할 수 있습니다.';
+      '이 결과는 추정치이며 투자 조언이 아닙니다. 가정을 바꾸어 모델을 조정할 수 있습니다.';
 
   @override
   String get lifeGratitudeTitle => '오늘의 감사.';
 
   @override
-  String get lifeGratitudePrompt => '\"오늘의 3가지...\"';
+  String get lifeGratitudePrompt => '‘오늘 감사한 일 3가지...’';
 
   @override
   String get lifeGratitudeHint1 => '첫 번째...';
@@ -3756,7 +3659,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeGratitudeSkip => '건너뛰기';
 
   @override
-  String get lifeGratitudeSaved => '오늘의 감사를 저장했습니다.';
+  String get lifeGratitudeSaved => '오늘의 감사 기록을 저장했습니다.';
 
   @override
   String get lifeGratitudeLast7DaysPattern => '최근 7일의 패턴';
@@ -3774,7 +3677,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeVisionYear10 => '10년 후.';
 
   @override
-  String get lifeVisionEdit => '편집';
+  String get lifeVisionEdit => '수정';
 
   @override
   String get lifeVisionChipFamily => '+ 가족';
@@ -3792,10 +3695,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeVisionChipRelationship => '+ 관계';
 
   @override
-  String get lifeVisionFooter => '비전은 목표와 정렬 패널에 반영됩니다. 목표 정렬 보기 →';
+  String get lifeVisionFooter => '비전은 목표와 가치 일치도 패널에 반영됩니다. 목표 일치도 보기 →';
 
   @override
-  String get lifeProjectDetailHeader => '프로젝트 상세';
+  String get lifeProjectDetailHeader => '프로젝트 세부 정보';
 
   @override
   String get lifeProjectStatus => '상태';
@@ -3807,13 +3710,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeProjectInProgress => '진행 중';
 
   @override
-  String get lifeProjectMilestones => '마일스톤';
+  String get lifeProjectMilestones => '중간 목표';
 
   @override
-  String get lifeProjectRequiredResources => '필요한 자원';
-
-  @override
-  String get lifeQpCardNoGoals => '아직 추가된 목표가 없습니다';
+  String get lifeProjectRequiredResources => '필요 자원';
 
   @override
   String get miscVehicleTopBarLabel => '영역 · 차량';
@@ -3843,7 +3743,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscVehicleHubSheetTitle => '차량 · 추가';
 
   @override
-  String get miscVehicleHubSheetSubtitle => '주유, 정비, 지출 또는 정비 템플릿을 추가하세요.';
+  String get miscVehicleHubSheetSubtitle => '주유, 정비, 비용 또는 유지보수 템플릿을 추가하세요.';
 
   @override
   String get miscVehicleSectionQuickAdd => '빠른 추가';
@@ -3867,28 +3767,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscVehicleQuickExpenseSub => '주차, 통행료, 보험';
 
   @override
-  String get miscVehicleSectionTemplates => '정비 템플릿';
+  String get miscVehicleSectionTemplates => '유지보수 템플릿';
 
   @override
   String get miscVehicleTplScheduleTitle => '정비 일정';
 
   @override
-  String get miscVehicleTplScheduleSub => '10K/20K/40K/60K km · 표준';
+  String get miscVehicleTplScheduleSub => '10K/20K/40K/60K km · 기본';
 
   @override
-  String get miscVehicleTplByFuelTitle => '연료 유형별';
+  String get miscVehicleTplByFuelTitle => '연료 종류별';
 
   @override
-  String get miscVehicleTplByFuelSub => '가솔린, 디젤, 하이브리드/EV 전용';
+  String get miscVehicleTplByFuelSub => '가솔린, 디젤, 하이브리드/전기차별';
 
   @override
-  String get miscVehicleTplSeasonalTitle => '계절 준비';
+  String get miscVehicleTplSeasonalTitle => '계절별 준비';
 
   @override
   String get miscVehicleTplSeasonalSub => '겨울(10월) · 여름(3월)';
 
   @override
-  String get miscVehicleKpiConsumption => '연비';
+  String get miscVehicleKpiConsumption => '연료 소비';
 
   @override
   String get miscVehicleKpiConsumptionSub => '최근 30일 평균';
@@ -3903,79 +3803,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscVehicleKpiMonthlySub => '연료 + 정비';
 
   @override
-  String get miscExpenseDialogTitle => '지출 추가';
-
-  @override
-  String get miscExpenseTypeLabel => '지출 유형';
-
-  @override
-  String get miscExpenseTypeFuel => '연료';
-
-  @override
-  String get miscExpenseTypeService => '정비';
-
-  @override
-  String get miscExpenseTypeInsurance => '보험';
-
-  @override
-  String get miscExpenseTypeTax => '세금';
-
-  @override
-  String get miscExpenseTypeOther => '기타';
-
-  @override
-  String get miscExpenseAmountLabel => '금액 (TRY)';
-
-  @override
-  String get miscDateLabel => '날짜';
-
-  @override
-  String get miscNoteLabel => '메모';
-
-  @override
-  String get miscNoteOptionalHint => '선택 메모...';
-
-  @override
-  String get miscExpenseAmountRequired => '금액을 입력하세요';
-
-  @override
-  String miscErrorWithDetail(Object error) {
-    return '오류: $error';
-  }
-
-  @override
-  String get miscAddVehicleTitle => '새 차량 추가';
-
-  @override
-  String get miscVehicleNameLabel => '차량 이름';
-
-  @override
-  String get miscVehicleMakeLabel => '제조사';
-
-  @override
-  String get miscVehicleModelLabel => '모델';
-
-  @override
-  String get miscVehicleYearLabel => '연식';
-
-  @override
-  String get miscVehicleMileageLabel => '주행거리';
-
-  @override
-  String get miscVehicleFuelTypeLabel => '연료 유형';
-
-  @override
-  String get miscAddVehicleButton => '차량 추가';
-
-  @override
-  String get miscVehicleAllFieldsRequired => '모든 항목을 입력하세요';
-
-  @override
   String get miscProgramsTopBarLabel => '프로그램';
 
   @override
   String get miscProgramsHeroSubtitle =>
-      '여러 날에 걸친 구조, 점진적 진화. 단 하나의 습관보다 훨씬 깊은 변화.';
+      '여러 날에 걸친 구성으로 차근차근 변화합니다. 하나의 습관보다 훨씬 깊은 변화를 만듭니다.';
 
   @override
   String get miscSectionActive => '진행 중';
@@ -3988,7 +3820,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String miscProgramDayCounter(Object currentDay, Object total) {
-    return '$total일 중 $currentDay일째';
+    return '$currentDay / $total일 차';
   }
 
   @override
@@ -4004,12 +3836,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String miscProgramStartedSnack(Object name) {
-    return '✓ \"$name\" 프로그램을 시작했습니다';
+    return '✓ ‘$name’ 프로그램을 시작했습니다';
   }
 
   @override
   String miscLoadFailed(Object error) {
-    return '불러오기 실패: $error';
+    return '불러오지 못했습니다: $error';
   }
 
   @override
@@ -4021,32 +3853,32 @@ class AppLocalizationsKo extends AppLocalizations {
     Object completed,
     Object total,
   ) {
-    return '$currentDay일째 · $completed/$total';
+    return '$currentDay일 차 · $completed/$total';
   }
 
   @override
   String miscProgramResumedSnack(Object name) {
-    return '\"$name\" 다시 시작됨';
+    return '‘$name’을(를) 다시 시작했습니다';
   }
 
   @override
   String miscProgramDayDoneWithRoutines(Object day, Object count) {
-    return '✓ $day일째 완료 · 새 루틴 $count개 추가됨';
+    return '✓ $day일 차 완료 · 새 루틴 $count개 추가';
   }
 
   @override
   String miscProgramDayDone(Object day) {
-    return '✓ $day일째 완료';
+    return '✓ $day일 차 완료';
   }
 
   @override
   String miscProgramRestartedSnack(Object name) {
-    return '\"$name\" 다시 시작됨';
+    return '‘$name’을(를) 처음부터 다시 시작했습니다';
   }
 
   @override
   String miscProgramStartedSnackDetail(Object name) {
-    return '✓ \"$name\" 프로그램을 시작했습니다';
+    return '✓ ‘$name’ 프로그램을 시작했습니다';
   }
 
   @override
@@ -4056,11 +3888,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscProgramSectionDays => '일정';
 
   @override
-  String get miscProgramPauseButton => '프로그램 일시정지';
+  String get miscProgramPauseButton => '프로그램 일시 정지';
 
   @override
   String miscProgramPausedSnack(Object name) {
-    return '\"$name\" 일시정지됨 — 언제든 다시 시작하세요';
+    return '‘$name’을(를) 일시 정지했습니다. 언제든 다시 시작하세요';
   }
 
   @override
@@ -4068,7 +3900,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String miscProgramAbandonBody(Object name) {
-    return '\"$name\"이(가) 중단됩니다. 진행 상황은 저장되며 언제든 다시 시작할 수 있습니다.';
+    return '‘$name’을(를) 중지합니다. 진행 상황은 저장되며 언제든 다시 시작할 수 있습니다.';
   }
 
   @override
@@ -4079,7 +3911,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String miscProgramStoppedSnack(Object name) {
-    return '\"$name\" 중단됨';
+    return '‘$name’을(를) 중지했습니다';
   }
 
   @override
@@ -4087,33 +3919,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String miscProgramDayLabel(Object day) {
-    return '$day일째';
+    return '$day일 차';
   }
 
   @override
-  String get miscProgramPausedBadge => '일시정지됨';
+  String get miscProgramPausedBadge => '일시 정지됨';
 
   @override
   String miscProgramPausedBannerBody(Object name) {
-    return '\"$name\"은(는) 현재 일시정지 상태입니다. 언제든 다시 시작하세요 — 멈춘 날부터 이어지며, 잃는 날은 없습니다.';
+    return '‘$name’은(는) 현재 일시 정지 상태입니다. 언제든 다시 시작하면 멈춘 날부터 이어서 진행하며, 날짜를 잃지 않습니다.';
   }
 
   @override
-  String get miscProgramResumeButton => '계속하기';
+  String get miscProgramResumeButton => '다시 시작';
 
   @override
   String miscProgramTodayDayBadge(Object day) {
-    return '오늘 — $day일째';
+    return '오늘 — $day일 차';
   }
 
   @override
-  String get miscProgramTodayDone => '오늘 완료 ✓';
+  String get miscProgramTodayDone => '오늘 완료함 ✓';
 
   @override
   String get miscProgramCompleteToday => '오늘 완료하기';
 
   @override
-  String get miscProgramFinishedBadge => '완료';
+  String get miscProgramFinishedBadge => '완료됨';
 
   @override
   String miscProgramDaysCompleted(Object days) {
@@ -4121,48 +3953,48 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get miscProgramCreateOwnRoutine => 'Smart Builder에서 나만의 루틴 만들기';
+  String get miscProgramCreateOwnRoutine => '스마트 빌더에서 나만의 루틴 만들기';
 
   @override
-  String get miscProgramRestartButton => '프로그램 다시 시작';
+  String get miscProgramRestartButton => '프로그램 처음부터 다시 시작';
 
   @override
   String miscProgramWeeklyLetterBadge(Object week) {
-    return '$week주차 · 당신에게 보내는 편지';
+    return '$week주 차 · 나에게 온 편지';
   }
 
   @override
   String get miscProgramLetterPreparing => '편지를 준비하는 중…';
 
   @override
-  String get miscZRaporuTopBarLabel => '라이프 · Z-리포트';
+  String get miscZRaporuTopBarLabel => '생활 · Z-Report';
 
   @override
   String miscZRaporuReportCount(Object count) {
-    return '리포트 $count개';
+    return '보고서 $count개';
   }
 
   @override
-  String get miscZRaporuTitle => '일일 Z-리포트';
+  String get miscZRaporuTitle => '일일 Z-Report';
 
   @override
-  String get miscZRaporuSubtitle => '5분 만에 하루를 정리하세요';
+  String get miscZRaporuSubtitle => '5분 안에 하루를 정리하세요';
 
   @override
   String get miscZRaporuMicroTip =>
-      '일일 Z-리포트의 일관성을 높이세요! 지난 7일간 4개의 리포트를 보냈습니다.';
+      '매일 Z-Report를 꾸준히 작성해 보세요! 최근 7일 동안 보고서를 4개 보냈어요.';
 
   @override
   String get miscZRaporuRecording => '녹음 중...';
 
   @override
-  String get miscZRaporuTapToSpeak => '탭하여 말하기';
+  String get miscZRaporuTapToSpeak => '눌러서 말하기';
 
   @override
   String get miscZRaporuTextHint => '또는 여기에 입력하세요...';
 
   @override
-  String get miscZRaporuExtractFields => '추출할 영역';
+  String get miscZRaporuExtractFields => '추출할 항목';
 
   @override
   String get miscZRaporuModuleHealth => '건강';
@@ -4171,143 +4003,56 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscZRaporuModuleFinance => '재정';
 
   @override
-  String get miscZRaporuModuleEducation => '교육';
+  String get miscZRaporuModuleEducation => '학습';
 
   @override
-  String get miscZRaporuModuleLife => '라이프';
+  String get miscZRaporuModuleLife => '생활';
 
   @override
-  String get miscZRaporuSubmit => '내 리포트 제출';
+  String get miscZRaporuSubmit => '내 보고서 제출';
 
   @override
   String get miscZRaporuExtractedData => '추출된 데이터';
 
   @override
-  String get miscZRaporuPreviousReports => '이전 리포트';
+  String get miscZRaporuPreviousReports => '이전 보고서';
 
   @override
   String miscZRaporuDataExtractedCount(Object count) {
-    return '데이터 $count개 추출됨';
+    return '데이터 항목 $count개를 추출했습니다';
   }
 
   @override
   String get miscZRaporuEnterTextOrRecord => '텍스트를 입력하거나 녹음하세요';
 
   @override
-  String get miscZRaporuProcessing => '리포트 처리 중...';
-
-  @override
-  String get miscZRaporuSpeechUnavailable => '음성 인식을 불러올 수 없습니다';
-
-  @override
-  String miscZRaporuProcessingError(Object error) {
-    return '리포트 처리 중: $error';
-  }
-
-  @override
-  String get miscPaywallHero => 'Premium으로\n더 깊이.';
-
-  @override
-  String get miscPaywallTagline => '\"온디바이스 AI 인사이트 · 영역 간 상관관계 · 무제한 트래킹.\"';
-
-  @override
-  String miscPaywallProductsLoadError(Object error) {
-    return '$error';
-  }
+  String get miscZRaporuProcessing => '보고서 처리 중...';
 
   @override
   String get miscPaywallDisclaimerHeader => '안내';
 
   @override
   String get miscPaywallDisclaimerBody =>
-      '구독은 각 기간이 끝날 때 자동으로 갱신되며 언제든 취소할 수 있습니다. 결제는 App Store / Google Play를 통해 청구됩니다. ';
+      '구독은 각 이용 기간이 끝날 때 자동으로 갱신되며, 언제든 취소할 수 있습니다. App Store / Google Play를 통해 결제됩니다. ';
 
   @override
-  String get miscPaywallRightOfWithdrawal => '철회권';
+  String get miscPaywallRightOfWithdrawal => '청약 철회권';
 
   @override
   String get miscPaywallTermsOfUse => '이용약관';
 
   @override
-  String get miscPaywallPrivacyNotice => '개인정보 처리방침';
-
-  @override
-  String get miscPaywallTierFreeTagline => '\"저널을 알아가기.\"';
-
-  @override
-  String get miscPaywallFreeFeature1 => '5개 라이프 영역 — 기본 트래킹';
-
-  @override
-  String get miscPaywallFreeFeature2 => '빠른 추가 + 수동 기록';
-
-  @override
-  String get miscPaywallFreeFeature3 => '주간 다이제스트';
-
-  @override
-  String get miscPaywallFreeFeature4 => '활성 루틴 최대 5개';
-
-  @override
-  String get miscPaywallFreeCta => '현재 플랜';
-
-  @override
-  String get miscPaywallTierPlusTagline => '\"저널을 채우기.\"';
-
-  @override
-  String get miscPaywallPlusFeature1 => '무제한 트래커와 루틴';
-
-  @override
-  String get miscPaywallPlusFeature2 => '온디바이스 AI 저널 분석';
-
-  @override
-  String get miscPaywallPlusFeature3 => '영역 간 상관관계 인사이트';
-
-  @override
-  String get miscPaywallPlusFeature4 => 'HealthKit / Health Connect 동기화';
-
-  @override
-  String get miscPaywallPlusFeature5 => '월간 다이제스트';
-
-  @override
-  String get miscPaywallPlusCta => 'Plus로 전환';
-
-  @override
-  String get miscPaywallTierProTagline => '\"저널이 말하게 하기.\"';
-
-  @override
-  String get miscPaywallProFeature1 => 'Plus의 모든 기능';
-
-  @override
-  String get miscPaywallProFeature2 => '음성 Z-리포트 — AI 저녁 리뷰';
-
-  @override
-  String get miscPaywallProFeature3 => '고급 분석과 트렌드';
-
-  @override
-  String get miscPaywallProFeature4 => '암호화된 클라우드 동기화·백업';
-
-  @override
-  String get miscPaywallProFeature5 => '데이터 내보내기 (CSV/JSON)';
-
-  @override
-  String miscPaywallProCta(Object price) {
-    return 'Pro로 전환 · $price';
-  }
-
-  @override
-  String get miscPaywallPeriodMonthly => '/월';
+  String get miscPaywallPrivacyNotice => '개인정보 안내';
 
   @override
   String get miscPaywallFree => '무료';
 
   @override
-  String get miscPaywallRecommended => '추천';
-
-  @override
   String get miscPaywallProductUnavailable =>
-      '선택한 상품을 지금 스토어에서 가져올 수 없습니다. 몇 초 후 다시 시도하세요.';
+      '지금은 스토어에서 선택한 상품을 불러올 수 없습니다. 잠시 후 다시 시도하세요.';
 
   @override
-  String get miscPaywallPurchasePending => '구매가 승인 대기 중입니다. 확인되면 알려드립니다.';
+  String get miscPaywallPurchasePending => '구매 승인을 기다리는 중입니다. 확인되면 알림을 받게 됩니다.';
 
   @override
   String miscPaywallRestoreFailed(Object error) {
@@ -4321,351 +4066,41 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String miscPaywallLockedTitle(Object domain) {
-    return '$domain은(는) Premium 기능입니다';
+    return '$domain은(는) 프리미엄 기능입니다';
   }
 
   @override
-  String get miscPaywallLockedBody => '구독을 시작하여 모든 영역의 잠금을 해제하고 고급 분석을 이용하세요.';
+  String get miscPaywallLockedBody => '구독을 시작하여 모든 영역과 고급 분석을 이용하세요.';
 
   @override
   String get miscPaywallUpgrade => '업그레이드';
 
   @override
-  String get miscWeeklyTopBarLabel => '라이프 · 회고';
+  String get miscWeeklyTopBarLabel => '생활 · 돌아보기';
 
   @override
-  String get miscWeeklyTitle => 'Z-리포트';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => '이번 주의 핵심';
 
   @override
-  String get miscWeeklyCardMood => '평균 기분';
+  String get miscWeeklyAiRoleTag => '돌아보기 · AI';
 
   @override
-  String get miscWeeklyCardFocus => '집중 시간';
-
-  @override
-  String get miscWeeklyCardHabit => '습관';
-
-  @override
-  String get miscWeeklyCardAlignment => '정렬';
-
-  @override
-  String get miscWeeklyAiRoleTag => '회고 · AI';
-
-  @override
-  String get miscWeeklySectionRetreat => '3가지 질문 리트릿';
-
-  @override
-  String get miscWeeklyQuestion1Label => '질문 1';
-
-  @override
-  String get miscWeeklyQuestion2Label => '질문 2';
-
-  @override
-  String get miscWeeklyQuestion3Label => '질문 3';
-
-  @override
-  String get miscWeeklySectionThemes => '테마 클라우드 (최근 30일)';
-
-  @override
-  String get miscWeeklySaveReport => '주간 리포트 저장';
-
-  @override
-  String get miscWeeklyPastReports => '지난 리포트 (28)';
-
-  @override
-  String miscPlaceholderModuleDisabledTitle(Object module) {
-    return '$module 비활성화됨';
-  }
-
-  @override
-  String get miscPlaceholderModuleDisabledSubtitle =>
-      '추적을 시작하려면 설정 > 프로필에서 모듈을 활성화하세요.';
-
-  @override
-  String get miscPlaceholderGoToSettings => '설정으로 이동';
-
-  @override
-  String miscPlaceholderNoLogsTitle(Object module) {
-    return '아직 $module 데이터가 없습니다';
-  }
-
-  @override
-  String get miscPlaceholderNoLogsSubtitle => '오늘 화면에서 기록하면 분석이 여기에 표시됩니다.';
-
-  @override
-  String get miscPlaceholderGoToToday => '오늘로 이동';
-
-  @override
-  String get miscPlaceholderInsightsPreparingTitle => '인사이트를 준비하는 중입니다';
-
-  @override
-  String get miscPlaceholderInsightsPreparingSubtitle =>
-      '며칠간 기록하면 여기에 요약이 나타납니다. 계속 기록하세요!';
-
-  @override
-  String get miscPlaceholderDataCorruptedTitle => '문제가 발생했습니다';
-
-  @override
-  String miscPlaceholderDataCorruptedSubtitle(Object module) {
-    return '$module 데이터를 불러올 수 없습니다. 나중에 다시 시도하세요.';
-  }
+  String get miscWeeklySectionRetreat => '주간 돌아보기';
 
   @override
   String get miscErrorStateTitle => '문제가 발생했습니다';
 
   @override
-  String get miscRetry => '다시 시도';
-
-  @override
-  String get miscQuickAddTitle => '빠른 추가';
-
-  @override
-  String get miscQuickAddBack => '뒤로';
-
-  @override
-  String get miscQuickAddWater => '물';
-
-  @override
-  String get miscQuickAddMeal => '식사';
-
-  @override
-  String get miscQuickAddMedication => '약';
-
-  @override
-  String get miscQuickAddWeight => '체중';
-
-  @override
-  String get miscQuickAddMood => '기분';
-
-  @override
-  String get miscQuickAddSleep => '수면';
-
-  @override
-  String get miscQuickAddExpense => '지출';
-
-  @override
-  String get miscQuickAddIncome => '수입';
-
-  @override
-  String get miscQuickAddNote => '메모';
-
-  @override
-  String get miscQuickAddExercise => '운동';
-
-  @override
-  String get miscQuickAddSteps => '걸음';
-
-  @override
-  String get miscQuickAddRoutine => '루틴';
-
-  @override
-  String get miscQuickAddSave => '저장';
-
-  @override
-  String get miscWaterFormTitle => '물 추가';
-
-  @override
-  String get miscWaterFormSelectAmount => '양 선택:';
-
-  @override
-  String get miscWeightFormTitle => '체중 기록';
-
-  @override
-  String get miscWeightFormHint => '체중 (kg)';
-
-  @override
-  String get miscMoodFormTitle => '기분이 어떠세요?';
-
-  @override
-  String get miscMoodVeryBad => '매우 나쁨';
-
-  @override
-  String get miscMoodBad => '나쁨';
-
-  @override
-  String get miscMoodNormal => '보통';
-
-  @override
-  String get miscMoodGood => '좋음';
-
-  @override
-  String get miscMoodGreat => '최고';
-
-  @override
-  String get miscExpenseFormTitle => '지출 추가';
-
-  @override
-  String get miscAmountTryHint => '금액 (TRY)';
-
-  @override
-  String get miscCategoryLabel => '카테고리:';
-
-  @override
-  String get miscExpenseCatFood => '식료품';
-
-  @override
-  String get miscExpenseCatTransport => '교통';
-
-  @override
-  String get miscExpenseCatShopping => '쇼핑';
-
-  @override
-  String get miscExpenseCatBill => '청구서';
-
-  @override
-  String get miscExpenseCatHealth => '건강';
-
-  @override
-  String get miscExpenseCatEducation => '교육';
-
-  @override
-  String get miscExpenseCatEntertainment => '여가';
-
-  @override
-  String get miscCategoryOther => '기타';
-
-  @override
-  String get miscIncomeFormTitle => '수입 추가';
-
-  @override
-  String get miscIncomeCatSalary => '급여';
-
-  @override
-  String get miscIncomeCatFreelance => '프리랜스';
-
-  @override
-  String get miscIncomeCatInvestment => '투자';
-
-  @override
-  String get miscIncomeCatGift => '선물';
-
-  @override
-  String get miscIncomeCatRefund => '환불';
-
-  @override
-  String get miscNoteFormTitle => '빠른 메모';
-
-  @override
-  String get miscNoteFormHint => '메모를 입력하세요...';
-
-  @override
-  String get miscSleepFormTitle => '수면 기록';
-
-  @override
-  String get miscSleepDurationLabel => '시간:';
-
-  @override
-  String miscSleepHoursValue(Object hours) {
-    return '$hours시간';
-  }
-
-  @override
-  String get miscSleepQualityLabel => '품질:';
-
-  @override
-  String get miscMedicationFormTitle => '약 복용 추적';
-
-  @override
-  String get miscMedicationTodayLabel => '오늘의 약:';
-
-  @override
-  String get miscMedVitaminD => '비타민 D';
-
-  @override
-  String get miscMedOmega3 => '오메가 3';
-
-  @override
-  String get miscMedMultivitamin => '종합비타민';
-
-  @override
-  String get miscMedProbiotic => '프로바이오틱스';
-
-  @override
-  String get miscMedIron => '철분';
-
-  @override
-  String get miscMedMagnesium => '마그네슘';
-
-  @override
-  String get miscExerciseFormTitle => '운동 추가';
-
-  @override
-  String get miscExerciseDurationHint => '시간 (분)';
-
-  @override
-  String get miscExerciseTypeLabel => '종류:';
-
-  @override
-  String get miscExerciseRunning => '달리기';
-
-  @override
-  String get miscExerciseWalking => '걷기';
-
-  @override
-  String get miscExerciseWeights => '웨이트';
-
-  @override
-  String get miscExerciseYoga => '요가';
-
-  @override
-  String get miscExerciseSwimming => '수영';
-
-  @override
-  String get miscExerciseCycling => '자전거';
-
-  @override
-  String get miscExercisePilates => '필라테스';
-
-  @override
-  String get miscStepsFormTitle => '걸음 수';
-
-  @override
-  String get miscStepsFormHint => '걸음 수';
-
-  @override
-  String get miscMealFormTitle => '식사 추가';
-
-  @override
-  String get miscMealNameHint => '식사 이름';
-
-  @override
-  String get miscMealCaloriesHint => '칼로리 (kcal)';
-
-  @override
-  String get miscRoutineFormTitle => '일일 루틴';
-
-  @override
-  String get miscRoutineTodayLabel => '오늘의 루틴:';
-
-  @override
-  String get miscRoutineMorningMeditation => '아침 명상';
-
-  @override
-  String get miscRoutineBreakfast => '아침 식사';
-
-  @override
-  String get miscRoutineExercise => '운동';
-
-  @override
-  String get miscRoutineReading => '독서';
-
-  @override
-  String get miscRoutineJournaling => '저널 쓰기';
-
-  @override
-  String get miscRoutineEarlySleep => '일찍 자기';
-
-  @override
   String get onboardingConsentDialogTitle => '최종 확인';
 
   @override
-  String get onboardingConsentIntro => 'LifeOS 사용을 시작하기 전에 다음 동의가 필요합니다:';
+  String get onboardingConsentIntro => 'LifeOS를 사용하기 전에 다음 내용을 확인해 주세요:';
 
   @override
-  String get onboardingConsentPrivacyTitle => '개인정보 처리방침을 읽고 동의합니다';
+  String get onboardingConsentPrivacyTitle => '개인정보 처리방침을 읽었으며 동의합니다';
 
   @override
   String get onboardingConsentPrivacyLink => '개인정보 처리방침 읽기';
@@ -4677,17 +4112,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingConsentTermsLink => '약관 읽기';
 
   @override
-  String get onboardingConsentAiTitle => 'AI 기능 활성화 (요청이 Google Gemini로 전송됩니다)';
+  String get onboardingConsentAiTitle => 'AI 기능 켜기(질문이 Google Gemini로 전송됩니다)';
 
   @override
   String get onboardingConsentAiHint =>
-      '과거 데이터는 AI 학습에 사용되지 않습니다. 나중에 나 → 개인정보에서 끌 수 있습니다.';
+      '이전 데이터는 AI 학습에 사용되지 않습니다. 나 → 개인정보에서 나중에 끌 수 있습니다.';
 
   @override
-  String get onboardingConsentSyncTitle => '클라우드 동기화 (선택 사항)';
+  String get onboardingConsentSyncTitle => '클라우드 동기화(선택 사항)';
 
   @override
-  String get onboardingConsentSyncHint => '기기 간 동기화를 위한 것입니다. 원하지 않으면 꺼 두세요.';
+  String get onboardingConsentSyncHint => '여러 기기 간 동기화에 사용됩니다. 원하지 않으면 꺼 두세요.';
 
   @override
   String get onboardingConsentCancelButton => '취소';
@@ -4699,17 +4134,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingRecoTopBar => '맞춤 추천';
 
   @override
-  String get onboardingRecoTitle => '어디서부터 시작할까요?';
+  String get onboardingRecoTitle => '어디서 시작할까요?';
 
   @override
-  String get onboardingRecoSubtitle =>
-      '분야를 선택하세요 — 과학적 근거가 있는 시작 세트를 추천해 드릴게요.';
+  String get onboardingRecoSubtitle => '영역을 선택하면 과학적 근거가 있는 입문 구성을 제안해 드릴게요.';
 
   @override
   String get onboardingRecoFocusSleep => '더 나은 수면';
 
   @override
-  String get onboardingRecoFocusFitness => '활동';
+  String get onboardingRecoFocusFitness => '움직임';
 
   @override
   String get onboardingRecoFocusMind => '마음 / 스트레스';
@@ -4721,37 +4155,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingRecoFocusNutrition => '영양';
 
   @override
-  String get onboardingRecoFocusNewHabit => '새로운 습관';
+  String get onboardingRecoFocusNewHabit => '새 습관';
 
   @override
-  String get onboardingRecoSeededNote => '온보딩 답변을 바탕으로 선택되었습니다 — 원하면 변경하세요.';
+  String get onboardingRecoSeededNote => '초기 설정 답변을 바탕으로 선택했습니다. 원하면 변경하세요.';
 
   @override
-  String get onboardingRecoDailyTimeLabel => '하루 시간';
+  String get onboardingRecoDailyTimeLabel => '하루에 쓸 시간';
 
   @override
-  String get onboardingRecoTimeLow => '적게 · 5분';
+  String get onboardingRecoTimeLow => '가볍게 · 5분';
 
   @override
-  String get onboardingRecoTimeMedium => '보통 · 15분';
+  String get onboardingRecoTimeMedium => '적당히 · 15분';
 
   @override
-  String get onboardingRecoTimeHigh => '충분히 · 45분';
+  String get onboardingRecoTimeHigh => '넉넉하게 · 45분';
 
   @override
-  String get onboardingRecoStructureTitle => '가이드 프로그램을 원해요';
+  String get onboardingRecoStructureTitle => '안내에 따라 진행하는 프로그램을 원해요';
 
   @override
-  String get onboardingRecoStructureSubtitle => '여러 날에 걸친 단계적 여정을 추가합니다.';
+  String get onboardingRecoStructureSubtitle => '여러 날에 걸쳐 단계별로 진행하는 과정을 추가합니다.';
 
   @override
-  String get onboardingRecoForYouLabel => '당신을 위해';
+  String get onboardingRecoForYouLabel => '맞춤 추천';
 
   @override
   String get onboardingRecoProgramLabel => '프로그램';
 
   @override
-  String get onboardingRecoProgramSubtitle => '가이드 여정';
+  String get onboardingRecoProgramSubtitle => '안내에 따른 과정';
 
   @override
   String get onboardingRecoRoutinesLabel => '루틴';
@@ -4766,11 +4200,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingPersonaHeaderLabel => '정체성 선택';
 
   @override
-  String get onboardingPersonaTitle => '당신은 누구인가요?';
+  String get onboardingPersonaTitle => '어떤 사람인가요?';
 
   @override
   String get onboardingPersonaSubtitle =>
-      '당신의 선택이 LifeOS를 당신 중심으로 구성합니다 — 대시보드, 기본 목표, AI 제안이 그에 맞춰 형성됩니다.';
+      '선택에 따라 대시보드, 기본 목표 및 AI 제안을 구성하여 LifeOS를 맞춤 설정합니다.';
 
   @override
   String get onboardingPersonaConfirmEmpty => '정체성을 선택하세요';
@@ -4779,22 +4213,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingPersonaConfirmSelected => '내 정체성 확인 →';
 
   @override
-  String get onboardingPersonaAthleteTitle => '운동선수';
+  String get onboardingPersonaAthleteTitle => '운동인';
 
   @override
-  String get onboardingPersonaAthleteTagline => '퍼포먼스, 회복, 훈련';
+  String get onboardingPersonaAthleteTagline => '성과, 회복, 훈련';
 
   @override
-  String get onboardingPersonaProfessionalTitle => '전문직';
+  String get onboardingPersonaProfessionalTitle => '직장인';
 
   @override
-  String get onboardingPersonaProfessionalTagline => '생산성, 재무, 균형';
+  String get onboardingPersonaProfessionalTagline => '생산성, 재정, 균형';
 
   @override
   String get onboardingPersonaStudentTitle => '학생';
 
   @override
-  String get onboardingPersonaStudentTagline => '공부, 플래시카드, 집중';
+  String get onboardingPersonaStudentTagline => '공부, 암기 카드, 집중';
 
   @override
   String get onboardingPersonaParentTitle => '부모';
@@ -4806,7 +4240,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingPersonaRetireeTitle => '은퇴자';
 
   @override
-  String get onboardingPersonaRetireeTagline => '건강, 사교, 취미';
+  String get onboardingPersonaRetireeTagline => '건강, 교류, 취미';
 
   @override
   String get onboardingPersonaEntrepreneurTitle => '창업가';
@@ -4818,7 +4252,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingPersonaCustomTitle => '사용자 지정';
 
   @override
-  String get onboardingPersonaCustomTagline => '모든 대시보드 켜짐, 직접 설정';
+  String get onboardingPersonaCustomTagline => '모든 대시보드를 켜고 직접 설정';
 
   @override
   String get onboardingHealthAppBarTitle => '건강 프로필';
@@ -4828,10 +4262,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingHealthStep1Desc =>
-      '기초대사량(BMR)과 총에너지소비량(TDEE)을 정확히 계산하기 위해 필요합니다.';
+      '기초대사량(BMR)과 일일 총에너지 소비량(TDEE)을 정확히 계산하는 데 필요합니다.';
 
   @override
-  String get onboardingHealthFillAllError => '모든 항목을 입력해 주세요';
+  String get onboardingHealthFillAllError => '모든 항목을 입력하세요';
 
   @override
   String get onboardingHealthGenderMale => '남성';
@@ -4852,10 +4286,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingHealthStep2Title => '병력';
 
   @override
-  String get onboardingHealthStep2Desc => '현재 질환, 알레르기 또는 복용 약이 있나요?';
+  String get onboardingHealthStep2Desc => '현재 질환, 알레르기 또는 복용 중인 약이 있나요?';
 
   @override
-  String get onboardingHealthAddMedicalItem => '의료 항목 추가 (선택 사항)';
+  String get onboardingHealthAddMedicalItem => '의료 항목 추가(선택 사항)';
 
   @override
   String get onboardingHealthStep3Title => '주요 목표';
@@ -4867,40 +4301,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingHealthGoalCut => '체지방 감량';
 
   @override
-  String get onboardingHealthGoalBulk => '근육 증량';
+  String get onboardingHealthGoalBulk => '체중 증량';
 
   @override
   String get onboardingHealthGoalMaintain => '유지';
 
   @override
-  String get onboardingHealthGoalRecomp => '리컴포지션';
+  String get onboardingHealthGoalRecomp => '체성분 개선';
 
   @override
   String get onboardingHealthStep4Title => '활동 수준';
 
   @override
-  String get onboardingHealthStep4Desc => '평균적으로 얼마나 활동적인가요?';
+  String get onboardingHealthStep4Desc => '평소 얼마나 활동적인가요?';
 
   @override
-  String get onboardingHealthActivitySedentary => '비활동적 (1.2)';
+  String get onboardingHealthActivitySedentary => '주로 앉아서 생활(1.2)';
 
   @override
-  String get onboardingHealthActivityLight => '가벼움 (1.375)';
+  String get onboardingHealthActivityLight => '가벼운 활동(1.375)';
 
   @override
-  String get onboardingHealthActivityModerate => '보통 (1.55)';
+  String get onboardingHealthActivityModerate => '보통 수준의 활동(1.55)';
 
   @override
-  String get onboardingHealthActivityActive => '활동적 (1.725)';
+  String get onboardingHealthActivityActive => '활동적(1.725)';
 
   @override
-  String get onboardingHealthStep5Title => '식단 선호';
+  String get onboardingHealthStep5Title => '선호하는 식단';
 
   @override
-  String get onboardingHealthStep5Desc => '다량영양소를 어떻게 분배하고 싶나요?';
+  String get onboardingHealthStep5Desc => '주요 영양소를 어떻게 배분하고 싶나요?';
 
   @override
-  String get onboardingHealthDietBalanced => '균형';
+  String get onboardingHealthDietBalanced => '균형형';
 
   @override
   String get onboardingHealthDietHighProtein => '고단백';
@@ -4912,32 +4346,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingHealthStep6Title => '운동 구성';
 
   @override
-  String get onboardingHealthStep6Desc => '주간 운동 분할을 정의하세요.';
+  String get onboardingHealthStep6Desc => '주간 분할 운동을 정하세요.';
 
   @override
-  String get onboardingHealthStep6Placeholder => '분할 구성 초안... 지금은 다음을 누르세요.';
+  String get onboardingHealthStep6Placeholder => '분할 운동 구성 초안... 지금은 다음을 누르세요.';
 
   @override
-  String get onboardingHealthStep7Title => '운동 빌더';
+  String get onboardingHealthStep7Title => '운동 만들기';
 
   @override
-  String get onboardingHealthStep7Desc => '날마다 할 운동을 선택하세요.';
+  String get onboardingHealthStep7Desc => '요일별 운동을 선택하세요.';
 
   @override
   String get onboardingHealthStep7Placeholder =>
-      '루틴을 만드세요... 유산소로 넘어가려면 다음을 누르세요';
+      '루틴을 구성하세요... 다음을 눌러 유산소 운동으로 이동하세요';
 
   @override
-  String get onboardingHealthStep8Title => '유산소 목표';
+  String get onboardingHealthStep8Title => '유산소 운동 목표';
 
   @override
-  String get onboardingHealthStep8Desc => '주간 목표 분.';
+  String get onboardingHealthStep8Desc => '주간 목표 시간(분).';
 
   @override
   String get onboardingHealthFieldMinPerWeek => '분 / 주';
 
   @override
-  String get onboardingHealthStep9Title => '수분 목표';
+  String get onboardingHealthStep9Title => '수분 섭취 목표';
 
   @override
   String get onboardingHealthStep9Desc => '체중 1kg당 35ml를 권장합니다.';
@@ -4949,16 +4383,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingHealthStep10Title => '수면 목표';
 
   @override
-  String get onboardingHealthStep10Desc => '하룻밤에 7~9시간을 목표로 하세요.';
+  String get onboardingHealthStep10Desc => '매일 밤 7–9시간을 목표로 하세요.';
 
   @override
   String get onboardingHealthFieldHours => '시간';
 
   @override
-  String get onboardingHealthStep11Title => '검토 및 엔진 구성';
+  String get onboardingHealthStep11Title => '검토 및 계산 엔진 구성';
 
   @override
-  String get onboardingHealthStep11Desc => '계산된 기준값은 다음과 같습니다.';
+  String get onboardingHealthStep11Desc => '계산된 기본값입니다.';
 
   @override
   String get onboardingHealthSummaryGoal => '목표';
@@ -4976,7 +4410,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingHealthSummaryCarbs => '탄수화물';
 
   @override
-  String get onboardingHealthSubmitBuilding => '생성 중...';
+  String get onboardingHealthSubmitBuilding => '구성 중...';
 
   @override
   String get onboardingHealthSubmitButton => '설정 완료';
@@ -4985,61 +4419,58 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingWizardBack => '뒤로';
 
   @override
-  String get onboardingWizardNext => '다음';
-
-  @override
-  String get onboardingFinanceAppBarTitle => '금융 설정';
+  String get onboardingFinanceAppBarTitle => '재정 설정';
 
   @override
   String get onboardingFinanceSkip => '건너뛰기';
 
   @override
-  String get onboardingFinanceStep1Title => '소득 유형';
+  String get onboardingFinanceStep1Title => '수입 유형';
 
   @override
-  String get onboardingFinanceStep1Subtitle => '주 소득은 어떻게 얻나요?';
+  String get onboardingFinanceStep1Subtitle => '주 수입은 어떻게 얻나요?';
 
   @override
   String get onboardingFinanceIncomeSalary => '급여';
 
   @override
-  String get onboardingFinanceIncomeSelfEmployed => '자영업';
+  String get onboardingFinanceIncomeSelfEmployed => '자영업 / 프리랜서';
 
   @override
   String get onboardingFinanceIncomeMixed => '혼합';
 
   @override
-  String get onboardingFinancePayFreqLabel => '지급 주기';
+  String get onboardingFinancePayFreqLabel => '급여 지급 주기';
 
   @override
   String get onboardingFinancePayWeekly => '매주';
 
   @override
-  String get onboardingFinancePayBiweekly => '격주';
+  String get onboardingFinancePayBiweekly => '2주마다';
 
   @override
   String get onboardingFinancePayMonthly => '매월';
 
   @override
-  String get onboardingFinanceStep2Title => '월간 수치';
+  String get onboardingFinanceStep2Title => '월간 금액';
 
   @override
-  String get onboardingFinanceStep2Subtitle => '대략적인 월별 금액을 입력하세요.';
+  String get onboardingFinanceStep2Subtitle => '대략적인 월간 금액을 입력하세요.';
 
   @override
-  String get onboardingFinanceFieldMonthlyIncome => '월 소득';
+  String get onboardingFinanceFieldMonthlyIncome => '월수입';
 
   @override
   String get onboardingFinanceFieldMonthlyFixedExpense => '월 고정 지출';
 
   @override
-  String get onboardingFinanceDailyNetBudget => '하루 순예산';
+  String get onboardingFinanceDailyNetBudget => '일일 순예산';
 
   @override
-  String get onboardingFinanceStep3Title => '부채/의무';
+  String get onboardingFinanceStep3Title => '채무 및 의무';
 
   @override
-  String get onboardingFinanceStep3Subtitle => '현재 부채나 지속적인 의무가 있나요?';
+  String get onboardingFinanceStep3Subtitle => '현재 부채나 지속적인 지급 의무가 있나요?';
 
   @override
   String get onboardingFinanceDebtNo => '부채 없음';
@@ -5063,13 +4494,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFinanceStep4Title => '위험 성향';
 
   @override
-  String get onboardingFinanceStep4Subtitle => '투자 위험을 얼마나 감수할 수 있나요?';
+  String get onboardingFinanceStep4Subtitle => '투자 위험을 어느 정도 감수할 수 있나요?';
 
   @override
   String get onboardingFinanceRiskConservative => '보수적';
 
   @override
-  String get onboardingFinanceRiskBalanced => '균형';
+  String get onboardingFinanceRiskBalanced => '균형적';
 
   @override
   String get onboardingFinanceRiskAggressive => '공격적';
@@ -5078,13 +4509,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFinanceHorizonLabel => '투자 기간';
 
   @override
-  String get onboardingFinanceHorizonShort => '단기 (2년 미만)';
+  String get onboardingFinanceHorizonShort => '단기(2년 미만)';
 
   @override
-  String get onboardingFinanceHorizonMedium => '중기 (2~5년)';
+  String get onboardingFinanceHorizonMedium => '중기(2–5년)';
 
   @override
-  String get onboardingFinanceHorizonLong => '장기 (5년 이상)';
+  String get onboardingFinanceHorizonLong => '장기(5년 이상)';
 
   @override
   String get onboardingFinanceStep5Title => '포트폴리오';
@@ -5100,7 +4531,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFinanceStep6Title => '저축 목표';
 
   @override
-  String get onboardingFinanceStep6Subtitle => '재무 목표를 설정하세요.';
+  String get onboardingFinanceStep6Subtitle => '재정 목표를 설정하세요.';
 
   @override
   String get onboardingFinanceSavingsRate => '저축률';
@@ -5118,16 +4549,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFinanceStep7Title => '검토 및 생성';
 
   @override
-  String get onboardingFinanceStep7Subtitle => '금융 환경이 준비되었습니다.';
+  String get onboardingFinanceStep7Subtitle => '재정 환경이 준비되었습니다.';
 
   @override
   String get onboardingFinanceSubmitButton => '설정 마치기';
 
   @override
-  String get onboardingFinanceSummaryIncomeType => '소득 유형';
+  String get onboardingFinanceSummaryIncomeType => '수입 유형';
 
   @override
-  String get onboardingFinanceSummaryPayFreq => '지급 주기';
+  String get onboardingFinanceSummaryPayFreq => '급여 지급 주기';
 
   @override
   String get onboardingFinanceSummaryFixedExpense => '고정 지출';
@@ -5142,7 +4573,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFinanceSummaryAssets => '자산';
 
   @override
-  String get onboardingFinanceSummaryTargetSavings => '목표 저축';
+  String get onboardingFinanceSummaryTargetSavings => '목표 저축액';
 
   @override
   String get onboardingFinanceAddAssetDialogTitle => '자산 추가';
@@ -5151,7 +4582,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFinanceAssetFieldType => '유형';
 
   @override
-  String get onboardingFinanceAssetFieldName => '이름 (선택 사항)';
+  String get onboardingFinanceAssetFieldName => '이름(선택 사항)';
 
   @override
   String get onboardingFinanceDialogCancel => '취소';
@@ -5172,16 +4603,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesModuleHealth => '건강';
 
   @override
-  String get routinesModuleLife => '라이프';
+  String get routinesModuleLife => '생활';
 
   @override
-  String get routinesModuleEducation => '교육';
+  String get routinesModuleEducation => '학습';
 
   @override
-  String get routinesModuleFinance => '금융';
+  String get routinesModuleFinance => '재정';
 
   @override
-  String get routinesActiveHeading => '활성 루틴';
+  String get routinesActiveHeading => '진행 중인 루틴';
 
   @override
   String get routinesSearchHint => '루틴 검색…';
@@ -5193,7 +4624,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesEmptyTitle => '아직 루틴이 없습니다';
 
   @override
-  String get routinesEmptySubtitle => '템플릿 라이브러리에서 선택하거나 처음부터 나만의 루틴을 만들어 보세요.';
+  String get routinesEmptySubtitle => '템플릿 라이브러리에서 선택하거나 처음부터 직접 만드세요.';
 
   @override
   String get routinesBrowseTemplates => '템플릿 둘러보기';
@@ -5208,40 +4639,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesDelete => '삭제';
 
   @override
-  String get routinesGentleStreakTooltip => '관대한 연속: 1회 건너뛰기 허용';
+  String get routinesGentleStreakTooltip => '유연한 연속 기록: 한 번 건너뛰어도 유지';
 
   @override
-  String get routinesCompleteTodayTooltip => '오늘 완료';
+  String get routinesCompleteTodayTooltip => '오늘 완료하기';
 
   @override
   String get routinesDetailTopBarTitle => '루틴';
 
   @override
-  String get routinesPillCritical => '필수';
+  String get routinesPillCritical => '매우 중요';
 
   @override
-  String get routinesPillGentleStreak => '관대한 연속';
+  String get routinesPillGentleStreak => '유연한 연속 기록';
 
   @override
-  String get routinesPillStrictStreak => '엄격한 연속';
+  String get routinesPillStrictStreak => '엄격한 연속 기록';
 
   @override
   String get routinesHeatmapSectionLabel => '최근 12주';
 
   @override
-  String get routinesConsistencySectionLabel => '일관성 · 7일 평균';
+  String get routinesConsistencySectionLabel => '꾸준함 · 7일 평균';
 
   @override
-  String get routinesEditButton => '편집';
+  String get routinesEditButton => '수정';
 
   @override
-  String get routinesCompleteTodayButton => '오늘 완료';
+  String get routinesCompleteTodayButton => '오늘 완료하기';
 
   @override
   String get routinesDeleteRoutineButton => '루틴 삭제';
-
-  @override
-  String get routinesTypeAvoidLabel => '끊기';
 
   @override
   String get routinesTemplateSourceLabel => '템플릿 출처';
@@ -5253,43 +4681,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesNotesLabel => '메모';
 
   @override
-  String get routinesConsistencyChartEmpty => '며칠을 완료하면 여기에 일관성 곡선이 나타납니다.';
+  String get routinesConsistencyChartEmpty => '며칠 동안 완료하면 여기에 꾸준함 곡선이 표시됩니다.';
 
   @override
-  String get routinesBuilderEditTopBar => '편집';
+  String get routinesBuilderEditTopBar => '수정';
 
   @override
   String get routinesBuilderNewTopBar => '새 루틴';
 
   @override
-  String get routinesBuilderEditHeading => '루틴 편집';
+  String get routinesBuilderEditHeading => '루틴 수정';
 
   @override
-  String get routinesBuilderNewHeading => '처음부터 루틴';
+  String get routinesBuilderNewHeading => '처음부터 루틴 만들기';
 
   @override
-  String get routinesBuilderEditSubtitle =>
-      '이 루틴의 항목을 업데이트하세요. 과거 완료 기록은 유지됩니다.';
+  String get routinesBuilderEditSubtitle => '루틴의 항목을 수정하세요. 이전 완료 기록은 유지됩니다.';
 
   @override
   String get routinesBuilderNewSubtitle =>
-      '템플릿 대신 직접 만든 루틴을 추가하세요. 모든 것이 한 화면에.';
+      '템플릿 대신 직접 만들어 보세요. 한 화면에서 모두 설정할 수 있습니다.';
 
   @override
   String get routinesBuilderNameLabel => '이름';
 
   @override
-  String get routinesBuilderNameHint => '예: 아침 10분 명상';
+  String get routinesBuilderNameHint => '예: 아침 명상 10분';
 
   @override
-  String get routinesBuilderIdentityLabel => '정체성 · 이유 (선택)';
+  String get routinesBuilderIdentityLabel => '정체성 · 이유(선택 사항)';
 
   @override
   String get routinesBuilderIdentityHelp =>
-      '이 루틴이 당신을 어떤 사람으로 만드나요? 정체성 기반 습관이 더 오래갑니다.';
+      '이 루틴으로 어떤 사람이 되나요? 정체성을 바탕으로 한 습관은 더 오래 이어집니다.';
 
   @override
-  String get routinesBuilderIdentityHint => '예: 건강하고 규율 있는 사람이 되고 싶어요';
+  String get routinesBuilderIdentityHint => '예: 건강하고 절제력 있는 사람이 되고 싶어요';
 
   @override
   String get routinesBuilderTrackTypeLabel => '어떻게 기록하나요?';
@@ -5301,10 +4728,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesKindQuantity => '횟수';
 
   @override
-  String get routinesKindDuration => '시간 (분)';
+  String get routinesKindDuration => '시간(분)';
 
   @override
-  String get routinesKindTargetByDate => '기한';
+  String get routinesKindTargetByDate => '기한까지';
 
   @override
   String get routinesKindAvoid => '끊기';
@@ -5319,7 +4746,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesHealthSourceWorkout => '운동';
 
   @override
-  String get routinesModuleLifeChip => '라이프';
+  String get routinesModuleLifeChip => '생활';
 
   @override
   String get routinesWeekdayMon => '월';
@@ -5343,59 +4770,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesWeekdaySun => '일';
 
   @override
-  String get routinesBuilderNotFoundSnack => '루틴을 찾을 수 없습니다';
+  String get routinesBuilderNotFoundSnack => '루틴을 찾지 못했습니다';
 
   @override
-  String get routinesBuilderNameRequiredSnack => '루틴에 이름이 필요합니다';
+  String get routinesBuilderNameRequiredSnack => '루틴 이름을 입력하세요';
 
   @override
-  String get routinesBuilderPickDaySnack => '최소 하루를 선택하세요';
-
-  @override
-  String get routinesBuilderFreqEveryDay => '매일';
-
-  @override
-  String get routinesBuilderFreqSpecificDaysValue => '매주 특정 요일';
+  String get routinesBuilderPickDaySnack => '하루 이상 선택하세요';
 
   @override
   String get routinesAvoidExplainer =>
-      '끊기 루틴: 하고 싶지 않은 것(음주, 화면, 흡연…)을 피합니다. 깨끗하게 보낸 날마다 표시하세요 — 연속 기록이 \"깨끗한 날\"을 셉니다.';
+      '끊기 루틴: 하고 싶지 않은 행동(음주, 화면 보기, 흡연 등)을 피합니다. 하지 않은 날마다 표시하세요. 연속 기록은 그 행동을 하지 않은 날을 셉니다.';
 
   @override
-  String get routinesTargetHint3 => '목표 (예: 3)';
+  String get routinesTargetHint3 => '목표(예: 3)';
 
   @override
-  String get routinesUnitHintGlass => '단위 (예: 잔)';
+  String get routinesUnitHintGlass => '단위(예: 잔)';
 
   @override
-  String get routinesDurationHint20 => '시간(분) (예: 20)';
+  String get routinesDurationHint20 => '시간(분, 예: 20)';
 
   @override
-  String get routinesTargetHint5 => '목표 (예: 5)';
+  String get routinesTargetHint5 => '목표(예: 5)';
 
   @override
-  String get routinesUnitHintKg => '단위 (예: kg)';
+  String get routinesUnitHintKg => '단위(예: kg)';
 
   @override
   String get routinesPickEndDate => '종료일 선택';
 
   @override
-  String get routinesHealthAutoLabel => '건강에서 자동 완료 (선택)';
+  String get routinesHealthAutoLabel => '건강 데이터로 자동 완료(선택 사항)';
 
   @override
   String get routinesHealthStepsExplainer =>
-      '일일 걸음 수가 7,000을 넘으면 Apple Health / Health Connect가 이 루틴을 자동으로 표시합니다. 권한은 기기에서 요청됩니다.';
+      '하루 걸음 수가 7,000보를 넘으면 Apple Health / Health Connect를 통해 이 루틴을 자동으로 완료 표시합니다. 기기에서 권한을 요청합니다.';
 
   @override
   String get routinesHealthSleepExplainer =>
-      '밤 수면이 6시간(360분)을 넘으면 이 루틴이 자동으로 완료됩니다. 권한은 기기에서 요청됩니다.';
+      '밤 수면 시간이 6시간(360분)을 넘으면 이 루틴이 자동으로 완료됩니다. 기기에서 권한을 요청합니다.';
 
   @override
   String get routinesHealthWorkoutExplainer =>
-      '그날 기록된 운동이 있으면 이 루틴이 자동으로 완료됩니다. 권한은 기기에서 요청됩니다.';
+      '해당 날짜에 운동 기록이 있으면 이 루틴이 자동으로 완료됩니다. 기기에서 권한을 요청합니다.';
 
   @override
-  String get routinesAreaLabel => '어느 영역?';
+  String get routinesAreaLabel => '어느 영역인가요?';
 
   @override
   String get routinesFrequencyLabel => '빈도';
@@ -5407,33 +4828,41 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesFreqSpecificDaysSegment => '특정 요일';
 
   @override
-  String get routinesDescriptionLabel => '설명 (선택)';
+  String get routinesDescriptionLabel => '설명(선택 사항)';
 
   @override
-  String get routinesDescriptionHint => '예: 매일 일어나자마자';
+  String get routinesDescriptionHint => '예: 매일 일어난 직후';
 
   @override
   String get routinesReminderLabel => '알림';
 
   @override
-  String get routinesReminderNone => '알림 없음 (추가)';
+  String get routinesReminderNone => '알림 없음(추가)';
+
+  @override
+  String routinesReminderSuggestion(Object time) {
+    return '주로 $time쯤 기록합니다';
+  }
+
+  @override
+  String get routinesReminderUseSuggestion => '사용';
 
   @override
   String get routinesReminderComingSoon =>
-      '알림 시스템은 다음 업데이트에서 제공됩니다. 지금은 저장만 됩니다.';
+      '알림 기능은 향후 업데이트에 추가될 예정이며, 지금은 설정만 저장됩니다.';
 
   @override
-  String get routinesCriticalLabel => '필수 루틴';
+  String get routinesCriticalLabel => '중요 루틴';
 
   @override
-  String get routinesCriticalSub => '이 루틴을 건너뛰면 그날은 \"미완\" 점수를 받습니다';
+  String get routinesCriticalSub => '이 루틴을 건너뛰면 해당 날짜의 점수가 ‘절반 완료’가 됩니다';
 
   @override
-  String get routinesGentleStreakLabel => '관대한 연속';
+  String get routinesGentleStreakLabel => '유연한 연속 기록';
 
   @override
   String get routinesGentleStreakSub =>
-      '켜짐: 1회 건너뛰기 허용. 꺼짐: 엄격 — 한 번만 놓쳐도 연속이 초기화됩니다.';
+      '켜기: 한 번 건너뛸 수 있습니다. 끄기: 엄격하게 적용되며 한 번 놓쳐도 연속 기록이 초기화됩니다.';
 
   @override
   String get routinesSaveChangesButton => '변경 사항 저장';
@@ -5442,35 +4871,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesSaveRoutineButton => '루틴 저장';
 
   @override
-  String get routinesNotifTrackerComingSoon => '알림 및 트래커 연동은 다음 업데이트에서 제공됩니다.';
+  String get routinesNotifTrackerComingSoon =>
+      '알림과 트래커 연결 기능은 향후 업데이트에 추가될 예정입니다.';
 
   @override
-  String get routinesInsightsTopBar => '인사이트';
+  String get routinesInsightsTopBar => '분석';
 
   @override
   String get routinesInsightsEmpty =>
-      '아직 루틴이 없습니다. 루틴을 추가하고 완료하면 여기에 인사이트가 나타납니다.';
+      '아직 루틴이 없습니다. 루틴을 추가하고 몇 차례 완료하면 여기에 분석이 표시됩니다.';
 
   @override
-  String get routinesInsightsHeading => '루틴 인사이트';
+  String get routinesInsightsHeading => '루틴 분석';
 
   @override
-  String get routinesStatActive => '활성 루틴';
+  String get routinesStatActive => '진행 중인 루틴';
 
   @override
-  String get routinesStatTotalCompletions => '총 완료 수';
+  String get routinesStatTotalCompletions => '총 완료 횟수';
 
   @override
   String get routinesStatLast30 => '최근 30일';
 
   @override
-  String get routinesStatConsistency => '일관성';
+  String get routinesStatConsistency => '꾸준함';
 
   @override
-  String get routinesInsightMostConsistent => '가장 꾸준한';
+  String get routinesInsightMostConsistent => '가장 꾸준한 루틴';
 
   @override
-  String get routinesInsightStrongestWeekday => '가장 강한 요일';
+  String get routinesInsightStrongestWeekday => '가장 잘한 요일';
 
   @override
   String get routinesModuleBreakdownLabel => '모듈별 분석';
@@ -5480,13 +4910,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get routinesHealthSyncDescription =>
-      'Apple Health / Health Connect에서 걸음 수, 수면, 운동 데이터를 읽어 일치하는 루틴을 자동으로 완료합니다. 권한은 기기에서 요청됩니다.';
+      'Apple Health / Health Connect에서 걸음 수, 수면 및 운동 데이터를 읽어 일치하는 루틴을 자동 완료합니다. 기기에서 권한을 요청합니다.';
 
   @override
-  String get routinesHealthSyncFailed => '건강 데이터를 읽을 수 없습니다 — 기기에서 권한이 필요합니다.';
+  String get routinesHealthSyncFailed => '건강 데이터를 읽지 못했습니다. 기기에서 권한이 필요합니다.';
 
   @override
-  String get routinesHealthSyncNoMatch => '완료할 일치하는 건강 데이터를 찾을 수 없습니다.';
+  String get routinesHealthSyncNoMatch => '완료에 해당하는 건강 데이터를 찾지 못했습니다.';
 
   @override
   String get routinesHealthSyncBusy => '동기화 중…';
@@ -5495,16 +4925,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesHealthSyncButton => '건강 데이터와 동기화';
 
   @override
-  String get routinesValueCheckInEnterValue => '오늘 값을 입력하세요';
+  String get routinesValueCheckInEnterValue => '오늘의 값 입력';
 
   @override
   String get routinesValueCheckInValueHint => '값';
 
   @override
-  String get routinesValueCheckInNoteHint => '메모 (선택)';
+  String get routinesValueCheckInNoteHint => '메모(선택 사항)';
 
   @override
-  String get routinesValueCheckInInvalidNumber => '유효한 숫자를 입력하세요';
+  String get routinesValueCheckInInvalidNumber => '올바른 숫자를 입력하세요';
 
   @override
   String get routinesValueCheckInCancel => '취소';
@@ -5525,7 +4955,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesTodayEmptySubtitle => '템플릿 라이브러리에서 선택하거나 나만의 루틴을 만드세요';
 
   @override
-  String get routinesTodayGentleStreakTooltip => '관대한 연속';
+  String get routinesTodayGentleStreakTooltip => '유연한 연속 기록';
 
   @override
   String get routinesTodayCompleteTooltip => '완료';
@@ -5567,85 +4997,67 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesMonthDec => '12월';
 
   @override
-  String get routinesAnalyticsWeekdayMon => '월';
-
-  @override
-  String get routinesAnalyticsWeekdayTue => '화';
-
-  @override
-  String get routinesAnalyticsWeekdayWed => '수';
-
-  @override
-  String get routinesAnalyticsWeekdayThu => '목';
-
-  @override
-  String get routinesAnalyticsWeekdayFri => '금';
-
-  @override
-  String get routinesAnalyticsWeekdaySat => '토';
-
-  @override
-  String get routinesAnalyticsWeekdaySun => '일';
-
-  @override
   String get settingsTopBarTitle => '설정';
 
   @override
   String get settingsHeroTitle => '나.';
 
   @override
-  String get settingsSectionAppearance => '화면';
-
-  @override
   String get settingsSectionProfile => '프로필';
 
   @override
-  String get settingsRowIdentityTitle => '내 정보';
+  String get settingsRowIdentityTitle => '나의 정체성';
 
   @override
-  String get settingsRowIdentitySub => '생체 정보, 목표, 수면 시간대';
+  String get settingsRowIdentitySub => '신체 지표, 목표, 수면 시간대';
+
+  @override
+  String get settingsRowArchivedCategoriesTitle => '보관한 카테고리';
+
+  @override
+  String get settingsRowArchivedCategoriesSub => '보관한 항목 확인 및 복원';
 
   @override
   String get settingsRowMentorPersonaTitle => '멘토 페르소나';
 
   @override
-  String get settingsRowMentorPersonaSub => 'AI 코칭 톤 선택';
+  String get settingsRowMentorPersonaSub => 'AI 코칭 말투 선택';
 
   @override
-  String get settingsRowAiMemoryTitle => 'AI 메모리';
+  String get settingsRowAiMemoryTitle => 'AI 기억';
 
   @override
-  String get settingsRowAiMemorySub => 'AI가 당신에 대해 기억하는 사실';
+  String get settingsRowAiMemorySub => 'AI가 기억하는 나에 관한 정보';
 
   @override
   String get settingsRowRoutinesTitle => '내 루틴';
 
   @override
-  String get settingsRowRoutinesSub => '활성 루틴 보기, 완료, 편집';
+  String get settingsRowRoutinesSub => '진행 중인 루틴 확인, 완료 및 수정';
 
   @override
-  String get settingsRowInsightsTitle => '인사이트';
+  String get settingsRowInsightsTitle => '분석';
 
   @override
-  String get settingsRowInsightsSub => '일관성, 가장 안정적인 루틴, 모듈 분포';
+  String get settingsRowInsightsSub => '꾸준함, 가장 안정적인 루틴, 모듈별 분석';
 
   @override
   String get settingsRowBrainSetupTitle => '브레인 설정';
 
   @override
-  String get settingsRowBrainSetupSub => '건강 프로필 + 현재/이상적인 나 + 목표로 브레인 시드 생성';
+  String get settingsRowBrainSetupSub => '건강 프로필 + 현재/꿈꾸는 모습 + 목표를 브레인에 추가';
 
   @override
-  String get settingsRowBrainInsightsTitle => '브레인 인사이트';
+  String get settingsRowBrainInsightsTitle => '브레인 분석';
 
   @override
-  String get settingsRowBrainInsightsSub => '영역 간 패턴 + 브레인에 개인적인 질문하기';
+  String get settingsRowBrainInsightsSub => '여러 영역의 패턴 + 브레인에 개인적인 질문하기';
 
   @override
-  String get settingsRowZReportTitle => 'Z-리포트 (매일)';
+  String get settingsRowZReportTitle => 'Z-Report(일일)';
 
   @override
-  String get settingsRowZReportSub => '저녁에 음성/텍스트로 하루를 브레인에 기록';
+  String get settingsRowZReportSub => '매일 저녁 음성이나 텍스트로 하루를 브레인에 기록';
 
   @override
   String get settingsRowBrainSettingsTitle => '브레인 설정';
@@ -5657,7 +5069,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowProgramsTitle => '프로그램';
 
   @override
-  String get settingsRowProgramsSub => '여러 날 프로그램 — 21일 아침 리셋 등';
+  String get settingsRowProgramsSub => '여러 날에 걸친 프로그램 — 21일 아침 재정비 등';
 
   @override
   String get settingsRowHouseholdTitle => '가구';
@@ -5666,7 +5078,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowHouseholdSub => '가족 / 파트너와 데이터 공유';
 
   @override
-  String get settingsSectionFinance => '금융';
+  String get settingsSectionFinance => '재정';
 
   @override
   String get settingsRowCategoryRulesTitle => '자동 카테고리 규칙';
@@ -5678,32 +5090,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowSubscriptionsTitle => '구독';
 
   @override
-  String get settingsRowSubscriptionsSub => '활성 + 미사용 구독 추적';
+  String get settingsRowSubscriptionsSub => '사용 중 및 미사용 구독 관리';
 
   @override
   String get settingsSectionAccount => '계정';
 
   @override
-  String get settingsRowSignInTitle => '로그인 / 회원가입';
+  String get settingsRowSignInTitle => '로그인 / 가입';
 
   @override
-  String get settingsRowSignInSub => '클라우드 동기화를 위해';
+  String get settingsRowSignInSub => '클라우드 동기화용';
 
   @override
   String get settingsRowSignOutTitle => '로그아웃';
 
   @override
-  String get settingsRowSignOutSub => '이 기기에서 클라우드 동기화가 중지됩니다';
+  String get settingsRowSignOutSub => '이 기기의 클라우드 동기화가 중지됩니다';
 
   @override
   String get settingsSignOutDialogTitle => '로그아웃할까요?';
 
   @override
   String get settingsSignOutDialogBody =>
-      '로컬 데이터는 이 기기에 남아 있습니다. 다시 로그인할 때까지 클라우드 동기화가 일시 중지됩니다.';
+      '로컬 데이터는 이 기기에 남습니다. 다시 로그인할 때까지 클라우드 동기화가 일시 중지됩니다.';
 
   @override
-  String get settingsSignedOutSnack => '로그아웃되었습니다.';
+  String get settingsSignedOutSnack => '로그아웃했습니다.';
+
+  @override
+  String get settingsSignedOutRemoteUnconfirmedSnack =>
+      '이 기기에서 로그아웃했습니다. 서버 세션 해제는 확인하지 못했습니다.';
+
+  @override
+  String get settingsSignOutProviderBlockedSnack =>
+      '제공업체 인증 정보를 삭제하지 못했습니다. 다시 로그아웃해 보세요.';
 
   @override
   String settingsSignOutFailedSnack(Object error) {
@@ -5714,7 +5134,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowPlansTitle => '요금제 / 업그레이드';
 
   @override
-  String get settingsRowPlansSub => '무료 / 중급 / 풀 — 1개월 무료 체험';
+  String get settingsRowPlansSub => '무료 / 프리미엄 — 스토어 옵션';
 
   @override
   String get settingsSectionData => '데이터';
@@ -5723,13 +5143,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowCategoriesTitle => '카테고리';
 
   @override
-  String get settingsRowCategoriesSub => '활성 + 보관된 추적 카테고리';
+  String get settingsRowCategoriesSub => '사용 중 및 보관한 기록 카테고리';
+
+  @override
+  String get settingsRowTrackersTitle => '맞춤 트래커';
+
+  @override
+  String get settingsRowTrackersSub => '나만의 일일 지표로 원하는 것을 기록';
 
   @override
   String get settingsRowTemplateLibraryTitle => '템플릿 라이브러리';
 
   @override
-  String get settingsRowTemplateLibrarySub => '60개 이상의 준비된 플랜 · 운동, 영양, 금융, 습관';
+  String get settingsRowTemplateLibrarySub => '준비된 계획 60개 이상 · 훈련, 영양, 재정, 습관';
 
   @override
   String get settingsRowSyncNowTitle => '지금 동기화';
@@ -5741,19 +5167,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSyncStartedSnack => '동기화를 시작했습니다.';
 
   @override
+  String get settingsSyncDoneSnack => '동기화 완료 — 데이터가 최신 상태입니다.';
+
+  @override
+  String settingsSyncFailedSnack(Object error) {
+    return '동기화 실패: $error';
+  }
+
+  @override
   String get settingsRowExportTitle => '내보내기';
 
   @override
   String get settingsRowExportSub => 'JSON / CSV 다운로드';
 
   @override
-  String get settingsRowDoctorReportTitle => '의사용 리포트 (PDF)';
+  String get settingsRowDoctorReportTitle => '의료진용 보고서(PDF)';
 
   @override
-  String get settingsRowDoctorReportSub => '건강 데이터 요약을 공유하세요';
+  String get settingsRowDoctorReportSub => '건강 데이터를 정리한 요약 공유';
 
   @override
-  String get doctorReportPeriodTitle => '리포트 기간';
+  String get doctorReportPeriodTitle => '보고 기간';
 
   @override
   String get doctorReportPeriod7 => '최근 7일';
@@ -5766,48 +5200,48 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get doctorReportNote =>
-      'PDF는 의료진과 공유하기 쉽도록 영어로 생성됩니다. 직접 공유하지 않는 한 어떤 것도 기기 밖으로 나가지 않습니다.';
+      '의료진과 쉽게 공유할 수 있도록 PDF는 영어로 생성됩니다. 직접 공유하기 전에는 어떤 내용도 기기 밖으로 나가지 않습니다.';
 
   @override
   String get doctorReportGenerate => '생성 및 공유';
 
   @override
   String doctorReportFailed(Object error) {
-    return '리포트를 생성하지 못했습니다: $error';
+    return '보고서를 생성하지 못했습니다: $error';
   }
 
   @override
   String get settingsRowBackupTitle => '백업';
 
   @override
-  String get settingsRowBackupSub => 'iCloud / Google Drive';
+  String get settingsRowBackupSub => '기기 내 부분 백업';
 
   @override
   String get settingsRowArchiveTitle => '보관함';
 
   @override
-  String get settingsRowArchiveSub => '모든 월간 리포트';
+  String get settingsRowArchiveSub => '모든 월간 보고서';
 
   @override
-  String get settingsSectionDiagnostics => '진단';
+  String get settingsSectionDiagnostics => '진단 정보';
 
   @override
-  String get settingsRowDiagnosticsTitle => '진단';
+  String get settingsRowDiagnosticsTitle => '진단 정보';
 
   @override
-  String get settingsRowDiagnosticsSub => '앱 상태 로그, 크래시 리포트';
+  String get settingsRowDiagnosticsSub => '앱 상태 로그, 오류 보고서';
 
   @override
-  String get settingsRowHealthLogsTitle => '상태 로그';
+  String get settingsRowHealthLogsTitle => '앱 상태 로그';
 
   @override
-  String get settingsRowHealthLogsSub => '상세한 앱 상태 저널';
+  String get settingsRowHealthLogsSub => '자세한 앱 상태 기록';
 
   @override
   String get settingsRowPrivacyTitle => '개인정보';
 
   @override
-  String get settingsRowPrivacySub => 'GDPR 및 Sentry 옵트아웃';
+  String get settingsRowPrivacySub => '데이터 관리 및 선택적 오류 보고';
 
   @override
   String get settingsRowPrivacyPolicyTitle => '개인정보 처리방침';
@@ -5816,10 +5250,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowPrivacyPolicySub => '데이터 사용, GDPR, KVKK';
 
   @override
-  String get settingsRowTermsTitle => '이용 약관';
+  String get settingsRowTermsTitle => '이용약관';
 
   @override
-  String get settingsRowTermsSub => '서비스 약관, 구독 규칙';
+  String get settingsRowTermsSub => '이용약관, 구독 규칙';
 
   @override
   String get settingsSectionAccountActions => '계정 작업';
@@ -5828,32 +5262,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '내 계정 영구 삭제';
 
   @override
-  String get settingsRowDeleteAccountSub => '모든 데이터가 삭제됩니다. 되돌릴 수 없습니다.';
+  String get settingsRowDeleteAccountSub =>
+      '온라인 삭제를 요청하고 이 기기에서 해당 범위의 데이터를 지웁니다.';
 
   @override
-  String get settingsAppFooter => 'LifeOS v1.5.0 · 오프라인 우선 개인 라이프 운영체제.';
+  String get settingsAppFooter => 'LifeOS · 오프라인 우선 개인 생활 운영체제.';
 
   @override
   String get settingsDeleteDialogTitle => '계정 삭제';
 
   @override
-  String get settingsDeleteConfirmWord => '삭제';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
-  String get settingsDeleteDialogIntro => '계정을 삭제하면 다음과 같이 됩니다:';
+  String get settingsDeleteDialogIntro => '계정을 삭제하면 다음과 같이 처리됩니다:';
 
   @override
-  String get settingsDeleteDialogBulletData => '• 모든 데이터(습관, 목표, 로그)가 삭제됩니다.';
+  String get settingsDeleteDialogBulletData =>
+      '• 앱이 온라인 계정과 동기화된 기록의 삭제를 요청하고, 기기에서 해당 범위의 데이터를 지웁니다. 온라인 삭제가 확인되지 않으면 별도의 경고가 표시됩니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
-      '• 활성 구독이 있는 경우 App Store/Play에서 별도로 취소해야 합니다.';
+      '• 구독 중이라면 App Store/Play에서 별도로 취소해야 합니다.';
 
   @override
   String get settingsDeleteDialogBulletIrreversible => '• 이 작업은 되돌릴 수 없습니다.';
 
   @override
-  String get settingsDeleteConfirmPrompt => '확인하려면 아래에 \"삭제\"를 입력하세요:';
+  String get settingsDeleteConfirmPrompt => '확인하려면 아래에 ‘DELETE’를 입력하세요:';
 
   @override
   String get settingsCancelButton => '취소';
@@ -5862,27 +5298,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDeleteAccountButton => '내 계정 삭제';
 
   @override
-  String get settingsAccountDeletedSnack => '계정이 삭제되었습니다. 로그아웃 중...';
+  String get settingsRemoteDeletionUnconfirmedTitle => '온라인 계정 삭제가 확인되지 않았습니다';
+
+  @override
+  String get settingsRemoteDeletionUnconfirmedBody =>
+      '이 기기의 데이터는 삭제되었습니다. 온라인 계정과 클라우드 데이터의 삭제를 확인하지 못했으며, 해당 데이터가 남아 있을 수 있습니다. 다시 로그인하여 삭제를 요청하거나 개인정보 처리방침의 연락처로 지원팀에 문의하세요.';
+
+  @override
+  String get settingsAccountDeletedSnack => '계정이 삭제되었습니다. 로그아웃하는 중...';
 
   @override
   String settingsAccountDeleteFailedSnack(Object error) {
-    return '계정을 삭제할 수 없습니다: $error';
+    return '계정을 삭제하지 못했습니다: $error';
   }
-
-  @override
-  String get settingsThemeSystem => '시스템';
-
-  @override
-  String get settingsThemeLight => '라이트';
-
-  @override
-  String get settingsThemeDark => '다크';
 
   @override
   String get settingsHouseholdCreateDialogTitle => '가구 만들기';
 
   @override
-  String get settingsHouseholdCreateDialogHint => '집';
+  String get settingsHouseholdCreateDialogHint => '우리 집';
 
   @override
   String get settingsHouseholdJoinDialogTitle => '코드로 참여';
@@ -5892,10 +5326,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsHouseholdOfflineSnack =>
-      '가구를 공유하려면 먼저 계정을 만드세요 — 설정 → 계정.';
+      '가구를 공유하려면 먼저 설정 → 계정에서 계정을 만드세요.';
 
   @override
-  String get settingsDialogDismissButton => '취소';
+  String get settingsDialogDismissButton => '닫기';
 
   @override
   String get settingsDialogConfirmButton => '확인';
@@ -5908,7 +5342,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsHouseholdEmptyQuote =>
-      '\"가구를 만드세요 — 파트너, 자녀, 손님이 당신이 선택한 영역을 함께 공유할 수 있습니다.\"';
+      '‘가구를 만드세요. 파트너, 자녀 또는 게스트와 선택한 영역을 공유할 수 있습니다.’';
 
   @override
   String get settingsHouseholdCreateButton => '가구 만들기';
@@ -5923,27 +5357,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String settingsHouseholdMembersShares(Object count) {
-    return '$count명 · 공유 5개';
+    return '구성원 $count명 · 공유 5개';
   }
 
   @override
+  String get settingsHouseholdFooterPreview =>
+      '선택 사항은 저장되지만 아직 공유되지는 않습니다. 구성원 간 공유가 켜져 있지 않습니다. 기능이 활성화되면 기기에서 데이터가 전송되기 전에 어떤 내용이 공개되는지 정확히 알려드립니다.';
+
+  @override
+  String get settingsHouseholdUnavailable =>
+      '현재 가구 공유를 사용할 수 없습니다. 이 기기에서 가구 서비스에 연결할 수 없습니다. 저장되거나 공유된 내용은 없으며, 본인의 데이터는 변경되지 않았습니다.';
+
+  @override
   String get settingsHouseholdFooter =>
-      '공유는 실시간입니다. 한 구성원이 기록하면 모두에게 즉시 표시됩니다. 소유자는 항상 모든 데이터에 접근할 수 있습니다.';
+      '실시간으로 공유되므로 한 구성원이 작성한 기록은 모두에게 즉시 표시됩니다. 소유자는 언제든 모든 데이터에 접근할 수 있습니다.';
 
   @override
   String get settingsHouseholdSelf => '나';
 
   @override
-  String get settingsHouseholdRoleOwnerQuoted => '\"소유자\"';
+  String get settingsHouseholdRoleOwnerQuoted => '‘소유자’';
 
   @override
   String settingsHouseholdMemberSince(Object date) {
-    return '구성원\n$date';
+    return '가입일\n$date';
   }
 
   @override
   String settingsHouseholdRoleQuoted(Object role) {
-    return '\"$role\"';
+    return '‘$role’';
   }
 
   @override
@@ -5953,7 +5395,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHouseholdRolePartner => '파트너';
 
   @override
-  String get settingsHouseholdRoleGuest => '손님';
+  String get settingsHouseholdRoleGuest => '게스트';
 
   @override
   String get settingsHouseholdShareLevelFull => '전체 접근';
@@ -5962,13 +5404,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHouseholdShareLevelReadOnly => '읽기 전용';
 
   @override
-  String get settingsHouseholdShareNotShared => '공유 안 함';
+  String get settingsHouseholdShareNotShared => '공유하지 않음';
 
   @override
-  String get settingsDomainFinance => '금융';
+  String get settingsDomainFinance => '재정';
 
   @override
-  String get settingsDomainLife => '라이프';
+  String get settingsDomainLife => '생활';
 
   @override
   String get settingsDomainHealth => '건강';
@@ -5980,7 +5422,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDomainCalendar => '캘린더';
 
   @override
-  String get settingsDomainEducation => '교육';
+  String get settingsDomainEducation => '학습';
 
   @override
   String get settingsHouseholdGenerateInviteLoading => '초대 코드 생성 중…';
@@ -5990,14 +5432,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsHouseholdInviteHintQuote =>
-      '\"코드는 72시간 동안 유효합니다. 새 구성원은 당신이 부여한 권한만 볼 수 있습니다.\"';
+      '‘코드는 72시간 동안 유효합니다. 새 구성원에게는 허용한 범위만 표시됩니다.’';
 
   @override
   String get settingsHouseholdShareCodeQuote =>
-      '\"이 코드를 공유하세요 — 한 명이 참여할 때까지 유효합니다.\"';
+      '‘이 코드를 공유하세요. 한 명이 참여할 때까지 유효합니다.’';
 
   @override
-  String get settingsHouseholdCodeValid72h => '72시간 유효';
+  String get settingsHouseholdCodeValid72h => '72시간 동안 유효';
 
   @override
   String get settingsHouseholdCopyButton => '복사';
@@ -6006,19 +5448,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHouseholdShareButton => '공유';
 
   @override
-  String get settingsMemoryHero => 'AI가 기억하는 것.';
+  String get settingsMemoryHero => 'AI가 기억하는 내용.';
 
   @override
   String settingsMemoryFactsCount(Object count) {
-    return '$count개 사실 저장됨';
+    return '저장된 정보 $count개';
   }
 
   @override
-  String get settingsMemoryComposerHint => '새 사실 추가...';
+  String get settingsMemoryComposerHint => '새 정보 추가...';
 
   @override
-  String get settingsMemoryAddPreviewQuote =>
-      '\"이것을 라이프 카테고리에 72% 확신으로 저장할게요. 다음 대화에서 반영하겠습니다.\"';
+  String get settingsMemorySaveUnconfirmed =>
+      '저장을 확인하지 못했습니다. 입력한 내용은 지우지 않았습니다.';
+
+  @override
+  String get settingsMemoryDeleteUnconfirmed => '삭제를 확인하지 못했습니다.';
+
+  @override
+  String get settingsMemoryAddPreviewAi =>
+      '이 기기에서 분류한 뒤, 해당 신뢰도 점수와 함께 메모를 저장합니다.';
+
+  @override
+  String get settingsMemoryAddPreviewNoAi =>
+      '기기 내 AI가 준비되지 않았습니다. 분류 없이 작성한 그대로 저장합니다.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -6032,17 +5485,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String settingsMemoryFilterFinance(Object count) {
-    return '금융 · $count';
+    return '재정 · $count';
   }
 
   @override
   String settingsMemoryFilterEducation(Object count) {
-    return '교육 · $count';
+    return '학습 · $count';
   }
 
   @override
   String settingsMemoryFilterLife(Object count) {
-    return '라이프 · $count';
+    return '생활 · $count';
   }
 
   @override
@@ -6051,54 +5504,149 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get settingsMemoryFooter => 'AI는 모든 응답 전에 이 사실들을 읽고 당신에게 맞게 개인화합니다.';
+  String get settingsMemoryFooter => '저장된 메모입니다. 여기에서 추가하거나 삭제할 수 있습니다.';
 
   @override
-  String settingsMemoryFactMeta(Object date) {
-    return '$date 추가됨';
+  String get settingsMemoryCategoriesTitle => '기억이 배울 수 있는 것';
+
+  @override
+  String get settingsMemoryCategoriesSub =>
+      '확인한 기록에서 배웁니다. 카테고리를 끄면 그 카테고리에서 배운 내용이 삭제됩니다.';
+
+  @override
+  String get settingsMemoryCategoryRelationships => '관계';
+
+  @override
+  String get settingsMemoryReset => '기억 초기화';
+
+  @override
+  String get settingsMemoryResetConfirm =>
+      '기억에 저장된 모든 것을 지울까요? 학습된 패턴은 저절로 돌아오지 않습니다.';
+
+  @override
+  String get settingsMemoryDerivedMeta => '기록에서 학습됨 · 해당 기록이 삭제되면 함께 삭제됨';
+
+  @override
+  String get mentorNoticeTitle => '나의 멘토';
+
+  @override
+  String mentorNoticeBody(String sentence, int days) {
+    return '$sentence $days일간의 기록을 바탕으로 했어요.';
   }
 
   @override
-  String get settingsMemoryEmptyCategoryQuote => '\"이 카테고리에는 아직 저장된 것이 없습니다.\"';
+  String get settingsMentorNoticeTitle => '멘토 알림';
 
   @override
-  String get settingsMemoryEmptyAllQuote =>
-      '\"아직 당신에 대해 아무것도 기억하지 못해요. 앱을 사용하면서 배웁니다 — 또는 위 칸에 무언가를 입력해도 됩니다.\"';
+  String get settingsMentorNoticeSub =>
+      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요.';
 
   @override
-  String get settingsMemoryEmptyExamples =>
-      '예: \"저는 유당에 민감해요\", \"아침 9~11시에 집중력이 높아요\", \"월요일에는 동기가 낮아요\".';
+  String get settingsMentorNoticeDaily => '매일';
 
   @override
-  String get settingsMentorSaveButton => '저장';
+  String get settingsMentorNoticeWeekly => '매주';
+
+  @override
+  String get settingsMentorNoticeOff => '끄기';
+
+  @override
+  String get mentorAskSectionLabel => '기록에 묻기';
+
+  @override
+  String get mentorAskHelper => '답은 확인한 기록에서만 만들고 아래에 출처를 보여 줘요. 오프라인에서도 돼요.';
+
+  @override
+  String get mentorAskHint => '예: 요즘 수면은 어때?';
+
+  @override
+  String get mentorAskButton => '묻기';
+
+  @override
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: 최근 7일 평균 $recent ($recentDays일), 그 전 30일 $baseline ($baselineDays일).';
+  }
+
+  @override
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  ) {
+    return '$label: 최근 7일 평균 $recent ($recentDays일); 비교할 이전 기록이 없어요.';
+  }
+
+  @override
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  ) {
+    return '$label: 최근 7일 기록 없음; 그 전 30일 평균 $baseline ($baselineDays일).';
+  }
+
+  @override
+  String mentorAnswerMetricStale(String label) {
+    return '$label: 최근 37일 동안 기록이 없어요.';
+  }
+
+  @override
+  String mentorAnswerSource(int days) {
+    return '출처: $days일간의 기록. 패턴은 원인이 아니에요.';
+  }
+
+  @override
+  String mentorAnswerNotUnderstood(String list) {
+    return '이 질문을 기록과 연결하지 못했어요. 기록이 있는 항목: $list.';
+  }
+
+  @override
+  String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
+
+  @override
+  String memoryAddedLine(String sentence) {
+    return '기억에 추가됨: $sentence';
+  }
+
+  @override
+  String get memoryAddedUndo => '실행 취소';
+
+  @override
+  String get settingsMentorSaveButton => '말투 선택';
 
   @override
   String get settingsMentorSectionLabel => '멘토 페르소나';
 
   @override
-  String get settingsMentorIntroQuote => '\"톤을 선택하세요. AI는 모든 답변을 이 목소리로 합니다.\"';
+  String get settingsMentorIntroQuote =>
+      '말투를 선택하세요. 아래 예시에서 각 스타일을 확인할 수 있습니다.';
 
   @override
   String get settingsMentorPersonaCalmName => '차분한 코치';
 
   @override
-  String get settingsMentorPersonaToughName => '엄격한 코치';
+  String get settingsMentorPersonaToughName => '단호한 코치';
 
   @override
-  String get settingsMentorPersonaStoicName => '스토아 현자';
+  String get settingsMentorPersonaStoicName => '스토아 철학의 현자';
 
   @override
-  String get settingsMentorFooter =>
-      '페르소나는 AI의 일일 표현, 성찰 질문, Z-리포트 요약을 결정합니다. 대화 중 언제든 변경할 수 있습니다.';
+  String get settingsMentorFooter => '원하는 말투를 눌러 선택하세요. 여기에서 선택을 바꿀 수 있습니다.';
 
   @override
   String get settingsProfileAppBarTitle => '프로필';
 
   @override
-  String get settingsProfileSectionPersonal => '개인 정보';
+  String get settingsProfileSectionPersonal => '개인정보';
 
   @override
-  String get settingsProfileFieldFullName => '이름';
+  String get settingsProfileFieldFullName => '전체 이름';
 
   @override
   String get settingsProfileFieldEmail => '이메일';
@@ -6107,10 +5655,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsProfileFieldBirthDate => '생년월일';
 
   @override
-  String get settingsProfilePickerPlaceholder => '선택...';
+  String get settingsProfileFieldGender => '성별';
 
   @override
-  String get settingsProfileFieldGender => '성별';
+  String get settingsProfileFieldHeight => '키(cm)';
+
+  @override
+  String get settingsProfileFieldWeight => '체중(kg)';
 
   @override
   String get settingsProfileGenderMale => '남성';
@@ -6119,13 +5670,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsProfileGenderFemale => '여성';
 
   @override
-  String get settingsProfileOptionOther => '기타';
-
-  @override
-  String get settingsProfileFieldHeight => '키 (cm)';
-
-  @override
-  String get settingsProfileFieldWeight => '체중 (kg)';
+  String get settingsProfileGenderOther => '기타';
 
   @override
   String get settingsProfileFieldBloodType => '혈액형';
@@ -6134,34 +5679,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsProfileFieldChronicDiseases => '만성 질환';
 
   @override
-  String get settingsProfileChronicDiabetes => '당뇨병';
-
-  @override
-  String get settingsProfileChronicHypertension => '고혈압';
-
-  @override
-  String get settingsProfileChronicAsthma => '천식';
-
-  @override
-  String get settingsProfileChronicHeart => '심장';
-
-  @override
-  String get settingsProfileChronicThyroid => '갑상선';
-
-  @override
   String get settingsProfileFieldAllergies => '알레르기';
 
   @override
-  String get settingsProfileAllergiesHint => '쉼표로 구분';
+  String get settingsProfileAllergiesHint => '쉼표로 구분하세요';
 
   @override
   String get settingsProfileSectionGoals => '목표';
 
   @override
-  String get settingsProfileGoalDailyCalories => '하루 칼로리';
+  String get settingsProfileGoalDailyCalories => '일일 칼로리';
 
   @override
-  String get settingsProfileGoalDailyWater => '하루 수분';
+  String get settingsProfileGoalDailyWater => '일일 수분 섭취량';
 
   @override
   String get settingsProfileGoalSleep => '수면 목표';
@@ -6170,10 +5700,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsProfileGoalWeeklyExercise => '주간 운동';
 
   @override
-  String get settingsProfileGoalMonthlySavings => '월간 저축';
+  String get settingsProfileGoalMonthlySavings => '월 저축액';
 
   @override
-  String get settingsProfileGoalYearlyReading => '연간 독서';
+  String get settingsProfileGoalYearlyReading => '연간 독서량';
 
   @override
   String get settingsProfileUnitHours => '시간';
@@ -6197,53 +5727,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsProfileUpdateButton => '프로필 업데이트';
 
   @override
-  String get settingsProfileUpdatedSnack => '프로필이 업데이트되었습니다';
+  String get settingsProfileUpdatedSnack => '프로필을 업데이트했습니다';
 
   @override
-  String get todaySectionDomains => '오늘의 영역별 현황';
+  String get todayDomainFinance => '재정';
 
   @override
-  String get todayDomainHealth => '건강';
+  String get todayDomainEducation => '학습';
 
   @override
-  String get todayDomainFinance => '재무';
-
-  @override
-  String get todayDomainEducation => '교육';
-
-  @override
-  String get todayDomainLife => '라이프';
+  String get todayDomainLife => '생활';
 
   @override
   String get todayDomainVehicle => '차량';
-
-  @override
-  String todayFinanceDailyNet(Object net) {
-    return '오늘 $net';
-  }
-
-  @override
-  String todayEducationTasksPending(Object count) {
-    return '$count개 작업 대기 중';
-  }
-
-  @override
-  String todayLifeAlignment(Object score) {
-    return '정렬도 $score/10';
-  }
-
-  @override
-  String todayHealthSleepMetric(Object hours, Object minutes) {
-    return '수면 $hours시간 $minutes분';
-  }
-
-  @override
-  String get todayVehicleNoneAdded => '차량 미등록';
-
-  @override
-  String todayVehicleService(Object date) {
-    return '정비 $date';
-  }
 
   @override
   String get todayGreetingMorning => '좋은 아침이에요';
@@ -6255,7 +5751,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayGreetingEvening => '좋은 저녁이에요';
 
   @override
-  String get todayGreetingNight => '안녕히 주무세요';
+  String get todayGreetingNight => '편안한 밤 보내세요';
 
   @override
   String todayStreakDays(Object days) {
@@ -6275,7 +5771,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayQuickChipTransaction => '+ 거래';
 
   @override
-  String get todayQuickChipPomodoro => '+ 뽀모도로';
+  String get todayQuickChipPomodoro => '+ 포모도로';
 
   @override
   String get todayQuickChipMood => '+ 기분';
@@ -6284,28 +5780,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayQuickChipKm => '+ km';
 
   @override
-  String get todaySectionJournal => '일지';
+  String get todaySectionJournal => '일기';
 
   @override
-  String get todayJournalHint => '오늘 무슨 생각을 하고 있나요?';
+  String get todayJournalHint => '오늘 어떤 생각을 하고 있나요?';
 
   @override
   String get todayJournalSave => '저장 →';
 
   @override
-  String get todayJournalDefaultTitle => '일지';
-
-  @override
-  String get todayJournalSavedSnack => '일지가 저장되었습니다';
-
-  @override
-  String get todayZReportTitle => '5분 만에 오늘을 정리하기';
-
-  @override
-  String get todayZReportSubtitle => 'Z-리포트 · 하루 마무리 점검';
-
-  @override
-  String get todayZReportStart => '시작';
+  String get todayJournalDefaultTitle => '일기';
 
   @override
   String get todayMonthJanuary => '1월';
@@ -6392,13 +5876,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayTabAreas => '영역';
 
   @override
-  String get todayTabInsights => '인사이트';
+  String get todayTabInsights => '분석';
 
   @override
   String get todayTabMe => '나';
 
   @override
-  String get todayHowComputedHeader => '계산 방식';
+  String get todayHowComputedHeader => '계산 방법';
 
   @override
   String get todaySleepTitle => '수면';
@@ -6413,10 +5897,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todaySleepWaketime => '기상 시각';
 
   @override
-  String get todaySleepSol => '수면 잠복기 (SOL)';
+  String get todaySleepSol => '수면 잠복기(SOL)';
 
   @override
-  String get todaySleepWaso => '야간 각성 (WASO)';
+  String get todaySleepWaso => '수면 중 각성 시간(WASO)';
 
   @override
   String todayMinutesShort(Object count) {
@@ -6436,19 +5920,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayStressTitle => '스트레스';
 
   @override
-  String get todayStressFactorBreakdownHeader => '요인 분석';
+  String get todayStressFactorBreakdownHeader => '요인별 분석';
 
   @override
-  String get todayStressManualInputsHeader => '수동 입력 (선택)';
+  String get todayStressManualInputsHeader => '수동 입력(선택 사항)';
 
   @override
-  String get todayStressInputRmssd => 'HRV RMSSD (ms)';
+  String get todayStressInputRmssd => 'HRV RMSSD(ms)';
 
   @override
-  String get todayStressInputRestingHr => '안정시 심박수 (bpm)';
+  String get todayStressInputRestingHr => '안정 시 심박수(bpm)';
 
   @override
-  String get todayStressInputNasaTlx => 'NASA-TLX (0-100)';
+  String get todayStressInputNasaTlx => 'NASA-TLX(0-100)';
 
   @override
   String get todayStressSave => '스트레스 점수 저장';
@@ -6465,7 +5949,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get todayDietCustomFoodHeader => '사용자 지정 음식 추가';
+  String get todayDietCustomFoodHeader => '직접 음식 추가';
 
   @override
   String get todayDietFoodNameHint => '음식 이름';
@@ -6474,27 +5958,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayAddButton => '추가';
 
   @override
+  String get todayHydrationGoalTitle => '일일 수분 섭취 목표';
+
+  @override
   String get todayHydrationTitle => '수분 섭취';
 
   @override
   String get todaySectionQuickAddShort => '빠른 추가';
 
   @override
-  String get todayHydrationCustomMlHint => '사용자 지정 ml';
+  String get todayHydrationCustomMlHint => '직접 입력(ml)';
 
   @override
   String get todayHydrationTodaysLogHeader => '오늘의 기록';
 
   @override
-  String todayHydrationRecordCount(Object count) {
-    return '$count건';
+  String todayHydrationRecordCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '기록 $count개',
+      one: '기록 1개',
+    );
+    return '$_temp0';
   }
 
   @override
   String get todayHydrationEmpty => '아직 기록이 없습니다.';
 
   @override
-  String get todayMedsTitle => '약물 및 보충제';
+  String get todayMedsTitle => '약 및 보충제';
 
   @override
   String todayMedsTakenCount(Object taken, Object total) {
@@ -6507,24 +6000,24 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get todayMedsGroupMeds => '약물';
+  String get todayMedsGroupMeds => '약';
 
   @override
   String get todayMedsGroupSupplements => '보충제';
 
   @override
   String todayMedsMissingHeader(Object count) {
-    return '오늘 누락 ($count)';
+    return '오늘 놓친 항목($count)';
   }
 
   @override
   String get todayMedsTaken => '복용함';
 
   @override
-  String get todayMedsTapToTake => '탭하여 복용';
+  String get todayMedsTapToTake => '눌러서 복용 표시';
 
   @override
-  String get todayMoodTitle => '기분 추적';
+  String get todayMoodTitle => '기분 기록';
 
   @override
   String get todayMoodEnergyLevel => '에너지 수준';
@@ -6536,22 +6029,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayMoodEmotionsHeader => '감정';
 
   @override
-  String get todayMoodStressTriggersHeader => '스트레스 요인';
+  String get todayMoodStressTriggersHeader => '스트레스 유발 요인';
 
   @override
-  String get todayMoodGratitudeHeader => '오늘 무엇에 감사한가요?';
+  String get todayMoodGratitudeHeader => '오늘 무엇에 감사하나요?';
 
   @override
   String get todayMoodGratitudeHint => '감사 메모...';
 
   @override
-  String get todayMoodJournalNoteHeader => '일지 메모';
+  String get todayMoodJournalNoteHeader => '일기 메모';
 
   @override
   String get todayMoodJournalNoteHint => '오늘 하루는 어땠나요...';
 
   @override
-  String get todayMoodSelectorHeader => '오늘 기분은 어떤가요?';
+  String get todayMoodSelectorHeader => '오늘 기분이 어떤가요?';
 
   @override
   String get todayMoodLabelVeryBad => '매우 나쁨';
@@ -6569,16 +6062,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayMoodLabelVeryGood => '매우 좋음';
 
   @override
-  String get todayMoodSavedSnack => '기분이 저장되었습니다';
+  String get todayMoodSavedSnack => '기분을 저장했습니다';
 
   @override
   String get todaySaveButton => '저장';
 
   @override
-  String get todayCardioTitle => '유산소';
+  String get todayCardioTitle => '유산소 운동';
 
   @override
-  String get todayCardioCustomMinutesHint => '사용자 지정 분';
+  String get todayCardioCustomMinutesHint => '직접 입력(분)';
 
   @override
   String get todaySaveButtonAlt => '저장';
@@ -6587,16 +6080,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayWorkoutTitle => '운동';
 
   @override
-  String get todayWorkoutRestDay => '휴식일 — 운동 없음.';
+  String get todayWorkoutRestDay => '쉬는 날 — 운동 없음.';
 
   @override
   String todayWorkoutSetsCompleted(Object done, Object total) {
-    return '$done/$total 세트 완료';
+    return '$done/$total세트 완료';
   }
 
   @override
   String todayWorkoutSetLabel(Object number) {
-    return '세트 $number';
+    return '$number세트';
   }
 
   @override
@@ -6608,28 +6101,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayStretchTitle => '스트레칭 및 가동성';
 
   @override
-  String get todayLifestyleTitle => '라이프스타일 일지';
+  String get todayLifestyleTitle => '라이프스타일 일기';
 
   @override
   String get todayLifestyleCaffeine => '카페인';
 
   @override
-  String get todayLifestyleCaffeineSub => '오늘 마신 잔';
+  String get todayLifestyleCaffeineSub => '오늘 마신 잔 수';
 
   @override
-  String get todayLifestyleAlcohol => '알코올';
+  String get todayLifestyleAlcohol => '음주';
 
   @override
-  String get todayLifestyleAlcoholSub => '오늘 마신 잔(단위)';
+  String get todayLifestyleAlcoholSub => '오늘의 음주 단위';
 
   @override
-  String get todayLifestyleScreenTime => '화면 시간';
+  String get todayLifestyleScreenTime => '화면 사용 시간';
 
   @override
   String get todayLifestyleOutdoorTime => '야외 활동 시간';
 
   @override
-  String get todayLifestyleSocial => '사회적 상호작용';
+  String get todayLifestyleSocial => '사회적 교류';
 
   @override
   String get todayLifestyleSocialSub => '의미 있는 교류';
@@ -6647,35 +6140,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayLifestyleNotes => '메모';
 
   @override
-  String get todayLifestyleNotesHint => '오늘 눈에 띈 점...';
+  String get todayLifestyleNotesHint => '오늘 특별히 기억할 일...';
 
   @override
-  String get todayLifestyleSave => '일지 저장';
+  String get todayLifestyleSave => '일기 저장';
 
   @override
-  String get todayLifestyleSavedSnack => '라이프스타일 일지가 저장되었습니다';
-
-  @override
-  String get todayAiParseTimeout => 'AI 서비스 시간이 초과되었습니다. 다시 시도해 주세요.';
+  String get todayLifestyleSavedSnack => '라이프스타일 일기를 저장했습니다';
 
   @override
   String authResetLinkSent(Object email) {
-    return '재설정 링크를 $email(으)로 보냈습니다';
+    return '$email(으)로 재설정 링크를 보냈습니다';
   }
 
   @override
   String authResetFailed(Object error) {
-    return '재설정을 보낼 수 없습니다: $error';
+    return '재설정 링크를 보내지 못했습니다: $error';
   }
 
   @override
   String categoriesValueWithUnit(Object unit) {
-    return '값 ($unit)';
+    return '값($unit)';
   }
 
   @override
   String educationTrackerTitle(Object title) {
-    return '교육 · $title';
+    return '학습 · $title';
   }
 
   @override
@@ -6684,13 +6174,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String lifeDashboardGoalsStreak(Object habitCount, Object streak) {
-    return '목표 $habitCount개 활성 · $streak일 연속';
+  String lifeDashboardGoalsStreak(num habitCount, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '습관 $habitCount개 진행 중 · $streak일 연속',
+      one: '습관 1개 진행 중 · $streak일 연속',
+    );
+    return '$_temp0';
   }
 
   @override
   String lifeHabitsTodayCompleted(Object completed, Object total) {
-    return '오늘 $completed/$total 완료';
+    return '오늘 $completed/$total개 완료';
   }
 
   @override
@@ -6705,22 +6201,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String lifeQpDeleteGoalConfirm(Object title) {
-    return '\"$title\" 목표를 삭제하시겠습니까?';
+    return '‘$title’ 목표를 삭제할까요?';
   }
 
   @override
   String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total) {
-    return '$rhythm · 사이클 $cycle/$total';
+    return '$rhythm · $cycle/$total회';
   }
 
   @override
   String lifeBreathingCyclesHeartbeat(Object cycle, Object total) {
-    return '$cycle/$total 사이클 · 심박 64 → 58 bpm';
+    return '$cycle/$total회';
   }
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '\"지금 속도라면 — 즉 분기별 적립식 투자, 38% 저축 — $age세에 자유로워집니다.\"';
+    return '‘현재 속도, 즉 분기별 DCA와 저축률 38%라면 $age세에 자유를 얻습니다.’';
   }
 
   @override
@@ -6735,27 +6231,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String lifeProjectTitle(Object title) {
-    return '라이프 · $title';
+    return '생활 · $title';
   }
 
   @override
   String lifeVisionReadQuote(Object count) {
-    return '\"2025년 12월에 쓰고 지난 4개월 동안 3번 읽었습니다. $count개 단락은 아직 그대로입니다.\"';
+    return '‘2025년 12월에 작성했으며 최근 4개월 동안 3번 읽었습니다. $count개 문단이 아직 그대로입니다.’';
   }
 
   @override
   String lifeCenterTodayEntries(Object count) {
-    return '오늘의 기록 ($count)';
+    return '오늘의 기록($count)';
   }
 
   @override
   String logEditValueUnitRecords(Object value, Object unit, Object count) {
-    return '$value $unit • $count개 기록';
+    return '$value $unit • 기록 $count개';
   }
 
   @override
   String logEditRecordsCount(Object count) {
-    return '$count개 기록';
+    return '기록 $count개';
   }
 
   @override
@@ -6765,7 +6261,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String onboardingItemsCount(Object count) {
-    return '$count개 항목';
+    return '항목 $count개';
   }
 
   @override
@@ -6791,32 +6287,32 @@ class AppLocalizationsKo extends AppLocalizations {
     Object consistency,
     Object missedSuffix,
   ) {
-    return '\"$programName\" 여정을 마쳤습니다. $completed/$total일을 체크했습니다(꾸준함 $consistency%)$missedSuffix.';
+    return '‘$programName’ 여정을 완료했습니다. $completed/$total일을 완료했습니다(꾸준함 $consistency%)$missedSuffix.';
   }
 
   @override
   String programsGraduationMissedSuffix(Object missedDays) {
-    return ' · $missedDays일 건너뜀';
+    return ' · $missedDays일을 놓쳤습니다';
   }
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return '$week주 차가 끝났고 거의 매일 체크했습니다($days/7). \"$program\"의 리듬에 자리 잡고 있어요 — 이번 주에 건너뛴 일이 한때 얼마나 힘들었는지 잊지 마세요. 지난주에는 멀게 느껴졌을지 몰라도 이제 습관이 되고 있습니다. 이 속도는 훌륭합니다.';
+    return '$week주 차가 끝났고 거의 매일 완료했어요($days/7일). ‘$program’의 리듬에 익숙해지고 있군요. 이번 주에 거뜬히 해낸 일이 예전에는 얼마나 어려웠는지 기억해 보세요. 지난주에는 멀게 느껴졌어도 이제 습관이 되어 가고 있어요. 이 속도가 참 좋아요.';
   }
 
   @override
   String programsWeeklyLetterMid(Object week, Object days) {
-    return '$week주 차에 $days/7일 실천했습니다. 몸과 마음이 적응하고 있어요 — 절반을 넘겼고 지속 가능한 속도입니다. 거르지 않은 날들의 공통점은 무엇이었나요? 다음 주에도 그 환경을 유지해 보세요.';
+    return '$week주 차에 7일 중 $days일을 실천했어요. 몸과 마음이 적응하고 있어요. 절반을 넘겼으며, 꾸준히 이어갈 수 있는 속도예요. 놓치지 않은 날에는 어떤 공통점이 있었나요? 다음 주에도 그 환경을 유지해 보세요.';
   }
 
   @override
   String programsWeeklyLetterLow(Object week, Object days) {
-    return '$week주 차 $days/7. 적지 않습니다 — 0보다 낫습니다. 못한 날들로 자책하지 마세요. 이유는 게으름이 아니라 신호가 없었거나 난이도가 너무 높았던 것입니다. 한 걸음을 줄이세요: 예를 들어 10분 대신 3분을 해보세요. 다음 주에 시작하세요.';
+    return '$week주 차에 7일 중 $days일을 실천했어요. 적은 것이 아니며, 전혀 하지 않은 것보다 낫습니다. 놓친 날 때문에 자신을 탓하지 마세요. 게으름보다 계기가 부족했거나 너무 어려웠기 때문일 수 있어요. 한 단계를 줄여 보세요. 예를 들어 10분 대신 3분부터 시작하는 거예요. 다음 주에 시작해 보세요.';
   }
 
   @override
   String programsWeeklyLetterZero(Object week) {
-    return '$week주 차가 끝났습니다. 아직 자리 잡지 못했지만 괜찮습니다. 대부분의 사람은 처음에 넘어지고, 일어나고, 다시 시도합니다. 프로그램은 당신을 기다리지 않습니다 — 원할 때 언제든 1일 차부터 시작할 수 있어요. 이번 주에 부족했던 것은 무엇이었나요? 그것을 해결하고 프로그램으로 돌아오세요.';
+    return '$week주 차가 끝났어요. 아직 익숙해지지 않았어도 괜찮아요. 처음에는 대부분 넘어졌다가 일어나 다시 시도합니다. 프로그램에 쫓길 필요는 없어요. 원할 때 언제든 1일 차부터 시작할 수 있어요. 이번 주에 무엇이 부족했나요? 그것을 보완하고 돌아오세요.';
   }
 
   @override
@@ -6826,37 +6322,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String routinesInsightTopRoutine(Object name, Object count) {
-    return '$name · 지난 30일간 $count회';
+    return '$name · 최근 30일 동안 $count회';
   }
 
   @override
   String routinesHealthSyncCompleted(Object count) {
-    return '✓ 건강 데이터에서 $count개 루틴을 완료했습니다.';
+    return '✓ 건강 데이터로 루틴 $count개를 완료했습니다.';
   }
 
   @override
   String routinesCompletedToday(Object name) {
-    return '✓ \"$name\" 오늘 완료';
+    return '✓ 오늘 ‘$name’ 완료';
   }
 
   @override
   String routinesCountRegistered(Object total) {
-    return '$total개 루틴 저장됨';
+    return '루틴 $total개 저장됨';
   }
 
   @override
   String routinesCountFromTemplate(Object base) {
-    return '$base · 템플릿에서 또는 처음부터';
+    return '$base · 템플릿 또는 직접 생성';
   }
 
   @override
   String routinesCountShown(Object base, Object shown) {
-    return '$base · $shown개 표시 중';
+    return '$base · $shown개 표시';
   }
 
   @override
   String routinesDeleteConfirm(Object name) {
-    return '\"$name\"이(가) 삭제됩니다. 이 작업은 되돌릴 수 없습니다.';
+    return '‘$name’을(를) 삭제합니다. 이 작업은 되돌릴 수 없습니다.';
   }
 
   @override
@@ -6866,12 +6362,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String routinesUpdatedSnack(Object name) {
-    return '✓ \"$name\" 업데이트됨';
+    return '✓ ‘$name’을(를) 업데이트했습니다';
   }
 
   @override
   String routinesCreatedSnack(Object name) {
-    return '✓ \"$name\" 루틴이 생성되었습니다';
+    return '✓ ‘$name’ 루틴을 만들었습니다';
   }
 
   @override
@@ -6886,7 +6382,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String templatesExpertDesignsTagline(Object count) {
-    return '전문가 디자인 $count개 · 선택 → 맞춤 설정 → 사용';
+    return '전문가 설계 $count개 · 선택 → 맞춤 설정 → 사용';
   }
 
   @override
@@ -6906,37 +6402,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String templatesItemsCount(Object count) {
-    return '$count개 항목';
+    return '항목 $count개';
   }
 
   @override
   String templatesCustomizeSoon(Object title) {
-    return '\"$title\" 맞춤 설정 기능 곧 제공';
+    return '‘$title’ 맞춤 설정은 곧 제공됩니다';
   }
 
   @override
   String templatesNoResults(Object query) {
-    return '\"$query\"에 대한 결과가 없습니다';
+    return '‘$query’에 대한 결과가 없습니다';
   }
 
   @override
-  String get authErrorEmailPasswordRequired => '\"이메일과 비밀번호가 필요합니다.\"';
+  String get authErrorEmailPasswordRequired => '‘이메일과 비밀번호가 필요합니다.’';
 
   @override
-  String get authErrorPasswordPolicy => '\"비밀번호가 보안 요건을 충족하지 않습니다.\"';
+  String get authErrorPasswordPolicy => '‘비밀번호가 보안 요건을 충족하지 않습니다.’';
 
   @override
-  String get authConfirmEmailNotice => '\"이메일을 확인하고 계정을 인증하세요.\"';
+  String get authConfirmEmailNotice => '‘이메일을 확인하여 계정을 인증하세요.’';
 
   @override
   String get authErrorCredentialsMismatch =>
-      '\"이메일 또는 비밀번호가 일치하지 않습니다. 다시 시도하시겠어요?\"';
+      '‘이메일 또는 비밀번호가 일치하지 않습니다. 다시 시도할까요?’';
 
   @override
   String get authForgotPasswordTitle => '비밀번호 재설정';
 
   @override
-  String get authForgotPasswordBody => '재설정 링크가 이메일 주소로 전송됩니다.';
+  String get authForgotPasswordBody => '이메일 주소로 재설정 링크가 전송됩니다.';
 
   @override
   String get authEmailHint => '이메일';
@@ -6948,13 +6444,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authSend => '보내기';
 
   @override
-  String get authErrorValidEmailRequired => '\"유효한 이메일이 필요합니다.\"';
+  String get authErrorValidEmailRequired => '‘올바른 이메일 주소가 필요합니다.’';
 
   @override
   String get authWelcomeTitle => 'LifeOS에\n오신 것을 환영합니다.';
 
   @override
-  String get authWelcomeSubtitle => '\"데이터는 당신의 것입니다.\"';
+  String get authWelcomeSubtitle => '‘내 데이터는 나의 것입니다.’';
 
   @override
   String get authEmailLabel => '이메일';
@@ -6966,7 +6462,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authPasswordLabel => '비밀번호';
 
   @override
-  String get authForgotPasswordLink => '비밀번호를 잊으셨나요';
+  String get authForgotPasswordLink => '비밀번호 찾기';
 
   @override
   String get authPasswordMinHint => '8자 이상';
@@ -6981,12 +6477,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authSignIn => '로그인';
 
   @override
-  String get authContinueWithApple => 'Apple로 계속';
-
-  @override
-  String get authContinueWithGoogle => 'Google로 계속';
-
-  @override
   String get authLegalPrefix => '계속하면 ';
 
   @override
@@ -6999,13 +6489,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authPrivacyPolicy => '개인정보 처리방침';
 
   @override
-  String get authLegalSuffix => '에 동의하게 됩니다.';
+  String get authLegalSuffix => '에 동의합니다.';
 
   @override
   String get authSignInTab => '로그인';
 
   @override
-  String get authSignUpTab => '회원가입';
+  String get authSignUpTab => '가입';
 
   @override
   String get routinesDeleteConfirmTitle => '루틴을 삭제할까요?';
@@ -7018,62 +6508,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String routinesCompletedSnack(Object name) {
-    return '✓ \"$name\" 오늘 완료';
+    return '✓ 오늘 ‘$name’ 완료';
   }
 
   @override
   String routinesDeletedSnack(Object name) {
-    return '\"$name\" 삭제됨';
+    return '‘$name’을(를) 삭제했습니다';
   }
 
   @override
   String routinesTodayCompletedSnack(Object name) {
-    return '✓ \"$name\" 완료';
+    return '✓ ‘$name’ 완료';
   }
 
   @override
-  String get routineReminderChannelName => '루틴 리마인더';
+  String get routineReminderChannelName => '루틴 알림';
 
   @override
   String get routineReminderChannelDesc => '루틴을 위한 일일 알림';
 
   @override
-  String get routineReminderBodyCalm => '부드러운 한마디: 루틴이 기다리고 있어요 — 준비되면 언제든지요.';
+  String get routineReminderBodyCalm => '가볍게 알려드려요. 준비되면 언제든 루틴을 시작하세요.';
 
   @override
-  String get routineReminderBodyTough => '변명은 없어요. 오늘의 루틴을 끝내세요 — 지금요.';
+  String get routineReminderBodyTough => '핑계는 그만. 오늘의 루틴을 지금 완료하세요.';
 
   @override
-  String get routineReminderBodyStoic => '당신이 통제할 수 있는 것: 이 루틴. 정성껏 돌보세요.';
+  String get routineReminderBodyStoic => '이 루틴은 스스로 통제할 수 있는 일입니다. 정성을 다하세요.';
 
   @override
   String get routineReminderActionDone => '완료';
 
   @override
-  String get educationInsightsHeaderLabel => '인사이트';
-
-  @override
-  String educationInsightsLoadError(Object error) {
-    return '오류: $error';
-  }
-
-  @override
-  String get educationTaskTitleRequiredSnack => '제목이 필요합니다';
-
-  @override
-  String get educationTaskTitleLabel => '제목';
-
-  @override
-  String get educationTaskPickDateButton => '선택';
-
-  @override
-  String get educationTaskPriorityLabel => '우선순위';
-
-  @override
-  String get educationTaskTrackerNone => '없음';
-
-  @override
-  String get logEditTopBarLabel => '로그 · 편집';
+  String get logEditTopBarLabel => '기록 · 수정';
 
   @override
   String get logEditTitle => '일일 체크인';
@@ -7103,10 +6570,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeMilestoneAddButton => '추가';
 
   @override
-  String get healthBodyLastMeasurementMeta => '마지막 측정 · 오늘 아침 07:14';
+  String get healthBodyLastMeasurementMeta => '최근 측정 · 오늘 아침 07:14';
 
   @override
-  String get healthVitalsLastUpdatedMeta => '마지막 업데이트 · 04:18 · APPLE WATCH';
+  String get healthVitalsLastUpdatedMeta => '최근 업데이트 · 04:18 · APPLE WATCH';
 
   @override
   String get healthBloodworkValueLabel => '값';
@@ -7118,16 +6585,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get financeBudgetMonthHeader => '이번 달 · 4월';
 
   @override
-  String get financeSubsRoleTagFinance => '재무';
+  String get financeSubsRoleTagFinance => '재정';
 
   @override
-  String get financeSubsSectionActive => '활성 · 5';
+  String get financeSubsSectionActive => '사용 중 · 5';
 
   @override
   String get financeSubsSectionUnused => '미사용 · 2';
 
   @override
-  String get onboardingFlowLifeAppBarTitle => '라이프 설정';
+  String get onboardingFlowLifeAppBarTitle => '생활 설정';
 
   @override
   String get onboardingFlowSkip => '건너뛰기';
@@ -7136,17 +6603,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFlowNext => '다음';
 
   @override
-  String get onboardingFlowBuilding => '생성 중...';
+  String get onboardingFlowBuilding => '구성 중...';
 
   @override
   String get onboardingFlowLifeIdentityTitle => '어떤 사람이 되고 싶나요?';
 
   @override
-  String get onboardingFlowLifeIdentitySubtitle => '되고자 하는 사람을 묘사하세요.';
+  String get onboardingFlowLifeIdentitySubtitle => '되고 싶은 사람의 모습을 설명하세요.';
 
   @override
   String get onboardingFlowLifeIdentityHint =>
-      '예: 자신의 방식대로 살며 규율 있고 경제적으로 독립한 창작자.';
+      '예: 자기 기준에 따라 살아가는 절제력 있고 경제적으로 독립한 창작자.';
 
   @override
   String get onboardingFlowLifeIdentityTagsLabel => '정체성 태그';
@@ -7156,7 +6623,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingFlowLifeDomainSubtitle =>
-      '각 영역이 삶에서 얼마나 중요한지 평가하세요 (1–5).';
+      '각 영역이 삶에서 얼마나 중요한지 평가하세요(1–5).';
 
   @override
   String get onboardingFlowLifeDomainHealth => '건강';
@@ -7165,13 +6632,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFlowLifeDomainFinance => '재정';
 
   @override
-  String get onboardingFlowLifeDomainEducation => '교육';
+  String get onboardingFlowLifeDomainEducation => '학습';
 
   @override
   String get onboardingFlowLifeDomainRelationships => '관계';
 
   @override
-  String get onboardingFlowLifeDomainMindset => '마인드셋';
+  String get onboardingFlowLifeDomainMindset => '마음가짐';
 
   @override
   String get onboardingFlowLifeDomainFreedom => '자유';
@@ -7180,7 +6647,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFlowLifeVisionTitle => '장기 비전';
 
   @override
-  String get onboardingFlowLifeVisionSubtitle => '다양한 시간 범위에 목표를 추가하세요.';
+  String get onboardingFlowLifeVisionSubtitle => '다양한 기간의 목표를 추가하세요.';
 
   @override
   String get onboardingFlowLifeAddGoal => '목표 추가';
@@ -7195,7 +6662,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFlowLifeGoalTargetLabel => '측정 가능한 목표';
 
   @override
-  String get onboardingFlowLifeGoalTargetHint => '예: 순자산 1억';
+  String get onboardingFlowLifeGoalTargetHint => '예: 순자산 \$100k';
 
   @override
   String get onboardingFlowCancel => '취소';
@@ -7207,66 +6674,65 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFlowLifeDirectionTitle => '전략적 방향';
 
   @override
-  String get onboardingFlowLifeDirectionSubtitle => '올해 당신의 결정을 이끄는 것은 무엇인가요?';
+  String get onboardingFlowLifeDirectionSubtitle => '올해 어떤 기준으로 결정을 내리나요?';
 
   @override
-  String get onboardingFlowLifePrimaryFocusLabel => '올해의 핵심 초점';
+  String get onboardingFlowLifePrimaryFocusLabel => '올해의 주요 관심사';
 
   @override
-  String get onboardingFlowLifePrimaryFocusHint => '예: 내 스타트업으로 경제적 자립 구축하기';
+  String get onboardingFlowLifePrimaryFocusHint => '예: 창업을 통해 경제적 독립 이루기';
 
   @override
-  String get onboardingFlowLifeChangeLabel => '무엇이 바뀌어야 하는가';
+  String get onboardingFlowLifeChangeLabel => '바꿔야 할 것';
 
   @override
-  String get onboardingFlowLifeChangeHint => '예: 딥 워크 세션 미루기를 그만두기';
+  String get onboardingFlowLifeChangeHint => '예: 깊이 집중하는 시간을 더 이상 미루지 않기';
 
   @override
-  String get onboardingFlowLifeAlignmentTitle => '정렬 규칙';
+  String get onboardingFlowLifeAlignmentTitle => '가치 일치도 규칙';
 
   @override
-  String get onboardingFlowLifeAlignmentSubtitle =>
-      '하루가 언제 목표에 부합한 것으로 간주되어야 하나요?';
+  String get onboardingFlowLifeAlignmentSubtitle => '어떤 날을 목표에 맞게 보낸 날로 볼까요?';
 
   @override
-  String get onboardingFlowLifeAlignmentMinTask => '최소 1개의 핵심 작업 완료';
+  String get onboardingFlowLifeAlignmentMinTask => '중요한 할 일 최소 1개 완료';
 
   @override
   String get onboardingFlowLifeAlignmentProductiveHours => '생산적인 시간 3시간 이상 기록';
 
   @override
-  String get onboardingFlowLifeAlignmentFollowRoutine => '나의 일일 루틴 따르기';
+  String get onboardingFlowLifeAlignmentFollowRoutine => '일일 루틴 실천';
 
   @override
-  String get onboardingFlowLifeAlignmentCustom => '맞춤 규칙';
+  String get onboardingFlowLifeAlignmentCustom => '사용자 지정 규칙';
 
   @override
-  String get onboardingFlowLifeFinishButton => '라이프 설정 완료';
+  String get onboardingFlowLifeFinishButton => '생활 설정 마치기';
 
   @override
-  String get onboardingFlowEducationAppBarTitle => '교육 설정';
+  String get onboardingFlowEducationAppBarTitle => '학습 설정';
 
   @override
-  String get onboardingFlowEducationFocusTitle => '현재 초점';
+  String get onboardingFlowEducationFocusTitle => '현재 집중 분야';
 
   @override
   String get onboardingFlowEducationFocusSubtitle =>
-      '지금 당신의 주요 교육 또는 커리어 목표는 무엇인가요?';
+      '현재 가장 중요한 학업 또는 경력 목표는 무엇인가요?';
 
   @override
-  String get onboardingFlowEducationFocusUniversity => '대학';
+  String get onboardingFlowEducationFocusUniversity => '대학교';
 
   @override
   String get onboardingFlowEducationFocusExam => '시험';
 
   @override
-  String get onboardingFlowEducationFocusCareerSwitch => '커리어 전환';
+  String get onboardingFlowEducationFocusCareerSwitch => '직무 전환';
 
   @override
   String get onboardingFlowEducationFocusSkillBuilding => '역량 개발';
 
   @override
-  String get onboardingFlowEducationInterestTagsLabel => '관심 태그';
+  String get onboardingFlowEducationInterestTagsLabel => '관심 분야 태그';
 
   @override
   String get onboardingFlowEducationWeeklyTarget => '주간 목표';
@@ -7276,19 +6742,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingFlowEducationItemsSubtitle =>
-      '현재 진행 중인 강좌, 책 또는 프로젝트를 추가하세요.';
+      '현재 진행 중인 강의, 도서 또는 프로젝트를 추가하세요.';
 
   @override
   String get onboardingFlowEducationAddItem => '주제 추가';
 
   @override
-  String get onboardingFlowEducationAddItemHint => '예: 미적분학 101, 파이썬 부트캠프';
+  String get onboardingFlowEducationAddItemHint => '예: 미적분학 입문, Python 부트캠프';
 
   @override
-  String get onboardingFlowEducationAvailabilityTitle => '주간 가용성';
+  String get onboardingFlowEducationAvailabilityTitle => '주간 가능 시간';
 
   @override
-  String get onboardingFlowEducationAvailabilitySubtitle => '어떤 요일에 공부할 수 있나요?';
+  String get onboardingFlowEducationAvailabilitySubtitle => '어느 요일에 공부할 수 있나요?';
 
   @override
   String get onboardingFlowDayMonday => '월요일';
@@ -7312,14 +6778,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFlowDaySunday => '일요일';
 
   @override
-  String get onboardingFlowEducationScheduleTitle => '일정 생성기';
+  String get onboardingFlowEducationScheduleTitle => '시간표 만들기';
 
   @override
   String get onboardingFlowEducationScheduleSubtitle =>
-      '주간 시간을 균등하게 나눴습니다. 필요하면 조정하세요.';
+      '주간 시간을 균등하게 나누었습니다. 필요하면 조정하세요.';
 
   @override
-  String get onboardingFlowEducationScheduleEmpty => '아직 일정이 생성되지 않았습니다.';
+  String get onboardingFlowEducationScheduleEmpty => '아직 시간표가 없습니다.';
 
   @override
   String get onboardingFlowEducationReviewTitle => '검토 및 생성';
@@ -7328,16 +6794,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingFlowEducationReviewSubtitle => '학습 환경이 준비되었습니다.';
 
   @override
-  String get onboardingFlowEducationReviewFocusLabel => '초점';
+  String get onboardingFlowEducationReviewFocusLabel => '집중 분야';
 
   @override
-  String get onboardingFlowEducationReviewActiveItems => '활성 주제';
+  String get onboardingFlowEducationReviewActiveItems => '진행 중인 주제';
 
   @override
-  String get onboardingFlowEducationFinishButton => '설정 완료';
+  String get onboardingFlowEducationFinishButton => '설정 마치기';
 
   @override
-  String get onboardingFlowFinanceAssetValueLabel => '현재 가치 (\$)';
+  String get onboardingFlowFinanceAssetValueLabel => '현재 가치(\$)';
 
   @override
   String get templatesLibraryTitle => '템플릿 라이브러리';
@@ -7348,14 +6814,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get templatesScratchRoutine => '처음부터 루틴';
+  String get templatesScratchRoutine => '처음부터 루틴 만들기';
 
   @override
   String get templatesReadyHeading => '준비된 템플릿';
 
   @override
   String get templatesRecommendCta =>
-      '어디서 시작해야 할지 모르겠나요? 과학에 기반한 출발점을 추천해 드릴게요.';
+      '어디서 시작할지 모르겠나요? 과학적 근거가 있는 출발점을 제안해 드릴게요.';
 
   @override
   String get templatesSearchHint => '템플릿 검색...';
@@ -7367,7 +6833,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get templatesNoMatch => '일치하는 템플릿이 없습니다';
 
   @override
-  String get templatesNotFoundTitle => '템플릿을 찾을 수 없습니다';
+  String get templatesNotFoundTitle => '템플릿을 찾지 못했습니다';
 
   @override
   String get templatesNotFoundHeading => '이 템플릿은 존재하지 않습니다';
@@ -7381,10 +6847,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get templatesSectionDescription => '설명';
 
   @override
-  String get templatesSectionWhy => '왜 이것인가요?';
+  String get templatesSectionWhy => '왜 이 방법인가요?';
 
   @override
-  String get templatesSectionContents => '내용';
+  String get templatesSectionContents => '구성';
 
   @override
   String get templatesSectionEvidence => '과학적 근거';
@@ -7393,23 +6859,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get templatesUseCta => '이 템플릿 사용';
 
   @override
-  String get templatesCustomizeFirst => '먼저 사용자 지정';
+  String get templatesCustomizeFirst => '먼저 맞춤 설정';
 
   @override
   String get templatesStartStepByStep => '단계별로 시작';
 
   @override
   String templatesSaveFailed(Object error) {
-    return '루틴을 저장할 수 없습니다: $error';
+    return '루틴을 저장하지 못했습니다: $error';
   }
 
   @override
   String templatesAddedToList(Object title) {
-    return '✓ \"$title\"이(가) 루틴 목록에 추가되었습니다';
+    return '✓ ‘$title’을(를) 루틴 목록에 추가했습니다';
   }
 
   @override
-  String get templatesPlayerTitle => '단계별';
+  String get templatesPlayerTitle => '단계별로';
 
   @override
   String get templatesNoSteps => '이 템플릿에는 단계가 없습니다';
@@ -7421,7 +6887,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String templatesStepNumber(Object number) {
-    return '단계 $number';
+    return '$number단계';
   }
 
   @override
@@ -7435,14 +6901,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String templatesAddFailed(Object error) {
-    return '추가할 수 없습니다: $error';
+    return '추가하지 못했습니다: $error';
   }
 
   @override
   String get templatesUniversalTitle => '라이브러리';
 
   @override
-  String get templatesUniversalSearchHint => '템플릿, 패널, 프로토콜 검색…';
+  String get templatesUniversalSearchHint => '템플릿, 검사, 관리 절차 검색…';
 
   @override
   String get templatesUniversalEmptyCategory => '이 카테고리에 콘텐츠가 없습니다';
@@ -7457,7 +6923,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesEmptyTitle => '아직 카테고리가 없습니다';
 
   @override
-  String get categoriesEmptyMessage => '시작하려면 첫 카테고리를 추가하세요.';
+  String get categoriesEmptyMessage => '첫 카테고리를 추가하여 시작하세요.';
 
   @override
   String get categoriesSearchHint => '카테고리 검색';
@@ -7466,7 +6932,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesNoMatchTitle => '일치 항목 없음';
 
   @override
-  String get categoriesNoMatchMessage => '다른 검색어를 사용해 보세요.';
+  String get categoriesNoMatchMessage => '다른 검색어로 시도하세요.';
 
   @override
   String get categoriesInactive => '비활성';
@@ -7475,19 +6941,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesBuiltIn => '기본 제공';
 
   @override
-  String get categoriesUnarchived => '카테고리 보관 취소됨';
+  String get categoriesUnarchived => '카테고리 보관을 해제했습니다';
 
   @override
-  String get categoriesArchived => '카테고리 보관됨';
+  String get categoriesArchived => '카테고리를 보관했습니다';
 
   @override
-  String get categoriesActionFailed => '작업 실패';
+  String get categoriesActionFailed => '작업에 실패했습니다';
 
   @override
-  String get categoriesLoadFailedTitle => '카테고리를 불러올 수 없습니다';
+  String get categoriesLoadFailedTitle => '카테고리를 불러오지 못했습니다';
 
   @override
-  String get categoriesTryAgain => '다시 시도해 주세요.';
+  String get categoriesTryAgain => '다시 시도하세요.';
 
   @override
   String get categoriesNewCategory => '새 카테고리';
@@ -7499,16 +6965,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesFieldType => '유형';
 
   @override
-  String get categoriesTypeBoolean => '불리언 (완료 / 미완료)';
+  String get categoriesTypeBoolean => '불리언(완료 / 미완료)';
 
   @override
-  String get categoriesTypeNumeric => '숫자 (kg, 분, ₺, 횟수)';
+  String get categoriesTypeNumeric => '숫자(kg, 분, ₺, 개수)';
 
   @override
   String get categoriesTypeText => '텍스트';
 
   @override
-  String get categoriesTypeScale => '척도 (1-10, 0-5)';
+  String get categoriesTypeScale => '척도(1-10, 0-5)';
 
   @override
   String get categoriesFieldUnit => '단위';
@@ -7538,10 +7004,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesNameTaken => '이미 사용 중인 이름입니다';
 
   @override
-  String get categoriesCreated => '카테고리가 생성되었습니다';
+  String get categoriesCreated => '카테고리를 만들었습니다';
 
   @override
-  String get categoriesCreateFailed => '카테고리를 만들 수 없습니다';
+  String get categoriesCreateFailed => '카테고리를 만들지 못했습니다';
 
   @override
   String get categoriesTypeShortBoolean => '불리언';
@@ -7556,7 +7022,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesDetailFallback => '카테고리';
 
   @override
-  String get categoriesNotFound => '카테고리를 찾을 수 없습니다';
+  String get categoriesNotFound => '카테고리를 찾지 못했습니다';
 
   @override
   String categoriesDetailHeader(Object title) {
@@ -7641,7 +7107,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesNewEntry => '새 기록';
 
   @override
-  String get categoriesEditEntry => '기록 편집';
+  String get categoriesEditEntry => '기록 수정';
 
   @override
   String get categoriesPickDate => '날짜 선택';
@@ -7668,13 +7134,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesNewPlan => '새 계획';
 
   @override
-  String get categoriesEditPlan => '계획 편집';
+  String get categoriesEditPlan => '계획 수정';
 
   @override
   String get categoriesFieldCadence => '빈도';
 
   @override
-  String get categoriesFieldDetailOptional => '세부 정보 (선택)';
+  String get categoriesFieldDetailOptional => '세부 정보(선택 사항)';
 
   @override
   String get categoriesDeletePlanTitle => '계획을 삭제할까요?';
@@ -7684,7 +7150,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String onboardingStepOf(Object step, Object total) {
-    return '단계 $step / $total';
+    return '$total단계 중 $step단계';
   }
 
   @override
@@ -7694,17 +7160,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingContinue => '계속';
 
   @override
-  String get onboardingInitialize => 'LifeOS 시작';
+  String get onboardingInitialize => 'LifeOS 시작 설정';
 
   @override
-  String get onboardingOptionalSuffix => '(선택)';
+  String get onboardingOptionalSuffix => '(선택 사항)';
 
   @override
-  String get onboardingStepActorTitle => '액터';
+  String get onboardingStepActorTitle => '주인공';
 
   @override
   String get onboardingStepActorSubtitle =>
-      '신체 데이터는 LifeOS가 계산하는 모든 지표의 기준이 됩니다.';
+      '신체 지표는 LifeOS가 계산하는 모든 지표의 기준이 됩니다.';
 
   @override
   String get onboardingGenderLabel => '성별';
@@ -7744,7 +7210,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingStepEngineSubtitle =>
-      '현재 질환, 복용 중인 약, 보충제 — AI 조언을 안전하고 맞춤형으로 유지하는 데 사용됩니다.';
+      '현재 질환, 약 및 보충제는 안전한 맞춤 AI 조언을 제공하는 데 사용됩니다.';
 
   @override
   String get onboardingConditionsLabel => '질환';
@@ -7753,16 +7219,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingConditionsHint => '예: 천식, 고혈압';
 
   @override
-  String get onboardingMedicationsLabel => '복용 중인 약';
+  String get onboardingMedicationsLabel => '현재 복용 중인 약';
 
   @override
   String get onboardingMedicationNamePlaceholder => '약 이름';
 
   @override
-  String get onboardingMedicationDosePlaceholder => '용량 (예: 10 mg)';
+  String get onboardingMedicationDosePlaceholder => '복용량(예: 10 mg)';
 
   @override
-  String get onboardingMedicationFreqPlaceholder => '복용 빈도 (예: 하루 1회)';
+  String get onboardingMedicationFreqPlaceholder => '빈도(예: 1일 1회)';
 
   @override
   String get onboardingSupplementsLabel => '보충제';
@@ -7771,10 +7237,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => '보충제 이름';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '용량 (예: 1000 IU)';
+  String get onboardingSupplementDosePlaceholder => '복용량(예: 1000 IU)';
 
   @override
-  String get onboardingSupplementFreqPlaceholder => '빈도 (예: 매일)';
+  String get onboardingSupplementFreqPlaceholder => '빈도(예: 매일)';
 
   @override
   String get onboardingAllergiesLabel => '알레르기';
@@ -7783,19 +7249,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingAllergiesHint => '예: 땅콩, 페니실린';
 
   @override
-  String get onboardingStepMotionTitle => '모션';
+  String get onboardingStepMotionTitle => '움직임';
 
   @override
-  String get onboardingStepMotionSubtitle => '활동 기준과 꾸준히 운동하는 요일을 설정하세요.';
+  String get onboardingStepMotionSubtitle => '평소 활동 수준과 규칙적으로 운동하는 요일을 설정하세요.';
 
   @override
   String get onboardingActivityLevelLabel => '활동 수준';
 
   @override
-  String get onboardingActivitySedentary => '좌식 생활';
+  String get onboardingActivitySedentary => '주로 앉아서 생활';
 
   @override
-  String get onboardingActivitySedentaryDesc => '사무직, 대부분 앉아서 생활.';
+  String get onboardingActivitySedentaryDesc => '주로 앉아서 하는 사무직.';
 
   @override
   String get onboardingActivityLight => '가볍게 활동';
@@ -7804,7 +7270,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingActivityLightDesc => '주 1–3회 가벼운 운동.';
 
   @override
-  String get onboardingActivityModerate => '보통 활동';
+  String get onboardingActivityModerate => '보통 수준으로 활동';
 
   @override
   String get onboardingActivityModerateDesc => '주 3–5회 중간 강도 운동.';
@@ -7816,7 +7282,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingActivityVeryDesc => '주 6회 이상 고강도 운동.';
 
   @override
-  String get onboardingActivitySuper => '최고 활동';
+  String get onboardingActivitySuper => '아주 높은 활동량';
 
   @override
   String get onboardingActivitySuperDesc => '운동선수 / 육체노동.';
@@ -7858,10 +7324,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingUnitHours => '시간';
 
   @override
-  String get onboardingScheduleLabel => '수면 일정';
+  String get onboardingScheduleLabel => '일정';
 
   @override
-  String get onboardingBedtimeLabel => '취침';
+  String get onboardingBedtimeLabel => '취침 시각';
 
   @override
   String get onboardingWakeUpLabel => '기상';
@@ -7870,28 +7336,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingStepNorthStarTitle => '북극성';
 
   @override
-  String get onboardingStepNorthStarSubtitle => '방향을 선택하세요. 나머지는 저희가 계산합니다.';
+  String get onboardingStepNorthStarSubtitle => '방향을 선택하세요. 나머지는 계산해 드립니다.';
 
   @override
   String get onboardingGoalLose => '감량';
 
   @override
-  String get onboardingGoalLoseDesc => '제지방량을 유지하며 지속적인 칼로리 적자.';
+  String get onboardingGoalLoseDesc => '제지방량을 유지하면서 지속적으로 칼로리 적자를 만듭니다.';
 
   @override
   String get onboardingGoalMaintain => '유지';
 
   @override
-  String get onboardingGoalMaintainDesc => '체중 유지, 퍼포먼스와 회복에 집중.';
+  String get onboardingGoalMaintainDesc => '체중을 유지하면서 운동 능력과 회복에 집중합니다.';
 
   @override
   String get onboardingGoalGain => '증량';
 
   @override
-  String get onboardingGoalGainDesc => '근비대를 위한 칼로리 잉여.';
+  String get onboardingGoalGainDesc => '근육 성장을 목표로 칼로리를 더 섭취합니다.';
 
   @override
-  String get onboardingDailyFuelLabel => '하루 연료';
+  String get onboardingDailyFuelLabel => '하루에 필요한 에너지';
 
   @override
   String onboardingDailyCalories(Object calories) {
@@ -7916,56 +7382,98 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resetPasswordTitle => '새 비밀번호 설정';
 
   @override
-  String get resetPasswordBody => '계정의 새 비밀번호를 입력하세요.';
+  String get resetPasswordBody => '계정에 사용할 새 비밀번호를 입력하세요.';
 
   @override
   String get resetPasswordSubmit => '비밀번호 업데이트';
 
   @override
-  String get resetPasswordSuccess => '비밀번호가 업데이트되었습니다.';
+  String get resetPasswordSuccess => '비밀번호를 업데이트했습니다.';
 
   @override
-  String get resetPasswordFailed => '비밀번호를 업데이트하지 못했습니다. 다시 시도해 주세요.';
+  String get resetPasswordFailed => '비밀번호를 업데이트하지 못했습니다. 다시 시도하세요.';
 
   @override
-  String get onb2HeroTitle => '당신의 삶 전체를 보는 단 하나의 AI.';
+  String get authErrorOffline => '오프라인 상태입니다. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get onb2HeroQuote => '어떤 것도 기기 밖으로 나가지 않습니다.';
+  String get authErrorRateLimited => '시도 횟수가 너무 많습니다. 잠시 기다린 후 다시 시도하세요.';
 
   @override
-  String get onb2Proof1T => '암호화';
+  String get authErrorEmailUnconfirmed => '로그인하기 전에 이메일을 인증하세요.';
 
   @override
-  String get onb2Proof1D => 'SQLCipher로 기기에 잠금. 클라우드는 선택.';
+  String get authErrorRecoveryExpired =>
+      '이 재설정 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 요청하세요.';
 
   @override
-  String get onb2Proof2T => '계정 불필요';
+  String get authErrorSessionExpired => '세션이 만료되었습니다. 다시 로그인하세요.';
 
   @override
-  String get onb2Proof2D => '이메일 없이 첫 순간부터 모든 기능.';
+  String get authErrorSessionChanged => '세션이 변경되었습니다. 계속하려면 새 재설정 링크를 여세요.';
 
   @override
-  String get onb2Proof3T => '온디바이스 AI';
+  String get authErrorUnavailable => '요청을 완료하지 못했습니다. 다시 시도하세요.';
 
   @override
-  String get onb2Proof3D => 'Gemma는 당신의 폰에서 실행됩니다 — 서버 없음.';
+  String get onb2HeroTitle => '삶 전체를 살펴보는 AI.';
+
+  @override
+  String get onb2HeroTitleNoAi => '삶의 모든 것을 한곳에.';
+
+  @override
+  String get onb2HeroQuote => '기기에 기록. 수동 입력은 오프라인에서도 작동합니다.';
+
+  @override
+  String get onb2Proof1T => '기기 내 기록';
+
+  @override
+  String get onb2Proof1D => '일일 기록을 기기에 보관하세요. 클라우드 동기화는 선택 사항입니다.';
+
+  @override
+  String get onb2Proof2T => '계정 없이';
+
+  @override
+  String get onb2Proof2D => '이메일 없이 처음부터 모든 기능을 사용하세요.';
+
+  @override
+  String get onb2Proof3T => '내 승인으로 사용하는 AI';
+
+  @override
+  String get onb2Proof3D =>
+      '온라인 AI를 사용할 수 있을 때, 보내기 전에 정확한 텍스트와 표시된 제공업체를 확인하세요.';
 
   @override
   String get onb2Disclaimer =>
-      'LifeOS는 의료 앱이 아니며 진단이나 치료를 하지 않습니다. 표시되는 패턴은 상관관계이며 인과관계가 아닙니다.';
+      'LifeOS는 의료 앱이 아니며 진단이나 치료를 제공하지 않습니다. 표시되는 패턴은 상관관계이며 인과관계가 아닙니다.';
 
   @override
-  String get onb2DisclaimerAck => '확인했어요';
+  String get onb2DisclaimerAck => '알겠습니다';
 
   @override
   String get onb2Start => '시작하기';
 
   @override
+  String get onboardingPhoneEnough =>
+      '스마트워치가 없어도 됩니다. LifeOS는 휴대전화 데이터와 직접 입력한 기록만으로 모든 기능을 사용할 수 있습니다.';
+
+  @override
+  String get onboardingAhaExampleTag => '분석 예시';
+
+  @override
+  String get onboardingAhaExampleInsight =>
+      '수면이 6시간 미만으로 줄어든 주에는 지출이 23% 증가합니다.';
+
+  @override
+  String get onboardingAhaExampleSubtitle =>
+      'LifeOS는 직접 기록하기로 선택한 데이터에서 관계를 찾습니다. 이는 설명을 위한 예시이며 예측이 아닙니다. 패턴을 찾으려면 충분히 겹치는 데이터가 필요하며, 발견이 보장되지는 않습니다.';
+
+  @override
   String get onb2IntentTitle => '지금 가장 개선하고 싶은 것은 무엇인가요?';
 
   @override
-  String get onb2IntentSub => '하나를 선택하세요 — 트윈이 여기서 시작됩니다. 나중에 언제든 바꿀 수 있어요.';
+  String get onb2IntentSub =>
+      '하나를 선택하세요. 디지털 트윈이 여기서 시작합니다. 나중에 언제든 변경할 수 있습니다.';
 
   @override
   String get onb2IntentSleep => '더 나은 수면';
@@ -7980,28 +7488,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2IntentEnergyD => '움직임 + 영양';
 
   @override
-  String get onb2IntentMoney => '돈 관리';
+  String get onb2IntentMoney => '재정 관리';
 
   @override
   String get onb2IntentMoneyD => '예산 + 저축';
 
   @override
-  String get onb2IntentFocus => '집중과 학습';
+  String get onb2IntentFocus => '집중 및 학습';
 
   @override
-  String get onb2IntentFocusD => '딥 워크';
+  String get onb2IntentFocusD => '깊이 몰입하기';
 
   @override
-  String get onb2IntentHabit => 'habit 꾸준함';
+  String get onb2IntentHabit => '꾸준한 습관';
 
   @override
   String get onb2IntentHabitD => '루틴 + 연속 기록';
 
   @override
-  String get onb2IntentBalance => '전반적 균형';
+  String get onb2IntentBalance => '전반적인 균형';
 
   @override
-  String get onb2IntentBalanceD => '조금씩 모두';
+  String get onb2IntentBalanceD => '여러 영역을 조금씩';
 
   @override
   String get onb2SkipForNow => '지금은 건너뛰기';
@@ -8013,10 +7521,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2ContextTitle => '가벼운 질문 몇 가지.';
 
   @override
-  String get onb2ContextSub => '무거운 항목(약, 신체 정보)은 나중에 — 해당 기능을 처음 쓸 때요.';
+  String get onb2ContextSub => '약이나 신체 지표 같은 자세한 내용은 해당 기능을 처음 사용할 때 물어봅니다.';
 
   @override
-  String get onb2BedtimeQ => '보통 몇 시에 주무세요?';
+  String get onb2BedtimeQ => '보통 몇 시에 잠자리에 드나요?';
 
   @override
   String get onb2BedBefore22 => '22:00 이전';
@@ -8025,10 +7533,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2BedAfter01 => '01:00 이후';
 
   @override
-  String get onb2WakeQ => '기상 목표는?';
+  String get onb2WakeQ => '목표 기상 시각은?';
 
   @override
-  String get onb2WakeVariable => '유동적';
+  String get onb2WakeVariable => '일정하지 않음';
 
   @override
   String get onb2SleepTargetLabel => '목표 수면';
@@ -8037,31 +7545,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2SkipStep => '건너뛰기';
 
   @override
-  String get onb2TwinForming => '트윈이 만들어지고 있어요.';
+  String get onb2TwinForming => '디지털 트윈을 만드는 중입니다.';
 
   @override
-  String get onb2TwinFormingSub => '선택을 바탕으로 진짜 시작을 엮고 있어요.';
+  String get onb2TwinFormingSub => '선택한 내용을 바탕으로 나에게 맞는 시작을 준비합니다.';
 
   @override
   String get onb2SeedRoutineSub => '3단계 · 매일';
 
   @override
-  String get onb2SeedTrackingT => '트래킹 준비 완료';
+  String get onb2SeedTrackingT => '기록할 준비가 되었습니다';
 
   @override
-  String get onb2SeedTrackingD => '빠른 추가 + 수동 또는 HealthKit';
+  String get onb2SeedTrackingD => '빠른 추가 및 수동 입력';
 
   @override
-  String get onb2SeedInsightT => '첫 인사이트 목표';
+  String get onb2SeedInsightT => '첫 분석 목표';
 
   @override
-  String get onb2SeedInsightD => '5일 데이터로 첫 패턴';
+  String get onb2SeedInsightD => '5일간의 데이터로 첫 패턴 찾기';
 
   @override
-  String get onb2Ready => '준비 완료';
+  String get onb2Ready => '준비됨';
 
   @override
-  String get onb2RoutineSleep => '저녁 마무리 루틴';
+  String get onb2RoutineSleep => '저녁 마무리';
 
   @override
   String get onb2RoutineEnergy => '아침 에너지 루틴';
@@ -8070,93 +7578,102 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2RoutineMoney => '저녁 지출 기록';
 
   @override
-  String get onb2RoutineFocus => '딥 포커스 블록';
+  String get onb2RoutineFocus => '깊은 집중 시간';
 
   @override
-  String get onb2RoutineHabit => '데일리 앵커 루틴';
+  String get onb2RoutineHabit => '일일 기준 루틴';
 
   @override
   String get onb2RoutineBalance => '저녁 균형 루틴';
 
   @override
-  String get onb2FirstTouchTitle => '오늘은 한 번의 탭.';
+  String get onb2FirstTouchTitle => '오늘을 위한 한 번의 터치.';
 
   @override
-  String get onb2FirstTouchSub => '물을 기록하세요 — 트윈은 여기서 배우기 시작해요.';
+  String get onb2FirstTouchSub => '물을 마신 양을 기록하세요. 디지털 트윈이 여기서 배우기 시작합니다.';
 
   @override
   String get onb2WaterCup => '물 한 잔';
 
   @override
-  String get onb2WaterHint => '마실 때마다 채우기 · 목표 2.5L';
+  String get onb2WaterHint => '마실 때마다 채우세요 · 목표 2.5 L';
 
   @override
-  String get onb2FirstLogCelebrate =>
-      '첫 기록이 들어왔어요. 트윈이 배우기 시작했어요 — 5일 데이터로 첫 패턴을 보여줄 거예요.';
+  String get onb2FirstLogCelebrate => '계속을 누르면 선택한 양이 저장됩니다.';
+
+  @override
+  String get onb2WaterRecorded => '이 양은 이미 기록되었습니다. 계속해도 중복 추가되지 않습니다.';
 
   @override
   String get onb2DoLater => '나중에 할게요';
 
   @override
-  String get onb2NotifTitle => '저녁 루틴을 알려드릴까요?';
+  String get onb2NotifTitle => '저녁 루틴 알림을 받을까요?';
 
   @override
-  String get onb2NotifSub => '멘토의 목소리로, 하루 최대 1회. 언제든 끌 수 있어요.';
+  String get onb2NotifSub => '멘토의 말투로 하루 최대 1회 알려드립니다. 언제든 끌 수 있습니다.';
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · 멘토';
 
   @override
-  String get onb2NotifPreviewBody => '\"저녁 마무리 시간이 다가와요. 오늘을 정리할 준비 됐나요?\"';
+  String get onb2NotifPreviewBody => '‘저녁 마무리 시간이 다가와요. 하루를 마칠 준비가 되었나요?’';
 
   @override
-  String get onb2NotifFootnote => '스팸 없음. 루틴 시간에만, 부드러운 한 번의 알림.';
+  String get onb2NotifFootnote => '스팸 없이, 루틴 시간에만 한 번 부드럽게 알려드립니다.';
 
   @override
-  String get onb2NotifDecline => '지금은 끔';
+  String get privacyHookPermissionMicro =>
+      '알림은 기기에서 예약되며, 알림 관련 정보는 기기 밖으로 나가지 않습니다.';
 
   @override
-  String get onb2NotifAccept => '알림 받기';
+  String get onb2NotifDecline => '지금은 안 할게요';
 
   @override
-  String get onb2PaywallTitle => '트윈을 더 깊게 만들까요?';
+  String get onb2NotifAccept => '알려 주세요';
 
   @override
-  String get onb2PaywallSub => 'Free로 자유롭게 시작하세요. Pro는 더 깊은 분석을 엽니다.';
+  String get onb2PaywallTitle => '세 가지를 한 앱에서?';
+
+  @override
+  String get onb2PaywallSub => '건강, 재정, 학습을 한곳에서. 무료로 시작하고 프리미엄 옵션을 살펴보세요.';
 
   @override
   String get onb2FreeFeatures => '5개 영역 · 빠른 추가 · 주간 요약 · 활성 루틴 5개';
 
   @override
   String get onb2ProFeatures =>
-      '무제한 루틴 · 온디바이스 AI · 영역 간 상관관계 · HealthKit · 월간 요약 · 암호화 동기화';
+      '더 많은 루틴 · 이용 가능할 때 요청별 텍스트 승인으로 사용하는 선택적 온라인 AI · 영역 간 패턴 · 월간 요약';
 
   @override
-  String get onb2ContinueFree => 'Free로 계속';
+  String get onb2ProFeaturesNoAi => '더 많은 루틴 · 영역 간 패턴 · 월간 요약';
 
   @override
-  String get onb2TryPro => 'Pro 사용해 보기';
+  String get onb2ContinueFree => '무료로 계속';
+
+  @override
+  String get onb2TryPro => '프리미엄 살펴보기';
 
   @override
   String get todayNowKickerRoutine => '지금 · 루틴';
 
   @override
-  String get todayNowKickerBreak => '지금 · 잠깐 쉬기';
+  String get todayNowKickerBreak => '지금 · 잠시 숨 고르기';
 
   @override
   String get todayNowKickerEvening => '지금 · 하루 마무리';
 
   @override
-  String get todayNowMoodSub => '점심 체크인 · 10초';
+  String get todayNowMoodSub => '한낮 체크인 · 10초';
 
   @override
-  String get todayNowEveningTitle => '오늘을 5분으로 들려주세요.';
+  String get todayNowEveningTitle => '5분 안에 하루를 이야기하세요.';
 
   @override
-  String get todayNowEveningSub => 'Z-리포트 · 음성 또는 텍스트';
+  String get todayNowEveningSub => 'Z-Report · 음성 또는 텍스트';
 
   @override
-  String get todayNowStartZ => 'Z-리포트 시작';
+  String get todayNowStartZ => 'Z-Report 시작';
 
   @override
   String get todayNowTomorrow => '내일';
@@ -8168,29 +7685,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayNowSnooze => '나중에';
 
   @override
-  String get todayNowAllDone => '오늘은 끝 — 펄스만 지켜보세요.';
+  String get todayNowAllDone => '오늘 할 일을 모두 마쳤어요. 이제 흐름을 살펴보세요.';
 
   @override
   String get todayNowTodayTag => '오늘';
 
   @override
-  String get todaySectionPulse => '영역 펄스';
+  String get todaySectionPulse => '영역별 흐름';
 
   @override
-  String get todayArchiveRow => '아카이브 — 지난 날들';
+  String get todayArchiveRow => '보관함 — 지난날';
 
   @override
-  String get pw2Hero => '트윈을 더 깊게.';
+  String get pw2Hero => '건강, 재정, 학습을 하나의 트윈으로.';
 
   @override
-  String get pw2HeroSub =>
-      'Free로 자유롭게 시작하세요. Pro는 영역 간 상관관계와 일일 온디바이스 분석을 엽니다.';
+  String get pw2HeroSub => '무료 등급은 계속 이용할 수 있습니다. 프리미엄에는 분석 및 연결 기능이 추가됩니다.';
 
   @override
-  String get pw2TableTitle => '정직한 비교';
+  String get pw2TableTitle => '솔직한 비교';
 
   @override
-  String get pw2RowDomains => '5개 영역 기본 트래킹';
+  String get pw2RowDomains => '5개 영역 기본 기록';
 
   @override
   String get pw2RowQuickAdd => '빠른 추가';
@@ -8199,10 +7715,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2RowWeekly => '주간 요약';
 
   @override
-  String get pw2RowRoutines => '활성 루틴';
+  String get pw2RowRoutines => '진행 중인 루틴';
 
   @override
-  String get pw2RowAiJournal => '온디바이스 AI 저널 분석';
+  String get pw2RowTrackers => '맞춤 트래커';
+
+  @override
+  String get pw2RowAiJournal => '이용 가능할 때 선택적으로 사용하는 온라인 AI 일기 분석';
 
   @override
   String get pw2RowCross => '영역 간 상관관계';
@@ -8214,22 +7733,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2RowMonthly => '월간 요약';
 
   @override
-  String get pw2RowVoiceZ => '음성 Z-리포트';
+  String get pw2RowVoiceZ => '음성 Z-Report';
 
   @override
   String get pw2RowAnalytics => '고급 분석';
 
   @override
-  String get pw2RowSync => '암호화 클라우드 동기화+백업';
-
-  @override
   String get pw2RowExport => '데이터 내보내기';
 
   @override
-  String get pw2TrialTitle => '14일 체험 · 언제 무엇이';
+  String get pw2TrialTitle => '14일 체험 · 진행 일정';
 
   @override
-  String get pw2TrialNoSurprise => '서프라이즈 없음. 날짜는 명확.';
+  String get pw2TrialNoSurprise => '예상치 못한 일 없이 날짜를 명확히 알려드립니다.';
 
   @override
   String get pw2TrialN1T => '오늘 · 전체 이용';
@@ -8240,68 +7756,93 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pw2TrialN2T => '12일째 · 알림';
+  String get pw2TrialN2T => '12일 차 · 여전히 무료';
 
   @override
   String pw2TrialN2D(Object date) {
-    return '$date · \'2일 후 결제\' 알림';
+    return '$date · 2일 남음 — 스토어에서 언제든 취소';
   }
 
   @override
-  String get pw2TrialN3T => '14일째 · 결제 시작';
+  String get pw2TrialN3T => '14일 차 · 결제 시작';
 
   @override
   String pw2TrialN3D(Object date) {
-    return '$date · 취소하지 않으면 스토어가 청구';
+    return '$date · 취소하지 않으면 스토어에서 요금이 청구됩니다';
   }
 
   @override
   String get pw2TrialCta => '14일 무료 체험';
 
   @override
-  String get pw2GoPro => 'Pro로 전환';
+  String get pw2OfferConfirmationNote =>
+      '확정하기 전에 스토어에서 가격, 결제 조건 및 이용 가능한 혜택을 보여드립니다.';
 
   @override
-  String get pw2GoPlus => 'Plus로 전환';
+  String get pw2GoPro => '프리미엄 이용';
+
+  @override
+  String get pw2GoPlus => 'Plus 이용';
 
   @override
   String pw2PriceCaption(Object price) {
-    return '$price/월 · 자동 갱신 · 언제든 취소';
+    return '$price/월 · 자동 갱신 · 언제든 취소 가능';
   }
 
   @override
+  String pw2PriceCaptionYearly(Object price) {
+    return '$price/년 · 자동 갱신 · 언제든 취소 가능';
+  }
+
+  @override
+  String get pw2PeriodMonthly => '월간';
+
+  @override
+  String get pw2PeriodYearly => '연간';
+
+  @override
+  String pw2YearlySavings(Object percent) {
+    return '$percent% 절약';
+  }
+
+  @override
+  String get pw2YearlyTrialNote => '무료 체험은 월간 요금제에 적용되며, 연간 요금제는 즉시 시작됩니다.';
+
+  @override
   String get pw2NoTrialNote =>
-      '이 제품엔 체험판이 없어요 — 하지만 Free는 언제나 완전하고 무제한입니다. 먼저 써보세요.';
+      '이 상품에는 체험이 없지만 무료 등급은 항상 모든 기능을 제한 없이 제공합니다. 원하면 먼저 사용해 보세요.';
 
   @override
-  String get pw2StoreFailMsg => '스토어에 연결할 수 없어요. 가격을 불러오지 못했습니다 — 연결을 확인하세요.';
+  String get pw2StoreFailMsg => '스토어에 연결하지 못했습니다. 가격을 불러오지 못했으니 연결을 확인하세요.';
 
   @override
-  String get pw2CtaWaitsPrice => '가격이 로드되면 활성화';
+  String get pw2CtaWaitsPrice => '가격을 불러오면 활성화됩니다';
 
   @override
-  String get pw2FreeWorks => 'Free는 언제나 완전하게 작동합니다 — 가격이 안 떠도요.';
+  String get pw2FreeWorks => '가격을 불러오지 못해도 무료 등급은 언제나 모든 기능을 계속 사용할 수 있습니다.';
 
   @override
   String get pw2FreePrice => '₺0';
 
   @override
-  String get twinStateEmpty => '이제 막 만났어요. 채울수록 또렷해질 거예요.';
+  String get privacyHook5 =>
+      '요금제를 선택해도 클라우드 동기화가 켜지지는 않습니다. 선택적 연결은 설정에서 별도로 관리합니다.';
 
   @override
-  String get twinStateSparse => '모양을 갖추는 중이에요 — 며칠만 더요.';
+  String get paywallFreeTierPromise =>
+      '무료 등급이 갑자기 사라지는 일은 없습니다. 오늘 무료인 기능은 계속 무료입니다.';
 
   @override
-  String get twinStateRich => '이제 당신을 잘 알아요. 궁금한 게 있나요?';
+  String get twinStateEmpty => '이제 막 만났어요. 기록을 쌓아 주면 더 잘 이해할게요.';
 
   @override
-  String get twinStateInsight => '당신의 두 가닥이 방금 맞닿았어요.';
+  String get twinStateSparse => '모습을 갖춰 가고 있어요. 며칠만 더 기록해 주세요.';
 
   @override
-  String get twinStateDormant => '여기서 기다릴게요. 준비되면 돌아오세요.';
+  String get twinStateRich => '이제 당신을 꽤 잘 알아요. 물어보고 싶은 것이 있나요?';
 
   @override
-  String get twinStateReturn => '다시 잘 왔어요. 멈춘 곳에서부터요.';
+  String get twinStateDormant => '여기에서 기다릴게요. 준비되면 돌아오세요.';
 
   @override
   String get twinLabel => '나의 트윈';
@@ -8311,7 +7852,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '걸음 수, 수면, 심박수, 운동을 $source에서 자동으로 가져옵니다. 데이터는 기기에 암호화되어 보관됩니다.';
+    return '$source에서 허용한 걸음 수, 수면, 심박수 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.';
   }
 
   @override
@@ -8321,6 +7862,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthConnectConnected => '연결됨';
 
   @override
+  String get healthConnectAppleRequestCompleted => '접근 요청 완료';
+
+  @override
+  String get healthConnectAppleReadAccessHint =>
+      'Apple Health에서 읽기 접근을 관리하세요. LifeOS는 어떤 데이터 유형을 허용했는지 확인할 수 없습니다.';
+
+  @override
   String get healthConnectSyncNow => '지금 동기화';
 
   @override
@@ -8328,11 +7876,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String healthConnectStepsToday(String steps) {
-    return '오늘 $steps 걸음';
+    return '오늘 $steps보';
   }
 
   @override
-  String get healthConnectDenied => '권한 필요 — 설정에서 건강 접근을 켜세요.';
+  String get healthConnectDenied => '권한이 필요합니다. 설정에서 건강 데이터 접근을 허용하세요.';
+
+  @override
+  String get healthPhoneEnough =>
+      '웨어러블이 없나요? LifeOS는 휴대전화만으로 모든 기능을 사용할 수 있습니다.';
+
+  @override
+  String get privacyHook2 =>
+      '건강, 습관 및 루틴을 한곳에서 기록하세요. 건강 데이터 접근과 클라우드 동기화는 선택 사항이며, 사용 가능한 기능은 기기와 권한에 따라 다릅니다.';
 
   @override
   String get healthSourceApple => 'Apple Health';
@@ -8341,5 +7897,4601 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthSourceAndroid => 'Health Connect';
 
   @override
-  String get routinesTodayHealthTrackedTooltip => '건강 데이터에서 자동 완료';
+  String get routinesTodayHealthTrackedTooltip => '건강 데이터로 자동 완료됨';
+
+  @override
+  String get healthCoachEmpty => '데이터를 기록하면 코치가 여기에 이야기를 시작합니다.';
+
+  @override
+  String get healthReadinessEmptyHint =>
+      'Apple Health를 연결하거나 기록을 추가하세요. 실제 데이터를 바탕으로 준비도 점수와 지표가 여기에 쌓입니다.';
+
+  @override
+  String get healthEmptyToday => '오늘 기록이 없습니다. 추가하는 대로 여기에 표시됩니다.';
+
+  @override
+  String get healthEmptyWorkout => '아직 운동 기록이 없습니다.';
+
+  @override
+  String get healthEmptyNutrition => '아직 식사 기록이 없습니다.';
+
+  @override
+  String get healthEmptySleep => '아직 수면 기록이 없습니다.';
+
+  @override
+  String get healthEmptyMedication => '아직 약이나 보충제 기록이 없습니다.';
+
+  @override
+  String get healthEmptyBloodwork => '아직 혈액 검사 기록이 없습니다.';
+
+  @override
+  String healthPillMinutesKcal(Object kcal, Object minutes) {
+    return '$minutes분 · $kcal kcal';
+  }
+
+  @override
+  String healthPillMacros(Object c, Object f, Object p) {
+    return '단백질 $p · 탄수화물 $c · 지방 $f';
+  }
+
+  @override
+  String healthPillSleepDuration(Object hours, Object minutes) {
+    return '수면 $hours시간 $minutes분';
+  }
+
+  @override
+  String get healthHubWorkoutLogTitle => '운동 기록';
+
+  @override
+  String get healthHubWorkoutLogSub => '시간과 칼로리를 포함한 근력 또는 유산소 운동';
+
+  @override
+  String get healthHubNutritionLogTitle => '식사 기록';
+
+  @override
+  String get healthHubNutritionLogSub => '칼로리와 주요 영양소를 포함한 식사 — 추정값은 사용하지 않습니다';
+
+  @override
+  String get healthEmptyMeasurementHistory => '아직 측정 기록이 없습니다.';
+
+  @override
+  String get healthEmptyLogCta => '기록 추가';
+
+  @override
+  String get chronicTitle => '만성 건강 관리';
+
+  @override
+  String get chronicIntro =>
+      '약, 측정값 또는 혈액 검사를 정기적으로 기록하는 분을 위해 모든 정보를 한곳에 모았습니다.';
+
+  @override
+  String chronicMedsCount(String count) {
+    return '복용 중인 약: $count개';
+  }
+
+  @override
+  String get chronicEmptyMeds => '아직 복용 중인 약이 없습니다. 눌러서 추가하세요.';
+
+  @override
+  String chronicMeasurementsLast(String date) {
+    return '최근 측정: $date';
+  }
+
+  @override
+  String get chronicEmptyMeasurements => '아직 측정 기록이 없습니다. 눌러서 추가하세요.';
+
+  @override
+  String chronicBloodworkSummary(String count, String date) {
+    return '검사 묶음 $count개 기록 · 최근: $date';
+  }
+
+  @override
+  String get chronicEmptyBloodwork => '아직 혈액 검사 기록이 없습니다. 눌러서 첫 검사 묶음을 추가하세요.';
+
+  @override
+  String get healthChronicRowTitle => '만성 건강 관리';
+
+  @override
+  String get healthChronicRowSub => '약, 측정값 및 혈액 검사를 한곳에서 기록하세요';
+
+  @override
+  String get educationMentorEmpty => '학습을 기록하면 멘토가 여기에 이야기를 시작합니다.';
+
+  @override
+  String get educationMentorRoleTag => '멘토';
+
+  @override
+  String get educationHeroEmptyHint => '학습 시간을 기록하면 여기에 주간 합계와 일별 내역이 쌓입니다.';
+
+  @override
+  String get educationEmptyToday => '오늘 학습 기록이 없습니다.';
+
+  @override
+  String get educationEmptyCourses => '아직 추가한 강의가 없습니다.';
+
+  @override
+  String get educationEmptyBooks => '아직 추가한 도서가 없습니다.';
+
+  @override
+  String get educationEmptyPomodoro => '아직 포모도로 세션이 없습니다.';
+
+  @override
+  String get educationEmptyPlan => '아직 주간 계획이 없습니다.';
+
+  @override
+  String get educationEmptyReview => '돌아보려면 며칠 이상의 학습 데이터가 필요합니다.';
+
+  @override
+  String get educationEmptyAddCta => '할 일 / 템플릿 추가';
+
+  @override
+  String get miscVehicleEmpty =>
+      '아직 차량을 추가하지 않았습니다. 차량을 추가하여 주유, 정비 및 비용을 한곳에서 기록하세요.';
+
+  @override
+  String get miscVehicleEmptyCta => '차량 추가';
+
+  @override
+  String get healthBloodworkEmpty =>
+      '아직 혈액 검사 기록이 없습니다. 검사 결과를 입력하면 지표, 참고 범위 및 추이가 여기에 표시됩니다.';
+
+  @override
+  String get healthVitalsEmptyMessage =>
+      'Apple Health 또는 Health Connect를 연결하거나 데이터를 기록하면 활력 징후가 여기에 표시됩니다.';
+
+  @override
+  String get healthBodyMeasurementsEmpty =>
+      '아직 신체 치수 기록이 없습니다. 첫 측정값을 기록하면 체중, 허리둘레, 체지방 및 근육의 추이가 여기에 표시됩니다.';
+
+  @override
+  String get weeklyEssenceEmpty =>
+      '주간 요약을 만들기에는 아직 데이터가 부족합니다. 기분, 집중 및 습관을 기록하면 이번 주의 핵심이 여기에 표시됩니다.';
+
+  @override
+  String get weeklyReflectionEmpty =>
+      '아직 돌아보기가 없습니다. 일기 기록이 충분히 쌓이면 주간 요약이 여기에 표시됩니다.';
+
+  @override
+  String get mealBreakfast => '아침 식사';
+
+  @override
+  String get mealLunch => '점심 식사';
+
+  @override
+  String get mealDinner => '저녁 식사';
+
+  @override
+  String get mealSnack => '간식';
+
+  @override
+  String get mealPreWorkout => '운동 전';
+
+  @override
+  String get mealPostWorkout => '운동 후';
+
+  @override
+  String get healthLogWorkoutTitle => '운동 기록';
+
+  @override
+  String get healthLogCardioTitle => '유산소 운동 기록';
+
+  @override
+  String get healthLogMealTitle => '식사 기록';
+
+  @override
+  String get healthLogVitalTitle => '측정값 기록';
+
+  @override
+  String get healthLogSheetSubtitle => '입력한 내용만 저장되며, 추정값은 사용하지 않습니다.';
+
+  @override
+  String get healthFieldName => '이름(선택 사항)';
+
+  @override
+  String get healthFieldDurationMin => '시간(분)';
+
+  @override
+  String get healthFieldCaloriesKcal => '칼로리(kcal)';
+
+  @override
+  String get healthFieldActivityName => '활동';
+
+  @override
+  String get healthFieldDistanceKm => '거리(km, 선택 사항)';
+
+  @override
+  String get healthFieldProteinG => '단백질(g)';
+
+  @override
+  String get healthFieldCarbsG => '탄수화물(g)';
+
+  @override
+  String get healthFieldFatG => '지방(g)';
+
+  @override
+  String get healthFieldValue => '값';
+
+  @override
+  String get healthLogSave => '저장';
+
+  @override
+  String get healthLogPositiveNumber => '0보다 큰 숫자를 입력하세요';
+
+  @override
+  String get healthLogSavedSnack => '저장됨';
+
+  @override
+  String get healthLogFailedSnack => '저장하지 못했습니다. 기록된 내용은 없습니다. 다시 시도하세요.';
+
+  @override
+  String get commonNotSavedSnack => '적용하지 못해 변경된 내용이 없습니다. 다시 시도하세요.';
+
+  @override
+  String get healthVitalRestingHr => '안정 시 심박수';
+
+  @override
+  String get healthVitalSystolic => '수축기';
+
+  @override
+  String get healthVitalDiastolic => '이완기';
+
+  @override
+  String get healthTrainingTypeHiit => 'HIIT';
+
+  @override
+  String get healthTrainingTypeMobility => '가동성';
+
+  @override
+  String get healthTrainingTypeOther => '기타';
+
+  @override
+  String healthTrainingSessionsCount(int count, int minutes) {
+    return '$count회 · $minutes분';
+  }
+
+  @override
+  String get healthBodyCompAllMeasurements => '모든 측정값';
+
+  @override
+  String healthBodyCompLatest(String date) {
+    return '최근: $date';
+  }
+
+  @override
+  String get healthStatWaist => '허리둘레';
+
+  @override
+  String healthMealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '식사 $count회',
+      one: '식사 1회',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeklyRangeLabel(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyPrevWeek => '이전 주';
+
+  @override
+  String get weeklyNextWeek => '다음 주';
+
+  @override
+  String get weeklyMetricSleep => '평균 수면';
+
+  @override
+  String get weeklyMetricWater => '물';
+
+  @override
+  String get weeklyMetricFocus => '집중 시간';
+
+  @override
+  String get monthlySummarySection => '월간 요약';
+
+  @override
+  String get weeklyMetricHabits => '습관';
+
+  @override
+  String weeklyValueCompletions(int count) {
+    return '$count회 완료';
+  }
+
+  @override
+  String get weeklyMetricRoutines => '루틴 완료율';
+
+  @override
+  String get weeklyMetricAlignment => '가치 일치도';
+
+  @override
+  String get weeklyMetricJournal => '일기 기록';
+
+  @override
+  String weeklyValueHours(String hours) {
+    return '$hours시간';
+  }
+
+  @override
+  String weeklyValueLiters(String liters) {
+    return '$liters L';
+  }
+
+  @override
+  String weeklyValuePercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String weeklyValueScore(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String weeklyInsightRange(String start, String end) {
+    return '$start – $end 사이의 메모를 바탕으로 함';
+  }
+
+  @override
+  String get lifeFreedomEmptyMessage =>
+      '자유 시뮬레이터는 실제 순자산과 저축 데이터를 사용합니다. 재정에서 자산과 월 저축액을 추가하면 언제 경제적 자유에 도달하는지 여기에 표시됩니다.';
+
+  @override
+  String get lifeProjectMilestonesEmpty =>
+      '아직 중간 목표가 없습니다. 이 프로젝트를 수정하여 목표를 추가하세요.';
+
+  @override
+  String get lifeProjectResourcesEmpty =>
+      '아직 자원이 없습니다. 이 프로젝트에 예산, 시간 등의 자원을 추가하세요.';
+
+  @override
+  String lifeProjectDeadline(String date) {
+    return '마감일: $date';
+  }
+
+  @override
+  String get alignSuggestPushTask => '중요한 할 일 하나를 진행하세요.';
+
+  @override
+  String get alignSuggestFixPhysical => '신체 활동 루틴을 바로잡으세요.';
+
+  @override
+  String get alignSuggestControlSpending => '지출을 관리하세요.';
+
+  @override
+  String get alignSuggestLogGoals => '장기 목표를 위해 한 가지를 기록하세요.';
+
+  @override
+  String get alignSuggestImproveSleep => '수면의 질을 개선하세요.';
+
+  @override
+  String get alignSuggestSolidDiscipline => '오늘은 절제력을 잘 발휘했어요.';
+
+  @override
+  String get alignSuggestStartLogging =>
+      '오늘 한 가지를 기록하세요. 실제로 남긴 기록에서 점수가 시작됩니다.';
+
+  @override
+  String get alignNoDataYet => '아직 데이터 없음';
+
+  @override
+  String lifeAlignmentScaleCaption(String score) {
+    return '1 — 방향에서 벗어남 · 10 — 완전히 일치 · 오늘 $score';
+  }
+
+  @override
+  String get profileChronicDiabetes => '당뇨병';
+
+  @override
+  String get profileChronicHypertension => '고혈압';
+
+  @override
+  String get profileChronicAsthma => '천식';
+
+  @override
+  String get profileChronicHeart => '심장 질환';
+
+  @override
+  String get profileChronicThyroid => '갑상선';
+
+  @override
+  String get profileChronicOther => '기타';
+
+  @override
+  String get profileFieldSelectPlaceholder => '선택...';
+
+  @override
+  String get backupTitle => '백업 및 복원';
+
+  @override
+  String get backupLoadingTitle => '불러오는 중';
+
+  @override
+  String get backupLoadingMessage => '백업 도구 준비 중...';
+
+  @override
+  String get backupToolsUnavailable => '백업 도구를 사용할 수 없습니다';
+
+  @override
+  String get backupSectionBackup => '백업';
+
+  @override
+  String get backupPartialScopeNotice =>
+      '트래커 카테고리, 트래커 기록, 트래커 계획, 일기 기록 및 삭제 기록만 포함됩니다. 모듈 데이터베이스와 기타 앱 데이터는 포함되지 않습니다. LifeOS 전체 백업이 아닙니다.';
+
+  @override
+  String get backupLocalFileNotice =>
+      '내보낸 JSON 파일은 암호화되지 않습니다. 이 기기의 LifeOS 내부에 저장되며, 이 화면에서는 파일을 공유하거나 iCloud 또는 Google Drive로 전송하지 않습니다. 앱을 삭제하거나 기기를 분실하면 이 사본이 사라질 수 있습니다.';
+
+  @override
+  String get backupExportToFile => '백업을 파일로 내보내기';
+
+  @override
+  String backupExportedTo(String path) {
+    return '내보낸 위치: $path';
+  }
+
+  @override
+  String backupLastExport(String path) {
+    return '최근 내보내기: $path';
+  }
+
+  @override
+  String backupExportedAt(String dateTime) {
+    return '내보낸 시각: $dateTime';
+  }
+
+  @override
+  String get backupSectionRestore => '복원';
+
+  @override
+  String get backupRestoreMode => '복원 방식';
+
+  @override
+  String get backupModeReplace => '바꾸기';
+
+  @override
+  String get backupModeMerge => '병합';
+
+  @override
+  String get backupMergeComingSoon => '병합 기능은 곧 제공됩니다.';
+
+  @override
+  String get backupFilePickerUnsupported => '파일 선택은 아직 지원되지 않습니다';
+
+  @override
+  String get backupChooseFile => '백업 파일 선택';
+
+  @override
+  String get backupPasteFilePath => '파일 경로 붙여넣기';
+
+  @override
+  String get backupLoadPreview => '미리보기 불러오기';
+
+  @override
+  String get backupReplaceWarning => '바꾸기를 실행하면 로컬 데이터를 덮어씁니다.';
+
+  @override
+  String get backupRestoreButton => '백업 복원';
+
+  @override
+  String get backupPreviewTitle => '미리보기';
+
+  @override
+  String backupPreviewSchema(String version) {
+    return '스키마: $version';
+  }
+
+  @override
+  String backupPreviewExportedAt(String date) {
+    return '내보낸 시각: $date';
+  }
+
+  @override
+  String backupPreviewCategories(int count) {
+    return '카테고리: $count개';
+  }
+
+  @override
+  String backupPreviewEntries(int count) {
+    return '기록: $count개';
+  }
+
+  @override
+  String backupPreviewPlans(int count) {
+    return '계획: $count개';
+  }
+
+  @override
+  String backupPreviewNotes(int count) {
+    return '일기 기록: $count개';
+  }
+
+  @override
+  String backupPreviewSkippedInvalid(int count) {
+    return '잘못되어 건너뛴 항목: $count개';
+  }
+
+  @override
+  String get backupRestoreDialogTitle => '백업을 복원할까요?';
+
+  @override
+  String get backupRestoreDialogBody => '로컬 데이터가 바뀝니다. 안전한 백업이 있는지 확인하세요.';
+
+  @override
+  String get backupCancel => '취소';
+
+  @override
+  String get backupRestoreConfirm => '복원';
+
+  @override
+  String get backupRestoreCompleted => '복원이 완료되었습니다';
+
+  @override
+  String get privacyTitle => '개인정보 및 데이터';
+
+  @override
+  String get privacyYourDataTitle => '내 데이터';
+
+  @override
+  String get privacyYourDataBody1 => 'LifeOS는 데이터를 주로 기기에 저장합니다.';
+
+  @override
+  String get privacyYourDataBody2 =>
+      '기록, 카테고리, 계획 및 메모는 앱 저장 공간을 사용하여 기기에 저장됩니다.';
+
+  @override
+  String get privacyYourDataBody3 =>
+      '선택적 동기화, 온라인 AI, 외부 데이터 출처 및 오류 보고는 각각의 설정이나 승인에 따라 해당 제공업체로 데이터를 전송할 수 있습니다.';
+
+  @override
+  String get privacySyncTitle => '동기화(선택 사항)';
+
+  @override
+  String get privacySyncBody1 =>
+      '로그인한 계정에서 클라우드 동기화를 켜면 지원되는 트래커와 기록이 해당 계정에 복사됩니다.';
+
+  @override
+  String get privacySyncBody2 =>
+      '동기화는 전체 백업이 아닙니다. 업데이트나 삭제가 여러 기기의 기록을 바꿀 수 있습니다.';
+
+  @override
+  String get privacySyncBody3 => '동기화를 켜지 않고도 LifeOS를 사용할 수 있습니다.';
+
+  @override
+  String get privacyBackupTitle => '백업 및 내보내기';
+
+  @override
+  String get privacyBackupBody1 => '백업 도구는 백업 화면에 표시된 지원 데이터를 내보냅니다.';
+
+  @override
+  String get privacyBackupBody2 =>
+      '백업 화면에는 포함 범위와 저장된 파일의 위치가 표시됩니다. 내보낸 파일은 클라우드 동기화와 별개입니다.';
+
+  @override
+  String get privacyBackupBody3 => '내보낸 파일에는 민감한 정보가 포함될 수 있습니다.';
+
+  @override
+  String get privacyLogsTitle => '로그 및 진단 정보';
+
+  @override
+  String get privacyLogsBody1 => 'LifeOS는 문제 진단에 도움이 되는 기술 로그를 기기에 보관합니다.';
+
+  @override
+  String get privacyLogsBody2 => '로컬 로그의 상세 수준과 오류 보고 전송은 별개의 설정입니다.';
+
+  @override
+  String get privacyDiagnosticsLogsLabel => '진단 로그';
+
+  @override
+  String get privacyVerbosityQuiet => '최소';
+
+  @override
+  String get privacyVerbosityNormal => '기본';
+
+  @override
+  String get privacyVerbosityVerbose => '상세';
+
+  @override
+  String get privacyVerbosityHelp =>
+      '최소 모드에서는 경고와 오류만 기록합니다. 상세 모드에서는 지원을 위한 자세한 정보가 추가됩니다.';
+
+  @override
+  String get privacyCrashReportsTitle => '오류 보고서';
+
+  @override
+  String get privacyCrashReportsBody =>
+      '오류 보고는 직접 켜기 전까지 꺼져 있습니다. 전송 전에 사용자 및 이메일 필드는 제거되지만 기술적 오류 맥락은 남을 수 있습니다. 다시 끌 수 있습니다.';
+
+  @override
+  String get privacyCrashReportsToggle => '선택적 오류 보고 전송';
+
+  @override
+  String get privacyControlTitle => '직접 관리';
+
+  @override
+  String get privacyControlBody1 => '언제든 데이터 삭제 또는 보관';
+
+  @override
+  String get privacyControlBody2 => '데이터 내보내기 또는 복원';
+
+  @override
+  String get privacyControlBody3 => '동기화 끄기';
+
+  @override
+  String get privacyControlBody4 => '로그 지우기';
+
+  @override
+  String get privacyPolicyTitle => '개인정보 처리방침';
+
+  @override
+  String get privacyPolicyButton => '개인정보 처리방침 보기';
+
+  @override
+  String get healthConnectAppleHealthDescription =>
+      '자동 데이터 동기화를 위해 Apple Health에 연결';
+
+  @override
+  String get healthConnectHealthConnectDescription =>
+      '자동 데이터 동기화를 위해 Google Health Connect에 연결';
+
+  @override
+  String healthConnectLastSync(String time) {
+    return '최근 동기화: $time';
+  }
+
+  @override
+  String get healthConnectDataPermissions => '데이터 권한';
+
+  @override
+  String healthConnectPermissionDenied(String metric) {
+    return '$metric에 대한 권한이 거부되었습니다';
+  }
+
+  @override
+  String get healthConnectConflictResolutionTitle => '데이터 충돌 해결';
+
+  @override
+  String get healthConnectConflictResolutionDescription =>
+      '동일한 지표에 수동 및 자동 데이터가 모두 있는 경우:';
+
+  @override
+  String get healthConnectPreferAutomaticLabel => '자동 우선(기본값)';
+
+  @override
+  String get healthConnectPreferAutomaticDescription =>
+      '웨어러블/API 데이터를 사용합니다. 수동 입력은 참고용으로 유지됩니다.';
+
+  @override
+  String get healthConnectPreferManualLabel => '수동 우선';
+
+  @override
+  String get healthConnectPreferManualDescription =>
+      '둘 다 있는 경우 수동 입력을 자동 데이터보다 우선합니다.';
+
+  @override
+  String get healthConnectPrivacyNote =>
+      '건강 데이터는 기기에 저장되며 클라우드 동기화 전에 암호화됩니다. 건강 데이터를 제3자와 공유하지 않습니다. 유일한 예외는 온라인 AI를 사용하기로 선택한 경우로, 요청마다 승인한 텍스트만 AI 제공업체에 전송됩니다.';
+
+  @override
+  String get healthConnectMetricSteps => '걸음 수';
+
+  @override
+  String get healthConnectMetricWorkouts => '운동';
+
+  @override
+  String get healthConnectMetricActiveMinutes => '활동 시간(분)';
+
+  @override
+  String get healthConnectMetricSleepDuration => '수면 시간';
+
+  @override
+  String get healthConnectMetricSleepStages => '수면 단계';
+
+  @override
+  String get healthConnectMetricRestingHeartRate => '안정 시 심박수';
+
+  @override
+  String get healthConnectMetricHrv => 'HRV(RMSSD)';
+
+  @override
+  String get healthConnectMetricSpo2 => 'SpO2';
+
+  @override
+  String get healthConnectMetricBloodPressure => '혈압';
+
+  @override
+  String get quickAddTitle => '빠른 추가';
+
+  @override
+  String quickAddDateLabel(String date) {
+    return '날짜: $date';
+  }
+
+  @override
+  String get quickAddEmptyTitle => '고정된 카테고리가 없습니다';
+
+  @override
+  String get quickAddEmptyMessage => '빠른 추가를 사용하려면 카테고리를 고정하세요.';
+
+  @override
+  String get quickAddAddAllFilled => '입력한 항목 모두 추가';
+
+  @override
+  String get quickAddNothingToAdd => '추가할 내용이 없습니다';
+
+  @override
+  String quickAddAddedEntries(int count) {
+    return '기록 $count개를 추가했습니다';
+  }
+
+  @override
+  String get quickAddInvalidNumber => '잘못된 숫자';
+
+  @override
+  String get quickAddNoteTooltip => '메모';
+
+  @override
+  String get quickAddDone => '완료';
+
+  @override
+  String get quickAddTextLabel => '텍스트';
+
+  @override
+  String get quickAddValueLabel => '값';
+
+  @override
+  String get quickAddNoteLabel => '메모';
+
+  @override
+  String quickAddAddedSingle(String title) {
+    return '추가됨: $title';
+  }
+
+  @override
+  String get quickAddAddButton => '추가';
+
+  @override
+  String get quickAddUndo => '실행 취소';
+
+  @override
+  String get quickAddUndone => '실행 취소됨';
+
+  @override
+  String get educationWeeklyReviewCoachEmpty =>
+      '학습 기록이 쌓이면 멘토가 이 데이터를 바탕으로 맞춤 제안을 시작합니다.';
+
+  @override
+  String get healthScoreEmptyMessage =>
+      '준비도 점수는 실제 건강 데이터로 계산됩니다. Apple Health를 연결하거나 수면/활동/HRV를 기록하면 점수가 여기에 표시됩니다.';
+
+  @override
+  String get healthScoreEmptyCta => '건강 데이터 연결';
+
+  @override
+  String get financeDeleteConfirmTitle => '삭제할까요?';
+
+  @override
+  String get financeDeleteConfirmBody => '이 항목을 삭제할까요? 되돌릴 수 없습니다.';
+
+  @override
+  String get financeDeleteCancel => '취소';
+
+  @override
+  String get financeDeleteConfirm => '삭제';
+
+  @override
+  String get healthStressHistoryEmpty => '아직 스트레스 기록이 없습니다';
+
+  @override
+  String get healthTrainingEmpty => '아직 훈련 프로그램이 없습니다. 첫 프로그램을 추가하여 시작하세요.';
+
+  @override
+  String get healthTrainingNewProgram => '새 프로그램';
+
+  @override
+  String get healthTrainingEditProgram => '프로그램 수정';
+
+  @override
+  String get healthTrainingProgramName => '프로그램 이름';
+
+  @override
+  String get healthTrainingTypeStrength => '근력';
+
+  @override
+  String get healthTrainingTypeCardio => '유산소 운동';
+
+  @override
+  String get healthTrainingTypeStretch => '스트레칭';
+
+  @override
+  String get healthTrainingTypeSport => '스포츠';
+
+  @override
+  String get healthTrainingWeeklyFrequency => '주간 빈도';
+
+  @override
+  String get healthTrainingDurationMin => '시간(분)';
+
+  @override
+  String get healthTrainingIntensityLow => '낮음';
+
+  @override
+  String get healthTrainingIntensityModerate => '보통';
+
+  @override
+  String get healthTrainingIntensityHigh => '높음';
+
+  @override
+  String get healthTrainingNotes => '메모';
+
+  @override
+  String get healthTrainingActive => '활성';
+
+  @override
+  String get healthTrainingCancel => '취소';
+
+  @override
+  String get healthTrainingSave => '저장';
+
+  @override
+  String get healthTrainingUnnamed => '이름 없음';
+
+  @override
+  String get healthTrainingPerWeekShort => '회/주';
+
+  @override
+  String get healthTrainingMinutesShort => '분';
+
+  @override
+  String get healthNutritionEmpty => '아직 영양 계획이 없습니다. 첫 계획을 추가하여 시작하세요.';
+
+  @override
+  String get healthNutritionAddPlan => '계획 추가';
+
+  @override
+  String get healthNutritionNewPlan => '새 계획';
+
+  @override
+  String get healthNutritionEditPlan => '계획 수정';
+
+  @override
+  String get healthNutritionPlanName => '계획 이름';
+
+  @override
+  String get healthNutritionTypeDaily => '매일';
+
+  @override
+  String get healthNutritionTypeWeekly => '매주';
+
+  @override
+  String get healthNutritionTargetCalories => '목표 칼로리';
+
+  @override
+  String get healthNutritionProteinG => '단백질(g)';
+
+  @override
+  String get healthNutritionCarbsG => '탄수화물(g)';
+
+  @override
+  String get healthNutritionFatsG => '지방(g)';
+
+  @override
+  String get healthNutritionMealsPerDay => '하루 식사 횟수';
+
+  @override
+  String healthNutritionMealsCount(int count) {
+    return '식사 $count회';
+  }
+
+  @override
+  String get healthNutritionNotes => '메모';
+
+  @override
+  String get healthNutritionActive => '활성';
+
+  @override
+  String get healthNutritionCancel => '취소';
+
+  @override
+  String get healthNutritionSave => '저장';
+
+  @override
+  String get healthNutritionUnnamed => '이름 없음';
+
+  @override
+  String get healthNutritionKcalShort => 'kcal';
+
+  @override
+  String get healthMedsEmpty => '아직 약이나 보충제가 없습니다. 첫 항목을 추가하여 시작하세요.';
+
+  @override
+  String get healthMedsAddItem => '약 / 보충제 추가';
+
+  @override
+  String get healthMedsNewItem => '새 항목';
+
+  @override
+  String get healthMedsEditItem => '항목 수정';
+
+  @override
+  String get healthMedsName => '이름';
+
+  @override
+  String get healthMedsTypeMedication => '약';
+
+  @override
+  String get healthMedsTypeSupplement => '보충제';
+
+  @override
+  String get healthMedsDose => '복용량';
+
+  @override
+  String get healthMedsFrequencyDaily => '매일';
+
+  @override
+  String get healthMedsFrequencyWeekly => '매주';
+
+  @override
+  String get healthMedsNotes => '메모';
+
+  @override
+  String get healthMedsActive => '활성';
+
+  @override
+  String get healthMedsCancel => '취소';
+
+  @override
+  String get healthMedsSave => '저장';
+
+  @override
+  String get healthMedsUnnamed => '이름 없음';
+
+  @override
+  String get healthRoutineEmpty => '아직 루틴이 없습니다. 첫 루틴을 추가하여 시작하세요.';
+
+  @override
+  String get healthRoutineAddRoutine => '루틴 추가';
+
+  @override
+  String get healthRoutineNewRoutine => '새 루틴';
+
+  @override
+  String get healthRoutineEditRoutine => '루틴 수정';
+
+  @override
+  String get healthRoutineName => '루틴 이름';
+
+  @override
+  String get healthRoutineTypeDaily => '매일';
+
+  @override
+  String get healthRoutineTypeWeekly => '매주';
+
+  @override
+  String get healthRoutineCategoryHealth => '건강';
+
+  @override
+  String get healthRoutineCategoryMindset => '마음가짐';
+
+  @override
+  String get healthRoutineCategoryMobility => '가동성';
+
+  @override
+  String get healthRoutineCategoryRecovery => '회복';
+
+  @override
+  String get healthRoutineNotes => '메모';
+
+  @override
+  String get healthRoutineReminder => '알림';
+
+  @override
+  String get healthRoutineActive => '활성';
+
+  @override
+  String get healthRoutineCancel => '취소';
+
+  @override
+  String get healthRoutineSave => '저장';
+
+  @override
+  String get healthRoutineUnnamed => '이름 없음';
+
+  @override
+  String get healthRecoveryScreenTitle => '회복 센터';
+
+  @override
+  String get healthRecoveryLogTooltip => '수면 데이터 기록';
+
+  @override
+  String get healthRecoveryAasmDisclaimer =>
+      '수면 점수는 AASM 권고를 바탕으로 합니다. HRV와 안정 시 심박수에는 보편적인 기준값 대신 개인 기준선 추이를 사용합니다.';
+
+  @override
+  String get healthRecoveryEmpty =>
+      '아직 회복 데이터가 없습니다. 수면, HRV 또는 심박수 데이터를 기록하여 회복 분석을 확인하세요.';
+
+  @override
+  String get healthRecoveryEmptyCta => '수면 데이터 기록';
+
+  @override
+  String get healthRecoverySleepError => '수면 데이터를 불러오는 중 오류가 발생했습니다';
+
+  @override
+  String get healthRecoverySleepDurationTitle => '수면 시간';
+
+  @override
+  String healthRecoverySevenDayAvg(String hours) {
+    return '7일 평균: $hours시간';
+  }
+
+  @override
+  String get healthRecoveryMeetsAasm => 'AASM 기준 충족';
+
+  @override
+  String get healthRecoveryBelowAasm => 'AASM 기준 미달(7시간 이상)';
+
+  @override
+  String get healthRecoverySleepDebtTitle => '수면 부채(7일)';
+
+  @override
+  String healthRecoverySleepDebtValue(String hours) {
+    return 'AASM 목표보다 $hours시간 부족';
+  }
+
+  @override
+  String get healthRecoveryHrvTitle => 'HRV(RMSSD) 기준선';
+
+  @override
+  String get healthRecoveryHrvNote => '개인 21일 기준선입니다. 보편적인 기준값은 적용하지 않습니다.';
+
+  @override
+  String get healthRecoveryRhrTitle => '안정 시 심박수 기준선';
+
+  @override
+  String get healthRecoveryRhrNote =>
+      '안정 시 심박수가 개인 기준선보다 높으면 회복이 충분하지 않을 수 있습니다.';
+
+  @override
+  String get healthRecoveryUnitMs => 'ms';
+
+  @override
+  String get healthRecoveryUnitBpm => 'bpm';
+
+  @override
+  String healthRecoveryCurrentValue(String value, String unit) {
+    return '현재: $value $unit';
+  }
+
+  @override
+  String healthRecoveryBaselineValue(String value, String unit) {
+    return '기준선: $value $unit';
+  }
+
+  @override
+  String get healthRecoveryReadinessTitle => '준비도 점수';
+
+  @override
+  String get healthStressScreenTitle => '스트레스 및 마음';
+
+  @override
+  String get healthStressLogTooltip => '스트레스 데이터 기록';
+
+  @override
+  String get healthStressPss10Title => 'PSS-10 지각된 스트레스 설문';
+
+  @override
+  String healthStressPss10LatestScore(int score) {
+    return '최근 점수: $score/40';
+  }
+
+  @override
+  String healthStressPss10Completed(String date) {
+    return '완료일: $date';
+  }
+
+  @override
+  String get healthStressPss10Citation =>
+      'PSS-10은 스스로 보고한 지각된 스트레스를 측정합니다. 진단이나 점수 기준값을 제공하지 않습니다.';
+
+  @override
+  String get healthStressDailyLogTitle => '일일 스트레스 기록';
+
+  @override
+  String healthStressDailySummary(int count, String average) {
+    return '이번 주: 기록 $count개, $average';
+  }
+
+  @override
+  String get healthStressDailyHint => '간단한 일일 입력(0-10). PSS-10이 없을 때 사용됩니다.';
+
+  @override
+  String get healthStressLogToday => '오늘의 스트레스 기록';
+
+  @override
+  String get healthStressBreathworkTitle => '호흡 훈련 및 명상';
+
+  @override
+  String healthStressBreathworkSessions(int count) {
+    return '이번 주 $count회';
+  }
+
+  @override
+  String get healthStressBreathworkNote => '행동 보정: 스트레스 점수에 최대 +5 추가(상한)';
+
+  @override
+  String get healthStressMoodTitle => '기분 및 인지';
+
+  @override
+  String get healthStressMoodEmpty => '이 기간에는 기분 기록이 없습니다. 오늘 화면에서 기분을 기록하세요.';
+
+  @override
+  String get healthStressMoodSummaryTitle => '기분 요약';
+
+  @override
+  String healthStressMoodCount(int count) {
+    return '이 기간의 기분 기록 $count개';
+  }
+
+  @override
+  String get healthStressCorrelationTitle => '상관관계 분석';
+
+  @override
+  String get healthStressCorrelationEmpty =>
+      '데이터가 충분히 쌓이면 스트레스, 수면, HRV 사이의 상관관계가 여기에 표시됩니다.';
+
+  @override
+  String get healthStressCorrelationNote =>
+      '상관관계는 인과관계를 뜻하지 않습니다. 관찰된 패턴일 뿐입니다.';
+
+  @override
+  String get healthPss10ResultDisclaimer =>
+      '이 점수는 지난 한 달 동안 느낀 스트레스를 반영하며, 임상 진단이 아닙니다. 심한 스트레스를 겪고 있다면 의료 전문가와 상담을 고려하세요.';
+
+  @override
+  String get healthPss10Reference =>
+      '참고: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthTimelineMilestonesHeading => '주요 건강 기록';
+
+  @override
+  String get healthTimelineEmpty => '아직 주요 기록이 없습니다. 계속 기록하여 건강 타임라인을 만들어 보세요.';
+
+  @override
+  String get healthTimelineLoadError => '타임라인을 불러오는 중 오류가 발생했습니다';
+
+  @override
+  String get healthTimelinePreventiveTitle => '예방 검진';
+
+  @override
+  String get healthTimelineDueOverdue => '예정일 도래 / 지남';
+
+  @override
+  String get healthTimelineUpcoming => '예정';
+
+  @override
+  String get healthTimelinePreventiveDisclaimer =>
+      '일반적인 건강 관심을 위한 알림입니다. 개인별 권고는 담당 의료진과 상담하세요.';
+
+  @override
+  String get healthAnalyticsCorrelationTitle => '상관관계 행렬';
+
+  @override
+  String get healthAnalyticsNeedsMoreData => '분석하려면 최소 몇 주간의 데이터가 필요합니다';
+
+  @override
+  String get healthAnalyticsPerformanceTitle => '성과 분석';
+
+  @override
+  String get healthAnalyticsNoPerformanceIssues => '감지된 성과 문제가 없습니다';
+
+  @override
+  String get healthAnalyticsDeficiencyTitle => '결핍 감지';
+
+  @override
+  String get healthAnalyticsNoDeficiencies => '감지된 결핍이 없습니다';
+
+  @override
+  String get healthAnalyticsInjuryTitle => '부상 예측';
+
+  @override
+  String get healthAnalyticsLoadError => '데이터를 불러오지 못했습니다';
+
+  @override
+  String get healthFitnessLoadError => '데이터를 불러오지 못했습니다';
+
+  @override
+  String get educationAnalyticsEmpty =>
+      '아직 학습 활동이 없습니다. 과목을 추가하고 학습 세션을 기록하면 여기에 분석이 표시됩니다.';
+
+  @override
+  String get educationAnalyticsNoSubjects => '이 기간에는 학습 기록이 없습니다.';
+
+  @override
+  String get educationAnalyticsError => '분석을 불러오지 못했습니다.';
+
+  @override
+  String get educationAnalyticsUnitHours => '시간';
+
+  @override
+  String get educationAnalyticsUnitDays => '일';
+
+  @override
+  String get trackersTitle => '트래커';
+
+  @override
+  String get trackersAddTooltip => '트래커 추가';
+
+  @override
+  String get trackersSegmentActive => '사용 중';
+
+  @override
+  String get trackersSegmentArchived => '보관됨';
+
+  @override
+  String get trackersEmptyActive => '아직 트래커가 없습니다.';
+
+  @override
+  String get trackersEmptyArchived => '보관된 트래커가 없습니다.';
+
+  @override
+  String get trackersMenuEdit => '수정';
+
+  @override
+  String get trackersMenuPin => '고정';
+
+  @override
+  String get trackersMenuUnpin => '고정 해제';
+
+  @override
+  String get trackersMenuMoveUp => '고정 항목 위로 이동';
+
+  @override
+  String get trackersMenuMoveDown => '고정 항목 아래로 이동';
+
+  @override
+  String get trackersMenuArchive => '보관';
+
+  @override
+  String get trackersMenuUnarchive => '보관 해제';
+
+  @override
+  String get trackersMaxPinned => '최대 6개 고정 가능';
+
+  @override
+  String get trackersInvalidTarget => '잘못된 목표값';
+
+  @override
+  String get trackersSheetNewTitle => '새 트래커';
+
+  @override
+  String get trackersSheetEditTitle => '트래커 수정';
+
+  @override
+  String get trackersFieldTitle => '제목';
+
+  @override
+  String get trackersFieldValueType => '값 유형';
+
+  @override
+  String get trackersFieldUnit => '단위(선택 사항)';
+
+  @override
+  String get trackersFieldEnableTarget => '목표 사용';
+
+  @override
+  String get trackersFieldTargetValue => '목표값';
+
+  @override
+  String get trackersFieldTargetDirection => '목표 방향';
+
+  @override
+  String get trackersFieldAggregation => '집계 방식';
+
+  @override
+  String get trackersFieldScaleMin => '척도 최솟값';
+
+  @override
+  String get trackersFieldScaleMax => '척도 최댓값';
+
+  @override
+  String get trackersFieldIcon => '아이콘';
+
+  @override
+  String get trackersFieldColor => '색상';
+
+  @override
+  String get trackersDirectionAtLeast => '이상';
+
+  @override
+  String get trackersDirectionAtMost => '이하';
+
+  @override
+  String get trackersDirectionExact => '정확히';
+
+  @override
+  String get trackersAggregationSum => '합계';
+
+  @override
+  String get trackersAggregationAverage => '평균';
+
+  @override
+  String get trackersAggregationLast => '마지막 값';
+
+  @override
+  String get trackersButtonCancel => '취소';
+
+  @override
+  String get trackersButtonSave => '저장';
+
+  @override
+  String get trackersTypeBoolean => '불리언';
+
+  @override
+  String get trackersTypeText => '텍스트';
+
+  @override
+  String get trackersTypeScale => '척도';
+
+  @override
+  String get trackersTypeNumeric => '숫자';
+
+  @override
+  String trackersTypeNumericWithUnit(String unit) {
+    return '숫자($unit)';
+  }
+
+  @override
+  String get trackersIconFitness => '체력';
+
+  @override
+  String get trackersIconFood => '음식';
+
+  @override
+  String get trackersIconMoney => '돈';
+
+  @override
+  String get trackersIconRead => '독서';
+
+  @override
+  String get trackersIconMood => '기분';
+
+  @override
+  String get trackersIconWater => '물';
+
+  @override
+  String get trackersIconSleep => '수면';
+
+  @override
+  String get trackersIconCheck => '체크';
+
+  @override
+  String get trackersIconStar => '별';
+
+  @override
+  String get trackersColorDefault => '기본값';
+
+  @override
+  String get trackersColorBlue => '파랑';
+
+  @override
+  String get trackersColorGreen => '초록';
+
+  @override
+  String get trackersColorOrange => '주황';
+
+  @override
+  String get trackersColorPurple => '보라';
+
+  @override
+  String get trackersColorPink => '분홍';
+
+  @override
+  String get trackersColorRed => '빨강';
+
+  @override
+  String get trackersColorTeal => '청록';
+
+  @override
+  String get trackerDetailDeletedEntriesTitle => '삭제된 기록';
+
+  @override
+  String get trackerDetailDeletedEntriesEmpty => '복원할 삭제 기록이 없습니다.';
+
+  @override
+  String get trackerDetailRestoreEntry => '복원';
+
+  @override
+  String get trackerDetailRestoreExplanation =>
+      '복원하면 동일한 값, 날짜 및 메모가 이 트래커에 다시 추가됩니다.';
+
+  @override
+  String get trackerDetailTitle => '트래커';
+
+  @override
+  String get trackerDetailNotFound => '트래커를 찾지 못했습니다';
+
+  @override
+  String get trackerDetailAddEntryTooltip => '기록 추가';
+
+  @override
+  String get trackerDetailEmptyEntries => '아직 기록이 없습니다.';
+
+  @override
+  String get trackerDetailMenuEdit => '수정';
+
+  @override
+  String get trackerDetailMenuDelete => '삭제';
+
+  @override
+  String get trackerDetailDeleteDialogTitle => '기록을 삭제할까요?';
+
+  @override
+  String get trackerDetailDeleteDialogBody => '이 트래커에서 해당 기록이 삭제됩니다.';
+
+  @override
+  String get trackerDetailButtonCancel => '취소';
+
+  @override
+  String get trackerDetailButtonDelete => '삭제';
+
+  @override
+  String get trackerDetailButtonSave => '저장';
+
+  @override
+  String get trackerDetailEntrySheetNewTitle => '새 기록';
+
+  @override
+  String get trackerDetailEntrySheetEditTitle => '기록 수정';
+
+  @override
+  String get trackerDetailPickDate => '날짜 선택';
+
+  @override
+  String get trackerDetailPickTime => '시간 선택';
+
+  @override
+  String get trackerDetailEntryDone => '완료';
+
+  @override
+  String trackerDetailEntryValueWithUnit(String unit) {
+    return '값($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldText => '텍스트';
+
+  @override
+  String get trackerDetailEntryFieldValue => '값';
+
+  @override
+  String trackerDetailEntryFieldValueWithUnit(String unit) {
+    return '값($unit)';
+  }
+
+  @override
+  String get trackerDetailEntryFieldNote => '메모(선택 사항)';
+
+  @override
+  String get trackerDetailValueDone => '완료';
+
+  @override
+  String get trackerDetailValueNotDone => '미완료';
+
+  @override
+  String get trackerDetailValueText => '텍스트';
+
+  @override
+  String get trackerDetailTypeBoolean => '불리언';
+
+  @override
+  String get trackerDetailTypeText => '텍스트';
+
+  @override
+  String get trackerDetailTypeScale => '척도';
+
+  @override
+  String get trackerDetailTypeNumeric => '숫자';
+
+  @override
+  String trackerDetailTypeNumericWithUnit(String unit) {
+    return '숫자($unit)';
+  }
+
+  @override
+  String get archiveTitle => '보관 센터';
+
+  @override
+  String get archiveActionCancel => '취소';
+
+  @override
+  String get archiveActionSelect => '선택';
+
+  @override
+  String get archiveSearchLabel => '보관된 카테고리 검색';
+
+  @override
+  String get archiveEmptyTitle => '보관된 카테고리가 없습니다';
+
+  @override
+  String get archiveEmptyMessage => '보관된 카테고리가 여기에 표시됩니다.';
+
+  @override
+  String archiveArchivedOn(String date) {
+    return '보관일: $date';
+  }
+
+  @override
+  String get archiveMenuUnarchive => '보관 해제';
+
+  @override
+  String get archiveMenuDeletePermanently => '영구 삭제';
+
+  @override
+  String archiveSelectedCount(int count) {
+    return '선택됨: $count';
+  }
+
+  @override
+  String get archiveBulkDelete => '삭제';
+
+  @override
+  String archiveBulkUnarchive(int count) {
+    return '보관 해제($count)';
+  }
+
+  @override
+  String archiveUnarchiveOneTitle(String title) {
+    return '‘$title’의 보관을 해제할까요?';
+  }
+
+  @override
+  String get archiveUnarchiveManyTitle => '선택한 카테고리의 보관을 해제할까요?';
+
+  @override
+  String get archiveDialogCancel => '취소';
+
+  @override
+  String get archiveDialogUnarchive => '보관 해제';
+
+  @override
+  String get archiveDialogDeletePermanently => '영구 삭제';
+
+  @override
+  String archiveDeleteOneTitle(String title) {
+    return '‘$title’을(를) 영구적으로 삭제할까요?';
+  }
+
+  @override
+  String get archiveDeleteOneBody =>
+      '이 작업은 되돌릴 수 없습니다. 이 트래커와 해당 기록 및 계획이 삭제됩니다. 클라우드 삭제에는 연결이 필요하며 확인될 때까지 대기 상태로 남습니다.';
+
+  @override
+  String archiveDeleteManyTitle(int count) {
+    return '카테고리 $count개를 영구적으로 삭제할까요?';
+  }
+
+  @override
+  String get archiveDeleteManyBody =>
+      '이 작업은 되돌릴 수 없습니다. 선택한 트래커와 해당 기록 및 계획이 삭제됩니다. 클라우드 삭제에는 연결이 필요하며 확인될 때까지 대기 상태로 남습니다.';
+
+  @override
+  String get archiveRemotePending =>
+      '클라우드 삭제가 아직 확인되지 않았습니다. 인터넷에 연결하고 다시 시도하세요.';
+
+  @override
+  String get archiveDeletedLocally => '이 기기에서 삭제되었습니다. 클라우드 삭제는 대기 중입니다.';
+
+  @override
+  String get archiveRemoteConfirmed => '클라우드 삭제가 확인되었습니다.';
+
+  @override
+  String get archiveSelectionChanged => '보관함이 변경되었습니다. 선택 항목을 확인하고 다시 시도하세요.';
+
+  @override
+  String get archiveSnackRestored => '복원됨';
+
+  @override
+  String get archiveSnackDeleted => '영구 삭제됨';
+
+  @override
+  String archiveSnackDeletedMany(int count) {
+    return '카테고리 $count개를 영구적으로 삭제했습니다';
+  }
+
+  @override
+  String get archiveDateToday => '오늘';
+
+  @override
+  String get archiveDateYesterday => '어제';
+
+  @override
+  String archiveDateDaysAgo(int count) {
+    return '$count일 전';
+  }
+
+  @override
+  String archiveDateOn(int year, int month, int day) {
+    return '$year년 $month월 $day일';
+  }
+
+  @override
+  String get exportTitle => '내보내기';
+
+  @override
+  String get exportSectionFormat => '형식';
+
+  @override
+  String get exportSectionCategory => '카테고리';
+
+  @override
+  String get exportSectionDateRange => '날짜 범위';
+
+  @override
+  String get exportSectionPreview => '미리보기';
+
+  @override
+  String get exportAllCategories => '모든 카테고리';
+
+  @override
+  String exportCategoryArchivedSuffix(String title) {
+    return '$title(보관됨)';
+  }
+
+  @override
+  String get exportFieldCategory => '카테고리';
+
+  @override
+  String get exportIncludeArchived => '보관된 카테고리 포함';
+
+  @override
+  String get exportRangeCustom => '사용자 지정';
+
+  @override
+  String exportPreviewWillExport(int count) {
+    return '내보낼 기록: $count개';
+  }
+
+  @override
+  String exportPreviewSkipped(int count) {
+    return '잘못되어 건너뛴 항목: $count개';
+  }
+
+  @override
+  String exportPreviewRange(String start, String end) {
+    return '범위: $start → $end';
+  }
+
+  @override
+  String exportPreviewCategory(String label) {
+    return '카테고리: $label';
+  }
+
+  @override
+  String get exportButtonExport => '파일로 내보내기';
+
+  @override
+  String get exportButtonExporting => '내보내는 중...';
+
+  @override
+  String get exportLastPathTitle => '최근 내보내기 경로';
+
+  @override
+  String get exportCopyPath => '경로 복사';
+
+  @override
+  String get exportSnackPathCopied => '경로를 복사했습니다';
+
+  @override
+  String get exportErrorTitle => '내보내기 실패';
+
+  @override
+  String get exportSnackFailed => '내보내기 실패';
+
+  @override
+  String get exportSnackDone => '내보냄';
+
+  @override
+  String get searchTitle => '검색';
+
+  @override
+  String searchTabEntries(int count) {
+    return '기록($count)';
+  }
+
+  @override
+  String searchTabCategories(int count) {
+    return '카테고리($count)';
+  }
+
+  @override
+  String get searchLoadingTitle => '불러오는 중';
+
+  @override
+  String get searchLoadingMessage => '검색 준비 중…';
+
+  @override
+  String get searchTypeToSearchTitle => '검색어를 입력하세요';
+
+  @override
+  String get searchEntriesHint => '메모, 값 또는 카테고리로 기록을 검색하세요.';
+
+  @override
+  String get searchCategoriesHint => '제목으로 카테고리를 검색하세요.';
+
+  @override
+  String get searchNoResultsTitle => '결과 없음';
+
+  @override
+  String get searchNoResultsMessage => '다른 검색어로 시도하세요.';
+
+  @override
+  String searchShowingLatest(int count) {
+    return '최근 $count개 표시 중(더 보려면 검색을 좁히세요)';
+  }
+
+  @override
+  String get searchFieldLabel => '검색';
+
+  @override
+  String get searchFilterAll => '전체';
+
+  @override
+  String get searchFilterCustom => '사용자 지정';
+
+  @override
+  String get searchIncludeArchived => '보관된 항목 포함';
+
+  @override
+  String get searchFieldCategory => '카테고리';
+
+  @override
+  String get searchAllCategories => '모든 카테고리';
+
+  @override
+  String get searchCategoryArchived => '보관됨';
+
+  @override
+  String get searchCategoryActive => '사용 중';
+
+  @override
+  String get searchErrorTitle => '검색을 불러오지 못했습니다';
+
+  @override
+  String get healthLogsTitle => '앱 상태 로그';
+
+  @override
+  String get healthLogsLoadingTitle => '로그 불러오는 중';
+
+  @override
+  String get healthLogsLoadingMessage => '최근 앱 상태 로그를 가져오는 중...';
+
+  @override
+  String get healthLogsErrorTitle => '로그를 불러오지 못했습니다';
+
+  @override
+  String get healthLogsRetry => '다시 시도';
+
+  @override
+  String get healthLogsFilterAll => '전체';
+
+  @override
+  String get healthLogsFilterError => '오류';
+
+  @override
+  String get healthLogsFilterWarn => '경고';
+
+  @override
+  String get healthLogsFilterInfo => '정보';
+
+  @override
+  String get healthLogsCopy => '복사';
+
+  @override
+  String get healthLogsExport => '내보내기';
+
+  @override
+  String get healthLogsClear => '지우기';
+
+  @override
+  String healthLogsShowingLatest(int count) {
+    return '최근 $count개 표시 중';
+  }
+
+  @override
+  String get healthLogsEmptyTitle => '아직 로그가 없습니다';
+
+  @override
+  String get healthLogsEmptyMessage => '앱 상태 로그가 여기에 표시됩니다.';
+
+  @override
+  String get healthLogsEmptyFilterTitle => '이 필터에 해당하는 로그가 없습니다';
+
+  @override
+  String get healthLogsEmptyFilterMessage => '다른 필터를 사용해 보세요.';
+
+  @override
+  String get healthLogsSnackCopied => '복사됨';
+
+  @override
+  String get healthLogsExportUnsupported => '내보내기는 아직 지원되지 않습니다';
+
+  @override
+  String healthLogsExportedTo(String path) {
+    return '내보낸 위치: $path';
+  }
+
+  @override
+  String get healthLogsExportFailed => '내보내기 실패';
+
+  @override
+  String get healthLogsClearDialogTitle => '모든 앱 상태 로그를 지울까요?';
+
+  @override
+  String get healthLogsClearDialogBody => '모든 로그가 영구적으로 삭제됩니다.';
+
+  @override
+  String get healthLogsDialogCancel => '취소';
+
+  @override
+  String get healthLogsDialogClear => '지우기';
+
+  @override
+  String get healthLogsSnackCleared => '로그를 지웠습니다';
+
+  @override
+  String get calendarTitle => '보관함';
+
+  @override
+  String get calendarEmptyDay => '이 날짜에는 기록이 없습니다.';
+
+  @override
+  String get calendarUnknownLabel => '알 수 없음';
+
+  @override
+  String calendarKcal(int calories) {
+    return '$calories kcal';
+  }
+
+  @override
+  String monthlyTitle(int year, String month) {
+    return '월간 • $year-$month';
+  }
+
+  @override
+  String get monthlyPrevTooltip => '이전';
+
+  @override
+  String get monthlyNextTooltip => '다음';
+
+  @override
+  String monthlyBestStreak(int count) {
+    return '최장 연속 기록: $count';
+  }
+
+  @override
+  String get monthlyWeekdayMon => '월';
+
+  @override
+  String get monthlyWeekdayTue => '화';
+
+  @override
+  String get monthlyWeekdayWed => '수';
+
+  @override
+  String get monthlyWeekdayThu => '목';
+
+  @override
+  String get monthlyWeekdayFri => '금';
+
+  @override
+  String get monthlyWeekdaySat => '토';
+
+  @override
+  String get monthlyWeekdaySun => '일';
+
+  @override
+  String monthlyDayDone(int done, int total) {
+    return '완료: $done/$total';
+  }
+
+  @override
+  String templatesMetaMarkerCount(int count) {
+    return '지표 $count개';
+  }
+
+  @override
+  String templatesMetaMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String templatesMetaHours(int hours) {
+    return '$hours시간';
+  }
+
+  @override
+  String templatesMetaWeeks(int weeks) {
+    return '$weeks주';
+  }
+
+  @override
+  String templatesMetaDaysPerWeek(int days) {
+    return '주 $days일';
+  }
+
+  @override
+  String get templatesMetaFastCycle => '단식 주기';
+
+  @override
+  String get templatesMetaSustainable => '지속 가능';
+
+  @override
+  String get templatesMetaLowCarbGrams => '탄수화물 100 g 미만';
+
+  @override
+  String get templatesMetaMinuteRange => '45-60분';
+
+  @override
+  String get templatesMetaDaily => '매일';
+
+  @override
+  String get templatesDomainBloodwork => '혈액';
+
+  @override
+  String get templatesDomainBreathing => '호흡';
+
+  @override
+  String get templatesDomainRoutine => '루틴';
+
+  @override
+  String get templatesDomainDiet => '식단';
+
+  @override
+  String get templatesDomainWorkout => '운동';
+
+  @override
+  String get templatesDomainSleep => '수면';
+
+  @override
+  String get templatesBreathingBoxTitle => '박스 호흡';
+
+  @override
+  String get templatesBreathingBoxTagline => '균형과 집중';
+
+  @override
+  String get templatesBreathing478Title => '4-7-8 기법';
+
+  @override
+  String get templatesBreathing478Tagline => '잠들기 전 마음 안정';
+
+  @override
+  String get templatesBreathingCoherentTitle => '코히어런트 호흡';
+
+  @override
+  String get templatesBreathingCoherentTagline => '심박 변이도';
+
+  @override
+  String get templatesBreathingTriangleTitle => '삼각 호흡';
+
+  @override
+  String get templatesBreathingTriangleTagline => '간단한 시작';
+
+  @override
+  String get templatesBreathingExtendedTitle => '날숨 늘리기';
+
+  @override
+  String get templatesBreathingExtendedTagline => '부교감신경 활성화';
+
+  @override
+  String get templatesBreathingWimHofTitle => 'Wim Hof';
+
+  @override
+  String get templatesBreathingWimHofTagline => '에너지와 회복 탄력성';
+
+  @override
+  String get templatesRoutineMorningTitle => '아침 루틴';
+
+  @override
+  String get templatesRoutineMorningTagline => '이상적인 하루의 시작';
+
+  @override
+  String get templatesRoutineEveningTitle => '저녁 루틴';
+
+  @override
+  String get templatesRoutineEveningTagline => '휴식과 준비';
+
+  @override
+  String get templatesRoutineDeepWorkTitle => '깊은 집중 시간';
+
+  @override
+  String get templatesRoutineDeepWorkTagline => '90분 집중 세션';
+
+  @override
+  String get templatesDietMediterraneanTitle => '지중해식 식단';
+
+  @override
+  String get templatesDietMediterraneanTagline => '장기적으로 균형 있게';
+
+  @override
+  String get templatesDietLowCarbTitle => '저탄수화물';
+
+  @override
+  String get templatesDietLowCarbTagline => '혈당 관리';
+
+  @override
+  String get templatesDietFasting168Title => '16/8 간헐적 단식';
+
+  @override
+  String get templatesDietFasting168Tagline => '대사 유연성';
+
+  @override
+  String get templatesWorkoutPplTitle => '밀기 / 당기기 / 하체';
+
+  @override
+  String get templatesWorkoutPplTagline => '기본 근비대 훈련';
+
+  @override
+  String get templatesWorkoutFullBodyTitle => '전신 운동';
+
+  @override
+  String get templatesWorkoutFullBodyTagline => '입문 수준';
+
+  @override
+  String get templatesWorkoutZone2Title => '존 2 유산소 운동';
+
+  @override
+  String get templatesWorkoutZone2Tagline => '미토콘드리아 역량';
+
+  @override
+  String get templatesSleepHygieneTitle => '수면 위생 관리';
+
+  @override
+  String get templatesSleepHygieneTagline => '일주기 리듬 재정비';
+
+  @override
+  String get templatesSleepBlueLightTitle => '블루라이트 줄이기';
+
+  @override
+  String get templatesSleepBlueLightTagline => '멜라토닌 보호';
+
+  @override
+  String get todayMoodTrendEmpty => '아직 기분 기록이 없습니다. 오늘부터 기록해 보세요.';
+
+  @override
+  String get todayMoodSaveError => '저장하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get todayMoodEmotionHappy => '행복함';
+
+  @override
+  String get todayMoodEmotionPeaceful => '평온함';
+
+  @override
+  String get todayMoodEmotionMotivated => '의욕적';
+
+  @override
+  String get todayMoodEmotionWorried => '걱정됨';
+
+  @override
+  String get todayMoodEmotionStressed => '스트레스 받음';
+
+  @override
+  String get todayMoodEmotionTired => '피곤함';
+
+  @override
+  String get todayMoodEmotionSad => '슬픔';
+
+  @override
+  String get todayMoodEmotionAngry => '화남';
+
+  @override
+  String get todayMoodEmotionFocused => '집중됨';
+
+  @override
+  String get todayMoodEmotionJoyful => '즐거움';
+
+  @override
+  String get todayMoodEmotionGrateful => '감사함';
+
+  @override
+  String get todayMoodEmotionAnxious => '불안함';
+
+  @override
+  String get todayMoodTriggerWork => '일';
+
+  @override
+  String get todayMoodTriggerFamily => '가족';
+
+  @override
+  String get todayMoodTriggerHealth => '건강';
+
+  @override
+  String get todayMoodTriggerMoney => '돈';
+
+  @override
+  String get todayMoodTriggerRelationship => '관계';
+
+  @override
+  String get todayMoodTriggerSleep => '수면';
+
+  @override
+  String get todayMoodTriggerOther => '기타';
+
+  @override
+  String get lifeMeditationOutlineNote =>
+      '프로그램 개요입니다. 위의 단계를 자신의 속도에 맞춰 진행하세요.';
+
+  @override
+  String get financePortfolioEmptyTitle => '아직 자산을 추가하지 않았습니다.';
+
+  @override
+  String get financePortfolioEmptyBody =>
+      '보유 자산의 현재 가치를 입력하면 여기에 순자산과 자산 배분이 표시됩니다.';
+
+  @override
+  String get financePortfolioAddAssetButton => '자산 추가';
+
+  @override
+  String get financePortfolioFormAddTitle => '자산 추가';
+
+  @override
+  String get financePortfolioFormEditTitle => '자산 수정';
+
+  @override
+  String get financePortfolioFieldName => '자산 이름';
+
+  @override
+  String get financePortfolioFieldType => '종류(예: 현금, 금, 펀드)';
+
+  @override
+  String get financePortfolioFieldValue => '현재 가치';
+
+  @override
+  String get financeFormSaveButton => '저장';
+
+  @override
+  String get financeFormDeleteButton => '삭제';
+
+  @override
+  String get financeAssetTypeOther => '기타';
+
+  @override
+  String get financeBudgetEmptyTitle => '아직 예산을 추가하지 않았습니다.';
+
+  @override
+  String get financeBudgetEmptyBody =>
+      '카테고리별 월 한도를 설정하세요. 지출은 실제 거래를 바탕으로 자동 계산됩니다.';
+
+  @override
+  String get financeBudgetAddButton => '예산 추가';
+
+  @override
+  String financeBudgetOfTotal(String total) {
+    return '/ 예산 $total';
+  }
+
+  @override
+  String financeBudgetConsumedPct(int percent) {
+    return '$percent% 사용';
+  }
+
+  @override
+  String get financeBudgetFormAddTitle => '예산 추가';
+
+  @override
+  String get financeBudgetFormEditTitle => '예산 수정';
+
+  @override
+  String get financeBudgetFieldCategory => '카테고리';
+
+  @override
+  String get financeBudgetFieldLimit => '월 한도';
+
+  @override
+  String get financeGoalsEmptyTitle => '아직 목표를 추가하지 않았습니다.';
+
+  @override
+  String get financeGoalsEmptyBody => '저축 목표를 설정하면 진행 상황과 예상 완료 시점을 추적합니다.';
+
+  @override
+  String get financeGoalsAddButton => '목표 추가';
+
+  @override
+  String financeGoalsActiveAverage(int count) {
+    return '진행 중인 목표 $count개 · 평균';
+  }
+
+  @override
+  String get financeGoalsEtaCompleted => '완료함';
+
+  @override
+  String financeGoalsEtaMonths(int months, String amount) {
+    return '약 $months개월 · 월 $amount';
+  }
+
+  @override
+  String get financeGoalsEtaNoContribution => '월 납입액 미설정';
+
+  @override
+  String get financeGoalsFormAddTitle => '목표 추가';
+
+  @override
+  String get financeGoalsFormEditTitle => '목표 수정';
+
+  @override
+  String get financeGoalsFieldName => '목표 이름';
+
+  @override
+  String get financeGoalsFieldTarget => '목표 금액';
+
+  @override
+  String get financeGoalsFieldCurrent => '현재 금액';
+
+  @override
+  String get financeGoalsFieldMonthly => '월 납입액';
+
+  @override
+  String get financeSubsEmptyTitle => '아직 구독을 추가하지 않았습니다.';
+
+  @override
+  String get financeSubsEmptyBody => '이용 중인 구독을 추가하여 한곳에서 월 총비용을 확인하세요.';
+
+  @override
+  String get financeSubsAddSubscriptionButton => '구독 추가';
+
+  @override
+  String financeSubsActiveCount(int count) {
+    return '이용 중인 구독 $count개';
+  }
+
+  @override
+  String get financeSubsPerMonth => '/ 월';
+
+  @override
+  String get financeSubsPerYear => '/ 년';
+
+  @override
+  String get financeSubsFormAddTitle => '구독 추가';
+
+  @override
+  String get financeSubsFormEditTitle => '구독 수정';
+
+  @override
+  String get financeSubsFieldName => '이름';
+
+  @override
+  String get financeSubsFieldAmount => '금액';
+
+  @override
+  String get financeSubsFieldCategory => '카테고리(예: 여가)';
+
+  @override
+  String get financeSubsPeriodMonthly => '월간';
+
+  @override
+  String get financeSubsPeriodYearly => '연간';
+
+  @override
+  String get diagnosticsTopBarLabel => '설정 · 진단 정보';
+
+  @override
+  String get diagnosticsTitle => '진단 정보';
+
+  @override
+  String get diagnosticsIntro => '문제 해결에 사용되는 기술 정보와 최근 로그가 포함된 파일입니다.';
+
+  @override
+  String get diagnosticsGenerating => '생성 중...';
+
+  @override
+  String get diagnosticsGenerateExport => '생성 및 내보내기';
+
+  @override
+  String get diagnosticsExportFailed => '내보내기 실패';
+
+  @override
+  String get diagnosticsExportSuccess => '진단 정보를 내보냈습니다';
+
+  @override
+  String get diagnosticsLastGenerated => '최근 생성';
+
+  @override
+  String get diagnosticsCopyPath => '경로 복사';
+
+  @override
+  String get diagnosticsPathCopied => '경로를 복사했습니다';
+
+  @override
+  String get settingsHouseholdBackToSettings => '설정';
+
+  @override
+  String get settingsHouseholdCodeCopiedSnack => '코드를 클립보드에 복사했습니다';
+
+  @override
+  String get aiJournalTitle => '빠른 입력';
+
+  @override
+  String get aiJournalInstruction => '오늘 한 일을 이야기하면 대신 기록해 드릴게요.';
+
+  @override
+  String get aiJournalHint => '예: ‘45분 운동, 치킨 샐러드 약 500칼로리, 물 2L, 수학 공부 30분’';
+
+  @override
+  String get aiJournalSubmitButton => '분석 및 기록';
+
+  @override
+  String get aiJournalStatusAnalyzing => '분석 중…';
+
+  @override
+  String get aiJournalStatusApplying => '적용 중…';
+
+  @override
+  String get aiJournalStatusCancelled => '취소되었습니다.';
+
+  @override
+  String get aiJournalNothingApplied =>
+      '아무것도 저장하지 못했습니다. 입력한 텍스트는 그대로 있습니다. 다시 시도하거나 직접 기록하세요.';
+
+  @override
+  String aiJournalStatusApplied(int count) {
+    return '작업 $count개를 적용했습니다';
+  }
+
+  @override
+  String get aiJournalCloudDisabled =>
+      'AI가 켜져 있지 않습니다. 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
+
+  @override
+  String aiJournalStatusError(String error) {
+    return '오류: $error';
+  }
+
+  @override
+  String routinesBuilderSaveFailedSnack(String error) {
+    return '저장하지 못했습니다: $error';
+  }
+
+  @override
+  String get healthNoTrainingYet => '아직 훈련 기록이 없습니다. 추가 버튼으로 첫 세션을 기록하세요.';
+
+  @override
+  String get healthNoBodyDataYet => '아직 체성분 데이터가 없습니다.';
+
+  @override
+  String get healthNoNutritionYet => '아직 영양 기록이 없습니다. 추가 버튼으로 첫 식사를 기록하세요.';
+
+  @override
+  String get healthNoMealsLogged => '오늘 식사 기록이 없습니다.';
+
+  @override
+  String get healthBiologyTopBarLabel => '건강 · 생물학';
+
+  @override
+  String get healthNoVitalsYet => '아직 활력 징후 측정값이 없습니다. 추가 버튼으로 첫 측정값을 기록하세요.';
+
+  @override
+  String get healthNoBloodPanelYet => '아직 혈액 검사 묶음 기록이 없습니다.';
+
+  @override
+  String get healthNoNutrientPanelYet => '아직 영양소 검사 묶음 기록이 없습니다.';
+
+  @override
+  String get healthSupplementStackTitle => '오늘의 보충제';
+
+  @override
+  String get archivedCatsTitle => '보관된 카테고리';
+
+  @override
+  String get archivedCatsEmptyTitle => '보관된 항목이 없습니다';
+
+  @override
+  String get archivedCatsEmptyMessage => '카테고리를 보관하면 여기에 표시됩니다.';
+
+  @override
+  String get archivedCatsErrorTitle => '보관된 카테고리를 불러오지 못했습니다';
+
+  @override
+  String get archivedCatsErrorMessage => '다시 시도하세요.';
+
+  @override
+  String archivedCatsUnitLabel(String unit) {
+    return '단위: $unit';
+  }
+
+  @override
+  String get archivedCatsUnarchiveTooltip => '보관 해제';
+
+  @override
+  String get archivedCatsUnarchivedSnack => '카테고리 보관을 해제했습니다';
+
+  @override
+  String get archivedCatsActionFailedSnack => '작업에 실패했습니다';
+
+  @override
+  String get archivedCatsTypeBoolean => '불리언';
+
+  @override
+  String get archivedCatsTypeText => '텍스트';
+
+  @override
+  String get archivedCatsTypeScale => '척도';
+
+  @override
+  String get archivedCatsTypeNumeric => '숫자';
+
+  @override
+  String get sysRecoverySecurityWarning => '보안 경고';
+
+  @override
+  String get sysRecoveryDbFailed => '데이터베이스를 열지 못했습니다.';
+
+  @override
+  String get sysRecoveryKeyAccessUnavailable =>
+      '현재 데이터 보안 키에 접근할 수 없습니다. 보안 저장소를 사용할 수 있을 때 다시 시도하거나 지원팀에 문의하세요. 로컬 데이터를 초기화해도 키 접근은 복구되지 않습니다.';
+
+  @override
+  String get sysRecoveryRetry => '다시 시도';
+
+  @override
+  String get sysRecoveryResetLocalDestructive => '로컬 데이터 초기화(삭제됨)';
+
+  @override
+  String get sysRecoveryResetTitle => '모든 로컬 데이터를 초기화할까요?';
+
+  @override
+  String get sysRecoveryResetWarning => '기기의 모든 건강, 재정 및 개인 데이터가 영구적으로 삭제됩니다.';
+
+  @override
+  String get sysRecoveryResetIrreversible => '이 작업은 되돌릴 수 없습니다.';
+
+  @override
+  String get sysRecoveryCancel => '취소';
+
+  @override
+  String get sysRecoveryResetEverything => '모두 초기화';
+
+  @override
+  String get sysRecoveryConfirmTitle => '초기화 확인';
+
+  @override
+  String sysRecoveryTypeToConfirm(String token) {
+    return '확인하려면 ‘$token’을(를) 입력하세요:';
+  }
+
+  @override
+  String get sysRecoveryConfirm => '확인';
+
+  @override
+  String sysRecoveryResetFailed(String error) {
+    return '초기화하지 못했습니다: $error';
+  }
+
+  @override
+  String get safeRecoveryCriticalError => '심각한 오류';
+
+  @override
+  String get safeRecoveryHeadline => '문제가 발생했습니다.';
+
+  @override
+  String get safeRecoveryQuote =>
+      '‘LifeOS를 안전하게 계속 실행할 수 없습니다. 앱을 다시 시작해 보세요.’';
+
+  @override
+  String get safeRecoveryRestart => '앱 다시 시작';
+
+  @override
+  String get safeRecoveryResetLocal => '로컬 데이터 초기화';
+
+  @override
+  String get safeRecoveryResetDialogTitle => '데이터를 초기화할까요?';
+
+  @override
+  String get safeRecoveryResetDialogBody =>
+      '모든 로컬 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.';
+
+  @override
+  String get safeRecoveryResetDialogCancel => '취소';
+
+  @override
+  String get safeRecoveryResetDialogConfirm => '초기화';
+
+  @override
+  String get backFabLabel => '뒤로';
+
+  @override
+  String get dosedTagAdd => '추가';
+
+  @override
+  String get aiConfirmReviewTitle => 'AI 결과 검토';
+
+  @override
+  String get aiConfirmActionsTitle => '작업 확인';
+
+  @override
+  String aiConfirmConfidence(int percent) {
+    return '신뢰도: $percent%';
+  }
+
+  @override
+  String get aiConfirmCancel => '취소';
+
+  @override
+  String aiConfirmApplyActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '작업 $count개 적용',
+      one: '작업 $count개 적용',
+      zero: '작업 적용',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeGoalActiveGoalsEmpty => '아직 진행 중인 목표가 없습니다. 위에서 첫 목표를 만드세요.';
+
+  @override
+  String get educationPomodoroFocusTip =>
+      '집중 시간을 지키세요. 이번 세션에 가장 어려운 일을 하고, 방해되는 일은 나중으로 미루세요.';
+
+  @override
+  String get educationPomodoroFocusLabel => '집중 세션';
+
+  @override
+  String get educationPomodoroBreakLabel => '휴식';
+
+  @override
+  String get educationPomodoroSessionsEmpty => '오늘 학습 기록이 없습니다.';
+
+  @override
+  String get educationPomodoroCourseLabel => '과목';
+
+  @override
+  String get educationPomodoroCoursePick => '과목 선택';
+
+  @override
+  String get educationPomodoroNoCourses =>
+      '집중 시간이 저장되고 분석에 표시되도록 먼저 과목을 추가하세요.';
+
+  @override
+  String get educationPomodoroAddCourse => '과목 추가';
+
+  @override
+  String educationPomodoroUnsavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '완료한 집중 블록 $count개를 저장하지 못했습니다.',
+      one: '완료한 집중 블록 1개를 저장하지 못했습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get educationPomodoroSavedToday => '오늘 저장됨';
+
+  @override
+  String get educationPomodoroStatusDone => '완료';
+
+  @override
+  String educationPomodoroDurationMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String get stressLevelOptimal => '적정 – 준비됨';
+
+  @override
+  String get stressLevelLow => '낮은 스트레스';
+
+  @override
+  String get stressLevelModerate => '중간 수준 부하';
+
+  @override
+  String get stressLevelHigh => '높은 부담';
+
+  @override
+  String get stressLevelOverreached => '과도한 부담';
+
+  @override
+  String get stressFactorHrv => 'HRV(RMSSD)';
+
+  @override
+  String get stressFactorRestingHr => '안정 시 심박수';
+
+  @override
+  String get stressFactorSleepDebt => '수면 부채';
+
+  @override
+  String get stressFactorTrainingLoad => '훈련 부하';
+
+  @override
+  String get stressFactorNasaTlx => '주관적 평가(NASA-TLX)';
+
+  @override
+  String get recoveryLevelReady => '준비됨';
+
+  @override
+  String get recoveryLevelModerate => '보통';
+
+  @override
+  String get recoveryLevelFatigued => '피로함';
+
+  @override
+  String get recoveryLevelRest => '휴식';
+
+  @override
+  String get recoveryRecHrvBelowBaseline => 'HRV가 기준선보다 낮습니다. 가벼운 활동을 고려하세요';
+
+  @override
+  String get recoveryRecHrvSuppressed => 'HRV가 크게 낮아졌습니다. 휴식을 우선하세요';
+
+  @override
+  String recoveryRecRestingHrElevated(int bpm) {
+    return '안정 시 심박수가 $bpm bpm 높아졌습니다';
+  }
+
+  @override
+  String recoveryRecLowSleep(String hours) {
+    return '지난밤 수면이 $hours시간뿐입니다';
+  }
+
+  @override
+  String recoveryRecSleepDebt(String hours) {
+    return '수면 부채가 $hours시간 누적되었습니다';
+  }
+
+  @override
+  String get recoveryRecHighTrainingLoad => '최근 훈련 부하가 높습니다. 회복 상태를 살펴보세요';
+
+  @override
+  String get recoveryRecGood => '회복 상태가 좋아 보이며 훈련할 준비가 되었습니다';
+
+  @override
+  String get financeTodayNoTransactions => '오늘 거래가 없습니다.';
+
+  @override
+  String get categoriesHeading => '카테고리';
+
+  @override
+  String get brainMoodSaveFailed => '저장하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get brainMoodScaleVeryBad => '매우 나쁨';
+
+  @override
+  String get brainMoodScaleBad => '나쁨';
+
+  @override
+  String get brainMoodScaleOkay => '괜찮음';
+
+  @override
+  String get brainMoodScaleGood => '좋음';
+
+  @override
+  String get brainMoodScaleVeryGood => '매우 좋음';
+
+  @override
+  String get brainEnergyScaleVeryLow => '매우 낮음';
+
+  @override
+  String get brainEnergyScaleLow => '낮음';
+
+  @override
+  String get brainEnergyScaleMedium => '보통';
+
+  @override
+  String get brainEnergyScaleHigh => '높음';
+
+  @override
+  String get brainEnergyScaleVeryHigh => '매우 높음';
+
+  @override
+  String get brainCycleSaveFailed => '저장하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get brainCyclePhaseBlurbMenstrual => '주기의 시작입니다. 자신에게 여유를 주세요.';
+
+  @override
+  String get brainCyclePhaseBlurbFollicular =>
+      '에너지가 높아집니다. 새로운 일을 하기 좋은 시기입니다.';
+
+  @override
+  String get brainCyclePhaseBlurbOvulation => '에너지가 가장 높은 시기입니다.';
+
+  @override
+  String get brainCyclePhaseBlurbLuteal => '속도를 늦추는 시기입니다. 휴식을 우선하세요.';
+
+  @override
+  String get brainCyclePhaseMenstrual => '월경기';
+
+  @override
+  String get brainCyclePhaseFollicular => '난포기';
+
+  @override
+  String get brainCyclePhaseOvulation => '배란기';
+
+  @override
+  String get brainCyclePhaseLuteal => '황체기';
+
+  @override
+  String get onboardingRecoAddFailed => '추가하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String onboardingRecoAddedWithProgram(int count) {
+    return '✓ 루틴 $count개 + 프로그램 1개 추가';
+  }
+
+  @override
+  String onboardingRecoAddedRoutinesOnly(int count) {
+    return '✓ 루틴 $count개 추가';
+  }
+
+  @override
+  String get onboardingRecoProgramSleepReset7 => '7일 수면 재정비';
+
+  @override
+  String get onboardingRecoProgramMorningReset21 => '21일 아침 재정비';
+
+  @override
+  String get onboardingRecoProgramHabit66 => '66일 새 습관';
+
+  @override
+  String get todayHydrationAddButton => '추가';
+
+  @override
+  String get healthInsightSleepDebtTitle => '누적 수면 부채';
+
+  @override
+  String healthInsightSleepDebtReason(String hours) {
+    return '지난주에 수면 부채 $hours시간이 확인되었습니다. AASM은 하룻밤 7시간 이상을 권장합니다.';
+  }
+
+  @override
+  String get healthInsightSleepDebtStep1 => '앞으로 며칠 동안 30-60분 더 자는 것을 목표로 하세요';
+
+  @override
+  String get healthInsightSleepDebtStep2 => '일정한 수면 시간을 유지하세요';
+
+  @override
+  String get healthInsightSleepDebtStep3 => '잠들기 1시간 전에는 화면 사용을 줄이세요';
+
+  @override
+  String get healthInsightLoadSpikeTitle => '훈련 부하 급증';
+
+  @override
+  String healthInsightLoadSpikeReason(int percent) {
+    return '주간 훈련 부하가 지난주보다 $percent% 증가했습니다. 부하가 급격히 증가하면 부상 위험이 높아질 수 있습니다.';
+  }
+
+  @override
+  String get healthInsightLoadSpikeStep1 => '가벼운 운동이나 활동적 회복일을 고려하세요';
+
+  @override
+  String get healthInsightLoadSpikeStep2 => '평소와 다른 피로나 관절 불편감이 있는지 살펴보세요';
+
+  @override
+  String get healthInsightLoadSpikeStep3 => '훈련 부하를 매주 10-15%씩 점진적으로 높이세요';
+
+  @override
+  String get healthInsightStressHighTitle => '높아진 스트레스 감지';
+
+  @override
+  String healthInsightStressHighReason(int score, String detail) {
+    return '스트레스 점수는 $score/100입니다. $detail';
+  }
+
+  @override
+  String get healthInsightStressHighStep1 => '5분 호흡 운동을 해 보세요';
+
+  @override
+  String get healthInsightStressHighStep2 => '가능하면 야외에서 짧게 산책하세요';
+
+  @override
+  String get healthInsightStressHighStep3 =>
+      '무엇이 스트레스를 유발하는지 알아보기 위해 기록을 고려하세요';
+
+  @override
+  String get healthInsightNutritionTitle => '영양 목표에서 벗어남';
+
+  @override
+  String healthInsightNutritionReason(int score) {
+    return '영양 목표 준수 점수는 $score/100입니다.';
+  }
+
+  @override
+  String get healthInsightNutritionStep1 => '칼로리와 주요 영양소 목표를 검토하세요';
+
+  @override
+  String get healthInsightNutritionStep2 => '앞으로 2-3일의 식사를 미리 계획하세요';
+
+  @override
+  String get healthInsightNutritionStep3 => '기록이 어렵다면 우선 단백질 섭취에 집중하세요';
+
+  @override
+  String get healthInsightCardioTitle => '심혈관·대사 지표';
+
+  @override
+  String healthInsightCardioReason(String detail) {
+    return '일부 심혈관·대사 지표가 정상 범위를 벗어났습니다. $detail';
+  }
+
+  @override
+  String get healthInsightCardioStep1 => '이 추이에 관해 담당 의료진과 상의하세요';
+
+  @override
+  String get healthInsightCardioStep2 => '규칙적인 관찰을 계속하세요';
+
+  @override
+  String get healthInsightCardioDisclaimer =>
+      '의학적 진단이 아닙니다. 임상적 해석은 의료 전문가와 상담하세요.';
+
+  @override
+  String get healthInsightSystemStrainTitleHigh => '높은 전신 부담';
+
+  @override
+  String get healthInsightSystemStrainTitleElevated => '전신 부담 증가';
+
+  @override
+  String healthInsightSystemStrainReason(int score, String factor) {
+    return '종합 부담 점수: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightSystemStrainFallbackFactor => '여러 스트레스 신호가 감지되었습니다.';
+
+  @override
+  String get healthInsightSystemStrainStep1 => '오늘 밤 8시간 이상 수면을 우선하세요';
+
+  @override
+  String get healthInsightSystemStrainStep2 => '휴식일이나 활동적 회복일을 고려하세요';
+
+  @override
+  String get healthInsightSystemStrainStep3 => '카페인과 자극제 섭취를 줄이세요';
+
+  @override
+  String get healthInsightAutonomicTitle => '교감신경 활동 증가';
+
+  @override
+  String get healthInsightAutonomicStep1 => '심호흡 또는 박스 호흡(4-7-8 패턴)을 연습하세요';
+
+  @override
+  String get healthInsightAutonomicStep2 => '일시적으로 고강도 훈련을 줄이세요';
+
+  @override
+  String get healthInsightAutonomicStep3 => '자연 속 산책, 명상 등 부교감신경 활성화에 집중하세요';
+
+  @override
+  String get healthInsightCardioRiskTitle => '심혈관·대사 위험 증가';
+
+  @override
+  String healthInsightCardioRiskReason(int score, String factor) {
+    return '위험 점수: $score/100. $factor';
+  }
+
+  @override
+  String get healthInsightCardioRiskFallbackFactor => '여러 위험 요인이 확인되었습니다.';
+
+  @override
+  String get healthInsightCardioRiskStep1 => '위험 요인에 관해 담당 의료진과 상의하세요';
+
+  @override
+  String get healthInsightCardioRiskStep2 =>
+      '운동, 식단, 스트레스 관리처럼 바꿀 수 있는 요인에 집중하세요';
+
+  @override
+  String get healthInsightCrpSpikeTitle => '염증 급증 감지';
+
+  @override
+  String get healthInsightCrpSpikeStep1 => '증상을 살펴보고 질병이 있으면 기록하세요';
+
+  @override
+  String get healthInsightCrpSpikeStep2 => '충분한 휴식과 회복을 확보하세요';
+
+  @override
+  String get healthInsightCrpSpikeStep3 => '2-4주 후 CRP 재검사를 고려하세요';
+
+  @override
+  String healthInsightScreeningOverdueTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '검진 $count건 예정',
+      one: '검진 1건 예정',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthInsightScreeningOverdueReason(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '예약 시기가 되었을 수 있는 예방 검진이 $count건 있습니다.',
+      one: '예약 시기가 되었을 수 있는 예방 검진이 1건 있습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInsightScreeningOverdueStep1 => '건강 타임라인에서 검진 일정을 확인하세요';
+
+  @override
+  String get healthInsightScreeningOverdueStep2 => '예정일이 지난 검진은 의료진과 일정을 잡으세요';
+
+  @override
+  String get healthInsightScreeningOverdueDisclaimer =>
+      '일반적인 관심을 위한 알림입니다. 실제 검진 일정은 의료진이 결정합니다.';
+
+  @override
+  String healthInsightDimensionScoreReason(int score, String detail) {
+    return '점수: $score/100. $detail';
+  }
+
+  @override
+  String get healthInsightFitnessLowTitle => '체력 관리가 필요합니다';
+
+  @override
+  String get healthInsightFitnessModerateTitle => '체력을 개선할 수 있습니다';
+
+  @override
+  String get healthInsightStrengthLowTitle => '근력 관리가 필요합니다';
+
+  @override
+  String get healthInsightStrengthModerateTitle => '근력을 개선할 수 있습니다';
+
+  @override
+  String get healthInsightSleepLowTitle => '수면 관리가 필요합니다';
+
+  @override
+  String get healthInsightSleepModerateTitle => '수면을 개선할 수 있습니다';
+
+  @override
+  String get healthInsightNutritionLowTitle => '영양 관리가 필요합니다';
+
+  @override
+  String get healthInsightNutritionModerateTitle => '영양을 개선할 수 있습니다';
+
+  @override
+  String get healthInsightStressLowTitle => '스트레스 관리가 필요합니다';
+
+  @override
+  String get healthInsightStressModerateTitle => '스트레스를 개선할 수 있습니다';
+
+  @override
+  String get healthInsightCardiometabolicLowTitle => '심혈관·대사 관리가 필요합니다';
+
+  @override
+  String get healthInsightCardiometabolicModerateTitle =>
+      '심혈관·대사 상태를 개선할 수 있습니다';
+
+  @override
+  String get healthInsightFitnessActionStep1 =>
+      '주당 중간 강도 활동 150분 이상을 목표로 하세요(WHO)';
+
+  @override
+  String get healthInsightFitnessActionStep2 => '10분 걷기부터 시작해 점차 늘리세요';
+
+  @override
+  String get healthInsightStrengthActionStep1 => '주당 근력 운동 2일 이상을 목표로 하세요(WHO)';
+
+  @override
+  String get healthInsightStrengthActionStep2 => '주요 근육군을 쓰는 복합 운동에 집중하세요';
+
+  @override
+  String get healthInsightSleepActionStep1 => '매일 밤 7시간 이상 수면을 목표로 하세요(AASM)';
+
+  @override
+  String get healthInsightSleepActionStep2 => '일정한 수면 시간을 지키세요';
+
+  @override
+  String get healthInsightNutritionActionStep1 => '더 잘 관리할 수 있도록 식사를 꾸준히 기록하세요';
+
+  @override
+  String get healthInsightNutritionActionStep2 => '우선 단백질 목표를 채우는 데 집중하세요';
+
+  @override
+  String get healthInsightStressActionStep1 => '최근 스트레스 기록을 확인하세요';
+
+  @override
+  String get healthInsightStressActionStep2 => '매일 5분간 호흡 훈련이나 명상을 해 보세요';
+
+  @override
+  String get healthInsightCardiometabolicActionStep1 => '규칙적인 관찰을 계속하세요';
+
+  @override
+  String get healthInsightCardiometabolicActionStep2 => '해석은 담당 의료진과 상담하세요';
+
+  @override
+  String get screeningAnnualCheckupTitle => '연례 건강 검진';
+
+  @override
+  String get screeningAnnualCheckupRationale => '모든 성인에게 매년 권장됩니다.';
+
+  @override
+  String get screeningBloodPanelTitle => '연례 혈액 검사';
+
+  @override
+  String get screeningBloodPanelRationale => '기준선 추적을 위한 연례 종합 혈액 검사입니다.';
+
+  @override
+  String get screeningDentalTitle => '치과 검진';
+
+  @override
+  String get screeningDentalRationale => '구강 건강을 위해 6개월마다 권장됩니다.';
+
+  @override
+  String get screeningEyeExamTitle => '안과 검사';
+
+  @override
+  String get screeningEyeExamRationale => '1-2년마다 안과 검사가 권장됩니다.';
+
+  @override
+  String get screeningEyeExamRationaleSenior => '60세 이상 성인에게 매년 안과 검사가 권장됩니다.';
+
+  @override
+  String get screeningBloodPressureTitle => '혈압 확인';
+
+  @override
+  String get screeningBloodPressureRationale => '모든 성인에게 정기적인 혈압 관찰이 권장됩니다.';
+
+  @override
+  String get screeningLipidPanelTitle => '지질 검사';
+
+  @override
+  String get screeningLipidPanelRationale => '40세 미만 성인은 4-6년마다 지질 검사가 권장됩니다.';
+
+  @override
+  String get screeningLipidPanelRationaleSenior =>
+      '40세 이상 성인에게 매년 지질 검사가 권장됩니다.';
+
+  @override
+  String get screeningDiabetesTitle => '당뇨병 검사(HbA1c/공복 혈당)';
+
+  @override
+  String get screeningDiabetesRationale => '35세 이상 성인에게 3년마다 당뇨병 검사가 권장됩니다.';
+
+  @override
+  String get screeningColonTitle => '대장암 검진';
+
+  @override
+  String get screeningColonRationale => '45세부터 대장암 검진이 권장됩니다.';
+
+  @override
+  String get screeningSkinTitle => '피부암 검진';
+
+  @override
+  String get screeningSkinRationale => '매년 피부 검사가 권장됩니다.';
+
+  @override
+  String get healthAnalyticsEmpty =>
+      '분석을 위한 건강 데이터가 아직 부족합니다. 활동, 수면 및 영양을 기록하기 시작하면 여기에 맞춤 분석이 표시됩니다.';
+
+  @override
+  String get genericError => '문제가 발생했습니다. 다시 시도하세요.';
+
+  @override
+  String get paywallUpgradeCta => '업그레이드';
+
+  @override
+  String paywallFeaturePremiumLabel(String label) {
+    return '$label · 프리미엄';
+  }
+
+  @override
+  String get paywallLabelMonthlySummary => '월간 요약';
+
+  @override
+  String get paywallLabelHealthAnalytics => '건강 분석';
+
+  @override
+  String get paywallLabelEducationAnalytics => '학습 분석';
+
+  @override
+  String get appShellOfflineBanner => '오프라인 — 변경 사항은 기기에 저장됩니다';
+
+  @override
+  String get paywallLabelAiJournal => 'AI 일기';
+
+  @override
+  String get lifeJournalSaveFailed => '저장하지 못했습니다. 입력한 텍스트는 그대로 있으니 다시 시도하세요.';
+
+  @override
+  String get paywallLabelTrackers => '트래커';
+
+  @override
+  String get paywallLabelCrossDomain => '영역 간 분석';
+
+  @override
+  String get paywallLabelZReport => 'Z-Report';
+
+  @override
+  String unitMinutesShort(String value) {
+    return '$value분';
+  }
+
+  @override
+  String get unitHourShort => '시간';
+
+  @override
+  String unitMinutesRange(String logged, String target) {
+    return '$logged / $target분';
+  }
+
+  @override
+  String unitDaysShort(String value) {
+    return '$value일';
+  }
+
+  @override
+  String unitHoursMinutesShort(String hours, String minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String get routineTypeAvoidLabel => '끊기';
+
+  @override
+  String get bloodCategoryHematology => '혈액학';
+
+  @override
+  String get bloodCategoryMetabolic => '대사';
+
+  @override
+  String get bloodCategoryLipid => '지질';
+
+  @override
+  String get bloodCategoryLiver => '간';
+
+  @override
+  String get bloodCategoryKidney => '신장';
+
+  @override
+  String get bloodCategoryThyroid => '갑상선';
+
+  @override
+  String get bloodCategoryHormone => '호르몬';
+
+  @override
+  String get bloodCategoryVitamin => '비타민';
+
+  @override
+  String get bloodCategoryMineral => '미네랄';
+
+  @override
+  String get bloodCategoryInflammation => '염증';
+
+  @override
+  String get bloodCategoryCardiac => '심장';
+
+  @override
+  String get meditationLevelBeginner => '입문';
+
+  @override
+  String get meditationLevelIntermediate => '중급';
+
+  @override
+  String get meditationLevelAdvanced => '고급';
+
+  @override
+  String get meditationProg1Title => '7일 마음챙김';
+
+  @override
+  String get meditationProg1Style => '마음챙김';
+
+  @override
+  String get meditationProg1Duration => '7일 × 10분';
+
+  @override
+  String get meditationProg1Desc => '호흡으로 돌아오기, 바디 스캔, 현재 순간 알아차리기.';
+
+  @override
+  String get meditationProg1S1 => '1일 차 — 호흡만 하기(10분)';
+
+  @override
+  String get meditationProg1S2 => '2일 차 — 바디 스캔(10분)';
+
+  @override
+  String get meditationProg1S3 => '3일 차 — 생각 관찰하기(12분)';
+
+  @override
+  String get meditationProg1S4 => '4일 차 — 소리 알아차리기(10분)';
+
+  @override
+  String get meditationProg1S5 => '5일 차 — 걷기 명상(15분)';
+
+  @override
+  String get meditationProg1S6 => '6일 차 — 열린 알아차림(15분)';
+
+  @override
+  String get meditationProg1S7 => '7일 차 — 감사 + 의도(12분)';
+
+  @override
+  String get meditationProg2Title => '메타(자애 명상)';
+
+  @override
+  String get meditationProg2Style => '자애';
+
+  @override
+  String get meditationProg2Duration => '14일 × 12분';
+
+  @override
+  String get meditationProg2Desc =>
+      '먼저 자신에게, 다음으로 사랑하는 사람에게, 마지막으로 모두에게 자비를 보냅니다.';
+
+  @override
+  String get meditationProg2S1 => '1주 차 — 자신을 사랑하기';
+
+  @override
+  String get meditationProg2S2 => '2주 차 — 사랑하는 사람, 낯선 사람, 모두에게';
+
+  @override
+  String get meditationProg3Title => '호흡 훈련 프로그램';
+
+  @override
+  String get meditationProg3Style => '프라나야마';
+
+  @override
+  String get meditationProg3Duration => '21일 × 15분';
+
+  @override
+  String get meditationProg3Desc => '4-7-8, 박스 호흡 및 교대 콧구멍 호흡 기법.';
+
+  @override
+  String get meditationProg3S1 => '1주 차 — 4-7-8 호흡';
+
+  @override
+  String get meditationProg3S2 => '2주 차 — 박스 호흡(4-4-4-4)';
+
+  @override
+  String get meditationProg3S3 => '3주 차 — 나디 쇼다나(교대 콧구멍 호흡)';
+
+  @override
+  String get meditationProg4Title => '수면 명상';
+
+  @override
+  String get meditationProg4Style => '요가 니드라';
+
+  @override
+  String get meditationProg4Duration => '유연한 일정 × 20분';
+
+  @override
+  String get meditationProg4Desc => '침대에서 온몸의 긴장을 풀고 잠으로 넘어갑니다.';
+
+  @override
+  String get meditationProg4S1 => '바디 스캔(20분)';
+
+  @override
+  String get meditationProg4S2 => '요가 니드라 순환(20분)';
+
+  @override
+  String get meditationProg4S3 => '숫자 세기 + 호흡(15분)';
+
+  @override
+  String get meditationProg5Title => '집중력 기르기';
+
+  @override
+  String get meditationProg5Style => '집중';
+
+  @override
+  String get meditationProg5Duration => '30일 × 12분';
+
+  @override
+  String get meditationProg5Desc => '한 대상에 집중하고 주의를 유지합니다.';
+
+  @override
+  String get meditationProg5S1 => '1주 차 — 촛불 바라보기';
+
+  @override
+  String get meditationProg5S2 => '2주 차 — 만트라 반복';
+
+  @override
+  String get meditationProg5S3 => '3주 차 — 숫자 세기(1-10)';
+
+  @override
+  String get meditationProg5S4 => '4주 차 — 열린 주의';
+
+  @override
+  String get meditationProg6Title => '위빠사나(통찰)';
+
+  @override
+  String get meditationProg6Style => '통찰';
+
+  @override
+  String get meditationProg6Duration => '60일 × 30분';
+
+  @override
+  String get meditationProg6Desc => '생각과 감정이 끊임없이 변하는 성질을 관찰합니다.';
+
+  @override
+  String get meditationProg6S1 => '1개월 차 — 아나파나(호흡 알아차림)';
+
+  @override
+  String get meditationProg6S2 => '2개월 차 — 위빠사나(신체 감각)';
+
+  @override
+  String legalLastUpdated(String date) {
+    return '최근 업데이트: $date';
+  }
+
+  @override
+  String get legalPrivacyTitle => '개인정보 처리방침';
+
+  @override
+  String get legalPrivacyUpdatedDate => '2026년 10월 20일';
+
+  @override
+  String get legalPrivacyContact =>
+      '데이터 삭제, 이동 또는 처리 이의 제기 요청: support@yulalab.com — GDPR/KVKK에 따라 30일 이내에 답변합니다.';
+
+  @override
+  String get legalPrivacyS1Heading => '1. 수집하는 데이터';
+
+  @override
+  String get legalPrivacyS1P1 =>
+      'LifeOS는 건강, 재정, 학습 및 생활 데이터를 주로 기기에서 처리합니다. 계정을 만들면 이메일 주소와 인증 기록이 Supabase에 저장됩니다. 앱은 설치 기기와 동기화 충돌을 구분하기 위해 무작위로 생성된 기기 식별자를 사용합니다.';
+
+  @override
+  String get legalPrivacyS1P2 => '수집될 수 있는 데이터:';
+
+  @override
+  String get legalPrivacyS1P3 => '• 계정: 이메일, 해시 처리된 비밀번호';
+
+  @override
+  String get legalPrivacyS1P4 =>
+      '• 건강: 수면, 운동, 영양, 복약 및 활력 징후 기록(Apple Health / Health Connect에서 읽은 데이터 포함)';
+
+  @override
+  String get legalPrivacyS1P5 => '• 재정: 거래, 예산, 목표 및 구독 기록';
+
+  @override
+  String get legalPrivacyS1P6 => '• 생활: 습관, 일기, 감사, 비전';
+
+  @override
+  String get legalPrivacyS1P7 =>
+      '• 진단 정보: Sentry 오류 보고서는 오류 보고를 명시적으로 켠 경우에만 전송됩니다. 전송 전에 사용자 및 이메일 필드는 제거되지만, 기기·운영체제·오류에 관한 기술적 맥락은 남을 수 있습니다.';
+
+  @override
+  String get legalPrivacyS1P8 =>
+      '• AI: 온라인 텍스트 처리에는 요청마다 별도의 승인이 필요합니다. 승인 화면에는 선택한 텍스트, 현지 기준 날짜, 제공업체 및 모델이 표시됩니다. 클라우드 동기화에 동의해도 AI 공유를 허용한 것은 아닙니다.';
+
+  @override
+  String get legalPrivacyS1P9 =>
+      '• 기술 식별 정보: 무작위로 생성된 기기 식별자, 앱 버전 및 동기화 상태 정보';
+
+  @override
+  String get legalPrivacyS2Heading => '2. 데이터 저장';
+
+  @override
+  String get legalPrivacyS2P1 =>
+      'LifeOS는 앱의 로컬 저장 공간에 기록을 보관합니다. 보호 수준은 플랫폼과 저장 방식에 따라 다르며, 브레인 설정에서 현재 저장 상태를 확인할 수 있습니다. 선택 사항인 클라우드 동기화는 직접 켜기 전까지 꺼져 있습니다.';
+
+  @override
+  String get legalPrivacyS2P2 =>
+      '클라우드 동기화를 명시적으로 켜면 지원되는 트래커 콘텐츠, 기기 식별자 및 타임스탬프가 Supabase로 전송됩니다. 접근은 계정 신원과 Row Level Security로 제한되며, 온라인 시스템의 접근이나 이용 가능성이 절대적으로 보장되지는 않습니다.';
+
+  @override
+  String get legalPrivacyS3Heading => '3. 제3자 서비스';
+
+  @override
+  String get legalPrivacyS3P1 =>
+      '• Supabase(계정 + 선택적 동기화): 이메일과 인증 기록을 처리하며, 동기화를 켜면 지원되는 트래커 콘텐츠와 기술적 동기화 필드도 처리합니다.';
+
+  @override
+  String get legalPrivacyS3P2 =>
+      '• 온라인 AI는 선택 사항이며 요청마다 정확한 텍스트에 대한 별도의 승인이 필요합니다. 수동 기록은 AI 없이 작동합니다.';
+
+  @override
+  String get legalPrivacyS3P3 =>
+      '• Sentry(선택적 진단): 오류 보고를 명시적으로 켠 경우에만 오류 및 성능 이벤트를 전송할 수 있습니다. 자동 세션 추적은 꺼져 있습니다. 사용자 및 이메일 필드는 제거되지만 기술적 맥락은 남을 수 있습니다.';
+
+  @override
+  String get legalPrivacyS3P4 =>
+      '• Apple App Store / Google Play Billing: 구독 관리.';
+
+  @override
+  String get legalPrivacyS3P5 =>
+      '• Apple Health / Health Connect: 허용한 경우에만 읽기.';
+
+  @override
+  String get legalPrivacyS4Heading => '4. AI 데이터 사용';
+
+  @override
+  String get legalPrivacyS4P1 =>
+      '온라인 AI를 사용할 수 있을 때 승인한 텍스트가 인증된 LifeOS 게이트웨이를 거쳐 승인 화면에 표시된 제공업체로 전달됩니다. 선택한 텍스트와 필요한 기준 날짜만 전송되며, 저장된 기록·음성·사진은 자동으로 첨부되지 않습니다. 게이트웨이는 접근 및 사용량 관리를 위해 요청 식별자, 계정/세션 식별자, 할당량 타임스탬프 및 토큰/비용 카운터를 보관합니다. 원문 프롬프트와 모델 응답은 할당량 원장에 저장되지 않습니다. 제공업체의 처리에는 해당 업체의 적용 약관이 적용됩니다. 기기 내 수동 기록에는 AI나 클라우드 동기화가 필요하지 않습니다.';
+
+  @override
+  String get legalPrivacyS5Heading => '5. GDPR / KVKK에 따른 권리';
+
+  @override
+  String get legalPrivacyS5P1 => 'GDPR 및 KVKK에 따라 다음 권리가 있습니다:';
+
+  @override
+  String get legalPrivacyS5P2 => '• 데이터 접근 및 사본 요청(나 → 내보내기)';
+
+  @override
+  String get legalPrivacyS5P3 => '• 데이터 정정';
+
+  @override
+  String get legalPrivacyS5P4 =>
+      '• 계정 및 데이터 삭제 요청(설정 → 계정 작업 → 내 계정 영구 삭제 또는 웹 삭제 절차). 기기 내 결과만으로 원격 삭제가 입증되지는 않으므로 별도의 확인을 기다리세요. 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록 및 스토어 결제 내역은 운영상 또는 법적 필요에 따라 보관될 수 있습니다.';
+
+  @override
+  String get legalPrivacyS5P5 => '• 처리에 대한 이의 제기';
+
+  @override
+  String get legalPrivacyS5P6 => '• 다른 서비스로 데이터 이동(JSON 내보내기)';
+
+  @override
+  String get legalPrivacyS6Heading => '6. 아동 개인정보 보호';
+
+  @override
+  String get legalPrivacyS6P1 =>
+      'LifeOS는 13세 미만 사용자를 대상으로 하지 않습니다. 13세 이상 18세 이하 사용자는 부모의 동의를 받는 것이 권장됩니다.';
+
+  @override
+  String get legalPrivacyS7Heading => '7. 변경';
+
+  @override
+  String get legalPrivacyS7P1 =>
+      '이 방침이 변경되면 앱 내 알림을 보냅니다. 중요한 변경 사항에 대해서는 다시 동의를 요청합니다.';
+
+  @override
+  String get legalTermsTitle => '이용약관';
+
+  @override
+  String get legalTermsUpdatedDate => '2026년 10월 20일';
+
+  @override
+  String get legalTermsContact => '법률 문의 및 불만 접수: support@yulalab.com';
+
+  @override
+  String get legalTermsS1Heading => '1. 서비스 설명';
+
+  @override
+  String get legalTermsS1P1 =>
+      'LifeOS는 건강, 재정, 학습, 생활 및 차량 데이터를 하나의 앱에서 기록하도록 돕는 개인 생활 운영체제입니다. 정보 제공용이며 의료, 재무 또는 법률 조언이 아닙니다.';
+
+  @override
+  String get legalTermsS2Heading => '2. 계정 책임';
+
+  @override
+  String get legalTermsS2P1 =>
+      '계정 보안에 대한 책임은 본인에게 있습니다. 비밀번호를 비밀로 유지해야 합니다. 계정이 무단으로 사용된 경우 가능한 한 빨리 알려 주세요.';
+
+  @override
+  String get legalTermsS3Heading => '3. 구독 및 요금';
+
+  @override
+  String get legalTermsS3P1 =>
+      'LifeOS의 핵심 기능은 무료입니다. 이용 가능한 요금제 이름, 결제 주기, 가격 및 판매 가능 여부는 구매 시점에 서명된 App Store 또는 Google Play 구매 화면에 표시되는 내용과 정확히 같습니다. 기존 구매는 복원이나 이전을 위해 인정될 수도 있습니다. 이 문서는 특정 요금제의 판매 제안이 아닙니다.';
+
+  @override
+  String get legalTermsS3P2 =>
+      '구독은 스토어에 표시된 가격, 결제 주기 및 갱신 조건에 따라 자동으로 갱신됩니다. 해당 스토어의 조건에 따라 다음 결제일 전에 갱신을 관리하거나 취소하세요. LifeOS 앱을 삭제하거나 LifeOS 계정을 삭제해도 스토어 구독이 자동으로 취소되지는 않습니다.';
+
+  @override
+  String get legalTermsS3P3 =>
+      '구독을 관리하거나 환불을 요청하려면 구매한 스토어를 이용하세요. Apple: https://support.apple.com/118428 및 https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 및 https://support.google.com/googleplay/answer/2479637. 환불 자격과 취소 규칙은 국가 또는 지역에 따라 다릅니다. 법률상 강행 규정에 따른 권리는 영향을 받지 않습니다.';
+
+  @override
+  String get legalTermsS4Heading => '4. 금지된 사용';
+
+  @override
+  String get legalTermsS4P1 => '다음 목적으로 LifeOS를 사용하는 것은 금지됩니다:';
+
+  @override
+  String get legalTermsS4P2 => '• 불법 활동';
+
+  @override
+  String get legalTermsS4P3 => '• 다른 사용자 데이터에 대한 무단 접근';
+
+  @override
+  String get legalTermsS4P4 => '• 서비스 역공학';
+
+  @override
+  String get legalTermsS4P5 => '• 스팸, 허위 계정 생성, 자동 데이터 수집';
+
+  @override
+  String get legalTermsS5Heading => '5. 의료 / 재무 면책 안내';
+
+  @override
+  String get legalTermsS5P1 =>
+      'LifeOS의 건강 제안과 AI 분석은 정보 제공용입니다. 질환은 의사와, 재정적 결정은 재무 전문가와 상담하세요.';
+
+  @override
+  String get legalTermsS6Heading => '6. 책임 제한';
+
+  @override
+  String get legalTermsS6P1 =>
+      'LifeOS는 ‘있는 그대로’ 제공됩니다. 중단이나 오류 없이 작동하는 것을 보장하지 않습니다. 데이터 손실이나 직접적·간접적 손해에 대해 책임을 지지 않으며, 정기적인 백업을 권장합니다.';
+
+  @override
+  String get legalTermsS7Heading => '7. 종료';
+
+  @override
+  String get legalTermsS7P1 =>
+      '이 약관을 위반하면 계정을 정지하거나 폐쇄할 권리가 있습니다. 언제든 계정을 직접 삭제할 수도 있습니다(설정 → 계정 작업 → 내 계정 영구 삭제).';
+
+  @override
+  String get legalTermsS8Heading => '8. 준거법';
+
+  @override
+  String get legalTermsS8P1 =>
+      '이 약관은 튀르키예 공화국 법률의 적용을 받습니다. 분쟁은 이스탄불 법원의 관할에 따릅니다.';
+
+  @override
+  String get routerMissingDateParam => '날짜 매개변수 누락';
+
+  @override
+  String get routerMissingTrackerId => '트래커 ID 누락';
+
+  @override
+  String get routerMissingTaskId => '할 일 ID 누락';
+
+  @override
+  String get routerNotFoundTitle => '페이지를 찾지 못했습니다';
+
+  @override
+  String routerNotFoundMessage(String location) {
+    return '찾으시는 내용을 찾지 못했습니다.\n$location';
+  }
+
+  @override
+  String get routerNotFoundGoHomeButton => '홈으로 이동';
+
+  @override
+  String get homeDomainAssets => '자산';
+
+  @override
+  String assetsHomeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '자산 $count개',
+      one: '자산 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsHomeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '예정 $count건',
+      one: '예정 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsTitle => '자산';
+
+  @override
+  String get assetsEmpty =>
+      '아직 자산이 없습니다. 차량, 가전제품 또는 기록하고 싶은 다른 자산을 처음으로 추가해 보세요.';
+
+  @override
+  String get assetsEmptyCta => '자산 추가';
+
+  @override
+  String get assetsKindVehicle => '차량';
+
+  @override
+  String get assetsKindAppliance => '가전제품';
+
+  @override
+  String get assetsKindElectronics => '전자기기';
+
+  @override
+  String get assetsKindOther => '기타';
+
+  @override
+  String get assetsFuelGasoline => '가솔린';
+
+  @override
+  String get assetsFuelDiesel => '디젤';
+
+  @override
+  String get assetsFuelHybrid => '하이브리드';
+
+  @override
+  String get assetsFuelEv => '전기차(EV)';
+
+  @override
+  String get assetsFuelLpg => 'LPG';
+
+  @override
+  String get assetsFuelOther => '기타';
+
+  @override
+  String get assetsFieldName => '이름';
+
+  @override
+  String get assetsFieldPurchaseDate => '구매일(선택 사항)';
+
+  @override
+  String get assetsFieldPurchaseCost => '구매 비용(선택 사항)';
+
+  @override
+  String get assetsFieldWarrantyUntil => '보증 만료일(선택 사항)';
+
+  @override
+  String get assetsFieldInsuranceRenewal => '보험 갱신일(선택 사항)';
+
+  @override
+  String get assetsFieldSerialNo => '일련번호(선택 사항)';
+
+  @override
+  String get assetsFieldMake => '제조사';
+
+  @override
+  String get assetsFieldModel => '모델';
+
+  @override
+  String get assetsFieldModelYear => '연식';
+
+  @override
+  String get assetsFieldMileage => '주행거리(km)';
+
+  @override
+  String get assetsSectionVehicleDetails => '차량 세부 정보';
+
+  @override
+  String get assetsSave => '저장';
+
+  @override
+  String get assetsFormAddTitle => '자산 추가';
+
+  @override
+  String get assetsFormEditTitle => '자산 수정';
+
+  @override
+  String get assetsValidationNameRequired => '이름이 필요합니다';
+
+  @override
+  String get assetsEditButton => '수정';
+
+  @override
+  String get assetsSectionReminders => '알림';
+
+  @override
+  String get assetsSectionRecords => '기록';
+
+  @override
+  String get assetsReminderKindOilChange => '오일 교환';
+
+  @override
+  String get assetsReminderKindInspection => '검사';
+
+  @override
+  String get assetsReminderKindTireSeasonal => '계절용 타이어';
+
+  @override
+  String get assetsReminderKindBattery12v => '12V 배터리';
+
+  @override
+  String get assetsReminderKindBrakeFluid => '브레이크액';
+
+  @override
+  String get assetsReminderKindService => '정비';
+
+  @override
+  String get assetsReminderKindCustom => '알림';
+
+  @override
+  String get assetsReminderWarranty => '보증 만료';
+
+  @override
+  String get assetsReminderInsurance => '보험 갱신';
+
+  @override
+  String get assetsDueBadge => '예정일 도래';
+
+  @override
+  String assetsDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일 후',
+      one: '1일 후',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assetsKmRemaining(int km) {
+    String _temp0 = intl.Intl.pluralLogic(
+      km,
+      locale: localeName,
+      other: '$km km 남음',
+      one: '1 km 남음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetsApplyTemplates => '유지보수 일정 설정';
+
+  @override
+  String get assetsApplyTemplatesSub =>
+      '이 차량의 연료 종류에 따라 기본 알림(오일 교환, 타이어, 검사 등)을 추가합니다.';
+
+  @override
+  String get assetsApplyTemplatesDone =>
+      '유지보수 알림이 예약되었습니다. 날짜가 가까워지면 여기에 표시됩니다.';
+
+  @override
+  String get assetsRemindersEmpty => '아직 알림이 없습니다.';
+
+  @override
+  String get assetsRecordsEmpty => '아직 기록이 없습니다.';
+
+  @override
+  String get assetsRecordAdd => '기록 추가';
+
+  @override
+  String get assetsRecordTypeService => '정비';
+
+  @override
+  String get assetsRecordTypeFuel => '연료';
+
+  @override
+  String get assetsRecordTypeCharge => '충전';
+
+  @override
+  String get assetsRecordTypeInsurance => '보험';
+
+  @override
+  String get assetsRecordTypeTax => '세금';
+
+  @override
+  String get assetsRecordTypeRepair => '수리';
+
+  @override
+  String get assetsRecordTypeInspection => '검사';
+
+  @override
+  String get assetsRecordTypeOther => '기타';
+
+  @override
+  String get assetsRecordFieldAmount => '금액(선택 사항)';
+
+  @override
+  String get assetsRecordFieldDate => '날짜';
+
+  @override
+  String get assetsRecordFieldOdometer => '누적 주행거리(km, 선택 사항)';
+
+  @override
+  String get assetsRecordFieldEnergy => '에너지(kWh, 선택 사항)';
+
+  @override
+  String get assetsRecordFieldNote => '메모(선택 사항)';
+
+  @override
+  String get assetsDeleteConfirmTitle => '자산을 삭제할까요?';
+
+  @override
+  String get assetsDeleteConfirmBody => '해당 기록과 알림도 삭제됩니다. 이 작업은 되돌릴 수 없습니다.';
+
+  @override
+  String get assetsDeleteConfirmConfirm => '삭제';
+
+  @override
+  String get assetsDeleteConfirmCancel => '취소';
+
+  @override
+  String get assetsRecordDeleteConfirmTitle => '기록을 삭제할까요?';
+
+  @override
+  String get assetsRecordDeleteConfirmBody => '되돌릴 수 없습니다.';
+
+  @override
+  String get assetsMileageUpdate => '주행거리 업데이트';
+
+  @override
+  String get assetsMileageUpdateField => '현재 주행거리(km)';
+
+  @override
+  String get assetsRecordFinanceToggle => '재정에도 지출로 기록';
+
+  @override
+  String get assetsRecordFinanceSnack => '기록 추가됨 · 재정에 기록됨';
+
+  @override
+  String get assetsRecordBridgedTag => '재정에 기록됨';
+
+  @override
+  String get assetsDueNotifTitle => '자산 중 하나의 예정일이 다가옵니다';
+
+  @override
+  String get assetsDueNotifBody => '알림을 확인하세요. 직접 확인하기 전에는 기록되지 않습니다.';
+
+  @override
+  String get importTitle => '데이터 가져오기';
+
+  @override
+  String get importIntro =>
+      '내 데이터는 나의 것입니다. 다른 앱에서 내보낸 파일을 가져오세요. LifeOS에 저장되기 전에 모든 행을 확인하고 승인할 수 있습니다.';
+
+  @override
+  String get importSupportedFormats =>
+      '지원 형식: Fuelio · Drivvo · Daylio · Loop Habit Tracker · 일반 CSV';
+
+  @override
+  String get importPickFile => '파일 선택';
+
+  @override
+  String get importDrivvoUnsupported =>
+      '이 Drivvo 파일의 형식을 확인하지 못했습니다. 파일을 공유해 주시면 지원을 추가하겠습니다.';
+
+  @override
+  String get importGenericPreviewTitle => '처음 5개 행';
+
+  @override
+  String get importHasHeader => '첫 행은 머리글';
+
+  @override
+  String get importColumnDate => '날짜 *';
+
+  @override
+  String get importColumnAmount => '금액 *';
+
+  @override
+  String get importColumnType => '유형';
+
+  @override
+  String get importColumnCategory => '카테고리';
+
+  @override
+  String get importColumnNote => '메모';
+
+  @override
+  String get importColumnNone => '없음';
+
+  @override
+  String importColumnGeneric(int index) {
+    return '$index열';
+  }
+
+  @override
+  String get importPreviewButton => '미리보기';
+
+  @override
+  String importPreviewCounts(int read, int errors) {
+    return '$read개 행 읽음 · 오류 $errors개';
+  }
+
+  @override
+  String importErrorLine(int line, String reason) {
+    return '$line행: $reason';
+  }
+
+  @override
+  String get importReasonBadDate => '날짜를 읽지 못했습니다';
+
+  @override
+  String get importReasonBadNumber => '숫자를 읽지 못했습니다';
+
+  @override
+  String get importReasonMissingField => '필수 항목이 누락되었습니다';
+
+  @override
+  String get importReasonUnknownMood => '알 수 없는 기분 라벨';
+
+  @override
+  String get importReasonEmptyRow => '빈 행';
+
+  @override
+  String get importReasonTooFewColumns => '열이 부족합니다';
+
+  @override
+  String get importWarnMultiVehicle =>
+      '이 파일에는 차량이 두 대 이상 있습니다. 첫 차량의 기록만 읽었습니다.';
+
+  @override
+  String importFormatDetected(String format) {
+    return '형식: $format';
+  }
+
+  @override
+  String get importFormatFuelio => 'Fuelio';
+
+  @override
+  String get importFormatDaylio => 'Daylio';
+
+  @override
+  String get importFormatLoopHabits => 'Loop Habit Tracker';
+
+  @override
+  String get importFormatGenericFinance => '일반 CSV';
+
+  @override
+  String get importFormatDrivvo => 'Drivvo';
+
+  @override
+  String get importTargetVehicleLabel => '대상 차량';
+
+  @override
+  String get importTargetVehicleMissing =>
+      '먼저 자산에 차량을 추가하세요. 주유 및 비용 행에는 대상이 필요합니다.';
+
+  @override
+  String get importTargetVehicleMissingCta => '자산으로 이동';
+
+  @override
+  String get importTargetHabitsTitle => '습관 연결';
+
+  @override
+  String get importSkipHabit => '건너뛰기';
+
+  @override
+  String get importIncludeDuplicates => '중복 항목도 추가';
+
+  @override
+  String get importIncludeDuplicatesWarn => '중복 행도 기록되어 일일 합계가 부풀려질 수 있습니다.';
+
+  @override
+  String importPlanSummary(int apply, int duplicate, int noTarget) {
+    return '저장 $apply개 · 중복 $duplicate개 · 대상 없음 $noTarget개';
+  }
+
+  @override
+  String get importDecisionApply => '적용';
+
+  @override
+  String get importDecisionDuplicate => '중복';
+
+  @override
+  String get importDecisionNoTarget => '대상 없음';
+
+  @override
+  String get importApplyCta => '가져오기';
+
+  @override
+  String get importResultTitle => '가져오기 완료';
+
+  @override
+  String importResultSummary(int written, int duplicates, int noTarget) {
+    return '$written개 기록 · 중복 $duplicates개 건너뜀 · 대상 없는 행 $noTarget개 건너뜀';
+  }
+
+  @override
+  String importResultByKind(String parts) {
+    return '$parts 기록됨';
+  }
+
+  @override
+  String get importKindFinanceExpense => '지출';
+
+  @override
+  String get importKindFinanceIncome => '수입 기록';
+
+  @override
+  String get importKindMood => '기분 기록';
+
+  @override
+  String get importKindFuelRecord => '주유 기록';
+
+  @override
+  String get importKindCostRecord => '비용 기록';
+
+  @override
+  String get importKindHabitCheck => '습관 체크';
+
+  @override
+  String get importDoneCta => '완료';
+
+  @override
+  String get importRestartCta => '다른 파일 가져오기';
+
+  @override
+  String get settingsRowImportTitle => '데이터 가져오기';
+
+  @override
+  String get settingsRowImportSub =>
+      'Fuelio, Daylio, Loop 또는 CSV 파일에서 데이터 가져오기';
+
+  @override
+  String get yourDataNoLockIn => '내 데이터는 나의 것입니다. 언제든 내보내거나 다른 앱에서 가져올 수 있습니다.';
+
+  @override
+  String get exportNoLockInIntro =>
+      '서비스에 종속되지 않습니다. 여기에서 내보낸 모든 데이터는 직접 보관할 수 있습니다.';
+
+  @override
+  String get importMoodMapTitle => '기분 라벨 연결';
+
+  @override
+  String get importMoodMapSub =>
+      '이 파일에는 기본적으로 인식되지 않는 맞춤 기분 라벨이 있습니다. 각 라벨을 수준에 연결하거나 건너뛰세요.';
+
+  @override
+  String get importMoodMapSkip => '건너뛰기';
+
+  @override
+  String get importMoodLevel1 => '1 최악';
+
+  @override
+  String get importMoodLevel2 => '2 나쁨';
+
+  @override
+  String get importMoodLevel3 => '3 그저 그럼';
+
+  @override
+  String get importMoodLevel4 => '4 좋음';
+
+  @override
+  String get importMoodLevel5 => '5 최고';
+
+  @override
+  String get importMoodMapContinue => '계속';
+
+  @override
+  String get importDecimalSep => '소수점 구분 기호';
+
+  @override
+  String get importDecimalSepAuto => '자동';
+
+  @override
+  String get importDecimalSepDot => '점(1234.56)';
+
+  @override
+  String get importDecimalSepComma => '쉼표(1234,56)';
+
+  @override
+  String get importReasonAmbiguousNumber => '숫자가 모호합니다. 소수점 구분 기호를 선택하세요';
+
+  @override
+  String get importWarnMultiMood => '일부 날짜에 기분 기록이 여러 개 있어 파일의 마지막 기록만 유지했습니다.';
+
+  @override
+  String importErrorRead(String error) {
+    return '파일을 읽지 못했습니다: $error';
+  }
+
+  @override
+  String get coursesTitle => '강의';
+
+  @override
+  String get coursesEmpty =>
+      '아직 강의가 없습니다. 학교 수업, 온라인 강의 또는 공부 중인 도서를 첫 항목으로 추가하세요.';
+
+  @override
+  String get coursesEmptyCta => '강의 추가';
+
+  @override
+  String get booksAddCta => '도서 추가';
+
+  @override
+  String get booksEditTitle => '도서 수정';
+
+  @override
+  String get courseFormAddTitle => '강의 추가';
+
+  @override
+  String get courseFormEditTitle => '강의 수정';
+
+  @override
+  String get courseFormFieldName => '이름';
+
+  @override
+  String get courseFormFieldPlatform => '플랫폼(선택 사항)';
+
+  @override
+  String get courseFormFieldStartDate => '시작일';
+
+  @override
+  String get courseFormFieldEndDate => '종료일(선택 사항)';
+
+  @override
+  String get courseFormFieldProgress => '진행률(%)';
+
+  @override
+  String get courseFormFieldCertificateUrl => '수료증 URL(선택 사항)';
+
+  @override
+  String get courseFormSave => '저장';
+
+  @override
+  String get courseFormValidationNameRequired => '이름이 필요합니다';
+
+  @override
+  String get courseFormValidationCertificateUrl =>
+      '올바른 링크를 입력하세요(http:// 또는 https://로 시작)';
+
+  @override
+  String get courseFormValidationEndDate => '종료일은 시작일보다 빠를 수 없습니다';
+
+  @override
+  String get courseTypeSchool => '학교';
+
+  @override
+  String get courseTypeOnline => '온라인';
+
+  @override
+  String get courseTypeSelfStudy => '독학';
+
+  @override
+  String get courseTypeBook => '도서';
+
+  @override
+  String coursesProgressPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get coursesCertificateOpen => '수료증 열기';
+
+  @override
+  String get coursesDeleteConfirmTitle => '강의를 삭제할까요?';
+
+  @override
+  String get coursesDeleteConfirmBody => '되돌릴 수 없습니다.';
+
+  @override
+  String get coursesDeleteConfirmConfirm => '삭제';
+
+  @override
+  String get coursesDeleteConfirmCancel => '취소';
+
+  @override
+  String get daySummaryPrefix => '오늘:';
+
+  @override
+  String daySummaryLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '수업 $count개',
+      one: '수업 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '루틴 $count개',
+      one: '루틴 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daySummaryWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '운동 $count회',
+      one: '운동 1회',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entitlementRepairTitle => '구독을 확인하지 못했습니다';
+
+  @override
+  String get entitlementRepairBody =>
+      '이 계정의 구독을 확인하지 못했습니다. 구매할 때 사용한 LifeOS 계정으로 로그인하고 다시 시도하세요. 문제가 계속되면 지원팀에 문의하세요.';
+
+  @override
+  String get entitlementRepairAction => '확인 다시 시도';
+
+  @override
+  String get entitlementRepairBusy => '확인 중…';
+
+  @override
+  String get providerKeysTitle => '제공업체 키';
+
+  @override
+  String get providerKeysSubtitle => '기기에서 안전하게 보관되는 제공업체 접근 관리';
+
+  @override
+  String get providerStateNotConfigured => '설정되지 않음';
+
+  @override
+  String get providerStateStoredUnverified => '저장됨 · 미확인';
+
+  @override
+  String get providerStateActiveVerified => '사용 중 · 확인됨';
+
+  @override
+  String get providerStateAccessDisabled => '접근 비활성화됨';
+
+  @override
+  String get providerStateStorageUnavailable => '저장소 이용 불가';
+
+  @override
+  String get providerKeyFieldLabel => '제공업체 키';
+
+  @override
+  String get providerSaveUnverified => '확인하지 않고 저장';
+
+  @override
+  String get providerVerify => '확인';
+
+  @override
+  String get providerRemoveKey => '키 삭제';
+
+  @override
+  String get providerKeyRemoved => '키를 삭제했습니다';
+
+  @override
+  String get providerKeyRemovalIncomplete =>
+      '제공업체 접근은 비활성화되었지만 안전한 삭제는 완료되지 않았습니다';
+
+  @override
+  String get v6AppearanceTitle => '화면 모드';
+
+  @override
+  String get v6ReduceGlass => '유리 효과 줄이기';
+
+  @override
+  String get v6ReduceGlassHelp => '읽기 쉽도록 불투명한 표면을 사용합니다.';
+
+  @override
+  String get v6ReduceMotion => '동작 줄이기';
+
+  @override
+  String get v6AppearanceSaveFailed => '설정을 저장하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get v6DailyFlow => '하루의 흐름';
+
+  @override
+  String get v6Mood => '기분';
+
+  @override
+  String v6OpenArea(String area) {
+    return '$area 도구';
+  }
+
+  @override
+  String v6AddRecord(String area) {
+    return '$area에 기록 추가';
+  }
+
+  @override
+  String get v6RecordsUnavailable => '기록을 불러오지 못했습니다';
+
+  @override
+  String get v6TodayRecords => '오늘의 기록';
+
+  @override
+  String get v6Pending => '예정일이 된 알림';
+
+  @override
+  String get v6JournalFocus => '메모 추가';
+
+  @override
+  String get v6Tasks => '할 일';
+
+  @override
+  String get v6Inventory => '보유 항목';
+
+  @override
+  String get v6Study => '공부';
+
+  @override
+  String get v6NoRecords => '아직 기록이 없습니다';
+
+  @override
+  String get nightBootPreparing => '작업 공간 준비 중…';
+
+  @override
+  String get nightBootMigrating => '로컬 데이터 업데이트 중…';
+
+  @override
+  String get nightBootMigrationHint => '몇 초 정도 걸릴 수 있습니다.';
+
+  @override
+  String get nightBootSecurity => '보안 저장소 준비 중…';
+
+  @override
+  String get nightBootKeepOpen => 'LifeOS를 열어 두세요.';
+
+  @override
+  String get todayCaptureUncertain =>
+      '일부 기록이 저장되었을 수 있습니다. 수정한 내용을 입력하기 전에 기록을 확인하세요. 이 초안은 다시 제출되지 않습니다.';
+
+  @override
+  String get todayCaptureBeforeWriteError =>
+      '확인 화면을 열지 못했습니다. 아무것도 저장되지 않았으며 초안은 다시 시도할 수 있도록 남아 있습니다.';
+
+  @override
+  String get brainZReportPreviewTitle => '저장 전 검토';
+
+  @override
+  String get brainZReportPreviewBody =>
+      '아직 아무것도 저장되지 않았습니다. 양을 확인하고 저장할 새 측정값을 선택하세요. 기존 측정값과 오늘 기록은 바뀌지 않습니다.';
+
+  @override
+  String get brainZReportAlreadyRecorded =>
+      '이 날짜에 이미 측정값이 기록되어 있습니다. 기존 값은 유지되며 다시 추가되지 않습니다.';
+
+  @override
+  String get brainZReportRejected =>
+      '지원되지 않는 단위나 충돌하는 데이터가 있는 일부 측정값은 제외했습니다. 원래 기록에서 확인하세요.';
+
+  @override
+  String get brainZReportConfirmSelected => '선택한 측정값 저장';
+
+  @override
+  String get brainZReportDiscardPreview => '미리보기 버리기';
+
+  @override
+  String get brainZReportUndoSaved => '이번 저장 실행 취소';
+
+  @override
+  String get brainZReportUndoScope =>
+      '기록이 변경되지 않았다면 이 화면을 열어 둔 동안 이번 저장을 취소할 수 있습니다.';
+
+  @override
+  String get brainZReportReviewFailed =>
+      '저장 또는 실행 취소를 완료하지 못했습니다. 기존 데이터는 유지되었습니다. 다시 검토하세요. 기록이 변경되었다면 원래 기록에서 확인하세요.';
+
+  @override
+  String get brainZReportSaveUndone => '이번 저장을 취소했습니다. 이전 기록은 바뀌지 않았습니다.';
+
+  @override
+  String get aiGatewayTitle => '온라인 AI';
+
+  @override
+  String get aiGatewayDescription =>
+      '온라인 AI에는 텍스트마다 별도의 승인이 필요합니다. AI 제공업체에는 승인한 텍스트만 전송되며, AI를 사용하지 않으면 아무것도 공유되지 않습니다. 일일 한도와 이용 가능 여부는 서버에서 관리합니다. 수동 기록은 AI 없이 작동합니다.';
+
+  @override
+  String get aiGatewayStatusAvailable => '온라인 AI를 이용할 수 있습니다.';
+
+  @override
+  String get aiGatewayStatusUnavailable => '현재 온라인 AI는 이용할 수 없습니다.';
+
+  @override
+  String get aiGatewayUnavailable =>
+      'AI를 이용할 수 없거나 세션 확인이 필요합니다. 입력한 텍스트는 유지되었습니다. 수동 입력을 사용할 수 있습니다.';
+
+  @override
+  String get aiGatewayLimit =>
+      'AI 사용 한도에 도달했습니다. 입력한 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
+
+  @override
+  String get aiShareTitle => '이 텍스트를 AI와 공유할까요?';
+
+  @override
+  String aiShareBody(String provider, String model, int limit) {
+    return '이 텍스트는 검토할 수 있는 기록으로 변환하거나 질문에 답하기 위해 LifeOS 서버를 거쳐 $provider(모델: $model)에 전송됩니다. 텍스트에는 직접 작성한 건강 정보나 기타 민감한 개인정보가 포함될 수 있으며, 미국으로 이전되어 그곳에서 처리됩니다. 다른 기록, 음성 또는 사진은 추가되지 않습니다. LifeOS는 텍스트와 AI 응답을 서버에 저장하지 않으며, Anthropic은 자사 상업 약관에 따라 이를 보관합니다. Anthropic의 상업 약관에 따르면 이는 모델 학습에 사용되지 않습니다. 전송된 텍스트는 되돌릴 수 없습니다. 일일 한도는 AI 요청 $limit회입니다. 아래 텍스트를 확인하세요.';
+  }
+
+  @override
+  String get aiShareSend => '동의하고 보내기';
+
+  @override
+  String get aiShareConsentLabel =>
+      '건강 정보를 포함하여 이 텍스트가 이번 요청을 위해 미국에서 Anthropic에 의해 처리되는 것에 명시적으로 동의합니다.';
+
+  @override
+  String get aiSharePrivacyLink => '개인정보 처리방침';
+
+  @override
+  String get aiShareProviderAnthropic => 'Anthropic, PBC(미국)';
+
+  @override
+  String get aiAnswerQuestionOnly => '질문만을 바탕으로 작성되었습니다. 저장된 기록은 공유되지 않았습니다.';
+
+  @override
+  String get aiGatewayReviewRequired =>
+      '이전 AI 요청의 결과를 알 수 없습니다. 텍스트는 유지되었습니다. 추가 AI 요청을 보내기 전에 지원팀에 검토를 요청하세요. 수동으로는 계속 기록할 수 있습니다.';
+
+  @override
+  String get aiGatewayNotRetryable =>
+      '이 텍스트에 대한 이전 결과를 알 수 없어 다시 보낼 수 없습니다. 텍스트는 유지되었습니다. 지원팀에 검토를 요청하거나 직접 기록하세요.';
+
+  @override
+  String get supportSummaryTitle => '지원용 요약';
+
+  @override
+  String get supportSummaryDescription =>
+      '복사하기 전에 요약을 확인하세요. 앱 및 빌드 버전, 운영체제, UTC 생성 시각, 데이터 스키마 버전과 저장된 동기화 상태 코드가 포함됩니다. 누락된 값은 알 수 없음으로 남습니다. 로그와 개인 콘텐츠는 제외됩니다. 자동으로 전송되는 내용은 없습니다.';
+
+  @override
+  String get supportSummaryGenerate => '요약 만들기';
+
+  @override
+  String get supportSummaryRefresh => '요약 새로고침';
+
+  @override
+  String get supportSummaryCopy => '요약 복사';
+
+  @override
+  String get supportSummaryCopied => '요약을 복사했습니다';
+
+  @override
+  String get supportSummaryCopyFailed => '요약을 복사하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get supportSummaryGenerateFailed => '요약을 만들지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get legalPrivacyS4P2 =>
+      '음성 일기와 Z-Report는 시스템 음성 인식을 사용할 수 있습니다. 기기, 운영체제 및 설정에 따라 음성 서비스 제공업체가 네트워크를 통해 음성을 처리할 수 있습니다. 서비스 이용 가능 여부와 모든 처리가 기기 내에서 이루어지는 것은 보장되지 않습니다. 대신 직접 입력할 수 있습니다.';
+
+  @override
+  String get healthPss10CollectionPaused =>
+      '척도의 이용 허락과 언어별 버전을 검토하는 동안 새 PSS-10 설문은 일시적으로 이용할 수 없습니다. 기존 기록은 변경되지 않았습니다. 다른 스트레스 추적 기능은 계속 이용할 수 있습니다.';
+
+  @override
+  String get financeManualPendingNotice =>
+      '이전 기록이 완료되지 않았을 수 있습니다. 해당 기록의 처리를 재개하거나 ‘재정 · 새 거래’를 선택해 별도 기록을 시작하세요.';
+
+  @override
+  String get financeManualResumeButton => '기록 처리 재개';
+
+  @override
+  String get settingsAccountOwnerDeletionUnavailable =>
+      '현재 이 계정에 한정된 안전한 삭제를 확인할 수 없습니다. 계정과 기기의 기록은 삭제되지 않았습니다.';
+
+  @override
+  String get todayStressComputationHeader =>
+      '스트레스 지수 — 계산 방법\n\n점수 = Σ (가중치 × 정규화 값) × 100';
+
+  @override
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  ) {
+    return '▸ $name$suffix\n   원시 값: $raw\n   $formula\n   정규화 값: $normalized\n   가중치: $weight\n   기여도: $contribution';
+  }
+
+  @override
+  String todayStressComputationFooter(
+    String total,
+    String score,
+    String level,
+  ) {
+    return '합계 = $total\n점수 = $score/100 ($level)\n\n참고 문헌\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988';
+  }
+
+  @override
+  String aiSummaryHealth(String details) {
+    return '🏥 건강: $details';
+  }
+
+  @override
+  String aiSummaryCalories(String value) {
+    return '${value}kcal';
+  }
+
+  @override
+  String aiSummaryProtein(String value) {
+    return '단백질 ${value}g';
+  }
+
+  @override
+  String aiSummaryWater(String value) {
+    return '물 ${value}ml';
+  }
+
+  @override
+  String aiSummarySleep(String value) {
+    return '수면 $value시간';
+  }
+
+  @override
+  String aiSummaryCardio(String value) {
+    return '유산소 $value분';
+  }
+
+  @override
+  String get aiSummaryWorkoutDone => '운동 ✓';
+
+  @override
+  String aiSummaryFinance(String type, String amount) {
+    return '💰 $type: $amount';
+  }
+
+  @override
+  String get aiSummaryTxInvest => '투자';
+
+  @override
+  String get aiSummaryTxWithdraw => '출금';
+
+  @override
+  String aiSummaryStudy(String minutes) {
+    return '📚 공부: $minutes분';
+  }
+
+  @override
+  String aiSummaryAlignment(String score) {
+    return '🎯 일치도: $score/100';
+  }
+
+  @override
+  String aiSummaryUnknown(String reason) {
+    return '❓ 이해하지 못함: $reason';
+  }
+
+  @override
+  String healthStressAverage(String value) {
+    return '평균: $value/10';
+  }
+
+  @override
+  String healthCardioFactorValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get healthCardioFactorAge => '나이';
+
+  @override
+  String get healthCardioFactorSystolic => '수축기 혈압';
+
+  @override
+  String get healthCardioFactorTotalCholesterol => '총콜레스테롤';
+
+  @override
+  String get healthCardioFactorMaleSex => '남성';
+
+  @override
+  String get healthCardioFactorSmoking => '현재 흡연';
+
+  @override
+  String get receiptScanAction => '영수증 스캔';
+
+  @override
+  String get receiptScanRationaleTitle => '영수증 스캔';
+
+  @override
+  String get receiptScanRationaleBody =>
+      '카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽히며, 이미지는 저장되거나 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.';
+
+  @override
+  String get receiptScanContinue => '계속';
+
+  @override
+  String get receiptScanCancel => '취소';
+
+  @override
+  String get receiptScanUnavailable =>
+      '지금은 영수증 스캔을 사용할 수 없습니다. 금액을 직접 입력할 수 있습니다.';
+
+  @override
+  String get receiptScanNoTotal =>
+      '이 영수증에서 합계를 찾지 못했습니다. 영수증 전체가 보이도록 다시 시도하거나 금액을 입력하세요.';
+
+  @override
+  String get receiptScanFallbackLabel => '영수증';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return '영수증 날짜: $date. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return '영수증에 날짜가 분명하지 않아 $date 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
 }

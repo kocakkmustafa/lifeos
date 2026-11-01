@@ -43,18 +43,20 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       return GlassScreenScaffold(
         title: AppLocalizations.of(context)!.educationTaskDetailTitleFallback,
         child: Center(
-          child: Text(AppLocalizations.of(context)!.educationTaskDetailNotFound,
-              style: LifeType.body(context)
-                  .copyWith(color: LifeTokens.inkTertiary)),
+          child: Text(
+            AppLocalizations.of(context)!.educationTaskDetailNotFound,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkTertiary),
+          ),
         ),
       );
     }
 
     // Aggregate progress for this task today
-    final taskEntries = progressEntries
-        .where((e) => e.taskId == widget.taskId)
-        .toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final taskEntries =
+        progressEntries.where((e) => e.taskId == widget.taskId).toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     double maxProgress = 0;
     int totalMinutes = 0;
     bool isCompleted = false;
@@ -87,7 +89,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     Text(
                       task.description!,
                       style: LifeType.body(context).copyWith(
-                        color: LifeTokens.inkSecondary,
+                        color: LifePalette.of(context).inkSecondary,
                         fontSize: 14,
                         height: 1.5,
                       ),
@@ -99,15 +101,27 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       _infoChip(
                         Icons.timer_outlined,
                         task.estimatedDurationMin != null
-                            ? '~${task.estimatedDurationMin} dk'
-                            : AppLocalizations.of(context)!.educationTaskDetailNoEstimate,
-                        LifeTokens.accent,
+                            ? AppLocalizations.of(context)!.unitMinutesShort(
+                                '~${task.estimatedDurationMin}',
+                              )
+                            : AppLocalizations.of(
+                                context,
+                              )!.educationTaskDetailNoEstimate,
+                        LifePalette.of(context).accent,
                       ),
                       const SizedBox(width: 12),
                       _infoChip(
                         Icons.check_circle_outline,
-                        isCompleted ? AppLocalizations.of(context)!.educationTaskDetailCompleted : AppLocalizations.of(context)!.educationTaskDetailInProgress,
-                        isCompleted ? LifeTokens.success : LifeTokens.warning,
+                        isCompleted
+                            ? AppLocalizations.of(
+                                context,
+                              )!.educationTaskDetailCompleted
+                            : AppLocalizations.of(
+                                context,
+                              )!.educationTaskDetailInProgress,
+                        isCompleted
+                            ? LifePalette.of(context).success
+                            : LifePalette.of(context).warning,
                       ),
                     ],
                   ),
@@ -116,8 +130,10 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     children: [
                       _infoChip(
                         Icons.access_time,
-                        AppLocalizations.of(context)!.educationTaskDetailMinutesWorkedToday(totalMinutes),
-                        LifeTokens.success,
+                        AppLocalizations.of(
+                          context,
+                        )!.educationTaskDetailMinutesWorkedToday(totalMinutes),
+                        LifePalette.of(context).success,
                       ),
                     ],
                   ),
@@ -135,15 +151,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        AppLocalizations.of(context)!.educationTaskDetailProgress,
+                        AppLocalizations.of(
+                          context,
+                        )!.educationTaskDetailProgress,
                         style: LifeType.sectionLabel(context),
                       ),
                       Text(
                         '${_sliderValue.toInt()}%',
                         style: LifeType.numInline(context).copyWith(
                           color: _sliderValue >= 100
-                              ? LifeTokens.success
-                              : LifeTokens.accent,
+                              ? LifePalette.of(context).success
+                              : LifePalette.of(context).accent,
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
                         ),
@@ -154,13 +172,15 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   SliderTheme(
                     data: SliderThemeData(
                       activeTrackColor: _sliderValue >= 100
-                          ? LifeTokens.success
-                          : LifeTokens.accent,
-                      inactiveTrackColor: LifeTokens.line,
+                          ? LifePalette.of(context).success
+                          : LifePalette.of(context).accent,
+                      inactiveTrackColor: LifePalette.of(context).line,
                       thumbColor: _sliderValue >= 100
-                          ? LifeTokens.success
-                          : LifeTokens.accent,
-                      overlayColor: LifeTokens.accent.withValues(alpha: 0.15),
+                          ? LifePalette.of(context).success
+                          : LifePalette.of(context).accent,
+                      overlayColor: LifePalette.of(
+                        context,
+                      ).accent.withValues(alpha: 0.15),
                       trackHeight: 6,
                     ),
                     child: Slider(
@@ -194,26 +214,39 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         child: TextField(
                           controller: _minutesController,
                           keyboardType: TextInputType.number,
-                          style: LifeType.numInline(context).copyWith(
-                              fontSize: 16),
+                          style: LifeType.numInline(
+                            context,
+                          ).copyWith(fontSize: 16),
                           decoration: InputDecoration(
-                            hintText: AppLocalizations.of(context)!.educationTaskDetailMinutesHint,
-                            hintStyle: LifeType.body(context)
-                                .copyWith(color: LifeTokens.inkTertiary),
-                            prefixIcon: const Icon(Icons.timer,
-                                color: LifeTokens.accent, size: 20),
+                            hintText: AppLocalizations.of(
+                              context,
+                            )!.educationTaskDetailMinutesHint,
+                            hintStyle: LifeType.body(context).copyWith(
+                              color: LifePalette.of(context).inkTertiary,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.timer,
+                              color: LifePalette.of(context).accent,
+                              size: 20,
+                            ),
                             filled: true,
-                            fillColor: LifeTokens.bgInset,
+                            fillColor: LifePalette.of(context).bgInset,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: LifeTokens.line),
+                              borderSide: BorderSide(
+                                color: LifePalette.of(context).line,
+                              ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: LifeTokens.line),
+                              borderSide: BorderSide(
+                                color: LifePalette.of(context).line,
+                              ),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
                           ),
                         ),
                       ),
@@ -232,12 +265,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     child: ElevatedButton.icon(
                       onPressed: isCompleted ? null : _logWorkSession,
                       icon: const Icon(Icons.add, size: 18),
-                      label: Text(AppLocalizations.of(context)!.educationTaskDetailAddSessionButton,
-                          style: LifeType.body(context)
-                              .copyWith(fontWeight: FontWeight.w600)),
+                      label: Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.educationTaskDetailAddSessionButton,
+                        style: LifeType.body(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: LifeTokens.accent,
-                        foregroundColor: LifeTokens.bgPrimary,
+                        backgroundColor: LifePalette.of(context).accent,
+                        foregroundColor: LifePalette.of(context).bgPrimary,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -258,12 +296,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 child: ElevatedButton.icon(
                   onPressed: () => _markCompleted(),
                   icon: const Icon(Icons.check_circle, size: 20),
-                  label: Text(AppLocalizations.of(context)!.educationTaskDetailMarkCompleted,
-                      style: LifeType.body(context)
-                          .copyWith(fontWeight: FontWeight.w600)),
+                  label: Text(
+                    AppLocalizations.of(
+                      context,
+                    )!.educationTaskDetailMarkCompleted,
+                    style: LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LifeTokens.success,
-                    foregroundColor: LifeTokens.bgPrimary,
+                    backgroundColor: LifePalette.of(context).success,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -277,23 +320,34 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: LifeTokens.success.withValues(alpha: 0.10),
+                  color: LifePalette.of(
+                    context,
+                  ).success.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: LifeTokens.success.withValues(alpha: 0.30)),
+                    color: LifePalette.of(
+                      context,
+                    ).success.withValues(alpha: 0.30),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.check_circle,
-                        color: LifeTokens.success, size: 20),
+                    Icon(
+                      Icons.check_circle,
+                      color: LifePalette.of(context).success,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
-                      AppLocalizations.of(context)!.educationTaskDetailTaskCompleted,
+                      AppLocalizations.of(
+                        context,
+                      )!.educationTaskDetailTaskCompleted,
                       style: LifeType.body(context).copyWith(
-                          color: LifeTokens.success,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15),
+                        color: LifePalette.of(context).success,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
                     ),
                   ],
                 ),
@@ -328,9 +382,12 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
-          Text(label,
-              style: LifeType.caption(context).copyWith(
-                  color: color, fontSize: 11, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: LifeType.caption(
+              context,
+            ).copyWith(color: color, fontSize: 11, fontWeight: FontWeight.w500),
+          ),
         ],
       ),
     );
@@ -344,16 +401,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
-          color: LifeTokens.bgInset,
+          color: LifePalette.of(context).bgInset,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: LifeTokens.line),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Text(
           '${minutes}d',
           style: LifeType.numCaption(context).copyWith(
-              color: LifeTokens.inkSecondary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600),
+            color: LifePalette.of(context).inkSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -370,7 +428,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           children: [
             Icon(
               entry.completed ? Icons.check_circle : Icons.edit_note,
-              color: entry.completed ? LifeTokens.success : LifeTokens.accent,
+              color: entry.completed
+                  ? LifePalette.of(context).success
+                  : LifePalette.of(context).accent,
               size: 16,
             ),
             const SizedBox(width: 10),
@@ -380,20 +440,28 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 children: [
                   Text(
                     entry.completed
-                        ? AppLocalizations.of(context)!.educationTaskDetailCompleted
-                        : AppLocalizations.of(context)!.educationTaskDetailHistoryProgress(entry.progressPercent.toInt(), entry.minutesWorked),
+                        ? AppLocalizations.of(
+                            context,
+                          )!.educationTaskDetailCompleted
+                        : AppLocalizations.of(
+                            context,
+                          )!.educationTaskDetailHistoryProgress(
+                            entry.progressPercent.toInt(),
+                            entry.minutesWorked,
+                          ),
                     style: LifeType.body(context).copyWith(fontSize: 12),
                   ),
-                  Text(time,
-                      style: LifeType.numCaption(context)
-                          .copyWith(fontSize: 10)),
+                  Text(
+                    time,
+                    style: LifeType.numCaption(context).copyWith(fontSize: 10),
+                  ),
                 ],
               ),
             ),
             Text(
               entry.source,
               style: LifeType.caption(context).copyWith(
-                color: LifeTokens.inkTertiary,
+                color: LifePalette.of(context).inkTertiary,
                 fontSize: 9,
               ),
             ),
@@ -424,10 +492,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          AppLocalizations.of(context)!.educationTaskDetailSnackSaved(minutes, _sliderValue.toInt()),
-          style: LifeType.body(context).copyWith(color: LifeTokens.bgPrimary),
+          AppLocalizations.of(
+            context,
+          )!.educationTaskDetailSnackSaved(minutes, _sliderValue.toInt()),
+          style: LifeType.body(
+            context,
+          ).copyWith(color: LifePalette.of(context).bgPrimary),
         ),
-        backgroundColor: LifeTokens.accent,
+        backgroundColor: LifePalette.of(context).accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),
@@ -458,10 +530,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context)!.educationTaskDetailTaskCompleted,
-            style: LifeType.body(context)
-                .copyWith(color: LifeTokens.bgPrimary)),
-        backgroundColor: LifeTokens.success,
+        content: Text(
+          AppLocalizations.of(context)!.educationTaskDetailTaskCompleted,
+          style: LifeType.body(
+            context,
+          ).copyWith(color: LifePalette.of(context).bgPrimary),
+        ),
+        backgroundColor: LifePalette.of(context).success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),

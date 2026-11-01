@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "pt-BR",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. Exclusão pelo app (recomendado)",
+    "inapp-intro": "Você pode iniciar uma solicitação para excluir sua conta e os dados deste dispositivo diretamente pelo app:",
+    "inapp-path": "<strong>Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente</strong>",
+    "confirmation": "Ao digitar a palavra de confirmação, o app envia a solicitação de exclusão remota da conta e tenta apagar os dados locais deste dispositivo, independentemente do resultado da conexão.",
+    "remote-result": "Se a exclusão remota for bem-sucedida, sua conta do Supabase e seus dados de usuário sincronizados serão excluídos. Se ela falhar, a limpeza local continuará mesmo assim; o app poderá gerar um registro da operação de exclusão e informações sobre o erro, mas novas tentativas automáticas não são garantidas. A confirmação da exclusão neste dispositivo, por si só, não é uma prova independente de que sua conta na nuvem também foi excluída.",
+    "without-title": "2. Solicitar a exclusão sem o app",
+    "email-request": "Se você desinstalou o app ou não consegue acessá-lo, envie um e-mail para <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> a partir do seu endereço de e-mail cadastrado, com o assunto “Account Deletion Request”. Use esse mesmo canal manual se a exclusão remota parecer ter falhado ou se quiser verificar a situação da sua conta na nuvem. Após a verificação da sua identidade, a solicitação será processada dentro do prazo legal aplicável conforme KVKK/GDPR; não considere a exclusão concluída até receber uma confirmação separada.",
+    "scope-title": "3. O que é excluído?",
+    "account-data": "<strong>Conta:</strong> e-mail e registros de autenticação (Supabase)",
+    "cloud-data": "<strong>Dados na nuvem:</strong> registros de acompanhamento e registros diários sincronizados, backups",
+    "device-data": "<strong>Dados do dispositivo:</strong> a exclusão pelo app também apaga o banco de dados local criptografado.",
+    "retention": "O registro da operação de exclusão, criado para processar a solicitação de forma segura e repetível, os registros de erros do serviço e os registros de segurança ou auditoria podem ser mantidos enquanto existirem necessidades operacionais ou legais. Não é prometido um prazo fixo de exclusão para esses registros. O histórico de compras, faturas e assinaturas pode ser gerenciado pela Apple ou pelo Google de acordo com suas próprias políticas de retenção e obrigações legais.",
+    "billing-title": "4. Importante: Assinaturas",
+    "billing-notice": "Excluir a conta <strong>não cancela automaticamente</strong> uma assinatura da App Store / Google Play. Para interromper as renovações, cancele sua assinatura separadamente:",
+    "ios-cancel": "<strong>iOS:</strong> Ajustes → seu ID Apple → Assinaturas",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "Informações legais",
+    "page-title": "Exclusão de conta e dados",
+    "language-navigation": "Idioma",
+    "language-name": "Português (Brasil)",
+    "legal-navigation": "Documentos legais",
+    "privacy-policy": "Política de Privacidade",
+    "terms-of-service": "Termos de Serviço",
+    "contact": "Contato:",
+    "home": "Início",
+    "web-deletion-steps": "etapas de exclusão na web"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-en",
+    "terms-of-service": "terms.html#terms-en"
+  }
+}

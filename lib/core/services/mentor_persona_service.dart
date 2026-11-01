@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -81,6 +81,7 @@ class MentorPersonaNotifier extends StateNotifier<MentorPersona> {
 
   Future<void> select(MentorPersona persona) async {
     await MentorPersonaService.setPersona(persona);
+    if (!mounted) return;
     state = persona;
   }
 }

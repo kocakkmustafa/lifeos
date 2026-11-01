@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "locale": "hi",
+  "direction": "ltr",
+  "deletion": {
+    "inapp-title": "1. ऐप में मिटाना (सुझाया गया)",
+    "inapp-intro": "आप अपना खाता और इस डिवाइस का डेटा मिटाने का अनुरोध सीधे ऐप में शुरू कर सकते हैं:",
+    "inapp-path": "<strong>सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ</strong>",
+    "confirmation": "पुष्टि का शब्द दर्ज करने पर ऐप दूरस्थ खाता मिटाने का अनुरोध भेजता है और नेटवर्क के नतीजे के बावजूद इस डिवाइस का स्थानीय डेटा मिटाने की कोशिश करता है।",
+    "remote-result": "दूरस्थ रूप से मिटाना सफल हो तो आपका Supabase खाता और सिंक किया गया उपयोगकर्ता डेटा मिटा दिया जाता है। दूरस्थ रूप से मिटाना विफल हो तो भी स्थानीय डेटा मिटाना जारी रहता है; ऐप मिटाने की रसीद और त्रुटि जानकारी बना सकता है, लेकिन अपने आप दोबारा कोशिश की गारंटी नहीं है। केवल इस डिवाइस से मिटने की पुष्टि को क्लाउड खाता भी मिट जाने का स्वतंत्र प्रमाण न मानें।",
+    "without-title": "2. ऐप के बिना मिटाने का अनुरोध",
+    "email-request": "ऐप अनइंस्टॉल कर दिया हो या उसे खोल न पा रहे हों तो अपने पंजीकृत ईमेल पते से <a href=\"mailto:support@yulalab.com?subject=Account%20Deletion%20Request\">support@yulalab.com</a> पर \"Account Deletion Request\" विषय के साथ ईमेल भेजें। दूरस्थ मिटाना विफल लगा हो या क्लाउड खाते की स्थिति जाँचनी हो तो भी यही मैन्युअल तरीका अपनाएँ। पहचान की पुष्टि के बाद KVKK/GDPR के तहत लागू कानूनी अवधि में अनुरोध पर काम होता है; अलग से पूरा होने की पुष्टि मिलने तक मिटाना पूरा न मानें।",
+    "scope-title": "3. क्या मिटाया जाता है?",
+    "account-data": "<strong>खाता:</strong> ईमेल और प्रमाणीकरण रिकॉर्ड (Supabase)",
+    "cloud-data": "<strong>क्लाउड डेटा:</strong> सिंक किए गए ट्रैकर और दैनिक रिकॉर्ड, बैकअप",
+    "device-data": "<strong>डिवाइस डेटा:</strong> ऐप में मिटाने के दौरान स्थानीय एन्क्रिप्टेड डेटाबेस भी साफ़ होता है।",
+    "retention": "मिटाने के अनुरोध को सुरक्षित और दोहराने योग्य ढंग से संसाधित करने के लिए बनी मिटाने की रसीद, सेवा त्रुटि लॉग और सुरक्षा/ऑडिट रिकॉर्ड संचालन या कानूनी ज़रूरत रहने तक रखे जा सकते हैं। इन रिकॉर्ड के लिए मिटाने की तय अवधि का वादा नहीं है। खरीद, बिल और सदस्यता का इतिहास Apple या Google की अपनी संरक्षण नीतियों और कानूनी ज़िम्मेदारियों के अनुसार प्रबंधित हो सकता है।",
+    "billing-title": "4. महत्वपूर्ण: सदस्यताएँ",
+    "billing-notice": "खाता मिटाने से App Store / Google Play की सदस्यता <strong>अपने आप रद्द नहीं होती</strong>। नवीनीकरण रोकने के लिए सदस्यता अलग से रद्द करें:",
+    "ios-cancel": "<strong>iOS:</strong> सेटिंग → आपकी Apple ID → सदस्यताएँ",
+    "android-cancel": "<strong>Android:</strong> <a href=\"https://play.google.com/store/account/subscriptions\">play.google.com/store/account/subscriptions</a>"
+  },
+  "labels": {
+    "legal-information": "कानूनी जानकारी",
+    "page-title": "खाता और डेटा मिटाना",
+    "language-navigation": "भाषा",
+    "language-name": "हिन्दी",
+    "legal-navigation": "कानूनी दस्तावेज़",
+    "privacy-policy": "गोपनीयता नीति",
+    "terms-of-service": "सेवा की शर्तें",
+    "contact": "संपर्क:",
+    "home": "होम",
+    "web-deletion-steps": "वेब पर दिए मिटाने के चरण"
+  },
+  "links": {
+    "support-email": "mailto:support@yulalab.com",
+    "deletion-request-email": "mailto:support@yulalab.com?subject=Account%20Deletion%20Request",
+    "android-subscriptions": "https://play.google.com/store/account/subscriptions",
+    "privacy-policy": "index.html#privacy-hi",
+    "terms-of-service": "terms.html#terms-hi"
+  }
+}

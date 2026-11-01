@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/security/password_policy.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -11,8 +16,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// Reached via the Supabase PASSWORD_RECOVERY deep link
 /// (`io.supabase.lifeos://reset-password`). Opening the reset e-mail link
-/// signs the user into a temporary recovery session, so `updateUser`
-/// (via [AuthService.updatePassword]) works directly.
+/// signs the user into a recovery session. The form retains that owner;
+/// its captured-token password request cannot mutate the shared SDK session.
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -23,48 +28,173 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final TextEditingController _passwordController = TextEditingController();
+  late final AuthService _auth;
+  PasswordUpdateOwner? _owner;
+  String? _ownerUserId;
+  late int _ownerRevision;
+  int _formRevision = 0;
+  bool _retired = false;
   bool _loading = false;
   String? _error;
+  AuthFailureKind? _failure;
+  StreamSubscription<AuthUser?>? _authSubscription;
+  StreamSubscription<void>? _recoverySubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = ref.read(authServiceProvider);
+    _bindOwner();
+    BackupLifecycle.changes.addListener(_checkLifetime);
+    _authSubscription = _auth.onAuthStateChange.listen(
+      (_) => _checkLifetime(),
+      onError: (_) {},
+    );
+    _recoverySubscription = _auth.onPasswordRecovery.listen(
+      (_) {
+        if (!mounted) return;
+        setState(() {
+          _formRevision++;
+          _bindOwner();
+          _loading = false;
+          _error = null;
+          _passwordController.clear();
+        });
+      },
+      onError: (Object error, StackTrace _) {
+        if (!mounted) return;
+        setState(() {
+          _formRevision++;
+          _loading = false;
+          _failure = classifyAuthFailure(error, recovery: true);
+          _retired =
+              _retired ||
+              _failure == AuthFailureKind.recoveryExpired ||
+              _failure == AuthFailureKind.sessionExpired;
+        });
+      },
+    );
+  }
+
+  void _bindOwner() {
+    _owner = null;
+    _ownerUserId = _auth.currentUser?.id;
+    _ownerRevision = BackupLifecycle.revision;
+    _retired = _ownerUserId == null || BackupLifecycle.isWiping;
+    _failure = _retired ? AuthFailureKind.sessionExpired : null;
+    final auth = _auth;
+    if (!_retired && auth is PasswordRecoveryAuthService) {
+      final recovery = auth as PasswordRecoveryAuthService;
+      try {
+        _owner = recovery.capturePasswordUpdateOwner();
+      } catch (error) {
+        _retired = true;
+        _failure = classifyAuthFailure(error, recovery: true);
+      }
+    }
+  }
+
+  bool get _ownerIsCurrent {
+    if (_retired ||
+        BackupLifecycle.isWiping ||
+        _ownerRevision != BackupLifecycle.revision ||
+        _ownerUserId == null ||
+        _auth.currentUser?.id != _ownerUserId) {
+      return false;
+    }
+    final auth = _auth;
+    final owner = _owner;
+    if (auth is PasswordRecoveryAuthService) {
+      final recovery = auth as PasswordRecoveryAuthService;
+      return owner != null && recovery.isPasswordUpdateOwnerCurrent(owner);
+    }
+    return true;
+  }
+
+  void _checkLifetime() {
+    if (!mounted || _retired || _ownerIsCurrent) return;
+    setState(() {
+      _formRevision++;
+      _retired = true;
+      _loading = false;
+      _error = null;
+      _failure = AuthFailureKind.sessionChanged;
+    });
+  }
+
+  bool _canPublish(int revision) =>
+      mounted && revision == _formRevision && _ownerIsCurrent;
 
   @override
   void dispose() {
+    _formRevision++;
+    BackupLifecycle.changes.removeListener(_checkLifetime);
+    _authSubscription?.cancel();
+    _recoverySubscription?.cancel();
     _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
+    if (!_ownerIsCurrent) {
+      _checkLifetime();
+      return;
+    }
+    final revision = _formRevision;
     final loc = AppLocalizations.of(context)!;
     final password = _passwordController.text;
     if (!PasswordPolicy.isValid(password)) {
-      setState(() => _error = loc.authErrorPasswordPolicy);
+      setState(() {
+        _failure = null;
+        _error = loc.authErrorPasswordPolicy;
+      });
       return;
     }
     setState(() {
       _loading = true;
       _error = null;
+      _failure = null;
     });
     try {
-      await ref
-          .read(authServiceProvider)
-          .updatePassword(newPassword: password);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(loc.resetPasswordSuccess)),
-      );
+      final auth = _auth;
+      final owner = _owner;
+      if (auth is PasswordRecoveryAuthService && owner != null) {
+        final recovery = auth as PasswordRecoveryAuthService;
+        await recovery.updatePasswordForOwner(
+          newPassword: password,
+          owner: owner,
+        );
+      } else {
+        await auth.updatePassword(newPassword: password);
+      }
+      if (!mounted || !_canPublish(revision)) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(loc.resetPasswordSuccess)));
       context.go('/home');
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _error = loc.resetPasswordFailed);
+    } catch (error) {
+      if (!mounted || revision != _formRevision) return;
+      if (!_ownerIsCurrent) {
+        _checkLifetime();
+        return;
+      }
+      setState(() => _failure = classifyAuthFailure(error, recovery: true));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && revision == _formRevision) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
+    final error = _failure == null
+        ? _error
+        : authFailureMessage(loc, _failure!);
     return Scaffold(
-      backgroundColor: LifeTokens.bgPrimary,
+      backgroundColor: LifePalette.of(context).bgPrimary,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(32, 14, 32, 36),
@@ -75,31 +205,32 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 alignment: Alignment.centerRight,
                 child: IconButton(
                   key: const Key('reset_password_close'),
-                  onPressed: () => context.go('/home'),
-                  icon: const Icon(Icons.close,
-                      size: 20, color: LifeTokens.inkSecondary),
+                  onPressed: _loading ? null : () => context.go('/home'),
+                  icon: Icon(
+                    Icons.close,
+                    size: 20,
+                    color: LifePalette.of(context).inkSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 loc.resetPasswordTitle,
-                style: LifeType.h1(context).copyWith(
-                  fontSize: 30,
-                  height: 1.1,
-                ),
+                style: LifeType.h1(context).copyWith(fontSize: 30, height: 1.1),
               ),
               const SizedBox(height: 12),
               Text(
                 loc.resetPasswordBody,
                 style: LifeType.aiVoice(context).copyWith(
                   fontSize: 15,
-                  color: LifeTokens.inkSecondary,
+                  color: LifePalette.of(context).inkSecondary,
                 ),
               ),
               const SizedBox(height: 32),
-              Text(loc.authPasswordLabel,
-                  style:
-                      LifeType.sectionLabel(context).copyWith(fontSize: 11)),
+              Text(
+                loc.authPasswordLabel,
+                style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
+              ),
               const SizedBox(height: 8),
               TextField(
                 key: const Key('reset_password_field'),
@@ -109,52 +240,58 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 style: LifeType.body(context).copyWith(fontSize: 15),
                 decoration: InputDecoration(
                   hintText: loc.authPasswordMinHint,
-                  hintStyle:
-                      const TextStyle(color: LifeTokens.inkTertiary),
+                  hintStyle: TextStyle(
+                    color: LifePalette.of(context).inkTertiary,
+                  ),
                   filled: true,
-                  fillColor: LifeTokens.bgInset,
+                  fillColor: LifePalette.of(context).bgInset,
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 14),
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
-                      color: _error != null
-                          ? LifeTokens.danger
-                          : LifeTokens.line,
+                      color: error != null
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).line,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
-                      color: _error != null
-                          ? LifeTokens.danger
-                          : LifeTokens.line,
+                      color: error != null
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).line,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
-                      color: _error != null
-                          ? LifeTokens.danger
-                          : LifeTokens.inkPrimary,
+                      color: error != null
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).inkPrimary,
                     ),
                   ),
                 ),
               ),
-              if (_error != null) ...[
+              if (error != null) ...[
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(
-                      left: BorderSide(color: LifeTokens.danger, width: 2),
+                      left: BorderSide(
+                        color: LifePalette.of(context).danger,
+                        width: 2,
+                      ),
                     ),
                   ),
                   child: Text(
-                    _error!,
+                    error,
                     style: LifeType.aiVoice(context).copyWith(
                       fontSize: 14,
-                      color: LifeTokens.inkSecondary,
+                      color: LifePalette.of(context).inkSecondary,
                     ),
                   ),
                 ),
@@ -165,17 +302,18 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 height: 50,
                 child: FilledButton(
                   key: const Key('reset_password_submit'),
-                  onPressed: _loading ? null : _submit,
+                  onPressed: _loading || _retired ? null : _submit,
                   style: FilledButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    disabledBackgroundColor: LifeTokens.bgInset,
-                    foregroundColor: LifeTokens.bgPrimary,
-                    disabledForegroundColor: LifeTokens.inkTertiary,
+                    backgroundColor: LifePalette.of(context).accent,
+                    disabledBackgroundColor: LifePalette.of(context).bgInset,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
+                    disabledForegroundColor: LifePalette.of(
+                      context,
+                    ).inkTertiary,
                     shape: const StadiumBorder(),
-                    textStyle: LifeType.body(context).copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    textStyle: LifeType.body(
+                      context,
+                    ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
                   ),
                   child: Text(_loading ? '…' : loc.resetPasswordSubmit),
                 ),

@@ -1,0 +1,106 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Tells a paying user that their purchase was never attributed to their
+/// account, and offers to repair it.
+///
+/// LIFEOS-P0-05, the independent review's finding (a): `isEntitlementVerified`
+/// had ZERO production consumers, so a verified and an unverified entitlement
+/// granted byte-identical access and the field asserted an invariant the app
+/// did not keep. This widget is that consumer.
+///
+/// It never gates anything. The founder decision (2026-08-20) was a prompt
+/// rather than a downgrade: every premium gate in this app is client-side, so
+/// revoking an unconfirmed grant buys almost nothing against someone able to
+/// patch the binary, while reliably taking access from people who paid.
+///
+/// Who actually sees this: buyers whose purchase carried no store account
+/// token — the population `v_unattributed_purchases` counts server-side. Their
+/// `subscriptions` row has a NULL user_id, so `reconcileFromServer` filtering
+/// on user_id can never reach it. Today they are silently fine until they
+/// reinstall, at which point they have nothing and no idea why. Retrying can
+/// find a row already verified for this account; it cannot transfer an
+/// unattributed purchase or another account's subscription to this one.
+class EntitlementRepairBanner extends ConsumerStatefulWidget {
+  const EntitlementRepairBanner({super.key});
+
+  @override
+  ConsumerState<EntitlementRepairBanner> createState() =>
+      _EntitlementRepairBannerState();
+}
+
+class _EntitlementRepairBannerState
+    extends ConsumerState<EntitlementRepairBanner> {
+  bool _busy = false;
+
+  Future<void> _repair() async {
+    setState(() => _busy = true);
+    try {
+      // Cheapest first: the row may already exist and simply never have been
+      // read on this device.
+      await ref.read(premiumServiceProvider).reconcileFromServer();
+      if (ref.read(premiumServiceProvider).needsEntitlementRepair) {
+        await ref.read(subscriptionServiceProvider).restorePurchases();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // appRefreshProvider is what actually makes this reactive, and the R2
+    // review was right that the previous comment here was false:
+    // premiumServiceProvider is a plain Provider returning a const service, so
+    // it never invalidates and watching it alone rebuilds nothing. The
+    // entitlement lives in Hive, and HiveService's change notifier bumps
+    // appRefreshProvider — so that is the one to watch. Without it a
+    // background reconcile (which runs on every app resume) would leave a
+    // stale banner on screen for as long as Settings stays open.
+    ref.watch(appRefreshProvider);
+    if (!ref.watch(premiumServiceProvider).needsEntitlementRepair) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      margin: const EdgeInsets.only(bottom: LifeTokens.space4),
+      padding: const EdgeInsets.all(LifeTokens.space4),
+      decoration: BoxDecoration(
+        color: LifePalette.of(context).warning.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.entitlementRepairTitle, style: LifeType.h2(context)),
+          const SizedBox(height: LifeTokens.space2),
+          Text(l10n.entitlementRepairBody, style: LifeType.body(context)),
+          const SizedBox(height: LifeTokens.space3),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _busy ? null : _repair,
+              child: Text(
+                _busy
+                    ? l10n.entitlementRepairBusy
+                    : l10n.entitlementRepairAction,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

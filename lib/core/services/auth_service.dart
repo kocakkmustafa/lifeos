@@ -1,11 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
+import 'package:lifeos/core/services/password_update_transport.dart';
 
 class AuthUser {
   final String id;
@@ -28,10 +34,7 @@ abstract class AuthService {
     required String password,
   });
 
-  Future<AuthUser?> signUp({
-    required String email,
-    required String password,
-  });
+  Future<AuthUser?> signUp({required String email, required String password});
 
   Future<void> signOut();
 
@@ -44,12 +47,121 @@ abstract class AuthService {
 
   /// Delete the current user's account permanently.
   /// Calls the `delete-account` Edge Function (server-side, uses service_role).
-  /// On success, signs the user out locally.
-  Future<void> deleteAccount();
+  /// On confirmed remote success, returns to the deletion orchestrator;
+  /// that caller signs out after its separate local wipe attempt.
+  ///
+  /// [idempotencyKey] (LIFEOS-P0-03): when provided, the server records a
+  /// receipt keyed on it. A replay is possible only while the caller can
+  /// still authenticate; a lost response after auth deletion is unconfirmed
+  /// and needs support reconciliation. Optional for older clients.
+  Future<void> deleteAccount({String? idempotencyKey});
+}
+
+/// A reset form keeps this owner from the recovery event until completion.
+/// Capturing again at submit would silently bind an old form to a new login.
+final class PasswordUpdateOwner {
+  PasswordUpdateOwner._(this._session)
+    : userId = _session.user.id,
+      _sessionId = _readSessionId(_session.accessToken),
+      _scope = ScopeService.currentScope(),
+      _revision = BackupLifecycle.revision;
+
+  final String userId;
+  final Session _session;
+  final String? _sessionId;
+  final String _scope;
+  final int _revision;
+
+  @override
+  String toString() => 'PasswordUpdateOwner(<redacted>)';
+}
+
+String? _readSessionId(String token) {
+  try {
+    final segments = token.split('.');
+    if (segments.length != 3) return null;
+    final payload = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(segments[1]))),
+    );
+    final id = payload is Map ? payload['session_id'] : null;
+    return id is String && id.isNotEmpty ? id : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+abstract interface class PasswordRecoveryAuthService {
+  PasswordUpdateOwner capturePasswordUpdateOwner();
+  bool isPasswordUpdateOwnerCurrent(PasswordUpdateOwner owner);
+  Future<void> updatePasswordForOwner({
+    required String newPassword,
+    required PasswordUpdateOwner owner,
+  });
+}
+
+final class AuthSignOutReceipt {
+  const AuthSignOutReceipt({required this.remoteRevocationConfirmed});
+  final bool remoteRevocationConfirmed;
+}
+
+abstract interface class SignOutReceiptAuthService {
+  Future<AuthSignOutReceipt> signOutWithReceipt();
+}
+
+/// Local guest use remains available when this build has no auth backend.
+/// Remote operations cannot produce an account or a confirmed server receipt.
+final class UnavailableAuthService
+    implements AuthService, SignOutReceiptAuthService {
+  const UnavailableAuthService();
+
+  @override
+  AuthUser? get currentUser => null;
+
+  @override
+  Stream<AuthUser?> get onAuthStateChange => Stream<AuthUser?>.value(null);
+
+  @override
+  Stream<void> get onPasswordRecovery => const Stream<void>.empty();
+
+  @override
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
+
+  @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async =>
+      throw const AuthFailure(AuthFailureKind.unavailable);
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async =>
+      throw const AuthFailure(AuthFailureKind.unavailable);
+
+  @override
+  Future<void> deleteAccount({String? idempotencyKey}) async =>
+      throw const AuthFailure(AuthFailureKind.unavailable);
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Future<AuthSignOutReceipt> signOutWithReceipt() async =>
+      const AuthSignOutReceipt(remoteRevocationConfirmed: false);
 }
 
 final authServiceProvider = Provider<AuthService>((ref) {
-  if (kE2E || !SupabaseConfig.isConfigured) return FakeAuthService.instance;
+  if (kE2E) {
+    return FakeAuthService.instance;
+  }
+  if (!SupabaseConfig.isConfigured) {
+    return const UnavailableAuthService();
+  }
   return SupabaseAuthService();
 });
 
@@ -57,12 +169,43 @@ final authUserProvider = StreamProvider<AuthUser?>((ref) {
   return ref.watch(authServiceProvider).onAuthStateChange;
 });
 
-class SupabaseAuthService implements AuthService {
-  SupabaseAuthService();
+/// A transport-level 200 is not proof that all remote account data was
+/// deleted. Older server versions returned success=true alongside warnings
+/// after a table cleanup error; require an explicit warning-free receipt.
+@visibleForTesting
+void requireConfirmedAccountDeletionResponse(
+  Object? data, {
+  required String expectedUserId,
+  String? idempotencyKey,
+}) {
+  if (data is! Map || data['success'] != true) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+  final warnings = data['warnings'];
+  if (warnings is! List || warnings.isNotEmpty) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+  if (data['userId'] != expectedUserId) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+  if (idempotencyKey != null && data['idempotencyKey'] != idempotencyKey) {
+    throw StateError('Remote account deletion unconfirmed');
+  }
+}
+
+class SupabaseAuthService
+    implements
+        AuthService,
+        PasswordRecoveryAuthService,
+        SignOutReceiptAuthService {
+  SupabaseAuthService({SupabaseClient? client}) : _clientOverride = client;
+
+  final SupabaseClient? _clientOverride;
+  SupabaseClient get _client => _clientOverride ?? Supabase.instance.client;
 
   bool get _isReady {
     try {
-      Supabase.instance.client;
+      _client;
       return true;
     } catch (_) {
       return false;
@@ -77,15 +220,35 @@ class SupabaseAuthService implements AuthService {
   @override
   AuthUser? get currentUser {
     if (!_isReady) return null;
-    return _fromUser(Supabase.instance.client.auth.currentUser);
+    return _fromUser(_client.auth.currentUser);
   }
 
   @override
   Stream<AuthUser?> get onAuthStateChange {
     if (!_isReady) return const Stream.empty();
-    return Supabase.instance.client.auth.onAuthStateChange.map(
-      (event) => _fromUser(event.session?.user),
+    return _client.auth.onAuthStateChange.map(classifyAndMap);
+  }
+
+  /// Records what KIND of auth event this is, then maps it to our own type.
+  ///
+  /// LIFEOS-P0-05: only `initialSession` means "a session that was already
+  /// established, finishing its restore" — the one case the legacy entitlement
+  /// claim may treat as the same person. Everything else is somebody
+  /// authenticating, and on a shared device that is usually a different PERSON.
+  /// Read off the library's own event rather than inferred from which of our
+  /// methods was called; enumerating our own interactive entry points would
+  /// silently miss the next one added.
+  ///
+  /// Extracted from the stream so the chain event → classification → flag can
+  /// be exercised for real. Left as an inline closure it was reachable only by
+  /// a source-text grep, which passes just as happily on an identifier sitting
+  /// in a comment.
+  @visibleForTesting
+  AuthUser? classifyAndMap(AuthState event) {
+    ScopeService.setSessionRestoredOnly(
+      ScopeService.isRestoreEvent(event.event),
     );
+    return _fromUser(event.session?.user);
   }
 
   @override
@@ -93,7 +256,7 @@ class SupabaseAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await Supabase.instance.client.auth.signInWithPassword(
+    final response = await _client.auth.signInWithPassword(
       email: email,
       password: password,
     );
@@ -105,29 +268,55 @@ class SupabaseAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await Supabase.instance.client.auth.signUp(
+    final response = await _client.auth.signUp(
       email: email,
       password: password,
+      emailRedirectTo: 'io.supabase.lifeos://login-callback',
     );
     return _fromUser(response.user ?? response.session?.user);
   }
 
   @override
   Future<void> signOut() async {
-    await Supabase.instance.client.auth.signOut();
+    final auth = _client.auth;
+    final previousSession = auth.currentSession;
+    try {
+      await auth.signOut();
+      if (auth.currentSession != null) {
+        throw const AuthFailure(AuthFailureKind.sessionChanged);
+      }
+    } on AuthException {
+      if (previousSession != null && auth.currentSession == null) {
+        throw const AuthRemoteSignOutUnconfirmed();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<AuthSignOutReceipt> signOutWithReceipt() async {
+    final hadSession = _client.auth.currentSession != null;
+    try {
+      await signOut();
+    } on AuthRemoteSignOutUnconfirmed {
+      return const AuthSignOutReceipt(remoteRevocationConfirmed: false);
+    }
+    // A retry after a local storage failure can begin with no SDK session.
+    // GoTrue skips /logout then, so it cannot confirm the old remote revoke.
+    return AuthSignOutReceipt(remoteRevocationConfirmed: hadSession);
   }
 
   @override
   Stream<void> get onPasswordRecovery {
     if (!_isReady) return const Stream.empty();
-    return Supabase.instance.client.auth.onAuthStateChange
+    return _client.auth.onAuthStateChange
         .where((event) => event.event == AuthChangeEvent.passwordRecovery)
         .map((_) {});
   }
 
   @override
   Future<void> sendPasswordReset({required String email}) async {
-    await Supabase.instance.client.auth.resetPasswordForEmail(
+    await _client.auth.resetPasswordForEmail(
       email,
       redirectTo: 'io.supabase.lifeos://reset-password',
     );
@@ -135,21 +324,115 @@ class SupabaseAuthService implements AuthService {
 
   @override
   Future<void> updatePassword({required String newPassword}) async {
-    await Supabase.instance.client.auth.updateUser(
-      UserAttributes(password: newPassword),
+    await updatePasswordForOwner(
+      newPassword: newPassword,
+      owner: capturePasswordUpdateOwner(),
     );
   }
 
   @override
-  Future<void> deleteAccount() async {
+  PasswordUpdateOwner capturePasswordUpdateOwner() {
+    final session = _client.auth.currentSession;
+    if (session == null) {
+      throw const AuthFailure(AuthFailureKind.sessionExpired);
+    }
+    final owner = PasswordUpdateOwner._(session);
+    if (!isPasswordUpdateOwnerCurrent(owner)) {
+      throw const AuthFailure(AuthFailureKind.sessionChanged);
+    }
+    return owner;
+  }
+
+  @override
+  bool isPasswordUpdateOwnerCurrent(PasswordUpdateOwner owner) {
+    final current = _client.auth.currentSession;
+    if (current == null ||
+        BackupLifecycle.isWiping ||
+        owner._revision != BackupLifecycle.revision ||
+        owner._scope != ScopeService.currentScope() ||
+        current.user.id != owner.userId) {
+      return false;
+    }
+    // A normal SDK token refresh preserves session_id. A fresh login (even
+    // for the same user) has a new session; missing claims fail conservatively.
+    return owner._sessionId == null
+        ? identical(current, owner._session)
+        : _readSessionId(current.accessToken) == owner._sessionId;
+  }
+
+  @override
+  Future<void> updatePasswordForOwner({
+    required String newPassword,
+    required PasswordUpdateOwner owner,
+  }) async {
+    void checkOwner() {
+      if (!isPasswordUpdateOwnerCurrent(owner)) {
+        throw const AuthFailure(AuthFailureKind.sessionChanged);
+      }
+    }
+
+    checkOwner();
+    final accessToken = _client.auth.currentSession!.accessToken;
+    final rest = Uri.parse(_client.rest.url);
+    final segments = rest.pathSegments;
+    if (segments.length < 2 ||
+        segments[segments.length - 2] != 'rest' ||
+        segments.last != 'v1') {
+      throw const AuthFailure(AuthFailureKind.unavailable);
+    }
+    final endpoint = rest.replace(
+      pathSegments: [
+        ...segments.take(segments.length - 2),
+        'auth',
+        'v1',
+        'user',
+      ],
+      query: '',
+      fragment: '',
+    );
+    final key = _client.auth.headers['apikey'];
+    if (key == null || key.isEmpty) {
+      throw const AuthFailure(AuthFailureKind.unavailable);
+    }
+    // GoTrue.updateUser copies the response user into whatever session is
+    // current after await. This transport cannot reach that shared mutation.
+    try {
+      await const PasswordUpdateTransport().update(
+        endpoint: endpoint,
+        publishableKey: key,
+        accessToken: accessToken,
+        expectedUserId: owner.userId,
+        password: newPassword,
+      );
+    } catch (_) {
+      checkOwner();
+      rethrow;
+    }
+    checkOwner();
+  }
+
+  @override
+  Future<void> deleteAccount({String? idempotencyKey}) async {
     // Server-side delete via Edge Function (uses service_role).
     // The function should:
     //   1. Verify the caller's JWT
-    //   2. Delete all user_data rows (cascade via FK)
-    //   3. Call auth.admin.deleteUser()
-    await Supabase.instance.client.functions.invoke('delete-account');
-    // Client-side: clear session
-    await Supabase.instance.client.auth.signOut();
+    //   2. (if idempotencyKey given) check/record the deletion receipt
+    //   3. Delete all user_data rows (cascade via FK)
+    //   4. Call auth.admin.deleteUser()
+    final client = _client;
+    final expectedUserId = client.auth.currentUser?.id;
+    if (expectedUserId == null) {
+      throw StateError('Remote account deletion unconfirmed');
+    }
+    final response = await client.functions.invoke(
+      'delete-account',
+      body: idempotencyKey == null ? null : {'idempotencyKey': idempotencyKey},
+    );
+    requireConfirmedAccountDeletionResponse(
+      response.data,
+      expectedUserId: expectedUserId,
+      idempotencyKey: idempotencyKey,
+    );
   }
 }
 
@@ -213,7 +496,7 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? idempotencyKey}) async {
     _current = null;
     await _persist();
     _controller.add(null);
@@ -235,14 +518,8 @@ class FakeAuthService implements AuthService {
     final meta = HiveService.readAppMeta() ?? {};
     final value = _current == null
         ? null
-        : {
-            'id': _current!.id,
-            'email': _current!.email,
-          };
-    await HiveService.writeAppMeta({
-      ...meta,
-      'e2eAuthUser': value,
-    });
+        : {'id': _current!.id, 'email': _current!.email};
+    await HiveService.writeAppMeta({...meta, 'e2eAuthUser': value});
   }
 
   String _idForEmail(String email) => 'e2e_${email.hashCode}';

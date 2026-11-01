@@ -11,6 +11,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// [LocalAiServiceStub] ile uygulama derlenir/çalışır (model yokken zarif düşer).
 enum AiCapability { generate, embed, functionCall, transcribe, vision }
 
+/// Retrieval inputs need different model prompts. Never prepend these in UI.
+enum EmbeddingPurpose { document, query }
+
+/// Optional purpose-aware embedding capability; document API stays compatible.
+/// Production retrieval also needs a verified document-space identity before
+/// it may compare persisted vectors; purpose alone does not establish that.
+abstract interface class PurposefulEmbeddingService {
+  Future<List<double>> embedFor(
+    String text, {
+    required EmbeddingPurpose purpose,
+  });
+}
+
 /// Cihaz sınıfına göre seçilen aktif metin/çok-modlu motor.
 enum AiTier {
   /// ≤4GB: yalnız metin (Gemma 3 1B/270M), çok-modlu kapalı.
@@ -73,8 +86,10 @@ abstract class LocalAiService {
     Map<String, Object?> jsonSchema,
   );
 
-  /// Ses → metin. Birincil yol platform STT (cihazda, ücretsiz, Türkçe);
-  /// uzun rapor Gemma 4 native ses.
+  /// Audio -> text for a capable local model. Optional [locale] is a BCP47
+  /// language hint (callers pass the app's Locale.toLanguageTag()); it is not
+  /// an OS recognizer locale ID or proof of per-language model capability.
+  /// Platform speech recognition belongs to VoiceRecordingService separately.
   Future<String> transcribe(String audioPath, {String locale = 'tr-TR'});
 
   /// Yemek fotoğrafı → SADECE 'yemek-sınıfı + porsiyon-kategorisi' (kaba,
@@ -94,21 +109,26 @@ class LocalAiServiceStub implements LocalAiService {
   Future<AiModelInfo> activeModel() async => AiModelInfo.none;
 
   @override
-  Future<String> generate(String prompt,
-          {int maxTokens = 1024, double temperature = 0.7}) async =>
-      '';
+  Future<String> generate(
+    String prompt, {
+    int maxTokens = 1024,
+    double temperature = 0.7,
+  }) async => '';
 
   @override
   Future<List<double>> embed(String text) async => const [];
 
   @override
   Future<Map<String, Object?>> extractStructured(
-          String prompt, Map<String, Object?> jsonSchema) async =>
-      const {};
+    String prompt,
+    Map<String, Object?> jsonSchema,
+  ) async => const {};
 
   @override
-  Future<String> transcribe(String audioPath, {String locale = 'tr-TR'}) async =>
-      '';
+  Future<String> transcribe(
+    String audioPath, {
+    String locale = 'tr-TR',
+  }) async => '';
 
   @override
   Future<String> describeImage(String imagePath, String prompt) async => '';

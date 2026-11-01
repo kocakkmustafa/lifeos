@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 /// Production recovery screen when DB boot fails. Retry or reset local data.
 class RecoveryScreen extends StatefulWidget {
@@ -23,38 +25,51 @@ class RecoveryScreen extends StatefulWidget {
 }
 
 class _RecoveryScreenState extends State<RecoveryScreen> {
+  /// Language-neutral confirmation token the user must type verbatim.
+  static const String _resetToken = 'RESET';
+
   bool _isWiping = false;
 
-  String get _errorMessage =>
-      RecoveryOrchestrator.getInstruction(widget.error?.toString());
+  bool get _keyAccessUnavailable =>
+      RecoveryOrchestrator.isKeyAccessUnavailable(widget.error);
+
+  String get _errorMessage => _keyAccessUnavailable
+      ? AppLocalizations.of(context)!.sysRecoveryKeyAccessUnavailable
+      : RecoveryOrchestrator.getInstruction(widget.error);
 
   Future<void> _handleReset() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset All Local Data?'),
-        content: const Column(
+        title: Text(l10n.sysRecoveryResetTitle),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'This will PERMANENTLY delete all your local health, finance, and personal data.',
-              style: TextStyle(color: Color(0xFFA84A3A), fontWeight: FontWeight.bold),
+              l10n.sysRecoveryResetWarning,
+              style: TextStyle(
+                color: LifePalette.of(context).danger,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            SizedBox(height: 12),
-            Text('This action cannot be undone.'),
+            const SizedBox(height: 12),
+            Text(l10n.sysRecoveryResetIrreversible),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.sysRecoveryCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFA84A3A), foregroundColor: Colors.white),
-            child: const Text('RESET EVERYTHING'),
+              backgroundColor: LifePalette.of(context).danger,
+              foregroundColor: LifePalette.of(context).onAccent,
+            ),
+            child: Text(l10n.sysRecoveryResetEverything),
           ),
         ],
       ),
@@ -66,28 +81,29 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         builder: (ctx) {
           final controller = TextEditingController();
           return AlertDialog(
-            title: const Text('Confirm Reset'),
+            title: Text(l10n.sysRecoveryConfirmTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Please type "RESET" to confirm:'),
+                Text(l10n.sysRecoveryTypeToConfirm(_resetToken)),
                 TextField(controller: controller, autofocus: true),
               ],
             ),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel')),
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(l10n.sysRecoveryCancel),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(controller.text),
-                child: const Text('Confirm'),
+                child: Text(l10n.sysRecoveryConfirm),
               ),
             ],
           );
         },
       );
 
-      if (typeReset == 'RESET') {
+      if (typeReset == _resetToken) {
         setState(() => _isWiping = true);
         try {
           await SecureWipeService.wipeAllData();
@@ -97,7 +113,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to reset: $e')),
+              SnackBar(
+                content: Text(l10n.sysRecoveryResetFailed(e.toString())),
+              ),
             );
           }
         } finally {
@@ -109,8 +127,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6), // bgPrimary warm paper
+      backgroundColor: LifePalette.of(
+        context,
+      ).bgPrimary, // bgPrimary warm paper
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -118,24 +139,22 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 48),
-              const Text(
-                'GÜVENLİK UYARISI',
+              Text(
+                l10n.sysRecoverySecurityWarning,
                 style: TextStyle(
-                  fontFamily: 'Inter',
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.08 * 11,
-                  color: Color(0xFFA84A3A), // danger
+                  color: LifePalette.of(context).danger, // danger
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Veritabanı açılamadı.',
+              Text(
+                l10n.sysRecoveryDbFailed,
                 style: TextStyle(
-                  fontFamily: 'Fraunces',
                   fontSize: 28,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF1F1E1B), // inkPrimary
+                  color: LifePalette.of(context).inkPrimary, // inkPrimary
                   height: 1.1,
                   letterSpacing: -0.5,
                 ),
@@ -143,29 +162,32 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.only(left: 14),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    left: BorderSide(color: Color(0xFFA84A3A), width: 2),
+                    left: BorderSide(
+                      color: LifePalette.of(context).danger,
+                      width: 2,
+                    ),
                   ),
                 ),
                 child: Text(
                   _errorMessage,
-                  style: const TextStyle(
-                    fontFamily: 'Fraunces',
+                  style: TextStyle(
                     fontStyle: FontStyle.italic,
                     fontSize: 14,
-                    color: Color(0xFF5C5A53), // inkSecondary
+                    color: LifePalette.of(context).inkSecondary, // inkSecondary
                     height: 1.5,
                   ),
                 ),
               ),
               const SizedBox(height: 32),
               if (_isWiping)
-                const Center(
+                Center(
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(Color(0xFFC86B3C)),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      LifePalette.of(context).accent,
+                    ),
                   ),
                 )
               else ...[
@@ -174,28 +196,30 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   child: FilledButton(
                     onPressed: widget.onRetry,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFC86B3C), // accent
-                      foregroundColor: const Color(0xFFFAF9F6),
+                      backgroundColor: LifePalette.of(context).accent, // accent
+                      foregroundColor: LifePalette.of(context).onAccent,
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                     ),
-                    child: const Text('Tekrar dene'),
+                    child: Text(l10n.sysRecoveryRetry),
                   ),
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: _handleReset,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFA84A3A),
-                      side: const BorderSide(color: Color(0xFFE2DFD7)),
-                      minimumSize: const Size.fromHeight(48),
-                      shape: const StadiumBorder(),
+                if (!_keyAccessUnavailable) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: _handleReset,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: LifePalette.of(context).danger,
+                        side: BorderSide(color: LifePalette.of(context).line),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(l10n.sysRecoveryResetLocalDestructive),
                     ),
-                    child: const Text('Yerel veriyi sıfırla (yıkıcı)'),
                   ),
-                ),
+                ],
               ],
             ],
           ),

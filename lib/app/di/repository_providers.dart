@@ -1,3 +1,4 @@
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -25,6 +26,7 @@ import 'package:lifeos/domain/repositories/read/education_read_repository.dart';
 import 'package:lifeos/domain/repositories/read/life_read_repository.dart';
 import 'package:lifeos/domain/alignment/repositories/alignment_repository.dart';
 import 'package:lifeos/data/alignment/alignment_repository_impl.dart';
+import 'package:lifeos/application/providers/event_bus_providers.dart';
 
 /// Composition root: write repositories (domain interfaces) wired to impls.
 final coreWriteRepositoryProvider = Provider<CoreWriteRepository>((ref) {
@@ -32,33 +34,72 @@ final coreWriteRepositoryProvider = Provider<CoreWriteRepository>((ref) {
   return CoreWriteRepositoryImpl(db);
 });
 
+// v2 L-056 — OLAY VERİ YOLU BAĞLANDI.
+//
+// Üç write-repo da `LogChangedEvent` yayınlayacak şekilde YAZILMIŞTI, ama
+// yayın satırları `if (domainEventBus != null)` korumalıydı ve
+// `domainEventBus:` parametresi burada, kompozisyon kökünde, hiçbirine
+// VERİLMİYORDU. Sonuç: `SummaryEventListener` abone oluyor ama dinlediği
+// yola kimse yayın yapmıyordu — "fiş prizde, prizde elektrik yok".
+// (Adversarial tur, 2026-07-27.)
+//
+// ⚠️ SINIR — dürüstçe kayda geçsin: günlük logların BİR KISMI hâlâ bu
+// repo'lardan geçmiyor (`routine_repository`, `study_log_service`,
+// `ai_entry_apply_service` doğrudan Drift'e yazıyor). Bu bağlantı olay
+// üreten yolları kapsar; kapsamayanlar için `/weekly` zaten her
+// görüntülemede yeniden hesaplıyor (`weeklySummaryProvider`).
 final healthWriteRepositoryProvider = Provider<HealthWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return HealthWriteRepositoryImpl(db);
+  return HealthWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+  );
 });
 
-final educationWriteRepositoryProvider = Provider<EducationWriteRepository>((ref) {
+final educationWriteRepositoryProvider = Provider<EducationWriteRepository>((
+  ref,
+) {
   final db = ref.watch(appDatabaseProvider);
-  return EducationWriteRepositoryImpl(db);
+  return EducationWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+  );
 });
 
 final financeWriteRepositoryProvider = Provider<FinanceWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return FinanceWriteRepositoryImpl(db);
+  // A retained writer must never look up a replacement repository mid-attempt.
+  final repository = ref.watch(financeRepoProvider);
+  return FinanceWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+    beforeTransactionDelete: repository.cancelManualBeforeDelete,
+    beforeTransactionWrite: repository.guardManualTransaction,
+  );
 });
 
 final lifeWriteRepositoryProvider = Provider<LifeWriteRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return LifeWriteRepositoryImpl(db);
+  return LifeWriteRepositoryImpl(
+    db,
+    domainEventBus: ref.watch(domainEventBusProvider),
+  );
 });
 
-final crossModuleWriteRepositoryProvider = Provider<CrossModuleWriteRepository>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  return CrossModuleWriteRepositoryImpl(db);
-});
+final crossModuleWriteRepositoryProvider = Provider<CrossModuleWriteRepository>(
+  (ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return CrossModuleWriteRepositoryImpl(
+      db,
+      domainEventBus: ref.watch(domainEventBusProvider),
+    );
+  },
+);
 
 /// Composition root: read repositories for dashboard / cross-module queries.
-final crossModuleReadRepositoryProvider = Provider<CrossModuleReadRepository>((ref) {
+final crossModuleReadRepositoryProvider = Provider<CrossModuleReadRepository>((
+  ref,
+) {
   final db = ref.watch(appDatabaseProvider);
   return CrossModuleReadRepositoryImpl(db);
 });
@@ -73,7 +114,9 @@ final financeReadRepositoryProvider = Provider<FinanceReadRepository>((ref) {
   return FinanceReadRepositoryImpl(db);
 });
 
-final educationReadRepositoryProvider = Provider<EducationReadRepository>((ref) {
+final educationReadRepositoryProvider = Provider<EducationReadRepository>((
+  ref,
+) {
   final db = ref.watch(appDatabaseProvider);
   return EducationReadRepositoryImpl(db);
 });

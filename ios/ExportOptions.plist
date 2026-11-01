@@ -16,7 +16,7 @@
     <!-- Apple Developer Team ID. Replace with your actual team ID before release. -->
     <!-- Find it in https://developer.apple.com/account → Membership. -->
     <key>teamID</key>
-    <string>$(DEVELOPMENT_TEAM)</string>
+    <string>T5HZGYBWK8</string>
 
     <!-- Use automatic signing with Xcode-managed certificates and profiles. -->
     <key>signingStyle</key>

@@ -10,11 +10,15 @@ import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ko.dart';
+import 'app_localizations_pl.dart';
 import 'app_localizations_pt.dart';
-import 'app_localizations_ru.dart';
 import 'app_localizations_tr.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -106,7516 +110,7135 @@ abstract class AppLocalizations {
     Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('es', '419'),
     Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
     Locale('ja'),
     Locale('ko'),
+    Locale('pl'),
     Locale('pt'),
-    Locale('ru'),
+    Locale('pt', 'BR'),
     Locale('tr'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
-  /// No description provided for @appTitle.
+  /// No description provided for @bloodCatalogRangeTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'LifeOS'**
-  String get appTitle;
+  /// In en, this message translates to:
+  /// **'About these ranges'**
+  String get bloodCatalogRangeTitle;
 
-  /// No description provided for @dashboard.
+  /// No description provided for @bloodCatalogRangeBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Ana Sayfa'**
-  String get dashboard;
+  /// In en, this message translates to:
+  /// **'These are catalog ranges, not ranges from your laboratory report. Check the units and reference interval on your own report.'**
+  String get bloodCatalogRangeBody;
+
+  /// No description provided for @bloodCatalogReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your results'**
+  String get bloodCatalogReviewTitle;
+
+  /// No description provided for @bloodCatalogReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A value inside or outside these ranges cannot, by itself, diagnose or rule out a condition. Discuss your results with a qualified clinician.'**
+  String get bloodCatalogReviewBody;
+
+  /// No description provided for @bloodCatalogUrgentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen does not assess emergencies. For urgent symptoms, seek urgent medical care.'**
+  String get bloodCatalogUrgentNotice;
+
+  /// No description provided for @lifeGratitudeGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave lines empty. Save when you are ready.'**
+  String get lifeGratitudeGuidance;
+
+  /// No description provided for @lifeBreathingGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a rhythm and follow the timer. You can pause at any time.'**
+  String get lifeBreathingGuidance;
+
+  /// No description provided for @settingsMentorSampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EXAMPLE STYLE'**
+  String get settingsMentorSampleLabel;
+
+  /// No description provided for @settingsMentorCalmSample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one small step that feels manageable today.'**
+  String get settingsMentorCalmSample1;
+
+  /// No description provided for @settingsMentorCalmSample2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can adjust your plan without abandoning it.'**
+  String get settingsMentorCalmSample2;
+
+  /// No description provided for @settingsMentorToughSample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your next action and decide when you will do it.'**
+  String get settingsMentorToughSample1;
+
+  /// No description provided for @settingsMentorToughSample2.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the plan specific: what, when and where?'**
+  String get settingsMentorToughSample2;
+
+  /// No description provided for @settingsMentorStoicSample1.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on what you can influence today.'**
+  String get settingsMentorStoicSample1;
+
+  /// No description provided for @settingsMentorStoicSample2.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the next step within your control.'**
+  String get settingsMentorStoicSample2;
+
+  /// No description provided for @settingsMemoryCategoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes saved in this category yet.'**
+  String get settingsMemoryCategoryEmpty;
+
+  /// No description provided for @settingsMemoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved notes yet. Add a note above to remember a preference or detail.'**
+  String get settingsMemoryEmpty;
+
+  /// No description provided for @settingsMemoryExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: “I prefer morning workouts” or “I study best in a quiet room”.'**
+  String get settingsMemoryExamples;
+
+  /// No description provided for @settingsMemoryAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String settingsMemoryAddedOn(String date);
+
+  /// Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.
+  ///
+  /// In en, this message translates to:
+  /// **'SLEEP METRICS — HOW COMPUTED\n\n1) Time In Bed (TIB)\n   = Wake Time − Bed Time\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Total Sleep Time (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Sleep Efficiency (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nDefinitions\n  SOL  = Sleep Onset Latency (time to fall asleep)\n  WASO = Wake After Sleep Onset (awake time during night)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n'**
+  String todaySleepComputationExplanation(
+    String wakeTime,
+    String bedTime,
+    String tibMinutes,
+    String tibHours,
+    String solMinutes,
+    String wasoMinutes,
+    String tstMinutes,
+    String tstHours,
+    String efficiencyPercent,
+  );
+
+  /// No description provided for @routinesSuggestMindHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'07:00 — try the start of the day'**
+  String get routinesSuggestMindHeadline;
+
+  /// No description provided for @routinesSuggestMindRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a quiet time that fits your morning.'**
+  String get routinesSuggestMindRationale;
+
+  /// No description provided for @routinesSuggestSleepHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'22:00 — one hour before bedtime'**
+  String get routinesSuggestSleepHeadline;
+
+  /// No description provided for @routinesSuggestSleepRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a consistent time before bed that suits you.'**
+  String get routinesSuggestSleepRationale;
+
+  /// No description provided for @routinesSuggestMovementHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'17:30 — late afternoon'**
+  String get routinesSuggestMovementHeadline;
+
+  /// No description provided for @routinesSuggestMovementRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Try this time and adjust it to your schedule.'**
+  String get routinesSuggestMovementRationale;
+
+  /// No description provided for @routinesSuggestNutritionHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'08:00 — pair it with breakfast'**
+  String get routinesSuggestNutritionHeadline;
+
+  /// No description provided for @routinesSuggestNutritionRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Use breakfast as a reminder for your routine.'**
+  String get routinesSuggestNutritionRationale;
+
+  /// No description provided for @routinesSuggestFocusHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'09:30 — a morning focus block'**
+  String get routinesSuggestFocusHeadline;
+
+  /// No description provided for @routinesSuggestFocusRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve a focus block that works for your day.'**
+  String get routinesSuggestFocusRationale;
+
+  /// No description provided for @routinesSuggestFinanceWeeklyHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday 20:00 — weekly review'**
+  String get routinesSuggestFinanceWeeklyHeadline;
+
+  /// No description provided for @routinesSuggestFinanceWeeklyRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside a weekly time to review your finances.'**
+  String get routinesSuggestFinanceWeeklyRationale;
+
+  /// No description provided for @routinesSuggestHealthFallbackHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Try 07:30'**
+  String get routinesSuggestHealthFallbackHeadline;
+
+  /// No description provided for @routinesSuggestHealthFallbackRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a regular time that fits your day.'**
+  String get routinesSuggestHealthFallbackRationale;
+
+  /// No description provided for @routinesSuggestFinanceFallbackHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider a weekly review'**
+  String get routinesSuggestFinanceFallbackHeadline;
+
+  /// No description provided for @routinesSuggestFinanceFallbackRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a weekly schedule and adjust it as needed.'**
+  String get routinesSuggestFinanceFallbackRationale;
+
+  /// No description provided for @routinesSuggestEducationFallbackHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'09:00 — a morning focus window'**
+  String get routinesSuggestEducationFallbackHeadline;
+
+  /// No description provided for @routinesSuggestEducationFallbackRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a study time that suits your schedule.'**
+  String get routinesSuggestEducationFallbackRationale;
+
+  /// No description provided for @financeMerchantLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant'**
+  String get financeMerchantLabel;
+
+  /// No description provided for @lifeJournalTemplatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude, Stoic, Morning Pages'**
+  String get lifeJournalTemplatesSub;
+
+  /// No description provided for @brainInsightsRecordedData.
+  ///
+  /// In en, this message translates to:
+  /// **'RECORDED DATA'**
+  String get brainInsightsRecordedData;
+
+  /// No description provided for @nightThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get nightThemeSystem;
+
+  /// No description provided for @nightThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get nightThemeLight;
+
+  /// No description provided for @nightThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get nightThemeDark;
+
+  /// No description provided for @nightThemeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'System follows your device appearance.'**
+  String get nightThemeHelp;
 
   /// No description provided for @health.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get health;
 
   /// No description provided for @finance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get finance;
 
   /// No description provided for @education.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get education;
 
   /// No description provided for @life.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get life;
 
   /// No description provided for @profile.
   ///
-  /// In tr, this message translates to:
-  /// **'Profil'**
+  /// In en, this message translates to:
+  /// **'Profile'**
   String get profile;
-
-  /// No description provided for @settings.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ayarlar'**
-  String get settings;
 
   /// No description provided for @steps.
   ///
-  /// In tr, this message translates to:
-  /// **'Adımlar'**
+  /// In en, this message translates to:
+  /// **'Steps'**
   String get steps;
 
   /// No description provided for @sleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku'**
+  /// In en, this message translates to:
+  /// **'Sleep'**
   String get sleep;
 
   /// No description provided for @heartRate.
   ///
-  /// In tr, this message translates to:
-  /// **'Nabız'**
+  /// In en, this message translates to:
+  /// **'Heart Rate'**
   String get heartRate;
 
   /// No description provided for @weight.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilo'**
+  /// In en, this message translates to:
+  /// **'Weight'**
   String get weight;
 
   /// No description provided for @budget.
   ///
-  /// In tr, this message translates to:
-  /// **'Bütçe'**
+  /// In en, this message translates to:
+  /// **'Budget'**
   String get budget;
 
   /// No description provided for @goals.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefler'**
+  /// In en, this message translates to:
+  /// **'Goals'**
   String get goals;
 
   /// No description provided for @journal.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük'**
+  /// In en, this message translates to:
+  /// **'Journal'**
   String get journal;
-
-  /// No description provided for @aiCompanion.
-  ///
-  /// In tr, this message translates to:
-  /// **'AI Asistan'**
-  String get aiCompanion;
-
-  /// No description provided for @zReport.
-  ///
-  /// In tr, this message translates to:
-  /// **'Z-Raporu'**
-  String get zReport;
 
   /// No description provided for @vehicle.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç'**
+  /// In en, this message translates to:
+  /// **'Vehicle'**
   String get vehicle;
 
   /// No description provided for @today.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün'**
+  /// In en, this message translates to:
+  /// **'Today'**
   String get today;
-
-  /// No description provided for @goodMorning.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günaydın'**
-  String get goodMorning;
-
-  /// No description provided for @goodAfternoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'İyi Günler'**
-  String get goodAfternoon;
-
-  /// No description provided for @goodEvening.
-  ///
-  /// In tr, this message translates to:
-  /// **'İyi Akşamlar'**
-  String get goodEvening;
 
   /// No description provided for @save.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get save;
 
   /// No description provided for @cancel.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get cancel;
 
   /// No description provided for @delete.
   ///
-  /// In tr, this message translates to:
-  /// **'Sil'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get delete;
 
   /// No description provided for @edit.
   ///
-  /// In tr, this message translates to:
-  /// **'Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get edit;
 
   /// No description provided for @add.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get add;
 
   /// No description provided for @search.
   ///
-  /// In tr, this message translates to:
-  /// **'Ara'**
+  /// In en, this message translates to:
+  /// **'Search'**
   String get search;
 
   /// No description provided for @loading.
   ///
-  /// In tr, this message translates to:
-  /// **'Yükleniyor...'**
+  /// In en, this message translates to:
+  /// **'Loading...'**
   String get loading;
 
   /// No description provided for @error.
   ///
-  /// In tr, this message translates to:
-  /// **'Hata'**
+  /// In en, this message translates to:
+  /// **'Error'**
   String get error;
 
   /// No description provided for @success.
   ///
-  /// In tr, this message translates to:
-  /// **'Başarılı'**
+  /// In en, this message translates to:
+  /// **'Success'**
   String get success;
-
-  /// No description provided for @noData.
-  ///
-  /// In tr, this message translates to:
-  /// **'Veri bulunamadı'**
-  String get noData;
 
   /// No description provided for @retry.
   ///
-  /// In tr, this message translates to:
-  /// **'Tekrar Dene'**
+  /// In en, this message translates to:
+  /// **'Retry'**
   String get retry;
-
-  /// No description provided for @letsStart.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başlayalım'**
-  String get letsStart;
-
-  /// No description provided for @dailySummary.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günlük Özet'**
-  String get dailySummary;
-
-  /// No description provided for @weeklyReport.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftalık Rapor'**
-  String get weeklyReport;
-
-  /// No description provided for @notifications.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bildirimler'**
-  String get notifications;
-
-  /// No description provided for @darkMode.
-  ///
-  /// In tr, this message translates to:
-  /// **'Karanlık Mod'**
-  String get darkMode;
-
-  /// No description provided for @language.
-  ///
-  /// In tr, this message translates to:
-  /// **'Dil'**
-  String get language;
-
-  /// No description provided for @dataSync.
-  ///
-  /// In tr, this message translates to:
-  /// **'Veri Senkronizasyonu'**
-  String get dataSync;
-
-  /// No description provided for @privacy.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gizlilik'**
-  String get privacy;
-
-  /// No description provided for @about.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hakkında'**
-  String get about;
 
   /// No description provided for @version.
   ///
-  /// In tr, this message translates to:
-  /// **'Versiyon'**
+  /// In en, this message translates to:
+  /// **'Version'**
   String get version;
 
   /// No description provided for @calories.
   ///
-  /// In tr, this message translates to:
-  /// **'Kalori'**
+  /// In en, this message translates to:
+  /// **'Calories'**
   String get calories;
 
   /// No description provided for @protein.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Protein'**
   String get protein;
 
   /// No description provided for @carbs.
   ///
-  /// In tr, this message translates to:
-  /// **'Karbonhidrat'**
+  /// In en, this message translates to:
+  /// **'Carbohydrates'**
   String get carbs;
 
   /// No description provided for @fat.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağ'**
+  /// In en, this message translates to:
+  /// **'Fat'**
   String get fat;
 
   /// No description provided for @fiber.
   ///
-  /// In tr, this message translates to:
-  /// **'Lif'**
+  /// In en, this message translates to:
+  /// **'Fiber'**
   String get fiber;
 
   /// No description provided for @water.
   ///
-  /// In tr, this message translates to:
-  /// **'Su'**
+  /// In en, this message translates to:
+  /// **'Water'**
   String get water;
 
   /// No description provided for @medicalDisclaimerTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Tıbbi Sorumluluk Reddi'**
+  /// In en, this message translates to:
+  /// **'Medical Disclaimer'**
   String get medicalDisclaimerTitle;
 
   /// No description provided for @medicalDisclaimerBody.
   ///
-  /// In tr, this message translates to:
-  /// **'LifeOS, kişisel sağlık metriklerini takip etmen için tasarlanmış bir araçtır. Uygulama; tanı koymak, hastalık tedavi etmek veya tıbbi öneri sunmak için tasarlanmamıştır. Uygulamadaki veriler ve içgörüler, bir hekimin yerine geçmez.\n\nSağlığınla ilgili bir kararı yalnızca LifeOS verisine dayanarak alma. Herhangi bir semptom, ilaç veya tedavi konusunda mutlaka yetkili bir sağlık uzmanıyla görüş.\n\nAcil bir durumda 112\'yi ara.\n\nLifeOS kullanımı, bu sorumluluk reddini kabul ettiğin anlamına gelir.'**
+  /// In en, this message translates to:
+  /// **'LifeOS is a tool designed to help you track personal health metrics. It is not intended to diagnose, treat, or provide medical advice. Data and insights in the app are not a substitute for a qualified healthcare professional.\n\nDo not make health decisions based solely on LifeOS data. Consult a licensed healthcare provider before changing any medication, treatment, or starting a new regimen.\n\nIn an emergency, call your local emergency number immediately.\n\nUsing LifeOS means you accept this disclaimer.'**
   String get medicalDisclaimerBody;
 
   /// No description provided for @medicalDisclaimerAcceptCheckbox.
   ///
-  /// In tr, this message translates to:
-  /// **'Okudum ve kabul ediyorum'**
+  /// In en, this message translates to:
+  /// **'I have read and accept this disclaimer'**
   String get medicalDisclaimerAcceptCheckbox;
 
   /// No description provided for @medicalDisclaimerAcceptButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam et'**
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get medicalDisclaimerAcceptButton;
 
   /// No description provided for @medicalDisclaimerCloseButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kapat'**
+  /// In en, this message translates to:
+  /// **'Close'**
   String get medicalDisclaimerCloseButton;
 
   /// No description provided for @close.
   ///
-  /// In tr, this message translates to:
-  /// **'Kapat'**
+  /// In en, this message translates to:
+  /// **'Close'**
   String get close;
 
   /// No description provided for @restorePurchases.
   ///
-  /// In tr, this message translates to:
-  /// **'Geri Yükle'**
+  /// In en, this message translates to:
+  /// **'Restore'**
   String get restorePurchases;
 
   /// No description provided for @restoreCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Geri yükleme tamamlandı.'**
+  /// In en, this message translates to:
+  /// **'Restore requested. Access appears after purchase verification. If nothing changes, check the account used in your store.'**
   String get restoreCompleted;
 
   /// No description provided for @subscriptionActivated.
   ///
-  /// In tr, this message translates to:
-  /// **'Aboneliğin başarıyla aktifleşti.'**
+  /// In en, this message translates to:
+  /// **'Your subscription is now active.'**
   String get subscriptionActivated;
-
-  /// No description provided for @productsLoadError.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ürünler yüklenirken bir hata oluştu.'**
-  String get productsLoadError;
-
-  /// No description provided for @continueFree.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ücretsiz ile Devam Et'**
-  String get continueFree;
-
-  /// No description provided for @startSubscription.
-  ///
-  /// In tr, this message translates to:
-  /// **'Aboneliği Başlat'**
-  String get startSubscription;
-
-  /// No description provided for @premiumTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yaşamının her alanını birbirine bağlayan, AI destekli kişisel mentor.'**
-  String get premiumTagline;
-
-  /// No description provided for @deleteEntryTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kaydı sil?'**
-  String get deleteEntryTitle;
-
-  /// No description provided for @deleteEntryConfirm.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu kaydı silmek istediğinden emin misin?'**
-  String get deleteEntryConfirm;
-
-  /// No description provided for @noVehiclesYet.
-  ///
-  /// In tr, this message translates to:
-  /// **'Henüz araç eklemediniz'**
-  String get noVehiclesYet;
 
   /// No description provided for @addVehicle.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Vehicle'**
   String get addVehicle;
-
-  /// No description provided for @vehicleMaintenanceTip.
-  ///
-  /// In tr, this message translates to:
-  /// **'Aracınızın bakım tarihi yaklaşıyor. Randevu almayı unutmayın!'**
-  String get vehicleMaintenanceTip;
 
   /// No description provided for @invalidNumber.
   ///
-  /// In tr, this message translates to:
-  /// **'Lütfen geçerli bir sayı gir'**
+  /// In en, this message translates to:
+  /// **'Please enter a valid number'**
   String get invalidNumber;
-
-  /// No description provided for @noSubscriptionsYet.
-  ///
-  /// In tr, this message translates to:
-  /// **'Henüz abonelik eklenmemiş'**
-  String get noSubscriptionsYet;
-
-  /// No description provided for @addSubscriptionHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sağ üstteki + butonuyla ekleyin'**
-  String get addSubscriptionHint;
-
-  /// No description provided for @pleaseEnterSubscriptionName.
-  ///
-  /// In tr, this message translates to:
-  /// **'Lütfen abonelik adını girin'**
-  String get pleaseEnterSubscriptionName;
-
-  /// No description provided for @pleaseEnterValidAmount.
-  ///
-  /// In tr, this message translates to:
-  /// **'Lütfen geçerli bir tutar girin'**
-  String get pleaseEnterValidAmount;
-
-  /// No description provided for @pleaseSelectCategory.
-  ///
-  /// In tr, this message translates to:
-  /// **'Lütfen bir kategori seçin'**
-  String get pleaseSelectCategory;
-
-  /// No description provided for @searchMemoryFragments.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bellek parçalarında ara…'**
-  String get searchMemoryFragments;
 
   /// No description provided for @biologicalAge.
   ///
-  /// In tr, this message translates to:
-  /// **'Biyolojik Yaş'**
+  /// In en, this message translates to:
+  /// **'Biological Age'**
   String get biologicalAge;
-
-  /// No description provided for @lifeEnergyScore.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yaşam Enerjisi'**
-  String get lifeEnergyScore;
-
-  /// No description provided for @mentorPersona.
-  ///
-  /// In tr, this message translates to:
-  /// **'Mentor Karakteri'**
-  String get mentorPersona;
-
-  /// No description provided for @mentorCalm.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sakin Koç'**
-  String get mentorCalm;
-
-  /// No description provided for @mentorTough.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sert Koç'**
-  String get mentorTough;
-
-  /// No description provided for @mentorStoic.
-  ///
-  /// In tr, this message translates to:
-  /// **'Stoik Bilge'**
-  String get mentorStoic;
-
-  /// No description provided for @explainScore.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu skor nasıl hesaplandı?'**
-  String get explainScore;
-
-  /// No description provided for @lifetimeAccess.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ömür Boyu'**
-  String get lifetimeAccess;
-
-  /// No description provided for @oneTimePayment.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tek seferlik ödeme'**
-  String get oneTimePayment;
 
   /// No description provided for @brainTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin'**
+  /// In en, this message translates to:
+  /// **'Brain'**
   String get brainTopBarLabel;
 
   /// No description provided for @brainCrossPatternsHero.
   ///
-  /// In tr, this message translates to:
-  /// **'Çapraz örüntüler.'**
+  /// In en, this message translates to:
+  /// **'Cross patterns.'**
   String get brainCrossPatternsHero;
 
   /// No description provided for @brainInsightsLoadError.
   ///
-  /// In tr, this message translates to:
-  /// **'İçgörüler yüklenemedi: {error}'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t load insights: {error}'**
   String brainInsightsLoadError(Object error);
 
   /// No description provided for @brainAskSectionLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'BEYNE SOR'**
+  /// In en, this message translates to:
+  /// **'ASK THE BRAIN'**
   String get brainAskSectionLabel;
 
   /// No description provided for @brainAskHelper.
   ///
-  /// In tr, this message translates to:
-  /// **'Kendi yaşam verine dayalı bir soru sor — örn. \"en iyi uyuduğum günlerde ne yapıyorum?\"'**
+  /// In en, this message translates to:
+  /// **'Ask a question grounded in your own life data — e.g. \"what do I do on the days I sleep best?\"'**
   String get brainAskHelper;
 
   /// No description provided for @brainAskThinking.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin düşünüyor…'**
+  /// In en, this message translates to:
+  /// **'Brain is thinking…'**
   String get brainAskThinking;
 
   /// No description provided for @brainAskButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyne sor'**
+  /// In en, this message translates to:
+  /// **'Ask the brain'**
   String get brainAskButton;
 
   /// No description provided for @brainDisclaimerShort.
   ///
-  /// In tr, this message translates to:
-  /// **'Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.'**
+  /// In en, this message translates to:
+  /// **'Suggestions are for information only; not diagnostic or investment advice.'**
   String get brainDisclaimerShort;
 
   /// No description provided for @brainInsightsEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz örüntü yok — beynin en az 5 günlük kesişen veriye ihtiyacı var.\nAynı iki şeyi (örn. mood + uyku) 5 gün boyunca logla; ilk alanlar-arası bağlantın burada belirecek.'**
+  /// In en, this message translates to:
+  /// **'No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.'**
   String get brainInsightsEmpty;
 
   /// No description provided for @brainInsightsEmptyCta.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablonla başla'**
+  /// In en, this message translates to:
+  /// **'Start with a template'**
   String get brainInsightsEmptyCta;
 
   /// No description provided for @brainInsightActionCta.
   ///
-  /// In tr, this message translates to:
-  /// **'Bunu rutine çevir'**
+  /// In en, this message translates to:
+  /// **'Turn this into a routine'**
   String get brainInsightActionCta;
 
   /// No description provided for @brainInsightsSummary.
   ///
-  /// In tr, this message translates to:
-  /// **'{total} ilişki yakaladım — {strong} güçlü işaret. Hangisine bakmak istersin?'**
+  /// In en, this message translates to:
+  /// **'I caught {total} relationships — {strong} strong signals. Which one do you want to look at?'**
   String brainInsightsSummary(Object total, Object strong);
 
   /// No description provided for @brainFilterAll.
   ///
-  /// In tr, this message translates to:
-  /// **'Tümü · {count}'**
+  /// In en, this message translates to:
+  /// **'All · {count}'**
   String brainFilterAll(Object count);
 
   /// No description provided for @brainFilterStrong.
   ///
-  /// In tr, this message translates to:
-  /// **'Güçlü · {count}'**
+  /// In en, this message translates to:
+  /// **'Strong · {count}'**
   String brainFilterStrong(Object count);
-
-  /// No description provided for @brainInsightsLast90Days.
-  ///
-  /// In tr, this message translates to:
-  /// **'SON 90 GÜN'**
-  String get brainInsightsLast90Days;
 
   /// No description provided for @brainNoStrongInFilter.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu filtrede güçlü örüntü yok.'**
+  /// In en, this message translates to:
+  /// **'No strong patterns in this filter.'**
   String get brainNoStrongInFilter;
 
   /// No description provided for @brainCorrelationFootnote.
   ///
-  /// In tr, this message translates to:
-  /// **'Örüntüler korelasyondur. Güç ≥ 0.7 sağlam · 0.5–0.7 olası. Nedensellik ima etmez — birlikte değişen sinyallerdir.'**
+  /// In en, this message translates to:
+  /// **'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.'**
   String get brainCorrelationFootnote;
 
   /// No description provided for @brainInsightSentencePositive.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{a}\" yükseldikçe \"{b}\" da yükselme eğiliminde.'**
+  /// In en, this message translates to:
+  /// **'As \"{a}\" rises, \"{b}\" tends to rise too.'**
   String brainInsightSentencePositive(Object a, Object b);
 
   /// No description provided for @brainInsightSentenceNegative.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{a}\" yükseldikçe \"{b}\" düşme eğiliminde.'**
+  /// In en, this message translates to:
+  /// **'As \"{a}\" rises, \"{b}\" tends to fall.'**
   String brainInsightSentenceNegative(Object a, Object b);
 
-  /// No description provided for @brainInsightStrengthLabel.
+  /// No description provided for @brainVerdictStrong.
   ///
-  /// In tr, this message translates to:
-  /// **'güç'**
-  String get brainInsightStrengthLabel;
+  /// In en, this message translates to:
+  /// **'strong'**
+  String get brainVerdictStrong;
 
-  /// No description provided for @brainInsightDetailMeasured.
+  /// No description provided for @brainVerdictCandidate.
   ///
-  /// In tr, this message translates to:
-  /// **'{note}\n{n} ortak günde ölçüldü (r = {r}).'**
-  String brainInsightDetailMeasured(Object note, Object n, Object r);
+  /// In en, this message translates to:
+  /// **'possible'**
+  String get brainVerdictCandidate;
+
+  /// Source-transparency line under an expanded correlation row.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured over {n} shared days (r = {r}).'**
+  String brainInsightDetailStats(Object n, Object r);
+
+  /// Date window the correlation is based on (source transparency).
+  ///
+  /// In en, this message translates to:
+  /// **'Window: {start} – {end}'**
+  String brainInsightDetailRange(Object start, Object end);
+
+  /// No description provided for @brainInsightNotCausation.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlation, not causation — a signal worth watching, not a diagnosis.'**
+  String get brainInsightNotCausation;
+
+  /// Insight sentence for a next-day (lag 1) positive association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be higher the next day.'**
+  String brainInsightSentenceLaggedPositive(Object a, Object b);
+
+  /// Insight sentence for a next-day (lag 1) negative association. Never implies causation.
+  ///
+  /// In en, this message translates to:
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be lower the next day.'**
+  String brainInsightSentenceLaggedNegative(Object a, Object b);
+
+  /// 95% confidence interval for the correlation coefficient (Fisher z).
+  ///
+  /// In en, this message translates to:
+  /// **'95% range for r: {low} to {high}.'**
+  String brainInsightDetailInterval(Object low, Object high);
+
+  /// Plain-language median split: average of b on higher-a days vs lower-a days, with day counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher \"{a}\" days (n={highDays}): \"{b}\" averaged {highMean} · lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplit(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
+  /// Median split for a next-day pattern: previous-day a vs next-day b.
+  ///
+  /// In en, this message translates to:
+  /// **'After higher \"{a}\" days (n={highDays}): next-day \"{b}\" averaged {highMean} · after lower days (n={lowDays}): {lowMean}.'**
+  String brainInsightDetailSplitLagged(
+    Object a,
+    Object b,
+    Object highDays,
+    Object highMean,
+    Object lowDays,
+    Object lowMean,
+  );
+
+  /// Honest insufficient-data note: how many more shared days a candidate pair needs. No insight is claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{a}\" × \"{b}\": not enough shared days yet — more needed: {days}.'**
+  String brainInsightPendingNote(Object a, Object b, Object days);
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS is locked'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays encrypted on this device. Unlock to continue.'**
+  String get appLockSubtitle;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// Shown by the OS biometric/passcode prompt when unlocking the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock LifeOS to see your data'**
+  String get appLockReason;
+
+  /// No description provided for @appLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.'**
+  String get appLockUnavailable;
+
+  /// No description provided for @appLockSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockSettingTitle;
+
+  /// No description provided for @appLockSettingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID, fingerprint or your device passcode when LifeOS opens.'**
+  String get appLockSettingSub;
+
+  /// No description provided for @brainStreakForgivenessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a day doesn\'t break a habit — research shows a single skip doesn\'t set you back. Pick up where you left off.'**
+  String get brainStreakForgivenessNote;
+
+  /// No description provided for @reengageChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle check-ins'**
+  String get reengageChannelName;
+
+  /// No description provided for @reengageChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A rare, kind invitation to look back at what your twin learned — never a nag.'**
+  String get reengageChannelDesc;
+
+  /// No description provided for @earlyWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Week two — the trickiest bend'**
+  String get earlyWindowTitle;
+
+  /// No description provided for @earlyWindowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits settle in about 66 days on average, and weeks 2–3 are where most people slip. Missing a day doesn\'t undo anything — small continues are enough.'**
+  String get earlyWindowBody;
+
+  /// No description provided for @reengageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet week — that\'s okay'**
+  String get reengageTitle;
+
+  /// No description provided for @reengageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two minutes is enough to look at what your twin learned about you. No logging required.'**
+  String get reengageBody;
+
+  /// No description provided for @routinesTodayCompleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get routinesTodayCompleteAction;
+
+  /// No description provided for @routinesSkipToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip today on purpose'**
+  String get routinesSkipToday;
+
+  /// No description provided for @routinesSkipTodaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t hurt your streak or strength — it\'s a choice, not a miss.'**
+  String get routinesSkipTodaySub;
+
+  /// No description provided for @routinesTodaySkippedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} skipped today — your streak is safe.'**
+  String routinesTodaySkippedSnack(Object name);
+
+  /// No description provided for @todayFreshStartKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'FRESH START'**
+  String get todayFreshStartKicker;
+
+  /// No description provided for @todayFreshStartWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'New week — a good moment to start something small.'**
+  String get todayFreshStartWeek;
+
+  /// No description provided for @todayFreshStartMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'New month — a good moment to start something small.'**
+  String get todayFreshStartMonth;
+
+  /// No description provided for @todayFreshStartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse programs'**
+  String get todayFreshStartCta;
+
+  /// No description provided for @todayFreshStartDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get todayFreshStartDismiss;
+
+  /// No description provided for @routinesStrengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HABIT STRENGTH'**
+  String get routinesStrengthLabel;
+
+  /// No description provided for @routinesStrengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent days weigh more — a miss dents it, never resets it.'**
+  String get routinesStrengthHint;
+
+  /// No description provided for @settingsRowYourDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About your data'**
+  String get settingsRowYourDataTitle;
+
+  /// No description provided for @settingsRowYourDataSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it lives, what the AI sees, what syncs'**
+  String get settingsRowYourDataSub;
+
+  /// No description provided for @yourDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Data'**
+  String get yourDataTitle;
+
+  /// No description provided for @yourDataHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Local logging. Manual entries work offline.'**
+  String get yourDataHero;
+
+  /// No description provided for @yourDataWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHERE IT LIVES'**
+  String get yourDataWhereTitle;
+
+  /// No description provided for @yourDataWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS keeps records on this device. If you enable cloud sync, supported tracker records are also sent to your account. Storage protection depends on the platform and storage type.'**
+  String get yourDataWhereBody;
+
+  /// No description provided for @yourDataAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT THE AI SEES'**
+  String get yourDataAiTitle;
+
+  /// No description provided for @yourDataAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI receives only the text shown in a separate approval for each request, including a local reference date when needed. The approval names the provider and model. Your saved history, photos and audio are not automatically attached. Manual logging works offline without AI.'**
+  String get yourDataAiBody;
+
+  /// No description provided for @yourDataSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT SYNCS — ONLY IF YOU TURN IT ON'**
+  String get yourDataSyncTitle;
+
+  /// No description provided for @yourDataSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync is off until you enable it for a signed-in account. It covers supported trackers and entries; it is not a complete backup of every area. Review the privacy details before enabling sync or external data sources.'**
+  String get yourDataSyncBody;
+
+  /// No description provided for @yourDataProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SEE IT FOR YOURSELF'**
+  String get yourDataProofTitle;
+
+  /// No description provided for @yourDataProofBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual logging and available local insights work offline. Optional online AI needs a connection, an available service and your approval of the exact text for each request. Cloud sync is a separate choice; manual entry remains available when AI is unavailable.'**
+  String get yourDataProofBody;
+
+  /// No description provided for @yourDataYoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IT\'S YOURS TO TAKE'**
+  String get yourDataYoursTitle;
+
+  /// No description provided for @yourDataBackupCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your data'**
+  String get yourDataBackupCta;
+
+  /// No description provided for @yourDataPolicyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get yourDataPolicyCta;
+
+  /// No description provided for @todayCaptureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it: \"coffee 45, water 500, slept 8 hours\"'**
+  String get todayCaptureHint;
+
+  /// No description provided for @todayCaptureVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your day'**
+  String get todayCaptureVoiceStart;
+
+  /// No description provided for @todayCaptureVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and insert the text'**
+  String get todayCaptureVoiceStop;
+
+  /// No description provided for @todayCaptureVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input isn\'t available on this device or language. You can type instead.'**
+  String get todayCaptureVoiceUnavailable;
+
+  /// No description provided for @todayCaptureSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries saved'**
+  String todayCaptureSaved(Object count);
+
+  /// No description provided for @captureSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HERE\'S WHAT I UNDERSTOOD'**
+  String get captureSheetTitle;
+
+  /// No description provided for @captureSheetUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'not understood — won\'t be saved'**
+  String get captureSheetUnknown;
+
+  /// No description provided for @captureSheetUnknownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not understood'**
+  String get captureSheetUnknownLabel;
+
+  /// No description provided for @captureSheetLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'check this'**
+  String get captureSheetLowConfidence;
+
+  /// No description provided for @captureSheetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix value'**
+  String get captureSheetEdit;
+
+  /// No description provided for @captureSheetEditInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This value doesn\'t fit this entry type.'**
+  String get captureSheetEditInvalid;
+
+  /// No description provided for @captureSheetApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} entries'**
+  String captureSheetApply(Object count);
+
+  /// No description provided for @captureSheetCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get captureSheetCancel;
+
+  /// No description provided for @captureTypeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get captureTypeExpense;
+
+  /// No description provided for @captureTypeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get captureTypeIncome;
+
+  /// No description provided for @captureTypeWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get captureTypeWater;
+
+  /// No description provided for @captureTypeSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get captureTypeSleep;
+
+  /// No description provided for @captureTypeCaffeine.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get captureTypeCaffeine;
+
+  /// No description provided for @captureTypeWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get captureTypeWorkout;
+
+  /// No description provided for @captureTypeSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get captureTypeSteps;
+
+  /// No description provided for @captureTypeMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get captureTypeMood;
+
+  /// No description provided for @financeDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DUE NOW'**
+  String get financeDueTitle;
+
+  /// No description provided for @financeDueConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Log it'**
+  String get financeDueConfirm;
+
+  /// No description provided for @financeDueSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get financeDueSkip;
+
+  /// No description provided for @financeDueLoggedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} logged'**
+  String financeDueLoggedSnack(Object title);
+
+  /// No description provided for @financeSubsYearlyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {amount} / year'**
+  String financeSubsYearlyTotal(Object amount);
+
+  /// No description provided for @financeSubsDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'due now'**
+  String get financeSubsDueBadge;
+
+  /// No description provided for @financeSubKindSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get financeSubKindSubscription;
+
+  /// No description provided for @financeSubKindBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get financeSubKindBill;
+
+  /// No description provided for @financeSubKindRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get financeSubKindRent;
+
+  /// No description provided for @financeSubKindSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get financeSubKindSalary;
+
+  /// No description provided for @financeSubsFieldNextCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due date (optional)'**
+  String get financeSubsFieldNextCharge;
+
+  /// No description provided for @financeBudgetMethodFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Free-form'**
+  String get financeBudgetMethodFlat;
+
+  /// No description provided for @financeBudgetMethod503020.
+  ///
+  /// In en, this message translates to:
+  /// **'50/30/20'**
+  String get financeBudgetMethod503020;
+
+  /// No description provided for @financeBudgetMethodZeroBased.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-based'**
+  String get financeBudgetMethodZeroBased;
+
+  /// No description provided for @financeBudgetUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned: {amount}'**
+  String financeBudgetUnassigned(Object amount);
+
+  /// No description provided for @financeBudgetOverAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Over-assigned: {amount}'**
+  String financeBudgetOverAssigned(Object amount);
+
+  /// No description provided for @financeBudgetAllAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Every unit has a job.'**
+  String get financeBudgetAllAssigned;
+
+  /// No description provided for @financeBudgetNoIncomeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No income logged this month — targets can\'t be derived, and we don\'t invent them.'**
+  String get financeBudgetNoIncomeNote;
+
+  /// No description provided for @financeBudgetApply503020.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply from real income'**
+  String get financeBudgetApply503020;
+
+  /// No description provided for @financeBudget503020Applied.
+  ///
+  /// In en, this message translates to:
+  /// **'3 envelopes set from this month\'s real income'**
+  String get financeBudget503020Applied;
+
+  /// No description provided for @financeBudgetCatNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get financeBudgetCatNeeds;
+
+  /// No description provided for @financeBudgetCatWants.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants'**
+  String get financeBudgetCatWants;
+
+  /// No description provided for @financeBudgetCatSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get financeBudgetCatSavings;
+
+  /// No description provided for @financeReflectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WEEKLY REFLECTION'**
+  String get financeReflectTitle;
+
+  /// No description provided for @financeReflectObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'This week you spent {amount} — {category} led.'**
+  String financeReflectObservation(Object amount, Object category);
+
+  /// No description provided for @financeReflectQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of it felt right, which was habit? No judgment — just noticing.'**
+  String get financeReflectQuestion;
+
+  /// No description provided for @financeReflectCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Jot a note'**
+  String get financeReflectCta;
+
+  /// No description provided for @financeReflectJournalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly money reflection'**
+  String get financeReflectJournalTitle;
+
+  /// No description provided for @financeReflectSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your journal'**
+  String get financeReflectSaved;
+
+  /// No description provided for @financeDueNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A recurring item is due'**
+  String get financeDueNotifTitle;
+
+  /// No description provided for @financeDueNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm or skip it on the Finance screen — nothing is logged without you.'**
+  String get financeDueNotifBody;
+
+  /// No description provided for @financeReflectNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2-minute money reflection'**
+  String get financeReflectNotifTitle;
+
+  /// No description provided for @financeReflectNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The week is closing — a quick look at where it went.'**
+  String get financeReflectNotifBody;
 
   /// No description provided for @brainInsightHideWrong.
   ///
-  /// In tr, this message translates to:
-  /// **'Yanlış · gizle'**
+  /// In en, this message translates to:
+  /// **'Wrong · hide'**
   String get brainInsightHideWrong;
 
   /// No description provided for @brainMiniChartInsufficient.
   ///
-  /// In tr, this message translates to:
-  /// **'yetersiz veri'**
+  /// In en, this message translates to:
+  /// **'insufficient data'**
   String get brainMiniChartInsufficient;
 
   /// No description provided for @brainAskFieldHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynine bir soru sor…'**
+  /// In en, this message translates to:
+  /// **'Ask your brain a question…'**
   String get brainAskFieldHint;
 
   /// No description provided for @brainAnswerNeedsModel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sohbet için cihaz-içi AI modeli gerekir (Ayarlar → \"Beyin AI\'sını indir\"). O zamana dek yukarıdaki örüntüler, rutinlerini işaretledikçe verinden çıkan bağları gösterir.'**
+  /// In en, this message translates to:
+  /// **'AI is unavailable. Your saved data and local patterns remain available.'**
   String get brainAnswerNeedsModel;
 
   /// No description provided for @brainAnswerRoleTag.
   ///
-  /// In tr, this message translates to:
-  /// **'BEYİN'**
+  /// In en, this message translates to:
+  /// **'BRAIN'**
   String get brainAnswerRoleTag;
 
   /// No description provided for @brainAnswerGroundedCells.
   ///
-  /// In tr, this message translates to:
-  /// **'Dayandığı {count} hücre — yalnızca senin verin.'**
+  /// In en, this message translates to:
+  /// **'Based on {count} cells — only your data.'**
   String brainAnswerGroundedCells(Object count);
 
   /// No description provided for @brainSettingsTopBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin Ayarları'**
+  /// In en, this message translates to:
+  /// **'Brain Settings'**
   String get brainSettingsTopBar;
 
   /// No description provided for @brainSettingsSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Cihaz-içi beyninin durumu, gizliliği ve yönetimi — hepsi senin kontrolünde.'**
+  /// In en, this message translates to:
+  /// **'Manage Brain availability, local storage and privacy choices.'**
   String get brainSettingsSubtitle;
 
   /// No description provided for @brainSettingsPrivacySection.
   ///
-  /// In tr, this message translates to:
-  /// **'🔒 GİZLİLİK'**
+  /// In en, this message translates to:
+  /// **'🔒 PRIVACY'**
   String get brainSettingsPrivacySection;
 
   /// No description provided for @brainSettingsAiModelSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🧩 AI MODEL DURUMU'**
+  /// In en, this message translates to:
+  /// **'🧩 AI MODEL STATUS'**
   String get brainSettingsAiModelSection;
 
   /// No description provided for @brainSettingsModelReadError.
   ///
-  /// In tr, this message translates to:
-  /// **'Model durumu okunamadı: {error}'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t read model status: {error}'**
   String brainSettingsModelReadError(Object error);
 
   /// No description provided for @brainSettingsPreparing.
   ///
-  /// In tr, this message translates to:
-  /// **'Hazırlanıyor…'**
+  /// In en, this message translates to:
+  /// **'Preparing…'**
   String get brainSettingsPreparing;
 
   /// No description provided for @brainSettingsDownloadAi.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin AI\'sını indir'**
+  /// In en, this message translates to:
+  /// **'Download Brain AI'**
   String get brainSettingsDownloadAi;
 
   /// No description provided for @brainModelDownloadConfirmTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'AI modeli indirilsin mi?'**
+  /// In en, this message translates to:
+  /// **'Download the AI model?'**
   String get brainModelDownloadConfirmTitle;
 
   /// No description provided for @brainModelDownloadConfirmBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Cihaz-içi AI modeli büyük bir indirmedir (~2,4 GB). Wi-Fi önerilir — hücresel veride ek ücret oluşabilir. Tamamen opsiyoneldir: LifeOS\'un diğer tüm özellikleri modelsiz çalışır ve verin cihazdan çıkmaz.'**
+  /// In en, this message translates to:
+  /// **'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.'**
   String get brainModelDownloadConfirmBody;
 
   /// No description provided for @brainModelDownloadConfirmCta.
   ///
-  /// In tr, this message translates to:
-  /// **'İndir'**
+  /// In en, this message translates to:
+  /// **'Download'**
   String get brainModelDownloadConfirmCta;
 
   /// No description provided for @brainSettingsCycleSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🩸 REGL / DÖNGÜ TAKİBİ'**
+  /// In en, this message translates to:
+  /// **'🩸 PERIOD / CYCLE TRACKING'**
   String get brainSettingsCycleSection;
 
   /// No description provided for @brainSettingsCycleDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamen cihazında kalır. Açarsan Bugün ekranında bir döngü kartı belirir; faz bilgisi mood/uyku ile birlikte içgörüye katılır.'**
+  /// In en, this message translates to:
+  /// **'Stays entirely on your device. If you turn it on, a cycle card appears on the Today screen; phase info joins your insights alongside mood/sleep.'**
   String get brainSettingsCycleDesc;
 
   /// No description provided for @brainSettingsOpenCycleTracking.
   ///
-  /// In tr, this message translates to:
-  /// **'Döngü takibini aç'**
+  /// In en, this message translates to:
+  /// **'Turn on cycle tracking'**
   String get brainSettingsOpenCycleTracking;
 
   /// No description provided for @brainSettingsCycleCardOpened.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün ekranında döngü kartı açıldı.'**
+  /// In en, this message translates to:
+  /// **'Cycle card enabled on the Today screen.'**
   String get brainSettingsCycleCardOpened;
 
   /// No description provided for @brainSettingsStatsSection.
   ///
-  /// In tr, this message translates to:
-  /// **'📊 BEYİN İSTATİSTİĞİ'**
+  /// In en, this message translates to:
+  /// **'📊 BRAIN STATISTICS'**
   String get brainSettingsStatsSection;
+
+  /// No description provided for @brainSettingsReportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
+  String get brainSettingsReportDesc;
+
+  /// No description provided for @aiReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an AI response'**
+  String get aiReportTitle;
+
+  /// No description provided for @aiReportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.'**
+  String get aiReportSubtitle;
+
+  /// No description provided for @aiReportReasonInaccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccurate'**
+  String get aiReportReasonInaccurate;
+
+  /// No description provided for @aiReportReasonInappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate'**
+  String get aiReportReasonInappropriate;
+
+  /// No description provided for @aiReportReasonUnhelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhelpful'**
+  String get aiReportReasonUnhelpful;
+
+  /// No description provided for @aiReportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get aiReportReasonOther;
+
+  /// No description provided for @aiReportNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add details (optional)'**
+  String get aiReportNoteHint;
+
+  /// No description provided for @aiReportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get aiReportSubmit;
+
+  /// No description provided for @aiReportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — your report is saved on this device.'**
+  String get aiReportSaved;
 
   /// No description provided for @brainSettingsCellCountReadError.
   ///
-  /// In tr, this message translates to:
-  /// **'Hücre sayısı okunamadı: {error}'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t read cell count: {error}'**
   String brainSettingsCellCountReadError(Object error);
 
   /// No description provided for @brainSettingsResetSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🗑 BEYNİ SIFIRLA'**
+  /// In en, this message translates to:
+  /// **'🗑 RESET BRAIN'**
   String get brainSettingsResetSection;
 
   /// No description provided for @brainSettingsResetDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynindeki tüm bilgi hücrelerini kalıcı olarak siler. Geri alınamaz — dikkatli ol.'**
+  /// In en, this message translates to:
+  /// **'Permanently deletes all the knowledge cells in your brain. This can\'t be undone — be careful.'**
   String get brainSettingsResetDesc;
 
   /// No description provided for @brainSettingsResetting.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıfırlanıyor…'**
+  /// In en, this message translates to:
+  /// **'Resetting…'**
   String get brainSettingsResetting;
 
   /// No description provided for @brainSettingsResetButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyni sıfırla'**
+  /// In en, this message translates to:
+  /// **'Reset brain'**
   String get brainSettingsResetButton;
+
+  /// No description provided for @brainSettingsDisclaimerPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your brain stays on this device; online AI receives only the text you approve for each request. Suggestions are informational; they are not medical or investment advice.'**
+  String get brainSettingsDisclaimerPlain;
 
   /// No description provided for @brainSettingsDisclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynin cihazında, şifreli kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.'**
+  /// In en, this message translates to:
+  /// **'Brain suggestions use the information available in the app. They are for information only, not diagnostic or investment advice.'**
   String get brainSettingsDisclaimer;
 
   /// No description provided for @brainSettingsPrivacyCard.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynin %100 cihazında, şifreli (sqlite3mc). Hiçbir kişisel veri dışarı çıkmaz. Yalnız fiyat/haber/hava için anonim sorgu gider.'**
+  /// In en, this message translates to:
+  /// **'Brain records are stored on this device. Storage status is shown here, including a warning if records are temporary. Optional online AI sends only the text you approve for each request; cloud sync and external data sources are separate choices.'**
   String get brainSettingsPrivacyCard;
+
+  /// Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027).
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.'**
+  String get brainStorageFallbackWarning;
 
   /// No description provided for @brainSettingsModelNotDownloaded.
   ///
-  /// In tr, this message translates to:
-  /// **'AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.'**
+  /// In en, this message translates to:
+  /// **'The AI brain isn\'t downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.'**
   String get brainSettingsModelNotDownloaded;
 
   /// No description provided for @brainSettingsModelLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Model'**
   String get brainSettingsModelLabel;
 
   /// No description provided for @brainSettingsTierLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Katman'**
+  /// In en, this message translates to:
+  /// **'Tier'**
   String get brainSettingsTierLabel;
 
   /// No description provided for @brainSettingsStatusLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Durum'**
+  /// In en, this message translates to:
+  /// **'Status'**
   String get brainSettingsStatusLabel;
 
   /// No description provided for @brainSettingsStatusLoaded.
   ///
-  /// In tr, this message translates to:
-  /// **'Yüklü'**
+  /// In en, this message translates to:
+  /// **'Loaded'**
   String get brainSettingsStatusLoaded;
 
   /// No description provided for @brainSettingsStatusDownloaded.
   ///
-  /// In tr, this message translates to:
-  /// **'İndirildi'**
+  /// In en, this message translates to:
+  /// **'Downloaded'**
   String get brainSettingsStatusDownloaded;
 
   /// No description provided for @brainSettingsStatusNotDownloaded.
   ///
-  /// In tr, this message translates to:
-  /// **'İndirilmedi'**
+  /// In en, this message translates to:
+  /// **'Not downloaded'**
   String get brainSettingsStatusNotDownloaded;
 
   /// No description provided for @brainSettingsCapabilitiesLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Yetenekler'**
+  /// In en, this message translates to:
+  /// **'Capabilities'**
   String get brainSettingsCapabilitiesLabel;
 
   /// No description provided for @brainTierBasic.
   ///
-  /// In tr, this message translates to:
-  /// **'Temel (yalnız metin)'**
+  /// In en, this message translates to:
+  /// **'Basic (text only)'**
   String get brainTierBasic;
 
   /// No description provided for @brainTierStandard.
   ///
-  /// In tr, this message translates to:
-  /// **'Standart (metin + RAG)'**
+  /// In en, this message translates to:
+  /// **'Standard (text + RAG)'**
   String get brainTierStandard;
 
   /// No description provided for @brainTierFull.
   ///
-  /// In tr, this message translates to:
-  /// **'Tam (çok-modlu)'**
+  /// In en, this message translates to:
+  /// **'Full (multimodal)'**
   String get brainTierFull;
 
   /// No description provided for @brainTierNone.
   ///
-  /// In tr, this message translates to:
-  /// **'Yok'**
+  /// In en, this message translates to:
+  /// **'None'**
   String get brainTierNone;
 
   /// No description provided for @brainCapabilityGenerate.
   ///
-  /// In tr, this message translates to:
-  /// **'Metin üretimi'**
+  /// In en, this message translates to:
+  /// **'Text generation'**
   String get brainCapabilityGenerate;
 
   /// No description provided for @brainCapabilityEmbed.
   ///
-  /// In tr, this message translates to:
-  /// **'Anlamsal arama'**
+  /// In en, this message translates to:
+  /// **'Semantic search'**
   String get brainCapabilityEmbed;
 
   /// No description provided for @brainCapabilityFunctionCall.
   ///
-  /// In tr, this message translates to:
-  /// **'Yapılandırılmış çıkarım'**
+  /// In en, this message translates to:
+  /// **'Structured extraction'**
   String get brainCapabilityFunctionCall;
 
   /// No description provided for @brainCapabilityTranscribe.
   ///
-  /// In tr, this message translates to:
-  /// **'Sesi metne çevirme'**
+  /// In en, this message translates to:
+  /// **'Speech-to-text'**
   String get brainCapabilityTranscribe;
 
   /// No description provided for @brainCapabilityVision.
   ///
-  /// In tr, this message translates to:
-  /// **'Görsel anlama'**
+  /// In en, this message translates to:
+  /// **'Visual understanding'**
   String get brainCapabilityVision;
 
   /// No description provided for @brainSettingsCellCountEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyninde henüz bilgi hücresi yok. \"Beyin Kurulumu\" ile tohumla ya da \"Z-Rapor\" ile gününü işle.'**
+  /// In en, this message translates to:
+  /// **'Your brain has no knowledge cells yet. Seed it with \"Brain Setup\" or process your day with \"Z-Report\".'**
   String get brainSettingsCellCountEmpty;
 
   /// No description provided for @brainSettingsCellCount.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyninde {count} bilgi hücresi var.'**
+  /// In en, this message translates to:
+  /// **'Your brain has {count} knowledge cells.'**
   String brainSettingsCellCount(Object count);
 
   /// No description provided for @brainSettingsDownloadSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — Wi-Fi önerilir. Tamamlanınca durum güncellenir.'**
+  /// In en, this message translates to:
+  /// **'Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it\'s done.'**
   String get brainSettingsDownloadSnack;
 
   /// No description provided for @brainSettingsDownloadSuccess.
   ///
-  /// In tr, this message translates to:
-  /// **'AI beyni hazır ✅ — öneriler artık cihazda üretilecek.'**
+  /// In en, this message translates to:
+  /// **'AI brain ready ✅ — suggestions will now be generated on-device.'**
   String get brainSettingsDownloadSuccess;
 
   /// No description provided for @brainSettingsDownloadFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Model yüklenemedi. Gereken: ağ + yeterli cihaz belleği (embedder/1B için HuggingFace token). Tekrar deneyebilirsin.'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the model. Check available device memory. New downloads need a network connection, download consent, and a verified Hugging Face credential. You can try again.'**
   String get brainSettingsDownloadFailed;
 
   /// No description provided for @brainSettingsResetDone.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynin sıfırlandı.'**
+  /// In en, this message translates to:
+  /// **'Your brain has been reset.'**
   String get brainSettingsResetDone;
 
   /// No description provided for @brainSettingsResetDialogBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynindeki TÜM bilgi hücreleri (sağlık profili, hedefler, işlenen günler, çıkarılan örüntüler) kalıcı olarak silinir.'**
+  /// In en, this message translates to:
+  /// **'ALL knowledge cells in your brain (health profile, goals, processed days, extracted patterns) will be permanently deleted.'**
   String get brainSettingsResetDialogBody;
 
   /// No description provided for @brainSettingsResetIrreversible.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu işlem geri alınamaz.'**
+  /// In en, this message translates to:
+  /// **'This action can\'t be undone.'**
   String get brainSettingsResetIrreversible;
 
   /// No description provided for @brainSettingsCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get brainSettingsCancel;
 
   /// No description provided for @brainSetupTopBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin Kurulumu'**
+  /// In en, this message translates to:
+  /// **'Brain Setup'**
   String get brainSetupTopBar;
 
   /// No description provided for @brainSetupTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynini tohumla'**
+  /// In en, this message translates to:
+  /// **'Seed your brain'**
   String get brainSetupTitle;
 
   /// No description provided for @brainSetupSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Verdiğin bilgiler CİHAZINDA kalır; sana özel beynini oluşturur. Hiçbiri buluta gönderilmez — istediğin kadarını paylaş, hepsi opsiyonel.'**
+  /// In en, this message translates to:
+  /// **'The information you provide stays ON YOUR DEVICE and builds your personal brain. It is not attached to online AI requests automatically — optional AI sends only the text you approve each time. Share as much as you like; it\'s all optional.'**
   String get brainSetupSubtitle;
+
+  /// No description provided for @privacyHook3.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional online AI needs a connection and your approval of the exact text for each request. The approval names the provider and model. Manual entries work without AI.'**
+  String get privacyHook3;
 
   /// No description provided for @brainSetupHealthSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🩺 SAĞLIK PROFİLİ'**
+  /// In en, this message translates to:
+  /// **'🩺 HEALTH PROFILE'**
   String get brainSetupHealthSection;
 
   /// No description provided for @brainSetupHealthDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynin önerilerini güvenli tutması için — eklediklerin teşhis değil, yalnızca bağlamdır.'**
+  /// In en, this message translates to:
+  /// **'So the brain keeps its suggestions safe — what you add isn\'t a diagnosis, just context.'**
   String get brainSetupHealthDesc;
 
   /// No description provided for @brainSetupDiseasesLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Hastalıklar'**
+  /// In en, this message translates to:
+  /// **'Conditions'**
   String get brainSetupDiseasesLabel;
 
   /// No description provided for @brainSetupDiseasesHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Örn. Tip 2 diyabet'**
+  /// In en, this message translates to:
+  /// **'e.g. Type 2 diabetes'**
   String get brainSetupDiseasesHint;
 
   /// No description provided for @brainSetupAllergiesLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Alerjiler'**
+  /// In en, this message translates to:
+  /// **'Allergies'**
   String get brainSetupAllergiesLabel;
 
   /// No description provided for @brainSetupAllergiesHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Örn. Fıstık, polen'**
+  /// In en, this message translates to:
+  /// **'e.g. Peanuts, pollen'**
   String get brainSetupAllergiesHint;
 
   /// No description provided for @brainSetupMedicationsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'İlaçlar'**
+  /// In en, this message translates to:
+  /// **'Medications'**
   String get brainSetupMedicationsLabel;
 
   /// No description provided for @brainSetupMedicationsHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Örn. Metformin'**
+  /// In en, this message translates to:
+  /// **'e.g. Metformin'**
   String get brainSetupMedicationsHint;
 
   /// No description provided for @brainSetupSupplementsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Takviyeler'**
+  /// In en, this message translates to:
+  /// **'Supplements'**
   String get brainSetupSupplementsLabel;
 
   /// No description provided for @brainSetupSupplementsHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Örn. D vitamini, omega-3'**
+  /// In en, this message translates to:
+  /// **'e.g. Vitamin D, omega-3'**
   String get brainSetupSupplementsHint;
 
   /// No description provided for @brainSetupCurrentSelfSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🪞 ŞU ANKİ BEN'**
+  /// In en, this message translates to:
+  /// **'🪞 MY CURRENT SELF'**
   String get brainSetupCurrentSelfSection;
 
   /// No description provided for @brainSetupCurrentSelfHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Şu an kendini nasıl tanımlarsın?'**
+  /// In en, this message translates to:
+  /// **'How would you describe yourself right now?'**
   String get brainSetupCurrentSelfHint;
 
   /// No description provided for @brainSetupDreamSelfSection.
   ///
-  /// In tr, this message translates to:
-  /// **'✨ HAYALİMDEKİ BEN'**
+  /// In en, this message translates to:
+  /// **'✨ MY DREAM SELF'**
   String get brainSetupDreamSelfSection;
 
   /// No description provided for @brainSetupDreamSelfHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Olmak istediğin?'**
+  /// In en, this message translates to:
+  /// **'Who do you want to become?'**
   String get brainSetupDreamSelfHint;
 
   /// No description provided for @brainSetupGoalsSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🎯 HEDEFLER'**
+  /// In en, this message translates to:
+  /// **'🎯 GOALS'**
   String get brainSetupGoalsSection;
 
   /// No description provided for @brainSetupGoalsDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Somut ya da soyut olabilir.'**
+  /// In en, this message translates to:
+  /// **'Can be concrete or abstract.'**
   String get brainSetupGoalsDesc;
 
   /// No description provided for @brainSetupGoalsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedeflerin'**
+  /// In en, this message translates to:
+  /// **'Your goals'**
   String get brainSetupGoalsLabel;
 
   /// No description provided for @brainSetupGoalsHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Maraton koşmak / Daha az ekran…'**
+  /// In en, this message translates to:
+  /// **'Run a marathon / Less screen time…'**
   String get brainSetupGoalsHint;
 
   /// No description provided for @brainSetupSeeding.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin kuruluyor…'**
+  /// In en, this message translates to:
+  /// **'Building brain…'**
   String get brainSetupSeeding;
 
   /// No description provided for @brainSetupBuildButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynimi oluştur'**
+  /// In en, this message translates to:
+  /// **'Build my brain'**
   String get brainSetupBuildButton;
 
   /// No description provided for @brainSetupSkipButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Şimdilik geç'**
+  /// In en, this message translates to:
+  /// **'Skip for now'**
   String get brainSetupSkipButton;
 
   /// No description provided for @brainSetupNeedAtLeastOne.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynini oluşturmak için en az bir bilgi ekle (hastalık, hedef ya da \"şu anki ben\").'**
+  /// In en, this message translates to:
+  /// **'Add at least one piece of information to build your brain (a condition, a goal, or \"my current self\").'**
   String get brainSetupNeedAtLeastOne;
 
   /// No description provided for @brainSetupBuiltSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynin {count} bilgiyle kuruldu.'**
+  /// In en, this message translates to:
+  /// **'Your brain was built with {count} pieces of information.'**
   String brainSetupBuiltSnack(Object count);
 
   /// No description provided for @brainSetupResultSuccess.
   ///
-  /// In tr, this message translates to:
-  /// **'Beynin {count} bilgiyle kuruldu. Artık günlerini yalnızca senin verinden okumaya hazır.'**
+  /// In en, this message translates to:
+  /// **'Your brain was built with {count} pieces of information. It\'s now ready to read your days from your data alone.'**
   String brainSetupResultSuccess(Object count);
 
   /// No description provided for @brainSetupResultEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyne eklenecek bilgi bulunamadı. Dilersen alanları doldurup tekrar dene.'**
+  /// In en, this message translates to:
+  /// **'No information was found to add to the brain. Fill in the fields and try again if you like.'**
   String get brainSetupResultEmpty;
 
   /// No description provided for @brainSetupResultRoleTag.
   ///
-  /// In tr, this message translates to:
-  /// **'BEYİN · KURULDU'**
+  /// In en, this message translates to:
+  /// **'BRAIN · BUILT'**
   String get brainSetupResultRoleTag;
 
   /// No description provided for @brainSetupDisclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'Verdiğin bilgiler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.'**
+  /// In en, this message translates to:
+  /// **'The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.'**
   String get brainSetupDisclaimer;
 
   /// No description provided for @brainSetupAddButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get brainSetupAddButton;
+
+  /// No description provided for @brainZReportMicFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.'**
+  String get brainZReportMicFailed;
+
+  /// No description provided for @brainZReportPhotoPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.'**
+  String get brainZReportPhotoPrompt;
+
+  /// No description provided for @brainZReportPhotosPartlyAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some photos could not be analysed and were left out. Check the text above before processing.'**
+  String get brainZReportPhotosPartlyAnalyzed;
+
+  /// No description provided for @brainZReportPhotosNotAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
+  String get brainZReportPhotosNotAnalyzed;
 
   /// No description provided for @brainZReportTopBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Z-Rapor'**
+  /// In en, this message translates to:
+  /// **'Z-Report'**
   String get brainZReportTopBar;
 
   /// No description provided for @brainZReportTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Günü beyne işle'**
+  /// In en, this message translates to:
+  /// **'Process your day into the brain'**
   String get brainZReportTitle;
 
   /// No description provided for @brainZReportSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Akşam birkaç cümleyle gününü anlat — beyin, yalnızca SENİN verinden, cihazında gizli kalarak öğrenir.'**
+  /// In en, this message translates to:
+  /// **'In the evening, describe your day in a few sentences — the brain learns only from YOUR data, kept on your device. If you use online AI to process it, only the text you approve is sent.'**
   String get brainZReportSubtitle;
 
   /// No description provided for @brainZReportVoiceSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🎙 SESLİ RAPOR'**
+  /// In en, this message translates to:
+  /// **'🎙 VOICE REPORT'**
   String get brainZReportVoiceSection;
 
   /// No description provided for @brainZReportVoiceDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydı başlat, gününü anlat, durdur. Çözümlenince aşağıdaki metni düzenleyebilir — ya da elle de yazabilirsin.'**
+  /// In en, this message translates to:
+  /// **'Start recording, talk through your day, stop. Once transcribed, you can edit the text below — or type it yourself.'**
   String get brainZReportVoiceDesc;
 
   /// No description provided for @brainZReportFoodSection.
   ///
-  /// In tr, this message translates to:
-  /// **'🍽 YEMEK FOTOĞRAFI'**
+  /// In en, this message translates to:
+  /// **'🍽 FOOD PHOTO'**
   String get brainZReportFoodSection;
 
   /// No description provided for @brainZReportFoodDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Öğünlerini fotoğrafla — AI hazır olunca her kareyi otomatik analiz eder (yemek sınıfı + porsiyon).'**
+  /// In en, this message translates to:
+  /// **'Photograph your meals — once the AI is ready it analyzes each shot automatically (food type + portion).'**
   String get brainZReportFoodDesc;
 
   /// No description provided for @brainZReportTakePhoto.
   ///
-  /// In tr, this message translates to:
-  /// **'Fotoğraf çek'**
+  /// In en, this message translates to:
+  /// **'Take photo'**
   String get brainZReportTakePhoto;
 
   /// No description provided for @brainZReportPickGallery.
   ///
-  /// In tr, this message translates to:
-  /// **'Galeriden seç'**
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
   String get brainZReportPickGallery;
 
   /// No description provided for @brainZReportAutoAnalyzed.
   ///
-  /// In tr, this message translates to:
-  /// **'AI hazır olunca otomatik analiz edilir.'**
+  /// In en, this message translates to:
+  /// **'Analyzed automatically once the AI is ready.'**
   String get brainZReportAutoAnalyzed;
 
   /// No description provided for @brainZReportProcessSection.
   ///
-  /// In tr, this message translates to:
-  /// **'📝 GÜNÜ İŞLE'**
+  /// In en, this message translates to:
+  /// **'📝 PROCESS THE DAY'**
   String get brainZReportProcessSection;
 
   /// No description provided for @brainZReportProcessing.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin işliyor…'**
+  /// In en, this message translates to:
+  /// **'Brain is processing…'**
   String get brainZReportProcessing;
 
   /// No description provided for @brainZReportEmptyNote.
   ///
-  /// In tr, this message translates to:
-  /// **'İşlemek için önce gününü birkaç cümleyle anlat ya da bir yemek fotoğrafı ekle.'**
+  /// In en, this message translates to:
+  /// **'To process, first describe your day in a few sentences or add a food photo.'**
   String get brainZReportEmptyNote;
 
   /// No description provided for @brainZReportNoMetrics.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı. AI beynin indirildiğinde gününü otomatik olarak yapılandırır.'**
+  /// In en, this message translates to:
+  /// **'Nothing measurable could be extracted from this report yet. Once your AI brain is downloaded, it structures your day automatically.'**
   String get brainZReportNoMetrics;
 
   /// No description provided for @brainZReportResultProcessed.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} ölçüm beyne işlendi. Günün, alanlar-arası örüntülerin bir parçası oldu.'**
+  /// In en, this message translates to:
+  /// **'{count} measurements were processed into the brain. Your day is now part of your cross-domain patterns.'**
   String brainZReportResultProcessed(Object count);
 
   /// No description provided for @brainZReportResultRoleTag.
   ///
-  /// In tr, this message translates to:
-  /// **'BEYİN · İŞLENDİ'**
+  /// In en, this message translates to:
+  /// **'BRAIN · PROCESSED'**
   String get brainZReportResultRoleTag;
 
   /// No description provided for @brainZReportNeedsConfirmation.
   ///
-  /// In tr, this message translates to:
-  /// **'Şu metrikler onay bekliyor (çift sayım şüphesi): {metrics}.'**
+  /// In en, this message translates to:
+  /// **'These metrics are awaiting confirmation (possible double-count): {metrics}.'**
   String brainZReportNeedsConfirmation(Object metrics);
 
   /// No description provided for @brainZReportTranscriptHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün ne yaptın? Örn. \"2 litre su içtim, 8 bin adım attım, akşam 30 dakika yürüdüm…\"'**
+  /// In en, this message translates to:
+  /// **'What did you do today? e.g. \"I drank 2 liters of water, took 8,000 steps, walked 30 minutes in the evening…\"'**
   String get brainZReportTranscriptHint;
 
   /// No description provided for @brainZReportTranscribing.
   ///
-  /// In tr, this message translates to:
-  /// **'Çözümleniyor…'**
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
   String get brainZReportTranscribing;
 
   /// No description provided for @brainZReportStopRecording.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydı durdur'**
+  /// In en, this message translates to:
+  /// **'Stop recording'**
   String get brainZReportStopRecording;
 
   /// No description provided for @brainZReportStartRecording.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydı başlat'**
+  /// In en, this message translates to:
+  /// **'Start recording'**
   String get brainZReportStartRecording;
 
   /// No description provided for @brainZReportRecordingPulse.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydediliyor'**
+  /// In en, this message translates to:
+  /// **'Recording'**
   String get brainZReportRecordingPulse;
 
   /// No description provided for @brainZReportDisclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'Yakalanan veriler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.'**
+  /// In en, this message translates to:
+  /// **'Suggestions are for information only; not diagnostic or investment advice.'**
   String get brainZReportDisclaimer;
-
-  /// No description provided for @brainPaywallTopBar.
-  ///
-  /// In tr, this message translates to:
-  /// **'Planlar'**
-  String get brainPaywallTopBar;
-
-  /// No description provided for @brainPaywallSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Beynini ne kadar açacağını sen seç. Her zaman tek dokunuşla yükseltebilir ya da düşürebilirsin.'**
-  String get brainPaywallSubtitle;
-
-  /// No description provided for @brainPaywallFootnote.
-  ///
-  /// In tr, this message translates to:
-  /// **'Abonelikler App Store / Google Play üzerinden yönetilir; dilediğin an iptal edebilirsin. Beynin her planda %100 cihazında ve şifreli kalır.'**
-  String get brainPaywallFootnote;
-
-  /// No description provided for @brainPaywallPlanFreeName.
-  ///
-  /// In tr, this message translates to:
-  /// **'Free'**
-  String get brainPaywallPlanFreeName;
-
-  /// No description provided for @brainPaywallPlanFreeTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tek alanda temel takip — ücretsiz başla.'**
-  String get brainPaywallPlanFreeTagline;
-
-  /// No description provided for @brainPaywallPlanFreeCta.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ücretsiz devam et'**
-  String get brainPaywallPlanFreeCta;
-
-  /// No description provided for @brainPaywallPlanMidName.
-  ///
-  /// In tr, this message translates to:
-  /// **'Orta'**
-  String get brainPaywallPlanMidName;
-
-  /// No description provided for @brainPaywallPlanMidTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'AI beyni + tüm alanlar + alanlar-arası içgörü.'**
-  String get brainPaywallPlanMidTagline;
-
-  /// No description provided for @brainPaywallPlanMidCta.
-  ///
-  /// In tr, this message translates to:
-  /// **'Orta\'ya geç'**
-  String get brainPaywallPlanMidCta;
-
-  /// No description provided for @brainPaywallPlanFullName.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tam'**
-  String get brainPaywallPlanFullName;
-
-  /// No description provided for @brainPaywallPlanFullTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'Her şey açık — canlı veri ve sınırsız geçmiş dahil.'**
-  String get brainPaywallPlanFullTagline;
-
-  /// No description provided for @brainPaywallPlanFullCta.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tam\'a yükselt'**
-  String get brainPaywallPlanFullCta;
-
-  /// No description provided for @brainPaywallCapMultiDomain.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tüm yaşam alanları'**
-  String get brainPaywallCapMultiDomain;
-
-  /// No description provided for @brainPaywallCapAiBrain.
-  ///
-  /// In tr, this message translates to:
-  /// **'AI beyni (cihaz-içi Gemma)'**
-  String get brainPaywallCapAiBrain;
-
-  /// No description provided for @brainPaywallCapCrossDomain.
-  ///
-  /// In tr, this message translates to:
-  /// **'Alanlar-arası içgörü'**
-  String get brainPaywallCapCrossDomain;
-
-  /// No description provided for @brainPaywallCapVoiceZReport.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sesli Z-rapor'**
-  String get brainPaywallCapVoiceZReport;
-
-  /// No description provided for @brainPaywallCapPhotoAnalysis.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yemek fotoğrafı analizi'**
-  String get brainPaywallCapPhotoAnalysis;
-
-  /// No description provided for @brainPaywallCapExternalData.
-  ///
-  /// In tr, this message translates to:
-  /// **'Canlı fiyat/haber/hava'**
-  String get brainPaywallCapExternalData;
-
-  /// No description provided for @brainPaywallCapUnlimitedHistory.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sınırsız geçmiş'**
-  String get brainPaywallCapUnlimitedHistory;
-
-  /// No description provided for @brainPaywallTrialBannerBold.
-  ///
-  /// In tr, this message translates to:
-  /// **'1 ay ücretsiz deneme'**
-  String get brainPaywallTrialBannerBold;
-
-  /// No description provided for @brainPaywallTrialBannerRest.
-  ///
-  /// In tr, this message translates to:
-  /// **' — tüm alanlar açık.'**
-  String get brainPaywallTrialBannerRest;
-
-  /// No description provided for @brainPaywallFreeLimitNote.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tek alan · Son {days} gün'**
-  String brainPaywallFreeLimitNote(Object days);
-
-  /// No description provided for @brainPaywallRecommendedBadge.
-  ///
-  /// In tr, this message translates to:
-  /// **'Önerilen'**
-  String get brainPaywallRecommendedBadge;
-
-  /// No description provided for @brainPaywallPurchaseSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Abonelik satın alma yakında — store kurulumu tamamlandığında aktif olur.'**
-  String get brainPaywallPurchaseSoon;
 
   /// No description provided for @brainCycleOptInQuestion.
   ///
-  /// In tr, this message translates to:
-  /// **'Regl / döngü takip etmek ister misin?'**
+  /// In en, this message translates to:
+  /// **'Want to track your period / cycle?'**
   String get brainCycleOptInQuestion;
 
   /// No description provided for @brainCycleOptInPrivacy.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamen cihazında kalır, dışarı çıkmaz. İstediğin an kapatır ve tüm veriyi silebilirsin.'**
+  /// In en, this message translates to:
+  /// **'It stays entirely on your device and never leaves. You can turn it off and delete all the data anytime.'**
   String get brainCycleOptInPrivacy;
 
   /// No description provided for @brainCycleOptInYes.
   ///
-  /// In tr, this message translates to:
-  /// **'Evet, kur'**
+  /// In en, this message translates to:
+  /// **'Yes, set it up'**
   String get brainCycleOptInYes;
 
   /// No description provided for @brainCycleOptInNo.
   ///
-  /// In tr, this message translates to:
-  /// **'Hayır'**
+  /// In en, this message translates to:
+  /// **'No'**
   String get brainCycleOptInNo;
 
   /// No description provided for @brainCycleOptInSkip.
   ///
-  /// In tr, this message translates to:
-  /// **'Şimdilik atla'**
+  /// In en, this message translates to:
+  /// **'Skip for now'**
   String get brainCycleOptInSkip;
 
   /// No description provided for @brainCycleSetupTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'DÖNGÜ KURULUMU'**
+  /// In en, this message translates to:
+  /// **'CYCLE SETUP'**
   String get brainCycleSetupTitle;
 
   /// No description provided for @brainCycleAvgLength.
   ///
-  /// In tr, this message translates to:
-  /// **'Ortalama döngü uzunluğu'**
+  /// In en, this message translates to:
+  /// **'Average cycle length'**
   String get brainCycleAvgLength;
 
   /// No description provided for @brainCycleLastPeriodStart.
   ///
-  /// In tr, this message translates to:
-  /// **'Son adet başlangıcı'**
+  /// In en, this message translates to:
+  /// **'Last period start'**
   String get brainCycleLastPeriodStart;
 
   /// No description provided for @brainCycleRegularityLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Düzenlilik'**
+  /// In en, this message translates to:
+  /// **'Regularity'**
   String get brainCycleRegularityLabel;
 
   /// No description provided for @brainCycleStatusOptional.
   ///
-  /// In tr, this message translates to:
-  /// **'Durum (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Status (optional)'**
   String get brainCycleStatusOptional;
 
   /// No description provided for @brainCycleClear.
   ///
-  /// In tr, this message translates to:
-  /// **'temizle'**
+  /// In en, this message translates to:
+  /// **'clear'**
   String get brainCycleClear;
 
   /// No description provided for @brainCycleSaving.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydediliyor…'**
+  /// In en, this message translates to:
+  /// **'Saving…'**
   String get brainCycleSaving;
 
   /// No description provided for @brainCycleSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get brainCycleSave;
 
   /// No description provided for @brainCycleStepperDays.
   ///
-  /// In tr, this message translates to:
-  /// **'{value} gün'**
+  /// In en, this message translates to:
+  /// **'{value} days'**
   String brainCycleStepperDays(Object value);
 
   /// No description provided for @brainCycleChange.
   ///
-  /// In tr, this message translates to:
-  /// **'değiştir'**
+  /// In en, this message translates to:
+  /// **'change'**
   String get brainCycleChange;
 
   /// No description provided for @brainCycleTodaysPhase.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNKÜ FAZ'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S PHASE'**
   String get brainCycleTodaysPhase;
 
   /// No description provided for @brainCycleEdit.
   ///
-  /// In tr, this message translates to:
-  /// **'Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get brainCycleEdit;
 
   /// No description provided for @brainCycleLengthRow.
   ///
-  /// In tr, this message translates to:
-  /// **'Döngü uzunluğu'**
+  /// In en, this message translates to:
+  /// **'Cycle length'**
   String get brainCycleLengthRow;
 
   /// No description provided for @brainCycleLengthDaysValue.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} gün'**
+  /// In en, this message translates to:
+  /// **'{count} days'**
   String brainCycleLengthDaysValue(Object count);
 
   /// No description provided for @brainCycleStatusRow.
   ///
-  /// In tr, this message translates to:
-  /// **'Durum'**
+  /// In en, this message translates to:
+  /// **'Status'**
   String get brainCycleStatusRow;
+
+  /// No description provided for @brainCycleRegularityRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get brainCycleRegularityRegular;
+
+  /// No description provided for @brainCycleRegularityIrregular.
+  ///
+  /// In en, this message translates to:
+  /// **'Irregular'**
+  String get brainCycleRegularityIrregular;
+
+  /// No description provided for @brainCycleStatusPregnancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy'**
+  String get brainCycleStatusPregnancy;
+
+  /// No description provided for @brainCycleStatusBreastfeeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Breastfeeding'**
+  String get brainCycleStatusBreastfeeding;
+
+  /// No description provided for @brainCycleStatusBirthControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth control'**
+  String get brainCycleStatusBirthControl;
+
+  /// No description provided for @brainCycleStatusPerimenopause.
+  ///
+  /// In en, this message translates to:
+  /// **'Perimenopause'**
+  String get brainCycleStatusPerimenopause;
+
+  /// No description provided for @brainCycleSyncAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update from health data'**
+  String get brainCycleSyncAction;
+
+  /// No description provided for @brainCycleSyncDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update cycle anchor?'**
+  String get brainCycleSyncDialogTitle;
+
+  /// No description provided for @brainCycleSyncDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health data shows the last period start as {date}. Update the cycle anchor to this date?'**
+  String brainCycleSyncDialogBody(String date);
+
+  /// No description provided for @brainCycleSyncDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get brainCycleSyncDialogConfirm;
+
+  /// No description provided for @brainCycleSyncDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get brainCycleSyncDialogCancel;
+
+  /// No description provided for @brainCycleSyncNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No period record found in your health data.'**
+  String get brainCycleSyncNoData;
+
+  /// No description provided for @brainCycleSyncDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied. Enable access in Health settings to sync.'**
+  String get brainCycleSyncDenied;
+
+  /// No description provided for @brainCycleSyncPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads directly from Apple Health / Health Connect. Nothing leaves your device.'**
+  String get brainCycleSyncPrivacyNote;
 
   /// No description provided for @brainMoodErrorRead.
   ///
-  /// In tr, this message translates to:
-  /// **'Şu an okunamadı. Verilerin cihazda güvende.'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t read right now. Your data is safe on your device.'**
   String get brainMoodErrorRead;
 
   /// No description provided for @brainMoodRetry.
   ///
-  /// In tr, this message translates to:
-  /// **'Tekrar dene'**
+  /// In en, this message translates to:
+  /// **'Try again'**
   String get brainMoodRetry;
 
   /// No description provided for @brainMoodTodayLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN'**
+  /// In en, this message translates to:
+  /// **'TODAY'**
   String get brainMoodTodayLabel;
 
   /// No description provided for @brainMoodEditLink.
   ///
-  /// In tr, this message translates to:
-  /// **'düzenle'**
+  /// In en, this message translates to:
+  /// **'edit'**
   String get brainMoodEditLink;
 
   /// No description provided for @brainMoodRow.
   ///
-  /// In tr, this message translates to:
-  /// **'Ruh halin'**
+  /// In en, this message translates to:
+  /// **'Your mood'**
   String get brainMoodRow;
 
   /// No description provided for @brainEnergyRow.
   ///
-  /// In tr, this message translates to:
-  /// **'Enerji'**
+  /// In en, this message translates to:
+  /// **'Energy'**
   String get brainEnergyRow;
 
   /// No description provided for @brainMoodFormTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN NASILSIN?'**
+  /// In en, this message translates to:
+  /// **'HOW ARE YOU TODAY?'**
   String get brainMoodFormTitle;
 
   /// No description provided for @brainMoodLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Ruh hali'**
+  /// In en, this message translates to:
+  /// **'Mood'**
   String get brainMoodLabel;
 
   /// No description provided for @brainMoodFactorsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Etkileyen faktörler'**
+  /// In en, this message translates to:
+  /// **'Contributing factors'**
   String get brainMoodFactorsLabel;
 
   /// No description provided for @brainMoodFactorsHide.
   ///
-  /// In tr, this message translates to:
-  /// **'gizle'**
+  /// In en, this message translates to:
+  /// **'hide'**
   String get brainMoodFactorsHide;
 
   /// No description provided for @brainMoodFactorsAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'ekle'**
+  /// In en, this message translates to:
+  /// **'add'**
   String get brainMoodFactorsAdd;
 
   /// No description provided for @brainMoodSaving.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydediliyor…'**
+  /// In en, this message translates to:
+  /// **'Saving…'**
   String get brainMoodSaving;
 
   /// No description provided for @brainMoodSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get brainMoodSave;
 
   /// No description provided for @brainMoodHistoryDisconnected.
   ///
-  /// In tr, this message translates to:
-  /// **'Bağlanılamadı. Verilerin cihazda güvende.'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Your data is safe on your device.'**
   String get brainMoodHistoryDisconnected;
 
   /// No description provided for @brainMoodHistoryEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz mood kaydın yok. İlk girişini yap.'**
+  /// In en, this message translates to:
+  /// **'You have no mood entries yet. Make your first one.'**
   String get brainMoodHistoryEmpty;
 
   /// No description provided for @brainMoodHistoryLast30.
   ///
-  /// In tr, this message translates to:
-  /// **'Son 30 gün'**
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
   String get brainMoodHistoryLast30;
 
   /// No description provided for @brainMoodHistorySubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Ruh halin gün gün. Yükseklik = daha iyi.'**
+  /// In en, this message translates to:
+  /// **'Your mood day by day. Higher = better.'**
   String get brainMoodHistorySubtitle;
 
   /// No description provided for @brainMoodHistoryRecentEntries.
   ///
-  /// In tr, this message translates to:
-  /// **'SON GİRİŞLER'**
+  /// In en, this message translates to:
+  /// **'RECENT ENTRIES'**
   String get brainMoodHistoryRecentEntries;
 
   /// No description provided for @brainMoodHistoryEntryValue.
   ///
-  /// In tr, this message translates to:
-  /// **'{mood} · enerji {energy}/5'**
+  /// In en, this message translates to:
+  /// **'{mood} · energy {energy}/5'**
   String brainMoodHistoryEntryValue(Object mood, Object energy);
 
   /// No description provided for @brainStreakCurrent.
   ///
-  /// In tr, this message translates to:
-  /// **'Mevcut seri'**
+  /// In en, this message translates to:
+  /// **'Current streak'**
   String get brainStreakCurrent;
 
   /// No description provided for @brainStreakLongest.
   ///
-  /// In tr, this message translates to:
-  /// **'En uzun'**
+  /// In en, this message translates to:
+  /// **'Longest'**
   String get brainStreakLongest;
 
   /// No description provided for @brainStreakRestart.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeniden başla — en iyin {days} gündü 💪'**
+  /// In en, this message translates to:
+  /// **'Start again — your best was {days} days 💪'**
   String brainStreakRestart(Object days);
 
   /// No description provided for @brainStreakOneDay.
   ///
-  /// In tr, this message translates to:
-  /// **'1 gün'**
+  /// In en, this message translates to:
+  /// **'1 day'**
   String get brainStreakOneDay;
 
   /// No description provided for @brainStreakDays.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} gün'**
+  /// In en, this message translates to:
+  /// **'{count} days'**
   String brainStreakDays(Object count);
 
   /// No description provided for @brainStreakFreezeActive.
   ///
-  /// In tr, this message translates to:
-  /// **'Dondurucu aktif — serin korunuyor'**
+  /// In en, this message translates to:
+  /// **'Freeze active — your streak is protected'**
   String get brainStreakFreezeActive;
 
   /// No description provided for @brainStreakHeatmapEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz veri yok. İlk gününü tamamla.'**
+  /// In en, this message translates to:
+  /// **'No data yet. Complete your first day.'**
   String get brainStreakHeatmapEmpty;
 
   /// No description provided for @brainStreakLegendCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'tamamlandı'**
+  /// In en, this message translates to:
+  /// **'completed'**
   String get brainStreakLegendCompleted;
 
   /// No description provided for @brainStreakLegendSkipped.
   ///
-  /// In tr, this message translates to:
-  /// **'atlandı'**
+  /// In en, this message translates to:
+  /// **'skipped'**
   String get brainStreakLegendSkipped;
 
   /// No description provided for @brainStreakLegendMissed.
   ///
-  /// In tr, this message translates to:
-  /// **'kaçırıldı'**
+  /// In en, this message translates to:
+  /// **'missed'**
   String get brainStreakLegendMissed;
 
   /// No description provided for @brainStreakBadgeDay.
   ///
-  /// In tr, this message translates to:
-  /// **'gün'**
+  /// In en, this message translates to:
+  /// **'days'**
   String get brainStreakBadgeDay;
-
-  /// No description provided for @brainDomainDefaultEmpty.
-  ///
-  /// In tr, this message translates to:
-  /// **'Henüz veri yok. İlk girişini yap.'**
-  String get brainDomainDefaultEmpty;
 
   /// No description provided for @brainDomainAddAction.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Ekle'**
+  /// In en, this message translates to:
+  /// **'+ Add'**
   String get brainDomainAddAction;
 
   /// No description provided for @brainDomainTodayLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN'**
+  /// In en, this message translates to:
+  /// **'TODAY'**
   String get brainDomainTodayLabel;
 
   /// No description provided for @brainDomainDailySummaryEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün için henüz özet yok. Gün ilerledikçe dolacak.'**
+  /// In en, this message translates to:
+  /// **'No summary for today yet. It fills in as the day goes on.'**
   String get brainDomainDailySummaryEmpty;
 
   /// No description provided for @educationAreaTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar · Eğitim'**
+  /// In en, this message translates to:
+  /// **'Areas · Education'**
   String get educationAreaTitle;
 
   /// No description provided for @educationPillToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün'**
+  /// In en, this message translates to:
+  /// **'Today'**
   String get educationPillToday;
 
   /// No description provided for @educationPillCourses.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurslar'**
+  /// In en, this message translates to:
+  /// **'Courses'**
   String get educationPillCourses;
 
   /// No description provided for @educationPillBooks.
   ///
-  /// In tr, this message translates to:
-  /// **'Kitaplar'**
+  /// In en, this message translates to:
+  /// **'Books'**
   String get educationPillBooks;
+
+  /// No description provided for @educationCoursesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any courses yet.'**
+  String get educationCoursesEmpty;
+
+  /// No description provided for @educationBooksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any books yet.'**
+  String get educationBooksEmpty;
+
+  /// No description provided for @lifeDailySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Summary'**
+  String get lifeDailySummaryTitle;
+
+  /// No description provided for @domainContentEmptyDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet. Make your first entry.'**
+  String get domainContentEmptyDefault;
+
+  /// No description provided for @healthRoleCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'COACH'**
+  String get healthRoleCoach;
+
+  /// No description provided for @brainMetricWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get brainMetricWater;
+
+  /// No description provided for @brainMetricSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get brainMetricSleep;
+
+  /// No description provided for @brainMetricSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get brainMetricSteps;
+
+  /// No description provided for @brainMetricMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get brainMetricMood;
+
+  /// No description provided for @brainMetricWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get brainMetricWorkout;
+
+  /// No description provided for @brainMetricWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get brainMetricWeight;
+
+  /// No description provided for @brainMetricCaffeine.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get brainMetricCaffeine;
+
+  /// No description provided for @brainMetricScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time'**
+  String get brainMetricScreenTime;
+
+  /// No description provided for @brainMetricMeditation.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation'**
+  String get brainMetricMeditation;
+
+  /// No description provided for @brainMetricReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get brainMetricReading;
+
+  /// No description provided for @brainMetricGratitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude'**
+  String get brainMetricGratitude;
+
+  /// No description provided for @brainMetricEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get brainMetricEnergy;
+
+  /// No description provided for @brainMetricCyclePhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle phase'**
+  String get brainMetricCyclePhase;
 
   /// No description provided for @educationPillPomodoro.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Pomodoro'**
   String get educationPillPomodoro;
 
   /// No description provided for @educationPillPlan.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Plan'**
   String get educationPillPlan;
 
   /// No description provided for @educationPillReview.
   ///
-  /// In tr, this message translates to:
-  /// **'Değerlendirme'**
+  /// In en, this message translates to:
+  /// **'Review'**
   String get educationPillReview;
 
   /// No description provided for @educationAddTaskTemplateChip.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Görev / Şablon ekle'**
+  /// In en, this message translates to:
+  /// **'Add task / template'**
   String get educationAddTaskTemplateChip;
 
   /// No description provided for @educationHubSheetTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Görev / Şablon ekle'**
+  /// In en, this message translates to:
+  /// **'Education · Add task / template'**
   String get educationHubSheetTitle;
 
   /// No description provided for @educationHubSheetSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hızlı görev, hazır şablon, veya gelişmiş araçlar.'**
+  /// In en, this message translates to:
+  /// **'Quick task, ready-made template, or advanced tools.'**
   String get educationHubSheetSubtitle;
 
   /// No description provided for @educationSectionQuickAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'HIZLI EKLE'**
+  /// In en, this message translates to:
+  /// **'QUICK ADD'**
   String get educationSectionQuickAdd;
 
   /// No description provided for @educationHubNewTaskTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni görev'**
+  /// In en, this message translates to:
+  /// **'New task'**
   String get educationHubNewTaskTitle;
 
   /// No description provided for @educationHubNewTaskSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurs, kitap, ödev ekle'**
+  /// In en, this message translates to:
+  /// **'Add course, book, assignment'**
   String get educationHubNewTaskSub;
 
   /// No description provided for @educationHubNewBookTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni kitap'**
+  /// In en, this message translates to:
+  /// **'New book'**
   String get educationHubNewBookTitle;
 
   /// No description provided for @educationHubNewBookSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Okuma listesine ekle'**
+  /// In en, this message translates to:
+  /// **'Add to reading list'**
   String get educationHubNewBookSub;
 
   /// No description provided for @educationSectionStudyTemplates.
   ///
-  /// In tr, this message translates to:
-  /// **'ÇALIŞMA ŞABLONLARI'**
+  /// In en, this message translates to:
+  /// **'STUDY TEMPLATES'**
   String get educationSectionStudyTemplates;
 
   /// No description provided for @educationHubPomodoroVariantsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Pomodoro varyantları'**
+  /// In en, this message translates to:
+  /// **'Pomodoro variants'**
   String get educationHubPomodoroVariantsTitle;
 
   /// No description provided for @educationHubPomodoroVariantsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Klasik 25/5, 52/17, 90 dk · 5 farklı'**
+  /// In en, this message translates to:
+  /// **'Classic 25/5, 52/17, 90 min · 5 variants'**
   String get educationHubPomodoroVariantsSub;
 
   /// No description provided for @educationHubStudyTechniquesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Çalışma teknikleri'**
+  /// In en, this message translates to:
+  /// **'Study techniques'**
   String get educationHubStudyTechniquesTitle;
 
   /// No description provided for @educationHubStudyTechniquesSub.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Spaced rep, Active recall, Feynman'**
   String get educationHubStudyTechniquesSub;
 
   /// No description provided for @educationSectionAdvancedTools.
   ///
-  /// In tr, this message translates to:
-  /// **'GELİŞMİŞ ARAÇLAR'**
+  /// In en, this message translates to:
+  /// **'ADVANCED TOOLS'**
   String get educationSectionAdvancedTools;
 
   /// No description provided for @educationHubWeeklyPlanningTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık planlama'**
+  /// In en, this message translates to:
+  /// **'Weekly planning'**
   String get educationHubWeeklyPlanningTitle;
 
   /// No description provided for @educationHubWeeklyPlanningSub.
   ///
-  /// In tr, this message translates to:
-  /// **'12 saat dağılımı'**
+  /// In en, this message translates to:
+  /// **'Weekly study targets by course'**
   String get educationHubWeeklyPlanningSub;
 
   /// No description provided for @educationHubWeeklyReviewTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık değerlendirme'**
+  /// In en, this message translates to:
+  /// **'Weekly review'**
   String get educationHubWeeklyReviewTitle;
 
   /// No description provided for @educationHubWeeklyReviewSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Saat, oturum, ROI özetleri'**
+  /// In en, this message translates to:
+  /// **'Compare recorded study time with your weekly plan'**
   String get educationHubWeeklyReviewSub;
 
   /// No description provided for @educationHubRoutineTemplatesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin şablonları'**
+  /// In en, this message translates to:
+  /// **'Routine templates'**
   String get educationHubRoutineTemplatesTitle;
 
   /// No description provided for @educationHubRoutineTemplatesSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Sabah çalışma blokları'**
+  /// In en, this message translates to:
+  /// **'Morning study blocks'**
   String get educationHubRoutineTemplatesSub;
 
   /// No description provided for @educationHubHistoryTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Geçmiş'**
+  /// In en, this message translates to:
+  /// **'History'**
   String get educationHubHistoryTitle;
 
   /// No description provided for @educationHubHistorySub.
   ///
-  /// In tr, this message translates to:
-  /// **'Tüm tamamlanmış görevler'**
+  /// In en, this message translates to:
+  /// **'Recorded study history'**
   String get educationHubHistorySub;
 
   /// No description provided for @educationHeroThisWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'BU HAFTA'**
+  /// In en, this message translates to:
+  /// **'THIS WEEK'**
   String get educationHeroThisWeek;
 
   /// No description provided for @educationHeroStudyLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'çalışma'**
+  /// In en, this message translates to:
+  /// **'studied'**
   String get educationHeroStudyLabel;
 
   /// No description provided for @educationPomodoroAppBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Pomodoro'**
+  /// In en, this message translates to:
+  /// **'Education · Pomodoro'**
   String get educationPomodoroAppBar;
 
   /// No description provided for @educationPomodoroSessionHeadline.
   ///
-  /// In tr, this message translates to:
-  /// **'{session}. seans · {minutes} dakika kaldı.'**
+  /// In en, this message translates to:
+  /// **'Session {session} · {minutes} minutes left.'**
   String educationPomodoroSessionHeadline(Object session, Object minutes);
 
   /// No description provided for @educationPomodoroFocusMode.
   ///
-  /// In tr, this message translates to:
-  /// **'odak modu'**
+  /// In en, this message translates to:
+  /// **'focus mode'**
   String get educationPomodoroFocusMode;
 
   /// No description provided for @educationPomodoroShortBreak.
   ///
-  /// In tr, this message translates to:
-  /// **'kısa mola'**
+  /// In en, this message translates to:
+  /// **'short break'**
   String get educationPomodoroShortBreak;
 
   /// No description provided for @educationPomodoroLongBreak.
   ///
-  /// In tr, this message translates to:
-  /// **'uzun mola'**
+  /// In en, this message translates to:
+  /// **'long break'**
   String get educationPomodoroLongBreak;
 
   /// No description provided for @educationPomodoroPause.
   ///
-  /// In tr, this message translates to:
-  /// **'Duraklat'**
+  /// In en, this message translates to:
+  /// **'Pause'**
   String get educationPomodoroPause;
 
   /// No description provided for @educationPomodoroResume.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam'**
+  /// In en, this message translates to:
+  /// **'Resume'**
   String get educationPomodoroResume;
 
   /// No description provided for @educationPomodoroBreak.
   ///
-  /// In tr, this message translates to:
-  /// **'Mola'**
+  /// In en, this message translates to:
+  /// **'Break'**
   String get educationPomodoroBreak;
 
   /// No description provided for @educationPomodoroReset.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıfırla'**
+  /// In en, this message translates to:
+  /// **'Reset'**
   String get educationPomodoroReset;
 
   /// No description provided for @educationPomodoroTodaySessions.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNKÜ OTURUMLAR'**
+  /// In en, this message translates to:
+  /// **'Today’s study records'**
   String get educationPomodoroTodaySessions;
 
   /// No description provided for @educationPomodoroTodayTotalFocus.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünkü toplam odak'**
+  /// In en, this message translates to:
+  /// **'Study time today'**
   String get educationPomodoroTodayTotalFocus;
 
   /// No description provided for @educationHistoryAppBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Geçmiş'**
+  /// In en, this message translates to:
+  /// **'Education · History'**
   String get educationHistoryAppBar;
 
   /// No description provided for @educationHistoryStudyHistory.
   ///
-  /// In tr, this message translates to:
-  /// **'ÇALIŞMA GEÇMİŞİ'**
+  /// In en, this message translates to:
+  /// **'STUDY HISTORY'**
   String get educationHistoryStudyHistory;
 
   /// No description provided for @educationHistorySubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Tutarlılık ve son haftalar.'**
+  /// In en, this message translates to:
+  /// **'Consistency and recent weeks.'**
   String get educationHistorySubtitle;
+
+  /// No description provided for @educationHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No study time recorded yet. Finished Pomodoro sessions (and study logs you enter) will build your history here.'**
+  String get educationHistoryEmpty;
 
   /// No description provided for @educationHistoryRecentWeeks.
   ///
-  /// In tr, this message translates to:
-  /// **'SON HAFTALAR'**
+  /// In en, this message translates to:
+  /// **'RECENT WEEKS'**
   String get educationHistoryRecentWeeks;
 
   /// No description provided for @educationHistoryThisWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu Hafta'**
+  /// In en, this message translates to:
+  /// **'This Week'**
   String get educationHistoryThisWeek;
 
   /// No description provided for @educationHistoryLastWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'Geçen Hafta'**
+  /// In en, this message translates to:
+  /// **'Last Week'**
   String get educationHistoryLastWeek;
 
   /// No description provided for @educationHistoryTwoWeeksAgo.
   ///
-  /// In tr, this message translates to:
-  /// **'2 Hafta Önce'**
+  /// In en, this message translates to:
+  /// **'2 Weeks Ago'**
   String get educationHistoryTwoWeeksAgo;
 
   /// No description provided for @educationHistoryThreeWeeksAgo.
   ///
-  /// In tr, this message translates to:
-  /// **'3 Hafta Önce'**
+  /// In en, this message translates to:
+  /// **'3 Weeks Ago'**
   String get educationHistoryThreeWeeksAgo;
 
   /// No description provided for @educationHistoryConsistencyHeatmap.
   ///
-  /// In tr, this message translates to:
-  /// **'Tutarlılık Isı Haritası'**
+  /// In en, this message translates to:
+  /// **'Consistency Heatmap'**
   String get educationHistoryConsistencyHeatmap;
 
   /// No description provided for @educationHistoryLast90Days.
   ///
-  /// In tr, this message translates to:
-  /// **'Son 90 gün'**
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
   String get educationHistoryLast90Days;
 
   /// No description provided for @educationRoutineEditorAppBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Program Düzenle'**
+  /// In en, this message translates to:
+  /// **'Education · Edit Schedule'**
   String get educationRoutineEditorAppBar;
 
   /// No description provided for @educationRoutineEditorNoBlocks.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu gün için blok yok'**
+  /// In en, this message translates to:
+  /// **'No blocks for this day'**
   String get educationRoutineEditorNoBlocks;
 
   /// No description provided for @educationRoutineEditorAddBlock.
   ///
-  /// In tr, this message translates to:
-  /// **'Blok Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Block'**
   String get educationRoutineEditorAddBlock;
 
   /// No description provided for @educationRoutineEditorNewBlock.
   ///
-  /// In tr, this message translates to:
-  /// **'YENİ BLOK'**
+  /// In en, this message translates to:
+  /// **'NEW BLOCK'**
   String get educationRoutineEditorNewBlock;
 
   /// No description provided for @educationRoutineEditorAddStudyBlock.
   ///
-  /// In tr, this message translates to:
-  /// **'Bir çalışma bloku ekle'**
+  /// In en, this message translates to:
+  /// **'Add a study block'**
   String get educationRoutineEditorAddStudyBlock;
 
   /// No description provided for @educationRoutineEditorTitleHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Başlık (örn. Sabah Çalışması)'**
+  /// In en, this message translates to:
+  /// **'Title (e.g. Morning Study)'**
   String get educationRoutineEditorTitleHint;
 
   /// No description provided for @educationRoutineEditorStartTime.
   ///
-  /// In tr, this message translates to:
-  /// **'Başlangıç: {time}'**
+  /// In en, this message translates to:
+  /// **'Start: {time}'**
   String educationRoutineEditorStartTime(Object time);
 
   /// No description provided for @educationRoutineEditorEndTime.
   ///
-  /// In tr, this message translates to:
-  /// **'Bitiş: {time}'**
+  /// In en, this message translates to:
+  /// **'End: {time}'**
   String educationRoutineEditorEndTime(Object time);
 
   /// No description provided for @educationRoutineEditorSubjectOptional.
   ///
-  /// In tr, this message translates to:
-  /// **'Konu (Opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Subject (Optional)'**
   String get educationRoutineEditorSubjectOptional;
 
   /// No description provided for @educationTaskDetailTitleFallback.
   ///
-  /// In tr, this message translates to:
-  /// **'Görev'**
+  /// In en, this message translates to:
+  /// **'Task'**
   String get educationTaskDetailTitleFallback;
 
   /// No description provided for @educationTaskDetailNotFound.
   ///
-  /// In tr, this message translates to:
-  /// **'Görev bulunamadı.'**
+  /// In en, this message translates to:
+  /// **'Task not found.'**
   String get educationTaskDetailNotFound;
 
   /// No description provided for @educationTaskDetailNoEstimate.
   ///
-  /// In tr, this message translates to:
-  /// **'Tahmin yok'**
+  /// In en, this message translates to:
+  /// **'No estimate'**
   String get educationTaskDetailNoEstimate;
 
   /// No description provided for @educationTaskDetailCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamlandı'**
+  /// In en, this message translates to:
+  /// **'Completed'**
   String get educationTaskDetailCompleted;
 
   /// No description provided for @educationTaskDetailInProgress.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam ediyor'**
+  /// In en, this message translates to:
+  /// **'In progress'**
   String get educationTaskDetailInProgress;
 
   /// No description provided for @educationTaskDetailMinutesWorkedToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün {minutes} dk çalışıldı'**
+  /// In en, this message translates to:
+  /// **'Worked {minutes} min today'**
   String educationTaskDetailMinutesWorkedToday(Object minutes);
 
   /// No description provided for @educationTaskDetailProgress.
   ///
-  /// In tr, this message translates to:
-  /// **'İLERLEME'**
+  /// In en, this message translates to:
+  /// **'PROGRESS'**
   String get educationTaskDetailProgress;
 
   /// No description provided for @educationTaskDetailAddSession.
   ///
-  /// In tr, this message translates to:
-  /// **'ÇALIŞMA OTURUMU EKLE'**
+  /// In en, this message translates to:
+  /// **'ADD STUDY SESSION'**
   String get educationTaskDetailAddSession;
 
   /// No description provided for @educationTaskDetailMinutesHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Dakika'**
+  /// In en, this message translates to:
+  /// **'Minutes'**
   String get educationTaskDetailMinutesHint;
 
   /// No description provided for @educationTaskDetailAddSessionButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Oturum ekle'**
+  /// In en, this message translates to:
+  /// **'Add session'**
   String get educationTaskDetailAddSessionButton;
 
   /// No description provided for @educationTaskDetailMarkCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamlandı olarak işaretle'**
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
   String get educationTaskDetailMarkCompleted;
 
   /// No description provided for @educationTaskDetailTaskCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Görev tamamlandı'**
+  /// In en, this message translates to:
+  /// **'Task completed'**
   String get educationTaskDetailTaskCompleted;
 
   /// No description provided for @educationTaskDetailTodayActivity.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNKÜ ETKİNLİK'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S ACTIVITY'**
   String get educationTaskDetailTodayActivity;
 
   /// No description provided for @educationTaskDetailHistoryProgress.
   ///
-  /// In tr, this message translates to:
-  /// **'{percent}% · {minutes} dk çalışıldı'**
+  /// In en, this message translates to:
+  /// **'{percent}% · {minutes} min worked'**
   String educationTaskDetailHistoryProgress(Object percent, Object minutes);
 
   /// No description provided for @educationTaskDetailSnackSaved.
   ///
-  /// In tr, this message translates to:
-  /// **'{minutes} dk · %{percent} kaydedildi'**
+  /// In en, this message translates to:
+  /// **'{minutes} min · {percent}% saved'**
   String educationTaskDetailSnackSaved(Object minutes, Object percent);
 
   /// No description provided for @educationTrackerDetailAppBarFallback.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Takipçi'**
+  /// In en, this message translates to:
+  /// **'Education · Tracker'**
   String get educationTrackerDetailAppBarFallback;
 
   /// No description provided for @educationTrackerDetailNotFound.
   ///
-  /// In tr, this message translates to:
-  /// **'Takipçi bulunamadı.'**
+  /// In en, this message translates to:
+  /// **'Tracker not found.'**
   String get educationTrackerDetailNotFound;
 
   /// No description provided for @educationTrackerDetailCurrentProgress.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNCEL İLERLEME'**
+  /// In en, this message translates to:
+  /// **'CURRENT PROGRESS'**
   String get educationTrackerDetailCurrentProgress;
 
   /// No description provided for @educationTrackerDetailThisWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu hafta'**
+  /// In en, this message translates to:
+  /// **'This week'**
   String get educationTrackerDetailThisWeek;
 
   /// No description provided for @educationTrackerDetailBehindByMinutes.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefin {minutes} dakika gerisinde'**
+  /// In en, this message translates to:
+  /// **'{minutes} minutes behind goal'**
   String educationTrackerDetailBehindByMinutes(Object minutes);
 
   /// No description provided for @educationTrackerDetailOnPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan dahilinde'**
+  /// In en, this message translates to:
+  /// **'On plan'**
   String get educationTrackerDetailOnPlan;
 
   /// No description provided for @educationTrackerDetailGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'HEDEFLER'**
+  /// In en, this message translates to:
+  /// **'GOALS'**
   String get educationTrackerDetailGoals;
 
   /// No description provided for @educationTrackerDetailWeeklyGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık hedef'**
+  /// In en, this message translates to:
+  /// **'Weekly goal'**
   String get educationTrackerDetailWeeklyGoal;
 
   /// No description provided for @educationTrackerDetailMonthlyGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık hedef'**
+  /// In en, this message translates to:
+  /// **'Monthly goal'**
   String get educationTrackerDetailMonthlyGoal;
 
   /// No description provided for @educationTrackerDetailDeadline.
   ///
-  /// In tr, this message translates to:
-  /// **'Son tarih'**
+  /// In en, this message translates to:
+  /// **'Deadline'**
   String get educationTrackerDetailDeadline;
 
   /// No description provided for @educationTrackerDetailHealthScore.
   ///
-  /// In tr, this message translates to:
-  /// **'TAKİPÇİ SAĞLIK PUANI'**
+  /// In en, this message translates to:
+  /// **'TRACKER HEALTH SCORE'**
   String get educationTrackerDetailHealthScore;
 
   /// No description provided for @educationTrackerDetailScore.
   ///
-  /// In tr, this message translates to:
-  /// **'Puan: {score}/100'**
+  /// In en, this message translates to:
+  /// **'Score: {score}/100'**
   String educationTrackerDetailScore(Object score);
 
   /// No description provided for @educationTrackerDetailHealthAllGreat.
   ///
-  /// In tr, this message translates to:
-  /// **'• Her şey harika görünüyor!'**
+  /// In en, this message translates to:
+  /// **'• Everything looks great!'**
   String get educationTrackerDetailHealthAllGreat;
 
   /// No description provided for @educationTrackerDetailHealthLockedScore.
   ///
-  /// In tr, this message translates to:
-  /// **'Puan: 85/100'**
+  /// In en, this message translates to:
+  /// **'Score: 85/100'**
   String get educationTrackerDetailHealthLockedScore;
 
   /// No description provided for @educationTrackerDetailHealthLockedReason.
   ///
-  /// In tr, this message translates to:
-  /// **'• Tutarlı kayıtlar...'**
+  /// In en, this message translates to:
+  /// **'• Consistent logs...'**
   String get educationTrackerDetailHealthLockedReason;
 
   /// No description provided for @educationTrackerDetailForecast.
   ///
-  /// In tr, this message translates to:
-  /// **'UZUN VADELİ TAHMİN'**
+  /// In en, this message translates to:
+  /// **'LONG-TERM FORECAST'**
   String get educationTrackerDetailForecast;
 
   /// No description provided for @educationTrackerDetailForecastLocked.
   ///
-  /// In tr, this message translates to:
-  /// **'Mevcut tempoda (ort. 140dk/hafta), yıllık hedefinin ~%78\'ine ulaşacaksın.'**
+  /// In en, this message translates to:
+  /// **'At your current pace (avg. 140 min/week), you\'ll reach ~78% of your yearly goal.'**
   String get educationTrackerDetailForecastLocked;
 
   /// No description provided for @educationTrackerDetailAdaptiveSuggestion.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyarlanabilir hedef önerisi'**
+  /// In en, this message translates to:
+  /// **'Adaptive goal suggestion'**
   String get educationTrackerDetailAdaptiveSuggestion;
 
   /// No description provided for @educationTrackerDetailCrushingGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık hedefini eziyorsun ({percent}%)! Hedefi %10 artıralım mı?'**
+  /// In en, this message translates to:
+  /// **'You\'re crushing your weekly goal ({percent}%)! Shall we raise it by 10%?'**
   String educationTrackerDetailCrushingGoal(Object percent);
 
   /// No description provided for @educationTrackerDetailApply.
   ///
-  /// In tr, this message translates to:
-  /// **'Uygula'**
+  /// In en, this message translates to:
+  /// **'Apply'**
   String get educationTrackerDetailApply;
 
   /// No description provided for @educationTrackerDetailAddToTomorrow.
   ///
-  /// In tr, this message translates to:
-  /// **'Yarınki plana ekle (+30dk)'**
+  /// In en, this message translates to:
+  /// **'Add to tomorrow\'s plan (+30 min)'**
   String get educationTrackerDetailAddToTomorrow;
 
   /// No description provided for @educationTrackerDetailAddToWeeklyPackage.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık pakete ekle'**
+  /// In en, this message translates to:
+  /// **'Add to weekly package'**
   String get educationTrackerDetailAddToWeeklyPackage;
 
   /// No description provided for @educationWeeklyReviewAppBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Haftalık Değerlendirme'**
+  /// In en, this message translates to:
+  /// **'Education · Weekly Review'**
   String get educationWeeklyReviewAppBar;
 
   /// No description provided for @educationWeeklyReviewExporting.
   ///
-  /// In tr, this message translates to:
-  /// **'Rapor dışa aktarılıyor...'**
+  /// In en, this message translates to:
+  /// **'Exporting report...'**
   String get educationWeeklyReviewExporting;
 
   /// No description provided for @educationWeeklyReviewError.
   ///
-  /// In tr, this message translates to:
-  /// **'Hata: {error}'**
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
   String educationWeeklyReviewError(Object error);
 
   /// No description provided for @educationWeeklyReviewThisWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'BU HAFTA'**
+  /// In en, this message translates to:
+  /// **'THIS WEEK'**
   String get educationWeeklyReviewThisWeek;
 
   /// No description provided for @educationWeeklyReviewSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık performansın.'**
+  /// In en, this message translates to:
+  /// **'Your weekly performance.'**
   String get educationWeeklyReviewSubtitle;
 
   /// No description provided for @educationWeeklyReviewWeeklyPerformance.
   ///
-  /// In tr, this message translates to:
-  /// **'HAFTALIK PERFORMANS'**
+  /// In en, this message translates to:
+  /// **'WEEKLY PERFORMANCE'**
   String get educationWeeklyReviewWeeklyPerformance;
 
   /// No description provided for @educationWeeklyReviewStudyTotal.
   ///
-  /// In tr, this message translates to:
-  /// **'{hours} çalışma'**
+  /// In en, this message translates to:
+  /// **'{hours} studied'**
   String educationWeeklyReviewStudyTotal(Object hours);
 
   /// No description provided for @educationWeeklyReviewGoalsCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu hafta hedeflerinin %{score}\'ini tamamladın.'**
+  /// In en, this message translates to:
+  /// **'You completed {score}% of your goals this week.'**
   String educationWeeklyReviewGoalsCompleted(Object score);
 
   /// No description provided for @educationWeeklyReviewBySubject.
   ///
-  /// In tr, this message translates to:
-  /// **'KONU BAZINDA'**
+  /// In en, this message translates to:
+  /// **'BY SUBJECT'**
   String get educationWeeklyReviewBySubject;
 
   /// No description provided for @educationWeeklyReviewAiCoachTag.
   ///
-  /// In tr, this message translates to:
-  /// **'AI KOÇ · GELECEK HAFTA'**
+  /// In en, this message translates to:
+  /// **'AI COACH · NEXT WEEK'**
   String get educationWeeklyReviewAiCoachTag;
 
   /// No description provided for @educationWeeklyReviewAutoAdjustGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefleri Otomatik Ayarla'**
+  /// In en, this message translates to:
+  /// **'Auto-Adjust Goals'**
   String get educationWeeklyReviewAutoAdjustGoals;
-
-  /// No description provided for @educationTrackerSheetTitleRequired.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başlık gerekli'**
-  String get educationTrackerSheetTitleRequired;
-
-  /// No description provided for @educationTrackerSheetEditLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'TAKİPÇİ DÜZENLE'**
-  String get educationTrackerSheetEditLabel;
-
-  /// No description provided for @educationTrackerSheetAddLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'TAKİPÇİ EKLE'**
-  String get educationTrackerSheetAddLabel;
-
-  /// No description provided for @educationTrackerSheetUpdateTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Takipçiyi Güncelle'**
-  String get educationTrackerSheetUpdateTitle;
-
-  /// No description provided for @educationTrackerSheetNewTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yeni Takipçi'**
-  String get educationTrackerSheetNewTitle;
-
-  /// No description provided for @educationTrackerSheetType.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tür'**
-  String get educationTrackerSheetType;
-
-  /// No description provided for @educationTrackerSheetTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başlık'**
-  String get educationTrackerSheetTitle;
-
-  /// No description provided for @educationTrackerSheetWeeklyHours.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftalık (saat)'**
-  String get educationTrackerSheetWeeklyHours;
-
-  /// No description provided for @educationTrackerSheetMonthlyHours.
-  ///
-  /// In tr, this message translates to:
-  /// **'Aylık (saat)'**
-  String get educationTrackerSheetMonthlyHours;
-
-  /// No description provided for @educationTrackerSheetYearlyHours.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yıllık (saat)'**
-  String get educationTrackerSheetYearlyHours;
-
-  /// No description provided for @educationTrackerSheetDeadlineOptional.
-  ///
-  /// In tr, this message translates to:
-  /// **'Son tarih (opsiyonel)'**
-  String get educationTrackerSheetDeadlineOptional;
-
-  /// No description provided for @educationTrackerSheetNone.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yok'**
-  String get educationTrackerSheetNone;
-
-  /// No description provided for @educationTrackerSheetClear.
-  ///
-  /// In tr, this message translates to:
-  /// **'Temizle'**
-  String get educationTrackerSheetClear;
-
-  /// No description provided for @educationTrackerSheetPick.
-  ///
-  /// In tr, this message translates to:
-  /// **'Seç'**
-  String get educationTrackerSheetPick;
-
-  /// No description provided for @educationTrackerSheetPriority.
-  ///
-  /// In tr, this message translates to:
-  /// **'Öncelik'**
-  String get educationTrackerSheetPriority;
-
-  /// No description provided for @educationTrackerSheetLinkOptional.
-  ///
-  /// In tr, this message translates to:
-  /// **'Link (opsiyonel)'**
-  String get educationTrackerSheetLinkOptional;
-
-  /// No description provided for @educationTrackerSheetNotesOptional.
-  ///
-  /// In tr, this message translates to:
-  /// **'Notlar (opsiyonel)'**
-  String get educationTrackerSheetNotesOptional;
-
-  /// No description provided for @educationTrackerSheetSave.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
-  String get educationTrackerSheetSave;
-
-  /// No description provided for @educationTrackerSheetAddTracker.
-  ///
-  /// In tr, this message translates to:
-  /// **'Takipçi Ekle'**
-  String get educationTrackerSheetAddTracker;
-
-  /// No description provided for @educationTrackerTypeUniversityCourse.
-  ///
-  /// In tr, this message translates to:
-  /// **'Üniversite dersi'**
-  String get educationTrackerTypeUniversityCourse;
-
-  /// No description provided for @educationTrackerTypeOnlineCourse.
-  ///
-  /// In tr, this message translates to:
-  /// **'Online kurs'**
-  String get educationTrackerTypeOnlineCourse;
-
-  /// No description provided for @educationTrackerTypeExamPrep.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sınav hazırlığı'**
-  String get educationTrackerTypeExamPrep;
-
-  /// No description provided for @educationTrackerTypeReading.
-  ///
-  /// In tr, this message translates to:
-  /// **'Okuma'**
-  String get educationTrackerTypeReading;
-
-  /// No description provided for @educationTrackerTypeProjectLearning.
-  ///
-  /// In tr, this message translates to:
-  /// **'Proje öğrenimi'**
-  String get educationTrackerTypeProjectLearning;
-
-  /// No description provided for @educationTaskSheetNewTask.
-  ///
-  /// In tr, this message translates to:
-  /// **'YENİ GÖREV'**
-  String get educationTaskSheetNewTask;
-
-  /// No description provided for @educationTaskSheetAddTask.
-  ///
-  /// In tr, this message translates to:
-  /// **'Görev Ekle'**
-  String get educationTaskSheetAddTask;
-
-  /// No description provided for @educationTaskSheetDeadline.
-  ///
-  /// In tr, this message translates to:
-  /// **'Son tarih'**
-  String get educationTaskSheetDeadline;
-
-  /// No description provided for @educationTaskSheetOptional.
-  ///
-  /// In tr, this message translates to:
-  /// **'Opsiyonel'**
-  String get educationTaskSheetOptional;
-
-  /// No description provided for @educationTaskSheetEstimatedMinutesOptional.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tahmini dakika (opsiyonel)'**
-  String get educationTaskSheetEstimatedMinutesOptional;
-
-  /// No description provided for @educationTaskSheetTrackerOptional.
-  ///
-  /// In tr, this message translates to:
-  /// **'Takipçi (opsiyonel)'**
-  String get educationTaskSheetTrackerOptional;
-
-  /// No description provided for @educationInsightsLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'İÇGÖRÜLER'**
-  String get educationInsightsLabel;
-
-  /// No description provided for @educationInsightsTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Eğitim İçgörüleri'**
-  String get educationInsightsTitle;
-
-  /// No description provided for @educationInsightsThisPeriod.
-  ///
-  /// In tr, this message translates to:
-  /// **'BU PERİYOT'**
-  String get educationInsightsThisPeriod;
-
-  /// No description provided for @educationInsightsStudyVsGoal.
-  ///
-  /// In tr, this message translates to:
-  /// **'{hours}sa çalışma · hedefin %{percent}'**
-  String educationInsightsStudyVsGoal(Object hours, Object percent);
-
-  /// No description provided for @educationInsightsTasksCompleted.
-  ///
-  /// In tr, this message translates to:
-  /// **'{done}/{total} görev tamamlandı'**
-  String educationInsightsTasksCompleted(Object done, Object total);
-
-  /// No description provided for @educationInsightsTrackers.
-  ///
-  /// In tr, this message translates to:
-  /// **'TAKİPÇİLER'**
-  String get educationInsightsTrackers;
-
-  /// No description provided for @educationInsightsTopTracker.
-  ///
-  /// In tr, this message translates to:
-  /// **'En çok: {title}'**
-  String educationInsightsTopTracker(Object title);
-
-  /// No description provided for @educationInsightsBehindTracker.
-  ///
-  /// In tr, this message translates to:
-  /// **'Geride: {title} ({minutes}dk)'**
-  String educationInsightsBehindTracker(Object title, Object minutes);
-
-  /// No description provided for @educationInsightsDeadlineRisk.
-  ///
-  /// In tr, this message translates to:
-  /// **'TESLİM RİSKİ'**
-  String get educationInsightsDeadlineRisk;
-
-  /// No description provided for @educationInsightsRiskCounts.
-  ///
-  /// In tr, this message translates to:
-  /// **'{overdue} gecikmiş · {dueSoon} yakında · {ok} planında'**
-  String educationInsightsRiskCounts(Object overdue, Object dueSoon, Object ok);
-
-  /// No description provided for @educationInsightsRecommendations.
-  ///
-  /// In tr, this message translates to:
-  /// **'ÖNERİLER'**
-  String get educationInsightsRecommendations;
-
-  /// No description provided for @educationInsightsRecAddHours.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu periyotta hedefe ulaşmak için {hours}sa ekle.'**
-  String educationInsightsRecAddHours(Object hours);
-
-  /// No description provided for @educationInsightsRecFocusBehind.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"{title}\"e odaklan — {minutes}dk geride.'**
-  String educationInsightsRecFocusBehind(Object title, Object minutes);
-
-  /// No description provided for @educationInsightsRecDeadlineSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'{title} yakında bitiyor — zaman ayır.'**
-  String educationInsightsRecDeadlineSoon(Object title);
-
-  /// No description provided for @educationInsightsRecBuildConsistency.
-  ///
-  /// In tr, this message translates to:
-  /// **'Daha fazla gün çalışarak tutarlılık inşa et (%{percent}).'**
-  String educationInsightsRecBuildConsistency(Object percent);
-
-  /// No description provided for @educationInsightsRecOnTrack.
-  ///
-  /// In tr, this message translates to:
-  /// **'Devam et — planındasın.'**
-  String get educationInsightsRecOnTrack;
-
-  /// No description provided for @educationInsightsCloudBackup.
-  ///
-  /// In tr, this message translates to:
-  /// **'BULUT YEDEK'**
-  String get educationInsightsCloudBackup;
-
-  /// No description provided for @educationInsightsSyncData.
-  ///
-  /// In tr, this message translates to:
-  /// **'Eğitim verilerini senkronize et'**
-  String get educationInsightsSyncData;
-
-  /// No description provided for @educationInsightsLastSync.
-  ///
-  /// In tr, this message translates to:
-  /// **'Son sync: {date}'**
-  String educationInsightsLastSync(Object date);
-
-  /// No description provided for @educationInsightsTodayAt.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugün {hour}:{minute}'**
-  String educationInsightsTodayAt(Object hour, Object minute);
-
-  /// No description provided for @educationInsightsWeekly.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftalık'**
-  String get educationInsightsWeekly;
-
-  /// No description provided for @educationInsightsCoach.
-  ///
-  /// In tr, this message translates to:
-  /// **'Koç'**
-  String get educationInsightsCoach;
-
-  /// No description provided for @educationInsightsRangeWeek.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu hafta'**
-  String get educationInsightsRangeWeek;
-
-  /// No description provided for @educationInsightsRangeMonth.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu ay'**
-  String get educationInsightsRangeMonth;
-
-  /// No description provided for @educationInsightsRangeYear.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu yıl'**
-  String get educationInsightsRangeYear;
-
-  /// No description provided for @educationWeeklyReviewSheetLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'HAFTALIK DEĞERLENDIRME'**
-  String get educationWeeklyReviewSheetLabel;
-
-  /// No description provided for @educationWeeklyReviewSheetSummaryTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu haftanın özeti'**
-  String get educationWeeklyReviewSheetSummaryTitle;
-
-  /// No description provided for @educationWeeklyReviewSheetHighlights.
-  ///
-  /// In tr, this message translates to:
-  /// **'Öne çıkanlar: {hours}sa çalışma. {topFocus}'**
-  String educationWeeklyReviewSheetHighlights(Object hours, Object topFocus);
-
-  /// No description provided for @educationWeeklyReviewSheetTopFocus.
-  ///
-  /// In tr, this message translates to:
-  /// **'En çok odak: {title}.'**
-  String educationWeeklyReviewSheetTopFocus(Object title);
-
-  /// No description provided for @educationWeeklyReviewSheetConsistency.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tutarlılık: %{percent} gün (seri {streak}, en iyi {best}).'**
-  String educationWeeklyReviewSheetConsistency(
-    Object percent,
-    Object streak,
-    Object best,
-  );
-
-  /// No description provided for @educationWeeklyReviewSheetProblem.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sorun: {title} {minutes}dk geride.'**
-  String educationWeeklyReviewSheetProblem(Object title, Object minutes);
-
-  /// No description provided for @educationWeeklyReviewSheetNextWeek.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gelecek hafta: İvmeyi koru. Yaklaşan görevlere zaman ayır.'**
-  String get educationWeeklyReviewSheetNextWeek;
-
-  /// No description provided for @educationStudyCoachLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'ÇALIŞMA KOÇU'**
-  String get educationStudyCoachLabel;
-
-  /// No description provided for @educationStudyCoachTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Koç tavsiyeleri'**
-  String get educationStudyCoachTitle;
-
-  /// No description provided for @educationStudyCoachWentWell.
-  ///
-  /// In tr, this message translates to:
-  /// **'İYİ GİDEN'**
-  String get educationStudyCoachWentWell;
-
-  /// No description provided for @educationStudyCoachMeetingGoal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu periyotta hedefini karşılıyor/aşıyorsun.'**
-  String get educationStudyCoachMeetingGoal;
-
-  /// No description provided for @educationStudyCoachStreak.
-  ///
-  /// In tr, this message translates to:
-  /// **'{days} günlük serin var.'**
-  String educationStudyCoachStreak(Object days);
-
-  /// No description provided for @educationStudyCoachTasksDone.
-  ///
-  /// In tr, this message translates to:
-  /// **'{count} görev tamamlandı.'**
-  String educationStudyCoachTasksDone(Object count);
-
-  /// No description provided for @educationStudyCoachLoggedTime.
-  ///
-  /// In tr, this message translates to:
-  /// **'Çalışma süresi kaydettin — her bit önemli.'**
-  String get educationStudyCoachLoggedTime;
-
-  /// No description provided for @educationStudyCoachToImprove.
-  ///
-  /// In tr, this message translates to:
-  /// **'GELİŞTİRİLMESİ GEREKEN'**
-  String get educationStudyCoachToImprove;
-
-  /// No description provided for @educationStudyCoachAddHoursToGoal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hedefe ulaşmak için {hours}sa ekle.'**
-  String educationStudyCoachAddHoursToGoal(Object hours);
-
-  /// No description provided for @educationStudyCoachCatchUp.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"{title}\" konusunda yetiş.'**
-  String educationStudyCoachCatchUp(Object title);
-
-  /// No description provided for @educationStudyCoachOverdueTasks.
-  ///
-  /// In tr, this message translates to:
-  /// **'{count} gecikmiş görev var.'**
-  String educationStudyCoachOverdueTasks(Object count);
-
-  /// No description provided for @educationStudyCoachConsistencyMoreDays.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tutarlılık için daha fazla gün çalış.'**
-  String get educationStudyCoachConsistencyMoreDays;
-
-  /// No description provided for @educationStudyCoachNoBigIssues.
-  ///
-  /// In tr, this message translates to:
-  /// **'Büyük sorun yok — devam.'**
-  String get educationStudyCoachNoBigIssues;
-
-  /// No description provided for @educationStudyCoachNextActions.
-  ///
-  /// In tr, this message translates to:
-  /// **'SONRAKİ EYLEMLER'**
-  String get educationStudyCoachNextActions;
-
-  /// No description provided for @educationStudyCoachAddToplan.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"{title}\"i planına ekle.'**
-  String educationStudyCoachAddToplan(Object title);
-
-  /// No description provided for @educationStudyCoachAllocateTomorrow.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yarın için en yüksek öncelikli takipçine zaman ayır.'**
-  String get educationStudyCoachAllocateTomorrow;
-
-  /// No description provided for @educationStudyCoachReviewRoutine.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftalık rutinini gözden geçir.'**
-  String get educationStudyCoachReviewRoutine;
-
-  /// No description provided for @educationGrowthProfileLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'GELİŞİM PROFİLİ'**
-  String get educationGrowthProfileLabel;
-
-  /// No description provided for @educationGrowthProfileTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Profili Kişiselleştir'**
-  String get educationGrowthProfileTitle;
-
-  /// No description provided for @educationGrowthProfileSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Öğrenme motorunu kişiselleştir.'**
-  String get educationGrowthProfileSubtitle;
-
-  /// No description provided for @educationGrowthProfileCareerGoal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kariyer Hedefi'**
-  String get educationGrowthProfileCareerGoal;
-
-  /// No description provided for @educationGrowthProfileCareerGoalHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'örn. Senior ML Engineer'**
-  String get educationGrowthProfileCareerGoalHint;
-
-  /// No description provided for @educationGrowthProfileInterests.
-  ///
-  /// In tr, this message translates to:
-  /// **'İlgi Alanları'**
-  String get educationGrowthProfileInterests;
-
-  /// No description provided for @educationGrowthProfileInterestsHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Virgülle ayır (örn. Python, Sistem Tasarımı)'**
-  String get educationGrowthProfileInterestsHint;
-
-  /// No description provided for @educationGrowthProfileLevel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Seviye'**
-  String get educationGrowthProfileLevel;
-
-  /// No description provided for @educationGrowthProfileLearningPreference.
-  ///
-  /// In tr, this message translates to:
-  /// **'Öğrenme Tercihi'**
-  String get educationGrowthProfileLearningPreference;
-
-  /// No description provided for @educationGrowthProfileFocusIntensity.
-  ///
-  /// In tr, this message translates to:
-  /// **'Odak Yoğunluğu'**
-  String get educationGrowthProfileFocusIntensity;
-
-  /// No description provided for @educationGrowthProfileSave.
-  ///
-  /// In tr, this message translates to:
-  /// **'Profili Kaydet'**
-  String get educationGrowthProfileSave;
-
-  /// No description provided for @educationPlanGenLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'PLAN OLUŞTURUCU'**
-  String get educationPlanGenLabel;
-
-  /// No description provided for @educationPlanGenTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yarın için plan'**
-  String get educationPlanGenTitle;
-
-  /// No description provided for @educationPlanGenTimeBudget.
-  ///
-  /// In tr, this message translates to:
-  /// **'Zaman bütçesi'**
-  String get educationPlanGenTimeBudget;
-
-  /// No description provided for @educationPlanGenFocus.
-  ///
-  /// In tr, this message translates to:
-  /// **'Odak'**
-  String get educationPlanGenFocus;
-
-  /// No description provided for @educationPlanGenIncludeRoutineBlocks.
-  ///
-  /// In tr, this message translates to:
-  /// **'Rutin bloklarını dahil et'**
-  String get educationPlanGenIncludeRoutineBlocks;
-
-  /// No description provided for @educationPlanGenGenerate.
-  ///
-  /// In tr, this message translates to:
-  /// **'Oluştur'**
-  String get educationPlanGenGenerate;
-
-  /// No description provided for @educationPlanGenWhyThisPlan.
-  ///
-  /// In tr, this message translates to:
-  /// **'Neden bu plan?'**
-  String get educationPlanGenWhyThisPlan;
-
-  /// No description provided for @educationPlanGenTotalMinutes.
-  ///
-  /// In tr, this message translates to:
-  /// **'Toplam: {minutes} dk'**
-  String educationPlanGenTotalMinutes(Object minutes);
-
-  /// No description provided for @educationPlanGenSaveTomorrowPlan.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yarınki planı kaydet'**
-  String get educationPlanGenSaveTomorrowPlan;
-
-  /// No description provided for @educationPlanFocusBalanced.
-  ///
-  /// In tr, this message translates to:
-  /// **'Dengeli'**
-  String get educationPlanFocusBalanced;
-
-  /// No description provided for @educationPlanFocusDeadlineFirst.
-  ///
-  /// In tr, this message translates to:
-  /// **'Teslim önce'**
-  String get educationPlanFocusDeadlineFirst;
-
-  /// No description provided for @educationPlanFocusGoalFirst.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hedef önce'**
-  String get educationPlanFocusGoalFirst;
-
-  /// No description provided for @educationWeeklyBudgetLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'HAFTALIK BÜTÇE'**
-  String get educationWeeklyBudgetLabel;
-
-  /// No description provided for @educationWeeklyBudgetTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Zaman Dağılımı'**
-  String get educationWeeklyBudgetTitle;
-
-  /// No description provided for @educationWeeklyBudgetPrompt.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu hafta … dakikam var'**
-  String get educationWeeklyBudgetPrompt;
-
-  /// No description provided for @educationWeeklyBudgetAutoAllocate.
-  ///
-  /// In tr, this message translates to:
-  /// **'Otomatik dağıt'**
-  String get educationWeeklyBudgetAutoAllocate;
-
-  /// No description provided for @educationWeeklyBudgetSuggestedAllocation.
-  ///
-  /// In tr, this message translates to:
-  /// **'ÖNERİLEN DAĞILIM'**
-  String get educationWeeklyBudgetSuggestedAllocation;
-
-  /// No description provided for @educationHeatmapLastNDays.
-  ///
-  /// In tr, this message translates to:
-  /// **'Son {days} gün'**
-  String educationHeatmapLastNDays(Object days);
-
-  /// No description provided for @educationDeadlineRadarHeader.
-  ///
-  /// In tr, this message translates to:
-  /// **'TESLİM TAKİBİ'**
-  String get educationDeadlineRadarHeader;
-
-  /// No description provided for @educationDeadlineRadarOverdue.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gecikmiş'**
-  String get educationDeadlineRadarOverdue;
-
-  /// No description provided for @educationDeadlineRadarDaysLeft.
-  ///
-  /// In tr, this message translates to:
-  /// **'{days}g'**
-  String educationDeadlineRadarDaysLeft(Object days);
-
-  /// No description provided for @educationBadgesTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'BAŞARILAR'**
-  String get educationBadgesTitle;
-
-  /// No description provided for @educationBadgesError.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hata: {error}'**
-  String educationBadgesError(Object error);
-
-  /// No description provided for @educationSettingsLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'AYARLAR'**
-  String get educationSettingsLabel;
-
-  /// No description provided for @educationSettingsTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Eğitim Ayarları'**
-  String get educationSettingsTitle;
-
-  /// No description provided for @educationSettingsCloudBackupSync.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bulut yedek & sync'**
-  String get educationSettingsCloudBackupSync;
-
-  /// No description provided for @educationSettingsSyncActive.
-  ///
-  /// In tr, this message translates to:
-  /// **'Aktif (son sync: bugün)'**
-  String get educationSettingsSyncActive;
-
-  /// No description provided for @educationSettingsDisabled.
-  ///
-  /// In tr, this message translates to:
-  /// **'Devre dışı'**
-  String get educationSettingsDisabled;
-
-  /// No description provided for @educationSettingsDailyStudyGoal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günlük çalışma hedefi'**
-  String get educationSettingsDailyStudyGoal;
-
-  /// No description provided for @educationSettingsMinutesForStreak.
-  ///
-  /// In tr, this message translates to:
-  /// **'Seri için {minutes} dakika'**
-  String educationSettingsMinutesForStreak(Object minutes);
-
-  /// No description provided for @educationSettingsDeveloperDebug.
-  ///
-  /// In tr, this message translates to:
-  /// **'GELİŞTİRİCİ / DEBUG'**
-  String get educationSettingsDeveloperDebug;
-
-  /// No description provided for @educationSettingsSimulatePremium.
-  ///
-  /// In tr, this message translates to:
-  /// **'Premium simüle et (Pro)'**
-  String get educationSettingsSimulatePremium;
-
-  /// No description provided for @educationGrowthFeedTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'GELİŞİM FEED\'İ'**
-  String get educationGrowthFeedTitle;
-
-  /// No description provided for @educationGrowthFeedArchivePremium.
-  ///
-  /// In tr, this message translates to:
-  /// **'Feed arşivi Premium ile kullanılabilir.'**
-  String get educationGrowthFeedArchivePremium;
-
-  /// No description provided for @educationGrowthFeedLoadError.
-  ///
-  /// In tr, this message translates to:
-  /// **'Feed yüklenemedi: {error}'**
-  String educationGrowthFeedLoadError(Object error);
-
-  /// No description provided for @educationGrowthFeedEmptyState.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kişisel öneriler için Gelişim Profilini tamamla.'**
-  String get educationGrowthFeedEmptyState;
-
-  /// No description provided for @educationGrowthFeedSource.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kaynak: {source}'**
-  String educationGrowthFeedSource(Object source);
-
-  /// No description provided for @educationGrowthFeedReadNow.
-  ///
-  /// In tr, this message translates to:
-  /// **'Şimdi oku'**
-  String get educationGrowthFeedReadNow;
-
-  /// No description provided for @educationSkillRadarTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'YETKİNLİK RADARI'**
-  String get educationSkillRadarTitle;
-
-  /// No description provided for @educationSkillRadarDialogTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yetkinlik Radarı'**
-  String get educationSkillRadarDialogTitle;
-
-  /// No description provided for @educationSkillRadarDialogBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Puanlar, takip ettiğin tüm konulardaki etkinlik zorluğu, tutarlılık ve odak disiplinine dayanır. Tarihsel trendler gelecek güncellemede gelecek.'**
-  String get educationSkillRadarDialogBody;
-
-  /// No description provided for @educationSkillRadarOk.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tamam'**
-  String get educationSkillRadarOk;
-
-  /// No description provided for @educationSkillRadarEmpty.
-  ///
-  /// In tr, this message translates to:
-  /// **'Henüz yetkinlik analizi yok.'**
-  String get educationSkillRadarEmpty;
-
-  /// No description provided for @educationSkillRadarFootnote.
-  ///
-  /// In tr, this message translates to:
-  /// **'Etkinlik zorluğu, tutarlılık ve odak temelinde.'**
-  String get educationSkillRadarFootnote;
-
-  /// No description provided for @educationSrcTapToReveal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Görmek için karta dokun'**
-  String get educationSrcTapToReveal;
-
-  /// No description provided for @educationSrcRepetitionInterval.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tekrar #{count} • Aralık: {days}g'**
-  String educationSrcRepetitionInterval(Object count, Object days);
-
-  /// No description provided for @educationSrcNoDescription.
-  ///
-  /// In tr, this message translates to:
-  /// **'Açıklama yok'**
-  String get educationSrcNoDescription;
-
-  /// No description provided for @educationSrcResponseAgain.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tekrar'**
-  String get educationSrcResponseAgain;
-
-  /// No description provided for @educationSrcResponseHard.
-  ///
-  /// In tr, this message translates to:
-  /// **'Zor'**
-  String get educationSrcResponseHard;
-
-  /// No description provided for @educationSrcResponseGood.
-  ///
-  /// In tr, this message translates to:
-  /// **'İyi'**
-  String get educationSrcResponseGood;
-
-  /// No description provided for @educationSrcResponseEasy.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kolay'**
-  String get educationSrcResponseEasy;
-
-  /// No description provided for @educationInsightsModalAcuteNoRisk.
-  ///
-  /// In tr, this message translates to:
-  /// **'Acil teslim riski yok.'**
-  String get educationInsightsModalAcuteNoRisk;
-
-  /// No description provided for @educationInsightsModalDeadlineRiskWarning.
-  ///
-  /// In tr, this message translates to:
-  /// **'Teslim Riski Uyarısı'**
-  String get educationInsightsModalDeadlineRiskWarning;
-
-  /// No description provided for @educationInsightsModalDeadlineRiskBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"{title}\" yakında bitiyor. Bu konuda şu an gerideyiz.'**
-  String educationInsightsModalDeadlineRiskBody(Object title);
-
-  /// No description provided for @educationInsightsModalRiskProbability.
-  ///
-  /// In tr, this message translates to:
-  /// **'Risk Olasılığı: %68'**
-  String get educationInsightsModalRiskProbability;
-
-  /// No description provided for @educationInsightsModalStudyCoach.
-  ///
-  /// In tr, this message translates to:
-  /// **'Çalışma Koçu'**
-  String get educationInsightsModalStudyCoach;
-
-  /// No description provided for @educationInsightsModalCoachTip1.
-  ///
-  /// In tr, this message translates to:
-  /// **'• Pazartesileri tutarlılığın harika! Bu ivmeyi koru.'**
-  String get educationInsightsModalCoachTip1;
-
-  /// No description provided for @educationInsightsModalCoachTip2.
-  ///
-  /// In tr, this message translates to:
-  /// **'• 2 Finans seansı kaçırdın. Haftasonuna yeniden planlamayı düşün.'**
-  String get educationInsightsModalCoachTip2;
-
-  /// No description provided for @educationInsightsModalFullWeeklyReview.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tam Haftalık İnceleme (Premium)'**
-  String get educationInsightsModalFullWeeklyReview;
-
-  /// No description provided for @educationInsightsModalThisPeriod.
-  ///
-  /// In tr, this message translates to:
-  /// **'BU PERİYOT'**
-  String get educationInsightsModalThisPeriod;
-
-  /// No description provided for @educationInsightsModalThisWeek.
-  ///
-  /// In tr, this message translates to:
-  /// **'BU HAFTA'**
-  String get educationInsightsModalThisWeek;
-
-  /// No description provided for @educationInsightsModalThisMonth.
-  ///
-  /// In tr, this message translates to:
-  /// **'BU AY'**
-  String get educationInsightsModalThisMonth;
-
-  /// No description provided for @educationInsightsModalStatTotal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Toplam'**
-  String get educationInsightsModalStatTotal;
-
-  /// No description provided for @educationInsightsModalStatTasks.
-  ///
-  /// In tr, this message translates to:
-  /// **'Görev'**
-  String get educationInsightsModalStatTasks;
-
-  /// No description provided for @educationInsightsModalStatCompletion.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tamamlama'**
-  String get educationInsightsModalStatCompletion;
-
-  /// No description provided for @educationSmartPlanLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'AKILLI PLAN'**
-  String get educationSmartPlanLabel;
-
-  /// No description provided for @educationSmartPlanTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yarın için plan oluştur'**
-  String get educationSmartPlanTitle;
-
-  /// No description provided for @educationSmartPlanTimeBudget.
-  ///
-  /// In tr, this message translates to:
-  /// **'Zaman bütçesi: {minutes} dk'**
-  String educationSmartPlanTimeBudget(Object minutes);
-
-  /// No description provided for @educationSmartPlanFocusMode.
-  ///
-  /// In tr, this message translates to:
-  /// **'Odak modu'**
-  String get educationSmartPlanFocusMode;
-
-  /// No description provided for @educationSmartPlanIncludeRoutineBlocks.
-  ///
-  /// In tr, this message translates to:
-  /// **'Rutin bloklarını dahil et'**
-  String get educationSmartPlanIncludeRoutineBlocks;
-
-  /// No description provided for @educationSmartPlanGenerating.
-  ///
-  /// In tr, this message translates to:
-  /// **'Oluşturuluyor…'**
-  String get educationSmartPlanGenerating;
-
-  /// No description provided for @educationSmartPlanGenerate.
-  ///
-  /// In tr, this message translates to:
-  /// **'Plan Oluştur'**
-  String get educationSmartPlanGenerate;
-
-  /// No description provided for @educationSmartPlanCreated.
-  ///
-  /// In tr, this message translates to:
-  /// **'Plan oluşturuldu!'**
-  String get educationSmartPlanCreated;
-
-  /// No description provided for @educationPomodoroMiniActive.
-  ///
-  /// In tr, this message translates to:
-  /// **'Aktif — {time}'**
-  String educationPomodoroMiniActive(Object time);
-
-  /// No description provided for @educationPomodoroMiniLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Pomodoro'**
-  String get educationPomodoroMiniLabel;
-
-  /// No description provided for @educationPomodoroMiniTodaySessions.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugün: {sessions} oturum ({minutes} dk)'**
-  String educationPomodoroMiniTodaySessions(Object sessions, Object minutes);
-
-  /// No description provided for @educationRangeLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'ARALIK'**
-  String get educationRangeLabel;
-
-  /// No description provided for @educationRangeSelectTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Aralık Seç'**
-  String get educationRangeSelectTitle;
-
-  /// No description provided for @educationRangeWeek.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hafta'**
-  String get educationRangeWeek;
-
-  /// No description provided for @educationRangeMonth.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ay'**
-  String get educationRangeMonth;
-
-  /// No description provided for @educationRangeYear.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yıl'**
-  String get educationRangeYear;
-
-  /// No description provided for @educationTomorrowPlanCardTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'YARINKİ PLAN'**
-  String get educationTomorrowPlanCardTitle;
-
-  /// No description provided for @educationTomorrowPlanLoadError.
-  ///
-  /// In tr, this message translates to:
-  /// **'Plan yüklenemedi: {error}'**
-  String educationTomorrowPlanLoadError(Object error);
-
-  /// No description provided for @educationTomorrowPlanEmpty.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yarın için plan yok.'**
-  String get educationTomorrowPlanEmpty;
-
-  /// No description provided for @educationTomorrowPlanGenerateSmart.
-  ///
-  /// In tr, this message translates to:
-  /// **'Akıllı Plan Oluştur'**
-  String get educationTomorrowPlanGenerateSmart;
-
-  /// No description provided for @educationTomorrowPlanBudgetHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'AI, hedeflere ve teslim tarihlerine göre zamanı bütçeleyecek.'**
-  String get educationTomorrowPlanBudgetHint;
-
-  /// No description provided for @educationTomorrowPlanFocus.
-  ///
-  /// In tr, this message translates to:
-  /// **'Odak: {mode}'**
-  String educationTomorrowPlanFocus(Object mode);
-
-  /// No description provided for @educationTomorrowPlanWhyDeadlineFirst.
-  ///
-  /// In tr, this message translates to:
-  /// **'Neden? Odak modu \"Teslim Önce\" ayarlandığı için sınav önceliklendirildi.'**
-  String get educationTomorrowPlanWhyDeadlineFirst;
-
-  /// No description provided for @educationHeroPlanButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Plan'**
-  String get educationHeroPlanButton;
 
   /// No description provided for @educationAnalyticsAppBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Analytics'**
+  /// In en, this message translates to:
+  /// **'Education · Analytics'**
   String get educationAnalyticsAppBar;
 
   /// No description provided for @educationAnalyticsSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'30 günün haritası.'**
+  /// In en, this message translates to:
+  /// **'Map of your 30 days.'**
   String get educationAnalyticsSubtitle;
 
   /// No description provided for @educationAnalyticsKpiTotalHours.
   ///
-  /// In tr, this message translates to:
-  /// **'Toplam saat'**
+  /// In en, this message translates to:
+  /// **'Total hours'**
   String get educationAnalyticsKpiTotalHours;
+
+  /// No description provided for @educationAnalyticsKpiActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get educationAnalyticsKpiActiveDays;
 
   /// No description provided for @educationAnalyticsKpiStreak.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Streak'**
   String get educationAnalyticsKpiStreak;
 
   /// No description provided for @educationAnalyticsKpiFocusPercent.
   ///
-  /// In tr, this message translates to:
-  /// **'Odak %'**
+  /// In en, this message translates to:
+  /// **'Focus %'**
   String get educationAnalyticsKpiFocusPercent;
 
   /// No description provided for @educationAnalyticsDailyHours.
   ///
-  /// In tr, this message translates to:
-  /// **'SON 30 GÜN · GÜNLÜK SAAT'**
+  /// In en, this message translates to:
+  /// **'LAST 30 DAYS · DAILY HOURS'**
   String get educationAnalyticsDailyHours;
 
   /// No description provided for @educationAnalyticsLegendLow.
   ///
-  /// In tr, this message translates to:
-  /// **'az'**
+  /// In en, this message translates to:
+  /// **'low'**
   String get educationAnalyticsLegendLow;
 
   /// No description provided for @educationAnalyticsLegendHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'çok'**
+  /// In en, this message translates to:
+  /// **'high'**
   String get educationAnalyticsLegendHigh;
 
   /// No description provided for @educationAnalyticsLegendToday.
   ///
-  /// In tr, this message translates to:
-  /// **'bugün'**
+  /// In en, this message translates to:
+  /// **'today'**
   String get educationAnalyticsLegendToday;
 
   /// No description provided for @educationAnalyticsFocusByHour.
   ///
-  /// In tr, this message translates to:
-  /// **'SAATE GÖRE ODAK YOĞUNLUĞU'**
+  /// In en, this message translates to:
+  /// **'FOCUS INTENSITY BY HOUR'**
   String get educationAnalyticsFocusByHour;
 
   /// No description provided for @educationAnalyticsSubjectDistribution.
   ///
-  /// In tr, this message translates to:
-  /// **'KONU DAĞILIMI'**
+  /// In en, this message translates to:
+  /// **'SUBJECT DISTRIBUTION'**
   String get educationAnalyticsSubjectDistribution;
 
   /// No description provided for @educationAnalyticsFootnote.
   ///
-  /// In tr, this message translates to:
-  /// **'Odak %, pomodoro içi kesinti ve telefon kullanımına bakar. Saat-yoğunluğu son 90g rolling.'**
+  /// In en, this message translates to:
+  /// **'Focus % considers in-pomodoro interruptions and phone use. Hour intensity is a rolling 90 days.'**
   String get educationAnalyticsFootnote;
 
   /// No description provided for @educationWeeklyPlanAppBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · Haftalık Plan'**
+  /// In en, this message translates to:
+  /// **'Education · Weekly Plan'**
   String get educationWeeklyPlanAppBar;
 
   /// No description provided for @educationWeeklyPlanGoalLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'HAFTALIK HEDEF'**
+  /// In en, this message translates to:
+  /// **'WEEKLY GOAL'**
   String get educationWeeklyPlanGoalLabel;
 
   /// No description provided for @educationWeeklyPlanSetGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefini belirle.'**
+  /// In en, this message translates to:
+  /// **'Set your goal.'**
   String get educationWeeklyPlanSetGoal;
 
   /// No description provided for @educationWeeklyPlanTotalHours.
   ///
-  /// In tr, this message translates to:
-  /// **'Toplam haftalık saat'**
+  /// In en, this message translates to:
+  /// **'Total weekly hours'**
   String get educationWeeklyPlanTotalHours;
 
   /// No description provided for @educationWeeklyPlanAllocate.
   ///
-  /// In tr, this message translates to:
-  /// **'ZAMAN AYIR'**
+  /// In en, this message translates to:
+  /// **'ALLOCATE TIME'**
   String get educationWeeklyPlanAllocate;
 
   /// No description provided for @educationWeeklyPlanDistribute.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef saatlerini aktif derslere dağıt.'**
+  /// In en, this message translates to:
+  /// **'Distribute your goal hours across active courses.'**
   String get educationWeeklyPlanDistribute;
 
   /// No description provided for @educationWeeklyPlanNoCourses.
   ///
-  /// In tr, this message translates to:
-  /// **'Planlanacak ders yok.'**
+  /// In en, this message translates to:
+  /// **'No courses to plan.'**
   String get educationWeeklyPlanNoCourses;
 
   /// No description provided for @educationWeeklyPlanSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık Planı Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save Weekly Plan'**
   String get educationWeeklyPlanSave;
 
   /// No description provided for @educationWeeklyPlanSaved.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan kaydedildi!'**
+  /// In en, this message translates to:
+  /// **'Plan saved!'**
   String get educationWeeklyPlanSaved;
 
   /// No description provided for @financePillToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün'**
+  /// In en, this message translates to:
+  /// **'Today'**
   String get financePillToday;
 
   /// No description provided for @financePillPortfolio.
   ///
-  /// In tr, this message translates to:
-  /// **'Portföy'**
+  /// In en, this message translates to:
+  /// **'Portfolio'**
   String get financePillPortfolio;
 
   /// No description provided for @financePillBudget.
   ///
-  /// In tr, this message translates to:
-  /// **'Bütçe'**
+  /// In en, this message translates to:
+  /// **'Budget'**
   String get financePillBudget;
 
   /// No description provided for @financePillGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefler'**
+  /// In en, this message translates to:
+  /// **'Goals'**
   String get financePillGoals;
 
   /// No description provided for @financePillSubscriptions.
   ///
-  /// In tr, this message translates to:
-  /// **'Abonelikler'**
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
   String get financePillSubscriptions;
 
   /// No description provided for @financePillNews.
   ///
-  /// In tr, this message translates to:
-  /// **'Haberler'**
+  /// In en, this message translates to:
+  /// **'News'**
   String get financePillNews;
 
   /// No description provided for @financeTopBarHome.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar · Finans'**
+  /// In en, this message translates to:
+  /// **'Areas · Finance'**
   String get financeTopBarHome;
 
   /// No description provided for @financeTopBarPortfolio.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans · Portföy'**
+  /// In en, this message translates to:
+  /// **'Finance · Portfolio'**
   String get financeTopBarPortfolio;
 
   /// No description provided for @financeTopBarBudget.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans · Bütçe'**
+  /// In en, this message translates to:
+  /// **'Finance · Budget'**
   String get financeTopBarBudget;
 
   /// No description provided for @financeTopBarGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans · Hedefler'**
+  /// In en, this message translates to:
+  /// **'Finance · Goals'**
   String get financeTopBarGoals;
 
   /// No description provided for @financeTopBarNews.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans · Haberler'**
+  /// In en, this message translates to:
+  /// **'Finance · News'**
   String get financeTopBarNews;
 
   /// No description provided for @financeTopBarNewEntry.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans · Yeni işlem'**
+  /// In en, this message translates to:
+  /// **'Finance · New transaction'**
   String get financeTopBarNewEntry;
 
   /// No description provided for @financeRoleTagFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'FİNANS'**
+  /// In en, this message translates to:
+  /// **'FINANCE'**
   String get financeRoleTagFinance;
 
   /// No description provided for @financeRoleTagPlanner.
   ///
-  /// In tr, this message translates to:
-  /// **'PLANLAYICI'**
+  /// In en, this message translates to:
+  /// **'PLANNER'**
   String get financeRoleTagPlanner;
 
   /// No description provided for @financeRoleTagGuide.
   ///
-  /// In tr, this message translates to:
-  /// **'REHBER'**
+  /// In en, this message translates to:
+  /// **'GUIDE'**
   String get financeRoleTagGuide;
 
   /// No description provided for @financeRoleTagCommentator.
   ///
-  /// In tr, this message translates to:
-  /// **'YORUMCU'**
+  /// In en, this message translates to:
+  /// **'ANALYST'**
   String get financeRoleTagCommentator;
 
   /// No description provided for @financeAddTransactionTemplateChip.
   ///
-  /// In tr, this message translates to:
-  /// **'+ İşlem / Şablon ekle'**
+  /// In en, this message translates to:
+  /// **'Add transaction / template'**
   String get financeAddTransactionTemplateChip;
 
   /// No description provided for @financeHubSheetTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans · İşlem / Şablon ekle'**
+  /// In en, this message translates to:
+  /// **'Finance · Add transaction / template'**
   String get financeHubSheetTitle;
 
   /// No description provided for @financeHubSheetSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hızlı işlem, hazır finansal şablon, veya yönetim.'**
+  /// In en, this message translates to:
+  /// **'Quick transaction, ready-made financial template, or management.'**
   String get financeHubSheetSubtitle;
 
   /// No description provided for @financeSectionQuickTransaction.
   ///
-  /// In tr, this message translates to:
-  /// **'HIZLI İŞLEM'**
+  /// In en, this message translates to:
+  /// **'QUICK TRANSACTION'**
   String get financeSectionQuickTransaction;
 
   /// No description provided for @financeHubQuickEntryTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hızlı işlem girişi'**
+  /// In en, this message translates to:
+  /// **'Quick transaction entry'**
   String get financeHubQuickEntryTitle;
 
   /// No description provided for @financeHubQuickEntrySub.
   ///
-  /// In tr, this message translates to:
-  /// **'Gelir, gider, transfer · tek formda'**
+  /// In en, this message translates to:
+  /// **'Income, expense, transfer · in one form'**
   String get financeHubQuickEntrySub;
 
   /// No description provided for @financeSectionFinanceTemplates.
   ///
-  /// In tr, this message translates to:
-  /// **'FİNANS ŞABLONLARI'**
+  /// In en, this message translates to:
+  /// **'FINANCE TEMPLATES'**
   String get financeSectionFinanceTemplates;
 
   /// No description provided for @financeHubBudgetSystemsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bütçe sistemleri'**
+  /// In en, this message translates to:
+  /// **'Budget systems'**
   String get financeHubBudgetSystemsTitle;
 
   /// No description provided for @financeHubBudgetSystemsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'50/30/20, Zero-based, Envelope · 4 sistem'**
+  /// In en, this message translates to:
+  /// **'50/30/20, Zero-based, Envelope · 4 systems'**
   String get financeHubBudgetSystemsSub;
 
   /// No description provided for @financeHubInvestmentStrategiesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yatırım stratejileri'**
+  /// In en, this message translates to:
+  /// **'Investment strategies'**
   String get financeHubInvestmentStrategiesTitle;
 
   /// No description provided for @financeHubInvestmentStrategiesSub.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'DCA, 3-Fund, 60/40, All Weather, FIRE'**
   String get financeHubInvestmentStrategiesSub;
 
   /// No description provided for @financeHubDebtPlansTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Borç ödeme planları'**
+  /// In en, this message translates to:
+  /// **'Debt payoff plans'**
   String get financeHubDebtPlansTitle;
 
   /// No description provided for @financeHubDebtPlansSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Snowball, Avalanche, Birleştirme'**
+  /// In en, this message translates to:
+  /// **'Snowball, Avalanche, Consolidation'**
   String get financeHubDebtPlansSub;
 
   /// No description provided for @financeSectionManagement.
   ///
-  /// In tr, this message translates to:
-  /// **'YÖNETİM'**
+  /// In en, this message translates to:
+  /// **'MANAGEMENT'**
   String get financeSectionManagement;
 
   /// No description provided for @financeHubPortfolioMgmtTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Portföy yönetimi'**
+  /// In en, this message translates to:
+  /// **'Portfolio management'**
   String get financeHubPortfolioMgmtTitle;
 
   /// No description provided for @financeHubPortfolioMgmtSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Varlık dağılımı'**
+  /// In en, this message translates to:
+  /// **'Asset allocation'**
   String get financeHubPortfolioMgmtSub;
 
   /// No description provided for @financeHubBudgetSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori limitleri'**
+  /// In en, this message translates to:
+  /// **'Category limits'**
   String get financeHubBudgetSub;
 
   /// No description provided for @financeHubGoalsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Acil fon, ev, tatil'**
+  /// In en, this message translates to:
+  /// **'Emergency fund, home, vacation'**
   String get financeHubGoalsSub;
 
   /// No description provided for @financeHubSubscriptionsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif + kullanılmayanları gör'**
+  /// In en, this message translates to:
+  /// **'See active + unused'**
   String get financeHubSubscriptionsSub;
 
   /// No description provided for @financeHubNewsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Piyasa + portföy'**
+  /// In en, this message translates to:
+  /// **'Market + portfolio'**
   String get financeHubNewsSub;
 
   /// No description provided for @financeHubRulesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Otomatik kategori kuralları'**
+  /// In en, this message translates to:
+  /// **'Automatic category rules'**
   String get financeHubRulesTitle;
 
   /// No description provided for @financeHubRulesSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Merchant → kategori'**
+  /// In en, this message translates to:
+  /// **'Merchant → category'**
   String get financeHubRulesSub;
 
   /// No description provided for @financeHeroNetWorthLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'NET DEĞER'**
+  /// In en, this message translates to:
+  /// **'NET WORTH'**
   String get financeHeroNetWorthLabel;
 
   /// No description provided for @financeEntryAddIncomeTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Gelir Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Income'**
   String get financeEntryAddIncomeTitle;
 
   /// No description provided for @financeEntryAddExpenseTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Gider Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Expense'**
   String get financeEntryAddExpenseTitle;
 
   /// No description provided for @financeEntryAddSavingsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Tasarruf Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Savings'**
   String get financeEntryAddSavingsTitle;
 
   /// No description provided for @financeEntryDefaultTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get financeEntryDefaultTitle;
 
   /// No description provided for @financeEntryNounIncome.
   ///
-  /// In tr, this message translates to:
-  /// **'Gelir'**
+  /// In en, this message translates to:
+  /// **'Income'**
   String get financeEntryNounIncome;
 
   /// No description provided for @financeEntryNounExpense.
   ///
-  /// In tr, this message translates to:
-  /// **'Gider'**
+  /// In en, this message translates to:
+  /// **'Expense'**
   String get financeEntryNounExpense;
 
   /// No description provided for @financeEntryNounSavings.
   ///
-  /// In tr, this message translates to:
-  /// **'Tasarruf'**
+  /// In en, this message translates to:
+  /// **'Savings'**
   String get financeEntryNounSavings;
 
   /// No description provided for @financeEntryNounRecord.
   ///
-  /// In tr, this message translates to:
-  /// **'Kayıt'**
+  /// In en, this message translates to:
+  /// **'Record'**
   String get financeEntryNounRecord;
 
   /// No description provided for @financeEntryTodaysTotal.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünün toplamı'**
+  /// In en, this message translates to:
+  /// **'Today\'s total'**
   String get financeEntryTodaysTotal;
 
   /// No description provided for @financeEntryAmountLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'TUTAR'**
+  /// In en, this message translates to:
+  /// **'AMOUNT'**
   String get financeEntryAmountLabel;
 
   /// No description provided for @financeEntryCategoryLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'KATEGORİ'**
+  /// In en, this message translates to:
+  /// **'CATEGORY'**
   String get financeEntryCategoryLabel;
 
   /// No description provided for @financeEntryTargetInvestmentLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'HEDEF YATIRIM'**
+  /// In en, this message translates to:
+  /// **'TARGET INVESTMENT'**
   String get financeEntryTargetInvestmentLabel;
 
   /// No description provided for @financeEntryNoteHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Not (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
   String get financeEntryNoteHint;
 
   /// No description provided for @financeEntrySaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'{noun}i kaydet'**
+  /// In en, this message translates to:
+  /// **'Save {noun}'**
   String financeEntrySaveButton(Object noun);
 
   /// No description provided for @financeEntryTodaysRecords.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNKÜ {noun} KAYITLARI'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S {noun} RECORDS'**
   String financeEntryTodaysRecords(Object noun);
 
   /// No description provided for @financeEntryInvalidAmountSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Geçerli bir tutar gir'**
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
   String get financeEntryInvalidAmountSnack;
 
   /// No description provided for @financeQuickSaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'İşlemi kaydet'**
+  /// In en, this message translates to:
+  /// **'Save transaction'**
   String get financeQuickSaveButton;
 
   /// No description provided for @financeQuickSegmentExpense.
   ///
-  /// In tr, this message translates to:
-  /// **'Gider'**
+  /// In en, this message translates to:
+  /// **'Expense'**
   String get financeQuickSegmentExpense;
 
   /// No description provided for @financeQuickSegmentIncome.
   ///
-  /// In tr, this message translates to:
-  /// **'Gelir'**
+  /// In en, this message translates to:
+  /// **'Income'**
   String get financeQuickSegmentIncome;
 
   /// No description provided for @financeQuickSegmentTransfer.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Transfer'**
   String get financeQuickSegmentTransfer;
 
   /// No description provided for @financeQuickFieldDescription.
   ///
-  /// In tr, this message translates to:
-  /// **'Açıklama'**
+  /// In en, this message translates to:
+  /// **'Description'**
   String get financeQuickFieldDescription;
 
   /// No description provided for @financeQuickFieldDate.
   ///
-  /// In tr, this message translates to:
-  /// **'Tarih'**
+  /// In en, this message translates to:
+  /// **'Date'**
   String get financeQuickFieldDate;
 
   /// No description provided for @financeQuickFieldAccount.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesap'**
+  /// In en, this message translates to:
+  /// **'Account'**
   String get financeQuickFieldAccount;
 
   /// No description provided for @financeQuickFieldTag.
   ///
-  /// In tr, this message translates to:
-  /// **'Etiket'**
+  /// In en, this message translates to:
+  /// **'Tag'**
   String get financeQuickFieldTag;
 
   /// No description provided for @financeQuickAddTagPlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'+ etiket ekle'**
+  /// In en, this message translates to:
+  /// **'+ add tag'**
   String get financeQuickAddTagPlaceholder;
 
   /// No description provided for @financeQuickCategoryLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'KATEGORİ'**
+  /// In en, this message translates to:
+  /// **'CATEGORY'**
   String get financeQuickCategoryLabel;
 
   /// No description provided for @financeCategoryGroceries.
   ///
-  /// In tr, this message translates to:
-  /// **'Market'**
+  /// In en, this message translates to:
+  /// **'Groceries'**
   String get financeCategoryGroceries;
 
   /// No description provided for @financeCategoryFood.
   ///
-  /// In tr, this message translates to:
-  /// **'Yemek'**
+  /// In en, this message translates to:
+  /// **'Food'**
   String get financeCategoryFood;
 
   /// No description provided for @financeCategoryTransport.
   ///
-  /// In tr, this message translates to:
-  /// **'Ulaşım'**
+  /// In en, this message translates to:
+  /// **'Transport'**
   String get financeCategoryTransport;
 
   /// No description provided for @financeCategoryBills.
   ///
-  /// In tr, this message translates to:
-  /// **'Faturalar'**
+  /// In en, this message translates to:
+  /// **'Bills'**
   String get financeCategoryBills;
 
   /// No description provided for @financeCategoryHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get financeCategoryHealth;
 
   /// No description provided for @financeCategoryEntertainment.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğlence'**
+  /// In en, this message translates to:
+  /// **'Entertainment'**
   String get financeCategoryEntertainment;
 
   /// No description provided for @financeCategoryEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get financeCategoryEducation;
 
   /// No description provided for @financeCategoryOther.
   ///
-  /// In tr, this message translates to:
-  /// **'Diğer'**
+  /// In en, this message translates to:
+  /// **'Other'**
   String get financeCategoryOther;
 
   /// No description provided for @financeQuickAiCategorized.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Market\" kategorisi olarak işaretledim.'**
+  /// In en, this message translates to:
+  /// **'I marked it as the \"Groceries\" category.'**
   String get financeQuickAiCategorized;
 
   /// No description provided for @financeQuickAiCategorizedDetail.
   ///
-  /// In tr, this message translates to:
-  /// **'Konum + tutar + saat → Migros marketi pattern\'iyle eşleşti. Yanlışsa aşağıdan değiştir.'**
+  /// In en, this message translates to:
+  /// **'Location + amount + time → matched the Migros grocery pattern. If wrong, change it below.'**
   String get financeQuickAiCategorizedDetail;
 
   /// No description provided for @financeBudgetSectionCategories.
   ///
-  /// In tr, this message translates to:
-  /// **'KATEGORİLER'**
+  /// In en, this message translates to:
+  /// **'CATEGORIES'**
   String get financeBudgetSectionCategories;
 
   /// No description provided for @financeBudgetSectionFixedExpenses.
   ///
-  /// In tr, this message translates to:
-  /// **'SABİT HARCAMALAR (otomatik)'**
+  /// In en, this message translates to:
+  /// **'FIXED EXPENSES (automatic)'**
   String get financeBudgetSectionFixedExpenses;
 
   /// No description provided for @financeRulesBackLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get financeRulesBackLabel;
 
   /// No description provided for @financeRulesNewRuleLink.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Yeni kural'**
+  /// In en, this message translates to:
+  /// **'+ New rule'**
   String get financeRulesNewRuleLink;
 
   /// No description provided for @financeRulesHeroTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Otomatik kategori\nkuralları.'**
+  /// In en, this message translates to:
+  /// **'Automatic category\nrules.'**
   String get financeRulesHeroTitle;
 
   /// No description provided for @financeRulesActiveCountLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'AUTO-KATEGORİ KURALLARI · {count} AKTİF'**
+  /// In en, this message translates to:
+  /// **'AUTO-CATEGORY RULES · {count} ACTIVE'**
   String financeRulesActiveCountLabel(Object count);
 
   /// No description provided for @financeRulesHeroSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'\"İşlem geldiğinde sırayla bu kurallara bakar; ilk eşleşen kategori atanır.\"'**
+  /// In en, this message translates to:
+  /// **'\"When a transaction arrives, it checks these rules in order; the first matching category is assigned.\"'**
   String get financeRulesHeroSubtitle;
 
   /// No description provided for @financeRulesStatActive.
   ///
-  /// In tr, this message translates to:
-  /// **'aktif kural'**
+  /// In en, this message translates to:
+  /// **'active rules'**
   String get financeRulesStatActive;
 
   /// No description provided for @financeRulesStatTotal.
   ///
-  /// In tr, this message translates to:
-  /// **'toplam kural'**
+  /// In en, this message translates to:
+  /// **'total rules'**
   String get financeRulesStatTotal;
 
   /// No description provided for @financeRulesStatAccuracy.
   ///
-  /// In tr, this message translates to:
-  /// **'doğruluk oranı'**
+  /// In en, this message translates to:
+  /// **'accuracy rate'**
   String get financeRulesStatAccuracy;
 
   /// No description provided for @financeRulesDeletedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" kuralı silindi'**
+  /// In en, this message translates to:
+  /// **'Rule \"{name}\" deleted'**
   String financeRulesDeletedSnack(Object name);
 
   /// No description provided for @financeRulesFooterNote.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurallar sırayla işler. Eşleşme olmazsa AI kategori önerir — onayla ya da düzelt, sonraki sefer öğrenir.'**
+  /// In en, this message translates to:
+  /// **'Rules run in order — the first match wins. New transactions are categorised automatically; you can always override the category by hand.'**
   String get financeRulesFooterNote;
 
   /// No description provided for @financeRulesDismissDelete.
   ///
-  /// In tr, this message translates to:
-  /// **'Sil'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get financeRulesDismissDelete;
 
   /// No description provided for @financeRulesPriorityLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'öncelik {priority}'**
+  /// In en, this message translates to:
+  /// **'priority {priority}'**
   String financeRulesPriorityLabel(Object priority);
 
   /// No description provided for @financeRulesEmptyState.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Henüz kural yok. Bir tane ekle, gelecekteki işlemler otomatik kategorize olsun.\"'**
+  /// In en, this message translates to:
+  /// **'\"No rules yet. Add one so future transactions are categorized automatically.\"'**
   String get financeRulesEmptyState;
 
   /// No description provided for @financeRulesCreateFirstButton.
   ///
-  /// In tr, this message translates to:
-  /// **'+ İlk kuralı oluştur'**
+  /// In en, this message translates to:
+  /// **'+ Create first rule'**
   String get financeRulesCreateFirstButton;
 
   /// No description provided for @financeRulesEditorTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni kural.'**
+  /// In en, this message translates to:
+  /// **'New rule.'**
   String get financeRulesEditorTitle;
 
   /// No description provided for @financeRulesEditorSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bir koşul yaz, hedef kategoriyi seç. İlk işlemde test ederim.\"'**
+  /// In en, this message translates to:
+  /// **'\"Write a condition, pick the target category. I\'ll test it on the first transaction.\"'**
   String get financeRulesEditorSubtitle;
 
   /// No description provided for @financeRulesEditorIfLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'EĞER'**
+  /// In en, this message translates to:
+  /// **'IF'**
   String get financeRulesEditorIfLabel;
 
   /// No description provided for @financeRulesFieldDescription.
   ///
-  /// In tr, this message translates to:
-  /// **'açıklama'**
+  /// In en, this message translates to:
+  /// **'description'**
   String get financeRulesFieldDescription;
 
   /// No description provided for @financeRulesFieldAmount.
   ///
-  /// In tr, this message translates to:
-  /// **'tutar'**
+  /// In en, this message translates to:
+  /// **'amount'**
   String get financeRulesFieldAmount;
 
   /// No description provided for @financeRulesFieldAccount.
   ///
-  /// In tr, this message translates to:
-  /// **'hesap'**
+  /// In en, this message translates to:
+  /// **'account'**
   String get financeRulesFieldAccount;
 
   /// No description provided for @financeRulesContainsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'İÇERİYORSA'**
+  /// In en, this message translates to:
+  /// **'CONTAINS'**
   String get financeRulesContainsLabel;
 
   /// No description provided for @financeRulesValueHint.
   ///
-  /// In tr, this message translates to:
-  /// **'starbucks, kahve dünyası'**
+  /// In en, this message translates to:
+  /// **'starbucks, coffee shop'**
   String get financeRulesValueHint;
 
   /// No description provided for @financeRulesAssignCategoryLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'KATEGORİ ATA'**
+  /// In en, this message translates to:
+  /// **'ASSIGN CATEGORY'**
   String get financeRulesAssignCategoryLabel;
 
   /// No description provided for @financeRulesCategoryHint.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'cafes'**
   String get financeRulesCategoryHint;
 
   /// No description provided for @financeRulesApplyNote.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bu kuralı son 30 gün işlemine uygulayacağım — eşleşenler otomatik kategorize olur.\"'**
+  /// In en, this message translates to:
+  /// **'\"From now on, transactions matching this rule are categorised automatically as you add them. Existing transactions keep the category they already have.\"'**
   String get financeRulesApplyNote;
 
   /// No description provided for @financeRulesCancelButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Vazgeç'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get financeRulesCancelButton;
 
   /// No description provided for @financeRulesSaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kuralı kaydet'**
+  /// In en, this message translates to:
+  /// **'Save rule'**
   String get financeRulesSaveButton;
 
   /// No description provided for @financeGoalsSectionActive.
   ///
-  /// In tr, this message translates to:
-  /// **'AKTİF HEDEFLER'**
+  /// In en, this message translates to:
+  /// **'ACTIVE GOALS'**
   String get financeGoalsSectionActive;
 
   /// No description provided for @financeGoalsSectionCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'TAMAMLANAN'**
+  /// In en, this message translates to:
+  /// **'COMPLETED'**
   String get financeGoalsSectionCompleted;
 
   /// No description provided for @financeGoalsHeaderLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'TOPLAM HEDEF İLERLEMESİ'**
+  /// In en, this message translates to:
+  /// **'TOTAL GOAL PROGRESS'**
   String get financeGoalsHeaderLabel;
-
-  /// No description provided for @financeGoalsNewGoalChip.
-  ///
-  /// In tr, this message translates to:
-  /// **'+ yeni hedef'**
-  String get financeGoalsNewGoalChip;
-
-  /// No description provided for @financeGoalsArchiveChip.
-  ///
-  /// In tr, this message translates to:
-  /// **'arşiv'**
-  String get financeGoalsArchiveChip;
 
   /// No description provided for @financeNewsSectionMarketSummary.
   ///
-  /// In tr, this message translates to:
-  /// **'PİYASA ÖZETİ'**
+  /// In en, this message translates to:
+  /// **'MARKET SUMMARY'**
   String get financeNewsSectionMarketSummary;
 
   /// No description provided for @financeNewsHeroTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünün başlıkları.'**
+  /// In en, this message translates to:
+  /// **'Today\'s headlines.'**
   String get financeNewsHeroTitle;
 
   /// No description provided for @financeNewsEmptyState.
   ///
-  /// In tr, this message translates to:
-  /// **'Haber yok.'**
+  /// In en, this message translates to:
+  /// **'No news.'**
   String get financeNewsEmptyState;
 
   /// No description provided for @financeNewsErrorPrefix.
   ///
-  /// In tr, this message translates to:
-  /// **'Hata: {error}'**
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
   String financeNewsErrorPrefix(Object error);
 
   /// No description provided for @financeNewsSentimentPositive.
   ///
-  /// In tr, this message translates to:
-  /// **'Yükseliş'**
+  /// In en, this message translates to:
+  /// **'Bullish'**
   String get financeNewsSentimentPositive;
 
   /// No description provided for @financeNewsSentimentNegative.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşüş'**
+  /// In en, this message translates to:
+  /// **'Bearish'**
   String get financeNewsSentimentNegative;
 
   /// No description provided for @financeNewsSentimentNeutral.
   ///
-  /// In tr, this message translates to:
-  /// **'Nötr'**
+  /// In en, this message translates to:
+  /// **'Neutral'**
   String get financeNewsSentimentNeutral;
 
   /// No description provided for @financePortfolioSectionAllocation.
   ///
-  /// In tr, this message translates to:
-  /// **'TAHSİSAT'**
+  /// In en, this message translates to:
+  /// **'ALLOCATION'**
   String get financePortfolioSectionAllocation;
 
   /// No description provided for @financePortfolioSectionHoldings.
   ///
-  /// In tr, this message translates to:
-  /// **'POZİSYONLAR'**
+  /// In en, this message translates to:
+  /// **'HOLDINGS'**
   String get financePortfolioSectionHoldings;
 
   /// No description provided for @financePortfolioSectionMonthlySummary.
   ///
-  /// In tr, this message translates to:
-  /// **'AYLIK ÖZET'**
+  /// In en, this message translates to:
+  /// **'MONTHLY SUMMARY'**
   String get financePortfolioSectionMonthlySummary;
 
   /// No description provided for @financePortfolioNetWorthLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'NET DEĞER'**
+  /// In en, this message translates to:
+  /// **'NET WORTH'**
   String get financePortfolioNetWorthLabel;
 
   /// No description provided for @financePortfolioLast30Days.
   ///
-  /// In tr, this message translates to:
-  /// **'son 30 gün'**
+  /// In en, this message translates to:
+  /// **'last 30 days'**
   String get financePortfolioLast30Days;
 
   /// No description provided for @financeSubsBackLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get financeSubsBackLabel;
 
   /// No description provided for @financeSubsAddButton.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Abonelik ekle'**
+  /// In en, this message translates to:
+  /// **'+ Add subscription'**
   String get financeSubsAddButton;
 
   /// No description provided for @financeSubsCancelBothLink.
   ///
-  /// In tr, this message translates to:
-  /// **'İkisini de iptal et →'**
+  /// In en, this message translates to:
+  /// **'Cancel both →'**
   String get financeSubsCancelBothLink;
 
   /// No description provided for @financeSubsFooterNote.
   ///
-  /// In tr, this message translates to:
-  /// **'Kullanım verisi, kayıtlı banka ekstresi + uygulama açılım sıklığıyla hesaplanır.'**
+  /// In en, this message translates to:
+  /// **'Usage data is calculated from your saved bank statements + how often you open the app.'**
   String get financeSubsFooterNote;
 
   /// No description provided for @financeSubsUnusedBadge.
   ///
-  /// In tr, this message translates to:
-  /// **'Kullanılmıyor'**
+  /// In en, this message translates to:
+  /// **'Unused'**
   String get financeSubsUnusedBadge;
 
   /// No description provided for @healthTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar · Sağlık'**
+  /// In en, this message translates to:
+  /// **'Areas · Health'**
   String get healthTopBarLabel;
 
   /// No description provided for @healthPillToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün'**
+  /// In en, this message translates to:
+  /// **'Today'**
   String get healthPillToday;
 
   /// No description provided for @healthPillTraining.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman'**
+  /// In en, this message translates to:
+  /// **'Training'**
   String get healthPillTraining;
 
   /// No description provided for @healthPillNutrition.
   ///
-  /// In tr, this message translates to:
-  /// **'Beslenme'**
+  /// In en, this message translates to:
+  /// **'Nutrition'**
   String get healthPillNutrition;
 
   /// No description provided for @healthPillSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku'**
+  /// In en, this message translates to:
+  /// **'Sleep'**
   String get healthPillSleep;
 
   /// No description provided for @healthPillStress.
   ///
-  /// In tr, this message translates to:
-  /// **'Stres'**
+  /// In en, this message translates to:
+  /// **'Stress'**
   String get healthPillStress;
 
   /// No description provided for @healthPillMedication.
   ///
-  /// In tr, this message translates to:
-  /// **'İlaç'**
+  /// In en, this message translates to:
+  /// **'Medication'**
   String get healthPillMedication;
 
   /// No description provided for @healthPillMeasurement.
   ///
-  /// In tr, this message translates to:
-  /// **'Ölçüm'**
+  /// In en, this message translates to:
+  /// **'Measurement'**
   String get healthPillMeasurement;
 
   /// No description provided for @healthPillBloodwork.
   ///
-  /// In tr, this message translates to:
-  /// **'Kan tahlili'**
+  /// In en, this message translates to:
+  /// **'Bloodwork'**
   String get healthPillBloodwork;
 
   /// No description provided for @healthAddRoutineLog.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Rutin / log ekle'**
+  /// In en, this message translates to:
+  /// **'Add routine / log'**
   String get healthAddRoutineLog;
 
   /// No description provided for @healthStressNowLevel.
   ///
-  /// In tr, this message translates to:
-  /// **'ŞU AN STRES SEVİYESİ'**
+  /// In en, this message translates to:
+  /// **'CURRENT STRESS LEVEL'**
   String get healthStressNowLevel;
 
   /// No description provided for @healthStressCalm.
   ///
-  /// In tr, this message translates to:
-  /// **'Sakin'**
+  /// In en, this message translates to:
+  /// **'Calm'**
   String get healthStressCalm;
 
   /// No description provided for @healthStressVeryHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'Çok yüksek'**
+  /// In en, this message translates to:
+  /// **'Very high'**
   String get healthStressVeryHigh;
 
   /// No description provided for @healthStressSaveNow.
   ///
-  /// In tr, this message translates to:
-  /// **'Şu an kaydet'**
+  /// In en, this message translates to:
+  /// **'Log now'**
   String get healthStressSaveNow;
 
   /// No description provided for @healthLast24Hours.
   ///
-  /// In tr, this message translates to:
-  /// **'SON 24 SAAT'**
+  /// In en, this message translates to:
+  /// **'LAST 24 HOURS'**
   String get healthLast24Hours;
 
   /// No description provided for @healthStressLevelLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Stres seviyesi'**
+  /// In en, this message translates to:
+  /// **'Stress level'**
   String get healthStressLevelLabel;
 
   /// No description provided for @healthStressSavedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Stres {level}/10 kaydedildi'**
+  /// In en, this message translates to:
+  /// **'Stress {level}/10 saved'**
   String healthStressSavedSnack(Object level);
 
   /// No description provided for @healthNewMeasurement.
   ///
-  /// In tr, this message translates to:
-  /// **'YENİ ÖLÇÜM'**
+  /// In en, this message translates to:
+  /// **'NEW MEASUREMENT'**
   String get healthNewMeasurement;
 
   /// No description provided for @healthMeasurementType.
   ///
-  /// In tr, this message translates to:
-  /// **'Ölçüm tipi'**
+  /// In en, this message translates to:
+  /// **'Measurement type'**
   String get healthMeasurementType;
 
   /// No description provided for @healthMeasureWeight.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilo (kg)'**
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
   String get healthMeasureWeight;
 
   /// No description provided for @healthMeasureBodyFat.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağ yüzdesi (%)'**
+  /// In en, this message translates to:
+  /// **'Body fat (%)'**
   String get healthMeasureBodyFat;
 
   /// No description provided for @healthMeasureWaist.
   ///
-  /// In tr, this message translates to:
-  /// **'Bel (cm)'**
+  /// In en, this message translates to:
+  /// **'Waist (cm)'**
   String get healthMeasureWaist;
 
   /// No description provided for @healthMeasureHip.
   ///
-  /// In tr, this message translates to:
-  /// **'Kalça (cm)'**
+  /// In en, this message translates to:
+  /// **'Hip (cm)'**
   String get healthMeasureHip;
 
   /// No description provided for @healthMeasureChest.
   ///
-  /// In tr, this message translates to:
-  /// **'Göğüs (cm)'**
+  /// In en, this message translates to:
+  /// **'Chest (cm)'**
   String get healthMeasureChest;
 
   /// No description provided for @healthMeasureArm.
   ///
-  /// In tr, this message translates to:
-  /// **'Kol (cm)'**
+  /// In en, this message translates to:
+  /// **'Arm (cm)'**
   String get healthMeasureArm;
 
   /// No description provided for @healthValueLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Değer'**
+  /// In en, this message translates to:
+  /// **'Value'**
   String get healthValueLabel;
 
   /// No description provided for @healthValueHintExample.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. 75.5'**
+  /// In en, this message translates to:
+  /// **'e.g. 75.5'**
   String get healthValueHintExample;
 
   /// No description provided for @healthSaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get healthSaveButton;
 
   /// No description provided for @healthRecentMeasurements.
   ///
-  /// In tr, this message translates to:
-  /// **'SON ÖLÇÜMLER'**
+  /// In en, this message translates to:
+  /// **'RECENT MEASUREMENTS'**
   String get healthRecentMeasurements;
 
   /// No description provided for @healthMeasurementSavedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'{type}: {value} kaydedildi'**
+  /// In en, this message translates to:
+  /// **'{type}: {value} saved'**
   String healthMeasurementSavedSnack(Object type, Object value);
 
   /// No description provided for @healthHubSheetTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · Rutin / log ekle'**
+  /// In en, this message translates to:
+  /// **'Health · Add routine / log'**
   String get healthHubSheetTitle;
 
   /// No description provided for @healthHubSheetSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hızlı log, hazır şablon, veya yönetim merkezi seç.'**
+  /// In en, this message translates to:
+  /// **'Pick a quick log, a ready template, or the management hub.'**
   String get healthHubSheetSubtitle;
 
   /// No description provided for @healthQuickLog.
   ///
-  /// In tr, this message translates to:
-  /// **'HIZLI LOG'**
+  /// In en, this message translates to:
+  /// **'QUICK LOG'**
   String get healthQuickLog;
 
   /// No description provided for @healthAddActivity.
   ///
-  /// In tr, this message translates to:
-  /// **'Etkinlik ekle'**
+  /// In en, this message translates to:
+  /// **'Add activity'**
   String get healthAddActivity;
 
   /// No description provided for @healthAddActivitySub.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman, yemek, ölçüm — tek formda'**
+  /// In en, this message translates to:
+  /// **'Workout, meal, measurement — in one form'**
   String get healthAddActivitySub;
 
   /// No description provided for @healthReadyTemplates.
   ///
-  /// In tr, this message translates to:
-  /// **'HAZIR ŞABLONLAR'**
+  /// In en, this message translates to:
+  /// **'READY TEMPLATES'**
   String get healthReadyTemplates;
 
   /// No description provided for @healthWorkoutPrograms.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman programları'**
+  /// In en, this message translates to:
+  /// **'Workout programs'**
   String get healthWorkoutPrograms;
 
   /// No description provided for @healthWorkoutProgramsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'StrongLifts, PPL, Couch to 5K · 8 program'**
+  /// In en, this message translates to:
+  /// **'StrongLifts, PPL, Couch to 5K · 8 programs'**
   String get healthWorkoutProgramsSub;
 
   /// No description provided for @healthNutritionPlans.
   ///
-  /// In tr, this message translates to:
-  /// **'Beslenme planları'**
+  /// In en, this message translates to:
+  /// **'Nutrition plans'**
   String get healthNutritionPlans;
 
   /// No description provided for @healthNutritionPlansSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Akdeniz, Keto, IF, Cut/Bulk · 9 plan'**
+  /// In en, this message translates to:
+  /// **'Mediterranean, Keto, IF, Cut/Bulk · 9 plans'**
   String get healthNutritionPlansSub;
+
+  /// No description provided for @healthHubMedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get healthHubMedsTitle;
+
+  /// No description provided for @healthHubMedsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track what you take and when'**
+  String get healthHubMedsSub;
+
+  /// No description provided for @healthHubStretchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretching program'**
+  String get healthHubStretchTitle;
+
+  /// No description provided for @healthHubStretchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility routine, step by step'**
+  String get healthHubStretchSub;
 
   /// No description provided for @healthSupplementStacks.
   ///
-  /// In tr, this message translates to:
-  /// **'Supplement stack\'leri'**
+  /// In en, this message translates to:
+  /// **'Supplement stacks'**
   String get healthSupplementStacks;
 
   /// No description provided for @healthSupplementStacksSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Sabah, akşam, pre-workout · 8 stack'**
+  /// In en, this message translates to:
+  /// **'Morning, evening, pre-workout · 8 stacks'**
   String get healthSupplementStacksSub;
 
   /// No description provided for @healthManagement.
   ///
-  /// In tr, this message translates to:
-  /// **'YÖNETİM'**
+  /// In en, this message translates to:
+  /// **'MANAGEMENT'**
   String get healthManagement;
 
   /// No description provided for @healthTrainingManagementMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman yönetimi'**
+  /// In en, this message translates to:
+  /// **'Training management'**
   String get healthTrainingManagementMenu;
 
   /// No description provided for @healthTrainingManagementMenuSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan, set, ilerleme'**
+  /// In en, this message translates to:
+  /// **'Plan, set, progress'**
   String get healthTrainingManagementMenuSub;
 
   /// No description provided for @healthNutritionManagementMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'Beslenme yönetimi'**
+  /// In en, this message translates to:
+  /// **'Nutrition management'**
   String get healthNutritionManagementMenu;
 
   /// No description provided for @healthNutritionManagementMenuSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Makro hedef, öğün şablon'**
+  /// In en, this message translates to:
+  /// **'Macro target, meal template'**
   String get healthNutritionManagementMenuSub;
 
   /// No description provided for @healthMedsSupplementMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'İlaç & supplement'**
+  /// In en, this message translates to:
+  /// **'Medication & supplements'**
   String get healthMedsSupplementMenu;
 
   /// No description provided for @healthMedsSupplementMenuSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif rejim'**
+  /// In en, this message translates to:
+  /// **'Active regimen'**
   String get healthMedsSupplementMenuSub;
 
   /// No description provided for @healthRoutinesMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutinler'**
+  /// In en, this message translates to:
+  /// **'Routines'**
   String get healthRoutinesMenu;
 
   /// No description provided for @healthRoutinesMenuSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Sabah/akşam protokol'**
+  /// In en, this message translates to:
+  /// **'Morning/evening protocol'**
   String get healthRoutinesMenuSub;
 
   /// No description provided for @healthTimelineMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık zaman çizelgesi'**
+  /// In en, this message translates to:
+  /// **'Health timeline'**
   String get healthTimelineMenu;
 
   /// No description provided for @healthTimelineMenuSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Olaylar, milestone'**
+  /// In en, this message translates to:
+  /// **'Events, milestones'**
   String get healthTimelineMenuSub;
 
   /// No description provided for @healthRecoveryMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'Toparlanma analizi'**
+  /// In en, this message translates to:
+  /// **'Recovery analysis'**
   String get healthRecoveryMenu;
 
   /// No description provided for @healthRecoveryMenuSub.
   ///
-  /// In tr, this message translates to:
-  /// **'HRV, uyku, stres yükü'**
+  /// In en, this message translates to:
+  /// **'HRV, sleep, stress load'**
   String get healthRecoveryMenuSub;
 
   /// No description provided for @healthStressAnalyticsMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'Stres analitiği'**
+  /// In en, this message translates to:
+  /// **'Stress analytics'**
   String get healthStressAnalyticsMenu;
 
   /// No description provided for @healthStressAnalyticsMenuSub.
   ///
-  /// In tr, this message translates to:
-  /// **'NASA-TLX, frekans'**
+  /// In en, this message translates to:
+  /// **'NASA-TLX, frequency'**
   String get healthStressAnalyticsMenuSub;
-
-  /// No description provided for @healthPss10Menu.
-  ///
-  /// In tr, this message translates to:
-  /// **'PSS-10 ölçeği'**
-  String get healthPss10Menu;
-
-  /// No description provided for @healthPss10MenuSub.
-  ///
-  /// In tr, this message translates to:
-  /// **'10 soru · algılanan stres'**
-  String get healthPss10MenuSub;
 
   /// No description provided for @healthIntegrationsMenu.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık entegrasyonları'**
+  /// In en, this message translates to:
+  /// **'Health integrations'**
   String get healthIntegrationsMenu;
 
   /// No description provided for @healthIntegrationsMenuSub.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Apple Health / Watch / Fit'**
   String get healthIntegrationsMenuSub;
 
+  /// No description provided for @healthAnalyticsMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlations, performance & deficiency insights'**
+  String get healthAnalyticsMenuSub;
+
+  /// No description provided for @healthBiologyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Biology & vitals'**
+  String get healthBiologyMenu;
+
+  /// No description provided for @healthBiologyMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Vital trends, blood & nutrient panels'**
+  String get healthBiologyMenuSub;
+
+  /// No description provided for @healthBodyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements'**
+  String get healthBodyMenu;
+
+  /// No description provided for @healthBodyMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist, hips, chest & arm'**
+  String get healthBodyMenuSub;
+
+  /// No description provided for @healthBloodworkMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Bloodwork'**
+  String get healthBloodworkMenu;
+
+  /// No description provided for @healthBloodworkMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers, reference ranges & trends'**
+  String get healthBloodworkMenuSub;
+
+  /// No description provided for @healthWellnessScoreMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness score'**
+  String get healthWellnessScoreMenu;
+
+  /// No description provided for @healthWellnessScoreMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily readiness & domain breakdown'**
+  String get healthWellnessScoreMenuSub;
+
   /// No description provided for @healthReadinessLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'READINESS'**
   String get healthReadinessLabel;
 
   /// No description provided for @healthMetricMovement.
   ///
-  /// In tr, this message translates to:
-  /// **'Hareket'**
+  /// In en, this message translates to:
+  /// **'Movement'**
   String get healthMetricMovement;
 
   /// No description provided for @healthErrorWithDetail.
   ///
-  /// In tr, this message translates to:
-  /// **'Hata: {error}'**
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
   String healthErrorWithDetail(Object error);
 
   /// No description provided for @healthBiologyVitalsHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BİYOLOJİ & VİTALLER'**
+  /// In en, this message translates to:
+  /// **'BIOLOGY & VITALS'**
   String get healthBiologyVitalsHeader;
 
   /// No description provided for @healthVitalTrendsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Vital trendler ve panel.'**
+  /// In en, this message translates to:
+  /// **'Vital trends and panel.'**
   String get healthVitalTrendsTitle;
 
   /// No description provided for @healthVitalTrendsHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'VITAL TRENDLER'**
+  /// In en, this message translates to:
+  /// **'VITAL TRENDS'**
   String get healthVitalTrendsHeader;
 
   /// No description provided for @healthBloodPanelHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'KAN PANELİ'**
+  /// In en, this message translates to:
+  /// **'BLOOD PANEL'**
   String get healthBloodPanelHeader;
 
   /// No description provided for @healthLastBloodPanel.
   ///
-  /// In tr, this message translates to:
-  /// **'Son kan paneli'**
+  /// In en, this message translates to:
+  /// **'Latest blood panel'**
   String get healthLastBloodPanel;
 
   /// No description provided for @healthStatusNormal.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Normal'**
   String get healthStatusNormal;
 
   /// No description provided for @healthNutrientPanelHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BESİN PANELİ'**
+  /// In en, this message translates to:
+  /// **'NUTRIENT PANEL'**
   String get healthNutrientPanelHeader;
 
   /// No description provided for @healthStatusLow.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşük'**
+  /// In en, this message translates to:
+  /// **'Low'**
   String get healthStatusLow;
 
   /// No description provided for @healthRecordsHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'SAĞLIK KAYITLARI'**
+  /// In en, this message translates to:
+  /// **'HEALTH RECORDS'**
   String get healthRecordsHeader;
 
   /// No description provided for @healthAllergies.
   ///
-  /// In tr, this message translates to:
-  /// **'Alerjiler'**
+  /// In en, this message translates to:
+  /// **'Allergies'**
   String get healthAllergies;
 
   /// No description provided for @healthNotRecorded.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydedilmemiş'**
+  /// In en, this message translates to:
+  /// **'Not recorded'**
   String get healthNotRecorded;
 
   /// No description provided for @healthVitalHeartRate.
   ///
-  /// In tr, this message translates to:
-  /// **'Kalp atışı'**
+  /// In en, this message translates to:
+  /// **'Heart rate'**
   String get healthVitalHeartRate;
 
   /// No description provided for @healthVitalBloodOxygen.
   ///
-  /// In tr, this message translates to:
-  /// **'Kan oksijeni'**
+  /// In en, this message translates to:
+  /// **'Blood oxygen'**
   String get healthVitalBloodOxygen;
 
   /// No description provided for @healthVitalBodyTemp.
   ///
-  /// In tr, this message translates to:
-  /// **'Vücut ısısı'**
+  /// In en, this message translates to:
+  /// **'Body temperature'**
   String get healthVitalBodyTemp;
 
   /// No description provided for @healthVitalBloodGlucose.
   ///
-  /// In tr, this message translates to:
-  /// **'Kan şekeri'**
+  /// In en, this message translates to:
+  /// **'Blood glucose'**
   String get healthVitalBloodGlucose;
 
   /// No description provided for @healthBodyTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · Vücut'**
+  /// In en, this message translates to:
+  /// **'Health · Body'**
   String get healthBodyTopBarLabel;
 
   /// No description provided for @healthBodyTrackingTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Vücut takibi.'**
+  /// In en, this message translates to:
+  /// **'Body tracking.'**
   String get healthBodyTrackingTitle;
-
-  /// No description provided for @healthKpiWeight.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kilo'**
-  String get healthKpiWeight;
-
-  /// No description provided for @healthKpiWaist.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bel'**
-  String get healthKpiWaist;
-
-  /// No description provided for @healthKpiBodyFat.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yağ %'**
-  String get healthKpiBodyFat;
-
-  /// No description provided for @healthKpiMuscle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kas %'**
-  String get healthKpiMuscle;
 
   /// No description provided for @healthWeightTrend90d.
   ///
-  /// In tr, this message translates to:
-  /// **'KİLO TRENDİ · 90 GÜN'**
+  /// In en, this message translates to:
+  /// **'WEIGHT TREND · 90 DAYS'**
   String get healthWeightTrend90d;
 
   /// No description provided for @healthLast5Measurements.
   ///
-  /// In tr, this message translates to:
-  /// **'SON 5 ÖLÇÜM'**
+  /// In en, this message translates to:
+  /// **'LAST 5 MEASUREMENTS'**
   String get healthLast5Measurements;
 
   /// No description provided for @healthNewMeasurementButton.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Yeni ölçüm'**
+  /// In en, this message translates to:
+  /// **'+ New measurement'**
   String get healthNewMeasurementButton;
 
   /// No description provided for @healthFromSmartScale.
   ///
-  /// In tr, this message translates to:
-  /// **'Akıllı tartıdan al'**
+  /// In en, this message translates to:
+  /// **'Get from smart scale'**
   String get healthFromSmartScale;
 
   /// No description provided for @healthNutritionTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · Beslenme'**
+  /// In en, this message translates to:
+  /// **'Health · Nutrition'**
   String get healthNutritionTopBarLabel;
 
   /// No description provided for @healthDailyNutritionHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNLÜK BESLENME'**
+  /// In en, this message translates to:
+  /// **'DAILY NUTRITION'**
   String get healthDailyNutritionHeader;
 
   /// No description provided for @healthTodaysBalanceTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünün dengesi.'**
+  /// In en, this message translates to:
+  /// **'Today\'s balance.'**
   String get healthTodaysBalanceTitle;
 
   /// No description provided for @healthMealTimelineHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'ÖĞÜN TİMELINE'**
+  /// In en, this message translates to:
+  /// **'MEAL TIMELINE'**
   String get healthMealTimelineHeader;
 
   /// No description provided for @healthLowProteinWarning.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşük protein alımı — bir protein shake düşünebilirsin.'**
+  /// In en, this message translates to:
+  /// **'Low protein intake — you might consider a protein shake.'**
   String get healthLowProteinWarning;
 
   /// No description provided for @healthMacroCalories.
   ///
-  /// In tr, this message translates to:
-  /// **'Kalori'**
+  /// In en, this message translates to:
+  /// **'Calories'**
   String get healthMacroCalories;
 
   /// No description provided for @healthMacroProtein.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Protein'**
   String get healthMacroProtein;
 
   /// No description provided for @healthMacroCarbs.
   ///
-  /// In tr, this message translates to:
-  /// **'Karb'**
+  /// In en, this message translates to:
+  /// **'Carbs'**
   String get healthMacroCarbs;
 
   /// No description provided for @healthMacroFat.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağ'**
+  /// In en, this message translates to:
+  /// **'Fat'**
   String get healthMacroFat;
 
   /// No description provided for @healthTrainingTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · Antrenman'**
+  /// In en, this message translates to:
+  /// **'Health · Training'**
   String get healthTrainingTopBarLabel;
 
   /// No description provided for @healthFitnessBodyHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'FİTNESS & VÜCUT'**
+  /// In en, this message translates to:
+  /// **'FITNESS & BODY'**
   String get healthFitnessBodyHeader;
 
   /// No description provided for @healthTrainingFormTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman ve form.'**
+  /// In en, this message translates to:
+  /// **'Training and fitness.'**
   String get healthTrainingFormTitle;
 
   /// No description provided for @healthWeeklyProgressHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'HAFTALIK İLERLEME'**
+  /// In en, this message translates to:
+  /// **'WEEKLY PROGRESS'**
   String get healthWeeklyProgressHeader;
 
   /// No description provided for @healthSparklineSoon.
   ///
-  /// In tr, this message translates to:
-  /// **'Sparkline (yakında)'**
+  /// In en, this message translates to:
+  /// **'Sparkline (soon)'**
   String get healthSparklineSoon;
 
   /// No description provided for @healthTrainingProgramHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'ANTRENMAN PROGRAMI'**
+  /// In en, this message translates to:
+  /// **'TRAINING PROGRAM'**
   String get healthTrainingProgramHeader;
 
   /// No description provided for @healthNoPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan yok'**
+  /// In en, this message translates to:
+  /// **'No plan'**
   String get healthNoPlan;
 
   /// No description provided for @healthActiveMinutes.
   ///
-  /// In tr, this message translates to:
-  /// **'{minutes} aktif dakika'**
+  /// In en, this message translates to:
+  /// **'{minutes} active minutes'**
   String healthActiveMinutes(Object minutes);
 
   /// No description provided for @healthBodyCompositionHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'VÜCUT KOMPOZİSYONU'**
+  /// In en, this message translates to:
+  /// **'BODY COMPOSITION'**
   String get healthBodyCompositionHeader;
 
   /// No description provided for @healthNoDataYet.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz veri yok.'**
+  /// In en, this message translates to:
+  /// **'No data yet.'**
   String get healthNoDataYet;
 
   /// No description provided for @healthStatWeight.
   ///
-  /// In tr, this message translates to:
-  /// **'Ağırlık'**
+  /// In en, this message translates to:
+  /// **'Weight'**
   String get healthStatWeight;
 
   /// No description provided for @healthStatFat.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağ'**
+  /// In en, this message translates to:
+  /// **'Fat'**
   String get healthStatFat;
 
   /// No description provided for @healthStatMuscle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kas'**
+  /// In en, this message translates to:
+  /// **'Muscle'**
   String get healthStatMuscle;
 
   /// No description provided for @healthWellnessTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · Wellness Skoru'**
+  /// In en, this message translates to:
+  /// **'Health · Wellness Score'**
   String get healthWellnessTopBarLabel;
 
   /// No description provided for @healthWellnessScoreTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Wellness Skoru'**
+  /// In en, this message translates to:
+  /// **'Wellness Score'**
   String get healthWellnessScoreTitle;
 
   /// No description provided for @healthDailyReadinessSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük hazır olma durumu'**
+  /// In en, this message translates to:
+  /// **'Daily readiness'**
   String get healthDailyReadinessSubtitle;
 
   /// No description provided for @healthTotalWellness.
   ///
-  /// In tr, this message translates to:
-  /// **'Toplam Wellness'**
+  /// In en, this message translates to:
+  /// **'Total Wellness'**
   String get healthTotalWellness;
 
   /// No description provided for @healthLowConfidenceWarning.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşük güven ({percent}%). Bazı veriler eksik (Uyku, HRV veya Aktivite).'**
+  /// In en, this message translates to:
+  /// **'Low confidence ({percent}%). Some data is missing (Sleep, HRV or Activity).'**
   String healthLowConfidenceWarning(Object percent);
 
   /// No description provided for @healthDomainDistribution.
   ///
-  /// In tr, this message translates to:
-  /// **'ALAN DAĞILIMI'**
+  /// In en, this message translates to:
+  /// **'DOMAIN BREAKDOWN'**
   String get healthDomainDistribution;
+
+  /// Trend-first framing: the score describes a window, not a single day.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days · {start} – {end}'**
+  String healthScoreWindow(Object start, Object end);
+
+  /// No description provided for @healthScoreConfidencePct.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIDENCE {percent}%'**
+  String healthScoreConfidencePct(Object percent);
+
+  /// No description provided for @healthScoreLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The score can\'t be computed right now.'**
+  String get healthScoreLoadError;
+
+  /// No description provided for @healthDimFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get healthDimFitness;
+
+  /// No description provided for @healthDimStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get healthDimStrength;
+
+  /// No description provided for @healthDimSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthDimSleep;
+
+  /// No description provided for @healthDimNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get healthDimNutrition;
+
+  /// No description provided for @healthDimStress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get healthDimStress;
+
+  /// No description provided for @healthDimCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiometabolic'**
+  String get healthDimCardio;
+
+  /// No description provided for @healthHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HOW THIS SCORE IS CALCULATED'**
+  String get healthHowTitle;
+
+  /// No description provided for @healthHowShrinkage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each area gets a confidence level based on how much data you\'ve logged. Low-confidence areas are pulled toward the neutral 70 and carry less weight — sparse data can\'t fake a strong score.'**
+  String get healthHowShrinkage;
+
+  /// No description provided for @healthHowWeightConf.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight {weight}% · confidence {confidence}%'**
+  String healthHowWeightConf(Object weight, Object confidence);
+
+  /// No description provided for @healthHowExcludedNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'{dim}: not included — not enough data yet'**
+  String healthHowExcludedNoData(Object dim);
+
+  /// No description provided for @healthHowStrain.
+  ///
+  /// In en, this message translates to:
+  /// **'System-strain adjustment: {delta}'**
+  String healthHowStrain(Object delta);
+
+  /// No description provided for @healthHowAutonomic.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery-balance adjustment: {delta}'**
+  String healthHowAutonomic(Object delta);
+
+  /// No description provided for @healthHowDataQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {total} areas have enough data · average confidence {percent}%'**
+  String healthHowDataQuality(Object active, Object total, Object percent);
 
   /// No description provided for @healthFactors.
   ///
-  /// In tr, this message translates to:
-  /// **'Faktörler'**
+  /// In en, this message translates to:
+  /// **'Factors'**
   String get healthFactors;
 
   /// No description provided for @healthSuggestion.
   ///
-  /// In tr, this message translates to:
-  /// **'Öneri'**
+  /// In en, this message translates to:
+  /// **'Suggestion'**
   String get healthSuggestion;
 
   /// No description provided for @healthMedicalDisclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'Bilgi amaçlıdır; tıbbi tavsiye değildir.'**
+  /// In en, this message translates to:
+  /// **'For informational purposes; not medical advice.'**
   String get healthMedicalDisclaimer;
 
   /// No description provided for @healthMedTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · İlaç'**
+  /// In en, this message translates to:
+  /// **'Health · Medication'**
   String get healthMedTopBarLabel;
 
   /// No description provided for @healthMedSupplementHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'İLAÇ & SUPPLEMENT'**
+  /// In en, this message translates to:
+  /// **'MEDICATION & SUPPLEMENTS'**
   String get healthMedSupplementHeader;
 
   /// No description provided for @healthTodaysScheduleTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünün programı.'**
+  /// In en, this message translates to:
+  /// **'Today\'s schedule.'**
   String get healthTodaysScheduleTitle;
 
   /// No description provided for @healthTodaysScheduleHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNÜN PROGRAMI'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S SCHEDULE'**
   String get healthTodaysScheduleHeader;
 
   /// No description provided for @healthNoMedsToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün için ilaç planlı değil.'**
+  /// In en, this message translates to:
+  /// **'No medication scheduled for today.'**
   String get healthNoMedsToday;
 
   /// No description provided for @healthInteractionWarning.
   ///
-  /// In tr, this message translates to:
-  /// **'Etkileşim uyarısı'**
+  /// In en, this message translates to:
+  /// **'Interaction warning'**
   String get healthInteractionWarning;
 
   /// No description provided for @healthInteractionWarningBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.'**
+  /// In en, this message translates to:
+  /// **'Magnesium and antibiotics may interact if taken within 2 hours.'**
   String get healthInteractionWarningBody;
 
   /// No description provided for @healthSupplementStackHeader.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'SUPPLEMENT STACK'**
   String get healthSupplementStackHeader;
 
   /// No description provided for @healthMedSaveFailedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'İlaç kaydedilemedi: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not save medication: {error}'**
   String healthMedSaveFailedSnack(Object error);
 
   /// No description provided for @healthVitalsTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · Vitals'**
+  /// In en, this message translates to:
+  /// **'Health · Vitals'**
   String get healthVitalsTopBarLabel;
 
   /// No description provided for @healthVitalSignalsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşamsal sinyaller.'**
+  /// In en, this message translates to:
+  /// **'Vital signals.'**
   String get healthVitalSignalsTitle;
 
   /// No description provided for @healthBloodworkTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · Biyoloji · Kan tahlili'**
+  /// In en, this message translates to:
+  /// **'Health · Biology · Bloodwork'**
   String get healthBloodworkTopBarLabel;
-
-  /// No description provided for @healthLastBloodworkMeta.
-  ///
-  /// In tr, this message translates to:
-  /// **'SON TAHLİL · 14 ŞUBAT · PANEL 3'**
-  String get healthLastBloodworkMeta;
 
   /// No description provided for @healthAllMarkersTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Tüm marker\'lar.'**
+  /// In en, this message translates to:
+  /// **'All markers.'**
   String get healthAllMarkersTitle;
 
   /// No description provided for @healthMarkersOutOfRangeMeta.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} MARKER · 3 SINIR DIŞI'**
+  /// In en, this message translates to:
+  /// **'{count} MARKERS · 3 OUT OF RANGE'**
   String healthMarkersOutOfRangeMeta(Object count);
 
   /// No description provided for @healthAddPanelButton.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Panel ekle'**
+  /// In en, this message translates to:
+  /// **'+ Add panel'**
   String get healthAddPanelButton;
 
   /// No description provided for @healthDownloadPdf.
   ///
-  /// In tr, this message translates to:
-  /// **'PDF olarak indir'**
+  /// In en, this message translates to:
+  /// **'Download as PDF'**
   String get healthDownloadPdf;
 
   /// No description provided for @healthShareWithDoctor.
   ///
-  /// In tr, this message translates to:
-  /// **'Doktora paylaş'**
+  /// In en, this message translates to:
+  /// **'Share with doctor'**
   String get healthShareWithDoctor;
 
   /// No description provided for @healthBloodworkFooterHelp.
   ///
-  /// In tr, this message translates to:
-  /// **'Panel PDF\'lerini sürükle bırak ya da fotoğraf çek — AI marker\'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.'**
+  /// In en, this message translates to:
+  /// **'Drag and drop panel PDFs or take a photo — AI extracts the markers automatically. Reference ranges are normalized per lab.'**
   String get healthBloodworkFooterHelp;
 
   /// No description provided for @healthBloodworkEntryTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni kayıt'**
+  /// In en, this message translates to:
+  /// **'New entry'**
   String get healthBloodworkEntryTitle;
 
   /// No description provided for @healthMarkerLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Marker'**
   String get healthMarkerLabel;
 
   /// No description provided for @healthNoteOptionalHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Not (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
   String get healthNoteOptionalHint;
 
   /// No description provided for @healthMarkerSavedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'{marker} kaydedildi'**
+  /// In en, this message translates to:
+  /// **'{marker} saved'**
   String healthMarkerSavedSnack(Object marker);
 
   /// No description provided for @healthMarkerSearchHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Marker ara…'**
+  /// In en, this message translates to:
+  /// **'Search marker…'**
   String get healthMarkerSearchHint;
 
   /// No description provided for @healthStatusOutOfOptimal.
   ///
-  /// In tr, this message translates to:
-  /// **'Optimal dışı'**
+  /// In en, this message translates to:
+  /// **'Outside optimal'**
   String get healthStatusOutOfOptimal;
 
   /// No description provided for @healthMarkerNotFound.
   ///
-  /// In tr, this message translates to:
-  /// **'Marker bulunamadı'**
+  /// In en, this message translates to:
+  /// **'Marker not found'**
   String get healthMarkerNotFound;
 
   /// No description provided for @healthEnterNewValue.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni değer gir'**
+  /// In en, this message translates to:
+  /// **'Enter new value'**
   String get healthEnterNewValue;
 
   /// No description provided for @healthReferenceRange.
   ///
-  /// In tr, this message translates to:
-  /// **'Referans aralığı'**
+  /// In en, this message translates to:
+  /// **'Reference range'**
   String get healthReferenceRange;
 
   /// No description provided for @healthStatusOptimal.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Optimal'**
   String get healthStatusOptimal;
 
   /// No description provided for @healthStatusBorderlineLong.
   ///
-  /// In tr, this message translates to:
-  /// **'Sınırda'**
+  /// In en, this message translates to:
+  /// **'Borderline'**
   String get healthStatusBorderlineLong;
 
   /// No description provided for @healthStatusHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'Yüksek'**
+  /// In en, this message translates to:
+  /// **'High'**
   String get healthStatusHigh;
 
   /// No description provided for @healthWhenLow.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşük olduğunda'**
+  /// In en, this message translates to:
+  /// **'When low'**
   String get healthWhenLow;
 
   /// No description provided for @healthWhenHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'Yüksek olduğunda'**
+  /// In en, this message translates to:
+  /// **'When high'**
   String get healthWhenHigh;
 
-  /// No description provided for @healthCategoryHematology.
+  /// No description provided for @healthImpactDisclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'Hematoloji'**
-  String get healthCategoryHematology;
+  /// In en, this message translates to:
+  /// **'Possible associations, not a diagnosis — discuss any result with a clinician.'**
+  String get healthImpactDisclaimer;
 
-  /// No description provided for @healthCategoryMetabolic.
+  /// No description provided for @bloodTrendTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Metabolik'**
-  String get healthCategoryMetabolic;
+  /// In en, this message translates to:
+  /// **'Trend'**
+  String get bloodTrendTitle;
 
-  /// No description provided for @healthCategoryLipid.
+  /// No description provided for @bloodTrendSingle.
   ///
-  /// In tr, this message translates to:
-  /// **'Lipid'**
-  String get healthCategoryLipid;
+  /// In en, this message translates to:
+  /// **'You need at least two tests to see a trend — your curve will appear here after your next test.'**
+  String get bloodTrendSingle;
 
-  /// No description provided for @healthCategoryLiver.
+  /// No description provided for @bloodTrendLatest.
   ///
-  /// In tr, this message translates to:
-  /// **'Karaciğer'**
-  String get healthCategoryLiver;
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get bloodTrendLatest;
 
-  /// No description provided for @healthCategoryKidney.
+  /// No description provided for @bloodTrendPrevious.
   ///
-  /// In tr, this message translates to:
-  /// **'Böbrek'**
-  String get healthCategoryKidney;
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get bloodTrendPrevious;
 
-  /// No description provided for @healthCategoryThyroid.
+  /// No description provided for @bloodTrendRising.
   ///
-  /// In tr, this message translates to:
-  /// **'Tiroid'**
-  String get healthCategoryThyroid;
+  /// In en, this message translates to:
+  /// **'Rising'**
+  String get bloodTrendRising;
 
-  /// No description provided for @healthCategoryHormone.
+  /// No description provided for @bloodTrendFalling.
   ///
-  /// In tr, this message translates to:
-  /// **'Hormon'**
-  String get healthCategoryHormone;
+  /// In en, this message translates to:
+  /// **'Falling'**
+  String get bloodTrendFalling;
 
-  /// No description provided for @healthCategoryVitamin.
+  /// No description provided for @bloodTrendStable.
   ///
-  /// In tr, this message translates to:
-  /// **'Vitamin'**
-  String get healthCategoryVitamin;
+  /// In en, this message translates to:
+  /// **'Stable'**
+  String get bloodTrendStable;
 
-  /// No description provided for @healthCategoryMineral.
+  /// No description provided for @bloodConsultPersistent.
   ///
-  /// In tr, this message translates to:
-  /// **'Mineral'**
-  String get healthCategoryMineral;
+  /// In en, this message translates to:
+  /// **'This value has shown up outside the reference range in your last two tests. You might consider talking to a healthcare professional.'**
+  String get bloodConsultPersistent;
 
-  /// No description provided for @healthCategoryInflammation.
+  /// No description provided for @bloodConsultSevere.
   ///
-  /// In tr, this message translates to:
-  /// **'İltihap'**
-  String get healthCategoryInflammation;
+  /// In en, this message translates to:
+  /// **'This value is well outside the reference range. You might consider talking to a healthcare professional.'**
+  String get bloodConsultSevere;
 
-  /// No description provided for @healthCategoryCardiac.
+  /// No description provided for @bloodConsultDisclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'Kardiyak'**
-  String get healthCategoryCardiac;
-
-  /// No description provided for @healthStatusBorderlineShort.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sınır'**
-  String get healthStatusBorderlineShort;
+  /// In en, this message translates to:
+  /// **'LifeOS doesn\'t diagnose; this is only a summary of your own data. Talk to your doctor about decisions.'**
+  String get bloodConsultDisclaimer;
 
   /// No description provided for @healthTrainingManagementTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman Yönetimi'**
+  /// In en, this message translates to:
+  /// **'Training Management'**
   String get healthTrainingManagementTitle;
 
   /// No description provided for @healthAddProgram.
   ///
-  /// In tr, this message translates to:
-  /// **'Program ekle'**
+  /// In en, this message translates to:
+  /// **'Add program'**
   String get healthAddProgram;
 
   /// No description provided for @healthMedsManagementTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'İlaç & Supplement'**
+  /// In en, this message translates to:
+  /// **'Medication & Supplements'**
   String get healthMedsManagementTitle;
 
   /// No description provided for @healthNutritionLabTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Beslenme Laboratuvarı'**
+  /// In en, this message translates to:
+  /// **'Nutrition Lab'**
   String get healthNutritionLabTitle;
 
   /// No description provided for @healthRoutinesManagementTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük & Haftalık Rutinler'**
+  /// In en, this message translates to:
+  /// **'Daily & Weekly Routines'**
   String get healthRoutinesManagementTitle;
 
   /// No description provided for @healthPss10ScreenTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'PSS-10 Değerlendirmesi'**
+  /// In en, this message translates to:
+  /// **'PSS-10 questionnaire'**
   String get healthPss10ScreenTitle;
 
   /// No description provided for @healthTimelineScreenTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık Zaman Çizelgesi'**
+  /// In en, this message translates to:
+  /// **'Health Timeline'**
   String get healthTimelineScreenTitle;
 
   /// No description provided for @healthConnectScreenTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık Entegrasyonları'**
+  /// In en, this message translates to:
+  /// **'Health Integrations'**
   String get healthConnectScreenTitle;
 
   /// No description provided for @healthAnalyticsScreenTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık Analitiği'**
+  /// In en, this message translates to:
+  /// **'Health Analytics'**
   String get healthAnalyticsScreenTitle;
 
   /// No description provided for @homeTopBarAreas.
   ///
-  /// In tr, this message translates to:
-  /// **'5 alan · {date}'**
+  /// In en, this message translates to:
+  /// **'5 areas · {date}'**
   String homeTopBarAreas(Object date);
 
   /// No description provided for @homeDomainHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get homeDomainHealth;
 
   /// No description provided for @homeDomainFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get homeDomainFinance;
 
   /// No description provided for @homeDomainEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get homeDomainEducation;
 
   /// No description provided for @homeDomainLife.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get homeDomainLife;
 
   /// No description provided for @homeDomainVehicle.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç'**
+  /// In en, this message translates to:
+  /// **'Vehicle'**
   String get homeDomainVehicle;
 
   /// No description provided for @homeVehicleWithName.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç · {name}'**
+  /// In en, this message translates to:
+  /// **'Vehicle · {name}'**
   String homeVehicleWithName(Object name);
 
   /// No description provided for @homeVehicleNoneAdded.
   ///
-  /// In tr, this message translates to:
-  /// **'araç eklenmedi'**
+  /// In en, this message translates to:
+  /// **'no vehicle added'**
   String get homeVehicleNoneAdded;
 
   /// No description provided for @homeVehicleService.
   ///
-  /// In tr, this message translates to:
-  /// **'servis {date}'**
+  /// In en, this message translates to:
+  /// **'service {date}'**
   String homeVehicleService(Object date);
 
   /// No description provided for @homeMetricSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'{hours}s uyku'**
+  /// In en, this message translates to:
+  /// **'{hours}h sleep'**
   String homeMetricSleep(Object hours);
 
   /// No description provided for @homeMetricStreak.
   ///
-  /// In tr, this message translates to:
-  /// **'Seri {days} gün'**
+  /// In en, this message translates to:
+  /// **'Streak {days} days'**
   String homeMetricStreak(Object days);
 
   /// No description provided for @homeMetricMinutesToday.
   ///
-  /// In tr, this message translates to:
-  /// **'{minutes} dk bugün'**
+  /// In en, this message translates to:
+  /// **'{minutes} min today'**
   String homeMetricMinutesToday(Object minutes);
 
   /// No description provided for @homeMetricTasks.
   ///
-  /// In tr, this message translates to:
-  /// **'{completed}/{total} görev'**
+  /// In en, this message translates to:
+  /// **'{completed}/{total} tasks'**
   String homeMetricTasks(Object completed, Object total);
 
   /// No description provided for @homeMetricAlignment.
   ///
-  /// In tr, this message translates to:
-  /// **'Hizalama {score}/10'**
+  /// In en, this message translates to:
+  /// **'Alignment {score}/10'**
   String homeMetricAlignment(Object score);
 
   /// No description provided for @homeMetricHabits.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} alışkanlık'**
-  String homeMetricHabits(Object count);
-
-  /// No description provided for @homeFocusAllGood.
-  ///
-  /// In tr, this message translates to:
-  /// **'Her sey yolunda — bugunu keyfine bak!'**
-  String get homeFocusAllGood;
-
-  /// No description provided for @homeFocusActionDashboard.
-  ///
-  /// In tr, this message translates to:
-  /// **'Panoya Git'**
-  String get homeFocusActionDashboard;
-
-  /// No description provided for @homeFocusHealthDeclining.
-  ///
-  /// In tr, this message translates to:
-  /// **'Saglik metriklerin dususte — bugunu toparlanma gunu yap.'**
-  String get homeFocusHealthDeclining;
-
-  /// No description provided for @homeFocusActionHealthPanel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Saglik Paneli'**
-  String get homeFocusActionHealthPanel;
-
-  /// No description provided for @homeFocusSleepDebt.
-  ///
-  /// In tr, this message translates to:
-  /// **'Uyku borcun birikiyor — bu gece erken yat.'**
-  String get homeFocusSleepDebt;
-
-  /// No description provided for @homeFocusActionSleepTracking.
-  ///
-  /// In tr, this message translates to:
-  /// **'Uyku Takibi'**
-  String get homeFocusActionSleepTracking;
-
-  /// No description provided for @homeFocusFitnessStreakBroken.
-  ///
-  /// In tr, this message translates to:
-  /// **'Antrenman serin kirildi — bugün yeniden basla.'**
-  String get homeFocusFitnessStreakBroken;
-
-  /// No description provided for @homeFocusActionWorkout.
-  ///
-  /// In tr, this message translates to:
-  /// **'Antrenman'**
-  String get homeFocusActionWorkout;
-
-  /// No description provided for @homeFocusFitnessIdleDays.
-  ///
-  /// In tr, this message translates to:
-  /// **'{days} gundur antrenman yapmadin.'**
-  String homeFocusFitnessIdleDays(Object days);
-
-  /// No description provided for @homeFocusLowAdherence.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftalik saglik uyumun dusuk — kucuk adimlarla basla.'**
-  String get homeFocusLowAdherence;
-
-  /// No description provided for @homeFocusEducationDeclining.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ogrenme momentumun dusuyor — bugün 30 dk calis.'**
-  String get homeFocusEducationDeclining;
-
-  /// No description provided for @homeFocusActionLessonPlan.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ders Plani'**
-  String get homeFocusActionLessonPlan;
-
-  /// No description provided for @homeFocusEducationStreakBroken.
-  ///
-  /// In tr, this message translates to:
-  /// **'Calisma serin kirildi — bugün yeniden basla.'**
-  String get homeFocusEducationStreakBroken;
-
-  /// No description provided for @homeFocusLowWeeklyHours.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu hafta sadece {hours} saat calistin.'**
-  String homeFocusLowWeeklyHours(Object hours);
-
-  /// No description provided for @homeFocusActionStartStudying.
-  ///
-  /// In tr, this message translates to:
-  /// **'Calismaya Basla'**
-  String get homeFocusActionStartStudying;
-
-  /// No description provided for @homeFocusLowCompletion.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tamamlama oranin %50\\\'nin altinda — bir gorevi bitir.'**
-  String get homeFocusLowCompletion;
-
-  /// No description provided for @homeFocusActionTasks.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gorevler'**
-  String get homeFocusActionTasks;
-
-  /// No description provided for @homeFocusFinanceDeclining.
-  ///
-  /// In tr, this message translates to:
-  /// **'Finansal sagligin dususte — harcamalarini gozden gecir.'**
-  String get homeFocusFinanceDeclining;
-
-  /// No description provided for @homeFocusActionFinancePanel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Finans Paneli'**
-  String get homeFocusActionFinancePanel;
-
-  /// No description provided for @homeFocusLowSavings.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tasarruf oranin %10\\\'un altinda — butceni kontrol et.'**
-  String get homeFocusLowSavings;
-
-  /// No description provided for @homeFocusActionBudget.
-  ///
-  /// In tr, this message translates to:
-  /// **'Butce'**
-  String get homeFocusActionBudget;
-
-  /// No description provided for @homeFocusPortfolioLoss.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu ay portfoyun %{percent} deger kaybetti.'**
-  String homeFocusPortfolioLoss(Object percent);
-
-  /// No description provided for @homeFocusActionPortfolio.
-  ///
-  /// In tr, this message translates to:
-  /// **'Portfoy'**
-  String get homeFocusActionPortfolio;
-
-  /// No description provided for @homeFocusLifeDeclining.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yasam dengen bozuluyor — oncelikleri gozden gecir.'**
-  String get homeFocusLifeDeclining;
-
-  /// No description provided for @homeFocusActionLifePanel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yasam Paneli'**
-  String get homeFocusActionLifePanel;
-
-  /// No description provided for @homeFocusStrategicDrift.
-  ///
-  /// In tr, this message translates to:
-  /// **'Stratejik sapma uyarisi — hedeflerinle hizalan.'**
-  String get homeFocusStrategicDrift;
-
-  /// No description provided for @homeFocusActionGoals.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hedefler'**
-  String get homeFocusActionGoals;
-
-  /// No description provided for @homeFocusLowAlignment.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hizalama skorun dusuk — vizyonunu guncelle.'**
-  String get homeFocusLowAlignment;
-
-  /// No description provided for @homeFocusActionVision.
-  ///
-  /// In tr, this message translates to:
-  /// **'Vizyon'**
-  String get homeFocusActionVision;
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 habit} other{{count} habits}}'**
+  String homeMetricHabits(num count);
 
   /// No description provided for @lifeTopBarHome.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar · Yaşam'**
+  /// In en, this message translates to:
+  /// **'Areas · Life'**
   String get lifeTopBarHome;
 
   /// No description provided for @lifeTopBarHabits.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Alışkanlıklar'**
+  /// In en, this message translates to:
+  /// **'Life · Habits'**
   String get lifeTopBarHabits;
 
   /// No description provided for @lifeTopBarQuarterlyPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Çeyreklik Plan'**
+  /// In en, this message translates to:
+  /// **'Life · Quarterly Plan'**
   String get lifeTopBarQuarterlyPlan;
 
   /// No description provided for @lifeTopBarGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Hedefler'**
+  /// In en, this message translates to:
+  /// **'Life · Goals'**
   String get lifeTopBarGoals;
 
   /// No description provided for @lifeTopBarCharacter.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Karakter'**
+  /// In en, this message translates to:
+  /// **'Life · Character'**
   String get lifeTopBarCharacter;
 
   /// No description provided for @lifeTopBarMeditation.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Meditasyon'**
+  /// In en, this message translates to:
+  /// **'Life · Meditation'**
   String get lifeTopBarMeditation;
 
   /// No description provided for @lifeTopBarBreathing.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Nefes'**
+  /// In en, this message translates to:
+  /// **'Life · Breathing'**
   String get lifeTopBarBreathing;
 
   /// No description provided for @lifeTopBarVision.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Vizyon'**
+  /// In en, this message translates to:
+  /// **'Life · Vision'**
   String get lifeTopBarVision;
 
   /// No description provided for @lifeTopBarLifestyle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Yaşam Tarzı'**
+  /// In en, this message translates to:
+  /// **'Life · Lifestyle'**
   String get lifeTopBarLifestyle;
 
   /// No description provided for @lifeTopBarFreedom.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Özgürlük simülatörü'**
+  /// In en, this message translates to:
+  /// **'Life · Freedom simulator'**
   String get lifeTopBarFreedom;
 
   /// No description provided for @lifeTopBarGratitude.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Şükran'**
+  /// In en, this message translates to:
+  /// **'Life · Gratitude'**
   String get lifeTopBarGratitude;
 
   /// No description provided for @lifeCenterScreenTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam Merkezi'**
+  /// In en, this message translates to:
+  /// **'Life Center'**
   String get lifeCenterScreenTitle;
 
   /// No description provided for @lifePillToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün'**
+  /// In en, this message translates to:
+  /// **'Today'**
   String get lifePillToday;
 
   /// No description provided for @lifePillGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefler'**
+  /// In en, this message translates to:
+  /// **'Goals'**
   String get lifePillGoals;
 
   /// No description provided for @lifePillAlignment.
   ///
-  /// In tr, this message translates to:
-  /// **'Hizalama'**
+  /// In en, this message translates to:
+  /// **'Alignment'**
   String get lifePillAlignment;
 
   /// No description provided for @lifePillCharacter.
   ///
-  /// In tr, this message translates to:
-  /// **'Karakter'**
+  /// In en, this message translates to:
+  /// **'Character'**
   String get lifePillCharacter;
 
   /// No description provided for @lifePillVision.
   ///
-  /// In tr, this message translates to:
-  /// **'Vizyon'**
+  /// In en, this message translates to:
+  /// **'Vision'**
   String get lifePillVision;
 
   /// No description provided for @lifeRoleTagPsychologist.
   ///
-  /// In tr, this message translates to:
-  /// **'PSİKOLOG'**
+  /// In en, this message translates to:
+  /// **'PSYCHOLOGIST'**
   String get lifeRoleTagPsychologist;
 
   /// No description provided for @lifeAddLife.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Yaşam ekle'**
+  /// In en, this message translates to:
+  /// **'Add life'**
   String get lifeAddLife;
 
   /// No description provided for @lifeHeroAlignmentThisMonth.
   ///
-  /// In tr, this message translates to:
-  /// **'BU AY HİZALAMA'**
+  /// In en, this message translates to:
+  /// **'ALIGNMENT THIS MONTH'**
   String get lifeHeroAlignmentThisMonth;
 
   /// No description provided for @lifeTodayAlignmentQuestion.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN DEĞERLERİNLE NE KADAR HİZALIYDIN?'**
+  /// In en, this message translates to:
+  /// **'HOW ALIGNED WERE YOU WITH YOUR VALUES TODAY?'**
   String get lifeTodayAlignmentQuestion;
 
   /// No description provided for @lifeTodayHabits.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNKÜ ALIŞKANLIKLAR'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S HABITS'**
   String get lifeTodayHabits;
 
   /// No description provided for @lifeTodayJournal.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNKÜ JOURNAL'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S JOURNAL'**
   String get lifeTodayJournal;
 
   /// No description provided for @lifeHabitsLoading.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlıklar yükleniyor…'**
+  /// In en, this message translates to:
+  /// **'Loading habits…'**
   String get lifeHabitsLoading;
 
   /// No description provided for @lifeNoHabitsYet.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz alışkanlık yok.'**
+  /// In en, this message translates to:
+  /// **'No habits yet.'**
   String get lifeNoHabitsYet;
 
   /// No description provided for @lifeAddHabit.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlık ekle'**
+  /// In en, this message translates to:
+  /// **'Add habit'**
   String get lifeAddHabit;
 
   /// No description provided for @lifeGoalsLoading.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefler yükleniyor…'**
+  /// In en, this message translates to:
+  /// **'Loading goals…'**
   String get lifeGoalsLoading;
 
   /// No description provided for @lifeNoActiveQuarterlyPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif çeyreklik plan yok.'**
+  /// In en, this message translates to:
+  /// **'No active quarterly plan.'**
   String get lifeNoActiveQuarterlyPlan;
 
   /// No description provided for @lifeCreateQuarterlyPlanCta.
   ///
-  /// In tr, this message translates to:
-  /// **'Çeyreklik plan oluştur'**
+  /// In en, this message translates to:
+  /// **'Create quarterly plan'**
   String get lifeCreateQuarterlyPlanCta;
 
   /// No description provided for @lifeGoalTotal.
   ///
-  /// In tr, this message translates to:
-  /// **'TOPLAM'**
+  /// In en, this message translates to:
+  /// **'TOTAL'**
   String get lifeGoalTotal;
+
+  /// No description provided for @lifeGoalsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{goalCount, plural, one{1 goal · average {average} · week {week}/12} other{{goalCount} goals · average {average} · week {week}/12}}'**
+  String lifeGoalsSummary(int goalCount, String average, int week);
 
   /// No description provided for @lifeThisQuarter.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu çeyrek'**
+  /// In en, this message translates to:
+  /// **'This quarter'**
   String get lifeThisQuarter;
 
   /// No description provided for @lifeMonthlyAlignmentTrend.
   ///
-  /// In tr, this message translates to:
-  /// **'AYLIK HİZALAMA TRENDİ'**
+  /// In en, this message translates to:
+  /// **'MONTHLY ALIGNMENT TREND'**
   String get lifeMonthlyAlignmentTrend;
 
   /// No description provided for @lifeTrendThisWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu hafta'**
+  /// In en, this message translates to:
+  /// **'This week'**
   String get lifeTrendThisWeek;
 
   /// No description provided for @lifeTrendAverage.
   ///
-  /// In tr, this message translates to:
-  /// **'Ortalama'**
+  /// In en, this message translates to:
+  /// **'Average'**
   String get lifeTrendAverage;
 
   /// No description provided for @lifeTrendLastWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'Geçen hafta'**
+  /// In en, this message translates to:
+  /// **'Last week'**
   String get lifeTrendLastWeek;
 
   /// No description provided for @lifeTrendTwoWeeksAgo.
   ///
-  /// In tr, this message translates to:
-  /// **'2 hafta önce'**
+  /// In en, this message translates to:
+  /// **'2 weeks ago'**
   String get lifeTrendTwoWeeksAgo;
 
   /// No description provided for @lifeTrendThreeWeeksAgo.
   ///
-  /// In tr, this message translates to:
-  /// **'3 hafta önce'**
+  /// In en, this message translates to:
+  /// **'3 weeks ago'**
   String get lifeTrendThreeWeeksAgo;
 
   /// No description provided for @lifeTrendMonthly.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık'**
+  /// In en, this message translates to:
+  /// **'Monthly'**
   String get lifeTrendMonthly;
 
   /// No description provided for @lifeTrendRising.
   ///
-  /// In tr, this message translates to:
-  /// **'yükseliş'**
+  /// In en, this message translates to:
+  /// **'rising'**
   String get lifeTrendRising;
 
   /// No description provided for @lifeTrendFalling.
   ///
-  /// In tr, this message translates to:
-  /// **'düşüş'**
+  /// In en, this message translates to:
+  /// **'falling'**
   String get lifeTrendFalling;
 
   /// No description provided for @lifeTrendNotEnoughData.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz yeterli veri yok'**
+  /// In en, this message translates to:
+  /// **'Not enough data yet'**
   String get lifeTrendNotEnoughData;
 
   /// No description provided for @lifeCharacterEmptyMessage.
   ///
-  /// In tr, this message translates to:
-  /// **'Karakter özelliklerini dedike çiftlik ekranında yönet.'**
+  /// In en, this message translates to:
+  /// **'Your character traits will appear here once you have enough journal and habit data.'**
   String get lifeCharacterEmptyMessage;
 
   /// No description provided for @lifeOpenCharacterFarm.
   ///
-  /// In tr, this message translates to:
-  /// **'Karakter çiftliğini aç'**
+  /// In en, this message translates to:
+  /// **'Open character farm'**
   String get lifeOpenCharacterFarm;
 
   /// No description provided for @lifeVisionEmptyMessage.
   ///
-  /// In tr, this message translates to:
-  /// **'1/3/5/10 yıl vizyonlarını dedike defterde yaz.'**
+  /// In en, this message translates to:
+  /// **'You haven\'t written your 10-year vision yet. Describe the future you want for each area of your life here.'**
   String get lifeVisionEmptyMessage;
 
   /// No description provided for @lifeOpenVisionNotebook.
   ///
-  /// In tr, this message translates to:
-  /// **'Vizyon defterini aç'**
+  /// In en, this message translates to:
+  /// **'Open vision notebook'**
   String get lifeOpenVisionNotebook;
 
   /// No description provided for @lifeJournalHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün aklından neler geçiyor?'**
+  /// In en, this message translates to:
+  /// **'What\'s on your mind today?'**
   String get lifeJournalHint;
 
   /// No description provided for @lifeSaveArrow.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet →'**
+  /// In en, this message translates to:
+  /// **'Save →'**
   String get lifeSaveArrow;
 
   /// No description provided for @lifeJournalDefaultTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük'**
+  /// In en, this message translates to:
+  /// **'Journal'**
   String get lifeJournalDefaultTitle;
 
   /// No description provided for @lifeJournalSaved.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük kaydedildi'**
+  /// In en, this message translates to:
+  /// **'Journal saved'**
   String get lifeJournalSaved;
 
   /// No description provided for @lifeHubTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Ekle'**
+  /// In en, this message translates to:
+  /// **'Life · Add'**
   String get lifeHubTitle;
 
   /// No description provided for @lifeHubSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef, şablon, araç — tümü tek menüde.'**
+  /// In en, this message translates to:
+  /// **'Goals, templates, tools — all in one menu.'**
   String get lifeHubSubtitle;
 
   /// No description provided for @lifeHubSectionGoalMgmt.
   ///
-  /// In tr, this message translates to:
-  /// **'HEDEF & YÖNETİM'**
+  /// In en, this message translates to:
+  /// **'GOALS & MANAGEMENT'**
   String get lifeHubSectionGoalMgmt;
 
   /// No description provided for @lifeHubNewGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni hedef'**
+  /// In en, this message translates to:
+  /// **'New goal'**
   String get lifeHubNewGoal;
 
   /// No description provided for @lifeHubNewGoalSub.
   ///
-  /// In tr, this message translates to:
-  /// **'SMART hedef oluştur'**
+  /// In en, this message translates to:
+  /// **'Create a SMART goal'**
   String get lifeHubNewGoalSub;
 
   /// No description provided for @lifeHubQuarterlyPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Çeyreklik plan'**
+  /// In en, this message translates to:
+  /// **'Quarterly plan'**
   String get lifeHubQuarterlyPlan;
 
   /// No description provided for @lifeHubQuarterlyPlanSub.
   ///
-  /// In tr, this message translates to:
-  /// **'12 hafta · vizyon → görev'**
+  /// In en, this message translates to:
+  /// **'12 weeks · vision → task'**
   String get lifeHubQuarterlyPlanSub;
 
   /// No description provided for @lifeHubHabits.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlıklar'**
+  /// In en, this message translates to:
+  /// **'Habits'**
   String get lifeHubHabits;
 
   /// No description provided for @lifeHubHabitsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Takip + ilerleme'**
+  /// In en, this message translates to:
+  /// **'Tracking + progress'**
   String get lifeHubHabitsSub;
+
+  /// No description provided for @lifeHubLifeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Life center'**
+  String get lifeHubLifeCenter;
+
+  /// No description provided for @lifeHubLifeCenterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Log what mattered today — it feeds your alignment score'**
+  String get lifeHubLifeCenterSub;
+
+  /// No description provided for @todayQuickChipLifeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'+ life center'**
+  String get todayQuickChipLifeCenter;
+
+  /// No description provided for @lifeHubLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get lifeHubLifestyle;
+
+  /// No description provided for @lifeHubLifestyleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Films, series, books and games captured from your journal'**
+  String get lifeHubLifestyleSub;
+
+  /// No description provided for @lifeHubTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Template browser'**
+  String get lifeHubTemplates;
+
+  /// No description provided for @lifeHubTemplatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made programs across every domain'**
+  String get lifeHubTemplatesSub;
 
   /// No description provided for @lifeHubSectionTemplates.
   ///
-  /// In tr, this message translates to:
-  /// **'YAŞAM ŞABLONLARI'**
+  /// In en, this message translates to:
+  /// **'LIFE TEMPLATES'**
   String get lifeHubSectionTemplates;
 
   /// No description provided for @lifeHubHabitFrameworks.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlık çerçeveleri'**
+  /// In en, this message translates to:
+  /// **'Habit frameworks'**
   String get lifeHubHabitFrameworks;
 
   /// No description provided for @lifeHubMeditationPrograms.
   ///
-  /// In tr, this message translates to:
-  /// **'Meditasyon programları'**
+  /// In en, this message translates to:
+  /// **'Meditation programs'**
   String get lifeHubMeditationPrograms;
 
   /// No description provided for @lifeHubBreathingExercises.
   ///
-  /// In tr, this message translates to:
-  /// **'Nefes egzersizleri'**
+  /// In en, this message translates to:
+  /// **'Breathing exercises'**
   String get lifeHubBreathingExercises;
 
   /// No description provided for @lifeHubGratitudeJournalTemplate.
   ///
-  /// In tr, this message translates to:
-  /// **'Şükran & journal'**
+  /// In en, this message translates to:
+  /// **'Gratitude & journal'**
   String get lifeHubGratitudeJournalTemplate;
 
   /// No description provided for @lifeHubGoalFrameworks.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef çerçeveleri'**
+  /// In en, this message translates to:
+  /// **'Goal frameworks'**
   String get lifeHubGoalFrameworks;
 
   /// No description provided for @lifeHubSectionTools.
   ///
-  /// In tr, this message translates to:
-  /// **'YAŞAM ARAÇLARI'**
+  /// In en, this message translates to:
+  /// **'LIFE TOOLS'**
   String get lifeHubSectionTools;
 
   /// No description provided for @lifeHubProjects.
   ///
-  /// In tr, this message translates to:
-  /// **'Projeler'**
+  /// In en, this message translates to:
+  /// **'Projects'**
   String get lifeHubProjects;
 
   /// No description provided for @lifeHubProjectsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif çeyrek projeler'**
+  /// In en, this message translates to:
+  /// **'Active quarter projects'**
   String get lifeHubProjectsSub;
 
   /// No description provided for @lifeHubCharacterFarm.
   ///
-  /// In tr, this message translates to:
-  /// **'Karakter çiftliği'**
+  /// In en, this message translates to:
+  /// **'Character farm'**
   String get lifeHubCharacterFarm;
 
   /// No description provided for @lifeHubCharacterFarmSub.
   ///
-  /// In tr, this message translates to:
-  /// **'6 özellik · uzun-vade alışkanlık'**
+  /// In en, this message translates to:
+  /// **'6 traits · long-term habits'**
   String get lifeHubCharacterFarmSub;
 
   /// No description provided for @lifeHubVisionNotebook.
   ///
-  /// In tr, this message translates to:
-  /// **'Vizyon defteri'**
+  /// In en, this message translates to:
+  /// **'Vision notebook'**
   String get lifeHubVisionNotebook;
 
   /// No description provided for @lifeHubVisionNotebookSub.
   ///
-  /// In tr, this message translates to:
-  /// **'1/3/5/10 yıl hayalleri'**
+  /// In en, this message translates to:
+  /// **'1/3/5/10-year dreams'**
   String get lifeHubVisionNotebookSub;
 
   /// No description provided for @lifeHubFreedomSimulator.
   ///
-  /// In tr, this message translates to:
-  /// **'Özgürlük simülatörü'**
+  /// In en, this message translates to:
+  /// **'Freedom simulator'**
   String get lifeHubFreedomSimulator;
 
   /// No description provided for @lifeHubFreedomSimulatorSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Pasif gelir vs gider runway'**
+  /// In en, this message translates to:
+  /// **'Passive income vs expense runway'**
   String get lifeHubFreedomSimulatorSub;
 
   /// No description provided for @lifeHubLifeJournal.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam günlüğü'**
+  /// In en, this message translates to:
+  /// **'Life journal'**
   String get lifeHubLifeJournal;
 
   /// No description provided for @lifeHubLifeJournalSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Anlık his + günlük yansıma'**
+  /// In en, this message translates to:
+  /// **'In-the-moment feeling + daily reflection'**
   String get lifeHubLifeJournalSub;
 
   /// No description provided for @lifeHubBreathingSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Pratik ekranı'**
+  /// In en, this message translates to:
+  /// **'Practice screen'**
   String get lifeHubBreathingSub;
 
   /// No description provided for @lifeHubGratitudeJournal.
   ///
-  /// In tr, this message translates to:
-  /// **'Şükran günlüğü'**
+  /// In en, this message translates to:
+  /// **'Gratitude journal'**
   String get lifeHubGratitudeJournal;
 
   /// No description provided for @lifeHubGratitudeJournalSub.
   ///
-  /// In tr, this message translates to:
-  /// **'3 madde · akşam ritüeli'**
+  /// In en, this message translates to:
+  /// **'3 items · evening ritual'**
   String get lifeHubGratitudeJournalSub;
 
   /// No description provided for @lifeHubMeditationProgramsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'6 program · 7-30 gün'**
+  /// In en, this message translates to:
+  /// **'6 programs · 7–30 days'**
   String get lifeHubMeditationProgramsSub;
 
   /// No description provided for @lifeHabitsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlıklar'**
+  /// In en, this message translates to:
+  /// **'Habits'**
   String get lifeHabitsTitle;
 
   /// No description provided for @lifeHabitsEmptyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz alışkanlık eklenmedi'**
+  /// In en, this message translates to:
+  /// **'No habits added yet'**
   String get lifeHabitsEmptyTitle;
 
   /// No description provided for @lifeHabitsEmptyHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Aşağıdaki + butonuna dokunarak başlayabilirsin'**
+  /// In en, this message translates to:
+  /// **'Tap the + button below to get started'**
   String get lifeHabitsEmptyHint;
 
   /// No description provided for @lifeHabitsAllDone.
   ///
-  /// In tr, this message translates to:
-  /// **'Harika! Tüm alışkanlıklar tamam!'**
+  /// In en, this message translates to:
+  /// **'Great! All habits done!'**
   String get lifeHabitsAllDone;
 
   /// No description provided for @lifeHabitsKeepGoing.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam et, yaklaşıyorsun!'**
+  /// In en, this message translates to:
+  /// **'Keep going, you\'re almost there!'**
   String get lifeHabitsKeepGoing;
 
   /// No description provided for @lifeHabitChained.
   ///
-  /// In tr, this message translates to:
-  /// **'Zincirli'**
+  /// In en, this message translates to:
+  /// **'Chained'**
   String get lifeHabitChained;
 
   /// No description provided for @lifeNewHabit.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni Alışkanlık'**
+  /// In en, this message translates to:
+  /// **'New Habit'**
   String get lifeNewHabit;
 
   /// No description provided for @lifeHabitNameHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlık adı...'**
+  /// In en, this message translates to:
+  /// **'Habit name...'**
   String get lifeHabitNameHint;
 
   /// No description provided for @lifeChooseIcon.
   ///
-  /// In tr, this message translates to:
-  /// **'İkon seç'**
+  /// In en, this message translates to:
+  /// **'Choose icon'**
   String get lifeChooseIcon;
 
   /// No description provided for @lifeFrequency.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıklık'**
+  /// In en, this message translates to:
+  /// **'Frequency'**
   String get lifeFrequency;
 
   /// No description provided for @lifeFreqDaily.
   ///
-  /// In tr, this message translates to:
-  /// **'Her gün'**
+  /// In en, this message translates to:
+  /// **'Every day'**
   String get lifeFreqDaily;
 
   /// No description provided for @lifeFreqWeekdays.
   ///
-  /// In tr, this message translates to:
-  /// **'Hafta içi'**
+  /// In en, this message translates to:
+  /// **'Weekdays'**
   String get lifeFreqWeekdays;
 
   /// No description provided for @lifeFreqWeekends.
   ///
-  /// In tr, this message translates to:
-  /// **'Hafta sonu'**
+  /// In en, this message translates to:
+  /// **'Weekends'**
   String get lifeFreqWeekends;
 
   /// No description provided for @lifeFreqCustom.
   ///
-  /// In tr, this message translates to:
-  /// **'Özel'**
+  /// In en, this message translates to:
+  /// **'Custom'**
   String get lifeFreqCustom;
+
+  /// No description provided for @lifeFreqFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get lifeFreqFlexible;
+
+  /// No description provided for @lifeWeeklyTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days per week'**
+  String get lifeWeeklyTargetLabel;
+
+  /// No description provided for @lifeWeeklyTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a day won\'t break anything — only the week counts.'**
+  String get lifeWeeklyTargetHint;
+
+  /// No description provided for @lifeWeeklyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{target} this week'**
+  String lifeWeeklyProgress(Object done, Object target);
 
   /// No description provided for @lifeAddHabitButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlık Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Habit'**
   String get lifeAddHabitButton;
 
   /// No description provided for @lifeQpEmptyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif çeyreklik plan yok'**
+  /// In en, this message translates to:
+  /// **'No active quarterly plan'**
   String get lifeQpEmptyTitle;
 
   /// No description provided for @lifeQpEmptyBody.
   ///
-  /// In tr, this message translates to:
-  /// **'12 haftalık bir plan oluşturup\nenerjini önemli olana yönlendir.'**
+  /// In en, this message translates to:
+  /// **'Create a 12-week plan and\ndirect your energy to what matters.'**
   String get lifeQpEmptyBody;
 
   /// No description provided for @lifeQpCreateButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Çeyreklik Plan Oluştur'**
+  /// In en, this message translates to:
+  /// **'Create Quarterly Plan'**
   String get lifeQpCreateButton;
 
   /// No description provided for @lifeQpNotStarted.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan henüz başlamadı'**
+  /// In en, this message translates to:
+  /// **'Plan hasn\'t started yet'**
   String get lifeQpNotStarted;
 
   /// No description provided for @lifeQpCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan tamamlandı'**
+  /// In en, this message translates to:
+  /// **'Plan completed'**
   String get lifeQpCompleted;
 
   /// No description provided for @lifeQpVision.
   ///
-  /// In tr, this message translates to:
-  /// **'Vizyon'**
+  /// In en, this message translates to:
+  /// **'Vision'**
   String get lifeQpVision;
 
   /// No description provided for @lifeQpVisionPlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Çeyreklik vizyonunu yazmak için dokun...'**
+  /// In en, this message translates to:
+  /// **'Tap to write your quarterly vision...'**
   String get lifeQpVisionPlaceholder;
 
   /// No description provided for @lifeQpAddFirstGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'İlk hedefini eklemek için + butonuna dokun (en fazla 4)'**
+  /// In en, this message translates to:
+  /// **'Tap the + button to add your first goal (up to 4)'**
   String get lifeQpAddFirstGoal;
 
   /// No description provided for @lifeQpTimelineTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'12 Hafta Zaman Çizelgesi'**
+  /// In en, this message translates to:
+  /// **'12-Week Timeline'**
   String get lifeQpTimelineTitle;
 
   /// No description provided for @lifeQpVisionStatementTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Vizyon İfadesi'**
+  /// In en, this message translates to:
+  /// **'Vision Statement'**
   String get lifeQpVisionStatementTitle;
 
   /// No description provided for @lifeQpVisionHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu çeyreğin neyle ilgili olmasını istiyorsun?'**
+  /// In en, this message translates to:
+  /// **'What do you want this quarter to be about?'**
   String get lifeQpVisionHint;
 
   /// No description provided for @lifeSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get lifeSave;
 
   /// No description provided for @lifeNewGoalTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni Hedef'**
+  /// In en, this message translates to:
+  /// **'New Goal'**
   String get lifeNewGoalTitle;
 
   /// No description provided for @lifeEditGoalTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefi Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit Goal'**
   String get lifeEditGoalTitle;
 
   /// No description provided for @lifeGoalName.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Adı'**
+  /// In en, this message translates to:
+  /// **'Goal Name'**
   String get lifeGoalName;
 
   /// No description provided for @lifeDescriptionOptional.
   ///
-  /// In tr, this message translates to:
-  /// **'Açıklama (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
   String get lifeDescriptionOptional;
 
   /// No description provided for @lifeModule.
   ///
-  /// In tr, this message translates to:
-  /// **'Modül'**
+  /// In en, this message translates to:
+  /// **'Module'**
   String get lifeModule;
 
   /// No description provided for @lifeTargetValue.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Değer'**
+  /// In en, this message translates to:
+  /// **'Target Value'**
   String get lifeTargetValue;
 
   /// No description provided for @lifeUnit.
   ///
-  /// In tr, this message translates to:
-  /// **'Birim'**
+  /// In en, this message translates to:
+  /// **'Unit'**
   String get lifeUnit;
 
   /// No description provided for @lifeCurrentValue.
   ///
-  /// In tr, this message translates to:
-  /// **'Mevcut Değer'**
+  /// In en, this message translates to:
+  /// **'Current Value'**
   String get lifeCurrentValue;
 
   /// No description provided for @lifePriorityRange.
   ///
-  /// In tr, this message translates to:
-  /// **'Öncelik (1-4)'**
+  /// In en, this message translates to:
+  /// **'Priority (1-4)'**
   String get lifePriorityRange;
 
   /// No description provided for @lifeAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get lifeAdd;
 
   /// No description provided for @lifeUpdate.
   ///
-  /// In tr, this message translates to:
-  /// **'Güncelle'**
+  /// In en, this message translates to:
+  /// **'Update'**
   String get lifeUpdate;
 
   /// No description provided for @lifeModuleHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get lifeModuleHealth;
 
   /// No description provided for @lifeModuleEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get lifeModuleEducation;
 
   /// No description provided for @lifeModuleFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get lifeModuleFinance;
 
   /// No description provided for @lifeModuleLife.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get lifeModuleLife;
 
   /// No description provided for @lifeDeleteGoalTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefi Sil'**
+  /// In en, this message translates to:
+  /// **'Delete Goal'**
   String get lifeDeleteGoalTitle;
 
   /// No description provided for @lifeCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get lifeCancel;
 
   /// No description provided for @lifeDelete.
   ///
-  /// In tr, this message translates to:
-  /// **'Sil'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get lifeDelete;
 
   /// No description provided for @lifeDeletePlanTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Planı Sil'**
+  /// In en, this message translates to:
+  /// **'Delete Plan'**
   String get lifeDeletePlanTitle;
 
   /// No description provided for @lifeDeletePlanConfirm.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu çeyreklik planı silmek istediğinden emin misin?'**
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this quarterly plan?'**
   String get lifeDeletePlanConfirm;
 
   /// No description provided for @lifeCenterDailyAlignment.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNLÜK UYUM'**
+  /// In en, this message translates to:
+  /// **'DAILY ALIGNMENT'**
   String get lifeCenterDailyAlignment;
 
   /// No description provided for @lifeCenterScoreEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get lifeCenterScoreEducation;
 
   /// No description provided for @lifeCenterScoreHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get lifeCenterScoreHealth;
 
   /// No description provided for @lifeCenterScoreFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get lifeCenterScoreFinance;
 
   /// No description provided for @lifeCenterScoreLifeCenter.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam Merkezi'**
+  /// In en, this message translates to:
+  /// **'Life Center'**
   String get lifeCenterScoreLifeCenter;
 
   /// No description provided for @lifeCenterScoreSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku'**
+  /// In en, this message translates to:
+  /// **'Sleep'**
   String get lifeCenterScoreSleep;
 
   /// No description provided for @lifeCenterLongTermQuestion.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN UZUN VADELİ HEDEFLERİN İÇİN NE YAPTIN?'**
+  /// In en, this message translates to:
+  /// **'WHAT DID YOU DO TODAY FOR YOUR LONG-TERM GOALS?'**
   String get lifeCenterLongTermQuestion;
 
   /// No description provided for @lifeCenterEntryHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Örn. 2 saat sınav çalıştım, 3 iş başvurusu gönderdim...'**
+  /// In en, this message translates to:
+  /// **'E.g. studied 2 hours for the exam, sent 3 job applications...'**
   String get lifeCenterEntryHint;
 
   /// No description provided for @lifeCenterCategory.
   ///
-  /// In tr, this message translates to:
-  /// **'KATEGORİ'**
+  /// In en, this message translates to:
+  /// **'CATEGORY'**
   String get lifeCenterCategory;
 
   /// No description provided for @lifeCenterAddEntry.
   ///
-  /// In tr, this message translates to:
-  /// **'Kayıt ekle'**
+  /// In en, this message translates to:
+  /// **'Add entry'**
   String get lifeCenterAddEntry;
 
   /// No description provided for @lifeCenterNoEntries.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz kayıt yok. İlerlemeni yansıt.'**
+  /// In en, this message translates to:
+  /// **'No entries yet. Reflect on your progress.'**
   String get lifeCenterNoEntries;
 
   /// No description provided for @lifeCenterEmptyEntryWarning.
   ///
-  /// In tr, this message translates to:
-  /// **'İlerlemen hakkında bir şey yaz'**
+  /// In en, this message translates to:
+  /// **'Write something about your progress'**
   String get lifeCenterEmptyEntryWarning;
 
   /// No description provided for @lifeGoalCreateTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Oluştur'**
+  /// In en, this message translates to:
+  /// **'Create Goal'**
   String get lifeGoalCreateTitle;
 
   /// No description provided for @lifeGoalCreateSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'SMART hedef tanımla'**
+  /// In en, this message translates to:
+  /// **'Define a SMART goal'**
   String get lifeGoalCreateSubtitle;
 
   /// No description provided for @lifeGoalInfoSection.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Bilgileri'**
+  /// In en, this message translates to:
+  /// **'Goal Details'**
   String get lifeGoalInfoSection;
 
   /// No description provided for @lifeGoalFieldTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Başlık'**
+  /// In en, this message translates to:
+  /// **'Title'**
   String get lifeGoalFieldTitle;
 
   /// No description provided for @lifeGoalTitleHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefinin adı'**
+  /// In en, this message translates to:
+  /// **'Your goal\'s name'**
   String get lifeGoalTitleHint;
 
   /// No description provided for @lifeGoalFieldDescription.
   ///
-  /// In tr, this message translates to:
-  /// **'Açıklama'**
+  /// In en, this message translates to:
+  /// **'Description'**
   String get lifeGoalFieldDescription;
 
   /// No description provided for @lifeGoalDescriptionHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefini detaylı açıkla'**
+  /// In en, this message translates to:
+  /// **'Describe your goal in detail'**
   String get lifeGoalDescriptionHint;
 
   /// No description provided for @lifeGoalCategory.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori'**
+  /// In en, this message translates to:
+  /// **'Category'**
   String get lifeGoalCategory;
 
   /// No description provided for @lifeGoalCatHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get lifeGoalCatHealth;
 
   /// No description provided for @lifeGoalCatFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get lifeGoalCatFinance;
 
   /// No description provided for @lifeGoalCatEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get lifeGoalCatEducation;
 
   /// No description provided for @lifeGoalCatCareer.
   ///
-  /// In tr, this message translates to:
-  /// **'Kariyer'**
+  /// In en, this message translates to:
+  /// **'Career'**
   String get lifeGoalCatCareer;
 
   /// No description provided for @lifeGoalCatRelationships.
   ///
-  /// In tr, this message translates to:
-  /// **'İlişkiler'**
+  /// In en, this message translates to:
+  /// **'Relationships'**
   String get lifeGoalCatRelationships;
 
   /// No description provided for @lifeGoalCatPersonalGrowth.
   ///
-  /// In tr, this message translates to:
-  /// **'Kişisel Gelişim'**
+  /// In en, this message translates to:
+  /// **'Personal Growth'**
   String get lifeGoalCatPersonalGrowth;
 
   /// No description provided for @lifeGoalTermType.
   ///
-  /// In tr, this message translates to:
-  /// **'Vade Tipi'**
+  /// In en, this message translates to:
+  /// **'Term Type'**
   String get lifeGoalTermType;
 
   /// No description provided for @lifeGoalTermShort.
   ///
-  /// In tr, this message translates to:
-  /// **'Kısa Vadeli'**
+  /// In en, this message translates to:
+  /// **'Short-Term'**
   String get lifeGoalTermShort;
 
   /// No description provided for @lifeGoalTermShortRange.
   ///
-  /// In tr, this message translates to:
-  /// **'1-3 ay'**
+  /// In en, this message translates to:
+  /// **'1-3 months'**
   String get lifeGoalTermShortRange;
 
   /// No description provided for @lifeGoalTermMedium.
   ///
-  /// In tr, this message translates to:
-  /// **'Orta Vadeli'**
+  /// In en, this message translates to:
+  /// **'Medium-Term'**
   String get lifeGoalTermMedium;
 
   /// No description provided for @lifeGoalTermMediumRange.
   ///
-  /// In tr, this message translates to:
-  /// **'3-12 ay'**
+  /// In en, this message translates to:
+  /// **'3-12 months'**
   String get lifeGoalTermMediumRange;
 
   /// No description provided for @lifeGoalTermLong.
   ///
-  /// In tr, this message translates to:
-  /// **'Uzun Vadeli'**
+  /// In en, this message translates to:
+  /// **'Long-Term'**
   String get lifeGoalTermLong;
 
   /// No description provided for @lifeGoalTermLongRange.
   ///
-  /// In tr, this message translates to:
-  /// **'1-5 yıl'**
+  /// In en, this message translates to:
+  /// **'1-5 years'**
   String get lifeGoalTermLongRange;
 
   /// No description provided for @lifeGoalMeasurable.
   ///
-  /// In tr, this message translates to:
-  /// **'Ölçülebilir Hedef'**
+  /// In en, this message translates to:
+  /// **'Measurable Goal'**
   String get lifeGoalMeasurable;
 
   /// No description provided for @lifeGoalTargetValue.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Değer'**
+  /// In en, this message translates to:
+  /// **'Target Value'**
   String get lifeGoalTargetValue;
 
   /// No description provided for @lifeGoalUnit.
   ///
-  /// In tr, this message translates to:
-  /// **'Birim'**
+  /// In en, this message translates to:
+  /// **'Unit'**
   String get lifeGoalUnit;
 
   /// No description provided for @lifeGoalUnitHint.
   ///
-  /// In tr, this message translates to:
-  /// **'km, TL, kitap...'**
+  /// In en, this message translates to:
+  /// **'km, \$, books...'**
   String get lifeGoalUnitHint;
 
   /// No description provided for @lifeGoalDeadline.
   ///
-  /// In tr, this message translates to:
-  /// **'Son Tarih'**
+  /// In en, this message translates to:
+  /// **'Deadline'**
   String get lifeGoalDeadline;
 
   /// No description provided for @lifeGoalPickDate.
   ///
-  /// In tr, this message translates to:
-  /// **'Tarih seç...'**
+  /// In en, this message translates to:
+  /// **'Pick a date...'**
   String get lifeGoalPickDate;
 
   /// No description provided for @lifeGoalMilestones.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilometre Taşları'**
+  /// In en, this message translates to:
+  /// **'Milestones'**
   String get lifeGoalMilestones;
 
   /// No description provided for @lifeGoalAddMilestone.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilometre Taşı Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Milestone'**
   String get lifeGoalAddMilestone;
 
   /// No description provided for @lifeGoalPriority.
   ///
-  /// In tr, this message translates to:
-  /// **'Öncelik'**
+  /// In en, this message translates to:
+  /// **'Priority'**
   String get lifeGoalPriority;
 
   /// No description provided for @lifeGoalPriorityLow.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşük'**
+  /// In en, this message translates to:
+  /// **'Low'**
   String get lifeGoalPriorityLow;
 
   /// No description provided for @lifeGoalPriorityMedium.
   ///
-  /// In tr, this message translates to:
-  /// **'Orta'**
+  /// In en, this message translates to:
+  /// **'Medium'**
   String get lifeGoalPriorityMedium;
 
   /// No description provided for @lifeGoalPriorityHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'Yüksek'**
+  /// In en, this message translates to:
+  /// **'High'**
   String get lifeGoalPriorityHigh;
 
   /// No description provided for @lifeGoalPriorityCritical.
   ///
-  /// In tr, this message translates to:
-  /// **'Kritik'**
+  /// In en, this message translates to:
+  /// **'Critical'**
   String get lifeGoalPriorityCritical;
 
   /// No description provided for @lifeGoalCreateButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Oluştur'**
+  /// In en, this message translates to:
+  /// **'Create Goal'**
   String get lifeGoalCreateButton;
 
   /// No description provided for @lifeGoalActiveGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif Hedefler'**
+  /// In en, this message translates to:
+  /// **'Active Goals'**
   String get lifeGoalActiveGoals;
 
   /// No description provided for @lifeMilestoneDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilometre Taşı'**
+  /// In en, this message translates to:
+  /// **'Milestone'**
   String get lifeMilestoneDialogTitle;
 
   /// No description provided for @lifeMilestoneNameHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Alt hedef adı'**
+  /// In en, this message translates to:
+  /// **'Sub-goal name'**
   String get lifeMilestoneNameHint;
 
   /// No description provided for @lifeMilestoneDateOptional.
   ///
-  /// In tr, this message translates to:
-  /// **'Tarih seç (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Pick a date (optional)'**
   String get lifeMilestoneDateOptional;
 
   /// No description provided for @lifeGoalEmptyTitleWarning.
   ///
-  /// In tr, this message translates to:
-  /// **'Lütfen bir hedef başlığı girin'**
+  /// In en, this message translates to:
+  /// **'Please enter a goal title'**
   String get lifeGoalEmptyTitleWarning;
 
   /// No description provided for @lifeGoalCreated.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef oluşturuldu'**
+  /// In en, this message translates to:
+  /// **'Goal created'**
   String get lifeGoalCreated;
 
   /// No description provided for @lifeLifestyleHubTitle.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Lifestyle Hub'**
   String get lifeLifestyleHubTitle;
 
   /// No description provided for @lifeLifestyleTabWatch.
   ///
-  /// In tr, this message translates to:
-  /// **'İzleme'**
+  /// In en, this message translates to:
+  /// **'Watching'**
   String get lifeLifestyleTabWatch;
 
   /// No description provided for @lifeLifestyleTabLibrary.
   ///
-  /// In tr, this message translates to:
-  /// **'Kütüphane'**
+  /// In en, this message translates to:
+  /// **'Library'**
   String get lifeLifestyleTabLibrary;
 
   /// No description provided for @lifeLifestyleTabPlay.
   ///
-  /// In tr, this message translates to:
-  /// **'Oyun'**
+  /// In en, this message translates to:
+  /// **'Games'**
   String get lifeLifestyleTabPlay;
 
   /// No description provided for @lifeLifestyleAddComingSoon.
   ///
-  /// In tr, this message translates to:
-  /// **'Yakında: Aktivite ekleme'**
+  /// In en, this message translates to:
+  /// **'Coming soon: Add activity'**
   String get lifeLifestyleAddComingSoon;
 
   /// No description provided for @lifeLifestyleEmptyWatch.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz film veya dizi yok'**
+  /// In en, this message translates to:
+  /// **'No movies or shows yet'**
   String get lifeLifestyleEmptyWatch;
 
   /// No description provided for @lifeLifestyleEmptyRead.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz kitap yok'**
+  /// In en, this message translates to:
+  /// **'No books yet'**
   String get lifeLifestyleEmptyRead;
 
   /// No description provided for @lifeLifestyleEmptyPlay.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz oyun veya hobi yok'**
+  /// In en, this message translates to:
+  /// **'No games or hobbies yet'**
   String get lifeLifestyleEmptyPlay;
 
   /// No description provided for @lifeMeditationTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Meditasyon Programları'**
+  /// In en, this message translates to:
+  /// **'Meditation Programs'**
   String get lifeMeditationTitle;
 
   /// No description provided for @lifeMeditationSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Başlangıçtan ileri seviyeye rehberli pratikler'**
+  /// In en, this message translates to:
+  /// **'Guided practices from beginner to advanced'**
   String get lifeMeditationSubtitle;
 
   /// No description provided for @lifeMeditationSessions.
   ///
-  /// In tr, this message translates to:
-  /// **'OTURUMLAR'**
+  /// In en, this message translates to:
+  /// **'SESSIONS'**
   String get lifeMeditationSessions;
 
   /// No description provided for @lifeMeditationStart.
   ///
-  /// In tr, this message translates to:
-  /// **'PROGRAMI BAŞLAT'**
+  /// In en, this message translates to:
+  /// **'START PROGRAM'**
   String get lifeMeditationStart;
 
   /// No description provided for @lifeBreathingTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'4 dakika nefes.'**
+  /// In en, this message translates to:
+  /// **'Breathing timer.'**
   String get lifeBreathingTitle;
 
   /// No description provided for @lifeBreathingPhaseInhale.
   ///
-  /// In tr, this message translates to:
-  /// **'nefes al'**
+  /// In en, this message translates to:
+  /// **'inhale'**
   String get lifeBreathingPhaseInhale;
 
   /// No description provided for @lifeBreathingPhaseHold.
   ///
-  /// In tr, this message translates to:
-  /// **'tut'**
+  /// In en, this message translates to:
+  /// **'hold'**
   String get lifeBreathingPhaseHold;
 
   /// No description provided for @lifeBreathingPhaseExhale.
   ///
-  /// In tr, this message translates to:
-  /// **'ver'**
+  /// In en, this message translates to:
+  /// **'exhale'**
   String get lifeBreathingPhaseExhale;
 
   /// No description provided for @lifeBreathingRhythm.
   ///
-  /// In tr, this message translates to:
-  /// **'RİTİM'**
+  /// In en, this message translates to:
+  /// **'RHYTHM'**
   String get lifeBreathingRhythm;
 
   /// No description provided for @lifeBreathingPatternBox.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'box'**
   String get lifeBreathingPatternBox;
 
   /// No description provided for @lifeBreathingPatternCalm.
   ///
-  /// In tr, this message translates to:
-  /// **'sakin'**
+  /// In en, this message translates to:
+  /// **'calm'**
   String get lifeBreathingPatternCalm;
 
   /// No description provided for @lifeBreathingPatternBalance.
   ///
-  /// In tr, this message translates to:
-  /// **'denge'**
+  /// In en, this message translates to:
+  /// **'balance'**
   String get lifeBreathingPatternBalance;
 
   /// No description provided for @lifeBreathingPatternLong.
   ///
-  /// In tr, this message translates to:
-  /// **'uzun'**
+  /// In en, this message translates to:
+  /// **'long'**
   String get lifeBreathingPatternLong;
 
   /// No description provided for @lifeBreathingPause.
   ///
-  /// In tr, this message translates to:
-  /// **'Duraklat'**
+  /// In en, this message translates to:
+  /// **'Pause'**
   String get lifeBreathingPause;
 
   /// No description provided for @lifeBreathingResume.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam et'**
+  /// In en, this message translates to:
+  /// **'Resume'**
   String get lifeBreathingResume;
 
   /// No description provided for @lifeCharacterTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Karakter çiftliği.'**
+  /// In en, this message translates to:
+  /// **'Character farm.'**
   String get lifeCharacterTitle;
 
   /// No description provided for @lifeCharacterAvgLast30d.
   ///
-  /// In tr, this message translates to:
-  /// **'ORTALAMA · SON 30G'**
+  /// In en, this message translates to:
+  /// **'AVERAGE · LAST 30D'**
   String get lifeCharacterAvgLast30d;
 
   /// No description provided for @lifeCharacterFooter.
   ///
-  /// In tr, this message translates to:
-  /// **'Trait skorları journal, alışkanlık, finans ve mood verisinin korelasyonundan otomatik hesaplanır. Elle değiştirilemez — yaşayarak değişir.'**
+  /// In en, this message translates to:
+  /// **'Trait scores are computed automatically from the correlation of journal, habit, finance, and mood data. They can\'t be edited manually — they change by living.'**
   String get lifeCharacterFooter;
 
   /// No description provided for @lifeFreedomTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Özgürlüğe ne kadar?'**
+  /// In en, this message translates to:
+  /// **'How far to freedom?'**
   String get lifeFreedomTitle;
 
   /// No description provided for @lifeFreedomNetWorth.
   ///
-  /// In tr, this message translates to:
-  /// **'Net değer'**
+  /// In en, this message translates to:
+  /// **'Net worth'**
   String get lifeFreedomNetWorth;
 
   /// No description provided for @lifeFreedomPassiveIncome.
   ///
-  /// In tr, this message translates to:
-  /// **'Pasif gelir'**
+  /// In en, this message translates to:
+  /// **'Passive income'**
   String get lifeFreedomPassiveIncome;
 
   /// No description provided for @lifeFreedomPassiveIncomeDelta.
   ///
-  /// In tr, this message translates to:
-  /// **'/ ay · temettü + faiz'**
+  /// In en, this message translates to:
+  /// **'/ mo · dividends + interest'**
   String get lifeFreedomPassiveIncomeDelta;
 
   /// No description provided for @lifeFreedomMonthlySpendLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Ayda harcamak istediğin'**
+  /// In en, this message translates to:
+  /// **'What you want to spend per month'**
   String get lifeFreedomMonthlySpendLabel;
 
   /// No description provided for @lifeFreedomAssumptions.
   ///
-  /// In tr, this message translates to:
-  /// **'VARSAYIMLAR'**
+  /// In en, this message translates to:
+  /// **'ASSUMPTIONS'**
   String get lifeFreedomAssumptions;
 
   /// No description provided for @lifeFreedomAssumptionMonthlyDca.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık DCA'**
+  /// In en, this message translates to:
+  /// **'Monthly DCA'**
   String get lifeFreedomAssumptionMonthlyDca;
 
   /// No description provided for @lifeFreedomAssumptionExpectedReturn.
   ///
-  /// In tr, this message translates to:
-  /// **'Beklenen yıllık getiri'**
+  /// In en, this message translates to:
+  /// **'Expected annual return'**
   String get lifeFreedomAssumptionExpectedReturn;
 
   /// No description provided for @lifeFreedomAssumptionInflation.
   ///
-  /// In tr, this message translates to:
-  /// **'Enflasyon'**
+  /// In en, this message translates to:
+  /// **'Inflation'**
   String get lifeFreedomAssumptionInflation;
 
   /// No description provided for @lifeFreedomAssumptionSafeWithdrawal.
   ///
-  /// In tr, this message translates to:
-  /// **'Güvenli çekim'**
+  /// In en, this message translates to:
+  /// **'Safe withdrawal'**
   String get lifeFreedomAssumptionSafeWithdrawal;
 
   /// No description provided for @lifeFreedomAssumptionTargetCapital.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef sermaye'**
+  /// In en, this message translates to:
+  /// **'Target capital'**
   String get lifeFreedomAssumptionTargetCapital;
 
   /// No description provided for @lifeFreedomDisclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu bir tahmindir, yatırım tavsiyesi değildir. Modeli varsayımlardan ayarlayabilirsin.'**
+  /// In en, this message translates to:
+  /// **'This is an estimate, not investment advice. You can adjust the model from the assumptions.'**
   String get lifeFreedomDisclaimer;
 
   /// No description provided for @lifeGratitudeTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünün şükranı.'**
+  /// In en, this message translates to:
+  /// **'Today\'s gratitude.'**
   String get lifeGratitudeTitle;
 
   /// No description provided for @lifeGratitudePrompt.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bugün için 3 şey...\"'**
+  /// In en, this message translates to:
+  /// **'\"3 things for today...\"'**
   String get lifeGratitudePrompt;
 
   /// No description provided for @lifeGratitudeHint1.
   ///
-  /// In tr, this message translates to:
-  /// **'İlk şey...'**
+  /// In en, this message translates to:
+  /// **'First thing...'**
   String get lifeGratitudeHint1;
 
   /// No description provided for @lifeGratitudeHint2.
   ///
-  /// In tr, this message translates to:
-  /// **'İkinci şey...'**
+  /// In en, this message translates to:
+  /// **'Second thing...'**
   String get lifeGratitudeHint2;
 
   /// No description provided for @lifeGratitudeHint3.
   ///
-  /// In tr, this message translates to:
-  /// **'Üçüncü şey...'**
+  /// In en, this message translates to:
+  /// **'Third thing...'**
   String get lifeGratitudeHint3;
 
   /// No description provided for @lifeGratitudeSkip.
   ///
-  /// In tr, this message translates to:
-  /// **'Atla'**
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get lifeGratitudeSkip;
 
   /// No description provided for @lifeGratitudeSaved.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünün şükranı kaydedildi.'**
+  /// In en, this message translates to:
+  /// **'Today\'s gratitude saved.'**
   String get lifeGratitudeSaved;
 
   /// No description provided for @lifeGratitudeLast7DaysPattern.
   ///
-  /// In tr, this message translates to:
-  /// **'SON 7 GÜNÜN ÖRÜNTÜSÜ'**
+  /// In en, this message translates to:
+  /// **'LAST 7 DAYS\' PATTERN'**
   String get lifeGratitudeLast7DaysPattern;
 
   /// No description provided for @lifeVisionYear1.
   ///
-  /// In tr, this message translates to:
-  /// **'1 yıl sonra.'**
+  /// In en, this message translates to:
+  /// **'1 year from now.'**
   String get lifeVisionYear1;
 
   /// No description provided for @lifeVisionYear3.
   ///
-  /// In tr, this message translates to:
-  /// **'3 yıl sonra.'**
+  /// In en, this message translates to:
+  /// **'3 years from now.'**
   String get lifeVisionYear3;
 
   /// No description provided for @lifeVisionYear5.
   ///
-  /// In tr, this message translates to:
-  /// **'5 yıl sonra.'**
+  /// In en, this message translates to:
+  /// **'5 years from now.'**
   String get lifeVisionYear5;
 
   /// No description provided for @lifeVisionYear10.
   ///
-  /// In tr, this message translates to:
-  /// **'10 yıl sonra.'**
+  /// In en, this message translates to:
+  /// **'10 years from now.'**
   String get lifeVisionYear10;
 
   /// No description provided for @lifeVisionEdit.
   ///
-  /// In tr, this message translates to:
-  /// **'Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get lifeVisionEdit;
 
   /// No description provided for @lifeVisionChipFamily.
   ///
-  /// In tr, this message translates to:
-  /// **'+ aile'**
+  /// In en, this message translates to:
+  /// **'+ family'**
   String get lifeVisionChipFamily;
 
   /// No description provided for @lifeVisionChipPlace.
   ///
-  /// In tr, this message translates to:
-  /// **'+ yer'**
+  /// In en, this message translates to:
+  /// **'+ place'**
   String get lifeVisionChipPlace;
 
   /// No description provided for @lifeVisionChipWork.
   ///
-  /// In tr, this message translates to:
-  /// **'+ iş'**
+  /// In en, this message translates to:
+  /// **'+ work'**
   String get lifeVisionChipWork;
 
   /// No description provided for @lifeVisionChipHabit.
   ///
-  /// In tr, this message translates to:
-  /// **'+ alışkanlık'**
+  /// In en, this message translates to:
+  /// **'+ habit'**
   String get lifeVisionChipHabit;
 
   /// No description provided for @lifeVisionChipRelationship.
   ///
-  /// In tr, this message translates to:
-  /// **'+ ilişki'**
+  /// In en, this message translates to:
+  /// **'+ relationship'**
   String get lifeVisionChipRelationship;
 
   /// No description provided for @lifeVisionFooter.
   ///
-  /// In tr, this message translates to:
-  /// **'Vizyon, hedeflerini ve hizalama panelini besler. Hedef hizalamayı gör →'**
+  /// In en, this message translates to:
+  /// **'Your vision feeds your goals and the alignment panel. See goal alignment →'**
   String get lifeVisionFooter;
 
   /// No description provided for @lifeProjectDetailHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'PROJE DETAYI'**
+  /// In en, this message translates to:
+  /// **'PROJECT DETAILS'**
   String get lifeProjectDetailHeader;
 
   /// No description provided for @lifeProjectStatus.
   ///
-  /// In tr, this message translates to:
-  /// **'DURUM'**
+  /// In en, this message translates to:
+  /// **'STATUS'**
   String get lifeProjectStatus;
 
   /// No description provided for @lifeProjectCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamlandı'**
+  /// In en, this message translates to:
+  /// **'Completed'**
   String get lifeProjectCompleted;
 
   /// No description provided for @lifeProjectInProgress.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam ediyor'**
+  /// In en, this message translates to:
+  /// **'In progress'**
   String get lifeProjectInProgress;
 
   /// No description provided for @lifeProjectMilestones.
   ///
-  /// In tr, this message translates to:
-  /// **'MİLESTONE\'LAR'**
+  /// In en, this message translates to:
+  /// **'MILESTONES'**
   String get lifeProjectMilestones;
 
   /// No description provided for @lifeProjectRequiredResources.
   ///
-  /// In tr, this message translates to:
-  /// **'GEREKEN KAYNAKLAR'**
+  /// In en, this message translates to:
+  /// **'REQUIRED RESOURCES'**
   String get lifeProjectRequiredResources;
-
-  /// No description provided for @lifeQpCardNoGoals.
-  ///
-  /// In tr, this message translates to:
-  /// **'Henuz hedef eklenmedi'**
-  String get lifeQpCardNoGoals;
 
   /// No description provided for @miscVehicleTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar · Araç'**
+  /// In en, this message translates to:
+  /// **'Domains · Vehicle'**
   String get miscVehicleTopBarLabel;
 
   /// No description provided for @miscVehicleHubChip.
   ///
-  /// In tr, this message translates to:
-  /// **'+ Yakıt / Servis / Şablon'**
+  /// In en, this message translates to:
+  /// **'+ Fuel / Service / Template'**
   String get miscVehicleHubChip;
 
   /// No description provided for @miscVehiclePillToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün'**
+  /// In en, this message translates to:
+  /// **'Today'**
   String get miscVehiclePillToday;
 
   /// No description provided for @miscVehiclePillService.
   ///
-  /// In tr, this message translates to:
-  /// **'Servis'**
+  /// In en, this message translates to:
+  /// **'Service'**
   String get miscVehiclePillService;
 
   /// No description provided for @miscVehiclePillInsurance.
   ///
-  /// In tr, this message translates to:
-  /// **'Sigorta'**
+  /// In en, this message translates to:
+  /// **'Insurance'**
   String get miscVehiclePillInsurance;
 
   /// No description provided for @miscVehiclePillFuel.
   ///
-  /// In tr, this message translates to:
-  /// **'Yakıt'**
+  /// In en, this message translates to:
+  /// **'Fuel'**
   String get miscVehiclePillFuel;
 
   /// No description provided for @miscVehiclePillCost.
   ///
-  /// In tr, this message translates to:
-  /// **'Maliyet'**
+  /// In en, this message translates to:
+  /// **'Cost'**
   String get miscVehiclePillCost;
 
   /// No description provided for @miscVehiclePillVehicles.
   ///
-  /// In tr, this message translates to:
-  /// **'Araçlar'**
+  /// In en, this message translates to:
+  /// **'Vehicles'**
   String get miscVehiclePillVehicles;
 
   /// No description provided for @miscVehicleHubSheetTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç · Ekle'**
+  /// In en, this message translates to:
+  /// **'Vehicle · Add'**
   String get miscVehicleHubSheetTitle;
 
   /// No description provided for @miscVehicleHubSheetSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yakıt, servis, gider veya bakım şablonu ekle.'**
+  /// In en, this message translates to:
+  /// **'Add fuel, service, an expense, or a maintenance template.'**
   String get miscVehicleHubSheetSubtitle;
 
   /// No description provided for @miscVehicleSectionQuickAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'HIZLI EKLE'**
+  /// In en, this message translates to:
+  /// **'QUICK ADD'**
   String get miscVehicleSectionQuickAdd;
 
   /// No description provided for @miscVehicleQuickFuelTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yakıt dolumu'**
+  /// In en, this message translates to:
+  /// **'Fuel fill-up'**
   String get miscVehicleQuickFuelTitle;
 
   /// No description provided for @miscVehicleQuickFuelSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Litre, fiyat, istasyon'**
+  /// In en, this message translates to:
+  /// **'Litres, price, station'**
   String get miscVehicleQuickFuelSub;
 
   /// No description provided for @miscVehicleQuickServiceTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Servis kaydı'**
+  /// In en, this message translates to:
+  /// **'Service record'**
   String get miscVehicleQuickServiceTitle;
 
   /// No description provided for @miscVehicleQuickServiceSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağ, filtre, parça'**
+  /// In en, this message translates to:
+  /// **'Oil, filter, parts'**
   String get miscVehicleQuickServiceSub;
 
   /// No description provided for @miscVehicleQuickExpenseTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Gider'**
+  /// In en, this message translates to:
+  /// **'Expense'**
   String get miscVehicleQuickExpenseTitle;
 
   /// No description provided for @miscVehicleQuickExpenseSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Otopark, köprü, sigorta'**
+  /// In en, this message translates to:
+  /// **'Parking, toll, insurance'**
   String get miscVehicleQuickExpenseSub;
 
   /// No description provided for @miscVehicleSectionTemplates.
   ///
-  /// In tr, this message translates to:
-  /// **'BAKIM ŞABLONLARI'**
+  /// In en, this message translates to:
+  /// **'MAINTENANCE TEMPLATES'**
   String get miscVehicleSectionTemplates;
 
   /// No description provided for @miscVehicleTplScheduleTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Servis takvimi'**
+  /// In en, this message translates to:
+  /// **'Service schedule'**
   String get miscVehicleTplScheduleTitle;
 
   /// No description provided for @miscVehicleTplScheduleSub.
   ///
-  /// In tr, this message translates to:
-  /// **'10K/20K/40K/60K km · standart'**
+  /// In en, this message translates to:
+  /// **'10K/20K/40K/60K km · standard'**
   String get miscVehicleTplScheduleSub;
 
   /// No description provided for @miscVehicleTplByFuelTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yakıt tipine göre'**
+  /// In en, this message translates to:
+  /// **'By fuel type'**
   String get miscVehicleTplByFuelTitle;
 
   /// No description provided for @miscVehicleTplByFuelSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Benzinli, dizel, hybrid/EV özel'**
+  /// In en, this message translates to:
+  /// **'Gasoline, diesel, hybrid/EV specific'**
   String get miscVehicleTplByFuelSub;
 
   /// No description provided for @miscVehicleTplSeasonalTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sezonluk hazırlık'**
+  /// In en, this message translates to:
+  /// **'Seasonal prep'**
   String get miscVehicleTplSeasonalTitle;
 
   /// No description provided for @miscVehicleTplSeasonalSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Kış (Ekim) · Yaz (Mart)'**
+  /// In en, this message translates to:
+  /// **'Winter (October) · Summer (March)'**
   String get miscVehicleTplSeasonalSub;
 
   /// No description provided for @miscVehicleKpiConsumption.
   ///
-  /// In tr, this message translates to:
-  /// **'TÜKETİM'**
+  /// In en, this message translates to:
+  /// **'CONSUMPTION'**
   String get miscVehicleKpiConsumption;
 
   /// No description provided for @miscVehicleKpiConsumptionSub.
   ///
-  /// In tr, this message translates to:
-  /// **'son 30 gün ort.'**
+  /// In en, this message translates to:
+  /// **'last 30 days avg.'**
   String get miscVehicleKpiConsumptionSub;
 
   /// No description provided for @miscVehicleKpiThisMonth.
   ///
-  /// In tr, this message translates to:
-  /// **'BU AY'**
+  /// In en, this message translates to:
+  /// **'THIS MONTH'**
   String get miscVehicleKpiThisMonth;
 
   /// No description provided for @miscVehicleKpiMonthly.
   ///
-  /// In tr, this message translates to:
-  /// **'AYLIK'**
+  /// In en, this message translates to:
+  /// **'MONTHLY'**
   String get miscVehicleKpiMonthly;
 
   /// No description provided for @miscVehicleKpiMonthlySub.
   ///
-  /// In tr, this message translates to:
-  /// **'yakıt + servis'**
+  /// In en, this message translates to:
+  /// **'fuel + service'**
   String get miscVehicleKpiMonthlySub;
-
-  /// No description provided for @miscExpenseDialogTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Harcama Ekle'**
-  String get miscExpenseDialogTitle;
-
-  /// No description provided for @miscExpenseTypeLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Harcama Tipi'**
-  String get miscExpenseTypeLabel;
-
-  /// No description provided for @miscExpenseTypeFuel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yakit'**
-  String get miscExpenseTypeFuel;
-
-  /// No description provided for @miscExpenseTypeService.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bakim'**
-  String get miscExpenseTypeService;
-
-  /// No description provided for @miscExpenseTypeInsurance.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sigorta'**
-  String get miscExpenseTypeInsurance;
-
-  /// No description provided for @miscExpenseTypeTax.
-  ///
-  /// In tr, this message translates to:
-  /// **'Vergi'**
-  String get miscExpenseTypeTax;
-
-  /// No description provided for @miscExpenseTypeOther.
-  ///
-  /// In tr, this message translates to:
-  /// **'Diger'**
-  String get miscExpenseTypeOther;
-
-  /// No description provided for @miscExpenseAmountLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tutar (TL)'**
-  String get miscExpenseAmountLabel;
-
-  /// No description provided for @miscDateLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tarih'**
-  String get miscDateLabel;
-
-  /// No description provided for @miscNoteLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Not'**
-  String get miscNoteLabel;
-
-  /// No description provided for @miscNoteOptionalHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Isteğe bağlı not...'**
-  String get miscNoteOptionalHint;
-
-  /// No description provided for @miscExpenseAmountRequired.
-  ///
-  /// In tr, this message translates to:
-  /// **'Lutfen tutari girin'**
-  String get miscExpenseAmountRequired;
-
-  /// No description provided for @miscErrorWithDetail.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hata: {error}'**
-  String miscErrorWithDetail(Object error);
-
-  /// No description provided for @miscAddVehicleTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yeni Arac Ekle'**
-  String get miscAddVehicleTitle;
-
-  /// No description provided for @miscVehicleNameLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Arac Adi'**
-  String get miscVehicleNameLabel;
-
-  /// No description provided for @miscVehicleMakeLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Marka'**
-  String get miscVehicleMakeLabel;
-
-  /// No description provided for @miscVehicleModelLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Model'**
-  String get miscVehicleModelLabel;
-
-  /// No description provided for @miscVehicleYearLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yil'**
-  String get miscVehicleYearLabel;
-
-  /// No description provided for @miscVehicleMileageLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kilometre'**
-  String get miscVehicleMileageLabel;
-
-  /// No description provided for @miscVehicleFuelTypeLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yakit Tipi'**
-  String get miscVehicleFuelTypeLabel;
-
-  /// No description provided for @miscAddVehicleButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Arac Ekle'**
-  String get miscAddVehicleButton;
-
-  /// No description provided for @miscVehicleAllFieldsRequired.
-  ///
-  /// In tr, this message translates to:
-  /// **'Lutfen tum alanlari doldurun'**
-  String get miscVehicleAllFieldsRequired;
 
   /// No description provided for @miscProgramsTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Programlar'**
+  /// In en, this message translates to:
+  /// **'Programs'**
   String get miscProgramsTopBarLabel;
 
   /// No description provided for @miscProgramsHeroSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Çok günlük yapı, kademeli evrim. Tek bir habit\'tan çok daha derin bir değişim.'**
+  /// In en, this message translates to:
+  /// **'A multi-day structure, gradual evolution. A far deeper change than a single habit.'**
   String get miscProgramsHeroSubtitle;
 
   /// No description provided for @miscSectionActive.
   ///
-  /// In tr, this message translates to:
-  /// **'AKTİF'**
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
   String get miscSectionActive;
 
   /// No description provided for @miscProgramUnknown.
   ///
-  /// In tr, this message translates to:
-  /// **'Bilinmiyor'**
+  /// In en, this message translates to:
+  /// **'Unknown'**
   String get miscProgramUnknown;
 
   /// No description provided for @miscProgramsSectionLibrary.
   ///
-  /// In tr, this message translates to:
-  /// **'KÜTÜPHANE'**
+  /// In en, this message translates to:
+  /// **'LIBRARY'**
   String get miscProgramsSectionLibrary;
 
   /// No description provided for @miscProgramDayCounter.
   ///
-  /// In tr, this message translates to:
-  /// **'Gün {currentDay} / {total}'**
+  /// In en, this message translates to:
+  /// **'Day {currentDay} / {total}'**
   String miscProgramDayCounter(Object currentDay, Object total);
 
   /// No description provided for @miscProgramDurationDays.
   ///
-  /// In tr, this message translates to:
-  /// **'{days} gün'**
+  /// In en, this message translates to:
+  /// **'{days} days'**
   String miscProgramDurationDays(Object days);
 
   /// No description provided for @miscProgramCtaActive.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif'**
+  /// In en, this message translates to:
+  /// **'Active'**
   String get miscProgramCtaActive;
 
   /// No description provided for @miscProgramStart.
   ///
-  /// In tr, this message translates to:
-  /// **'Programa Başla'**
+  /// In en, this message translates to:
+  /// **'Start Program'**
   String get miscProgramStart;
 
   /// No description provided for @miscProgramStartedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{name}\" programına başladın'**
+  /// In en, this message translates to:
+  /// **'✓ You started the \"{name}\" program'**
   String miscProgramStartedSnack(Object name);
 
   /// No description provided for @miscLoadFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Yüklenemedi: {error}'**
+  /// In en, this message translates to:
+  /// **'Failed to load: {error}'**
   String miscLoadFailed(Object error);
 
   /// No description provided for @miscProgramDetailTopBarLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Program'**
   String get miscProgramDetailTopBarLabel;
 
   /// No description provided for @miscProgramDayProgressPill.
   ///
-  /// In tr, this message translates to:
-  /// **'Gün {currentDay} · {completed}/{total}'**
+  /// In en, this message translates to:
+  /// **'Day {currentDay} · {completed}/{total}'**
   String miscProgramDayProgressPill(
     Object currentDay,
     Object completed,
@@ -7624,5138 +7247,4426 @@ abstract class AppLocalizations {
 
   /// No description provided for @miscProgramResumedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" devam ediyor'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" resumed'**
   String miscProgramResumedSnack(Object name);
 
   /// No description provided for @miscProgramDayDoneWithRoutines.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ Gün {day} tamamlandı · {count} yeni rutin eklendi'**
+  /// In en, this message translates to:
+  /// **'✓ Day {day} completed · {count} new routines added'**
   String miscProgramDayDoneWithRoutines(Object day, Object count);
 
   /// No description provided for @miscProgramDayDone.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ Gün {day} tamamlandı'**
+  /// In en, this message translates to:
+  /// **'✓ Day {day} completed'**
   String miscProgramDayDone(Object day);
 
   /// No description provided for @miscProgramRestartedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" yeniden başlatıldı'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" restarted'**
   String miscProgramRestartedSnack(Object name);
 
   /// No description provided for @miscProgramStartedSnackDetail.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{name}\" programına başladın'**
+  /// In en, this message translates to:
+  /// **'✓ You started the \"{name}\" program'**
   String miscProgramStartedSnackDetail(Object name);
 
   /// No description provided for @miscProgramStartButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Programa Başla'**
+  /// In en, this message translates to:
+  /// **'Start Program'**
   String get miscProgramStartButton;
 
   /// No description provided for @miscProgramSectionDays.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNLER'**
+  /// In en, this message translates to:
+  /// **'DAYS'**
   String get miscProgramSectionDays;
 
   /// No description provided for @miscProgramPauseButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Programı duraklat'**
+  /// In en, this message translates to:
+  /// **'Pause program'**
   String get miscProgramPauseButton;
 
   /// No description provided for @miscProgramPausedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" duraklatıldı — istediğin zaman devam et'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" paused — resume whenever you like'**
   String miscProgramPausedSnack(Object name);
 
   /// No description provided for @miscProgramAbandonTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Programı bırak?'**
+  /// In en, this message translates to:
+  /// **'Quit program?'**
   String get miscProgramAbandonTitle;
 
   /// No description provided for @miscProgramAbandonBody.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" durdurulacak. İlerlemen kayıtlı kalır, yeniden başlayabilirsin.'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be stopped. Your progress is saved and you can restart anytime.'**
   String miscProgramAbandonBody(Object name);
 
   /// No description provided for @miscCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'Vazgeç'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get miscCancel;
 
   /// No description provided for @miscProgramAbandonConfirm.
   ///
-  /// In tr, this message translates to:
-  /// **'Bırak'**
+  /// In en, this message translates to:
+  /// **'Quit'**
   String get miscProgramAbandonConfirm;
 
   /// No description provided for @miscProgramStoppedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" durduruldu'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" stopped'**
   String miscProgramStoppedSnack(Object name);
 
   /// No description provided for @miscProgramAbandonFooter.
   ///
-  /// In tr, this message translates to:
-  /// **'Programı bırak'**
+  /// In en, this message translates to:
+  /// **'Quit program'**
   String get miscProgramAbandonFooter;
 
   /// No description provided for @miscProgramDayLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Gün {day}'**
+  /// In en, this message translates to:
+  /// **'Day {day}'**
   String miscProgramDayLabel(Object day);
 
   /// No description provided for @miscProgramPausedBadge.
   ///
-  /// In tr, this message translates to:
-  /// **'DURAKLATILDI'**
+  /// In en, this message translates to:
+  /// **'PAUSED'**
   String get miscProgramPausedBadge;
 
   /// No description provided for @miscProgramPausedBannerBody.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" şu an duraklatılmış. İstediğin zaman devam et — kaldığın günden başlayacaksın, kaybolan gün yok.'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" is currently paused. Resume whenever you like — you\'ll pick up from the day you left off, no days lost.'**
   String miscProgramPausedBannerBody(Object name);
 
   /// No description provided for @miscProgramResumeButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam et'**
+  /// In en, this message translates to:
+  /// **'Resume'**
   String get miscProgramResumeButton;
 
   /// No description provided for @miscProgramTodayDayBadge.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN — GÜN {day}'**
+  /// In en, this message translates to:
+  /// **'TODAY — DAY {day}'**
   String miscProgramTodayDayBadge(Object day);
 
   /// No description provided for @miscProgramTodayDone.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün tamamlandı ✓'**
+  /// In en, this message translates to:
+  /// **'Completed today ✓'**
   String get miscProgramTodayDone;
 
   /// No description provided for @miscProgramCompleteToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünü tamamla'**
+  /// In en, this message translates to:
+  /// **'Complete today'**
   String get miscProgramCompleteToday;
 
   /// No description provided for @miscProgramFinishedBadge.
   ///
-  /// In tr, this message translates to:
-  /// **'TAMAMLANDI'**
+  /// In en, this message translates to:
+  /// **'COMPLETED'**
   String get miscProgramFinishedBadge;
 
   /// No description provided for @miscProgramDaysCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'{days} gün tamamlandı 🎉'**
+  /// In en, this message translates to:
+  /// **'{days} days completed 🎉'**
   String miscProgramDaysCompleted(Object days);
 
   /// No description provided for @miscProgramCreateOwnRoutine.
   ///
-  /// In tr, this message translates to:
-  /// **'Smart Builder\'da kendi rutinini yap'**
+  /// In en, this message translates to:
+  /// **'Build your own routine in Smart Builder'**
   String get miscProgramCreateOwnRoutine;
 
   /// No description provided for @miscProgramRestartButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Programı tekrar başlat'**
+  /// In en, this message translates to:
+  /// **'Restart program'**
   String get miscProgramRestartButton;
 
   /// No description provided for @miscProgramWeeklyLetterBadge.
   ///
-  /// In tr, this message translates to:
-  /// **'HAFTA {week} · MEKTUBUN'**
+  /// In en, this message translates to:
+  /// **'WEEK {week} · YOUR LETTER'**
   String miscProgramWeeklyLetterBadge(Object week);
 
   /// No description provided for @miscProgramLetterPreparing.
   ///
-  /// In tr, this message translates to:
-  /// **'Mektubun hazırlanıyor…'**
+  /// In en, this message translates to:
+  /// **'Preparing your letter…'**
   String get miscProgramLetterPreparing;
 
   /// No description provided for @miscZRaporuTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Z-Raporu'**
+  /// In en, this message translates to:
+  /// **'Life · Z-Report'**
   String get miscZRaporuTopBarLabel;
 
   /// No description provided for @miscZRaporuReportCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} rapor'**
+  /// In en, this message translates to:
+  /// **'{count} reports'**
   String miscZRaporuReportCount(Object count);
 
   /// No description provided for @miscZRaporuTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük Z-Raporu'**
+  /// In en, this message translates to:
+  /// **'Daily Z-Report'**
   String get miscZRaporuTitle;
 
   /// No description provided for @miscZRaporuSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'5 dakikada gününü özetle'**
+  /// In en, this message translates to:
+  /// **'Sum up your day in 5 minutes'**
   String get miscZRaporuSubtitle;
 
   /// No description provided for @miscZRaporuMicroTip.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük Z-Raporun tutarlılığını artır! Son 7 günde 4 rapor gönderdin.'**
+  /// In en, this message translates to:
+  /// **'Boost the consistency of your daily Z-Report! You\'ve sent 4 reports in the last 7 days.'**
   String get miscZRaporuMicroTip;
 
   /// No description provided for @miscZRaporuRecording.
   ///
-  /// In tr, this message translates to:
-  /// **'Kayıt yapılıyor...'**
+  /// In en, this message translates to:
+  /// **'Recording...'**
   String get miscZRaporuRecording;
 
   /// No description provided for @miscZRaporuTapToSpeak.
   ///
-  /// In tr, this message translates to:
-  /// **'Konuşmak için bas'**
+  /// In en, this message translates to:
+  /// **'Tap to speak'**
   String get miscZRaporuTapToSpeak;
 
   /// No description provided for @miscZRaporuTextHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Veya buraya yazın...'**
+  /// In en, this message translates to:
+  /// **'Or type here...'**
   String get miscZRaporuTextHint;
 
   /// No description provided for @miscZRaporuExtractFields.
   ///
-  /// In tr, this message translates to:
-  /// **'Çıkarılacak alanlar'**
+  /// In en, this message translates to:
+  /// **'Fields to extract'**
   String get miscZRaporuExtractFields;
 
   /// No description provided for @miscZRaporuModuleHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get miscZRaporuModuleHealth;
 
   /// No description provided for @miscZRaporuModuleFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get miscZRaporuModuleFinance;
 
   /// No description provided for @miscZRaporuModuleEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get miscZRaporuModuleEducation;
 
   /// No description provided for @miscZRaporuModuleLife.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get miscZRaporuModuleLife;
 
   /// No description provided for @miscZRaporuSubmit.
   ///
-  /// In tr, this message translates to:
-  /// **'Raporumu Gönder'**
+  /// In en, this message translates to:
+  /// **'Submit My Report'**
   String get miscZRaporuSubmit;
 
   /// No description provided for @miscZRaporuExtractedData.
   ///
-  /// In tr, this message translates to:
-  /// **'Çıkarılan Veriler'**
+  /// In en, this message translates to:
+  /// **'Extracted Data'**
   String get miscZRaporuExtractedData;
 
   /// No description provided for @miscZRaporuPreviousReports.
   ///
-  /// In tr, this message translates to:
-  /// **'Önceki Raporlar'**
+  /// In en, this message translates to:
+  /// **'Previous Reports'**
   String get miscZRaporuPreviousReports;
 
   /// No description provided for @miscZRaporuDataExtractedCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} veri çıkarıldı'**
+  /// In en, this message translates to:
+  /// **'{count} data points extracted'**
   String miscZRaporuDataExtractedCount(Object count);
 
   /// No description provided for @miscZRaporuEnterTextOrRecord.
   ///
-  /// In tr, this message translates to:
-  /// **'Lütfen metin girin veya kayıt yapın'**
+  /// In en, this message translates to:
+  /// **'Please enter text or record'**
   String get miscZRaporuEnterTextOrRecord;
 
   /// No description provided for @miscZRaporuProcessing.
   ///
-  /// In tr, this message translates to:
-  /// **'Rapor işleniyor...'**
+  /// In en, this message translates to:
+  /// **'Processing report...'**
   String get miscZRaporuProcessing;
-
-  /// No description provided for @miscZRaporuSpeechUnavailable.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ses tanima ozelligi yuklenemiyor'**
-  String get miscZRaporuSpeechUnavailable;
-
-  /// No description provided for @miscZRaporuProcessingError.
-  ///
-  /// In tr, this message translates to:
-  /// **'Rapor isleniyor: {error}'**
-  String miscZRaporuProcessingError(Object error);
-
-  /// No description provided for @miscPaywallHero.
-  ///
-  /// In tr, this message translates to:
-  /// **'Premium ile\nderinleş.'**
-  String get miscPaywallHero;
-
-  /// No description provided for @miscPaywallTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"Cihaz-içi AI içgörüleri · alanlar-arası korelasyon · sınırsız takip.\"'**
-  String get miscPaywallTagline;
-
-  /// No description provided for @miscPaywallProductsLoadError.
-  ///
-  /// In tr, this message translates to:
-  /// **'{error}'**
-  String miscPaywallProductsLoadError(Object error);
 
   /// No description provided for @miscPaywallDisclaimerHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BİLGİLENDİRME'**
+  /// In en, this message translates to:
+  /// **'DISCLOSURE'**
   String get miscPaywallDisclaimerHeader;
 
   /// No description provided for @miscPaywallDisclaimerBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Abonelik, dönem sonunda otomatik yenilenir; istediğin an iptal edebilirsin. Ödeme App Store / Google Play üzerinden alınır. '**
+  /// In en, this message translates to:
+  /// **'The subscription renews automatically at the end of each period; you can cancel anytime. Payment is charged via the App Store / Google Play. '**
   String get miscPaywallDisclaimerBody;
 
   /// No description provided for @miscPaywallRightOfWithdrawal.
   ///
-  /// In tr, this message translates to:
-  /// **'Cayma hakkı'**
+  /// In en, this message translates to:
+  /// **'Right of withdrawal'**
   String get miscPaywallRightOfWithdrawal;
 
   /// No description provided for @miscPaywallTermsOfUse.
   ///
-  /// In tr, this message translates to:
-  /// **'Kullanım koşulları'**
+  /// In en, this message translates to:
+  /// **'Terms of use'**
   String get miscPaywallTermsOfUse;
 
   /// No description provided for @miscPaywallPrivacyNotice.
   ///
-  /// In tr, this message translates to:
-  /// **'KVKK aydınlatma'**
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
   String get miscPaywallPrivacyNotice;
-
-  /// No description provided for @miscPaywallTierFreeTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"Defteri tanı.\"'**
-  String get miscPaywallTierFreeTagline;
-
-  /// No description provided for @miscPaywallFreeFeature1.
-  ///
-  /// In tr, this message translates to:
-  /// **'5 yaşam alanı — temel takip'**
-  String get miscPaywallFreeFeature1;
-
-  /// No description provided for @miscPaywallFreeFeature2.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hızlı ekleme + manuel kayıt'**
-  String get miscPaywallFreeFeature2;
-
-  /// No description provided for @miscPaywallFreeFeature3.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftalık özet'**
-  String get miscPaywallFreeFeature3;
-
-  /// No description provided for @miscPaywallFreeFeature4.
-  ///
-  /// In tr, this message translates to:
-  /// **'En fazla 5 aktif rutin'**
-  String get miscPaywallFreeFeature4;
-
-  /// No description provided for @miscPaywallFreeCta.
-  ///
-  /// In tr, this message translates to:
-  /// **'Mevcut planın'**
-  String get miscPaywallFreeCta;
-
-  /// No description provided for @miscPaywallTierPlusTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"Defteri besle.\"'**
-  String get miscPaywallTierPlusTagline;
-
-  /// No description provided for @miscPaywallPlusFeature1.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sınırsız tracker ve rutin'**
-  String get miscPaywallPlusFeature1;
-
-  /// No description provided for @miscPaywallPlusFeature2.
-  ///
-  /// In tr, this message translates to:
-  /// **'Cihaz-içi AI günlük analizi'**
-  String get miscPaywallPlusFeature2;
-
-  /// No description provided for @miscPaywallPlusFeature3.
-  ///
-  /// In tr, this message translates to:
-  /// **'Alanlar-arası korelasyon içgörüleri'**
-  String get miscPaywallPlusFeature3;
-
-  /// No description provided for @miscPaywallPlusFeature4.
-  ///
-  /// In tr, this message translates to:
-  /// **'HealthKit / Health Connect senkronu'**
-  String get miscPaywallPlusFeature4;
-
-  /// No description provided for @miscPaywallPlusFeature5.
-  ///
-  /// In tr, this message translates to:
-  /// **'Aylık özet'**
-  String get miscPaywallPlusFeature5;
-
-  /// No description provided for @miscPaywallPlusCta.
-  ///
-  /// In tr, this message translates to:
-  /// **'Plus\'a geç'**
-  String get miscPaywallPlusCta;
-
-  /// No description provided for @miscPaywallTierProTagline.
-  ///
-  /// In tr, this message translates to:
-  /// **'\"Defter konuşsun.\"'**
-  String get miscPaywallTierProTagline;
-
-  /// No description provided for @miscPaywallProFeature1.
-  ///
-  /// In tr, this message translates to:
-  /// **'Plus\'taki her şey'**
-  String get miscPaywallProFeature1;
-
-  /// No description provided for @miscPaywallProFeature2.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sesli Z-Raporu — AI akşam değerlendirmesi'**
-  String get miscPaywallProFeature2;
-
-  /// No description provided for @miscPaywallProFeature3.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gelişmiş analitik ve trendler'**
-  String get miscPaywallProFeature3;
-
-  /// No description provided for @miscPaywallProFeature4.
-  ///
-  /// In tr, this message translates to:
-  /// **'Şifreli bulut senkron + yedekleme'**
-  String get miscPaywallProFeature4;
-
-  /// No description provided for @miscPaywallProFeature5.
-  ///
-  /// In tr, this message translates to:
-  /// **'Veri dışa aktarımı (CSV/JSON)'**
-  String get miscPaywallProFeature5;
-
-  /// No description provided for @miscPaywallProCta.
-  ///
-  /// In tr, this message translates to:
-  /// **'Pro\'ya geç · {price}'**
-  String miscPaywallProCta(Object price);
-
-  /// No description provided for @miscPaywallPeriodMonthly.
-  ///
-  /// In tr, this message translates to:
-  /// **'/ay'**
-  String get miscPaywallPeriodMonthly;
 
   /// No description provided for @miscPaywallFree.
   ///
-  /// In tr, this message translates to:
-  /// **'Ücretsiz'**
+  /// In en, this message translates to:
+  /// **'Free'**
   String get miscPaywallFree;
-
-  /// No description provided for @miscPaywallRecommended.
-  ///
-  /// In tr, this message translates to:
-  /// **'ÖNERİLEN'**
-  String get miscPaywallRecommended;
 
   /// No description provided for @miscPaywallProductUnavailable.
   ///
-  /// In tr, this message translates to:
-  /// **'Seçilen ürün şu anda mağazadan getirilemiyor. Birkaç saniye sonra tekrar deneyin.'**
+  /// In en, this message translates to:
+  /// **'The selected product can\'t be fetched from the store right now. Please try again in a few seconds.'**
   String get miscPaywallProductUnavailable;
 
   /// No description provided for @miscPaywallPurchasePending.
   ///
-  /// In tr, this message translates to:
-  /// **'Satın alma onay bekliyor. Onaylandığında bilgilendirileceksin.'**
+  /// In en, this message translates to:
+  /// **'Your purchase is awaiting approval. You\'ll be notified once it\'s confirmed.'**
   String get miscPaywallPurchasePending;
 
   /// No description provided for @miscPaywallRestoreFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Geri yükleme başarısız: {error}'**
+  /// In en, this message translates to:
+  /// **'Restore failed: {error}'**
   String miscPaywallRestoreFailed(Object error);
 
   /// No description provided for @miscPaywallPurchaseFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Satın alma başarısız: {error}'**
+  /// In en, this message translates to:
+  /// **'Purchase failed: {error}'**
   String miscPaywallPurchaseFailed(Object error);
 
   /// No description provided for @miscPaywallLockedTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'{domain} Premium bir özellik'**
+  /// In en, this message translates to:
+  /// **'{domain} is a Premium feature'**
   String miscPaywallLockedTitle(Object domain);
 
   /// No description provided for @miscPaywallLockedBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Tüm alanların kilidini açmak ve gelişmiş analitiğe erişmek için aboneliğini başlat.'**
+  /// In en, this message translates to:
+  /// **'Start your subscription to unlock all domains and access advanced analytics.'**
   String get miscPaywallLockedBody;
 
   /// No description provided for @miscPaywallUpgrade.
   ///
-  /// In tr, this message translates to:
-  /// **'Yükselt'**
+  /// In en, this message translates to:
+  /// **'Upgrade'**
   String get miscPaywallUpgrade;
 
   /// No description provided for @miscWeeklyTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · Refleksiyon'**
+  /// In en, this message translates to:
+  /// **'Life · Reflection'**
   String get miscWeeklyTopBarLabel;
 
   /// No description provided for @miscWeeklyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Z-Raporu'**
+  /// In en, this message translates to:
+  /// **'Z-Report'**
   String get miscWeeklyTitle;
 
   /// No description provided for @miscWeeklySectionEssence.
   ///
-  /// In tr, this message translates to:
-  /// **'BU HAFTANIN ÖZÜ'**
+  /// In en, this message translates to:
+  /// **'THIS WEEK\'S ESSENCE'**
   String get miscWeeklySectionEssence;
-
-  /// No description provided for @miscWeeklyCardMood.
-  ///
-  /// In tr, this message translates to:
-  /// **'Mood ortalama'**
-  String get miscWeeklyCardMood;
-
-  /// No description provided for @miscWeeklyCardFocus.
-  ///
-  /// In tr, this message translates to:
-  /// **'Odak saati'**
-  String get miscWeeklyCardFocus;
-
-  /// No description provided for @miscWeeklyCardHabit.
-  ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlık'**
-  String get miscWeeklyCardHabit;
-
-  /// No description provided for @miscWeeklyCardAlignment.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hizalama'**
-  String get miscWeeklyCardAlignment;
 
   /// No description provided for @miscWeeklyAiRoleTag.
   ///
-  /// In tr, this message translates to:
-  /// **'REFLEKSİYON · YAPAY ZEKA'**
+  /// In en, this message translates to:
+  /// **'REFLECTION · AI'**
   String get miscWeeklyAiRoleTag;
 
   /// No description provided for @miscWeeklySectionRetreat.
   ///
-  /// In tr, this message translates to:
-  /// **'3 SORULUK İNZİVA'**
+  /// In en, this message translates to:
+  /// **'WEEKLY REFLECTION'**
   String get miscWeeklySectionRetreat;
-
-  /// No description provided for @miscWeeklyQuestion1Label.
-  ///
-  /// In tr, this message translates to:
-  /// **'soru 1'**
-  String get miscWeeklyQuestion1Label;
-
-  /// No description provided for @miscWeeklyQuestion2Label.
-  ///
-  /// In tr, this message translates to:
-  /// **'soru 2'**
-  String get miscWeeklyQuestion2Label;
-
-  /// No description provided for @miscWeeklyQuestion3Label.
-  ///
-  /// In tr, this message translates to:
-  /// **'soru 3'**
-  String get miscWeeklyQuestion3Label;
-
-  /// No description provided for @miscWeeklySectionThemes.
-  ///
-  /// In tr, this message translates to:
-  /// **'TEMA BULUTLARI (SON 30G)'**
-  String get miscWeeklySectionThemes;
-
-  /// No description provided for @miscWeeklySaveReport.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftalık raporu kaydet'**
-  String get miscWeeklySaveReport;
-
-  /// No description provided for @miscWeeklyPastReports.
-  ///
-  /// In tr, this message translates to:
-  /// **'Geçmiş raporlar (28)'**
-  String get miscWeeklyPastReports;
-
-  /// No description provided for @miscPlaceholderModuleDisabledTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'{module} devre dışı'**
-  String miscPlaceholderModuleDisabledTitle(Object module);
-
-  /// No description provided for @miscPlaceholderModuleDisabledSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Takip için Ayarlar > Profil\'den modülü aktifleştir.'**
-  String get miscPlaceholderModuleDisabledSubtitle;
-
-  /// No description provided for @miscPlaceholderGoToSettings.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ayarlara git'**
-  String get miscPlaceholderGoToSettings;
-
-  /// No description provided for @miscPlaceholderNoLogsTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Henüz {module} verisi yok'**
-  String miscPlaceholderNoLogsTitle(Object module);
-
-  /// No description provided for @miscPlaceholderNoLogsSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugün ekranında log atınca analitik burada görünür.'**
-  String get miscPlaceholderNoLogsSubtitle;
-
-  /// No description provided for @miscPlaceholderGoToToday.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugün\'e git'**
-  String get miscPlaceholderGoToToday;
-
-  /// No description provided for @miscPlaceholderInsightsPreparingTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'İçgörüler hazırlanıyor'**
-  String get miscPlaceholderInsightsPreparingTitle;
-
-  /// No description provided for @miscPlaceholderInsightsPreparingSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Birkaç günlük takipten sonra özetler burada belirir. Loglamaya devam!'**
-  String get miscPlaceholderInsightsPreparingSubtitle;
-
-  /// No description provided for @miscPlaceholderDataCorruptedTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bir şeyler ters gitti'**
-  String get miscPlaceholderDataCorruptedTitle;
-
-  /// No description provided for @miscPlaceholderDataCorruptedSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'{module} verisi yüklenemedi. Lütfen sonra tekrar dene.'**
-  String miscPlaceholderDataCorruptedSubtitle(Object module);
 
   /// No description provided for @miscErrorStateTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bir şeyler ters gitti'**
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
   String get miscErrorStateTitle;
-
-  /// No description provided for @miscRetry.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tekrar dene'**
-  String get miscRetry;
-
-  /// No description provided for @miscQuickAddTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hizli Ekle'**
-  String get miscQuickAddTitle;
-
-  /// No description provided for @miscQuickAddBack.
-  ///
-  /// In tr, this message translates to:
-  /// **'Geri'**
-  String get miscQuickAddBack;
-
-  /// No description provided for @miscQuickAddWater.
-  ///
-  /// In tr, this message translates to:
-  /// **'Su'**
-  String get miscQuickAddWater;
-
-  /// No description provided for @miscQuickAddMeal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yemek'**
-  String get miscQuickAddMeal;
-
-  /// No description provided for @miscQuickAddMedication.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ilac'**
-  String get miscQuickAddMedication;
-
-  /// No description provided for @miscQuickAddWeight.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kilo'**
-  String get miscQuickAddWeight;
-
-  /// No description provided for @miscQuickAddMood.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ruh Hali'**
-  String get miscQuickAddMood;
-
-  /// No description provided for @miscQuickAddSleep.
-  ///
-  /// In tr, this message translates to:
-  /// **'Uyku'**
-  String get miscQuickAddSleep;
-
-  /// No description provided for @miscQuickAddExpense.
-  ///
-  /// In tr, this message translates to:
-  /// **'Harcama'**
-  String get miscQuickAddExpense;
-
-  /// No description provided for @miscQuickAddIncome.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gelir'**
-  String get miscQuickAddIncome;
-
-  /// No description provided for @miscQuickAddNote.
-  ///
-  /// In tr, this message translates to:
-  /// **'Not'**
-  String get miscQuickAddNote;
-
-  /// No description provided for @miscQuickAddExercise.
-  ///
-  /// In tr, this message translates to:
-  /// **'Egzersiz'**
-  String get miscQuickAddExercise;
-
-  /// No description provided for @miscQuickAddSteps.
-  ///
-  /// In tr, this message translates to:
-  /// **'Adim'**
-  String get miscQuickAddSteps;
-
-  /// No description provided for @miscQuickAddRoutine.
-  ///
-  /// In tr, this message translates to:
-  /// **'Rutin'**
-  String get miscQuickAddRoutine;
-
-  /// No description provided for @miscQuickAddSave.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
-  String get miscQuickAddSave;
-
-  /// No description provided for @miscWaterFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Su Ekle'**
-  String get miscWaterFormTitle;
-
-  /// No description provided for @miscWaterFormSelectAmount.
-  ///
-  /// In tr, this message translates to:
-  /// **'Miktar sec:'**
-  String get miscWaterFormSelectAmount;
-
-  /// No description provided for @miscWeightFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kilo Kaydet'**
-  String get miscWeightFormTitle;
-
-  /// No description provided for @miscWeightFormHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kilonuz (kg)'**
-  String get miscWeightFormHint;
-
-  /// No description provided for @miscMoodFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ruh Halin Nasil?'**
-  String get miscMoodFormTitle;
-
-  /// No description provided for @miscMoodVeryBad.
-  ///
-  /// In tr, this message translates to:
-  /// **'Cok Kotu'**
-  String get miscMoodVeryBad;
-
-  /// No description provided for @miscMoodBad.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kotu'**
-  String get miscMoodBad;
-
-  /// No description provided for @miscMoodNormal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Normal'**
-  String get miscMoodNormal;
-
-  /// No description provided for @miscMoodGood.
-  ///
-  /// In tr, this message translates to:
-  /// **'Iyi'**
-  String get miscMoodGood;
-
-  /// No description provided for @miscMoodGreat.
-  ///
-  /// In tr, this message translates to:
-  /// **'Harika'**
-  String get miscMoodGreat;
-
-  /// No description provided for @miscExpenseFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Harcama Ekle'**
-  String get miscExpenseFormTitle;
-
-  /// No description provided for @miscAmountTryHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tutar (TL)'**
-  String get miscAmountTryHint;
-
-  /// No description provided for @miscCategoryLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kategori:'**
-  String get miscCategoryLabel;
-
-  /// No description provided for @miscExpenseCatFood.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yiyecek'**
-  String get miscExpenseCatFood;
-
-  /// No description provided for @miscExpenseCatTransport.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ulasim'**
-  String get miscExpenseCatTransport;
-
-  /// No description provided for @miscExpenseCatShopping.
-  ///
-  /// In tr, this message translates to:
-  /// **'Alisveris'**
-  String get miscExpenseCatShopping;
-
-  /// No description provided for @miscExpenseCatBill.
-  ///
-  /// In tr, this message translates to:
-  /// **'Fatura'**
-  String get miscExpenseCatBill;
-
-  /// No description provided for @miscExpenseCatHealth.
-  ///
-  /// In tr, this message translates to:
-  /// **'Saglik'**
-  String get miscExpenseCatHealth;
-
-  /// No description provided for @miscExpenseCatEducation.
-  ///
-  /// In tr, this message translates to:
-  /// **'Egitim'**
-  String get miscExpenseCatEducation;
-
-  /// No description provided for @miscExpenseCatEntertainment.
-  ///
-  /// In tr, this message translates to:
-  /// **'Eglence'**
-  String get miscExpenseCatEntertainment;
-
-  /// No description provided for @miscCategoryOther.
-  ///
-  /// In tr, this message translates to:
-  /// **'Diger'**
-  String get miscCategoryOther;
-
-  /// No description provided for @miscIncomeFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gelir Ekle'**
-  String get miscIncomeFormTitle;
-
-  /// No description provided for @miscIncomeCatSalary.
-  ///
-  /// In tr, this message translates to:
-  /// **'Maas'**
-  String get miscIncomeCatSalary;
-
-  /// No description provided for @miscIncomeCatFreelance.
-  ///
-  /// In tr, this message translates to:
-  /// **'Serbest'**
-  String get miscIncomeCatFreelance;
-
-  /// No description provided for @miscIncomeCatInvestment.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yatirim'**
-  String get miscIncomeCatInvestment;
-
-  /// No description provided for @miscIncomeCatGift.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hediye'**
-  String get miscIncomeCatGift;
-
-  /// No description provided for @miscIncomeCatRefund.
-  ///
-  /// In tr, this message translates to:
-  /// **'Iade'**
-  String get miscIncomeCatRefund;
-
-  /// No description provided for @miscNoteFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hizli Not'**
-  String get miscNoteFormTitle;
-
-  /// No description provided for @miscNoteFormHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Notunuzu yazin...'**
-  String get miscNoteFormHint;
-
-  /// No description provided for @miscSleepFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Uyku Kaydet'**
-  String get miscSleepFormTitle;
-
-  /// No description provided for @miscSleepDurationLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sure:'**
-  String get miscSleepDurationLabel;
-
-  /// No description provided for @miscSleepHoursValue.
-  ///
-  /// In tr, this message translates to:
-  /// **'{hours} saat'**
-  String miscSleepHoursValue(Object hours);
-
-  /// No description provided for @miscSleepQualityLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kalite:'**
-  String get miscSleepQualityLabel;
-
-  /// No description provided for @miscMedicationFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ilac Takibi'**
-  String get miscMedicationFormTitle;
-
-  /// No description provided for @miscMedicationTodayLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugunun ilaclari:'**
-  String get miscMedicationTodayLabel;
-
-  /// No description provided for @miscMedVitaminD.
-  ///
-  /// In tr, this message translates to:
-  /// **'Vitamin D'**
-  String get miscMedVitaminD;
-
-  /// No description provided for @miscMedOmega3.
-  ///
-  /// In tr, this message translates to:
-  /// **'Omega 3'**
-  String get miscMedOmega3;
-
-  /// No description provided for @miscMedMultivitamin.
-  ///
-  /// In tr, this message translates to:
-  /// **'Multivitamin'**
-  String get miscMedMultivitamin;
-
-  /// No description provided for @miscMedProbiotic.
-  ///
-  /// In tr, this message translates to:
-  /// **'Probiyotik'**
-  String get miscMedProbiotic;
-
-  /// No description provided for @miscMedIron.
-  ///
-  /// In tr, this message translates to:
-  /// **'Demir'**
-  String get miscMedIron;
-
-  /// No description provided for @miscMedMagnesium.
-  ///
-  /// In tr, this message translates to:
-  /// **'Magnezyum'**
-  String get miscMedMagnesium;
-
-  /// No description provided for @miscExerciseFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Egzersiz Ekle'**
-  String get miscExerciseFormTitle;
-
-  /// No description provided for @miscExerciseDurationHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sure (dakika)'**
-  String get miscExerciseDurationHint;
-
-  /// No description provided for @miscExerciseTypeLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tur:'**
-  String get miscExerciseTypeLabel;
-
-  /// No description provided for @miscExerciseRunning.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kosu'**
-  String get miscExerciseRunning;
-
-  /// No description provided for @miscExerciseWalking.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yuruyus'**
-  String get miscExerciseWalking;
-
-  /// No description provided for @miscExerciseWeights.
-  ///
-  /// In tr, this message translates to:
-  /// **'Agirlik'**
-  String get miscExerciseWeights;
-
-  /// No description provided for @miscExerciseYoga.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yoga'**
-  String get miscExerciseYoga;
-
-  /// No description provided for @miscExerciseSwimming.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yuzme'**
-  String get miscExerciseSwimming;
-
-  /// No description provided for @miscExerciseCycling.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bisiklet'**
-  String get miscExerciseCycling;
-
-  /// No description provided for @miscExercisePilates.
-  ///
-  /// In tr, this message translates to:
-  /// **'Pilates'**
-  String get miscExercisePilates;
-
-  /// No description provided for @miscStepsFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Adim Sayisi'**
-  String get miscStepsFormTitle;
-
-  /// No description provided for @miscStepsFormHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Adim sayisi'**
-  String get miscStepsFormHint;
-
-  /// No description provided for @miscMealFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yemek Ekle'**
-  String get miscMealFormTitle;
-
-  /// No description provided for @miscMealNameHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yemek adi'**
-  String get miscMealNameHint;
-
-  /// No description provided for @miscMealCaloriesHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kalori (kcal)'**
-  String get miscMealCaloriesHint;
-
-  /// No description provided for @miscRoutineFormTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gunluk Rutinler'**
-  String get miscRoutineFormTitle;
-
-  /// No description provided for @miscRoutineTodayLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugunun rutinleri:'**
-  String get miscRoutineTodayLabel;
-
-  /// No description provided for @miscRoutineMorningMeditation.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sabah meditasyonu'**
-  String get miscRoutineMorningMeditation;
-
-  /// No description provided for @miscRoutineBreakfast.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kahvalti'**
-  String get miscRoutineBreakfast;
-
-  /// No description provided for @miscRoutineExercise.
-  ///
-  /// In tr, this message translates to:
-  /// **'Egzersiz'**
-  String get miscRoutineExercise;
-
-  /// No description provided for @miscRoutineReading.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kitap okuma'**
-  String get miscRoutineReading;
-
-  /// No description provided for @miscRoutineJournaling.
-  ///
-  /// In tr, this message translates to:
-  /// **'Jurnal yazma'**
-  String get miscRoutineJournaling;
-
-  /// No description provided for @miscRoutineEarlySleep.
-  ///
-  /// In tr, this message translates to:
-  /// **'Erken yatma'**
-  String get miscRoutineEarlySleep;
 
   /// No description provided for @onboardingConsentDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Son onaylar'**
+  /// In en, this message translates to:
+  /// **'Final confirmations'**
   String get onboardingConsentDialogTitle;
 
   /// No description provided for @onboardingConsentIntro.
   ///
-  /// In tr, this message translates to:
-  /// **'LifeOS\'u kullanmaya başlamadan önce şu onayları alıyoruz:'**
+  /// In en, this message translates to:
+  /// **'Before you start using LifeOS, we need the following confirmations:'**
   String get onboardingConsentIntro;
 
   /// No description provided for @onboardingConsentPrivacyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Gizlilik politikasını okudum ve kabul ediyorum'**
+  /// In en, this message translates to:
+  /// **'I have read and accept the privacy policy'**
   String get onboardingConsentPrivacyTitle;
 
   /// No description provided for @onboardingConsentPrivacyLink.
   ///
-  /// In tr, this message translates to:
-  /// **'Gizlilik politikasını oku'**
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
   String get onboardingConsentPrivacyLink;
 
   /// No description provided for @onboardingConsentTermsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kullanım koşullarını kabul ediyorum'**
+  /// In en, this message translates to:
+  /// **'I accept the terms of use'**
   String get onboardingConsentTermsTitle;
 
   /// No description provided for @onboardingConsentTermsLink.
   ///
-  /// In tr, this message translates to:
-  /// **'Koşulları oku'**
+  /// In en, this message translates to:
+  /// **'Read the terms'**
   String get onboardingConsentTermsLink;
 
   /// No description provided for @onboardingConsentAiTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'AI özelliklerini etkinleştir (Google Gemini\'ya soru gönderilir)'**
+  /// In en, this message translates to:
+  /// **'Enable AI features (queries are sent to Google Gemini)'**
   String get onboardingConsentAiTitle;
 
   /// No description provided for @onboardingConsentAiHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Geçmiş verin AI eğitiminde KULLANILMAZ. Sonra Ben → Gizlilik\'ten kapatabilirsin.'**
+  /// In en, this message translates to:
+  /// **'Your past data is NOT used to train AI. You can turn this off later from Me → Privacy.'**
   String get onboardingConsentAiHint;
 
   /// No description provided for @onboardingConsentSyncTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bulut senkronizasyonu (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Cloud sync (optional)'**
   String get onboardingConsentSyncTitle;
 
   /// No description provided for @onboardingConsentSyncHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Cihazlar arası senkron için. İstemezsen kapalı bırak.'**
+  /// In en, this message translates to:
+  /// **'For syncing across devices. Leave it off if you prefer.'**
   String get onboardingConsentSyncHint;
 
   /// No description provided for @onboardingConsentCancelButton.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get onboardingConsentCancelButton;
 
   /// No description provided for @onboardingConsentConfirmButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Onayla & Başla'**
+  /// In en, this message translates to:
+  /// **'Confirm & Start'**
   String get onboardingConsentConfirmButton;
 
   /// No description provided for @onboardingRecoTopBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Senin için öneri'**
+  /// In en, this message translates to:
+  /// **'Recommended for you'**
   String get onboardingRecoTopBar;
 
   /// No description provided for @onboardingRecoTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Nereden başlayalım?'**
+  /// In en, this message translates to:
+  /// **'Where shall we start?'**
   String get onboardingRecoTitle;
 
   /// No description provided for @onboardingRecoSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bir alan seç — bilim-destekli bir başlangıç seti önereyim.'**
+  /// In en, this message translates to:
+  /// **'Pick an area — I\'ll suggest a science-backed starter set.'**
   String get onboardingRecoSubtitle;
 
   /// No description provided for @onboardingRecoFocusSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Daha iyi uyku'**
+  /// In en, this message translates to:
+  /// **'Better sleep'**
   String get onboardingRecoFocusSleep;
 
   /// No description provided for @onboardingRecoFocusFitness.
   ///
-  /// In tr, this message translates to:
-  /// **'Hareket'**
+  /// In en, this message translates to:
+  /// **'Movement'**
   String get onboardingRecoFocusFitness;
 
   /// No description provided for @onboardingRecoFocusMind.
   ///
-  /// In tr, this message translates to:
-  /// **'Zihin / stres'**
+  /// In en, this message translates to:
+  /// **'Mind / stress'**
   String get onboardingRecoFocusMind;
 
   /// No description provided for @onboardingRecoFocusLearning.
   ///
-  /// In tr, this message translates to:
-  /// **'Öğrenme / odak'**
+  /// In en, this message translates to:
+  /// **'Learning / focus'**
   String get onboardingRecoFocusLearning;
 
   /// No description provided for @onboardingRecoFocusNutrition.
   ///
-  /// In tr, this message translates to:
-  /// **'Beslenme'**
+  /// In en, this message translates to:
+  /// **'Nutrition'**
   String get onboardingRecoFocusNutrition;
 
   /// No description provided for @onboardingRecoFocusNewHabit.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni alışkanlık'**
+  /// In en, this message translates to:
+  /// **'New habit'**
   String get onboardingRecoFocusNewHabit;
 
   /// No description provided for @onboardingRecoSeededNote.
   ///
-  /// In tr, this message translates to:
-  /// **'Onboarding cevaplarına göre seçildi — istersen değiştir.'**
+  /// In en, this message translates to:
+  /// **'Selected from your onboarding answers — change it if you like.'**
   String get onboardingRecoSeededNote;
 
   /// No description provided for @onboardingRecoDailyTimeLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNLÜK ZAMAN'**
+  /// In en, this message translates to:
+  /// **'DAILY TIME'**
   String get onboardingRecoDailyTimeLabel;
 
   /// No description provided for @onboardingRecoTimeLow.
   ///
-  /// In tr, this message translates to:
-  /// **'Az · 5 dk'**
+  /// In en, this message translates to:
+  /// **'Light · 5 min'**
   String get onboardingRecoTimeLow;
 
   /// No description provided for @onboardingRecoTimeMedium.
   ///
-  /// In tr, this message translates to:
-  /// **'Orta · 15 dk'**
+  /// In en, this message translates to:
+  /// **'Medium · 15 min'**
   String get onboardingRecoTimeMedium;
 
   /// No description provided for @onboardingRecoTimeHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'Bol · 45 dk'**
+  /// In en, this message translates to:
+  /// **'Plenty · 45 min'**
   String get onboardingRecoTimeHigh;
 
   /// No description provided for @onboardingRecoStructureTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rehberli program istiyorum'**
+  /// In en, this message translates to:
+  /// **'I want a guided program'**
   String get onboardingRecoStructureTitle;
 
   /// No description provided for @onboardingRecoStructureSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Çok günlü, kademeli bir yolculuk ekler.'**
+  /// In en, this message translates to:
+  /// **'Adds a multi-day, step-by-step journey.'**
   String get onboardingRecoStructureSubtitle;
 
   /// No description provided for @onboardingRecoForYouLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'SENİN İÇİN'**
+  /// In en, this message translates to:
+  /// **'FOR YOU'**
   String get onboardingRecoForYouLabel;
 
   /// No description provided for @onboardingRecoProgramLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'PROGRAM'**
   String get onboardingRecoProgramLabel;
 
   /// No description provided for @onboardingRecoProgramSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rehberli yolculuk'**
+  /// In en, this message translates to:
+  /// **'Guided journey'**
   String get onboardingRecoProgramSubtitle;
 
   /// No description provided for @onboardingRecoRoutinesLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'RUTİNLER'**
+  /// In en, this message translates to:
+  /// **'ROUTINES'**
   String get onboardingRecoRoutinesLabel;
 
   /// No description provided for @onboardingRecoAddAllButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Hepsini ekle'**
+  /// In en, this message translates to:
+  /// **'Add all'**
   String get onboardingRecoAddAllButton;
 
   /// No description provided for @onboardingRecoSkip.
   ///
-  /// In tr, this message translates to:
-  /// **'Şimdilik geç'**
+  /// In en, this message translates to:
+  /// **'Skip for now'**
   String get onboardingRecoSkip;
 
   /// No description provided for @onboardingPersonaHeaderLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'KİMLİK SEÇİMİ'**
+  /// In en, this message translates to:
+  /// **'IDENTITY SELECTION'**
   String get onboardingPersonaHeaderLabel;
 
   /// No description provided for @onboardingPersonaTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sen kimsin?'**
+  /// In en, this message translates to:
+  /// **'Who are you?'**
   String get onboardingPersonaTitle;
 
   /// No description provided for @onboardingPersonaSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Seçimin LifeOS\'u senin etrafında kurar — dashboard\'lar, varsayılan hedefler ve AI önerileri buna göre şekillenir.'**
+  /// In en, this message translates to:
+  /// **'Your choice builds LifeOS around you — dashboards, default goals, and AI suggestions are shaped accordingly.'**
   String get onboardingPersonaSubtitle;
 
   /// No description provided for @onboardingPersonaConfirmEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'BİR KİMLİK SEÇ'**
+  /// In en, this message translates to:
+  /// **'SELECT AN IDENTITY'**
   String get onboardingPersonaConfirmEmpty;
 
   /// No description provided for @onboardingPersonaConfirmSelected.
   ///
-  /// In tr, this message translates to:
-  /// **'KİMLİĞİMİ ONAYLA →'**
+  /// In en, this message translates to:
+  /// **'CONFIRM MY IDENTITY →'**
   String get onboardingPersonaConfirmSelected;
 
   /// No description provided for @onboardingPersonaAthleteTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sporcu'**
+  /// In en, this message translates to:
+  /// **'Athlete'**
   String get onboardingPersonaAthleteTitle;
 
   /// No description provided for @onboardingPersonaAthleteTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'Performans, recovery, antrenman'**
+  /// In en, this message translates to:
+  /// **'Performance, recovery, training'**
   String get onboardingPersonaAthleteTagline;
 
   /// No description provided for @onboardingPersonaProfessionalTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Profesyonel'**
+  /// In en, this message translates to:
+  /// **'Professional'**
   String get onboardingPersonaProfessionalTitle;
 
   /// No description provided for @onboardingPersonaProfessionalTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'Verimlilik, finans, denge'**
+  /// In en, this message translates to:
+  /// **'Productivity, finance, balance'**
   String get onboardingPersonaProfessionalTagline;
 
   /// No description provided for @onboardingPersonaStudentTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Öğrenci'**
+  /// In en, this message translates to:
+  /// **'Student'**
   String get onboardingPersonaStudentTitle;
 
   /// No description provided for @onboardingPersonaStudentTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'Çalışma, flashcard, focus'**
+  /// In en, this message translates to:
+  /// **'Study, flashcards, focus'**
   String get onboardingPersonaStudentTagline;
 
   /// No description provided for @onboardingPersonaParentTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Ebeveyn'**
+  /// In en, this message translates to:
+  /// **'Parent'**
   String get onboardingPersonaParentTitle;
 
   /// No description provided for @onboardingPersonaParentTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'Aile, rutin, planlama'**
+  /// In en, this message translates to:
+  /// **'Family, routine, planning'**
   String get onboardingPersonaParentTagline;
 
   /// No description provided for @onboardingPersonaRetireeTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Emekli'**
+  /// In en, this message translates to:
+  /// **'Retiree'**
   String get onboardingPersonaRetireeTitle;
 
   /// No description provided for @onboardingPersonaRetireeTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık, sosyal, hobi'**
+  /// In en, this message translates to:
+  /// **'Health, social, hobbies'**
   String get onboardingPersonaRetireeTagline;
 
   /// No description provided for @onboardingPersonaEntrepreneurTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Girişimci'**
+  /// In en, this message translates to:
+  /// **'Entrepreneur'**
   String get onboardingPersonaEntrepreneurTitle;
 
   /// No description provided for @onboardingPersonaEntrepreneurTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'OKR, metric, growth'**
+  /// In en, this message translates to:
+  /// **'OKRs, metrics, growth'**
   String get onboardingPersonaEntrepreneurTagline;
 
   /// No description provided for @onboardingPersonaCustomTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Özel'**
+  /// In en, this message translates to:
+  /// **'Custom'**
   String get onboardingPersonaCustomTitle;
 
   /// No description provided for @onboardingPersonaCustomTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'Tüm dashboard\'lar açık, sen kur'**
+  /// In en, this message translates to:
+  /// **'All dashboards on, set it up yourself'**
   String get onboardingPersonaCustomTagline;
 
   /// No description provided for @onboardingHealthAppBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık Kimliği'**
+  /// In en, this message translates to:
+  /// **'Health Profile'**
   String get onboardingHealthAppBarTitle;
 
   /// No description provided for @onboardingHealthStep1Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Temel Bilgiler'**
+  /// In en, this message translates to:
+  /// **'Basic Info'**
   String get onboardingHealthStep1Title;
 
   /// No description provided for @onboardingHealthStep1Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'BMR ve TDEE\'ni doğru hesaplamak için bunlara ihtiyacımız var.'**
+  /// In en, this message translates to:
+  /// **'We need these to accurately calculate your BMR and TDEE.'**
   String get onboardingHealthStep1Desc;
 
   /// No description provided for @onboardingHealthFillAllError.
   ///
-  /// In tr, this message translates to:
-  /// **'Lütfen tüm alanları doldur'**
+  /// In en, this message translates to:
+  /// **'Please fill in all fields'**
   String get onboardingHealthFillAllError;
 
   /// No description provided for @onboardingHealthGenderMale.
   ///
-  /// In tr, this message translates to:
-  /// **'Erkek'**
+  /// In en, this message translates to:
+  /// **'Male'**
   String get onboardingHealthGenderMale;
 
   /// No description provided for @onboardingHealthGenderFemale.
   ///
-  /// In tr, this message translates to:
-  /// **'Kadın'**
+  /// In en, this message translates to:
+  /// **'Female'**
   String get onboardingHealthGenderFemale;
 
   /// No description provided for @onboardingHealthFieldAge.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaş'**
+  /// In en, this message translates to:
+  /// **'Age'**
   String get onboardingHealthFieldAge;
 
   /// No description provided for @onboardingHealthFieldHeight.
   ///
-  /// In tr, this message translates to:
-  /// **'Boy'**
+  /// In en, this message translates to:
+  /// **'Height'**
   String get onboardingHealthFieldHeight;
 
   /// No description provided for @onboardingHealthFieldWeight.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilo'**
+  /// In en, this message translates to:
+  /// **'Weight'**
   String get onboardingHealthFieldWeight;
 
   /// No description provided for @onboardingHealthStep2Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Tıbbi Geçmiş'**
+  /// In en, this message translates to:
+  /// **'Medical History'**
   String get onboardingHealthStep2Title;
 
   /// No description provided for @onboardingHealthStep2Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif bir rahatsızlık, alerji veya ilaç var mı?'**
+  /// In en, this message translates to:
+  /// **'Any active conditions, allergies, or medications?'**
   String get onboardingHealthStep2Desc;
 
   /// No description provided for @onboardingHealthAddMedicalItem.
   ///
-  /// In tr, this message translates to:
-  /// **'Tıbbi Öğe Ekle (Opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Add Medical Item (Optional)'**
   String get onboardingHealthAddMedicalItem;
 
   /// No description provided for @onboardingHealthStep3Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Birincil Hedef'**
+  /// In en, this message translates to:
+  /// **'Primary Goal'**
   String get onboardingHealthStep3Title;
 
   /// No description provided for @onboardingHealthStep3Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Neyi başarmaya çalışıyorsun?'**
+  /// In en, this message translates to:
+  /// **'What are you trying to achieve?'**
   String get onboardingHealthStep3Desc;
 
   /// No description provided for @onboardingHealthGoalCut.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağ Yakımı'**
+  /// In en, this message translates to:
+  /// **'Fat Loss'**
   String get onboardingHealthGoalCut;
 
   /// No description provided for @onboardingHealthGoalBulk.
   ///
-  /// In tr, this message translates to:
-  /// **'Kütle Artışı'**
+  /// In en, this message translates to:
+  /// **'Mass Gain'**
   String get onboardingHealthGoalBulk;
 
   /// No description provided for @onboardingHealthGoalMaintain.
   ///
-  /// In tr, this message translates to:
-  /// **'Koruma'**
+  /// In en, this message translates to:
+  /// **'Maintain'**
   String get onboardingHealthGoalMaintain;
 
   /// No description provided for @onboardingHealthGoalRecomp.
   ///
-  /// In tr, this message translates to:
-  /// **'Rekompozisyon'**
+  /// In en, this message translates to:
+  /// **'Recomposition'**
   String get onboardingHealthGoalRecomp;
 
   /// No description provided for @onboardingHealthStep4Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktivite Seviyesi'**
+  /// In en, this message translates to:
+  /// **'Activity Level'**
   String get onboardingHealthStep4Title;
 
   /// No description provided for @onboardingHealthStep4Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Ortalama ne kadar aktifsin?'**
+  /// In en, this message translates to:
+  /// **'How active are you on average?'**
   String get onboardingHealthStep4Desc;
 
   /// No description provided for @onboardingHealthActivitySedentary.
   ///
-  /// In tr, this message translates to:
-  /// **'Hareketsiz (1.2)'**
+  /// In en, this message translates to:
+  /// **'Sedentary (1.2)'**
   String get onboardingHealthActivitySedentary;
 
   /// No description provided for @onboardingHealthActivityLight.
   ///
-  /// In tr, this message translates to:
-  /// **'Hafif (1.375)'**
+  /// In en, this message translates to:
+  /// **'Light (1.375)'**
   String get onboardingHealthActivityLight;
 
   /// No description provided for @onboardingHealthActivityModerate.
   ///
-  /// In tr, this message translates to:
-  /// **'Orta (1.55)'**
+  /// In en, this message translates to:
+  /// **'Moderate (1.55)'**
   String get onboardingHealthActivityModerate;
 
   /// No description provided for @onboardingHealthActivityActive.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif (1.725)'**
+  /// In en, this message translates to:
+  /// **'Active (1.725)'**
   String get onboardingHealthActivityActive;
 
   /// No description provided for @onboardingHealthStep5Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Beslenme Tercihi'**
+  /// In en, this message translates to:
+  /// **'Diet Preference'**
   String get onboardingHealthStep5Title;
 
   /// No description provided for @onboardingHealthStep5Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Makro besinlerini nasıl dağıtmayı tercih edersin?'**
+  /// In en, this message translates to:
+  /// **'How do you prefer to distribute your macronutrients?'**
   String get onboardingHealthStep5Desc;
 
   /// No description provided for @onboardingHealthDietBalanced.
   ///
-  /// In tr, this message translates to:
-  /// **'Dengeli'**
+  /// In en, this message translates to:
+  /// **'Balanced'**
   String get onboardingHealthDietBalanced;
 
   /// No description provided for @onboardingHealthDietHighProtein.
   ///
-  /// In tr, this message translates to:
-  /// **'Yüksek Protein'**
+  /// In en, this message translates to:
+  /// **'High Protein'**
   String get onboardingHealthDietHighProtein;
 
   /// No description provided for @onboardingHealthDietLowCarb.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşük Karbonhidrat'**
+  /// In en, this message translates to:
+  /// **'Low Carb'**
   String get onboardingHealthDietLowCarb;
 
   /// No description provided for @onboardingHealthStep6Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman Yapısı'**
+  /// In en, this message translates to:
+  /// **'Workout Structure'**
   String get onboardingHealthStep6Title;
 
   /// No description provided for @onboardingHealthStep6Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık antrenman bölümünü tanımla.'**
+  /// In en, this message translates to:
+  /// **'Define your weekly workout split.'**
   String get onboardingHealthStep6Desc;
 
   /// No description provided for @onboardingHealthStep6Placeholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Bölüm yapısı taslağı... Şimdilik İleri\'ye dokun.'**
+  /// In en, this message translates to:
+  /// **'Split structure draft... Tap Next for now.'**
   String get onboardingHealthStep6Placeholder;
 
   /// No description provided for @onboardingHealthStep7Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Egzersiz Oluşturucu'**
+  /// In en, this message translates to:
+  /// **'Exercise Builder'**
   String get onboardingHealthStep7Title;
 
   /// No description provided for @onboardingHealthStep7Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Her gün için egzersizlerini seç.'**
+  /// In en, this message translates to:
+  /// **'Pick your exercises for each day.'**
   String get onboardingHealthStep7Desc;
 
   /// No description provided for @onboardingHealthStep7Placeholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin oluştur... Kardiyoya geçmek için İleri\'ye dokun'**
+  /// In en, this message translates to:
+  /// **'Build your routine... Tap Next to move on to cardio'**
   String get onboardingHealthStep7Placeholder;
 
   /// No description provided for @onboardingHealthStep8Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Kardiyo Hedefi'**
+  /// In en, this message translates to:
+  /// **'Cardio Goal'**
   String get onboardingHealthStep8Title;
 
   /// No description provided for @onboardingHealthStep8Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık hedef dakika.'**
+  /// In en, this message translates to:
+  /// **'Weekly target minutes.'**
   String get onboardingHealthStep8Desc;
 
   /// No description provided for @onboardingHealthFieldMinPerWeek.
   ///
-  /// In tr, this message translates to:
-  /// **'Dakika / Hafta'**
+  /// In en, this message translates to:
+  /// **'Minutes / Week'**
   String get onboardingHealthFieldMinPerWeek;
 
   /// No description provided for @onboardingHealthStep9Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Su Hedefi'**
+  /// In en, this message translates to:
+  /// **'Water Goal'**
   String get onboardingHealthStep9Title;
 
   /// No description provided for @onboardingHealthStep9Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Vücut ağırlığının her kg\'ı için 35ml öneriyoruz.'**
+  /// In en, this message translates to:
+  /// **'We recommend 35 ml per kg of body weight.'**
   String get onboardingHealthStep9Desc;
 
   /// No description provided for @onboardingHealthFieldMlPerDay.
   ///
-  /// In tr, this message translates to:
-  /// **'Ml / Gün'**
+  /// In en, this message translates to:
+  /// **'ml / Day'**
   String get onboardingHealthFieldMlPerDay;
 
   /// No description provided for @onboardingHealthStep10Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku Hedefi'**
+  /// In en, this message translates to:
+  /// **'Sleep Goal'**
   String get onboardingHealthStep10Title;
 
   /// No description provided for @onboardingHealthStep10Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Gece başına 7-9 saat hedefle.'**
+  /// In en, this message translates to:
+  /// **'Aim for 7–9 hours per night.'**
   String get onboardingHealthStep10Desc;
 
   /// No description provided for @onboardingHealthFieldHours.
   ///
-  /// In tr, this message translates to:
-  /// **'Saat'**
+  /// In en, this message translates to:
+  /// **'Hours'**
   String get onboardingHealthFieldHours;
 
   /// No description provided for @onboardingHealthStep11Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Gözden Geçir & Motoru Kur'**
+  /// In en, this message translates to:
+  /// **'Review & Build Engine'**
   String get onboardingHealthStep11Title;
 
   /// No description provided for @onboardingHealthStep11Desc.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesaplanan referans değerlerin burada.'**
+  /// In en, this message translates to:
+  /// **'Here are your calculated baseline values.'**
   String get onboardingHealthStep11Desc;
 
   /// No description provided for @onboardingHealthSummaryGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef'**
+  /// In en, this message translates to:
+  /// **'Goal'**
   String get onboardingHealthSummaryGoal;
 
   /// No description provided for @onboardingHealthSummaryTargetCalories.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Kalori'**
+  /// In en, this message translates to:
+  /// **'Target Calories'**
   String get onboardingHealthSummaryTargetCalories;
 
   /// No description provided for @onboardingHealthSummaryProtein.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Protein'**
   String get onboardingHealthSummaryProtein;
 
   /// No description provided for @onboardingHealthSummaryFat.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağ'**
+  /// In en, this message translates to:
+  /// **'Fat'**
   String get onboardingHealthSummaryFat;
 
   /// No description provided for @onboardingHealthSummaryCarbs.
   ///
-  /// In tr, this message translates to:
-  /// **'Karbonhidrat'**
+  /// In en, this message translates to:
+  /// **'Carbs'**
   String get onboardingHealthSummaryCarbs;
 
   /// No description provided for @onboardingHealthSubmitBuilding.
   ///
-  /// In tr, this message translates to:
-  /// **'Oluşturuluyor...'**
+  /// In en, this message translates to:
+  /// **'Building...'**
   String get onboardingHealthSubmitBuilding;
 
   /// No description provided for @onboardingHealthSubmitButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurulumu Tamamla'**
+  /// In en, this message translates to:
+  /// **'Complete Setup'**
   String get onboardingHealthSubmitButton;
 
   /// No description provided for @onboardingWizardBack.
   ///
-  /// In tr, this message translates to:
-  /// **'Geri'**
+  /// In en, this message translates to:
+  /// **'Back'**
   String get onboardingWizardBack;
-
-  /// No description provided for @onboardingWizardNext.
-  ///
-  /// In tr, this message translates to:
-  /// **'İleri'**
-  String get onboardingWizardNext;
 
   /// No description provided for @onboardingFinanceAppBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans Kurulumu'**
+  /// In en, this message translates to:
+  /// **'Finance Setup'**
   String get onboardingFinanceAppBarTitle;
 
   /// No description provided for @onboardingFinanceSkip.
   ///
-  /// In tr, this message translates to:
-  /// **'Atla'**
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get onboardingFinanceSkip;
 
   /// No description provided for @onboardingFinanceStep1Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Gelir Türü'**
+  /// In en, this message translates to:
+  /// **'Income Type'**
   String get onboardingFinanceStep1Title;
 
   /// No description provided for @onboardingFinanceStep1Subtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Birincil gelirini nasıl elde ediyorsun?'**
+  /// In en, this message translates to:
+  /// **'How do you earn your primary income?'**
   String get onboardingFinanceStep1Subtitle;
 
   /// No description provided for @onboardingFinanceIncomeSalary.
   ///
-  /// In tr, this message translates to:
-  /// **'Maaş'**
+  /// In en, this message translates to:
+  /// **'Salary'**
   String get onboardingFinanceIncomeSalary;
 
   /// No description provided for @onboardingFinanceIncomeSelfEmployed.
   ///
-  /// In tr, this message translates to:
-  /// **'Serbest Çalışan'**
+  /// In en, this message translates to:
+  /// **'Self-employed'**
   String get onboardingFinanceIncomeSelfEmployed;
 
   /// No description provided for @onboardingFinanceIncomeMixed.
   ///
-  /// In tr, this message translates to:
-  /// **'Karma'**
+  /// In en, this message translates to:
+  /// **'Mixed'**
   String get onboardingFinanceIncomeMixed;
 
   /// No description provided for @onboardingFinancePayFreqLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'ÖDEME SIKLIĞI'**
+  /// In en, this message translates to:
+  /// **'PAY FREQUENCY'**
   String get onboardingFinancePayFreqLabel;
 
   /// No description provided for @onboardingFinancePayWeekly.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık'**
+  /// In en, this message translates to:
+  /// **'Weekly'**
   String get onboardingFinancePayWeekly;
 
   /// No description provided for @onboardingFinancePayBiweekly.
   ///
-  /// In tr, this message translates to:
-  /// **'İki Haftalık'**
+  /// In en, this message translates to:
+  /// **'Bi-weekly'**
   String get onboardingFinancePayBiweekly;
 
   /// No description provided for @onboardingFinancePayMonthly.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık'**
+  /// In en, this message translates to:
+  /// **'Monthly'**
   String get onboardingFinancePayMonthly;
 
   /// No description provided for @onboardingFinanceStep2Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık Rakamlar'**
+  /// In en, this message translates to:
+  /// **'Monthly Figures'**
   String get onboardingFinanceStep2Title;
 
   /// No description provided for @onboardingFinanceStep2Subtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaklaşık aylık tutarlarını gir.'**
+  /// In en, this message translates to:
+  /// **'Enter your approximate monthly amounts.'**
   String get onboardingFinanceStep2Subtitle;
 
   /// No description provided for @onboardingFinanceFieldMonthlyIncome.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık Gelir'**
+  /// In en, this message translates to:
+  /// **'Monthly Income'**
   String get onboardingFinanceFieldMonthlyIncome;
 
   /// No description provided for @onboardingFinanceFieldMonthlyFixedExpense.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık Sabit Giderler'**
+  /// In en, this message translates to:
+  /// **'Monthly Fixed Expenses'**
   String get onboardingFinanceFieldMonthlyFixedExpense;
 
   /// No description provided for @onboardingFinanceDailyNetBudget.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük Net Bütçe'**
+  /// In en, this message translates to:
+  /// **'Daily Net Budget'**
   String get onboardingFinanceDailyNetBudget;
 
   /// No description provided for @onboardingFinanceStep3Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Yükümlülükler'**
+  /// In en, this message translates to:
+  /// **'Obligations'**
   String get onboardingFinanceStep3Title;
 
   /// No description provided for @onboardingFinanceStep3Subtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif borcun veya süregelen yükümlülüğün var mı?'**
+  /// In en, this message translates to:
+  /// **'Do you have active debt or ongoing obligations?'**
   String get onboardingFinanceStep3Subtitle;
 
   /// No description provided for @onboardingFinanceDebtNo.
   ///
-  /// In tr, this message translates to:
-  /// **'Borç Yok'**
+  /// In en, this message translates to:
+  /// **'No Debt'**
   String get onboardingFinanceDebtNo;
 
   /// No description provided for @onboardingFinanceDebtYes.
   ///
-  /// In tr, this message translates to:
-  /// **'Borç Var'**
+  /// In en, this message translates to:
+  /// **'Has Debt'**
   String get onboardingFinanceDebtYes;
 
   /// No description provided for @onboardingFinanceObligationLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'YÜKÜMLÜLÜK SEVİYESİ'**
+  /// In en, this message translates to:
+  /// **'OBLIGATION LEVEL'**
   String get onboardingFinanceObligationLabel;
 
   /// No description provided for @onboardingFinanceLevelLow.
   ///
-  /// In tr, this message translates to:
-  /// **'Düşük'**
+  /// In en, this message translates to:
+  /// **'Low'**
   String get onboardingFinanceLevelLow;
 
   /// No description provided for @onboardingFinanceLevelMedium.
   ///
-  /// In tr, this message translates to:
-  /// **'Orta'**
+  /// In en, this message translates to:
+  /// **'Medium'**
   String get onboardingFinanceLevelMedium;
 
   /// No description provided for @onboardingFinanceLevelHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'Yüksek'**
+  /// In en, this message translates to:
+  /// **'High'**
   String get onboardingFinanceLevelHigh;
 
   /// No description provided for @onboardingFinanceStep4Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Risk Profili'**
+  /// In en, this message translates to:
+  /// **'Risk Profile'**
   String get onboardingFinanceStep4Title;
 
   /// No description provided for @onboardingFinanceStep4Subtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yatırım riskine ne kadar rahat yaklaşıyorsun?'**
+  /// In en, this message translates to:
+  /// **'How comfortable are you with investment risk?'**
   String get onboardingFinanceStep4Subtitle;
 
   /// No description provided for @onboardingFinanceRiskConservative.
   ///
-  /// In tr, this message translates to:
-  /// **'Korumacı'**
+  /// In en, this message translates to:
+  /// **'Conservative'**
   String get onboardingFinanceRiskConservative;
 
   /// No description provided for @onboardingFinanceRiskBalanced.
   ///
-  /// In tr, this message translates to:
-  /// **'Dengeli'**
+  /// In en, this message translates to:
+  /// **'Balanced'**
   String get onboardingFinanceRiskBalanced;
 
   /// No description provided for @onboardingFinanceRiskAggressive.
   ///
-  /// In tr, this message translates to:
-  /// **'Agresif'**
+  /// In en, this message translates to:
+  /// **'Aggressive'**
   String get onboardingFinanceRiskAggressive;
 
   /// No description provided for @onboardingFinanceHorizonLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'YATIRIM VADESİ'**
+  /// In en, this message translates to:
+  /// **'INVESTMENT HORIZON'**
   String get onboardingFinanceHorizonLabel;
 
   /// No description provided for @onboardingFinanceHorizonShort.
   ///
-  /// In tr, this message translates to:
-  /// **'Kısa (< 2 yıl)'**
+  /// In en, this message translates to:
+  /// **'Short (< 2 years)'**
   String get onboardingFinanceHorizonShort;
 
   /// No description provided for @onboardingFinanceHorizonMedium.
   ///
-  /// In tr, this message translates to:
-  /// **'Orta (2-5 yıl)'**
+  /// In en, this message translates to:
+  /// **'Medium (2–5 years)'**
   String get onboardingFinanceHorizonMedium;
 
   /// No description provided for @onboardingFinanceHorizonLong.
   ///
-  /// In tr, this message translates to:
-  /// **'Uzun (5+ yıl)'**
+  /// In en, this message translates to:
+  /// **'Long (5+ years)'**
   String get onboardingFinanceHorizonLong;
 
   /// No description provided for @onboardingFinanceStep5Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Portföy'**
+  /// In en, this message translates to:
+  /// **'Portfolio'**
   String get onboardingFinanceStep5Title;
 
   /// No description provided for @onboardingFinanceStep5Subtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'İstersen mevcut varlıklarını ekle. Bu adımı atlayabilirsin.'**
+  /// In en, this message translates to:
+  /// **'Add your existing assets if you like. You can skip this step.'**
   String get onboardingFinanceStep5Subtitle;
 
   /// No description provided for @onboardingFinanceAddAsset.
   ///
-  /// In tr, this message translates to:
-  /// **'Varlık Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Asset'**
   String get onboardingFinanceAddAsset;
 
   /// No description provided for @onboardingFinanceStep6Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Tasarruf Hedefleri'**
+  /// In en, this message translates to:
+  /// **'Savings Goals'**
   String get onboardingFinanceStep6Title;
 
   /// No description provided for @onboardingFinanceStep6Subtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Finansal hedeflerini belirle.'**
+  /// In en, this message translates to:
+  /// **'Set your financial goals.'**
   String get onboardingFinanceStep6Subtitle;
 
   /// No description provided for @onboardingFinanceSavingsRate.
   ///
-  /// In tr, this message translates to:
-  /// **'Tasarruf Oranı'**
+  /// In en, this message translates to:
+  /// **'Savings Rate'**
   String get onboardingFinanceSavingsRate;
 
   /// No description provided for @onboardingFinanceEmergencyFund.
   ///
-  /// In tr, this message translates to:
-  /// **'Acil Durum Fonu'**
+  /// In en, this message translates to:
+  /// **'Emergency Fund'**
   String get onboardingFinanceEmergencyFund;
 
   /// No description provided for @onboardingFinanceMonthlySavings.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık Tasarruf'**
+  /// In en, this message translates to:
+  /// **'Monthly Savings'**
   String get onboardingFinanceMonthlySavings;
 
   /// No description provided for @onboardingFinanceEmergencyFundTarget.
   ///
-  /// In tr, this message translates to:
-  /// **'Acil Durum Fonu Hedefi'**
+  /// In en, this message translates to:
+  /// **'Emergency Fund Target'**
   String get onboardingFinanceEmergencyFundTarget;
 
   /// No description provided for @onboardingFinanceStep7Title.
   ///
-  /// In tr, this message translates to:
-  /// **'Gözden Geçir & Oluştur'**
+  /// In en, this message translates to:
+  /// **'Review & Create'**
   String get onboardingFinanceStep7Title;
 
   /// No description provided for @onboardingFinanceStep7Subtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans ortamın hazır.'**
+  /// In en, this message translates to:
+  /// **'Your finance environment is ready.'**
   String get onboardingFinanceStep7Subtitle;
 
   /// No description provided for @onboardingFinanceSubmitButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurulumu Bitir'**
+  /// In en, this message translates to:
+  /// **'Finish Setup'**
   String get onboardingFinanceSubmitButton;
 
   /// No description provided for @onboardingFinanceSummaryIncomeType.
   ///
-  /// In tr, this message translates to:
-  /// **'Gelir Türü'**
+  /// In en, this message translates to:
+  /// **'Income Type'**
   String get onboardingFinanceSummaryIncomeType;
 
   /// No description provided for @onboardingFinanceSummaryPayFreq.
   ///
-  /// In tr, this message translates to:
-  /// **'Ödeme Sıklığı'**
+  /// In en, this message translates to:
+  /// **'Pay Frequency'**
   String get onboardingFinanceSummaryPayFreq;
 
   /// No description provided for @onboardingFinanceSummaryFixedExpense.
   ///
-  /// In tr, this message translates to:
-  /// **'Sabit Giderler'**
+  /// In en, this message translates to:
+  /// **'Fixed Expenses'**
   String get onboardingFinanceSummaryFixedExpense;
 
   /// No description provided for @onboardingFinanceSummaryRiskProfile.
   ///
-  /// In tr, this message translates to:
-  /// **'Risk Profili'**
+  /// In en, this message translates to:
+  /// **'Risk Profile'**
   String get onboardingFinanceSummaryRiskProfile;
 
   /// No description provided for @onboardingFinanceSummaryHorizon.
   ///
-  /// In tr, this message translates to:
-  /// **'Vade'**
+  /// In en, this message translates to:
+  /// **'Horizon'**
   String get onboardingFinanceSummaryHorizon;
 
   /// No description provided for @onboardingFinanceSummaryAssets.
   ///
-  /// In tr, this message translates to:
-  /// **'Varlıklar'**
+  /// In en, this message translates to:
+  /// **'Assets'**
   String get onboardingFinanceSummaryAssets;
 
   /// No description provided for @onboardingFinanceSummaryTargetSavings.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Tasarruf'**
+  /// In en, this message translates to:
+  /// **'Target Savings'**
   String get onboardingFinanceSummaryTargetSavings;
 
   /// No description provided for @onboardingFinanceAddAssetDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Varlık Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Asset'**
   String get onboardingFinanceAddAssetDialogTitle;
 
   /// No description provided for @onboardingFinanceAssetFieldType.
   ///
-  /// In tr, this message translates to:
-  /// **'Tür'**
+  /// In en, this message translates to:
+  /// **'Type'**
   String get onboardingFinanceAssetFieldType;
 
   /// No description provided for @onboardingFinanceAssetFieldName.
   ///
-  /// In tr, this message translates to:
-  /// **'Ad (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
   String get onboardingFinanceAssetFieldName;
 
   /// No description provided for @onboardingFinanceDialogCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get onboardingFinanceDialogCancel;
 
   /// No description provided for @onboardingFinanceDialogAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get onboardingFinanceDialogAdd;
 
   /// No description provided for @routinesTopBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutinlerim'**
+  /// In en, this message translates to:
+  /// **'My Routines'**
   String get routinesTopBarTitle;
 
   /// No description provided for @routinesNewFab.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni rutin'**
+  /// In en, this message translates to:
+  /// **'New routine'**
   String get routinesNewFab;
 
   /// No description provided for @routinesModuleAll.
   ///
-  /// In tr, this message translates to:
-  /// **'Hepsi'**
+  /// In en, this message translates to:
+  /// **'All'**
   String get routinesModuleAll;
 
   /// No description provided for @routinesModuleHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get routinesModuleHealth;
 
   /// No description provided for @routinesModuleLife.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get routinesModuleLife;
 
   /// No description provided for @routinesModuleEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get routinesModuleEducation;
 
   /// No description provided for @routinesModuleFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get routinesModuleFinance;
 
   /// No description provided for @routinesActiveHeading.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif rutinler'**
+  /// In en, this message translates to:
+  /// **'Active routines'**
   String get routinesActiveHeading;
 
   /// No description provided for @routinesSearchHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin ara…'**
+  /// In en, this message translates to:
+  /// **'Search routines…'**
   String get routinesSearchHint;
 
   /// No description provided for @routinesNoFilterMatch.
   ///
-  /// In tr, this message translates to:
-  /// **'Filtrelere uyan rutin yok'**
+  /// In en, this message translates to:
+  /// **'No routines match the filters'**
   String get routinesNoFilterMatch;
 
   /// No description provided for @routinesEmptyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz rutinin yok'**
+  /// In en, this message translates to:
+  /// **'You don\'t have any routines yet'**
   String get routinesEmptyTitle;
 
   /// No description provided for @routinesEmptySubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablon kütüphanesinden seç ya da sıfırdan kendine özel rutin yarat.'**
+  /// In en, this message translates to:
+  /// **'Pick one from the template library or build your own from scratch.'**
   String get routinesEmptySubtitle;
 
   /// No description provided for @routinesBrowseTemplates.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablonlara göz at'**
+  /// In en, this message translates to:
+  /// **'Browse templates'**
   String get routinesBrowseTemplates;
 
   /// No description provided for @routinesDeleteDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutini sil?'**
+  /// In en, this message translates to:
+  /// **'Delete routine?'**
   String get routinesDeleteDialogTitle;
 
   /// No description provided for @routinesCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'Vazgeç'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get routinesCancel;
 
   /// No description provided for @routinesDelete.
   ///
-  /// In tr, this message translates to:
-  /// **'Sil'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get routinesDelete;
 
   /// No description provided for @routinesGentleStreakTooltip.
   ///
-  /// In tr, this message translates to:
-  /// **'Nazik streak: 1 atlama serbest'**
+  /// In en, this message translates to:
+  /// **'Gentle streak: 1 skip allowed'**
   String get routinesGentleStreakTooltip;
 
   /// No description provided for @routinesCompleteTodayTooltip.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün tamamla'**
+  /// In en, this message translates to:
+  /// **'Complete today'**
   String get routinesCompleteTodayTooltip;
 
   /// No description provided for @routinesDetailTopBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin'**
+  /// In en, this message translates to:
+  /// **'Routine'**
   String get routinesDetailTopBarTitle;
 
   /// No description provided for @routinesPillCritical.
   ///
-  /// In tr, this message translates to:
-  /// **'Kritik'**
+  /// In en, this message translates to:
+  /// **'Critical'**
   String get routinesPillCritical;
 
   /// No description provided for @routinesPillGentleStreak.
   ///
-  /// In tr, this message translates to:
-  /// **'Nazik streak'**
+  /// In en, this message translates to:
+  /// **'Gentle streak'**
   String get routinesPillGentleStreak;
 
   /// No description provided for @routinesPillStrictStreak.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıkı streak'**
+  /// In en, this message translates to:
+  /// **'Strict streak'**
   String get routinesPillStrictStreak;
 
   /// No description provided for @routinesHeatmapSectionLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'SON 12 HAFTA'**
+  /// In en, this message translates to:
+  /// **'LAST 12 WEEKS'**
   String get routinesHeatmapSectionLabel;
 
   /// No description provided for @routinesConsistencySectionLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'TUTARLILIK · 7 GÜNLÜK ORTALAMA'**
+  /// In en, this message translates to:
+  /// **'CONSISTENCY · 7-DAY AVERAGE'**
   String get routinesConsistencySectionLabel;
 
   /// No description provided for @routinesEditButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get routinesEditButton;
 
   /// No description provided for @routinesCompleteTodayButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün tamamla'**
+  /// In en, this message translates to:
+  /// **'Complete today'**
   String get routinesCompleteTodayButton;
 
   /// No description provided for @routinesDeleteRoutineButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutini sil'**
+  /// In en, this message translates to:
+  /// **'Delete routine'**
   String get routinesDeleteRoutineButton;
-
-  /// No description provided for @routinesTypeAvoidLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bırakma'**
-  String get routinesTypeAvoidLabel;
 
   /// No description provided for @routinesTemplateSourceLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'ŞABLON KAYNAĞI'**
+  /// In en, this message translates to:
+  /// **'TEMPLATE SOURCE'**
   String get routinesTemplateSourceLabel;
 
   /// No description provided for @routinesIdentityLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'KİMLİK · NEDEN'**
+  /// In en, this message translates to:
+  /// **'IDENTITY · WHY'**
   String get routinesIdentityLabel;
 
   /// No description provided for @routinesNotesLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'NOTLAR'**
+  /// In en, this message translates to:
+  /// **'NOTES'**
   String get routinesNotesLabel;
 
   /// No description provided for @routinesConsistencyChartEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Birkaç gün tamamladıkça tutarlılık eğrin burada belirir.'**
+  /// In en, this message translates to:
+  /// **'Your consistency curve will appear here as you complete a few days.'**
   String get routinesConsistencyChartEmpty;
 
   /// No description provided for @routinesBuilderEditTopBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get routinesBuilderEditTopBar;
 
   /// No description provided for @routinesBuilderNewTopBar.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni Rutin'**
+  /// In en, this message translates to:
+  /// **'New Routine'**
   String get routinesBuilderNewTopBar;
 
   /// No description provided for @routinesBuilderEditHeading.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutini düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit routine'**
   String get routinesBuilderEditHeading;
 
   /// No description provided for @routinesBuilderNewHeading.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıfırdan rutin'**
+  /// In en, this message translates to:
+  /// **'Routine from scratch'**
   String get routinesBuilderNewHeading;
 
   /// No description provided for @routinesBuilderEditSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu rutinin alanlarını güncelle. Geçmiş tamamlamalar korunur.'**
+  /// In en, this message translates to:
+  /// **'Update this routine\'s fields. Past completions are preserved.'**
   String get routinesBuilderEditSubtitle;
 
   /// No description provided for @routinesBuilderNewSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bir şablon yerine kendi yapındakini ekle. Her şey tek ekranda.'**
+  /// In en, this message translates to:
+  /// **'Add your own instead of a template. Everything on one screen.'**
   String get routinesBuilderNewSubtitle;
 
   /// No description provided for @routinesBuilderNameLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Adı'**
+  /// In en, this message translates to:
+  /// **'Name'**
   String get routinesBuilderNameLabel;
 
   /// No description provided for @routinesBuilderNameHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. Sabah 10 dk meditasyon'**
+  /// In en, this message translates to:
+  /// **'e.g. 10 min morning meditation'**
   String get routinesBuilderNameHint;
 
   /// No description provided for @routinesBuilderIdentityLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Kimlik · Neden (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Identity · Why (optional)'**
   String get routinesBuilderIdentityLabel;
 
   /// No description provided for @routinesBuilderIdentityHelp.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu rutin seni kim yapıyor? Kimlik temelli alışkanlıklar daha kalıcıdır.'**
+  /// In en, this message translates to:
+  /// **'Who does this routine make you? Identity-based habits last longer.'**
   String get routinesBuilderIdentityHelp;
 
   /// No description provided for @routinesBuilderIdentityHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. Sağlıklı ve disiplinli biri olmak istiyorum'**
+  /// In en, this message translates to:
+  /// **'e.g. I want to be a healthy and disciplined person'**
   String get routinesBuilderIdentityHint;
 
   /// No description provided for @routinesBuilderTrackTypeLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Nasıl izlersin?'**
+  /// In en, this message translates to:
+  /// **'How do you track it?'**
   String get routinesBuilderTrackTypeLabel;
 
   /// No description provided for @routinesKindCheckbox.
   ///
-  /// In tr, this message translates to:
-  /// **'Tik'**
+  /// In en, this message translates to:
+  /// **'Check'**
   String get routinesKindCheckbox;
 
   /// No description provided for @routinesKindQuantity.
   ///
-  /// In tr, this message translates to:
-  /// **'Sayı'**
+  /// In en, this message translates to:
+  /// **'Count'**
   String get routinesKindQuantity;
 
   /// No description provided for @routinesKindDuration.
   ///
-  /// In tr, this message translates to:
-  /// **'Süre (dk)'**
+  /// In en, this message translates to:
+  /// **'Duration (min)'**
   String get routinesKindDuration;
 
   /// No description provided for @routinesKindTargetByDate.
   ///
-  /// In tr, this message translates to:
-  /// **'Tarihli'**
+  /// In en, this message translates to:
+  /// **'By date'**
   String get routinesKindTargetByDate;
 
   /// No description provided for @routinesKindAvoid.
   ///
-  /// In tr, this message translates to:
-  /// **'Bırakma'**
+  /// In en, this message translates to:
+  /// **'Quit'**
   String get routinesKindAvoid;
 
   /// No description provided for @routinesHealthSourceSteps.
   ///
-  /// In tr, this message translates to:
-  /// **'Adım'**
+  /// In en, this message translates to:
+  /// **'Steps'**
   String get routinesHealthSourceSteps;
 
   /// No description provided for @routinesHealthSourceSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku'**
+  /// In en, this message translates to:
+  /// **'Sleep'**
   String get routinesHealthSourceSleep;
 
   /// No description provided for @routinesHealthSourceWorkout.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman'**
+  /// In en, this message translates to:
+  /// **'Workout'**
   String get routinesHealthSourceWorkout;
 
   /// No description provided for @routinesModuleLifeChip.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get routinesModuleLifeChip;
 
   /// No description provided for @routinesWeekdayMon.
   ///
-  /// In tr, this message translates to:
-  /// **'Pzt'**
+  /// In en, this message translates to:
+  /// **'Mon'**
   String get routinesWeekdayMon;
 
   /// No description provided for @routinesWeekdayTue.
   ///
-  /// In tr, this message translates to:
-  /// **'Sal'**
+  /// In en, this message translates to:
+  /// **'Tue'**
   String get routinesWeekdayTue;
 
   /// No description provided for @routinesWeekdayWed.
   ///
-  /// In tr, this message translates to:
-  /// **'Çar'**
+  /// In en, this message translates to:
+  /// **'Wed'**
   String get routinesWeekdayWed;
 
   /// No description provided for @routinesWeekdayThu.
   ///
-  /// In tr, this message translates to:
-  /// **'Per'**
+  /// In en, this message translates to:
+  /// **'Thu'**
   String get routinesWeekdayThu;
 
   /// No description provided for @routinesWeekdayFri.
   ///
-  /// In tr, this message translates to:
-  /// **'Cum'**
+  /// In en, this message translates to:
+  /// **'Fri'**
   String get routinesWeekdayFri;
 
   /// No description provided for @routinesWeekdaySat.
   ///
-  /// In tr, this message translates to:
-  /// **'Cmt'**
+  /// In en, this message translates to:
+  /// **'Sat'**
   String get routinesWeekdaySat;
 
   /// No description provided for @routinesWeekdaySun.
   ///
-  /// In tr, this message translates to:
-  /// **'Paz'**
+  /// In en, this message translates to:
+  /// **'Sun'**
   String get routinesWeekdaySun;
 
   /// No description provided for @routinesBuilderNotFoundSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin bulunamadı'**
+  /// In en, this message translates to:
+  /// **'Routine not found'**
   String get routinesBuilderNotFoundSnack;
 
   /// No description provided for @routinesBuilderNameRequiredSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutinin bir adı olmalı'**
+  /// In en, this message translates to:
+  /// **'The routine needs a name'**
   String get routinesBuilderNameRequiredSnack;
 
   /// No description provided for @routinesBuilderPickDaySnack.
   ///
-  /// In tr, this message translates to:
-  /// **'En az bir gün seç'**
+  /// In en, this message translates to:
+  /// **'Pick at least one day'**
   String get routinesBuilderPickDaySnack;
-
-  /// No description provided for @routinesBuilderFreqEveryDay.
-  ///
-  /// In tr, this message translates to:
-  /// **'Her gün'**
-  String get routinesBuilderFreqEveryDay;
-
-  /// No description provided for @routinesBuilderFreqSpecificDaysValue.
-  ///
-  /// In tr, this message translates to:
-  /// **'Haftada belirli günler'**
-  String get routinesBuilderFreqSpecificDaysValue;
 
   /// No description provided for @routinesAvoidExplainer.
   ///
-  /// In tr, this message translates to:
-  /// **'Bırakma rutini: yapmak istemediğin bir şeyden kaçınırsın (alkol, ekran, sigara…). Temiz geçen her günü işaretle — serin \"temiz gün\" sayar.'**
+  /// In en, this message translates to:
+  /// **'Quit routine: you avoid something you don\'t want to do (alcohol, screen, smoking…). Mark every clean day — your streak counts \"clean days\".'**
   String get routinesAvoidExplainer;
 
   /// No description provided for @routinesTargetHint3.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef (örn. 3)'**
+  /// In en, this message translates to:
+  /// **'Target (e.g. 3)'**
   String get routinesTargetHint3;
 
   /// No description provided for @routinesUnitHintGlass.
   ///
-  /// In tr, this message translates to:
-  /// **'Birim (örn. bardak)'**
+  /// In en, this message translates to:
+  /// **'Unit (e.g. glass)'**
   String get routinesUnitHintGlass;
 
   /// No description provided for @routinesDurationHint20.
   ///
-  /// In tr, this message translates to:
-  /// **'Süre dakika (örn. 20)'**
+  /// In en, this message translates to:
+  /// **'Duration in minutes (e.g. 20)'**
   String get routinesDurationHint20;
 
   /// No description provided for @routinesTargetHint5.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef (örn. 5)'**
+  /// In en, this message translates to:
+  /// **'Target (e.g. 5)'**
   String get routinesTargetHint5;
 
   /// No description provided for @routinesUnitHintKg.
   ///
-  /// In tr, this message translates to:
-  /// **'Birim (örn. kg)'**
+  /// In en, this message translates to:
+  /// **'Unit (e.g. kg)'**
   String get routinesUnitHintKg;
 
   /// No description provided for @routinesPickEndDate.
   ///
-  /// In tr, this message translates to:
-  /// **'Bitiş tarihi seç'**
+  /// In en, this message translates to:
+  /// **'Pick end date'**
   String get routinesPickEndDate;
 
   /// No description provided for @routinesHealthAutoLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlıktan otomatik tamamla (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Auto-complete from Health (optional)'**
   String get routinesHealthAutoLabel;
 
   /// No description provided for @routinesHealthStepsExplainer.
   ///
-  /// In tr, this message translates to:
-  /// **'Apple Health / Health Connect günlük adımın 7.000\'i geçince bu rutini otomatik işaretler. İzin cihazda istenir.'**
+  /// In en, this message translates to:
+  /// **'Apple Health / Health Connect auto-marks this routine once your daily steps pass 7,000. Permission is requested on the device.'**
   String get routinesHealthStepsExplainer;
 
   /// No description provided for @routinesHealthSleepExplainer.
   ///
-  /// In tr, this message translates to:
-  /// **'Gece uykun 6 saati (360 dk) geçince bu rutin otomatik tamamlanır. İzin cihazda istenir.'**
+  /// In en, this message translates to:
+  /// **'This routine completes automatically once your night\'s sleep passes 6 hours (360 min). Permission is requested on the device.'**
   String get routinesHealthSleepExplainer;
 
   /// No description provided for @routinesHealthWorkoutExplainer.
   ///
-  /// In tr, this message translates to:
-  /// **'O gün kayıtlı bir antrenman olduğunda bu rutin otomatik tamamlanır. İzin cihazda istenir.'**
+  /// In en, this message translates to:
+  /// **'This routine completes automatically when there is a workout logged that day. Permission is requested on the device.'**
   String get routinesHealthWorkoutExplainer;
 
   /// No description provided for @routinesAreaLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Hangi alan?'**
+  /// In en, this message translates to:
+  /// **'Which area?'**
   String get routinesAreaLabel;
 
   /// No description provided for @routinesFrequencyLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıklık'**
+  /// In en, this message translates to:
+  /// **'Frequency'**
   String get routinesFrequencyLabel;
 
   /// No description provided for @routinesFreqDailySegment.
   ///
-  /// In tr, this message translates to:
-  /// **'Her gün'**
+  /// In en, this message translates to:
+  /// **'Every day'**
   String get routinesFreqDailySegment;
 
   /// No description provided for @routinesFreqSpecificDaysSegment.
   ///
-  /// In tr, this message translates to:
-  /// **'Belirli günler'**
+  /// In en, this message translates to:
+  /// **'Specific days'**
   String get routinesFreqSpecificDaysSegment;
 
   /// No description provided for @routinesDescriptionLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Açıklama (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
   String get routinesDescriptionLabel;
 
   /// No description provided for @routinesDescriptionHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. Her gün uyanır uyanmaz'**
+  /// In en, this message translates to:
+  /// **'e.g. Every day right after waking up'**
   String get routinesDescriptionHint;
 
   /// No description provided for @routinesReminderLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Hatırlatma'**
+  /// In en, this message translates to:
+  /// **'Reminder'**
   String get routinesReminderLabel;
 
   /// No description provided for @routinesReminderNone.
   ///
-  /// In tr, this message translates to:
-  /// **'Hatırlatma yok (ekle)'**
+  /// In en, this message translates to:
+  /// **'No reminder (add one)'**
   String get routinesReminderNone;
+
+  /// No description provided for @routinesReminderSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually log around {time}'**
+  String routinesReminderSuggestion(Object time);
+
+  /// No description provided for @routinesReminderUseSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get routinesReminderUseSuggestion;
 
   /// No description provided for @routinesReminderComingSoon.
   ///
-  /// In tr, this message translates to:
-  /// **'Bildirim sistemi sonraki güncellemeyle gelecek; şimdilik kayıtlı kalır.'**
+  /// In en, this message translates to:
+  /// **'The notification system is coming in a future update; for now it\'s just saved.'**
   String get routinesReminderComingSoon;
 
   /// No description provided for @routinesCriticalLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Kritik rutin'**
+  /// In en, this message translates to:
+  /// **'Critical routine'**
   String get routinesCriticalLabel;
 
   /// No description provided for @routinesCriticalSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu rutini atlamak güne \"yarıda\" puanı verir'**
+  /// In en, this message translates to:
+  /// **'Skipping this routine gives the day a \"half-done\" score'**
   String get routinesCriticalSub;
 
   /// No description provided for @routinesGentleStreakLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Nazik streak'**
+  /// In en, this message translates to:
+  /// **'Gentle streak'**
   String get routinesGentleStreakLabel;
 
   /// No description provided for @routinesGentleStreakSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Açık: 1 atlama serbest. Kapalı: sıkı, tek miss streak sıfırlar.'**
+  /// In en, this message translates to:
+  /// **'On: 1 skip allowed. Off: strict — a single miss resets the streak.'**
   String get routinesGentleStreakSub;
 
   /// No description provided for @routinesSaveChangesButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Değişiklikleri Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save Changes'**
   String get routinesSaveChangesButton;
 
   /// No description provided for @routinesSaveRoutineButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutini Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save Routine'**
   String get routinesSaveRoutineButton;
 
   /// No description provided for @routinesNotifTrackerComingSoon.
   ///
-  /// In tr, this message translates to:
-  /// **'Bildirim ve tracker bağlantısı sonraki güncellemede gelecek.'**
+  /// In en, this message translates to:
+  /// **'Notification and tracker linking are coming in a future update.'**
   String get routinesNotifTrackerComingSoon;
 
   /// No description provided for @routinesInsightsTopBar.
   ///
-  /// In tr, this message translates to:
-  /// **'İçgörüler'**
+  /// In en, this message translates to:
+  /// **'Insights'**
   String get routinesInsightsTopBar;
 
   /// No description provided for @routinesInsightsEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz rutin yok. Birkaç rutin ekleyip tamamladıkça içgörülerin burada belirir.'**
+  /// In en, this message translates to:
+  /// **'No routines yet. Your insights will appear here as you add and complete a few routines.'**
   String get routinesInsightsEmpty;
 
   /// No description provided for @routinesInsightsHeading.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin İçgörüleri'**
+  /// In en, this message translates to:
+  /// **'Routine Insights'**
   String get routinesInsightsHeading;
 
   /// No description provided for @routinesStatActive.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif rutin'**
+  /// In en, this message translates to:
+  /// **'Active routines'**
   String get routinesStatActive;
 
   /// No description provided for @routinesStatTotalCompletions.
   ///
-  /// In tr, this message translates to:
-  /// **'Toplam tamamlama'**
+  /// In en, this message translates to:
+  /// **'Total completions'**
   String get routinesStatTotalCompletions;
 
   /// No description provided for @routinesStatLast30.
   ///
-  /// In tr, this message translates to:
-  /// **'Son 30 gün'**
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
   String get routinesStatLast30;
 
   /// No description provided for @routinesStatConsistency.
   ///
-  /// In tr, this message translates to:
-  /// **'Tutarlılık'**
+  /// In en, this message translates to:
+  /// **'Consistency'**
   String get routinesStatConsistency;
 
   /// No description provided for @routinesInsightMostConsistent.
   ///
-  /// In tr, this message translates to:
-  /// **'En istikrarlı'**
+  /// In en, this message translates to:
+  /// **'Most consistent'**
   String get routinesInsightMostConsistent;
 
   /// No description provided for @routinesInsightStrongestWeekday.
   ///
-  /// In tr, this message translates to:
-  /// **'En güçlü günün'**
+  /// In en, this message translates to:
+  /// **'Your strongest day'**
   String get routinesInsightStrongestWeekday;
 
   /// No description provided for @routinesModuleBreakdownLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'MODÜL DAĞILIMI'**
+  /// In en, this message translates to:
+  /// **'MODULE BREAKDOWN'**
   String get routinesModuleBreakdownLabel;
 
   /// No description provided for @routinesHealthSectionLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'SAĞLIK'**
+  /// In en, this message translates to:
+  /// **'HEALTH'**
   String get routinesHealthSectionLabel;
 
   /// No description provided for @routinesHealthSyncDescription.
   ///
-  /// In tr, this message translates to:
-  /// **'Apple Health / Health Connect\'ten adım, uyku ve antrenman verisini okuyup eşleşen rutinleri otomatik tamamlar. İzin cihazda istenir.'**
+  /// In en, this message translates to:
+  /// **'Reads step, sleep, and workout data from Apple Health / Health Connect and auto-completes matching routines. Permission is requested on the device.'**
   String get routinesHealthSyncDescription;
 
   /// No description provided for @routinesHealthSyncFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık verisi okunamadı — cihazda izin gerekli.'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t read health data — permission required on the device.'**
   String get routinesHealthSyncFailed;
 
   /// No description provided for @routinesHealthSyncNoMatch.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamlanacak eşleşen sağlık verisi bulunamadı.'**
+  /// In en, this message translates to:
+  /// **'No matching health data found to complete.'**
   String get routinesHealthSyncNoMatch;
 
   /// No description provided for @routinesHealthSyncBusy.
   ///
-  /// In tr, this message translates to:
-  /// **'Eşitleniyor…'**
+  /// In en, this message translates to:
+  /// **'Syncing…'**
   String get routinesHealthSyncBusy;
 
   /// No description provided for @routinesHealthSyncButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık verisiyle eşitle'**
+  /// In en, this message translates to:
+  /// **'Sync with health data'**
   String get routinesHealthSyncButton;
 
   /// No description provided for @routinesValueCheckInEnterValue.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünkü değeri gir'**
+  /// In en, this message translates to:
+  /// **'Enter today\'s value'**
   String get routinesValueCheckInEnterValue;
 
   /// No description provided for @routinesValueCheckInValueHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Değer'**
+  /// In en, this message translates to:
+  /// **'Value'**
   String get routinesValueCheckInValueHint;
 
   /// No description provided for @routinesValueCheckInNoteHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Not (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
   String get routinesValueCheckInNoteHint;
 
   /// No description provided for @routinesValueCheckInInvalidNumber.
   ///
-  /// In tr, this message translates to:
-  /// **'Geçerli bir sayı gir'**
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
   String get routinesValueCheckInInvalidNumber;
 
   /// No description provided for @routinesValueCheckInCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'Vazgeç'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get routinesValueCheckInCancel;
 
   /// No description provided for @routinesSaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get routinesSaveButton;
 
   /// No description provided for @routinesTodaySectionLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'RUTİNLERİM'**
+  /// In en, this message translates to:
+  /// **'MY ROUTINES'**
   String get routinesTodaySectionLabel;
 
   /// No description provided for @routinesTodaySeeAll.
   ///
-  /// In tr, this message translates to:
-  /// **'Tümünü gör'**
+  /// In en, this message translates to:
+  /// **'See all'**
   String get routinesTodaySeeAll;
 
   /// No description provided for @routinesTodayEmptyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz rutinin yok'**
+  /// In en, this message translates to:
+  /// **'You don\'t have any routines yet'**
   String get routinesTodayEmptyTitle;
 
   /// No description provided for @routinesTodayEmptySubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablon kütüphanesinden seç ya da kendi rutinini oluştur'**
+  /// In en, this message translates to:
+  /// **'Pick one from the template library or create your own routine'**
   String get routinesTodayEmptySubtitle;
 
   /// No description provided for @routinesTodayGentleStreakTooltip.
   ///
-  /// In tr, this message translates to:
-  /// **'Nazik streak'**
+  /// In en, this message translates to:
+  /// **'Gentle streak'**
   String get routinesTodayGentleStreakTooltip;
 
   /// No description provided for @routinesTodayCompleteTooltip.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamla'**
+  /// In en, this message translates to:
+  /// **'Complete'**
   String get routinesTodayCompleteTooltip;
 
   /// No description provided for @routinesMonthJan.
   ///
-  /// In tr, this message translates to:
-  /// **'Oca'**
+  /// In en, this message translates to:
+  /// **'Jan'**
   String get routinesMonthJan;
 
   /// No description provided for @routinesMonthFeb.
   ///
-  /// In tr, this message translates to:
-  /// **'Şub'**
+  /// In en, this message translates to:
+  /// **'Feb'**
   String get routinesMonthFeb;
 
   /// No description provided for @routinesMonthMar.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Mar'**
   String get routinesMonthMar;
 
   /// No description provided for @routinesMonthApr.
   ///
-  /// In tr, this message translates to:
-  /// **'Nis'**
+  /// In en, this message translates to:
+  /// **'Apr'**
   String get routinesMonthApr;
 
   /// No description provided for @routinesMonthMay.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'May'**
   String get routinesMonthMay;
 
   /// No description provided for @routinesMonthJun.
   ///
-  /// In tr, this message translates to:
-  /// **'Haz'**
+  /// In en, this message translates to:
+  /// **'Jun'**
   String get routinesMonthJun;
 
   /// No description provided for @routinesMonthJul.
   ///
-  /// In tr, this message translates to:
-  /// **'Tem'**
+  /// In en, this message translates to:
+  /// **'Jul'**
   String get routinesMonthJul;
 
   /// No description provided for @routinesMonthAug.
   ///
-  /// In tr, this message translates to:
-  /// **'Ağu'**
+  /// In en, this message translates to:
+  /// **'Aug'**
   String get routinesMonthAug;
 
   /// No description provided for @routinesMonthSep.
   ///
-  /// In tr, this message translates to:
-  /// **'Eyl'**
+  /// In en, this message translates to:
+  /// **'Sep'**
   String get routinesMonthSep;
 
   /// No description provided for @routinesMonthOct.
   ///
-  /// In tr, this message translates to:
-  /// **'Eki'**
+  /// In en, this message translates to:
+  /// **'Oct'**
   String get routinesMonthOct;
 
   /// No description provided for @routinesMonthNov.
   ///
-  /// In tr, this message translates to:
-  /// **'Kas'**
+  /// In en, this message translates to:
+  /// **'Nov'**
   String get routinesMonthNov;
 
   /// No description provided for @routinesMonthDec.
   ///
-  /// In tr, this message translates to:
-  /// **'Ara'**
+  /// In en, this message translates to:
+  /// **'Dec'**
   String get routinesMonthDec;
-
-  /// No description provided for @routinesAnalyticsWeekdayMon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Pzt'**
-  String get routinesAnalyticsWeekdayMon;
-
-  /// No description provided for @routinesAnalyticsWeekdayTue.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sal'**
-  String get routinesAnalyticsWeekdayTue;
-
-  /// No description provided for @routinesAnalyticsWeekdayWed.
-  ///
-  /// In tr, this message translates to:
-  /// **'Çar'**
-  String get routinesAnalyticsWeekdayWed;
-
-  /// No description provided for @routinesAnalyticsWeekdayThu.
-  ///
-  /// In tr, this message translates to:
-  /// **'Per'**
-  String get routinesAnalyticsWeekdayThu;
-
-  /// No description provided for @routinesAnalyticsWeekdayFri.
-  ///
-  /// In tr, this message translates to:
-  /// **'Cum'**
-  String get routinesAnalyticsWeekdayFri;
-
-  /// No description provided for @routinesAnalyticsWeekdaySat.
-  ///
-  /// In tr, this message translates to:
-  /// **'Cmt'**
-  String get routinesAnalyticsWeekdaySat;
-
-  /// No description provided for @routinesAnalyticsWeekdaySun.
-  ///
-  /// In tr, this message translates to:
-  /// **'Paz'**
-  String get routinesAnalyticsWeekdaySun;
 
   /// No description provided for @settingsTopBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Ayarlar'**
+  /// In en, this message translates to:
+  /// **'Settings'**
   String get settingsTopBarTitle;
 
   /// No description provided for @settingsHeroTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Ben.'**
+  /// In en, this message translates to:
+  /// **'Me.'**
   String get settingsHeroTitle;
-
-  /// No description provided for @settingsSectionAppearance.
-  ///
-  /// In tr, this message translates to:
-  /// **'GÖRÜNÜM'**
-  String get settingsSectionAppearance;
 
   /// No description provided for @settingsSectionProfile.
   ///
-  /// In tr, this message translates to:
-  /// **'PROFİL'**
+  /// In en, this message translates to:
+  /// **'PROFILE'**
   String get settingsSectionProfile;
 
   /// No description provided for @settingsRowIdentityTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kimliğin'**
+  /// In en, this message translates to:
+  /// **'Your identity'**
   String get settingsRowIdentityTitle;
 
   /// No description provided for @settingsRowIdentitySub.
   ///
-  /// In tr, this message translates to:
-  /// **'Biyometriler, hedef, sleep window'**
+  /// In en, this message translates to:
+  /// **'Biometrics, goals, sleep window'**
   String get settingsRowIdentitySub;
+
+  /// No description provided for @settingsRowArchivedCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived categories'**
+  String get settingsRowArchivedCategoriesTitle;
+
+  /// No description provided for @settingsRowArchivedCategoriesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'See and restore what you archived'**
+  String get settingsRowArchivedCategoriesSub;
 
   /// No description provided for @settingsRowMentorPersonaTitle.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Mentor Persona'**
   String get settingsRowMentorPersonaTitle;
 
   /// No description provided for @settingsRowMentorPersonaSub.
   ///
-  /// In tr, this message translates to:
-  /// **'AI koçluk tonunu seç'**
+  /// In en, this message translates to:
+  /// **'Choose the AI coaching tone'**
   String get settingsRowMentorPersonaSub;
 
   /// No description provided for @settingsRowAiMemoryTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'AI Hafıza'**
+  /// In en, this message translates to:
+  /// **'AI Memory'**
   String get settingsRowAiMemoryTitle;
 
   /// No description provided for @settingsRowAiMemorySub.
   ///
-  /// In tr, this message translates to:
-  /// **'AI\'ın senin hakkında hatırladığı gerçekler'**
+  /// In en, this message translates to:
+  /// **'Facts the AI remembers about you'**
   String get settingsRowAiMemorySub;
 
   /// No description provided for @settingsRowRoutinesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutinlerim'**
+  /// In en, this message translates to:
+  /// **'My routines'**
   String get settingsRowRoutinesTitle;
 
   /// No description provided for @settingsRowRoutinesSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif rutinleri gör, tamamla, düzenle'**
+  /// In en, this message translates to:
+  /// **'View, complete and edit active routines'**
   String get settingsRowRoutinesSub;
 
   /// No description provided for @settingsRowInsightsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'İçgörüler'**
+  /// In en, this message translates to:
+  /// **'Insights'**
   String get settingsRowInsightsTitle;
 
   /// No description provided for @settingsRowInsightsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Tutarlılık, en istikrarlı rutin, modül dağılımı'**
+  /// In en, this message translates to:
+  /// **'Consistency, most stable routine, module breakdown'**
   String get settingsRowInsightsSub;
 
   /// No description provided for @settingsRowBrainSetupTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin Kurulumu'**
+  /// In en, this message translates to:
+  /// **'Brain Setup'**
   String get settingsRowBrainSetupTitle;
 
   /// No description provided for @settingsRowBrainSetupSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık profili + şu-anki/hayalimdeki ben + hedeflerle beyni tohumla'**
+  /// In en, this message translates to:
+  /// **'Seed the brain with your health profile + current/dream self + goals'**
   String get settingsRowBrainSetupSub;
 
   /// No description provided for @settingsRowBrainInsightsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin İçgörüleri'**
+  /// In en, this message translates to:
+  /// **'Brain Insights'**
   String get settingsRowBrainInsightsTitle;
 
   /// No description provided for @settingsRowBrainInsightsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar-arası örüntüler + beyne kişisel soru sor'**
+  /// In en, this message translates to:
+  /// **'Cross-domain patterns + ask the brain personal questions'**
   String get settingsRowBrainInsightsSub;
 
   /// No description provided for @settingsRowZReportTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Z-Rapor (Günlük)'**
+  /// In en, this message translates to:
+  /// **'Z-Report (Daily)'**
   String get settingsRowZReportTitle;
 
   /// No description provided for @settingsRowZReportSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Akşam sesli/yazılı raporla günü beyne işle'**
+  /// In en, this message translates to:
+  /// **'Log your day into the brain each evening by voice or text'**
   String get settingsRowZReportSub;
 
   /// No description provided for @settingsRowBrainSettingsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Beyin Ayarları'**
+  /// In en, this message translates to:
+  /// **'Brain Settings'**
   String get settingsRowBrainSettingsTitle;
 
   /// No description provided for @settingsRowBrainSettingsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Model durumu + indirme + gizlilik + beyni sıfırla'**
+  /// In en, this message translates to:
+  /// **'Model status + download + privacy + reset the brain'**
   String get settingsRowBrainSettingsSub;
 
   /// No description provided for @settingsRowProgramsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Programlar'**
+  /// In en, this message translates to:
+  /// **'Programs'**
   String get settingsRowProgramsTitle;
 
   /// No description provided for @settingsRowProgramsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Çok günlük programlar — 21 gün sabah reset, vb.'**
+  /// In en, this message translates to:
+  /// **'Multi-day programs — 21-day morning reset, etc.'**
   String get settingsRowProgramsSub;
 
   /// No description provided for @settingsRowHouseholdTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hane'**
+  /// In en, this message translates to:
+  /// **'Household'**
   String get settingsRowHouseholdTitle;
 
   /// No description provided for @settingsRowHouseholdSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Aile / eşle veri paylaşımı'**
+  /// In en, this message translates to:
+  /// **'Share data with family / partner'**
   String get settingsRowHouseholdSub;
 
   /// No description provided for @settingsSectionFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'FİNANS'**
+  /// In en, this message translates to:
+  /// **'FINANCE'**
   String get settingsSectionFinance;
 
   /// No description provided for @settingsRowCategoryRulesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Otomatik kategori kuralları'**
+  /// In en, this message translates to:
+  /// **'Automatic category rules'**
   String get settingsRowCategoryRulesTitle;
 
   /// No description provided for @settingsRowCategoryRulesSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Merchant → kategori atama'**
+  /// In en, this message translates to:
+  /// **'Merchant → category assignment'**
   String get settingsRowCategoryRulesSub;
 
   /// No description provided for @settingsRowSubscriptionsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Abonelikler'**
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
   String get settingsRowSubscriptionsTitle;
 
   /// No description provided for @settingsRowSubscriptionsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif + kullanılmayan abonelik takibi'**
+  /// In en, this message translates to:
+  /// **'Track active + unused subscriptions'**
   String get settingsRowSubscriptionsSub;
 
   /// No description provided for @settingsSectionAccount.
   ///
-  /// In tr, this message translates to:
-  /// **'HESAP'**
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
   String get settingsSectionAccount;
 
   /// No description provided for @settingsRowSignInTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Giriş yap / Kayıt ol'**
+  /// In en, this message translates to:
+  /// **'Sign in / Sign up'**
   String get settingsRowSignInTitle;
 
   /// No description provided for @settingsRowSignInSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Bulut senkronizasyonu için'**
+  /// In en, this message translates to:
+  /// **'For cloud sync'**
   String get settingsRowSignInSub;
 
   /// No description provided for @settingsRowSignOutTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Oturumu kapat'**
+  /// In en, this message translates to:
+  /// **'Sign out'**
   String get settingsRowSignOutTitle;
 
   /// No description provided for @settingsRowSignOutSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Bulut senkronizasyonu bu cihazda durur'**
+  /// In en, this message translates to:
+  /// **'Cloud sync stops on this device'**
   String get settingsRowSignOutSub;
 
   /// No description provided for @settingsSignOutDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Oturum kapatılsın mı?'**
+  /// In en, this message translates to:
+  /// **'Sign out?'**
   String get settingsSignOutDialogTitle;
 
   /// No description provided for @settingsSignOutDialogBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Yerel verilerin bu cihazda kalır. Tekrar giriş yapana kadar bulut senkronizasyonu durur.'**
+  /// In en, this message translates to:
+  /// **'Your local data stays on this device. Cloud sync pauses until you sign in again.'**
   String get settingsSignOutDialogBody;
 
   /// No description provided for @settingsSignedOutSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Oturum kapatıldı.'**
+  /// In en, this message translates to:
+  /// **'Signed out.'**
   String get settingsSignedOutSnack;
+
+  /// No description provided for @settingsSignedOutRemoteUnconfirmedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out on this device. We couldn\'t confirm server session revocation.'**
+  String get settingsSignedOutRemoteUnconfirmedSnack;
+
+  /// No description provided for @settingsSignOutProviderBlockedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider credentials could not be removed. Try signing out again.'**
+  String get settingsSignOutProviderBlockedSnack;
 
   /// No description provided for @settingsSignOutFailedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Oturum kapatılamadı: {error}'**
+  /// In en, this message translates to:
+  /// **'Sign out failed: {error}'**
   String settingsSignOutFailedSnack(Object error);
 
   /// No description provided for @settingsRowPlansTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Planlar / Yükselt'**
+  /// In en, this message translates to:
+  /// **'Plans / Upgrade'**
   String get settingsRowPlansTitle;
 
   /// No description provided for @settingsRowPlansSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Free / Orta / Tam — 1 ay ücretsiz deneme'**
+  /// In en, this message translates to:
+  /// **'Free / Premium — store options'**
   String get settingsRowPlansSub;
 
   /// No description provided for @settingsSectionData.
   ///
-  /// In tr, this message translates to:
-  /// **'VERİ'**
+  /// In en, this message translates to:
+  /// **'DATA'**
   String get settingsSectionData;
 
   /// No description provided for @settingsRowCategoriesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategoriler'**
+  /// In en, this message translates to:
+  /// **'Categories'**
   String get settingsRowCategoriesTitle;
 
   /// No description provided for @settingsRowCategoriesSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif + arşivli takip kategorileri'**
+  /// In en, this message translates to:
+  /// **'Active + archived tracking categories'**
   String get settingsRowCategoriesSub;
+
+  /// No description provided for @settingsRowTrackersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom trackers'**
+  String get settingsRowTrackersTitle;
+
+  /// No description provided for @settingsRowTrackersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track anything with your own daily metrics'**
+  String get settingsRowTrackersSub;
 
   /// No description provided for @settingsRowTemplateLibraryTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablon kütüphanesi'**
+  /// In en, this message translates to:
+  /// **'Template library'**
   String get settingsRowTemplateLibraryTitle;
 
   /// No description provided for @settingsRowTemplateLibrarySub.
   ///
-  /// In tr, this message translates to:
-  /// **'60+ hazır plan · antrenman, beslenme, finans, alışkanlık'**
+  /// In en, this message translates to:
+  /// **'60+ ready-made plans · training, nutrition, finance, habits'**
   String get settingsRowTemplateLibrarySub;
 
   /// No description provided for @settingsRowSyncNowTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şimdi senkronize et'**
+  /// In en, this message translates to:
+  /// **'Sync now'**
   String get settingsRowSyncNowTitle;
 
   /// No description provided for @settingsRowSyncNowSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Bulutla manuel sync'**
+  /// In en, this message translates to:
+  /// **'Manual sync with the cloud'**
   String get settingsRowSyncNowSub;
 
   /// No description provided for @settingsSyncStartedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Senkronizasyon başlatıldı.'**
+  /// In en, this message translates to:
+  /// **'Sync started.'**
   String get settingsSyncStartedSnack;
+
+  /// No description provided for @settingsSyncDoneSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete — your data is up to date.'**
+  String get settingsSyncDoneSnack;
+
+  /// No description provided for @settingsSyncFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String settingsSyncFailedSnack(Object error);
 
   /// No description provided for @settingsRowExportTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Dışa aktar'**
+  /// In en, this message translates to:
+  /// **'Export'**
   String get settingsRowExportTitle;
 
   /// No description provided for @settingsRowExportSub.
   ///
-  /// In tr, this message translates to:
-  /// **'JSON / CSV indirme'**
+  /// In en, this message translates to:
+  /// **'Download JSON / CSV'**
   String get settingsRowExportSub;
 
   /// No description provided for @settingsRowDoctorReportTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Doktor raporu (PDF)'**
+  /// In en, this message translates to:
+  /// **'Doctor report (PDF)'**
   String get settingsRowDoctorReportTitle;
 
   /// No description provided for @settingsRowDoctorReportSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık verinin temiz bir özetini paylaş'**
+  /// In en, this message translates to:
+  /// **'Share a clean summary of your health data'**
   String get settingsRowDoctorReportSub;
 
   /// No description provided for @doctorReportPeriodTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rapor aralığı'**
+  /// In en, this message translates to:
+  /// **'Report period'**
   String get doctorReportPeriodTitle;
 
   /// No description provided for @doctorReportPeriod7.
   ///
-  /// In tr, this message translates to:
-  /// **'Son 7 gün'**
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
   String get doctorReportPeriod7;
 
   /// No description provided for @doctorReportPeriod30.
   ///
-  /// In tr, this message translates to:
-  /// **'Son 30 gün'**
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
   String get doctorReportPeriod30;
 
   /// No description provided for @doctorReportPeriod90.
   ///
-  /// In tr, this message translates to:
-  /// **'Son 90 gün'**
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
   String get doctorReportPeriod90;
 
   /// No description provided for @doctorReportNote.
   ///
-  /// In tr, this message translates to:
-  /// **'PDF, klinisyenlerle kolay paylaşım için İngilizce oluşturulur. Sen paylaşmadıkça hiçbir şey cihazından çıkmaz.'**
+  /// In en, this message translates to:
+  /// **'The PDF is generated in English for easy sharing with clinicians. Nothing leaves your device unless you choose to share it.'**
   String get doctorReportNote;
 
   /// No description provided for @doctorReportGenerate.
   ///
-  /// In tr, this message translates to:
-  /// **'Oluştur ve paylaş'**
+  /// In en, this message translates to:
+  /// **'Generate & share'**
   String get doctorReportGenerate;
 
   /// No description provided for @doctorReportFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Rapor oluşturulamadı: {error}'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t generate the report: {error}'**
   String doctorReportFailed(Object error);
 
   /// No description provided for @settingsRowBackupTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yedek'**
+  /// In en, this message translates to:
+  /// **'Backup'**
   String get settingsRowBackupTitle;
 
   /// No description provided for @settingsRowBackupSub.
   ///
-  /// In tr, this message translates to:
-  /// **'iCloud / Google Drive'**
+  /// In en, this message translates to:
+  /// **'Local partial backup'**
   String get settingsRowBackupSub;
 
   /// No description provided for @settingsRowArchiveTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Arşiv'**
+  /// In en, this message translates to:
+  /// **'Archive'**
   String get settingsRowArchiveTitle;
 
   /// No description provided for @settingsRowArchiveSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Tüm aylık raporlar'**
+  /// In en, this message translates to:
+  /// **'All monthly reports'**
   String get settingsRowArchiveSub;
 
   /// No description provided for @settingsSectionDiagnostics.
   ///
-  /// In tr, this message translates to:
-  /// **'TANILAMA'**
+  /// In en, this message translates to:
+  /// **'DIAGNOSTICS'**
   String get settingsSectionDiagnostics;
 
   /// No description provided for @settingsRowDiagnosticsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Tanılama'**
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
   String get settingsRowDiagnosticsTitle;
 
   /// No description provided for @settingsRowDiagnosticsSub.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'App health logs, crash reports'**
   String get settingsRowDiagnosticsSub;
 
   /// No description provided for @settingsRowHealthLogsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık logları'**
+  /// In en, this message translates to:
+  /// **'Health logs'**
   String get settingsRowHealthLogsTitle;
 
   /// No description provided for @settingsRowHealthLogsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Detaylı app health journal'**
+  /// In en, this message translates to:
+  /// **'Detailed app health journal'**
   String get settingsRowHealthLogsSub;
 
   /// No description provided for @settingsRowPrivacyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Gizlilik'**
+  /// In en, this message translates to:
+  /// **'Privacy'**
   String get settingsRowPrivacyTitle;
 
   /// No description provided for @settingsRowPrivacySub.
   ///
-  /// In tr, this message translates to:
-  /// **'KVKK & Sentry opt-out'**
+  /// In en, this message translates to:
+  /// **'Data controls and optional crash reports'**
   String get settingsRowPrivacySub;
 
   /// No description provided for @settingsRowPrivacyPolicyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Gizlilik politikası'**
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
   String get settingsRowPrivacyPolicyTitle;
 
   /// No description provided for @settingsRowPrivacyPolicySub.
   ///
-  /// In tr, this message translates to:
-  /// **'Veri kullanımı, KVKK, GDPR'**
+  /// In en, this message translates to:
+  /// **'Data usage, GDPR, KVKK'**
   String get settingsRowPrivacyPolicySub;
 
   /// No description provided for @settingsRowTermsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kullanım koşulları'**
+  /// In en, this message translates to:
+  /// **'Terms of use'**
   String get settingsRowTermsTitle;
 
   /// No description provided for @settingsRowTermsSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Hizmet şartları, abonelik kuralları'**
+  /// In en, this message translates to:
+  /// **'Terms of service, subscription rules'**
   String get settingsRowTermsSub;
 
   /// No description provided for @settingsSectionAccountActions.
   ///
-  /// In tr, this message translates to:
-  /// **'HESAP İŞLEMLERİ'**
+  /// In en, this message translates to:
+  /// **'ACCOUNT ACTIONS'**
   String get settingsSectionAccountActions;
 
   /// No description provided for @settingsRowDeleteAccountTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesabımı kalıcı olarak sil'**
+  /// In en, this message translates to:
+  /// **'Permanently delete my account'**
   String get settingsRowDeleteAccountTitle;
 
   /// No description provided for @settingsRowDeleteAccountSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Tüm verilerin silinir. Geri alınamaz.'**
+  /// In en, this message translates to:
+  /// **'Requests online deletion and clears in-scope data on this device.'**
   String get settingsRowDeleteAccountSub;
 
   /// No description provided for @settingsAppFooter.
   ///
-  /// In tr, this message translates to:
-  /// **'LifeOS v1.5.0 · Offline-first kişisel yaşam işletim sistemi.'**
+  /// In en, this message translates to:
+  /// **'LifeOS · Offline-first personal life operating system.'**
   String get settingsAppFooter;
 
   /// No description provided for @settingsDeleteDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesabı sil'**
+  /// In en, this message translates to:
+  /// **'Delete account'**
   String get settingsDeleteDialogTitle;
 
   /// No description provided for @settingsDeleteConfirmWord.
   ///
-  /// In tr, this message translates to:
-  /// **'SİL'**
+  /// In en, this message translates to:
+  /// **'DELETE'**
   String get settingsDeleteConfirmWord;
 
   /// No description provided for @settingsDeleteDialogIntro.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesabını silersen şunlar olur:'**
+  /// In en, this message translates to:
+  /// **'If you delete your account, this happens:'**
   String get settingsDeleteDialogIntro;
 
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
-  /// In tr, this message translates to:
-  /// **'• Tüm verilerin (alışkanlık, hedef, log) silinir.'**
+  /// In en, this message translates to:
+  /// **'• The app requests deletion of your online account and synced records, and clears in-scope device data. If online deletion cannot be confirmed, you will see a separate warning.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
   ///
-  /// In tr, this message translates to:
-  /// **'• Aktif aboneliğin VARSA App Store/Play\'den ayrıca iptal etmen gerekir.'**
+  /// In en, this message translates to:
+  /// **'• If you have an active subscription, you must also cancel it separately in the App Store/Play.'**
   String get settingsDeleteDialogBulletSubscription;
 
   /// No description provided for @settingsDeleteDialogBulletIrreversible.
   ///
-  /// In tr, this message translates to:
-  /// **'• Bu işlem geri alınamaz.'**
+  /// In en, this message translates to:
+  /// **'• This action cannot be undone.'**
   String get settingsDeleteDialogBulletIrreversible;
 
   /// No description provided for @settingsDeleteConfirmPrompt.
   ///
-  /// In tr, this message translates to:
-  /// **'Onaylamak için aşağıya \"SİL\" yaz:'**
+  /// In en, this message translates to:
+  /// **'To confirm, type \"DELETE\" below:'**
   String get settingsDeleteConfirmPrompt;
 
   /// No description provided for @settingsCancelButton.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get settingsCancelButton;
 
   /// No description provided for @settingsDeleteAccountButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesabımı sil'**
+  /// In en, this message translates to:
+  /// **'Delete my account'**
   String get settingsDeleteAccountButton;
+
+  /// No description provided for @settingsRemoteDeletionUnconfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online account deletion not confirmed'**
+  String get settingsRemoteDeletionUnconfirmedTitle;
+
+  /// No description provided for @settingsRemoteDeletionUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The data on this device has been cleared. We couldn’t confirm deletion of your online account and cloud data; they may still exist. Sign in again to request deletion, or contact support using the details in the privacy policy.'**
+  String get settingsRemoteDeletionUnconfirmedBody;
 
   /// No description provided for @settingsAccountDeletedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesabın silindi. Çıkış yapılıyor...'**
+  /// In en, this message translates to:
+  /// **'Your account has been deleted. Signing out...'**
   String get settingsAccountDeletedSnack;
 
   /// No description provided for @settingsAccountDeleteFailedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesap silinemedi: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not delete account: {error}'**
   String settingsAccountDeleteFailedSnack(Object error);
-
-  /// No description provided for @settingsThemeSystem.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sistem'**
-  String get settingsThemeSystem;
-
-  /// No description provided for @settingsThemeLight.
-  ///
-  /// In tr, this message translates to:
-  /// **'Açık'**
-  String get settingsThemeLight;
-
-  /// No description provided for @settingsThemeDark.
-  ///
-  /// In tr, this message translates to:
-  /// **'Koyu'**
-  String get settingsThemeDark;
 
   /// No description provided for @settingsHouseholdCreateDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hane oluştur'**
+  /// In en, this message translates to:
+  /// **'Create household'**
   String get settingsHouseholdCreateDialogTitle;
 
   /// No description provided for @settingsHouseholdCreateDialogHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Ev'**
+  /// In en, this message translates to:
+  /// **'Home'**
   String get settingsHouseholdCreateDialogHint;
 
   /// No description provided for @settingsHouseholdJoinDialogTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kodla katıl'**
+  /// In en, this message translates to:
+  /// **'Join by code'**
   String get settingsHouseholdJoinDialogTitle;
 
   /// No description provided for @settingsHouseholdJoinedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Haneye katıldın.'**
+  /// In en, this message translates to:
+  /// **'You joined the household.'**
   String get settingsHouseholdJoinedSnack;
 
   /// No description provided for @settingsHouseholdOfflineSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Hane paylaşımı için önce bir hesap aç — Ayarlar → Hesap.'**
+  /// In en, this message translates to:
+  /// **'To share a household, first create an account — Settings → Account.'**
   String get settingsHouseholdOfflineSnack;
 
   /// No description provided for @settingsDialogDismissButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Vazgeç'**
+  /// In en, this message translates to:
+  /// **'Dismiss'**
   String get settingsDialogDismissButton;
 
   /// No description provided for @settingsDialogConfirmButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamam'**
+  /// In en, this message translates to:
+  /// **'OK'**
   String get settingsDialogConfirmButton;
 
   /// No description provided for @settingsHouseholdEmptyHero.
   ///
-  /// In tr, this message translates to:
-  /// **'Hane.'**
+  /// In en, this message translates to:
+  /// **'Household.'**
   String get settingsHouseholdEmptyHero;
 
   /// No description provided for @settingsHouseholdEmptyLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'HENÜZ HANE YOK'**
+  /// In en, this message translates to:
+  /// **'NO HOUSEHOLD YET'**
   String get settingsHouseholdEmptyLabel;
 
   /// No description provided for @settingsHouseholdEmptyQuote.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bir hane oluştur — eşin, çocuğun, konuğun istediğin alanları seninle paylaşabilir.\"'**
+  /// In en, this message translates to:
+  /// **'\"Create a household — your partner, child or guest can share the areas you choose with you.\"'**
   String get settingsHouseholdEmptyQuote;
 
   /// No description provided for @settingsHouseholdCreateButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Hane oluştur'**
+  /// In en, this message translates to:
+  /// **'Create household'**
   String get settingsHouseholdCreateButton;
 
   /// No description provided for @settingsHouseholdJoinButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kodla katıl'**
+  /// In en, this message translates to:
+  /// **'Join by code'**
   String get settingsHouseholdJoinButton;
 
   /// No description provided for @settingsHouseholdDetailHero.
   ///
-  /// In tr, this message translates to:
-  /// **'Hane: {name}.'**
+  /// In en, this message translates to:
+  /// **'Household: {name}.'**
   String settingsHouseholdDetailHero(Object name);
 
   /// No description provided for @settingsHouseholdMembersShares.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} ÜYE · 5 PAYLAŞIM'**
+  /// In en, this message translates to:
+  /// **'{count} MEMBERS · 5 SHARES'**
   String settingsHouseholdMembersShares(Object count);
+
+  /// No description provided for @settingsHouseholdFooterPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices are saved, but nothing is shared yet: cross-member sharing isn\'t switched on. When it goes live you\'ll be told exactly what becomes visible before anything leaves your device.'**
+  String get settingsHouseholdFooterPreview;
+
+  /// No description provided for @settingsHouseholdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared household isn\'t available right now: this device can\'t reach the household service. Nothing has been saved or shared. Your own data is untouched.'**
+  String get settingsHouseholdUnavailable;
 
   /// No description provided for @settingsHouseholdFooter.
   ///
-  /// In tr, this message translates to:
-  /// **'Paylaşım gerçek zamanlıdır; bir üyenin yaptığı kayıt herkeste anında görünür. Sahip her zaman tüm verilere erişebilir.'**
+  /// In en, this message translates to:
+  /// **'Sharing is real-time; a record made by one member appears instantly for everyone. The owner can always access all data.'**
   String get settingsHouseholdFooter;
 
   /// No description provided for @settingsHouseholdSelf.
   ///
-  /// In tr, this message translates to:
-  /// **'Sen'**
+  /// In en, this message translates to:
+  /// **'You'**
   String get settingsHouseholdSelf;
 
   /// No description provided for @settingsHouseholdRoleOwnerQuoted.
   ///
-  /// In tr, this message translates to:
-  /// **'\"sahip\"'**
+  /// In en, this message translates to:
+  /// **'\"owner\"'**
   String get settingsHouseholdRoleOwnerQuoted;
 
   /// No description provided for @settingsHouseholdMemberSince.
   ///
-  /// In tr, this message translates to:
-  /// **'üye\n{date}'**
+  /// In en, this message translates to:
+  /// **'member\n{date}'**
   String settingsHouseholdMemberSince(Object date);
 
   /// No description provided for @settingsHouseholdRoleQuoted.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'\"{role}\"'**
   String settingsHouseholdRoleQuoted(Object role);
 
   /// No description provided for @settingsHouseholdRoleOwner.
   ///
-  /// In tr, this message translates to:
-  /// **'sahip'**
+  /// In en, this message translates to:
+  /// **'owner'**
   String get settingsHouseholdRoleOwner;
 
   /// No description provided for @settingsHouseholdRolePartner.
   ///
-  /// In tr, this message translates to:
-  /// **'eş'**
+  /// In en, this message translates to:
+  /// **'partner'**
   String get settingsHouseholdRolePartner;
 
   /// No description provided for @settingsHouseholdRoleGuest.
   ///
-  /// In tr, this message translates to:
-  /// **'konuk'**
+  /// In en, this message translates to:
+  /// **'guest'**
   String get settingsHouseholdRoleGuest;
 
   /// No description provided for @settingsHouseholdShareLevelFull.
   ///
-  /// In tr, this message translates to:
-  /// **'tam erişim'**
+  /// In en, this message translates to:
+  /// **'full access'**
   String get settingsHouseholdShareLevelFull;
 
   /// No description provided for @settingsHouseholdShareLevelReadOnly.
   ///
-  /// In tr, this message translates to:
-  /// **'salt-okunur'**
+  /// In en, this message translates to:
+  /// **'read-only'**
   String get settingsHouseholdShareLevelReadOnly;
 
   /// No description provided for @settingsHouseholdShareNotShared.
   ///
-  /// In tr, this message translates to:
-  /// **'paylaşılmıyor'**
+  /// In en, this message translates to:
+  /// **'not shared'**
   String get settingsHouseholdShareNotShared;
 
   /// No description provided for @settingsDomainFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get settingsDomainFinance;
 
   /// No description provided for @settingsDomainLife.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get settingsDomainLife;
 
   /// No description provided for @settingsDomainHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get settingsDomainHealth;
 
   /// No description provided for @settingsDomainVehicle.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç'**
+  /// In en, this message translates to:
+  /// **'Vehicle'**
   String get settingsDomainVehicle;
 
   /// No description provided for @settingsDomainCalendar.
   ///
-  /// In tr, this message translates to:
-  /// **'Takvim'**
+  /// In en, this message translates to:
+  /// **'Calendar'**
   String get settingsDomainCalendar;
 
   /// No description provided for @settingsDomainEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get settingsDomainEducation;
 
   /// No description provided for @settingsHouseholdGenerateInviteLoading.
   ///
-  /// In tr, this message translates to:
-  /// **'Davet kodu üretiliyor…'**
+  /// In en, this message translates to:
+  /// **'Generating invite code…'**
   String get settingsHouseholdGenerateInviteLoading;
 
   /// No description provided for @settingsHouseholdGenerateInvite.
   ///
-  /// In tr, this message translates to:
-  /// **'Davet kodu üret'**
+  /// In en, this message translates to:
+  /// **'Generate invite code'**
   String get settingsHouseholdGenerateInvite;
 
   /// No description provided for @settingsHouseholdInviteHintQuote.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Kod 72 saat geçerli. Yeni üye yalnızca senin verdiğin izinleri görür.\"'**
+  /// In en, this message translates to:
+  /// **'\"The code is valid for 72 hours. A new member only sees the permissions you grant.\"'**
   String get settingsHouseholdInviteHintQuote;
 
   /// No description provided for @settingsHouseholdShareCodeQuote.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bu kodu paylaş — bir kişi katılana kadar geçerli.\"'**
+  /// In en, this message translates to:
+  /// **'\"Share this code — valid until one person joins.\"'**
   String get settingsHouseholdShareCodeQuote;
 
   /// No description provided for @settingsHouseholdCodeValid72h.
   ///
-  /// In tr, this message translates to:
-  /// **'72 saat geçerli'**
+  /// In en, this message translates to:
+  /// **'Valid for 72 hours'**
   String get settingsHouseholdCodeValid72h;
 
   /// No description provided for @settingsHouseholdCopyButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kopyala'**
+  /// In en, this message translates to:
+  /// **'Copy'**
   String get settingsHouseholdCopyButton;
 
   /// No description provided for @settingsHouseholdShareButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Paylaş'**
+  /// In en, this message translates to:
+  /// **'Share'**
   String get settingsHouseholdShareButton;
 
   /// No description provided for @settingsMemoryHero.
   ///
-  /// In tr, this message translates to:
-  /// **'AI\'ın hatırladığı.'**
+  /// In en, this message translates to:
+  /// **'What the AI remembers.'**
   String get settingsMemoryHero;
 
   /// No description provided for @settingsMemoryFactsCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} GERÇEK KAYITLI'**
+  /// In en, this message translates to:
+  /// **'{count} FACTS SAVED'**
   String settingsMemoryFactsCount(Object count);
 
   /// No description provided for @settingsMemoryComposerHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni bir gerçek ekle...'**
+  /// In en, this message translates to:
+  /// **'Add a new fact...'**
   String get settingsMemoryComposerHint;
 
-  /// No description provided for @settingsMemoryAddPreviewQuote.
+  /// No description provided for @settingsMemorySaveUnconfirmed.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bunu yaşam kategorisinde, %72 güvenle kaydedeceğim. Sonraki sohbette dikkate alacağım.\"'**
-  String get settingsMemoryAddPreviewQuote;
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm the save. We haven’t cleared your input.'**
+  String get settingsMemorySaveUnconfirmed;
+
+  /// No description provided for @settingsMemoryDeleteUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm the deletion.'**
+  String get settingsMemoryDeleteUnconfirmed;
+
+  /// No description provided for @settingsMemoryAddPreviewAi.
+  ///
+  /// In en, this message translates to:
+  /// **'I will categorise this on your device and save the note with the resulting confidence score.'**
+  String get settingsMemoryAddPreviewAi;
+
+  /// No description provided for @settingsMemoryAddPreviewNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device AI is not ready. I will save this as you wrote it, without a category.'**
+  String get settingsMemoryAddPreviewNoAi;
 
   /// No description provided for @settingsMemoryFilterAll.
   ///
-  /// In tr, this message translates to:
-  /// **'Tümü · {count}'**
+  /// In en, this message translates to:
+  /// **'All · {count}'**
   String settingsMemoryFilterAll(Object count);
 
   /// No description provided for @settingsMemoryFilterHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık · {count}'**
+  /// In en, this message translates to:
+  /// **'Health · {count}'**
   String settingsMemoryFilterHealth(Object count);
 
   /// No description provided for @settingsMemoryFilterFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans · {count}'**
+  /// In en, this message translates to:
+  /// **'Finance · {count}'**
   String settingsMemoryFilterFinance(Object count);
 
   /// No description provided for @settingsMemoryFilterEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · {count}'**
+  /// In en, this message translates to:
+  /// **'Education · {count}'**
   String settingsMemoryFilterEducation(Object count);
 
   /// No description provided for @settingsMemoryFilterLife.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · {count}'**
+  /// In en, this message translates to:
+  /// **'Life · {count}'**
   String settingsMemoryFilterLife(Object count);
 
   /// No description provided for @settingsMemoryFilterVehicle.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç · {count}'**
+  /// In en, this message translates to:
+  /// **'Vehicle · {count}'**
   String settingsMemoryFilterVehicle(Object count);
 
   /// No description provided for @settingsMemoryFooter.
   ///
-  /// In tr, this message translates to:
-  /// **'AI bu gerçekleri her yanıt öncesi okur ve sana özel hale getirir.'**
+  /// In en, this message translates to:
+  /// **'These are your saved notes. You can add or remove them here.'**
   String get settingsMemoryFooter;
 
-  /// No description provided for @settingsMemoryFactMeta.
+  /// No description provided for @settingsMemoryCategoriesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'eklendi {date}'**
-  String settingsMemoryFactMeta(Object date);
+  /// In en, this message translates to:
+  /// **'What memory may learn'**
+  String get settingsMemoryCategoriesTitle;
 
-  /// No description provided for @settingsMemoryEmptyCategoryQuote.
+  /// No description provided for @settingsMemoryCategoriesSub.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bu kategoride henüz bir şey kaydedilmedi.\"'**
-  String get settingsMemoryEmptyCategoryQuote;
+  /// In en, this message translates to:
+  /// **'Learned from your confirmed records. Turning a category off removes what was learned from it.'**
+  String get settingsMemoryCategoriesSub;
 
-  /// No description provided for @settingsMemoryEmptyAllQuote.
+  /// No description provided for @settingsMemoryCategoryRelationships.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Henüz seninle ilgili bir şey hatırlamıyorum. Kullandıkça öğrenirim — ya da yukarıdaki kutuya bir şey yazarsın.\"'**
-  String get settingsMemoryEmptyAllQuote;
+  /// In en, this message translates to:
+  /// **'Relationships'**
+  String get settingsMemoryCategoryRelationships;
 
-  /// No description provided for @settingsMemoryEmptyExamples.
+  /// No description provided for @settingsMemoryReset.
   ///
-  /// In tr, this message translates to:
-  /// **'Örnek: \"Laktoz hassasım\", \"Sabah 9–11 odağım yüksek\", \"Pazartesi motivasyonum düşük\".'**
-  String get settingsMemoryEmptyExamples;
+  /// In en, this message translates to:
+  /// **'Reset memory'**
+  String get settingsMemoryReset;
+
+  /// No description provided for @settingsMemoryResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget everything memory has stored? Learned patterns won\'t come back on their own.'**
+  String get settingsMemoryResetConfirm;
+
+  /// No description provided for @settingsMemoryDerivedMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your records · removed if those records are deleted'**
+  String get settingsMemoryDerivedMeta;
+
+  /// No description provided for @mentorNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mentor'**
+  String get mentorNoticeTitle;
+
+  /// No description provided for @mentorNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{sentence} Based on {days} days of your records.'**
+  String mentorNoticeBody(String sentence, int days);
+
+  /// No description provided for @settingsMentorNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentor notice'**
+  String get settingsMentorNoticeTitle;
+
+  /// No description provided for @settingsMentorNoticeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.'**
+  String get settingsMentorNoticeSub;
+
+  /// No description provided for @settingsMentorNoticeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get settingsMentorNoticeDaily;
+
+  /// No description provided for @settingsMentorNoticeWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get settingsMentorNoticeWeekly;
+
+  /// No description provided for @settingsMentorNoticeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsMentorNoticeOff;
+
+  /// No description provided for @mentorAskSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ASK YOUR RECORDS'**
+  String get mentorAskSectionLabel;
+
+  /// No description provided for @mentorAskHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers come only from records you confirmed, with the source below. Works offline.'**
+  String get mentorAskHelper;
+
+  /// No description provided for @mentorAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. how is my sleep going?'**
+  String get mentorAskHint;
+
+  /// No description provided for @mentorAskButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get mentorAskButton;
+
+  /// No description provided for @mentorAnswerMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days), {baseline} over the 30 days before ({baselineDays} days).'**
+  String mentorAnswerMetric(
+    String label,
+    String recent,
+    int recentDays,
+    String baseline,
+    int baselineDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricRecentOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days); nothing earlier to compare.'**
+  String mentorAnswerMetricRecentOnly(
+    String label,
+    String recent,
+    int recentDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricBaselineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: no entries in the last 7 days; {baseline} on average over the 30 days before ({baselineDays} days).'**
+  String mentorAnswerMetricBaselineOnly(
+    String label,
+    String baseline,
+    int baselineDays,
+  );
+
+  /// No description provided for @mentorAnswerMetricStale.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: no entries in the last 37 days.'**
+  String mentorAnswerMetricStale(String label);
+
+  /// No description provided for @mentorAnswerSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {days} days of your records. A pattern is not a cause.'**
+  String mentorAnswerSource(int days);
+
+  /// No description provided for @mentorAnswerNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t link this question to your records. You have records for: {list}.'**
+  String mentorAnswerNotUnderstood(String list);
+
+  /// No description provided for @mentorAnswerNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no records yet to answer from.'**
+  String get mentorAnswerNoRecords;
+
+  /// No description provided for @memoryAddedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to memory: {sentence}'**
+  String memoryAddedLine(String sentence);
+
+  /// No description provided for @memoryAddedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get memoryAddedUndo;
 
   /// No description provided for @settingsMentorSaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Select a style'**
   String get settingsMentorSaveButton;
 
   /// No description provided for @settingsMentorSectionLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'MENTOR PERSONA'**
   String get settingsMentorSectionLabel;
 
   /// No description provided for @settingsMentorIntroQuote.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Bir tonu seç. AI tüm cevaplarını bu sesle verecek.\"'**
+  /// In en, this message translates to:
+  /// **'Choose a tone. The examples below show each style.'**
   String get settingsMentorIntroQuote;
 
   /// No description provided for @settingsMentorPersonaCalmName.
   ///
-  /// In tr, this message translates to:
-  /// **'Sakin Koç'**
+  /// In en, this message translates to:
+  /// **'Calm Coach'**
   String get settingsMentorPersonaCalmName;
 
   /// No description provided for @settingsMentorPersonaToughName.
   ///
-  /// In tr, this message translates to:
-  /// **'Sert Koç'**
+  /// In en, this message translates to:
+  /// **'Tough Coach'**
   String get settingsMentorPersonaToughName;
 
   /// No description provided for @settingsMentorPersonaStoicName.
   ///
-  /// In tr, this message translates to:
-  /// **'Stoik Bilge'**
+  /// In en, this message translates to:
+  /// **'Stoic Sage'**
   String get settingsMentorPersonaStoicName;
 
   /// No description provided for @settingsMentorFooter.
   ///
-  /// In tr, this message translates to:
-  /// **'Persona, AI\'nın günlük cümlelerinde, refleksiyon sorularında ve Z-rapor özetlerinde belirleyici olur. Sohbet sırasında istediğin an değiştirebilirsin.'**
+  /// In en, this message translates to:
+  /// **'Tap a style to select it. You can change your selection here.'**
   String get settingsMentorFooter;
 
   /// No description provided for @settingsProfileAppBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Profil'**
+  /// In en, this message translates to:
+  /// **'Profile'**
   String get settingsProfileAppBarTitle;
 
   /// No description provided for @settingsProfileSectionPersonal.
   ///
-  /// In tr, this message translates to:
-  /// **'Kisisel Bilgiler'**
+  /// In en, this message translates to:
+  /// **'Personal Information'**
   String get settingsProfileSectionPersonal;
 
   /// No description provided for @settingsProfileFieldFullName.
   ///
-  /// In tr, this message translates to:
-  /// **'Ad Soyad'**
+  /// In en, this message translates to:
+  /// **'Full Name'**
   String get settingsProfileFieldFullName;
 
   /// No description provided for @settingsProfileFieldEmail.
   ///
-  /// In tr, this message translates to:
-  /// **'E-posta'**
+  /// In en, this message translates to:
+  /// **'Email'**
   String get settingsProfileFieldEmail;
 
   /// No description provided for @settingsProfileFieldBirthDate.
   ///
-  /// In tr, this message translates to:
-  /// **'Dogum Tarihi'**
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
   String get settingsProfileFieldBirthDate;
-
-  /// No description provided for @settingsProfilePickerPlaceholder.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sec...'**
-  String get settingsProfilePickerPlaceholder;
 
   /// No description provided for @settingsProfileFieldGender.
   ///
-  /// In tr, this message translates to:
-  /// **'Cinsiyet'**
+  /// In en, this message translates to:
+  /// **'Gender'**
   String get settingsProfileFieldGender;
-
-  /// No description provided for @settingsProfileGenderMale.
-  ///
-  /// In tr, this message translates to:
-  /// **'Erkek'**
-  String get settingsProfileGenderMale;
-
-  /// No description provided for @settingsProfileGenderFemale.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kadin'**
-  String get settingsProfileGenderFemale;
-
-  /// No description provided for @settingsProfileOptionOther.
-  ///
-  /// In tr, this message translates to:
-  /// **'Diger'**
-  String get settingsProfileOptionOther;
 
   /// No description provided for @settingsProfileFieldHeight.
   ///
-  /// In tr, this message translates to:
-  /// **'Boy (cm)'**
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
   String get settingsProfileFieldHeight;
 
   /// No description provided for @settingsProfileFieldWeight.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilo (kg)'**
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
   String get settingsProfileFieldWeight;
+
+  /// No description provided for @settingsProfileGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get settingsProfileGenderMale;
+
+  /// No description provided for @settingsProfileGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get settingsProfileGenderFemale;
+
+  /// No description provided for @settingsProfileGenderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get settingsProfileGenderOther;
 
   /// No description provided for @settingsProfileFieldBloodType.
   ///
-  /// In tr, this message translates to:
-  /// **'Kan Grubu'**
+  /// In en, this message translates to:
+  /// **'Blood Type'**
   String get settingsProfileFieldBloodType;
 
   /// No description provided for @settingsProfileFieldChronicDiseases.
   ///
-  /// In tr, this message translates to:
-  /// **'Kronik Hastaliklar'**
+  /// In en, this message translates to:
+  /// **'Chronic Conditions'**
   String get settingsProfileFieldChronicDiseases;
-
-  /// No description provided for @settingsProfileChronicDiabetes.
-  ///
-  /// In tr, this message translates to:
-  /// **'Diyabet'**
-  String get settingsProfileChronicDiabetes;
-
-  /// No description provided for @settingsProfileChronicHypertension.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hipertansiyon'**
-  String get settingsProfileChronicHypertension;
-
-  /// No description provided for @settingsProfileChronicAsthma.
-  ///
-  /// In tr, this message translates to:
-  /// **'Astim'**
-  String get settingsProfileChronicAsthma;
-
-  /// No description provided for @settingsProfileChronicHeart.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kalp'**
-  String get settingsProfileChronicHeart;
-
-  /// No description provided for @settingsProfileChronicThyroid.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tiroid'**
-  String get settingsProfileChronicThyroid;
 
   /// No description provided for @settingsProfileFieldAllergies.
   ///
-  /// In tr, this message translates to:
-  /// **'Alerjiler'**
+  /// In en, this message translates to:
+  /// **'Allergies'**
   String get settingsProfileFieldAllergies;
 
   /// No description provided for @settingsProfileAllergiesHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Virgul ile ayirin'**
+  /// In en, this message translates to:
+  /// **'Separate with commas'**
   String get settingsProfileAllergiesHint;
 
   /// No description provided for @settingsProfileSectionGoals.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedefler'**
+  /// In en, this message translates to:
+  /// **'Goals'**
   String get settingsProfileSectionGoals;
 
   /// No description provided for @settingsProfileGoalDailyCalories.
   ///
-  /// In tr, this message translates to:
-  /// **'Gunluk Kalori'**
+  /// In en, this message translates to:
+  /// **'Daily Calories'**
   String get settingsProfileGoalDailyCalories;
 
   /// No description provided for @settingsProfileGoalDailyWater.
   ///
-  /// In tr, this message translates to:
-  /// **'Gunluk Su'**
+  /// In en, this message translates to:
+  /// **'Daily Water'**
   String get settingsProfileGoalDailyWater;
 
   /// No description provided for @settingsProfileGoalSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku Hedefi'**
+  /// In en, this message translates to:
+  /// **'Sleep Goal'**
   String get settingsProfileGoalSleep;
 
   /// No description provided for @settingsProfileGoalWeeklyExercise.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalik Egzersiz'**
+  /// In en, this message translates to:
+  /// **'Weekly Exercise'**
   String get settingsProfileGoalWeeklyExercise;
 
   /// No description provided for @settingsProfileGoalMonthlySavings.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylik Tasarruf'**
+  /// In en, this message translates to:
+  /// **'Monthly Savings'**
   String get settingsProfileGoalMonthlySavings;
 
   /// No description provided for @settingsProfileGoalYearlyReading.
   ///
-  /// In tr, this message translates to:
-  /// **'Yillik Okuma'**
+  /// In en, this message translates to:
+  /// **'Yearly Reading'**
   String get settingsProfileGoalYearlyReading;
 
   /// No description provided for @settingsProfileUnitHours.
   ///
-  /// In tr, this message translates to:
-  /// **'saat'**
+  /// In en, this message translates to:
+  /// **'hours'**
   String get settingsProfileUnitHours;
 
   /// No description provided for @settingsProfileUnitDays.
   ///
-  /// In tr, this message translates to:
-  /// **'gun'**
+  /// In en, this message translates to:
+  /// **'days'**
   String get settingsProfileUnitDays;
 
   /// No description provided for @settingsProfileUnitBooks.
   ///
-  /// In tr, this message translates to:
-  /// **'kitap'**
+  /// In en, this message translates to:
+  /// **'books'**
   String get settingsProfileUnitBooks;
 
   /// No description provided for @settingsProfileSectionPreferences.
   ///
-  /// In tr, this message translates to:
-  /// **'Tercihler'**
+  /// In en, this message translates to:
+  /// **'Preferences'**
   String get settingsProfileSectionPreferences;
 
   /// No description provided for @settingsProfileFieldLanguage.
   ///
-  /// In tr, this message translates to:
-  /// **'Dil'**
+  /// In en, this message translates to:
+  /// **'Language'**
   String get settingsProfileFieldLanguage;
 
   /// No description provided for @settingsProfileFieldTheme.
   ///
-  /// In tr, this message translates to:
-  /// **'Tema'**
+  /// In en, this message translates to:
+  /// **'Theme'**
   String get settingsProfileFieldTheme;
 
   /// No description provided for @settingsProfileUpdateButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Profili Guncelle'**
+  /// In en, this message translates to:
+  /// **'Update Profile'**
   String get settingsProfileUpdateButton;
 
   /// No description provided for @settingsProfileUpdatedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Profil guncellendi'**
+  /// In en, this message translates to:
+  /// **'Profile updated'**
   String get settingsProfileUpdatedSnack;
-
-  /// No description provided for @todaySectionDomains.
-  ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN ALANLARINDA'**
-  String get todaySectionDomains;
-
-  /// No description provided for @todayDomainHealth.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
-  String get todayDomainHealth;
 
   /// No description provided for @todayDomainFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get todayDomainFinance;
 
   /// No description provided for @todayDomainEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get todayDomainEducation;
 
   /// No description provided for @todayDomainLife.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam'**
+  /// In en, this message translates to:
+  /// **'Life'**
   String get todayDomainLife;
 
   /// No description provided for @todayDomainVehicle.
   ///
-  /// In tr, this message translates to:
-  /// **'Araç'**
+  /// In en, this message translates to:
+  /// **'Vehicle'**
   String get todayDomainVehicle;
-
-  /// No description provided for @todayFinanceDailyNet.
-  ///
-  /// In tr, this message translates to:
-  /// **'{net} bugün'**
-  String todayFinanceDailyNet(Object net);
-
-  /// No description provided for @todayEducationTasksPending.
-  ///
-  /// In tr, this message translates to:
-  /// **'{count} görev bekliyor'**
-  String todayEducationTasksPending(Object count);
-
-  /// No description provided for @todayLifeAlignment.
-  ///
-  /// In tr, this message translates to:
-  /// **'hizalama {score}/10'**
-  String todayLifeAlignment(Object score);
-
-  /// No description provided for @todayHealthSleepMetric.
-  ///
-  /// In tr, this message translates to:
-  /// **'uyku {hours}s {minutes}d'**
-  String todayHealthSleepMetric(Object hours, Object minutes);
-
-  /// No description provided for @todayVehicleNoneAdded.
-  ///
-  /// In tr, this message translates to:
-  /// **'araç eklenmedi'**
-  String get todayVehicleNoneAdded;
-
-  /// No description provided for @todayVehicleService.
-  ///
-  /// In tr, this message translates to:
-  /// **'servis {date}'**
-  String todayVehicleService(Object date);
 
   /// No description provided for @todayGreetingMorning.
   ///
-  /// In tr, this message translates to:
-  /// **'Günaydın'**
+  /// In en, this message translates to:
+  /// **'Good morning'**
   String get todayGreetingMorning;
 
   /// No description provided for @todayGreetingAfternoon.
   ///
-  /// In tr, this message translates to:
-  /// **'Tünaydın'**
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
   String get todayGreetingAfternoon;
 
   /// No description provided for @todayGreetingEvening.
   ///
-  /// In tr, this message translates to:
-  /// **'İyi akşamlar'**
+  /// In en, this message translates to:
+  /// **'Good evening'**
   String get todayGreetingEvening;
 
   /// No description provided for @todayGreetingNight.
   ///
-  /// In tr, this message translates to:
-  /// **'İyi geceler'**
+  /// In en, this message translates to:
+  /// **'Good night'**
   String get todayGreetingNight;
 
   /// No description provided for @todayStreakDays.
   ///
-  /// In tr, this message translates to:
-  /// **'{days} gün'**
+  /// In en, this message translates to:
+  /// **'{days} days'**
   String todayStreakDays(Object days);
 
   /// No description provided for @todaySectionQuickAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'HIZLI GİRİŞ'**
+  /// In en, this message translates to:
+  /// **'QUICK ADD'**
   String get todaySectionQuickAdd;
 
   /// No description provided for @todayQuickChipWeight.
   ///
-  /// In tr, this message translates to:
-  /// **'+ kilo'**
+  /// In en, this message translates to:
+  /// **'+ weight'**
   String get todayQuickChipWeight;
 
   /// No description provided for @todayQuickChipMeal.
   ///
-  /// In tr, this message translates to:
-  /// **'+ öğün'**
+  /// In en, this message translates to:
+  /// **'+ meal'**
   String get todayQuickChipMeal;
 
   /// No description provided for @todayQuickChipTransaction.
   ///
-  /// In tr, this message translates to:
-  /// **'+ işlem'**
+  /// In en, this message translates to:
+  /// **'+ transaction'**
   String get todayQuickChipTransaction;
 
   /// No description provided for @todayQuickChipPomodoro.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'+ pomodoro'**
   String get todayQuickChipPomodoro;
 
   /// No description provided for @todayQuickChipMood.
   ///
-  /// In tr, this message translates to:
-  /// **'+ ruh hali'**
+  /// In en, this message translates to:
+  /// **'+ mood'**
   String get todayQuickChipMood;
 
   /// No description provided for @todayQuickChipKm.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'+ km'**
   String get todayQuickChipKm;
 
   /// No description provided for @todaySectionJournal.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNLÜK'**
+  /// In en, this message translates to:
+  /// **'JOURNAL'**
   String get todaySectionJournal;
 
   /// No description provided for @todayJournalHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün aklından neler geçiyor?'**
+  /// In en, this message translates to:
+  /// **'What\'s on your mind today?'**
   String get todayJournalHint;
 
   /// No description provided for @todayJournalSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet →'**
+  /// In en, this message translates to:
+  /// **'Save →'**
   String get todayJournalSave;
 
   /// No description provided for @todayJournalDefaultTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük'**
+  /// In en, this message translates to:
+  /// **'Journal'**
   String get todayJournalDefaultTitle;
-
-  /// No description provided for @todayJournalSavedSnack.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günlük kaydedildi'**
-  String get todayJournalSavedSnack;
-
-  /// No description provided for @todayZReportTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugünü 5 dakika anlat'**
-  String get todayZReportTitle;
-
-  /// No description provided for @todayZReportSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Z-Raporu · gün sonu debrief'**
-  String get todayZReportSubtitle;
-
-  /// No description provided for @todayZReportStart.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başla'**
-  String get todayZReportStart;
 
   /// No description provided for @todayMonthJanuary.
   ///
-  /// In tr, this message translates to:
-  /// **'Ocak'**
+  /// In en, this message translates to:
+  /// **'January'**
   String get todayMonthJanuary;
 
   /// No description provided for @todayMonthFebruary.
   ///
-  /// In tr, this message translates to:
-  /// **'Şubat'**
+  /// In en, this message translates to:
+  /// **'February'**
   String get todayMonthFebruary;
 
   /// No description provided for @todayMonthMarch.
   ///
-  /// In tr, this message translates to:
-  /// **'Mart'**
+  /// In en, this message translates to:
+  /// **'March'**
   String get todayMonthMarch;
 
   /// No description provided for @todayMonthApril.
   ///
-  /// In tr, this message translates to:
-  /// **'Nisan'**
+  /// In en, this message translates to:
+  /// **'April'**
   String get todayMonthApril;
 
   /// No description provided for @todayMonthMay.
   ///
-  /// In tr, this message translates to:
-  /// **'Mayıs'**
+  /// In en, this message translates to:
+  /// **'May'**
   String get todayMonthMay;
 
   /// No description provided for @todayMonthJune.
   ///
-  /// In tr, this message translates to:
-  /// **'Haziran'**
+  /// In en, this message translates to:
+  /// **'June'**
   String get todayMonthJune;
 
   /// No description provided for @todayMonthJuly.
   ///
-  /// In tr, this message translates to:
-  /// **'Temmuz'**
+  /// In en, this message translates to:
+  /// **'July'**
   String get todayMonthJuly;
 
   /// No description provided for @todayMonthAugust.
   ///
-  /// In tr, this message translates to:
-  /// **'Ağustos'**
+  /// In en, this message translates to:
+  /// **'August'**
   String get todayMonthAugust;
 
   /// No description provided for @todayMonthSeptember.
   ///
-  /// In tr, this message translates to:
-  /// **'Eylül'**
+  /// In en, this message translates to:
+  /// **'September'**
   String get todayMonthSeptember;
 
   /// No description provided for @todayMonthOctober.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekim'**
+  /// In en, this message translates to:
+  /// **'October'**
   String get todayMonthOctober;
 
   /// No description provided for @todayMonthNovember.
   ///
-  /// In tr, this message translates to:
-  /// **'Kasım'**
+  /// In en, this message translates to:
+  /// **'November'**
   String get todayMonthNovember;
 
   /// No description provided for @todayMonthDecember.
   ///
-  /// In tr, this message translates to:
-  /// **'Aralık'**
+  /// In en, this message translates to:
+  /// **'December'**
   String get todayMonthDecember;
 
   /// No description provided for @todayWeekdayMonday.
   ///
-  /// In tr, this message translates to:
-  /// **'Pazartesi'**
+  /// In en, this message translates to:
+  /// **'Monday'**
   String get todayWeekdayMonday;
 
   /// No description provided for @todayWeekdayTuesday.
   ///
-  /// In tr, this message translates to:
-  /// **'Salı'**
+  /// In en, this message translates to:
+  /// **'Tuesday'**
   String get todayWeekdayTuesday;
 
   /// No description provided for @todayWeekdayWednesday.
   ///
-  /// In tr, this message translates to:
-  /// **'Çarşamba'**
+  /// In en, this message translates to:
+  /// **'Wednesday'**
   String get todayWeekdayWednesday;
 
   /// No description provided for @todayWeekdayThursday.
   ///
-  /// In tr, this message translates to:
-  /// **'Perşembe'**
+  /// In en, this message translates to:
+  /// **'Thursday'**
   String get todayWeekdayThursday;
 
   /// No description provided for @todayWeekdayFriday.
   ///
-  /// In tr, this message translates to:
-  /// **'Cuma'**
+  /// In en, this message translates to:
+  /// **'Friday'**
   String get todayWeekdayFriday;
 
   /// No description provided for @todayWeekdaySaturday.
   ///
-  /// In tr, this message translates to:
-  /// **'Cumartesi'**
+  /// In en, this message translates to:
+  /// **'Saturday'**
   String get todayWeekdaySaturday;
 
   /// No description provided for @todayWeekdaySunday.
   ///
-  /// In tr, this message translates to:
-  /// **'Pazar'**
+  /// In en, this message translates to:
+  /// **'Sunday'**
   String get todayWeekdaySunday;
 
   /// No description provided for @todayWeekdayShortMon.
   ///
-  /// In tr, this message translates to:
-  /// **'Pzt'**
+  /// In en, this message translates to:
+  /// **'Mon'**
   String get todayWeekdayShortMon;
 
   /// No description provided for @todayWeekdayShortTue.
   ///
-  /// In tr, this message translates to:
-  /// **'Sal'**
+  /// In en, this message translates to:
+  /// **'Tue'**
   String get todayWeekdayShortTue;
 
   /// No description provided for @todayWeekdayShortWed.
   ///
-  /// In tr, this message translates to:
-  /// **'Çar'**
+  /// In en, this message translates to:
+  /// **'Wed'**
   String get todayWeekdayShortWed;
 
   /// No description provided for @todayWeekdayShortThu.
   ///
-  /// In tr, this message translates to:
-  /// **'Per'**
+  /// In en, this message translates to:
+  /// **'Thu'**
   String get todayWeekdayShortThu;
 
   /// No description provided for @todayWeekdayShortFri.
   ///
-  /// In tr, this message translates to:
-  /// **'Cum'**
+  /// In en, this message translates to:
+  /// **'Fri'**
   String get todayWeekdayShortFri;
 
   /// No description provided for @todayWeekdayShortSat.
   ///
-  /// In tr, this message translates to:
-  /// **'Cmt'**
+  /// In en, this message translates to:
+  /// **'Sat'**
   String get todayWeekdayShortSat;
 
   /// No description provided for @todayWeekdayShortSun.
   ///
-  /// In tr, this message translates to:
-  /// **'Paz'**
+  /// In en, this message translates to:
+  /// **'Sun'**
   String get todayWeekdayShortSun;
 
   /// No description provided for @todayTabToday.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün'**
+  /// In en, this message translates to:
+  /// **'Today'**
   String get todayTabToday;
 
   /// No description provided for @todayTabAreas.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar'**
+  /// In en, this message translates to:
+  /// **'Areas'**
   String get todayTabAreas;
 
   /// No description provided for @todayTabInsights.
   ///
-  /// In tr, this message translates to:
-  /// **'İçgörü'**
+  /// In en, this message translates to:
+  /// **'Insights'**
   String get todayTabInsights;
 
   /// No description provided for @todayTabMe.
   ///
-  /// In tr, this message translates to:
-  /// **'Ben'**
+  /// In en, this message translates to:
+  /// **'Me'**
   String get todayTabMe;
 
   /// No description provided for @todayHowComputedHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'NASIL HESAPLANIYOR'**
+  /// In en, this message translates to:
+  /// **'HOW IT\'S CALCULATED'**
   String get todayHowComputedHeader;
 
   /// No description provided for @todaySleepTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku'**
+  /// In en, this message translates to:
+  /// **'Sleep'**
   String get todaySleepTitle;
 
   /// No description provided for @todaySleepManualEntryHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'MANUEL UYKU GİRİŞİ'**
+  /// In en, this message translates to:
+  /// **'MANUAL SLEEP ENTRY'**
   String get todaySleepManualEntryHeader;
 
   /// No description provided for @todaySleepBedtime.
   ///
-  /// In tr, this message translates to:
-  /// **'Yatış saati'**
+  /// In en, this message translates to:
+  /// **'Bedtime'**
   String get todaySleepBedtime;
 
   /// No description provided for @todaySleepWaketime.
   ///
-  /// In tr, this message translates to:
-  /// **'Kalkış saati'**
+  /// In en, this message translates to:
+  /// **'Wake time'**
   String get todaySleepWaketime;
 
   /// No description provided for @todaySleepSol.
   ///
-  /// In tr, this message translates to:
-  /// **'Uykuya geçiş (SOL)'**
+  /// In en, this message translates to:
+  /// **'Sleep onset (SOL)'**
   String get todaySleepSol;
 
   /// No description provided for @todaySleepWaso.
   ///
-  /// In tr, this message translates to:
-  /// **'Gece uyanma (WASO)'**
+  /// In en, this message translates to:
+  /// **'Night awakenings (WASO)'**
   String get todaySleepWaso;
 
   /// No description provided for @todayMinutesShort.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} dk'**
+  /// In en, this message translates to:
+  /// **'{count} min'**
   String todayMinutesShort(Object count);
 
   /// No description provided for @todaySleepSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku verisini kaydet'**
+  /// In en, this message translates to:
+  /// **'Save sleep data'**
   String get todaySleepSave;
 
   /// No description provided for @todaySaved.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydedildi'**
+  /// In en, this message translates to:
+  /// **'Saved'**
   String get todaySaved;
 
   /// No description provided for @todaySectionLast7Days.
   ///
-  /// In tr, this message translates to:
-  /// **'SON 7 GÜN'**
+  /// In en, this message translates to:
+  /// **'LAST 7 DAYS'**
   String get todaySectionLast7Days;
 
   /// No description provided for @todayStressTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Stres'**
+  /// In en, this message translates to:
+  /// **'Stress'**
   String get todayStressTitle;
 
   /// No description provided for @todayStressFactorBreakdownHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'FAKTÖR DAĞILIMI'**
+  /// In en, this message translates to:
+  /// **'FACTOR BREAKDOWN'**
   String get todayStressFactorBreakdownHeader;
 
   /// No description provided for @todayStressManualInputsHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'MANUEL GİRİŞLER (OPSİYONEL)'**
+  /// In en, this message translates to:
+  /// **'MANUAL INPUTS (OPTIONAL)'**
   String get todayStressManualInputsHeader;
 
   /// No description provided for @todayStressInputRmssd.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'HRV RMSSD (ms)'**
   String get todayStressInputRmssd;
 
   /// No description provided for @todayStressInputRestingHr.
   ///
-  /// In tr, this message translates to:
-  /// **'İstirahat HR (bpm)'**
+  /// In en, this message translates to:
+  /// **'Resting HR (bpm)'**
   String get todayStressInputRestingHr;
 
   /// No description provided for @todayStressInputNasaTlx.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'NASA-TLX (0-100)'**
   String get todayStressInputNasaTlx;
 
   /// No description provided for @todayStressSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Stres skorunu kaydet'**
+  /// In en, this message translates to:
+  /// **'Save stress score'**
   String get todayStressSave;
 
   /// No description provided for @todayStressFactorDefaultSuffix.
   ///
-  /// In tr, this message translates to:
-  /// **' (varsayılan)'**
+  /// In en, this message translates to:
+  /// **' (default)'**
   String get todayStressFactorDefaultSuffix;
 
   /// No description provided for @todayDietTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Beslenme'**
+  /// In en, this message translates to:
+  /// **'Nutrition'**
   String get todayDietTitle;
 
   /// No description provided for @todayDietRemainingKcal.
   ///
-  /// In tr, this message translates to:
-  /// **'{kcal} kcal kaldı'**
+  /// In en, this message translates to:
+  /// **'{kcal} kcal left'**
   String todayDietRemainingKcal(Object kcal);
 
   /// No description provided for @todayDietCustomFoodHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'ÖZEL YEMEK EKLE'**
+  /// In en, this message translates to:
+  /// **'ADD CUSTOM FOOD'**
   String get todayDietCustomFoodHeader;
 
   /// No description provided for @todayDietFoodNameHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Yemek adı'**
+  /// In en, this message translates to:
+  /// **'Food name'**
   String get todayDietFoodNameHint;
 
   /// No description provided for @todayAddButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get todayAddButton;
+
+  /// No description provided for @todayHydrationGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily water goal'**
+  String get todayHydrationGoalTitle;
 
   /// No description provided for @todayHydrationTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hidrasyon'**
+  /// In en, this message translates to:
+  /// **'Hydration'**
   String get todayHydrationTitle;
 
   /// No description provided for @todaySectionQuickAddShort.
   ///
-  /// In tr, this message translates to:
-  /// **'HIZLI EKLE'**
+  /// In en, this message translates to:
+  /// **'QUICK ADD'**
   String get todaySectionQuickAddShort;
 
   /// No description provided for @todayHydrationCustomMlHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Özel ml'**
+  /// In en, this message translates to:
+  /// **'Custom ml'**
   String get todayHydrationCustomMlHint;
 
   /// No description provided for @todayHydrationTodaysLogHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNÜN KAYITLARI'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S LOG'**
   String get todayHydrationTodaysLogHeader;
 
   /// No description provided for @todayHydrationRecordCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} kayıt'**
-  String todayHydrationRecordCount(Object count);
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 record} other{{count} records}}'**
+  String todayHydrationRecordCount(num count);
 
   /// No description provided for @todayHydrationEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz kayıt yok.'**
+  /// In en, this message translates to:
+  /// **'No records yet.'**
   String get todayHydrationEmpty;
 
   /// No description provided for @todayMedsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'İlaç ve Takviye'**
+  /// In en, this message translates to:
+  /// **'Medication & Supplements'**
   String get todayMedsTitle;
 
   /// No description provided for @todayMedsTakenCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{taken} / {total} Alındı'**
+  /// In en, this message translates to:
+  /// **'{taken} / {total} Taken'**
   String todayMedsTakenCount(Object taken, Object total);
 
   /// No description provided for @todayMedsRemainingCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} kaldı'**
+  /// In en, this message translates to:
+  /// **'{count} remaining'**
   String todayMedsRemainingCount(Object count);
 
   /// No description provided for @todayMedsGroupMeds.
   ///
-  /// In tr, this message translates to:
-  /// **'İLAÇLAR'**
+  /// In en, this message translates to:
+  /// **'MEDICATIONS'**
   String get todayMedsGroupMeds;
 
   /// No description provided for @todayMedsGroupSupplements.
   ///
-  /// In tr, this message translates to:
-  /// **'TAKVİYELER'**
+  /// In en, this message translates to:
+  /// **'SUPPLEMENTS'**
   String get todayMedsGroupSupplements;
 
   /// No description provided for @todayMedsMissingHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'EKSİK BUGÜN ({count})'**
+  /// In en, this message translates to:
+  /// **'MISSED TODAY ({count})'**
   String todayMedsMissingHeader(Object count);
 
   /// No description provided for @todayMedsTaken.
   ///
-  /// In tr, this message translates to:
-  /// **'Alındı'**
+  /// In en, this message translates to:
+  /// **'Taken'**
   String get todayMedsTaken;
 
   /// No description provided for @todayMedsTapToTake.
   ///
-  /// In tr, this message translates to:
-  /// **'Almak için dokun'**
+  /// In en, this message translates to:
+  /// **'Tap to take'**
   String get todayMedsTapToTake;
 
   /// No description provided for @todayMoodTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Ruh hâli takibi'**
+  /// In en, this message translates to:
+  /// **'Mood tracking'**
   String get todayMoodTitle;
 
   /// No description provided for @todayMoodEnergyLevel.
   ///
-  /// In tr, this message translates to:
-  /// **'Enerji seviyesi'**
+  /// In en, this message translates to:
+  /// **'Energy level'**
   String get todayMoodEnergyLevel;
 
   /// No description provided for @todayMoodAnxietyLevel.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaygı seviyesi'**
+  /// In en, this message translates to:
+  /// **'Anxiety level'**
   String get todayMoodAnxietyLevel;
 
   /// No description provided for @todayMoodEmotionsHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'DUYGULAR'**
+  /// In en, this message translates to:
+  /// **'EMOTIONS'**
   String get todayMoodEmotionsHeader;
 
   /// No description provided for @todayMoodStressTriggersHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'STRES KAYNAKLARI'**
+  /// In en, this message translates to:
+  /// **'STRESS TRIGGERS'**
   String get todayMoodStressTriggersHeader;
 
   /// No description provided for @todayMoodGratitudeHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN NEYE MİNNETTARSIN?'**
+  /// In en, this message translates to:
+  /// **'WHAT ARE YOU GRATEFUL FOR TODAY?'**
   String get todayMoodGratitudeHeader;
 
   /// No description provided for @todayMoodGratitudeHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Minnet notun...'**
+  /// In en, this message translates to:
+  /// **'Your gratitude note...'**
   String get todayMoodGratitudeHint;
 
   /// No description provided for @todayMoodJournalNoteHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNLÜK NOTU'**
+  /// In en, this message translates to:
+  /// **'JOURNAL NOTE'**
   String get todayMoodJournalNoteHeader;
 
   /// No description provided for @todayMoodJournalNoteHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün nasıl geçti...'**
+  /// In en, this message translates to:
+  /// **'How was your day...'**
   String get todayMoodJournalNoteHint;
 
   /// No description provided for @todayMoodSelectorHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜN NASIL HİSSEDİYORSUN?'**
+  /// In en, this message translates to:
+  /// **'HOW ARE YOU FEELING TODAY?'**
   String get todayMoodSelectorHeader;
 
   /// No description provided for @todayMoodLabelVeryBad.
   ///
-  /// In tr, this message translates to:
-  /// **'Cok Kotu'**
+  /// In en, this message translates to:
+  /// **'Very Bad'**
   String get todayMoodLabelVeryBad;
 
   /// No description provided for @todayMoodLabelBad.
   ///
-  /// In tr, this message translates to:
-  /// **'Kotu'**
+  /// In en, this message translates to:
+  /// **'Bad'**
   String get todayMoodLabelBad;
 
   /// No description provided for @todayMoodLabelNormal.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Normal'**
   String get todayMoodLabelNormal;
 
   /// No description provided for @todayMoodLabelGood.
   ///
-  /// In tr, this message translates to:
-  /// **'Iyi'**
+  /// In en, this message translates to:
+  /// **'Good'**
   String get todayMoodLabelGood;
 
   /// No description provided for @todayMoodLabelVeryGood.
   ///
-  /// In tr, this message translates to:
-  /// **'Cok Iyi'**
+  /// In en, this message translates to:
+  /// **'Very Good'**
   String get todayMoodLabelVeryGood;
 
   /// No description provided for @todayMoodSavedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Ruh hâlin kaydedildi'**
+  /// In en, this message translates to:
+  /// **'Your mood has been saved'**
   String get todayMoodSavedSnack;
 
   /// No description provided for @todaySaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get todaySaveButton;
 
   /// No description provided for @todayCardioTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kardiyo'**
+  /// In en, this message translates to:
+  /// **'Cardio'**
   String get todayCardioTitle;
 
   /// No description provided for @todayCardioCustomMinutesHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Özel dakika'**
+  /// In en, this message translates to:
+  /// **'Custom minutes'**
   String get todayCardioCustomMinutesHint;
 
   /// No description provided for @todaySaveButtonAlt.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get todaySaveButtonAlt;
 
   /// No description provided for @todayWorkoutTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Antrenman'**
+  /// In en, this message translates to:
+  /// **'Workout'**
   String get todayWorkoutTitle;
 
   /// No description provided for @todayWorkoutRestDay.
   ///
-  /// In tr, this message translates to:
-  /// **'Dinlenme günü — Antrenman yok.'**
+  /// In en, this message translates to:
+  /// **'Rest day — no workout.'**
   String get todayWorkoutRestDay;
 
   /// No description provided for @todayWorkoutSetsCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'{done}/{total} set tamamlandı'**
+  /// In en, this message translates to:
+  /// **'{done}/{total} sets completed'**
   String todayWorkoutSetsCompleted(Object done, Object total);
 
   /// No description provided for @todayWorkoutSetLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Set {number}'**
   String todayWorkoutSetLabel(Object number);
 
   /// No description provided for @todayWorkoutRepsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} tekrar'**
+  /// In en, this message translates to:
+  /// **'{count} reps'**
   String todayWorkoutRepsLabel(Object count);
 
   /// No description provided for @todayStretchTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Esneme ve Mobilite'**
+  /// In en, this message translates to:
+  /// **'Stretching & Mobility'**
   String get todayStretchTitle;
 
   /// No description provided for @todayLifestyleTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam Günlüğü'**
+  /// In en, this message translates to:
+  /// **'Lifestyle Journal'**
   String get todayLifestyleTitle;
 
   /// No description provided for @todayLifestyleCaffeine.
   ///
-  /// In tr, this message translates to:
-  /// **'Kafein'**
+  /// In en, this message translates to:
+  /// **'Caffeine'**
   String get todayLifestyleCaffeine;
 
   /// No description provided for @todayLifestyleCaffeineSub.
   ///
-  /// In tr, this message translates to:
-  /// **'bugünkü fincan'**
+  /// In en, this message translates to:
+  /// **'cups today'**
   String get todayLifestyleCaffeineSub;
 
   /// No description provided for @todayLifestyleAlcohol.
   ///
-  /// In tr, this message translates to:
-  /// **'Alkol'**
+  /// In en, this message translates to:
+  /// **'Alcohol'**
   String get todayLifestyleAlcohol;
 
   /// No description provided for @todayLifestyleAlcoholSub.
   ///
-  /// In tr, this message translates to:
-  /// **'bugünkü birim'**
+  /// In en, this message translates to:
+  /// **'units today'**
   String get todayLifestyleAlcoholSub;
 
   /// No description provided for @todayLifestyleScreenTime.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekran Süresi'**
+  /// In en, this message translates to:
+  /// **'Screen Time'**
   String get todayLifestyleScreenTime;
 
   /// No description provided for @todayLifestyleOutdoorTime.
   ///
-  /// In tr, this message translates to:
-  /// **'Dışarıda Süre'**
+  /// In en, this message translates to:
+  /// **'Time Outdoors'**
   String get todayLifestyleOutdoorTime;
 
   /// No description provided for @todayLifestyleSocial.
   ///
-  /// In tr, this message translates to:
-  /// **'Sosyal Etkileşim'**
+  /// In en, this message translates to:
+  /// **'Social Interaction'**
   String get todayLifestyleSocial;
 
   /// No description provided for @todayLifestyleSocialSub.
   ///
-  /// In tr, this message translates to:
-  /// **'anlamlı temas'**
+  /// In en, this message translates to:
+  /// **'meaningful connections'**
   String get todayLifestyleSocialSub;
 
   /// No description provided for @todayLifestyleStressLevel.
   ///
-  /// In tr, this message translates to:
-  /// **'Stres Seviyesi'**
+  /// In en, this message translates to:
+  /// **'Stress Level'**
   String get todayLifestyleStressLevel;
 
   /// No description provided for @todayLifestyleStressCalm.
   ///
-  /// In tr, this message translates to:
-  /// **'Sakin'**
+  /// In en, this message translates to:
+  /// **'Calm'**
   String get todayLifestyleStressCalm;
 
   /// No description provided for @todayLifestyleStressMax.
   ///
-  /// In tr, this message translates to:
-  /// **'Maks'**
+  /// In en, this message translates to:
+  /// **'Max'**
   String get todayLifestyleStressMax;
 
   /// No description provided for @todayLifestyleNotes.
   ///
-  /// In tr, this message translates to:
-  /// **'Notlar'**
+  /// In en, this message translates to:
+  /// **'Notes'**
   String get todayLifestyleNotes;
 
   /// No description provided for @todayLifestyleNotesHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünkü dikkat çeken bir şey...'**
+  /// In en, this message translates to:
+  /// **'Anything notable today...'**
   String get todayLifestyleNotesHint;
 
   /// No description provided for @todayLifestyleSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlüğü kaydet'**
+  /// In en, this message translates to:
+  /// **'Save journal'**
   String get todayLifestyleSave;
 
   /// No description provided for @todayLifestyleSavedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam günlüğü kaydedildi'**
+  /// In en, this message translates to:
+  /// **'Lifestyle journal saved'**
   String get todayLifestyleSavedSnack;
-
-  /// No description provided for @todayAiParseTimeout.
-  ///
-  /// In tr, this message translates to:
-  /// **'AI servis zaman aşımına uğradı. Lütfen tekrar dene.'**
-  String get todayAiParseTimeout;
 
   /// No description provided for @authResetLinkSent.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıfırlama bağlantısı {email} adresine gönderildi'**
+  /// In en, this message translates to:
+  /// **'Reset link sent to {email}'**
   String authResetLinkSent(Object email);
 
   /// No description provided for @authResetFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıfırlama gönderilemedi: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not send reset: {error}'**
   String authResetFailed(Object error);
 
   /// No description provided for @categoriesValueWithUnit.
   ///
-  /// In tr, this message translates to:
-  /// **'Değer ({unit})'**
+  /// In en, this message translates to:
+  /// **'Value ({unit})'**
   String categoriesValueWithUnit(Object unit);
 
   /// No description provided for @educationTrackerTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim · {title}'**
+  /// In en, this message translates to:
+  /// **'Education · {title}'**
   String educationTrackerTitle(Object title);
 
   /// No description provided for @financeBudgetOverLimit.
   ///
-  /// In tr, this message translates to:
-  /// **'%{percent} · sınır aşıldı'**
+  /// In en, this message translates to:
+  /// **'{percent}% · limit exceeded'**
   String financeBudgetOverLimit(Object percent);
 
   /// No description provided for @lifeDashboardGoalsStreak.
   ///
-  /// In tr, this message translates to:
-  /// **'{habitCount} hedef aktif · {streak} günlük seri'**
-  String lifeDashboardGoalsStreak(Object habitCount, Object streak);
+  /// In en, this message translates to:
+  /// **'{habitCount, plural, one{1 habit active · {streak}-day streak} other{{habitCount} habits active · {streak}-day streak}}'**
+  String lifeDashboardGoalsStreak(num habitCount, Object streak);
 
   /// No description provided for @lifeHabitsTodayCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün {completed}/{total} tamamlandı'**
+  /// In en, this message translates to:
+  /// **'{completed}/{total} completed today'**
   String lifeHabitsTodayCompleted(Object completed, Object total);
 
   /// No description provided for @lifeQpWeeksLeft.
   ///
-  /// In tr, this message translates to:
-  /// **'{weeks} hafta kaldı'**
+  /// In en, this message translates to:
+  /// **'{weeks} weeks left'**
   String lifeQpWeeksLeft(Object weeks);
 
   /// No description provided for @lifeQpPriority.
   ///
-  /// In tr, this message translates to:
-  /// **'Öncelik {priority}'**
+  /// In en, this message translates to:
+  /// **'Priority {priority}'**
   String lifeQpPriority(Object priority);
 
   /// No description provided for @lifeQpDeleteGoalConfirm.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{title}\" hedefini silmek istediğinden emin misin?'**
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the goal \"{title}\"?'**
   String lifeQpDeleteGoalConfirm(Object title);
 
   /// No description provided for @lifeBreathingRhythmCycle.
   ///
-  /// In tr, this message translates to:
-  /// **'{rhythm} · döngü {cycle}/{total}'**
+  /// In en, this message translates to:
+  /// **'{rhythm} · cycle {cycle}/{total}'**
   String lifeBreathingRhythmCycle(Object rhythm, Object cycle, Object total);
 
   /// No description provided for @lifeBreathingCyclesHeartbeat.
   ///
-  /// In tr, this message translates to:
-  /// **'{cycle}/{total} döngü · kalp atışı 64 → 58 bpm'**
+  /// In en, this message translates to:
+  /// **'Cycle {cycle}/{total}'**
   String lifeBreathingCyclesHeartbeat(Object cycle, Object total);
 
   /// No description provided for @lifeFreedomAgeQuote.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Şu anki tempoda — yani 4. mevsim DCA, %38 tasarruf — {age} yaşında özgürsün.\"'**
+  /// In en, this message translates to:
+  /// **'\"At your current pace — i.e. quarterly DCA, 38% savings — you\'re free at {age}.\"'**
   String lifeFreedomAgeQuote(Object age);
 
   /// No description provided for @lifeFreedomYearsSwr.
   ///
-  /// In tr, this message translates to:
-  /// **'{years} yıl sonra · 4% güvenli çekim oranı'**
+  /// In en, this message translates to:
+  /// **'in {years} years · 4% safe withdrawal rate'**
   String lifeFreedomYearsSwr(Object years);
 
   /// No description provided for @lifeMeditationProgramStarted.
   ///
-  /// In tr, this message translates to:
-  /// **'{title} programı başlatıldı'**
+  /// In en, this message translates to:
+  /// **'{title} program started'**
   String lifeMeditationProgramStarted(Object title);
 
   /// No description provided for @lifeProjectTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam · {title}'**
+  /// In en, this message translates to:
+  /// **'Life · {title}'**
   String lifeProjectTitle(Object title);
 
   /// No description provided for @lifeVisionReadQuote.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Aralık 2025\'te yazdın, son 4 ayda 3 kez okudun. {count} paragraf hâlâ değişmemiş.\"'**
+  /// In en, this message translates to:
+  /// **'\"You wrote it in December 2025 and read it 3 times in the last 4 months. {count} paragraphs are still unchanged.\"'**
   String lifeVisionReadQuote(Object count);
 
   /// No description provided for @lifeCenterTodayEntries.
   ///
-  /// In tr, this message translates to:
-  /// **'BUGÜNKÜ KAYITLAR ({count})'**
+  /// In en, this message translates to:
+  /// **'TODAY\'S ENTRIES ({count})'**
   String lifeCenterTodayEntries(Object count);
 
   /// No description provided for @logEditValueUnitRecords.
   ///
-  /// In tr, this message translates to:
-  /// **'{value} {unit} • {count} kayıt'**
+  /// In en, this message translates to:
+  /// **'{value} {unit} • {count} records'**
   String logEditValueUnitRecords(Object value, Object unit, Object count);
 
   /// No description provided for @logEditRecordsCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} kayıt'**
+  /// In en, this message translates to:
+  /// **'{count} records'**
   String logEditRecordsCount(Object count);
 
   /// No description provided for @logEditValueLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Değer: {value} {unit}'**
+  /// In en, this message translates to:
+  /// **'Value: {value} {unit}'**
   String logEditValueLabel(Object value, Object unit);
 
   /// No description provided for @onboardingItemsCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} öğe'**
+  /// In en, this message translates to:
+  /// **'{count} items'**
   String onboardingItemsCount(Object count);
 
   /// No description provided for @onboardingSetupFailedRetry.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurulum başarısız: {error}. Tekrar dene.'**
+  /// In en, this message translates to:
+  /// **'Setup failed: {error}. Try again.'**
   String onboardingSetupFailedRetry(Object error);
 
   /// No description provided for @onboardingSetupFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurulum başarısız: {error}'**
+  /// In en, this message translates to:
+  /// **'Setup failed: {error}'**
   String onboardingSetupFailed(Object error);
 
   /// No description provided for @programsDurationDays.
   ///
-  /// In tr, this message translates to:
-  /// **'{days} gün'**
+  /// In en, this message translates to:
+  /// **'{days} days'**
   String programsDurationDays(Object days);
 
   /// No description provided for @programsGraduationSummary.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{programName}\" yolculuğun bitti. {completed}/{total} gün işaretledin (%{consistency} istikrar){missedSuffix}.'**
+  /// In en, this message translates to:
+  /// **'Your \"{programName}\" journey is complete. You checked off {completed}/{total} days ({consistency}% consistency){missedSuffix}.'**
   String programsGraduationSummary(
     Object programName,
     Object completed,
@@ -12766,2883 +11677,11165 @@ abstract class AppLocalizations {
 
   /// No description provided for @programsGraduationMissedSuffix.
   ///
-  /// In tr, this message translates to:
-  /// **' · {missedDays} gün atladın'**
+  /// In en, this message translates to:
+  /// **' · you missed {missedDays} days'**
   String programsGraduationMissedSuffix(Object missedDays);
 
   /// No description provided for @programsWeeklyLetterHigh.
   ///
-  /// In tr, this message translates to:
-  /// **'Hafta {week} bitti ve neredeyse her gün işaretledin ({days}/7). \"{program}\" programının ritmi içine giriyorsun — bu hafta yapmadığın şey ne kadar zor olduğunu unutma. Geçen hafta belki uzaktı; şimdi alışkanlık oluyor. Bu hız muhteşem.'**
+  /// In en, this message translates to:
+  /// **'Week {week} is done and you checked off almost every day ({days}/7). You\'re settling into the rhythm of \"{program}\" — don\'t forget how hard the thing you skipped this week used to feel. Last week it may have seemed far off; now it\'s becoming a habit. This pace is wonderful.'**
   String programsWeeklyLetterHigh(Object week, Object days, Object program);
 
   /// No description provided for @programsWeeklyLetterMid.
   ///
-  /// In tr, this message translates to:
-  /// **'Hafta {week}\'da {days}/7 gün adımı attın. Beden ve zihin adapte oluyor — yarısının üstündesin ve bu sürdürülebilir bir oran. Aksamayan günlerdeki ortak nokta neydi? Önümüzdeki hafta o ortamı korumaya çalış.'**
+  /// In en, this message translates to:
+  /// **'You took the step on {days}/7 days in week {week}. Body and mind are adapting — you\'re above halfway and that\'s a sustainable rate. What did the days you didn\'t slip have in common? Try to preserve that environment next week.'**
   String programsWeeklyLetterMid(Object week, Object days);
 
   /// No description provided for @programsWeeklyLetterLow.
   ///
-  /// In tr, this message translates to:
-  /// **'Hafta {week} için {days}/7. Az değil — sıfırdan iyi. Eksik günler için kendine yüklenme; sebep tembellik değil, tetikleyici eksik veya zorluk fazlaydı. Bir adımı küçült: mesela 10 dk yerine 3 dk dene. Bir sonraki hafta başla.'**
+  /// In en, this message translates to:
+  /// **'{days}/7 for week {week}. That\'s not little — it beats zero. Don\'t beat yourself up over the missed days; the reason isn\'t laziness, it\'s a missing trigger or too much difficulty. Shrink one step: e.g. try 3 minutes instead of 10. Start next week.'**
   String programsWeeklyLetterLow(Object week, Object days);
 
   /// No description provided for @programsWeeklyLetterZero.
   ///
-  /// In tr, this message translates to:
-  /// **'Hafta {week} kapandı. Henüz tutmadı, ve sorun değil. Çoğu insan başlangıçta düşer, kalkar, tekrar dener. Program seni beklemiyor — istediğin zaman 1. günden başlayabilirsin. Bu hafta eksik kalan sebep neydi? Onu çöz, programa dön.'**
+  /// In en, this message translates to:
+  /// **'Week {week} has closed. It didn\'t stick yet, and that\'s okay. Most people fall, get up, and try again at the start. The program isn\'t waiting on you — you can start from day 1 whenever you like. What was missing this week? Fix that and come back to the program.'**
   String programsWeeklyLetterZero(Object week);
 
   /// No description provided for @routinesEveryDayAt.
   ///
-  /// In tr, this message translates to:
-  /// **'Her gün {time}'**
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
   String routinesEveryDayAt(Object time);
 
   /// No description provided for @routinesInsightTopRoutine.
   ///
-  /// In tr, this message translates to:
-  /// **'{name} · son 30 günde {count} kez'**
+  /// In en, this message translates to:
+  /// **'{name} · {count} times in the last 30 days'**
   String routinesInsightTopRoutine(Object name, Object count);
 
   /// No description provided for @routinesHealthSyncCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ {count} rutin sağlık verisinden tamamlandı.'**
+  /// In en, this message translates to:
+  /// **'✓ {count} routines completed from health data.'**
   String routinesHealthSyncCompleted(Object count);
 
   /// No description provided for @routinesCompletedToday.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{name}\" bugün için tamamlandı'**
+  /// In en, this message translates to:
+  /// **'✓ \"{name}\" completed for today'**
   String routinesCompletedToday(Object name);
 
   /// No description provided for @routinesCountRegistered.
   ///
-  /// In tr, this message translates to:
-  /// **'{total} rutin kayıtlı'**
+  /// In en, this message translates to:
+  /// **'{total} routines saved'**
   String routinesCountRegistered(Object total);
 
   /// No description provided for @routinesCountFromTemplate.
   ///
-  /// In tr, this message translates to:
-  /// **'{base} · şablondan ya da sıfırdan'**
+  /// In en, this message translates to:
+  /// **'{base} · from a template or from scratch'**
   String routinesCountFromTemplate(Object base);
 
   /// No description provided for @routinesCountShown.
   ///
-  /// In tr, this message translates to:
-  /// **'{base} · {shown} gösteriliyor'**
+  /// In en, this message translates to:
+  /// **'{base} · {shown} shown'**
   String routinesCountShown(Object base, Object shown);
 
   /// No description provided for @routinesDeleteConfirm.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" silinecek. Bu işlem geri alınabilir değil.'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be deleted. This action cannot be undone.'**
   String routinesDeleteConfirm(Object name);
 
   /// No description provided for @routinesReminderAt.
   ///
-  /// In tr, this message translates to:
-  /// **'Hatırlatma {time}'**
+  /// In en, this message translates to:
+  /// **'Reminder {time}'**
   String routinesReminderAt(Object time);
 
   /// No description provided for @routinesUpdatedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{name}\" güncellendi'**
+  /// In en, this message translates to:
+  /// **'✓ \"{name}\" updated'**
   String routinesUpdatedSnack(Object name);
 
   /// No description provided for @routinesCreatedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{name}\" rutini oluşturuldu'**
+  /// In en, this message translates to:
+  /// **'✓ Routine \"{name}\" created'**
   String routinesCreatedSnack(Object name);
 
   /// No description provided for @routinesEndDate.
   ///
-  /// In tr, this message translates to:
-  /// **'Bitiş: {day}.{month}.{year}'**
+  /// In en, this message translates to:
+  /// **'Ends: {day}.{month}.{year}'**
   String routinesEndDate(Object day, Object month, Object year);
 
   /// No description provided for @routinesValueCheckInTarget.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef: {target} · bugün ne yaptın?'**
+  /// In en, this message translates to:
+  /// **'Goal: {target} · what did you do today?'**
   String routinesValueCheckInTarget(Object target);
 
   /// No description provided for @templatesExpertDesignsTagline.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} uzman tasarımı · seç → özelleştir → kullan'**
+  /// In en, this message translates to:
+  /// **'{count} expert designs · pick → customize → use'**
   String templatesExpertDesignsTagline(Object count);
 
   /// No description provided for @templatesCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} şablon'**
+  /// In en, this message translates to:
+  /// **'{count} templates'**
   String templatesCount(Object count);
 
   /// No description provided for @templatesStepsCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} adım'**
+  /// In en, this message translates to:
+  /// **'{count} steps'**
   String templatesStepsCount(Object count);
 
   /// No description provided for @templatesDomainTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'{domain} · Şablon'**
+  /// In en, this message translates to:
+  /// **'{domain} · Template'**
   String templatesDomainTitle(Object domain);
 
   /// No description provided for @templatesItemsCount.
   ///
-  /// In tr, this message translates to:
-  /// **'{count} öğe'**
+  /// In en, this message translates to:
+  /// **'{count} items'**
   String templatesItemsCount(Object count);
 
   /// No description provided for @templatesCustomizeSoon.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{title}\" özelleştirme yakında'**
+  /// In en, this message translates to:
+  /// **'\"{title}\" customization coming soon'**
   String templatesCustomizeSoon(Object title);
 
   /// No description provided for @templatesNoResults.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{query}\" için sonuç yok'**
+  /// In en, this message translates to:
+  /// **'No results for \"{query}\"'**
   String templatesNoResults(Object query);
 
   /// No description provided for @authErrorEmailPasswordRequired.
   ///
-  /// In tr, this message translates to:
-  /// **'\"E-posta ve şifre gerekli.\"'**
+  /// In en, this message translates to:
+  /// **'\"Email and password are required.\"'**
   String get authErrorEmailPasswordRequired;
 
   /// No description provided for @authErrorPasswordPolicy.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Şifre güvenlik kurallarına uymuyor.\"'**
+  /// In en, this message translates to:
+  /// **'\"The password does not meet the security requirements.\"'**
   String get authErrorPasswordPolicy;
 
   /// No description provided for @authConfirmEmailNotice.
   ///
-  /// In tr, this message translates to:
-  /// **'\"E-postanı kontrol et — hesabını onayla.\"'**
+  /// In en, this message translates to:
+  /// **'\"Check your email — confirm your account.\"'**
   String get authConfirmEmailNotice;
 
   /// No description provided for @authErrorCredentialsMismatch.
   ///
-  /// In tr, this message translates to:
-  /// **'\"E-posta ya da şifre eşleşmiyor. Bir daha denemek ister misin?\"'**
+  /// In en, this message translates to:
+  /// **'\"The email or password doesn\'t match. Want to try again?\"'**
   String get authErrorCredentialsMismatch;
 
   /// No description provided for @authForgotPasswordTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şifre sıfırlama'**
+  /// In en, this message translates to:
+  /// **'Reset password'**
   String get authForgotPasswordTitle;
 
   /// No description provided for @authForgotPasswordBody.
   ///
-  /// In tr, this message translates to:
-  /// **'E-posta adresine sıfırlama bağlantısı gönderilecek.'**
+  /// In en, this message translates to:
+  /// **'A reset link will be sent to your email address.'**
   String get authForgotPasswordBody;
 
   /// No description provided for @authEmailHint.
   ///
-  /// In tr, this message translates to:
-  /// **'E-posta'**
+  /// In en, this message translates to:
+  /// **'Email'**
   String get authEmailHint;
 
   /// No description provided for @authCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get authCancel;
 
   /// No description provided for @authSend.
   ///
-  /// In tr, this message translates to:
-  /// **'Gönder'**
+  /// In en, this message translates to:
+  /// **'Send'**
   String get authSend;
 
   /// No description provided for @authErrorValidEmailRequired.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Geçerli bir e-posta gerekli.\"'**
+  /// In en, this message translates to:
+  /// **'\"A valid email is required.\"'**
   String get authErrorValidEmailRequired;
 
   /// No description provided for @authWelcomeTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'LifeOS\'a\nhoş geldin.'**
+  /// In en, this message translates to:
+  /// **'Welcome to\nLifeOS.'**
   String get authWelcomeTitle;
 
   /// No description provided for @authWelcomeSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Verilerin senin.\"'**
+  /// In en, this message translates to:
+  /// **'\"Your data is yours.\"'**
   String get authWelcomeSubtitle;
 
   /// No description provided for @authEmailLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'E-POSTA'**
+  /// In en, this message translates to:
+  /// **'EMAIL'**
   String get authEmailLabel;
 
   /// No description provided for @authEmailSampleHint.
   ///
-  /// In tr, this message translates to:
-  /// **'kaan@ornek.com'**
+  /// In en, this message translates to:
+  /// **'name@example.com'**
   String get authEmailSampleHint;
 
   /// No description provided for @authPasswordLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'ŞİFRE'**
+  /// In en, this message translates to:
+  /// **'PASSWORD'**
   String get authPasswordLabel;
 
   /// No description provided for @authForgotPasswordLink.
   ///
-  /// In tr, this message translates to:
-  /// **'Şifremi unuttum'**
+  /// In en, this message translates to:
+  /// **'Forgot my password'**
   String get authForgotPasswordLink;
 
   /// No description provided for @authPasswordMinHint.
   ///
-  /// In tr, this message translates to:
-  /// **'en az 8 karakter'**
+  /// In en, this message translates to:
+  /// **'at least 8 characters'**
   String get authPasswordMinHint;
 
   /// No description provided for @authErrorLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'HATA'**
+  /// In en, this message translates to:
+  /// **'ERROR'**
   String get authErrorLabel;
 
   /// No description provided for @authCreateAccount.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesap oluştur'**
+  /// In en, this message translates to:
+  /// **'Create account'**
   String get authCreateAccount;
 
   /// No description provided for @authSignIn.
   ///
-  /// In tr, this message translates to:
-  /// **'Giriş yap'**
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get authSignIn;
-
-  /// No description provided for @authContinueWithApple.
-  ///
-  /// In tr, this message translates to:
-  /// **'Apple ile devam'**
-  String get authContinueWithApple;
-
-  /// No description provided for @authContinueWithGoogle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Google ile devam'**
-  String get authContinueWithGoogle;
 
   /// No description provided for @authLegalPrefix.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam ederek '**
+  /// In en, this message translates to:
+  /// **'By continuing, you accept the '**
   String get authLegalPrefix;
 
   /// No description provided for @authTermsOfUse.
   ///
-  /// In tr, this message translates to:
-  /// **'Kullanım koşulları'**
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
   String get authTermsOfUse;
 
   /// No description provided for @authLegalAnd.
   ///
-  /// In tr, this message translates to:
-  /// **' ve '**
+  /// In en, this message translates to:
+  /// **' and '**
   String get authLegalAnd;
 
   /// No description provided for @authPrivacyPolicy.
   ///
-  /// In tr, this message translates to:
-  /// **'Gizlilik politikası'**
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
   String get authPrivacyPolicy;
 
   /// No description provided for @authLegalSuffix.
   ///
-  /// In tr, this message translates to:
-  /// **'\'nı kabul edersin.'**
+  /// In en, this message translates to:
+  /// **'.'**
   String get authLegalSuffix;
 
   /// No description provided for @authSignInTab.
   ///
-  /// In tr, this message translates to:
-  /// **'Giriş yap'**
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get authSignInTab;
 
   /// No description provided for @authSignUpTab.
   ///
-  /// In tr, this message translates to:
-  /// **'Kayıt ol'**
+  /// In en, this message translates to:
+  /// **'Sign up'**
   String get authSignUpTab;
 
   /// No description provided for @routinesDeleteConfirmTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutini sil?'**
+  /// In en, this message translates to:
+  /// **'Delete routine?'**
   String get routinesDeleteConfirmTitle;
 
   /// No description provided for @routinesDeleteCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'Vazgeç'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get routinesDeleteCancel;
 
   /// No description provided for @routinesDeleteConfirmButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Sil'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get routinesDeleteConfirmButton;
 
   /// No description provided for @routinesCompletedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{name}\" bugün tamamlandı'**
+  /// In en, this message translates to:
+  /// **'✓ \"{name}\" completed today'**
   String routinesCompletedSnack(Object name);
 
   /// No description provided for @routinesDeletedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'\"{name}\" silindi'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted'**
   String routinesDeletedSnack(Object name);
 
   /// No description provided for @routinesTodayCompletedSnack.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{name}\" tamamlandı'**
+  /// In en, this message translates to:
+  /// **'✓ \"{name}\" completed'**
   String routinesTodayCompletedSnack(Object name);
 
   /// No description provided for @routineReminderChannelName.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin hatırlatmaları'**
+  /// In en, this message translates to:
+  /// **'Routine reminders'**
   String get routineReminderChannelName;
 
   /// No description provided for @routineReminderChannelDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük rutinlerin için hatırlatma bildirimleri'**
+  /// In en, this message translates to:
+  /// **'Daily reminders for your routines'**
   String get routineReminderChannelDesc;
 
   /// No description provided for @routineReminderBodyCalm.
   ///
-  /// In tr, this message translates to:
-  /// **'Nazik bir hatırlatma: rutinin seni bekliyor — hazır olduğunda.'**
+  /// In en, this message translates to:
+  /// **'A gentle nudge: your routine is waiting — whenever you\'re ready.'**
   String get routineReminderBodyCalm;
 
   /// No description provided for @routineReminderBodyTough.
   ///
-  /// In tr, this message translates to:
-  /// **'Bahane yok. Bugünkü rutini hallet — şimdi.'**
+  /// In en, this message translates to:
+  /// **'No excuses. Knock out today\'s routine — now.'**
   String get routineReminderBodyTough;
 
   /// No description provided for @routineReminderBodyStoic.
   ///
-  /// In tr, this message translates to:
-  /// **'Kontrolünde olan şu: bu rutin. Onunla ilgilen.'**
+  /// In en, this message translates to:
+  /// **'What is within your control: this routine. Tend to it.'**
   String get routineReminderBodyStoic;
 
   /// No description provided for @routineReminderActionDone.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamladım'**
+  /// In en, this message translates to:
+  /// **'Done'**
   String get routineReminderActionDone;
-
-  /// No description provided for @educationInsightsHeaderLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'İÇGÖRÜLER'**
-  String get educationInsightsHeaderLabel;
-
-  /// No description provided for @educationInsightsLoadError.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hata: {error}'**
-  String educationInsightsLoadError(Object error);
-
-  /// No description provided for @educationTaskTitleRequiredSnack.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başlık gerekli'**
-  String get educationTaskTitleRequiredSnack;
-
-  /// No description provided for @educationTaskTitleLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başlık'**
-  String get educationTaskTitleLabel;
-
-  /// No description provided for @educationTaskPickDateButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Seç'**
-  String get educationTaskPickDateButton;
-
-  /// No description provided for @educationTaskPriorityLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Öncelik'**
-  String get educationTaskPriorityLabel;
-
-  /// No description provided for @educationTaskTrackerNone.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yok'**
-  String get educationTaskTrackerNone;
 
   /// No description provided for @logEditTopBarLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Log · Düzenle'**
+  /// In en, this message translates to:
+  /// **'Log · Edit'**
   String get logEditTopBarLabel;
 
   /// No description provided for @logEditTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük Check-in'**
+  /// In en, this message translates to:
+  /// **'Daily Check-in'**
   String get logEditTitle;
 
   /// No description provided for @logEditSearchHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori ara'**
+  /// In en, this message translates to:
+  /// **'Search category'**
   String get logEditSearchHint;
 
   /// No description provided for @logEditNoValueYet.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz değer yok'**
+  /// In en, this message translates to:
+  /// **'No value yet'**
   String get logEditNoValueYet;
 
   /// No description provided for @logEditNoRecordsYet.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz kayıt yok'**
+  /// In en, this message translates to:
+  /// **'No records yet'**
   String get logEditNoRecordsYet;
 
   /// No description provided for @logEditSaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get logEditSaveButton;
 
   /// No description provided for @logEditCancelButton.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get logEditCancelButton;
 
   /// No description provided for @logEditTextLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Metin'**
+  /// In en, this message translates to:
+  /// **'Text'**
   String get logEditTextLabel;
 
   /// No description provided for @lifeMilestoneCancelButton.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get lifeMilestoneCancelButton;
 
   /// No description provided for @lifeMilestoneAddButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get lifeMilestoneAddButton;
 
   /// No description provided for @healthBodyLastMeasurementMeta.
   ///
-  /// In tr, this message translates to:
-  /// **'SON ÖLÇÜM · BU SABAH 07:14'**
+  /// In en, this message translates to:
+  /// **'LAST MEASUREMENT · THIS MORNING 07:14'**
   String get healthBodyLastMeasurementMeta;
 
   /// No description provided for @healthVitalsLastUpdatedMeta.
   ///
-  /// In tr, this message translates to:
-  /// **'SON GÜNCELLEME · 04:18 · APPLE WATCH'**
+  /// In en, this message translates to:
+  /// **'LAST UPDATE · 04:18 · APPLE WATCH'**
   String get healthVitalsLastUpdatedMeta;
 
   /// No description provided for @healthBloodworkValueLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Değer'**
+  /// In en, this message translates to:
+  /// **'Value'**
   String get healthBloodworkValueLabel;
 
   /// No description provided for @healthBloodworkSaveButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get healthBloodworkSaveButton;
 
   /// No description provided for @financeBudgetMonthHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'BU AY · NİSAN'**
+  /// In en, this message translates to:
+  /// **'THIS MONTH · APRIL'**
   String get financeBudgetMonthHeader;
 
   /// No description provided for @financeSubsRoleTagFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'FİNANS'**
+  /// In en, this message translates to:
+  /// **'FINANCE'**
   String get financeSubsRoleTagFinance;
 
   /// No description provided for @financeSubsSectionActive.
   ///
-  /// In tr, this message translates to:
-  /// **'AKTİF · 5'**
+  /// In en, this message translates to:
+  /// **'ACTIVE · 5'**
   String get financeSubsSectionActive;
 
   /// No description provided for @financeSubsSectionUnused.
   ///
-  /// In tr, this message translates to:
-  /// **'KULLANILMIYOR · 2'**
+  /// In en, this message translates to:
+  /// **'UNUSED · 2'**
   String get financeSubsSectionUnused;
 
   /// No description provided for @onboardingFlowLifeAppBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam Kurulumu'**
+  /// In en, this message translates to:
+  /// **'Life Setup'**
   String get onboardingFlowLifeAppBarTitle;
 
   /// No description provided for @onboardingFlowSkip.
   ///
-  /// In tr, this message translates to:
-  /// **'Atla'**
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get onboardingFlowSkip;
 
   /// No description provided for @onboardingFlowNext.
   ///
-  /// In tr, this message translates to:
-  /// **'İleri'**
+  /// In en, this message translates to:
+  /// **'Next'**
   String get onboardingFlowNext;
 
   /// No description provided for @onboardingFlowBuilding.
   ///
-  /// In tr, this message translates to:
-  /// **'Oluşturuluyor...'**
+  /// In en, this message translates to:
+  /// **'Building...'**
   String get onboardingFlowBuilding;
 
   /// No description provided for @onboardingFlowLifeIdentityTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kim Olmak İstiyorsun?'**
+  /// In en, this message translates to:
+  /// **'Who Do You Want to Be?'**
   String get onboardingFlowLifeIdentityTitle;
 
   /// No description provided for @onboardingFlowLifeIdentitySubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Olmaya çalıştığın kişiyi tanımla.'**
+  /// In en, this message translates to:
+  /// **'Describe the person you\'re striving to become.'**
   String get onboardingFlowLifeIdentitySubtitle;
 
   /// No description provided for @onboardingFlowLifeIdentityHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. Kendi şartlarında yaşayan, disiplinli ve finansal bağımsız bir üretici.'**
+  /// In en, this message translates to:
+  /// **'e.g. A disciplined, financially independent creator who lives on their own terms.'**
   String get onboardingFlowLifeIdentityHint;
 
   /// No description provided for @onboardingFlowLifeIdentityTagsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'KİMLİK ETİKETLERİ'**
+  /// In en, this message translates to:
+  /// **'IDENTITY TAGS'**
   String get onboardingFlowLifeIdentityTagsLabel;
 
   /// No description provided for @onboardingFlowLifeDomainTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam Öncelikleri'**
+  /// In en, this message translates to:
+  /// **'Life Priorities'**
   String get onboardingFlowLifeDomainTitle;
 
   /// No description provided for @onboardingFlowLifeDomainSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Her alanın hayatındaki önemini değerlendir (1–5).'**
+  /// In en, this message translates to:
+  /// **'Rate how important each area is in your life (1–5).'**
   String get onboardingFlowLifeDomainSubtitle;
 
   /// No description provided for @onboardingFlowLifeDomainHealth.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık'**
+  /// In en, this message translates to:
+  /// **'Health'**
   String get onboardingFlowLifeDomainHealth;
 
   /// No description provided for @onboardingFlowLifeDomainFinance.
   ///
-  /// In tr, this message translates to:
-  /// **'Finans'**
+  /// In en, this message translates to:
+  /// **'Finance'**
   String get onboardingFlowLifeDomainFinance;
 
   /// No description provided for @onboardingFlowLifeDomainEducation.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim'**
+  /// In en, this message translates to:
+  /// **'Education'**
   String get onboardingFlowLifeDomainEducation;
 
   /// No description provided for @onboardingFlowLifeDomainRelationships.
   ///
-  /// In tr, this message translates to:
-  /// **'İlişkiler'**
+  /// In en, this message translates to:
+  /// **'Relationships'**
   String get onboardingFlowLifeDomainRelationships;
 
   /// No description provided for @onboardingFlowLifeDomainMindset.
   ///
-  /// In tr, this message translates to:
-  /// **'Zihniyet'**
+  /// In en, this message translates to:
+  /// **'Mindset'**
   String get onboardingFlowLifeDomainMindset;
 
   /// No description provided for @onboardingFlowLifeDomainFreedom.
   ///
-  /// In tr, this message translates to:
-  /// **'Özgürlük'**
+  /// In en, this message translates to:
+  /// **'Freedom'**
   String get onboardingFlowLifeDomainFreedom;
 
   /// No description provided for @onboardingFlowLifeVisionTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Uzun Vadeli Vizyon'**
+  /// In en, this message translates to:
+  /// **'Long-Term Vision'**
   String get onboardingFlowLifeVisionTitle;
 
   /// No description provided for @onboardingFlowLifeVisionSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Farklı zaman ufuklarında hedefler ekle.'**
+  /// In en, this message translates to:
+  /// **'Add goals across different time horizons.'**
   String get onboardingFlowLifeVisionSubtitle;
 
   /// No description provided for @onboardingFlowLifeAddGoal.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Goal'**
   String get onboardingFlowLifeAddGoal;
 
   /// No description provided for @onboardingFlowLifeGoalHorizonLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Ufuk'**
+  /// In en, this message translates to:
+  /// **'Horizon'**
   String get onboardingFlowLifeGoalHorizonLabel;
 
   /// No description provided for @onboardingFlowLifeGoalTitleLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Başlık'**
+  /// In en, this message translates to:
+  /// **'Title'**
   String get onboardingFlowLifeGoalTitleLabel;
 
   /// No description provided for @onboardingFlowLifeGoalTargetLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Ölçülebilir Hedef'**
+  /// In en, this message translates to:
+  /// **'Measurable Target'**
   String get onboardingFlowLifeGoalTargetLabel;
 
   /// No description provided for @onboardingFlowLifeGoalTargetHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. 100 bin TL net değer'**
+  /// In en, this message translates to:
+  /// **'e.g. \$100k net worth'**
   String get onboardingFlowLifeGoalTargetHint;
 
   /// No description provided for @onboardingFlowCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get onboardingFlowCancel;
 
   /// No description provided for @onboardingFlowAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
+  /// In en, this message translates to:
+  /// **'Add'**
   String get onboardingFlowAdd;
 
   /// No description provided for @onboardingFlowLifeDirectionTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Stratejik Yön'**
+  /// In en, this message translates to:
+  /// **'Strategic Direction'**
   String get onboardingFlowLifeDirectionTitle;
 
   /// No description provided for @onboardingFlowLifeDirectionSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu yıl kararlarına ne yön veriyor?'**
+  /// In en, this message translates to:
+  /// **'What is guiding your decisions this year?'**
   String get onboardingFlowLifeDirectionSubtitle;
 
   /// No description provided for @onboardingFlowLifePrimaryFocusLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'BU YILKİ BİRİNCİL ODAK'**
+  /// In en, this message translates to:
+  /// **'PRIMARY FOCUS THIS YEAR'**
   String get onboardingFlowLifePrimaryFocusLabel;
 
   /// No description provided for @onboardingFlowLifePrimaryFocusHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. Girişimimle finansal bağımsızlık inşa etmek'**
+  /// In en, this message translates to:
+  /// **'e.g. Building financial independence through my startup'**
   String get onboardingFlowLifePrimaryFocusHint;
 
   /// No description provided for @onboardingFlowLifeChangeLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'NE DEĞİŞMELİ'**
+  /// In en, this message translates to:
+  /// **'WHAT MUST CHANGE'**
   String get onboardingFlowLifeChangeLabel;
 
   /// No description provided for @onboardingFlowLifeChangeHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. Derin çalışma seanslarını ertelemeyi bırakmak'**
+  /// In en, this message translates to:
+  /// **'e.g. Stop procrastinating on deep work sessions'**
   String get onboardingFlowLifeChangeHint;
 
   /// No description provided for @onboardingFlowLifeAlignmentTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hizalama Kuralı'**
+  /// In en, this message translates to:
+  /// **'Alignment Rule'**
   String get onboardingFlowLifeAlignmentTitle;
 
   /// No description provided for @onboardingFlowLifeAlignmentSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bir gün ne zaman hedeflerinle hizalı sayılmalı?'**
+  /// In en, this message translates to:
+  /// **'When should a day count as aligned with your goals?'**
   String get onboardingFlowLifeAlignmentSubtitle;
 
   /// No description provided for @onboardingFlowLifeAlignmentMinTask.
   ///
-  /// In tr, this message translates to:
-  /// **'En az 1 kritik görevi tamamla'**
+  /// In en, this message translates to:
+  /// **'Complete at least 1 critical task'**
   String get onboardingFlowLifeAlignmentMinTask;
 
   /// No description provided for @onboardingFlowLifeAlignmentProductiveHours.
   ///
-  /// In tr, this message translates to:
-  /// **'3+ verimli saat kaydet'**
+  /// In en, this message translates to:
+  /// **'Log 3+ productive hours'**
   String get onboardingFlowLifeAlignmentProductiveHours;
 
   /// No description provided for @onboardingFlowLifeAlignmentFollowRoutine.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük rutinime uy'**
+  /// In en, this message translates to:
+  /// **'Follow my daily routine'**
   String get onboardingFlowLifeAlignmentFollowRoutine;
 
   /// No description provided for @onboardingFlowLifeAlignmentCustom.
   ///
-  /// In tr, this message translates to:
-  /// **'Özel kural'**
+  /// In en, this message translates to:
+  /// **'Custom rule'**
   String get onboardingFlowLifeAlignmentCustom;
 
   /// No description provided for @onboardingFlowLifeFinishButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaşam Kurulumunu Bitir'**
+  /// In en, this message translates to:
+  /// **'Finish Life Setup'**
   String get onboardingFlowLifeFinishButton;
 
   /// No description provided for @onboardingFlowEducationAppBarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim Kurulumu'**
+  /// In en, this message translates to:
+  /// **'Education Setup'**
   String get onboardingFlowEducationAppBarTitle;
 
   /// No description provided for @onboardingFlowEducationFocusTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Mevcut Odak'**
+  /// In en, this message translates to:
+  /// **'Current Focus'**
   String get onboardingFlowEducationFocusTitle;
 
   /// No description provided for @onboardingFlowEducationFocusSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şu anki birincil eğitim veya kariyer hedefin nedir?'**
+  /// In en, this message translates to:
+  /// **'What is your primary education or career goal right now?'**
   String get onboardingFlowEducationFocusSubtitle;
 
   /// No description provided for @onboardingFlowEducationFocusUniversity.
   ///
-  /// In tr, this message translates to:
-  /// **'ÜNİVERSİTE'**
+  /// In en, this message translates to:
+  /// **'UNIVERSITY'**
   String get onboardingFlowEducationFocusUniversity;
 
   /// No description provided for @onboardingFlowEducationFocusExam.
   ///
-  /// In tr, this message translates to:
-  /// **'SINAV'**
+  /// In en, this message translates to:
+  /// **'EXAM'**
   String get onboardingFlowEducationFocusExam;
 
   /// No description provided for @onboardingFlowEducationFocusCareerSwitch.
   ///
-  /// In tr, this message translates to:
-  /// **'KARİYER DEĞİŞİMİ'**
+  /// In en, this message translates to:
+  /// **'CAREER SWITCH'**
   String get onboardingFlowEducationFocusCareerSwitch;
 
   /// No description provided for @onboardingFlowEducationFocusSkillBuilding.
   ///
-  /// In tr, this message translates to:
-  /// **'BECERİ GELİŞTİRME'**
+  /// In en, this message translates to:
+  /// **'SKILL BUILDING'**
   String get onboardingFlowEducationFocusSkillBuilding;
 
   /// No description provided for @onboardingFlowEducationInterestTagsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'İlgi Etiketleri'**
+  /// In en, this message translates to:
+  /// **'Interest Tags'**
   String get onboardingFlowEducationInterestTagsLabel;
 
   /// No description provided for @onboardingFlowEducationWeeklyTarget.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık Hedef'**
+  /// In en, this message translates to:
+  /// **'Weekly Target'**
   String get onboardingFlowEducationWeeklyTarget;
 
   /// No description provided for @onboardingFlowEducationItemsTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Çalışma Konuları'**
+  /// In en, this message translates to:
+  /// **'Study Topics'**
   String get onboardingFlowEducationItemsTitle;
 
   /// No description provided for @onboardingFlowEducationItemsSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şu anda üzerinde çalıştığın dersleri, kitapları veya projeleri ekle.'**
+  /// In en, this message translates to:
+  /// **'Add the courses, books, or projects you\'re currently working on.'**
   String get onboardingFlowEducationItemsSubtitle;
 
   /// No description provided for @onboardingFlowEducationAddItem.
   ///
-  /// In tr, this message translates to:
-  /// **'Konu Ekle'**
+  /// In en, this message translates to:
+  /// **'Add Topic'**
   String get onboardingFlowEducationAddItem;
 
   /// No description provided for @onboardingFlowEducationAddItemHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Örn. Kalkülüs 101, Python Kampı'**
+  /// In en, this message translates to:
+  /// **'e.g. Calculus 101, Python Bootcamp'**
   String get onboardingFlowEducationAddItemHint;
 
   /// No description provided for @onboardingFlowEducationAvailabilityTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık Uygunluk'**
+  /// In en, this message translates to:
+  /// **'Weekly Availability'**
   String get onboardingFlowEducationAvailabilityTitle;
 
   /// No description provided for @onboardingFlowEducationAvailabilitySubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hangi günler çalışmaya uygunsun?'**
+  /// In en, this message translates to:
+  /// **'Which days are you available to study?'**
   String get onboardingFlowEducationAvailabilitySubtitle;
 
   /// No description provided for @onboardingFlowDayMonday.
   ///
-  /// In tr, this message translates to:
-  /// **'Pazartesi'**
+  /// In en, this message translates to:
+  /// **'Monday'**
   String get onboardingFlowDayMonday;
 
   /// No description provided for @onboardingFlowDayTuesday.
   ///
-  /// In tr, this message translates to:
-  /// **'Salı'**
+  /// In en, this message translates to:
+  /// **'Tuesday'**
   String get onboardingFlowDayTuesday;
 
   /// No description provided for @onboardingFlowDayWednesday.
   ///
-  /// In tr, this message translates to:
-  /// **'Çarşamba'**
+  /// In en, this message translates to:
+  /// **'Wednesday'**
   String get onboardingFlowDayWednesday;
 
   /// No description provided for @onboardingFlowDayThursday.
   ///
-  /// In tr, this message translates to:
-  /// **'Perşembe'**
+  /// In en, this message translates to:
+  /// **'Thursday'**
   String get onboardingFlowDayThursday;
 
   /// No description provided for @onboardingFlowDayFriday.
   ///
-  /// In tr, this message translates to:
-  /// **'Cuma'**
+  /// In en, this message translates to:
+  /// **'Friday'**
   String get onboardingFlowDayFriday;
 
   /// No description provided for @onboardingFlowDaySaturday.
   ///
-  /// In tr, this message translates to:
-  /// **'Cumartesi'**
+  /// In en, this message translates to:
+  /// **'Saturday'**
   String get onboardingFlowDaySaturday;
 
   /// No description provided for @onboardingFlowDaySunday.
   ///
-  /// In tr, this message translates to:
-  /// **'Pazar'**
+  /// In en, this message translates to:
+  /// **'Sunday'**
   String get onboardingFlowDaySunday;
 
   /// No description provided for @onboardingFlowEducationScheduleTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Program Oluşturucu'**
+  /// In en, this message translates to:
+  /// **'Schedule Builder'**
   String get onboardingFlowEducationScheduleTitle;
 
   /// No description provided for @onboardingFlowEducationScheduleSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık dakikalarını eşit dağıttık. Gerekirse düzenle.'**
+  /// In en, this message translates to:
+  /// **'We\'ve split your weekly minutes evenly. Adjust if needed.'**
   String get onboardingFlowEducationScheduleSubtitle;
 
   /// No description provided for @onboardingFlowEducationScheduleEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz program oluşturulmadı.'**
+  /// In en, this message translates to:
+  /// **'No schedule created yet.'**
   String get onboardingFlowEducationScheduleEmpty;
 
   /// No description provided for @onboardingFlowEducationReviewTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Gözden Geçir & Oluştur'**
+  /// In en, this message translates to:
+  /// **'Review & Create'**
   String get onboardingFlowEducationReviewTitle;
 
   /// No description provided for @onboardingFlowEducationReviewSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Eğitim ortamın hazır.'**
+  /// In en, this message translates to:
+  /// **'Your learning environment is ready.'**
   String get onboardingFlowEducationReviewSubtitle;
 
   /// No description provided for @onboardingFlowEducationReviewFocusLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Odak'**
+  /// In en, this message translates to:
+  /// **'Focus'**
   String get onboardingFlowEducationReviewFocusLabel;
 
   /// No description provided for @onboardingFlowEducationReviewActiveItems.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif Konular'**
+  /// In en, this message translates to:
+  /// **'Active Topics'**
   String get onboardingFlowEducationReviewActiveItems;
 
   /// No description provided for @onboardingFlowEducationFinishButton.
   ///
-  /// In tr, this message translates to:
-  /// **'Kurulumu Bitir'**
+  /// In en, this message translates to:
+  /// **'Finish Setup'**
   String get onboardingFlowEducationFinishButton;
 
   /// No description provided for @onboardingFlowFinanceAssetValueLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Güncel Değer (\$)'**
+  /// In en, this message translates to:
+  /// **'Current Value (\$)'**
   String get onboardingFlowFinanceAssetValueLabel;
 
   /// No description provided for @templatesLibraryTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablon Kütüphanesi'**
+  /// In en, this message translates to:
+  /// **'Template Library'**
   String get templatesLibraryTitle;
 
   /// No description provided for @templatesLibraryDomainHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablonlar · {domain}'**
+  /// In en, this message translates to:
+  /// **'Templates · {domain}'**
   String templatesLibraryDomainHeader(Object domain);
 
   /// No description provided for @templatesScratchRoutine.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıfırdan rutin'**
+  /// In en, this message translates to:
+  /// **'Routine from scratch'**
   String get templatesScratchRoutine;
 
   /// No description provided for @templatesReadyHeading.
   ///
-  /// In tr, this message translates to:
-  /// **'Hazır Şablonlar'**
+  /// In en, this message translates to:
+  /// **'Ready-Made Templates'**
   String get templatesReadyHeading;
 
   /// No description provided for @templatesRecommendCta.
   ///
-  /// In tr, this message translates to:
-  /// **'Nereden başlayacağını bilmiyor musun? Sana bilim-destekli bir başlangıç önereyim.'**
+  /// In en, this message translates to:
+  /// **'Not sure where to start? Let me suggest a science-backed starting point.'**
   String get templatesRecommendCta;
 
   /// No description provided for @templatesSearchHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablon ara...'**
+  /// In en, this message translates to:
+  /// **'Search templates...'**
   String get templatesSearchHint;
 
   /// No description provided for @templatesDomainAll.
   ///
-  /// In tr, this message translates to:
-  /// **'Tümü'**
+  /// In en, this message translates to:
+  /// **'All'**
   String get templatesDomainAll;
 
   /// No description provided for @templatesNoMatch.
   ///
-  /// In tr, this message translates to:
-  /// **'Eşleşen şablon yok'**
+  /// In en, this message translates to:
+  /// **'No matching templates'**
   String get templatesNoMatch;
 
   /// No description provided for @templatesNotFoundTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablon bulunamadı'**
+  /// In en, this message translates to:
+  /// **'Template not found'**
   String get templatesNotFoundTitle;
 
   /// No description provided for @templatesNotFoundHeading.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu şablon mevcut değil'**
+  /// In en, this message translates to:
+  /// **'This template doesn\'t exist'**
   String get templatesNotFoundHeading;
 
   /// No description provided for @templatesIdLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'ID: {id}'**
   String templatesIdLabel(Object id);
 
   /// No description provided for @templatesSectionDescription.
   ///
-  /// In tr, this message translates to:
-  /// **'AÇIKLAMA'**
+  /// In en, this message translates to:
+  /// **'DESCRIPTION'**
   String get templatesSectionDescription;
 
   /// No description provided for @templatesSectionWhy.
   ///
-  /// In tr, this message translates to:
-  /// **'NEDEN BU?'**
+  /// In en, this message translates to:
+  /// **'WHY THIS?'**
   String get templatesSectionWhy;
 
   /// No description provided for @templatesSectionContents.
   ///
-  /// In tr, this message translates to:
-  /// **'İÇİNDEKİLER'**
+  /// In en, this message translates to:
+  /// **'CONTENTS'**
   String get templatesSectionContents;
 
   /// No description provided for @templatesSectionEvidence.
   ///
-  /// In tr, this message translates to:
-  /// **'BİLİMSEL DAYANAK'**
+  /// In en, this message translates to:
+  /// **'SCIENTIFIC BASIS'**
   String get templatesSectionEvidence;
 
   /// No description provided for @templatesUseCta.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu Şablonu Kullan'**
+  /// In en, this message translates to:
+  /// **'Use This Template'**
   String get templatesUseCta;
 
   /// No description provided for @templatesCustomizeFirst.
   ///
-  /// In tr, this message translates to:
-  /// **'Önce özelleştir'**
+  /// In en, this message translates to:
+  /// **'Customize first'**
   String get templatesCustomizeFirst;
 
   /// No description provided for @templatesStartStepByStep.
   ///
-  /// In tr, this message translates to:
-  /// **'Adım adım başlat'**
+  /// In en, this message translates to:
+  /// **'Start step by step'**
   String get templatesStartStepByStep;
 
   /// No description provided for @templatesSaveFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin kaydedilemedi: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not save routine: {error}'**
   String templatesSaveFailed(Object error);
 
   /// No description provided for @templatesAddedToList.
   ///
-  /// In tr, this message translates to:
-  /// **'✓ \"{title}\" rutin listenize eklendi'**
+  /// In en, this message translates to:
+  /// **'✓ \"{title}\" added to your routine list'**
   String templatesAddedToList(Object title);
 
   /// No description provided for @templatesPlayerTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Adım adım'**
+  /// In en, this message translates to:
+  /// **'Step by step'**
   String get templatesPlayerTitle;
 
   /// No description provided for @templatesNoSteps.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu şablonun adımları yok'**
+  /// In en, this message translates to:
+  /// **'This template has no steps'**
   String get templatesNoSteps;
 
   /// No description provided for @templatesPlayerProgress.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'{title} · {current}/{total}'**
   String templatesPlayerProgress(Object title, Object current, Object total);
 
   /// No description provided for @templatesStepNumber.
   ///
-  /// In tr, this message translates to:
-  /// **'ADIM {number}'**
+  /// In en, this message translates to:
+  /// **'STEP {number}'**
   String templatesStepNumber(Object number);
 
   /// No description provided for @templatesBack.
   ///
-  /// In tr, this message translates to:
-  /// **'Geri'**
+  /// In en, this message translates to:
+  /// **'Back'**
   String get templatesBack;
 
   /// No description provided for @templatesFinishAddRoutine.
   ///
-  /// In tr, this message translates to:
-  /// **'Bitir ve rutine ekle'**
+  /// In en, this message translates to:
+  /// **'Finish and add to routine'**
   String get templatesFinishAddRoutine;
 
   /// No description provided for @templatesNextStep.
   ///
-  /// In tr, this message translates to:
-  /// **'Sonraki adım'**
+  /// In en, this message translates to:
+  /// **'Next step'**
   String get templatesNextStep;
 
   /// No description provided for @templatesAddFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Eklenemedi: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not add: {error}'**
   String templatesAddFailed(Object error);
 
   /// No description provided for @templatesUniversalTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kütüphane'**
+  /// In en, this message translates to:
+  /// **'Library'**
   String get templatesUniversalTitle;
 
   /// No description provided for @templatesUniversalSearchHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Şablon, panel, protokol ara…'**
+  /// In en, this message translates to:
+  /// **'Search templates, panels, protocols…'**
   String get templatesUniversalSearchHint;
 
   /// No description provided for @templatesUniversalEmptyCategory.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu kategoride içerik yok'**
+  /// In en, this message translates to:
+  /// **'No content in this category'**
   String get templatesUniversalEmptyCategory;
 
   /// No description provided for @categoriesTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategoriler'**
+  /// In en, this message translates to:
+  /// **'Categories'**
   String get categoriesTitle;
 
   /// No description provided for @categoriesArchive.
   ///
-  /// In tr, this message translates to:
-  /// **'Arşiv'**
+  /// In en, this message translates to:
+  /// **'Archive'**
   String get categoriesArchive;
 
   /// No description provided for @categoriesEmptyTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz kategori yok'**
+  /// In en, this message translates to:
+  /// **'No categories yet'**
   String get categoriesEmptyTitle;
 
   /// No description provided for @categoriesEmptyMessage.
   ///
-  /// In tr, this message translates to:
-  /// **'Başlamak için ilk kategorini ekle.'**
+  /// In en, this message translates to:
+  /// **'Add your first category to get started.'**
   String get categoriesEmptyMessage;
 
   /// No description provided for @categoriesSearchHint.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori ara'**
+  /// In en, this message translates to:
+  /// **'Search categories'**
   String get categoriesSearchHint;
 
   /// No description provided for @categoriesNoMatchTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Eşleşme yok'**
+  /// In en, this message translates to:
+  /// **'No match'**
   String get categoriesNoMatchTitle;
 
   /// No description provided for @categoriesNoMatchMessage.
   ///
-  /// In tr, this message translates to:
-  /// **'Farklı bir arama dene.'**
+  /// In en, this message translates to:
+  /// **'Try a different search.'**
   String get categoriesNoMatchMessage;
 
   /// No description provided for @categoriesInactive.
   ///
-  /// In tr, this message translates to:
-  /// **'Pasif'**
+  /// In en, this message translates to:
+  /// **'Inactive'**
   String get categoriesInactive;
 
   /// No description provided for @categoriesBuiltIn.
   ///
-  /// In tr, this message translates to:
-  /// **'Hazır'**
+  /// In en, this message translates to:
+  /// **'Built-in'**
   String get categoriesBuiltIn;
 
   /// No description provided for @categoriesUnarchived.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori arşivden çıkarıldı'**
+  /// In en, this message translates to:
+  /// **'Category unarchived'**
   String get categoriesUnarchived;
 
   /// No description provided for @categoriesArchived.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori arşivlendi'**
+  /// In en, this message translates to:
+  /// **'Category archived'**
   String get categoriesArchived;
 
   /// No description provided for @categoriesActionFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'İşlem başarısız'**
+  /// In en, this message translates to:
+  /// **'Action failed'**
   String get categoriesActionFailed;
 
   /// No description provided for @categoriesLoadFailedTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategoriler yüklenemedi'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t load categories'**
   String get categoriesLoadFailedTitle;
 
   /// No description provided for @categoriesTryAgain.
   ///
-  /// In tr, this message translates to:
-  /// **'Lütfen tekrar dene.'**
+  /// In en, this message translates to:
+  /// **'Please try again.'**
   String get categoriesTryAgain;
 
   /// No description provided for @categoriesNewCategory.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni Kategori'**
+  /// In en, this message translates to:
+  /// **'New Category'**
   String get categoriesNewCategory;
 
   /// No description provided for @categoriesFieldTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Başlık'**
+  /// In en, this message translates to:
+  /// **'Title'**
   String get categoriesFieldTitle;
 
   /// No description provided for @categoriesFieldType.
   ///
-  /// In tr, this message translates to:
-  /// **'Tip'**
+  /// In en, this message translates to:
+  /// **'Type'**
   String get categoriesFieldType;
 
   /// No description provided for @categoriesTypeBoolean.
   ///
-  /// In tr, this message translates to:
-  /// **'Boolean (yap / yapma)'**
+  /// In en, this message translates to:
+  /// **'Boolean (done / not done)'**
   String get categoriesTypeBoolean;
 
   /// No description provided for @categoriesTypeNumeric.
   ///
-  /// In tr, this message translates to:
-  /// **'Sayısal (kg, dk, ₺, adet)'**
+  /// In en, this message translates to:
+  /// **'Numeric (kg, min, ₺, count)'**
   String get categoriesTypeNumeric;
 
   /// No description provided for @categoriesTypeText.
   ///
-  /// In tr, this message translates to:
-  /// **'Metin'**
+  /// In en, this message translates to:
+  /// **'Text'**
   String get categoriesTypeText;
 
   /// No description provided for @categoriesTypeScale.
   ///
-  /// In tr, this message translates to:
-  /// **'Skala (1-10, 0-5)'**
+  /// In en, this message translates to:
+  /// **'Scale (1-10, 0-5)'**
   String get categoriesTypeScale;
 
   /// No description provided for @categoriesFieldUnit.
   ///
-  /// In tr, this message translates to:
-  /// **'Birim'**
+  /// In en, this message translates to:
+  /// **'Unit'**
   String get categoriesFieldUnit;
 
   /// No description provided for @categoriesFieldMin.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Min'**
   String get categoriesFieldMin;
 
   /// No description provided for @categoriesFieldMax.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Max'**
   String get categoriesFieldMax;
 
   /// No description provided for @categoriesFieldColor.
   ///
-  /// In tr, this message translates to:
-  /// **'Renk'**
+  /// In en, this message translates to:
+  /// **'Color'**
   String get categoriesFieldColor;
 
   /// No description provided for @categoriesFieldIcon.
   ///
-  /// In tr, this message translates to:
-  /// **'İkon'**
+  /// In en, this message translates to:
+  /// **'Icon'**
   String get categoriesFieldIcon;
 
   /// No description provided for @categoriesCancel.
   ///
-  /// In tr, this message translates to:
-  /// **'İptal'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get categoriesCancel;
 
   /// No description provided for @categoriesCreate.
   ///
-  /// In tr, this message translates to:
-  /// **'Oluştur'**
+  /// In en, this message translates to:
+  /// **'Create'**
   String get categoriesCreate;
 
   /// No description provided for @categoriesNameRequired.
   ///
-  /// In tr, this message translates to:
-  /// **'İsim gerekli'**
+  /// In en, this message translates to:
+  /// **'Name is required'**
   String get categoriesNameRequired;
 
   /// No description provided for @categoriesNameTaken.
   ///
-  /// In tr, this message translates to:
-  /// **'İsim zaten kullanılıyor'**
+  /// In en, this message translates to:
+  /// **'Name is already in use'**
   String get categoriesNameTaken;
 
   /// No description provided for @categoriesCreated.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori oluşturuldu'**
+  /// In en, this message translates to:
+  /// **'Category created'**
   String get categoriesCreated;
 
   /// No description provided for @categoriesCreateFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori oluşturulamadı'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t create category'**
   String get categoriesCreateFailed;
 
   /// No description provided for @categoriesTypeShortBoolean.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Boolean'**
   String get categoriesTypeShortBoolean;
 
   /// No description provided for @categoriesTypeShortScale.
   ///
-  /// In tr, this message translates to:
-  /// **'Skala'**
+  /// In en, this message translates to:
+  /// **'Scale'**
   String get categoriesTypeShortScale;
 
   /// No description provided for @categoriesTypeShortNumeric.
   ///
-  /// In tr, this message translates to:
-  /// **'Sayısal'**
+  /// In en, this message translates to:
+  /// **'Numeric'**
   String get categoriesTypeShortNumeric;
 
   /// No description provided for @categoriesDetailFallback.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori'**
+  /// In en, this message translates to:
+  /// **'Category'**
   String get categoriesDetailFallback;
 
   /// No description provided for @categoriesNotFound.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori bulunamadı'**
+  /// In en, this message translates to:
+  /// **'Category not found'**
   String get categoriesNotFound;
 
   /// No description provided for @categoriesDetailHeader.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori · {title}'**
+  /// In en, this message translates to:
+  /// **'Category · {title}'**
   String categoriesDetailHeader(Object title);
 
   /// No description provided for @categoriesSectionDetails.
   ///
-  /// In tr, this message translates to:
-  /// **'Detaylar'**
+  /// In en, this message translates to:
+  /// **'Details'**
   String get categoriesSectionDetails;
 
   /// No description provided for @categoriesActive.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif'**
+  /// In en, this message translates to:
+  /// **'Active'**
   String get categoriesActive;
 
   /// No description provided for @categoriesSave.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydet'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get categoriesSave;
 
   /// No description provided for @categoriesSectionLogs.
   ///
-  /// In tr, this message translates to:
-  /// **'Log Kayıtları'**
+  /// In en, this message translates to:
+  /// **'Log Entries'**
   String get categoriesSectionLogs;
 
   /// No description provided for @categoriesNoEntries.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz kayıt yok.'**
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
   String get categoriesNoEntries;
 
   /// No description provided for @categoriesSectionPlans.
   ///
-  /// In tr, this message translates to:
-  /// **'Planlar'**
+  /// In en, this message translates to:
+  /// **'Plans'**
   String get categoriesSectionPlans;
 
   /// No description provided for @categoriesAddPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan ekle'**
+  /// In en, this message translates to:
+  /// **'Add plan'**
   String get categoriesAddPlan;
 
   /// No description provided for @categoriesNoPlans.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz plan yok.'**
+  /// In en, this message translates to:
+  /// **'No plans yet.'**
   String get categoriesNoPlans;
 
   /// No description provided for @categoriesYes.
   ///
-  /// In tr, this message translates to:
-  /// **'Evet'**
+  /// In en, this message translates to:
+  /// **'Yes'**
   String get categoriesYes;
 
   /// No description provided for @categoriesNo.
   ///
-  /// In tr, this message translates to:
-  /// **'Hayır'**
+  /// In en, this message translates to:
+  /// **'No'**
   String get categoriesNo;
 
   /// No description provided for @categoriesSourceLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaynak: {source}'**
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
   String categoriesSourceLabel(Object source);
 
   /// No description provided for @categoriesFilterAll.
   ///
-  /// In tr, this message translates to:
-  /// **'Tümü'**
+  /// In en, this message translates to:
+  /// **'All'**
   String get categoriesFilterAll;
 
   /// No description provided for @categoriesCadenceDaily.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük'**
+  /// In en, this message translates to:
+  /// **'Daily'**
   String get categoriesCadenceDaily;
 
   /// No description provided for @categoriesCadenceWeekly.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık'**
+  /// In en, this message translates to:
+  /// **'Weekly'**
   String get categoriesCadenceWeekly;
 
   /// No description provided for @categoriesCadenceMonthly.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık'**
+  /// In en, this message translates to:
+  /// **'Monthly'**
   String get categoriesCadenceMonthly;
 
   /// No description provided for @categoriesCadenceYearly.
   ///
-  /// In tr, this message translates to:
-  /// **'Yıllık'**
+  /// In en, this message translates to:
+  /// **'Yearly'**
   String get categoriesCadenceYearly;
 
   /// No description provided for @categoriesFilterWithNotes.
   ///
-  /// In tr, this message translates to:
-  /// **'Notlu'**
+  /// In en, this message translates to:
+  /// **'With notes'**
   String get categoriesFilterWithNotes;
 
   /// No description provided for @categoriesFilterRecent.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni'**
+  /// In en, this message translates to:
+  /// **'Recent'**
   String get categoriesFilterRecent;
 
   /// No description provided for @categoriesFilter7d.
   ///
-  /// In tr, this message translates to:
-  /// **'7g'**
+  /// In en, this message translates to:
+  /// **'7d'**
   String get categoriesFilter7d;
 
   /// No description provided for @categoriesFilter30d.
   ///
-  /// In tr, this message translates to:
-  /// **'30g'**
+  /// In en, this message translates to:
+  /// **'30d'**
   String get categoriesFilter30d;
 
   /// No description provided for @categoriesFilter90d.
   ///
-  /// In tr, this message translates to:
-  /// **'90g'**
+  /// In en, this message translates to:
+  /// **'90d'**
   String get categoriesFilter90d;
 
   /// No description provided for @categoriesSummaryCount.
   ///
-  /// In tr, this message translates to:
-  /// **'Kayıt'**
+  /// In en, this message translates to:
+  /// **'Entries'**
   String get categoriesSummaryCount;
 
   /// No description provided for @categoriesSummaryTotal.
   ///
-  /// In tr, this message translates to:
-  /// **'Toplam'**
+  /// In en, this message translates to:
+  /// **'Total'**
   String get categoriesSummaryTotal;
 
   /// No description provided for @categoriesSummaryAvg.
   ///
-  /// In tr, this message translates to:
-  /// **'Ort.'**
+  /// In en, this message translates to:
+  /// **'Avg.'**
   String get categoriesSummaryAvg;
 
   /// No description provided for @categoriesNewEntry.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni Kayıt'**
+  /// In en, this message translates to:
+  /// **'New Entry'**
   String get categoriesNewEntry;
 
   /// No description provided for @categoriesEditEntry.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaydı Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit Entry'**
   String get categoriesEditEntry;
 
   /// No description provided for @categoriesPickDate.
   ///
-  /// In tr, this message translates to:
-  /// **'Tarih seç'**
+  /// In en, this message translates to:
+  /// **'Pick date'**
   String get categoriesPickDate;
 
   /// No description provided for @categoriesCompleted.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamlandı'**
+  /// In en, this message translates to:
+  /// **'Completed'**
   String get categoriesCompleted;
 
   /// No description provided for @categoriesFieldNote.
   ///
-  /// In tr, this message translates to:
-  /// **'Not'**
+  /// In en, this message translates to:
+  /// **'Note'**
   String get categoriesFieldNote;
 
   /// No description provided for @categoriesFieldSource.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaynak'**
+  /// In en, this message translates to:
+  /// **'Source'**
   String get categoriesFieldSource;
 
   /// No description provided for @categoriesDeleteConfirmTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kategori silinsin mi?'**
+  /// In en, this message translates to:
+  /// **'Delete category?'**
   String get categoriesDeleteConfirmTitle;
 
   /// No description provided for @categoriesDeleteConfirmBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu kategori altındaki tüm kayıtlar silinecek.'**
+  /// In en, this message translates to:
+  /// **'All entries under this category will be deleted.'**
   String get categoriesDeleteConfirmBody;
 
   /// No description provided for @categoriesDelete.
   ///
-  /// In tr, this message translates to:
-  /// **'Sil'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get categoriesDelete;
 
   /// No description provided for @categoriesNewPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni Plan'**
+  /// In en, this message translates to:
+  /// **'New Plan'**
   String get categoriesNewPlan;
 
   /// No description provided for @categoriesEditPlan.
   ///
-  /// In tr, this message translates to:
-  /// **'Planı Düzenle'**
+  /// In en, this message translates to:
+  /// **'Edit Plan'**
   String get categoriesEditPlan;
 
   /// No description provided for @categoriesFieldCadence.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıklık'**
+  /// In en, this message translates to:
+  /// **'Frequency'**
   String get categoriesFieldCadence;
 
   /// No description provided for @categoriesFieldDetailOptional.
   ///
-  /// In tr, this message translates to:
-  /// **'Detay (opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
   String get categoriesFieldDetailOptional;
 
   /// No description provided for @categoriesDeletePlanTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Plan silinsin mi?'**
+  /// In en, this message translates to:
+  /// **'Delete plan?'**
   String get categoriesDeletePlanTitle;
 
   /// No description provided for @categoriesDeletePlanBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Bu plan kalıcı olarak silinecek.'**
+  /// In en, this message translates to:
+  /// **'This plan will be permanently deleted.'**
   String get categoriesDeletePlanBody;
 
   /// No description provided for @onboardingStepOf.
   ///
-  /// In tr, this message translates to:
-  /// **'ADIM {step} / {total}'**
+  /// In en, this message translates to:
+  /// **'STEP {step} OF {total}'**
   String onboardingStepOf(Object step, Object total);
 
   /// No description provided for @onboardingBack.
   ///
-  /// In tr, this message translates to:
-  /// **'Geri'**
+  /// In en, this message translates to:
+  /// **'Back'**
   String get onboardingBack;
 
   /// No description provided for @onboardingContinue.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam'**
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get onboardingContinue;
 
   /// No description provided for @onboardingInitialize.
   ///
-  /// In tr, this message translates to:
-  /// **'LifeOS\'u Başlat'**
+  /// In en, this message translates to:
+  /// **'Initialize LifeOS'**
   String get onboardingInitialize;
 
   /// No description provided for @onboardingOptionalSuffix.
   ///
-  /// In tr, this message translates to:
-  /// **'(opsiyonel)'**
+  /// In en, this message translates to:
+  /// **'(optional)'**
   String get onboardingOptionalSuffix;
 
   /// No description provided for @onboardingStepActorTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktör'**
+  /// In en, this message translates to:
+  /// **'The Actor'**
   String get onboardingStepActorTitle;
 
   /// No description provided for @onboardingStepActorSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Biyometrik verilerin, LifeOS\'un hesapladığı her metriğin temelidir.'**
+  /// In en, this message translates to:
+  /// **'Your biometrics are the baseline for every metric LifeOS computes.'**
   String get onboardingStepActorSubtitle;
 
   /// No description provided for @onboardingGenderLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'CİNSİYET'**
+  /// In en, this message translates to:
+  /// **'GENDER'**
   String get onboardingGenderLabel;
 
   /// No description provided for @onboardingGenderMale.
   ///
-  /// In tr, this message translates to:
-  /// **'Erkek'**
+  /// In en, this message translates to:
+  /// **'Male'**
   String get onboardingGenderMale;
 
   /// No description provided for @onboardingGenderFemale.
   ///
-  /// In tr, this message translates to:
-  /// **'Kadın'**
+  /// In en, this message translates to:
+  /// **'Female'**
   String get onboardingGenderFemale;
 
   /// No description provided for @onboardingAgeLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Yaş'**
+  /// In en, this message translates to:
+  /// **'Age'**
   String get onboardingAgeLabel;
 
   /// No description provided for @onboardingUnitYears.
   ///
-  /// In tr, this message translates to:
-  /// **'yıl'**
+  /// In en, this message translates to:
+  /// **'years'**
   String get onboardingUnitYears;
 
   /// No description provided for @onboardingHeightLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Boy'**
+  /// In en, this message translates to:
+  /// **'Height'**
   String get onboardingHeightLabel;
 
   /// No description provided for @onboardingUnitCm.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'cm'**
   String get onboardingUnitCm;
 
   /// No description provided for @onboardingUnitFt.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'ft'**
   String get onboardingUnitFt;
 
   /// No description provided for @onboardingWeightLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Ağırlık'**
+  /// In en, this message translates to:
+  /// **'Weight'**
   String get onboardingWeightLabel;
 
   /// No description provided for @onboardingUnitKg.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'kg'**
   String get onboardingUnitKg;
 
   /// No description provided for @onboardingUnitLb.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'lb'**
   String get onboardingUnitLb;
 
   /// No description provided for @onboardingStepEngineTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Motor'**
+  /// In en, this message translates to:
+  /// **'The Engine'**
   String get onboardingStepEngineTitle;
 
   /// No description provided for @onboardingStepEngineSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Mevcut hastalıklar, ilaçlar ve takviyeler — AI önerilerini güvenli ve sana özel tutmak için kullanılır.'**
+  /// In en, this message translates to:
+  /// **'Active conditions, medications, and supplements — used to keep AI advice safe and tailored.'**
   String get onboardingStepEngineSubtitle;
 
   /// No description provided for @onboardingConditionsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık durumları'**
+  /// In en, this message translates to:
+  /// **'Medical conditions'**
   String get onboardingConditionsLabel;
 
   /// No description provided for @onboardingConditionsHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. astım, hipertansiyon'**
+  /// In en, this message translates to:
+  /// **'e.g. asthma, hypertension'**
   String get onboardingConditionsHint;
 
   /// No description provided for @onboardingMedicationsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Kullanılan ilaçlar'**
+  /// In en, this message translates to:
+  /// **'Active medications'**
   String get onboardingMedicationsLabel;
 
   /// No description provided for @onboardingMedicationNamePlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'İlaç adı'**
+  /// In en, this message translates to:
+  /// **'Medication name'**
   String get onboardingMedicationNamePlaceholder;
 
   /// No description provided for @onboardingMedicationDosePlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Doz (örn. 10 mg)'**
+  /// In en, this message translates to:
+  /// **'Dose (e.g. 10 mg)'**
   String get onboardingMedicationDosePlaceholder;
 
   /// No description provided for @onboardingMedicationFreqPlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıklık (örn. günde 1)'**
+  /// In en, this message translates to:
+  /// **'Frequency (e.g. 1×/day)'**
   String get onboardingMedicationFreqPlaceholder;
 
   /// No description provided for @onboardingSupplementsLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Takviyeler'**
+  /// In en, this message translates to:
+  /// **'Supplements'**
   String get onboardingSupplementsLabel;
 
   /// No description provided for @onboardingSupplementNamePlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Takviye adı'**
+  /// In en, this message translates to:
+  /// **'Supplement name'**
   String get onboardingSupplementNamePlaceholder;
 
   /// No description provided for @onboardingSupplementDosePlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Doz (örn. 1000 IU)'**
+  /// In en, this message translates to:
+  /// **'Dose (e.g. 1000 IU)'**
   String get onboardingSupplementDosePlaceholder;
 
   /// No description provided for @onboardingSupplementFreqPlaceholder.
   ///
-  /// In tr, this message translates to:
-  /// **'Sıklık (örn. her gün)'**
+  /// In en, this message translates to:
+  /// **'Frequency (e.g. daily)'**
   String get onboardingSupplementFreqPlaceholder;
 
   /// No description provided for @onboardingAllergiesLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Alerjiler'**
+  /// In en, this message translates to:
+  /// **'Allergies'**
   String get onboardingAllergiesLabel;
 
   /// No description provided for @onboardingAllergiesHint.
   ///
-  /// In tr, this message translates to:
-  /// **'örn. fıstık, penisilin'**
+  /// In en, this message translates to:
+  /// **'e.g. peanuts, penicillin'**
   String get onboardingAllergiesHint;
 
   /// No description provided for @onboardingStepMotionTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hareket'**
+  /// In en, this message translates to:
+  /// **'The Motion'**
   String get onboardingStepMotionTitle;
 
   /// No description provided for @onboardingStepMotionSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktivite seviyeni ve düzenli antrenman yaptığın günleri belirle.'**
+  /// In en, this message translates to:
+  /// **'Set your activity baseline and the days you reliably train.'**
   String get onboardingStepMotionSubtitle;
 
   /// No description provided for @onboardingActivityLevelLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'AKTİVİTE SEVİYESİ'**
+  /// In en, this message translates to:
+  /// **'ACTIVITY LEVEL'**
   String get onboardingActivityLevelLabel;
 
   /// No description provided for @onboardingActivitySedentary.
   ///
-  /// In tr, this message translates to:
-  /// **'Hareketsiz'**
+  /// In en, this message translates to:
+  /// **'Sedentary'**
   String get onboardingActivitySedentary;
 
   /// No description provided for @onboardingActivitySedentaryDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Masa başı iş, çoğunlukla oturarak.'**
+  /// In en, this message translates to:
+  /// **'Desk work, mostly seated.'**
   String get onboardingActivitySedentaryDesc;
 
   /// No description provided for @onboardingActivityLight.
   ///
-  /// In tr, this message translates to:
-  /// **'Az aktif'**
+  /// In en, this message translates to:
+  /// **'Lightly active'**
   String get onboardingActivityLight;
 
   /// No description provided for @onboardingActivityLightDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftada 1–3 hafif antrenman.'**
+  /// In en, this message translates to:
+  /// **'1–3 light sessions/week.'**
   String get onboardingActivityLightDesc;
 
   /// No description provided for @onboardingActivityModerate.
   ///
-  /// In tr, this message translates to:
-  /// **'Orta düzeyde aktif'**
+  /// In en, this message translates to:
+  /// **'Moderately active'**
   String get onboardingActivityModerate;
 
   /// No description provided for @onboardingActivityModerateDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftada 3–5 orta yoğunlukta antrenman.'**
+  /// In en, this message translates to:
+  /// **'3–5 moderate sessions/week.'**
   String get onboardingActivityModerateDesc;
 
   /// No description provided for @onboardingActivityVery.
   ///
-  /// In tr, this message translates to:
-  /// **'Çok aktif'**
+  /// In en, this message translates to:
+  /// **'Very active'**
   String get onboardingActivityVery;
 
   /// No description provided for @onboardingActivityVeryDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftada 6+ yoğun antrenman.'**
+  /// In en, this message translates to:
+  /// **'6+ intense sessions/week.'**
   String get onboardingActivityVeryDesc;
 
   /// No description provided for @onboardingActivitySuper.
   ///
-  /// In tr, this message translates to:
-  /// **'Süper aktif'**
+  /// In en, this message translates to:
+  /// **'Super active'**
   String get onboardingActivitySuper;
 
   /// No description provided for @onboardingActivitySuperDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Sporcu / fiziksel iş.'**
+  /// In en, this message translates to:
+  /// **'Athlete / physical job.'**
   String get onboardingActivitySuperDesc;
 
   /// No description provided for @onboardingWorkoutDaysLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'ANTRENMAN GÜNLERİ'**
+  /// In en, this message translates to:
+  /// **'WORKOUT DAYS'**
   String get onboardingWorkoutDaysLabel;
 
   /// No description provided for @onboardingDayMon.
   ///
-  /// In tr, this message translates to:
-  /// **'Pt'**
+  /// In en, this message translates to:
+  /// **'M'**
   String get onboardingDayMon;
 
   /// No description provided for @onboardingDayTue.
   ///
-  /// In tr, this message translates to:
-  /// **'Sa'**
+  /// In en, this message translates to:
+  /// **'T'**
   String get onboardingDayTue;
 
   /// No description provided for @onboardingDayWed.
   ///
-  /// In tr, this message translates to:
-  /// **'Ça'**
+  /// In en, this message translates to:
+  /// **'W'**
   String get onboardingDayWed;
 
   /// No description provided for @onboardingDayThu.
   ///
-  /// In tr, this message translates to:
-  /// **'Pe'**
+  /// In en, this message translates to:
+  /// **'T'**
   String get onboardingDayThu;
 
   /// No description provided for @onboardingDayFri.
   ///
-  /// In tr, this message translates to:
-  /// **'Cu'**
+  /// In en, this message translates to:
+  /// **'F'**
   String get onboardingDayFri;
 
   /// No description provided for @onboardingDaySat.
   ///
-  /// In tr, this message translates to:
-  /// **'Ct'**
+  /// In en, this message translates to:
+  /// **'S'**
   String get onboardingDaySat;
 
   /// No description provided for @onboardingDaySun.
   ///
-  /// In tr, this message translates to:
-  /// **'Pa'**
+  /// In en, this message translates to:
+  /// **'S'**
   String get onboardingDaySun;
 
   /// No description provided for @onboardingStepRechargeTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yenilenme'**
+  /// In en, this message translates to:
+  /// **'The Recharge'**
   String get onboardingStepRechargeTitle;
 
   /// No description provided for @onboardingStepRechargeSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kaliteli uyku, diğer tüm metriklerin temelidir.'**
+  /// In en, this message translates to:
+  /// **'Quality sleep is the foundation of every other metric.'**
   String get onboardingStepRechargeSubtitle;
 
   /// No description provided for @onboardingSleepTargetLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyku hedefi'**
+  /// In en, this message translates to:
+  /// **'Target sleep duration'**
   String get onboardingSleepTargetLabel;
 
   /// No description provided for @onboardingUnitHours.
   ///
-  /// In tr, this message translates to:
-  /// **'sa'**
+  /// In en, this message translates to:
+  /// **'hrs'**
   String get onboardingUnitHours;
 
   /// No description provided for @onboardingScheduleLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'UYKU DÜZENİ'**
+  /// In en, this message translates to:
+  /// **'SCHEDULE'**
   String get onboardingScheduleLabel;
 
   /// No description provided for @onboardingBedtimeLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Yatma zamanı'**
+  /// In en, this message translates to:
+  /// **'Bedtime'**
   String get onboardingBedtimeLabel;
 
   /// No description provided for @onboardingWakeUpLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Uyanma'**
+  /// In en, this message translates to:
+  /// **'Wake up'**
   String get onboardingWakeUpLabel;
 
   /// No description provided for @onboardingStepNorthStarTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Kutup Yıldızı'**
+  /// In en, this message translates to:
+  /// **'The North Star'**
   String get onboardingStepNorthStarTitle;
 
   /// No description provided for @onboardingStepNorthStarSubtitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yönünü seç. Gerisini biz hesaplarız.'**
+  /// In en, this message translates to:
+  /// **'Pick your direction. We will compute the rest.'**
   String get onboardingStepNorthStarSubtitle;
 
   /// No description provided for @onboardingGoalLose.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilo Ver'**
+  /// In en, this message translates to:
+  /// **'Lose'**
   String get onboardingGoalLose;
 
   /// No description provided for @onboardingGoalLoseDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Yağsız kütleyi koruyarak sürdürülebilir kalori açığı.'**
+  /// In en, this message translates to:
+  /// **'Sustained caloric deficit while preserving lean mass.'**
   String get onboardingGoalLoseDesc;
 
   /// No description provided for @onboardingGoalMaintain.
   ///
-  /// In tr, this message translates to:
-  /// **'Koru'**
+  /// In en, this message translates to:
+  /// **'Maintain'**
   String get onboardingGoalMaintain;
 
   /// No description provided for @onboardingGoalMaintainDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Sabit kilo; performans ve toparlanmaya odaklan.'**
+  /// In en, this message translates to:
+  /// **'Steady weight, focus on performance and recovery.'**
   String get onboardingGoalMaintainDesc;
 
   /// No description provided for @onboardingGoalGain.
   ///
-  /// In tr, this message translates to:
-  /// **'Kilo Al'**
+  /// In en, this message translates to:
+  /// **'Gain'**
   String get onboardingGoalGain;
 
   /// No description provided for @onboardingGoalGainDesc.
   ///
-  /// In tr, this message translates to:
-  /// **'Kas gelişimine yönelik kalori fazlası.'**
+  /// In en, this message translates to:
+  /// **'Surplus aimed at muscle hypertrophy.'**
   String get onboardingGoalGainDesc;
 
   /// No description provided for @onboardingDailyFuelLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'GÜNLÜK YAKITIN'**
+  /// In en, this message translates to:
+  /// **'YOUR DAILY FUEL'**
   String get onboardingDailyFuelLabel;
 
   /// No description provided for @onboardingDailyCalories.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'{calories} kcal'**
   String onboardingDailyCalories(Object calories);
 
   /// No description provided for @onboardingBmrLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'BMR'**
   String get onboardingBmrLabel;
 
   /// No description provided for @onboardingTdeeLabel.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'TDEE'**
   String get onboardingTdeeLabel;
 
   /// No description provided for @onboardingProteinLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'PROTEİN'**
+  /// In en, this message translates to:
+  /// **'PROTEIN'**
   String get onboardingProteinLabel;
 
   /// No description provided for @onboardingProteinGrams.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'{grams} g'**
   String onboardingProteinGrams(Object grams);
 
   /// No description provided for @resetPasswordTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Yeni şifre belirle'**
+  /// In en, this message translates to:
+  /// **'Set a new password'**
   String get resetPasswordTitle;
 
   /// No description provided for @resetPasswordBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesabın için yeni bir şifre gir.'**
+  /// In en, this message translates to:
+  /// **'Enter a new password for your account.'**
   String get resetPasswordBody;
 
   /// No description provided for @resetPasswordSubmit.
   ///
-  /// In tr, this message translates to:
-  /// **'Şifreyi güncelle'**
+  /// In en, this message translates to:
+  /// **'Update password'**
   String get resetPasswordSubmit;
 
   /// No description provided for @resetPasswordSuccess.
   ///
-  /// In tr, this message translates to:
-  /// **'Şifren güncellendi.'**
+  /// In en, this message translates to:
+  /// **'Your password has been updated.'**
   String get resetPasswordSuccess;
 
   /// No description provided for @resetPasswordFailed.
   ///
-  /// In tr, this message translates to:
-  /// **'Şifre güncellenemedi. Lütfen tekrar dene.'**
+  /// In en, this message translates to:
+  /// **'Could not update the password. Please try again.'**
   String get resetPasswordFailed;
+
+  /// No description provided for @authErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Check your connection and try again.'**
+  String get authErrorOffline;
+
+  /// No description provided for @authErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get authErrorRateLimited;
+
+  /// No description provided for @authErrorEmailUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email before signing in.'**
+  String get authErrorEmailUnconfirmed;
+
+  /// No description provided for @authErrorRecoveryExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This reset link has expired or was already used. Request a new link.'**
+  String get authErrorRecoveryExpired;
+
+  /// No description provided for @authErrorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Sign in again.'**
+  String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorSessionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Open a new reset link to continue.'**
+  String get authErrorSessionChanged;
+
+  /// No description provided for @authErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t complete this request. Try again.'**
+  String get authErrorUnavailable;
 
   /// No description provided for @onb2HeroTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Hayatının tamamını gören tek AI.'**
+  /// In en, this message translates to:
+  /// **'An AI that sees your whole life.'**
   String get onb2HeroTitle;
+
+  /// Shown instead of onb2HeroTitle while online AI is not available (no AI promise).
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole life, in one place.'**
+  String get onb2HeroTitleNoAi;
 
   /// No description provided for @onb2HeroQuote.
   ///
-  /// In tr, this message translates to:
-  /// **'Hiçbir şey cihazından çıkmaz.'**
+  /// In en, this message translates to:
+  /// **'Local logging. Manual entries work offline.'**
   String get onb2HeroQuote;
 
   /// No description provided for @onb2Proof1T.
   ///
-  /// In tr, this message translates to:
-  /// **'Şifreli'**
+  /// In en, this message translates to:
+  /// **'Local records'**
   String get onb2Proof1T;
 
   /// No description provided for @onb2Proof1D.
   ///
-  /// In tr, this message translates to:
-  /// **'SQLCipher ile cihazda kilitli. Bulut opsiyonel.'**
+  /// In en, this message translates to:
+  /// **'Keep daily records on your device. Cloud sync is optional.'**
   String get onb2Proof1D;
 
   /// No description provided for @onb2Proof2T.
   ///
-  /// In tr, this message translates to:
-  /// **'Hesapsız'**
+  /// In en, this message translates to:
+  /// **'No account'**
   String get onb2Proof2T;
 
   /// No description provided for @onb2Proof2D.
   ///
-  /// In tr, this message translates to:
-  /// **'E-posta yok. İlk saniyeden tam kullanım.'**
+  /// In en, this message translates to:
+  /// **'No email. Full use from the first second.'**
   String get onb2Proof2D;
 
   /// No description provided for @onb2Proof3T.
   ///
-  /// In tr, this message translates to:
-  /// **'Cihaz-içi AI'**
+  /// In en, this message translates to:
+  /// **'AI with your approval'**
   String get onb2Proof3T;
 
   /// No description provided for @onb2Proof3D.
   ///
-  /// In tr, this message translates to:
-  /// **'Gemma senin telefonunda çalışır — sunucu yok.'**
+  /// In en, this message translates to:
+  /// **'When online AI is available, review the exact text and named provider before sending.'**
   String get onb2Proof3D;
 
   /// No description provided for @onb2Disclaimer.
   ///
-  /// In tr, this message translates to:
-  /// **'LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.'**
+  /// In en, this message translates to:
+  /// **'LifeOS is not a medical app; it does not diagnose or treat. Patterns shown are correlations, not causation.'**
   String get onb2Disclaimer;
 
   /// No description provided for @onb2DisclaimerAck.
   ///
-  /// In tr, this message translates to:
-  /// **'Anladım'**
+  /// In en, this message translates to:
+  /// **'Got it'**
   String get onb2DisclaimerAck;
 
   /// No description provided for @onb2Start.
   ///
-  /// In tr, this message translates to:
-  /// **'Başla'**
+  /// In en, this message translates to:
+  /// **'Get started'**
   String get onb2Start;
+
+  /// No description provided for @onboardingPhoneEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'A smartwatch isn\'t required — LifeOS works fully with your phone\'s data and what you log by hand.'**
+  String get onboardingPhoneEnough;
+
+  /// No description provided for @onboardingAhaExampleTag.
+  ///
+  /// In en, this message translates to:
+  /// **'EXAMPLE INSIGHT'**
+  String get onboardingAhaExampleTag;
+
+  /// No description provided for @onboardingAhaExampleInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'In weeks your sleep drops below 6 hours, your spending rises by 23%.'**
+  String get onboardingAhaExampleInsight;
+
+  /// No description provided for @onboardingAhaExampleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS looks for relationships in the data you choose to log. This is an illustrative example, not a prediction; finding a pattern depends on sufficient overlapping data and is not guaranteed.'**
+  String get onboardingAhaExampleSubtitle;
 
   /// No description provided for @onb2IntentTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Şu an en çok neyi düzeltmek istiyorsun?'**
+  /// In en, this message translates to:
+  /// **'What do you most want to improve right now?'**
   String get onb2IntentTitle;
 
   /// No description provided for @onb2IntentSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Birini seç — twin\'in buradan başlar. Sonra her zaman değiştirebilirsin.'**
+  /// In en, this message translates to:
+  /// **'Pick one — your twin starts here. You can always change it later.'**
   String get onb2IntentSub;
 
   /// No description provided for @onb2IntentSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Daha iyi uyku'**
+  /// In en, this message translates to:
+  /// **'Better sleep'**
   String get onb2IntentSleep;
 
   /// No description provided for @onb2IntentSleepD.
   ///
-  /// In tr, this message translates to:
-  /// **'Düzen + dinlenme'**
+  /// In en, this message translates to:
+  /// **'Rhythm + rest'**
   String get onb2IntentSleepD;
 
   /// No description provided for @onb2IntentEnergy.
   ///
-  /// In tr, this message translates to:
-  /// **'Daha çok enerji'**
+  /// In en, this message translates to:
+  /// **'More energy'**
   String get onb2IntentEnergy;
 
   /// No description provided for @onb2IntentEnergyD.
   ///
-  /// In tr, this message translates to:
-  /// **'Hareket + beslenme'**
+  /// In en, this message translates to:
+  /// **'Movement + nutrition'**
   String get onb2IntentEnergyD;
 
   /// No description provided for @onb2IntentMoney.
   ///
-  /// In tr, this message translates to:
-  /// **'Para kontrolü'**
+  /// In en, this message translates to:
+  /// **'Money control'**
   String get onb2IntentMoney;
 
   /// No description provided for @onb2IntentMoneyD.
   ///
-  /// In tr, this message translates to:
-  /// **'Bütçe + tasarruf'**
+  /// In en, this message translates to:
+  /// **'Budget + savings'**
   String get onb2IntentMoneyD;
 
   /// No description provided for @onb2IntentFocus.
   ///
-  /// In tr, this message translates to:
-  /// **'Odak / öğrenme'**
+  /// In en, this message translates to:
+  /// **'Focus & learning'**
   String get onb2IntentFocus;
 
   /// No description provided for @onb2IntentFocusD.
   ///
-  /// In tr, this message translates to:
-  /// **'Derin çalışma'**
+  /// In en, this message translates to:
+  /// **'Deep work'**
   String get onb2IntentFocusD;
 
   /// No description provided for @onb2IntentHabit.
   ///
-  /// In tr, this message translates to:
-  /// **'Alışkanlık tutarlılığı'**
+  /// In en, this message translates to:
+  /// **'Habit consistency'**
   String get onb2IntentHabit;
 
   /// No description provided for @onb2IntentHabitD.
   ///
-  /// In tr, this message translates to:
-  /// **'Rutin + seri'**
+  /// In en, this message translates to:
+  /// **'Routine + streak'**
   String get onb2IntentHabitD;
 
   /// No description provided for @onb2IntentBalance.
   ///
-  /// In tr, this message translates to:
-  /// **'Genel denge'**
+  /// In en, this message translates to:
+  /// **'Overall balance'**
   String get onb2IntentBalance;
 
   /// No description provided for @onb2IntentBalanceD.
   ///
-  /// In tr, this message translates to:
-  /// **'Hepsi biraz'**
+  /// In en, this message translates to:
+  /// **'A bit of everything'**
   String get onb2IntentBalanceD;
 
   /// No description provided for @onb2SkipForNow.
   ///
-  /// In tr, this message translates to:
-  /// **'Şimdilik geç'**
+  /// In en, this message translates to:
+  /// **'Skip for now'**
   String get onb2SkipForNow;
 
   /// No description provided for @onb2Continue.
   ///
-  /// In tr, this message translates to:
-  /// **'Devam'**
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get onb2Continue;
 
   /// No description provided for @onb2ContextTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Birkaç hafif soru.'**
+  /// In en, this message translates to:
+  /// **'A few light questions.'**
   String get onb2ContextTitle;
 
   /// No description provided for @onb2ContextSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Ağır şeyler (ilaç, biometri) sonra — ilgili özelliği ilk kullandığında.'**
+  /// In en, this message translates to:
+  /// **'Heavy stuff (meds, biometrics) comes later — when you first use that feature.'**
   String get onb2ContextSub;
 
   /// No description provided for @onb2BedtimeQ.
   ///
-  /// In tr, this message translates to:
-  /// **'Genelde kaçta yatıyorsun?'**
+  /// In en, this message translates to:
+  /// **'When do you usually go to bed?'**
   String get onb2BedtimeQ;
 
   /// No description provided for @onb2BedBefore22.
   ///
-  /// In tr, this message translates to:
-  /// **'22:00 önce'**
+  /// In en, this message translates to:
+  /// **'Before 22:00'**
   String get onb2BedBefore22;
 
   /// No description provided for @onb2BedAfter01.
   ///
-  /// In tr, this message translates to:
-  /// **'01:00 sonra'**
+  /// In en, this message translates to:
+  /// **'After 01:00'**
   String get onb2BedAfter01;
 
   /// No description provided for @onb2WakeQ.
   ///
-  /// In tr, this message translates to:
-  /// **'Kalkış hedefin?'**
+  /// In en, this message translates to:
+  /// **'Wake-up goal?'**
   String get onb2WakeQ;
 
   /// No description provided for @onb2WakeVariable.
   ///
-  /// In tr, this message translates to:
-  /// **'değişken'**
+  /// In en, this message translates to:
+  /// **'varies'**
   String get onb2WakeVariable;
 
   /// No description provided for @onb2SleepTargetLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'Hedef uyku süresi'**
+  /// In en, this message translates to:
+  /// **'Target sleep'**
   String get onb2SleepTargetLabel;
 
   /// No description provided for @onb2SkipStep.
   ///
-  /// In tr, this message translates to:
-  /// **'Atla'**
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get onb2SkipStep;
 
   /// No description provided for @onb2TwinForming.
   ///
-  /// In tr, this message translates to:
-  /// **'Twin\'in kuruluyor.'**
+  /// In en, this message translates to:
+  /// **'Your twin is forming.'**
   String get onb2TwinForming;
 
   /// No description provided for @onb2TwinFormingSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Seçimlerinden gerçek bir başlangıç dokuyorum.'**
+  /// In en, this message translates to:
+  /// **'Weaving a real start from your choices.'**
   String get onb2TwinFormingSub;
 
   /// No description provided for @onb2SeedRoutineSub.
   ///
-  /// In tr, this message translates to:
-  /// **'3 adım · günlük'**
+  /// In en, this message translates to:
+  /// **'3 steps · daily'**
   String get onb2SeedRoutineSub;
 
   /// No description provided for @onb2SeedTrackingT.
   ///
-  /// In tr, this message translates to:
-  /// **'Takip hazır'**
+  /// In en, this message translates to:
+  /// **'Tracking is ready'**
   String get onb2SeedTrackingT;
 
   /// No description provided for @onb2SeedTrackingD.
   ///
-  /// In tr, this message translates to:
-  /// **'Hızlı ekleme + manuel ya da HealthKit'**
+  /// In en, this message translates to:
+  /// **'Quick add and manual entries'**
   String get onb2SeedTrackingD;
 
   /// No description provided for @onb2SeedInsightT.
   ///
-  /// In tr, this message translates to:
-  /// **'İlk içgörü hedefi'**
+  /// In en, this message translates to:
+  /// **'First insight goal'**
   String get onb2SeedInsightT;
 
   /// No description provided for @onb2SeedInsightD.
   ///
-  /// In tr, this message translates to:
-  /// **'5 günlük veriyle ilk örüntün'**
+  /// In en, this message translates to:
+  /// **'Your first pattern with 5 days of data'**
   String get onb2SeedInsightD;
 
   /// No description provided for @onb2Ready.
   ///
-  /// In tr, this message translates to:
-  /// **'Hazır'**
+  /// In en, this message translates to:
+  /// **'Ready'**
   String get onb2Ready;
 
   /// No description provided for @onb2RoutineSleep.
   ///
-  /// In tr, this message translates to:
-  /// **'Akşam sarma rutini'**
+  /// In en, this message translates to:
+  /// **'Evening wind-down'**
   String get onb2RoutineSleep;
 
   /// No description provided for @onb2RoutineEnergy.
   ///
-  /// In tr, this message translates to:
-  /// **'Sabah enerji rutini'**
+  /// In en, this message translates to:
+  /// **'Morning energy routine'**
   String get onb2RoutineEnergy;
 
   /// No description provided for @onb2RoutineMoney.
   ///
-  /// In tr, this message translates to:
-  /// **'Akşam harcama kaydı'**
+  /// In en, this message translates to:
+  /// **'Evening spend log'**
   String get onb2RoutineMoney;
 
   /// No description provided for @onb2RoutineFocus.
   ///
-  /// In tr, this message translates to:
-  /// **'Derin odak bloğu'**
+  /// In en, this message translates to:
+  /// **'Deep focus block'**
   String get onb2RoutineFocus;
 
   /// No description provided for @onb2RoutineHabit.
   ///
-  /// In tr, this message translates to:
-  /// **'Günlük çapa rutini'**
+  /// In en, this message translates to:
+  /// **'Daily anchor routine'**
   String get onb2RoutineHabit;
 
   /// No description provided for @onb2RoutineBalance.
   ///
-  /// In tr, this message translates to:
-  /// **'Akşam denge rutini'**
+  /// In en, this message translates to:
+  /// **'Evening balance routine'**
   String get onb2RoutineBalance;
 
   /// No description provided for @onb2FirstTouchTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün için tek dokunuş.'**
+  /// In en, this message translates to:
+  /// **'One tap for today.'**
   String get onb2FirstTouchTitle;
 
   /// No description provided for @onb2FirstTouchSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Suyunu logla — twin\'in öğrenmeye buradan başlar.'**
+  /// In en, this message translates to:
+  /// **'Log your water — this is where your twin starts learning.'**
   String get onb2FirstTouchSub;
 
   /// No description provided for @onb2WaterCup.
   ///
-  /// In tr, this message translates to:
-  /// **'Bir bardak su'**
+  /// In en, this message translates to:
+  /// **'A glass of water'**
   String get onb2WaterCup;
 
   /// No description provided for @onb2WaterHint.
   ///
-  /// In tr, this message translates to:
-  /// **'İçtikçe doldur · hedef 2.5 L'**
+  /// In en, this message translates to:
+  /// **'Fill as you drink · goal 2.5 L'**
   String get onb2WaterHint;
 
   /// No description provided for @onb2FirstLogCelebrate.
   ///
-  /// In tr, this message translates to:
-  /// **'İlk logun düştü. Twin\'in öğrenmeye başladı — 5 günlük veriyle ilk örüntünü gösterecek.'**
+  /// In en, this message translates to:
+  /// **'Your selected amount is saved when you tap Continue.'**
   String get onb2FirstLogCelebrate;
+
+  /// No description provided for @onb2WaterRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'This amount has been recorded. Continuing won\'t add it again.'**
+  String get onb2WaterRecorded;
 
   /// No description provided for @onb2DoLater.
   ///
-  /// In tr, this message translates to:
-  /// **'Sonra yaparım'**
+  /// In en, this message translates to:
+  /// **'I\'ll do it later'**
   String get onb2DoLater;
 
   /// No description provided for @onb2NotifTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Akşam rutinini hatırlatalım mı?'**
+  /// In en, this message translates to:
+  /// **'Want a reminder for your evening routine?'**
   String get onb2NotifTitle;
 
   /// No description provided for @onb2NotifSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Mentor\'unun sesinden, günde en fazla 1 bildirim. İstediğin an kapatırsın.'**
+  /// In en, this message translates to:
+  /// **'In your mentor\'s voice, at most 1 a day. Turn it off any time.'**
   String get onb2NotifSub;
 
   /// No description provided for @onb2NotifPreviewApp.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'LifeOS · Mentor'**
   String get onb2NotifPreviewApp;
 
   /// No description provided for @onb2NotifPreviewBody.
   ///
-  /// In tr, this message translates to:
-  /// **'\"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?\"'**
+  /// In en, this message translates to:
+  /// **'\"Evening wind-down is coming up. Ready to close the day?\"'**
   String get onb2NotifPreviewBody;
 
   /// No description provided for @onb2NotifFootnote.
   ///
-  /// In tr, this message translates to:
-  /// **'Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.'**
+  /// In en, this message translates to:
+  /// **'No spam. One gentle nudge, only at your routine\'s time.'**
   String get onb2NotifFootnote;
+
+  /// No description provided for @privacyHookPermissionMicro.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are scheduled on your device — nothing about them leaves it.'**
+  String get privacyHookPermissionMicro;
 
   /// No description provided for @onb2NotifDecline.
   ///
-  /// In tr, this message translates to:
-  /// **'Şimdilik kapalı'**
+  /// In en, this message translates to:
+  /// **'Not now'**
   String get onb2NotifDecline;
 
   /// No description provided for @onb2NotifAccept.
   ///
-  /// In tr, this message translates to:
-  /// **'Hatırlat'**
+  /// In en, this message translates to:
+  /// **'Remind me'**
   String get onb2NotifAccept;
 
   /// No description provided for @onb2PaywallTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Twin\'in derinleşsin mi?'**
+  /// In en, this message translates to:
+  /// **'One app for all three?'**
   String get onb2PaywallTitle;
 
   /// No description provided for @onb2PaywallSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Free ile sınırsız başlayabilirsin. Pro daha derin analiz açar.'**
+  /// In en, this message translates to:
+  /// **'Health, money and learning in one place. Start with Free and explore Premium options.'**
   String get onb2PaywallSub;
 
   /// No description provided for @onb2FreeFeatures.
   ///
-  /// In tr, this message translates to:
-  /// **'5 alan takip · hızlı ekleme · haftalık özet · 5 aktif rutin'**
+  /// In en, this message translates to:
+  /// **'5 domains · quick add · weekly digest · 5 active routines'**
   String get onb2FreeFeatures;
 
   /// No description provided for @onb2ProFeatures.
   ///
-  /// In tr, this message translates to:
-  /// **'Sınırsız rutin · günlük cihaz-içi AI · alanlar-arası korelasyon · HealthKit · aylık özet · şifreli sync'**
+  /// In en, this message translates to:
+  /// **'More routines · optional online AI when available, with per-request text approval · cross-domain patterns · monthly summaries'**
   String get onb2ProFeatures;
+
+  /// Shown instead of onb2ProFeatures while online AI is not available (no AI promise).
+  ///
+  /// In en, this message translates to:
+  /// **'More routines · cross-domain patterns · monthly summaries'**
+  String get onb2ProFeaturesNoAi;
 
   /// No description provided for @onb2ContinueFree.
   ///
-  /// In tr, this message translates to:
-  /// **'Free ile devam et'**
+  /// In en, this message translates to:
+  /// **'Continue with Free'**
   String get onb2ContinueFree;
 
   /// No description provided for @onb2TryPro.
   ///
-  /// In tr, this message translates to:
-  /// **'Pro\'yu dene'**
+  /// In en, this message translates to:
+  /// **'Explore Premium'**
   String get onb2TryPro;
 
   /// No description provided for @todayNowKickerRoutine.
   ///
-  /// In tr, this message translates to:
-  /// **'ŞİMDİ · RUTİN'**
+  /// In en, this message translates to:
+  /// **'NOW · ROUTINE'**
   String get todayNowKickerRoutine;
 
   /// No description provided for @todayNowKickerBreak.
   ///
-  /// In tr, this message translates to:
-  /// **'ŞİMDİ · ARA VER'**
+  /// In en, this message translates to:
+  /// **'NOW · TAKE A BREATH'**
   String get todayNowKickerBreak;
 
   /// No description provided for @todayNowKickerEvening.
   ///
-  /// In tr, this message translates to:
-  /// **'ŞİMDİ · GÜN SONU'**
+  /// In en, this message translates to:
+  /// **'NOW · END OF DAY'**
   String get todayNowKickerEvening;
 
   /// No description provided for @todayNowMoodSub.
   ///
-  /// In tr, this message translates to:
-  /// **'öğle check-in · 10 saniye'**
+  /// In en, this message translates to:
+  /// **'midday check-in · 10 seconds'**
   String get todayNowMoodSub;
 
   /// No description provided for @todayNowEveningTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugünü 5 dakika anlat.'**
+  /// In en, this message translates to:
+  /// **'Tell your day in 5 minutes.'**
   String get todayNowEveningTitle;
 
   /// No description provided for @todayNowEveningSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Z-Raporu · sesli ya da yazılı'**
+  /// In en, this message translates to:
+  /// **'Z-Report · voice or text'**
   String get todayNowEveningSub;
 
   /// No description provided for @todayNowStartZ.
   ///
-  /// In tr, this message translates to:
-  /// **'Z-Raporu\'na başla'**
+  /// In en, this message translates to:
+  /// **'Start Z-Report'**
   String get todayNowStartZ;
 
   /// No description provided for @todayNowTomorrow.
   ///
-  /// In tr, this message translates to:
-  /// **'Yarın'**
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
   String get todayNowTomorrow;
 
   /// No description provided for @todayNowComplete.
   ///
-  /// In tr, this message translates to:
-  /// **'Tamamla'**
+  /// In en, this message translates to:
+  /// **'Complete'**
   String get todayNowComplete;
 
   /// No description provided for @todayNowSnooze.
   ///
-  /// In tr, this message translates to:
-  /// **'Ertele'**
+  /// In en, this message translates to:
+  /// **'Later'**
   String get todayNowSnooze;
 
   /// No description provided for @todayNowAllDone.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün tamam — sadece nabzı izle.'**
+  /// In en, this message translates to:
+  /// **'All done for today — just watch the pulse.'**
   String get todayNowAllDone;
 
   /// No description provided for @todayNowTodayTag.
   ///
-  /// In tr, this message translates to:
-  /// **'bugün'**
+  /// In en, this message translates to:
+  /// **'today'**
   String get todayNowTodayTag;
 
   /// No description provided for @todaySectionPulse.
   ///
-  /// In tr, this message translates to:
-  /// **'Alan nabzı'**
+  /// In en, this message translates to:
+  /// **'Domain pulse'**
   String get todaySectionPulse;
 
   /// No description provided for @todayArchiveRow.
   ///
-  /// In tr, this message translates to:
-  /// **'Arşiv — geçmiş günler'**
+  /// In en, this message translates to:
+  /// **'Archive — past days'**
   String get todayArchiveRow;
 
   /// No description provided for @pw2Hero.
   ///
-  /// In tr, this message translates to:
-  /// **'Twin\'in derinleşsin.'**
+  /// In en, this message translates to:
+  /// **'Health, money and learning — one twin.'**
   String get pw2Hero;
 
   /// No description provided for @pw2HeroSub.
   ///
-  /// In tr, this message translates to:
-  /// **'Free ile sınırsız başlarsın. Pro, alanlar-arası korelasyonu ve günlük cihaz-içi analizi açar.'**
+  /// In en, this message translates to:
+  /// **'The free tier remains available. Premium adds analysis and connection features.'**
   String get pw2HeroSub;
 
   /// No description provided for @pw2TableTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Dürüst karşılaştırma'**
+  /// In en, this message translates to:
+  /// **'Honest comparison'**
   String get pw2TableTitle;
 
   /// No description provided for @pw2RowDomains.
   ///
-  /// In tr, this message translates to:
-  /// **'5 alan temel takip'**
+  /// In en, this message translates to:
+  /// **'5-domain basic tracking'**
   String get pw2RowDomains;
 
   /// No description provided for @pw2RowQuickAdd.
   ///
-  /// In tr, this message translates to:
-  /// **'Hızlı ekleme'**
+  /// In en, this message translates to:
+  /// **'Quick add'**
   String get pw2RowQuickAdd;
 
   /// No description provided for @pw2RowWeekly.
   ///
-  /// In tr, this message translates to:
-  /// **'Haftalık özet'**
+  /// In en, this message translates to:
+  /// **'Weekly digest'**
   String get pw2RowWeekly;
 
   /// No description provided for @pw2RowRoutines.
   ///
-  /// In tr, this message translates to:
-  /// **'Aktif rutin'**
+  /// In en, this message translates to:
+  /// **'Active routines'**
   String get pw2RowRoutines;
+
+  /// No description provided for @pw2RowTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom trackers'**
+  String get pw2RowTrackers;
 
   /// No description provided for @pw2RowAiJournal.
   ///
-  /// In tr, this message translates to:
-  /// **'Cihaz-içi AI günlük analiz'**
+  /// In en, this message translates to:
+  /// **'Optional online AI journal analysis, when available'**
   String get pw2RowAiJournal;
 
   /// No description provided for @pw2RowCross.
   ///
-  /// In tr, this message translates to:
-  /// **'Alanlar-arası korelasyon'**
+  /// In en, this message translates to:
+  /// **'Cross-domain correlations'**
   String get pw2RowCross;
 
   /// No description provided for @pw2RowHealth.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'HealthKit / Health Connect'**
   String get pw2RowHealth;
 
   /// No description provided for @pw2RowMonthly.
   ///
-  /// In tr, this message translates to:
-  /// **'Aylık özet'**
+  /// In en, this message translates to:
+  /// **'Monthly digest'**
   String get pw2RowMonthly;
 
   /// No description provided for @pw2RowVoiceZ.
   ///
-  /// In tr, this message translates to:
-  /// **'Sesli Z-Raporu'**
+  /// In en, this message translates to:
+  /// **'Voice Z-Report'**
   String get pw2RowVoiceZ;
 
   /// No description provided for @pw2RowAnalytics.
   ///
-  /// In tr, this message translates to:
-  /// **'Gelişmiş analitik'**
+  /// In en, this message translates to:
+  /// **'Advanced analytics'**
   String get pw2RowAnalytics;
-
-  /// No description provided for @pw2RowSync.
-  ///
-  /// In tr, this message translates to:
-  /// **'Şifreli bulut sync + yedek'**
-  String get pw2RowSync;
 
   /// No description provided for @pw2RowExport.
   ///
-  /// In tr, this message translates to:
-  /// **'Veri dışa aktarımı'**
+  /// In en, this message translates to:
+  /// **'Data export'**
   String get pw2RowExport;
 
   /// No description provided for @pw2TrialTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'14 günlük deneme · ne zaman ne olur'**
+  /// In en, this message translates to:
+  /// **'14-day trial · what happens when'**
   String get pw2TrialTitle;
 
   /// No description provided for @pw2TrialNoSurprise.
   ///
-  /// In tr, this message translates to:
-  /// **'Sürpriz yok. Tarihler net.'**
+  /// In en, this message translates to:
+  /// **'No surprises. Dates are clear.'**
   String get pw2TrialNoSurprise;
 
   /// No description provided for @pw2TrialN1T.
   ///
-  /// In tr, this message translates to:
-  /// **'Bugün · tam erişim açıldı'**
+  /// In en, this message translates to:
+  /// **'Today · full access'**
   String get pw2TrialN1T;
 
   /// No description provided for @pw2TrialN1D.
   ///
-  /// In tr, this message translates to:
-  /// **'{date} · Pro tüm özellikler'**
+  /// In en, this message translates to:
+  /// **'{date} · all Pro features'**
   String pw2TrialN1D(Object date);
 
   /// No description provided for @pw2TrialN2T.
   ///
-  /// In tr, this message translates to:
-  /// **'12. gün · hatırlatma'**
+  /// In en, this message translates to:
+  /// **'Day 12 · still free'**
   String get pw2TrialN2T;
 
   /// No description provided for @pw2TrialN2D.
   ///
-  /// In tr, this message translates to:
-  /// **'{date} · \"2 gün sonra ücretlendirme\" bildirimi'**
+  /// In en, this message translates to:
+  /// **'{date} · 2 days left — cancel any time in the store'**
   String pw2TrialN2D(Object date);
 
   /// No description provided for @pw2TrialN3T.
   ///
-  /// In tr, this message translates to:
-  /// **'14. gün · ücretlendirme başlar'**
+  /// In en, this message translates to:
+  /// **'Day 14 · billing starts'**
   String get pw2TrialN3T;
 
   /// No description provided for @pw2TrialN3D.
   ///
-  /// In tr, this message translates to:
-  /// **'{date} · iptal etmezsen mağaza tahsil eder'**
+  /// In en, this message translates to:
+  /// **'{date} · the store charges unless you cancel'**
   String pw2TrialN3D(Object date);
 
   /// No description provided for @pw2TrialCta.
   ///
-  /// In tr, this message translates to:
-  /// **'14 gün ücretsiz dene'**
+  /// In en, this message translates to:
+  /// **'Try 14 days free'**
   String get pw2TrialCta;
+
+  /// No description provided for @pw2OfferConfirmationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you confirm, the store shows the price, billing terms and any offer available to you.'**
+  String get pw2OfferConfirmationNote;
 
   /// No description provided for @pw2GoPro.
   ///
-  /// In tr, this message translates to:
-  /// **'Pro\'ya geç'**
+  /// In en, this message translates to:
+  /// **'Go Premium'**
   String get pw2GoPro;
 
   /// No description provided for @pw2GoPlus.
   ///
-  /// In tr, this message translates to:
-  /// **'Plus\'a geç'**
+  /// In en, this message translates to:
+  /// **'Go Plus'**
   String get pw2GoPlus;
 
   /// No description provided for @pw2PriceCaption.
   ///
-  /// In tr, this message translates to:
-  /// **'{price}/ay · otomatik yenilenir · istediğin an iptal'**
+  /// In en, this message translates to:
+  /// **'{price}/mo · renews automatically · cancel anytime'**
   String pw2PriceCaption(Object price);
+
+  /// No description provided for @pw2PriceCaptionYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/yr · renews automatically · cancel anytime'**
+  String pw2PriceCaptionYearly(Object price);
+
+  /// No description provided for @pw2PeriodMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get pw2PeriodMonthly;
+
+  /// No description provided for @pw2PeriodYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get pw2PeriodYearly;
+
+  /// No description provided for @pw2YearlySavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String pw2YearlySavings(Object percent);
+
+  /// No description provided for @pw2YearlyTrialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The free trial applies to monthly plans — the yearly plan starts right away.'**
+  String get pw2YearlyTrialNote;
 
   /// No description provided for @pw2NoTrialNote.
   ///
-  /// In tr, this message translates to:
-  /// **'Deneme bu üründe yok — ama Free her zaman tam ve süresiz. İstersen önce onu yaşa.'**
+  /// In en, this message translates to:
+  /// **'No trial on this product — but Free is always full and unlimited. Try it first if you like.'**
   String get pw2NoTrialNote;
 
   /// No description provided for @pw2StoreFailMsg.
   ///
-  /// In tr, this message translates to:
-  /// **'Mağazaya ulaşılamadı. Fiyatlar yüklenemedi — bağlantını kontrol et.'**
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the store. Prices didn\'t load — check your connection.'**
   String get pw2StoreFailMsg;
 
   /// No description provided for @pw2CtaWaitsPrice.
   ///
-  /// In tr, this message translates to:
-  /// **'fiyat yüklenince aktif olur'**
+  /// In en, this message translates to:
+  /// **'activates once the price loads'**
   String get pw2CtaWaitsPrice;
 
   /// No description provided for @pw2FreeWorks.
   ///
-  /// In tr, this message translates to:
-  /// **'Free her zaman tam ve süresiz çalışır — fiyat yüklenemese bile.'**
+  /// In en, this message translates to:
+  /// **'Free always works in full, forever — even if prices fail to load.'**
   String get pw2FreeWorks;
 
   /// No description provided for @pw2FreePrice.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'₺0'**
   String get pw2FreePrice;
 
+  /// No description provided for @privacyHook5.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan does not turn on cloud sync. Optional connections are managed separately in your settings.'**
+  String get privacyHook5;
+
+  /// No description provided for @paywallFreeTierPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'The free tier will never be pulled out from under you — what\'s free today stays free.'**
+  String get paywallFreeTierPromise;
+
   /// No description provided for @twinStateEmpty.
   ///
-  /// In tr, this message translates to:
-  /// **'Henüz tanışıyoruz. Besledikçe netleşeceğim.'**
+  /// In en, this message translates to:
+  /// **'We\'re just meeting. I\'ll sharpen as you feed me.'**
   String get twinStateEmpty;
 
   /// No description provided for @twinStateSparse.
   ///
-  /// In tr, this message translates to:
-  /// **'Şekil almaya başladım — birkaç gün daha.'**
+  /// In en, this message translates to:
+  /// **'I\'m taking shape — a few more days.'**
   String get twinStateSparse;
 
   /// No description provided for @twinStateRich.
   ///
-  /// In tr, this message translates to:
-  /// **'Seni iyi tanıyorum. Sormak istediğin bir şey var mı?'**
+  /// In en, this message translates to:
+  /// **'I know you well now. Anything you want to ask?'**
   String get twinStateRich;
-
-  /// No description provided for @twinStateInsight.
-  ///
-  /// In tr, this message translates to:
-  /// **'İki şeyin birbirine değdi.'**
-  String get twinStateInsight;
 
   /// No description provided for @twinStateDormant.
   ///
-  /// In tr, this message translates to:
-  /// **'Buradayım, beklerim. Hazır olduğunda dönersin.'**
+  /// In en, this message translates to:
+  /// **'I\'m here, I\'ll wait. Come back when you\'re ready.'**
   String get twinStateDormant;
-
-  /// No description provided for @twinStateReturn.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tekrar hoş geldin. Kaldığımız yerden.'**
-  String get twinStateReturn;
 
   /// No description provided for @twinLabel.
   ///
-  /// In tr, this message translates to:
-  /// **'TWIN\'İN'**
+  /// In en, this message translates to:
+  /// **'YOUR TWIN'**
   String get twinLabel;
 
   /// No description provided for @healthConnectTitle.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık verilerini bağla'**
+  /// In en, this message translates to:
+  /// **'Connect your health data'**
   String get healthConnectTitle;
 
   /// No description provided for @healthConnectBody.
   ///
-  /// In tr, this message translates to:
-  /// **'Adım, uyku, kalp atışı ve antrenmanlarını {source}\'tan otomatik getir. Verilerin cihazında şifreli kalır.'**
+  /// In en, this message translates to:
+  /// **'Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device\'s health settings.'**
   String healthConnectBody(String source);
 
   /// No description provided for @healthConnectCta.
   ///
-  /// In tr, this message translates to:
-  /// **'Bağlan'**
+  /// In en, this message translates to:
+  /// **'Connect'**
   String get healthConnectCta;
 
   /// No description provided for @healthConnectConnected.
   ///
-  /// In tr, this message translates to:
-  /// **'Bağlı'**
+  /// In en, this message translates to:
+  /// **'Connected'**
   String get healthConnectConnected;
+
+  /// No description provided for @healthConnectAppleRequestCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Access request completed'**
+  String get healthConnectAppleRequestCompleted;
+
+  /// No description provided for @healthConnectAppleReadAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage read access in Apple Health. LifeOS cannot check which data types you allowed.'**
+  String get healthConnectAppleReadAccessHint;
 
   /// No description provided for @healthConnectSyncNow.
   ///
-  /// In tr, this message translates to:
-  /// **'Şimdi senkronla'**
+  /// In en, this message translates to:
+  /// **'Sync now'**
   String get healthConnectSyncNow;
 
   /// No description provided for @healthConnectSyncing.
   ///
-  /// In tr, this message translates to:
-  /// **'Senkronlanıyor…'**
+  /// In en, this message translates to:
+  /// **'Syncing…'**
   String get healthConnectSyncing;
 
   /// No description provided for @healthConnectStepsToday.
   ///
-  /// In tr, this message translates to:
-  /// **'bugün {steps} adım'**
+  /// In en, this message translates to:
+  /// **'{steps} steps today'**
   String healthConnectStepsToday(String steps);
 
   /// No description provided for @healthConnectDenied.
   ///
-  /// In tr, this message translates to:
-  /// **'İzin gerekli — Ayarlar\'dan sağlık erişimini aç.'**
+  /// In en, this message translates to:
+  /// **'Permission needed — enable health access in Settings.'**
   String get healthConnectDenied;
+
+  /// No description provided for @healthPhoneEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'No wearable? LifeOS works fully with just your phone.'**
+  String get healthPhoneEnough;
+
+  /// No description provided for @privacyHook2.
+  ///
+  /// In en, this message translates to:
+  /// **'Track health, habits and routines in one place. Health access and cloud sync are optional; available features depend on your device and permissions.'**
+  String get privacyHook2;
 
   /// No description provided for @healthSourceApple.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Apple Health'**
   String get healthSourceApple;
 
   /// No description provided for @healthSourceAndroid.
   ///
-  /// In tr, this message translates to:
+  /// In en, this message translates to:
   /// **'Health Connect'**
   String get healthSourceAndroid;
 
   /// No description provided for @routinesTodayHealthTrackedTooltip.
   ///
-  /// In tr, this message translates to:
-  /// **'Sağlık verinden otomatik tamamlanır'**
+  /// In en, this message translates to:
+  /// **'Auto-completed from your health data'**
   String get routinesTodayHealthTrackedTooltip;
+
+  /// No description provided for @healthCoachEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach starts speaking here as you log data.'**
+  String get healthCoachEmpty;
+
+  /// No description provided for @healthReadinessEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Apple Health or add a log — your readiness score and metrics build here from your real data.'**
+  String get healthReadinessEmptyHint;
+
+  /// No description provided for @healthEmptyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries today. Your day\'s logs will appear here as you add them.'**
+  String get healthEmptyToday;
+
+  /// No description provided for @healthEmptyWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts logged yet.'**
+  String get healthEmptyWorkout;
+
+  /// No description provided for @healthEmptyNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals logged yet.'**
+  String get healthEmptyNutrition;
+
+  /// No description provided for @healthEmptySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep logged yet.'**
+  String get healthEmptySleep;
+
+  /// No description provided for @healthEmptyMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'No medication or supplements logged yet.'**
+  String get healthEmptyMedication;
+
+  /// No description provided for @healthEmptyBloodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No bloodwork logged yet.'**
+  String get healthEmptyBloodwork;
+
+  /// No description provided for @healthPillMinutesKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min · {kcal} kcal'**
+  String healthPillMinutesKcal(Object kcal, Object minutes);
+
+  /// No description provided for @healthPillMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'P {p} · C {c} · F {f}'**
+  String healthPillMacros(Object c, Object f, Object p);
+
+  /// No description provided for @healthPillSleepDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m sleep'**
+  String healthPillSleepDuration(Object hours, Object minutes);
+
+  /// No description provided for @healthHubWorkoutLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a workout'**
+  String get healthHubWorkoutLogTitle;
+
+  /// No description provided for @healthHubWorkoutLogSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength or cardio session with duration and calories'**
+  String get healthHubWorkoutLogSub;
+
+  /// No description provided for @healthHubNutritionLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a meal'**
+  String get healthHubNutritionLogTitle;
+
+  /// No description provided for @healthHubNutritionLogSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal with calories and macros — nothing is estimated'**
+  String get healthHubNutritionLogSub;
+
+  /// No description provided for @healthEmptyMeasurementHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements logged yet.'**
+  String get healthEmptyMeasurementHistory;
+
+  /// No description provided for @healthEmptyLogCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add log'**
+  String get healthEmptyLogCta;
+
+  /// No description provided for @chronicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic tracking'**
+  String get chronicTitle;
+
+  /// No description provided for @chronicIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For anyone who tracks medication, measurements or bloodwork regularly — everything in one place.'**
+  String get chronicIntro;
+
+  /// No description provided for @chronicMedsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Active medications: {count}'**
+  String chronicMedsCount(String count);
+
+  /// No description provided for @chronicEmptyMeds.
+  ///
+  /// In en, this message translates to:
+  /// **'No active medications yet. Tap to add one.'**
+  String get chronicEmptyMeds;
+
+  /// No description provided for @chronicMeasurementsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last measurement: {date}'**
+  String chronicMeasurementsLast(String date);
+
+  /// No description provided for @chronicEmptyMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements logged yet. Tap to add one.'**
+  String get chronicEmptyMeasurements;
+
+  /// No description provided for @chronicBloodworkSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recorded panel(s) · last: {date}'**
+  String chronicBloodworkSummary(String count, String date);
+
+  /// No description provided for @chronicEmptyBloodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No bloodwork logged yet. Tap to add your first panel.'**
+  String get chronicEmptyBloodwork;
+
+  /// No description provided for @healthChronicRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic tracking'**
+  String get healthChronicRowTitle;
+
+  /// No description provided for @healthChronicRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your medication, measurements and bloodwork in one place'**
+  String get healthChronicRowSub;
+
+  /// No description provided for @educationMentorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mentor starts speaking here as you log your study.'**
+  String get educationMentorEmpty;
+
+  /// No description provided for @educationMentorRoleTag.
+  ///
+  /// In en, this message translates to:
+  /// **'MENTOR'**
+  String get educationMentorRoleTag;
+
+  /// No description provided for @educationHeroEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekly total and daily breakdown build here as you log study time.'**
+  String get educationHeroEmptyHint;
+
+  /// No description provided for @educationEmptyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged for today.'**
+  String get educationEmptyToday;
+
+  /// No description provided for @educationEmptyCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any courses yet.'**
+  String get educationEmptyCourses;
+
+  /// No description provided for @educationEmptyBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any books yet.'**
+  String get educationEmptyBooks;
+
+  /// No description provided for @educationEmptyPomodoro.
+  ///
+  /// In en, this message translates to:
+  /// **'No pomodoro sessions yet.'**
+  String get educationEmptyPomodoro;
+
+  /// No description provided for @educationEmptyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No weekly plan yet.'**
+  String get educationEmptyPlan;
+
+  /// No description provided for @educationEmptyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'A review needs at least a few days of study data.'**
+  String get educationEmptyReview;
+
+  /// No description provided for @educationEmptyAddCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task / template'**
+  String get educationEmptyAddCta;
+
+  /// No description provided for @miscVehicleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added a vehicle yet. Add one to track fuel, service and costs in one place.'**
+  String get miscVehicleEmpty;
+
+  /// No description provided for @miscVehicleEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vehicle'**
+  String get miscVehicleEmptyCta;
+
+  /// No description provided for @healthBloodworkEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bloodwork added yet. When you enter panel results, your markers, reference ranges and trends appear here.'**
+  String get healthBloodworkEmpty;
+
+  /// No description provided for @healthVitalsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vital signs will appear here once Apple Health or Health Connect is connected, or as you log data.'**
+  String get healthVitalsEmptyMessage;
+
+  /// No description provided for @healthBodyMeasurementsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No body measurements yet. Once you record your first measurement, your weight, waist, body-fat and muscle trends will appear here.'**
+  String get healthBodyMeasurementsEmpty;
+
+  /// No description provided for @weeklyEssenceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data yet for your weekly summary. As you track mood, focus and habits, this week\'s essence will appear here.'**
+  String get weeklyEssenceEmpty;
+
+  /// No description provided for @weeklyReflectionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reflection yet. Once enough journal entries pile up, a weekly summary appears here.'**
+  String get weeklyReflectionEmpty;
+
+  /// No description provided for @mealBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get mealBreakfast;
+
+  /// No description provided for @mealLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get mealLunch;
+
+  /// No description provided for @mealDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get mealDinner;
+
+  /// No description provided for @mealSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get mealSnack;
+
+  /// No description provided for @mealPreWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-workout'**
+  String get mealPreWorkout;
+
+  /// No description provided for @mealPostWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-workout'**
+  String get mealPostWorkout;
+
+  /// No description provided for @healthLogWorkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log workout'**
+  String get healthLogWorkoutTitle;
+
+  /// No description provided for @healthLogCardioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log cardio'**
+  String get healthLogCardioTitle;
+
+  /// No description provided for @healthLogMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log meal'**
+  String get healthLogMealTitle;
+
+  /// No description provided for @healthLogVitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log measurement'**
+  String get healthLogVitalTitle;
+
+  /// No description provided for @healthLogSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what you enter is saved — nothing is estimated.'**
+  String get healthLogSheetSubtitle;
+
+  /// No description provided for @healthFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get healthFieldName;
+
+  /// No description provided for @healthFieldDurationMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (min)'**
+  String get healthFieldDurationMin;
+
+  /// No description provided for @healthFieldCaloriesKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get healthFieldCaloriesKcal;
+
+  /// No description provided for @healthFieldActivityName.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get healthFieldActivityName;
+
+  /// No description provided for @healthFieldDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (km, optional)'**
+  String get healthFieldDistanceKm;
+
+  /// No description provided for @healthFieldProteinG.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get healthFieldProteinG;
+
+  /// No description provided for @healthFieldCarbsG.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get healthFieldCarbsG;
+
+  /// No description provided for @healthFieldFatG.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get healthFieldFatG;
+
+  /// No description provided for @healthFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get healthFieldValue;
+
+  /// No description provided for @healthLogSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthLogSave;
+
+  /// No description provided for @healthLogPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than 0'**
+  String get healthLogPositiveNumber;
+
+  /// No description provided for @healthLogSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get healthLogSavedSnack;
+
+  /// No description provided for @healthLogFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save — nothing was written, try again.'**
+  String get healthLogFailedSnack;
+
+  /// No description provided for @commonNotSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t apply — nothing changed. Try again.'**
+  String get commonNotSavedSnack;
+
+  /// No description provided for @healthVitalRestingHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting heart rate'**
+  String get healthVitalRestingHr;
+
+  /// No description provided for @healthVitalSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get healthVitalSystolic;
+
+  /// No description provided for @healthVitalDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get healthVitalDiastolic;
+
+  /// No description provided for @healthTrainingTypeHiit.
+  ///
+  /// In en, this message translates to:
+  /// **'HIIT'**
+  String get healthTrainingTypeHiit;
+
+  /// No description provided for @healthTrainingTypeMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get healthTrainingTypeMobility;
+
+  /// No description provided for @healthTrainingTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get healthTrainingTypeOther;
+
+  /// No description provided for @healthTrainingSessionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions · {minutes} min'**
+  String healthTrainingSessionsCount(int count, int minutes);
+
+  /// No description provided for @healthBodyCompAllMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'All measurements'**
+  String get healthBodyCompAllMeasurements;
+
+  /// No description provided for @healthBodyCompLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {date}'**
+  String healthBodyCompLatest(String date);
+
+  /// No description provided for @healthStatWaist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get healthStatWaist;
+
+  /// No description provided for @healthMealsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 meal} other{{count} meals}}'**
+  String healthMealsCount(int count);
+
+  /// No description provided for @weeklyRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String weeklyRangeLabel(String start, String end);
+
+  /// No description provided for @weeklyPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get weeklyPrevWeek;
+
+  /// No description provided for @weeklyNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get weeklyNextWeek;
+
+  /// No description provided for @weeklyMetricSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg sleep'**
+  String get weeklyMetricSleep;
+
+  /// No description provided for @weeklyMetricWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get weeklyMetricWater;
+
+  /// No description provided for @weeklyMetricFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time'**
+  String get weeklyMetricFocus;
+
+  /// No description provided for @monthlySummarySection.
+  ///
+  /// In en, this message translates to:
+  /// **'MONTH SUMMARY'**
+  String get monthlySummarySection;
+
+  /// No description provided for @weeklyMetricHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get weeklyMetricHabits;
+
+  /// No description provided for @weeklyValueCompletions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} completions'**
+  String weeklyValueCompletions(int count);
+
+  /// No description provided for @weeklyMetricRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine completion'**
+  String get weeklyMetricRoutines;
+
+  /// No description provided for @weeklyMetricAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get weeklyMetricAlignment;
+
+  /// No description provided for @weeklyMetricJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entries'**
+  String get weeklyMetricJournal;
+
+  /// No description provided for @weeklyValueHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String weeklyValueHours(String hours);
+
+  /// No description provided for @weeklyValueLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'{liters} L'**
+  String weeklyValueLiters(String liters);
+
+  /// No description provided for @weeklyValuePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String weeklyValuePercent(int pct);
+
+  /// No description provided for @weeklyValueScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score}/100'**
+  String weeklyValueScore(int score);
+
+  /// No description provided for @weeklyInsightRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From notes between {start} – {end}'**
+  String weeklyInsightRange(String start, String end);
+
+  /// No description provided for @lifeFreedomEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The freedom simulator runs on your real net-worth and savings data. Add your assets and monthly savings in Finance, and you\'ll see when you reach financial freedom here.'**
+  String get lifeFreedomEmptyMessage;
+
+  /// No description provided for @lifeProjectMilestonesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No milestones yet. Edit this project to add your goals.'**
+  String get lifeProjectMilestonesEmpty;
+
+  /// No description provided for @lifeProjectResourcesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No resources yet. Add resources like budget and time for this project.'**
+  String get lifeProjectResourcesEmpty;
+
+  /// No description provided for @lifeProjectDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline: {date}'**
+  String lifeProjectDeadline(String date);
+
+  /// No description provided for @alignSuggestPushTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Push one critical task.'**
+  String get alignSuggestPushTask;
+
+  /// No description provided for @alignSuggestFixPhysical.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix your physical routine.'**
+  String get alignSuggestFixPhysical;
+
+  /// No description provided for @alignSuggestControlSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Control your spending.'**
+  String get alignSuggestControlSpending;
+
+  /// No description provided for @alignSuggestLogGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Log something for your long-term goals.'**
+  String get alignSuggestLogGoals;
+
+  /// No description provided for @alignSuggestImproveSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve your sleep quality.'**
+  String get alignSuggestImproveSleep;
+
+  /// No description provided for @alignSuggestSolidDiscipline.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid discipline today.'**
+  String get alignSuggestSolidDiscipline;
+
+  /// Shown when no domain has any user signal for the day, so no alignment score is computed.
+  ///
+  /// In en, this message translates to:
+  /// **'Log one thing today — your score starts from what you actually record.'**
+  String get alignSuggestStartLogging;
+
+  /// Replaces the '/ 100' caption on the alignment ring when the score cannot be computed.
+  ///
+  /// In en, this message translates to:
+  /// **'no data yet'**
+  String get alignNoDataYet;
+
+  /// Caption under the read-only alignment slider on the life dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'1 — off track · 10 — fully aligned · today {score}'**
+  String lifeAlignmentScaleCaption(String score);
+
+  /// No description provided for @profileChronicDiabetes.
+  ///
+  /// In en, this message translates to:
+  /// **'Diabetes'**
+  String get profileChronicDiabetes;
+
+  /// No description provided for @profileChronicHypertension.
+  ///
+  /// In en, this message translates to:
+  /// **'Hypertension'**
+  String get profileChronicHypertension;
+
+  /// No description provided for @profileChronicAsthma.
+  ///
+  /// In en, this message translates to:
+  /// **'Asthma'**
+  String get profileChronicAsthma;
+
+  /// No description provided for @profileChronicHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart condition'**
+  String get profileChronicHeart;
+
+  /// No description provided for @profileChronicThyroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thyroid'**
+  String get profileChronicThyroid;
+
+  /// Chronic condition chips on the profile screen. Stored as stable keys; these are display labels only.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get profileChronicOther;
+
+  /// Placeholder for an unfilled tappable field (e.g. date of birth).
+  ///
+  /// In en, this message translates to:
+  /// **'Select...'**
+  String get profileFieldSelectPlaceholder;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Restore'**
+  String get backupTitle;
+
+  /// No description provided for @backupLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get backupLoadingTitle;
+
+  /// No description provided for @backupLoadingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing backup tools...'**
+  String get backupLoadingMessage;
+
+  /// No description provided for @backupToolsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup tools unavailable'**
+  String get backupToolsUnavailable;
+
+  /// No description provided for @backupSectionBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupSectionBackup;
+
+  /// Exact limited coverage of the existing Hive JSON backup; it does not include module databases or all app data.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes tracker categories, tracker entries, tracker plans, journal entries and deletion records only. Module databases and other app data are not included. This is not a complete LifeOS backup.'**
+  String get backupPartialScopeNotice;
+
+  /// Discloses plaintext app-container storage, no file sharing/cloud transfer here, and loss on uninstall/device loss.
+  ///
+  /// In en, this message translates to:
+  /// **'The exported JSON file is not encrypted. It is saved inside LifeOS on this device; this screen does not share files or transfer them to iCloud or Google Drive. Uninstalling the app or losing the device can remove this copy.'**
+  String get backupLocalFileNotice;
+
+  /// No description provided for @backupExportToFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup to file'**
+  String get backupExportToFile;
+
+  /// No description provided for @backupExportedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported to {path}'**
+  String backupExportedTo(String path);
+
+  /// No description provided for @backupLastExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Last export: {path}'**
+  String backupLastExport(String path);
+
+  /// No description provided for @backupExportedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported at: {dateTime}'**
+  String backupExportedAt(String dateTime);
+
+  /// No description provided for @backupSectionRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupSectionRestore;
+
+  /// No description provided for @backupRestoreMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore mode'**
+  String get backupRestoreMode;
+
+  /// No description provided for @backupModeReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupModeReplace;
+
+  /// No description provided for @backupModeMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get backupModeMerge;
+
+  /// No description provided for @backupMergeComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge is coming soon.'**
+  String get backupMergeComingSoon;
+
+  /// No description provided for @backupFilePickerUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'File picker not supported yet'**
+  String get backupFilePickerUnsupported;
+
+  /// No description provided for @backupChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup file'**
+  String get backupChooseFile;
+
+  /// No description provided for @backupPasteFilePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste file path'**
+  String get backupPasteFilePath;
+
+  /// No description provided for @backupLoadPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Load preview'**
+  String get backupLoadPreview;
+
+  /// No description provided for @backupReplaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace will overwrite local data.'**
+  String get backupReplaceWarning;
+
+  /// No description provided for @backupRestoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get backupRestoreButton;
+
+  /// No description provided for @backupPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get backupPreviewTitle;
+
+  /// No description provided for @backupPreviewSchema.
+  ///
+  /// In en, this message translates to:
+  /// **'Schema: {version}'**
+  String backupPreviewSchema(String version);
+
+  /// No description provided for @backupPreviewExportedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported at: {date}'**
+  String backupPreviewExportedAt(String date);
+
+  /// No description provided for @backupPreviewCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories: {count}'**
+  String backupPreviewCategories(int count);
+
+  /// No description provided for @backupPreviewEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries: {count}'**
+  String backupPreviewEntries(int count);
+
+  /// No description provided for @backupPreviewPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans: {count}'**
+  String backupPreviewPlans(int count);
+
+  /// No description provided for @backupPreviewNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entries: {count}'**
+  String backupPreviewNotes(int count);
+
+  /// No description provided for @backupPreviewSkippedInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped invalid: {count}'**
+  String backupPreviewSkippedInvalid(int count);
+
+  /// No description provided for @backupRestoreDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get backupRestoreDialogTitle;
+
+  /// No description provided for @backupRestoreDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will replace local data. Make sure you have a safe backup.'**
+  String get backupRestoreDialogBody;
+
+  /// No description provided for @backupCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get backupCancel;
+
+  /// No description provided for @backupRestoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreConfirm;
+
+  /// No description provided for @backupRestoreCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore completed'**
+  String get backupRestoreCompleted;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Data'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyYourDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Data'**
+  String get privacyYourDataTitle;
+
+  /// No description provided for @privacyYourDataBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS stores your data primarily on your device.'**
+  String get privacyYourDataBody1;
+
+  /// No description provided for @privacyYourDataBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries, categories, plans, and notes are saved locally using app storage.'**
+  String get privacyYourDataBody2;
+
+  /// No description provided for @privacyYourDataBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional sync, online AI, external data sources and crash reporting can send data to their providers under their own settings or approvals.'**
+  String get privacyYourDataBody3;
+
+  /// No description provided for @privacySyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync (Optional)'**
+  String get privacySyncTitle;
+
+  /// No description provided for @privacySyncBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'If you enable cloud sync for a signed-in account, supported trackers and entries are copied to that account.'**
+  String get privacySyncBody1;
+
+  /// No description provided for @privacySyncBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is not a complete backup. Updates or deletions can replace records across devices.'**
+  String get privacySyncBody2;
+
+  /// No description provided for @privacySyncBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use LifeOS without enabling sync.'**
+  String get privacySyncBody3;
+
+  /// No description provided for @privacyBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Export'**
+  String get privacyBackupTitle;
+
+  /// No description provided for @privacyBackupBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup tools export the supported data shown on the backup screen.'**
+  String get privacyBackupBody1;
+
+  /// No description provided for @privacyBackupBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup screen shows its scope and saved file location. Exported files are separate from cloud sync.'**
+  String get privacyBackupBody2;
+
+  /// No description provided for @privacyBackupBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported files may contain sensitive information.'**
+  String get privacyBackupBody3;
+
+  /// No description provided for @privacyLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs & Diagnostics'**
+  String get privacyLogsTitle;
+
+  /// No description provided for @privacyLogsBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS keeps technical logs on your device to help diagnose issues.'**
+  String get privacyLogsBody1;
+
+  /// No description provided for @privacyLogsBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Local log detail and sending crash reports are separate settings.'**
+  String get privacyLogsBody2;
+
+  /// No description provided for @privacyDiagnosticsLogsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics logs'**
+  String get privacyDiagnosticsLogsLabel;
+
+  /// No description provided for @privacyVerbosityQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get privacyVerbosityQuiet;
+
+  /// No description provided for @privacyVerbosityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get privacyVerbosityNormal;
+
+  /// No description provided for @privacyVerbosityVerbose.
+  ///
+  /// In en, this message translates to:
+  /// **'Verbose'**
+  String get privacyVerbosityVerbose;
+
+  /// No description provided for @privacyVerbosityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet logs only warnings and errors. Verbose adds more detail for support.'**
+  String get privacyVerbosityHelp;
+
+  /// No description provided for @privacyCrashReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports'**
+  String get privacyCrashReportsTitle;
+
+  /// No description provided for @privacyCrashReportsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reporting is off until you explicitly enable it. User and email fields are removed before sending; technical error context may remain. You can turn it off again.'**
+  String get privacyCrashReportsBody;
+
+  /// No description provided for @privacyCrashReportsToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send optional crash reports'**
+  String get privacyCrashReportsToggle;
+
+  /// No description provided for @privacyControlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Control'**
+  String get privacyControlTitle;
+
+  /// No description provided for @privacyControlBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete or archive data anytime'**
+  String get privacyControlBody1;
+
+  /// No description provided for @privacyControlBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Export or restore your data'**
+  String get privacyControlBody2;
+
+  /// No description provided for @privacyControlBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable sync'**
+  String get privacyControlBody3;
+
+  /// No description provided for @privacyControlBody4.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear logs'**
+  String get privacyControlBody4;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View Privacy Policy'**
+  String get privacyPolicyButton;
+
+  /// No description provided for @healthConnectAppleHealthDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Apple Health for automatic data syncing'**
+  String get healthConnectAppleHealthDescription;
+
+  /// No description provided for @healthConnectHealthConnectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Google Health Connect for automatic data syncing'**
+  String get healthConnectHealthConnectDescription;
+
+  /// No description provided for @healthConnectLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {time}'**
+  String healthConnectLastSync(String time);
+
+  /// No description provided for @healthConnectDataPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Permissions'**
+  String get healthConnectDataPermissions;
+
+  /// No description provided for @healthConnectPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied for {metric}'**
+  String healthConnectPermissionDenied(String metric);
+
+  /// No description provided for @healthConnectConflictResolutionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Conflict Resolution'**
+  String get healthConnectConflictResolutionTitle;
+
+  /// No description provided for @healthConnectConflictResolutionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When both manual and automatic data exist for the same metric:'**
+  String get healthConnectConflictResolutionDescription;
+
+  /// No description provided for @healthConnectPreferAutomaticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer automatic (default)'**
+  String get healthConnectPreferAutomaticLabel;
+
+  /// No description provided for @healthConnectPreferAutomaticDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses wearable/API data. Manual entries kept as reference.'**
+  String get healthConnectPreferAutomaticDescription;
+
+  /// No description provided for @healthConnectPreferManualLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer manual'**
+  String get healthConnectPreferManualLabel;
+
+  /// No description provided for @healthConnectPreferManualDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entries override automatic data when both exist.'**
+  String get healthConnectPreferManualDescription;
+
+  /// No description provided for @healthConnectPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.'**
+  String get healthConnectPrivacyNote;
+
+  /// No description provided for @healthConnectMetricSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get healthConnectMetricSteps;
+
+  /// No description provided for @healthConnectMetricWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get healthConnectMetricWorkouts;
+
+  /// No description provided for @healthConnectMetricActiveMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Minutes'**
+  String get healthConnectMetricActiveMinutes;
+
+  /// No description provided for @healthConnectMetricSleepDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Duration'**
+  String get healthConnectMetricSleepDuration;
+
+  /// No description provided for @healthConnectMetricSleepStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Stages'**
+  String get healthConnectMetricSleepStages;
+
+  /// No description provided for @healthConnectMetricRestingHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting Heart Rate'**
+  String get healthConnectMetricRestingHeartRate;
+
+  /// No description provided for @healthConnectMetricHrv.
+  ///
+  /// In en, this message translates to:
+  /// **'HRV (RMSSD)'**
+  String get healthConnectMetricHrv;
+
+  /// No description provided for @healthConnectMetricSpo2.
+  ///
+  /// In en, this message translates to:
+  /// **'SpO2'**
+  String get healthConnectMetricSpo2;
+
+  /// No description provided for @healthConnectMetricBloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Pressure'**
+  String get healthConnectMetricBloodPressure;
+
+  /// No description provided for @quickAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Add'**
+  String get quickAddTitle;
+
+  /// No description provided for @quickAddDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String quickAddDateLabel(String date);
+
+  /// No description provided for @quickAddEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No pinned categories'**
+  String get quickAddEmptyTitle;
+
+  /// No description provided for @quickAddEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin categories to use Quick Add.'**
+  String get quickAddEmptyMessage;
+
+  /// No description provided for @quickAddAddAllFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Add All Filled'**
+  String get quickAddAddAllFilled;
+
+  /// No description provided for @quickAddNothingToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to add'**
+  String get quickAddNothingToAdd;
+
+  /// No description provided for @quickAddAddedEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} entries'**
+  String quickAddAddedEntries(int count);
+
+  /// No description provided for @quickAddInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get quickAddInvalidNumber;
+
+  /// No description provided for @quickAddNoteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get quickAddNoteTooltip;
+
+  /// No description provided for @quickAddDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get quickAddDone;
+
+  /// No description provided for @quickAddTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get quickAddTextLabel;
+
+  /// No description provided for @quickAddValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get quickAddValueLabel;
+
+  /// No description provided for @quickAddNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get quickAddNoteLabel;
+
+  /// No description provided for @quickAddAddedSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {title}'**
+  String quickAddAddedSingle(String title);
+
+  /// No description provided for @quickAddAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get quickAddAddButton;
+
+  /// No description provided for @quickAddUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'UNDO'**
+  String get quickAddUndo;
+
+  /// No description provided for @quickAddUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get quickAddUndone;
+
+  /// No description provided for @educationWeeklyReviewCoachEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'As you log more study, your mentor will start offering personal suggestions based on this data.'**
+  String get educationWeeklyReviewCoachEmpty;
+
+  /// No description provided for @healthScoreEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your readiness score is computed from your real health data. Connect Apple Health or log sleep/activity/HRV — your score will appear here.'**
+  String get healthScoreEmptyMessage;
+
+  /// No description provided for @healthScoreEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect health data'**
+  String get healthScoreEmptyCta;
+
+  /// No description provided for @financeDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete?'**
+  String get financeDeleteConfirmTitle;
+
+  /// No description provided for @financeDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this item? This cannot be undone.'**
+  String get financeDeleteConfirmBody;
+
+  /// No description provided for @financeDeleteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get financeDeleteCancel;
+
+  /// No description provided for @financeDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get financeDeleteConfirm;
+
+  /// No description provided for @healthStressHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stress entries yet'**
+  String get healthStressHistoryEmpty;
+
+  /// No description provided for @healthTrainingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No training programs yet. Add your first to get started.'**
+  String get healthTrainingEmpty;
+
+  /// No description provided for @healthTrainingNewProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'New program'**
+  String get healthTrainingNewProgram;
+
+  /// No description provided for @healthTrainingEditProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit program'**
+  String get healthTrainingEditProgram;
+
+  /// No description provided for @healthTrainingProgramName.
+  ///
+  /// In en, this message translates to:
+  /// **'Program name'**
+  String get healthTrainingProgramName;
+
+  /// No description provided for @healthTrainingTypeStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get healthTrainingTypeStrength;
+
+  /// No description provided for @healthTrainingTypeCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get healthTrainingTypeCardio;
+
+  /// No description provided for @healthTrainingTypeStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get healthTrainingTypeStretch;
+
+  /// No description provided for @healthTrainingTypeSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get healthTrainingTypeSport;
+
+  /// No description provided for @healthTrainingWeeklyFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly frequency'**
+  String get healthTrainingWeeklyFrequency;
+
+  /// No description provided for @healthTrainingDurationMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (min)'**
+  String get healthTrainingDurationMin;
+
+  /// No description provided for @healthTrainingIntensityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get healthTrainingIntensityLow;
+
+  /// No description provided for @healthTrainingIntensityModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get healthTrainingIntensityModerate;
+
+  /// No description provided for @healthTrainingIntensityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get healthTrainingIntensityHigh;
+
+  /// No description provided for @healthTrainingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get healthTrainingNotes;
+
+  /// No description provided for @healthTrainingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get healthTrainingActive;
+
+  /// No description provided for @healthTrainingCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get healthTrainingCancel;
+
+  /// No description provided for @healthTrainingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthTrainingSave;
+
+  /// No description provided for @healthTrainingUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get healthTrainingUnnamed;
+
+  /// No description provided for @healthTrainingPerWeekShort.
+  ///
+  /// In en, this message translates to:
+  /// **'x/week'**
+  String get healthTrainingPerWeekShort;
+
+  /// No description provided for @healthTrainingMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get healthTrainingMinutesShort;
+
+  /// No description provided for @healthNutritionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition plans yet. Add your first to get started.'**
+  String get healthNutritionEmpty;
+
+  /// No description provided for @healthNutritionAddPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add plan'**
+  String get healthNutritionAddPlan;
+
+  /// No description provided for @healthNutritionNewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get healthNutritionNewPlan;
+
+  /// No description provided for @healthNutritionEditPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get healthNutritionEditPlan;
+
+  /// No description provided for @healthNutritionPlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan name'**
+  String get healthNutritionPlanName;
+
+  /// No description provided for @healthNutritionTypeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get healthNutritionTypeDaily;
+
+  /// No description provided for @healthNutritionTypeWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get healthNutritionTypeWeekly;
+
+  /// No description provided for @healthNutritionTargetCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Target calories'**
+  String get healthNutritionTargetCalories;
+
+  /// No description provided for @healthNutritionProteinG.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get healthNutritionProteinG;
+
+  /// No description provided for @healthNutritionCarbsG.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get healthNutritionCarbsG;
+
+  /// No description provided for @healthNutritionFatsG.
+  ///
+  /// In en, this message translates to:
+  /// **'Fats (g)'**
+  String get healthNutritionFatsG;
+
+  /// No description provided for @healthNutritionMealsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals per day'**
+  String get healthNutritionMealsPerDay;
+
+  /// No description provided for @healthNutritionMealsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} meals'**
+  String healthNutritionMealsCount(int count);
+
+  /// No description provided for @healthNutritionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get healthNutritionNotes;
+
+  /// No description provided for @healthNutritionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get healthNutritionActive;
+
+  /// No description provided for @healthNutritionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get healthNutritionCancel;
+
+  /// No description provided for @healthNutritionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthNutritionSave;
+
+  /// No description provided for @healthNutritionUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get healthNutritionUnnamed;
+
+  /// No description provided for @healthNutritionKcalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal'**
+  String get healthNutritionKcalShort;
+
+  /// No description provided for @healthMedsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No medications or supplements yet. Add your first to get started.'**
+  String get healthMedsEmpty;
+
+  /// No description provided for @healthMedsAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add medication / supplement'**
+  String get healthMedsAddItem;
+
+  /// No description provided for @healthMedsNewItem.
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get healthMedsNewItem;
+
+  /// No description provided for @healthMedsEditItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get healthMedsEditItem;
+
+  /// No description provided for @healthMedsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get healthMedsName;
+
+  /// No description provided for @healthMedsTypeMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get healthMedsTypeMedication;
+
+  /// No description provided for @healthMedsTypeSupplement.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplement'**
+  String get healthMedsTypeSupplement;
+
+  /// No description provided for @healthMedsDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get healthMedsDose;
+
+  /// No description provided for @healthMedsFrequencyDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get healthMedsFrequencyDaily;
+
+  /// No description provided for @healthMedsFrequencyWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get healthMedsFrequencyWeekly;
+
+  /// No description provided for @healthMedsNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get healthMedsNotes;
+
+  /// No description provided for @healthMedsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get healthMedsActive;
+
+  /// No description provided for @healthMedsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get healthMedsCancel;
+
+  /// No description provided for @healthMedsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthMedsSave;
+
+  /// No description provided for @healthMedsUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get healthMedsUnnamed;
+
+  /// No description provided for @healthRoutineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines yet. Add your first to get started.'**
+  String get healthRoutineEmpty;
+
+  /// No description provided for @healthRoutineAddRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add routine'**
+  String get healthRoutineAddRoutine;
+
+  /// No description provided for @healthRoutineNewRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'New routine'**
+  String get healthRoutineNewRoutine;
+
+  /// No description provided for @healthRoutineEditRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit routine'**
+  String get healthRoutineEditRoutine;
+
+  /// No description provided for @healthRoutineName.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine name'**
+  String get healthRoutineName;
+
+  /// No description provided for @healthRoutineTypeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get healthRoutineTypeDaily;
+
+  /// No description provided for @healthRoutineTypeWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get healthRoutineTypeWeekly;
+
+  /// No description provided for @healthRoutineCategoryHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get healthRoutineCategoryHealth;
+
+  /// No description provided for @healthRoutineCategoryMindset.
+  ///
+  /// In en, this message translates to:
+  /// **'Mindset'**
+  String get healthRoutineCategoryMindset;
+
+  /// No description provided for @healthRoutineCategoryMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get healthRoutineCategoryMobility;
+
+  /// No description provided for @healthRoutineCategoryRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get healthRoutineCategoryRecovery;
+
+  /// No description provided for @healthRoutineNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get healthRoutineNotes;
+
+  /// No description provided for @healthRoutineReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get healthRoutineReminder;
+
+  /// No description provided for @healthRoutineActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get healthRoutineActive;
+
+  /// No description provided for @healthRoutineCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get healthRoutineCancel;
+
+  /// No description provided for @healthRoutineSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthRoutineSave;
+
+  /// No description provided for @healthRoutineUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get healthRoutineUnnamed;
+
+  /// No description provided for @healthRecoveryScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Center'**
+  String get healthRecoveryScreenTitle;
+
+  /// No description provided for @healthRecoveryLogTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Log sleep data'**
+  String get healthRecoveryLogTooltip;
+
+  /// No description provided for @healthRecoveryAasmDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep scoring based on AASM recommendations. HRV and Resting HR use personal baseline trends, not universal thresholds.'**
+  String get healthRecoveryAasmDisclaimer;
+
+  /// No description provided for @healthRecoveryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recovery data yet. Log sleep, HRV, or heart-rate data to see your recovery insights.'**
+  String get healthRecoveryEmpty;
+
+  /// No description provided for @healthRecoveryEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Log sleep data'**
+  String get healthRecoveryEmptyCta;
+
+  /// No description provided for @healthRecoverySleepError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading sleep data'**
+  String get healthRecoverySleepError;
+
+  /// No description provided for @healthRecoverySleepDurationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Duration'**
+  String get healthRecoverySleepDurationTitle;
+
+  /// No description provided for @healthRecoverySevenDayAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day avg: {hours}h'**
+  String healthRecoverySevenDayAvg(String hours);
+
+  /// No description provided for @healthRecoveryMeetsAasm.
+  ///
+  /// In en, this message translates to:
+  /// **'Meets AASM'**
+  String get healthRecoveryMeetsAasm;
+
+  /// No description provided for @healthRecoveryBelowAasm.
+  ///
+  /// In en, this message translates to:
+  /// **'Below AASM (7h+)'**
+  String get healthRecoveryBelowAasm;
+
+  /// No description provided for @healthRecoverySleepDebtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Debt (7-day)'**
+  String get healthRecoverySleepDebtTitle;
+
+  /// No description provided for @healthRecoverySleepDebtValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours below AASM target'**
+  String healthRecoverySleepDebtValue(String hours);
+
+  /// No description provided for @healthRecoveryHrvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HRV (RMSSD) Baseline'**
+  String get healthRecoveryHrvTitle;
+
+  /// No description provided for @healthRecoveryHrvNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal 21-day baseline. No universal thresholds applied.'**
+  String get healthRecoveryHrvNote;
+
+  /// No description provided for @healthRecoveryRhrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting Heart Rate Baseline'**
+  String get healthRecoveryRhrTitle;
+
+  /// No description provided for @healthRecoveryRhrNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevated RHR above personal baseline may indicate incomplete recovery.'**
+  String get healthRecoveryRhrNote;
+
+  /// No description provided for @healthRecoveryUnitMs.
+  ///
+  /// In en, this message translates to:
+  /// **'ms'**
+  String get healthRecoveryUnitMs;
+
+  /// No description provided for @healthRecoveryUnitBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'bpm'**
+  String get healthRecoveryUnitBpm;
+
+  /// No description provided for @healthRecoveryCurrentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {value} {unit}'**
+  String healthRecoveryCurrentValue(String value, String unit);
+
+  /// No description provided for @healthRecoveryBaselineValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline: {value} {unit}'**
+  String healthRecoveryBaselineValue(String value, String unit);
+
+  /// No description provided for @healthRecoveryReadinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Readiness Score'**
+  String get healthRecoveryReadinessTitle;
+
+  /// No description provided for @healthStressScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress & Mind'**
+  String get healthStressScreenTitle;
+
+  /// No description provided for @healthStressLogTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Log stress data'**
+  String get healthStressLogTooltip;
+
+  /// No description provided for @healthStressPss10Title.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10 perceived stress questionnaire'**
+  String get healthStressPss10Title;
+
+  /// No description provided for @healthStressPss10LatestScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Score: {score}/40'**
+  String healthStressPss10LatestScore(int score);
+
+  /// No description provided for @healthStressPss10Completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed: {date}'**
+  String healthStressPss10Completed(String date);
+
+  /// No description provided for @healthStressPss10Citation.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10 measures self-reported perceived stress. It does not provide a diagnosis or score cutoffs.'**
+  String get healthStressPss10Citation;
+
+  /// No description provided for @healthStressDailyLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Stress Log'**
+  String get healthStressDailyLogTitle;
+
+  /// No description provided for @healthStressDailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'This week: {count} entries, {average}'**
+  String healthStressDailySummary(int count, String average);
+
+  /// No description provided for @healthStressDailyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick daily input (0-10). Used when PSS-10 is unavailable.'**
+  String get healthStressDailyHint;
+
+  /// No description provided for @healthStressLogToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Today\'s Stress'**
+  String get healthStressLogToday;
+
+  /// No description provided for @healthStressBreathworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathwork & Meditation'**
+  String get healthStressBreathworkTitle;
+
+  /// No description provided for @healthStressBreathworkSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions this week'**
+  String healthStressBreathworkSessions(int count);
+
+  /// No description provided for @healthStressBreathworkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Behavioral modifier: adds up to +5 to stress score (cap)'**
+  String get healthStressBreathworkNote;
+
+  /// No description provided for @healthStressMoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood & Cognitive'**
+  String get healthStressMoodTitle;
+
+  /// No description provided for @healthStressMoodEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No mood entries this period. Log your mood from the Today screen.'**
+  String get healthStressMoodEmpty;
+
+  /// No description provided for @healthStressMoodSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood Summary'**
+  String get healthStressMoodSummaryTitle;
+
+  /// No description provided for @healthStressMoodCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mood entries this period'**
+  String healthStressMoodCount(int count);
+
+  /// No description provided for @healthStressCorrelationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlation Insights'**
+  String get healthStressCorrelationTitle;
+
+  /// No description provided for @healthStressCorrelationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress vs Sleep vs HRV correlations will appear here when sufficient data is available.'**
+  String get healthStressCorrelationEmpty;
+
+  /// No description provided for @healthStressCorrelationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlation does not imply causation. These are observational patterns only.'**
+  String get healthStressCorrelationNote;
+
+  /// No description provided for @healthPss10ResultDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This score reflects your perceived stress over the past month. It is not a clinical diagnosis. If you are experiencing significant stress, consider speaking with a healthcare professional.'**
+  String get healthPss10ResultDisclaimer;
+
+  /// No description provided for @healthPss10Reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.'**
+  String get healthPss10Reference;
+
+  /// No description provided for @healthTimelineMilestonesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Milestones'**
+  String get healthTimelineMilestonesHeading;
+
+  /// No description provided for @healthTimelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No milestones yet. Continue tracking to build your health timeline.'**
+  String get healthTimelineEmpty;
+
+  /// No description provided for @healthTimelineLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading timeline'**
+  String get healthTimelineLoadError;
+
+  /// No description provided for @healthTimelinePreventiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preventive Screenings'**
+  String get healthTimelinePreventiveTitle;
+
+  /// No description provided for @healthTimelineDueOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due / Overdue'**
+  String get healthTimelineDueOverdue;
+
+  /// No description provided for @healthTimelineUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get healthTimelineUpcoming;
+
+  /// No description provided for @healthTimelinePreventiveDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'General health awareness reminders. Consult your healthcare provider for personalized recommendations.'**
+  String get healthTimelinePreventiveDisclaimer;
+
+  /// No description provided for @healthAnalyticsCorrelationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correlation Matrix'**
+  String get healthAnalyticsCorrelationTitle;
+
+  /// No description provided for @healthAnalyticsNeedsMoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis needs at least a few weeks of data'**
+  String get healthAnalyticsNeedsMoreData;
+
+  /// No description provided for @healthAnalyticsPerformanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance Analysis'**
+  String get healthAnalyticsPerformanceTitle;
+
+  /// No description provided for @healthAnalyticsNoPerformanceIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'No performance issues detected'**
+  String get healthAnalyticsNoPerformanceIssues;
+
+  /// No description provided for @healthAnalyticsDeficiencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficiency Detection'**
+  String get healthAnalyticsDeficiencyTitle;
+
+  /// No description provided for @healthAnalyticsNoDeficiencies.
+  ///
+  /// In en, this message translates to:
+  /// **'No deficiencies detected'**
+  String get healthAnalyticsNoDeficiencies;
+
+  /// No description provided for @healthAnalyticsInjuryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury Prediction'**
+  String get healthAnalyticsInjuryTitle;
+
+  /// No description provided for @healthAnalyticsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load data'**
+  String get healthAnalyticsLoadError;
+
+  /// No description provided for @healthFitnessLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load data'**
+  String get healthFitnessLoadError;
+
+  /// No description provided for @educationAnalyticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No study activity yet. Your analytics appear here once you add subjects and log sessions.'**
+  String get educationAnalyticsEmpty;
+
+  /// No description provided for @educationAnalyticsNoSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No logged study in this range.'**
+  String get educationAnalyticsNoSubjects;
+
+  /// No description provided for @educationAnalyticsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load analytics.'**
+  String get educationAnalyticsError;
+
+  /// No description provided for @educationAnalyticsUnitHours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get educationAnalyticsUnitHours;
+
+  /// No description provided for @educationAnalyticsUnitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get educationAnalyticsUnitDays;
+
+  /// No description provided for @trackersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get trackersTitle;
+
+  /// No description provided for @trackersAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tracker'**
+  String get trackersAddTooltip;
+
+  /// No description provided for @trackersSegmentActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get trackersSegmentActive;
+
+  /// No description provided for @trackersSegmentArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get trackersSegmentArchived;
+
+  /// No description provided for @trackersEmptyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No trackers yet.'**
+  String get trackersEmptyActive;
+
+  /// No description provided for @trackersEmptyArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived trackers.'**
+  String get trackersEmptyArchived;
+
+  /// No description provided for @trackersMenuEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get trackersMenuEdit;
+
+  /// No description provided for @trackersMenuPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get trackersMenuPin;
+
+  /// No description provided for @trackersMenuUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get trackersMenuUnpin;
+
+  /// No description provided for @trackersMenuMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move pinned up'**
+  String get trackersMenuMoveUp;
+
+  /// No description provided for @trackersMenuMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move pinned down'**
+  String get trackersMenuMoveDown;
+
+  /// No description provided for @trackersMenuArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get trackersMenuArchive;
+
+  /// No description provided for @trackersMenuUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get trackersMenuUnarchive;
+
+  /// No description provided for @trackersMaxPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Max 6 pinned'**
+  String get trackersMaxPinned;
+
+  /// No description provided for @trackersInvalidTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid target value'**
+  String get trackersInvalidTarget;
+
+  /// No description provided for @trackersSheetNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Tracker'**
+  String get trackersSheetNewTitle;
+
+  /// No description provided for @trackersSheetEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Tracker'**
+  String get trackersSheetEditTitle;
+
+  /// No description provided for @trackersFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get trackersFieldTitle;
+
+  /// No description provided for @trackersFieldValueType.
+  ///
+  /// In en, this message translates to:
+  /// **'Value type'**
+  String get trackersFieldValueType;
+
+  /// No description provided for @trackersFieldUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit (optional)'**
+  String get trackersFieldUnit;
+
+  /// No description provided for @trackersFieldEnableTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable target'**
+  String get trackersFieldEnableTarget;
+
+  /// No description provided for @trackersFieldTargetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Target value'**
+  String get trackersFieldTargetValue;
+
+  /// No description provided for @trackersFieldTargetDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Target direction'**
+  String get trackersFieldTargetDirection;
+
+  /// No description provided for @trackersFieldAggregation.
+  ///
+  /// In en, this message translates to:
+  /// **'Aggregation'**
+  String get trackersFieldAggregation;
+
+  /// No description provided for @trackersFieldScaleMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale min'**
+  String get trackersFieldScaleMin;
+
+  /// No description provided for @trackersFieldScaleMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale max'**
+  String get trackersFieldScaleMax;
+
+  /// No description provided for @trackersFieldIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get trackersFieldIcon;
+
+  /// No description provided for @trackersFieldColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get trackersFieldColor;
+
+  /// No description provided for @trackersDirectionAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'At least'**
+  String get trackersDirectionAtLeast;
+
+  /// No description provided for @trackersDirectionAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most'**
+  String get trackersDirectionAtMost;
+
+  /// No description provided for @trackersDirectionExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get trackersDirectionExact;
+
+  /// No description provided for @trackersAggregationSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get trackersAggregationSum;
+
+  /// No description provided for @trackersAggregationAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get trackersAggregationAverage;
+
+  /// No description provided for @trackersAggregationLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get trackersAggregationLast;
+
+  /// No description provided for @trackersButtonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get trackersButtonCancel;
+
+  /// No description provided for @trackersButtonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get trackersButtonSave;
+
+  /// No description provided for @trackersTypeBoolean.
+  ///
+  /// In en, this message translates to:
+  /// **'Boolean'**
+  String get trackersTypeBoolean;
+
+  /// No description provided for @trackersTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get trackersTypeText;
+
+  /// No description provided for @trackersTypeScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get trackersTypeScale;
+
+  /// No description provided for @trackersTypeNumeric.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric'**
+  String get trackersTypeNumeric;
+
+  /// No description provided for @trackersTypeNumericWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric ({unit})'**
+  String trackersTypeNumericWithUnit(String unit);
+
+  /// No description provided for @trackersIconFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get trackersIconFitness;
+
+  /// No description provided for @trackersIconFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get trackersIconFood;
+
+  /// No description provided for @trackersIconMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get trackersIconMoney;
+
+  /// No description provided for @trackersIconRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get trackersIconRead;
+
+  /// No description provided for @trackersIconMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get trackersIconMood;
+
+  /// No description provided for @trackersIconWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get trackersIconWater;
+
+  /// No description provided for @trackersIconSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get trackersIconSleep;
+
+  /// No description provided for @trackersIconCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get trackersIconCheck;
+
+  /// No description provided for @trackersIconStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get trackersIconStar;
+
+  /// No description provided for @trackersColorDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get trackersColorDefault;
+
+  /// No description provided for @trackersColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get trackersColorBlue;
+
+  /// No description provided for @trackersColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get trackersColorGreen;
+
+  /// No description provided for @trackersColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get trackersColorOrange;
+
+  /// No description provided for @trackersColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get trackersColorPurple;
+
+  /// No description provided for @trackersColorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get trackersColorPink;
+
+  /// No description provided for @trackersColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get trackersColorRed;
+
+  /// No description provided for @trackersColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get trackersColorTeal;
+
+  /// No description provided for @trackerDetailDeletedEntriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted entries'**
+  String get trackerDetailDeletedEntriesTitle;
+
+  /// No description provided for @trackerDetailDeletedEntriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deleted entries to restore.'**
+  String get trackerDetailDeletedEntriesEmpty;
+
+  /// No description provided for @trackerDetailRestoreEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get trackerDetailRestoreEntry;
+
+  /// No description provided for @trackerDetailRestoreExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring adds the same value, date and note back to this tracker.'**
+  String get trackerDetailRestoreExplanation;
+
+  /// No description provided for @trackerDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get trackerDetailTitle;
+
+  /// No description provided for @trackerDetailNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker not found'**
+  String get trackerDetailNotFound;
+
+  /// No description provided for @trackerDetailAddEntryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get trackerDetailAddEntryTooltip;
+
+  /// No description provided for @trackerDetailEmptyEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get trackerDetailEmptyEntries;
+
+  /// No description provided for @trackerDetailMenuEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get trackerDetailMenuEdit;
+
+  /// No description provided for @trackerDetailMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get trackerDetailMenuDelete;
+
+  /// No description provided for @trackerDetailDeleteDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry?'**
+  String get trackerDetailDeleteDialogTitle;
+
+  /// No description provided for @trackerDetailDeleteDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove the entry from your tracker.'**
+  String get trackerDetailDeleteDialogBody;
+
+  /// No description provided for @trackerDetailButtonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get trackerDetailButtonCancel;
+
+  /// No description provided for @trackerDetailButtonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get trackerDetailButtonDelete;
+
+  /// No description provided for @trackerDetailButtonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get trackerDetailButtonSave;
+
+  /// No description provided for @trackerDetailEntrySheetNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Entry'**
+  String get trackerDetailEntrySheetNewTitle;
+
+  /// No description provided for @trackerDetailEntrySheetEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Entry'**
+  String get trackerDetailEntrySheetEditTitle;
+
+  /// No description provided for @trackerDetailPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get trackerDetailPickDate;
+
+  /// No description provided for @trackerDetailPickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick time'**
+  String get trackerDetailPickTime;
+
+  /// No description provided for @trackerDetailEntryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get trackerDetailEntryDone;
+
+  /// No description provided for @trackerDetailEntryValueWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Value ({unit})'**
+  String trackerDetailEntryValueWithUnit(String unit);
+
+  /// No description provided for @trackerDetailEntryFieldText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get trackerDetailEntryFieldText;
+
+  /// No description provided for @trackerDetailEntryFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get trackerDetailEntryFieldValue;
+
+  /// No description provided for @trackerDetailEntryFieldValueWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Value ({unit})'**
+  String trackerDetailEntryFieldValueWithUnit(String unit);
+
+  /// No description provided for @trackerDetailEntryFieldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get trackerDetailEntryFieldNote;
+
+  /// No description provided for @trackerDetailValueDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get trackerDetailValueDone;
+
+  /// No description provided for @trackerDetailValueNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get trackerDetailValueNotDone;
+
+  /// No description provided for @trackerDetailValueText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get trackerDetailValueText;
+
+  /// No description provided for @trackerDetailTypeBoolean.
+  ///
+  /// In en, this message translates to:
+  /// **'Boolean'**
+  String get trackerDetailTypeBoolean;
+
+  /// No description provided for @trackerDetailTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get trackerDetailTypeText;
+
+  /// No description provided for @trackerDetailTypeScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get trackerDetailTypeScale;
+
+  /// No description provided for @trackerDetailTypeNumeric.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric'**
+  String get trackerDetailTypeNumeric;
+
+  /// No description provided for @trackerDetailTypeNumericWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric ({unit})'**
+  String trackerDetailTypeNumericWithUnit(String unit);
+
+  /// No description provided for @archiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Center'**
+  String get archiveTitle;
+
+  /// No description provided for @archiveActionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get archiveActionCancel;
+
+  /// No description provided for @archiveActionSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get archiveActionSelect;
+
+  /// No description provided for @archiveSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search archived categories'**
+  String get archiveSearchLabel;
+
+  /// No description provided for @archiveEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived categories'**
+  String get archiveEmptyTitle;
+
+  /// No description provided for @archiveEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived categories will show up here.'**
+  String get archiveEmptyMessage;
+
+  /// No description provided for @archiveArchivedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived {date}'**
+  String archiveArchivedOn(String date);
+
+  /// No description provided for @archiveMenuUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get archiveMenuUnarchive;
+
+  /// No description provided for @archiveMenuDeletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Permanently'**
+  String get archiveMenuDeletePermanently;
+
+  /// No description provided for @archiveSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String archiveSelectedCount(int count);
+
+  /// No description provided for @archiveBulkDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get archiveBulkDelete;
+
+  /// No description provided for @archiveBulkUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive ({count})'**
+  String archiveBulkUnarchive(int count);
+
+  /// No description provided for @archiveUnarchiveOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive \"{title}\"?'**
+  String archiveUnarchiveOneTitle(String title);
+
+  /// No description provided for @archiveUnarchiveManyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive selected categories?'**
+  String get archiveUnarchiveManyTitle;
+
+  /// No description provided for @archiveDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get archiveDialogCancel;
+
+  /// No description provided for @archiveDialogUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get archiveDialogUnarchive;
+
+  /// No description provided for @archiveDialogDeletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Permanently'**
+  String get archiveDialogDeletePermanently;
+
+  /// No description provided for @archiveDeleteOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\" permanently?'**
+  String archiveDeleteOneTitle(String title);
+
+  /// No description provided for @archiveDeleteOneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. This tracker, its entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  String get archiveDeleteOneBody;
+
+  /// No description provided for @archiveDeleteManyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} categories permanently?'**
+  String archiveDeleteManyTitle(int count);
+
+  /// No description provided for @archiveDeleteManyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. These trackers, their entries and plans will be deleted. Cloud deletion requires a connection and will remain pending until confirmed.'**
+  String get archiveDeleteManyBody;
+
+  /// No description provided for @archiveRemotePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud deletion is not yet confirmed. Connect to the internet and retry.'**
+  String get archiveRemotePending;
+
+  /// No description provided for @archiveDeletedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted from this device. Cloud deletion is pending.'**
+  String get archiveDeletedLocally;
+
+  /// No description provided for @archiveRemoteConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud deletion confirmed.'**
+  String get archiveRemoteConfirmed;
+
+  /// No description provided for @archiveSelectionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive has changed. Review your selection and try again.'**
+  String get archiveSelectionChanged;
+
+  /// No description provided for @archiveSnackRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored'**
+  String get archiveSnackRestored;
+
+  /// No description provided for @archiveSnackDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted permanently'**
+  String get archiveSnackDeleted;
+
+  /// No description provided for @archiveSnackDeletedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} categories deleted permanently'**
+  String archiveSnackDeletedMany(int count);
+
+  /// No description provided for @archiveDateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get archiveDateToday;
+
+  /// No description provided for @archiveDateYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get archiveDateYesterday;
+
+  /// No description provided for @archiveDateDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days ago'**
+  String archiveDateDaysAgo(int count);
+
+  /// No description provided for @archiveDateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on {month}/{day}/{year}'**
+  String archiveDateOn(int year, int month, int day);
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTitle;
+
+  /// No description provided for @exportSectionFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get exportSectionFormat;
+
+  /// No description provided for @exportSectionCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get exportSectionCategory;
+
+  /// No description provided for @exportSectionDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get exportSectionDateRange;
+
+  /// No description provided for @exportSectionPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get exportSectionPreview;
+
+  /// No description provided for @exportAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get exportAllCategories;
+
+  /// No description provided for @exportCategoryArchivedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (archived)'**
+  String exportCategoryArchivedSuffix(String title);
+
+  /// No description provided for @exportFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get exportFieldCategory;
+
+  /// No description provided for @exportIncludeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Include archived categories'**
+  String get exportIncludeArchived;
+
+  /// No description provided for @exportRangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get exportRangeCustom;
+
+  /// No description provided for @exportPreviewWillExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Will export: {count} entries'**
+  String exportPreviewWillExport(int count);
+
+  /// No description provided for @exportPreviewSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped invalid: {count}'**
+  String exportPreviewSkipped(int count);
+
+  /// No description provided for @exportPreviewRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range: {start} → {end}'**
+  String exportPreviewRange(String start, String end);
+
+  /// No description provided for @exportPreviewCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category: {label}'**
+  String exportPreviewCategory(String label);
+
+  /// No description provided for @exportButtonExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to file'**
+  String get exportButtonExport;
+
+  /// No description provided for @exportButtonExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting...'**
+  String get exportButtonExporting;
+
+  /// No description provided for @exportLastPathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last export path'**
+  String get exportLastPathTitle;
+
+  /// No description provided for @exportCopyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get exportCopyPath;
+
+  /// No description provided for @exportSnackPathCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Path copied'**
+  String get exportSnackPathCopied;
+
+  /// No description provided for @exportErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get exportErrorTitle;
+
+  /// No description provided for @exportSnackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get exportSnackFailed;
+
+  /// No description provided for @exportSnackDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported'**
+  String get exportSnackDone;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @searchTabEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries ({count})'**
+  String searchTabEntries(int count);
+
+  /// No description provided for @searchTabCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories ({count})'**
+  String searchTabCategories(int count);
+
+  /// No description provided for @searchLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get searchLoadingTitle;
+
+  /// No description provided for @searchLoadingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing search…'**
+  String get searchLoadingMessage;
+
+  /// No description provided for @searchTypeToSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to search'**
+  String get searchTypeToSearchTitle;
+
+  /// No description provided for @searchEntriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search entries by note, value, or category.'**
+  String get searchEntriesHint;
+
+  /// No description provided for @searchCategoriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories by title.'**
+  String get searchCategoriesHint;
+
+  /// No description provided for @searchNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get searchNoResultsTitle;
+
+  /// No description provided for @searchNoResultsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another search.'**
+  String get searchNoResultsMessage;
+
+  /// No description provided for @searchShowingLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing latest {count} (refine to see more)'**
+  String searchShowingLatest(int count);
+
+  /// No description provided for @searchFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchFieldLabel;
+
+  /// No description provided for @searchFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchFilterAll;
+
+  /// No description provided for @searchFilterCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get searchFilterCustom;
+
+  /// No description provided for @searchIncludeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Include archived'**
+  String get searchIncludeArchived;
+
+  /// No description provided for @searchFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get searchFieldCategory;
+
+  /// No description provided for @searchAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get searchAllCategories;
+
+  /// No description provided for @searchCategoryArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get searchCategoryArchived;
+
+  /// No description provided for @searchCategoryActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get searchCategoryActive;
+
+  /// No description provided for @searchErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load search'**
+  String get searchErrorTitle;
+
+  /// No description provided for @healthLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Logs'**
+  String get healthLogsTitle;
+
+  /// No description provided for @healthLogsLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading logs'**
+  String get healthLogsLoadingTitle;
+
+  /// No description provided for @healthLogsLoadingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching recent health logs...'**
+  String get healthLogsLoadingMessage;
+
+  /// No description provided for @healthLogsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load logs'**
+  String get healthLogsErrorTitle;
+
+  /// No description provided for @healthLogsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get healthLogsRetry;
+
+  /// No description provided for @healthLogsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get healthLogsFilterAll;
+
+  /// No description provided for @healthLogsFilterError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get healthLogsFilterError;
+
+  /// No description provided for @healthLogsFilterWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn'**
+  String get healthLogsFilterWarn;
+
+  /// No description provided for @healthLogsFilterInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get healthLogsFilterInfo;
+
+  /// No description provided for @healthLogsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get healthLogsCopy;
+
+  /// No description provided for @healthLogsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get healthLogsExport;
+
+  /// No description provided for @healthLogsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get healthLogsClear;
+
+  /// No description provided for @healthLogsShowingLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing latest {count}'**
+  String healthLogsShowingLatest(int count);
+
+  /// No description provided for @healthLogsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs yet'**
+  String get healthLogsEmptyTitle;
+
+  /// No description provided for @healthLogsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Health logs will appear here.'**
+  String get healthLogsEmptyMessage;
+
+  /// No description provided for @healthLogsEmptyFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs for this filter'**
+  String get healthLogsEmptyFilterTitle;
+
+  /// No description provided for @healthLogsEmptyFilterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another filter.'**
+  String get healthLogsEmptyFilterMessage;
+
+  /// No description provided for @healthLogsSnackCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get healthLogsSnackCopied;
+
+  /// No description provided for @healthLogsExportUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Export not supported yet'**
+  String get healthLogsExportUnsupported;
+
+  /// No description provided for @healthLogsExportedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported to {path}'**
+  String healthLogsExportedTo(String path);
+
+  /// No description provided for @healthLogsExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get healthLogsExportFailed;
+
+  /// No description provided for @healthLogsClearDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all health logs?'**
+  String get healthLogsClearDialogTitle;
+
+  /// No description provided for @healthLogsClearDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently remove all logs.'**
+  String get healthLogsClearDialogBody;
+
+  /// No description provided for @healthLogsDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get healthLogsDialogCancel;
+
+  /// No description provided for @healthLogsDialogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get healthLogsDialogClear;
+
+  /// No description provided for @healthLogsSnackCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs cleared'**
+  String get healthLogsSnackCleared;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for this day.'**
+  String get calendarEmptyDay;
+
+  /// No description provided for @calendarUnknownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get calendarUnknownLabel;
+
+  /// No description provided for @calendarKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{calories} kcal'**
+  String calendarKcal(int calories);
+
+  /// No description provided for @monthlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly • {year}-{month}'**
+  String monthlyTitle(int year, String month);
+
+  /// No description provided for @monthlyPrevTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Prev'**
+  String get monthlyPrevTooltip;
+
+  /// No description provided for @monthlyNextTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get monthlyNextTooltip;
+
+  /// No description provided for @monthlyBestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak: {count}'**
+  String monthlyBestStreak(int count);
+
+  /// No description provided for @monthlyWeekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get monthlyWeekdayMon;
+
+  /// No description provided for @monthlyWeekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get monthlyWeekdayTue;
+
+  /// No description provided for @monthlyWeekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get monthlyWeekdayWed;
+
+  /// No description provided for @monthlyWeekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get monthlyWeekdayThu;
+
+  /// No description provided for @monthlyWeekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get monthlyWeekdayFri;
+
+  /// No description provided for @monthlyWeekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get monthlyWeekdaySat;
+
+  /// No description provided for @monthlyWeekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get monthlyWeekdaySun;
+
+  /// No description provided for @monthlyDayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {done}/{total}'**
+  String monthlyDayDone(int done, int total);
+
+  /// No description provided for @templatesMetaMarkerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} markers'**
+  String templatesMetaMarkerCount(int count);
+
+  /// No description provided for @templatesMetaMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String templatesMetaMinutes(int minutes);
+
+  /// No description provided for @templatesMetaHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours'**
+  String templatesMetaHours(int hours);
+
+  /// No description provided for @templatesMetaWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks} weeks'**
+  String templatesMetaWeeks(int weeks);
+
+  /// No description provided for @templatesMetaDaysPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days / week'**
+  String templatesMetaDaysPerWeek(int days);
+
+  /// No description provided for @templatesMetaFastCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast cycle'**
+  String get templatesMetaFastCycle;
+
+  /// No description provided for @templatesMetaSustainable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sustainable'**
+  String get templatesMetaSustainable;
+
+  /// No description provided for @templatesMetaLowCarbGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'< 100 g carbs'**
+  String get templatesMetaLowCarbGrams;
+
+  /// No description provided for @templatesMetaMinuteRange.
+  ///
+  /// In en, this message translates to:
+  /// **'45-60 min'**
+  String get templatesMetaMinuteRange;
+
+  /// No description provided for @templatesMetaDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get templatesMetaDaily;
+
+  /// No description provided for @templatesDomainBloodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood'**
+  String get templatesDomainBloodwork;
+
+  /// No description provided for @templatesDomainBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get templatesDomainBreathing;
+
+  /// No description provided for @templatesDomainRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get templatesDomainRoutine;
+
+  /// No description provided for @templatesDomainDiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Diet'**
+  String get templatesDomainDiet;
+
+  /// No description provided for @templatesDomainWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get templatesDomainWorkout;
+
+  /// No description provided for @templatesDomainSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get templatesDomainSleep;
+
+  /// No description provided for @templatesBreathingBoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Box breathing'**
+  String get templatesBreathingBoxTitle;
+
+  /// No description provided for @templatesBreathingBoxTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance and focus'**
+  String get templatesBreathingBoxTagline;
+
+  /// No description provided for @templatesBreathing478Title.
+  ///
+  /// In en, this message translates to:
+  /// **'4-7-8 technique'**
+  String get templatesBreathing478Title;
+
+  /// No description provided for @templatesBreathing478Tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm before sleep'**
+  String get templatesBreathing478Tagline;
+
+  /// No description provided for @templatesBreathingCoherentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coherent breathing'**
+  String get templatesBreathingCoherentTitle;
+
+  /// No description provided for @templatesBreathingCoherentTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate variability'**
+  String get templatesBreathingCoherentTagline;
+
+  /// No description provided for @templatesBreathingTriangleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle breathing'**
+  String get templatesBreathingTriangleTitle;
+
+  /// No description provided for @templatesBreathingTriangleTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'A simple start'**
+  String get templatesBreathingTriangleTagline;
+
+  /// No description provided for @templatesBreathingExtendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extended exhale'**
+  String get templatesBreathingExtendedTitle;
+
+  /// No description provided for @templatesBreathingExtendedTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Parasympathetic activation'**
+  String get templatesBreathingExtendedTagline;
+
+  /// No description provided for @templatesBreathingWimHofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wim Hof'**
+  String get templatesBreathingWimHofTitle;
+
+  /// No description provided for @templatesBreathingWimHofTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy and resilience'**
+  String get templatesBreathingWimHofTagline;
+
+  /// No description provided for @templatesRoutineMorningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning routine'**
+  String get templatesRoutineMorningTitle;
+
+  /// No description provided for @templatesRoutineMorningTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Start to an ideal day'**
+  String get templatesRoutineMorningTagline;
+
+  /// No description provided for @templatesRoutineEveningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening routine'**
+  String get templatesRoutineEveningTitle;
+
+  /// No description provided for @templatesRoutineEveningTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest and prepare'**
+  String get templatesRoutineEveningTagline;
+
+  /// No description provided for @templatesRoutineDeepWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep work block'**
+  String get templatesRoutineDeepWorkTitle;
+
+  /// No description provided for @templatesRoutineDeepWorkTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'90 min focus session'**
+  String get templatesRoutineDeepWorkTagline;
+
+  /// No description provided for @templatesDietMediterraneanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean diet'**
+  String get templatesDietMediterraneanTitle;
+
+  /// No description provided for @templatesDietMediterraneanTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced long term'**
+  String get templatesDietMediterraneanTagline;
+
+  /// No description provided for @templatesDietLowCarbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low carb'**
+  String get templatesDietLowCarbTitle;
+
+  /// No description provided for @templatesDietLowCarbTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood sugar control'**
+  String get templatesDietLowCarbTagline;
+
+  /// No description provided for @templatesDietFasting168Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermittent fasting 16/8'**
+  String get templatesDietFasting168Title;
+
+  /// No description provided for @templatesDietFasting168Tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Metabolic flexibility'**
+  String get templatesDietFasting168Tagline;
+
+  /// No description provided for @templatesWorkoutPplTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push / Pull / Legs'**
+  String get templatesWorkoutPplTitle;
+
+  /// No description provided for @templatesWorkoutPplTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic hypertrophy'**
+  String get templatesWorkoutPplTagline;
+
+  /// No description provided for @templatesWorkoutFullBodyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full body'**
+  String get templatesWorkoutFullBodyTitle;
+
+  /// No description provided for @templatesWorkoutFullBodyTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner level'**
+  String get templatesWorkoutFullBodyTagline;
+
+  /// No description provided for @templatesWorkoutZone2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone 2 cardio'**
+  String get templatesWorkoutZone2Title;
+
+  /// No description provided for @templatesWorkoutZone2Tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Mitochondrial capacity'**
+  String get templatesWorkoutZone2Tagline;
+
+  /// No description provided for @templatesSleepHygieneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep hygiene protocol'**
+  String get templatesSleepHygieneTitle;
+
+  /// No description provided for @templatesSleepHygieneTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Circadian reset'**
+  String get templatesSleepHygieneTagline;
+
+  /// No description provided for @templatesSleepBlueLightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue light diet'**
+  String get templatesSleepBlueLightTitle;
+
+  /// No description provided for @templatesSleepBlueLightTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Melatonin protection'**
+  String get templatesSleepBlueLightTagline;
+
+  /// No description provided for @todayMoodTrendEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No mood entries yet. Start by logging today.'**
+  String get todayMoodTrendEmpty;
+
+  /// No description provided for @todayMoodSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get todayMoodSaveError;
+
+  /// No description provided for @todayMoodEmotionHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy'**
+  String get todayMoodEmotionHappy;
+
+  /// No description provided for @todayMoodEmotionPeaceful.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaceful'**
+  String get todayMoodEmotionPeaceful;
+
+  /// No description provided for @todayMoodEmotionMotivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Motivated'**
+  String get todayMoodEmotionMotivated;
+
+  /// No description provided for @todayMoodEmotionWorried.
+  ///
+  /// In en, this message translates to:
+  /// **'Worried'**
+  String get todayMoodEmotionWorried;
+
+  /// No description provided for @todayMoodEmotionStressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stressed'**
+  String get todayMoodEmotionStressed;
+
+  /// No description provided for @todayMoodEmotionTired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tired'**
+  String get todayMoodEmotionTired;
+
+  /// No description provided for @todayMoodEmotionSad.
+  ///
+  /// In en, this message translates to:
+  /// **'Sad'**
+  String get todayMoodEmotionSad;
+
+  /// No description provided for @todayMoodEmotionAngry.
+  ///
+  /// In en, this message translates to:
+  /// **'Angry'**
+  String get todayMoodEmotionAngry;
+
+  /// No description provided for @todayMoodEmotionFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get todayMoodEmotionFocused;
+
+  /// No description provided for @todayMoodEmotionJoyful.
+  ///
+  /// In en, this message translates to:
+  /// **'Joyful'**
+  String get todayMoodEmotionJoyful;
+
+  /// No description provided for @todayMoodEmotionGrateful.
+  ///
+  /// In en, this message translates to:
+  /// **'Grateful'**
+  String get todayMoodEmotionGrateful;
+
+  /// No description provided for @todayMoodEmotionAnxious.
+  ///
+  /// In en, this message translates to:
+  /// **'Anxious'**
+  String get todayMoodEmotionAnxious;
+
+  /// No description provided for @todayMoodTriggerWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get todayMoodTriggerWork;
+
+  /// No description provided for @todayMoodTriggerFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get todayMoodTriggerFamily;
+
+  /// No description provided for @todayMoodTriggerHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get todayMoodTriggerHealth;
+
+  /// No description provided for @todayMoodTriggerMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get todayMoodTriggerMoney;
+
+  /// No description provided for @todayMoodTriggerRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get todayMoodTriggerRelationship;
+
+  /// No description provided for @todayMoodTriggerSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get todayMoodTriggerSleep;
+
+  /// No description provided for @todayMoodTriggerOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get todayMoodTriggerOther;
+
+  /// No description provided for @lifeMeditationOutlineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a program outline — work through the steps above at your own pace.'**
+  String get lifeMeditationOutlineNote;
+
+  /// No description provided for @financePortfolioEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any assets yet.'**
+  String get financePortfolioEmptyTitle;
+
+  /// No description provided for @financePortfolioEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the current value of the assets you own; your net worth and allocation appear here.'**
+  String get financePortfolioEmptyBody;
+
+  /// No description provided for @financePortfolioAddAssetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add asset'**
+  String get financePortfolioAddAssetButton;
+
+  /// No description provided for @financePortfolioFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add asset'**
+  String get financePortfolioFormAddTitle;
+
+  /// No description provided for @financePortfolioFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit asset'**
+  String get financePortfolioFormEditTitle;
+
+  /// No description provided for @financePortfolioFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset name'**
+  String get financePortfolioFieldName;
+
+  /// No description provided for @financePortfolioFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type (e.g. cash, gold, fund)'**
+  String get financePortfolioFieldType;
+
+  /// No description provided for @financePortfolioFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get financePortfolioFieldValue;
+
+  /// No description provided for @financeFormSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get financeFormSaveButton;
+
+  /// No description provided for @financeFormDeleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get financeFormDeleteButton;
+
+  /// No description provided for @financeAssetTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'other'**
+  String get financeAssetTypeOther;
+
+  /// No description provided for @financeBudgetEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any budgets yet.'**
+  String get financeBudgetEmptyTitle;
+
+  /// No description provided for @financeBudgetEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly limit per category; your spending is calculated automatically from real transactions.'**
+  String get financeBudgetEmptyBody;
+
+  /// No description provided for @financeBudgetAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add budget'**
+  String get financeBudgetAddButton;
+
+  /// No description provided for @financeBudgetOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'/ {total} budget'**
+  String financeBudgetOfTotal(String total);
+
+  /// No description provided for @financeBudgetConsumedPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% used'**
+  String financeBudgetConsumedPct(int percent);
+
+  /// No description provided for @financeBudgetFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add budget'**
+  String get financeBudgetFormAddTitle;
+
+  /// No description provided for @financeBudgetFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit budget'**
+  String get financeBudgetFormEditTitle;
+
+  /// No description provided for @financeBudgetFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get financeBudgetFieldCategory;
+
+  /// No description provided for @financeBudgetFieldLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit'**
+  String get financeBudgetFieldLimit;
+
+  /// No description provided for @financeGoalsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any goals yet.'**
+  String get financeGoalsEmptyTitle;
+
+  /// No description provided for @financeGoalsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a savings goal; we\'ll track your progress and estimated finish.'**
+  String get financeGoalsEmptyBody;
+
+  /// No description provided for @financeGoalsAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get financeGoalsAddButton;
+
+  /// No description provided for @financeGoalsActiveAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active goals · average'**
+  String financeGoalsActiveAverage(int count);
+
+  /// No description provided for @financeGoalsEtaCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get financeGoalsEtaCompleted;
+
+  /// No description provided for @financeGoalsEtaMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'~{months} months · {amount}/month'**
+  String financeGoalsEtaMonths(int months, String amount);
+
+  /// No description provided for @financeGoalsEtaNoContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'no monthly contribution set'**
+  String get financeGoalsEtaNoContribution;
+
+  /// No description provided for @financeGoalsFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get financeGoalsFormAddTitle;
+
+  /// No description provided for @financeGoalsFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get financeGoalsFormEditTitle;
+
+  /// No description provided for @financeGoalsFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal name'**
+  String get financeGoalsFieldName;
+
+  /// No description provided for @financeGoalsFieldTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get financeGoalsFieldTarget;
+
+  /// No description provided for @financeGoalsFieldCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current amount'**
+  String get financeGoalsFieldCurrent;
+
+  /// No description provided for @financeGoalsFieldMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly contribution'**
+  String get financeGoalsFieldMonthly;
+
+  /// No description provided for @financeSubsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added any subscriptions yet.'**
+  String get financeSubsEmptyTitle;
+
+  /// No description provided for @financeSubsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your active subscriptions; see your total monthly cost in one place.'**
+  String get financeSubsEmptyBody;
+
+  /// No description provided for @financeSubsAddSubscriptionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscription'**
+  String get financeSubsAddSubscriptionButton;
+
+  /// No description provided for @financeSubsActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active subscriptions'**
+  String financeSubsActiveCount(int count);
+
+  /// No description provided for @financeSubsPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'/ mo'**
+  String get financeSubsPerMonth;
+
+  /// No description provided for @financeSubsPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'/ yr'**
+  String get financeSubsPerYear;
+
+  /// No description provided for @financeSubsFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscription'**
+  String get financeSubsFormAddTitle;
+
+  /// No description provided for @financeSubsFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subscription'**
+  String get financeSubsFormEditTitle;
+
+  /// No description provided for @financeSubsFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get financeSubsFieldName;
+
+  /// No description provided for @financeSubsFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get financeSubsFieldAmount;
+
+  /// No description provided for @financeSubsFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (e.g. entertainment)'**
+  String get financeSubsFieldCategory;
+
+  /// No description provided for @financeSubsPeriodMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get financeSubsPeriodMonthly;
+
+  /// No description provided for @financeSubsPeriodYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get financeSubsPeriodYearly;
+
+  /// No description provided for @diagnosticsTopBarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings · Diagnostics'**
+  String get diagnosticsTopBarLabel;
+
+  /// No description provided for @diagnosticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagnosticsTitle;
+
+  /// No description provided for @diagnosticsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains technical info and recent logs; it\'s used for troubleshooting.'**
+  String get diagnosticsIntro;
+
+  /// No description provided for @diagnosticsGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating...'**
+  String get diagnosticsGenerating;
+
+  /// No description provided for @diagnosticsGenerateExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate & Export'**
+  String get diagnosticsGenerateExport;
+
+  /// No description provided for @diagnosticsExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get diagnosticsExportFailed;
+
+  /// No description provided for @diagnosticsExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics exported'**
+  String get diagnosticsExportSuccess;
+
+  /// No description provided for @diagnosticsLastGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last generated'**
+  String get diagnosticsLastGenerated;
+
+  /// No description provided for @diagnosticsCopyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get diagnosticsCopyPath;
+
+  /// No description provided for @diagnosticsPathCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Path copied'**
+  String get diagnosticsPathCopied;
+
+  /// No description provided for @settingsHouseholdBackToSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsHouseholdBackToSettings;
+
+  /// No description provided for @settingsHouseholdCodeCopiedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied to clipboard'**
+  String get settingsHouseholdCodeCopiedSnack;
+
+  /// No description provided for @aiJournalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Entry'**
+  String get aiJournalTitle;
+
+  /// No description provided for @aiJournalInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what you did today and I\'ll log it for you.'**
+  String get aiJournalInstruction;
+
+  /// No description provided for @aiJournalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. \"Worked out for 45min, ate chicken salad ~500cal, drank 2L water, studied math for 30min\"'**
+  String get aiJournalHint;
+
+  /// No description provided for @aiJournalSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze & Log'**
+  String get aiJournalSubmitButton;
+
+  /// No description provided for @aiJournalStatusAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing…'**
+  String get aiJournalStatusAnalyzing;
+
+  /// No description provided for @aiJournalStatusApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying…'**
+  String get aiJournalStatusApplying;
+
+  /// No description provided for @aiJournalStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled.'**
+  String get aiJournalStatusCancelled;
+
+  /// No description provided for @aiJournalNothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be saved — your text is still here. Try again or log it manually.'**
+  String get aiJournalNothingApplied;
+
+  /// No description provided for @aiJournalStatusApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {count} actions'**
+  String aiJournalStatusApplied(int count);
+
+  /// No description provided for @aiJournalCloudDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is not enabled. Your text is kept; manual entry remains available.'**
+  String get aiJournalCloudDisabled;
+
+  /// No description provided for @aiJournalStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String aiJournalStatusError(String error);
+
+  /// No description provided for @routinesBuilderSaveFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save: {error}'**
+  String routinesBuilderSaveFailedSnack(String error);
+
+  /// No description provided for @healthNoTrainingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No training logged yet. Use the add button to log your first session.'**
+  String get healthNoTrainingYet;
+
+  /// No description provided for @healthNoBodyDataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No body composition data yet.'**
+  String get healthNoBodyDataYet;
+
+  /// No description provided for @healthNoNutritionYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition logged yet. Use the add button to log your first meal.'**
+  String get healthNoNutritionYet;
+
+  /// No description provided for @healthNoMealsLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals logged for today.'**
+  String get healthNoMealsLogged;
+
+  /// No description provided for @healthBiologyTopBarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Health · Biology'**
+  String get healthBiologyTopBarLabel;
+
+  /// No description provided for @healthNoVitalsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No vital measurements yet. Use the add button to log your first reading.'**
+  String get healthNoVitalsYet;
+
+  /// No description provided for @healthNoBloodPanelYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No blood panel recorded yet.'**
+  String get healthNoBloodPanelYet;
+
+  /// No description provided for @healthNoNutrientPanelYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrient panel recorded yet.'**
+  String get healthNoNutrientPanelYet;
+
+  /// No description provided for @healthSupplementStackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s supplements'**
+  String get healthSupplementStackTitle;
+
+  /// No description provided for @archivedCatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived Categories'**
+  String get archivedCatsTitle;
+
+  /// No description provided for @archivedCatsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived titles'**
+  String get archivedCatsEmptyTitle;
+
+  /// No description provided for @archivedCatsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive a category to see it here.'**
+  String get archivedCatsEmptyMessage;
+
+  /// No description provided for @archivedCatsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load archived categories'**
+  String get archivedCatsErrorTitle;
+
+  /// No description provided for @archivedCatsErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again.'**
+  String get archivedCatsErrorMessage;
+
+  /// No description provided for @archivedCatsUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit: {unit}'**
+  String archivedCatsUnitLabel(String unit);
+
+  /// No description provided for @archivedCatsUnarchiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get archivedCatsUnarchiveTooltip;
+
+  /// No description provided for @archivedCatsUnarchivedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Category unarchived'**
+  String get archivedCatsUnarchivedSnack;
+
+  /// No description provided for @archivedCatsActionFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Action failed'**
+  String get archivedCatsActionFailedSnack;
+
+  /// No description provided for @archivedCatsTypeBoolean.
+  ///
+  /// In en, this message translates to:
+  /// **'Boolean'**
+  String get archivedCatsTypeBoolean;
+
+  /// No description provided for @archivedCatsTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get archivedCatsTypeText;
+
+  /// No description provided for @archivedCatsTypeScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get archivedCatsTypeScale;
+
+  /// No description provided for @archivedCatsTypeNumeric.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric'**
+  String get archivedCatsTypeNumeric;
+
+  /// No description provided for @sysRecoverySecurityWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'SECURITY WARNING'**
+  String get sysRecoverySecurityWarning;
+
+  /// No description provided for @sysRecoveryDbFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The database could not be opened.'**
+  String get sysRecoveryDbFailed;
+
+  /// No description provided for @sysRecoveryKeyAccessUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.'**
+  String get sysRecoveryKeyAccessUnavailable;
+
+  /// No description provided for @sysRecoveryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get sysRecoveryRetry;
+
+  /// No description provided for @sysRecoveryResetLocalDestructive.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset local data (destructive)'**
+  String get sysRecoveryResetLocalDestructive;
+
+  /// No description provided for @sysRecoveryResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset All Local Data?'**
+  String get sysRecoveryResetTitle;
+
+  /// No description provided for @sysRecoveryResetWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This will PERMANENTLY delete all your local health, finance, and personal data.'**
+  String get sysRecoveryResetWarning;
+
+  /// No description provided for @sysRecoveryResetIrreversible.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone.'**
+  String get sysRecoveryResetIrreversible;
+
+  /// No description provided for @sysRecoveryCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get sysRecoveryCancel;
+
+  /// No description provided for @sysRecoveryResetEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'RESET EVERYTHING'**
+  String get sysRecoveryResetEverything;
+
+  /// No description provided for @sysRecoveryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Reset'**
+  String get sysRecoveryConfirmTitle;
+
+  /// No description provided for @sysRecoveryTypeToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type \"{token}\" to confirm:'**
+  String sysRecoveryTypeToConfirm(String token);
+
+  /// No description provided for @sysRecoveryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get sysRecoveryConfirm;
+
+  /// No description provided for @sysRecoveryResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reset: {error}'**
+  String sysRecoveryResetFailed(String error);
+
+  /// No description provided for @safeRecoveryCriticalError.
+  ///
+  /// In en, this message translates to:
+  /// **'CRITICAL ERROR'**
+  String get safeRecoveryCriticalError;
+
+  /// No description provided for @safeRecoveryHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get safeRecoveryHeadline;
+
+  /// No description provided for @safeRecoveryQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'\"LifeOS cannot continue safely. Try restarting the app.\"'**
+  String get safeRecoveryQuote;
+
+  /// No description provided for @safeRecoveryRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the app'**
+  String get safeRecoveryRestart;
+
+  /// No description provided for @safeRecoveryResetLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset local data'**
+  String get safeRecoveryResetLocal;
+
+  /// No description provided for @safeRecoveryResetDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset data?'**
+  String get safeRecoveryResetDialogTitle;
+
+  /// No description provided for @safeRecoveryResetDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All local data will be deleted. This action cannot be undone.'**
+  String get safeRecoveryResetDialogBody;
+
+  /// No description provided for @safeRecoveryResetDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get safeRecoveryResetDialogCancel;
+
+  /// No description provided for @safeRecoveryResetDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get safeRecoveryResetDialogConfirm;
+
+  /// No description provided for @backFabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backFabLabel;
+
+  /// No description provided for @dosedTagAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get dosedTagAdd;
+
+  /// No description provided for @aiConfirmReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review AI Results'**
+  String get aiConfirmReviewTitle;
+
+  /// No description provided for @aiConfirmActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Actions'**
+  String get aiConfirmActionsTitle;
+
+  /// No description provided for @aiConfirmConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: {percent}%'**
+  String aiConfirmConfidence(int percent);
+
+  /// No description provided for @aiConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get aiConfirmCancel;
+
+  /// No description provided for @aiConfirmApplyActions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Apply action} one{Apply {count} action} other{Apply {count} actions}}'**
+  String aiConfirmApplyActions(int count);
+
+  /// No description provided for @lifeGoalActiveGoalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active goals yet. Create your first goal above.'**
+  String get lifeGoalActiveGoalsEmpty;
+
+  /// No description provided for @educationPomodoroFocusTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your focus window — take on your hardest task this session and save distractions for later.'**
+  String get educationPomodoroFocusTip;
+
+  /// No description provided for @educationPomodoroFocusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus session'**
+  String get educationPomodoroFocusLabel;
+
+  /// No description provided for @educationPomodoroBreakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get educationPomodoroBreakLabel;
+
+  /// No description provided for @educationPomodoroSessionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No study records today.'**
+  String get educationPomodoroSessionsEmpty;
+
+  /// No description provided for @educationPomodoroCourseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBJECT'**
+  String get educationPomodoroCourseLabel;
+
+  /// No description provided for @educationPomodoroCoursePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subject'**
+  String get educationPomodoroCoursePick;
+
+  /// No description provided for @educationPomodoroNoCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subject first so your focus time is saved and shows up in your analytics.'**
+  String get educationPomodoroNoCourses;
+
+  /// No description provided for @educationPomodoroAddCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subject'**
+  String get educationPomodoroAddCourse;
+
+  /// No description provided for @educationPomodoroUnsavedBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 completed focus block could not be saved.} other{{count} completed focus blocks could not be saved.}}'**
+  String educationPomodoroUnsavedBlocks(int count);
+
+  /// No description provided for @educationPomodoroSavedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved today'**
+  String get educationPomodoroSavedToday;
+
+  /// No description provided for @educationPomodoroStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get educationPomodoroStatusDone;
+
+  /// No description provided for @educationPomodoroDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String educationPomodoroDurationMinutes(int minutes);
+
+  /// No description provided for @educationPomodoroDurationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}min'**
+  String educationPomodoroDurationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @stressLevelOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimal – Ready'**
+  String get stressLevelOptimal;
+
+  /// No description provided for @stressLevelLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stress'**
+  String get stressLevelLow;
+
+  /// No description provided for @stressLevelModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate Load'**
+  String get stressLevelModerate;
+
+  /// No description provided for @stressLevelHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High Strain'**
+  String get stressLevelHigh;
+
+  /// No description provided for @stressLevelOverreached.
+  ///
+  /// In en, this message translates to:
+  /// **'Overreached'**
+  String get stressLevelOverreached;
+
+  /// No description provided for @stressFactorHrv.
+  ///
+  /// In en, this message translates to:
+  /// **'HRV (RMSSD)'**
+  String get stressFactorHrv;
+
+  /// No description provided for @stressFactorRestingHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting HR'**
+  String get stressFactorRestingHr;
+
+  /// No description provided for @stressFactorSleepDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Debt'**
+  String get stressFactorSleepDebt;
+
+  /// No description provided for @stressFactorTrainingLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Training Load'**
+  String get stressFactorTrainingLoad;
+
+  /// No description provided for @stressFactorNasaTlx.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjective (NASA-TLX)'**
+  String get stressFactorNasaTlx;
+
+  /// No description provided for @recoveryLevelReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get recoveryLevelReady;
+
+  /// No description provided for @recoveryLevelModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get recoveryLevelModerate;
+
+  /// No description provided for @recoveryLevelFatigued.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatigued'**
+  String get recoveryLevelFatigued;
+
+  /// No description provided for @recoveryLevelRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get recoveryLevelRest;
+
+  /// No description provided for @recoveryRecHrvBelowBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'HRV below baseline, consider a light day'**
+  String get recoveryRecHrvBelowBaseline;
+
+  /// No description provided for @recoveryRecHrvSuppressed.
+  ///
+  /// In en, this message translates to:
+  /// **'HRV significantly suppressed, prioritize rest'**
+  String get recoveryRecHrvSuppressed;
+
+  /// No description provided for @recoveryRecRestingHrElevated.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting HR elevated by {bpm} bpm'**
+  String recoveryRecRestingHrElevated(int bpm);
+
+  /// No description provided for @recoveryRecLowSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {hours}h sleep last night'**
+  String recoveryRecLowSleep(String hours);
+
+  /// No description provided for @recoveryRecSleepDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated sleep debt of {hours}h'**
+  String recoveryRecSleepDebt(String hours);
+
+  /// No description provided for @recoveryRecHighTrainingLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'High training load recently, monitor recovery'**
+  String get recoveryRecHighTrainingLoad;
+
+  /// No description provided for @recoveryRecGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery looks good, ready to train'**
+  String get recoveryRecGood;
+
+  /// No description provided for @financeTodayNoTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions today.'**
+  String get financeTodayNoTransactions;
+
+  /// No description provided for @categoriesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesHeading;
+
+  /// No description provided for @brainMoodSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get brainMoodSaveFailed;
+
+  /// No description provided for @brainMoodScaleVeryBad.
+  ///
+  /// In en, this message translates to:
+  /// **'very bad'**
+  String get brainMoodScaleVeryBad;
+
+  /// No description provided for @brainMoodScaleBad.
+  ///
+  /// In en, this message translates to:
+  /// **'bad'**
+  String get brainMoodScaleBad;
+
+  /// No description provided for @brainMoodScaleOkay.
+  ///
+  /// In en, this message translates to:
+  /// **'okay'**
+  String get brainMoodScaleOkay;
+
+  /// No description provided for @brainMoodScaleGood.
+  ///
+  /// In en, this message translates to:
+  /// **'good'**
+  String get brainMoodScaleGood;
+
+  /// No description provided for @brainMoodScaleVeryGood.
+  ///
+  /// In en, this message translates to:
+  /// **'very good'**
+  String get brainMoodScaleVeryGood;
+
+  /// No description provided for @brainEnergyScaleVeryLow.
+  ///
+  /// In en, this message translates to:
+  /// **'very low'**
+  String get brainEnergyScaleVeryLow;
+
+  /// No description provided for @brainEnergyScaleLow.
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get brainEnergyScaleLow;
+
+  /// No description provided for @brainEnergyScaleMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'medium'**
+  String get brainEnergyScaleMedium;
+
+  /// No description provided for @brainEnergyScaleHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'high'**
+  String get brainEnergyScaleHigh;
+
+  /// No description provided for @brainEnergyScaleVeryHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'very high'**
+  String get brainEnergyScaleVeryHigh;
+
+  /// No description provided for @brainCycleSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get brainCycleSaveFailed;
+
+  /// No description provided for @brainCyclePhaseBlurbMenstrual.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of the cycle. Give yourself space.'**
+  String get brainCyclePhaseBlurbMenstrual;
+
+  /// No description provided for @brainCyclePhaseBlurbFollicular.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy rises. A good time for new things.'**
+  String get brainCyclePhaseBlurbFollicular;
+
+  /// No description provided for @brainCyclePhaseBlurbOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak energy window.'**
+  String get brainCyclePhaseBlurbOvulation;
+
+  /// No description provided for @brainCyclePhaseBlurbLuteal.
+  ///
+  /// In en, this message translates to:
+  /// **'A slowing-down phase. Prioritize rest.'**
+  String get brainCyclePhaseBlurbLuteal;
+
+  /// No description provided for @brainCyclePhaseMenstrual.
+  ///
+  /// In en, this message translates to:
+  /// **'Menstrual'**
+  String get brainCyclePhaseMenstrual;
+
+  /// No description provided for @brainCyclePhaseFollicular.
+  ///
+  /// In en, this message translates to:
+  /// **'Follicular'**
+  String get brainCyclePhaseFollicular;
+
+  /// No description provided for @brainCyclePhaseOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation'**
+  String get brainCyclePhaseOvulation;
+
+  /// No description provided for @brainCyclePhaseLuteal.
+  ///
+  /// In en, this message translates to:
+  /// **'Luteal'**
+  String get brainCyclePhaseLuteal;
+
+  /// No description provided for @onboardingRecoAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add. Please try again.'**
+  String get onboardingRecoAddFailed;
+
+  /// No description provided for @onboardingRecoAddedWithProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {count} routines + 1 program added'**
+  String onboardingRecoAddedWithProgram(int count);
+
+  /// No description provided for @onboardingRecoAddedRoutinesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ {count} routines added'**
+  String onboardingRecoAddedRoutinesOnly(int count);
+
+  /// No description provided for @onboardingRecoProgramSleepReset7.
+  ///
+  /// In en, this message translates to:
+  /// **'7-Day Sleep Reset'**
+  String get onboardingRecoProgramSleepReset7;
+
+  /// No description provided for @onboardingRecoProgramMorningReset21.
+  ///
+  /// In en, this message translates to:
+  /// **'21-Day Morning Reset'**
+  String get onboardingRecoProgramMorningReset21;
+
+  /// No description provided for @onboardingRecoProgramHabit66.
+  ///
+  /// In en, this message translates to:
+  /// **'66-Day New Habit'**
+  String get onboardingRecoProgramHabit66;
+
+  /// No description provided for @todayHydrationAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get todayHydrationAddButton;
+
+  /// No description provided for @healthInsightSleepDebtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated Sleep Debt'**
+  String get healthInsightSleepDebtTitle;
+
+  /// No description provided for @healthInsightSleepDebtReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep debt of {hours} hours detected over the past week. AASM recommends 7+ hours/night.'**
+  String healthInsightSleepDebtReason(String hours);
+
+  /// No description provided for @healthInsightSleepDebtStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim for 30-60 minutes of extra sleep over the next few nights'**
+  String get healthInsightSleepDebtStep1;
+
+  /// No description provided for @healthInsightSleepDebtStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintain a consistent sleep schedule'**
+  String get healthInsightSleepDebtStep2;
+
+  /// No description provided for @healthInsightSleepDebtStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit screen time 1 hour before bed'**
+  String get healthInsightSleepDebtStep3;
+
+  /// No description provided for @healthInsightLoadSpikeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training Load Spike'**
+  String get healthInsightLoadSpikeTitle;
+
+  /// No description provided for @healthInsightLoadSpikeReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly training load increased by {percent}% vs last week. Rapid load increases may increase injury risk.'**
+  String healthInsightLoadSpikeReason(int percent);
+
+  /// No description provided for @healthInsightLoadSpikeStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider a lighter session or active recovery day'**
+  String get healthInsightLoadSpikeStep1;
+
+  /// No description provided for @healthInsightLoadSpikeStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor for unusual fatigue or joint discomfort'**
+  String get healthInsightLoadSpikeStep2;
+
+  /// No description provided for @healthInsightLoadSpikeStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradually increase training load by 10-15% per week'**
+  String get healthInsightLoadSpikeStep3;
+
+  /// No description provided for @healthInsightStressHighTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevated Stress Detected'**
+  String get healthInsightStressHighTitle;
+
+  /// No description provided for @healthInsightStressHighReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stress score is {score}/100. {detail}'**
+  String healthInsightStressHighReason(int score, String detail);
+
+  /// No description provided for @healthInsightStressHighStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a 5-minute breathing exercise'**
+  String get healthInsightStressHighStep1;
+
+  /// No description provided for @healthInsightStressHighStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a short walk outdoors if possible'**
+  String get healthInsightStressHighStep2;
+
+  /// No description provided for @healthInsightStressHighStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider logging what is causing stress for awareness'**
+  String get healthInsightStressHighStep3;
+
+  /// No description provided for @healthInsightNutritionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition Off Target'**
+  String get healthInsightNutritionTitle;
+
+  /// No description provided for @healthInsightNutritionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nutrition compliance score is {score}/100.'**
+  String healthInsightNutritionReason(int score);
+
+  /// No description provided for @healthInsightNutritionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your calorie and macro targets'**
+  String get healthInsightNutritionStep1;
+
+  /// No description provided for @healthInsightNutritionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan meals ahead for the next 2-3 days'**
+  String get healthInsightNutritionStep2;
+
+  /// No description provided for @healthInsightNutritionStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on protein intake first if tracking is difficult'**
+  String get healthInsightNutritionStep3;
+
+  /// No description provided for @healthInsightCardioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiometabolic Metrics'**
+  String get healthInsightCardioTitle;
+
+  /// No description provided for @healthInsightCardioReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Some cardiometabolic indicators are outside the normal range. {detail}'**
+  String healthInsightCardioReason(String detail);
+
+  /// No description provided for @healthInsightCardioStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss these trends with your healthcare provider'**
+  String get healthInsightCardioStep1;
+
+  /// No description provided for @healthInsightCardioStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue regular monitoring'**
+  String get healthInsightCardioStep2;
+
+  /// No description provided for @healthInsightCardioDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a medical diagnosis. Please consult a healthcare professional for clinical interpretation.'**
+  String get healthInsightCardioDisclaimer;
+
+  /// No description provided for @healthInsightSystemStrainTitleHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'System Strain High'**
+  String get healthInsightSystemStrainTitleHigh;
+
+  /// No description provided for @healthInsightSystemStrainTitleElevated.
+  ///
+  /// In en, this message translates to:
+  /// **'System Strain Elevated'**
+  String get healthInsightSystemStrainTitleElevated;
+
+  /// No description provided for @healthInsightSystemStrainReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Composite strain score: {score}/100. {factor}'**
+  String healthInsightSystemStrainReason(int score, String factor);
+
+  /// No description provided for @healthInsightSystemStrainFallbackFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple stress signals detected.'**
+  String get healthInsightSystemStrainFallbackFactor;
+
+  /// No description provided for @healthInsightSystemStrainStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Prioritize 8+ hours of sleep tonight'**
+  String get healthInsightSystemStrainStep1;
+
+  /// No description provided for @healthInsightSystemStrainStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider a rest or active recovery day'**
+  String get healthInsightSystemStrainStep2;
+
+  /// No description provided for @healthInsightSystemStrainStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce caffeine and stimulant intake'**
+  String get healthInsightSystemStrainStep3;
+
+  /// No description provided for @healthInsightAutonomicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sympathetic Activity Elevated'**
+  String get healthInsightAutonomicTitle;
+
+  /// No description provided for @healthInsightAutonomicStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice deep breathing or box breathing (4-7-8 pattern)'**
+  String get healthInsightAutonomicStep1;
+
+  /// No description provided for @healthInsightAutonomicStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit high-intensity training temporarily'**
+  String get healthInsightAutonomicStep2;
+
+  /// No description provided for @healthInsightAutonomicStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on parasympathetic activation: nature walks, meditation'**
+  String get healthInsightAutonomicStep3;
+
+  /// No description provided for @healthInsightCardioRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiometabolic Risk Elevated'**
+  String get healthInsightCardioRiskTitle;
+
+  /// No description provided for @healthInsightCardioRiskReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk score: {score}/100. {factor}'**
+  String healthInsightCardioRiskReason(int score, String factor);
+
+  /// No description provided for @healthInsightCardioRiskFallbackFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple risk factors identified.'**
+  String get healthInsightCardioRiskFallbackFactor;
+
+  /// No description provided for @healthInsightCardioRiskStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss risk profile with your healthcare provider'**
+  String get healthInsightCardioRiskStep1;
+
+  /// No description provided for @healthInsightCardioRiskStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on modifiable factors: exercise, diet, stress management'**
+  String get healthInsightCardioRiskStep2;
+
+  /// No description provided for @healthInsightCrpSpikeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflammation Spike Detected'**
+  String get healthInsightCrpSpikeTitle;
+
+  /// No description provided for @healthInsightCrpSpikeStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor for symptoms and log any illness'**
+  String get healthInsightCrpSpikeStep1;
+
+  /// No description provided for @healthInsightCrpSpikeStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure adequate rest and recovery'**
+  String get healthInsightCrpSpikeStep2;
+
+  /// No description provided for @healthInsightCrpSpikeStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider follow-up CRP test in 2-4 weeks'**
+  String get healthInsightCrpSpikeStep3;
+
+  /// No description provided for @healthInsightScreeningOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Screening Due} other{{count} Screenings Due}}'**
+  String healthInsightScreeningOverdueTitle(int count);
+
+  /// No description provided for @healthInsightScreeningOverdueReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You have 1 preventive screening that may be due for scheduling.} other{You have {count} preventive screenings that may be due for scheduling.}}'**
+  String healthInsightScreeningOverdueReason(int count);
+
+  /// No description provided for @healthInsightScreeningOverdueStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your screening schedule in Health Timeline'**
+  String get healthInsightScreeningOverdueStep1;
+
+  /// No description provided for @healthInsightScreeningOverdueStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule overdue checkups with your provider'**
+  String get healthInsightScreeningOverdueStep2;
+
+  /// No description provided for @healthInsightScreeningOverdueDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'General awareness reminders. Your provider determines actual screening schedule.'**
+  String get healthInsightScreeningOverdueDisclaimer;
+
+  /// No description provided for @healthInsightDimensionScoreReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Score: {score}/100. {detail}'**
+  String healthInsightDimensionScoreReason(int score, String detail);
+
+  /// No description provided for @healthInsightFitnessLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness Needs Attention'**
+  String get healthInsightFitnessLowTitle;
+
+  /// No description provided for @healthInsightFitnessModerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness Can Improve'**
+  String get healthInsightFitnessModerateTitle;
+
+  /// No description provided for @healthInsightStrengthLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength Needs Attention'**
+  String get healthInsightStrengthLowTitle;
+
+  /// No description provided for @healthInsightStrengthModerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength Can Improve'**
+  String get healthInsightStrengthModerateTitle;
+
+  /// No description provided for @healthInsightSleepLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Needs Attention'**
+  String get healthInsightSleepLowTitle;
+
+  /// No description provided for @healthInsightSleepModerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Can Improve'**
+  String get healthInsightSleepModerateTitle;
+
+  /// No description provided for @healthInsightNutritionLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition Needs Attention'**
+  String get healthInsightNutritionLowTitle;
+
+  /// No description provided for @healthInsightNutritionModerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition Can Improve'**
+  String get healthInsightNutritionModerateTitle;
+
+  /// No description provided for @healthInsightStressLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress Needs Attention'**
+  String get healthInsightStressLowTitle;
+
+  /// No description provided for @healthInsightStressModerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress Can Improve'**
+  String get healthInsightStressModerateTitle;
+
+  /// No description provided for @healthInsightCardiometabolicLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiometabolic Needs Attention'**
+  String get healthInsightCardiometabolicLowTitle;
+
+  /// No description provided for @healthInsightCardiometabolicModerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiometabolic Can Improve'**
+  String get healthInsightCardiometabolicModerateTitle;
+
+  /// No description provided for @healthInsightFitnessActionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim for 150+ min moderate activity per week (WHO)'**
+  String get healthInsightFitnessActionStep1;
+
+  /// No description provided for @healthInsightFitnessActionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with 10-minute walking sessions and build up'**
+  String get healthInsightFitnessActionStep2;
+
+  /// No description provided for @healthInsightStrengthActionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Target 2+ strength training days per week (WHO)'**
+  String get healthInsightStrengthActionStep1;
+
+  /// No description provided for @healthInsightStrengthActionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on compound movements for major muscle groups'**
+  String get healthInsightStrengthActionStep2;
+
+  /// No description provided for @healthInsightSleepActionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim for 7+ hours per night (AASM)'**
+  String get healthInsightSleepActionStep1;
+
+  /// No description provided for @healthInsightSleepActionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a consistent sleep schedule'**
+  String get healthInsightSleepActionStep2;
+
+  /// No description provided for @healthInsightNutritionActionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Log meals consistently for better tracking'**
+  String get healthInsightNutritionActionStep1;
+
+  /// No description provided for @healthInsightNutritionActionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on hitting protein targets first'**
+  String get healthInsightNutritionActionStep2;
+
+  /// No description provided for @healthInsightStressActionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your recent stress records'**
+  String get healthInsightStressActionStep1;
+
+  /// No description provided for @healthInsightStressActionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Try breathwork or meditation for 5 min daily'**
+  String get healthInsightStressActionStep2;
+
+  /// No description provided for @healthInsightCardiometabolicActionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue regular monitoring'**
+  String get healthInsightCardiometabolicActionStep1;
+
+  /// No description provided for @healthInsightCardiometabolicActionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Consult healthcare provider for interpretation'**
+  String get healthInsightCardiometabolicActionStep2;
+
+  /// No description provided for @screeningAnnualCheckupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual Health Checkup'**
+  String get screeningAnnualCheckupTitle;
+
+  /// No description provided for @screeningAnnualCheckupRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended annually for all adults.'**
+  String get screeningAnnualCheckupRationale;
+
+  /// No description provided for @screeningBloodPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual Blood Panel'**
+  String get screeningBloodPanelTitle;
+
+  /// No description provided for @screeningBloodPanelRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual comprehensive blood work for baseline tracking.'**
+  String get screeningBloodPanelRationale;
+
+  /// No description provided for @screeningDentalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dental Checkup'**
+  String get screeningDentalTitle;
+
+  /// No description provided for @screeningDentalRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended every 6 months for oral health.'**
+  String get screeningDentalRationale;
+
+  /// No description provided for @screeningEyeExamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye Examination'**
+  String get screeningEyeExamTitle;
+
+  /// No description provided for @screeningEyeExamRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye exams recommended every 1-2 years.'**
+  String get screeningEyeExamRationale;
+
+  /// No description provided for @screeningEyeExamRationaleSenior.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual eye exams recommended for adults 60+.'**
+  String get screeningEyeExamRationaleSenior;
+
+  /// No description provided for @screeningBloodPressureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Pressure Check'**
+  String get screeningBloodPressureTitle;
+
+  /// No description provided for @screeningBloodPressureRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular BP monitoring recommended for all adults.'**
+  String get screeningBloodPressureRationale;
+
+  /// No description provided for @screeningLipidPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lipid Panel'**
+  String get screeningLipidPanelTitle;
+
+  /// No description provided for @screeningLipidPanelRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Lipid screening every 4-6 years for adults under 40.'**
+  String get screeningLipidPanelRationale;
+
+  /// No description provided for @screeningLipidPanelRationaleSenior.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual lipid testing recommended for adults 40+.'**
+  String get screeningLipidPanelRationaleSenior;
+
+  /// No description provided for @screeningDiabetesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diabetes Screening (HbA1c/Fasting Glucose)'**
+  String get screeningDiabetesTitle;
+
+  /// No description provided for @screeningDiabetesRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Diabetes screening recommended every 3 years for adults 35+.'**
+  String get screeningDiabetesRationale;
+
+  /// No description provided for @screeningColonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colorectal Cancer Screening'**
+  String get screeningColonTitle;
+
+  /// No description provided for @screeningColonRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Colorectal screening recommended starting at age 45.'**
+  String get screeningColonRationale;
+
+  /// No description provided for @screeningSkinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin Cancer Screening'**
+  String get screeningSkinTitle;
+
+  /// No description provided for @screeningSkinRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual skin examination recommended.'**
+  String get screeningSkinRationale;
+
+  /// No description provided for @healthAnalyticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough health data yet for analytics. As you start logging your activity, sleep, and nutrition, personalized insights will appear here.'**
+  String get healthAnalyticsEmpty;
+
+  /// No description provided for @genericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get genericError;
+
+  /// No description provided for @paywallUpgradeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get paywallUpgradeCta;
+
+  /// No description provided for @paywallFeaturePremiumLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · Premium'**
+  String paywallFeaturePremiumLabel(String label);
+
+  /// No description provided for @paywallLabelMonthlySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Summary'**
+  String get paywallLabelMonthlySummary;
+
+  /// No description provided for @paywallLabelHealthAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Analytics'**
+  String get paywallLabelHealthAnalytics;
+
+  /// No description provided for @paywallLabelEducationAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Education Analytics'**
+  String get paywallLabelEducationAnalytics;
+
+  /// No description provided for @appShellOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — your changes are being saved locally'**
+  String get appShellOfflineBanner;
+
+  /// No description provided for @paywallLabelAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Journal'**
+  String get paywallLabelAiJournal;
+
+  /// No description provided for @lifeJournalSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save — your text is still in the box, try again.'**
+  String get lifeJournalSaveFailed;
+
+  /// No description provided for @paywallLabelTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get paywallLabelTrackers;
+
+  /// No description provided for @paywallLabelCrossDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-Domain Insights'**
+  String get paywallLabelCrossDomain;
+
+  /// No description provided for @paywallLabelZReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-Report'**
+  String get paywallLabelZReport;
+
+  /// No description provided for @unitMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min'**
+  String unitMinutesShort(String value);
+
+  /// No description provided for @unitHourShort.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get unitHourShort;
+
+  /// No description provided for @unitMinutesRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{logged} / {target} min'**
+  String unitMinutesRange(String logged, String target);
+
+  /// No description provided for @unitDaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} d'**
+  String unitDaysShort(String value);
+
+  /// No description provided for @unitHoursMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String unitHoursMinutesShort(String hours, String minutes);
+
+  /// No description provided for @routineTypeAvoidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get routineTypeAvoidLabel;
+
+  /// No description provided for @bloodCategoryHematology.
+  ///
+  /// In en, this message translates to:
+  /// **'Hematology'**
+  String get bloodCategoryHematology;
+
+  /// No description provided for @bloodCategoryMetabolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Metabolic'**
+  String get bloodCategoryMetabolic;
+
+  /// No description provided for @bloodCategoryLipid.
+  ///
+  /// In en, this message translates to:
+  /// **'Lipid'**
+  String get bloodCategoryLipid;
+
+  /// No description provided for @bloodCategoryLiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Liver'**
+  String get bloodCategoryLiver;
+
+  /// No description provided for @bloodCategoryKidney.
+  ///
+  /// In en, this message translates to:
+  /// **'Kidney'**
+  String get bloodCategoryKidney;
+
+  /// No description provided for @bloodCategoryThyroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thyroid'**
+  String get bloodCategoryThyroid;
+
+  /// No description provided for @bloodCategoryHormone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hormone'**
+  String get bloodCategoryHormone;
+
+  /// No description provided for @bloodCategoryVitamin.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin'**
+  String get bloodCategoryVitamin;
+
+  /// No description provided for @bloodCategoryMineral.
+  ///
+  /// In en, this message translates to:
+  /// **'Mineral'**
+  String get bloodCategoryMineral;
+
+  /// No description provided for @bloodCategoryInflammation.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflammation'**
+  String get bloodCategoryInflammation;
+
+  /// No description provided for @bloodCategoryCardiac.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardiac'**
+  String get bloodCategoryCardiac;
+
+  /// No description provided for @meditationLevelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get meditationLevelBeginner;
+
+  /// No description provided for @meditationLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get meditationLevelIntermediate;
+
+  /// No description provided for @meditationLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get meditationLevelAdvanced;
+
+  /// No description provided for @meditationProg1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'7-Day Mindfulness'**
+  String get meditationProg1Title;
+
+  /// No description provided for @meditationProg1Style.
+  ///
+  /// In en, this message translates to:
+  /// **'Mindfulness'**
+  String get meditationProg1Style;
+
+  /// No description provided for @meditationProg1Duration.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days × 10 min'**
+  String get meditationProg1Duration;
+
+  /// No description provided for @meditationProg1Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Returning to the breath, body scan, noticing the present moment.'**
+  String get meditationProg1Desc;
+
+  /// No description provided for @meditationProg1S1.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 1 — Just breathing (10 min)'**
+  String get meditationProg1S1;
+
+  /// No description provided for @meditationProg1S2.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 2 — Body scan (10 min)'**
+  String get meditationProg1S2;
+
+  /// No description provided for @meditationProg1S3.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 3 — Observing thoughts (12 min)'**
+  String get meditationProg1S3;
+
+  /// No description provided for @meditationProg1S4.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 4 — Sound awareness (10 min)'**
+  String get meditationProg1S4;
+
+  /// No description provided for @meditationProg1S5.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 5 — Walking meditation (15 min)'**
+  String get meditationProg1S5;
+
+  /// No description provided for @meditationProg1S6.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 6 — Open awareness (15 min)'**
+  String get meditationProg1S6;
+
+  /// No description provided for @meditationProg1S7.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 7 — Gratitude + intention (12 min)'**
+  String get meditationProg1S7;
+
+  /// No description provided for @meditationProg2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Metta (Loving-Kindness)'**
+  String get meditationProg2Title;
+
+  /// No description provided for @meditationProg2Style.
+  ///
+  /// In en, this message translates to:
+  /// **'Loving-Kindness'**
+  String get meditationProg2Style;
+
+  /// No description provided for @meditationProg2Duration.
+  ///
+  /// In en, this message translates to:
+  /// **'14 days × 12 min'**
+  String get meditationProg2Duration;
+
+  /// No description provided for @meditationProg2Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending compassion first to yourself, then to loved ones, then to everyone.'**
+  String get meditationProg2Desc;
+
+  /// No description provided for @meditationProg2S1.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 1 — Love for yourself'**
+  String get meditationProg2S1;
+
+  /// No description provided for @meditationProg2S2.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 2 — To loved ones, strangers, and everyone'**
+  String get meditationProg2S2;
+
+  /// No description provided for @meditationProg3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathwork Program'**
+  String get meditationProg3Title;
+
+  /// No description provided for @meditationProg3Style.
+  ///
+  /// In en, this message translates to:
+  /// **'Pranayama'**
+  String get meditationProg3Style;
+
+  /// No description provided for @meditationProg3Duration.
+  ///
+  /// In en, this message translates to:
+  /// **'21 days × 15 min'**
+  String get meditationProg3Duration;
+
+  /// No description provided for @meditationProg3Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'4-7-8, box breathing, and alternate-nostril techniques.'**
+  String get meditationProg3Desc;
+
+  /// No description provided for @meditationProg3S1.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 1 — 4-7-8 breathing'**
+  String get meditationProg3S1;
+
+  /// No description provided for @meditationProg3S2.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 2 — Box breathing (4-4-4-4)'**
+  String get meditationProg3S2;
+
+  /// No description provided for @meditationProg3S3.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 3 — Nadi Shodhana (alternate nostril)'**
+  String get meditationProg3S3;
+
+  /// No description provided for @meditationProg4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Meditation'**
+  String get meditationProg4Title;
+
+  /// No description provided for @meditationProg4Style.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga Nidra'**
+  String get meditationProg4Style;
+
+  /// No description provided for @meditationProg4Duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible × 20 min'**
+  String get meditationProg4Duration;
+
+  /// No description provided for @meditationProg4Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-body relaxation in bed, drifting into sleep.'**
+  String get meditationProg4Desc;
+
+  /// No description provided for @meditationProg4S1.
+  ///
+  /// In en, this message translates to:
+  /// **'Body scan (20 min)'**
+  String get meditationProg4S1;
+
+  /// No description provided for @meditationProg4S2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga Nidra rotation (20 min)'**
+  String get meditationProg4S2;
+
+  /// No description provided for @meditationProg4S3.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting + breath (15 min)'**
+  String get meditationProg4S3;
+
+  /// No description provided for @meditationProg5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus Building'**
+  String get meditationProg5Title;
+
+  /// No description provided for @meditationProg5Style.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentration'**
+  String get meditationProg5Style;
+
+  /// No description provided for @meditationProg5Duration.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days × 12 min'**
+  String get meditationProg5Duration;
+
+  /// No description provided for @meditationProg5Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Single-pointed focus and sustained attention.'**
+  String get meditationProg5Desc;
+
+  /// No description provided for @meditationProg5S1.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 1 — Candle-flame gazing'**
+  String get meditationProg5S1;
+
+  /// No description provided for @meditationProg5S2.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 2 — Mantra repetition'**
+  String get meditationProg5S2;
+
+  /// No description provided for @meditationProg5S3.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 3 — Counting (1-10)'**
+  String get meditationProg5S3;
+
+  /// No description provided for @meditationProg5S4.
+  ///
+  /// In en, this message translates to:
+  /// **'Week 4 — Open attention'**
+  String get meditationProg5S4;
+
+  /// No description provided for @meditationProg6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Vipassana (Insight)'**
+  String get meditationProg6Title;
+
+  /// No description provided for @meditationProg6Style.
+  ///
+  /// In en, this message translates to:
+  /// **'Insight'**
+  String get meditationProg6Style;
+
+  /// No description provided for @meditationProg6Duration.
+  ///
+  /// In en, this message translates to:
+  /// **'60 days × 30 min'**
+  String get meditationProg6Duration;
+
+  /// No description provided for @meditationProg6Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Observing the impermanent nature of thoughts and feelings.'**
+  String get meditationProg6Desc;
+
+  /// No description provided for @meditationProg6S1.
+  ///
+  /// In en, this message translates to:
+  /// **'Month 1 — Anapana (breath awareness)'**
+  String get meditationProg6S1;
+
+  /// No description provided for @meditationProg6S2.
+  ///
+  /// In en, this message translates to:
+  /// **'Month 2 — Vipassana (body sensation)'**
+  String get meditationProg6S2;
+
+  /// No description provided for @legalLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {date}'**
+  String legalLastUpdated(String date);
+
+  /// No description provided for @legalPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get legalPrivacyTitle;
+
+  /// No description provided for @legalPrivacyUpdatedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'20 October 2026'**
+  String get legalPrivacyUpdatedDate;
+
+  /// No description provided for @legalPrivacyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'For data deletion, portability, or objection requests: support@yulalab.com — answered within 30 days under GDPR/KVKK.'**
+  String get legalPrivacyContact;
+
+  /// No description provided for @legalPrivacyS1Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Data we collect'**
+  String get legalPrivacyS1Heading;
+
+  /// No description provided for @legalPrivacyS1P1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS primarily processes your health, finance, education, and life data on your device. If you create an account, your email address and authentication record are stored in Supabase. The app uses a randomly generated device identifier to distinguish installations and sync conflicts.'**
+  String get legalPrivacyS1P1;
+
+  /// No description provided for @legalPrivacyS1P2.
+  ///
+  /// In en, this message translates to:
+  /// **'Data that may be collected:'**
+  String get legalPrivacyS1P2;
+
+  /// No description provided for @legalPrivacyS1P3.
+  ///
+  /// In en, this message translates to:
+  /// **'• Account: email, hashed password'**
+  String get legalPrivacyS1P3;
+
+  /// No description provided for @legalPrivacyS1P4.
+  ///
+  /// In en, this message translates to:
+  /// **'• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)'**
+  String get legalPrivacyS1P4;
+
+  /// No description provided for @legalPrivacyS1P5.
+  ///
+  /// In en, this message translates to:
+  /// **'• Finance: transaction, budget, goal, and subscription records'**
+  String get legalPrivacyS1P5;
+
+  /// No description provided for @legalPrivacyS1P6.
+  ///
+  /// In en, this message translates to:
+  /// **'• Life: habits, journal, gratitude, vision'**
+  String get legalPrivacyS1P6;
+
+  /// No description provided for @legalPrivacyS1P7.
+  ///
+  /// In en, this message translates to:
+  /// **'• Diagnostics: Sentry error reports are sent only if you explicitly enable crash reporting. User and email fields are removed before transmission; technical device, operating-system, and error context may remain.'**
+  String get legalPrivacyS1P7;
+
+  /// No description provided for @legalPrivacyS1P8.
+  ///
+  /// In en, this message translates to:
+  /// **'• AI: online text processing requires separate approval for each request. The approval shows the selected text, any local reference date, provider and model. Cloud sync consent does not authorize AI sharing.'**
+  String get legalPrivacyS1P8;
+
+  /// No description provided for @legalPrivacyS1P9.
+  ///
+  /// In en, this message translates to:
+  /// **'• Technical identifier: randomly generated device identifier, app version, and synchronization status information'**
+  String get legalPrivacyS1P9;
+
+  /// No description provided for @legalPrivacyS2Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Data storage'**
+  String get legalPrivacyS2Heading;
+
+  /// No description provided for @legalPrivacyS2P1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS keeps records in local app storage. Protection depends on the platform and storage type; Brain Settings shows the current storage status. Optional cloud sync is off until you enable it.'**
+  String get legalPrivacyS2P1;
+
+  /// No description provided for @legalPrivacyS2P2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you explicitly enable cloud sync, supported tracker content, the device identifier, and timestamps are sent to Supabase. Access is limited by account identity and Row Level Security; no absolute access or availability guarantee is made for an online system.'**
+  String get legalPrivacyS2P2;
+
+  /// No description provided for @legalPrivacyS3Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Third-party services'**
+  String get legalPrivacyS3Heading;
+
+  /// No description provided for @legalPrivacyS3P1.
+  ///
+  /// In en, this message translates to:
+  /// **'• Supabase (account + optional sync): processes email and authentication records, plus supported tracker content and technical sync fields when sync is enabled.'**
+  String get legalPrivacyS3P1;
+
+  /// No description provided for @legalPrivacyS3P2.
+  ///
+  /// In en, this message translates to:
+  /// **'• Online AI is optional and requires separate approval of the exact text for each request. Manual logging works without AI.'**
+  String get legalPrivacyS3P2;
+
+  /// No description provided for @legalPrivacyS3P3.
+  ///
+  /// In en, this message translates to:
+  /// **'• Sentry (optional diagnostics): may send error and performance events only if you explicitly enable crash reporting. Automatic session tracking is off; user and email fields are removed, while technical context may remain.'**
+  String get legalPrivacyS3P3;
+
+  /// No description provided for @legalPrivacyS3P4.
+  ///
+  /// In en, this message translates to:
+  /// **'• Apple App Store / Google Play Billing: subscription management.'**
+  String get legalPrivacyS3P4;
+
+  /// No description provided for @legalPrivacyS3P5.
+  ///
+  /// In en, this message translates to:
+  /// **'• Apple Health / Health Connect: read only with your permission.'**
+  String get legalPrivacyS3P5;
+
+  /// No description provided for @legalPrivacyS4Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'4. AI data usage'**
+  String get legalPrivacyS4Heading;
+
+  /// No description provided for @legalPrivacyS4P1.
+  ///
+  /// In en, this message translates to:
+  /// **'When online AI is available, approved text passes through the authenticated LifeOS gateway to the provider named in the approval. Only the selected text and required reference date are sent; saved records, audio and photos are not automatically attached. Request identifiers, account/session identifiers, quota timestamps and token/cost counters are retained by the gateway for access and usage controls; raw prompts and model replies are not stored in its quota ledger. Provider processing is subject to that provider’s applicable terms. Local manual logging does not require AI or cloud sync.'**
+  String get legalPrivacyS4P1;
+
+  /// No description provided for @legalPrivacyS5Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'5. Your GDPR / KVKK rights'**
+  String get legalPrivacyS5Heading;
+
+  /// No description provided for @legalPrivacyS5P1.
+  ///
+  /// In en, this message translates to:
+  /// **'Under GDPR and KVKK you have the following rights:'**
+  String get legalPrivacyS5P1;
+
+  /// No description provided for @legalPrivacyS5P2.
+  ///
+  /// In en, this message translates to:
+  /// **'• Access your data and request a copy (Me → Export)'**
+  String get legalPrivacyS5P2;
+
+  /// No description provided for @legalPrivacyS5P3.
+  ///
+  /// In en, this message translates to:
+  /// **'• Correct your data'**
+  String get legalPrivacyS5P3;
+
+  /// No description provided for @legalPrivacyS5P4.
+  ///
+  /// In en, this message translates to:
+  /// **'• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
+  String get legalPrivacyS5P4;
+
+  /// No description provided for @legalPrivacyS5P5.
+  ///
+  /// In en, this message translates to:
+  /// **'• Object to processing'**
+  String get legalPrivacyS5P5;
+
+  /// No description provided for @legalPrivacyS5P6.
+  ///
+  /// In en, this message translates to:
+  /// **'• Port your data to another service (JSON export)'**
+  String get legalPrivacyS5P6;
+
+  /// No description provided for @legalPrivacyS6Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'6. Children\'s privacy'**
+  String get legalPrivacyS6Heading;
+
+  /// No description provided for @legalPrivacyS6P1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS is not intended for users under 13. Parental consent is recommended for use between ages 13 and 18.'**
+  String get legalPrivacyS6P1;
+
+  /// No description provided for @legalPrivacyS7Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'7. Changes'**
+  String get legalPrivacyS7Heading;
+
+  /// No description provided for @legalPrivacyS7P1.
+  ///
+  /// In en, this message translates to:
+  /// **'When this policy changes, we will send an in-app notification. For significant changes, we will request your consent again.'**
+  String get legalPrivacyS7P1;
+
+  /// No description provided for @legalTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get legalTermsTitle;
+
+  /// No description provided for @legalTermsUpdatedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'20 October 2026'**
+  String get legalTermsUpdatedDate;
+
+  /// No description provided for @legalTermsContact.
+  ///
+  /// In en, this message translates to:
+  /// **'For legal questions and complaints: support@yulalab.com'**
+  String get legalTermsContact;
+
+  /// No description provided for @legalTermsS1Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Service description'**
+  String get legalTermsS1Heading;
+
+  /// No description provided for @legalTermsS1P1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS is a personal life operating system that helps you track your health, finance, education, life, and vehicle data in a single app. It is for informational purposes only — it is NOT medical, financial, or legal advice.'**
+  String get legalTermsS1P1;
+
+  /// No description provided for @legalTermsS2Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Account responsibility'**
+  String get legalTermsS2Heading;
+
+  /// No description provided for @legalTermsS2P1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account security is your responsibility. You keep your password confidential. Notify us as soon as possible if your account is used without authorization.'**
+  String get legalTermsS2P1;
+
+  /// No description provided for @legalTermsS3Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Subscriptions and fees'**
+  String get legalTermsS3Heading;
+
+  /// No description provided for @legalTermsS3P1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS core features are free. Available plan names, billing periods, prices, and sale availability are exactly those shown by the signed App Store or Google Play purchase surface at purchase time. Legacy purchases may also be recognized for restore or migration; this document is not an offer of any specific plan.'**
+  String get legalTermsS3P1;
+
+  /// No description provided for @legalTermsS3P2.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions renew automatically under the price, billing period and renewal terms shown by your store. Manage or cancel renewal before the next billing date according to that store’s terms. Uninstalling LifeOS or deleting your LifeOS account does not automatically cancel a store subscription.'**
+  String get legalTermsS3P2;
+
+  /// No description provided for @legalTermsS3P3.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the store where you purchased to manage your subscription or request a refund. Apple: https://support.apple.com/118428 and https://support.apple.com/118223. Google Play: https://support.google.com/googleplay/answer/7018481 and https://support.google.com/googleplay/answer/2479637. Refund eligibility and cancellation rules vary by country or region. Your mandatory statutory rights remain unaffected.'**
+  String get legalTermsS3P3;
+
+  /// No description provided for @legalTermsS4Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'4. Prohibited uses'**
+  String get legalTermsS4Heading;
+
+  /// No description provided for @legalTermsS4P1.
+  ///
+  /// In en, this message translates to:
+  /// **'Using LifeOS for the following is prohibited:'**
+  String get legalTermsS4P1;
+
+  /// No description provided for @legalTermsS4P2.
+  ///
+  /// In en, this message translates to:
+  /// **'• Illegal activities'**
+  String get legalTermsS4P2;
+
+  /// No description provided for @legalTermsS4P3.
+  ///
+  /// In en, this message translates to:
+  /// **'• Unauthorized access to other users\' data'**
+  String get legalTermsS4P3;
+
+  /// No description provided for @legalTermsS4P4.
+  ///
+  /// In en, this message translates to:
+  /// **'• Reverse engineering of the service'**
+  String get legalTermsS4P4;
+
+  /// No description provided for @legalTermsS4P5.
+  ///
+  /// In en, this message translates to:
+  /// **'• Spam, fake account creation, automated data scraping'**
+  String get legalTermsS4P5;
+
+  /// No description provided for @legalTermsS5Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'5. Medical / financial disclaimer'**
+  String get legalTermsS5Heading;
+
+  /// No description provided for @legalTermsS5P1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS health suggestions and AI insights are for informational purposes only. Consult your doctor for medical conditions and a financial advisor for financial decisions.'**
+  String get legalTermsS5P1;
+
+  /// No description provided for @legalTermsS6Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'6. Limitation of liability'**
+  String get legalTermsS6Heading;
+
+  /// No description provided for @legalTermsS6P1.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS is provided \"as is\". It is not guaranteed to operate uninterrupted or error-free. We accept no liability for data loss or direct or indirect damages — regular backups are recommended.'**
+  String get legalTermsS6P1;
+
+  /// No description provided for @legalTermsS7Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'7. Termination'**
+  String get legalTermsS7Heading;
+
+  /// No description provided for @legalTermsS7P1.
+  ///
+  /// In en, this message translates to:
+  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).'**
+  String get legalTermsS7P1;
+
+  /// No description provided for @legalTermsS8Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'8. Governing law'**
+  String get legalTermsS8Heading;
+
+  /// No description provided for @legalTermsS8P1.
+  ///
+  /// In en, this message translates to:
+  /// **'These terms are governed by the laws of the Republic of Türkiye. Disputes are subject to the jurisdiction of the Istanbul courts.'**
+  String get legalTermsS8P1;
+
+  /// No description provided for @routerMissingDateParam.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing date parameter'**
+  String get routerMissingDateParam;
+
+  /// No description provided for @routerMissingTrackerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing tracker id'**
+  String get routerMissingTrackerId;
+
+  /// No description provided for @routerMissingTaskId.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing task id'**
+  String get routerMissingTaskId;
+
+  /// No description provided for @routerNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get routerNotFoundTitle;
+
+  /// No description provided for @routerNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find what you were looking for.\n{location}'**
+  String routerNotFoundMessage(String location);
+
+  /// No description provided for @routerNotFoundGoHomeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go home'**
+  String get routerNotFoundGoHomeButton;
+
+  /// No description provided for @homeDomainAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get homeDomainAssets;
+
+  /// No description provided for @assetsHomeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 asset} other{{count} assets}}'**
+  String assetsHomeCount(int count);
+
+  /// No description provided for @assetsHomeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 due} other{{count} due}}'**
+  String assetsHomeDue(int count);
+
+  /// No description provided for @assetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get assetsTitle;
+
+  /// No description provided for @assetsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet. Add your first one — a vehicle, appliance, or anything else you want to track.'**
+  String get assetsEmpty;
+
+  /// No description provided for @assetsEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add asset'**
+  String get assetsEmptyCta;
+
+  /// No description provided for @assetsKindVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get assetsKindVehicle;
+
+  /// No description provided for @assetsKindAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appliance'**
+  String get assetsKindAppliance;
+
+  /// No description provided for @assetsKindElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get assetsKindElectronics;
+
+  /// No description provided for @assetsKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assetsKindOther;
+
+  /// No description provided for @assetsFuelGasoline.
+  ///
+  /// In en, this message translates to:
+  /// **'Gasoline'**
+  String get assetsFuelGasoline;
+
+  /// No description provided for @assetsFuelDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get assetsFuelDiesel;
+
+  /// No description provided for @assetsFuelHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get assetsFuelHybrid;
+
+  /// No description provided for @assetsFuelEv.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric (EV)'**
+  String get assetsFuelEv;
+
+  /// No description provided for @assetsFuelLpg.
+  ///
+  /// In en, this message translates to:
+  /// **'LPG'**
+  String get assetsFuelLpg;
+
+  /// No description provided for @assetsFuelOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assetsFuelOther;
+
+  /// No description provided for @assetsFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get assetsFieldName;
+
+  /// No description provided for @assetsFieldPurchaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase date (optional)'**
+  String get assetsFieldPurchaseDate;
+
+  /// No description provided for @assetsFieldPurchaseCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cost (optional)'**
+  String get assetsFieldPurchaseCost;
+
+  /// No description provided for @assetsFieldWarrantyUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until (optional)'**
+  String get assetsFieldWarrantyUntil;
+
+  /// No description provided for @assetsFieldInsuranceRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance renewal (optional)'**
+  String get assetsFieldInsuranceRenewal;
+
+  /// No description provided for @assetsFieldSerialNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number (optional)'**
+  String get assetsFieldSerialNo;
+
+  /// No description provided for @assetsFieldMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get assetsFieldMake;
+
+  /// No description provided for @assetsFieldModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get assetsFieldModel;
+
+  /// No description provided for @assetsFieldModelYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Model year'**
+  String get assetsFieldModelYear;
+
+  /// No description provided for @assetsFieldMileage.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage (km)'**
+  String get assetsFieldMileage;
+
+  /// No description provided for @assetsSectionVehicleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle details'**
+  String get assetsSectionVehicleDetails;
+
+  /// No description provided for @assetsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get assetsSave;
+
+  /// No description provided for @assetsFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add asset'**
+  String get assetsFormAddTitle;
+
+  /// No description provided for @assetsFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit asset'**
+  String get assetsFormEditTitle;
+
+  /// No description provided for @assetsValidationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get assetsValidationNameRequired;
+
+  /// No description provided for @assetsEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get assetsEditButton;
+
+  /// No description provided for @assetsSectionReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'REMINDERS'**
+  String get assetsSectionReminders;
+
+  /// No description provided for @assetsSectionRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'RECORDS'**
+  String get assetsSectionRecords;
+
+  /// No description provided for @assetsReminderKindOilChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil change'**
+  String get assetsReminderKindOilChange;
+
+  /// No description provided for @assetsReminderKindInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection'**
+  String get assetsReminderKindInspection;
+
+  /// No description provided for @assetsReminderKindTireSeasonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal tires'**
+  String get assetsReminderKindTireSeasonal;
+
+  /// No description provided for @assetsReminderKindBattery12v.
+  ///
+  /// In en, this message translates to:
+  /// **'12V battery'**
+  String get assetsReminderKindBattery12v;
+
+  /// No description provided for @assetsReminderKindBrakeFluid.
+  ///
+  /// In en, this message translates to:
+  /// **'Brake fluid'**
+  String get assetsReminderKindBrakeFluid;
+
+  /// No description provided for @assetsReminderKindService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get assetsReminderKindService;
+
+  /// No description provided for @assetsReminderKindCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get assetsReminderKindCustom;
+
+  /// No description provided for @assetsReminderWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty expiring'**
+  String get assetsReminderWarranty;
+
+  /// No description provided for @assetsReminderInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance renewal'**
+  String get assetsReminderInsurance;
+
+  /// No description provided for @assetsDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'due now'**
+  String get assetsDueBadge;
+
+  /// No description provided for @assetsDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
+  String assetsDueInDays(int days);
+
+  /// No description provided for @assetsKmRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{km, plural, =1{1 km remaining} other{{km} km remaining}}'**
+  String assetsKmRemaining(int km);
+
+  /// No description provided for @assetsApplyTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up maintenance schedule'**
+  String get assetsApplyTemplates;
+
+  /// No description provided for @assetsApplyTemplatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds standard reminders (oil change, tires, inspection…) based on this vehicle\'s fuel type.'**
+  String get assetsApplyTemplatesSub;
+
+  /// No description provided for @assetsApplyTemplatesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance reminders scheduled — they\'ll appear here as their dates approach.'**
+  String get assetsApplyTemplatesDone;
+
+  /// No description provided for @assetsRemindersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders yet.'**
+  String get assetsRemindersEmpty;
+
+  /// No description provided for @assetsRecordsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet.'**
+  String get assetsRecordsEmpty;
+
+  /// No description provided for @assetsRecordAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add record'**
+  String get assetsRecordAdd;
+
+  /// No description provided for @assetsRecordTypeService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get assetsRecordTypeService;
+
+  /// No description provided for @assetsRecordTypeFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get assetsRecordTypeFuel;
+
+  /// No description provided for @assetsRecordTypeCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge'**
+  String get assetsRecordTypeCharge;
+
+  /// No description provided for @assetsRecordTypeInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get assetsRecordTypeInsurance;
+
+  /// No description provided for @assetsRecordTypeTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get assetsRecordTypeTax;
+
+  /// No description provided for @assetsRecordTypeRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get assetsRecordTypeRepair;
+
+  /// No description provided for @assetsRecordTypeInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection'**
+  String get assetsRecordTypeInspection;
+
+  /// No description provided for @assetsRecordTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get assetsRecordTypeOther;
+
+  /// No description provided for @assetsRecordFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (optional)'**
+  String get assetsRecordFieldAmount;
+
+  /// No description provided for @assetsRecordFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get assetsRecordFieldDate;
+
+  /// No description provided for @assetsRecordFieldOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer (km, optional)'**
+  String get assetsRecordFieldOdometer;
+
+  /// No description provided for @assetsRecordFieldEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy (kWh, optional)'**
+  String get assetsRecordFieldEnergy;
+
+  /// No description provided for @assetsRecordFieldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get assetsRecordFieldNote;
+
+  /// No description provided for @assetsDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete asset?'**
+  String get assetsDeleteConfirmTitle;
+
+  /// No description provided for @assetsDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will also delete its records and reminders. This cannot be undone.'**
+  String get assetsDeleteConfirmBody;
+
+  /// No description provided for @assetsDeleteConfirmConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get assetsDeleteConfirmConfirm;
+
+  /// No description provided for @assetsDeleteConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get assetsDeleteConfirmCancel;
+
+  /// No description provided for @assetsRecordDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record?'**
+  String get assetsRecordDeleteConfirmTitle;
+
+  /// No description provided for @assetsRecordDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get assetsRecordDeleteConfirmBody;
+
+  /// No description provided for @assetsMileageUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update mileage'**
+  String get assetsMileageUpdate;
+
+  /// No description provided for @assetsMileageUpdateField.
+  ///
+  /// In en, this message translates to:
+  /// **'Current mileage (km)'**
+  String get assetsMileageUpdateField;
+
+  /// No description provided for @assetsRecordFinanceToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also record as expense in Finance'**
+  String get assetsRecordFinanceToggle;
+
+  /// No description provided for @assetsRecordFinanceSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Record added · Logged in Finance'**
+  String get assetsRecordFinanceSnack;
+
+  /// No description provided for @assetsRecordBridgedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'In Finance'**
+  String get assetsRecordBridgedTag;
+
+  /// No description provided for @assetsDueNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One of your assets has an upcoming date'**
+  String get assetsDueNotifTitle;
+
+  /// No description provided for @assetsDueNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check its reminders — nothing is logged without you.'**
+  String get assetsDueNotifBody;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importTitle;
+
+  /// No description provided for @importIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is yours. Bring a file you exported from another app — you\'ll see and approve every row before anything lands in LifeOS.'**
+  String get importIntro;
+
+  /// No description provided for @importSupportedFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported formats: Fuelio · Drivvo · Daylio · Loop Habit Tracker · Generic CSV'**
+  String get importSupportedFormats;
+
+  /// No description provided for @importPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get importPickFile;
+
+  /// No description provided for @importDrivvoUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify this Drivvo file\'s variant — share it with us and we\'ll add support for it.'**
+  String get importDrivvoUnsupported;
+
+  /// No description provided for @importGenericPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First 5 rows'**
+  String get importGenericPreviewTitle;
+
+  /// No description provided for @importHasHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'First row is a header'**
+  String get importHasHeader;
+
+  /// No description provided for @importColumnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date *'**
+  String get importColumnDate;
+
+  /// No description provided for @importColumnAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount *'**
+  String get importColumnAmount;
+
+  /// No description provided for @importColumnType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get importColumnType;
+
+  /// No description provided for @importColumnCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get importColumnCategory;
+
+  /// No description provided for @importColumnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get importColumnNote;
+
+  /// No description provided for @importColumnNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get importColumnNone;
+
+  /// No description provided for @importColumnGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {index}'**
+  String importColumnGeneric(int index);
+
+  /// No description provided for @importPreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get importPreviewButton;
+
+  /// No description provided for @importPreviewCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} rows read · {errors} errors'**
+  String importPreviewCounts(int read, int errors);
+
+  /// No description provided for @importErrorLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: {reason}'**
+  String importErrorLine(int line, String reason);
+
+  /// No description provided for @importReasonBadDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the date'**
+  String get importReasonBadDate;
+
+  /// No description provided for @importReasonBadNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the number'**
+  String get importReasonBadNumber;
+
+  /// No description provided for @importReasonMissingField.
+  ///
+  /// In en, this message translates to:
+  /// **'A required field is missing'**
+  String get importReasonMissingField;
+
+  /// No description provided for @importReasonUnknownMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized mood label'**
+  String get importReasonUnknownMood;
+
+  /// No description provided for @importReasonEmptyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty row'**
+  String get importReasonEmptyRow;
+
+  /// No description provided for @importReasonTooFewColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough columns'**
+  String get importReasonTooFewColumns;
+
+  /// No description provided for @importWarnMultiVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has more than one vehicle — only the first vehicle\'s records were read.'**
+  String get importWarnMultiVehicle;
+
+  /// No description provided for @importFormatDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Format: {format}'**
+  String importFormatDetected(String format);
+
+  /// No description provided for @importFormatFuelio.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuelio'**
+  String get importFormatFuelio;
+
+  /// No description provided for @importFormatDaylio.
+  ///
+  /// In en, this message translates to:
+  /// **'Daylio'**
+  String get importFormatDaylio;
+
+  /// No description provided for @importFormatLoopHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop Habit Tracker'**
+  String get importFormatLoopHabits;
+
+  /// No description provided for @importFormatGenericFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Generic CSV'**
+  String get importFormatGenericFinance;
+
+  /// No description provided for @importFormatDrivvo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivvo'**
+  String get importFormatDrivvo;
+
+  /// No description provided for @importTargetVehicleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target vehicle'**
+  String get importTargetVehicleLabel;
+
+  /// No description provided for @importTargetVehicleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a vehicle in Assets first — fuel and cost rows need a target.'**
+  String get importTargetVehicleMissing;
+
+  /// No description provided for @importTargetVehicleMissingCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Assets'**
+  String get importTargetVehicleMissingCta;
+
+  /// No description provided for @importTargetHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit mapping'**
+  String get importTargetHabitsTitle;
+
+  /// No description provided for @importSkipHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get importSkipHabit;
+
+  /// No description provided for @importIncludeDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Also add duplicates'**
+  String get importIncludeDuplicates;
+
+  /// No description provided for @importIncludeDuplicatesWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate rows will also be written — daily totals may be inflated.'**
+  String get importIncludeDuplicatesWarn;
+
+  /// No description provided for @importPlanSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{apply} to write · {duplicate} duplicate · {noTarget} no target'**
+  String importPlanSummary(int apply, int duplicate, int noTarget);
+
+  /// No description provided for @importDecisionApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get importDecisionApply;
+
+  /// No description provided for @importDecisionDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get importDecisionDuplicate;
+
+  /// No description provided for @importDecisionNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get importDecisionNoTarget;
+
+  /// No description provided for @importApplyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importApplyCta;
+
+  /// No description provided for @importResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import complete'**
+  String get importResultTitle;
+
+  /// No description provided for @importResultSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{written} written · {duplicates} duplicates skipped · {noTarget} no-target rows skipped'**
+  String importResultSummary(int written, int duplicates, int noTarget);
+
+  /// No description provided for @importResultByKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{parts} written'**
+  String importResultByKind(String parts);
+
+  /// No description provided for @importKindFinanceExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'expenses'**
+  String get importKindFinanceExpense;
+
+  /// No description provided for @importKindFinanceIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'income entries'**
+  String get importKindFinanceIncome;
+
+  /// No description provided for @importKindMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood entries'**
+  String get importKindMood;
+
+  /// No description provided for @importKindFuelRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'fuel records'**
+  String get importKindFuelRecord;
+
+  /// No description provided for @importKindCostRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'expense records'**
+  String get importKindCostRecord;
+
+  /// No description provided for @importKindHabitCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'habit checks'**
+  String get importKindHabitCheck;
+
+  /// No description provided for @importDoneCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get importDoneCta;
+
+  /// No description provided for @importRestartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Import another file'**
+  String get importRestartCta;
+
+  /// No description provided for @settingsRowImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get settingsRowImportTitle;
+
+  /// No description provided for @settingsRowImportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in data from Fuelio, Daylio, Loop, or a CSV file'**
+  String get settingsRowImportSub;
+
+  /// No description provided for @yourDataNoLockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is yours: export it any time, or bring it in from another app.'**
+  String get yourDataNoLockIn;
+
+  /// No description provided for @exportNoLockInIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'No lock-in: everything you export here is yours to keep.'**
+  String get exportNoLockInIntro;
+
+  /// No description provided for @importMoodMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match your mood labels'**
+  String get importMoodMapTitle;
+
+  /// No description provided for @importMoodMapSub.
+  ///
+  /// In en, this message translates to:
+  /// **'This file uses custom mood labels we don\'t recognize by default. Match each one to a level, or skip it.'**
+  String get importMoodMapSub;
+
+  /// No description provided for @importMoodMapSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get importMoodMapSkip;
+
+  /// No description provided for @importMoodLevel1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Awful'**
+  String get importMoodLevel1;
+
+  /// No description provided for @importMoodLevel2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 Bad'**
+  String get importMoodLevel2;
+
+  /// No description provided for @importMoodLevel3.
+  ///
+  /// In en, this message translates to:
+  /// **'3 Meh'**
+  String get importMoodLevel3;
+
+  /// No description provided for @importMoodLevel4.
+  ///
+  /// In en, this message translates to:
+  /// **'4 Good'**
+  String get importMoodLevel4;
+
+  /// No description provided for @importMoodLevel5.
+  ///
+  /// In en, this message translates to:
+  /// **'5 Rad'**
+  String get importMoodLevel5;
+
+  /// No description provided for @importMoodMapContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get importMoodMapContinue;
+
+  /// No description provided for @importDecimalSep.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal separator'**
+  String get importDecimalSep;
+
+  /// No description provided for @importDecimalSepAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get importDecimalSepAuto;
+
+  /// No description provided for @importDecimalSepDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot (1234.56)'**
+  String get importDecimalSepDot;
+
+  /// No description provided for @importDecimalSepComma.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma (1234,56)'**
+  String get importDecimalSepComma;
+
+  /// No description provided for @importReasonAmbiguousNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambiguous number — choose a decimal separator'**
+  String get importReasonAmbiguousNumber;
+
+  /// No description provided for @importWarnMultiMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Some days had more than one mood entry — only the last one in the file was kept.'**
+  String get importWarnMultiMood;
+
+  /// No description provided for @importErrorRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the file: {error}'**
+  String importErrorRead(String error);
+
+  /// No description provided for @coursesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get coursesTitle;
+
+  /// No description provided for @coursesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet. Add your first one — school, an online course, or a book you\'re studying.'**
+  String get coursesEmpty;
+
+  /// No description provided for @coursesEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add course'**
+  String get coursesEmptyCta;
+
+  /// No description provided for @booksAddCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add book'**
+  String get booksAddCta;
+
+  /// No description provided for @booksEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit book'**
+  String get booksEditTitle;
+
+  /// No description provided for @courseFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add course'**
+  String get courseFormAddTitle;
+
+  /// No description provided for @courseFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit course'**
+  String get courseFormEditTitle;
+
+  /// No description provided for @courseFormFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get courseFormFieldName;
+
+  /// No description provided for @courseFormFieldPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform (optional)'**
+  String get courseFormFieldPlatform;
+
+  /// No description provided for @courseFormFieldStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get courseFormFieldStartDate;
+
+  /// No description provided for @courseFormFieldEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date (optional)'**
+  String get courseFormFieldEndDate;
+
+  /// No description provided for @courseFormFieldProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress (%)'**
+  String get courseFormFieldProgress;
+
+  /// No description provided for @courseFormFieldCertificateUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate URL (optional)'**
+  String get courseFormFieldCertificateUrl;
+
+  /// No description provided for @courseFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get courseFormSave;
+
+  /// No description provided for @courseFormValidationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get courseFormValidationNameRequired;
+
+  /// No description provided for @courseFormValidationCertificateUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid link (starting with http:// or https://)'**
+  String get courseFormValidationCertificateUrl;
+
+  /// No description provided for @courseFormValidationEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date can\'t be before the start date'**
+  String get courseFormValidationEndDate;
+
+  /// No description provided for @courseTypeSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get courseTypeSchool;
+
+  /// No description provided for @courseTypeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get courseTypeOnline;
+
+  /// No description provided for @courseTypeSelfStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-study'**
+  String get courseTypeSelfStudy;
+
+  /// No description provided for @courseTypeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get courseTypeBook;
+
+  /// No description provided for @coursesProgressPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String coursesProgressPct(int pct);
+
+  /// No description provided for @coursesCertificateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open certificate'**
+  String get coursesCertificateOpen;
+
+  /// No description provided for @coursesDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete course?'**
+  String get coursesDeleteConfirmTitle;
+
+  /// No description provided for @coursesDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get coursesDeleteConfirmBody;
+
+  /// No description provided for @coursesDeleteConfirmConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get coursesDeleteConfirmConfirm;
+
+  /// No description provided for @coursesDeleteConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get coursesDeleteConfirmCancel;
+
+  /// No description provided for @daySummaryPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Today:'**
+  String get daySummaryPrefix;
+
+  /// No description provided for @daySummaryLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String daySummaryLessons(int count);
+
+  /// No description provided for @daySummaryRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 routine} other{{count} routines}}'**
+  String daySummaryRoutines(int count);
+
+  /// No description provided for @daySummaryWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 workout} other{{count} workouts}}'**
+  String daySummaryWorkouts(int count);
+
+  /// Banner shown when a paid entitlement was never confirmed by the store webhook.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm your subscription'**
+  String get entitlementRepairTitle;
+
+  /// Explains that verification failed and directs the user to the purchasing account or support.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify this subscription for your account. Sign in to the LifeOS account you used for the purchase and try again. If the problem continues, contact support.'**
+  String get entitlementRepairBody;
+
+  /// Button that reconciles and then restores purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry verification'**
+  String get entitlementRepairAction;
+
+  /// Button label while the repair is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get entitlementRepairBusy;
+
+  /// No description provided for @providerKeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider keys'**
+  String get providerKeysTitle;
+
+  /// No description provided for @providerKeysSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage device-secure provider access'**
+  String get providerKeysSubtitle;
+
+  /// No description provided for @providerStateNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get providerStateNotConfigured;
+
+  /// No description provided for @providerStateStoredUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored unverified'**
+  String get providerStateStoredUnverified;
+
+  /// No description provided for @providerStateActiveVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Active verified'**
+  String get providerStateActiveVerified;
+
+  /// No description provided for @providerStateAccessDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Access disabled'**
+  String get providerStateAccessDisabled;
+
+  /// No description provided for @providerStateStorageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage unavailable'**
+  String get providerStateStorageUnavailable;
+
+  /// No description provided for @providerKeyFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider key'**
+  String get providerKeyFieldLabel;
+
+  /// No description provided for @providerSaveUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Save unverified'**
+  String get providerSaveUnverified;
+
+  /// No description provided for @providerVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get providerVerify;
+
+  /// No description provided for @providerRemoveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get providerRemoveKey;
+
+  /// No description provided for @providerKeyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Key removed'**
+  String get providerKeyRemoved;
+
+  /// No description provided for @providerKeyRemovalIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider access disabled; secure removal incomplete'**
+  String get providerKeyRemovalIncomplete;
+
+  /// No description provided for @v6AppearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get v6AppearanceTitle;
+
+  /// No description provided for @v6ReduceGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce glass'**
+  String get v6ReduceGlass;
+
+  /// No description provided for @v6ReduceGlassHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use opaque surfaces for easier reading.'**
+  String get v6ReduceGlassHelp;
+
+  /// No description provided for @v6ReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get v6ReduceMotion;
+
+  /// No description provided for @v6AppearanceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The preference could not be saved. Try again.'**
+  String get v6AppearanceSaveFailed;
+
+  /// No description provided for @v6DailyFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily flow'**
+  String get v6DailyFlow;
+
+  /// No description provided for @v6Mood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get v6Mood;
+
+  /// No description provided for @v6OpenArea.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} tools'**
+  String v6OpenArea(String area);
+
+  /// No description provided for @v6AddRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a record in {area}'**
+  String v6AddRecord(String area);
+
+  /// No description provided for @v6RecordsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Records could not be loaded'**
+  String get v6RecordsUnavailable;
+
+  /// No description provided for @v6TodayRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s records'**
+  String get v6TodayRecords;
+
+  /// No description provided for @v6Pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Due reminders'**
+  String get v6Pending;
+
+  /// No description provided for @v6JournalFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get v6JournalFocus;
+
+  /// No description provided for @v6Tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get v6Tasks;
+
+  /// No description provided for @v6Inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get v6Inventory;
+
+  /// No description provided for @v6Study.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get v6Study;
+
+  /// No description provided for @v6NoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get v6NoRecords;
+
+  /// No description provided for @nightBootPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your workspace…'**
+  String get nightBootPreparing;
+
+  /// No description provided for @nightBootMigrating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating local data…'**
+  String get nightBootMigrating;
+
+  /// No description provided for @nightBootMigrationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This may take a few seconds.'**
+  String get nightBootMigrationHint;
+
+  /// No description provided for @nightBootSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing secure storage…'**
+  String get nightBootSecurity;
+
+  /// No description provided for @nightBootKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Please keep LifeOS open.'**
+  String get nightBootKeepOpen;
+
+  /// No description provided for @todayCaptureUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Some entries may have been saved. Check your records before entering a corrected capture. This draft will not be submitted again.'**
+  String get todayCaptureUncertain;
+
+  /// No description provided for @todayCaptureBeforeWriteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation could not open. Nothing was saved; your draft is ready to try again.'**
+  String get todayCaptureBeforeWriteError;
+
+  /// No description provided for @brainZReportPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before saving'**
+  String get brainZReportPreviewTitle;
+
+  /// No description provided for @brainZReportPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been saved. Check the amounts and select the new measurements to save. Existing measurements and Today entries stay unchanged.'**
+  String get brainZReportPreviewBody;
+
+  /// No description provided for @brainZReportAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'A measurement is already recorded for this day. It is preserved and will not be added again.'**
+  String get brainZReportAlreadyRecorded;
+
+  /// No description provided for @brainZReportRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Some measurements have unsupported units or conflicting data and were left out. Check them in the original entry.'**
+  String get brainZReportRejected;
+
+  /// No description provided for @brainZReportConfirmSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Save selected measurements'**
+  String get brainZReportConfirmSelected;
+
+  /// No description provided for @brainZReportDiscardPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard preview'**
+  String get brainZReportDiscardPreview;
+
+  /// No description provided for @brainZReportUndoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this save'**
+  String get brainZReportUndoSaved;
+
+  /// No description provided for @brainZReportUndoScope.
+  ///
+  /// In en, this message translates to:
+  /// **'You can undo this save while this screen remains open, provided the records have not changed.'**
+  String get brainZReportUndoScope;
+
+  /// No description provided for @brainZReportReviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The save or undo could not complete. Existing data was preserved. Review again; if records changed, check them in their original entry.'**
+  String get brainZReportReviewFailed;
+
+  /// No description provided for @brainZReportSaveUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'This save was undone. Your earlier records are unchanged.'**
+  String get brainZReportSaveUndone;
+
+  /// No description provided for @aiGatewayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ONLINE AI'**
+  String get aiGatewayTitle;
+
+  /// No description provided for @aiGatewayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI uses a separate approval for each text. Only the text you approve is sent to the AI provider; nothing is shared if you don\'t use AI. The server controls daily limits and availability. Manual logging works without AI.'**
+  String get aiGatewayDescription;
+
+  /// No description provided for @aiGatewayStatusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI is available.'**
+  String get aiGatewayStatusAvailable;
+
+  /// No description provided for @aiGatewayStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI is currently unavailable.'**
+  String get aiGatewayStatusUnavailable;
+
+  /// No description provided for @aiGatewayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.'**
+  String get aiGatewayUnavailable;
+
+  /// No description provided for @aiGatewayLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI usage limit was reached. Your text has been kept. Manual entry remains available.'**
+  String get aiGatewayLimit;
+
+  /// No description provided for @aiShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this text with AI?'**
+  String get aiShareTitle;
+
+  /// No description provided for @aiShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS will send this text through its server to {provider}, model {model}, to turn it into entries you can review or to answer your question. The text may include health or other sensitive personal information you wrote, and it will be transferred to and processed in the United States. No other records, audio or photos are added. LifeOS does not store the text or the AI reply on its server; Anthropic retains them according to its commercial terms. According to Anthropic\'s commercial terms, they are not used to train models. Once sent, the text cannot be recalled. Daily limit: {limit} AI requests. Review the text below.'**
+  String aiShareBody(String provider, String model, int limit);
+
+  /// No description provided for @aiShareSend.
+  ///
+  /// In en, this message translates to:
+  /// **'I consent, send'**
+  String get aiShareSend;
+
+  /// No description provided for @aiShareConsentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I explicitly consent to this text, including any health information, being processed by Anthropic in the USA for this request.'**
+  String get aiShareConsentLabel;
+
+  /// No description provided for @aiSharePrivacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get aiSharePrivacyLink;
+
+  /// No description provided for @aiShareProviderAnthropic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic, PBC (USA)'**
+  String get aiShareProviderAnthropic;
+
+  /// No description provided for @aiAnswerQuestionOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on your question. Your saved history was not shared.'**
+  String get aiAnswerQuestionOnly;
+
+  /// No description provided for @aiGatewayReviewRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.'**
+  String get aiGatewayReviewRequired;
+
+  /// No description provided for @aiGatewayNotRetryable.
+  ///
+  /// In en, this message translates to:
+  /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
+  String get aiGatewayNotRetryable;
+
+  /// No description provided for @supportSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support summary'**
+  String get supportSummaryTitle;
+
+  /// No description provided for @supportSummaryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the summary before copying. It includes app and build version, operating system, UTC generation time, data schema version and saved sync status codes. Missing values stay unknown. Logs and personal content are excluded. Nothing is sent automatically.'**
+  String get supportSummaryDescription;
+
+  /// No description provided for @supportSummaryGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create summary'**
+  String get supportSummaryGenerate;
+
+  /// No description provided for @supportSummaryRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh summary'**
+  String get supportSummaryRefresh;
+
+  /// No description provided for @supportSummaryCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy summary'**
+  String get supportSummaryCopy;
+
+  /// No description provided for @supportSummaryCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary copied'**
+  String get supportSummaryCopied;
+
+  /// No description provided for @supportSummaryCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy the summary. Try again.'**
+  String get supportSummaryCopyFailed;
+
+  /// No description provided for @supportSummaryGenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the summary. Try again.'**
+  String get supportSummaryGenerateFailed;
+
+  /// No description provided for @legalPrivacyS4P2.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice journaling and Z-Report may use system speech recognition. Depending on your device, operating system and settings, the speech service provider may process audio over a network. Availability and processing entirely on your device are not guaranteed. You can choose to type instead.'**
+  String get legalPrivacyS4P2;
+
+  /// Temporary pause of new PSS-10 questionnaires. Existing records and other stress tracking remain available. Does not claim that usage or translation rights have been resolved.
+  ///
+  /// In en, this message translates to:
+  /// **'New PSS-10 questionnaires are temporarily unavailable while usage permissions and language versions are reviewed. Existing records are unchanged. Other stress tracking remains available.'**
+  String get healthPss10CollectionPaused;
+
+  /// Conservative notice for a possibly incomplete manual finance attempt. Does not promise that either write succeeded; a new separate entry is always an explicit user action.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier entry may be incomplete. Resume it, or choose “Finance · New transaction” to start a separate entry.'**
+  String get financeManualPendingNotice;
+
+  /// Explicitly resume the existing manual finance entry ID. Opening the page must not replay it automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume entry'**
+  String get financeManualResumeButton;
+
+  /// Only for AccountOwnerPurgeUnavailable preflight rejection before any account or local deletion starts. Do not use after partial/unknown operations. Generic, no account identity or archive-presence details.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe deletion limited to this account cannot be verified right now. The account and local records have not been deleted.'**
+  String get settingsAccountOwnerDeletionUnavailable;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'STRESS INDEX — HOW COMPUTED\n\nScore = Σ (weight × normalized value) × 100'**
+  String get todayStressComputationHeader;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'▸ {name}{suffix}\n   Raw: {raw}\n   {formula}\n   Normalized: {normalized}\n   Weight: {weight}\n   Contribution: {contribution}'**
+  String todayStressComputationFactor(
+    String name,
+    String suffix,
+    String raw,
+    String formula,
+    String normalized,
+    String weight,
+    String contribution,
+  );
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Total = {total}\nScore = {score}/100 ({level})\n\nReferences\n  HRV RMSSD — Task Force, Circulation 1996\n  TRIMP — Banister 1991\n  NASA-TLX — Hart & Staveland 1988'**
+  String todayStressComputationFooter(String total, String score, String level);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'🏥 Health: {details}'**
+  String aiSummaryHealth(String details);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kcal'**
+  String aiSummaryCalories(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g protein'**
+  String aiSummaryProtein(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ml water'**
+  String aiSummaryWater(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} h sleep'**
+  String aiSummarySleep(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min cardio'**
+  String aiSummaryCardio(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'workout ✓'**
+  String get aiSummaryWorkoutDone;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'💰 {type}: {amount}'**
+  String aiSummaryFinance(String type, String amount);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get aiSummaryTxInvest;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get aiSummaryTxWithdraw;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'📚 Study: {minutes} min'**
+  String aiSummaryStudy(String minutes);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'🎯 Alignment: {score}/100'**
+  String aiSummaryAlignment(String score);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'❓ Not understood: {reason}'**
+  String aiSummaryUnknown(String reason);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'avg: {value}/10'**
+  String healthStressAverage(String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String healthCardioFactorValue(String label, String value);
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get healthCardioFactorAge;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic blood pressure'**
+  String get healthCardioFactorSystolic;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Total cholesterol'**
+  String get healthCardioFactorTotalCholesterol;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Male sex'**
+  String get healthCardioFactorMaleSex;
+
+  /// lifeos-12 localized domain output (was ARB-external English).
+  ///
+  /// In en, this message translates to:
+  /// **'Current smoking'**
+  String get healthCardioFactorSmoking;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get receiptScanAction;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a receipt'**
+  String get receiptScanRationaleTitle;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'The camera opens only for this scan. The receipt is read on your device; the image is not saved or sent anywhere. The amount, date and merchant it finds are shown for your confirmation.'**
+  String get receiptScanRationaleBody;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get receiptScanContinue;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get receiptScanCancel;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt scanning isn\'t available right now. You can type the amount instead.'**
+  String get receiptScanUnavailable;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'No total found on this receipt. Try again with the whole receipt in view, or type the amount.'**
+  String get receiptScanNoTotal;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptScanFallbackLabel;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt date: {date}. The image was read on your device and not kept.'**
+  String receiptScanSheetDated(String date);
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
+  String receiptScanSheetUndated(String date);
 }
 
 class _AppLocalizationsDelegate
@@ -15661,11 +22854,15 @@ class _AppLocalizationsDelegate
     'en',
     'es',
     'fr',
+    'hi',
+    'id',
+    'it',
     'ja',
     'ko',
+    'pl',
     'pt',
-    'ru',
     'tr',
+    'zh',
   ].contains(locale.languageCode);
 
   @override
@@ -15673,6 +22870,38 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hans':
+            return AppLocalizationsZhHans();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'es':
+      {
+        switch (locale.countryCode) {
+          case '419':
+            return AppLocalizationsEs419();
+        }
+        break;
+      }
+    case 'pt':
+      {
+        switch (locale.countryCode) {
+          case 'BR':
+            return AppLocalizationsPtBr();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'ar':
@@ -15685,16 +22914,24 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEs();
     case 'fr':
       return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
     case 'ja':
       return AppLocalizationsJa();
     case 'ko':
       return AppLocalizationsKo();
+    case 'pl':
+      return AppLocalizationsPl();
     case 'pt':
       return AppLocalizationsPt();
-    case 'ru':
-      return AppLocalizationsRu();
     case 'tr':
       return AppLocalizationsTr();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

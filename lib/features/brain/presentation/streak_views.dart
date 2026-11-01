@@ -24,14 +24,14 @@ class DayCell {
 }
 
 /// Statüden renk — paletten türetilir, yeni renk icat edilmez.
-Color _statusColor(DayStatus s) {
+Color _statusColor(BuildContext context, DayStatus s) {
   switch (s) {
     case DayStatus.completed:
-      return LifeTokens.accent; // dolu
+      return LifePalette.of(context).accent; // dolu
     case DayStatus.skipped:
-      return LifeTokens.line; // nötr — seriyi kırmaz
+      return LifePalette.of(context).line; // nötr — seriyi kırmaz
     case DayStatus.missed:
-      return LifeTokens.bgInset; // çok soluk
+      return LifePalette.of(context).bgInset; // çok soluk
     case DayStatus.none:
       return Colors.transparent; // gelecek / veri yok
   }
@@ -61,12 +61,14 @@ class StreakStatusBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         MetricRow(
-            label: AppLocalizations.of(context)!.brainStreakCurrent,
-            value: _days(context, current)),
+          label: AppLocalizations.of(context)!.brainStreakCurrent,
+          value: _days(context, current),
+        ),
         const SizedBox(height: LifeTokens.space2),
         MetricRow(
-            label: AppLocalizations.of(context)!.brainStreakLongest,
-            value: _days(context, longest)),
+          label: AppLocalizations.of(context)!.brainStreakLongest,
+          value: _days(context, longest),
+        ),
 
         if (freezeActive) ...<Widget>[
           const SizedBox(height: LifeTokens.space3),
@@ -77,7 +79,9 @@ class StreakStatusBar extends StatelessWidget {
           const SizedBox(height: LifeTokens.space3),
           Text(
             AppLocalizations.of(context)!.brainStreakRestart(longest),
-            style: LifeType.body(context).copyWith(color: LifeTokens.inkSecondary),
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
           ),
         ],
       ],
@@ -98,9 +102,9 @@ class _FreezeBanner extends StatelessWidget {
         vertical: LifeTokens.space2,
       ),
       decoration: BoxDecoration(
-        color: LifeTokens.bgInset,
+        color: LifePalette.of(context).bgInset,
         borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-        border: Border.all(color: LifeTokens.warning),
+        border: Border.all(color: LifePalette.of(context).warning),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -110,7 +114,9 @@ class _FreezeBanner extends StatelessWidget {
           Flexible(
             child: Text(
               AppLocalizations.of(context)!.brainStreakFreezeActive,
-              style: LifeType.caption(context).copyWith(color: LifeTokens.inkPrimary),
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkPrimary),
             ),
           ),
         ],
@@ -124,11 +130,7 @@ class _FreezeBanner extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class StreakHeatmap extends StatelessWidget {
-  const StreakHeatmap({
-    super.key,
-    required this.days,
-    this.onSkip,
-  });
+  const StreakHeatmap({super.key, required this.days, this.onSkip});
 
   final List<DayCell> days;
   final void Function(DateTime day)? onSkip;
@@ -156,8 +158,7 @@ class StreakHeatmap extends StatelessWidget {
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints c) {
             const double gap = 3;
-            final double cell =
-                (c.maxWidth - gap * (_weeks - 1)) / _weeks;
+            final double cell = (c.maxWidth - gap * (_weeks - 1)) / _weeks;
             return Wrap(
               spacing: gap,
               runSpacing: gap,
@@ -235,10 +236,10 @@ class _HeatCell extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: _statusColor(status),
+        color: _statusColor(context, status),
         borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
         border: status == DayStatus.none
-            ? Border.all(color: LifeTokens.line)
+            ? Border.all(color: LifePalette.of(context).line)
             : null,
       ),
     );
@@ -257,19 +258,36 @@ class _HeatCell extends StatelessWidget {
 class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: LifeTokens.space4,
-      runSpacing: LifeTokens.space2,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _LegendItem(
-            status: DayStatus.completed,
-            label: AppLocalizations.of(context)!.brainStreakLegendCompleted),
-        _LegendItem(
-            status: DayStatus.skipped,
-            label: AppLocalizations.of(context)!.brainStreakLegendSkipped),
-        _LegendItem(
-            status: DayStatus.missed,
-            label: AppLocalizations.of(context)!.brainStreakLegendMissed),
+        Wrap(
+          spacing: LifeTokens.space4,
+          runSpacing: LifeTokens.space2,
+          children: <Widget>[
+            _LegendItem(
+              status: DayStatus.completed,
+              label: AppLocalizations.of(context)!.brainStreakLegendCompleted,
+            ),
+            _LegendItem(
+              status: DayStatus.skipped,
+              label: AppLocalizations.of(context)!.brainStreakLegendSkipped,
+            ),
+            _LegendItem(
+              status: DayStatus.missed,
+              label: AppLocalizations.of(context)!.brainStreakLegendMissed,
+            ),
+          ],
+        ),
+        const SizedBox(height: LifeTokens.space2),
+        // Affedici çerçeve, kelimelerle de (v2 L1.6, Lally 2010 dayanaklı):
+        // kullanıcı kaçırdığı günü zaten görüyor; ürün suçluluğu büyütmez.
+        Text(
+          AppLocalizations.of(context)!.brainStreakForgivenessNote,
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 11, color: LifePalette.of(context).inkTertiary),
+        ),
       ],
     );
   }
@@ -289,10 +307,10 @@ class _LegendItem extends StatelessWidget {
           width: 10,
           height: 10,
           decoration: BoxDecoration(
-            color: _statusColor(status),
+            color: _statusColor(context, status),
             borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
             border: status == DayStatus.missed
-                ? Border.all(color: LifeTokens.line)
+                ? Border.all(color: LifePalette.of(context).line)
                 : null,
           ),
         ),
@@ -345,10 +363,14 @@ class _Badge extends StatelessWidget {
         horizontal: LifeTokens.space2,
       ),
       decoration: BoxDecoration(
-        color: reached ? LifeTokens.bgInset : LifeTokens.bgPrimary,
+        color: reached
+            ? LifePalette.of(context).bgInset
+            : LifePalette.of(context).bgPrimary,
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
         border: Border.all(
-          color: reached ? LifeTokens.accent : LifeTokens.line,
+          color: reached
+              ? LifePalette.of(context).accent
+              : LifePalette.of(context).line,
         ),
       ),
       child: Column(
@@ -356,14 +378,18 @@ class _Badge extends StatelessWidget {
           Text(
             '$threshold',
             style: LifeType.h2(context).copyWith(
-              color: reached ? LifeTokens.inkPrimary : LifeTokens.inkTertiary,
+              color: reached
+                  ? LifePalette.of(context).inkPrimary
+                  : LifePalette.of(context).inkTertiary,
             ),
           ),
           const SizedBox(height: LifeTokens.space1),
           Text(
             AppLocalizations.of(context)!.brainStreakBadgeDay,
             style: LifeType.numCaption(context).copyWith(
-              color: reached ? LifeTokens.inkSecondary : LifeTokens.inkTertiary,
+              color: reached
+                  ? LifePalette.of(context).inkSecondary
+                  : LifePalette.of(context).inkTertiary,
             ),
           ),
         ],

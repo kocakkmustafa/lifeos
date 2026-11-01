@@ -18,25 +18,27 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- Biometric auth (local_auth paketi için) -->
-    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
-    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
+    <!-- v2 L-047: USE_BIOMETRIC / USE_FINGERPRINT KALDIRILDI. `local_auth`
+         pubspec'te yok ve kod tabanında biyometrik kilit YOK; kullanılmayan
+         izin beyanı mağaza incelemesinde ve Data Safety formunda uyuşmazlık
+         üretir. Biyometrik kilit gerçekten yazıldığında geri eklenir. -->
 
-    <!-- Health Connect read permissions (read only; uygulama veri yazmıyor) -->
+    <!-- Health Connect read permissions (read only; uygulama veri yazmıyor).
+         Matches exactly the 6 types requested in
+         health_sync_provider.dart connect(): steps, heart rate, sleep,
+         workout, weight, blood oxygen (SpO2). -->
     <uses-permission android:name="android.permission.health.READ_STEPS"/>
     <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
     <uses-permission android:name="android.permission.health.READ_SLEEP"/>
-    <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
-    <uses-permission android:name="android.permission.health.READ_BODY_FAT"/>
-    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"/>
-    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
-    <uses-permission android:name="android.permission.health.READ_DISTANCE"/>
     <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
-    <uses-permission android:name="android.permission.health.READ_HYDRATION"/>
-    <uses-permission android:name="android.permission.health.READ_NUTRITION"/>
-    <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE"/>
-    <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE"/>
+    <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION"/>
-    <uses-permission android:name="android.permission.health.READ_RESPIRATORY_RATE"/>
+
+    <!-- K18(a): döngü takibi senkronu — AYRI izin, genel bağlantı akışının
+         parçası değil. Yalnız kullanıcı döngü senkronunu açıkça
+         başlattığında (HealthPlatformService.requestMenstruationPermission)
+         istenir; hiçbir zaman connect() akışında toplu istenmez. -->
+    <uses-permission android:name="android.permission.health.READ_MENSTRUATION"/>
 
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
@@ -84,10 +86,6 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Health Connect rationale intent-filter -->
-            <intent-filter>
-                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
-            </intent-filter>
             <!-- Supabase auth deep links (password recovery e-postası buraya
                  döner): io.supabase.lifeos://reset-password -->
             <intent-filter>
@@ -97,6 +95,44 @@
                 <data android:scheme="io.supabase.lifeos" />
             </intent-filter>
         </activity>
+        <!-- Read-only policy entry: no app bootstrap, login or health access. -->
+        <activity
+            android:name=".HealthPermissionsRationaleActivity"
+            android:exported="true"
+            android:theme="@style/NormalTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <!-- Android 14+ Health Connect privacy-policy link. -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".HealthPermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+        <!-- v2 L9.2 — LifeOS "Bugün" ana ekran widget'ı. Veri Flutter
+             tarafından `home_widget` paketiyle push'lanır (updatePeriodMillis
+             widget-info xml'de 0 — OS periyodik güncellemesi yok). -->
+        <receiver android:name=".TodayWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lifeos_today_widget_info" />
+        </receiver>
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -1,0 +1,141 @@
+{
+  "_comment": [
+    "Draft App Store / Play listing text for the 14 product languages (lifeos-19).",
+    "Source-based, written 2026-10-22 against develop 90a923a7; NOT uploaded, NOT a console readback.",
+    "EN and TR are the source copies; the other 12 are synthetic drafts and need native review before use.",
+    "Claims are limited to what the source does: no diagnosis, no guaranteed outcome, no AI promise in the base description.",
+    "ai_sentence is appended to description ONLY if online AI is activated (review-notes VARIANT B).",
+    "Limits checked by the snippet in the commit: name/subtitle <=30, promotional_text <=170, keywords <=100 chars (ASC); Play short description <=80 uses subtitle+promo cut.",
+    "2026-10-22 correction: cloud sync is not user-reachable at 90a923a7 (no caller of SyncService.setEnabled / syncEnabledProvider), so the sync bullet and 'cloud sync optional' promo were removed. Re-add only when a sync toggle ships."
+  ],
+  "version": "1.6.1",
+  "source_sha": "90a923a7",
+  "locales": {
+    "en-US": {
+      "name": "LifeOS",
+      "subtitle": "Offline-first life tracker",
+      "promotional_text": "Track health, money, learning and habits in one private place. Works offline, no account needed.",
+      "keywords": "habit,tracker,journal,health,budget,finance,study,routine,wellness,offline,private,planner",
+      "description": "LifeOS brings your daily tracking into one calm place: health, finance, assets, education and life.\n\n• Log entries manually in seconds; no account needed.\n• Your records are stored on your device first. Finance data is never synced or sent to our servers.\n• See cross-area patterns and simple weekly insights from your own data.\n• Read Apple Health / Health Connect data with your permission.\n• Available in 14 languages.\n\nPremium (monthly or yearly) unlocks more routines, cross-area patterns and monthly summaries. You can delete your account in the app at any time.\n\nLifeOS is a wellness tracking tool, not a medical, diagnostic or financial advice service.",
+      "ai_sentence": "Optional AI help for journal and daily notes sends only the exact text you approve each time; new accounts get a 1-day trial with up to 20 AI requests, then AI is for Premium subscribers (up to 20 per day).",
+      "whats_new": "Account deletion now removes only your account's data on shared devices, finance data is separated per account, restore is safer, and the app speaks 14 languages."
+    },
+    "tr": {
+      "name": "LifeOS",
+      "subtitle": "Önce çevrimdışı yaşam takibi",
+      "promotional_text": "Sağlık, para, öğrenme ve alışkanlıklarını tek ve özel bir yerde takip et. Çevrimdışı çalışır, hesap gerekmez.",
+      "keywords": "alışkanlık,takip,günlük,sağlık,bütçe,finans,ders,rutin,iyi oluş,çevrimdışı,gizli,planlayıcı",
+      "description": "LifeOS günlük takibini sakin tek bir yerde toplar: sağlık, finans, varlıklar, eğitim ve yaşam.\n\n• Kayıtları saniyeler içinde elle gir; hesap gerekmez.\n• Kayıtların önce cihazında tutulur. Finans verisi senkronlanmaz ve sunucularımıza gönderilmez.\n• Kendi verinden alanlar arası örüntüler ve sade haftalık içgörüler.\n• İzninle Apple Sağlık / Health Connect verilerini okur.\n• 14 dilde kullanılabilir.\n\nPremium (aylık veya yıllık) daha fazla rutin, alanlar arası örüntüler ve aylık özetler açar. Hesabını uygulama içinden istediğin zaman silebilirsin.\n\nLifeOS bir iyi oluş takip aracıdır; tıbbi, teşhis veya finansal tavsiye hizmeti değildir.",
+      "ai_sentence": "Günlük ve gün sonu notları için isteğe bağlı AI yardımı yalnız her seferinde onayladığın metni gönderir; yeni hesaplara 1 günlük, en fazla 20 AI isteklik deneme, sonrasında AI yalnız Premium abonelere (günde en fazla 20).",
+      "whats_new": "Hesap silme artık paylaşılan cihazlarda yalnız senin hesabının verisini kaldırır, finans verisi hesaba göre ayrıldı, geri yükleme daha güvenli ve uygulama 14 dil konuşuyor."
+    },
+    "es-MX": {
+      "name": "LifeOS",
+      "subtitle": "Registro de vida sin conexión",
+      "promotional_text": "Registra salud, dinero, aprendizaje y hábitos en un solo lugar privado. Funciona sin conexión y sin cuenta.",
+      "keywords": "hábitos,registro,diario,salud,presupuesto,finanzas,estudio,rutina,bienestar,privado,planificador",
+      "description": "LifeOS reúne tu registro diario en un solo lugar tranquilo: salud, finanzas, bienes, educación y vida.\n\n• Registra entradas a mano en segundos; no necesitas cuenta.\n• Tus registros se guardan primero en tu dispositivo. Los datos financieros nunca se sincronizan ni se envían a nuestros servidores.\n• Descubre patrones entre áreas y resúmenes semanales con tus propios datos.\n• Lee datos de Apple Salud / Health Connect con tu permiso.\n• Disponible en 14 idiomas.\n\nPremium (mensual o anual) desbloquea más rutinas, patrones entre áreas y resúmenes mensuales. Puedes eliminar tu cuenta desde la app en cualquier momento.\n\nLifeOS es una herramienta de bienestar, no un servicio médico, de diagnóstico ni de asesoría financiera.",
+      "ai_sentence": "La ayuda opcional de IA para el diario y las notas del día envía solo el texto exacto que apruebas cada vez; las cuentas nuevas tienen una prueba de 1 día con hasta 20 solicitudes y después la IA es solo para suscriptores Premium (hasta 20 al día).",
+      "whats_new": "Eliminar la cuenta ahora borra solo los datos de tu cuenta en dispositivos compartidos, las finanzas se separan por cuenta, restaurar es más seguro y la app habla 14 idiomas."
+    },
+    "pt-BR": {
+      "name": "LifeOS",
+      "subtitle": "Registro de vida offline",
+      "promotional_text": "Acompanhe saúde, dinheiro, estudos e hábitos em um só lugar privado. Funciona offline e sem conta.",
+      "keywords": "hábitos,registro,diário,saúde,orçamento,finanças,estudo,rotina,bem-estar,privado,planejador",
+      "description": "O LifeOS reúne seu acompanhamento diário em um só lugar tranquilo: saúde, finanças, bens, educação e vida.\n\n• Registre entradas manualmente em segundos; não precisa de conta.\n• Seus registros ficam primeiro no seu aparelho. Os dados financeiros nunca são sincronizados nem enviados aos nossos servidores.\n• Veja padrões entre áreas e resumos semanais com seus próprios dados.\n• Lê dados do Apple Saúde / Health Connect com sua permissão.\n• Disponível em 14 idiomas.\n\nO Premium (mensal ou anual) libera mais rotinas, padrões entre áreas e resumos mensais. Você pode excluir sua conta no app a qualquer momento.\n\nO LifeOS é uma ferramenta de bem-estar, não um serviço médico, de diagnóstico ou de consultoria financeira.",
+      "ai_sentence": "A ajuda opcional de IA para o diário e as notas do dia envia somente o texto exato que você aprova a cada vez; contas novas têm um teste de 1 dia com até 20 solicitações e depois a IA é só para assinantes Premium (até 20 por dia).",
+      "whats_new": "Excluir a conta agora remove só os dados da sua conta em aparelhos compartilhados, as finanças ficam separadas por conta, a restauração ficou mais segura e o app fala 14 idiomas."
+    },
+    "de-DE": {
+      "name": "LifeOS",
+      "subtitle": "Offline-Tracker fürs Leben",
+      "promotional_text": "Gesundheit, Geld, Lernen und Gewohnheiten an einem privaten Ort erfassen. Funktioniert offline, ohne Konto.",
+      "keywords": "Gewohnheiten,Tracker,Tagebuch,Gesundheit,Budget,Finanzen,Lernen,Routine,offline,privat,Planer",
+      "description": "LifeOS bündelt dein tägliches Tracking an einem ruhigen Ort: Gesundheit, Finanzen, Vermögen, Bildung und Leben.\n\n• Einträge in Sekunden manuell erfassen; kein Konto nötig.\n• Deine Daten liegen zuerst auf deinem Gerät. Finanzdaten werden nie synchronisiert oder an unsere Server gesendet.\n• Bereichsübergreifende Muster und einfache Wochenübersichten aus deinen eigenen Daten.\n• Liest Apple Health / Health Connect-Daten mit deiner Erlaubnis.\n• In 14 Sprachen verfügbar.\n\nPremium (monatlich oder jährlich) schaltet mehr Routinen, bereichsübergreifende Muster und Monatsübersichten frei. Du kannst dein Konto jederzeit in der App löschen.\n\nLifeOS ist ein Wellness-Tracker, kein medizinischer, diagnostischer oder Finanzberatungsdienst.",
+      "ai_sentence": "Die optionale KI-Hilfe für Tagebuch und Tagesnotizen sendet nur den genauen Text, den du jedes Mal bestätigst; neue Konten erhalten 1 Testtag mit bis zu 20 KI-Anfragen, danach nur für Premium-Abonnenten (bis zu 20 pro Tag).",
+      "whats_new": "Kontolöschung entfernt auf geteilten Geräten jetzt nur die Daten deines Kontos, Finanzen sind pro Konto getrennt, Wiederherstellen ist sicherer und die App spricht 14 Sprachen."
+    },
+    "fr-FR": {
+      "name": "LifeOS",
+      "subtitle": "Suivi de vie hors ligne",
+      "promotional_text": "Suivez santé, argent, apprentissage et habitudes dans un seul espace privé. Fonctionne hors ligne, sans compte.",
+      "keywords": "habitudes,suivi,journal,santé,budget,finances,études,routine,bien-être,hors ligne,privé,agenda",
+      "description": "LifeOS rassemble votre suivi quotidien dans un seul espace calme : santé, finances, patrimoine, éducation et vie.\n\n• Saisissez vos entrées à la main en quelques secondes ; aucun compte requis.\n• Vos données restent d'abord sur votre appareil. Les données financières ne sont jamais synchronisées ni envoyées à nos serveurs.\n• Repérez des tendances entre domaines et des bilans hebdomadaires à partir de vos propres données.\n• Lit les données Apple Santé / Health Connect avec votre autorisation.\n• Disponible en 14 langues.\n\nPremium (mensuel ou annuel) débloque plus de routines, les tendances entre domaines et des bilans mensuels. Vous pouvez supprimer votre compte dans l'app à tout moment.\n\nLifeOS est un outil de suivi du bien-être, pas un service médical, de diagnostic ou de conseil financier.",
+      "ai_sentence": "L'aide IA optionnelle pour le journal et les notes du jour n'envoie que le texte exact que vous approuvez à chaque fois ; les nouveaux comptes ont 1 jour d'essai avec jusqu'à 20 requêtes, ensuite l'IA est réservée aux abonnés Premium (jusqu'à 20 par jour).",
+      "whats_new": "La suppression du compte n'efface plus que les données de votre compte sur un appareil partagé, les finances sont séparées par compte, la restauration est plus sûre et l'app parle 14 langues."
+    },
+    "ja": {
+      "name": "LifeOS",
+      "subtitle": "オフライン優先のライフ記録",
+      "promotional_text": "健康・お金・学び・習慣をひとつのプライベートな場所で記録。オフラインで動作し、アカウントは不要です。",
+      "keywords": "習慣,記録,日記,健康,家計簿,予算,勉強,ルーティン,ウェルネス,オフライン,プライバシー,手帳",
+      "description": "LifeOSは毎日の記録を落ち着いたひとつの場所にまとめます：健康、お金、資産、学び、暮らし。\n\n• 数秒で手動入力。アカウントは不要です。\n• 記録はまず端末に保存されます。家計データは同期されず、当社のサーバーにも送信されません。\n• 自分のデータから分野をまたぐパターンや週ごとのまとめを確認。\n• 許可があればAppleヘルスケア／Health Connectのデータを読み取ります。\n• 14言語に対応。\n\nPremium（月額または年額）でルーティンの追加、分野横断パターン、月次まとめが使えます。アカウントはアプリ内からいつでも削除できます。\n\nLifeOSはウェルネス記録ツールであり、医療・診断・金融助言のサービスではありません。",
+      "ai_sentence": "日記や一日のメモ向けの任意のAI機能は、毎回あなたが承認したテキストだけを送信します。新規アカウントは1日間・最大20回のお試し後、AIはPremium会員のみ（1日最大20回）。",
+      "whats_new": "共有端末でのアカウント削除は自分のアカウントのデータのみを消去するようになりました。家計データはアカウントごとに分離、復元がより安全になり、14言語に対応しました。"
+    },
+    "ar-SA": {
+      "name": "LifeOS",
+      "subtitle": "متتبع حياة يعمل دون اتصال",
+      "promotional_text": "تابع صحتك وأموالك وتعلّمك وعاداتك في مكان خاص واحد. يعمل دون اتصال ودون حساب.",
+      "keywords": "عادات,متتبع,يوميات,صحة,ميزانية,مالية,دراسة,روتين,عافية,دون اتصال,خصوصية,مخطط",
+      "description": "يجمع LifeOS تتبّعك اليومي في مكان هادئ واحد: الصحة والمالية والأصول والتعليم والحياة.\n\n• سجّل الإدخالات يدويًا في ثوانٍ؛ لا حاجة إلى حساب.\n• تُحفظ سجلاتك أولًا على جهازك. البيانات المالية لا تُزامَن ولا تُرسل إلى خوادمنا أبدًا.\n• أنماط بين المجالات وملخصات أسبوعية بسيطة من بياناتك أنت.\n• يقرأ بيانات Apple Health / Health Connect بإذنك.\n• متوفر بـ 14 لغة.\n\nيفتح Premium (شهري أو سنوي) مزيدًا من الروتينات والأنماط بين المجالات والملخصات الشهرية. يمكنك حذف حسابك من داخل التطبيق في أي وقت.\n\nLifeOS أداة لتتبع العافية، وليس خدمة طبية أو تشخيصية أو استشارة مالية.",
+      "ai_sentence": "المساعدة الاختيارية بالذكاء الاصطناعي لليوميات وملاحظات اليوم ترسل فقط النص الذي توافق عليه في كل مرة؛ تحصل الحسابات الجديدة على تجربة ليوم واحد حتى 20 طلبًا، ثم يصبح الذكاء الاصطناعي لمشتركي Premium فقط (حتى 20 يوميًا).",
+      "whats_new": "حذف الحساب يزيل الآن بيانات حسابك فقط على الأجهزة المشتركة، وفُصلت البيانات المالية لكل حساب، وأصبحت الاستعادة أكثر أمانًا، ويدعم التطبيق 14 لغة."
+    },
+    "it": {
+      "name": "LifeOS",
+      "subtitle": "Diario di vita offline",
+      "promotional_text": "Monitora salute, soldi, studio e abitudini in un unico spazio privato. Funziona offline, senza account.",
+      "keywords": "abitudini,tracker,diario,salute,budget,finanze,studio,routine,benessere,offline,privato,agenda",
+      "description": "LifeOS raccoglie il tuo monitoraggio quotidiano in un unico spazio tranquillo: salute, finanze, beni, istruzione e vita.\n\n• Registra voci a mano in pochi secondi; nessun account necessario.\n• I tuoi dati restano prima di tutto sul dispositivo. I dati finanziari non vengono mai sincronizzati né inviati ai nostri server.\n• Scopri schemi tra aree e riepiloghi settimanali dai tuoi stessi dati.\n• Legge i dati di Apple Salute / Health Connect con il tuo permesso.\n• Disponibile in 14 lingue.\n\nPremium (mensile o annuale) sblocca più routine, schemi tra aree e riepiloghi mensili. Puoi eliminare il tuo account dall'app in qualsiasi momento.\n\nLifeOS è uno strumento per il benessere, non un servizio medico, diagnostico o di consulenza finanziaria.",
+      "ai_sentence": "L'aiuto IA facoltativo per diario e note del giorno invia solo il testo esatto che approvi ogni volta; i nuovi account hanno 1 giorno di prova con fino a 20 richieste, poi l'IA è solo per abbonati Premium (fino a 20 al giorno).",
+      "whats_new": "L'eliminazione dell'account ora rimuove solo i dati del tuo account sui dispositivi condivisi, le finanze sono separate per account, il ripristino è più sicuro e l'app parla 14 lingue."
+    },
+    "ko": {
+      "name": "LifeOS",
+      "subtitle": "오프라인 우선 라이프 트래커",
+      "promotional_text": "건강, 돈, 학습, 습관을 하나의 비공개 공간에서 기록하세요. 오프라인으로 작동하며 계정이 필요 없습니다.",
+      "keywords": "습관,트래커,일기,건강,예산,가계부,공부,루틴,웰니스,오프라인,개인정보,플래너",
+      "description": "LifeOS는 매일의 기록을 차분한 한곳에 모읍니다: 건강, 재정, 자산, 교육, 생활.\n\n• 몇 초 만에 직접 기록하세요. 계정이 필요 없습니다.\n• 기록은 먼저 기기에 저장됩니다. 재정 데이터는 절대 동기화되지 않으며 당사 서버로 전송되지도 않습니다.\n• 내 데이터로 분야 간 패턴과 간단한 주간 요약을 확인하세요.\n• 허용하면 Apple 건강 / Health Connect 데이터를 읽습니다.\n• 14개 언어 지원.\n\nPremium(월간 또는 연간)은 더 많은 루틴, 분야 간 패턴, 월간 요약을 제공합니다. 계정은 앱에서 언제든지 삭제할 수 있습니다.\n\nLifeOS는 웰니스 기록 도구이며 의료, 진단 또는 금융 자문 서비스가 아닙니다.",
+      "ai_sentence": "일기와 하루 메모를 위한 선택형 AI 도움은 매번 승인한 텍스트만 전송합니다. 새 계정은 1일간 최대 20회 체험 후 AI는 Premium 구독자 전용(하루 최대 20회)입니다.",
+      "whats_new": "이제 공유 기기에서 계정을 삭제하면 내 계정 데이터만 지워지고, 재정 데이터는 계정별로 분리되며, 복원이 더 안전해졌고, 앱이 14개 언어를 지원합니다."
+    },
+    "id": {
+      "name": "LifeOS",
+      "subtitle": "Pelacak hidup offline",
+      "promotional_text": "Catat kesehatan, uang, belajar, dan kebiasaan di satu tempat pribadi. Berfungsi offline, tanpa akun.",
+      "keywords": "kebiasaan,pelacak,jurnal,kesehatan,anggaran,keuangan,belajar,rutinitas,offline,pribadi,perencana",
+      "description": "LifeOS menyatukan pencatatan harianmu di satu tempat yang tenang: kesehatan, keuangan, aset, pendidikan, dan kehidupan.\n\n• Catat entri secara manual dalam hitungan detik; tidak perlu akun.\n• Catatanmu disimpan di perangkat terlebih dahulu. Data keuangan tidak pernah disinkronkan atau dikirim ke server kami.\n• Lihat pola lintas area dan ringkasan mingguan dari datamu sendiri.\n• Membaca data Apple Health / Health Connect dengan izinmu.\n• Tersedia dalam 14 bahasa.\n\nPremium (bulanan atau tahunan) membuka lebih banyak rutinitas, pola lintas area, dan ringkasan bulanan. Kamu dapat menghapus akun dari aplikasi kapan saja.\n\nLifeOS adalah alat pelacak kesejahteraan, bukan layanan medis, diagnosis, atau nasihat keuangan.",
+      "ai_sentence": "Bantuan AI opsional untuk jurnal dan catatan harian hanya mengirim teks persis yang kamu setujui setiap kali; akun baru mendapat uji coba 1 hari hingga 20 permintaan, lalu AI hanya untuk pelanggan Premium (hingga 20 per hari).",
+      "whats_new": "Menghapus akun kini hanya menghapus data akunmu di perangkat bersama, data keuangan dipisahkan per akun, pemulihan lebih aman, dan aplikasi tersedia dalam 14 bahasa."
+    },
+    "pl": {
+      "name": "LifeOS",
+      "subtitle": "Dziennik życia offline",
+      "promotional_text": "Śledź zdrowie, pieniądze, naukę i nawyki w jednym prywatnym miejscu. Działa offline, bez konta.",
+      "keywords": "nawyki,tracker,dziennik,zdrowie,budżet,finanse,nauka,rutyna,dobrostan,offline,prywatność,planer",
+      "description": "LifeOS zbiera codzienne śledzenie w jednym spokojnym miejscu: zdrowie, finanse, majątek, edukacja i życie.\n\n• Dodawaj wpisy ręcznie w kilka sekund; konto nie jest potrzebne.\n• Twoje dane są najpierw zapisywane na urządzeniu. Dane finansowe nigdy nie są synchronizowane ani wysyłane na nasze serwery.\n• Wzorce między obszarami i proste podsumowania tygodnia z Twoich własnych danych.\n• Odczytuje dane Apple Zdrowie / Health Connect za Twoją zgodą.\n• Dostępne w 14 językach.\n\nPremium (miesięczne lub roczne) odblokowuje więcej rutyn, wzorce między obszarami i podsumowania miesięczne. Konto możesz w każdej chwili usunąć w aplikacji.\n\nLifeOS to narzędzie do śledzenia dobrostanu, a nie usługa medyczna, diagnostyczna ani doradztwa finansowego.",
+      "ai_sentence": "Opcjonalna pomoc AI dla dziennika i notatek dnia wysyła tylko dokładny tekst, który za każdym razem zatwierdzasz; nowe konta mają 1 dzień próbny z maksymalnie 20 zapytaniami, potem AI tylko dla subskrybentów Premium (do 20 dziennie).",
+      "whats_new": "Usunięcie konta usuwa teraz na współdzielonych urządzeniach tylko dane Twojego konta, dane finansowe są oddzielne dla każdego konta, przywracanie jest bezpieczniejsze, a aplikacja mówi w 14 językach."
+    },
+    "hi": {
+      "name": "LifeOS",
+      "subtitle": "ऑफ़लाइन-पहले जीवन ट्रैकर",
+      "promotional_text": "सेहत, पैसा, पढ़ाई और आदतें एक निजी जगह पर ट्रैक करें। ऑफ़लाइन काम करता है, खाते की ज़रूरत नहीं।",
+      "keywords": "आदत,ट्रैकर,जर्नल,सेहत,बजट,वित्त,पढ़ाई,रूटीन,वेलनेस,ऑफ़लाइन,निजी,प्लानर",
+      "description": "LifeOS आपकी रोज़ की ट्रैकिंग को एक शांत जगह पर लाता है: सेहत, वित्त, संपत्ति, शिक्षा और जीवन।\n\n• कुछ ही सेकंड में हाथ से एंट्री करें; खाते की ज़रूरत नहीं।\n• आपके रिकॉर्ड पहले आपके डिवाइस पर रहते हैं। वित्तीय डेटा कभी सिंक नहीं होता और हमारे सर्वर पर नहीं भेजा जाता।\n• अपने ही डेटा से अलग-अलग क्षेत्रों के पैटर्न और साप्ताहिक सारांश देखें।\n• आपकी अनुमति से Apple Health / Health Connect डेटा पढ़ता है।\n• 14 भाषाओं में उपलब्ध।\n\nPremium (मासिक या वार्षिक) ज़्यादा रूटीन, क्षेत्रों के बीच पैटर्न और मासिक सारांश खोलता है। आप कभी भी ऐप में अपना खाता हटा सकते हैं।\n\nLifeOS एक वेलनेस ट्रैकिंग टूल है, कोई चिकित्सा, निदान या वित्तीय सलाह सेवा नहीं।",
+      "ai_sentence": "जर्नल और दिन के नोट्स के लिए वैकल्पिक AI मदद हर बार केवल वही टेक्स्ट भेजती है जिसे आप मंज़ूर करते हैं; नए खातों को 1 दिन का ट्रायल (अधिकतम 20 अनुरोध) मिलता है, उसके बाद AI केवल Premium सदस्यों के लिए (प्रतिदिन अधिकतम 20)।",
+      "whats_new": "साझा डिवाइस पर खाता हटाने से अब केवल आपके खाते का डेटा हटता है, वित्त हर खाते के लिए अलग है, रीस्टोर अधिक सुरक्षित है और ऐप 14 भाषाओं में है।"
+    },
+    "zh-Hans": {
+      "name": "LifeOS",
+      "subtitle": "离线优先的生活记录",
+      "promotional_text": "在一个私密空间里记录健康、财务、学习和习惯。可离线使用，无需账户。",
+      "keywords": "习惯,打卡,日记,健康,预算,记账,学习,作息,身心健康,离线,隐私,计划",
+      "description": "LifeOS 把你的日常记录集中到一个安静的地方：健康、财务、资产、学习和生活。\n\n• 几秒钟即可手动记录；无需账户。\n• 你的记录首先保存在设备上。财务数据从不同步，也不会发送到我们的服务器。\n• 根据你自己的数据查看跨领域规律和简单的每周总结。\n• 经你授权后读取 Apple 健康 / Health Connect 数据。\n• 支持 14 种语言。\n\nPremium（按月或按年）解锁更多例程、跨领域规律和每月总结。你可以随时在应用内删除账户。\n\nLifeOS 是健康生活记录工具，不提供医疗、诊断或理财建议服务。",
+      "ai_sentence": "日记和每日笔记的可选 AI 帮助每次只发送你确认的原文；新账户可试用 1 天、最多 20 次 AI 请求，之后 AI 仅限 Premium 订阅用户（每天最多 20 次）。",
+      "whats_new": "在共享设备上删除账户现在只会清除你自己账户的数据；财务数据按账户分开；恢复更安全；应用支持 14 种语言。"
+    }
+  }
+}

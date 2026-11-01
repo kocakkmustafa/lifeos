@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
+import 'package:lifeos/features/templates/data/template_l10n.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -31,8 +32,9 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
     final t = TemplateRegistry.byId(widget.templateId);
     if (t == null || t.items.isEmpty) {
       return LifePageScaffold(
-        topBar:
-            LifeTopBar(leftLabel: AppLocalizations.of(context)!.templatesPlayerTitle),
+        topBar: LifeTopBar(
+          leftLabel: AppLocalizations.of(context)!.templatesPlayerTitle,
+        ),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -53,8 +55,12 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
 
     return LifePageScaffold(
       topBar: LifeTopBar(
-          leftLabel: AppLocalizations.of(context)!
-              .templatesPlayerProgress(t.title, _step + 1, items.length)),
+        leftLabel: AppLocalizations.of(context)!.templatesPlayerProgress(
+          TemplateL10n.title(context, t),
+          _step + 1,
+          items.length,
+        ),
+      ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
@@ -63,31 +69,48 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
             child: LinearProgressIndicator(
               value: (_step + 1) / items.length,
               minHeight: 6,
-              backgroundColor: LifeTokens.bgInset,
-              color: LifeTokens.accent,
+              backgroundColor: LifePalette.of(context).bgInset,
+              color: LifePalette.of(context).accent,
             ),
           ),
           const SizedBox(height: LifeTokens.space6),
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: LifeTokens.bgInset,
+              color: LifePalette.of(context).bgInset,
               borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-              border: Border.all(color: LifeTokens.line),
+              border: Border.all(color: LifePalette.of(context).line),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.templatesStepNumber(_step + 1),
-                    style: LifeType.sectionLabel(context)
-                        .copyWith(color: LifeTokens.accent)),
+                Text(
+                  AppLocalizations.of(context)!.templatesStepNumber(_step + 1),
+                  style: LifeType.sectionLabel(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).accent),
+                ),
                 const SizedBox(height: 8),
-                Text(item.name,
-                    style: LifeType.h2(context).copyWith(fontSize: 22)),
+                Text(
+                  TemplateL10n.resolve(
+                    context,
+                    t.id,
+                    'item.$_step.name',
+                    item.name,
+                  ),
+                  style: LifeType.h2(context).copyWith(fontSize: 22),
+                ),
                 if (item.detail != null) ...[
                   const SizedBox(height: 8),
-                  Text(item.detail!,
-                      style: LifeType.body(context).copyWith(height: 1.5)),
+                  Text(
+                    TemplateL10n.resolve(
+                      context,
+                      t.id,
+                      'item.$_step.detail',
+                      item.detail!,
+                    ),
+                    style: LifeType.body(context).copyWith(height: 1.5),
+                  ),
                 ],
                 if (item.note != null) ...[
                   const SizedBox(height: 12),
@@ -96,9 +119,17 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
                     children: [
                       const Text('💡 '),
                       Expanded(
-                        child: Text(item.note!,
-                            style: LifeType.caption(context).copyWith(
-                                fontStyle: FontStyle.italic, height: 1.4)),
+                        child: Text(
+                          TemplateL10n.resolve(
+                            context,
+                            t.id,
+                            'item.$_step.note',
+                            item.note!,
+                          ),
+                          style: LifeType.caption(
+                            context,
+                          ).copyWith(fontStyle: FontStyle.italic, height: 1.4),
+                        ),
                       ),
                     ],
                   ),
@@ -113,13 +144,17 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
                 OutlinedButton(
                   onPressed: () => setState(() => _step--),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: LifeTokens.inkPrimary,
-                    side: const BorderSide(color: LifeTokens.line),
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                    foregroundColor: LifePalette.of(context).inkPrimary,
+                    side: BorderSide(color: LifePalette.of(context).line),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 18,
+                    ),
                   ),
-                  child: Text(AppLocalizations.of(context)!.templatesBack,
-                      style: LifeType.body(context)),
+                  child: Text(
+                    AppLocalizations.of(context)!.templatesBack,
+                    style: LifeType.body(context),
+                  ),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -127,29 +162,32 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
                 child: ElevatedButton(
                   onPressed: _adding
                       ? null
-                      : () =>
-                          isLast ? _finish(t) : setState(() => _step++),
+                      : () => isLast ? _finish(t) : setState(() => _step++),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LifeTokens.accent,
-                    foregroundColor: LifeTokens.bgPrimary,
+                    backgroundColor: LifePalette.of(context).accent,
+                    foregroundColor: LifePalette.of(context).bgPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: _adding
                       ? const SizedBox(
                           height: 18,
                           width: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2))
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : Text(
                           isLast
-                              ? AppLocalizations.of(context)!
-                                  .templatesFinishAddRoutine
+                              ? AppLocalizations.of(
+                                  context,
+                                )!.templatesFinishAddRoutine
                               : AppLocalizations.of(context)!.templatesNextStep,
                           style: LifeType.body(context).copyWith(
-                            color: LifeTokens.bgPrimary,
+                            color: LifePalette.of(context).bgPrimary,
                             fontWeight: FontWeight.w600,
-                          )),
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -163,24 +201,29 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
     setState(() => _adding = true);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final localizedTitle = TemplateL10n.title(context, t);
     try {
       await ref.read(routineRepositoryProvider).createFromTemplate(t);
     } catch (e) {
       if (!mounted) return;
       setState(() => _adding = false);
-      messenger.showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: LifeTokens.danger,
-        content: Text(AppLocalizations.of(context)!.templatesAddFailed('$e')),
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: LifePalette.of(context).danger,
+          content: Text(l10n.templatesAddFailed('$e')),
+        ),
+      );
       return;
     }
     if (!mounted) return;
-    messenger.showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      content:
-          Text(AppLocalizations.of(context)!.templatesAddedToList(t.title)),
-    ));
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(l10n.templatesAddedToList(localizedTitle)),
+      ),
+    );
     router.go('/routines');
   }
 }

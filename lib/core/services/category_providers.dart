@@ -3,11 +3,12 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/services/supabase_dtos.dart';
-import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/tracker_mutations.dart';
 
 final trackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
@@ -58,6 +59,46 @@ final trackerEntriesProvider = Provider<List<TrackerEntry>>((ref) {
   }
 });
 
+// Restore adds a fresh live copy; the original deletion remains authoritative.
+const trackerEntryRestoreSourceKey = 'lifeosRestoredFromEntryId';
+
+final deletedTrackerEntriesProvider =
+    Provider.family<AsyncValue<List<TrackerEntry>>, String>((ref, trackerId) {
+      ref.watch(appRefreshProvider);
+      final invalidate = ref.invalidateSelf;
+      BackupLifecycle.changes.addListener(invalidate);
+      ref.onDispose(() => BackupLifecycle.changes.removeListener(invalidate));
+      try {
+        final entries = HiveService.readTrackerEntries()
+            .map(TrackerEntry.fromMap)
+            .where((entry) => entry.trackerId == trackerId)
+            .toList();
+        final restored = entries
+            .where((entry) => !entry.isDeleted)
+            .map((entry) => entry.meta?[trackerEntryRestoreSourceKey])
+            .whereType<String>()
+            .toSet();
+        final deleted =
+            entries
+                .where(
+                  (entry) =>
+                      entry.isDeleted &&
+                      !restored.contains(entry.id) &&
+                      !HiveService.isPermanentlyErased(
+                        entry.id,
+                        trackerId: trackerId,
+                      ),
+                )
+                .toList()
+              ..sort(
+                (a, b) => b.updatedAtEpochMs.compareTo(a.updatedAtEpochMs),
+              );
+        return AsyncData(deleted);
+      } catch (error, stack) {
+        return AsyncError(error, stack);
+      }
+    });
+
 final trackerPlansProvider = Provider<List<TrackerPlan>>((ref) {
   ref.watch(appRefreshProvider);
   try {
@@ -70,17 +111,19 @@ final trackerPlansProvider = Provider<List<TrackerPlan>>((ref) {
 
 final trackerEntriesByDateProvider =
     Provider.family<List<TrackerEntry>, DateTime>((ref, date) {
-  final all = ref.watch(trackerEntriesProvider);
-  final key = DateTime(date.year, date.month, date.day);
-  return all.where((e) => e.entryDate == key).toList();
-});
+      final all = ref.watch(trackerEntriesProvider);
+      final key = DateTime(date.year, date.month, date.day);
+      return all.where((e) => e.entryDate == key).toList();
+    });
 
 final trackerEntriesByDateAndTrackerProvider =
-    Provider.family<List<TrackerEntry>, ({DateTime date, String trackerId})>(
-        (ref, key) {
-  final entries = ref.watch(trackerEntriesByDateProvider(key.date));
-  return entries.where((e) => e.trackerId == key.trackerId).toList();
-});
+    Provider.family<List<TrackerEntry>, ({DateTime date, String trackerId})>((
+      ref,
+      key,
+    ) {
+      final entries = ref.watch(trackerEntriesByDateProvider(key.date));
+      return entries.where((e) => e.trackerId == key.trackerId).toList();
+    });
 
 final categoriesProvider = trackersProvider;
 final allCategoriesProvider = allTrackersProvider;
@@ -90,18 +133,20 @@ final categoryPlansProvider = trackerPlansProvider;
 
 final categoryEntriesByDateProvider =
     Provider.family<List<TrackerEntry>, String>((ref, dateKey) {
-  final all = ref.watch(trackerEntriesProvider);
-  final date = dateFromKey(dateKey);
-  final key = DateTime(date.year, date.month, date.day);
-  return all.where((e) => e.entryDate == key).toList();
-});
+      final all = ref.watch(trackerEntriesProvider);
+      final date = dateFromKey(dateKey);
+      final key = DateTime(date.year, date.month, date.day);
+      return all.where((e) => e.entryDate == key).toList();
+    });
 
 final categoryEntriesByDateAndCategoryProvider =
-    Provider.family<List<TrackerEntry>, ({String dateKey, String categoryId})>(
-        (ref, key) {
-  final entries = ref.watch(categoryEntriesByDateProvider(key.dateKey));
-  return entries.where((e) => e.trackerId == key.categoryId).toList();
-});
+    Provider.family<List<TrackerEntry>, ({String dateKey, String categoryId})>((
+      ref,
+      key,
+    ) {
+      final entries = ref.watch(categoryEntriesByDateProvider(key.dateKey));
+      return entries.where((e) => e.trackerId == key.categoryId).toList();
+    });
 
 class TrackerEntryWriter {
   static const _uuid = Uuid();
@@ -136,8 +181,11 @@ class TrackerEntryWriter {
     Map<String, dynamic>? meta,
   }) async {
     final deviceId = await HiveService.getOrCreateDeviceId();
-    final entryDate =
-        DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+    final entryDate = DateTime(
+      occurredAt.year,
+      occurredAt.month,
+      occurredAt.day,
+    );
     final now = DateTime.now().millisecondsSinceEpoch;
     final entry = TrackerEntry(
       id: _uuid.v4(),
@@ -154,8 +202,13 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(entry.id, entry.toMap());
-    await _tryPushEntry(entry);
+    await HiveService.writeTrackerEntry(
+      entry.id,
+      entry.toMap(),
+      pendingSync: true,
+      locallyCreated: true,
+    );
+    await SyncService.scheduleSync();
     return entry.id;
   }
 
@@ -171,8 +224,11 @@ class TrackerEntryWriter {
     int? createdAtEpochMs,
   }) async {
     final deviceId = await HiveService.getOrCreateDeviceId();
-    final entryDate =
-        DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+    final entryDate = DateTime(
+      occurredAt.year,
+      occurredAt.month,
+      occurredAt.day,
+    );
     final updated = TrackerEntry(
       id: id,
       trackerId: trackerId,
@@ -189,8 +245,87 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: false,
     );
-    await HiveService.writeTrackerEntry(id, updated.toMap());
-    await _tryPushEntry(updated);
+    await HiveService.writeTrackerEntry(id, updated.toMap(), pendingSync: true);
+    await SyncService.scheduleSync();
+  }
+
+  /// Restores content under a new ID so a synchronized delete-wins tombstone
+  /// cannot delete the recovered record again. The source row is never changed.
+  static Future<String> restoreEntry({
+    required String id,
+    required String trackerId,
+  }) async {
+    final restoredId = await TrackerMutations.run((lease) async {
+      TrackerEntry readSource() {
+        final raw = HiveService.readEntry(id);
+        final tracker = HiveService.readTracker(trackerId);
+        if (raw == null ||
+            tracker == null ||
+            Tracker.fromMap(tracker).isArchived ||
+            HiveService.isPermanentlyErased(id, trackerId: trackerId)) {
+          throw StateError('Deleted record is unavailable');
+        }
+        final source = TrackerEntry.fromMap(raw);
+        if (source.trackerId != trackerId || !source.isDeleted) {
+          throw StateError('Deleted record is unavailable');
+        }
+        return source;
+      }
+
+      String? existingCopy() {
+        for (final raw in HiveService.readTrackerEntries()) {
+          final entry = TrackerEntry.fromMap(raw);
+          if (!entry.isDeleted &&
+              entry.trackerId == trackerId &&
+              entry.meta?[trackerEntryRestoreSourceKey] == id &&
+              !HiveService.isPermanentlyErased(
+                entry.id,
+                trackerId: trackerId,
+              )) {
+            return entry.id;
+          }
+        }
+        return null;
+      }
+
+      readSource();
+      final existing = existingCopy();
+      if (existing != null) return existing;
+      final deviceId = await HiveService.getOrCreateDeviceId();
+      lease.checkCurrent();
+      final source = readSource();
+      final currentCopy = existingCopy();
+      if (currentCopy != null) return currentCopy;
+      final cursor =
+          HiveService.readScopedMeta()['lastSyncAtEpochMs'] as int? ?? 0;
+      final wallClock = DateTime.now().millisecondsSinceEpoch;
+      final now = wallClock > cursor ? wallClock : cursor + 1;
+      final restored = TrackerEntry(
+        id: _uuid.v4(),
+        trackerId: source.trackerId,
+        occurredAt: source.occurredAt,
+        entryDate: source.entryDate,
+        valueNum: source.valueNum,
+        valueBool: source.valueBool,
+        valueText: source.valueText,
+        note: source.note,
+        meta: {...?source.meta, trackerEntryRestoreSourceKey: source.id},
+        createdAtEpochMs: now,
+        updatedAtEpochMs: now,
+        deviceId: deviceId,
+        isDeleted: false,
+      );
+      await HiveService.writeTrackerEntry(
+        restored.id,
+        restored.toMap(),
+        pendingSync: true,
+        locallyCreated: true,
+      );
+      lease.checkCurrent();
+      return restored.id;
+    });
+    await SyncService.scheduleSync();
+    return restoredId;
   }
 
   static Future<void> deleteEntry(String id) async {
@@ -213,42 +348,67 @@ class TrackerEntryWriter {
       deviceId: deviceId,
       isDeleted: true,
     );
-    await HiveService.writeTrackerEntry(entry.id, updated.toMap());
-    await _tryDeleteEntry(entry.id);
-  }
-
-  static Future<void> _tryPushEntry(TrackerEntry entry) async {
-    if (!SyncService.isEnabled ||
-        SupabaseService.client.auth.currentUser == null) {
-      SyncService.scheduleSync();
-      return;
-    }
-    final userId = SupabaseService.client.auth.currentUser!.id;
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final row = TrackerEntryDto.toRow(
-      userId: userId,
-      deviceId: deviceId,
-      local: entry,
+    await HiveService.writeTrackerEntry(
+      entry.id,
+      updated.toMap(),
+      pendingSync: true,
     );
-    await SupabaseService.client
-        .from('tracker_entries')
-        .upsert(row, onConflict: 'id');
-    await SyncService.markSyncedNow();
+    await SyncService.scheduleSync();
   }
+}
 
-  static Future<void> _tryDeleteEntry(String id) async {
-    if (!SyncService.isEnabled ||
-        SupabaseService.client.auth.currentUser == null) {
-      SyncService.scheduleSync();
-      return;
-    }
-    await SupabaseService.client.from('tracker_entries').delete().eq('id', id);
-    await SyncService.markSyncedNow();
-  }
+final class TrackerLimitReached implements Exception {
+  const TrackerLimitReached();
+
+  @override
+  String toString() => 'Active tracker limit reached';
 }
 
 class TrackerWriter {
   static const _uuid = Uuid();
+  static const freeActiveLimit = 5;
+
+  // Capacity is checked against storage inside the same local mutation queue.
+  // Network work must not hold either the queue or the wipe drain lease.
+  static Future<void> _commitTrackers(
+    Future<List<Tracker>> Function(BackupOperation lease) prepare,
+  ) async {
+    final revision = BackupLifecycle.revision;
+    void checkCurrent() {
+      if (BackupLifecycle.isWiping || BackupLifecycle.revision != revision) {
+        throw const BackupOperationCancelled();
+      }
+    }
+
+    checkCurrent();
+    final mutation = TrackerMutations.run((lease) async {
+      final updated = await prepare(lease);
+      lease.checkCurrent();
+      final current = {
+        for (final raw in HiveService.readTrackers())
+          raw['id'] as String: Tracker.fromMap(raw),
+      };
+      final added = updated
+          .where((t) => !t.isArchived && (current[t.id]?.isArchived ?? true))
+          .length;
+      if (added > 0 &&
+          !const PremiumService().hasAccess(PremiumFeature.unlimitedTrackers) &&
+          current.values.where((t) => !t.isArchived).length + added >
+              freeActiveLimit) {
+        throw const TrackerLimitReached();
+      }
+      await HiveService.writeTrackers({
+        for (final tracker in updated) tracker.id: tracker.toMap(),
+      });
+      lease.checkCurrent();
+      return updated;
+    });
+    await mutation;
+    checkCurrent();
+    // Manual writes complete when durable locally. The normal sync worker owns
+    // transport failures, account lifetime checks and encrypted/plaintext routing.
+    await SyncService.scheduleSync();
+  }
 
   static Future<String> createTracker({
     required String title,
@@ -264,30 +424,32 @@ class TrackerWriter {
     String targetDirection = 'atLeast',
     String aggregation = 'sum',
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final now = DateTime.now().millisecondsSinceEpoch;
     final id = _uuid.v4();
-    final tracker = Tracker(
-      id: id,
-      title: title.trim(),
-      icon: icon,
-      colorHex: colorHex,
-      sortOrder: sortOrder,
-      isArchived: false,
-      pinnedRank: pinnedRank,
-      targetValue: targetValue,
-      targetDirection: targetDirection,
-      aggregation: aggregation,
-      valueType: valueType,
-      unit: unit.trim(),
-      scaleMin: scaleMin,
-      scaleMax: scaleMax,
-      deviceId: deviceId,
-      createdAtEpochMs: now,
-      updatedAtEpochMs: now,
-    );
-    await HiveService.writeTracker(id, tracker.toMap());
-    await _tryPushTracker(tracker);
+    await _commitTrackers((lease) async {
+      final deviceId = await HiveService.getOrCreateDeviceId();
+      lease.checkCurrent();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final tracker = Tracker(
+        id: id,
+        title: title.trim(),
+        icon: icon,
+        colorHex: colorHex,
+        sortOrder: sortOrder,
+        isArchived: false,
+        pinnedRank: pinnedRank,
+        targetValue: targetValue,
+        targetDirection: targetDirection,
+        aggregation: aggregation,
+        valueType: valueType,
+        unit: unit.trim(),
+        scaleMin: scaleMin,
+        scaleMax: scaleMax,
+        deviceId: deviceId,
+        createdAtEpochMs: now,
+        updatedAtEpochMs: now,
+      );
+      return [tracker];
+    });
     return id;
   }
 
@@ -309,35 +471,37 @@ class TrackerWriter {
     String? aggregation,
     bool setTarget = false,
   }) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final existingRaw = HiveService.readTracker(id);
-    if (existingRaw == null) return;
-    final existing = Tracker.fromMap(existingRaw);
-    final updated = Tracker(
-      id: existing.id,
-      title: title.trim(),
-      icon: icon ?? existing.icon,
-      colorHex: colorHex ?? existing.colorHex,
-      sortOrder: sortOrder ?? existing.sortOrder,
-      isArchived: isArchived ?? existing.isArchived,
-      pinnedRank: setPinnedRank ? pinnedRank : existing.pinnedRank,
-      targetValue: setTarget ? targetValue : existing.targetValue,
-      targetDirection: setTarget
-          ? (targetDirection ?? existing.targetDirection)
-          : existing.targetDirection,
-      aggregation: setTarget
-          ? (aggregation ?? existing.aggregation)
-          : existing.aggregation,
-      valueType: valueType ?? existing.valueType,
-      unit: unit?.trim() ?? existing.unit,
-      scaleMin: scaleMin ?? existing.scaleMin,
-      scaleMax: scaleMax ?? existing.scaleMax,
-      deviceId: deviceId,
-      createdAtEpochMs: existing.createdAtEpochMs,
-      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-    );
-    await HiveService.writeTracker(id, updated.toMap());
-    await _tryPushTracker(updated);
+    await _commitTrackers((lease) async {
+      final deviceId = await HiveService.getOrCreateDeviceId();
+      lease.checkCurrent();
+      final existingRaw = HiveService.readTracker(id);
+      if (existingRaw == null) return [];
+      final existing = Tracker.fromMap(existingRaw);
+      final updated = Tracker(
+        id: existing.id,
+        title: title.trim(),
+        icon: icon ?? existing.icon,
+        colorHex: colorHex ?? existing.colorHex,
+        sortOrder: sortOrder ?? existing.sortOrder,
+        isArchived: isArchived ?? existing.isArchived,
+        pinnedRank: setPinnedRank ? pinnedRank : existing.pinnedRank,
+        targetValue: setTarget ? targetValue : existing.targetValue,
+        targetDirection: setTarget
+            ? (targetDirection ?? existing.targetDirection)
+            : existing.targetDirection,
+        aggregation: setTarget
+            ? (aggregation ?? existing.aggregation)
+            : existing.aggregation,
+        valueType: valueType ?? existing.valueType,
+        unit: unit?.trim() ?? existing.unit,
+        scaleMin: scaleMin ?? existing.scaleMin,
+        scaleMax: scaleMax ?? existing.scaleMax,
+        deviceId: deviceId,
+        createdAtEpochMs: existing.createdAtEpochMs,
+        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      return [updated];
+    });
   }
 
   static Future<void> archiveTracker(String id) async {
@@ -384,48 +548,62 @@ class TrackerWriter {
       updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
     );
     await HiveService.writeTracker(id, updated.toMap());
-    await _tryPushTracker(updated);
-  }
-
-  static Future<void> _tryPushTracker(Tracker tracker) async {
-    if (!SyncService.isEnabled ||
-        SupabaseService.client.auth.currentUser == null) {
-      SyncService.scheduleSync();
-      return;
-    }
-    final userId = SupabaseService.client.auth.currentUser!.id;
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final row = TrackerDto.toRow(
-      userId: userId,
-      deviceId: deviceId,
-      local: tracker,
-    );
-    await SupabaseService.client.from('trackers').upsert(row, onConflict: 'id');
-    await SyncService.markSyncedNow();
+    await SyncService.scheduleSync();
   }
 
   static Future<void> setTrackerArchived(String id, bool archived) async {
-    final deviceId = await HiveService.getOrCreateDeviceId();
-    final existingRaw = HiveService.readTracker(id);
-    if (existingRaw == null) return;
-    final existing = Tracker.fromMap(existingRaw);
-    final updated = Tracker(
-      id: existing.id,
-      title: existing.title,
-      icon: existing.icon,
-      colorHex: existing.colorHex,
-      sortOrder: existing.sortOrder,
-      isArchived: archived,
-      valueType: existing.valueType,
-      unit: existing.unit,
-      scaleMin: existing.scaleMin,
-      scaleMax: existing.scaleMax,
-      deviceId: deviceId,
-      createdAtEpochMs: existing.createdAtEpochMs,
-      updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
-    );
-    await HiveService.writeTracker(id, updated.toMap());
-    await _tryPushTracker(updated);
+    await _commitTrackers((lease) async {
+      final deviceId = await HiveService.getOrCreateDeviceId();
+      lease.checkCurrent();
+      final existingRaw = HiveService.readTracker(id);
+      if (existingRaw == null) return [];
+      final existing = Tracker.fromMap(existingRaw);
+      final updated = Tracker(
+        id: existing.id,
+        title: existing.title,
+        icon: existing.icon,
+        colorHex: existing.colorHex,
+        sortOrder: existing.sortOrder,
+        isArchived: archived,
+        pinnedRank: existing.pinnedRank,
+        targetValue: existing.targetValue,
+        targetDirection: existing.targetDirection,
+        aggregation: existing.aggregation,
+        valueType: existing.valueType,
+        unit: existing.unit,
+        scaleMin: existing.scaleMin,
+        scaleMax: existing.scaleMax,
+        deviceId: deviceId,
+        createdAtEpochMs: existing.createdAtEpochMs,
+        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      return [updated];
+    });
+  }
+
+  /// Restore the actual stored records, not stale objects held by a screen.
+  /// Capacity is preflighted for the whole group before any local write.
+  static Future<void> unarchiveTrackers(Iterable<String> ids) async {
+    final selected = ids.toSet();
+    await _commitTrackers((lease) async {
+      final deviceId = await HiveService.getOrCreateDeviceId();
+      lease.checkCurrent();
+      final updated = <Tracker>[];
+      for (final id in selected) {
+        final raw = HiveService.readTracker(id);
+        if (raw == null || !Tracker.fromMap(raw).isArchived) continue;
+        updated.add(
+          Tracker.fromMap({
+            ...raw,
+            'isArchived': false,
+            'pinnedRank': null,
+            'deviceId': deviceId,
+            'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+          }),
+        );
+      }
+      return updated;
+    });
   }
 }
 
@@ -446,8 +624,9 @@ class TrackerPlanWriter {
           .map(TrackerPlan.fromMap)
           .where((p) => p.id == id)
           .toList();
-      final createdAt =
-          existingRaw.isEmpty ? now : existingRaw.first.createdAtEpochMs;
+      final createdAt = existingRaw.isEmpty
+          ? now
+          : existingRaw.first.createdAtEpochMs;
       final updated = TrackerPlan(
         id: id,
         trackerId: trackerId,
@@ -479,6 +658,27 @@ class TrackerPlanWriter {
   }
 
   static Future<void> deletePlan(String id) async {
+    final deviceId = await HiveService.getOrCreateDeviceId();
+    final livePlan = HiveService.readTrackerPlan(id);
+    final liveUpdatedAt = livePlan?['updatedAtEpochMs'];
+    if (livePlan != null && liveUpdatedAt is! int) {
+      throw StateError('Plan timestamp is invalid for $id');
+    }
+    final nowEpochMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final logicalSuccessor = liveUpdatedAt == null ? null : liveUpdatedAt + 1;
+    final deletedAtEpochMs =
+        logicalSuccessor != null && logicalSuccessor > nowEpochMs
+        ? logicalSuccessor
+        : nowEpochMs;
+    final tombstonePersisted = await HiveService.writeTombstoneRaw({
+      'id': id,
+      'entityType': 'tracker_plan',
+      'deletedAtEpochMs': deletedAtEpochMs,
+      'deviceId': deviceId,
+    });
+    if (!tombstonePersisted) {
+      throw StateError('Plan tombstone was rejected for $id');
+    }
     await HiveService.deleteTrackerPlan(id);
     SyncService.scheduleSync();
   }
@@ -549,8 +749,10 @@ class CategoryEntryWriter {
   }) async {
     final entries = HiveService.readTrackerEntries()
         .map(TrackerEntry.fromMap)
-        .where((e) =>
-            e.trackerId == categoryId && e.dateKey == dateKey && !e.isDeleted)
+        .where(
+          (e) =>
+              e.trackerId == categoryId && e.dateKey == dateKey && !e.isDeleted,
+        )
         .toList();
     for (final entry in entries) {
       await TrackerEntryWriter.deleteEntry(entry.id);
@@ -601,7 +803,9 @@ class CategoryWriter {
       icon: iconCodePoint?.toString(),
       colorHex: colorHex,
       valueType: valueType,
-      isArchived: isDeleted == true ? true : (isActive == false ? true : null),
+      isArchived: isDeleted == true
+          ? true
+          : (isActive == null ? null : !isActive),
       sortOrder: orderIndex,
     );
   }
