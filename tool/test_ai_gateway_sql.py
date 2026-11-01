@@ -44,6 +44,7 @@ def main():
         print('PASS', name, flush=True)
 
     sandbox_paid = any('count_sandbox' in m.name for m in args.migration)
+    narrative = any('narrative_extract' in m.name for m in args.migration)
     users = [str(uuid.uuid4()), str(uuid.uuid4())]
     sessions = [str(uuid.uuid4()), str(uuid.uuid4())]
 
@@ -114,6 +115,9 @@ def main():
             "'com.mustafakaankocak.lifeos.plus.monthly','Production');")
         check('Plus can use journal but not Pro metrics',reserve(task='journal_extract')[1]['outcome']=='reserved' and
               reserve(task='metrics_extract')[1]['outcome']=='entitlement_required')
+        if narrative:
+            # F1.2: narrative_extract has journal_extract's entitlement (Plus and Pro).
+            check('Plus can use narrative_extract',reserve(task='narrative_extract')[1]['outcome']=='reserved')
         for state in ['refunded','expired','revoked','on_hold','paused']:
             sql(f"update public.subscriptions set status='{state}' where user_id='{users[0]}';")
             check(state+' entitlement denied',reserve()[1]['outcome']=='entitlement_required')
@@ -125,6 +129,11 @@ def main():
         if sandbox_paid:
             # Owner decision 2026-10-30: App Review/TestFlight buy in Sandbox.
             check('unexpired sandbox subscription grants paid AI',reserve()[1]['outcome']=='reserved')
+            if narrative:
+                # 20261101 must keep 20261030's Sandbox rule (it redefines the same function).
+                config()
+                check('sandbox subscription also grants narrative_extract',
+                      reserve(task='narrative_extract')[1]['outcome']=='reserved')
         else:
             check('sandbox receipt never grants production paid AI',reserve()[1]['outcome']=='entitlement_required')
         sql(f"update public.subscriptions set environment='Unknown' where user_id='{users[0]}';")
