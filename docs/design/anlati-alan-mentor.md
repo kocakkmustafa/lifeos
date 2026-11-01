@@ -193,7 +193,7 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 | F2 | İlişki motoru v2 | Yok (AI'sız); F2.4 için AI canlı |
 | F3 | Mentör hafızası: hassas kategoriler varsayılan açık + kategori başına kapatma + silme zinciri | [K3] kapandı |
 | F4 | Mentör davranışı (persona kaldırma dahil), günlük/haftalık/kapalı bildirim, rapor kanalı | [K1], [K4], [K5] kapandı; deploy kurucu onayıyla |
-| F5 | Biyometrik kilit; salt-okunur MCP [K6, §11]; E2EE senkron [K7] | [K6] başladı, canlı deploy kurucu onayıyla; [K7] acil değil, sıraya alınmadı |
+| F5 | Biyometrik kilit; salt-okunur MCP [K6-A, §11]; E2EE senkron [K7] | [K6] A yolu seçildi; şema ve canlı deploy kurucu onayıyla; [K7] acil değil |
 
 ## 11. Salt-okunur MCP [K6 — karara bağlandı, 2026-11-01]
 
@@ -204,10 +204,34 @@ Kullanıcı kendi kayıtlarını kendi AI istemcisine (Claude, ChatGPT vb.) bağ
 - **Kapsam:** token kategori bazlıdır (sağlık, finans, ilişkiler, eğitim, yaşam). K3'te kapatılan hassas kategori MCP kapsamına da giremez; kategori sonradan kapatılırsa açık tokenların o kategoriye erişimi o an düşer.
 - **Erişim günlüğü:** her çağrıda zaman, araç, kategori ve dönen kayıt sayısı tutulur; içerik tutulmaz. Kullanıcı günlüğü uygulamada görür.
 - **İptal:** tek dokunuşla; iptal anında tüm çağrılar reddedilir.
-- **Veri yolu — kurucu kararı gerekir.** Senkron kayıtları istemcide şifrelenir (`encrypted_sync_records`, anahtar yalnız cihazda). Sunucu bunları açamaz; bu yüzden sunucudaki bir MCP mevcut senkron verisini okuyamaz. Üç yol var:
-  - **(A) Token taşıyan anahtar (öneri).** Kullanıcı MCP'yi açınca uygulama seçilen kategorilerin özetini (son 90 gün, günlük toplamlar + onaylı kayıtlar) ayrı bir anahtarla şifreler ve yükler. Anahtar yalnız token'ın içindedir; sunucu token özetini ve şifreli özeti tutar. Her MCP çağrısında edge function özeti token'daki anahtarla bellekte açar, kategoriye göre süzer, günlüğe yazar; düz metin saklanmaz. İptal = token ve özet silinir. Özet uygulama her açıldığında yenilenir; bu yüzden en fazla birkaç saat bayat olabilir. Bedeli: çağrı anında sunucu belleği düz metni görür; gizlilik metni ve rıza ekranı bunu açıkça söylemeli.
-  - **(B) Yerel MCP (masaüstü).** Uygulama şifreli bir dışa aktarım dosyası üretir; kullanıcının bilgisayarında çalışan küçük bir MCP sunucusu dosyayı token'daki anahtarla açar. Sunucu hiçbir şey görmez. Bedeli: kullanıcı yerel bir program kurar; yalnız masaüstü AI istemcileriyle çalışır, veri elle yenilenir.
-  - **(C) Düz metin senkron.** Reddedilir: bugünkü "sunucu verini göremez" sözünü bozar.
+- **Veri yolu [K6-A — kurucu kararı, 2026-11-01]: token taşıyan anahtar.** Senkron kayıtları istemcide şifreli olduğundan (`encrypted_sync_records`) sunucu onları açamaz. MCP için ayrı, kapsamlı bir özet kullanılır. (B) yerel MCP ve (C) düz metin senkron seçilmedi.
+
+### 11.1 Akış
+
+1. Kullanıcı Ayarlar → "AI istemcine bağla" ekranında kategorileri seçer (sağlık, finans, ilişkiler, eğitim, yaşam; K3'te kapalı olanlar seçilemez) ve süre belirler (7 / 30 / 90 gün).
+2. Uygulama cihazda rastgele bir 256-bit **özet anahtarı** üretir. Token = `lmcp_<tokenId>.<anahtar>` (base64url). Token ekranda **bir kez** gösterilir; uygulama anahtarı saklamaz. Yalnız `tokenId` ve kategoriler saklanır; özet yenilemek için anahtar Keychain/Keystore'da tutulur.
+3. Uygulama seçili kategorilerin **özetini** kurar: son 90 gün, metrik başına günlük değerler + onaylı kayıtların kısa metni (finans: tutar, kategori, not; ilişki/iş notları: metin), içgörüler (n, r, aralık). Mentör hafızası ve ham günlük metni girmez.
+4. Özet AES-256-GCM ile özet anahtarıyla şifrelenir; sunucuya yalnız şifreli zarf + `tokenId` + kategori listesi + `sha256(anahtar)` gider.
+5. AI istemcisi MCP uç noktasına `Authorization: Bearer <token>` ile bağlanır. Edge function `tokenId` ile kaydı bulur, `sha256(anahtar)` eşleşmesini doğrular, süre ve iptali denetler, zarfı **bellekte** açar, isteğin kategorisini kapsamla kesiştirir, yanıtı döner ve günlüğe yazar. Düz metin diske, loga ya da veritabanına yazılmaz.
+6. Özet uygulama her açıldığında ve kayıt onaylandığında (en çok saatte bir) yenilenir. Kategori kapatılırsa (K3) o kategori özetten hemen çıkarılır ve sunucudaki kapsamdan düşer.
+
+### 11.2 Sunucu (yalnız taslak; şema ve deploy kurucu onayıyla)
+
+| Tablo | Alanlar | Not |
+|---|---|---|
+| `mcp_private.tokens` | `token_id`, `user_id`, `key_sha256`, `categories text[]`, `label`, `created_at`, `expires_at`, `revoked_at` | RLS: sahibi okur/iptal eder; servis rolü doğrular |
+| `mcp_private.snapshots` | `token_id`, `nonce`, `ciphertext`, `updated_at`, `byte_size` | Token başına tek satır; iptalde silinir |
+| `mcp_private.access_log` | `token_id`, `at`, `tool`, `category`, `item_count`, `outcome` | İçerik yok; 90 gün saklanır; kullanıcı uygulamada görür |
+
+Araçlar (salt-okunur): `list_categories`, `get_daily_metrics(category, metric?, from, to)`, `get_records(category, from, to)`, `get_insights(category?)`. Yazma, silme ya da oluşturma aracı yok. Hız sınırı: token başına dakikada 30 çağrı.
+
+### 11.3 Kullanıcı kontrolleri
+
+- **Tek dokunuşla iptal:** token satırı `revoked_at` alır, özet silinir; sonraki çağrı 401.
+- **Erişim günlüğü:** uygulamada token başına son 90 gün (zaman, araç, kategori, öğe sayısı).
+- **Rıza ekranı:** "Bu bağlantıyla seçtiğin kategorilerin özeti şifreli olarak sunucuda durur. AI istemcin sorduğunda sunucu özeti yalnız o an açar ve saklamaz. Token'ı olan herkes bu özeti okuyabilir; paylaşma."
+- Hesap silme: tokenlar, özetler ve günlük cascade ile silinir.
+
 - Mentör hafızası (cihazda, şifreli — K3) hiçbir yolda MCP'ye açılmaz.
 
 ## 12. Diğer kararlar (2026-11-01)
