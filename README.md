@@ -200,7 +200,7 @@ flutter test
 flutter test integration_test/ --dart-define=E2E=true
 ```
 
-CI runs all three on every push (`.github/workflows/ci.yml`,
+CI runs all three on every PR and main push (`.github/workflows/ci.yml`,
 `.github/workflows/architecture.yml`).
 
 ## Subscriptions
