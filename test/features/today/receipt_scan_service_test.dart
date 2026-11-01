@@ -165,5 +165,10 @@ void main() {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     expect(gradle, contains('com.google.mlkit:text-recognition:'));
     expect(gradle, isNot(contains('play-services-mlkit-text-recognition')));
+    // 16 KiB kapısı: yalnız 32 bit OCR kopyası çıkarılır, 64 bit kalır;
+    // köprü eksik kütüphaneyi (Error) yakalayıp "kullanılamıyor" döner.
+    expect(gradle, contains('"lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so"'));
+    expect(gradle, isNot(contains('arm64-v8a/libmlkit_google_ocr_pipeline')));
+    expect(kotlin, contains('catch (e: Throwable)'));
   });
 }
