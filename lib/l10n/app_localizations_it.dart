@@ -12916,4 +12916,41 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Fumo attuale';
+
+  @override
+  String get receiptScanAction => 'Scansiona scontrino';
+
+  @override
+  String get receiptScanRationaleTitle => 'Scansiona uno scontrino';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'La fotocamera si apre solo per questa scansione. Lo scontrino viene letto sul tuo dispositivo; l’immagine non viene salvata né inviata da nessuna parte. Importo, data ed esercente trovati ti vengono mostrati per la conferma.';
+
+  @override
+  String get receiptScanContinue => 'Continua';
+
+  @override
+  String get receiptScanCancel => 'Annulla';
+
+  @override
+  String get receiptScanUnavailable =>
+      'La scansione degli scontrini non è disponibile al momento. Puoi scrivere l’importo.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Nessun totale trovato su questo scontrino. Riprova inquadrando tutto lo scontrino, oppure scrivi l’importo.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Scontrino';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Data dello scontrino: $date. L’immagine è stata letta sul tuo dispositivo e non è stata conservata.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Nessuna data chiara sullo scontrino: la voce verrà salvata il $date. L’immagine è stata letta sul tuo dispositivo e non è stata conservata.';
+  }
 }

@@ -12825,4 +12825,41 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Merokok saat ini';
+
+  @override
+  String get receiptScanAction => 'Pindai struk';
+
+  @override
+  String get receiptScanRationaleTitle => 'Pindai struk';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Kamera hanya terbuka untuk pemindaian ini. Struk dibaca di perangkatmu; gambarnya tidak disimpan dan tidak dikirim ke mana pun. Jumlah, tanggal, dan nama toko yang ditemukan ditampilkan untuk kamu konfirmasi.';
+
+  @override
+  String get receiptScanContinue => 'Lanjut';
+
+  @override
+  String get receiptScanCancel => 'Batal';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Pemindaian struk sedang tidak tersedia. Kamu bisa mengetik jumlahnya.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Total tidak ditemukan pada struk ini. Coba lagi dengan seluruh struk terlihat, atau ketik jumlahnya.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Struk';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Tanggal struk: $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
 }

@@ -12891,6 +12891,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Tabaquismo actual';
+
+  @override
+  String get receiptScanAction => 'Escanear recibo';
+
+  @override
+  String get receiptScanRationaleTitle => 'Escanear un recibo';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'La cámara se abre solo para este escaneo. El recibo se lee en tu dispositivo; la imagen no se guarda ni se envía a ningún lugar. El importe, la fecha y el comercio que encuentre se muestran para que los confirmes.';
+
+  @override
+  String get receiptScanContinue => 'Continuar';
+
+  @override
+  String get receiptScanCancel => 'Cancelar';
+
+  @override
+  String get receiptScanUnavailable =>
+      'El escaneo de recibos no está disponible ahora. Puedes escribir el importe.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'No se encontró un total en este recibo. Inténtalo de nuevo con el recibo completo a la vista o escribe el importe.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Recibo';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Fecha del recibo: $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -25780,4 +25817,41 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthCardioFactorSmoking => 'Tabaquismo actual';
+
+  @override
+  String get receiptScanAction => 'Escanear recibo';
+
+  @override
+  String get receiptScanRationaleTitle => 'Escanear un recibo';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'La cámara se abre solo para este escaneo. El recibo se lee en tu dispositivo; la imagen no se guarda ni se envía a ningún lugar. El importe, la fecha y el comercio que encuentre se muestran para que los confirmes.';
+
+  @override
+  String get receiptScanContinue => 'Continuar';
+
+  @override
+  String get receiptScanCancel => 'Cancelar';
+
+  @override
+  String get receiptScanUnavailable =>
+      'El escaneo de recibos no está disponible ahora. Puedes escribir el importe.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'No se encontró un total en este recibo. Inténtalo de nuevo con el recibo completo a la vista o escribe el importe.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Recibo';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Fecha del recibo: $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
 }

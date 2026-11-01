@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "ضغط الدم الانقباضي",
   "healthCardioFactorTotalCholesterol": "الكوليسترول الكلي",
   "healthCardioFactorMaleSex": "الجنس الذكري",
-  "healthCardioFactorSmoking": "التدخين الحالي"
+  "healthCardioFactorSmoking": "التدخين الحالي",
+  "receiptScanAction": "مسح إيصال",
+  "receiptScanRationaleTitle": "مسح إيصال",
+  "receiptScanRationaleBody": "تُفتح الكاميرا لهذا المسح فقط. يُقرأ الإيصال على جهازك؛ ولا تُحفظ الصورة ولا تُرسل إلى أي مكان. يُعرض عليك المبلغ والتاريخ واسم المتجر الذي يُعثر عليه لتأكيده.",
+  "receiptScanContinue": "متابعة",
+  "receiptScanCancel": "إلغاء",
+  "receiptScanUnavailable": "مسح الإيصالات غير متاح الآن. يمكنك كتابة المبلغ بدلًا من ذلك.",
+  "receiptScanNoTotal": "لم يُعثر على إجمالي في هذا الإيصال. حاول مرة أخرى مع ظهور الإيصال كاملًا، أو اكتب المبلغ.",
+  "receiptScanFallbackLabel": "إيصال",
+  "receiptScanSheetDated": "تاريخ الإيصال: {date}. قُرئت الصورة على جهازك ولم تُحفظ.",
+  "receiptScanSheetUndated": "لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ {date}. قُرئت الصورة على جهازك ولم تُحفظ."
 }

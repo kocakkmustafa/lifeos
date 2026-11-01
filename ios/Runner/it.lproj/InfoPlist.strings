@@ -1,5 +1,5 @@
 "NSLocalNetworkUsageDescription" = "LifeOS usa l'accesso alla rete locale per collegarsi ai servizi facoltativi di inferenza IA configurati sul dispositivo o sulla rete locale. Questa autorizzazione è facoltativa.";
-"NSCameraUsageDescription" = "LifeOS usa la fotocamera per analizzare le foto dei pasti e allegare immagini alle voci del diario. Questa autorizzazione è facoltativa.";
+"NSCameraUsageDescription" = "LifeOS usa la fotocamera solo quando lo chiedi tu: per scansionare uno scontrino (letto sul tuo dispositivo, mai salvato né caricato) o per aggiungere la foto di un pasto al diario. Questa autorizzazione è facoltativa.";
 "NSMicrophoneUsageDescription" = "LifeOS usa il microfono per il diario vocale e lo Z-Report serale. Il riconoscimento vocale può utilizzare servizi forniti dal dispositivo e dal sistema operativo. Questa autorizzazione è facoltativa.";
 "NSPhotoLibraryUsageDescription" = "LifeOS ti permette di scegliere foto dei pasti per le voci del diario e il monitoraggio della salute. Questa autorizzazione è facoltativa.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS usa il riconoscimento vocale del sistema per trascrivere il diario vocale e le registrazioni Z-Report. La disponibilità e l'elaborazione dipendono dal dispositivo e dalle impostazioni del sistema operativo. Questa autorizzazione è facoltativa.";

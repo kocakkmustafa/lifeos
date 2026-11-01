@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "Pression artérielle systolique",
   "healthCardioFactorTotalCholesterol": "Cholestérol total",
   "healthCardioFactorMaleSex": "Sexe masculin",
-  "healthCardioFactorSmoking": "Tabagisme actuel"
+  "healthCardioFactorSmoking": "Tabagisme actuel",
+  "receiptScanAction": "Scanner un ticket",
+  "receiptScanRationaleTitle": "Scanner un ticket",
+  "receiptScanRationaleBody": "L’appareil photo s’ouvre uniquement pour ce scan. Le ticket est lu sur votre appareil ; l’image n’est ni enregistrée ni envoyée nulle part. Le montant, la date et le commerçant trouvés vous sont présentés pour confirmation.",
+  "receiptScanContinue": "Continuer",
+  "receiptScanCancel": "Annuler",
+  "receiptScanUnavailable": "Le scan de ticket n’est pas disponible pour le moment. Vous pouvez saisir le montant à la place.",
+  "receiptScanNoTotal": "Aucun total trouvé sur ce ticket. Réessayez avec le ticket entier dans le cadre, ou saisissez le montant.",
+  "receiptScanFallbackLabel": "Ticket",
+  "receiptScanSheetDated": "Date du ticket : {date}. L’image a été lue sur votre appareil et n’a pas été conservée.",
+  "receiptScanSheetUndated": "Pas de date claire sur le ticket : l’entrée sera enregistrée au {date}. L’image a été lue sur votre appareil et n’a pas été conservée."
 }

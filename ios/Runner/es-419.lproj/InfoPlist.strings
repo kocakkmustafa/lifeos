@@ -1,5 +1,5 @@
 "NSLocalNetworkUsageDescription" = "LifeOS usa el acceso a la red local para conectarse a servicios opcionales de inferencia de IA configurados en tu dispositivo o red local. Este permiso es opcional.";
-"NSCameraUsageDescription" = "LifeOS usa la cámara para analizar fotos de comidas y adjuntar imágenes a las entradas de tu diario. Este permiso es opcional.";
+"NSCameraUsageDescription" = "LifeOS usa la cámara solo cuando tú lo pides: para escanear un recibo (se lee en tu dispositivo, nunca se guarda ni se sube) o para añadir una foto de comida a tu diario. Este permiso es opcional.";
 "NSMicrophoneUsageDescription" = "LifeOS usa el micrófono para el diario de voz y el Z-Report de la noche. El reconocimiento de voz puede usar servicios de tu dispositivo y sistema operativo. Este permiso es opcional.";
 "NSPhotoLibraryUsageDescription" = "LifeOS te permite elegir fotos de comidas para las entradas de tu diario y el seguimiento de salud. Este permiso es opcional.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS usa el reconocimiento de voz del sistema para transcribir las grabaciones de tu diario de voz y Z-Report. La disponibilidad y el procesamiento dependen de tu dispositivo y de la configuración del sistema operativo. Este permiso es opcional.";

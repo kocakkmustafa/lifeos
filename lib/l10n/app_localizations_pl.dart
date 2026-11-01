@@ -12875,4 +12875,41 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Obecne palenie';
+
+  @override
+  String get receiptScanAction => 'Skanuj paragon';
+
+  @override
+  String get receiptScanRationaleTitle => 'Skanuj paragon';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Aparat otwiera się tylko na czas tego skanu. Paragon jest odczytywany na Twoim urządzeniu; zdjęcie nie jest zapisywane ani nigdzie wysyłane. Znaleziona kwota, data i sprzedawca są pokazywane do potwierdzenia.';
+
+  @override
+  String get receiptScanContinue => 'Dalej';
+
+  @override
+  String get receiptScanCancel => 'Anuluj';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Skanowanie paragonów jest teraz niedostępne. Możesz wpisać kwotę.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Na tym paragonie nie znaleziono sumy. Spróbuj ponownie z całym paragonem w kadrze albo wpisz kwotę.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Paragon';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Data paragonu: $date. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Na paragonie nie ma wyraźnej daty, więc wpis zostanie zapisany pod datą $date. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.';
+  }
 }

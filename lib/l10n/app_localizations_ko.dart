@@ -12440,4 +12440,41 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => '현재 흡연';
+
+  @override
+  String get receiptScanAction => '영수증 스캔';
+
+  @override
+  String get receiptScanRationaleTitle => '영수증 스캔';
+
+  @override
+  String get receiptScanRationaleBody =>
+      '카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽히며, 이미지는 저장되거나 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.';
+
+  @override
+  String get receiptScanContinue => '계속';
+
+  @override
+  String get receiptScanCancel => '취소';
+
+  @override
+  String get receiptScanUnavailable =>
+      '지금은 영수증 스캔을 사용할 수 없습니다. 금액을 직접 입력할 수 있습니다.';
+
+  @override
+  String get receiptScanNoTotal =>
+      '이 영수증에서 합계를 찾지 못했습니다. 영수증 전체가 보이도록 다시 시도하거나 금액을 입력하세요.';
+
+  @override
+  String get receiptScanFallbackLabel => '영수증';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return '영수증 날짜: $date. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return '영수증에 날짜가 분명하지 않아 $date 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
 }

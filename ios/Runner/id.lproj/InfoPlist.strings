@@ -1,5 +1,5 @@
 "NSLocalNetworkUsageDescription" = "LifeOS menggunakan akses jaringan lokal untuk terhubung ke layanan inferensi AI opsional yang dikonfigurasi di perangkat atau jaringan lokal Anda. Izin ini opsional.";
-"NSCameraUsageDescription" = "LifeOS menggunakan kamera untuk menganalisis foto makanan dan melampirkan gambar pada entri jurnal Anda. Izin ini opsional.";
+"NSCameraUsageDescription" = "LifeOS hanya menggunakan kamera saat Anda memintanya: untuk memindai struk (dibaca di perangkat Anda, tidak pernah disimpan atau diunggah) atau untuk menambahkan foto makanan ke jurnal Anda. Izin ini opsional.";
 "NSMicrophoneUsageDescription" = "LifeOS menggunakan mikrofon untuk jurnal suara dan Z-Report malam. Pengenalan ucapan dapat menggunakan layanan yang disediakan perangkat dan sistem operasi Anda. Izin ini opsional.";
 "NSPhotoLibraryUsageDescription" = "LifeOS memungkinkan Anda memilih foto makanan untuk entri jurnal dan pelacakan kesehatan. Izin ini opsional.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS menggunakan pengenalan ucapan sistem untuk mentranskripsikan jurnal suara dan rekaman Z-Report Anda. Ketersediaan dan pemrosesan bergantung pada perangkat dan pengaturan sistem operasi Anda. Izin ini opsional.";

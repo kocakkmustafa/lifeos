@@ -12933,4 +12933,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Tabagisme actuel';
+
+  @override
+  String get receiptScanAction => 'Scanner un ticket';
+
+  @override
+  String get receiptScanRationaleTitle => 'Scanner un ticket';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'L’appareil photo s’ouvre uniquement pour ce scan. Le ticket est lu sur votre appareil ; l’image n’est ni enregistrée ni envoyée nulle part. Le montant, la date et le commerçant trouvés vous sont présentés pour confirmation.';
+
+  @override
+  String get receiptScanContinue => 'Continuer';
+
+  @override
+  String get receiptScanCancel => 'Annuler';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Le scan de ticket n’est pas disponible pour le moment. Vous pouvez saisir le montant à la place.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Aucun total trouvé sur ce ticket. Réessayez avec le ticket entier dans le cadre, ou saisissez le montant.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Ticket';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Date du ticket : $date. L’image a été lue sur votre appareil et n’a pas été conservée.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Pas de date claire sur le ticket : l’entrée sera enregistrée au $date. L’image a été lue sur votre appareil et n’a pas été conservée.';
+  }
 }

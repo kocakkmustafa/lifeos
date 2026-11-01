@@ -5685,5 +5685,15 @@
   "healthCardioFactorSystolic": "Sistolik kan basıncı",
   "healthCardioFactorTotalCholesterol": "Toplam kolesterol",
   "healthCardioFactorMaleSex": "Erkek cinsiyet",
-  "healthCardioFactorSmoking": "Aktif sigara kullanımı"
+  "healthCardioFactorSmoking": "Aktif sigara kullanımı",
+  "receiptScanAction": "Fiş tara",
+  "receiptScanRationaleTitle": "Fişi tara",
+  "receiptScanRationaleBody": "Kamera yalnız bu tarama için açılır. Fiş cihazında okunur; görüntü saklanmaz ve hiçbir yere gönderilmez. Bulunan tutar, tarih ve satıcı onayına sunulur.",
+  "receiptScanContinue": "Devam",
+  "receiptScanCancel": "Vazgeç",
+  "receiptScanUnavailable": "Fiş tarama şu an kullanılamıyor. Tutarı yazarak ekleyebilirsin.",
+  "receiptScanNoTotal": "Bu fişte toplam bulunamadı. Fişin tamamı görünecek şekilde yeniden dene ya da tutarı yaz.",
+  "receiptScanFallbackLabel": "Fiş",
+  "receiptScanSheetDated": "Fiş tarihi: {date}. Görüntü cihazında okundu ve saklanmadı.",
+  "receiptScanSheetUndated": "Fişte net bir tarih yok; kayıt {date} gününe yazılacak. Görüntü cihazında okundu ve saklanmadı."
 }

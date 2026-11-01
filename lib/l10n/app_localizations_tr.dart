@@ -12720,4 +12720,41 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Aktif sigara kullanımı';
+
+  @override
+  String get receiptScanAction => 'Fiş tara';
+
+  @override
+  String get receiptScanRationaleTitle => 'Fişi tara';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Kamera yalnız bu tarama için açılır. Fiş cihazında okunur; görüntü saklanmaz ve hiçbir yere gönderilmez. Bulunan tutar, tarih ve satıcı onayına sunulur.';
+
+  @override
+  String get receiptScanContinue => 'Devam';
+
+  @override
+  String get receiptScanCancel => 'Vazgeç';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Fiş tarama şu an kullanılamıyor. Tutarı yazarak ekleyebilirsin.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Bu fişte toplam bulunamadı. Fişin tamamı görünecek şekilde yeniden dene ya da tutarı yaz.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Fiş';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Fiş tarihi: $date. Görüntü cihazında okundu ve saklanmadı.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
+  }
 }

@@ -5706,11 +5706,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aprendido com seus registros · apagado se esses registros forem apagados';
 
   @override
-  String get mentorNoticeTitle => 'O teu mentor';
+  String get mentorNoticeTitle => 'Seu mentor';
 
   @override
   String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Com base em $days dias dos teus registos.';
+    return '$sentence Com base em $days dias dos seus registros.';
   }
 
   @override
@@ -5718,7 +5718,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Uma nota curta feita apenas com os teus registos confirmados, com a fonte. Sem base, nada é enviado.';
+      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diário';
@@ -5730,14 +5730,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Desligado';
 
   @override
-  String get mentorAskSectionLabel => 'PERGUNTA AOS TEUS REGISTOS';
+  String get mentorAskSectionLabel => 'PERGUNTE AOS SEUS REGISTROS';
 
   @override
   String get mentorAskHelper =>
-      'As respostas vêm só de registos que confirmaste, com a fonte em baixo. Funciona offline.';
+      'As respostas vêm só de registros que você confirmou, com a fonte embaixo. Funciona offline.';
 
   @override
-  String get mentorAskHint => 'ex.: como está o meu sono?';
+  String get mentorAskHint => 'ex.: como está meu sono?';
 
   @override
   String get mentorAskButton => 'Perguntar';
@@ -5768,26 +5768,26 @@ class AppLocalizationsPt extends AppLocalizations {
     String baseline,
     int baselineDays,
   ) {
-    return '$label: sem registos nos últimos 7 dias; média de $baseline nos 30 dias anteriores ($baselineDays dias).';
+    return '$label: sem registros nos últimos 7 dias; média de $baseline nos 30 dias anteriores ($baselineDays dias).';
   }
 
   @override
   String mentorAnswerMetricStale(String label) {
-    return '$label: sem registos nos últimos 37 dias.';
+    return '$label: sem registros nos últimos 37 dias.';
   }
 
   @override
   String mentorAnswerSource(int days) {
-    return 'Fonte: $days dias dos teus registos. Um padrão não é uma causa.';
+    return 'Fonte: $days dias dos seus registros. Um padrão não é uma causa.';
   }
 
   @override
   String mentorAnswerNotUnderstood(String list) {
-    return 'Não consegui ligar a pergunta aos teus registos. Tens registos de: $list.';
+    return 'Não consegui ligar a pergunta aos seus registros. Você tem registros de: $list.';
   }
 
   @override
-  String get mentorAnswerNoRecords => 'Ainda não há registos para responder.';
+  String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -5795,7 +5795,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get memoryAddedUndo => 'Anular';
+  String get memoryAddedUndo => 'Desfazer';
 
   @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
@@ -12874,6 +12874,43 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Tabagismo atual';
+
+  @override
+  String get receiptScanAction => 'Escanear recibo';
+
+  @override
+  String get receiptScanRationaleTitle => 'Escanear um recibo';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'A câmera abre apenas para esta leitura. O recibo é lido no seu dispositivo; a imagem não é salva nem enviada para lugar nenhum. O valor, a data e o estabelecimento encontrados são mostrados para você confirmar.';
+
+  @override
+  String get receiptScanContinue => 'Continuar';
+
+  @override
+  String get receiptScanCancel => 'Cancelar';
+
+  @override
+  String get receiptScanUnavailable =>
+      'A leitura de recibos não está disponível agora. Você pode digitar o valor.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Nenhum total encontrado neste recibo. Tente de novo com o recibo inteiro visível ou digite o valor.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Recibo';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Data do recibo: $date. A imagem foi lida no seu dispositivo e não foi guardada.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'O recibo não tem uma data clara; o registro será salvo em $date. A imagem foi lida no seu dispositivo e não foi guardada.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -25746,4 +25783,41 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthCardioFactorSmoking => 'Tabagismo atual';
+
+  @override
+  String get receiptScanAction => 'Escanear recibo';
+
+  @override
+  String get receiptScanRationaleTitle => 'Escanear um recibo';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'A câmera abre apenas para esta leitura. O recibo é lido no seu dispositivo; a imagem não é salva nem enviada para lugar nenhum. O valor, a data e o estabelecimento encontrados são mostrados para você confirmar.';
+
+  @override
+  String get receiptScanContinue => 'Continuar';
+
+  @override
+  String get receiptScanCancel => 'Cancelar';
+
+  @override
+  String get receiptScanUnavailable =>
+      'A leitura de recibos não está disponível agora. Você pode digitar o valor.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Nenhum total encontrado neste recibo. Tente de novo com o recibo inteiro visível ou digite o valor.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Recibo';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Data do recibo: $date. A imagem foi lida no seu dispositivo e não foi guardada.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'O recibo não tem uma data clara; o registro será salvo em $date. A imagem foi lida no seu dispositivo e não foi guardada.';
+  }
 }

@@ -12273,6 +12273,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => '目前吸烟';
+
+  @override
+  String get receiptScanAction => '扫描小票';
+
+  @override
+  String get receiptScanRationaleTitle => '扫描小票';
+
+  @override
+  String get receiptScanRationaleBody =>
+      '相机只为这次扫描打开。小票在你的设备上读取；图片不会保存，也不会发送到任何地方。识别出的金额、日期和商家会先给你确认。';
+
+  @override
+  String get receiptScanContinue => '继续';
+
+  @override
+  String get receiptScanCancel => '取消';
+
+  @override
+  String get receiptScanUnavailable => '小票扫描暂时不可用。你可以直接输入金额。';
+
+  @override
+  String get receiptScanNoTotal => '这张小票上没有找到合计金额。请让整张小票入镜后重试，或直接输入金额。';
+
+  @override
+  String get receiptScanFallbackLabel => '小票';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return '小票日期：$date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -24544,4 +24579,39 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthCardioFactorSmoking => '目前吸烟';
+
+  @override
+  String get receiptScanAction => '扫描小票';
+
+  @override
+  String get receiptScanRationaleTitle => '扫描小票';
+
+  @override
+  String get receiptScanRationaleBody =>
+      '相机只为这次扫描打开。小票在你的设备上读取；图片不会保存，也不会发送到任何地方。识别出的金额、日期和商家会先给你确认。';
+
+  @override
+  String get receiptScanContinue => '继续';
+
+  @override
+  String get receiptScanCancel => '取消';
+
+  @override
+  String get receiptScanUnavailable => '小票扫描暂时不可用。你可以直接输入金额。';
+
+  @override
+  String get receiptScanNoTotal => '这张小票上没有找到合计金额。请让整张小票入镜后重试，或直接输入金额。';
+
+  @override
+  String get receiptScanFallbackLabel => '小票';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return '小票日期：$date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
 }

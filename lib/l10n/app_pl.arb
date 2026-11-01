@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "Ciśnienie skurczowe",
   "healthCardioFactorTotalCholesterol": "Cholesterol całkowity",
   "healthCardioFactorMaleSex": "Płeć męska",
-  "healthCardioFactorSmoking": "Obecne palenie"
+  "healthCardioFactorSmoking": "Obecne palenie",
+  "receiptScanAction": "Skanuj paragon",
+  "receiptScanRationaleTitle": "Skanuj paragon",
+  "receiptScanRationaleBody": "Aparat otwiera się tylko na czas tego skanu. Paragon jest odczytywany na Twoim urządzeniu; zdjęcie nie jest zapisywane ani nigdzie wysyłane. Znaleziona kwota, data i sprzedawca są pokazywane do potwierdzenia.",
+  "receiptScanContinue": "Dalej",
+  "receiptScanCancel": "Anuluj",
+  "receiptScanUnavailable": "Skanowanie paragonów jest teraz niedostępne. Możesz wpisać kwotę.",
+  "receiptScanNoTotal": "Na tym paragonie nie znaleziono sumy. Spróbuj ponownie z całym paragonem w kadrze albo wpisz kwotę.",
+  "receiptScanFallbackLabel": "Paragon",
+  "receiptScanSheetDated": "Data paragonu: {date}. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.",
+  "receiptScanSheetUndated": "Na paragonie nie ma wyraźnej daty, więc wpis zostanie zapisany pod datą {date}. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane."
 }

@@ -1,5 +1,5 @@
 "NSLocalNetworkUsageDescription" = "LifeOS 使用本地网络访问权限，连接你在设备或本地网络中配置的可选 AI 推理服务。此权限为可选项。";
-"NSCameraUsageDescription" = "LifeOS 使用相机分析餐食照片，并将图片附加到日记条目。此权限为可选项。";
+"NSCameraUsageDescription" = "LifeOS 仅在你要求时使用相机：扫描小票（在你的设备上读取，绝不保存或上传），或为日记添加餐食照片。此权限为可选项。";
 "NSMicrophoneUsageDescription" = "LifeOS 使用麦克风录制语音日记和晚间 Z-Report。语音识别可能使用设备及操作系统提供的服务。此权限为可选项。";
 "NSPhotoLibraryUsageDescription" = "LifeOS 允许你选择餐食照片，用于日记条目和健康跟踪。此权限为可选项。";
 "NSSpeechRecognitionUsageDescription" = "LifeOS 使用系统语音识别，将语音日记和 Z-Report 录音转写为文本。可用性及处理方式取决于设备和操作系统设置。此权限为可选项。";

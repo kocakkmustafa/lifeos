@@ -28,6 +28,8 @@ import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
+import 'package:lifeos/features/today/integrations/receipt_scan_platform.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
@@ -180,6 +182,15 @@ Future<void> main() async {
         brainOverrides.add(
           photoCaptureServiceProvider.overrideWith(
             (ref) => ImagePickerPhotoCaptureService(),
+          ),
+        );
+        // FK6: fiş tarama — kamera + cihazdaki OCR; görüntü saklanmaz.
+        brainOverrides.add(
+          receiptScanServiceProvider.overrideWith(
+            (ref) => ReceiptScanService(
+              ImagePickerReceiptSource(),
+              const PlatformReceiptTextReader(),
+            ),
           ),
         );
 

@@ -12781,4 +12781,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'التدخين الحالي';
+
+  @override
+  String get receiptScanAction => 'مسح إيصال';
+
+  @override
+  String get receiptScanRationaleTitle => 'مسح إيصال';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'تُفتح الكاميرا لهذا المسح فقط. يُقرأ الإيصال على جهازك؛ ولا تُحفظ الصورة ولا تُرسل إلى أي مكان. يُعرض عليك المبلغ والتاريخ واسم المتجر الذي يُعثر عليه لتأكيده.';
+
+  @override
+  String get receiptScanContinue => 'متابعة';
+
+  @override
+  String get receiptScanCancel => 'إلغاء';
+
+  @override
+  String get receiptScanUnavailable =>
+      'مسح الإيصالات غير متاح الآن. يمكنك كتابة المبلغ بدلًا من ذلك.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'لم يُعثر على إجمالي في هذا الإيصال. حاول مرة أخرى مع ظهور الإيصال كاملًا، أو اكتب المبلغ.';
+
+  @override
+  String get receiptScanFallbackLabel => 'إيصال';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'تاريخ الإيصال: $date. قُرئت الصورة على جهازك ولم تُحفظ.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ $date. قُرئت الصورة على جهازك ولم تُحفظ.';
+  }
 }

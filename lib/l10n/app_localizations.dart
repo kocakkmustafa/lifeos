@@ -22746,6 +22746,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current smoking'**
   String get healthCardioFactorSmoking;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get receiptScanAction;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a receipt'**
+  String get receiptScanRationaleTitle;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'The camera opens only for this scan. The receipt is read on your device; the image is not saved or sent anywhere. The amount, date and merchant it finds are shown for your confirmation.'**
+  String get receiptScanRationaleBody;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get receiptScanContinue;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get receiptScanCancel;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt scanning isn\'t available right now. You can type the amount instead.'**
+  String get receiptScanUnavailable;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'No total found on this receipt. Try again with the whole receipt in view, or type the amount.'**
+  String get receiptScanNoTotal;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptScanFallbackLabel;
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt date: {date}. The image was read on your device and not kept.'**
+  String receiptScanSheetDated(String date);
+
+  /// FK6 receipt scan (on-device OCR, image not kept).
+  ///
+  /// In en, this message translates to:
+  /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
+  String receiptScanSheetUndated(String date);
 }
 
 class _AppLocalizationsDelegate

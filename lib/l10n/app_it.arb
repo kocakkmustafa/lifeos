@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "Pressione arteriosa sistolica",
   "healthCardioFactorTotalCholesterol": "Colesterolo totale",
   "healthCardioFactorMaleSex": "Sesso maschile",
-  "healthCardioFactorSmoking": "Fumo attuale"
+  "healthCardioFactorSmoking": "Fumo attuale",
+  "receiptScanAction": "Scansiona scontrino",
+  "receiptScanRationaleTitle": "Scansiona uno scontrino",
+  "receiptScanRationaleBody": "La fotocamera si apre solo per questa scansione. Lo scontrino viene letto sul tuo dispositivo; l’immagine non viene salvata né inviata da nessuna parte. Importo, data ed esercente trovati ti vengono mostrati per la conferma.",
+  "receiptScanContinue": "Continua",
+  "receiptScanCancel": "Annulla",
+  "receiptScanUnavailable": "La scansione degli scontrini non è disponibile al momento. Puoi scrivere l’importo.",
+  "receiptScanNoTotal": "Nessun totale trovato su questo scontrino. Riprova inquadrando tutto lo scontrino, oppure scrivi l’importo.",
+  "receiptScanFallbackLabel": "Scontrino",
+  "receiptScanSheetDated": "Data dello scontrino: {date}. L’immagine è stata letta sul tuo dispositivo e non è stata conservata.",
+  "receiptScanSheetUndated": "Nessuna data chiara sullo scontrino: la voce verrà salvata il {date}. L’immagine è stata letta sul tuo dispositivo e non è stata conservata."
 }

@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "सिस्टोलिक रक्तचाप",
   "healthCardioFactorTotalCholesterol": "कुल कोलेस्ट्रॉल",
   "healthCardioFactorMaleSex": "पुरुष लिंग",
-  "healthCardioFactorSmoking": "वर्तमान धूम्रपान"
+  "healthCardioFactorSmoking": "वर्तमान धूम्रपान",
+  "receiptScanAction": "रसीद स्कैन करें",
+  "receiptScanRationaleTitle": "रसीद स्कैन करें",
+  "receiptScanRationaleBody": "कैमरा सिर्फ़ इसी स्कैन के लिए खुलता है। रसीद आपके डिवाइस पर ही पढ़ी जाती है; तस्वीर न सेव होती है, न कहीं भेजी जाती है। मिली हुई राशि, तारीख और दुकान का नाम आपकी पुष्टि के लिए दिखाए जाते हैं।",
+  "receiptScanContinue": "जारी रखें",
+  "receiptScanCancel": "रद्द करें",
+  "receiptScanUnavailable": "रसीद स्कैन अभी उपलब्ध नहीं है। आप राशि टाइप कर सकते हैं।",
+  "receiptScanNoTotal": "इस रसीद पर कुल राशि नहीं मिली। पूरी रसीद फ़्रेम में रखकर फिर से कोशिश करें, या राशि टाइप करें।",
+  "receiptScanFallbackLabel": "रसीद",
+  "receiptScanSheetDated": "रसीद की तारीख: {date}। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।",
+  "receiptScanSheetUndated": "रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि {date} को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।"
 }

@@ -1,5 +1,5 @@
 "NSLocalNetworkUsageDescription" = "LifeOS verwendet den lokalen Netzwerkzugriff, um sich mit optionalen KI-Inferenzdiensten zu verbinden, die auf deinem Gerät oder in deinem lokalen Netzwerk eingerichtet sind. Diese Berechtigung ist optional.";
-"NSCameraUsageDescription" = "LifeOS verwendet die Kamera, um Mahlzeitenfotos zu analysieren und Bilder an deine Tagebucheinträge anzuhängen. Diese Berechtigung ist optional.";
+"NSCameraUsageDescription" = "LifeOS nutzt die Kamera nur, wenn du es möchtest: um einen Beleg zu scannen (auf deinem Gerät gelesen, nie gespeichert oder hochgeladen) oder um ein Mahlzeitenfoto zu deinem Tagebuch hinzuzufügen. Diese Berechtigung ist optional.";
 "NSMicrophoneUsageDescription" = "LifeOS verwendet das Mikrofon für dein Sprachtagebuch und den abendlichen Z-Bericht. Die Spracherkennung kann Dienste deines Geräts und Betriebssystems nutzen. Diese Berechtigung ist optional.";
 "NSPhotoLibraryUsageDescription" = "LifeOS ermöglicht dir, Mahlzeitenfotos für deine Tagebucheinträge und Gesundheitserfassung auszuwählen. Diese Berechtigung ist optional.";
 "NSSpeechRecognitionUsageDescription" = "LifeOS verwendet die Systemspracherkennung, um Aufnahmen deines Sprachtagebuchs und Z-Berichts in Text umzuwandeln. Verfügbarkeit und Verarbeitung hängen von deinem Gerät und den Betriebssystemeinstellungen ab. Diese Berechtigung ist optional.";

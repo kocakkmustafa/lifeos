@@ -6141,5 +6141,55 @@
   "healthCardioFactorSmoking": "Current smoking",
   "@healthCardioFactorSmoking": {
     "description": "lifeos-12 localized domain output (was ARB-external English)."
+  },
+  "receiptScanAction": "Scan receipt",
+  "@receiptScanAction": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanRationaleTitle": "Scan a receipt",
+  "@receiptScanRationaleTitle": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanRationaleBody": "The camera opens only for this scan. The receipt is read on your device; the image is not saved or sent anywhere. The amount, date and merchant it finds are shown for your confirmation.",
+  "@receiptScanRationaleBody": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanContinue": "Continue",
+  "@receiptScanContinue": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanCancel": "Cancel",
+  "@receiptScanCancel": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanUnavailable": "Receipt scanning isn't available right now. You can type the amount instead.",
+  "@receiptScanUnavailable": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanNoTotal": "No total found on this receipt. Try again with the whole receipt in view, or type the amount.",
+  "@receiptScanNoTotal": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanFallbackLabel": "Receipt",
+  "@receiptScanFallbackLabel": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept)."
+  },
+  "receiptScanSheetDated": "Receipt date: {date}. The image was read on your device and not kept.",
+  "@receiptScanSheetDated": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptScanSheetUndated": "No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.",
+  "@receiptScanSheetUndated": {
+    "description": "FK6 receipt scan (on-device OCR, image not kept).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "Systolischer Blutdruck",
   "healthCardioFactorTotalCholesterol": "Gesamtcholesterin",
   "healthCardioFactorMaleSex": "Männliches Geschlecht",
-  "healthCardioFactorSmoking": "Aktuelles Rauchen"
+  "healthCardioFactorSmoking": "Aktuelles Rauchen",
+  "receiptScanAction": "Beleg scannen",
+  "receiptScanRationaleTitle": "Beleg scannen",
+  "receiptScanRationaleBody": "Die Kamera öffnet sich nur für diesen Scan. Der Beleg wird auf deinem Gerät gelesen; das Bild wird weder gespeichert noch irgendwohin gesendet. Gefundener Betrag, Datum und Händler werden dir zur Bestätigung angezeigt.",
+  "receiptScanContinue": "Weiter",
+  "receiptScanCancel": "Abbrechen",
+  "receiptScanUnavailable": "Belegscan ist gerade nicht verfügbar. Du kannst den Betrag stattdessen eintippen.",
+  "receiptScanNoTotal": "Auf diesem Beleg wurde keine Summe gefunden. Versuch es noch einmal mit dem ganzen Beleg im Bild oder tippe den Betrag ein.",
+  "receiptScanFallbackLabel": "Beleg",
+  "receiptScanSheetDated": "Belegdatum: {date}. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.",
+  "receiptScanSheetUndated": "Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am {date} gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten."
 }

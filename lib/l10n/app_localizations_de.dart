@@ -12887,4 +12887,41 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'Aktuelles Rauchen';
+
+  @override
+  String get receiptScanAction => 'Beleg scannen';
+
+  @override
+  String get receiptScanRationaleTitle => 'Beleg scannen';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'Die Kamera öffnet sich nur für diesen Scan. Der Beleg wird auf deinem Gerät gelesen; das Bild wird weder gespeichert noch irgendwohin gesendet. Gefundener Betrag, Datum und Händler werden dir zur Bestätigung angezeigt.';
+
+  @override
+  String get receiptScanContinue => 'Weiter';
+
+  @override
+  String get receiptScanCancel => 'Abbrechen';
+
+  @override
+  String get receiptScanUnavailable =>
+      'Belegscan ist gerade nicht verfügbar. Du kannst den Betrag stattdessen eintippen.';
+
+  @override
+  String get receiptScanNoTotal =>
+      'Auf diesem Beleg wurde keine Summe gefunden. Versuch es noch einmal mit dem ganzen Beleg im Bild oder tippe den Betrag ein.';
+
+  @override
+  String get receiptScanFallbackLabel => 'Beleg';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'Belegdatum: $date. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am $date gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.';
+  }
 }

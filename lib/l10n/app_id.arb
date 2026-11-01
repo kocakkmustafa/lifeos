@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "Tekanan darah sistolik",
   "healthCardioFactorTotalCholesterol": "Kolesterol total",
   "healthCardioFactorMaleSex": "Jenis kelamin laki-laki",
-  "healthCardioFactorSmoking": "Merokok saat ini"
+  "healthCardioFactorSmoking": "Merokok saat ini",
+  "receiptScanAction": "Pindai struk",
+  "receiptScanRationaleTitle": "Pindai struk",
+  "receiptScanRationaleBody": "Kamera hanya terbuka untuk pemindaian ini. Struk dibaca di perangkatmu; gambarnya tidak disimpan dan tidak dikirim ke mana pun. Jumlah, tanggal, dan nama toko yang ditemukan ditampilkan untuk kamu konfirmasi.",
+  "receiptScanContinue": "Lanjut",
+  "receiptScanCancel": "Batal",
+  "receiptScanUnavailable": "Pemindaian struk sedang tidak tersedia. Kamu bisa mengetik jumlahnya.",
+  "receiptScanNoTotal": "Total tidak ditemukan pada struk ini. Coba lagi dengan seluruh struk terlihat, atau ketik jumlahnya.",
+  "receiptScanFallbackLabel": "Struk",
+  "receiptScanSheetDated": "Tanggal struk: {date}. Gambar dibaca di perangkatmu dan tidak disimpan.",
+  "receiptScanSheetUndated": "Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke {date}. Gambar dibaca di perangkatmu dan tidak disimpan."
 }

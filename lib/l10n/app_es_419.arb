@@ -5817,5 +5817,15 @@
   "healthCardioFactorSystolic": "Presión arterial sistólica",
   "healthCardioFactorTotalCholesterol": "Colesterol total",
   "healthCardioFactorMaleSex": "Sexo masculino",
-  "healthCardioFactorSmoking": "Tabaquismo actual"
+  "healthCardioFactorSmoking": "Tabaquismo actual",
+  "receiptScanAction": "Escanear recibo",
+  "receiptScanRationaleTitle": "Escanear un recibo",
+  "receiptScanRationaleBody": "La cámara se abre solo para este escaneo. El recibo se lee en tu dispositivo; la imagen no se guarda ni se envía a ningún lugar. El importe, la fecha y el comercio que encuentre se muestran para que los confirmes.",
+  "receiptScanContinue": "Continuar",
+  "receiptScanCancel": "Cancelar",
+  "receiptScanUnavailable": "El escaneo de recibos no está disponible ahora. Puedes escribir el importe.",
+  "receiptScanNoTotal": "No se encontró un total en este recibo. Inténtalo de nuevo con el recibo completo a la vista o escribe el importe.",
+  "receiptScanFallbackLabel": "Recibo",
+  "receiptScanSheetDated": "Fecha del recibo: {date}. La imagen se leyó en tu dispositivo y no se guardó.",
+  "receiptScanSheetUndated": "El recibo no tiene una fecha clara; se guardará el {date}. La imagen se leyó en tu dispositivo y no se guardó."
 }

@@ -25,8 +25,13 @@ class CaptureConfirmSheet extends StatefulWidget {
     required this.entries,
     this.currencySymbol = r'$',
     this.currencyCode,
+    this.note,
   });
   final List<CapturedEntry> entries;
+
+  /// Başlığın altında gösterilen kısa bilgi (ör. FK6 fiş tarihi ve
+  /// görüntünün saklanmadığı). Null ise satır yok.
+  final String? note;
 
   /// The symbol and code describe the selected finance profile. Missing or
   /// conflicting explicit currency is visible but cannot be selected.
@@ -39,6 +44,7 @@ class CaptureConfirmSheet extends StatefulWidget {
     List<CapturedEntry> entries, {
     String currencySymbol = r'$',
     String? currencyCode,
+    String? note,
   }) {
     if (BackupLifecycle.isWiping) return Future.value(null);
     final revision = BackupLifecycle.revision;
@@ -67,6 +73,7 @@ class CaptureConfirmSheet extends StatefulWidget {
             entries: entries,
             currencySymbol: currencySymbol,
             currencyCode: currencyCode,
+            note: note,
           );
         },
       ),
@@ -197,6 +204,10 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
           ),
           const SizedBox(height: LifeTokens.space4),
           Text(l10n.captureSheetTitle, style: LifeType.sectionLabel(context)),
+          if (widget.note case final note?) ...[
+            const SizedBox(height: LifeTokens.space2),
+            Text(note, style: LifeType.caption(context)),
+          ],
           const SizedBox(height: LifeTokens.space2),
           Flexible(
             child: ListView(

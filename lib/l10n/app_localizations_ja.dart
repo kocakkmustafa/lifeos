@@ -12395,4 +12395,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => '現在の喫煙';
+
+  @override
+  String get receiptScanAction => 'レシートを読み取る';
+
+  @override
+  String get receiptScanRationaleTitle => 'レシートを読み取る';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'カメラはこの読み取りのためだけに開きます。レシートは端末内で読み取られ、画像は保存も送信もされません。見つかった金額・日付・店名は、確認のために表示されます。';
+
+  @override
+  String get receiptScanContinue => '続ける';
+
+  @override
+  String get receiptScanCancel => 'キャンセル';
+
+  @override
+  String get receiptScanUnavailable => 'いまはレシートを読み取れません。金額を入力して記録できます。';
+
+  @override
+  String get receiptScanNoTotal =>
+      'このレシートで合計が見つかりませんでした。レシート全体を写してもう一度試すか、金額を入力してください。';
+
+  @override
+  String get receiptScanFallbackLabel => 'レシート';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'レシートの日付: $date。画像は端末内で読み取られ、保存されていません。';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'レシートの日付がはっきりしないため、$date の記録として保存されます。画像は端末内で読み取られ、保存されていません。';
+  }
 }

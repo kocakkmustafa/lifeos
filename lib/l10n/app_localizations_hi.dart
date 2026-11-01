@@ -12805,4 +12805,41 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthCardioFactorSmoking => 'वर्तमान धूम्रपान';
+
+  @override
+  String get receiptScanAction => 'रसीद स्कैन करें';
+
+  @override
+  String get receiptScanRationaleTitle => 'रसीद स्कैन करें';
+
+  @override
+  String get receiptScanRationaleBody =>
+      'कैमरा सिर्फ़ इसी स्कैन के लिए खुलता है। रसीद आपके डिवाइस पर ही पढ़ी जाती है; तस्वीर न सेव होती है, न कहीं भेजी जाती है। मिली हुई राशि, तारीख और दुकान का नाम आपकी पुष्टि के लिए दिखाए जाते हैं।';
+
+  @override
+  String get receiptScanContinue => 'जारी रखें';
+
+  @override
+  String get receiptScanCancel => 'रद्द करें';
+
+  @override
+  String get receiptScanUnavailable =>
+      'रसीद स्कैन अभी उपलब्ध नहीं है। आप राशि टाइप कर सकते हैं।';
+
+  @override
+  String get receiptScanNoTotal =>
+      'इस रसीद पर कुल राशि नहीं मिली। पूरी रसीद फ़्रेम में रखकर फिर से कोशिश करें, या राशि टाइप करें।';
+
+  @override
+  String get receiptScanFallbackLabel => 'रसीद';
+
+  @override
+  String receiptScanSheetDated(String date) {
+    return 'रसीद की तारीख: $date। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।';
+  }
+
+  @override
+  String receiptScanSheetUndated(String date) {
+    return 'रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि $date को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।';
+  }
 }

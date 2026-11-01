@@ -3,7 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
@@ -43,6 +48,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
   VoiceRecordingService? _voice;
   bool _listening = false;
   bool _voiceStarting = false;
+  bool _scanning = false;
   late int _draftRevision;
 
   @override
@@ -77,9 +83,6 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     if (!mounted) return;
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy || BackupLifecycle.isWiping) return;
-    final revision = BackupLifecycle.revision;
-    bool current() =>
-        !BackupLifecycle.isWiping && revision == BackupLifecycle.revision;
     final l10n = AppLocalizations.of(context)!;
     if (_uncertainDrafts.contains(text)) {
       ScaffoldMessenger.of(
@@ -91,11 +94,30 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     final parsed = parseQuickCapture(text);
     if (parsed.isEmpty) return;
 
-    final needsCurrency = parsed.any(captureNeedsCurrencyContext);
-    final symbol = ref.read(currencySymbolProvider).value ?? r'$';
     // Keep one confirmation per draft, and bind it to the day currently
     // displayed in Today rather than the wall clock after confirmation.
-    final date = ref.read(todayDateProvider);
+    await _confirmAndApply(
+      parsed,
+      date: ref.read(todayDateProvider),
+      draft: text,
+    );
+  }
+
+  /// Ortak onay + yazma yolu: yazılı/sesli taslak ([draft]) ve FK6 fiş
+  /// taraması. Taslak yoksa (fiş) metin alanına dokunulmaz.
+  Future<void> _confirmAndApply(
+    List<CapturedEntry> parsed, {
+    required DateTime date,
+    String? draft,
+    String? note,
+  }) async {
+    if (!mounted || _busy || BackupLifecycle.isWiping) return;
+    final revision = BackupLifecycle.revision;
+    bool current() =>
+        !BackupLifecycle.isWiping && revision == BackupLifecycle.revision;
+    final l10n = AppLocalizations.of(context)!;
+    final needsCurrency = parsed.any(captureNeedsCurrencyContext);
+    final symbol = ref.read(currencySymbolProvider).value ?? r'$';
     setState(() => _busy = true);
     var applyStarted = false;
     try {
@@ -110,6 +132,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
             ? symbol
             : CurrencyService.symbol(currencyCode),
         currencyCode: currencyCode,
+        note: note,
       );
       if (!mounted || !current()) return;
       if (selected == null) {
@@ -153,7 +176,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
 
       if (!mounted || !current()) return;
       if (written > 0) {
-        _ctrl.clear();
+        if (draft != null) _ctrl.clear();
         // Yeni ölçümler korelasyon taramasına anında yansısın.
         ref.invalidate(brainCrossMetricInsightsProvider);
         // v2 L-036 — hızlı kayıt "ruh 4" yazdığında mood sağlayıcıları
@@ -170,7 +193,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
       if (!mounted || !current()) return;
       // Once apply starts, a sink may have written before another sink fails.
       // Keep the draft visible but never replay the same text automatically.
-      if (applyStarted) _uncertainDrafts.add(text);
+      if (applyStarted && draft != null) _uncertainDrafts.add(draft);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -183,6 +206,94 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     } finally {
       if (mounted && current()) setState(() => _busy = false);
     }
+  }
+
+  /// FK6 — fiş tara: ilk dokunuşta uygulama içi açıklama, sonra kamera
+  /// (sistem izni o an istenir) → cihazda OCR → zorunlu onay kartı. Görüntü
+  /// tarama servisi içinde silinir; buraya yalnız okunan değerler gelir.
+  Future<void> _scanReceipt() async {
+    if (!mounted || _busy || _scanning || BackupLifecycle.isWiping) return;
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    if (prefs.getBool(kReceiptScanRationaleSeenKey) != true) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.receiptScanRationaleTitle),
+          content: Text(l10n.receiptScanRationaleBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.receiptScanCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.receiptScanContinue),
+            ),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+      await prefs.setBool(kReceiptScanRationaleSeenKey, true);
+      if (!mounted) return;
+    }
+
+    final revision = BackupLifecycle.revision;
+    setState(() => _scanning = true);
+    final ReceiptScanOutcome outcome;
+    try {
+      outcome = await ref
+          .read(receiptScanServiceProvider)
+          .scan(today: DateTime.now());
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+    if (!mounted ||
+        BackupLifecycle.isWiping ||
+        revision != BackupLifecycle.revision) {
+      return;
+    }
+    final reading = outcome.reading;
+    switch (outcome.status) {
+      case ReceiptScanStatus.cancelled:
+        return;
+      case ReceiptScanStatus.unavailable:
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.receiptScanUnavailable)),
+        );
+        return;
+      case ReceiptScanStatus.noTotal:
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.receiptScanNoTotal)),
+        );
+        return;
+      case ReceiptScanStatus.found:
+        break;
+    }
+    final entry = reading == null
+        ? null
+        : receiptCaptureEntry(
+            reading,
+            fallbackLabel: l10n.receiptScanFallbackLabel,
+          );
+    if (entry == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.receiptScanNoTotal)));
+      return;
+    }
+    final receiptDate = reading!.date;
+    final DateTime date = receiptDate ?? ref.read(todayDateProvider);
+    final dateText = DateFormat.yMMMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(date);
+    await _confirmAndApply(
+      [entry],
+      date: date,
+      note: receiptDate != null
+          ? l10n.receiptScanSheetDated(dateText)
+          : l10n.receiptScanSheetUndated(dateText),
+    );
   }
 
   /// F1.1 — konuş → metin alana yazılır → kullanıcı gözden geçirip gönderir.
@@ -277,6 +388,16 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
             tooltip: _listening
                 ? l10n.todayCaptureVoiceStop
                 : l10n.todayCaptureVoiceStart,
+          ),
+          IconButton(
+            key: const ValueKey('capture-receipt-scan'),
+            onPressed: (_busy || _scanning || _listening) ? null : _scanReceipt,
+            icon: Icon(
+              Icons.receipt_long_outlined,
+              size: 20,
+              color: LifePalette.of(context).inkSecondary,
+            ),
+            tooltip: l10n.receiptScanAction,
           ),
           IconButton(
             onPressed: _busy ? null : _submit,
