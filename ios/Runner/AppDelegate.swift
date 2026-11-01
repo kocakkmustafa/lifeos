@@ -20,6 +20,68 @@ import Vision
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ReceiptOcrBridge") {
       ReceiptOcrBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "QuickCaptureBridge") {
+      QuickCaptureBridge.register(with: registrar)
+    }
+  }
+}
+
+/// FK7: "Anlat" widget'ı `lifeos://capture?voice=1` açar. Uygulama sahne
+/// (UIScene) yaşam döngüsünde; home_widget 0.7 yalnız eski AppDelegate URL
+/// yolunu dinlediği için bağlantı burada yakalanıp Dart'a iletilir. Yalnız
+/// `lifeos://capture` geçer; diğer bağlantılar (Supabase dönüşü) diğer
+/// alıcılara kalır. Bağlantı hiçbir şey kaydetmez: Dart yalnız Bugün'ü açıp
+/// mikrofonu (kilit açıkken) başlatır.
+private final class QuickCaptureBridge: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
+  private let channel: FlutterMethodChannel
+  /// Soğuk açılışta Dart dinlemeye başlamadan gelen bağlantı.
+  private var launchUrl: String?
+  private var launchTaken = false
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.quick_capture", binaryMessenger: registrar.messenger())
+    let instance = QuickCaptureBridge(channel: channel)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+    registrar.addSceneDelegate(instance)
+  }
+
+  private init(channel: FlutterMethodChannel) {
+    self.channel = channel
+    super.init()
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "takeLaunchUrl" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    launchTaken = true
+    result(launchUrl)
+    launchUrl = nil
+  }
+
+  private func accept(_ contexts: Set<UIOpenURLContext>) -> Bool {
+    guard
+      let url = contexts.map({ $0.url }).first(where: {
+        $0.scheme == "lifeos" && $0.host == "capture"
+      })
+    else { return false }
+    if !launchTaken { launchUrl = url.absoluteString }
+    channel.invokeMethod("open", arguments: url.absoluteString)
+    return true
+  }
+
+  func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions?
+  ) -> Bool {
+    guard let contexts = connectionOptions?.urlContexts else { return false }
+    return accept(contexts)
+  }
+
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) -> Bool {
+    accept(URLContexts)
   }
 }
 
