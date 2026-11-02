@@ -83,8 +83,8 @@ dependencies:
   # see the `hooks:` block at the bottom of this file). PRAGMA cipher='sqlcipher'
   # + PRAGMA legacy=4 in db_factory.dart open existing stock-v4 SQLCipher DBs
   # transparently (no custom kdf_iter/page_size in LifeOS).
-  drift: ^2.34.3
-  sqlite3: ^3.3.1
+  drift: ^2.34.4
+  sqlite3: ^3.8.0
   path: ^1.9.1
   crypto: ^3.0.7
   rxdart: ^0.28.0
@@ -151,12 +151,12 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  build_runner: ^2.15.1
-  freezed: ^3.2.5
-  json_serializable: ^6.8.0
-  hive_ce_generator: ^1.8.1
+  build_runner: ^2.15.2
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+  hive_ce_generator: ^1.12.0
   flutter_launcher_icons: ^0.14.4
-  drift_dev: ^2.33.0
+  drift_dev: ^2.35.2
 
 # Native-asset hook: build the `sqlite3` package against SQLite3MultipleCiphers
 # (sqlite3mc) instead of vanilla SQLite. This bundles an encryption-capable
