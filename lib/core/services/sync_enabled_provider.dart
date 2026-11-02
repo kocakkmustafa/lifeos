@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
-final syncEnabledProvider =
-    NotifierProvider<SyncEnabledNotifier, bool>(SyncEnabledNotifier.new);
+final syncEnabledProvider = NotifierProvider<SyncEnabledNotifier, bool>(
+  SyncEnabledNotifier.new,
+);
 
 class SyncEnabledNotifier extends Notifier<bool> {
   @override
   bool build() {
+    if (!SyncService.cloudSyncAvailable) return false;
     try {
       final meta = HiveService.readScopedMeta();
       return meta['syncEnabled'] as bool? ?? false;
@@ -17,7 +20,8 @@ class SyncEnabledNotifier extends Notifier<bool> {
   }
 
   Future<void> setEnabled(bool enabled) async {
-    state = enabled;
-    await HiveService.updateScopedMeta({'syncEnabled': enabled});
+    final allowed = enabled && SyncService.cloudSyncAvailable;
+    state = allowed;
+    await HiveService.updateScopedMeta({'syncEnabled': allowed});
   }
 }
