@@ -6,3 +6,6 @@
 "NSHealthShareUsageDescription" = "LifeOS lit les pas, la fréquence cardiaque et sa variabilité, le sommeil, les entraînements, le poids et l’oxygène sanguin pour créer vos résumés de santé. Vos données restent chiffrées sur votre appareil.";
 "NSHealthUpdateUsageDescription" = "LifeOS lit uniquement les données d’Apple Health pour créer vos résumés : aucune donnée n’y est écrite. Cette description est requise car le framework de santé utilisé par l’application contient également des API d’écriture.";
 "NSFaceIDUsageDescription" = "LifeOS utilise Face ID uniquement pour déverrouiller l’app lorsque le verrouillage est activé. Vos données faciales ne quittent jamais le matériel sécurisé d’Apple.";
+"TellIntentTitle" = "Raconter à LifeOS";
+"TellIntentDescription" = "Ouvre LifeOS avec le micro pour raconter ta journée.";
+"TellIntentShortTitle" = "Raconte";

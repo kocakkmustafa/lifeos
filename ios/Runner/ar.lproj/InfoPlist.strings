@@ -6,3 +6,6 @@
 "NSHealthShareUsageDescription" = "يقرأ LifeOS الخطوات ومعدل ضربات القلب وتباينه والنوم والتمارين والوزن وأكسجين الدم لبناء ملخّصات صحتك. تبقى بياناتك مشفّرة على جهازك.";
 "NSHealthUpdateUsageDescription" = "يقرأ LifeOS بيانات Apple Health لبناء ملخّصاتك فقط؛ ولا يكتب أي بيانات إليه. هذا الوصف مطلوب لأن إطار الصحة الذي يستخدمه التطبيق يتضمن أيضًا واجهات برمجة للكتابة.";
 "NSFaceIDUsageDescription" = "يستخدم LifeOS ‏Face ID فقط لفتح التطبيق عند تفعيل قفل التطبيق. لا تغادر بيانات وجهك أبدًا عتاد Apple الآمن.";
+"TellIntentTitle" = "احكِ لـ LifeOS";
+"TellIntentDescription" = "يفتح LifeOS مع الميكروفون لتحكي عن يومك.";
+"TellIntentShortTitle" = "احكِ";

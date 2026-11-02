@@ -6,3 +6,6 @@
 "NSHealthShareUsageDescription" = "LifeOSは健康のまとめを作成するため、歩数、心拍数と心拍変動、睡眠、運動、体重、血中酸素のデータを読み取ります。データは暗号化され、端末内に保存されます。";
 "NSHealthUpdateUsageDescription" = "LifeOSは、まとめを作成するためにAppleヘルスケアから読み取るだけで、データを書き込むことはありません。使用するヘルスケアのフレームワークに書き込みAPIも含まれるため、この説明が必要です。";
 "NSFaceIDUsageDescription" = "LifeOS は、アプリロックがオンのときにアプリのロックを解除するためだけに Face ID を使用します。顔データが Apple のセキュアなハードウェアの外に出ることはありません。";
+"TellIntentTitle" = "LifeOSに話す";
+"TellIntentDescription" = "マイクをオンにしてLifeOSを開き、今日のことを話せます。";
+"TellIntentShortTitle" = "話す";

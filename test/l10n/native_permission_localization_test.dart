@@ -12,6 +12,14 @@ const _keys = {
   'NSFaceIDUsageDescription',
 };
 
+/// FK7 Kısayollar/Siri eyleminin metinleri aynı tabloda (InfoPlist) durur:
+/// izin değildir, ama Xcode projesine ek dosya eklemeden yerelleşir.
+const _shortcutKeys = {
+  'TellIntentTitle',
+  'TellIntentDescription',
+  'TellIntentShortTitle',
+};
+
 void main() {
   for (final locale in ['en', 'tr']) {
     test('native permission keys are complete and non-empty ($locale)', () {
@@ -21,11 +29,13 @@ void main() {
       final values = RegExp(
         r'"([^"]+)"\s*=\s*"([^"]+)"\s*;',
       ).allMatches(source).map((m) => MapEntry(m[1]!, m[2]!.trim())).toList();
-      expect(values.map((v) => v.key).toSet(), _keys);
+      final keys = values.map((v) => v.key).toSet();
+      expect(keys.intersection(_keys), _keys);
+      expect(keys.difference(_keys), _shortcutKeys);
       expect(
         values.length,
-        _keys.length,
-        reason: 'No duplicate permission key',
+        _keys.length + _shortcutKeys.length,
+        reason: 'No duplicate key',
       );
       expect(values.every((v) => v.value.isNotEmpty), isTrue);
       expect(source, isNot(contains('CFBundleIdentifier')));
