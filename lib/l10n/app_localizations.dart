@@ -1550,7 +1550,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.'**
+  /// **'Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.'**
   String get aiReportSubtitle;
 
   /// No description provided for @aiReportReasonInaccurate.
@@ -1594,6 +1594,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks — your report is saved on this device.'**
   String get aiReportSaved;
+
+  /// No description provided for @aiReportEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to support by email'**
+  String get aiReportEmailAction;
+
+  /// No description provided for @aiReportIncludeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the answer text'**
+  String get aiReportIncludeAnswer;
+
+  /// No description provided for @aiReportEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS AI answer report'**
+  String get aiReportEmailSubject;
+
+  /// No description provided for @aiReportNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app found. Write to {email}.'**
+  String aiReportNoMail(String email);
 
   /// No description provided for @brainSettingsCellCountReadError.
   ///

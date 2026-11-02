@@ -858,7 +858,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird nur auf diesem Gerät gespeichert.';
+      'Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird auf diesem Gerät gespeichert; du kannst sie auch selbst per E-Mail an den Support senden.';
 
   @override
   String get aiReportReasonInaccurate => 'Ungenau';
@@ -881,6 +881,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Danke — deine Meldung wurde auf diesem Gerät gespeichert.';
+
+  @override
+  String get aiReportEmailAction => 'Per E-Mail an den Support senden';
+
+  @override
+  String get aiReportIncludeAnswer => 'Antworttext anhängen';
+
+  @override
+  String get aiReportEmailSubject => 'Meldung einer LifeOS-KI-Antwort';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Keine Mail-App gefunden. Schreib an $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

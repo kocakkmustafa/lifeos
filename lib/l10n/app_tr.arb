@@ -367,7 +367,7 @@
   "brainSettingsStatsSection": "📊 BEYİN İSTATİSTİĞİ",
   "brainSettingsReportDesc": "Cihaz-içi AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.",
   "aiReportTitle": "AI yanıtını bildir",
-  "aiReportSubtitle": "Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.",
+  "aiReportSubtitle": "Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun bu cihazda saklanır; istersen e-postayla destek ekibine de kendin gönderebilirsin.",
   "aiReportReasonInaccurate": "Yanlış",
   "aiReportReasonInappropriate": "Uygunsuz",
   "aiReportReasonUnhelpful": "Yararsız",
@@ -375,6 +375,10 @@
   "aiReportNoteHint": "Detay ekle (isteğe bağlı)",
   "aiReportSubmit": "Raporu gönder",
   "aiReportSaved": "Teşekkürler — raporun bu cihazda saklandı.",
+  "aiReportEmailAction": "E-postayla destek ekibine gönder",
+  "aiReportIncludeAnswer": "Yanıt metnini ekle",
+  "aiReportEmailSubject": "LifeOS AI yanıtı bildirimi",
+  "aiReportNoMail": "Posta uygulaması bulunamadı. {email} adresine yaz.",
   "brainSettingsCellCountReadError": "Hücre sayısı okunamadı: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

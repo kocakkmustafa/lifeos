@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -46,10 +47,14 @@ Future<void> saveAiFeedback({
 ///
 /// [contextType]/[contextId]: raporu belirli bir AI çıktısına bağlar (ör.
 /// `brain_answer`); içerik değil, yalnız tür ve kimlik saklanır.
+///
+/// [answerText]: raporlanan AI yanıtı; e-postaya yalnız kullanıcı işaretlerse
+/// eklenir.
 Future<void> showAiReportSheet(
   BuildContext context, {
   String? contextType,
   String? contextId,
+  String? answerText,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -58,16 +63,20 @@ Future<void> showAiReportSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (_) =>
-        _AiReportSheet(contextType: contextType, contextId: contextId),
+    builder: (_) => _AiReportSheet(
+      contextType: contextType,
+      contextId: contextId,
+      answerText: answerText,
+    ),
   );
 }
 
 class _AiReportSheet extends StatefulWidget {
-  const _AiReportSheet({this.contextType, this.contextId});
+  const _AiReportSheet({this.contextType, this.contextId, this.answerText});
 
   final String? contextType;
   final String? contextId;
+  final String? answerText;
 
   @override
   State<_AiReportSheet> createState() => _AiReportSheetState();
@@ -75,6 +84,7 @@ class _AiReportSheet extends StatefulWidget {
 
 class _AiReportSheetState extends State<_AiReportSheet> {
   String? _reasonKey;
+  bool _includeAnswer = false;
   final _noteCtrl = TextEditingController();
 
   @override
@@ -181,6 +191,61 @@ class _AiReportSheetState extends State<_AiReportSheet> {
                     },
             ),
           ),
+          // Kurucu kararı 2026-11-02: kullanıcı isterse raporu kendi e-posta
+          // uygulamasından destek ekibine gönderir; içeriği gönderimden önce
+          // görür. Yanıt metni yalnız işaretlenirse eklenir.
+          if (widget.answerText != null)
+            CheckboxListTile(
+              key: const ValueKey('ai-report-include-answer'),
+              contentPadding: EdgeInsets.zero,
+              value: _includeAnswer,
+              onChanged: (v) => setState(() => _includeAnswer = v ?? false),
+              title: Text(
+                l10n.aiReportIncludeAnswer,
+                style: LifeType.body(context).copyWith(fontSize: 14),
+              ),
+            ),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              key: const ValueKey('ai-report-email'),
+              icon: const Icon(Icons.mail_outline, size: 18),
+              label: Text(l10n.aiReportEmailAction),
+              onPressed: _reasonKey == null
+                  ? null
+                  : () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final navigator = Navigator.of(context);
+                      final reasonLabel = reasons
+                          .firstWhere((r) => r.$1 == _reasonKey)
+                          .$2;
+                      await saveAiFeedback(
+                        reason: _reasonKey!,
+                        note: _noteCtrl.text,
+                        contextType: widget.contextType,
+                        contextId: widget.contextId,
+                      );
+                      final opened = await launchUrl(
+                        aiReportMailUri(
+                          subject: l10n.aiReportEmailSubject,
+                          reason: reasonLabel,
+                          note: _noteCtrl.text,
+                          answerText: _includeAnswer ? widget.answerText : null,
+                        ),
+                      );
+                      navigator.pop();
+                      if (!opened) {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              l10n.aiReportNoMail(kAiReportSupportEmail),
+                            ),
+                          ),
+                        );
+                      }
+                    },
+            ),
+          ),
         ],
       ),
     );
@@ -226,4 +291,29 @@ class _ReasonChip extends StatelessWidget {
       ),
     );
   }
+}
+
+const String kAiReportSupportEmail = 'support@yulalab.com';
+
+/// Rapor e-postası. Gövde: neden, isteğe bağlı not ve (yalnız kullanıcı
+/// işaretlerse) yanıt metni. Kimlik, hesap ya da kayıt verisi eklenmez.
+Uri aiReportMailUri({
+  required String subject,
+  required String reason,
+  required String note,
+  String? answerText,
+}) {
+  final body = [
+    reason,
+    if (note.trim().isNotEmpty) note.trim(),
+    if (answerText != null && answerText.trim().isNotEmpty)
+      '---\n${answerText.trim()}',
+  ].join('\n\n');
+  return Uri(
+    scheme: 'mailto',
+    path: kAiReportSupportEmail,
+    query:
+        'subject=${Uri.encodeComponent(subject)}'
+        '&body=${Uri.encodeComponent(body)}',
+  );
 }

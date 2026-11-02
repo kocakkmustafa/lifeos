@@ -815,7 +815,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiReportTitle => 'AIの回答を報告';
 
   @override
-  String get aiReportSubtitle => '不正確または不適切なAI出力を報告できます。報告はこの端末内にのみ保存されます。';
+  String get aiReportSubtitle =>
+      '不正確または不適切なAIの回答を報告します。報告はこの端末に保存されます。サポートへ自分でメール送信することもできます。';
 
   @override
   String get aiReportReasonInaccurate => '不正確';
@@ -837,6 +838,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'ありがとうございます。報告をこの端末に保存しました。';
+
+  @override
+  String get aiReportEmailAction => 'サポートにメールで送信';
+
+  @override
+  String get aiReportIncludeAnswer => '回答の本文を含める';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI回答の報告';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'メールアプリが見つかりません。$email へご連絡ください。';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

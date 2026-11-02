@@ -800,7 +800,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiReportTitle => '报告 AI 回应';
 
   @override
-  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+  String get aiReportSubtitle =>
+      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -822,6 +823,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
+
+  @override
+  String get aiReportEmailAction => '通过邮件发送给支持团队';
+
+  @override
+  String get aiReportIncludeAnswer => '附上回答内容';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '未找到邮件应用。请写信至 $email。';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -13137,7 +13152,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiReportTitle => '报告 AI 回应';
 
   @override
-  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+  String get aiReportSubtitle =>
+      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -13159,6 +13175,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
+
+  @override
+  String get aiReportEmailAction => '通过邮件发送给支持团队';
+
+  @override
+  String get aiReportIncludeAnswer => '附上回答内容';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '未找到邮件应用。请写信至 $email。';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

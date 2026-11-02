@@ -850,7 +850,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Oznacz niepoprawną lub niestosowną odpowiedź AI. Zgłoszenie zostanie zapisane tylko na tym urządzeniu.';
+      'Oznacz niedokładną lub niestosowną odpowiedź AI. Zgłoszenie zostaje na tym urządzeniu; możesz też samodzielnie wysłać je e-mailem do pomocy.';
 
   @override
   String get aiReportReasonInaccurate => 'Niepoprawna';
@@ -873,6 +873,20 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Dziękujemy — zgłoszenie zapisano na tym urządzeniu.';
+
+  @override
+  String get aiReportEmailAction => 'Wyślij do pomocy e-mailem';
+
+  @override
+  String get aiReportIncludeAnswer => 'Dołącz tekst odpowiedzi';
+
+  @override
+  String get aiReportEmailSubject => 'Zgłoszenie odpowiedzi AI w LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nie znaleziono aplikacji pocztowej. Napisz na $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

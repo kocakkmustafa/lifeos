@@ -424,7 +424,7 @@
   "brainSettingsStatsSection": "📊 BRAIN STATISTICS",
   "brainSettingsReportDesc": "See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.",
   "aiReportTitle": "Report an AI response",
-  "aiReportSubtitle": "Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.",
+  "aiReportSubtitle": "Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.",
   "aiReportReasonInaccurate": "Inaccurate",
   "aiReportReasonInappropriate": "Inappropriate",
   "aiReportReasonUnhelpful": "Unhelpful",
@@ -432,6 +432,17 @@
   "aiReportNoteHint": "Add details (optional)",
   "aiReportSubmit": "Submit report",
   "aiReportSaved": "Thanks — your report is saved on this device.",
+  "aiReportEmailAction": "Send to support by email",
+  "aiReportIncludeAnswer": "Include the answer text",
+  "aiReportEmailSubject": "LifeOS AI answer report",
+  "aiReportNoMail": "No mail app found. Write to {email}.",
+  "@aiReportNoMail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "brainSettingsCellCountReadError": "Couldn't read cell count: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

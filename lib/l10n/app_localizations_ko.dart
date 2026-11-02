@@ -818,7 +818,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      '부정확하거나 부적절한 AI 응답을 표시하세요. 신고 내용은 이 기기에만 보관됩니다.';
+      '부정확하거나 부적절한 AI 답변을 신고하세요. 신고는 이 기기에 저장되며, 원하면 지원팀에 직접 이메일로 보낼 수도 있어요.';
 
   @override
   String get aiReportReasonInaccurate => '부정확함';
@@ -840,6 +840,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiReportSaved => '감사합니다. 신고 내용을 이 기기에 저장했습니다.';
+
+  @override
+  String get aiReportEmailAction => '지원팀에 이메일로 보내기';
+
+  @override
+  String get aiReportIncludeAnswer => '답변 내용 포함';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 답변 신고';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '메일 앱을 찾을 수 없어요. $email로 보내 주세요.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

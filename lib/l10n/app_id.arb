@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 STATISTIK OTAK",
   "brainSettingsReportDesc": "Ada respons AI di perangkat yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.",
   "aiReportTitle": "Laporkan respons AI",
-  "aiReportSubtitle": "Tandai keluaran AI yang tidak akurat atau tidak pantas. Laporan Anda hanya disimpan di perangkat ini.",
+  "aiReportSubtitle": "Tandai jawaban AI yang tidak akurat atau tidak pantas. Laporanmu disimpan di perangkat ini; kamu juga bisa mengirimnya sendiri ke dukungan lewat email.",
   "aiReportReasonInaccurate": "Tidak akurat",
   "aiReportReasonInappropriate": "Tidak pantas",
   "aiReportReasonUnhelpful": "Tidak membantu",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "Tambahkan detail (opsional)",
   "aiReportSubmit": "Kirim laporan",
   "aiReportSaved": "Terima kasih — laporan Anda disimpan di perangkat ini.",
+  "aiReportEmailAction": "Kirim ke dukungan lewat email",
+  "aiReportIncludeAnswer": "Sertakan teks jawaban",
+  "aiReportEmailSubject": "Laporan jawaban AI LifeOS",
+  "aiReportNoMail": "Aplikasi email tidak ditemukan. Tulis ke {email}.",
   "brainSettingsCellCountReadError": "Tidak dapat membaca jumlah sel: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 BRAINの統計",
   "brainSettingsReportDesc": "端末内AIの回答に誤りや不適切な内容がありましたか。報告を残せます。報告はこの端末内にのみ保存されます。",
   "aiReportTitle": "AIの回答を報告",
-  "aiReportSubtitle": "不正確または不適切なAI出力を報告できます。報告はこの端末内にのみ保存されます。",
+  "aiReportSubtitle": "不正確または不適切なAIの回答を報告します。報告はこの端末に保存されます。サポートへ自分でメール送信することもできます。",
   "aiReportReasonInaccurate": "不正確",
   "aiReportReasonInappropriate": "不適切",
   "aiReportReasonUnhelpful": "役に立たない",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "詳細を追加（任意）",
   "aiReportSubmit": "報告を送信",
   "aiReportSaved": "ありがとうございます。報告をこの端末に保存しました。",
+  "aiReportEmailAction": "サポートにメールで送信",
+  "aiReportIncludeAnswer": "回答の本文を含める",
+  "aiReportEmailSubject": "LifeOS AI回答の報告",
+  "aiReportNoMail": "メールアプリが見つかりません。{email} へご連絡ください。",
   "brainSettingsCellCountReadError": "セル数を読み取れませんでした：{error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

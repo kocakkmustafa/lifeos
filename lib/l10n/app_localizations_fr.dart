@@ -858,7 +858,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Signalez un résultat de l’IA inexact ou inapproprié. Votre signalement est conservé uniquement sur cet appareil.';
+      'Signale une réponse IA inexacte ou inappropriée. Ton signalement est enregistré sur cet appareil ; tu peux aussi l\'envoyer toi-même au support par e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Inexact';
@@ -881,6 +881,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Merci : votre signalement est enregistré sur cet appareil.';
+
+  @override
+  String get aiReportEmailAction => 'Envoyer au support par e-mail';
+
+  @override
+  String get aiReportIncludeAnswer => 'Joindre le texte de la réponse';
+
+  @override
+  String get aiReportEmailSubject => 'Signalement d\'une réponse IA de LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Aucune app de messagerie trouvée. Écris à $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

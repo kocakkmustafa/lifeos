@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 ESTADÍSTICAS DEL CEREBRO",
   "brainSettingsReportDesc": "¿La IA del dispositivo mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.",
   "aiReportTitle": "Reportar una respuesta de IA",
-  "aiReportSubtitle": "Señala un resultado de IA incorrecto o inapropiado. El reporte se guarda solo en este dispositivo.",
+  "aiReportSubtitle": "Marca una respuesta de IA incorrecta o inapropiada. Tu reporte se guarda en este dispositivo; también puedes enviarlo tú mismo al soporte por correo.",
   "aiReportReasonInaccurate": "Incorrecta",
   "aiReportReasonInappropriate": "Inapropiada",
   "aiReportReasonUnhelpful": "Poco útil",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "Agrega detalles (opcional)",
   "aiReportSubmit": "Enviar reporte",
   "aiReportSaved": "Gracias: tu reporte se guardó en este dispositivo.",
+  "aiReportEmailAction": "Enviar al soporte por correo",
+  "aiReportIncludeAnswer": "Incluir el texto de la respuesta",
+  "aiReportEmailSubject": "Reporte de respuesta de IA de LifeOS",
+  "aiReportNoMail": "No se encontró una app de correo. Escribe a {email}.",
   "brainSettingsCellCountReadError": "No se pudo leer el número de celdas: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

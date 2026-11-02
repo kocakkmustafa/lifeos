@@ -852,7 +852,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'गलत या अनुचित AI आउटपुट को चिह्नित करें। आपकी रिपोर्ट केवल इसी डिवाइस पर रखी जाती है।';
+      'गलत या अनुचित AI जवाब को चिह्नित करें। आपकी रिपोर्ट इस डिवाइस पर सहेजी जाती है; आप चाहें तो इसे खुद ईमेल से सपोर्ट को भी भेज सकते हैं।';
 
   @override
   String get aiReportReasonInaccurate => 'गलत';
@@ -875,6 +875,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।';
+
+  @override
+  String get aiReportEmailAction => 'ईमेल से सपोर्ट को भेजें';
+
+  @override
+  String get aiReportIncludeAnswer => 'जवाब का टेक्स्ट जोड़ें';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI जवाब रिपोर्ट';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'कोई मेल ऐप नहीं मिला। $email पर लिखें।';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

@@ -843,7 +843,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'أبلغ عن مخرجات ذكاء اصطناعي غير دقيقة أو غير مناسبة. يُحتفَظ ببلاغك على هذا الجهاز فقط.';
+      'أشِر إلى إجابة ذكاء اصطناعي غير دقيقة أو غير لائقة. يُحفظ بلاغك على هذا الجهاز، ويمكنك أيضاً إرساله بنفسك إلى الدعم بالبريد.';
 
   @override
   String get aiReportReasonInaccurate => 'غير دقيق';
@@ -865,6 +865,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'شكرًا — حُفظ بلاغك على هذا الجهاز.';
+
+  @override
+  String get aiReportEmailAction => 'أرسل إلى الدعم بالبريد';
+
+  @override
+  String get aiReportIncludeAnswer => 'إرفاق نص الإجابة';
+
+  @override
+  String get aiReportEmailSubject => 'بلاغ عن إجابة ذكاء اصطناعي في LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'لم يُعثر على تطبيق بريد. راسل $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

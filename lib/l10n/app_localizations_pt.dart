@@ -856,7 +856,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Sinalize uma resposta incorreta ou inadequada da IA. Seu relato fica apenas neste dispositivo.';
+      'Sinalize uma resposta de IA incorreta ou inadequada. Sua denúncia fica salva neste dispositivo; você também pode enviá-la ao suporte por e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorreto';
@@ -879,6 +879,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Obrigado — seu relato foi salvo neste dispositivo.';
+
+  @override
+  String get aiReportEmailAction => 'Enviar ao suporte por e-mail';
+
+  @override
+  String get aiReportIncludeAnswer => 'Incluir o texto da resposta';
+
+  @override
+  String get aiReportEmailSubject => 'Denúncia de resposta de IA do LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nenhum app de e-mail encontrado. Escreva para $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -13795,7 +13809,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get aiReportSubtitle =>
-      'Sinalize uma resposta incorreta ou inadequada da IA. Seu relato fica apenas neste dispositivo.';
+      'Sinalize uma resposta de IA incorreta ou inadequada. Sua denúncia fica salva neste dispositivo; você também pode enviá-la ao suporte por e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorreto';
@@ -13818,6 +13832,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiReportSaved =>
       'Obrigado — seu relato foi salvo neste dispositivo.';
+
+  @override
+  String get aiReportEmailAction => 'Enviar ao suporte por e-mail';
+
+  @override
+  String get aiReportIncludeAnswer => 'Incluir o texto da resposta';
+
+  @override
+  String get aiReportEmailSubject => 'Denúncia de resposta de IA do LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nenhum app de e-mail encontrado. Escreva para $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

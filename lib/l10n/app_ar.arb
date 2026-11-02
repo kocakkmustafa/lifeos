@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 إحصاءات العقل",
   "brainSettingsReportDesc": "هل لاحظت إجابة غير صحيحة أو غير مناسبة من الذكاء الاصطناعي على الجهاز؟ أبلغ عنها — يظل بلاغك خاصًا على هذا الجهاز.",
   "aiReportTitle": "الإبلاغ عن إجابة ذكاء اصطناعي",
-  "aiReportSubtitle": "أبلغ عن مخرجات ذكاء اصطناعي غير دقيقة أو غير مناسبة. يُحتفَظ ببلاغك على هذا الجهاز فقط.",
+  "aiReportSubtitle": "أشِر إلى إجابة ذكاء اصطناعي غير دقيقة أو غير لائقة. يُحفظ بلاغك على هذا الجهاز، ويمكنك أيضاً إرساله بنفسك إلى الدعم بالبريد.",
   "aiReportReasonInaccurate": "غير دقيق",
   "aiReportReasonInappropriate": "غير مناسب",
   "aiReportReasonUnhelpful": "غير مفيد",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "إضافة تفاصيل (اختياري)",
   "aiReportSubmit": "إرسال البلاغ",
   "aiReportSaved": "شكرًا — حُفظ بلاغك على هذا الجهاز.",
+  "aiReportEmailAction": "أرسل إلى الدعم بالبريد",
+  "aiReportIncludeAnswer": "إرفاق نص الإجابة",
+  "aiReportEmailSubject": "بلاغ عن إجابة ذكاء اصطناعي في LifeOS",
+  "aiReportNoMail": "لم يُعثر على تطبيق بريد. راسل {email}.",
   "brainSettingsCellCountReadError": "تعذّرت قراءة عدد الخلايا: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

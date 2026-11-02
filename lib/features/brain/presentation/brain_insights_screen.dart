@@ -1312,8 +1312,11 @@ class _AnswerView extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             key: const ValueKey('ai-answer-report'),
-            onPressed: () =>
-                showAiReportSheet(context, contextType: 'brain_answer'),
+            onPressed: () => showAiReportSheet(
+              context,
+              contextType: 'brain_answer',
+              answerText: answer.text,
+            ),
             icon: const Icon(Icons.flag_outlined, size: 16),
             label: Text(AppLocalizations.of(context)!.aiReportTitle),
           ),

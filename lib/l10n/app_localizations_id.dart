@@ -853,7 +853,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Tandai keluaran AI yang tidak akurat atau tidak pantas. Laporan Anda hanya disimpan di perangkat ini.';
+      'Tandai jawaban AI yang tidak akurat atau tidak pantas. Laporanmu disimpan di perangkat ini; kamu juga bisa mengirimnya sendiri ke dukungan lewat email.';
 
   @override
   String get aiReportReasonInaccurate => 'Tidak akurat';
@@ -876,6 +876,20 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Terima kasih — laporan Anda disimpan di perangkat ini.';
+
+  @override
+  String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
+
+  @override
+  String get aiReportIncludeAnswer => 'Sertakan teks jawaban';
+
+  @override
+  String get aiReportEmailSubject => 'Laporan jawaban AI LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Aplikasi email tidak ditemukan. Tulis ke $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

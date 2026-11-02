@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 ब्रेन के आँकड़े",
   "brainSettingsReportDesc": "डिवाइस पर चलने वाले AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।",
   "aiReportTitle": "AI के जवाब की रिपोर्ट करें",
-  "aiReportSubtitle": "गलत या अनुचित AI आउटपुट को चिह्नित करें। आपकी रिपोर्ट केवल इसी डिवाइस पर रखी जाती है।",
+  "aiReportSubtitle": "गलत या अनुचित AI जवाब को चिह्नित करें। आपकी रिपोर्ट इस डिवाइस पर सहेजी जाती है; आप चाहें तो इसे खुद ईमेल से सपोर्ट को भी भेज सकते हैं।",
   "aiReportReasonInaccurate": "गलत",
   "aiReportReasonInappropriate": "अनुचित",
   "aiReportReasonUnhelpful": "काम का नहीं",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "जानकारी जोड़ें (वैकल्पिक)",
   "aiReportSubmit": "रिपोर्ट जमा करें",
   "aiReportSaved": "धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।",
+  "aiReportEmailAction": "ईमेल से सपोर्ट को भेजें",
+  "aiReportIncludeAnswer": "जवाब का टेक्स्ट जोड़ें",
+  "aiReportEmailSubject": "LifeOS AI जवाब रिपोर्ट",
+  "aiReportNoMail": "कोई मेल ऐप नहीं मिला। {email} पर लिखें।",
   "brainSettingsCellCountReadError": "सेल की संख्या नहीं पढ़ी जा सकी: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

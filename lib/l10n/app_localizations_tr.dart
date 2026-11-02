@@ -852,7 +852,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.';
+      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun bu cihazda saklanır; istersen e-postayla destek ekibine de kendin gönderebilirsin.';
 
   @override
   String get aiReportReasonInaccurate => 'Yanlış';
@@ -874,6 +874,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
+
+  @override
+  String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
+
+  @override
+  String get aiReportIncludeAnswer => 'Yanıt metnini ekle';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI yanıtı bildirimi';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Posta uygulaması bulunamadı. $email adresine yaz.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

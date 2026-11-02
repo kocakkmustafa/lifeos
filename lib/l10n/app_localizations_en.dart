@@ -851,7 +851,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.';
+      'Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.';
 
   @override
   String get aiReportReasonInaccurate => 'Inaccurate';
@@ -873,6 +873,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'Thanks — your report is saved on this device.';
+
+  @override
+  String get aiReportEmailAction => 'Send to support by email';
+
+  @override
+  String get aiReportIncludeAnswer => 'Include the answer text';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI answer report';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'No mail app found. Write to $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {

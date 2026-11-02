@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 BRAIN-STATISTIK",
   "brainSettingsReportDesc": "Hat die lokale KI etwas falsch oder unangemessen dargestellt? Markiere es — deine Meldung bleibt privat auf diesem Gerät.",
   "aiReportTitle": "KI-Antwort melden",
-  "aiReportSubtitle": "Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird nur auf diesem Gerät gespeichert.",
+  "aiReportSubtitle": "Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird auf diesem Gerät gespeichert; du kannst sie auch selbst per E-Mail an den Support senden.",
   "aiReportReasonInaccurate": "Ungenau",
   "aiReportReasonInappropriate": "Unangemessen",
   "aiReportReasonUnhelpful": "Nicht hilfreich",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "Details hinzufügen (optional)",
   "aiReportSubmit": "Meldung abgeben",
   "aiReportSaved": "Danke — deine Meldung wurde auf diesem Gerät gespeichert.",
+  "aiReportEmailAction": "Per E-Mail an den Support senden",
+  "aiReportIncludeAnswer": "Antworttext anhängen",
+  "aiReportEmailSubject": "Meldung einer LifeOS-KI-Antwort",
+  "aiReportNoMail": "Keine Mail-App gefunden. Schreib an {email}.",
   "brainSettingsCellCountReadError": "Anzahl der Zellen konnte nicht gelesen werden: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

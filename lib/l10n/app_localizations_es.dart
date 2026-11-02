@@ -858,7 +858,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Señala un resultado de IA incorrecto o inapropiado. El reporte se guarda solo en este dispositivo.';
+      'Marca una respuesta de IA incorrecta o inapropiada. Tu reporte se guarda en este dispositivo; también puedes enviarlo tú mismo al soporte por correo.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorrecta';
@@ -881,6 +881,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Gracias: tu reporte se guardó en este dispositivo.';
+
+  @override
+  String get aiReportEmailAction => 'Enviar al soporte por correo';
+
+  @override
+  String get aiReportIncludeAnswer => 'Incluir el texto de la respuesta';
+
+  @override
+  String get aiReportEmailSubject => 'Reporte de respuesta de IA de LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'No se encontró una app de correo. Escribe a $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -13814,7 +13828,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get aiReportSubtitle =>
-      'Señala un resultado de IA incorrecto o inapropiado. El reporte se guarda solo en este dispositivo.';
+      'Marca una respuesta de IA incorrecta o inapropiada. Tu reporte se guarda en este dispositivo; también puedes enviarlo tú mismo al soporte por correo.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorrecta';
@@ -13837,6 +13851,20 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get aiReportSaved =>
       'Gracias: tu reporte se guardó en este dispositivo.';
+
+  @override
+  String get aiReportEmailAction => 'Enviar al soporte por correo';
+
+  @override
+  String get aiReportIncludeAnswer => 'Incluir el texto de la respuesta';
+
+  @override
+  String get aiReportEmailSubject => 'Reporte de respuesta de IA de LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'No se encontró una app de correo. Escribe a $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
