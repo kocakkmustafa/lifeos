@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.6.1+27
+version: 1.6.1+30
 
 environment:
   # flutter_gemma's modular 1.x packages require Dart >=3.12 / Flutter >=3.44.
@@ -37,15 +37,15 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.9
-  flutter_riverpod: ^3.3.2
+  flutter_riverpod: ^3.4.3
   go_router: ^17.3.0
   freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
-  hive_ce: ^2.19.3
-  hive_ce_flutter: ^2.3.4
+  hive_ce: ^2.22.0
+  hive_ce_flutter: ^2.5.0
   uuid: ^4.5.3
-  supabase_flutter: ^2.12.4
-  flutter_secure_storage: ^10.3.1
+  supabase_flutter: ^2.18.3
+  flutter_secure_storage: ^11.2.0
   connectivity_plus: ^7.1.1
   http: ^1.2.0
   shared_preferences: ^2.5.4
@@ -94,7 +94,7 @@ dependencies:
   # taramalı kapı bunu göremiyordu (çağrı yazma DENİYOR, sonucu kontrol
   # edilmiyordu; finans refleksiyonunda metin kaybına yol açmıştı).
   meta: ^1.16.0
-  equatable: ^2.0.8
+  equatable: ^3.0.0
   url_launcher: ^6.3.2
   health: ^13.3.1
   google_fonts: ^8.1.0
@@ -122,8 +122,8 @@ dependencies:
   # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart calls
   # the real flutter_gemma API (no longer a stub/skeleton — see that file's
   # header for details). Exact compatible minor lines keep native assets stable.
-  flutter_gemma: ^1.7.0
-  flutter_gemma_litertlm: ^1.6.1
+  flutter_gemma: ^1.11.4
+  flutter_gemma_litertlm: ^1.8.6
   # v2 L6 WP3 — import akışı: dosya seçimi (Fuelio/Daylio/Loop/genel CSV) +
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3
@@ -151,7 +151,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  build_runner: ^2.4.13
+  build_runner: ^2.15.1
   freezed: ^3.2.5
   json_serializable: ^6.8.0
   hive_ce_generator: ^1.8.1

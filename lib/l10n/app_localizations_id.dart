@@ -853,7 +853,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Tandai keluaran AI yang tidak akurat atau tidak pantas. Laporan Anda hanya disimpan di perangkat ini.';
+      'Tandai jawaban AI yang tidak akurat atau tidak pantas. Laporanmu disimpan di perangkat ini; kamu juga bisa mengirimnya sendiri ke dukungan lewat email.';
 
   @override
   String get aiReportReasonInaccurate => 'Tidak akurat';
@@ -5700,7 +5700,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya.';
+      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
 
   @override
   String get settingsMentorNoticeDaily => 'Harian';
@@ -5770,6 +5770,51 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
+
+  @override
+  String get peopleSuggestLabel => 'Tautkan ke kartu orang (opsional)';
+
+  @override
+  String get peopleTitle => 'Orang';
+
+  @override
+  String get peopleSettingsSub => 'Kartu orang, hanya di perangkat ini';
+
+  @override
+  String get peopleIntro =>
+      'Saat kamu menulis tentang seseorang, kamu bisa menautkannya ke kartu di layar konfirmasi. Kartu tetap di perangkat ini dan tidak pernah dikirim.';
+
+  @override
+  String get peopleEmpty => 'Belum ada kartu orang.';
+
+  @override
+  String get peopleOff =>
+      'Hubungan dimatikan di pengaturan memori, jadi kartu orang disembunyikan dan tidak ada nama yang disarankan.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Disebut: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Terakhir: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Hapus kartu ini?';
+
+  @override
+  String get peopleDeleteBody =>
+      'Kartu dan tautannya dihapus. Catatanmu tetap ada.';
+
+  @override
+  String onThisDayTitle(String date) {
+    return 'SETAHUN LALU HARI INI · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12877,5 +12922,134 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
+
+  @override
+  String get mcpSettingsTitle => 'Hubungkan klien AI-mu';
+
+  @override
+  String get mcpSettingsSub => 'Akses hanya-baca untuk aplikasi AI milikmu';
+
+  @override
+  String get mcpIntro =>
+      'Beri aplikasi AI milikmu (Claude, ChatGPT, dan lainnya) akses hanya-baca ke ringkasan kategori yang kamu pilih.';
+
+  @override
+  String get mcpConsent =>
+      'Dengan koneksi ini, ringkasan kategori yang kamu pilih disimpan terenkripsi di server. Saat klien AI-mu meminta, server membukanya hanya saat itu dan tidak menyimpannya. Siapa pun yang punya token dapat membaca ringkasan ini; jangan bagikan.';
+
+  @override
+  String get mcpLabelField => 'Nama koneksi';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategori';
+
+  @override
+  String get mcpCategoryOffHint => 'Dimatikan di memori mentor';
+
+  @override
+  String get mcpDurationLabel => 'Durasi';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get mcpCreate => 'Buat koneksi';
+
+  @override
+  String get mcpNoCategory => 'Pilih setidaknya satu kategori.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Salin token-mu sekarang';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Token ini tidak akan ditampilkan lagi. Siapa pun yang memilikinya dapat membaca ringkasan; jangan bagikan.';
+
+  @override
+  String get mcpCopy => 'Salin';
+
+  @override
+  String get mcpCopied => 'Disalin';
+
+  @override
+  String get mcpDone => 'Selesai';
+
+  @override
+  String get mcpConnections => 'Koneksimu';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Berakhir $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Dicabut';
+
+  @override
+  String get mcpRevoke => 'Cabut';
+
+  @override
+  String get mcpAccessLog => 'Log akses';
+
+  @override
+  String get mcpAccessLogEmpty => 'Belum ada akses.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count item';
+  }
+
+  @override
+  String get mcpUnavailable => 'Server koneksi belum siap.';
+
+  @override
+  String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
+
+  @override
+  String get aiReportIncludeAnswer => 'Sertakan teks jawaban';
+
+  @override
+  String get aiReportEmailSubject => 'Laporan jawaban AI LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Aplikasi email tidak ditemukan. Tulis ke $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Kamu tidak sendirian';
+
+  @override
+  String get crisisBody =>
+      'Terima kasih sudah menulis ini. LifeOS tidak bisa membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat. Di bawah ini kamu bisa menemukan layanan bantuan gratis dan rahasia di negaramu.';
+
+  @override
+  String get crisisFindHelpline => 'Cari layanan bantuan';
+
+  @override
+  String get crisisClose => 'Tutup';
+
+  @override
+  String get settingsRowCoachingTitle => 'Pendampingan';
+
+  @override
+  String get settingsRowCoachingSub => 'Pilih nada pendampingan';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memori';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Yang diingat LifeOS dari catatan yang kamu konfirmasi';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Yang diingat LifeOS.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Belum ada hubungan yang konsisten antara $a dan $b di catatanmu.';
   }
 }

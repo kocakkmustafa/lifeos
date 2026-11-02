@@ -1,0 +1,118 @@
+import 'package:lifeos/features/brain/domain/people_suggest.dart';
+
+/// FK3 — kişi kartı (kurucu kararı 2026-11-02: "Olsun, cihazda").
+///
+/// Yalnız cihazda, şifreli ana kutuda durur; sunucuya, senkrona ya da AI'ya
+/// gitmez. Kart yalnız kullanıcı onay kartında bir öneriyi seçince eklenir.
+/// Mentör hafızasında "ilişkiler" (K3) kapalıysa öneri üretilmez ve kartlar
+/// gösterilmez.
+class PersonMention {
+  const PersonMention({required this.date, required this.snippet});
+
+  /// `YYYY-MM-DD`
+  final String date;
+  final String snippet;
+
+  Map<String, Object?> toJson() => {'date': date, 'snippet': snippet};
+
+  static PersonMention fromJson(Map<String, Object?> j) => PersonMention(
+    date: j['date']! as String,
+    snippet: j['snippet']! as String,
+  );
+}
+
+class PersonCard {
+  const PersonCard({
+    required this.id,
+    required this.name,
+    required this.isRole,
+    required this.createdAt,
+    required this.mentions,
+  });
+
+  final String id;
+  final String name;
+  final bool isRole;
+  final DateTime createdAt;
+
+  /// Eskiden yeniye; en çok [kMaxPersonMentions].
+  final List<PersonMention> mentions;
+
+  String? get lastSeen => mentions.isEmpty ? null : mentions.last.date;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'isRole': isRole,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'mentions': [for (final m in mentions) m.toJson()],
+  };
+
+  static PersonCard fromJson(Map<String, Object?> j) => PersonCard(
+    id: j['id']! as String,
+    name: j['name']! as String,
+    isRole: j['isRole'] as bool? ?? false,
+    createdAt: DateTime.parse(j['createdAt']! as String),
+    mentions: [
+      for (final m in (j['mentions'] as List? ?? const []))
+        PersonMention.fromJson(Map<String, Object?>.from(m as Map)),
+    ],
+  );
+}
+
+const int kMaxPersonMentions = 200;
+const int kPersonSnippetLength = 140;
+
+String personDateKey(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// Seçilen önerileri kartlara bağlar: aynı ad (büyük/küçük harf duyarsız)
+/// varsa ona anma eklenir, yoksa yeni kart açılır. Aynı gün + metin tekrar
+/// eklenmez. Saf; çağıran saklar.
+List<PersonCard> linkPeople(
+  List<PersonCard> cards,
+  Set<PersonSuggestion> chosen, {
+  required DateTime date,
+  required String text,
+  required String Function() newId,
+}) {
+  final out = [...cards];
+  final day = personDateKey(date);
+  var t = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (t.length > kPersonSnippetLength) {
+    t = '${t.substring(0, kPersonSnippetLength).trimRight()}…';
+  }
+  final mention = PersonMention(date: day, snippet: t);
+  for (final p in chosen) {
+    final i = out.indexWhere(
+      (c) => c.name.toLowerCase() == p.name.toLowerCase(),
+    );
+    if (i < 0) {
+      out.add(
+        PersonCard(
+          id: newId(),
+          name: p.name,
+          isRole: p.isRole,
+          createdAt: date,
+          mentions: [mention],
+        ),
+      );
+      continue;
+    }
+    final c = out[i];
+    if (c.mentions.any((m) => m.date == day && m.snippet == t)) continue;
+    final mentions = [...c.mentions, mention];
+    out[i] = PersonCard(
+      id: c.id,
+      name: c.name,
+      isRole: c.isRole,
+      createdAt: c.createdAt,
+      mentions: mentions.length > kMaxPersonMentions
+          ? mentions.sublist(mentions.length - kMaxPersonMentions)
+          : mentions,
+    );
+  }
+  return out;
+}

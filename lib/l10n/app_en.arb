@@ -424,7 +424,7 @@
   "brainSettingsStatsSection": "📊 BRAIN STATISTICS",
   "brainSettingsReportDesc": "See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.",
   "aiReportTitle": "Report an AI response",
-  "aiReportSubtitle": "Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.",
+  "aiReportSubtitle": "Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.",
   "aiReportReasonInaccurate": "Inaccurate",
   "aiReportReasonInappropriate": "Inappropriate",
   "aiReportReasonUnhelpful": "Unhelpful",
@@ -2390,7 +2390,7 @@
     }
   },
   "settingsMentorNoticeTitle": "Mentor notice",
-  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.",
+  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.",
   "settingsMentorNoticeDaily": "Daily",
   "settingsMentorNoticeWeekly": "Weekly",
   "settingsMentorNoticeOff": "Off",
@@ -2471,6 +2471,39 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "peopleSuggestLabel": "Link to a person card (optional)",
+  "peopleTitle": "People",
+  "peopleSettingsSub": "Person cards, only on this device",
+  "peopleIntro": "When you write about someone, you can link them to a card on the confirm screen. Cards stay on this device and are never sent.",
+  "peopleEmpty": "No person cards yet.",
+  "peopleOff": "Relationships are turned off in memory settings, so person cards are hidden and no names are suggested.",
+  "peopleMentionCount": "Mentions: {count}",
+  "@peopleMentionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleLastSeen": "Last: {date}",
+  "@peopleLastSeen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleDeleteTitle": "Delete this card?",
+  "peopleDeleteBody": "The card and its links are removed. Your notes stay.",
+  "onThisDayTitle": "ONE YEAR AGO TODAY · {date}",
+  "@onThisDayTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onThisDaySource": "Source: your confirmed records from that day.",
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {
@@ -6193,6 +6226,88 @@
     "description": "FK6 receipt scan (on-device OCR, image not kept).",
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpSettingsTitle": "Connect your AI client",
+  "mcpSettingsSub": "Read-only access for your own AI app",
+  "mcpIntro": "Give your own AI app (Claude, ChatGPT and others) read-only access to a summary of the categories you choose.",
+  "mcpConsent": "With this connection, a summary of the categories you choose is stored encrypted on the server. When your AI client asks, the server opens it only for that moment and does not keep it. Anyone with the token can read this summary; do not share it.",
+  "mcpLabelField": "Connection name",
+  "mcpCategoriesLabel": "Categories",
+  "mcpCategoryOffHint": "Turned off in mentor memory",
+  "mcpDurationLabel": "Duration",
+  "mcpDurationDays": "{days} days",
+  "@mcpDurationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCreate": "Create connection",
+  "mcpNoCategory": "Choose at least one category.",
+  "mcpTokenOnceTitle": "Copy your token now",
+  "mcpTokenOnceBody": "This token will not be shown again. Anyone who has it can read the summary; do not share it.",
+  "mcpCopy": "Copy",
+  "mcpCopied": "Copied",
+  "mcpDone": "Done",
+  "mcpConnections": "Your connections",
+  "mcpExpires": "Ends {date}",
+  "@mcpExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRevoked": "Revoked",
+  "mcpRevoke": "Revoke",
+  "mcpAccessLog": "Access log",
+  "mcpAccessLogEmpty": "No access yet.",
+  "mcpAccessEntry": "{tool} · {category} · {count} items",
+  "@mcpAccessEntry": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpUnavailable": "The connection server is not ready yet.",
+  "aiReportEmailAction": "Send to support by email",
+  "aiReportIncludeAnswer": "Include the answer text",
+  "aiReportEmailSubject": "LifeOS AI answer report",
+  "aiReportNoMail": "No mail app found. Write to {email}.",
+  "@aiReportNoMail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisTitle": "You're not alone",
+  "crisisBody": "Thank you for writing this. LifeOS can't help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.",
+  "crisisFindHelpline": "Find a helpline",
+  "crisisClose": "Close",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Choose the coaching tone",
+  "settingsRowMemoryTitle": "Memory",
+  "settingsRowMemorySub": "What LifeOS remembers from your confirmed records",
+  "settingsMemoryHeroNoAi": "What LifeOS remembers.",
+  "mentorAnswerNoLink": "No consistent link between {a} and {b} in your records yet.",
+  "@mentorAnswerNoLink": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
         "type": "String"
       }
     }

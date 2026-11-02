@@ -75,3 +75,33 @@ int? mentorNoticeSampleSize(MemoryFact fact) {
   final m = RegExp(r'\(n=(\d+),').firstMatch(fact.content);
   return m == null ? null : int.tryParse(m.group(1)!);
 }
+
+/// Onboarding vaadi: "günde en fazla 1 bildirim". Rutin hatırlatması olan
+/// kullanıcıda mentör notu ayrı bir bildirim olmaz; mentör saatine en yakın
+/// hatırlatmanın ("taşıyıcı") metnine eklenir. Hatırlatma yoksa not tek
+/// başına gider.
+///
+/// [reminderMinutes]: rutin kimliği → hatırlatmanın gün içindeki dakikası.
+/// Eşitlikte kimlik sırası belirler (her açılışta aynı taşıyıcı).
+String? mentorNoticeCarrier(Map<String, int> reminderMinutes) {
+  if (reminderMinutes.isEmpty) return null;
+  const target = mentorNoticeHour * 60 + mentorNoticeMinute;
+  final ids = reminderMinutes.keys.toList()..sort();
+  String? best;
+  int? bestGap;
+  for (final id in ids) {
+    final gap = (reminderMinutes[id]! - target).abs();
+    if (bestGap == null || gap < bestGap) {
+      best = id;
+      bestGap = gap;
+    }
+  }
+  return best;
+}
+
+/// Not taşıyıcı hatırlatmaya gömülür mü? Yalnız günlükte: hatırlatma her
+/// gün tekrarlandığı için haftalık bir not ona gömülürse ya her gün tekrar
+/// eder ya da hiç gelmez. Haftalıkta not, kendi gününde tek seferlik ayrı
+/// bildirimdir (yine en çok bir mentör notu).
+bool mentorNoticeMergesIntoRoutine(MentorNoticeFrequency frequency) =>
+    frequency == MentorNoticeFrequency.daily;

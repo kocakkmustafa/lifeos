@@ -539,6 +539,7 @@ class _FixturePlugin extends FlutterGemmaPlugin {
     bool supportAudio = false,
     bool? enableSpeculativeDecoding,
     int? maxConcurrentSessions,
+    ActivationDataType? activationDataType,
   }) async {
     final spec = modelManager.activeInferenceModel;
     if (spec == null || !await modelManager.isModelInstalled(spec)) {

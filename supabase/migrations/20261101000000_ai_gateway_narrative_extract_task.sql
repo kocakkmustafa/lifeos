@@ -1,6 +1,8 @@
 -- F1.2: `narrative_extract` (anlatı → çok alanlı öğeler) yeni gateway görevi.
 -- Yalnız görev listesi genişler; kota, deneme, fiyat ve yetki kuralları aynı.
--- Yetki `journal_extract` ile aynı: Plus ve Pro/Premium. Edge function bu
+-- Yetki `journal_extract` ile aynı: Plus ve Pro/Premium. Fonksiyon gövdesi
+-- 20261030 (Sandbox abonelik = ücretli) üzerine kuruludur; o kural korunur
+-- (tool/test_ai_gateway_sql.py zincirin tamamıyla denetler). Edge function bu
 -- migration'dan SONRA deploy edilir; sıra tersine olursa yeni görev
 -- `disabled` döner, mevcut görevler etkilenmez.
 
@@ -53,10 +55,11 @@ begin
     p_task is null or p_task not in ('journal_extract','metrics_extract','ask','narrative_extract') then
     return jsonb_build_object('outcome','disabled');
   end if;
-  -- Paid: only server-written Production store rows with a known product and
+  -- Paid: only server-written store rows (Production, or Sandbox for App Review/
+  -- TestFlight; owner decision 2026-10-30) with a known product and
   -- an active paid period (or bounded grace). No client flag is trusted.
   paid := exists(select 1 from public.subscriptions s where s.user_id=p_user
-      and s.environment='Production'
+      and s.environment in ('Production','Sandbox')
       and ((s.tier='plus' and p_task in ('journal_extract','narrative_extract','ask') and
         s.product_id in ('com.mustafakaankocak.lifeos.plus.monthly','com.mustafakaankocak.lifeos.plus.yearly')) or
         (s.tier='pro' and s.product_id in ('lifeos.premium.monthly','lifeos.premium.yearly',

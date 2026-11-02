@@ -71,6 +71,11 @@ android {
                 "**/libQnnHtpV75Skel.so",
                 "**/libQnnHtpV79Skel.so",
                 "**/libQnnHtpV81Skel.so",
+                // FK6: ML Kit 16.0.1 (son sürüm) 32 bit OCR kütüphanesini
+                // 4 KiB hizalı yayınlıyor; 64 bit kopyası 16 KiB. Yalnız
+                // armeabi-v7a kopyası çıkarılır: o cihazlarda köprü yükleme
+                // hatasını yakalar ve uygulama "fiş tarama kullanılamıyor" der.
+                "lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so",
             )
         }
     }

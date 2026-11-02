@@ -132,6 +132,27 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/lifeos_today_widget_info" />
         </receiver>
+        <!-- FK7 — hızlı ayarlar "Anlat" kutucuğu (widget ile aynı yol). -->
+        <service android:name=".TellTileService"
+            android:label="@string/lifeos_tell_widget_name"
+            android:icon="@drawable/ic_tile_mic"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <!-- FK7 — "Anlat" widget'ı: dokunuş Bugün'ü mikrofonla açar. -->
+        <receiver android:name=".TellWidgetProvider"
+            android:label="@string/lifeos_tell_widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lifeos_tell_widget_info" />
+        </receiver>
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

@@ -1,3 +1,4 @@
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,16 +89,39 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowIdentitySub,
             onTap: () => context.push('/settings/profile'),
           ),
+          // AI yokken (bayrak kapalı ya da gateway erişilemez) "AI" demeyen
+          // nötr adlar: hafıza yerel, onaylı içgörülerden türer.
           _Row(
-            title: l10n.settingsRowMentorPersonaTitle,
-            sub: l10n.settingsRowMentorPersonaSub,
+            title: watchAiAvailable(ref)
+                ? l10n.settingsRowMentorPersonaTitle
+                : l10n.settingsRowCoachingTitle,
+            sub: watchAiAvailable(ref)
+                ? l10n.settingsRowMentorPersonaSub
+                : l10n.settingsRowCoachingSub,
             onTap: () => context.push('/settings/mentor-persona'),
           ),
           _Row(
-            title: l10n.settingsRowAiMemoryTitle,
-            sub: l10n.settingsRowAiMemorySub,
+            title: watchAiAvailable(ref)
+                ? l10n.settingsRowAiMemoryTitle
+                : l10n.settingsRowMemoryTitle,
+            sub: watchAiAvailable(ref)
+                ? l10n.settingsRowAiMemorySub
+                : l10n.settingsRowMemorySub,
             onTap: () => context.push('/settings/ai-memory'),
           ),
+          // FK3: kişi kartları yalnız cihazda; K3 kapalıysa ekran açıklar.
+          _Row(
+            title: l10n.peopleTitle,
+            sub: l10n.peopleSettingsSub,
+            onTap: () => context.push('/settings/people'),
+          ),
+          // K6-A: sunucu canlı ve kurucu onaylı olana kadar bayrakla gizli.
+          if (McpConfig.enabled)
+            _Row(
+              title: l10n.mcpSettingsTitle,
+              sub: l10n.mcpSettingsSub,
+              onTap: () => context.push('/settings/mcp'),
+            ),
           _Row(
             title: l10n.settingsRowRoutinesTitle,
             sub: l10n.settingsRowRoutinesSub,
