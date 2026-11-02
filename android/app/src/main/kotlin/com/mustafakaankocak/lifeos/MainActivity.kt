@@ -48,13 +48,19 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("ocr_failed", null, null)
                     return@setMethodCallHandler
                 }
-                val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                recognizer.process(image)
-                    .addOnSuccessListener { text ->
-                        result.success(receiptRows(text.textBlocks.flatMap { it.lines }))
-                    }
-                    .addOnFailureListener { result.error("ocr_failed", null, null) }
-                    .addOnCompleteListener { recognizer.close() }
+                // 32 bit cihazlarda OCR kütüphanesi pakette yok (16 KiB kapısı,
+                // build.gradle.kts): yükleme hatası Error'dur, Exception değil.
+                try {
+                    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                    recognizer.process(image)
+                        .addOnSuccessListener { text ->
+                            result.success(receiptRows(text.textBlocks.flatMap { it.lines }))
+                        }
+                        .addOnFailureListener { result.error("ocr_failed", null, null) }
+                        .addOnCompleteListener { recognizer.close() }
+                } catch (e: Throwable) {
+                    result.error("ocr_unavailable", null, null)
+                }
             }
     }
 
