@@ -367,7 +367,7 @@
   "brainSettingsStatsSection": "📊 BEYİN İSTATİSTİĞİ",
   "brainSettingsReportDesc": "Cihaz-içi AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.",
   "aiReportTitle": "AI yanıtını bildir",
-  "aiReportSubtitle": "Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.",
+  "aiReportSubtitle": "Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun bu cihazda saklanır; istersen e-postayla destek ekibine de kendin gönderebilirsin.",
   "aiReportReasonInaccurate": "Yanlış",
   "aiReportReasonInappropriate": "Uygunsuz",
   "aiReportReasonUnhelpful": "Yararsız",
@@ -375,6 +375,10 @@
   "aiReportNoteHint": "Detay ekle (isteğe bağlı)",
   "aiReportSubmit": "Raporu gönder",
   "aiReportSaved": "Teşekkürler — raporun bu cihazda saklandı.",
+  "aiReportEmailAction": "E-postayla destek ekibine gönder",
+  "aiReportIncludeAnswer": "Yanıt metnini ekle",
+  "aiReportEmailSubject": "LifeOS AI yanıtı bildirimi",
+  "aiReportNoMail": "Posta uygulaması bulunamadı. {email} adresine yaz.",
   "brainSettingsCellCountReadError": "Hücre sayısı okunamadı: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2104,10 +2108,6 @@
   "settingsRowMentorPersonaSub": "AI koçluk tonunu seç",
   "settingsRowAiMemoryTitle": "AI Hafıza",
   "settingsRowAiMemorySub": "AI'ın senin hakkında hatırladığı gerçekler",
-  "settingsRowCoachingTitle": "Koçluk",
-  "settingsRowCoachingSub": "Koçluk tonunu seç",
-  "settingsRowMemoryTitle": "Hafıza",
-  "settingsRowMemorySub": "Onayladığın kayıtlardan LifeOS'un hatırladıkları",
   "settingsRowRoutinesTitle": "Rutinlerim",
   "settingsRowRoutinesSub": "Aktif rutinleri gör, tamamla, düzenle",
   "settingsRowInsightsTitle": "İçgörüler",
@@ -2268,7 +2268,6 @@
   "settingsHouseholdCopyButton": "Kopyala",
   "settingsHouseholdShareButton": "Paylaş",
   "settingsMemoryHero": "AI'ın hatırladığı.",
-  "settingsMemoryHeroNoAi": "LifeOS'un hatırladıkları.",
   "settingsMemoryFactsCount": "{count} GERÇEK KAYITLI",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2341,7 +2340,10 @@
   "mentorAnswerSource": "Kaynak: {days} günlük kaydın. Örüntü, neden değildir.",
   "mentorAnswerNotUnderstood": "Bu soruyu kayıtlarından birine bağlayamadım. Kaydın olan alanlar: {list}.",
   "mentorAnswerNoRecords": "Yanıtlayacak kayıt henüz yok.",
-  "mentorAnswerNoLink": "Kayıtlarında {a} ile {b} arasında henüz tutarlı bir bağ yok.",
+  "crisisTitle": "Yalnız değilsin",
+  "crisisBody": "Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI'ya gönderilmedi. Hemen tehlikedeysen 112'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.",
+  "crisisFindHelpline": "Destek hattı bul",
+  "crisisClose": "Kapat",
   "memoryAddedLine": "Hafızaya eklendi: {sentence}",
   "memoryAddedUndo": "Geri al",
   "settingsMentorSaveButton": "Bir stil seç",
@@ -5706,5 +5708,11 @@
   "receiptScanNoTotal": "Bu fişte toplam bulunamadı. Fişin tamamı görünecek şekilde yeniden dene ya da tutarı yaz.",
   "receiptScanFallbackLabel": "Fiş",
   "receiptScanSheetDated": "Fiş tarihi: {date}. Görüntü cihazında okundu ve saklanmadı.",
-  "receiptScanSheetUndated": "Fişte net bir tarih yok; kayıt {date} gününe yazılacak. Görüntü cihazında okundu ve saklanmadı."
+  "receiptScanSheetUndated": "Fişte net bir tarih yok; kayıt {date} gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.",
+  "settingsRowCoachingTitle": "Koçluk",
+  "settingsRowCoachingSub": "Koçluk tonunu seç",
+  "settingsRowMemoryTitle": "Hafıza",
+  "settingsRowMemorySub": "Onayladığın kayıtlardan LifeOS'un hatırladıkları",
+  "settingsMemoryHeroNoAi": "LifeOS'un hatırladıkları.",
+  "mentorAnswerNoLink": "Kayıtlarında {a} ile {b} arasında henüz tutarlı bir bağ yok."
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/brain/domain/crisis_signal.dart';
+import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
@@ -30,6 +32,14 @@ Future<AiTextGrant?> requestAiTextSharing(
   String text, {
   VoidCallback? beforeDialog,
 }) async {
+  // F4: kendine zarar sinyali taşıyan metin hiçbir AI görevine gitmez;
+  // yerine yardım kaynağı gösterilir (iptal gibi null döner).
+  if (looksLikeCrisis(text)) {
+    beforeDialog?.call();
+    await showCrisisSupport(context);
+    return null;
+  }
+  if (!context.mounted) return null;
   final l10n = AppLocalizations.of(context)!;
   try {
     return await ref

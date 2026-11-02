@@ -852,7 +852,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'गलत या अनुचित AI आउटपुट को चिह्नित करें। आपकी रिपोर्ट केवल इसी डिवाइस पर रखी जाती है।';
+      'गलत या अनुचित AI जवाब को चिह्नित करें। आपकी रिपोर्ट इस डिवाइस पर सहेजी जाती है; आप चाहें तो इसे खुद ईमेल से सपोर्ट को भी भेज सकते हैं।';
 
   @override
   String get aiReportReasonInaccurate => 'गलत';
@@ -875,6 +875,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।';
+
+  @override
+  String get aiReportEmailAction => 'ईमेल से सपोर्ट को भेजें';
+
+  @override
+  String get aiReportIncludeAnswer => 'जवाब का टेक्स्ट जोड़ें';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI जवाब रिपोर्ट';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'कोई मेल ऐप नहीं मिला। $email पर लिखें।';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -5160,19 +5174,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'AI को आपके बारे में याद रहने वाली बातें';
 
   @override
-  String get settingsRowCoachingTitle => 'कोचिंग';
-
-  @override
-  String get settingsRowCoachingSub => 'कोचिंग का अंदाज़ चुनें';
-
-  @override
-  String get settingsRowMemoryTitle => 'याद';
-
-  @override
-  String get settingsRowMemorySub =>
-      'आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है';
-
-  @override
   String get settingsRowRoutinesTitle => 'मेरी दिनचर्याएँ';
 
   @override
@@ -5613,9 +5614,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsMemoryHero => 'AI को क्या याद रहता है।';
 
   @override
-  String get settingsMemoryHeroNoAi => 'LifeOS को जो याद है।';
-
-  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count बातें सहेजी गईं';
   }
@@ -5779,9 +5777,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
 
   @override
-  String mentorAnswerNoLink(String a, String b) {
-    return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
-  }
+  String get crisisTitle => 'आप अकेले नहीं हैं';
+
+  @override
+  String get crisisBody =>
+      'यह लिखने के लिए धन्यवाद। LifeOS आपात स्थिति में मदद नहीं कर सकता, और यह टेक्स्ट AI को नहीं भेजा गया। अगर आप तुरंत खतरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें। नीचे अपने देश में मुफ़्त और गोपनीय हेल्पलाइन खोज सकते हैं।';
+
+  @override
+  String get crisisFindHelpline => 'हेल्पलाइन खोजें';
+
+  @override
+  String get crisisClose => 'बंद करें';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12879,5 +12885,26 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि $date को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'कोचिंग';
+
+  @override
+  String get settingsRowCoachingSub => 'कोचिंग का अंदाज़ चुनें';
+
+  @override
+  String get settingsRowMemoryTitle => 'याद';
+
+  @override
+  String get settingsRowMemorySub =>
+      'आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS को जो याद है।';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
   }
 }

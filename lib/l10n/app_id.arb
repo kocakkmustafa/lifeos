@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 STATISTIK OTAK",
   "brainSettingsReportDesc": "Ada respons AI di perangkat yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.",
   "aiReportTitle": "Laporkan respons AI",
-  "aiReportSubtitle": "Tandai keluaran AI yang tidak akurat atau tidak pantas. Laporan Anda hanya disimpan di perangkat ini.",
+  "aiReportSubtitle": "Tandai jawaban AI yang tidak akurat atau tidak pantas. Laporanmu disimpan di perangkat ini; kamu juga bisa mengirimnya sendiri ke dukungan lewat email.",
   "aiReportReasonInaccurate": "Tidak akurat",
   "aiReportReasonInappropriate": "Tidak pantas",
   "aiReportReasonUnhelpful": "Tidak membantu",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "Tambahkan detail (opsional)",
   "aiReportSubmit": "Kirim laporan",
   "aiReportSaved": "Terima kasih — laporan Anda disimpan di perangkat ini.",
+  "aiReportEmailAction": "Kirim ke dukungan lewat email",
+  "aiReportIncludeAnswer": "Sertakan teks jawaban",
+  "aiReportEmailSubject": "Laporan jawaban AI LifeOS",
+  "aiReportNoMail": "Aplikasi email tidak ditemukan. Tulis ke {email}.",
   "brainSettingsCellCountReadError": "Tidak dapat membaca jumlah sel: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2109,10 +2113,6 @@
   "settingsRowMentorPersonaSub": "Pilih nada bimbingan AI",
   "settingsRowAiMemoryTitle": "Memori AI",
   "settingsRowAiMemorySub": "Fakta tentang Anda yang diingat AI",
-  "settingsRowCoachingTitle": "Pendampingan",
-  "settingsRowCoachingSub": "Pilih nada pendampingan",
-  "settingsRowMemoryTitle": "Memori",
-  "settingsRowMemorySub": "Yang diingat LifeOS dari catatan yang kamu konfirmasi",
   "settingsRowRoutinesTitle": "Rutinitas saya",
   "settingsRowRoutinesSub": "Lihat, selesaikan, dan edit rutinitas aktif",
   "settingsRowInsightsTitle": "Wawasan",
@@ -2273,7 +2273,6 @@
   "settingsHouseholdCopyButton": "Salin",
   "settingsHouseholdShareButton": "Bagikan",
   "settingsMemoryHero": "Yang diingat AI.",
-  "settingsMemoryHeroNoAi": "Yang diingat LifeOS.",
   "settingsMemoryFactsCount": "{count} FAKTA DISIMPAN",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2346,7 +2345,10 @@
   "mentorAnswerSource": "Sumber: {days} hari catatanmu. Pola bukan sebab.",
   "mentorAnswerNotUnderstood": "Pertanyaan ini tidak bisa kuhubungkan dengan catatanmu. Kamu punya catatan untuk: {list}.",
   "mentorAnswerNoRecords": "Belum ada catatan untuk menjawab.",
-  "mentorAnswerNoLink": "Belum ada hubungan yang konsisten antara {a} dan {b} di catatanmu.",
+  "crisisTitle": "Kamu tidak sendirian",
+  "crisisBody": "Terima kasih sudah menulis ini. LifeOS tidak bisa membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat. Di bawah ini kamu bisa menemukan layanan bantuan gratis dan rahasia di negaramu.",
+  "crisisFindHelpline": "Cari layanan bantuan",
+  "crisisClose": "Tutup",
   "memoryAddedLine": "Ditambahkan ke memori: {sentence}",
   "memoryAddedUndo": "Urungkan",
   "settingsMentorSaveButton": "Pilih gaya",
@@ -5838,5 +5840,11 @@
   "receiptScanNoTotal": "Total tidak ditemukan pada struk ini. Coba lagi dengan seluruh struk terlihat, atau ketik jumlahnya.",
   "receiptScanFallbackLabel": "Struk",
   "receiptScanSheetDated": "Tanggal struk: {date}. Gambar dibaca di perangkatmu dan tidak disimpan.",
-  "receiptScanSheetUndated": "Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke {date}. Gambar dibaca di perangkatmu dan tidak disimpan."
+  "receiptScanSheetUndated": "Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke {date}. Gambar dibaca di perangkatmu dan tidak disimpan.",
+  "settingsRowCoachingTitle": "Pendampingan",
+  "settingsRowCoachingSub": "Pilih nada pendampingan",
+  "settingsRowMemoryTitle": "Memori",
+  "settingsRowMemorySub": "Yang diingat LifeOS dari catatan yang kamu konfirmasi",
+  "settingsMemoryHeroNoAi": "Yang diingat LifeOS.",
+  "mentorAnswerNoLink": "Belum ada hubungan yang konsisten antara {a} dan {b} di catatanmu."
 }

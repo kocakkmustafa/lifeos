@@ -853,7 +853,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Tandai keluaran AI yang tidak akurat atau tidak pantas. Laporan Anda hanya disimpan di perangkat ini.';
+      'Tandai jawaban AI yang tidak akurat atau tidak pantas. Laporanmu disimpan di perangkat ini; kamu juga bisa mengirimnya sendiri ke dukungan lewat email.';
 
   @override
   String get aiReportReasonInaccurate => 'Tidak akurat';
@@ -876,6 +876,20 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Terima kasih — laporan Anda disimpan di perangkat ini.';
+
+  @override
+  String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
+
+  @override
+  String get aiReportIncludeAnswer => 'Sertakan teks jawaban';
+
+  @override
+  String get aiReportEmailSubject => 'Laporan jawaban AI LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Aplikasi email tidak ditemukan. Tulis ke $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -5164,19 +5178,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsRowAiMemorySub => 'Fakta tentang Anda yang diingat AI';
 
   @override
-  String get settingsRowCoachingTitle => 'Pendampingan';
-
-  @override
-  String get settingsRowCoachingSub => 'Pilih nada pendampingan';
-
-  @override
-  String get settingsRowMemoryTitle => 'Memori';
-
-  @override
-  String get settingsRowMemorySub =>
-      'Yang diingat LifeOS dari catatan yang kamu konfirmasi';
-
-  @override
   String get settingsRowRoutinesTitle => 'Rutinitas saya';
 
   @override
@@ -5622,9 +5623,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMemoryHero => 'Yang diingat AI.';
 
   @override
-  String get settingsMemoryHeroNoAi => 'Yang diingat LifeOS.';
-
-  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count FAKTA DISIMPAN';
   }
@@ -5788,9 +5786,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
-  String mentorAnswerNoLink(String a, String b) {
-    return 'Belum ada hubungan yang konsisten antara $a dan $b di catatanmu.';
-  }
+  String get crisisTitle => 'Kamu tidak sendirian';
+
+  @override
+  String get crisisBody =>
+      'Terima kasih sudah menulis ini. LifeOS tidak bisa membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat. Di bawah ini kamu bisa menemukan layanan bantuan gratis dan rahasia di negaramu.';
+
+  @override
+  String get crisisFindHelpline => 'Cari layanan bantuan';
+
+  @override
+  String get crisisClose => 'Tutup';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12898,5 +12904,26 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Pendampingan';
+
+  @override
+  String get settingsRowCoachingSub => 'Pilih nada pendampingan';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memori';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Yang diingat LifeOS dari catatan yang kamu konfirmasi';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Yang diingat LifeOS.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Belum ada hubungan yang konsisten antara $a dan $b di catatanmu.';
   }
 }

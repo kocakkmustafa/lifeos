@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 إحصاءات العقل",
   "brainSettingsReportDesc": "هل لاحظت إجابة غير صحيحة أو غير مناسبة من الذكاء الاصطناعي على الجهاز؟ أبلغ عنها — يظل بلاغك خاصًا على هذا الجهاز.",
   "aiReportTitle": "الإبلاغ عن إجابة ذكاء اصطناعي",
-  "aiReportSubtitle": "أبلغ عن مخرجات ذكاء اصطناعي غير دقيقة أو غير مناسبة. يُحتفَظ ببلاغك على هذا الجهاز فقط.",
+  "aiReportSubtitle": "أشِر إلى إجابة ذكاء اصطناعي غير دقيقة أو غير لائقة. يُحفظ بلاغك على هذا الجهاز، ويمكنك أيضاً إرساله بنفسك إلى الدعم بالبريد.",
   "aiReportReasonInaccurate": "غير دقيق",
   "aiReportReasonInappropriate": "غير مناسب",
   "aiReportReasonUnhelpful": "غير مفيد",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "إضافة تفاصيل (اختياري)",
   "aiReportSubmit": "إرسال البلاغ",
   "aiReportSaved": "شكرًا — حُفظ بلاغك على هذا الجهاز.",
+  "aiReportEmailAction": "أرسل إلى الدعم بالبريد",
+  "aiReportIncludeAnswer": "إرفاق نص الإجابة",
+  "aiReportEmailSubject": "بلاغ عن إجابة ذكاء اصطناعي في LifeOS",
+  "aiReportNoMail": "لم يُعثر على تطبيق بريد. راسل {email}.",
   "brainSettingsCellCountReadError": "تعذّرت قراءة عدد الخلايا: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2109,10 +2113,6 @@
   "settingsRowMentorPersonaSub": "اختر نبرة تدريب الذكاء الاصطناعي",
   "settingsRowAiMemoryTitle": "ذاكرة الذكاء الاصطناعي",
   "settingsRowAiMemorySub": "المعلومات التي يتذكّرها الذكاء الاصطناعي عنك",
-  "settingsRowCoachingTitle": "التوجيه",
-  "settingsRowCoachingSub": "اختر نبرة التوجيه",
-  "settingsRowMemoryTitle": "الذاكرة",
-  "settingsRowMemorySub": "ما يتذكره LifeOS من سجلاتك المؤكدة",
   "settingsRowRoutinesTitle": "روتيناتي",
   "settingsRowRoutinesSub": "اعرض الروتينات النشطة وأكملها وعدّلها",
   "settingsRowInsightsTitle": "الرؤى",
@@ -2273,7 +2273,6 @@
   "settingsHouseholdCopyButton": "نسخ",
   "settingsHouseholdShareButton": "مشاركة",
   "settingsMemoryHero": "ما يتذكّره الذكاء الاصطناعي.",
-  "settingsMemoryHeroNoAi": "ما يتذكره LifeOS.",
   "settingsMemoryFactsCount": "عدد المعلومات المحفوظة: {count}",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2346,7 +2345,10 @@
   "mentorAnswerSource": "المصدر: {days} يومًا من سجلاتك. النمط ليس سببًا.",
   "mentorAnswerNotUnderstood": "لم أستطع ربط السؤال بسجلاتك. لديك سجلات في: {list}.",
   "mentorAnswerNoRecords": "لا توجد سجلات بعد للإجابة.",
-  "mentorAnswerNoLink": "لا توجد بعد علاقة ثابتة بين {a} و{b} في سجلاتك.",
+  "crisisTitle": "لست وحدك",
+  "crisisBody": "شكراً لكتابتك هذا. لا يستطيع LifeOS المساعدة في حالات الطوارئ، ولم يُرسل هذا النص إلى الذكاء الاصطناعي. إذا كنت في خطر فوري، فاتصل برقم الطوارئ المحلي. يمكنك أدناه العثور على خط مساعدة مجاني وسري في بلدك.",
+  "crisisFindHelpline": "ابحث عن خط مساعدة",
+  "crisisClose": "إغلاق",
   "memoryAddedLine": "أُضيف إلى الذاكرة: {sentence}",
   "memoryAddedUndo": "تراجع",
   "settingsMentorSaveButton": "اختيار أسلوب",
@@ -5838,5 +5840,11 @@
   "receiptScanNoTotal": "لم يُعثر على إجمالي في هذا الإيصال. حاول مرة أخرى مع ظهور الإيصال كاملًا، أو اكتب المبلغ.",
   "receiptScanFallbackLabel": "إيصال",
   "receiptScanSheetDated": "تاريخ الإيصال: {date}. قُرئت الصورة على جهازك ولم تُحفظ.",
-  "receiptScanSheetUndated": "لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ {date}. قُرئت الصورة على جهازك ولم تُحفظ."
+  "receiptScanSheetUndated": "لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ {date}. قُرئت الصورة على جهازك ولم تُحفظ.",
+  "settingsRowCoachingTitle": "التوجيه",
+  "settingsRowCoachingSub": "اختر نبرة التوجيه",
+  "settingsRowMemoryTitle": "الذاكرة",
+  "settingsRowMemorySub": "ما يتذكره LifeOS من سجلاتك المؤكدة",
+  "settingsMemoryHeroNoAi": "ما يتذكره LifeOS.",
+  "mentorAnswerNoLink": "لا توجد بعد علاقة ثابتة بين {a} و{b} في سجلاتك."
 }

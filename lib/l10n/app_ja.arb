@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 BRAINの統計",
   "brainSettingsReportDesc": "端末内AIの回答に誤りや不適切な内容がありましたか。報告を残せます。報告はこの端末内にのみ保存されます。",
   "aiReportTitle": "AIの回答を報告",
-  "aiReportSubtitle": "不正確または不適切なAI出力を報告できます。報告はこの端末内にのみ保存されます。",
+  "aiReportSubtitle": "不正確または不適切なAIの回答を報告します。報告はこの端末に保存されます。サポートへ自分でメール送信することもできます。",
   "aiReportReasonInaccurate": "不正確",
   "aiReportReasonInappropriate": "不適切",
   "aiReportReasonUnhelpful": "役に立たない",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "詳細を追加（任意）",
   "aiReportSubmit": "報告を送信",
   "aiReportSaved": "ありがとうございます。報告をこの端末に保存しました。",
+  "aiReportEmailAction": "サポートにメールで送信",
+  "aiReportIncludeAnswer": "回答の本文を含める",
+  "aiReportEmailSubject": "LifeOS AI回答の報告",
+  "aiReportNoMail": "メールアプリが見つかりません。{email} へご連絡ください。",
   "brainSettingsCellCountReadError": "セル数を読み取れませんでした：{error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2109,10 +2113,6 @@
   "settingsRowMentorPersonaSub": "AIコーチングの口調を選択",
   "settingsRowAiMemoryTitle": "AIメモリー",
   "settingsRowAiMemorySub": "AIが覚えているあなたの情報",
-  "settingsRowCoachingTitle": "コーチング",
-  "settingsRowCoachingSub": "コーチングの口調を選ぶ",
-  "settingsRowMemoryTitle": "メモリー",
-  "settingsRowMemorySub": "確認済みの記録からLifeOSが覚えていること",
   "settingsRowRoutinesTitle": "自分のルーティン",
   "settingsRowRoutinesSub": "実施中のルーティンを確認・完了・編集",
   "settingsRowInsightsTitle": "分析",
@@ -2273,7 +2273,6 @@
   "settingsHouseholdCopyButton": "コピー",
   "settingsHouseholdShareButton": "共有",
   "settingsMemoryHero": "AIが覚えていること。",
-  "settingsMemoryHeroNoAi": "LifeOSが覚えていること。",
   "settingsMemoryFactsCount": "保存済みの情報{count}件",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2346,7 +2345,10 @@
   "mentorAnswerSource": "出典：{days}日分の記録。傾向は原因ではありません。",
   "mentorAnswerNotUnderstood": "この質問を記録に結びつけられませんでした。記録がある項目：{list}。",
   "mentorAnswerNoRecords": "答えられる記録がまだありません。",
-  "mentorAnswerNoLink": "記録の中では、{a}と{b}の間にまだ一貫したつながりはありません。",
+  "crisisTitle": "あなたはひとりではありません",
+  "crisisBody": "書いてくれてありがとう。LifeOSは緊急時には助けになれません。このテキストはAIに送信されていません。差し迫った危険がある場合は、地域の緊急通報番号に電話してください。下から、お住まいの国の無料で秘密が守られる相談窓口を探せます。",
+  "crisisFindHelpline": "相談窓口を探す",
+  "crisisClose": "閉じる",
   "memoryAddedLine": "メモリーに追加：{sentence}",
   "memoryAddedUndo": "取り消す",
   "settingsMentorSaveButton": "話し方を選択",
@@ -5838,5 +5840,11 @@
   "receiptScanNoTotal": "このレシートで合計が見つかりませんでした。レシート全体を写してもう一度試すか、金額を入力してください。",
   "receiptScanFallbackLabel": "レシート",
   "receiptScanSheetDated": "レシートの日付: {date}。画像は端末内で読み取られ、保存されていません。",
-  "receiptScanSheetUndated": "レシートの日付がはっきりしないため、{date} の記録として保存されます。画像は端末内で読み取られ、保存されていません。"
+  "receiptScanSheetUndated": "レシートの日付がはっきりしないため、{date} の記録として保存されます。画像は端末内で読み取られ、保存されていません。",
+  "settingsRowCoachingTitle": "コーチング",
+  "settingsRowCoachingSub": "コーチングの口調を選ぶ",
+  "settingsRowMemoryTitle": "メモリー",
+  "settingsRowMemorySub": "確認済みの記録からLifeOSが覚えていること",
+  "settingsMemoryHeroNoAi": "LifeOSが覚えていること。",
+  "mentorAnswerNoLink": "記録の中では、{a}と{b}の間にまだ一貫したつながりはありません。"
 }

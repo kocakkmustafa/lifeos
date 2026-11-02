@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 ब्रेन के आँकड़े",
   "brainSettingsReportDesc": "डिवाइस पर चलने वाले AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।",
   "aiReportTitle": "AI के जवाब की रिपोर्ट करें",
-  "aiReportSubtitle": "गलत या अनुचित AI आउटपुट को चिह्नित करें। आपकी रिपोर्ट केवल इसी डिवाइस पर रखी जाती है।",
+  "aiReportSubtitle": "गलत या अनुचित AI जवाब को चिह्नित करें। आपकी रिपोर्ट इस डिवाइस पर सहेजी जाती है; आप चाहें तो इसे खुद ईमेल से सपोर्ट को भी भेज सकते हैं।",
   "aiReportReasonInaccurate": "गलत",
   "aiReportReasonInappropriate": "अनुचित",
   "aiReportReasonUnhelpful": "काम का नहीं",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "जानकारी जोड़ें (वैकल्पिक)",
   "aiReportSubmit": "रिपोर्ट जमा करें",
   "aiReportSaved": "धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।",
+  "aiReportEmailAction": "ईमेल से सपोर्ट को भेजें",
+  "aiReportIncludeAnswer": "जवाब का टेक्स्ट जोड़ें",
+  "aiReportEmailSubject": "LifeOS AI जवाब रिपोर्ट",
+  "aiReportNoMail": "कोई मेल ऐप नहीं मिला। {email} पर लिखें।",
   "brainSettingsCellCountReadError": "सेल की संख्या नहीं पढ़ी जा सकी: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2108,10 +2112,6 @@
   "settingsRowMentorPersonaSub": "AI कोच की बातचीत का लहजा चुनें",
   "settingsRowAiMemoryTitle": "AI की याददाश्त",
   "settingsRowAiMemorySub": "AI को आपके बारे में याद रहने वाली बातें",
-  "settingsRowCoachingTitle": "कोचिंग",
-  "settingsRowCoachingSub": "कोचिंग का अंदाज़ चुनें",
-  "settingsRowMemoryTitle": "याद",
-  "settingsRowMemorySub": "आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है",
   "settingsRowRoutinesTitle": "मेरी दिनचर्याएँ",
   "settingsRowRoutinesSub": "सक्रिय दिनचर्याएँ देखें, पूरी करें और बदलें",
   "settingsRowInsightsTitle": "विश्लेषण",
@@ -2272,7 +2272,6 @@
   "settingsHouseholdCopyButton": "कॉपी करें",
   "settingsHouseholdShareButton": "साझा करें",
   "settingsMemoryHero": "AI को क्या याद रहता है।",
-  "settingsMemoryHeroNoAi": "LifeOS को जो याद है।",
   "settingsMemoryFactsCount": "{count} बातें सहेजी गईं",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2345,7 +2344,10 @@
   "mentorAnswerSource": "स्रोत: आपके {days} दिनों के रिकॉर्ड। पैटर्न कारण नहीं है।",
   "mentorAnswerNotUnderstood": "यह सवाल आपके रिकॉर्ड से नहीं जुड़ पाया। आपके रिकॉर्ड इनमें हैं: {list}।",
   "mentorAnswerNoRecords": "जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।",
-  "mentorAnswerNoLink": "आपके रिकॉर्ड में {a} और {b} के बीच अभी कोई स्थिर संबंध नहीं है।",
+  "crisisTitle": "आप अकेले नहीं हैं",
+  "crisisBody": "यह लिखने के लिए धन्यवाद। LifeOS आपात स्थिति में मदद नहीं कर सकता, और यह टेक्स्ट AI को नहीं भेजा गया। अगर आप तुरंत खतरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें। नीचे अपने देश में मुफ़्त और गोपनीय हेल्पलाइन खोज सकते हैं।",
+  "crisisFindHelpline": "हेल्पलाइन खोजें",
+  "crisisClose": "बंद करें",
   "memoryAddedLine": "मेमोरी में जोड़ा गया: {sentence}",
   "memoryAddedUndo": "पूर्ववत करें",
   "settingsMentorSaveButton": "शैली चुनें",
@@ -5838,5 +5840,11 @@
   "receiptScanNoTotal": "इस रसीद पर कुल राशि नहीं मिली। पूरी रसीद फ़्रेम में रखकर फिर से कोशिश करें, या राशि टाइप करें।",
   "receiptScanFallbackLabel": "रसीद",
   "receiptScanSheetDated": "रसीद की तारीख: {date}। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।",
-  "receiptScanSheetUndated": "रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि {date} को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।"
+  "receiptScanSheetUndated": "रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि {date} को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।",
+  "settingsRowCoachingTitle": "कोचिंग",
+  "settingsRowCoachingSub": "कोचिंग का अंदाज़ चुनें",
+  "settingsRowMemoryTitle": "याद",
+  "settingsRowMemorySub": "आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है",
+  "settingsMemoryHeroNoAi": "LifeOS को जो याद है।",
+  "mentorAnswerNoLink": "आपके रिकॉर्ड में {a} और {b} के बीच अभी कोई स्थिर संबंध नहीं है।"
 }

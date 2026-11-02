@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 ESTADÍSTICAS DEL CEREBRO",
   "brainSettingsReportDesc": "¿La IA del dispositivo mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.",
   "aiReportTitle": "Reportar una respuesta de IA",
-  "aiReportSubtitle": "Señala un resultado de IA incorrecto o inapropiado. El reporte se guarda solo en este dispositivo.",
+  "aiReportSubtitle": "Marca una respuesta de IA incorrecta o inapropiada. Tu reporte se guarda en este dispositivo; también puedes enviarlo tú mismo al soporte por correo.",
   "aiReportReasonInaccurate": "Incorrecta",
   "aiReportReasonInappropriate": "Inapropiada",
   "aiReportReasonUnhelpful": "Poco útil",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "Agrega detalles (opcional)",
   "aiReportSubmit": "Enviar reporte",
   "aiReportSaved": "Gracias: tu reporte se guardó en este dispositivo.",
+  "aiReportEmailAction": "Enviar al soporte por correo",
+  "aiReportIncludeAnswer": "Incluir el texto de la respuesta",
+  "aiReportEmailSubject": "Reporte de respuesta de IA de LifeOS",
+  "aiReportNoMail": "No se encontró una app de correo. Escribe a {email}.",
   "brainSettingsCellCountReadError": "No se pudo leer el número de celdas: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2109,10 +2113,6 @@
   "settingsRowMentorPersonaSub": "Elige el tono de orientación de la IA",
   "settingsRowAiMemoryTitle": "Memoria de IA",
   "settingsRowAiMemorySub": "Datos que la IA recuerda sobre ti",
-  "settingsRowCoachingTitle": "Acompañamiento",
-  "settingsRowCoachingSub": "Elige el tono del acompañamiento",
-  "settingsRowMemoryTitle": "Memoria",
-  "settingsRowMemorySub": "Lo que LifeOS recuerda de tus registros confirmados",
   "settingsRowRoutinesTitle": "Mis rutinas",
   "settingsRowRoutinesSub": "Ver, completar y editar rutinas activas",
   "settingsRowInsightsTitle": "Análisis",
@@ -2273,7 +2273,6 @@
   "settingsHouseholdCopyButton": "Copiar",
   "settingsHouseholdShareButton": "Compartir",
   "settingsMemoryHero": "Lo que la IA recuerda.",
-  "settingsMemoryHeroNoAi": "Lo que LifeOS recuerda.",
   "settingsMemoryFactsCount": "{count} DATOS GUARDADOS",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2346,7 +2345,10 @@
   "mentorAnswerSource": "Fuente: {days} días de tus registros. Un patrón no es una causa.",
   "mentorAnswerNotUnderstood": "No pude vincular esta pregunta con tus registros. Tienes registros de: {list}.",
   "mentorAnswerNoRecords": "Aún no hay registros para responder.",
-  "mentorAnswerNoLink": "Todavía no hay una relación constante entre {a} y {b} en tus registros.",
+  "crisisTitle": "No estás solo",
+  "crisisBody": "Gracias por escribir esto. LifeOS no puede ayudar en una emergencia y este texto no se envió a la IA. Si estás en peligro inmediato, llama a tu número de emergencias local. Abajo puedes encontrar una línea de ayuda gratuita y confidencial en tu país.",
+  "crisisFindHelpline": "Buscar una línea de ayuda",
+  "crisisClose": "Cerrar",
   "memoryAddedLine": "Añadido a la memoria: {sentence}",
   "memoryAddedUndo": "Deshacer",
   "settingsMentorSaveButton": "Selecciona un estilo",
@@ -5838,5 +5840,11 @@
   "receiptScanNoTotal": "No se encontró un total en este recibo. Inténtalo de nuevo con el recibo completo a la vista o escribe el importe.",
   "receiptScanFallbackLabel": "Recibo",
   "receiptScanSheetDated": "Fecha del recibo: {date}. La imagen se leyó en tu dispositivo y no se guardó.",
-  "receiptScanSheetUndated": "El recibo no tiene una fecha clara; se guardará el {date}. La imagen se leyó en tu dispositivo y no se guardó."
+  "receiptScanSheetUndated": "El recibo no tiene una fecha clara; se guardará el {date}. La imagen se leyó en tu dispositivo y no se guardó.",
+  "settingsRowCoachingTitle": "Acompañamiento",
+  "settingsRowCoachingSub": "Elige el tono del acompañamiento",
+  "settingsRowMemoryTitle": "Memoria",
+  "settingsRowMemorySub": "Lo que LifeOS recuerda de tus registros confirmados",
+  "settingsMemoryHeroNoAi": "Lo que LifeOS recuerda.",
+  "mentorAnswerNoLink": "Todavía no hay una relación constante entre {a} y {b} en tus registros."
 }

@@ -800,7 +800,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiReportTitle => '报告 AI 回应';
 
   @override
-  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+  String get aiReportSubtitle =>
+      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -822,6 +823,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
+
+  @override
+  String get aiReportEmailAction => '通过邮件发送给支持团队';
+
+  @override
+  String get aiReportIncludeAnswer => '附上回答内容';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '未找到邮件应用。请写信至 $email。';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -4970,18 +4985,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowAiMemorySub => 'AI 记住的关于你的信息';
 
   @override
-  String get settingsRowCoachingTitle => '辅导';
-
-  @override
-  String get settingsRowCoachingSub => '选择辅导语气';
-
-  @override
-  String get settingsRowMemoryTitle => '记忆';
-
-  @override
-  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
-
-  @override
   String get settingsRowRoutinesTitle => '我的例行事项';
 
   @override
@@ -5396,9 +5399,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMemoryHero => 'AI 记住的信息。';
 
   @override
-  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
-
-  @override
   String settingsMemoryFactsCount(Object count) {
     return '已保存 $count 条信息';
   }
@@ -5553,9 +5553,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
-  String mentorAnswerNoLink(String a, String b) {
-    return '你的记录中，$a和$b之间还没有稳定的关联。';
-  }
+  String get crisisTitle => '你并不孤单';
+
+  @override
+  String get crisisBody =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字也没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。你可以在下方找到你所在国家免费且保密的求助热线。';
+
+  @override
+  String get crisisFindHelpline => '查找求助热线';
+
+  @override
+  String get crisisClose => '关闭';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12347,6 +12355,26 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
 }
 
@@ -13145,7 +13173,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiReportTitle => '报告 AI 回应';
 
   @override
-  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+  String get aiReportSubtitle =>
+      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -13167,6 +13196,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
+
+  @override
+  String get aiReportEmailAction => '通过邮件发送给支持团队';
+
+  @override
+  String get aiReportIncludeAnswer => '附上回答内容';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '未找到邮件应用。请写信至 $email。';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -17315,18 +17358,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowAiMemorySub => 'AI 记住的关于你的信息';
 
   @override
-  String get settingsRowCoachingTitle => '辅导';
-
-  @override
-  String get settingsRowCoachingSub => '选择辅导语气';
-
-  @override
-  String get settingsRowMemoryTitle => '记忆';
-
-  @override
-  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
-
-  @override
   String get settingsRowRoutinesTitle => '我的例行事项';
 
   @override
@@ -17741,9 +17772,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsMemoryHero => 'AI 记住的信息。';
 
   @override
-  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
-
-  @override
   String settingsMemoryFactsCount(Object count) {
     return '已保存 $count 条信息';
   }
@@ -17898,9 +17926,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
-  String mentorAnswerNoLink(String a, String b) {
-    return '你的记录中，$a和$b之间还没有稳定的关联。';
-  }
+  String get crisisTitle => '你并不孤单';
+
+  @override
+  String get crisisBody =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字也没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。你可以在下方找到你所在国家免费且保密的求助热线。';
+
+  @override
+  String get crisisFindHelpline => '查找求助热线';
+
+  @override
+  String get crisisClose => '关闭';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -24692,5 +24728,25 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String receiptScanSheetUndated(String date) {
     return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
 }

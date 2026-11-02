@@ -852,7 +852,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.';
+      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun bu cihazda saklanır; istersen e-postayla destek ekibine de kendin gönderebilirsin.';
 
   @override
   String get aiReportReasonInaccurate => 'Yanlış';
@@ -874,6 +874,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
+
+  @override
+  String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
+
+  @override
+  String get aiReportIncludeAnswer => 'Yanıt metnini ekle';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI yanıtı bildirimi';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Posta uygulaması bulunamadı. $email adresine yaz.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -5137,19 +5151,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'AI\'ın senin hakkında hatırladığı gerçekler';
 
   @override
-  String get settingsRowCoachingTitle => 'Koçluk';
-
-  @override
-  String get settingsRowCoachingSub => 'Koçluk tonunu seç';
-
-  @override
-  String get settingsRowMemoryTitle => 'Hafıza';
-
-  @override
-  String get settingsRowMemorySub =>
-      'Onayladığın kayıtlardan LifeOS\'un hatırladıkları';
-
-  @override
   String get settingsRowRoutinesTitle => 'Rutinlerim';
 
   @override
@@ -5587,9 +5588,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMemoryHero => 'AI\'ın hatırladığı.';
 
   @override
-  String get settingsMemoryHeroNoAi => 'LifeOS\'un hatırladıkları.';
-
-  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count GERÇEK KAYITLI';
   }
@@ -5753,9 +5751,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
-  String mentorAnswerNoLink(String a, String b) {
-    return 'Kayıtlarında $a ile $b arasında henüz tutarlı bir bağ yok.';
-  }
+  String get crisisTitle => 'Yalnız değilsin';
+
+  @override
+  String get crisisBody =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+
+  @override
+  String get crisisFindHelpline => 'Destek hattı bul';
+
+  @override
+  String get crisisClose => 'Kapat';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12795,5 +12801,26 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Koçluk';
+
+  @override
+  String get settingsRowCoachingSub => 'Koçluk tonunu seç';
+
+  @override
+  String get settingsRowMemoryTitle => 'Hafıza';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Onayladığın kayıtlardan LifeOS\'un hatırladıkları';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS\'un hatırladıkları.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Kayıtlarında $a ile $b arasında henüz tutarlı bir bağ yok.';
   }
 }

@@ -1550,7 +1550,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.'**
+  /// **'Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.'**
   String get aiReportSubtitle;
 
   /// No description provided for @aiReportReasonInaccurate.
@@ -1594,6 +1594,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks — your report is saved on this device.'**
   String get aiReportSaved;
+
+  /// No description provided for @aiReportEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to support by email'**
+  String get aiReportEmailAction;
+
+  /// No description provided for @aiReportIncludeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the answer text'**
+  String get aiReportIncludeAnswer;
+
+  /// No description provided for @aiReportEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS AI answer report'**
+  String get aiReportEmailSubject;
+
+  /// No description provided for @aiReportNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app found. Write to {email}.'**
+  String aiReportNoMail(String email);
 
   /// No description provided for @brainSettingsCellCountReadError.
   ///
@@ -9477,30 +9501,6 @@ abstract class AppLocalizations {
   /// **'Facts the AI remembers about you'**
   String get settingsRowAiMemorySub;
 
-  /// No description provided for @settingsRowCoachingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coaching'**
-  String get settingsRowCoachingTitle;
-
-  /// No description provided for @settingsRowCoachingSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the coaching tone'**
-  String get settingsRowCoachingSub;
-
-  /// No description provided for @settingsRowMemoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory'**
-  String get settingsRowMemoryTitle;
-
-  /// No description provided for @settingsRowMemorySub.
-  ///
-  /// In en, this message translates to:
-  /// **'What LifeOS remembers from your confirmed records'**
-  String get settingsRowMemorySub;
-
   /// No description provided for @settingsRowRoutinesTitle.
   ///
   /// In en, this message translates to:
@@ -10281,12 +10281,6 @@ abstract class AppLocalizations {
   /// **'What the AI remembers.'**
   String get settingsMemoryHero;
 
-  /// No description provided for @settingsMemoryHeroNoAi.
-  ///
-  /// In en, this message translates to:
-  /// **'What LifeOS remembers.'**
-  String get settingsMemoryHeroNoAi;
-
   /// No description provided for @settingsMemoryFactsCount.
   ///
   /// In en, this message translates to:
@@ -10523,11 +10517,29 @@ abstract class AppLocalizations {
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
 
-  /// No description provided for @mentorAnswerNoLink.
+  /// No description provided for @crisisTitle.
   ///
   /// In en, this message translates to:
-  /// **'No consistent link between {a} and {b} in your records yet.'**
-  String mentorAnswerNoLink(String a, String b);
+  /// **'You\'re not alone'**
+  String get crisisTitle;
+
+  /// No description provided for @crisisBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.'**
+  String get crisisBody;
+
+  /// No description provided for @crisisFindHelpline.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a helpline'**
+  String get crisisFindHelpline;
+
+  /// No description provided for @crisisClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get crisisClose;
 
   /// No description provided for @memoryAddedLine.
   ///
@@ -22872,6 +22884,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
   String receiptScanSheetUndated(String date);
+
+  /// No description provided for @settingsRowCoachingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaching'**
+  String get settingsRowCoachingTitle;
+
+  /// No description provided for @settingsRowCoachingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the coaching tone'**
+  String get settingsRowCoachingSub;
+
+  /// No description provided for @settingsRowMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get settingsRowMemoryTitle;
+
+  /// No description provided for @settingsRowMemorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers from your confirmed records'**
+  String get settingsRowMemorySub;
+
+  /// No description provided for @settingsMemoryHeroNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers.'**
+  String get settingsMemoryHeroNoAi;
+
+  /// No description provided for @mentorAnswerNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No consistent link between {a} and {b} in your records yet.'**
+  String mentorAnswerNoLink(String a, String b);
 }
 
 class _AppLocalizationsDelegate

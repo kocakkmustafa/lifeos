@@ -858,7 +858,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Segnala un risultato dell\'IA inesatto o inappropriato. La segnalazione viene conservata solo su questo dispositivo.';
+      'Segnala una risposta IA inesatta o inappropriata. La segnalazione resta su questo dispositivo; puoi anche inviarla tu stesso al supporto via e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Inesatto';
@@ -881,6 +881,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiReportSaved =>
       'Grazie: la segnalazione è salvata su questo dispositivo.';
+
+  @override
+  String get aiReportEmailAction => 'Invia al supporto via e-mail';
+
+  @override
+  String get aiReportIncludeAnswer => 'Includi il testo della risposta';
+
+  @override
+  String get aiReportEmailSubject =>
+      'Segnalazione di una risposta IA di LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nessuna app di posta trovata. Scrivi a $email.';
+  }
 
   @override
   String brainSettingsCellCountReadError(Object error) {
@@ -5203,19 +5218,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Informazioni che l\'IA ricorda su di te';
 
   @override
-  String get settingsRowCoachingTitle => 'Coaching';
-
-  @override
-  String get settingsRowCoachingSub => 'Scegli il tono del coaching';
-
-  @override
-  String get settingsRowMemoryTitle => 'Memoria';
-
-  @override
-  String get settingsRowMemorySub =>
-      'Ciò che LifeOS ricorda dai tuoi dati confermati';
-
-  @override
   String get settingsRowRoutinesTitle => 'Le mie routine';
 
   @override
@@ -5667,9 +5669,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsMemoryHero => 'Cosa ricorda l\'IA.';
 
   @override
-  String get settingsMemoryHeroNoAi => 'Ciò che LifeOS ricorda.';
-
-  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count INFORMAZIONI SALVATE';
   }
@@ -5833,9 +5832,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Non ci sono ancora dati per rispondere.';
 
   @override
-  String mentorAnswerNoLink(String a, String b) {
-    return 'Nei tuoi dati non c\'è ancora un legame costante tra $a e $b.';
-  }
+  String get crisisTitle => 'Non sei solo';
+
+  @override
+  String get crisisBody =>
+      'Grazie per averlo scritto. LifeOS non può aiutare in un\'emergenza e questo testo non è stato inviato all\'IA. Se sei in pericolo immediato, chiama il numero di emergenza locale. Qui sotto puoi trovare una linea di ascolto gratuita e riservata nel tuo paese.';
+
+  @override
+  String get crisisFindHelpline => 'Trova una linea di ascolto';
+
+  @override
+  String get crisisClose => 'Chiudi';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12991,5 +12998,26 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Nessuna data chiara sullo scontrino: la voce verrà salvata il $date. L’immagine è stata letta sul tuo dispositivo e non è stata conservata.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Scegli il tono del coaching';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memoria';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Ciò che LifeOS ricorda dai tuoi dati confermati';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Ciò che LifeOS ricorda.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Nei tuoi dati non c\'è ancora un legame costante tra $a e $b.';
   }
 }

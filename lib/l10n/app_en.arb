@@ -424,7 +424,7 @@
   "brainSettingsStatsSection": "📊 BRAIN STATISTICS",
   "brainSettingsReportDesc": "See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.",
   "aiReportTitle": "Report an AI response",
-  "aiReportSubtitle": "Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.",
+  "aiReportSubtitle": "Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.",
   "aiReportReasonInaccurate": "Inaccurate",
   "aiReportReasonInappropriate": "Inappropriate",
   "aiReportReasonUnhelpful": "Unhelpful",
@@ -432,6 +432,17 @@
   "aiReportNoteHint": "Add details (optional)",
   "aiReportSubmit": "Submit report",
   "aiReportSaved": "Thanks — your report is saved on this device.",
+  "aiReportEmailAction": "Send to support by email",
+  "aiReportIncludeAnswer": "Include the answer text",
+  "aiReportEmailSubject": "LifeOS AI answer report",
+  "aiReportNoMail": "No mail app found. Write to {email}.",
+  "@aiReportNoMail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "brainSettingsCellCountReadError": "Couldn't read cell count: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2163,10 +2174,6 @@
   "settingsRowMentorPersonaSub": "Choose the AI coaching tone",
   "settingsRowAiMemoryTitle": "AI Memory",
   "settingsRowAiMemorySub": "Facts the AI remembers about you",
-  "settingsRowCoachingTitle": "Coaching",
-  "settingsRowCoachingSub": "Choose the coaching tone",
-  "settingsRowMemoryTitle": "Memory",
-  "settingsRowMemorySub": "What LifeOS remembers from your confirmed records",
   "settingsRowRoutinesTitle": "My routines",
   "settingsRowRoutinesSub": "View, complete and edit active routines",
   "settingsRowInsightsTitle": "Insights",
@@ -2327,7 +2334,6 @@
   "settingsHouseholdCopyButton": "Copy",
   "settingsHouseholdShareButton": "Share",
   "settingsMemoryHero": "What the AI remembers.",
-  "settingsMemoryHeroNoAi": "What LifeOS remembers.",
   "settingsMemoryFactsCount": "{count} FACTS SAVED",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2476,17 +2482,10 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
-  "mentorAnswerNoLink": "No consistent link between {a} and {b} in your records yet.",
-  "@mentorAnswerNoLink": {
-    "placeholders": {
-      "a": {
-        "type": "String"
-      },
-      "b": {
-        "type": "String"
-      }
-    }
-  },
+  "crisisTitle": "You're not alone",
+  "crisisBody": "Thank you for writing this. LifeOS can't help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.",
+  "crisisFindHelpline": "Find a helpline",
+  "crisisClose": "Close",
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {
@@ -6209,6 +6208,22 @@
     "description": "FK6 receipt scan (on-device OCR, image not kept).",
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Choose the coaching tone",
+  "settingsRowMemoryTitle": "Memory",
+  "settingsRowMemorySub": "What LifeOS remembers from your confirmed records",
+  "settingsMemoryHeroNoAi": "What LifeOS remembers.",
+  "mentorAnswerNoLink": "No consistent link between {a} and {b} in your records yet.",
+  "@mentorAnswerNoLink": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
         "type": "String"
       }
     }

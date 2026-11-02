@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 브레인 통계",
   "brainSettingsReportDesc": "기기 내 AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.",
   "aiReportTitle": "AI 응답 신고",
-  "aiReportSubtitle": "부정확하거나 부적절한 AI 응답을 표시하세요. 신고 내용은 이 기기에만 보관됩니다.",
+  "aiReportSubtitle": "부정확하거나 부적절한 AI 답변을 신고하세요. 신고는 이 기기에 저장되며, 원하면 지원팀에 직접 이메일로 보낼 수도 있어요.",
   "aiReportReasonInaccurate": "부정확함",
   "aiReportReasonInappropriate": "부적절함",
   "aiReportReasonUnhelpful": "도움이 되지 않음",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "자세한 내용 추가(선택 사항)",
   "aiReportSubmit": "신고 제출",
   "aiReportSaved": "감사합니다. 신고 내용을 이 기기에 저장했습니다.",
+  "aiReportEmailAction": "지원팀에 이메일로 보내기",
+  "aiReportIncludeAnswer": "답변 내용 포함",
+  "aiReportEmailSubject": "LifeOS AI 답변 신고",
+  "aiReportNoMail": "메일 앱을 찾을 수 없어요. {email}로 보내 주세요.",
   "brainSettingsCellCountReadError": "셀 수를 읽지 못했습니다: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2109,10 +2113,6 @@
   "settingsRowMentorPersonaSub": "AI 코칭 말투 선택",
   "settingsRowAiMemoryTitle": "AI 기억",
   "settingsRowAiMemorySub": "AI가 기억하는 나에 관한 정보",
-  "settingsRowCoachingTitle": "코칭",
-  "settingsRowCoachingSub": "코칭 말투를 선택하세요",
-  "settingsRowMemoryTitle": "기억",
-  "settingsRowMemorySub": "확인한 기록에서 LifeOS가 기억하는 것",
   "settingsRowRoutinesTitle": "내 루틴",
   "settingsRowRoutinesSub": "진행 중인 루틴 확인, 완료 및 수정",
   "settingsRowInsightsTitle": "분석",
@@ -2273,7 +2273,6 @@
   "settingsHouseholdCopyButton": "복사",
   "settingsHouseholdShareButton": "공유",
   "settingsMemoryHero": "AI가 기억하는 내용.",
-  "settingsMemoryHeroNoAi": "LifeOS가 기억하는 것.",
   "settingsMemoryFactsCount": "저장된 정보 {count}개",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2346,7 +2345,10 @@
   "mentorAnswerSource": "출처: {days}일간의 기록. 패턴은 원인이 아니에요.",
   "mentorAnswerNotUnderstood": "이 질문을 기록과 연결하지 못했어요. 기록이 있는 항목: {list}.",
   "mentorAnswerNoRecords": "아직 답할 기록이 없어요.",
-  "mentorAnswerNoLink": "기록에서 {a}와(과) {b} 사이에 아직 일관된 연관성이 없어요.",
+  "crisisTitle": "당신은 혼자가 아니에요",
+  "crisisBody": "적어 주셔서 고마워요. LifeOS는 위급한 상황에서 도울 수 없으며, 이 글은 AI로 보내지지 않았어요. 즉각적인 위험이 있다면 지역 긴급 전화번호로 연락하세요. 아래에서 거주 국가의 무료·비밀 보장 상담 전화를 찾을 수 있어요.",
+  "crisisFindHelpline": "상담 전화 찾기",
+  "crisisClose": "닫기",
   "memoryAddedLine": "기억에 추가됨: {sentence}",
   "memoryAddedUndo": "실행 취소",
   "settingsMentorSaveButton": "말투 선택",
@@ -5838,5 +5840,11 @@
   "receiptScanNoTotal": "이 영수증에서 합계를 찾지 못했습니다. 영수증 전체가 보이도록 다시 시도하거나 금액을 입력하세요.",
   "receiptScanFallbackLabel": "영수증",
   "receiptScanSheetDated": "영수증 날짜: {date}. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.",
-  "receiptScanSheetUndated": "영수증에 날짜가 분명하지 않아 {date} 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다."
+  "receiptScanSheetUndated": "영수증에 날짜가 분명하지 않아 {date} 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.",
+  "settingsRowCoachingTitle": "코칭",
+  "settingsRowCoachingSub": "코칭 말투를 선택하세요",
+  "settingsRowMemoryTitle": "기억",
+  "settingsRowMemorySub": "확인한 기록에서 LifeOS가 기억하는 것",
+  "settingsMemoryHeroNoAi": "LifeOS가 기억하는 것.",
+  "mentorAnswerNoLink": "기록에서 {a}와(과) {b} 사이에 아직 일관된 연관성이 없어요."
 }

@@ -370,7 +370,7 @@
   "brainSettingsStatsSection": "📊 BRAIN-STATISTIK",
   "brainSettingsReportDesc": "Hat die lokale KI etwas falsch oder unangemessen dargestellt? Markiere es — deine Meldung bleibt privat auf diesem Gerät.",
   "aiReportTitle": "KI-Antwort melden",
-  "aiReportSubtitle": "Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird nur auf diesem Gerät gespeichert.",
+  "aiReportSubtitle": "Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird auf diesem Gerät gespeichert; du kannst sie auch selbst per E-Mail an den Support senden.",
   "aiReportReasonInaccurate": "Ungenau",
   "aiReportReasonInappropriate": "Unangemessen",
   "aiReportReasonUnhelpful": "Nicht hilfreich",
@@ -378,6 +378,10 @@
   "aiReportNoteHint": "Details hinzufügen (optional)",
   "aiReportSubmit": "Meldung abgeben",
   "aiReportSaved": "Danke — deine Meldung wurde auf diesem Gerät gespeichert.",
+  "aiReportEmailAction": "Per E-Mail an den Support senden",
+  "aiReportIncludeAnswer": "Antworttext anhängen",
+  "aiReportEmailSubject": "Meldung einer LifeOS-KI-Antwort",
+  "aiReportNoMail": "Keine Mail-App gefunden. Schreib an {email}.",
   "brainSettingsCellCountReadError": "Anzahl der Zellen konnte nicht gelesen werden: {error}",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2109,10 +2113,6 @@
   "settingsRowMentorPersonaSub": "Ton des KI-Coachings wählen",
   "settingsRowAiMemoryTitle": "KI-Gedächtnis",
   "settingsRowAiMemorySub": "Informationen, die sich die KI über dich merkt",
-  "settingsRowCoachingTitle": "Coaching",
-  "settingsRowCoachingSub": "Wähle den Coaching-Ton",
-  "settingsRowMemoryTitle": "Gedächtnis",
-  "settingsRowMemorySub": "Was LifeOS aus deinen bestätigten Einträgen behält",
   "settingsRowRoutinesTitle": "Meine Routinen",
   "settingsRowRoutinesSub": "Aktive Routinen ansehen, abschließen und bearbeiten",
   "settingsRowInsightsTitle": "Erkenntnisse",
@@ -2273,7 +2273,6 @@
   "settingsHouseholdCopyButton": "Kopieren",
   "settingsHouseholdShareButton": "Teilen",
   "settingsMemoryHero": "Was sich die KI merkt.",
-  "settingsMemoryHeroNoAi": "Was LifeOS behält.",
   "settingsMemoryFactsCount": "{count} FAKTEN GESPEICHERT",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2346,7 +2345,10 @@
   "mentorAnswerSource": "Quelle: {days} Tage deiner Einträge. Ein Muster ist keine Ursache.",
   "mentorAnswerNotUnderstood": "Ich konnte die Frage keinem Eintrag zuordnen. Einträge gibt es für: {list}.",
   "mentorAnswerNoRecords": "Noch keine Einträge, aus denen ich antworten kann.",
-  "mentorAnswerNoLink": "In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen {a} und {b}.",
+  "crisisTitle": "Du bist nicht allein",
+  "crisisBody": "Danke, dass du das geschrieben hast. LifeOS kann in einem Notfall nicht helfen, und dieser Text wurde nicht an die KI gesendet. Wenn du in unmittelbarer Gefahr bist, ruf deine lokale Notrufnummer an. Unten findest du eine kostenlose, vertrauliche Hilfehotline in deinem Land.",
+  "crisisFindHelpline": "Hilfehotline finden",
+  "crisisClose": "Schließen",
   "memoryAddedLine": "Zum Gedächtnis hinzugefügt: {sentence}",
   "memoryAddedUndo": "Rückgängig",
   "settingsMentorSaveButton": "Stil wählen",
@@ -5838,5 +5840,11 @@
   "receiptScanNoTotal": "Auf diesem Beleg wurde keine Summe gefunden. Versuch es noch einmal mit dem ganzen Beleg im Bild oder tippe den Betrag ein.",
   "receiptScanFallbackLabel": "Beleg",
   "receiptScanSheetDated": "Belegdatum: {date}. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.",
-  "receiptScanSheetUndated": "Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am {date} gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten."
+  "receiptScanSheetUndated": "Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am {date} gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Wähle den Coaching-Ton",
+  "settingsRowMemoryTitle": "Gedächtnis",
+  "settingsRowMemorySub": "Was LifeOS aus deinen bestätigten Einträgen behält",
+  "settingsMemoryHeroNoAi": "Was LifeOS behält.",
+  "mentorAnswerNoLink": "In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen {a} und {b}."
 }
