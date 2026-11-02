@@ -109,6 +109,12 @@ class SettingsScreen extends ConsumerWidget {
                 : l10n.settingsRowMemorySub,
             onTap: () => context.push('/settings/ai-memory'),
           ),
+          // FK3: kişi kartları yalnız cihazda; K3 kapalıysa ekran açıklar.
+          _Row(
+            title: l10n.peopleTitle,
+            sub: l10n.peopleSettingsSub,
+            onTap: () => context.push('/settings/people'),
+          ),
           // K6-A: sunucu canlı ve kurucu onaylı olana kadar bayrakla gizli.
           if (McpConfig.enabled)
             _Row(

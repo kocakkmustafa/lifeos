@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
+import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
@@ -125,9 +128,18 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
           ? await ref.refresh(currencyCodeProvider.future)
           : null;
       if (!mounted || !current()) return;
+      // FK3: yalnız yazılan metin için, K3 "ilişkiler" açıksa öneri.
+      final enabledSensitive =
+          ref.read(memoryCategoryPreferencesProvider).value ?? const <String>{};
+      final people = draft == null
+          ? const <PersonSuggestion>[]
+          : suggestPeople(draft, enabledSensitive: enabledSensitive);
+      var chosenPeople = const <PersonSuggestion>{};
       final selected = await CaptureConfirmSheet.show(
         context,
         parsed,
+        people: people,
+        onPeopleChosen: (chosen) => chosenPeople = chosen,
         currencySymbol: currencyCode == null
             ? symbol
             : CurrencyService.symbol(currencyCode),
@@ -164,6 +176,12 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
           .read(quickCaptureApplyProvider)
           .apply(selected, date, currencyCode: applyCurrency);
       if (!mounted || !current()) return;
+      if (written > 0 && chosenPeople.isNotEmpty && draft != null) {
+        await ref
+            .read(peopleStoreProvider)
+            .link(chosenPeople, date: date, text: draft);
+        ref.read(peopleRevisionProvider.notifier).state++;
+      }
 
       // Yerel kalite defteri (cihazdan çıkmaz): parser nerede zayıf kaldı?
       await logCaptureEvent(

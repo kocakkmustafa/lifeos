@@ -5763,6 +5763,43 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
 
   @override
+  String get peopleSuggestLabel => 'व्यक्ति कार्ड से जोड़ें (वैकल्पिक)';
+
+  @override
+  String get peopleTitle => 'लोग';
+
+  @override
+  String get peopleSettingsSub => 'व्यक्ति कार्ड, सिर्फ़ इस डिवाइस पर';
+
+  @override
+  String get peopleIntro =>
+      'जब आप किसी के बारे में लिखते हैं, तो पुष्टि स्क्रीन पर उन्हें एक कार्ड से जोड़ सकते हैं। कार्ड इसी डिवाइस पर रहते हैं और कभी भेजे नहीं जाते।';
+
+  @override
+  String get peopleEmpty => 'अभी कोई व्यक्ति कार्ड नहीं।';
+
+  @override
+  String get peopleOff =>
+      'मेमोरी सेटिंग में रिश्ते बंद हैं, इसलिए व्यक्ति कार्ड छिपे हैं और कोई नाम सुझाया नहीं जाता।';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'उल्लेख: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'पिछली बार: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'यह कार्ड हटाएँ?';
+
+  @override
+  String get peopleDeleteBody =>
+      'कार्ड और उसके लिंक हटा दिए जाएँगे। आपके नोट रहेंगे।';
+
+  @override
   String onThisDayTitle(String date) {
     return 'एक साल पहले आज · $date';
   }

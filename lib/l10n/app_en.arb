@@ -2471,6 +2471,30 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "peopleSuggestLabel": "Link to a person card (optional)",
+  "peopleTitle": "People",
+  "peopleSettingsSub": "Person cards, only on this device",
+  "peopleIntro": "When you write about someone, you can link them to a card on the confirm screen. Cards stay on this device and are never sent.",
+  "peopleEmpty": "No person cards yet.",
+  "peopleOff": "Relationships are turned off in memory settings, so person cards are hidden and no names are suggested.",
+  "peopleMentionCount": "Mentions: {count}",
+  "@peopleMentionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleLastSeen": "Last: {date}",
+  "@peopleLastSeen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleDeleteTitle": "Delete this card?",
+  "peopleDeleteBody": "The card and its links are removed. Your notes stay.",
   "onThisDayTitle": "ONE YEAR AGO TODAY · {date}",
   "@onThisDayTitle": {
     "placeholders": {

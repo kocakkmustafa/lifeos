@@ -5817,6 +5817,43 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Non ci sono ancora dati per rispondere.';
 
   @override
+  String get peopleSuggestLabel => 'Collega a una scheda persona (facoltativo)';
+
+  @override
+  String get peopleTitle => 'Persone';
+
+  @override
+  String get peopleSettingsSub => 'Schede persona, solo su questo dispositivo';
+
+  @override
+  String get peopleIntro =>
+      'Quando scrivi di qualcuno, puoi collegarlo a una scheda nella schermata di conferma. Le schede restano su questo dispositivo e non vengono mai inviate.';
+
+  @override
+  String get peopleEmpty => 'Nessuna scheda persona ancora.';
+
+  @override
+  String get peopleOff =>
+      'Le relazioni sono disattivate nelle impostazioni della memoria, quindi le schede sono nascoste e non vengono suggeriti nomi.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Menzioni: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Ultima: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Eliminare questa scheda?';
+
+  @override
+  String get peopleDeleteBody =>
+      'La scheda e i suoi collegamenti vengono rimossi. Le tue note restano.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'UN ANNO FA OGGI · $date';
   }

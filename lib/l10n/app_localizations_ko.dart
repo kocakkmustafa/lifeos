@@ -5610,6 +5610,41 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
 
   @override
+  String get peopleSuggestLabel => '인물 카드에 연결(선택)';
+
+  @override
+  String get peopleTitle => '사람';
+
+  @override
+  String get peopleSettingsSub => '인물 카드, 이 기기에만';
+
+  @override
+  String get peopleIntro =>
+      '누군가에 대해 쓸 때 확인 화면에서 그 사람을 카드에 연결할 수 있어요. 카드는 이 기기에만 있고 어디로도 보내지지 않아요.';
+
+  @override
+  String get peopleEmpty => '아직 인물 카드가 없어요.';
+
+  @override
+  String get peopleOff => '기억 설정에서 관계가 꺼져 있어 인물 카드가 숨겨지고 이름을 제안하지 않아요.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return '언급: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return '마지막: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => '이 카드를 삭제할까요?';
+
+  @override
+  String get peopleDeleteBody => '카드와 연결이 삭제돼요. 메모는 그대로 남아요.';
+
+  @override
   String onThisDayTitle(String date) {
     return '1년 전 오늘 · $date';
   }

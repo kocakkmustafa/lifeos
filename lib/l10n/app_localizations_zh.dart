@@ -5539,6 +5539,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
+  String get peopleSuggestLabel => '关联到人物卡片(可选)';
+
+  @override
+  String get peopleTitle => '人物';
+
+  @override
+  String get peopleSettingsSub => '人物卡片，仅在此设备上';
+
+  @override
+  String get peopleIntro => '当你写到某人时，可以在确认界面把对方关联到一张卡片。卡片只保存在此设备上，从不发送。';
+
+  @override
+  String get peopleEmpty => '还没有人物卡片。';
+
+  @override
+  String get peopleOff => '记忆设置中的人际关系已关闭，因此人物卡片已隐藏，也不会推荐名字。';
+
+  @override
+  String peopleMentionCount(int count) {
+    return '提及: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return '最近: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => '删除这张卡片?';
+
+  @override
+  String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
+
+  @override
   String onThisDayTitle(String date) {
     return '一年前的今天 · $date';
   }
@@ -17997,6 +18031,40 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String get peopleSuggestLabel => '关联到人物卡片(可选)';
+
+  @override
+  String get peopleTitle => '人物';
+
+  @override
+  String get peopleSettingsSub => '人物卡片，仅在此设备上';
+
+  @override
+  String get peopleIntro => '当你写到某人时，可以在确认界面把对方关联到一张卡片。卡片只保存在此设备上，从不发送。';
+
+  @override
+  String get peopleEmpty => '还没有人物卡片。';
+
+  @override
+  String get peopleOff => '记忆设置中的人际关系已关闭，因此人物卡片已隐藏，也不会推荐名字。';
+
+  @override
+  String peopleMentionCount(int count) {
+    return '提及: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return '最近: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => '删除这张卡片?';
+
+  @override
+  String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
 
   @override
   String onThisDayTitle(String date) {

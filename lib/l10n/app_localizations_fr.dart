@@ -5820,6 +5820,44 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune entrée pour répondre pour l\'instant.';
 
   @override
+  String get peopleSuggestLabel => 'Lier à une fiche de personne (facultatif)';
+
+  @override
+  String get peopleTitle => 'Personnes';
+
+  @override
+  String get peopleSettingsSub =>
+      'Fiches de personnes, uniquement sur cet appareil';
+
+  @override
+  String get peopleIntro =>
+      'Quand tu écris sur quelqu\'un, tu peux le lier à une fiche sur l\'écran de confirmation. Les fiches restent sur cet appareil et ne sont jamais envoyées.';
+
+  @override
+  String get peopleEmpty => 'Aucune fiche de personne pour l\'instant.';
+
+  @override
+  String get peopleOff =>
+      'Les relations sont désactivées dans les réglages de mémoire : les fiches sont masquées et aucun nom n\'est suggéré.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Mentions : $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Dernière : $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Supprimer cette fiche ?';
+
+  @override
+  String get peopleDeleteBody =>
+      'La fiche et ses liens sont supprimés. Tes notes restent.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'IL Y A UN AN AUJOURD\'HUI · $date';
   }

@@ -5804,6 +5804,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
 
   @override
+  String get peopleSuggestLabel =>
+      'Vincular a una tarjeta de persona (opcional)';
+
+  @override
+  String get peopleTitle => 'Personas';
+
+  @override
+  String get peopleSettingsSub =>
+      'Tarjetas de personas, solo en este dispositivo';
+
+  @override
+  String get peopleIntro =>
+      'Cuando escribes sobre alguien, puedes vincularlo a una tarjeta en la pantalla de confirmación. Las tarjetas se quedan en este dispositivo y nunca se envían.';
+
+  @override
+  String get peopleEmpty => 'Aún no hay tarjetas de personas.';
+
+  @override
+  String get peopleOff =>
+      'Las relaciones están desactivadas en los ajustes de memoria, así que las tarjetas están ocultas y no se sugieren nombres.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Menciones: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Última: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => '¿Eliminar esta tarjeta?';
+
+  @override
+  String get peopleDeleteBody =>
+      'Se eliminan la tarjeta y sus vínculos. Tus notas se quedan.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'HACE UN AÑO HOY · $date';
   }
@@ -18883,6 +18922,45 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
+
+  @override
+  String get peopleSuggestLabel =>
+      'Vincular a una tarjeta de persona (opcional)';
+
+  @override
+  String get peopleTitle => 'Personas';
+
+  @override
+  String get peopleSettingsSub =>
+      'Tarjetas de personas, solo en este dispositivo';
+
+  @override
+  String get peopleIntro =>
+      'Cuando escribes sobre alguien, puedes vincularlo a una tarjeta en la pantalla de confirmación. Las tarjetas se quedan en este dispositivo y nunca se envían.';
+
+  @override
+  String get peopleEmpty => 'Aún no hay tarjetas de personas.';
+
+  @override
+  String get peopleOff =>
+      'Las relaciones están desactivadas en los ajustes de memoria, así que las tarjetas están ocultas y no se sugieren nombres.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Menciones: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Última: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => '¿Eliminar esta tarjeta?';
+
+  @override
+  String get peopleDeleteBody =>
+      'Se eliminan la tarjeta y sus vínculos. Tus notas se quedan.';
 
   @override
   String onThisDayTitle(String date) {

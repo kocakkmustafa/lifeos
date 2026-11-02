@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/features/brain/presentation/people_screen.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/user_profile_screen.dart';
@@ -37,6 +38,9 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
       path: '/settings/ai-memory',
       builder: (_, _) => const MemoryFactsScreen()),
+  GoRoute(
+      path: '/settings/people',
+      builder: (_, _) => const PeopleScreen()),
   GoRoute(
       path: '/settings/mcp',
       builder: (_, _) => const McpConnectScreen()),

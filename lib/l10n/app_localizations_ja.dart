@@ -5600,6 +5600,41 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
 
   @override
+  String get peopleSuggestLabel => '人物カードにリンク(任意)';
+
+  @override
+  String get peopleTitle => '人物';
+
+  @override
+  String get peopleSettingsSub => '人物カード(この端末のみ)';
+
+  @override
+  String get peopleIntro =>
+      '誰かについて書いたとき、確認画面でその人をカードにリンクできます。カードはこの端末に残り、送信されることはありません。';
+
+  @override
+  String get peopleEmpty => '人物カードはまだありません。';
+
+  @override
+  String get peopleOff => 'メモリー設定で人間関係がオフのため、人物カードは非表示で、名前の提案もしません。';
+
+  @override
+  String peopleMentionCount(int count) {
+    return '言及: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return '最終: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'このカードを削除しますか?';
+
+  @override
+  String get peopleDeleteBody => 'カードとリンクが削除されます。メモはそのまま残ります。';
+
+  @override
   String onThisDayTitle(String date) {
     return '1年前の今日 · $date';
   }
