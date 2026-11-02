@@ -91,16 +91,19 @@ void nativeSurfaceTests() {
     },
   );
 
-  test('iOS Kısayollar/Siri eylemi köprüyü çağırır; başlık 15 dilde', () {
+  test('iOS Kısayollar/Siri eylemi köprüyü çağırır; başlık 14 dilde', () {
     final app = File('ios/Runner/AppDelegate.swift').readAsStringSync();
     final intent = app.substring(app.indexOf('struct TellLifeOSIntent'));
     expect(intent, contains('openAppWhenRun = true'));
     expect(intent, contains('QuickCaptureBridge.requestFromShortcut()'));
     expect(app, contains('static let captureUrl = "$kQuickCaptureUri"'));
-    final dirs = Directory(
-      'ios/Runner',
-    ).listSync().whereType<Directory>().where((d) => d.path.endsWith('.lproj'));
-    expect(dirs.length, 15);
+    final dirs = Directory('ios/Runner')
+        .listSync()
+        .whereType<Directory>()
+        .where(
+          (d) => d.path.endsWith('.lproj') && !d.path.endsWith('Base.lproj'),
+        );
+    expect(dirs.length, 14);
     for (final d in dirs) {
       final strings = File('${d.path}/InfoPlist.strings').readAsStringSync();
       for (final k in [
