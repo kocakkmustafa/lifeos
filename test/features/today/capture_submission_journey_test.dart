@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
@@ -408,5 +409,20 @@ void main() {
       expect(repo.listEntriesByDate(day), hasLength(2));
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('first capture after launch has memory preferences loaded '
+      'before suggesting people (FK3)', (tester) async {
+    // Fresh launch: nothing has read the async preferences provider yet.
+    SharedPreferences.setMockInitialValues({});
+    await mount(tester);
+    await tester.enterText(find.byType(TextField), 'water 500 ml with Anna');
+    await submit(tester);
+    expect(find.byType(CaptureConfirmSheet), findsOneWidget);
+    expect(find.byKey(const ValueKey('person-Anna')), findsOneWidget);
+    final chip = tester.widget<FilterChip>(
+      find.byKey(const ValueKey('person-Anna')),
+    );
+    expect(chip.selected, isFalse);
   });
 }

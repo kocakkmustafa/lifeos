@@ -233,43 +233,19 @@ void singleDailyNoticeTests() {
       expect(mentorNoticeCarrier(const {'b': 20 * 60, 'a': 21 * 60}), 'a');
     });
 
-    test('günlükte not her gün biner; haftalıkta yalnız 24 saat içinde', () {
-      final now = DateTime(2026, 11, 2, 9); // Pazartesi
+    test('yalnız günlük not tekrarlanan hatırlatmaya gömülür', () {
       expect(
-        mentorNoticeRidesToday(
-          now: now,
-          fireAt: DateTime(2026, 11, 2, 20, 30),
-          frequency: MentorNoticeFrequency.daily,
-        ),
+        mentorNoticeMergesIntoRoutine(MentorNoticeFrequency.daily),
         isTrue,
       );
       expect(
-        mentorNoticeRidesToday(
-          now: now,
-          fireAt: DateTime(2026, 11, 7, 20, 30),
-          frequency: MentorNoticeFrequency.weekly,
-        ),
+        mentorNoticeMergesIntoRoutine(MentorNoticeFrequency.weekly),
         isFalse,
       );
-      expect(
-        mentorNoticeRidesToday(
-          now: DateTime(2026, 11, 7, 9),
-          fireAt: DateTime(2026, 11, 7, 20, 30),
-          frequency: MentorNoticeFrequency.weekly,
-        ),
-        isTrue,
-      );
-      expect(
-        mentorNoticeRidesToday(
-          now: now,
-          fireAt: null,
-          frequency: MentorNoticeFrequency.off,
-        ),
-        isFalse,
-      );
+      expect(mentorNoticeMergesIntoRoutine(MentorNoticeFrequency.off), isFalse);
     });
 
-    test('servis: taşıyıcı varken ayrı mentör bildirimi kurulmaz', () {
+    test('servis: günlükte ayrı not kurulmaz; haftalıkta not kendi gününe', () {
       final src = File(
         'lib/core/services/routine_notification_service.dart',
       ).readAsStringSync();
@@ -280,10 +256,19 @@ void singleDailyNoticeTests() {
         rearm.indexOf('if (carrier != null)'),
         rearm.indexOf('if (fireAt == null || body == null)'),
       );
-      expect(carrierBranch, contains('cancel(_mentorNoticeNotifId)'));
-      expect(carrierBranch, contains('mentorNote:'));
-      expect(carrierBranch, contains('return;'));
+      expect(carrierBranch, contains('mentorNoticeMergesIntoRoutine'));
+      expect(carrierBranch, contains('mentorNote: merge ? body : null'));
+      final mergeBlock = carrierBranch.substring(
+        carrierBranch.indexOf('if (merge)'),
+      );
+      expect(mergeBlock, contains('cancel(_mentorNoticeNotifId)'));
+      expect(mergeBlock, contains('return;'));
       expect(carrierBranch, isNot(contains('_armOneOff')));
+      // Haftalıkta akış tek seferlik kuruluma düşer.
+      final tail = rearm.substring(
+        rearm.indexOf('if (fireAt == null || body == null)'),
+      );
+      expect(tail, contains('_armOneOff'));
     });
   });
 }

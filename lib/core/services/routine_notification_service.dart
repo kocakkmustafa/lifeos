@@ -519,19 +519,19 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       }
       final carrier = mentorNoticeCarrier(minutes);
       if (carrier != null) {
-        await AwesomeNotifications().cancel(_mentorNoticeNotifId);
-        final rides = body != null &&
-            mentorNoticeRidesToday(
-              now: DateTime.now(),
-              fireAt: fireAt,
-              frequency: MentorNoticePreferences.read(prefs),
-            );
+        final merge =
+            body != null &&
+            mentorNoticeMergesIntoRoutine(MentorNoticePreferences.read(prefs));
         await _scheduleRoutine(
           reminders[carrier]!,
-          mentorNote: rides ? body : null,
+          mentorNote: merge ? body : null,
         );
-        _log.fine('mentor notice merged into routine reminder ($rides)');
-        return;
+        if (merge) {
+          await AwesomeNotifications().cancel(_mentorNoticeNotifId);
+          _log.fine('mentor notice merged into routine reminder');
+          return;
+        }
+        // Haftalık: taşıyıcı notsuz kalır; not aşağıda kendi gününe kurulur.
       }
 
       if (fireAt == null || body == null) {
