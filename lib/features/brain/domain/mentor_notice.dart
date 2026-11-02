@@ -99,16 +99,9 @@ String? mentorNoticeCarrier(Map<String, int> reminderMinutes) {
   return best;
 }
 
-/// Taşıyıcı hatırlatmaya not eklenecek mi? Günlükte her zaman; haftalıkta
-/// yalnız sıradaki not 24 saat içindeyse (Cumartesi). Hatırlatma her gün
-/// tekrarlandığı için metin bir sonraki yeniden kurulumda (açılış, hafıza
-/// değişikliği) güncellenir.
-bool mentorNoticeRidesToday({
-  required DateTime now,
-  required DateTime? fireAt,
-  required MentorNoticeFrequency frequency,
-}) {
-  if (fireAt == null || frequency == MentorNoticeFrequency.off) return false;
-  if (frequency == MentorNoticeFrequency.daily) return true;
-  return fireAt.difference(now) <= const Duration(hours: 24);
-}
+/// Not taşıyıcı hatırlatmaya gömülür mü? Yalnız günlükte: hatırlatma her
+/// gün tekrarlandığı için haftalık bir not ona gömülürse ya her gün tekrar
+/// eder ya da hiç gelmez. Haftalıkta not, kendi gününde tek seferlik ayrı
+/// bildirimdir (yine en çok bir mentör notu).
+bool mentorNoticeMergesIntoRoutine(MentorNoticeFrequency frequency) =>
+    frequency == MentorNoticeFrequency.daily;

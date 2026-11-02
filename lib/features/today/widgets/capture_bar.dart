@@ -129,6 +129,8 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
           : null;
       if (!mounted || !current()) return;
       // FK3: yalnız yazılan metin için, K3 "ilişkiler" açıksa öneri.
+      // Tercih build'de izlenir, onay anında yüklüdür; okunamadıysa öneri
+      // yok (hassas kategori varsayılmaz).
       final enabledSensitive =
           ref.read(memoryCategoryPreferencesProvider).value ?? const <String>{};
       final people = draft == null
@@ -361,6 +363,9 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     // FK7: widget / kısayol / hızlı ayar "anlat" isteği. Yalnız çubuk
     // görünürken (uygulama kilidi açıkken TickerMode etkin) tüketilir.
     ref.watch(voiceCaptureRequestProvider);
+    // FK3: kişi önerisi ilk kayıtta da çalışsın diye hafıza kategorisi
+    // tercihleri çubuk görünür olur olmaz yüklenir.
+    ref.watch(memoryCategoryPreferencesProvider);
     final voiceRequests = ref.read(voiceCaptureRequestProvider.notifier);
     if (voiceRequests.pending &&
         TickerMode.valuesOf(context).enabled &&
