@@ -17,6 +17,9 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import '../../helpers/provider_credential_test_fakes.dart';
 
 void main() {
+  // Senkron motoru testleri: yayında kapalı olan bulut senkronu burada açık.
+  setUpAll(() => SyncService.debugCloudSyncAvailableOverride = true);
+  tearDownAll(() => SyncService.debugCloudSyncAvailableOverride = null);
   for (final storage in ['uninitialized', 'flag-on-signed-out']) {
     testWidgets(
       'Settings hides Sync now while sync is not enabled ($storage)',

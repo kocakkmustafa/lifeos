@@ -483,7 +483,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reengageChannelDesc =>
-      'Twin\'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
+      'İkinci benliğinin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
 
   @override
   String get earlyWindowTitle => 'İkinci hafta — en zor viraj';
@@ -497,7 +497,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reengageBody =>
-      'Twin\'inin senin hakkında öğrendiklerine bakmak için 2 dakika yeter. Log şart değil.';
+      'İkinci benliğinin senin hakkında öğrendiklerine bakmak için 2 dakika yeter. Kayıt girmen şart değil.';
 
   @override
   String get routinesTodayCompleteAction => 'Tamamla';
@@ -852,7 +852,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.';
+      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun bu cihazda saklanır; istersen e-postayla destek ekibine de kendin gönderebilirsin.';
 
   @override
   String get aiReportReasonInaccurate => 'Yanlış';
@@ -5665,7 +5665,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez.';
+      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez. Rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
 
   @override
   String get settingsMentorNoticeDaily => 'Günlük';
@@ -5735,6 +5735,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
+
+  @override
+  String onThisDayTitle(String date) {
+    return 'GEÇEN YIL BUGÜN · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Kaynak: o günkü onaylı kayıtların.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -7622,7 +7630,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2IntentSub =>
-      'Birini seç — twin\'in buradan başlar. Sonra her zaman değiştirebilirsin.';
+      'Birini seç — ikinci benliğin buradan başlar. Sonra her zaman değiştirebilirsin.';
 
   @override
   String get onb2IntentSleep => 'Daha iyi uyku';
@@ -7695,7 +7703,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2SkipStep => 'Atla';
 
   @override
-  String get onb2TwinForming => 'Twin\'in kuruluyor.';
+  String get onb2TwinForming => 'İkinci benliğin kuruluyor.';
 
   @override
   String get onb2TwinFormingSub =>
@@ -7742,7 +7750,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2FirstTouchSub =>
-      'Suyunu logla — twin\'in öğrenmeye buradan başlar.';
+      'Suyunu kaydet — ikinci benliğin öğrenmeye buradan başlar.';
 
   @override
   String get onb2WaterCup => 'Bir bardak su';
@@ -7857,7 +7865,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayArchiveRow => 'Arşiv — geçmiş günler';
 
   @override
-  String get pw2Hero => 'Sağlık, para ve öğrenme — tek ikizde.';
+  String get pw2Hero => 'Sağlık, para ve öğrenme — tek yerde.';
 
   @override
   String get pw2HeroSub =>
@@ -8012,7 +8020,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Buradayım, beklerim. Hazır olduğunda dönersin.';
 
   @override
-  String get twinLabel => 'TWIN\'İN';
+  String get twinLabel => 'İKİNCİ BENLİĞİN';
 
   @override
   String get healthConnectTitle => 'Sağlık verilerini bağla';
@@ -12774,5 +12782,134 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
+  }
+
+  @override
+  String get mcpSettingsTitle => 'AI istemcine bağla';
+
+  @override
+  String get mcpSettingsSub => 'Kendi AI uygulaman için salt-okunur erişim';
+
+  @override
+  String get mcpIntro =>
+      'Seçtiğin kategorilerin özetini kendi AI uygulamana (Claude, ChatGPT vb.) salt-okunur aç.';
+
+  @override
+  String get mcpConsent =>
+      'Bu bağlantıyla seçtiğin kategorilerin özeti şifreli olarak sunucuda durur. AI istemcin sorduğunda sunucu özeti yalnız o an açar ve saklamaz. Token\'ı olan herkes bu özeti okuyabilir; paylaşma.';
+
+  @override
+  String get mcpLabelField => 'Bağlantı adı';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategoriler';
+
+  @override
+  String get mcpCategoryOffHint => 'Mentör hafızasında kapalı';
+
+  @override
+  String get mcpDurationLabel => 'Süre';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days gün';
+  }
+
+  @override
+  String get mcpCreate => 'Bağlantı oluştur';
+
+  @override
+  String get mcpNoCategory => 'En az bir kategori seç.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Token\'ını şimdi kopyala';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Bu token bir daha gösterilmez. Sahip olan herkes özeti okuyabilir; paylaşma.';
+
+  @override
+  String get mcpCopy => 'Kopyala';
+
+  @override
+  String get mcpCopied => 'Kopyalandı';
+
+  @override
+  String get mcpDone => 'Tamam';
+
+  @override
+  String get mcpConnections => 'Bağlantıların';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Bitiş: $date';
+  }
+
+  @override
+  String get mcpRevoked => 'İptal edildi';
+
+  @override
+  String get mcpRevoke => 'İptal et';
+
+  @override
+  String get mcpAccessLog => 'Erişim günlüğü';
+
+  @override
+  String get mcpAccessLogEmpty => 'Henüz erişim yok.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count öğe';
+  }
+
+  @override
+  String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
+
+  @override
+  String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
+
+  @override
+  String get aiReportIncludeAnswer => 'Yanıt metnini ekle';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI yanıtı bildirimi';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Posta uygulaması bulunamadı. $email adresine yaz.';
+  }
+
+  @override
+  String get crisisTitle => 'Yalnız değilsin';
+
+  @override
+  String get crisisBody =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+
+  @override
+  String get crisisFindHelpline => 'Destek hattı bul';
+
+  @override
+  String get crisisClose => 'Kapat';
+
+  @override
+  String get settingsRowCoachingTitle => 'Koçluk';
+
+  @override
+  String get settingsRowCoachingSub => 'Koçluk tonunu seç';
+
+  @override
+  String get settingsRowMemoryTitle => 'Hafıza';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Onayladığın kayıtlardan LifeOS\'un hatırladıkları';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS\'un hatırladıkları.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Kayıtlarında $a ile $b arasında henüz tutarlı bir bağ yok.';
   }
 }

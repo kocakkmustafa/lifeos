@@ -858,7 +858,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Signalez un résultat de l’IA inexact ou inapproprié. Votre signalement est conservé uniquement sur cet appareil.';
+      'Signale une réponse IA inexacte ou inappropriée. Ton signalement est enregistré sur cet appareil ; tu peux aussi l\'envoyer toi-même au support par e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Inexact';
@@ -5747,7 +5747,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base.';
+      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base. Si tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
 
   @override
   String get settingsMentorNoticeDaily => 'Quotidienne';
@@ -5818,6 +5818,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mentorAnswerNoRecords =>
       'Aucune entrée pour répondre pour l\'instant.';
+
+  @override
+  String onThisDayTitle(String date) {
+    return 'IL Y A UN AN AUJOURD\'HUI · $date';
+  }
+
+  @override
+  String get onThisDaySource =>
+      'Source : tes entrées confirmées de ce jour-là.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12987,5 +12996,136 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Pas de date claire sur le ticket : l’entrée sera enregistrée au $date. L’image a été lue sur votre appareil et n’a pas été conservée.';
+  }
+
+  @override
+  String get mcpSettingsTitle => 'Connecte ton client IA';
+
+  @override
+  String get mcpSettingsSub =>
+      'Accès en lecture seule pour ta propre app d\'IA';
+
+  @override
+  String get mcpIntro =>
+      'Donne à ta propre app d\'IA (Claude, ChatGPT, etc.) un accès en lecture seule à un résumé des catégories choisies.';
+
+  @override
+  String get mcpConsent =>
+      'Avec cette connexion, un résumé des catégories choisies est stocké chiffré sur le serveur. Quand ton client IA le demande, le serveur ne l\'ouvre qu\'à ce moment-là et ne le conserve pas. Toute personne ayant le jeton peut lire ce résumé ; ne le partage pas.';
+
+  @override
+  String get mcpLabelField => 'Nom de la connexion';
+
+  @override
+  String get mcpCategoriesLabel => 'Catégories';
+
+  @override
+  String get mcpCategoryOffHint => 'Désactivée dans la mémoire du mentor';
+
+  @override
+  String get mcpDurationLabel => 'Durée';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days jours';
+  }
+
+  @override
+  String get mcpCreate => 'Créer la connexion';
+
+  @override
+  String get mcpNoCategory => 'Choisis au moins une catégorie.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Copie ton jeton maintenant';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Ce jeton ne sera plus affiché. Toute personne qui l\'a peut lire le résumé ; ne le partage pas.';
+
+  @override
+  String get mcpCopy => 'Copier';
+
+  @override
+  String get mcpCopied => 'Copié';
+
+  @override
+  String get mcpDone => 'Terminé';
+
+  @override
+  String get mcpConnections => 'Tes connexions';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Fin le $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Révoquée';
+
+  @override
+  String get mcpRevoke => 'Révoquer';
+
+  @override
+  String get mcpAccessLog => 'Journal d\'accès';
+
+  @override
+  String get mcpAccessLogEmpty => 'Aucun accès pour l\'instant.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count éléments';
+  }
+
+  @override
+  String get mcpUnavailable =>
+      'Le serveur de connexion n\'est pas encore prêt.';
+
+  @override
+  String get aiReportEmailAction => 'Envoyer au support par e-mail';
+
+  @override
+  String get aiReportIncludeAnswer => 'Joindre le texte de la réponse';
+
+  @override
+  String get aiReportEmailSubject => 'Signalement d\'une réponse IA de LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Aucune app de messagerie trouvée. Écris à $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Tu n\'es pas seul';
+
+  @override
+  String get crisisBody =>
+      'Merci d\'avoir écrit cela. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si tu es en danger immédiat, appelle le numéro d\'urgence local. Tu peux trouver ci-dessous une ligne d\'écoute gratuite et confidentielle dans ton pays.';
+
+  @override
+  String get crisisFindHelpline => 'Trouver une ligne d\'écoute';
+
+  @override
+  String get crisisClose => 'Fermer';
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Choisis le ton du coaching';
+
+  @override
+  String get settingsRowMemoryTitle => 'Mémoire';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Ce que LifeOS retient de tes entrées confirmées';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Ce que LifeOS retient.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Pas encore de lien régulier entre $a et $b dans tes entrées.';
   }
 }

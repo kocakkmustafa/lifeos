@@ -3,6 +3,7 @@ import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -318,6 +319,21 @@ void _listenQuickCapture(ProviderContainer container) {
     HomeWidget.widgetClicked.listen(handle, onError: (_) {});
   } catch (_) {
     // Eklenti yoksa (masaüstü, test) hızlı kayıt bağlantısı yok sayılır.
+  }
+
+  // iOS sahne yaşam döngüsü: bağlantıyı AppDelegate'teki köprü iletir
+  // (home_widget yalnız eski yolu dinliyor). Diğer platformlarda kanal yok.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    const channel = MethodChannel('lifeos.quick_capture');
+    Uri? parse(Object? raw) => raw is String ? Uri.tryParse(raw) : null;
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'open') handle(parse(call.arguments));
+    });
+    unawaited(
+      channel
+          .invokeMethod<String>('takeLaunchUrl')
+          .then((raw) => handle(parse(raw)), onError: (_) {}),
+    );
   }
 }
 

@@ -1550,7 +1550,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.'**
+  /// **'Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.'**
   String get aiReportSubtitle;
 
   /// No description provided for @aiReportReasonInaccurate.
@@ -10392,7 +10392,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorNoticeSub.
   ///
   /// In en, this message translates to:
-  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.'**
+  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.'**
   String get settingsMentorNoticeSub;
 
   /// No description provided for @settingsMentorNoticeDaily.
@@ -10492,6 +10492,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
+
+  /// No description provided for @onThisDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ONE YEAR AGO TODAY · {date}'**
+  String onThisDayTitle(String date);
+
+  /// No description provided for @onThisDaySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: your confirmed records from that day.'**
+  String get onThisDaySource;
 
   /// No description provided for @memoryAddedLine.
   ///
@@ -22836,6 +22848,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
   String receiptScanSheetUndated(String date);
+
+  /// No description provided for @mcpSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your AI client'**
+  String get mcpSettingsTitle;
+
+  /// No description provided for @mcpSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only access for your own AI app'**
+  String get mcpSettingsSub;
+
+  /// No description provided for @mcpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your own AI app (Claude, ChatGPT and others) read-only access to a summary of the categories you choose.'**
+  String get mcpIntro;
+
+  /// No description provided for @mcpConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'With this connection, a summary of the categories you choose is stored encrypted on the server. When your AI client asks, the server opens it only for that moment and does not keep it. Anyone with the token can read this summary; do not share it.'**
+  String get mcpConsent;
+
+  /// No description provided for @mcpLabelField.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection name'**
+  String get mcpLabelField;
+
+  /// No description provided for @mcpCategoriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get mcpCategoriesLabel;
+
+  /// No description provided for @mcpCategoryOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off in mentor memory'**
+  String get mcpCategoryOffHint;
+
+  /// No description provided for @mcpDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get mcpDurationLabel;
+
+  /// No description provided for @mcpDurationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String mcpDurationDays(int days);
+
+  /// No description provided for @mcpCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create connection'**
+  String get mcpCreate;
+
+  /// No description provided for @mcpNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one category.'**
+  String get mcpNoCategory;
+
+  /// No description provided for @mcpTokenOnceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy your token now'**
+  String get mcpTokenOnceTitle;
+
+  /// No description provided for @mcpTokenOnceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This token will not be shown again. Anyone who has it can read the summary; do not share it.'**
+  String get mcpTokenOnceBody;
+
+  /// No description provided for @mcpCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get mcpCopy;
+
+  /// No description provided for @mcpCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get mcpCopied;
+
+  /// No description provided for @mcpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mcpDone;
+
+  /// No description provided for @mcpConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connections'**
+  String get mcpConnections;
+
+  /// No description provided for @mcpExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String mcpExpires(String date);
+
+  /// No description provided for @mcpRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get mcpRevoked;
+
+  /// No description provided for @mcpRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get mcpRevoke;
+
+  /// No description provided for @mcpAccessLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Access log'**
+  String get mcpAccessLog;
+
+  /// No description provided for @mcpAccessLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No access yet.'**
+  String get mcpAccessLogEmpty;
+
+  /// No description provided for @mcpAccessEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} · {category} · {count} items'**
+  String mcpAccessEntry(String tool, String category, int count);
+
+  /// No description provided for @mcpUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection server is not ready yet.'**
+  String get mcpUnavailable;
+
+  /// No description provided for @aiReportEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to support by email'**
+  String get aiReportEmailAction;
+
+  /// No description provided for @aiReportIncludeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the answer text'**
+  String get aiReportIncludeAnswer;
+
+  /// No description provided for @aiReportEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS AI answer report'**
+  String get aiReportEmailSubject;
+
+  /// No description provided for @aiReportNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app found. Write to {email}.'**
+  String aiReportNoMail(String email);
+
+  /// No description provided for @crisisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not alone'**
+  String get crisisTitle;
+
+  /// No description provided for @crisisBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.'**
+  String get crisisBody;
+
+  /// No description provided for @crisisFindHelpline.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a helpline'**
+  String get crisisFindHelpline;
+
+  /// No description provided for @crisisClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get crisisClose;
+
+  /// No description provided for @settingsRowCoachingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaching'**
+  String get settingsRowCoachingTitle;
+
+  /// No description provided for @settingsRowCoachingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the coaching tone'**
+  String get settingsRowCoachingSub;
+
+  /// No description provided for @settingsRowMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get settingsRowMemoryTitle;
+
+  /// No description provided for @settingsRowMemorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers from your confirmed records'**
+  String get settingsRowMemorySub;
+
+  /// No description provided for @settingsMemoryHeroNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers.'**
+  String get settingsMemoryHeroNoAi;
+
+  /// No description provided for @mentorAnswerNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No consistent link between {a} and {b} in your records yet.'**
+  String mentorAnswerNoLink(String a, String b);
 }
 
 class _AppLocalizationsDelegate

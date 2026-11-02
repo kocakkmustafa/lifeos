@@ -277,6 +277,9 @@ class _MemoryRest {
 }
 
 void main() {
+  // Senkron motoru testleri: yayında kapalı olan bulut senkronu burada açık.
+  setUpAll(() => SyncService.debugCloudSyncAvailableOverride = true);
+  tearDownAll(() => SyncService.debugCloudSyncAvailableOverride = null);
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory directory;
   late SupabaseClient client;

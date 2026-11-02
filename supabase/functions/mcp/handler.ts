@@ -1,0 +1,296 @@
+// K6-A salt-okunur MCP uç noktası (tasarım §11). Düz metin diske, loga ya
+// da veritabanına yazılmaz; zarf yalnız istek anında bellekte açılır.
+// Protokol: MCP Streamable HTTP, tek JSON yanıt (SSE yok), JSON-RPC 2.0.
+
+export type Resolved = {
+  keySha256: string;
+  categories: string[];
+  nonce: string;
+  ciphertext: string;
+  recentCalls: number;
+};
+
+export type Dependencies = {
+  resolve(tokenId: string): Promise<Resolved | null>;
+  log(
+    tokenId: string,
+    tool: string,
+    category: string | null,
+    itemCount: number,
+    outcome: "ok" | "denied" | "rate_limited" | "error",
+  ): Promise<void>;
+};
+
+export const RATE_LIMIT_PER_MINUTE = 30;
+export const PROTOCOL_VERSION = "2025-06-18";
+const MAX_BODY_BYTES = 16 * 1024;
+
+type Snapshot = {
+  version: number;
+  from: string;
+  to: string;
+  metrics: Record<
+    string,
+    { category: string; label: string; days: Record<string, number> }
+  >;
+  insights: { a: string; b: string; r: number; n: number; lagDays: number }[];
+};
+
+const TOOLS = [
+  {
+    name: "list_categories",
+    description:
+      "Categories this connection may read, with the metrics recorded in each (last 90 days).",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_daily_metrics",
+    description:
+      "Daily values the user confirmed, for one category (optionally one metric and a YYYY-MM-DD range).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        category: { type: "string" },
+        metric: { type: "string" },
+        from: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+        to: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+      },
+      required: ["category"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_insights",
+    description:
+      "Correlations between the user's metrics (r, n, lag in days). A pattern is not a cause.",
+    inputSchema: {
+      type: "object",
+      properties: { category: { type: "string" } },
+      additionalProperties: false,
+    },
+  },
+] as const;
+
+const enc = new TextEncoder();
+
+export function parseToken(
+  header: string | null,
+): { tokenId: string; key: Uint8Array<ArrayBuffer> } | null {
+  const m = /^Bearer lmcp_([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/.exec(
+    header ?? "",
+  );
+  if (!m) return null;
+  try {
+    const b64 = m[2].replace(/-/g, "+").replace(/_/g, "/") + "=";
+    const key = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return key.length === 32 ? { tokenId: m[1], key } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function sameHex(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+const b64bytes = (s: string) =>
+  Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+export async function openSnapshot(
+  r: Resolved,
+  key: Uint8Array<ArrayBuffer>,
+  tokenId: string,
+): Promise<Snapshot> {
+  const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, [
+    "decrypt",
+  ]);
+  const clear = await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv: b64bytes(r.nonce),
+      additionalData: enc.encode(`lifeos-mcp|v1|${tokenId}`),
+      tagLength: 128,
+    },
+    k,
+    b64bytes(r.ciphertext),
+  );
+  return JSON.parse(new TextDecoder().decode(clear));
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
+  });
+
+const rpcError = (id: unknown, code: number, message: string, status = 200) =>
+  json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, status);
+
+function inScope(snap: Snapshot, categories: string[]) {
+  return Object.entries(snap.metrics).filter(([, m]) =>
+    categories.includes(m.category)
+  );
+}
+
+function runTool(
+  name: string,
+  args: Record<string, unknown>,
+  snap: Snapshot,
+  categories: string[],
+): { result: unknown; category: string | null; count: number } | null {
+  const scoped = inScope(snap, categories);
+  if (name === "list_categories") {
+    const out = categories.map((c) => ({
+      category: c,
+      metrics: scoped.filter(([, m]) => m.category === c).map(([k, m]) => ({
+        metric: k,
+        label: m.label,
+      })),
+    }));
+    return {
+      result: { from: snap.from, to: snap.to, categories: out },
+      category: null,
+      count: out.length,
+    };
+  }
+  if (name === "get_daily_metrics") {
+    const category = String(args.category ?? "");
+    if (!categories.includes(category)) return null;
+    const from = typeof args.from === "string" ? args.from : snap.from;
+    const to = typeof args.to === "string" ? args.to : snap.to;
+    const rows = scoped
+      .filter(([k, m]) =>
+        m.category === category && (args.metric == null || args.metric === k)
+      )
+      .flatMap(([k, m]) =>
+        Object.entries(m.days)
+          .filter(([d]) => d >= from && d <= to)
+          .map(([date, value]) => ({ metric: k, label: m.label, date, value }))
+      );
+    return { result: { rows }, category, count: rows.length };
+  }
+  if (name === "get_insights") {
+    const category = typeof args.category === "string" ? args.category : null;
+    if (category !== null && !categories.includes(category)) return null;
+    const allowed = new Map(scoped.map(([k, m]) => [k, m.category]));
+    const rows = snap.insights.filter((i) =>
+      allowed.has(i.a) && allowed.has(i.b) &&
+      (category === null || allowed.get(i.a) === category ||
+        allowed.get(i.b) === category)
+    );
+    return {
+      result: { insights: rows, note: "A pattern is not a cause." },
+      category,
+      count: rows.length,
+    };
+  }
+  return null;
+}
+
+export function createMcpHandler(deps: Dependencies) {
+  return async (req: Request): Promise<Response> => {
+    if (req.method !== "POST") return new Response(null, { status: 405 });
+    const token = parseToken(req.headers.get("authorization"));
+    if (!token) return json({ error: "unauthorized" }, 401);
+
+    let resolved: Resolved | null;
+    try {
+      resolved = await deps.resolve(token.tokenId);
+    } catch {
+      return json({ error: "unavailable" }, 503);
+    }
+    if (
+      !resolved || !sameHex(await sha256Hex(token.key), resolved.keySha256)
+    ) {
+      return json({ error: "unauthorized" }, 401);
+    }
+
+    const raw = await req.text();
+    if (enc.encode(raw).length > MAX_BODY_BYTES) {
+      return rpcError(null, -32600, "request too large", 413);
+    }
+    let msg: {
+      id?: unknown;
+      method?: string;
+      params?: Record<string, unknown>;
+    };
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return rpcError(null, -32700, "parse error");
+    }
+    const id = msg.id;
+    switch (msg.method) {
+      case "initialize":
+        return json({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            protocolVersion: PROTOCOL_VERSION,
+            capabilities: { tools: {} },
+            serverInfo: { name: "lifeos-mcp", version: "1" },
+            instructions:
+              "Read-only access to the user's own LifeOS records. Do not give medical or financial advice.",
+          },
+        });
+      case "notifications/initialized":
+        return new Response(null, { status: 202 });
+      case "ping":
+        return json({ jsonrpc: "2.0", id, result: {} });
+      case "tools/list":
+        return json({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
+      case "tools/call": {
+        const name = String(msg.params?.name ?? "");
+        const args = (msg.params?.arguments ?? {}) as Record<string, unknown>;
+        if (resolved.recentCalls >= RATE_LIMIT_PER_MINUTE) {
+          await deps.log(
+            token.tokenId,
+            name.slice(0, 40),
+            null,
+            0,
+            "rate_limited",
+          );
+          return rpcError(id, -32000, "rate limited", 429);
+        }
+        let snap: Snapshot;
+        try {
+          snap = await openSnapshot(resolved, token.key, token.tokenId);
+        } catch {
+          await deps.log(token.tokenId, name.slice(0, 40), null, 0, "error");
+          return rpcError(id, -32603, "snapshot unavailable");
+        }
+        const out = runTool(name, args, snap, resolved.categories);
+        if (!out) {
+          await deps.log(token.tokenId, name.slice(0, 40), null, 0, "denied");
+          return rpcError(id, -32602, "unknown tool or category out of scope");
+        }
+        await deps.log(token.tokenId, name, out.category, out.count, "ok");
+        return json({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text: JSON.stringify(out.result) }],
+            structuredContent: out.result,
+          },
+        });
+      }
+      default:
+        return rpcError(id, -32601, "method not found");
+    }
+  };
+}

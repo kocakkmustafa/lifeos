@@ -70,6 +70,9 @@ class MentorAnswerCard extends StatelessWidget {
           lines.add(l10n.mentorAnswerMetricStale(label(m.kind)));
         }
       }
+      for (final (a, b) in answer.unlinkedPairs.take(3)) {
+        lines.add(l10n.mentorAnswerNoLink(label(a), label(b)));
+      }
       for (final i in answer.insights.take(3)) {
         lines.add(
           insightSentenceFor(

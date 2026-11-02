@@ -262,7 +262,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   }
 
   @override
-  Future<bool> schedule(Routine routine) async {
+  Future<bool> schedule(Routine routine) => _scheduleRoutine(routine);
+
+  /// [mentorNote]: taşıyıcı hatırlatmada mentör notu ([rearmMentorNotice]);
+  /// "günde en fazla 1 bildirim" vaadi için ayrı bildirim yerine buraya eklenir.
+  Future<bool> _scheduleRoutine(Routine routine, {String? mentorNote}) async {
     final reminder = _extractReminderTime(routine.metadataJson);
     if (reminder == null) {
       // Make sure any stale schedule is cancelled when the reminder
@@ -284,7 +288,9 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           id: id,
           channelKey: _channelKey,
           title: routine.name,
-          body: _personaBody(l10n),
+          body: mentorNote == null
+              ? _personaBody(l10n)
+              : '${_personaBody(l10n)}\n$mentorNote',
           payload: {'routineId': routine.id},
           notificationLayout: NotificationLayout.Default,
         ),
@@ -481,23 +487,62 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
               enabledSensitive: enabled,
             );
       final days = fact == null ? null : mentorNoticeSampleSize(fact);
-      if (fireAt == null || fact == null || days == null) {
+      final l10n = _l10n();
+      final body = (fact == null || days == null)
+          ? null
+          : l10n.mentorNoticeBody(
+              insightSentenceFor(
+                l10n,
+                a: fact.sourceRefs[0],
+                b: fact.sourceRefs[1],
+                lagDays: fact.lagDays ?? 0,
+                positive: fact.positive!,
+              ),
+              days,
+            );
+
+      // "Günde en fazla 1 bildirim": rutin hatırlatması varsa not ayrı
+      // gitmez, mentör saatine en yakın hatırlatmanın metnine eklenir.
+      final reminders = <String, Routine>{};
+      final minutes = <String, int>{};
+      final rows = await (_db.select(
+        _db.routines,
+      )..where((r) => r.deletedAt.isNull())).get();
+      for (final row in rows) {
+        final r = RoutineMapper.fromData(row);
+        final parts = _extractReminderTime(r.metadataJson)?.split(':');
+        final h = parts?.length == 2 ? int.tryParse(parts![0]) : null;
+        final m = parts?.length == 2 ? int.tryParse(parts![1]) : null;
+        if (h == null || m == null) continue;
+        reminders[r.id] = r;
+        minutes[r.id] = h * 60 + m;
+      }
+      final carrier = mentorNoticeCarrier(minutes);
+      if (carrier != null) {
+        await AwesomeNotifications().cancel(_mentorNoticeNotifId);
+        final rides = body != null &&
+            mentorNoticeRidesToday(
+              now: DateTime.now(),
+              fireAt: fireAt,
+              frequency: MentorNoticePreferences.read(prefs),
+            );
+        await _scheduleRoutine(
+          reminders[carrier]!,
+          mentorNote: rides ? body : null,
+        );
+        _log.fine('mentor notice merged into routine reminder ($rides)');
+        return;
+      }
+
+      if (fireAt == null || body == null) {
         await AwesomeNotifications().cancel(_mentorNoticeNotifId);
         _log.fine('mentor notice cancelled (off or nothing grounded)');
         return;
       }
-      final l10n = _l10n();
-      final sentence = insightSentenceFor(
-        l10n,
-        a: fact.sourceRefs[0],
-        b: fact.sourceRefs[1],
-        lagDays: fact.lagDays ?? 0,
-        positive: fact.positive!,
-      );
       await _armOneOff(
         id: _mentorNoticeNotifId,
         title: l10n.mentorNoticeTitle,
-        body: l10n.mentorNoticeBody(sentence, days),
+        body: body,
         at: fireAt,
         label: 'mentor-notice',
       );
