@@ -23,6 +23,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Entitled extends PremiumService {
   const _Entitled();
@@ -71,6 +72,9 @@ Future<void> _flush(WidgetTester tester) async {
 }
 
 void main() {
+  // Ekran mentör hafızası için tercih okur; kanal yoksa hata test
+  // bittikten sonra raporlanıp testi düşürebiliyordu.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   TestWidgetsFlutterBinding.ensureInitialized();
   late BrainDatabase db;
   late ProviderContainer container;
