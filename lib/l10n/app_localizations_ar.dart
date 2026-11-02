@@ -5134,6 +5134,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعلومات التي يتذكّرها الذكاء الاصطناعي عنك';
 
   @override
+  String get settingsRowCoachingTitle => 'التوجيه';
+
+  @override
+  String get settingsRowCoachingSub => 'اختر نبرة التوجيه';
+
+  @override
+  String get settingsRowMemoryTitle => 'الذاكرة';
+
+  @override
+  String get settingsRowMemorySub => 'ما يتذكره LifeOS من سجلاتك المؤكدة';
+
+  @override
   String get settingsRowRoutinesTitle => 'روتيناتي';
 
   @override
@@ -5569,6 +5581,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsMemoryHero => 'ما يتذكّره الذكاء الاصطناعي.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'ما يتذكره LifeOS.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return 'عدد المعلومات المحفوظة: $count';
   }
@@ -5659,7 +5674,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه.';
+      'ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه. إذا كان لديك تذكير روتين، فإنه يصل ضمنه بدلاً من أن يصل منفصلاً.';
 
   @override
   String get settingsMentorNoticeDaily => 'يوميًا';

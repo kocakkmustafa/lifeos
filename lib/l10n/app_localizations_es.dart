@@ -5191,6 +5191,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsRowAiMemorySub => 'Datos que la IA recuerda sobre ti';
 
   @override
+  String get settingsRowCoachingTitle => 'Acompañamiento';
+
+  @override
+  String get settingsRowCoachingSub => 'Elige el tono del acompañamiento';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memoria';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Lo que LifeOS recuerda de tus registros confirmados';
+
+  @override
   String get settingsRowRoutinesTitle => 'Mis rutinas';
 
   @override
@@ -5640,6 +5653,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsMemoryHero => 'Lo que la IA recuerda.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'Lo que LifeOS recuerda.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count DATOS GUARDADOS';
   }
@@ -5732,7 +5748,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -18139,6 +18155,19 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsRowAiMemorySub => 'Datos que la IA recuerda sobre ti';
 
   @override
+  String get settingsRowCoachingTitle => 'Acompañamiento';
+
+  @override
+  String get settingsRowCoachingSub => 'Elige el tono del acompañamiento';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memoria';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Lo que LifeOS recuerda de tus registros confirmados';
+
+  @override
   String get settingsRowRoutinesTitle => 'Mis rutinas';
 
   @override
@@ -18588,6 +18617,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsMemoryHero => 'Lo que la IA recuerda.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'Lo que LifeOS recuerda.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count DATOS GUARDADOS';
   }
@@ -18680,7 +18712,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';

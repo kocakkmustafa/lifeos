@@ -5021,6 +5021,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRowAiMemorySub => 'AIが覚えているあなたの情報';
 
   @override
+  String get settingsRowCoachingTitle => 'コーチング';
+
+  @override
+  String get settingsRowCoachingSub => 'コーチングの口調を選ぶ';
+
+  @override
+  String get settingsRowMemoryTitle => 'メモリー';
+
+  @override
+  String get settingsRowMemorySub => '確認済みの記録からLifeOSが覚えていること';
+
+  @override
   String get settingsRowRoutinesTitle => '自分のルーティン';
 
   @override
@@ -5442,6 +5454,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryHero => 'AIが覚えていること。';
 
   @override
+  String get settingsMemoryHeroNoAi => 'LifeOSが覚えていること。';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '保存済みの情報$count件';
   }
@@ -5527,7 +5542,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMentorNoticeTitle => 'メンター通知';
 
   @override
-  String get settingsMentorNoticeSub => '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。';
+  String get settingsMentorNoticeSub =>
+      '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
 
   @override
   String get settingsMentorNoticeDaily => '毎日';

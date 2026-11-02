@@ -5164,6 +5164,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsRowAiMemorySub => 'Fakta tentang Anda yang diingat AI';
 
   @override
+  String get settingsRowCoachingTitle => 'Pendampingan';
+
+  @override
+  String get settingsRowCoachingSub => 'Pilih nada pendampingan';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memori';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Yang diingat LifeOS dari catatan yang kamu konfirmasi';
+
+  @override
   String get settingsRowRoutinesTitle => 'Rutinitas saya';
 
   @override
@@ -5609,6 +5622,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMemoryHero => 'Yang diingat AI.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'Yang diingat LifeOS.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count FAKTA DISIMPAN';
   }
@@ -5700,7 +5716,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya.';
+      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
 
   @override
   String get settingsMentorNoticeDaily => 'Harian';

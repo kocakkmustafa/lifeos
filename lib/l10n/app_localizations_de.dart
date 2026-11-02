@@ -5186,6 +5186,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Informationen, die sich die KI über dich merkt';
 
   @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Wähle den Coaching-Ton';
+
+  @override
+  String get settingsRowMemoryTitle => 'Gedächtnis';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Was LifeOS aus deinen bestätigten Einträgen behält';
+
+  @override
   String get settingsRowRoutinesTitle => 'Meine Routinen';
 
   @override
@@ -5632,6 +5645,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsMemoryHero => 'Was sich die KI merkt.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'Was LifeOS behält.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count FAKTEN GESPEICHERT';
   }
@@ -5723,7 +5739,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet.';
+      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet. Wenn du eine Routine-Erinnerung hast, kommt sie darin statt separat.';
 
   @override
   String get settingsMentorNoticeDaily => 'Täglich';

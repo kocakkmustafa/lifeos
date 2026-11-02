@@ -2109,6 +2109,10 @@
   "settingsRowMentorPersonaSub": "Choisir le ton du coaching IA",
   "settingsRowAiMemoryTitle": "Mémoire de l’IA",
   "settingsRowAiMemorySub": "Ce que l’IA retient à votre sujet",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Choisis le ton du coaching",
+  "settingsRowMemoryTitle": "Mémoire",
+  "settingsRowMemorySub": "Ce que LifeOS retient de tes entrées confirmées",
   "settingsRowRoutinesTitle": "Mes routines",
   "settingsRowRoutinesSub": "Consulter, réaliser et modifier les routines actives",
   "settingsRowInsightsTitle": "Observations",
@@ -2269,6 +2273,7 @@
   "settingsHouseholdCopyButton": "Copier",
   "settingsHouseholdShareButton": "Partager",
   "settingsMemoryHero": "Ce que l’IA retient.",
+  "settingsMemoryHeroNoAi": "Ce que LifeOS retient.",
   "settingsMemoryFactsCount": "{count} INFORMATIONS ENREGISTRÉES",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2326,7 +2331,7 @@
   "mentorNoticeTitle": "Ton mentor",
   "mentorNoticeBody": "{sentence} D'après {days} jours de tes entrées.",
   "settingsMentorNoticeTitle": "Note du mentor",
-  "settingsMentorNoticeSub": "Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n'est envoyé sans base.",
+  "settingsMentorNoticeSub": "Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n'est envoyé sans base. Si tu as un rappel de routine, elle arrive dans ce rappel plutôt qu'à part.",
   "settingsMentorNoticeDaily": "Quotidienne",
   "settingsMentorNoticeWeekly": "Hebdomadaire",
   "settingsMentorNoticeOff": "Désactivée",

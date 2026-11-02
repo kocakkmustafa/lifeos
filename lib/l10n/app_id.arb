@@ -2109,6 +2109,10 @@
   "settingsRowMentorPersonaSub": "Pilih nada bimbingan AI",
   "settingsRowAiMemoryTitle": "Memori AI",
   "settingsRowAiMemorySub": "Fakta tentang Anda yang diingat AI",
+  "settingsRowCoachingTitle": "Pendampingan",
+  "settingsRowCoachingSub": "Pilih nada pendampingan",
+  "settingsRowMemoryTitle": "Memori",
+  "settingsRowMemorySub": "Yang diingat LifeOS dari catatan yang kamu konfirmasi",
   "settingsRowRoutinesTitle": "Rutinitas saya",
   "settingsRowRoutinesSub": "Lihat, selesaikan, dan edit rutinitas aktif",
   "settingsRowInsightsTitle": "Wawasan",
@@ -2269,6 +2273,7 @@
   "settingsHouseholdCopyButton": "Salin",
   "settingsHouseholdShareButton": "Bagikan",
   "settingsMemoryHero": "Yang diingat AI.",
+  "settingsMemoryHeroNoAi": "Yang diingat LifeOS.",
   "settingsMemoryFactsCount": "{count} FAKTA DISIMPAN",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2326,7 +2331,7 @@
   "mentorNoticeTitle": "Mentormu",
   "mentorNoticeBody": "{sentence} Berdasarkan {days} hari catatanmu.",
   "settingsMentorNoticeTitle": "Pemberitahuan mentor",
-  "settingsMentorNoticeSub": "Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya.",
+  "settingsMentorNoticeSub": "Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.",
   "settingsMentorNoticeDaily": "Harian",
   "settingsMentorNoticeWeekly": "Mingguan",
   "settingsMentorNoticeOff": "Mati",

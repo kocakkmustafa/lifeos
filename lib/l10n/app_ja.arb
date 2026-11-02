@@ -2109,6 +2109,10 @@
   "settingsRowMentorPersonaSub": "AIコーチングの口調を選択",
   "settingsRowAiMemoryTitle": "AIメモリー",
   "settingsRowAiMemorySub": "AIが覚えているあなたの情報",
+  "settingsRowCoachingTitle": "コーチング",
+  "settingsRowCoachingSub": "コーチングの口調を選ぶ",
+  "settingsRowMemoryTitle": "メモリー",
+  "settingsRowMemorySub": "確認済みの記録からLifeOSが覚えていること",
   "settingsRowRoutinesTitle": "自分のルーティン",
   "settingsRowRoutinesSub": "実施中のルーティンを確認・完了・編集",
   "settingsRowInsightsTitle": "分析",
@@ -2269,6 +2273,7 @@
   "settingsHouseholdCopyButton": "コピー",
   "settingsHouseholdShareButton": "共有",
   "settingsMemoryHero": "AIが覚えていること。",
+  "settingsMemoryHeroNoAi": "LifeOSが覚えていること。",
   "settingsMemoryFactsCount": "保存済みの情報{count}件",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2326,7 +2331,7 @@
   "mentorNoticeTitle": "あなたのメンター",
   "mentorNoticeBody": "{sentence} {days}日分の記録にもとづいています。",
   "settingsMentorNoticeTitle": "メンター通知",
-  "settingsMentorNoticeSub": "確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。",
+  "settingsMentorNoticeSub": "確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。",
   "settingsMentorNoticeDaily": "毎日",
   "settingsMentorNoticeWeekly": "毎週",
   "settingsMentorNoticeOff": "オフ",

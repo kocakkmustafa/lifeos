@@ -5203,6 +5203,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Informazioni che l\'IA ricorda su di te';
 
   @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Scegli il tono del coaching';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memoria';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Ciò che LifeOS ricorda dai tuoi dati confermati';
+
+  @override
   String get settingsRowRoutinesTitle => 'Le mie routine';
 
   @override
@@ -5654,6 +5667,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsMemoryHero => 'Cosa ricorda l\'IA.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'Ciò che LifeOS ricorda.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count INFORMAZIONI SALVATE';
   }
@@ -5745,7 +5761,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata.';
+      'Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.';
 
   @override
   String get settingsMentorNoticeDaily => 'Giornaliera';

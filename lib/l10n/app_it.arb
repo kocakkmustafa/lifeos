@@ -2109,6 +2109,10 @@
   "settingsRowMentorPersonaSub": "Scegli il tono del coach IA",
   "settingsRowAiMemoryTitle": "Memoria dell'IA",
   "settingsRowAiMemorySub": "Informazioni che l'IA ricorda su di te",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Scegli il tono del coaching",
+  "settingsRowMemoryTitle": "Memoria",
+  "settingsRowMemorySub": "Ciò che LifeOS ricorda dai tuoi dati confermati",
   "settingsRowRoutinesTitle": "Le mie routine",
   "settingsRowRoutinesSub": "Visualizza, completa e modifica le routine attive",
   "settingsRowInsightsTitle": "Analisi",
@@ -2269,6 +2273,7 @@
   "settingsHouseholdCopyButton": "Copia",
   "settingsHouseholdShareButton": "Condividi",
   "settingsMemoryHero": "Cosa ricorda l'IA.",
+  "settingsMemoryHeroNoAi": "Ciò che LifeOS ricorda.",
   "settingsMemoryFactsCount": "{count} INFORMAZIONI SALVATE",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2326,7 +2331,7 @@
   "mentorNoticeTitle": "Il tuo mentore",
   "mentorNoticeBody": "{sentence} Basato su {days} giorni dei tuoi dati.",
   "settingsMentorNoticeTitle": "Nota del mentore",
-  "settingsMentorNoticeSub": "Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata.",
+  "settingsMentorNoticeSub": "Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.",
   "settingsMentorNoticeDaily": "Giornaliera",
   "settingsMentorNoticeWeekly": "Settimanale",
   "settingsMentorNoticeOff": "Disattivata",
