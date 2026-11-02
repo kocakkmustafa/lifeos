@@ -5796,85 +5796,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Einträge, aus denen ich antworten kann.';
 
   @override
-  String get mcpSettingsTitle => 'Mit deinem KI-Client verbinden';
-
-  @override
-  String get mcpSettingsSub => 'Nur-Lese-Zugriff für deine eigene KI-App';
-
-  @override
-  String get mcpIntro =>
-      'Gib deiner eigenen KI-App (Claude, ChatGPT u. a.) Nur-Lese-Zugriff auf eine Zusammenfassung der gewählten Kategorien.';
-
-  @override
-  String get mcpConsent =>
-      'Mit dieser Verbindung liegt eine Zusammenfassung der gewählten Kategorien verschlüsselt auf dem Server. Wenn dein KI-Client fragt, öffnet der Server sie nur in diesem Moment und speichert sie nicht. Wer den Token hat, kann die Zusammenfassung lesen; teile ihn nicht.';
-
-  @override
-  String get mcpLabelField => 'Name der Verbindung';
-
-  @override
-  String get mcpCategoriesLabel => 'Kategorien';
-
-  @override
-  String get mcpCategoryOffHint => 'Im Mentor-Gedächtnis ausgeschaltet';
-
-  @override
-  String get mcpDurationLabel => 'Dauer';
-
-  @override
-  String mcpDurationDays(int days) {
-    return '$days Tage';
+  String onThisDayTitle(String date) {
+    return 'HEUTE VOR EINEM JAHR · $date';
   }
 
   @override
-  String get mcpCreate => 'Verbindung erstellen';
-
-  @override
-  String get mcpNoCategory => 'Wähle mindestens eine Kategorie.';
-
-  @override
-  String get mcpTokenOnceTitle => 'Kopiere jetzt deinen Token';
-
-  @override
-  String get mcpTokenOnceBody =>
-      'Dieser Token wird nicht noch einmal angezeigt. Wer ihn hat, kann die Zusammenfassung lesen; teile ihn nicht.';
-
-  @override
-  String get mcpCopy => 'Kopieren';
-
-  @override
-  String get mcpCopied => 'Kopiert';
-
-  @override
-  String get mcpDone => 'Fertig';
-
-  @override
-  String get mcpConnections => 'Deine Verbindungen';
-
-  @override
-  String mcpExpires(String date) {
-    return 'Endet $date';
-  }
-
-  @override
-  String get mcpRevoked => 'Widerrufen';
-
-  @override
-  String get mcpRevoke => 'Widerrufen';
-
-  @override
-  String get mcpAccessLog => 'Zugriffsprotokoll';
-
-  @override
-  String get mcpAccessLogEmpty => 'Noch kein Zugriff.';
-
-  @override
-  String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count Einträge';
-  }
-
-  @override
-  String get mcpUnavailable => 'Der Verbindungsserver ist noch nicht bereit.';
+  String get onThisDaySource =>
+      'Quelle: deine bestätigten Einträge von diesem Tag.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -13022,6 +12950,87 @@ class AppLocalizationsDe extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am $date gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.';
   }
+
+  @override
+  String get mcpSettingsTitle => 'Mit deinem KI-Client verbinden';
+
+  @override
+  String get mcpSettingsSub => 'Nur-Lese-Zugriff für deine eigene KI-App';
+
+  @override
+  String get mcpIntro =>
+      'Gib deiner eigenen KI-App (Claude, ChatGPT u. a.) Nur-Lese-Zugriff auf eine Zusammenfassung der gewählten Kategorien.';
+
+  @override
+  String get mcpConsent =>
+      'Mit dieser Verbindung liegt eine Zusammenfassung der gewählten Kategorien verschlüsselt auf dem Server. Wenn dein KI-Client fragt, öffnet der Server sie nur in diesem Moment und speichert sie nicht. Wer den Token hat, kann die Zusammenfassung lesen; teile ihn nicht.';
+
+  @override
+  String get mcpLabelField => 'Name der Verbindung';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategorien';
+
+  @override
+  String get mcpCategoryOffHint => 'Im Mentor-Gedächtnis ausgeschaltet';
+
+  @override
+  String get mcpDurationLabel => 'Dauer';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days Tage';
+  }
+
+  @override
+  String get mcpCreate => 'Verbindung erstellen';
+
+  @override
+  String get mcpNoCategory => 'Wähle mindestens eine Kategorie.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Kopiere jetzt deinen Token';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Dieser Token wird nicht noch einmal angezeigt. Wer ihn hat, kann die Zusammenfassung lesen; teile ihn nicht.';
+
+  @override
+  String get mcpCopy => 'Kopieren';
+
+  @override
+  String get mcpCopied => 'Kopiert';
+
+  @override
+  String get mcpDone => 'Fertig';
+
+  @override
+  String get mcpConnections => 'Deine Verbindungen';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Endet $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Widerrufen';
+
+  @override
+  String get mcpRevoke => 'Widerrufen';
+
+  @override
+  String get mcpAccessLog => 'Zugriffsprotokoll';
+
+  @override
+  String get mcpAccessLogEmpty => 'Noch kein Zugriff.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count Einträge';
+  }
+
+  @override
+  String get mcpUnavailable => 'Der Verbindungsserver ist noch nicht bereit.';
 
   @override
   String get aiReportEmailAction => 'Per E-Mail an den Support senden';

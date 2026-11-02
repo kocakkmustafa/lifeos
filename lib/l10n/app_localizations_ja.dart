@@ -5600,85 +5600,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
 
   @override
-  String get mcpSettingsTitle => 'AIクライアントと接続';
-
-  @override
-  String get mcpSettingsSub => '自分のAIアプリに読み取り専用アクセス';
-
-  @override
-  String get mcpIntro =>
-      '選んだカテゴリの要約を、自分のAIアプリ(Claude、ChatGPTなど)から読み取り専用で参照できるようにします。';
-
-  @override
-  String get mcpConsent =>
-      'この接続では、選んだカテゴリの要約が暗号化されてサーバーに保存されます。AIクライアントが要求したときだけサーバーが一時的に開き、保存しません。トークンを持つ人は誰でもこの要約を読めます。共有しないでください。';
-
-  @override
-  String get mcpLabelField => '接続名';
-
-  @override
-  String get mcpCategoriesLabel => 'カテゴリ';
-
-  @override
-  String get mcpCategoryOffHint => 'メンターメモリーでオフ';
-
-  @override
-  String get mcpDurationLabel => '期間';
-
-  @override
-  String mcpDurationDays(int days) {
-    return '$days日';
+  String onThisDayTitle(String date) {
+    return '1年前の今日 · $date';
   }
 
   @override
-  String get mcpCreate => '接続を作成';
-
-  @override
-  String get mcpNoCategory => 'カテゴリを1つ以上選んでください。';
-
-  @override
-  String get mcpTokenOnceTitle => 'トークンを今コピー';
-
-  @override
-  String get mcpTokenOnceBody =>
-      'このトークンは再表示されません。持っている人は誰でも要約を読めます。共有しないでください。';
-
-  @override
-  String get mcpCopy => 'コピー';
-
-  @override
-  String get mcpCopied => 'コピーしました';
-
-  @override
-  String get mcpDone => '完了';
-
-  @override
-  String get mcpConnections => 'あなたの接続';
-
-  @override
-  String mcpExpires(String date) {
-    return '$dateに終了';
-  }
-
-  @override
-  String get mcpRevoked => '取り消し済み';
-
-  @override
-  String get mcpRevoke => '取り消す';
-
-  @override
-  String get mcpAccessLog => 'アクセスログ';
-
-  @override
-  String get mcpAccessLogEmpty => 'まだアクセスはありません。';
-
-  @override
-  String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count件';
-  }
-
-  @override
-  String get mcpUnavailable => '接続サーバーはまだ準備ができていません。';
+  String get onThisDaySource => '出典：その日の確認済みの記録。';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12531,6 +12458,87 @@ class AppLocalizationsJa extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'レシートの日付がはっきりしないため、$date の記録として保存されます。画像は端末内で読み取られ、保存されていません。';
   }
+
+  @override
+  String get mcpSettingsTitle => 'AIクライアントと接続';
+
+  @override
+  String get mcpSettingsSub => '自分のAIアプリに読み取り専用アクセス';
+
+  @override
+  String get mcpIntro =>
+      '選んだカテゴリの要約を、自分のAIアプリ(Claude、ChatGPTなど)から読み取り専用で参照できるようにします。';
+
+  @override
+  String get mcpConsent =>
+      'この接続では、選んだカテゴリの要約が暗号化されてサーバーに保存されます。AIクライアントが要求したときだけサーバーが一時的に開き、保存しません。トークンを持つ人は誰でもこの要約を読めます。共有しないでください。';
+
+  @override
+  String get mcpLabelField => '接続名';
+
+  @override
+  String get mcpCategoriesLabel => 'カテゴリ';
+
+  @override
+  String get mcpCategoryOffHint => 'メンターメモリーでオフ';
+
+  @override
+  String get mcpDurationLabel => '期間';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days日';
+  }
+
+  @override
+  String get mcpCreate => '接続を作成';
+
+  @override
+  String get mcpNoCategory => 'カテゴリを1つ以上選んでください。';
+
+  @override
+  String get mcpTokenOnceTitle => 'トークンを今コピー';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'このトークンは再表示されません。持っている人は誰でも要約を読めます。共有しないでください。';
+
+  @override
+  String get mcpCopy => 'コピー';
+
+  @override
+  String get mcpCopied => 'コピーしました';
+
+  @override
+  String get mcpDone => '完了';
+
+  @override
+  String get mcpConnections => 'あなたの接続';
+
+  @override
+  String mcpExpires(String date) {
+    return '$dateに終了';
+  }
+
+  @override
+  String get mcpRevoked => '取り消し済み';
+
+  @override
+  String get mcpRevoke => '取り消す';
+
+  @override
+  String get mcpAccessLog => 'アクセスログ';
+
+  @override
+  String get mcpAccessLogEmpty => 'まだアクセスはありません。';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count件';
+  }
+
+  @override
+  String get mcpUnavailable => '接続サーバーはまだ準備ができていません。';
 
   @override
   String get aiReportEmailAction => 'サポートにメールで送信';

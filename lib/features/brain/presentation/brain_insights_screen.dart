@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifeos/features/brain/presentation/on_this_day_card.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
@@ -533,6 +534,9 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
             ),
             data: (view) => Column(
               children: [
+                if (ref.watch(onThisDayProvider).asData?.value
+                    case final memory?)
+                  OnThisDayCard(memory: memory, view: view),
                 for (final f in ref.watch(recentlyDerivedFactsProvider))
                   _MemoryAddedLine(fact: f),
                 _InsightsSection(

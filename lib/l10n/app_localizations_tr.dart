@@ -5737,85 +5737,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
-  String get mcpSettingsTitle => 'AI istemcine bağla';
-
-  @override
-  String get mcpSettingsSub => 'Kendi AI uygulaman için salt-okunur erişim';
-
-  @override
-  String get mcpIntro =>
-      'Seçtiğin kategorilerin özetini kendi AI uygulamana (Claude, ChatGPT vb.) salt-okunur aç.';
-
-  @override
-  String get mcpConsent =>
-      'Bu bağlantıyla seçtiğin kategorilerin özeti şifreli olarak sunucuda durur. AI istemcin sorduğunda sunucu özeti yalnız o an açar ve saklamaz. Token\'ı olan herkes bu özeti okuyabilir; paylaşma.';
-
-  @override
-  String get mcpLabelField => 'Bağlantı adı';
-
-  @override
-  String get mcpCategoriesLabel => 'Kategoriler';
-
-  @override
-  String get mcpCategoryOffHint => 'Mentör hafızasında kapalı';
-
-  @override
-  String get mcpDurationLabel => 'Süre';
-
-  @override
-  String mcpDurationDays(int days) {
-    return '$days gün';
+  String onThisDayTitle(String date) {
+    return 'GEÇEN YIL BUGÜN · $date';
   }
 
   @override
-  String get mcpCreate => 'Bağlantı oluştur';
-
-  @override
-  String get mcpNoCategory => 'En az bir kategori seç.';
-
-  @override
-  String get mcpTokenOnceTitle => 'Token\'ını şimdi kopyala';
-
-  @override
-  String get mcpTokenOnceBody =>
-      'Bu token bir daha gösterilmez. Sahip olan herkes özeti okuyabilir; paylaşma.';
-
-  @override
-  String get mcpCopy => 'Kopyala';
-
-  @override
-  String get mcpCopied => 'Kopyalandı';
-
-  @override
-  String get mcpDone => 'Tamam';
-
-  @override
-  String get mcpConnections => 'Bağlantıların';
-
-  @override
-  String mcpExpires(String date) {
-    return 'Bitiş: $date';
-  }
-
-  @override
-  String get mcpRevoked => 'İptal edildi';
-
-  @override
-  String get mcpRevoke => 'İptal et';
-
-  @override
-  String get mcpAccessLog => 'Erişim günlüğü';
-
-  @override
-  String get mcpAccessLogEmpty => 'Henüz erişim yok.';
-
-  @override
-  String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count öğe';
-  }
-
-  @override
-  String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
+  String get onThisDaySource => 'Kaynak: o günkü onaylı kayıtların.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12856,6 +12783,87 @@ class AppLocalizationsTr extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
   }
+
+  @override
+  String get mcpSettingsTitle => 'AI istemcine bağla';
+
+  @override
+  String get mcpSettingsSub => 'Kendi AI uygulaman için salt-okunur erişim';
+
+  @override
+  String get mcpIntro =>
+      'Seçtiğin kategorilerin özetini kendi AI uygulamana (Claude, ChatGPT vb.) salt-okunur aç.';
+
+  @override
+  String get mcpConsent =>
+      'Bu bağlantıyla seçtiğin kategorilerin özeti şifreli olarak sunucuda durur. AI istemcin sorduğunda sunucu özeti yalnız o an açar ve saklamaz. Token\'ı olan herkes bu özeti okuyabilir; paylaşma.';
+
+  @override
+  String get mcpLabelField => 'Bağlantı adı';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategoriler';
+
+  @override
+  String get mcpCategoryOffHint => 'Mentör hafızasında kapalı';
+
+  @override
+  String get mcpDurationLabel => 'Süre';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days gün';
+  }
+
+  @override
+  String get mcpCreate => 'Bağlantı oluştur';
+
+  @override
+  String get mcpNoCategory => 'En az bir kategori seç.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Token\'ını şimdi kopyala';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Bu token bir daha gösterilmez. Sahip olan herkes özeti okuyabilir; paylaşma.';
+
+  @override
+  String get mcpCopy => 'Kopyala';
+
+  @override
+  String get mcpCopied => 'Kopyalandı';
+
+  @override
+  String get mcpDone => 'Tamam';
+
+  @override
+  String get mcpConnections => 'Bağlantıların';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Bitiş: $date';
+  }
+
+  @override
+  String get mcpRevoked => 'İptal edildi';
+
+  @override
+  String get mcpRevoke => 'İptal et';
+
+  @override
+  String get mcpAccessLog => 'Erişim günlüğü';
+
+  @override
+  String get mcpAccessLogEmpty => 'Henüz erişim yok.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count öğe';
+  }
+
+  @override
+  String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
 
   @override
   String get aiReportEmailAction => 'E-postayla destek ekibine gönder';

@@ -5804,86 +5804,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
 
   @override
-  String get mcpSettingsTitle => 'Conecta tu cliente de IA';
-
-  @override
-  String get mcpSettingsSub =>
-      'Acceso de solo lectura para tu propia app de IA';
-
-  @override
-  String get mcpIntro =>
-      'Da a tu propia app de IA (Claude, ChatGPT y otras) acceso de solo lectura a un resumen de las categorías que elijas.';
-
-  @override
-  String get mcpConsent =>
-      'Con esta conexión, un resumen de las categorías que elijas se guarda cifrado en el servidor. Cuando tu cliente de IA pregunta, el servidor lo abre solo en ese momento y no lo guarda. Cualquiera con el token puede leer este resumen; no lo compartas.';
-
-  @override
-  String get mcpLabelField => 'Nombre de la conexión';
-
-  @override
-  String get mcpCategoriesLabel => 'Categorías';
-
-  @override
-  String get mcpCategoryOffHint => 'Desactivada en la memoria del mentor';
-
-  @override
-  String get mcpDurationLabel => 'Duración';
-
-  @override
-  String mcpDurationDays(int days) {
-    return '$days días';
+  String onThisDayTitle(String date) {
+    return 'HACE UN AÑO HOY · $date';
   }
 
   @override
-  String get mcpCreate => 'Crear conexión';
-
-  @override
-  String get mcpNoCategory => 'Elige al menos una categoría.';
-
-  @override
-  String get mcpTokenOnceTitle => 'Copia tu token ahora';
-
-  @override
-  String get mcpTokenOnceBody =>
-      'Este token no se volverá a mostrar. Cualquiera que lo tenga puede leer el resumen; no lo compartas.';
-
-  @override
-  String get mcpCopy => 'Copiar';
-
-  @override
-  String get mcpCopied => 'Copiado';
-
-  @override
-  String get mcpDone => 'Listo';
-
-  @override
-  String get mcpConnections => 'Tus conexiones';
-
-  @override
-  String mcpExpires(String date) {
-    return 'Termina el $date';
-  }
-
-  @override
-  String get mcpRevoked => 'Revocada';
-
-  @override
-  String get mcpRevoke => 'Revocar';
-
-  @override
-  String get mcpAccessLog => 'Registro de acceso';
-
-  @override
-  String get mcpAccessLogEmpty => 'Aún no hay accesos.';
-
-  @override
-  String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count elementos';
-  }
-
-  @override
-  String get mcpUnavailable => 'El servidor de conexión aún no está listo.';
+  String get onThisDaySource => 'Fuente: tus registros confirmados de ese día.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -13028,6 +12954,88 @@ class AppLocalizationsEs extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
   }
+
+  @override
+  String get mcpSettingsTitle => 'Conecta tu cliente de IA';
+
+  @override
+  String get mcpSettingsSub =>
+      'Acceso de solo lectura para tu propia app de IA';
+
+  @override
+  String get mcpIntro =>
+      'Da a tu propia app de IA (Claude, ChatGPT y otras) acceso de solo lectura a un resumen de las categorías que elijas.';
+
+  @override
+  String get mcpConsent =>
+      'Con esta conexión, un resumen de las categorías que elijas se guarda cifrado en el servidor. Cuando tu cliente de IA pregunta, el servidor lo abre solo en ese momento y no lo guarda. Cualquiera con el token puede leer este resumen; no lo compartas.';
+
+  @override
+  String get mcpLabelField => 'Nombre de la conexión';
+
+  @override
+  String get mcpCategoriesLabel => 'Categorías';
+
+  @override
+  String get mcpCategoryOffHint => 'Desactivada en la memoria del mentor';
+
+  @override
+  String get mcpDurationLabel => 'Duración';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days días';
+  }
+
+  @override
+  String get mcpCreate => 'Crear conexión';
+
+  @override
+  String get mcpNoCategory => 'Elige al menos una categoría.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Copia tu token ahora';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Este token no se volverá a mostrar. Cualquiera que lo tenga puede leer el resumen; no lo compartas.';
+
+  @override
+  String get mcpCopy => 'Copiar';
+
+  @override
+  String get mcpCopied => 'Copiado';
+
+  @override
+  String get mcpDone => 'Listo';
+
+  @override
+  String get mcpConnections => 'Tus conexiones';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Termina el $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Revocada';
+
+  @override
+  String get mcpRevoke => 'Revocar';
+
+  @override
+  String get mcpAccessLog => 'Registro de acceso';
+
+  @override
+  String get mcpAccessLogEmpty => 'Aún no hay accesos.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count elementos';
+  }
+
+  @override
+  String get mcpUnavailable => 'El servidor de conexión aún no está listo.';
 
   @override
   String get aiReportEmailAction => 'Enviar al soporte por correo';
@@ -18877,86 +18885,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
 
   @override
-  String get mcpSettingsTitle => 'Conecta tu cliente de IA';
-
-  @override
-  String get mcpSettingsSub =>
-      'Acceso de solo lectura para tu propia app de IA';
-
-  @override
-  String get mcpIntro =>
-      'Da a tu propia app de IA (Claude, ChatGPT y otras) acceso de solo lectura a un resumen de las categorías que elijas.';
-
-  @override
-  String get mcpConsent =>
-      'Con esta conexión, un resumen de las categorías que elijas se guarda cifrado en el servidor. Cuando tu cliente de IA pregunta, el servidor lo abre solo en ese momento y no lo guarda. Cualquiera con el token puede leer este resumen; no lo compartas.';
-
-  @override
-  String get mcpLabelField => 'Nombre de la conexión';
-
-  @override
-  String get mcpCategoriesLabel => 'Categorías';
-
-  @override
-  String get mcpCategoryOffHint => 'Desactivada en la memoria del mentor';
-
-  @override
-  String get mcpDurationLabel => 'Duración';
-
-  @override
-  String mcpDurationDays(int days) {
-    return '$days días';
+  String onThisDayTitle(String date) {
+    return 'HACE UN AÑO HOY · $date';
   }
 
   @override
-  String get mcpCreate => 'Crear conexión';
-
-  @override
-  String get mcpNoCategory => 'Elige al menos una categoría.';
-
-  @override
-  String get mcpTokenOnceTitle => 'Copia tu token ahora';
-
-  @override
-  String get mcpTokenOnceBody =>
-      'Este token no se volverá a mostrar. Cualquiera que lo tenga puede leer el resumen; no lo compartas.';
-
-  @override
-  String get mcpCopy => 'Copiar';
-
-  @override
-  String get mcpCopied => 'Copiado';
-
-  @override
-  String get mcpDone => 'Listo';
-
-  @override
-  String get mcpConnections => 'Tus conexiones';
-
-  @override
-  String mcpExpires(String date) {
-    return 'Termina el $date';
-  }
-
-  @override
-  String get mcpRevoked => 'Revocada';
-
-  @override
-  String get mcpRevoke => 'Revocar';
-
-  @override
-  String get mcpAccessLog => 'Registro de acceso';
-
-  @override
-  String get mcpAccessLogEmpty => 'Aún no hay accesos.';
-
-  @override
-  String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count elementos';
-  }
-
-  @override
-  String get mcpUnavailable => 'El servidor de conexión aún no está listo.';
+  String get onThisDaySource => 'Fuente: tus registros confirmados de ese día.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -26101,6 +26035,88 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String receiptScanSheetUndated(String date) {
     return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
   }
+
+  @override
+  String get mcpSettingsTitle => 'Conecta tu cliente de IA';
+
+  @override
+  String get mcpSettingsSub =>
+      'Acceso de solo lectura para tu propia app de IA';
+
+  @override
+  String get mcpIntro =>
+      'Da a tu propia app de IA (Claude, ChatGPT y otras) acceso de solo lectura a un resumen de las categorías que elijas.';
+
+  @override
+  String get mcpConsent =>
+      'Con esta conexión, un resumen de las categorías que elijas se guarda cifrado en el servidor. Cuando tu cliente de IA pregunta, el servidor lo abre solo en ese momento y no lo guarda. Cualquiera con el token puede leer este resumen; no lo compartas.';
+
+  @override
+  String get mcpLabelField => 'Nombre de la conexión';
+
+  @override
+  String get mcpCategoriesLabel => 'Categorías';
+
+  @override
+  String get mcpCategoryOffHint => 'Desactivada en la memoria del mentor';
+
+  @override
+  String get mcpDurationLabel => 'Duración';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days días';
+  }
+
+  @override
+  String get mcpCreate => 'Crear conexión';
+
+  @override
+  String get mcpNoCategory => 'Elige al menos una categoría.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Copia tu token ahora';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Este token no se volverá a mostrar. Cualquiera que lo tenga puede leer el resumen; no lo compartas.';
+
+  @override
+  String get mcpCopy => 'Copiar';
+
+  @override
+  String get mcpCopied => 'Copiado';
+
+  @override
+  String get mcpDone => 'Listo';
+
+  @override
+  String get mcpConnections => 'Tus conexiones';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Termina el $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Revocada';
+
+  @override
+  String get mcpRevoke => 'Revocar';
+
+  @override
+  String get mcpAccessLog => 'Registro de acceso';
+
+  @override
+  String get mcpAccessLogEmpty => 'Aún no hay accesos.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count elementos';
+  }
+
+  @override
+  String get mcpUnavailable => 'El servidor de conexión aún no está listo.';
 
   @override
   String get aiReportEmailAction => 'Enviar al soporte por correo';

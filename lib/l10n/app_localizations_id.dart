@@ -5772,85 +5772,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
-  String get mcpSettingsTitle => 'Hubungkan klien AI-mu';
-
-  @override
-  String get mcpSettingsSub => 'Akses hanya-baca untuk aplikasi AI milikmu';
-
-  @override
-  String get mcpIntro =>
-      'Beri aplikasi AI milikmu (Claude, ChatGPT, dan lainnya) akses hanya-baca ke ringkasan kategori yang kamu pilih.';
-
-  @override
-  String get mcpConsent =>
-      'Dengan koneksi ini, ringkasan kategori yang kamu pilih disimpan terenkripsi di server. Saat klien AI-mu meminta, server membukanya hanya saat itu dan tidak menyimpannya. Siapa pun yang punya token dapat membaca ringkasan ini; jangan bagikan.';
-
-  @override
-  String get mcpLabelField => 'Nama koneksi';
-
-  @override
-  String get mcpCategoriesLabel => 'Kategori';
-
-  @override
-  String get mcpCategoryOffHint => 'Dimatikan di memori mentor';
-
-  @override
-  String get mcpDurationLabel => 'Durasi';
-
-  @override
-  String mcpDurationDays(int days) {
-    return '$days hari';
+  String onThisDayTitle(String date) {
+    return 'SETAHUN LALU HARI INI · $date';
   }
 
   @override
-  String get mcpCreate => 'Buat koneksi';
-
-  @override
-  String get mcpNoCategory => 'Pilih setidaknya satu kategori.';
-
-  @override
-  String get mcpTokenOnceTitle => 'Salin token-mu sekarang';
-
-  @override
-  String get mcpTokenOnceBody =>
-      'Token ini tidak akan ditampilkan lagi. Siapa pun yang memilikinya dapat membaca ringkasan; jangan bagikan.';
-
-  @override
-  String get mcpCopy => 'Salin';
-
-  @override
-  String get mcpCopied => 'Disalin';
-
-  @override
-  String get mcpDone => 'Selesai';
-
-  @override
-  String get mcpConnections => 'Koneksimu';
-
-  @override
-  String mcpExpires(String date) {
-    return 'Berakhir $date';
-  }
-
-  @override
-  String get mcpRevoked => 'Dicabut';
-
-  @override
-  String get mcpRevoke => 'Cabut';
-
-  @override
-  String get mcpAccessLog => 'Log akses';
-
-  @override
-  String get mcpAccessLogEmpty => 'Belum ada akses.';
-
-  @override
-  String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count item';
-  }
-
-  @override
-  String get mcpUnavailable => 'Server koneksi belum siap.';
+  String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12959,6 +12886,87 @@ class AppLocalizationsId extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
   }
+
+  @override
+  String get mcpSettingsTitle => 'Hubungkan klien AI-mu';
+
+  @override
+  String get mcpSettingsSub => 'Akses hanya-baca untuk aplikasi AI milikmu';
+
+  @override
+  String get mcpIntro =>
+      'Beri aplikasi AI milikmu (Claude, ChatGPT, dan lainnya) akses hanya-baca ke ringkasan kategori yang kamu pilih.';
+
+  @override
+  String get mcpConsent =>
+      'Dengan koneksi ini, ringkasan kategori yang kamu pilih disimpan terenkripsi di server. Saat klien AI-mu meminta, server membukanya hanya saat itu dan tidak menyimpannya. Siapa pun yang punya token dapat membaca ringkasan ini; jangan bagikan.';
+
+  @override
+  String get mcpLabelField => 'Nama koneksi';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategori';
+
+  @override
+  String get mcpCategoryOffHint => 'Dimatikan di memori mentor';
+
+  @override
+  String get mcpDurationLabel => 'Durasi';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get mcpCreate => 'Buat koneksi';
+
+  @override
+  String get mcpNoCategory => 'Pilih setidaknya satu kategori.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Salin token-mu sekarang';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Token ini tidak akan ditampilkan lagi. Siapa pun yang memilikinya dapat membaca ringkasan; jangan bagikan.';
+
+  @override
+  String get mcpCopy => 'Salin';
+
+  @override
+  String get mcpCopied => 'Disalin';
+
+  @override
+  String get mcpDone => 'Selesai';
+
+  @override
+  String get mcpConnections => 'Koneksimu';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Berakhir $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Dicabut';
+
+  @override
+  String get mcpRevoke => 'Cabut';
+
+  @override
+  String get mcpAccessLog => 'Log akses';
+
+  @override
+  String get mcpAccessLogEmpty => 'Belum ada akses.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count item';
+  }
+
+  @override
+  String get mcpUnavailable => 'Server koneksi belum siap.';
 
   @override
   String get aiReportEmailAction => 'Kirim ke dukungan lewat email';

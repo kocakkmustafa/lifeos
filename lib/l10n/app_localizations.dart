@@ -10493,149 +10493,17 @@ abstract class AppLocalizations {
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
 
-  /// No description provided for @mcpSettingsTitle.
+  /// No description provided for @onThisDayTitle.
   ///
   /// In en, this message translates to:
-  /// **'Connect your AI client'**
-  String get mcpSettingsTitle;
+  /// **'ONE YEAR AGO TODAY · {date}'**
+  String onThisDayTitle(String date);
 
-  /// No description provided for @mcpSettingsSub.
+  /// No description provided for @onThisDaySource.
   ///
   /// In en, this message translates to:
-  /// **'Read-only access for your own AI app'**
-  String get mcpSettingsSub;
-
-  /// No description provided for @mcpIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Give your own AI app (Claude, ChatGPT and others) read-only access to a summary of the categories you choose.'**
-  String get mcpIntro;
-
-  /// No description provided for @mcpConsent.
-  ///
-  /// In en, this message translates to:
-  /// **'With this connection, a summary of the categories you choose is stored encrypted on the server. When your AI client asks, the server opens it only for that moment and does not keep it. Anyone with the token can read this summary; do not share it.'**
-  String get mcpConsent;
-
-  /// No description provided for @mcpLabelField.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection name'**
-  String get mcpLabelField;
-
-  /// No description provided for @mcpCategoriesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Categories'**
-  String get mcpCategoriesLabel;
-
-  /// No description provided for @mcpCategoryOffHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Turned off in mentor memory'**
-  String get mcpCategoryOffHint;
-
-  /// No description provided for @mcpDurationLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration'**
-  String get mcpDurationLabel;
-
-  /// No description provided for @mcpDurationDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days} days'**
-  String mcpDurationDays(int days);
-
-  /// No description provided for @mcpCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'Create connection'**
-  String get mcpCreate;
-
-  /// No description provided for @mcpNoCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose at least one category.'**
-  String get mcpNoCategory;
-
-  /// No description provided for @mcpTokenOnceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy your token now'**
-  String get mcpTokenOnceTitle;
-
-  /// No description provided for @mcpTokenOnceBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This token will not be shown again. Anyone who has it can read the summary; do not share it.'**
-  String get mcpTokenOnceBody;
-
-  /// No description provided for @mcpCopy.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get mcpCopy;
-
-  /// No description provided for @mcpCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get mcpCopied;
-
-  /// No description provided for @mcpDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get mcpDone;
-
-  /// No description provided for @mcpConnections.
-  ///
-  /// In en, this message translates to:
-  /// **'Your connections'**
-  String get mcpConnections;
-
-  /// No description provided for @mcpExpires.
-  ///
-  /// In en, this message translates to:
-  /// **'Ends {date}'**
-  String mcpExpires(String date);
-
-  /// No description provided for @mcpRevoked.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoked'**
-  String get mcpRevoked;
-
-  /// No description provided for @mcpRevoke.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke'**
-  String get mcpRevoke;
-
-  /// No description provided for @mcpAccessLog.
-  ///
-  /// In en, this message translates to:
-  /// **'Access log'**
-  String get mcpAccessLog;
-
-  /// No description provided for @mcpAccessLogEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No access yet.'**
-  String get mcpAccessLogEmpty;
-
-  /// No description provided for @mcpAccessEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'{tool} · {category} · {count} items'**
-  String mcpAccessEntry(String tool, String category, int count);
-
-  /// No description provided for @mcpUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'The connection server is not ready yet.'**
-  String get mcpUnavailable;
+  /// **'Source: your confirmed records from that day.'**
+  String get onThisDaySource;
 
   /// No description provided for @memoryAddedLine.
   ///
@@ -22980,6 +22848,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
   String receiptScanSheetUndated(String date);
+
+  /// No description provided for @mcpSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your AI client'**
+  String get mcpSettingsTitle;
+
+  /// No description provided for @mcpSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only access for your own AI app'**
+  String get mcpSettingsSub;
+
+  /// No description provided for @mcpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your own AI app (Claude, ChatGPT and others) read-only access to a summary of the categories you choose.'**
+  String get mcpIntro;
+
+  /// No description provided for @mcpConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'With this connection, a summary of the categories you choose is stored encrypted on the server. When your AI client asks, the server opens it only for that moment and does not keep it. Anyone with the token can read this summary; do not share it.'**
+  String get mcpConsent;
+
+  /// No description provided for @mcpLabelField.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection name'**
+  String get mcpLabelField;
+
+  /// No description provided for @mcpCategoriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get mcpCategoriesLabel;
+
+  /// No description provided for @mcpCategoryOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off in mentor memory'**
+  String get mcpCategoryOffHint;
+
+  /// No description provided for @mcpDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get mcpDurationLabel;
+
+  /// No description provided for @mcpDurationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String mcpDurationDays(int days);
+
+  /// No description provided for @mcpCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create connection'**
+  String get mcpCreate;
+
+  /// No description provided for @mcpNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one category.'**
+  String get mcpNoCategory;
+
+  /// No description provided for @mcpTokenOnceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy your token now'**
+  String get mcpTokenOnceTitle;
+
+  /// No description provided for @mcpTokenOnceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This token will not be shown again. Anyone who has it can read the summary; do not share it.'**
+  String get mcpTokenOnceBody;
+
+  /// No description provided for @mcpCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get mcpCopy;
+
+  /// No description provided for @mcpCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get mcpCopied;
+
+  /// No description provided for @mcpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mcpDone;
+
+  /// No description provided for @mcpConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connections'**
+  String get mcpConnections;
+
+  /// No description provided for @mcpExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String mcpExpires(String date);
+
+  /// No description provided for @mcpRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get mcpRevoked;
+
+  /// No description provided for @mcpRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get mcpRevoke;
+
+  /// No description provided for @mcpAccessLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Access log'**
+  String get mcpAccessLog;
+
+  /// No description provided for @mcpAccessLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No access yet.'**
+  String get mcpAccessLogEmpty;
+
+  /// No description provided for @mcpAccessEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} · {category} · {count} items'**
+  String mcpAccessEntry(String tool, String category, int count);
+
+  /// No description provided for @mcpUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection server is not ready yet.'**
+  String get mcpUnavailable;
 
   /// No description provided for @aiReportEmailAction.
   ///
