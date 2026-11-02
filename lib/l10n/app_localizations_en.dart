@@ -851,7 +851,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.';
+      'Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.';
 
   @override
   String get aiReportReasonInaccurate => 'Inaccurate';
@@ -5673,7 +5673,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.';
+      'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.';
 
   @override
   String get settingsMentorNoticeDaily => 'Daily';
@@ -12897,5 +12897,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'No clear date on the receipt, so it will be saved to $date. The image was read on your device and not kept.';
+  }
+
+  @override
+  String get aiReportEmailAction => 'Send to support by email';
+
+  @override
+  String get aiReportIncludeAnswer => 'Include the answer text';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI answer report';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'No mail app found. Write to $email.';
+  }
+
+  @override
+  String get crisisTitle => 'You\'re not alone';
+
+  @override
+  String get crisisBody =>
+      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.';
+
+  @override
+  String get crisisFindHelpline => 'Find a helpline';
+
+  @override
+  String get crisisClose => 'Close';
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Choose the coaching tone';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memory';
+
+  @override
+  String get settingsRowMemorySub =>
+      'What LifeOS remembers from your confirmed records';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'What LifeOS remembers.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'No consistent link between $a and $b in your records yet.';
   }
 }

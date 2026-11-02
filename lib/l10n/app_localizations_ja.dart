@@ -815,7 +815,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiReportTitle => 'AIの回答を報告';
 
   @override
-  String get aiReportSubtitle => '不正確または不適切なAI出力を報告できます。報告はこの端末内にのみ保存されます。';
+  String get aiReportSubtitle =>
+      '不正確または不適切なAIの回答を報告します。報告はこの端末に保存されます。サポートへ自分でメール送信することもできます。';
 
   @override
   String get aiReportReasonInaccurate => '不正確';
@@ -5527,7 +5528,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMentorNoticeTitle => 'メンター通知';
 
   @override
-  String get settingsMentorNoticeSub => '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。';
+  String get settingsMentorNoticeSub =>
+      '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
 
   @override
   String get settingsMentorNoticeDaily => '毎日';
@@ -12528,5 +12530,52 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'レシートの日付がはっきりしないため、$date の記録として保存されます。画像は端末内で読み取られ、保存されていません。';
+  }
+
+  @override
+  String get aiReportEmailAction => 'サポートにメールで送信';
+
+  @override
+  String get aiReportIncludeAnswer => '回答の本文を含める';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI回答の報告';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'メールアプリが見つかりません。$email へご連絡ください。';
+  }
+
+  @override
+  String get crisisTitle => 'あなたはひとりではありません';
+
+  @override
+  String get crisisBody =>
+      '書いてくれてありがとう。LifeOSは緊急時には助けになれません。このテキストはAIに送信されていません。差し迫った危険がある場合は、地域の緊急通報番号に電話してください。下から、お住まいの国の無料で秘密が守られる相談窓口を探せます。';
+
+  @override
+  String get crisisFindHelpline => '相談窓口を探す';
+
+  @override
+  String get crisisClose => '閉じる';
+
+  @override
+  String get settingsRowCoachingTitle => 'コーチング';
+
+  @override
+  String get settingsRowCoachingSub => 'コーチングの口調を選ぶ';
+
+  @override
+  String get settingsRowMemoryTitle => 'メモリー';
+
+  @override
+  String get settingsRowMemorySub => '確認済みの記録からLifeOSが覚えていること';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOSが覚えていること。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '記録の中では、$aと$bの間にまだ一貫したつながりはありません。';
   }
 }

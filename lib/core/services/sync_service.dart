@@ -84,7 +84,15 @@ class SyncService {
     if (identical(_onDataChanged, callback)) _onDataChanged = null;
   }
 
+  /// Yalnız testler: senkron motorunu sınayan testler bayrağı açar.
+  @foundation.visibleForTesting
+  static bool? debugCloudSyncAvailableOverride;
+
+  static bool get cloudSyncAvailable =>
+      debugCloudSyncAvailableOverride ?? kCloudSyncAvailable;
+
   static bool get isEnabled {
+    if (!cloudSyncAvailable) return false;
     if (!HiveService.isInitialized) return false;
     final meta = HiveService.readScopedMeta();
     return (meta['syncEnabled'] as bool? ?? false) &&
@@ -94,7 +102,20 @@ class SyncService {
   }
 
   static Future<void> setEnabled(bool enabled) async {
-    await HiveService.updateScopedMeta({'syncEnabled': enabled});
+    await HiveService.updateScopedMeta({
+      'syncEnabled': enabled && cloudSyncAvailable,
+    });
+  }
+
+  /// 26 Temmuz 2026'dan önceki sürümlerde giriş yapmak senkronu kendiliğinden
+  /// açıyordu (e69d14e1 öncesi); o kullanıcılarda tercih hâlâ `true` olabilir.
+  /// Senkron bu sürümde sunulmadığı için tercih kalıcı olarak sıfırlanır.
+  static Future<void> dropUnavailableSyncPreference() async {
+    if (cloudSyncAvailable || !HiveService.isInitialized) return;
+    final meta = HiveService.readScopedMeta();
+    if (meta['syncEnabled'] == true) {
+      await HiveService.updateScopedMeta({'syncEnabled': false});
+    }
   }
 
   static bool get isAuthenticated =>
@@ -143,6 +164,10 @@ class SyncService {
   }
 
   static Future<void> syncNow() async {
+    if (!cloudSyncAvailable) {
+      await dropUnavailableSyncPreference();
+      return;
+    }
     if (_syncing || !isEnabled) return;
     final lifetime = _SyncLifetime(_client);
     if (!lifetime.isCurrent) return;
