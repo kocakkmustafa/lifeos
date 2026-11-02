@@ -5791,6 +5791,88 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
 
   @override
+  String get mcpSettingsTitle => 'Conecte seu cliente de IA';
+
+  @override
+  String get mcpSettingsSub =>
+      'Acesso somente leitura para seu próprio app de IA';
+
+  @override
+  String get mcpIntro =>
+      'Dê ao seu próprio app de IA (Claude, ChatGPT e outros) acesso somente leitura a um resumo das categorias que você escolher.';
+
+  @override
+  String get mcpConsent =>
+      'Com esta conexão, um resumo das categorias escolhidas fica criptografado no servidor. Quando seu cliente de IA pergunta, o servidor o abre só naquele momento e não o guarda. Qualquer pessoa com o token pode ler este resumo; não compartilhe.';
+
+  @override
+  String get mcpLabelField => 'Nome da conexão';
+
+  @override
+  String get mcpCategoriesLabel => 'Categorias';
+
+  @override
+  String get mcpCategoryOffHint => 'Desativada na memória do mentor';
+
+  @override
+  String get mcpDurationLabel => 'Duração';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days dias';
+  }
+
+  @override
+  String get mcpCreate => 'Criar conexão';
+
+  @override
+  String get mcpNoCategory => 'Escolha pelo menos uma categoria.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Copie seu token agora';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Este token não será mostrado de novo. Qualquer pessoa que o tenha pode ler o resumo; não compartilhe.';
+
+  @override
+  String get mcpCopy => 'Copiar';
+
+  @override
+  String get mcpCopied => 'Copiado';
+
+  @override
+  String get mcpDone => 'Pronto';
+
+  @override
+  String get mcpConnections => 'Suas conexões';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Termina em $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Revogada';
+
+  @override
+  String get mcpRevoke => 'Revogar';
+
+  @override
+  String get mcpAccessLog => 'Registro de acesso';
+
+  @override
+  String get mcpAccessLogEmpty => 'Nenhum acesso ainda.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count itens';
+  }
+
+  @override
+  String get mcpUnavailable => 'O servidor de conexão ainda não está pronto.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Adicionado à memória: $sentence';
   }
@@ -18715,6 +18797,88 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
+
+  @override
+  String get mcpSettingsTitle => 'Conecte seu cliente de IA';
+
+  @override
+  String get mcpSettingsSub =>
+      'Acesso somente leitura para seu próprio app de IA';
+
+  @override
+  String get mcpIntro =>
+      'Dê ao seu próprio app de IA (Claude, ChatGPT e outros) acesso somente leitura a um resumo das categorias que você escolher.';
+
+  @override
+  String get mcpConsent =>
+      'Com esta conexão, um resumo das categorias escolhidas fica criptografado no servidor. Quando seu cliente de IA pergunta, o servidor o abre só naquele momento e não o guarda. Qualquer pessoa com o token pode ler este resumo; não compartilhe.';
+
+  @override
+  String get mcpLabelField => 'Nome da conexão';
+
+  @override
+  String get mcpCategoriesLabel => 'Categorias';
+
+  @override
+  String get mcpCategoryOffHint => 'Desativada na memória do mentor';
+
+  @override
+  String get mcpDurationLabel => 'Duração';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days dias';
+  }
+
+  @override
+  String get mcpCreate => 'Criar conexão';
+
+  @override
+  String get mcpNoCategory => 'Escolha pelo menos uma categoria.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Copie seu token agora';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Este token não será mostrado de novo. Qualquer pessoa que o tenha pode ler o resumo; não compartilhe.';
+
+  @override
+  String get mcpCopy => 'Copiar';
+
+  @override
+  String get mcpCopied => 'Copiado';
+
+  @override
+  String get mcpDone => 'Pronto';
+
+  @override
+  String get mcpConnections => 'Suas conexões';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Termina em $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Revogada';
+
+  @override
+  String get mcpRevoke => 'Revogar';
+
+  @override
+  String get mcpAccessLog => 'Registro de acesso';
+
+  @override
+  String get mcpAccessLogEmpty => 'Nenhum acesso ainda.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count itens';
+  }
+
+  @override
+  String get mcpUnavailable => 'O servidor de conexão ainda não está pronto.';
 
   @override
   String memoryAddedLine(String sentence) {

@@ -5731,6 +5731,87 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
 
   @override
+  String get mcpSettingsTitle => 'اربط عميل الذكاء الاصطناعي';
+
+  @override
+  String get mcpSettingsSub => 'وصول للقراءة فقط لتطبيقك الخاص';
+
+  @override
+  String get mcpIntro =>
+      'امنح تطبيقك الخاص (Claude وChatGPT وغيرهما) وصولاً للقراءة فقط إلى ملخص الفئات التي تختارها.';
+
+  @override
+  String get mcpConsent =>
+      'مع هذا الاتصال يُحفظ ملخص الفئات المختارة مشفراً على الخادم. عندما يسأل عميلك، يفتحه الخادم في تلك اللحظة فقط ولا يحتفظ به. يمكن لأي شخص لديه الرمز قراءة هذا الملخص؛ لا تشاركه.';
+
+  @override
+  String get mcpLabelField => 'اسم الاتصال';
+
+  @override
+  String get mcpCategoriesLabel => 'الفئات';
+
+  @override
+  String get mcpCategoryOffHint => 'معطّلة في ذاكرة المرشد';
+
+  @override
+  String get mcpDurationLabel => 'المدة';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days يوماً';
+  }
+
+  @override
+  String get mcpCreate => 'إنشاء الاتصال';
+
+  @override
+  String get mcpNoCategory => 'اختر فئة واحدة على الأقل.';
+
+  @override
+  String get mcpTokenOnceTitle => 'انسخ رمزك الآن';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'لن يُعرض هذا الرمز مرة أخرى. يمكن لأي شخص يملكه قراءة الملخص؛ لا تشاركه.';
+
+  @override
+  String get mcpCopy => 'نسخ';
+
+  @override
+  String get mcpCopied => 'تم النسخ';
+
+  @override
+  String get mcpDone => 'تم';
+
+  @override
+  String get mcpConnections => 'اتصالاتك';
+
+  @override
+  String mcpExpires(String date) {
+    return 'ينتهي في $date';
+  }
+
+  @override
+  String get mcpRevoked => 'أُلغي';
+
+  @override
+  String get mcpRevoke => 'إلغاء';
+
+  @override
+  String get mcpAccessLog => 'سجل الوصول';
+
+  @override
+  String get mcpAccessLogEmpty => 'لا يوجد وصول بعد.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count عنصر';
+  }
+
+  @override
+  String get mcpUnavailable => 'خادم الاتصال ليس جاهزاً بعد.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }

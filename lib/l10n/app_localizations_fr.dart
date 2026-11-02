@@ -5820,6 +5820,89 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune entrée pour répondre pour l\'instant.';
 
   @override
+  String get mcpSettingsTitle => 'Connecte ton client IA';
+
+  @override
+  String get mcpSettingsSub =>
+      'Accès en lecture seule pour ta propre app d\'IA';
+
+  @override
+  String get mcpIntro =>
+      'Donne à ta propre app d\'IA (Claude, ChatGPT, etc.) un accès en lecture seule à un résumé des catégories choisies.';
+
+  @override
+  String get mcpConsent =>
+      'Avec cette connexion, un résumé des catégories choisies est stocké chiffré sur le serveur. Quand ton client IA le demande, le serveur ne l\'ouvre qu\'à ce moment-là et ne le conserve pas. Toute personne ayant le jeton peut lire ce résumé ; ne le partage pas.';
+
+  @override
+  String get mcpLabelField => 'Nom de la connexion';
+
+  @override
+  String get mcpCategoriesLabel => 'Catégories';
+
+  @override
+  String get mcpCategoryOffHint => 'Désactivée dans la mémoire du mentor';
+
+  @override
+  String get mcpDurationLabel => 'Durée';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days jours';
+  }
+
+  @override
+  String get mcpCreate => 'Créer la connexion';
+
+  @override
+  String get mcpNoCategory => 'Choisis au moins une catégorie.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Copie ton jeton maintenant';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Ce jeton ne sera plus affiché. Toute personne qui l\'a peut lire le résumé ; ne le partage pas.';
+
+  @override
+  String get mcpCopy => 'Copier';
+
+  @override
+  String get mcpCopied => 'Copié';
+
+  @override
+  String get mcpDone => 'Terminé';
+
+  @override
+  String get mcpConnections => 'Tes connexions';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Fin le $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Révoquée';
+
+  @override
+  String get mcpRevoke => 'Révoquer';
+
+  @override
+  String get mcpAccessLog => 'Journal d\'accès';
+
+  @override
+  String get mcpAccessLogEmpty => 'Aucun accès pour l\'instant.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count éléments';
+  }
+
+  @override
+  String get mcpUnavailable =>
+      'Le serveur de connexion n\'est pas encore prêt.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ajouté à la mémoire : $sentence';
   }

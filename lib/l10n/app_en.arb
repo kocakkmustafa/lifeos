@@ -2471,6 +2471,57 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "mcpSettingsTitle": "Connect your AI client",
+  "mcpSettingsSub": "Read-only access for your own AI app",
+  "mcpIntro": "Give your own AI app (Claude, ChatGPT and others) read-only access to a summary of the categories you choose.",
+  "mcpConsent": "With this connection, a summary of the categories you choose is stored encrypted on the server. When your AI client asks, the server opens it only for that moment and does not keep it. Anyone with the token can read this summary; do not share it.",
+  "mcpLabelField": "Connection name",
+  "mcpCategoriesLabel": "Categories",
+  "mcpCategoryOffHint": "Turned off in mentor memory",
+  "mcpDurationLabel": "Duration",
+  "mcpDurationDays": "{days} days",
+  "@mcpDurationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCreate": "Create connection",
+  "mcpNoCategory": "Choose at least one category.",
+  "mcpTokenOnceTitle": "Copy your token now",
+  "mcpTokenOnceBody": "This token will not be shown again. Anyone who has it can read the summary; do not share it.",
+  "mcpCopy": "Copy",
+  "mcpCopied": "Copied",
+  "mcpDone": "Done",
+  "mcpConnections": "Your connections",
+  "mcpExpires": "Ends {date}",
+  "@mcpExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRevoked": "Revoked",
+  "mcpRevoke": "Revoke",
+  "mcpAccessLog": "Access log",
+  "mcpAccessLogEmpty": "No access yet.",
+  "mcpAccessEntry": "{tool} · {category} · {count} items",
+  "@mcpAccessEntry": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpUnavailable": "The connection server is not ready yet.",
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {

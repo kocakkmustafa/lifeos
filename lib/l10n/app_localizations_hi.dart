@@ -5763,6 +5763,87 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
 
   @override
+  String get mcpSettingsTitle => 'अपने AI क्लाइंट से जोड़ें';
+
+  @override
+  String get mcpSettingsSub => 'अपने AI ऐप के लिए सिर्फ़ पढ़ने की पहुँच';
+
+  @override
+  String get mcpIntro =>
+      'चुनी गई श्रेणियों के सारांश तक अपने AI ऐप (Claude, ChatGPT आदि) को सिर्फ़ पढ़ने की पहुँच दें।';
+
+  @override
+  String get mcpConsent =>
+      'इस कनेक्शन से चुनी गई श्रेणियों का सारांश सर्वर पर एन्क्रिप्टेड रहता है। जब आपका AI क्लाइंट पूछता है, सर्वर उसे सिर्फ़ उसी पल खोलता है और सहेजता नहीं। टोकन वाला कोई भी यह सारांश पढ़ सकता है; इसे साझा न करें।';
+
+  @override
+  String get mcpLabelField => 'कनेक्शन का नाम';
+
+  @override
+  String get mcpCategoriesLabel => 'श्रेणियाँ';
+
+  @override
+  String get mcpCategoryOffHint => 'मेंटर मेमोरी में बंद';
+
+  @override
+  String get mcpDurationLabel => 'अवधि';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get mcpCreate => 'कनेक्शन बनाएँ';
+
+  @override
+  String get mcpNoCategory => 'कम से कम एक श्रेणी चुनें।';
+
+  @override
+  String get mcpTokenOnceTitle => 'अपना टोकन अभी कॉपी करें';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'यह टोकन दोबारा नहीं दिखेगा। जिसके पास यह है वह सारांश पढ़ सकता है; इसे साझा न करें।';
+
+  @override
+  String get mcpCopy => 'कॉपी करें';
+
+  @override
+  String get mcpCopied => 'कॉपी हो गया';
+
+  @override
+  String get mcpDone => 'हो गया';
+
+  @override
+  String get mcpConnections => 'आपके कनेक्शन';
+
+  @override
+  String mcpExpires(String date) {
+    return '$date को समाप्त';
+  }
+
+  @override
+  String get mcpRevoked => 'रद्द किया गया';
+
+  @override
+  String get mcpRevoke => 'रद्द करें';
+
+  @override
+  String get mcpAccessLog => 'एक्सेस लॉग';
+
+  @override
+  String get mcpAccessLogEmpty => 'अभी कोई एक्सेस नहीं।';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count आइटम';
+  }
+
+  @override
+  String get mcpUnavailable => 'कनेक्शन सर्वर अभी तैयार नहीं है।';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'मेमोरी में जोड़ा गया: $sentence';
   }

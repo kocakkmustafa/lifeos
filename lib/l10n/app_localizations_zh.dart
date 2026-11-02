@@ -5537,6 +5537,85 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
+  String get mcpSettingsTitle => '连接你的 AI 客户端';
+
+  @override
+  String get mcpSettingsSub => '为你自己的 AI 应用提供只读访问';
+
+  @override
+  String get mcpIntro => '让你自己的 AI 应用(Claude、ChatGPT 等)以只读方式访问你所选类别的摘要。';
+
+  @override
+  String get mcpConsent =>
+      '通过此连接，所选类别的摘要会加密存储在服务器上。当你的 AI 客户端请求时，服务器只在那一刻打开它，且不保存。任何持有令牌的人都能读取此摘要；请勿分享。';
+
+  @override
+  String get mcpLabelField => '连接名称';
+
+  @override
+  String get mcpCategoriesLabel => '类别';
+
+  @override
+  String get mcpCategoryOffHint => '已在导师记忆中关闭';
+
+  @override
+  String get mcpDurationLabel => '时长';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get mcpCreate => '创建连接';
+
+  @override
+  String get mcpNoCategory => '请至少选择一个类别。';
+
+  @override
+  String get mcpTokenOnceTitle => '现在复制你的令牌';
+
+  @override
+  String get mcpTokenOnceBody => '此令牌不会再次显示。持有者都能读取摘要；请勿分享。';
+
+  @override
+  String get mcpCopy => '复制';
+
+  @override
+  String get mcpCopied => '已复制';
+
+  @override
+  String get mcpDone => '完成';
+
+  @override
+  String get mcpConnections => '你的连接';
+
+  @override
+  String mcpExpires(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevoke => '撤销';
+
+  @override
+  String get mcpAccessLog => '访问日志';
+
+  @override
+  String get mcpAccessLogEmpty => '暂无访问。';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count 项';
+  }
+
+  @override
+  String get mcpUnavailable => '连接服务器尚未就绪。';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
@@ -17859,6 +17938,85 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String get mcpSettingsTitle => '连接你的 AI 客户端';
+
+  @override
+  String get mcpSettingsSub => '为你自己的 AI 应用提供只读访问';
+
+  @override
+  String get mcpIntro => '让你自己的 AI 应用(Claude、ChatGPT 等)以只读方式访问你所选类别的摘要。';
+
+  @override
+  String get mcpConsent =>
+      '通过此连接，所选类别的摘要会加密存储在服务器上。当你的 AI 客户端请求时，服务器只在那一刻打开它，且不保存。任何持有令牌的人都能读取此摘要；请勿分享。';
+
+  @override
+  String get mcpLabelField => '连接名称';
+
+  @override
+  String get mcpCategoriesLabel => '类别';
+
+  @override
+  String get mcpCategoryOffHint => '已在导师记忆中关闭';
+
+  @override
+  String get mcpDurationLabel => '时长';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get mcpCreate => '创建连接';
+
+  @override
+  String get mcpNoCategory => '请至少选择一个类别。';
+
+  @override
+  String get mcpTokenOnceTitle => '现在复制你的令牌';
+
+  @override
+  String get mcpTokenOnceBody => '此令牌不会再次显示。持有者都能读取摘要；请勿分享。';
+
+  @override
+  String get mcpCopy => '复制';
+
+  @override
+  String get mcpCopied => '已复制';
+
+  @override
+  String get mcpDone => '完成';
+
+  @override
+  String get mcpConnections => '你的连接';
+
+  @override
+  String mcpExpires(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevoke => '撤销';
+
+  @override
+  String get mcpAccessLog => '访问日志';
+
+  @override
+  String get mcpAccessLogEmpty => '暂无访问。';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count 项';
+  }
+
+  @override
+  String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
   String memoryAddedLine(String sentence) {
