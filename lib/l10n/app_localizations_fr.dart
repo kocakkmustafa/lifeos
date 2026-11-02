@@ -5203,6 +5203,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsRowAiMemorySub => 'Ce que l’IA retient à votre sujet';
 
   @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Choisis le ton du coaching';
+
+  @override
+  String get settingsRowMemoryTitle => 'Mémoire';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Ce que LifeOS retient de tes entrées confirmées';
+
+  @override
   String get settingsRowRoutinesTitle => 'Mes routines';
 
   @override
@@ -5655,6 +5668,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMemoryHero => 'Ce que l’IA retient.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'Ce que LifeOS retient.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count INFORMATIONS ENREGISTRÉES';
   }
@@ -5747,7 +5763,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base.';
+      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base. Si tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
 
   @override
   String get settingsMentorNoticeDaily => 'Quotidienne';
@@ -5818,6 +5834,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mentorAnswerNoRecords =>
       'Aucune entrée pour répondre pour l\'instant.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Pas encore de lien régulier entre $a et $b dans tes entrées.';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

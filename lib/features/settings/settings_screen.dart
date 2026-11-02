@@ -88,14 +88,24 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowIdentitySub,
             onTap: () => context.push('/settings/profile'),
           ),
+          // AI yokken (bayrak kapalı ya da gateway erişilemez) "AI" demeyen
+          // nötr adlar: hafıza yerel, onaylı içgörülerden türer.
           _Row(
-            title: l10n.settingsRowMentorPersonaTitle,
-            sub: l10n.settingsRowMentorPersonaSub,
+            title: watchAiAvailable(ref)
+                ? l10n.settingsRowMentorPersonaTitle
+                : l10n.settingsRowCoachingTitle,
+            sub: watchAiAvailable(ref)
+                ? l10n.settingsRowMentorPersonaSub
+                : l10n.settingsRowCoachingSub,
             onTap: () => context.push('/settings/mentor-persona'),
           ),
           _Row(
-            title: l10n.settingsRowAiMemoryTitle,
-            sub: l10n.settingsRowAiMemorySub,
+            title: watchAiAvailable(ref)
+                ? l10n.settingsRowAiMemoryTitle
+                : l10n.settingsRowMemoryTitle,
+            sub: watchAiAvailable(ref)
+                ? l10n.settingsRowAiMemorySub
+                : l10n.settingsRowMemorySub,
             onTap: () => context.push('/settings/ai-memory'),
           ),
           _Row(

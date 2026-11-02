@@ -1,4 +1,5 @@
 // FK1 / K5 — kayda dayalı mentör bildirimi: an, olgu seçimi, metin, tercih.
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +46,7 @@ List<MemoryFact> _facts() => deriveInsightFacts(
 );
 
 void main() {
+  singleDailyNoticeTests();
   group('mentorNoticeFireTime', () {
     test('günlük: bugün 20:30 geçmediyse bugün, geçtiyse yarın', () {
       expect(
@@ -205,5 +207,83 @@ void main() {
         .set(MentorNoticeFrequency.weekly);
     final prefs = await SharedPreferences.getInstance();
     expect(MentorNoticePreferences.read(prefs), MentorNoticeFrequency.weekly);
+  });
+}
+
+// Onboarding vaadi "günde en fazla 1 bildirim": rutin hatırlatması varsa
+// mentör notu ayrı bildirim olmaz, taşıyıcı hatırlatmaya eklenir.
+void singleDailyNoticeTests() {
+  group('tek bildirim', () {
+    test('hatırlatma yoksa taşıyıcı yok: not tek başına gider', () {
+      expect(mentorNoticeCarrier(const {}), isNull);
+    });
+
+    test('taşıyıcı mentör saatine (20:30) en yakın hatırlatmadır', () {
+      expect(
+        mentorNoticeCarrier(const {
+          'sabah': 7 * 60,
+          'aksam': 22 * 60 + 30,
+          'ogle': 13 * 60,
+        }),
+        'aksam',
+      );
+    });
+
+    test('eşit uzaklıkta kimlik sırası: her açılışta aynı taşıyıcı', () {
+      expect(mentorNoticeCarrier(const {'b': 20 * 60, 'a': 21 * 60}), 'a');
+    });
+
+    test('günlükte not her gün biner; haftalıkta yalnız 24 saat içinde', () {
+      final now = DateTime(2026, 11, 2, 9); // Pazartesi
+      expect(
+        mentorNoticeRidesToday(
+          now: now,
+          fireAt: DateTime(2026, 11, 2, 20, 30),
+          frequency: MentorNoticeFrequency.daily,
+        ),
+        isTrue,
+      );
+      expect(
+        mentorNoticeRidesToday(
+          now: now,
+          fireAt: DateTime(2026, 11, 7, 20, 30),
+          frequency: MentorNoticeFrequency.weekly,
+        ),
+        isFalse,
+      );
+      expect(
+        mentorNoticeRidesToday(
+          now: DateTime(2026, 11, 7, 9),
+          fireAt: DateTime(2026, 11, 7, 20, 30),
+          frequency: MentorNoticeFrequency.weekly,
+        ),
+        isTrue,
+      );
+      expect(
+        mentorNoticeRidesToday(
+          now: now,
+          fireAt: null,
+          frequency: MentorNoticeFrequency.off,
+        ),
+        isFalse,
+      );
+    });
+
+    test('servis: taşıyıcı varken ayrı mentör bildirimi kurulmaz', () {
+      final src = File(
+        'lib/core/services/routine_notification_service.dart',
+      ).readAsStringSync();
+      final rearm = src.substring(
+        src.indexOf('Future<void> rearmMentorNotice() async {\n    try'),
+      );
+      final carrierBranch = rearm.substring(
+        rearm.indexOf('if (carrier != null)'),
+        rearm.indexOf('if (fireAt == null || body == null)'),
+      );
+      expect(carrierBranch, contains('cancel(_mentorNoticeNotifId)'));
+      expect(carrierBranch, contains('mentorNote:'));
+      expect(carrierBranch, contains('return;'));
+      expect(carrierBranch, isNot(contains('_armOneOff')));
+    });
   });
 }

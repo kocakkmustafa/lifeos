@@ -5030,6 +5030,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowAiMemorySub => 'AI가 기억하는 나에 관한 정보';
 
   @override
+  String get settingsRowCoachingTitle => '코칭';
+
+  @override
+  String get settingsRowCoachingSub => '코칭 말투를 선택하세요';
+
+  @override
+  String get settingsRowMemoryTitle => '기억';
+
+  @override
+  String get settingsRowMemorySub => '확인한 기록에서 LifeOS가 기억하는 것';
+
+  @override
   String get settingsRowRoutinesTitle => '내 루틴';
 
   @override
@@ -5451,6 +5463,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryHero => 'AI가 기억하는 내용.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'LifeOS가 기억하는 것.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '저장된 정보 $count개';
   }
@@ -5539,7 +5554,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요.';
+      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요. 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.';
 
   @override
   String get settingsMentorNoticeDaily => '매일';
@@ -5608,6 +5623,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '기록에서 $a와(과) $b 사이에 아직 일관된 연관성이 없어요.';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

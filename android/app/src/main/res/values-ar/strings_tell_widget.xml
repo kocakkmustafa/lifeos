@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FK7 "Anlat" widget metinleri. -->
+<resources>
+    <string name="lifeos_tell_widget_label">احكِ</string>
+    <string name="lifeos_tell_widget_name">LifeOS احكِ</string>
+    <string name="lifeos_tell_widget_description">يفتح LifeOS مع الميكروفون لتحكي عن يومك.</string>
+</resources>

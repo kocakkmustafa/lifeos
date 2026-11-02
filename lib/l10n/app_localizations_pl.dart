@@ -5169,6 +5169,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsRowAiMemorySub => 'Informacje, które AI pamięta o Tobie';
 
   @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Wybierz ton coachingu';
+
+  @override
+  String get settingsRowMemoryTitle => 'Pamięć';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Co LifeOS pamięta z Twoich potwierdzonych wpisów';
+
+  @override
   String get settingsRowRoutinesTitle => 'Moje rutyny';
 
   @override
@@ -5616,6 +5629,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsMemoryHero => 'Co pamięta AI.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'Co pamięta LifeOS.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return 'ZAPISANE INFORMACJE: $count';
   }
@@ -5707,7 +5723,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane.';
+      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
 
   @override
   String get settingsMentorNoticeDaily => 'Codziennie';
@@ -5777,6 +5793,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mentorAnswerNoRecords => 'Nie ma jeszcze wpisów, by odpowiedzieć.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'W Twoich wpisach nie ma jeszcze stałego związku między $a a $b.';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

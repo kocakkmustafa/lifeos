@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
@@ -195,7 +196,9 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                 children: [
                   // Hero
                   Text(
-                    l10n.settingsMemoryHero,
+                    watchAiAvailable(ref)
+                        ? l10n.settingsMemoryHero
+                        : l10n.settingsMemoryHeroNoAi,
                     style: LifeType.h1(context).copyWith(fontSize: 24),
                   ),
                   const SizedBox(height: 8),

@@ -5160,6 +5160,19 @@ class AppLocalizationsHi extends AppLocalizations {
       'AI को आपके बारे में याद रहने वाली बातें';
 
   @override
+  String get settingsRowCoachingTitle => 'कोचिंग';
+
+  @override
+  String get settingsRowCoachingSub => 'कोचिंग का अंदाज़ चुनें';
+
+  @override
+  String get settingsRowMemoryTitle => 'याद';
+
+  @override
+  String get settingsRowMemorySub =>
+      'आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है';
+
+  @override
   String get settingsRowRoutinesTitle => 'मेरी दिनचर्याएँ';
 
   @override
@@ -5600,6 +5613,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsMemoryHero => 'AI को क्या याद रहता है।';
 
   @override
+  String get settingsMemoryHeroNoAi => 'LifeOS को जो याद है।';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count बातें सहेजी गईं';
   }
@@ -5691,7 +5707,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता।';
+      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -5761,6 +5777,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

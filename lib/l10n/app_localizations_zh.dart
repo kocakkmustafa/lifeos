@@ -4970,6 +4970,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowAiMemorySub => 'AI 记住的关于你的信息';
 
   @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
   String get settingsRowRoutinesTitle => '我的例行事项';
 
   @override
@@ -5384,6 +5396,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMemoryHero => 'AI 记住的信息。';
 
   @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '已保存 $count 条信息';
   }
@@ -5466,7 +5481,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
-  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+  String get settingsMentorNoticeSub =>
+      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -5535,6 +5551,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
+  }
 
   @override
   String memoryAddedLine(String sentence) {
@@ -17294,6 +17315,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowAiMemorySub => 'AI 记住的关于你的信息';
 
   @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
   String get settingsRowRoutinesTitle => '我的例行事项';
 
   @override
@@ -17708,6 +17741,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsMemoryHero => 'AI 记住的信息。';
 
   @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '已保存 $count 条信息';
   }
@@ -17790,7 +17826,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
-  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+  String get settingsMentorNoticeSub =>
+      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -17859,6 +17896,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

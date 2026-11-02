@@ -5182,6 +5182,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsRowAiMemorySub => 'Informações que a IA lembra sobre você';
 
   @override
+  String get settingsRowCoachingTitle => 'Orientação';
+
+  @override
+  String get settingsRowCoachingSub => 'Escolha o tom da orientação';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memória';
+
+  @override
+  String get settingsRowMemorySub =>
+      'O que o LifeOS lembra dos seus registros confirmados';
+
+  @override
   String get settingsRowRoutinesTitle => 'Minhas rotinas';
 
   @override
@@ -5628,6 +5641,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsMemoryHero => 'O que a IA lembra.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'O que o LifeOS lembra.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count INFORMAÇÕES SALVAS';
   }
@@ -5719,7 +5735,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado.';
+      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado. Se você tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diário';
@@ -5789,6 +5805,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Ainda não há uma relação consistente entre $a e $b nos seus registros.';
+  }
 
   @override
   String memoryAddedLine(String sentence) {
@@ -18108,6 +18129,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get settingsRowAiMemorySub => 'Informações que a IA lembra sobre você';
 
   @override
+  String get settingsRowCoachingTitle => 'Orientação';
+
+  @override
+  String get settingsRowCoachingSub => 'Escolha o tom da orientação';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memória';
+
+  @override
+  String get settingsRowMemorySub =>
+      'O que o LifeOS lembra dos seus registros confirmados';
+
+  @override
   String get settingsRowRoutinesTitle => 'Minhas rotinas';
 
   @override
@@ -18554,6 +18588,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get settingsMemoryHero => 'O que a IA lembra.';
 
   @override
+  String get settingsMemoryHeroNoAi => 'O que o LifeOS lembra.';
+
+  @override
   String settingsMemoryFactsCount(Object count) {
     return '$count INFORMAÇÕES SALVAS';
   }
@@ -18645,7 +18682,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado.';
+      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado. Se você tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diário';
@@ -18715,6 +18752,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Ainda não há uma relação consistente entre $a e $b nos seus registros.';
+  }
 
   @override
   String memoryAddedLine(String sentence) {

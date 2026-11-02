@@ -2163,6 +2163,10 @@
   "settingsRowMentorPersonaSub": "Choose the AI coaching tone",
   "settingsRowAiMemoryTitle": "AI Memory",
   "settingsRowAiMemorySub": "Facts the AI remembers about you",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Choose the coaching tone",
+  "settingsRowMemoryTitle": "Memory",
+  "settingsRowMemorySub": "What LifeOS remembers from your confirmed records",
   "settingsRowRoutinesTitle": "My routines",
   "settingsRowRoutinesSub": "View, complete and edit active routines",
   "settingsRowInsightsTitle": "Insights",
@@ -2323,6 +2327,7 @@
   "settingsHouseholdCopyButton": "Copy",
   "settingsHouseholdShareButton": "Share",
   "settingsMemoryHero": "What the AI remembers.",
+  "settingsMemoryHeroNoAi": "What LifeOS remembers.",
   "settingsMemoryFactsCount": "{count} FACTS SAVED",
   "@settingsMemoryFactsCount": {
     "placeholders": {
@@ -2390,7 +2395,7 @@
     }
   },
   "settingsMentorNoticeTitle": "Mentor notice",
-  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.",
+  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.",
   "settingsMentorNoticeDaily": "Daily",
   "settingsMentorNoticeWeekly": "Weekly",
   "settingsMentorNoticeOff": "Off",
@@ -2471,6 +2476,17 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "mentorAnswerNoLink": "No consistent link between {a} and {b} in your records yet.",
+  "@mentorAnswerNoLink": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {
