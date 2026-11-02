@@ -1,3 +1,4 @@
+import AppIntents
 import Flutter
 import UIKit
 import Vision
@@ -38,12 +39,36 @@ private final class QuickCaptureBridge: NSObject, FlutterPlugin, FlutterSceneLif
   private var launchUrl: String?
   private var launchTaken = false
 
+  static let captureUrl = "lifeos://capture?voice=1"
+  /// Kısayollar/Siri eylemi motor hazır olmadan çalışabilir (soğuk açılış).
+  private static var pendingFromShortcut = false
+  private static weak var current: QuickCaptureBridge?
+
   static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
       name: "lifeos.quick_capture", binaryMessenger: registrar.messenger())
     let instance = QuickCaptureBridge(channel: channel)
     registrar.addMethodCallDelegate(instance, channel: channel)
     registrar.addSceneDelegate(instance)
+    current = instance
+    if pendingFromShortcut {
+      pendingFromShortcut = false
+      instance.deliver(captureUrl)
+    }
+  }
+
+  /// FK7 Kısayollar/Siri "Anlat": widget ile aynı yol.
+  static func requestFromShortcut() {
+    if let bridge = current {
+      bridge.deliver(captureUrl)
+    } else {
+      pendingFromShortcut = true
+    }
+  }
+
+  private func deliver(_ url: String) {
+    if !launchTaken { launchUrl = url }
+    channel.invokeMethod("open", arguments: url)
   }
 
   private init(channel: FlutterMethodChannel) {
@@ -67,8 +92,7 @@ private final class QuickCaptureBridge: NSObject, FlutterPlugin, FlutterSceneLif
         $0.scheme == "lifeos" && $0.host == "capture"
       })
     else { return false }
-    if !launchTaken { launchUrl = url.absoluteString }
-    channel.invokeMethod("open", arguments: url.absoluteString)
+    deliver(url.absoluteString)
     return true
   }
 
@@ -211,5 +235,36 @@ private final class ReceiptOcrBridge: NSObject, FlutterPlugin {
       row.sorted { $0.0.minX < $1.0.minX }.map { $0.1 }.joined(separator: " ")
     }
     return lines
+  }
+}
+
+/// FK7: Kısayollar ve Siri "Anlat" eylemi. Uygulamayı açar ve widget ile aynı
+/// yoldan Bugün'ü mikrofonla başlatır (kilit açıkken); hiçbir şey kaydetmez.
+/// Başlık ve açıklama `InfoPlist.strings` tablosundan yerelleşir.
+@available(iOS 16.0, *)
+struct TellLifeOSIntent: AppIntent {
+  static var title = LocalizedStringResource("TellIntentTitle", table: "InfoPlist")
+  static var description = IntentDescription(
+    LocalizedStringResource("TellIntentDescription", table: "InfoPlist"))
+  static var openAppWhenRun = true
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    QuickCaptureBridge.requestFromShortcut()
+    return .result()
+  }
+}
+
+@available(iOS 17.0, *)
+struct LifeOSAppShortcuts: AppShortcutsProvider {
+  static var appShortcuts: [AppShortcut] {
+    AppShortcut(
+      intent: TellLifeOSIntent(),
+      phrases: [
+        "Tell \(.applicationName)",
+        "\(.applicationName) anlat",
+      ],
+      shortTitle: LocalizedStringResource("TellIntentShortTitle", table: "InfoPlist"),
+      systemImageName: "mic.fill")
   }
 }

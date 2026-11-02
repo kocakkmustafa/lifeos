@@ -68,4 +68,48 @@ void nativeSurfaceTests() {
     expect(manifest, contains('.TellWidgetProvider'));
     expect(manifest, isNot(contains('android:scheme="lifeos"')));
   });
+
+  test(
+    'Android hızlı ayar kutucuğu aynı bağlantıyı açar, yalnız sistem bağlar',
+    () {
+      final tile = File(
+        'android/app/src/main/kotlin/com/mustafakaankocak/lifeos/TellTileService.kt',
+      ).readAsStringSync();
+      expect(tile, contains('Uri.parse("$kQuickCaptureUri")'));
+      expect(tile, contains('HOME_WIDGET_LAUNCH_ACTION'));
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      final service = manifest.substring(manifest.indexOf('.TellTileService'));
+      expect(
+        service.substring(0, service.indexOf('</service>')),
+        allOf(
+          contains('android.permission.BIND_QUICK_SETTINGS_TILE'),
+          contains('android.service.quicksettings.action.QS_TILE'),
+        ),
+      );
+    },
+  );
+
+  test('iOS Kısayollar/Siri eylemi köprüyü çağırır; başlık 15 dilde', () {
+    final app = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    final intent = app.substring(app.indexOf('struct TellLifeOSIntent'));
+    expect(intent, contains('openAppWhenRun = true'));
+    expect(intent, contains('QuickCaptureBridge.requestFromShortcut()'));
+    expect(app, contains('static let captureUrl = "$kQuickCaptureUri"'));
+    final dirs = Directory(
+      'ios/Runner',
+    ).listSync().whereType<Directory>().where((d) => d.path.endsWith('.lproj'));
+    expect(dirs.length, 15);
+    for (final d in dirs) {
+      final strings = File('${d.path}/InfoPlist.strings').readAsStringSync();
+      for (final k in [
+        'TellIntentTitle',
+        'TellIntentDescription',
+        'TellIntentShortTitle',
+      ]) {
+        expect(strings, contains('"$k"'), reason: '${d.path} $k');
+      }
+    }
+  });
 }

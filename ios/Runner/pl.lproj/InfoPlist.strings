@@ -6,3 +6,6 @@
 "NSHealthShareUsageDescription" = "LifeOS odczytuje dane o krokach, tętnie i zmienności rytmu serca, śnie, treningach, masie ciała i natlenieniu krwi, aby tworzyć podsumowania zdrowia. Twoje dane pozostają zaszyfrowane na urządzeniu.";
 "NSHealthUpdateUsageDescription" = "LifeOS tylko odczytuje dane z Apple Health, aby tworzyć podsumowania — nie zapisuje tam żadnych danych. Ten opis jest wymagany, ponieważ używana przez aplikację platforma zdrowotna zawiera także interfejsy API zapisu.";
 "NSFaceIDUsageDescription" = "LifeOS używa Face ID wyłącznie do odblokowania aplikacji, gdy blokada jest włączona. Dane twarzy nigdy nie opuszczają bezpiecznego sprzętu Apple.";
+"TellIntentTitle" = "Opowiedz LifeOS";
+"TellIntentDescription" = "Otwiera LifeOS z mikrofonem, by opowiedzieć o swoim dniu.";
+"TellIntentShortTitle" = "Opowiedz";
