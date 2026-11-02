@@ -17,6 +17,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
 import '../../helpers/synthetic_ai_gateway.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Premium-grant stub: the AI Q&A surface is a paid feature, so widget tests
 /// of the flow run as an entitled user.
@@ -150,6 +151,9 @@ void _useTallView(WidgetTester tester) {
 }
 
 void main() {
+  // Ekran mentör hafızası için tercih okur; kanal yoksa hata test
+  // bittikten sonra raporlanıp testi düşürebiliyordu.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('ekran exception\'sız render olur ve içgörü kartı görünür', (
     tester,
   ) async {

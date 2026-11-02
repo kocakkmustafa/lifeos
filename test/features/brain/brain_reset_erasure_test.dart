@@ -13,8 +13,12 @@ import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // Ekran mentör hafızası için tercih okur; kanal yoksa hata test
+  // bittikten sonra raporlanıp testi düşürebiliyordu.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   TestWidgetsFlutterBinding.ensureInitialized();
   late BrainDatabase db;
   late ProviderContainer container;
