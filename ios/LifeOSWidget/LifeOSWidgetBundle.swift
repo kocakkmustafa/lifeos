@@ -20,5 +20,6 @@ import WidgetKit
 struct LifeOSWidgetBundle: WidgetBundle {
     var body: some Widget {
         LifeOSTodayWidget()
+        LifeOSTellWidget()
     }
 }

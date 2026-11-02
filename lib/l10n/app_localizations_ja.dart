@@ -5542,7 +5542,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMentorNoticeTitle => 'メンター通知';
 
   @override
-  String get settingsMentorNoticeSub => '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。';
+  String get settingsMentorNoticeSub =>
+      '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
 
   @override
   String get settingsMentorNoticeDaily => '毎日';
@@ -12475,5 +12476,25 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'レシートの日付がはっきりしないため、$date の記録として保存されます。画像は端末内で読み取られ、保存されていません。';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'コーチング';
+
+  @override
+  String get settingsRowCoachingSub => 'コーチングの口調を選ぶ';
+
+  @override
+  String get settingsRowMemoryTitle => 'メモリー';
+
+  @override
+  String get settingsRowMemorySub => '確認済みの記録からLifeOSが覚えていること';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOSが覚えていること。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '記録の中では、$aと$bの間にまだ一貫したつながりはありません。';
   }
 }

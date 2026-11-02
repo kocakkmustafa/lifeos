@@ -5746,7 +5746,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -12972,6 +12972,27 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Acompañamiento';
+
+  @override
+  String get settingsRowCoachingSub => 'Elige el tono del acompañamiento';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memoria';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Lo que LifeOS recuerda de tus registros confirmados';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Lo que LifeOS recuerda.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Todavía no hay una relación constante entre $a y $b en tus registros.';
   }
 }
 
@@ -18716,7 +18737,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.';
+      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -25942,5 +25963,26 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String receiptScanSheetUndated(String date) {
     return 'El recibo no tiene una fecha clara; se guardará el $date. La imagen se leyó en tu dispositivo y no se guardó.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Acompañamiento';
+
+  @override
+  String get settingsRowCoachingSub => 'Elige el tono del acompañamiento';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memoria';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Lo que LifeOS recuerda de tus registros confirmados';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Lo que LifeOS recuerda.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Todavía no hay una relación constante entre $a y $b en tus registros.';
   }
 }

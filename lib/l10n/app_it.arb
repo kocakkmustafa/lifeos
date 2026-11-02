@@ -2330,7 +2330,7 @@
   "mentorNoticeTitle": "Il tuo mentore",
   "mentorNoticeBody": "{sentence} Basato su {days} giorni dei tuoi dati.",
   "settingsMentorNoticeTitle": "Nota del mentore",
-  "settingsMentorNoticeSub": "Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata.",
+  "settingsMentorNoticeSub": "Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.",
   "settingsMentorNoticeDaily": "Giornaliera",
   "settingsMentorNoticeWeekly": "Settimanale",
   "settingsMentorNoticeOff": "Disattivata",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "Nessun totale trovato su questo scontrino. Riprova inquadrando tutto lo scontrino, oppure scrivi l’importo.",
   "receiptScanFallbackLabel": "Scontrino",
   "receiptScanSheetDated": "Data dello scontrino: {date}. L’immagine è stata letta sul tuo dispositivo e non è stata conservata.",
-  "receiptScanSheetUndated": "Nessuna data chiara sullo scontrino: la voce verrà salvata il {date}. L’immagine è stata letta sul tuo dispositivo e non è stata conservata."
+  "receiptScanSheetUndated": "Nessuna data chiara sullo scontrino: la voce verrà salvata il {date}. L’immagine è stata letta sul tuo dispositivo e non è stata conservata.",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Scegli il tono del coaching",
+  "settingsRowMemoryTitle": "Memoria",
+  "settingsRowMemorySub": "Ciò che LifeOS ricorda dai tuoi dati confermati",
+  "settingsMemoryHeroNoAi": "Ciò che LifeOS ricorda.",
+  "mentorAnswerNoLink": "Nei tuoi dati non c'è ancora un legame costante tra {a} e {b}."
 }

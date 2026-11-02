@@ -2330,7 +2330,7 @@
   "mentorNoticeTitle": "مرشدك",
   "mentorNoticeBody": "{sentence} بناءً على {days} يومًا من سجلاتك.",
   "settingsMentorNoticeTitle": "تنبيه المرشد",
-  "settingsMentorNoticeSub": "ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه.",
+  "settingsMentorNoticeSub": "ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه. إذا كان لديك تذكير روتين، فإنه يصل ضمنه بدلاً من أن يصل منفصلاً.",
   "settingsMentorNoticeDaily": "يوميًا",
   "settingsMentorNoticeWeekly": "أسبوعيًا",
   "settingsMentorNoticeOff": "متوقف",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "لم يُعثر على إجمالي في هذا الإيصال. حاول مرة أخرى مع ظهور الإيصال كاملًا، أو اكتب المبلغ.",
   "receiptScanFallbackLabel": "إيصال",
   "receiptScanSheetDated": "تاريخ الإيصال: {date}. قُرئت الصورة على جهازك ولم تُحفظ.",
-  "receiptScanSheetUndated": "لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ {date}. قُرئت الصورة على جهازك ولم تُحفظ."
+  "receiptScanSheetUndated": "لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ {date}. قُرئت الصورة على جهازك ولم تُحفظ.",
+  "settingsRowCoachingTitle": "التوجيه",
+  "settingsRowCoachingSub": "اختر نبرة التوجيه",
+  "settingsRowMemoryTitle": "الذاكرة",
+  "settingsRowMemorySub": "ما يتذكره LifeOS من سجلاتك المؤكدة",
+  "settingsMemoryHeroNoAi": "ما يتذكره LifeOS.",
+  "mentorAnswerNoLink": "لا توجد بعد علاقة ثابتة بين {a} و{b} في سجلاتك."
 }

@@ -5760,7 +5760,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata.';
+      'Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.';
 
   @override
   String get settingsMentorNoticeDaily => 'Giornaliera';
@@ -12998,5 +12998,26 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Nessuna data chiara sullo scontrino: la voce verrà salvata il $date. L’immagine è stata letta sul tuo dispositivo e non è stata conservata.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Scegli il tono del coaching';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memoria';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Ciò che LifeOS ricorda dai tuoi dati confermati';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Ciò che LifeOS ricorda.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Nei tuoi dati non c\'è ancora un legame costante tra $a e $b.';
   }
 }

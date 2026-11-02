@@ -5481,7 +5481,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
-  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+  String get settingsMentorNoticeSub =>
+      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -12354,6 +12355,26 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
 }
 
@@ -17833,7 +17854,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
-  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+  String get settingsMentorNoticeSub =>
+      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -24706,5 +24728,25 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String receiptScanSheetUndated(String date) {
     return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
 }

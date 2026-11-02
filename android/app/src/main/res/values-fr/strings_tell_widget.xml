@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FK7 "Anlat" widget metinleri. -->
+<resources>
+    <string name="lifeos_tell_widget_label">Raconte</string>
+    <string name="lifeos_tell_widget_name">LifeOS Raconte</string>
+    <string name="lifeos_tell_widget_description">Ouvre LifeOS avec le micro pour raconter ta journée.</string>
+</resources>

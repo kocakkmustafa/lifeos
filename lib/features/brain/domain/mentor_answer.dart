@@ -31,6 +31,7 @@ class MentorAnswer {
     required this.insights,
     required this.sourceDays,
     required this.available,
+    this.unlinkedPairs = const [],
   });
 
   /// Soruda geçen ve kaydı olan metrikler.
@@ -45,11 +46,57 @@ class MentorAnswer {
   /// Eşleşme yoksa: kaydı olan metrikler (en çok kayıtlıdan aza).
   final List<String> available;
 
+  /// Soruda birlikte geçen ama aralarında içgörü olmayan metrik çiftleri
+  /// ("uyku ruh halimi etkiliyor mu?" → bağ yoksa bunu açıkça söyler).
+  final List<(String, String)> unlinkedPairs;
+
   bool get understood => metrics.isNotEmpty;
 }
 
 const int kMentorRecentDays = 7;
 const int kMentorBaselineDays = 30;
+
+/// Kanonik türler için TR/EN eş anlamlılar ve çekim kökleri (normalize
+/// edilmiş biçimde). `*` ile biten kök sözcük başında eşleşir ("uyu*" ~
+/// "uyudum"); boşluk içeren ifade metin içinde, diğerleri tam sözcük olarak
+/// aranır. Kullanıcının kendi tür adları [answerFromRecords]'un `termsFor`
+/// listesinden gelir.
+const Map<String, List<String>> kMentorTermStems = {
+  'sleep': ['sleep*', 'slept', 'uyku*', 'uyu*'],
+  'mood': ['mood*', 'feel*', 'ruh hal*', 'moral*', 'keyif*', 'hissed*'],
+  'water': ['water', 'su', 'suyu', 'sivi*'],
+  'steps': ['step*', 'walk*', 'adim*', 'yuru*'],
+  'workout': [
+    'workout*',
+    'exercis*',
+    'gym',
+    'egzersiz*',
+    'antrenman*',
+    'spor*',
+  ],
+  'weight': ['weight', 'weigh*', 'kilo*', 'agirlig*', 'agirlik*'],
+  'caffeine': ['caffeine', 'coffee*', 'kafein*', 'kahve*'],
+  'screen_time': ['screen*', 'ekran*'],
+  'meditation': ['meditat*', 'meditasyon*'],
+  'reading': ['reading', 'read', 'book*', 'okuma*', 'okudu*', 'kitap*'],
+  'gratitude': ['gratitude', 'grateful', 'thankful', 'sukran*'],
+  'energy': ['energy', 'energetic', 'enerji*'],
+};
+
+final RegExp _wordSplit = RegExp(r'[\s\p{P}\p{S}]+', unicode: true);
+
+/// [term] sorunun normalize biçiminde geçiyor mu? Kısa adlar (≤3 harf,
+/// "su") yalnız tam sözcük olarak eşleşir: "uykusuz" suyu çağırmaz.
+bool _mentions(String q, List<String> words, String term) {
+  if (term.endsWith('*')) {
+    final stem = term.substring(0, term.length - 1);
+    if (stem.contains(' ')) return q.contains(stem);
+    return stem.length >= 2 && words.any((w) => w.startsWith(stem));
+  }
+  if (term.contains(' ')) return q.contains(term);
+  if (term.length <= 3) return words.contains(term);
+  return q.contains(term);
+}
 
 /// [byKindDay]: tür → `YYYY-MM-DD` → o günün değeri (onaylı kayıtlar).
 /// [termsFor]: tür → soruda aranacak adlar (yerelleştirilmiş etiket, kayıt
@@ -62,13 +109,17 @@ MentorAnswer answerFromRecords(
   required DateTime today,
 }) {
   final q = normalizeMentorText(question);
+  final words = q.split(_wordSplit).where((w) => w.isNotEmpty).toList();
   final matched = <String>[
     for (final kind in byKindDay.keys)
       if (byKindDay[kind]!.isNotEmpty &&
-          [
-            kind.replaceAll('_', ' '),
-            ...?termsFor[kind],
-          ].map(normalizeMentorText).any((t) => t.length >= 2 && q.contains(t)))
+              [kind.replaceAll('_', ' '), ...?termsFor[kind]]
+                  .map(normalizeMentorText)
+                  .any((t) => t.length >= 2 && _mentions(q, words, t)) ||
+          byKindDay[kind]!.isNotEmpty &&
+              (kMentorTermStems[kind] ?? const <String>[]).any(
+                (t) => _mentions(q, words, t),
+              ))
         kind,
   ]..sort();
 
@@ -134,15 +185,33 @@ MentorAnswer answerFromRecords(
       ),
     );
   }
-  final related = [
-    for (final i in insights)
-      if (matched.contains(i.metricA) || matched.contains(i.metricB)) i,
+  // İki ya da daha çok metrik birlikte soruluyorsa soru bir ilişkiyi
+  // soruyor: önce o çifti bağlayan içgörüler, bağ olmayan çiftler ayrıca.
+  bool links(CrossMetricInsight i, String a, String b) =>
+      (i.metricA == a && i.metricB == b) || (i.metricA == b && i.metricB == a);
+  final pairs = <(String, String)>[
+    for (var x = 0; x < matched.length; x++)
+      for (var y = x + 1; y < matched.length; y++) (matched[x], matched[y]),
   ];
+  final pairInsights = [
+    for (final i in insights)
+      if (pairs.any((p) => links(i, p.$1, p.$2))) i,
+  ];
+  final related = pairs.isEmpty
+      ? [
+          for (final i in insights)
+            if (matched.contains(i.metricA) || matched.contains(i.metricB)) i,
+        ]
+      : pairInsights;
   return MentorAnswer(
     metrics: summaries,
     insights: related,
     sourceDays: usedDays.length,
     available: const [],
+    unlinkedPairs: [
+      for (final p in pairs)
+        if (!insights.any((i) => links(i, p.$1, p.$2))) p,
+    ],
   );
 }
 

@@ -2330,7 +2330,7 @@
   "mentorNoticeTitle": "Mentormu",
   "mentorNoticeBody": "{sentence} Berdasarkan {days} hari catatanmu.",
   "settingsMentorNoticeTitle": "Pemberitahuan mentor",
-  "settingsMentorNoticeSub": "Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya.",
+  "settingsMentorNoticeSub": "Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.",
   "settingsMentorNoticeDaily": "Harian",
   "settingsMentorNoticeWeekly": "Mingguan",
   "settingsMentorNoticeOff": "Mati",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "Total tidak ditemukan pada struk ini. Coba lagi dengan seluruh struk terlihat, atau ketik jumlahnya.",
   "receiptScanFallbackLabel": "Struk",
   "receiptScanSheetDated": "Tanggal struk: {date}. Gambar dibaca di perangkatmu dan tidak disimpan.",
-  "receiptScanSheetUndated": "Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke {date}. Gambar dibaca di perangkatmu dan tidak disimpan."
+  "receiptScanSheetUndated": "Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke {date}. Gambar dibaca di perangkatmu dan tidak disimpan.",
+  "settingsRowCoachingTitle": "Pendampingan",
+  "settingsRowCoachingSub": "Pilih nada pendampingan",
+  "settingsRowMemoryTitle": "Memori",
+  "settingsRowMemorySub": "Yang diingat LifeOS dari catatan yang kamu konfirmasi",
+  "settingsMemoryHeroNoAi": "Yang diingat LifeOS.",
+  "mentorAnswerNoLink": "Belum ada hubungan yang konsisten antara {a} dan {b} di catatanmu."
 }

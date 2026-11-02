@@ -10416,7 +10416,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorNoticeSub.
   ///
   /// In en, this message translates to:
-  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.'**
+  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.'**
   String get settingsMentorNoticeSub;
 
   /// No description provided for @settingsMentorNoticeDaily.
@@ -22884,6 +22884,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
   String receiptScanSheetUndated(String date);
+
+  /// No description provided for @settingsRowCoachingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaching'**
+  String get settingsRowCoachingTitle;
+
+  /// No description provided for @settingsRowCoachingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the coaching tone'**
+  String get settingsRowCoachingSub;
+
+  /// No description provided for @settingsRowMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get settingsRowMemoryTitle;
+
+  /// No description provided for @settingsRowMemorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers from your confirmed records'**
+  String get settingsRowMemorySub;
+
+  /// No description provided for @settingsMemoryHeroNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers.'**
+  String get settingsMemoryHeroNoAi;
+
+  /// No description provided for @mentorAnswerNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No consistent link between {a} and {b} in your records yet.'**
+  String mentorAnswerNoLink(String a, String b);
 }
 
 class _AppLocalizationsDelegate

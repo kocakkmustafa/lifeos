@@ -2330,7 +2330,7 @@
   "mentorNoticeTitle": "Dein Mentor",
   "mentorNoticeBody": "{sentence} Grundlage: {days} Tage deiner Einträge.",
   "settingsMentorNoticeTitle": "Mentor-Hinweis",
-  "settingsMentorNoticeSub": "Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet.",
+  "settingsMentorNoticeSub": "Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet. Wenn du eine Routine-Erinnerung hast, kommt sie darin statt separat.",
   "settingsMentorNoticeDaily": "Täglich",
   "settingsMentorNoticeWeekly": "Wöchentlich",
   "settingsMentorNoticeOff": "Aus",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "Auf diesem Beleg wurde keine Summe gefunden. Versuch es noch einmal mit dem ganzen Beleg im Bild oder tippe den Betrag ein.",
   "receiptScanFallbackLabel": "Beleg",
   "receiptScanSheetDated": "Belegdatum: {date}. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.",
-  "receiptScanSheetUndated": "Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am {date} gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten."
+  "receiptScanSheetUndated": "Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am {date} gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Wähle den Coaching-Ton",
+  "settingsRowMemoryTitle": "Gedächtnis",
+  "settingsRowMemorySub": "Was LifeOS aus deinen bestätigten Einträgen behält",
+  "settingsMemoryHeroNoAi": "Was LifeOS behält.",
+  "mentorAnswerNoLink": "In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen {a} und {b}."
 }

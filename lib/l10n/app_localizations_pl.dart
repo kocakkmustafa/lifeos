@@ -5721,7 +5721,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane.';
+      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
 
   @override
   String get settingsMentorNoticeDaily => 'Codziennie';
@@ -12956,5 +12956,26 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Na paragonie nie ma wyraźnej daty, więc wpis zostanie zapisany pod datą $date. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Wybierz ton coachingu';
+
+  @override
+  String get settingsRowMemoryTitle => 'Pamięć';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Co LifeOS pamięta z Twoich potwierdzonych wpisów';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Co pamięta LifeOS.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'W Twoich wpisach nie ma jeszcze stałego związku między $a a $b.';
   }
 }

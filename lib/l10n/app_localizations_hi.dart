@@ -5705,7 +5705,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता।';
+      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -12885,5 +12885,26 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि $date को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'कोचिंग';
+
+  @override
+  String get settingsRowCoachingSub => 'कोचिंग का अंदाज़ चुनें';
+
+  @override
+  String get settingsRowMemoryTitle => 'याद';
+
+  @override
+  String get settingsRowMemorySub =>
+      'आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS को जो याद है।';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
   }
 }

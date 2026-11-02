@@ -3767,7 +3767,7 @@
   "mentorNoticeTitle": "Twój mentor",
   "mentorNoticeBody": "{sentence} Na podstawie {days} dni Twoich wpisów.",
   "settingsMentorNoticeTitle": "Powiadomienie mentora",
-  "settingsMentorNoticeSub": "Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane.",
+  "settingsMentorNoticeSub": "Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.",
   "settingsMentorNoticeDaily": "Codziennie",
   "settingsMentorNoticeWeekly": "Co tydzień",
   "settingsMentorNoticeOff": "Wyłączone",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "Na tym paragonie nie znaleziono sumy. Spróbuj ponownie z całym paragonem w kadrze albo wpisz kwotę.",
   "receiptScanFallbackLabel": "Paragon",
   "receiptScanSheetDated": "Data paragonu: {date}. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.",
-  "receiptScanSheetUndated": "Na paragonie nie ma wyraźnej daty, więc wpis zostanie zapisany pod datą {date}. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane."
+  "receiptScanSheetUndated": "Na paragonie nie ma wyraźnej daty, więc wpis zostanie zapisany pod datą {date}. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Wybierz ton coachingu",
+  "settingsRowMemoryTitle": "Pamięć",
+  "settingsRowMemorySub": "Co LifeOS pamięta z Twoich potwierdzonych wpisów",
+  "settingsMemoryHeroNoAi": "Co pamięta LifeOS.",
+  "mentorAnswerNoLink": "W Twoich wpisach nie ma jeszcze stałego związku między {a} a {b}."
 }

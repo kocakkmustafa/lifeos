@@ -2330,7 +2330,7 @@
   "mentorNoticeTitle": "Tu mentor",
   "mentorNoticeBody": "{sentence} Basado en {days} días de tus registros.",
   "settingsMentorNoticeTitle": "Aviso del mentor",
-  "settingsMentorNoticeSub": "Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía.",
+  "settingsMentorNoticeSub": "Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.",
   "settingsMentorNoticeDaily": "Diario",
   "settingsMentorNoticeWeekly": "Semanal",
   "settingsMentorNoticeOff": "Desactivado",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "No se encontró un total en este recibo. Inténtalo de nuevo con el recibo completo a la vista o escribe el importe.",
   "receiptScanFallbackLabel": "Recibo",
   "receiptScanSheetDated": "Fecha del recibo: {date}. La imagen se leyó en tu dispositivo y no se guardó.",
-  "receiptScanSheetUndated": "El recibo no tiene una fecha clara; se guardará el {date}. La imagen se leyó en tu dispositivo y no se guardó."
+  "receiptScanSheetUndated": "El recibo no tiene una fecha clara; se guardará el {date}. La imagen se leyó en tu dispositivo y no se guardó.",
+  "settingsRowCoachingTitle": "Acompañamiento",
+  "settingsRowCoachingSub": "Elige el tono del acompañamiento",
+  "settingsRowMemoryTitle": "Memoria",
+  "settingsRowMemorySub": "Lo que LifeOS recuerda de tus registros confirmados",
+  "settingsMemoryHeroNoAi": "Lo que LifeOS recuerda.",
+  "mentorAnswerNoLink": "Todavía no hay una relación constante entre {a} y {b} en tus registros."
 }

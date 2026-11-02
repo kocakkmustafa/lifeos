@@ -5553,7 +5553,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요.';
+      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요. 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.';
 
   @override
   String get settingsMentorNoticeDaily => '매일';
@@ -12520,5 +12520,25 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return '영수증에 날짜가 분명하지 않아 $date 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => '코칭';
+
+  @override
+  String get settingsRowCoachingSub => '코칭 말투를 선택하세요';
+
+  @override
+  String get settingsRowMemoryTitle => '기억';
+
+  @override
+  String get settingsRowMemorySub => '확인한 기록에서 LifeOS가 기억하는 것';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS가 기억하는 것.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '기록에서 $a와(과) $b 사이에 아직 일관된 연관성이 없어요.';
   }
 }

@@ -2329,7 +2329,7 @@
   "mentorNoticeTitle": "आपका मेंटर",
   "mentorNoticeBody": "{sentence} आपके {days} दिनों के रिकॉर्ड पर आधारित।",
   "settingsMentorNoticeTitle": "मेंटर सूचना",
-  "settingsMentorNoticeSub": "सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता।",
+  "settingsMentorNoticeSub": "सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।",
   "settingsMentorNoticeDaily": "रोज़",
   "settingsMentorNoticeWeekly": "साप्ताहिक",
   "settingsMentorNoticeOff": "बंद",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "इस रसीद पर कुल राशि नहीं मिली। पूरी रसीद फ़्रेम में रखकर फिर से कोशिश करें, या राशि टाइप करें।",
   "receiptScanFallbackLabel": "रसीद",
   "receiptScanSheetDated": "रसीद की तारीख: {date}। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।",
-  "receiptScanSheetUndated": "रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि {date} को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।"
+  "receiptScanSheetUndated": "रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि {date} को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।",
+  "settingsRowCoachingTitle": "कोचिंग",
+  "settingsRowCoachingSub": "कोचिंग का अंदाज़ चुनें",
+  "settingsRowMemoryTitle": "याद",
+  "settingsRowMemorySub": "आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है",
+  "settingsMemoryHeroNoAi": "LifeOS को जो याद है।",
+  "mentorAnswerNoLink": "आपके रिकॉर्ड में {a} और {b} के बीच अभी कोई स्थिर संबंध नहीं है।"
 }

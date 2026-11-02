@@ -3766,7 +3766,7 @@
   "mentorNoticeTitle": "你的导师",
   "mentorNoticeBody": "{sentence} 基于你 {days} 天的记录。",
   "settingsMentorNoticeTitle": "导师提醒",
-  "settingsMentorNoticeSub": "仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。",
+  "settingsMentorNoticeSub": "仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。",
   "settingsMentorNoticeDaily": "每天",
   "settingsMentorNoticeWeekly": "每周",
   "settingsMentorNoticeOff": "关闭",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "这张小票上没有找到合计金额。请让整张小票入镜后重试，或直接输入金额。",
   "receiptScanFallbackLabel": "小票",
   "receiptScanSheetDated": "小票日期：{date}。图片已在你的设备上读取，未被保留。",
-  "receiptScanSheetUndated": "小票上没有清晰的日期，因此将记录在 {date}。图片已在你的设备上读取，未被保留。"
+  "receiptScanSheetUndated": "小票上没有清晰的日期，因此将记录在 {date}。图片已在你的设备上读取，未被保留。",
+  "settingsRowCoachingTitle": "辅导",
+  "settingsRowCoachingSub": "选择辅导语气",
+  "settingsRowMemoryTitle": "记忆",
+  "settingsRowMemorySub": "LifeOS 从你确认的记录中记住的内容",
+  "settingsMemoryHeroNoAi": "LifeOS 记住的内容。",
+  "mentorAnswerNoLink": "你的记录中，{a}和{b}之间还没有稳定的关联。"
 }

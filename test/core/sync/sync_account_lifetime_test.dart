@@ -22,6 +22,9 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 void main() {
+  // Senkron motoru testleri: yayında kapalı olan bulut senkronu burada açık.
+  setUpAll(() => SyncService.debugCloudSyncAvailableOverride = true);
+  tearDownAll(() => SyncService.debugCloudSyncAvailableOverride = null);
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory fixture;
   late SupabaseClient client;

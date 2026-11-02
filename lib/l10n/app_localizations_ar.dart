@@ -5673,7 +5673,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه.';
+      'ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه. إذا كان لديك تذكير روتين، فإنه يصل ضمنه بدلاً من أن يصل منفصلاً.';
 
   @override
   String get settingsMentorNoticeDaily => 'يوميًا';
@@ -12862,5 +12862,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ $date. قُرئت الصورة على جهازك ولم تُحفظ.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'التوجيه';
+
+  @override
+  String get settingsRowCoachingSub => 'اختر نبرة التوجيه';
+
+  @override
+  String get settingsRowMemoryTitle => 'الذاكرة';
+
+  @override
+  String get settingsRowMemorySub => 'ما يتذكره LifeOS من سجلاتك المؤكدة';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'ما يتذكره LifeOS.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'لا توجد بعد علاقة ثابتة بين $a و$b في سجلاتك.';
   }
 }

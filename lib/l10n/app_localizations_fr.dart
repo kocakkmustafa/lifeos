@@ -5761,7 +5761,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base.';
+      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base. Si tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
 
   @override
   String get settingsMentorNoticeDaily => 'Quotidienne';
@@ -13014,5 +13014,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Pas de date claire sur le ticket : l’entrée sera enregistrée au $date. L’image a été lue sur votre appareil et n’a pas été conservée.';
+  }
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Choisis le ton du coaching';
+
+  @override
+  String get settingsRowMemoryTitle => 'Mémoire';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Ce que LifeOS retient de tes entrées confirmées';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Ce que LifeOS retient.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Pas encore de lien régulier entre $a et $b dans tes entrées.';
   }
 }

@@ -182,7 +182,7 @@ void main() {
 
       // 4: twin kuruluyor — fake seeder GERÇEKTEN çağrıldı
       expect(seeder.seededIntent, OnboardingIntent.sleep);
-      expect(find.text('Twin\'in kuruluyor.'), findsOneWidget);
+      expect(find.text('İkinci benliğin kuruluyor.'), findsOneWidget);
       expect(find.text('Akşam sarma rutini'), findsOneWidget);
       tester
           .widgetList<FilledButton>(find.widgetWithText(FilledButton, 'Hazır'))

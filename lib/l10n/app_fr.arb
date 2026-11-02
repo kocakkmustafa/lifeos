@@ -2330,7 +2330,7 @@
   "mentorNoticeTitle": "Ton mentor",
   "mentorNoticeBody": "{sentence} D'après {days} jours de tes entrées.",
   "settingsMentorNoticeTitle": "Note du mentor",
-  "settingsMentorNoticeSub": "Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n'est envoyé sans base.",
+  "settingsMentorNoticeSub": "Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n'est envoyé sans base. Si tu as un rappel de routine, elle arrive dans ce rappel plutôt qu'à part.",
   "settingsMentorNoticeDaily": "Quotidienne",
   "settingsMentorNoticeWeekly": "Hebdomadaire",
   "settingsMentorNoticeOff": "Désactivée",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "Aucun total trouvé sur ce ticket. Réessayez avec le ticket entier dans le cadre, ou saisissez le montant.",
   "receiptScanFallbackLabel": "Ticket",
   "receiptScanSheetDated": "Date du ticket : {date}. L’image a été lue sur votre appareil et n’a pas été conservée.",
-  "receiptScanSheetUndated": "Pas de date claire sur le ticket : l’entrée sera enregistrée au {date}. L’image a été lue sur votre appareil et n’a pas été conservée."
+  "receiptScanSheetUndated": "Pas de date claire sur le ticket : l’entrée sera enregistrée au {date}. L’image a été lue sur votre appareil et n’a pas été conservée.",
+  "settingsRowCoachingTitle": "Coaching",
+  "settingsRowCoachingSub": "Choisis le ton du coaching",
+  "settingsRowMemoryTitle": "Mémoire",
+  "settingsRowMemorySub": "Ce que LifeOS retient de tes entrées confirmées",
+  "settingsMemoryHeroNoAi": "Ce que LifeOS retient.",
+  "mentorAnswerNoLink": "Pas encore de lien régulier entre {a} et {b} dans tes entrées."
 }

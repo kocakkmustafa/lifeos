@@ -2330,7 +2330,7 @@
   "mentorNoticeTitle": "나의 멘토",
   "mentorNoticeBody": "{sentence} {days}일간의 기록을 바탕으로 했어요.",
   "settingsMentorNoticeTitle": "멘토 알림",
-  "settingsMentorNoticeSub": "확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요.",
+  "settingsMentorNoticeSub": "확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요. 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.",
   "settingsMentorNoticeDaily": "매일",
   "settingsMentorNoticeWeekly": "매주",
   "settingsMentorNoticeOff": "끄기",
@@ -5840,5 +5840,11 @@
   "receiptScanNoTotal": "이 영수증에서 합계를 찾지 못했습니다. 영수증 전체가 보이도록 다시 시도하거나 금액을 입력하세요.",
   "receiptScanFallbackLabel": "영수증",
   "receiptScanSheetDated": "영수증 날짜: {date}. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.",
-  "receiptScanSheetUndated": "영수증에 날짜가 분명하지 않아 {date} 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다."
+  "receiptScanSheetUndated": "영수증에 날짜가 분명하지 않아 {date} 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.",
+  "settingsRowCoachingTitle": "코칭",
+  "settingsRowCoachingSub": "코칭 말투를 선택하세요",
+  "settingsRowMemoryTitle": "기억",
+  "settingsRowMemorySub": "확인한 기록에서 LifeOS가 기억하는 것",
+  "settingsMemoryHeroNoAi": "LifeOS가 기억하는 것.",
+  "mentorAnswerNoLink": "기록에서 {a}와(과) {b} 사이에 아직 일관된 연관성이 없어요."
 }
