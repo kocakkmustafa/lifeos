@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/user_profile_screen.dart';
 import 'package:lifeos/features/finance/screens/finance_rules_screen.dart';
@@ -36,6 +37,9 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
       path: '/settings/ai-memory',
       builder: (_, _) => const MemoryFactsScreen()),
+  GoRoute(
+      path: '/settings/mcp',
+      builder: (_, _) => const McpConnectScreen()),
   GoRoute(
       path: '/settings/finance-rules',
       builder: (_, _) => const FinanceRulesScreen()),

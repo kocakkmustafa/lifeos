@@ -852,7 +852,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'गलत या अनुचित AI आउटपुट को चिह्नित करें। आपकी रिपोर्ट केवल इसी डिवाइस पर रखी जाती है।';
+      'गलत या अनुचित AI जवाब को चिह्नित करें। आपकी रिपोर्ट इस डिवाइस पर सहेजी जाती है; आप चाहें तो इसे खुद ईमेल से सपोर्ट को भी भेज सकते हैं।';
 
   @override
   String get aiReportReasonInaccurate => 'गलत';
@@ -5691,7 +5691,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता।';
+      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -12866,5 +12866,134 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'रसीद पर साफ़ तारीख नहीं है, इसलिए प्रविष्टि $date को सेव होगी। तस्वीर आपके डिवाइस पर पढ़ी गई और रखी नहीं गई।';
+  }
+
+  @override
+  String get mcpSettingsTitle => 'अपने AI क्लाइंट से जोड़ें';
+
+  @override
+  String get mcpSettingsSub => 'अपने AI ऐप के लिए सिर्फ़ पढ़ने की पहुँच';
+
+  @override
+  String get mcpIntro =>
+      'चुनी गई श्रेणियों के सारांश तक अपने AI ऐप (Claude, ChatGPT आदि) को सिर्फ़ पढ़ने की पहुँच दें।';
+
+  @override
+  String get mcpConsent =>
+      'इस कनेक्शन से चुनी गई श्रेणियों का सारांश सर्वर पर एन्क्रिप्टेड रहता है। जब आपका AI क्लाइंट पूछता है, सर्वर उसे सिर्फ़ उसी पल खोलता है और सहेजता नहीं। टोकन वाला कोई भी यह सारांश पढ़ सकता है; इसे साझा न करें।';
+
+  @override
+  String get mcpLabelField => 'कनेक्शन का नाम';
+
+  @override
+  String get mcpCategoriesLabel => 'श्रेणियाँ';
+
+  @override
+  String get mcpCategoryOffHint => 'मेंटर मेमोरी में बंद';
+
+  @override
+  String get mcpDurationLabel => 'अवधि';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get mcpCreate => 'कनेक्शन बनाएँ';
+
+  @override
+  String get mcpNoCategory => 'कम से कम एक श्रेणी चुनें।';
+
+  @override
+  String get mcpTokenOnceTitle => 'अपना टोकन अभी कॉपी करें';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'यह टोकन दोबारा नहीं दिखेगा। जिसके पास यह है वह सारांश पढ़ सकता है; इसे साझा न करें।';
+
+  @override
+  String get mcpCopy => 'कॉपी करें';
+
+  @override
+  String get mcpCopied => 'कॉपी हो गया';
+
+  @override
+  String get mcpDone => 'हो गया';
+
+  @override
+  String get mcpConnections => 'आपके कनेक्शन';
+
+  @override
+  String mcpExpires(String date) {
+    return '$date को समाप्त';
+  }
+
+  @override
+  String get mcpRevoked => 'रद्द किया गया';
+
+  @override
+  String get mcpRevoke => 'रद्द करें';
+
+  @override
+  String get mcpAccessLog => 'एक्सेस लॉग';
+
+  @override
+  String get mcpAccessLogEmpty => 'अभी कोई एक्सेस नहीं।';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count आइटम';
+  }
+
+  @override
+  String get mcpUnavailable => 'कनेक्शन सर्वर अभी तैयार नहीं है।';
+
+  @override
+  String get aiReportEmailAction => 'ईमेल से सपोर्ट को भेजें';
+
+  @override
+  String get aiReportIncludeAnswer => 'जवाब का टेक्स्ट जोड़ें';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI जवाब रिपोर्ट';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'कोई मेल ऐप नहीं मिला। $email पर लिखें।';
+  }
+
+  @override
+  String get crisisTitle => 'आप अकेले नहीं हैं';
+
+  @override
+  String get crisisBody =>
+      'यह लिखने के लिए धन्यवाद। LifeOS आपात स्थिति में मदद नहीं कर सकता, और यह टेक्स्ट AI को नहीं भेजा गया। अगर आप तुरंत खतरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें। नीचे अपने देश में मुफ़्त और गोपनीय हेल्पलाइन खोज सकते हैं।';
+
+  @override
+  String get crisisFindHelpline => 'हेल्पलाइन खोजें';
+
+  @override
+  String get crisisClose => 'बंद करें';
+
+  @override
+  String get settingsRowCoachingTitle => 'कोचिंग';
+
+  @override
+  String get settingsRowCoachingSub => 'कोचिंग का अंदाज़ चुनें';
+
+  @override
+  String get settingsRowMemoryTitle => 'याद';
+
+  @override
+  String get settingsRowMemorySub =>
+      'आपके पुष्टि किए गए रिकॉर्ड से LifeOS को जो याद है';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS को जो याद है।';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
   }
 }

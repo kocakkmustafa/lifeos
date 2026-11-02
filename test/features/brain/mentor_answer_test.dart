@@ -83,6 +83,58 @@ void main() {
     expect(a.available, ['sleep', 'mood', 'steps']);
   });
 
+  test('Türkçe çekim ve eş anlamlılar: uyudum, kahve, kilo, yürüdüm', () {
+    final a = answerFromRecords(
+      'Dün kaç saat uyudum, kahveyi azaltınca kilom ve yürüyüşüm nasıl?',
+      byKindDay: {
+        'sleep': _days({0: 7}),
+        'caffeine': _days({0: 2}),
+        'weight': _days({1: 70}),
+        'steps': _days({2: 8000}),
+        'water': _days({0: 2}),
+      },
+      termsFor: const {},
+      insights: const [],
+      today: _today,
+    );
+    expect(a.metrics.map((m) => m.kind), [
+      'caffeine',
+      'sleep',
+      'steps',
+      'weight',
+    ]);
+  });
+
+  test('kısa ad yalnız tam sözcükte: "uykusuz" suyu çağırmaz', () {
+    MentorAnswer ask(String q) => answerFromRecords(
+      q,
+      byKindDay: {
+        'sleep': _days({0: 7}),
+        'water': _days({0: 2}),
+      },
+      termsFor: const {
+        'water': ['Su'],
+      },
+      insights: const [],
+      today: _today,
+    );
+    expect(ask('Uykusuz kaldım').metrics.map((m) => m.kind), ['sleep']);
+    expect(ask('Bugün su içtim mi?').metrics.map((m) => m.kind), ['water']);
+  });
+
+  test('iki metrik: bağ varsa yalnız o içgörü, yoksa bağsız çift', () {
+    final linked = _ask('Uyku ruh halimi etkiliyor mu?');
+    expect(linked.metrics.map((m) => m.kind), ['mood', 'sleep']);
+    expect(linked.insights.single.key, _insight.key);
+    expect(linked.unlinkedPairs, isEmpty);
+
+    final unlinked = _ask('Adımlarım uykumu etkiliyor mu?');
+    expect(unlinked.metrics.map((m) => m.kind), ['sleep', 'steps']);
+    // Uyku–ruh hâli içgörüsü bu soruya cevap değildir: gösterilmez.
+    expect(unlinked.insights, isEmpty);
+    expect(unlinked.unlinkedPairs, [('sleep', 'steps')]);
+  });
+
   test('normalizeMentorText', () {
     expect(normalizeMentorText('İçgörü ŞÜPHE Ğ'), 'icgoru suphe g');
   });
@@ -105,6 +157,12 @@ void cardTests() {
     expect(find.textContaining('(3 gün)'), findsOneWidget);
     expect(find.textContaining('Kaynak: 5 günlük'), findsOneWidget);
     expect(find.textContaining('ertesinde'), findsOneWidget);
+  });
+
+  testWidgets('bağ yoksa uydurmaz, açıkça söyler', (tester) async {
+    await tester.pumpWidget(_card(_ask('Adımlarım uykumu etkiliyor mu?')));
+    expect(find.textContaining('henüz tutarlı bir bağ yok'), findsOneWidget);
+    expect(find.textContaining('ertesinde'), findsNothing);
   });
 
   testWidgets('eşleşme yoksa kaydı olan alanları söyler', (tester) async {

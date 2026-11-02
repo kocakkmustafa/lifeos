@@ -818,7 +818,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      '부정확하거나 부적절한 AI 응답을 표시하세요. 신고 내용은 이 기기에만 보관됩니다.';
+      '부정확하거나 부적절한 AI 답변을 신고하세요. 신고는 이 기기에 저장되며, 원하면 지원팀에 직접 이메일로 보낼 수도 있어요.';
 
   @override
   String get aiReportReasonInaccurate => '부정확함';
@@ -5539,7 +5539,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요.';
+      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요. 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.';
 
   @override
   String get settingsMentorNoticeDaily => '매일';
@@ -12501,5 +12501,133 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return '영수증에 날짜가 분명하지 않아 $date 기록으로 저장됩니다. 이미지는 기기에서 읽혔으며 보관되지 않았습니다.';
+  }
+
+  @override
+  String get mcpSettingsTitle => 'AI 클라이언트 연결';
+
+  @override
+  String get mcpSettingsSub => '내 AI 앱에 읽기 전용 접근';
+
+  @override
+  String get mcpIntro =>
+      '선택한 카테고리의 요약을 내 AI 앱(Claude, ChatGPT 등)에서 읽기 전용으로 볼 수 있게 해요.';
+
+  @override
+  String get mcpConsent =>
+      '이 연결로 선택한 카테고리의 요약이 서버에 암호화되어 저장돼요. AI 클라이언트가 요청할 때만 서버가 그 순간 열고 저장하지 않아요. 토큰이 있는 사람은 누구나 이 요약을 읽을 수 있으니 공유하지 마세요.';
+
+  @override
+  String get mcpLabelField => '연결 이름';
+
+  @override
+  String get mcpCategoriesLabel => '카테고리';
+
+  @override
+  String get mcpCategoryOffHint => '멘토 기억에서 꺼짐';
+
+  @override
+  String get mcpDurationLabel => '기간';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days일';
+  }
+
+  @override
+  String get mcpCreate => '연결 만들기';
+
+  @override
+  String get mcpNoCategory => '카테고리를 하나 이상 선택하세요.';
+
+  @override
+  String get mcpTokenOnceTitle => '지금 토큰을 복사하세요';
+
+  @override
+  String get mcpTokenOnceBody =>
+      '이 토큰은 다시 표시되지 않아요. 가진 사람은 누구나 요약을 읽을 수 있으니 공유하지 마세요.';
+
+  @override
+  String get mcpCopy => '복사';
+
+  @override
+  String get mcpCopied => '복사됨';
+
+  @override
+  String get mcpDone => '완료';
+
+  @override
+  String get mcpConnections => '내 연결';
+
+  @override
+  String mcpExpires(String date) {
+    return '$date 종료';
+  }
+
+  @override
+  String get mcpRevoked => '취소됨';
+
+  @override
+  String get mcpRevoke => '취소';
+
+  @override
+  String get mcpAccessLog => '접근 기록';
+
+  @override
+  String get mcpAccessLogEmpty => '아직 접근이 없어요.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count개';
+  }
+
+  @override
+  String get mcpUnavailable => '연결 서버가 아직 준비되지 않았어요.';
+
+  @override
+  String get aiReportEmailAction => '지원팀에 이메일로 보내기';
+
+  @override
+  String get aiReportIncludeAnswer => '답변 내용 포함';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 답변 신고';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '메일 앱을 찾을 수 없어요. $email로 보내 주세요.';
+  }
+
+  @override
+  String get crisisTitle => '당신은 혼자가 아니에요';
+
+  @override
+  String get crisisBody =>
+      '적어 주셔서 고마워요. LifeOS는 위급한 상황에서 도울 수 없으며, 이 글은 AI로 보내지지 않았어요. 즉각적인 위험이 있다면 지역 긴급 전화번호로 연락하세요. 아래에서 거주 국가의 무료·비밀 보장 상담 전화를 찾을 수 있어요.';
+
+  @override
+  String get crisisFindHelpline => '상담 전화 찾기';
+
+  @override
+  String get crisisClose => '닫기';
+
+  @override
+  String get settingsRowCoachingTitle => '코칭';
+
+  @override
+  String get settingsRowCoachingSub => '코칭 말투를 선택하세요';
+
+  @override
+  String get settingsRowMemoryTitle => '기억';
+
+  @override
+  String get settingsRowMemorySub => '확인한 기록에서 LifeOS가 기억하는 것';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS가 기억하는 것.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '기록에서 $a와(과) $b 사이에 아직 일관된 연관성이 없어요.';
   }
 }

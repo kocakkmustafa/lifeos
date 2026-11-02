@@ -858,7 +858,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird nur auf diesem Gerät gespeichert.';
+      'Markiere eine ungenaue oder unangemessene KI-Ausgabe. Deine Meldung wird auf diesem Gerät gespeichert; du kannst sie auch selbst per E-Mail an den Support senden.';
 
   @override
   String get aiReportReasonInaccurate => 'Ungenau';
@@ -5723,7 +5723,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet.';
+      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet. Wenn du eine Routine-Erinnerung hast, kommt sie darin statt separat.';
 
   @override
   String get settingsMentorNoticeDaily => 'Täglich';
@@ -12949,5 +12949,134 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Kein eindeutiges Datum auf dem Beleg, daher wird der Eintrag am $date gespeichert. Das Bild wurde auf deinem Gerät gelesen und nicht behalten.';
+  }
+
+  @override
+  String get mcpSettingsTitle => 'Mit deinem KI-Client verbinden';
+
+  @override
+  String get mcpSettingsSub => 'Nur-Lese-Zugriff für deine eigene KI-App';
+
+  @override
+  String get mcpIntro =>
+      'Gib deiner eigenen KI-App (Claude, ChatGPT u. a.) Nur-Lese-Zugriff auf eine Zusammenfassung der gewählten Kategorien.';
+
+  @override
+  String get mcpConsent =>
+      'Mit dieser Verbindung liegt eine Zusammenfassung der gewählten Kategorien verschlüsselt auf dem Server. Wenn dein KI-Client fragt, öffnet der Server sie nur in diesem Moment und speichert sie nicht. Wer den Token hat, kann die Zusammenfassung lesen; teile ihn nicht.';
+
+  @override
+  String get mcpLabelField => 'Name der Verbindung';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategorien';
+
+  @override
+  String get mcpCategoryOffHint => 'Im Mentor-Gedächtnis ausgeschaltet';
+
+  @override
+  String get mcpDurationLabel => 'Dauer';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days Tage';
+  }
+
+  @override
+  String get mcpCreate => 'Verbindung erstellen';
+
+  @override
+  String get mcpNoCategory => 'Wähle mindestens eine Kategorie.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Kopiere jetzt deinen Token';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Dieser Token wird nicht noch einmal angezeigt. Wer ihn hat, kann die Zusammenfassung lesen; teile ihn nicht.';
+
+  @override
+  String get mcpCopy => 'Kopieren';
+
+  @override
+  String get mcpCopied => 'Kopiert';
+
+  @override
+  String get mcpDone => 'Fertig';
+
+  @override
+  String get mcpConnections => 'Deine Verbindungen';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Endet $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Widerrufen';
+
+  @override
+  String get mcpRevoke => 'Widerrufen';
+
+  @override
+  String get mcpAccessLog => 'Zugriffsprotokoll';
+
+  @override
+  String get mcpAccessLogEmpty => 'Noch kein Zugriff.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count Einträge';
+  }
+
+  @override
+  String get mcpUnavailable => 'Der Verbindungsserver ist noch nicht bereit.';
+
+  @override
+  String get aiReportEmailAction => 'Per E-Mail an den Support senden';
+
+  @override
+  String get aiReportIncludeAnswer => 'Antworttext anhängen';
+
+  @override
+  String get aiReportEmailSubject => 'Meldung einer LifeOS-KI-Antwort';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Keine Mail-App gefunden. Schreib an $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Du bist nicht allein';
+
+  @override
+  String get crisisBody =>
+      'Danke, dass du das geschrieben hast. LifeOS kann in einem Notfall nicht helfen, und dieser Text wurde nicht an die KI gesendet. Wenn du in unmittelbarer Gefahr bist, ruf deine lokale Notrufnummer an. Unten findest du eine kostenlose, vertrauliche Hilfehotline in deinem Land.';
+
+  @override
+  String get crisisFindHelpline => 'Hilfehotline finden';
+
+  @override
+  String get crisisClose => 'Schließen';
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Wähle den Coaching-Ton';
+
+  @override
+  String get settingsRowMemoryTitle => 'Gedächtnis';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Was LifeOS aus deinen bestätigten Einträgen behält';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Was LifeOS behält.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen $a und $b.';
   }
 }

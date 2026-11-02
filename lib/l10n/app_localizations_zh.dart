@@ -800,7 +800,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiReportTitle => '报告 AI 回应';
 
   @override
-  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+  String get aiReportSubtitle =>
+      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -5466,7 +5467,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
-  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+  String get settingsMentorNoticeSub =>
+      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -12334,6 +12336,132 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String get mcpSettingsTitle => '连接你的 AI 客户端';
+
+  @override
+  String get mcpSettingsSub => '为你自己的 AI 应用提供只读访问';
+
+  @override
+  String get mcpIntro => '让你自己的 AI 应用(Claude、ChatGPT 等)以只读方式访问你所选类别的摘要。';
+
+  @override
+  String get mcpConsent =>
+      '通过此连接，所选类别的摘要会加密存储在服务器上。当你的 AI 客户端请求时，服务器只在那一刻打开它，且不保存。任何持有令牌的人都能读取此摘要；请勿分享。';
+
+  @override
+  String get mcpLabelField => '连接名称';
+
+  @override
+  String get mcpCategoriesLabel => '类别';
+
+  @override
+  String get mcpCategoryOffHint => '已在导师记忆中关闭';
+
+  @override
+  String get mcpDurationLabel => '时长';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get mcpCreate => '创建连接';
+
+  @override
+  String get mcpNoCategory => '请至少选择一个类别。';
+
+  @override
+  String get mcpTokenOnceTitle => '现在复制你的令牌';
+
+  @override
+  String get mcpTokenOnceBody => '此令牌不会再次显示。持有者都能读取摘要；请勿分享。';
+
+  @override
+  String get mcpCopy => '复制';
+
+  @override
+  String get mcpCopied => '已复制';
+
+  @override
+  String get mcpDone => '完成';
+
+  @override
+  String get mcpConnections => '你的连接';
+
+  @override
+  String mcpExpires(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevoke => '撤销';
+
+  @override
+  String get mcpAccessLog => '访问日志';
+
+  @override
+  String get mcpAccessLogEmpty => '暂无访问。';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count 项';
+  }
+
+  @override
+  String get mcpUnavailable => '连接服务器尚未就绪。';
+
+  @override
+  String get aiReportEmailAction => '通过邮件发送给支持团队';
+
+  @override
+  String get aiReportIncludeAnswer => '附上回答内容';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '未找到邮件应用。请写信至 $email。';
+  }
+
+  @override
+  String get crisisTitle => '你并不孤单';
+
+  @override
+  String get crisisBody =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字也没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。你可以在下方找到你所在国家免费且保密的求助热线。';
+
+  @override
+  String get crisisFindHelpline => '查找求助热线';
+
+  @override
+  String get crisisClose => '关闭';
+
+  @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
 }
 
@@ -13132,7 +13260,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiReportTitle => '报告 AI 回应';
 
   @override
-  String get aiReportSubtitle => '标记不准确或不恰当的 AI 输出。报告仅保存在此设备上。';
+  String get aiReportSubtitle =>
+      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -17798,7 +17927,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
-  String get settingsMentorNoticeSub => '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。';
+  String get settingsMentorNoticeSub =>
+      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -24666,5 +24796,131 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String receiptScanSheetUndated(String date) {
     return '小票上没有清晰的日期，因此将记录在 $date。图片已在你的设备上读取，未被保留。';
+  }
+
+  @override
+  String get mcpSettingsTitle => '连接你的 AI 客户端';
+
+  @override
+  String get mcpSettingsSub => '为你自己的 AI 应用提供只读访问';
+
+  @override
+  String get mcpIntro => '让你自己的 AI 应用(Claude、ChatGPT 等)以只读方式访问你所选类别的摘要。';
+
+  @override
+  String get mcpConsent =>
+      '通过此连接，所选类别的摘要会加密存储在服务器上。当你的 AI 客户端请求时，服务器只在那一刻打开它，且不保存。任何持有令牌的人都能读取此摘要；请勿分享。';
+
+  @override
+  String get mcpLabelField => '连接名称';
+
+  @override
+  String get mcpCategoriesLabel => '类别';
+
+  @override
+  String get mcpCategoryOffHint => '已在导师记忆中关闭';
+
+  @override
+  String get mcpDurationLabel => '时长';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get mcpCreate => '创建连接';
+
+  @override
+  String get mcpNoCategory => '请至少选择一个类别。';
+
+  @override
+  String get mcpTokenOnceTitle => '现在复制你的令牌';
+
+  @override
+  String get mcpTokenOnceBody => '此令牌不会再次显示。持有者都能读取摘要；请勿分享。';
+
+  @override
+  String get mcpCopy => '复制';
+
+  @override
+  String get mcpCopied => '已复制';
+
+  @override
+  String get mcpDone => '完成';
+
+  @override
+  String get mcpConnections => '你的连接';
+
+  @override
+  String mcpExpires(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevoke => '撤销';
+
+  @override
+  String get mcpAccessLog => '访问日志';
+
+  @override
+  String get mcpAccessLogEmpty => '暂无访问。';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count 项';
+  }
+
+  @override
+  String get mcpUnavailable => '连接服务器尚未就绪。';
+
+  @override
+  String get aiReportEmailAction => '通过邮件发送给支持团队';
+
+  @override
+  String get aiReportIncludeAnswer => '附上回答内容';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+
+  @override
+  String aiReportNoMail(String email) {
+    return '未找到邮件应用。请写信至 $email。';
+  }
+
+  @override
+  String get crisisTitle => '你并不孤单';
+
+  @override
+  String get crisisBody =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字也没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。你可以在下方找到你所在国家免费且保密的求助热线。';
+
+  @override
+  String get crisisFindHelpline => '查找求助热线';
+
+  @override
+  String get crisisClose => '关闭';
+
+  @override
+  String get settingsRowCoachingTitle => '辅导';
+
+  @override
+  String get settingsRowCoachingSub => '选择辅导语气';
+
+  @override
+  String get settingsRowMemoryTitle => '记忆';
+
+  @override
+  String get settingsRowMemorySub => 'LifeOS 从你确认的记录中记住的内容';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS 记住的内容。';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
 }
