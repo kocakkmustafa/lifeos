@@ -95,7 +95,11 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
             SelectableText(
               token,
               key: const ValueKey('mcp-token-once'),
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              // Platform yazı tipi + tablo rakamları (tipografi kuralı).
+              style: LifeType.caption(dialogContext).copyWith(
+                fontSize: 12,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ],
         ),
