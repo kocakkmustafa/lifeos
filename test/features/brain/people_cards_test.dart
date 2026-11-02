@@ -1,0 +1,260 @@
+// FK3 — kişi kartı sözleşmesi (kurucu kararı 2026-11-02: "Olsun, cihazda").
+//
+// Kilitler: kart yalnız kullanıcı çipi seçip onaylarsa açılır; aynı ad
+// (büyük/küçük harf duyarsız) tek kart; aynı gün + metin tekrar eklenmez;
+// kart şifreli ana kutuda kalır; silmek yalnız kartı kaldırır; K3
+// "ilişkiler" kapalıyken ekran kartları göstermez.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'dart:io';
+
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
+import 'package:lifeos/features/brain/domain/people_suggest.dart';
+import 'package:lifeos/features/brain/domain/person_card.dart';
+import 'package:lifeos/features/brain/presentation/people_screen.dart';
+import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart';
+
+class _TempPath extends Fake
+    with MockPlatformInterfaceMixin
+    implements PathProviderPlatform {
+  @override
+  Future<String?> getApplicationSupportPath() async =>
+      Directory.systemTemp.createTempSync().path;
+}
+
+const _ayse = PersonSuggestion(name: 'Ayşe', isRole: false);
+const _annem = PersonSuggestion(name: 'annem', isRole: true);
+
+String Function() _ids() {
+  var n = 0;
+  return () => 'id${n++}';
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('linkPeople', () {
+    test(
+      'yeni ad yeni kart açar; aynı ad farklı harfle aynı karta eklenir',
+      () {
+        final ids = _ids();
+        var cards = linkPeople(
+          const [],
+          {_ayse, _annem},
+          date: DateTime(2026, 11, 1),
+          text: "Ayşe'yle kahve içtik, annem aradı",
+          newId: ids,
+        );
+        expect(cards.map((c) => c.name), ['Ayşe', 'annem']);
+        expect(cards.last.isRole, isTrue);
+
+        cards = linkPeople(
+          cards,
+          {const PersonSuggestion(name: 'AYŞE', isRole: false)},
+          date: DateTime(2026, 11, 2),
+          text: 'Ayşe ile yürüdük',
+          newId: ids,
+        );
+        expect(cards, hasLength(2));
+        expect(cards.first.mentions.map((m) => m.date), [
+          '2026-11-01',
+          '2026-11-02',
+        ]);
+        expect(cards.first.lastSeen, '2026-11-02');
+      },
+    );
+
+    test('aynı gün + aynı metin tekrar eklenmez; uzun metin kısaltılır', () {
+      final long = 'Ayşe ile ${'uzun ' * 60}';
+      var cards = linkPeople(
+        const [],
+        {_ayse},
+        date: DateTime(2026, 11, 2),
+        text: long,
+        newId: _ids(),
+      );
+      cards = linkPeople(
+        cards,
+        {_ayse},
+        date: DateTime(2026, 11, 2),
+        text: long,
+        newId: _ids(),
+      );
+      expect(cards.single.mentions, hasLength(1));
+      expect(
+        cards.single.mentions.single.snippet.length,
+        lessThanOrEqualTo(kPersonSnippetLength + 1),
+      );
+    });
+
+    test('JSON gidiş-dönüşü kayıpsız', () {
+      final card = linkPeople(
+        const [],
+        {_annem},
+        date: DateTime(2026, 11, 2),
+        text: 'annem aradı',
+        newId: _ids(),
+      ).single;
+      final back = PersonCard.fromJson(card.toJson());
+      expect(back.toJson(), card.toJson());
+    });
+  });
+
+  group('PeopleStore (şifreli ana kutu)', () {
+    setUpAll(() async {
+      PathProviderPlatform.instance = _TempPath();
+      final dir = Directory.systemTemp.createTempSync();
+      Hive.init(dir.path);
+      await HiveService.initForTesting(dir.path);
+    });
+
+    test('link yazar, remove yalnız kartı kaldırır', () async {
+      const store = PeopleStore();
+      await store.link(
+        {_ayse, _annem},
+        date: DateTime(2026, 11, 2),
+        text: "Ayşe'yle buluştum, annem de geldi",
+      );
+      final cards = store.list();
+      expect(cards.map((c) => c.name), ['Ayşe', 'annem']);
+      expect(cards.first.id, matches(RegExp(r'^[0-9a-f]{32}$')));
+
+      await store.remove(cards.first.id);
+      expect(store.list().map((c) => c.name), ['annem']);
+    });
+
+    test('boş seçim hiçbir şey yazmaz', () async {
+      const store = PeopleStore();
+      final before = store.list().length;
+      await store.link(const {}, date: DateTime(2026, 11, 2), text: 'x');
+      expect(store.list(), hasLength(before));
+    });
+  });
+
+  group('Onay kartı kişi çipleri', () {
+    Future<Set<PersonSuggestion>?> open(
+      WidgetTester tester, {
+      required bool selectAyse,
+    }) async {
+      Set<PersonSuggestion>? chosen;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => CaptureConfirmSheet.show(
+                    context,
+                    const [
+                      CapturedEntry(
+                        type: CaptureType.water,
+                        raw: 'su 500',
+                        amount: 500,
+                        unit: 'ml',
+                      ),
+                    ],
+                    people: const [_ayse, _annem],
+                    onPeopleChosen: (p) => chosen = p,
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      final chips = find.byType(FilterChip);
+      expect(chips, findsNWidgets(2));
+      for (final c in tester.widgetList<FilterChip>(chips)) {
+        expect(c.selected, isFalse, reason: 'varsayılan seçili değil');
+      }
+      if (selectAyse) {
+        await tester.tap(find.byKey(const ValueKey('person-Ayşe')));
+        await tester.pumpAndSettle();
+      }
+      final apply = find.byType(LifeButton);
+      await tester.ensureVisible(apply);
+      await tester.tap(apply);
+      await tester.pumpAndSettle();
+      return chosen;
+    }
+
+    testWidgets('seçilmeyen çip kart açmaz', (tester) async {
+      expect(await open(tester, selectAyse: false), isNull);
+    });
+
+    testWidgets('yalnız seçilen kişi döner', (tester) async {
+      expect(await open(tester, selectAyse: true), {_ayse});
+    });
+  });
+
+  group('Kişiler ekranı', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      required bool relationships,
+    }) async {
+      SharedPreferences.setMockInitialValues({
+        MemoryCategoryPreferences.key('relationships'): relationships,
+      });
+      final card = linkPeople(
+        const [],
+        {_ayse},
+        date: DateTime(2026, 11, 2),
+        text: "Ayşe'yle kahve",
+        newId: () => 'c1',
+      ).single;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            personCardsProvider.overrideWithValue([card]),
+          ],
+          child: const MaterialApp(
+            locale: Locale('tr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: PeopleScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('ilişkiler açıkken kart görünür', (tester) async {
+      await pump(tester, relationships: true);
+      expect(find.byKey(const ValueKey('person-card-c1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('people-intro')), findsOneWidget);
+    });
+
+    testWidgets('ilişkiler kapalıyken kart gizli, açıklama görünür', (
+      tester,
+    ) async {
+      await pump(tester, relationships: false);
+      expect(find.byKey(const ValueKey('person-card-c1')), findsNothing);
+      expect(find.byKey(const ValueKey('people-off')), findsOneWidget);
+    });
+  });
+
+  test('K3 kapalıyken öneri motoru boş döner', () {
+    expect(
+      suggestPeople("Ayşe'yle buluştum", enabledSensitive: const {'health'}),
+      isEmpty,
+    );
+  });
+}

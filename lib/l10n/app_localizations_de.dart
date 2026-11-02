@@ -5796,6 +5796,44 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Einträge, aus denen ich antworten kann.';
 
   @override
+  String get peopleSuggestLabel =>
+      'Mit einer Personenkarte verknüpfen (optional)';
+
+  @override
+  String get peopleTitle => 'Personen';
+
+  @override
+  String get peopleSettingsSub => 'Personenkarten, nur auf diesem Gerät';
+
+  @override
+  String get peopleIntro =>
+      'Wenn du über jemanden schreibst, kannst du die Person im Bestätigungsfenster mit einer Karte verknüpfen. Karten bleiben auf diesem Gerät und werden nie gesendet.';
+
+  @override
+  String get peopleEmpty => 'Noch keine Personenkarten.';
+
+  @override
+  String get peopleOff =>
+      'Beziehungen sind in den Gedächtnis-Einstellungen ausgeschaltet. Personenkarten sind ausgeblendet und es werden keine Namen vorgeschlagen.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Erwähnungen: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Zuletzt: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Diese Karte löschen?';
+
+  @override
+  String get peopleDeleteBody =>
+      'Die Karte und ihre Verknüpfungen werden entfernt. Deine Notizen bleiben.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'HEUTE VOR EINEM JAHR · $date';
   }

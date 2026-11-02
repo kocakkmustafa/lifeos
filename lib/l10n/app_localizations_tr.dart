@@ -5737,6 +5737,43 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
+  String get peopleSuggestLabel => 'Kişi kartına bağla (isteğe bağlı)';
+
+  @override
+  String get peopleTitle => 'Kişiler';
+
+  @override
+  String get peopleSettingsSub => 'Kişi kartları, yalnız bu cihazda';
+
+  @override
+  String get peopleIntro =>
+      'Biri hakkında yazdığında onay ekranında onu bir karta bağlayabilirsin. Kartlar bu cihazda kalır, hiçbir yere gönderilmez.';
+
+  @override
+  String get peopleEmpty => 'Henüz kişi kartı yok.';
+
+  @override
+  String get peopleOff =>
+      'Hafıza ayarlarında ilişkiler kapalı; kişi kartları gizli ve ad önerilmiyor.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Geçtiği kayıt: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Son: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Bu kart silinsin mi?';
+
+  @override
+  String get peopleDeleteBody =>
+      'Kart ve bağlantıları kaldırılır. Notların kalır.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'GEÇEN YIL BUGÜN · $date';
   }

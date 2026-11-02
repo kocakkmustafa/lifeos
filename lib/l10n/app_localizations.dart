@@ -10493,6 +10493,66 @@ abstract class AppLocalizations {
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
 
+  /// No description provided for @peopleSuggestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to a person card (optional)'**
+  String get peopleSuggestLabel;
+
+  /// No description provided for @peopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get peopleTitle;
+
+  /// No description provided for @peopleSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Person cards, only on this device'**
+  String get peopleSettingsSub;
+
+  /// No description provided for @peopleIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'When you write about someone, you can link them to a card on the confirm screen. Cards stay on this device and are never sent.'**
+  String get peopleIntro;
+
+  /// No description provided for @peopleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No person cards yet.'**
+  String get peopleEmpty;
+
+  /// No description provided for @peopleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationships are turned off in memory settings, so person cards are hidden and no names are suggested.'**
+  String get peopleOff;
+
+  /// No description provided for @peopleMentionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions: {count}'**
+  String peopleMentionCount(int count);
+
+  /// No description provided for @peopleLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {date}'**
+  String peopleLastSeen(String date);
+
+  /// No description provided for @peopleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this card?'**
+  String get peopleDeleteTitle;
+
+  /// No description provided for @peopleDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The card and its links are removed. Your notes stay.'**
+  String get peopleDeleteBody;
+
   /// No description provided for @onThisDayTitle.
   ///
   /// In en, this message translates to:

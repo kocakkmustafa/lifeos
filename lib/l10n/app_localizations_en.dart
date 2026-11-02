@@ -5746,6 +5746,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no records yet to answer from.';
 
   @override
+  String get peopleSuggestLabel => 'Link to a person card (optional)';
+
+  @override
+  String get peopleTitle => 'People';
+
+  @override
+  String get peopleSettingsSub => 'Person cards, only on this device';
+
+  @override
+  String get peopleIntro =>
+      'When you write about someone, you can link them to a card on the confirm screen. Cards stay on this device and are never sent.';
+
+  @override
+  String get peopleEmpty => 'No person cards yet.';
+
+  @override
+  String get peopleOff =>
+      'Relationships are turned off in memory settings, so person cards are hidden and no names are suggested.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Mentions: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Last: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Delete this card?';
+
+  @override
+  String get peopleDeleteBody =>
+      'The card and its links are removed. Your notes stay.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'ONE YEAR AGO TODAY · $date';
   }

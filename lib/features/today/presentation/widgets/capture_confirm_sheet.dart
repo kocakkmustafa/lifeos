@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
@@ -26,8 +27,16 @@ class CaptureConfirmSheet extends StatefulWidget {
     this.currencySymbol = r'$',
     this.currencyCode,
     this.note,
+    this.people = const [],
+    this.onPeopleChosen,
   });
   final List<CapturedEntry> entries;
+
+  /// FK3: metinde geçen kişi önerileri. Varsayılan SEÇİLİ DEĞİL; kullanıcı
+  /// seçip onaylarsa [onPeopleChosen] seçilenlerle çağrılır (kişi kartı
+  /// yalnız cihazda). Boşsa bölüm görünmez.
+  final List<PersonSuggestion> people;
+  final ValueChanged<Set<PersonSuggestion>>? onPeopleChosen;
 
   /// Başlığın altında gösterilen kısa bilgi (ör. FK6 fiş tarihi ve
   /// görüntünün saklanmadığı). Null ise satır yok.
@@ -45,6 +54,8 @@ class CaptureConfirmSheet extends StatefulWidget {
     String currencySymbol = r'$',
     String? currencyCode,
     String? note,
+    List<PersonSuggestion> people = const [],
+    ValueChanged<Set<PersonSuggestion>>? onPeopleChosen,
   }) {
     if (BackupLifecycle.isWiping) return Future.value(null);
     final revision = BackupLifecycle.revision;
@@ -74,6 +85,8 @@ class CaptureConfirmSheet extends StatefulWidget {
             currencySymbol: currencySymbol,
             currencyCode: currencyCode,
             note: note,
+            people: people,
+            onPeopleChosen: onPeopleChosen,
           );
         },
       ),
@@ -87,6 +100,7 @@ class CaptureConfirmSheet extends StatefulWidget {
 class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
   /// Satırda düzeltilen değerler burada tutulur; widget.entries değişmez.
   late final List<CapturedEntry> _entries = [...widget.entries];
+  final Set<PersonSuggestion> _people = {};
 
   late final Set<int> _selected = {
     for (var i = 0; i < _entries.length; i++)
@@ -218,6 +232,28 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
               ],
             ),
           ),
+          if (widget.people.isNotEmpty) ...[
+            const SizedBox(height: LifeTokens.space3),
+            Text(
+              l10n.peopleSuggestLabel,
+              style: LifeType.sectionLabel(context),
+            ),
+            const SizedBox(height: LifeTokens.space2),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final p in widget.people)
+                  FilterChip(
+                    key: ValueKey('person-${p.name}'),
+                    label: Text(p.name),
+                    selected: _people.contains(p),
+                    onSelected: (on) =>
+                        setState(() => on ? _people.add(p) : _people.remove(p)),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: LifeTokens.space4),
           SizedBox(
             width: double.infinity,
@@ -226,9 +262,14 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
               icon: Icons.check,
               onPressed: count == 0
                   ? null
-                  : () => Navigator.of(context).pop(<CapturedEntry>[
-                      for (final i in _selected) _entries[i],
-                    ]),
+                  : () {
+                      if (_people.isNotEmpty) {
+                        widget.onPeopleChosen?.call({..._people});
+                      }
+                      Navigator.of(context).pop(<CapturedEntry>[
+                        for (final i in _selected) _entries[i],
+                      ]);
+                    },
             ),
           ),
           const SizedBox(height: LifeTokens.space2),

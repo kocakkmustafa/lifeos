@@ -5772,6 +5772,43 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
+  String get peopleSuggestLabel => 'Tautkan ke kartu orang (opsional)';
+
+  @override
+  String get peopleTitle => 'Orang';
+
+  @override
+  String get peopleSettingsSub => 'Kartu orang, hanya di perangkat ini';
+
+  @override
+  String get peopleIntro =>
+      'Saat kamu menulis tentang seseorang, kamu bisa menautkannya ke kartu di layar konfirmasi. Kartu tetap di perangkat ini dan tidak pernah dikirim.';
+
+  @override
+  String get peopleEmpty => 'Belum ada kartu orang.';
+
+  @override
+  String get peopleOff =>
+      'Hubungan dimatikan di pengaturan memori, jadi kartu orang disembunyikan dan tidak ada nama yang disarankan.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Disebut: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Terakhir: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Hapus kartu ini?';
+
+  @override
+  String get peopleDeleteBody =>
+      'Kartu dan tautannya dihapus. Catatanmu tetap ada.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'SETAHUN LALU HARI INI · $date';
   }

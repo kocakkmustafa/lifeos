@@ -5731,6 +5731,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
 
   @override
+  String get peopleSuggestLabel => 'اربط ببطاقة شخص (اختياري)';
+
+  @override
+  String get peopleTitle => 'الأشخاص';
+
+  @override
+  String get peopleSettingsSub => 'بطاقات الأشخاص، على هذا الجهاز فقط';
+
+  @override
+  String get peopleIntro =>
+      'عندما تكتب عن شخص ما، يمكنك ربطه ببطاقة في شاشة التأكيد. تبقى البطاقات على هذا الجهاز ولا تُرسل أبداً.';
+
+  @override
+  String get peopleEmpty => 'لا توجد بطاقات أشخاص بعد.';
+
+  @override
+  String get peopleOff =>
+      'العلاقات معطّلة في إعدادات الذاكرة، لذا البطاقات مخفية ولا تُقترح أسماء.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'الإشارات: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'الأخيرة: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'حذف هذه البطاقة؟';
+
+  @override
+  String get peopleDeleteBody => 'تُزال البطاقة وروابطها. تبقى ملاحظاتك.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'قبل عام في مثل هذا اليوم · $date';
   }

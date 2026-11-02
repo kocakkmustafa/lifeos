@@ -5779,6 +5779,43 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Nie ma jeszcze wpisów, by odpowiedzieć.';
 
   @override
+  String get peopleSuggestLabel => 'Połącz z kartą osoby (opcjonalnie)';
+
+  @override
+  String get peopleTitle => 'Osoby';
+
+  @override
+  String get peopleSettingsSub => 'Karty osób, tylko na tym urządzeniu';
+
+  @override
+  String get peopleIntro =>
+      'Gdy piszesz o kimś, możesz połączyć tę osobę z kartą na ekranie potwierdzenia. Karty zostają na tym urządzeniu i nigdy nie są wysyłane.';
+
+  @override
+  String get peopleEmpty => 'Brak kart osób.';
+
+  @override
+  String get peopleOff =>
+      'Relacje są wyłączone w ustawieniach pamięci, więc karty osób są ukryte i nie są proponowane imiona.';
+
+  @override
+  String peopleMentionCount(int count) {
+    return 'Wzmianki: $count';
+  }
+
+  @override
+  String peopleLastSeen(String date) {
+    return 'Ostatnio: $date';
+  }
+
+  @override
+  String get peopleDeleteTitle => 'Usunąć tę kartę?';
+
+  @override
+  String get peopleDeleteBody =>
+      'Karta i jej powiązania zostaną usunięte. Twoje notatki zostają.';
+
+  @override
   String onThisDayTitle(String date) {
     return 'ROK TEMU DZIŚ · $date';
   }
