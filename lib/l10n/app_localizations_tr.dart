@@ -5737,6 +5737,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
+  String get crisisTitle => 'Yalnız değilsin';
+
+  @override
+  String get crisisBody =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+
+  @override
+  String get crisisFindHelpline => 'Destek hattı bul';
+
+  @override
+  String get crisisClose => 'Kapat';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Hafızaya eklendi: $sentence';
   }

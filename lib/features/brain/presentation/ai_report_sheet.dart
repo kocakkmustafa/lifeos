@@ -43,7 +43,14 @@ Future<void> saveAiFeedback({
 
 /// Opens the "report an AI response" sheet. Returns after the user submits or
 /// dismisses; shows a confirmation snackbar on submit.
-Future<void> showAiReportSheet(BuildContext context) {
+///
+/// [contextType]/[contextId]: raporu belirli bir AI çıktısına bağlar (ör.
+/// `brain_answer`); içerik değil, yalnız tür ve kimlik saklanır.
+Future<void> showAiReportSheet(
+  BuildContext context, {
+  String? contextType,
+  String? contextId,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -51,12 +58,16 @@ Future<void> showAiReportSheet(BuildContext context) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (_) => const _AiReportSheet(),
+    builder: (_) =>
+        _AiReportSheet(contextType: contextType, contextId: contextId),
   );
 }
 
 class _AiReportSheet extends StatefulWidget {
-  const _AiReportSheet();
+  const _AiReportSheet({this.contextType, this.contextId});
+
+  final String? contextType;
+  final String? contextId;
 
   @override
   State<_AiReportSheet> createState() => _AiReportSheetState();
@@ -160,6 +171,8 @@ class _AiReportSheetState extends State<_AiReportSheet> {
                       await saveAiFeedback(
                         reason: _reasonKey!,
                         note: _noteCtrl.text,
+                        contextType: widget.contextType,
+                        contextId: widget.contextId,
                       );
                       navigator.pop();
                       messenger.showSnackBar(

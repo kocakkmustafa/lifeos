@@ -5772,6 +5772,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
+  String get crisisTitle => 'Kamu tidak sendirian';
+
+  @override
+  String get crisisBody =>
+      'Terima kasih sudah menulis ini. LifeOS tidak bisa membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat. Di bawah ini kamu bisa menemukan layanan bantuan gratis dan rahasia di negaramu.';
+
+  @override
+  String get crisisFindHelpline => 'Cari layanan bantuan';
+
+  @override
+  String get crisisClose => 'Tutup';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ditambahkan ke memori: $sentence';
   }

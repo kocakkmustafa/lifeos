@@ -2471,6 +2471,10 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "crisisTitle": "You're not alone",
+  "crisisBody": "Thank you for writing this. LifeOS can't help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.",
+  "crisisFindHelpline": "Find a helpline",
+  "crisisClose": "Close",
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {

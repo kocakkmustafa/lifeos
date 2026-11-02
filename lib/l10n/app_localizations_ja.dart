@@ -5598,6 +5598,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
 
   @override
+  String get crisisTitle => 'あなたはひとりではありません';
+
+  @override
+  String get crisisBody =>
+      '書いてくれてありがとう。LifeOSは緊急時には助けになれません。このテキストはAIに送信されていません。差し迫った危険がある場合は、地域の緊急通報番号に電話してください。下から、お住まいの国の無料で秘密が守られる相談窓口を探せます。';
+
+  @override
+  String get crisisFindHelpline => '相談窓口を探す';
+
+  @override
+  String get crisisClose => '閉じる';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'メモリーに追加：$sentence';
   }

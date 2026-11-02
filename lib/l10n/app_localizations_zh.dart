@@ -5537,6 +5537,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
+  String get crisisTitle => '你并不孤单';
+
+  @override
+  String get crisisBody =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字也没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。你可以在下方找到你所在国家免费且保密的求助热线。';
+
+  @override
+  String get crisisFindHelpline => '查找求助热线';
+
+  @override
+  String get crisisClose => '关闭';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
@@ -17859,6 +17872,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String get crisisTitle => '你并不孤单';
+
+  @override
+  String get crisisBody =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字也没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。你可以在下方找到你所在国家免费且保密的求助热线。';
+
+  @override
+  String get crisisFindHelpline => '查找求助热线';
+
+  @override
+  String get crisisClose => '关闭';
 
   @override
   String memoryAddedLine(String sentence) {

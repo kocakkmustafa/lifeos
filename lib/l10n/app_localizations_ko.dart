@@ -5610,6 +5610,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
 
   @override
+  String get crisisTitle => '당신은 혼자가 아니에요';
+
+  @override
+  String get crisisBody =>
+      '적어 주셔서 고마워요. LifeOS는 위급한 상황에서 도울 수 없으며, 이 글은 AI로 보내지지 않았어요. 즉각적인 위험이 있다면 지역 긴급 전화번호로 연락하세요. 아래에서 거주 국가의 무료·비밀 보장 상담 전화를 찾을 수 있어요.';
+
+  @override
+  String get crisisFindHelpline => '상담 전화 찾기';
+
+  @override
+  String get crisisClose => '닫기';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '기억에 추가됨: $sentence';
   }

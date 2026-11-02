@@ -10493,6 +10493,30 @@ abstract class AppLocalizations {
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
 
+  /// No description provided for @crisisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not alone'**
+  String get crisisTitle;
+
+  /// No description provided for @crisisBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.'**
+  String get crisisBody;
+
+  /// No description provided for @crisisFindHelpline.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a helpline'**
+  String get crisisFindHelpline;
+
+  /// No description provided for @crisisClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get crisisClose;
+
   /// No description provided for @memoryAddedLine.
   ///
   /// In en, this message translates to:

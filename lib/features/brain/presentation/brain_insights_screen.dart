@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:lifeos/features/brain/domain/crisis_signal.dart';
+import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
@@ -366,6 +368,12 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   void _askRecords(BrainInsightsView view) {
     final query = _recordsCtrl.text.trim();
     if (query.isEmpty) return;
+    if (looksLikeCrisis(query)) {
+      FocusScope.of(context).unfocus();
+      setState(() => _recordsAnswer = null);
+      showCrisisSupport(context);
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     FocusScope.of(context).unfocus();
     setState(() {
@@ -1297,6 +1305,18 @@ class _AnswerView extends StatelessWidget {
         AiCard(
           body: answer.text,
           roleTag: AppLocalizations.of(context)!.brainAnswerRoleTag,
+        ),
+        // Play üretken AI politikası: yanıt uygulama içinden bildirilebilir
+        // (mevcut cihaz-içi rapor penceresi, hangi çıktı olduğu bağlamıyla).
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            key: const ValueKey('ai-answer-report'),
+            onPressed: () =>
+                showAiReportSheet(context, contextType: 'brain_answer'),
+            icon: const Icon(Icons.flag_outlined, size: 16),
+            label: Text(AppLocalizations.of(context)!.aiReportTitle),
+          ),
         ),
         const SizedBox(height: 6),
         Text(

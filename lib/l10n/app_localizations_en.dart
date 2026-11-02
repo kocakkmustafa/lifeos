@@ -5746,6 +5746,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no records yet to answer from.';
 
   @override
+  String get crisisTitle => 'You\'re not alone';
+
+  @override
+  String get crisisBody =>
+      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.';
+
+  @override
+  String get crisisFindHelpline => 'Find a helpline';
+
+  @override
+  String get crisisClose => 'Close';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Added to memory: $sentence';
   }

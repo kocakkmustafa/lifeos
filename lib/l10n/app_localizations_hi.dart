@@ -5763,6 +5763,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
 
   @override
+  String get crisisTitle => 'आप अकेले नहीं हैं';
+
+  @override
+  String get crisisBody =>
+      'यह लिखने के लिए धन्यवाद। LifeOS आपात स्थिति में मदद नहीं कर सकता, और यह टेक्स्ट AI को नहीं भेजा गया। अगर आप तुरंत खतरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें। नीचे अपने देश में मुफ़्त और गोपनीय हेल्पलाइन खोज सकते हैं।';
+
+  @override
+  String get crisisFindHelpline => 'हेल्पलाइन खोजें';
+
+  @override
+  String get crisisClose => 'बंद करें';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'मेमोरी में जोड़ा गया: $sentence';
   }

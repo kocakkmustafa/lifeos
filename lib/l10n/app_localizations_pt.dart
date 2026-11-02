@@ -5791,6 +5791,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
 
   @override
+  String get crisisTitle => 'Você não está sozinho';
+
+  @override
+  String get crisisBody =>
+      'Obrigado por escrever isso. O LifeOS não pode ajudar em uma emergência, e este texto não foi enviado à IA. Se você estiver em perigo imediato, ligue para o número de emergência local. Abaixo você encontra uma linha de apoio gratuita e confidencial no seu país.';
+
+  @override
+  String get crisisFindHelpline => 'Encontrar uma linha de apoio';
+
+  @override
+  String get crisisClose => 'Fechar';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Adicionado à memória: $sentence';
   }
@@ -18715,6 +18728,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mentorAnswerNoRecords => 'Ainda não há registros para responder.';
+
+  @override
+  String get crisisTitle => 'Você não está sozinho';
+
+  @override
+  String get crisisBody =>
+      'Obrigado por escrever isso. O LifeOS não pode ajudar em uma emergência, e este texto não foi enviado à IA. Se você estiver em perigo imediato, ligue para o número de emergência local. Abaixo você encontra uma linha de apoio gratuita e confidencial no seu país.';
+
+  @override
+  String get crisisFindHelpline => 'Encontrar uma linha de apoio';
+
+  @override
+  String get crisisClose => 'Fechar';
 
   @override
   String memoryAddedLine(String sentence) {

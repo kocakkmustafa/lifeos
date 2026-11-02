@@ -5731,6 +5731,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
 
   @override
+  String get crisisTitle => 'لست وحدك';
+
+  @override
+  String get crisisBody =>
+      'شكراً لكتابتك هذا. لا يستطيع LifeOS المساعدة في حالات الطوارئ، ولم يُرسل هذا النص إلى الذكاء الاصطناعي. إذا كنت في خطر فوري، فاتصل برقم الطوارئ المحلي. يمكنك أدناه العثور على خط مساعدة مجاني وسري في بلدك.';
+
+  @override
+  String get crisisFindHelpline => 'ابحث عن خط مساعدة';
+
+  @override
+  String get crisisClose => 'إغلاق';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }

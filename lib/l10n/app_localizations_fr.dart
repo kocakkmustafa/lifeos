@@ -5820,6 +5820,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune entrée pour répondre pour l\'instant.';
 
   @override
+  String get crisisTitle => 'Tu n\'es pas seul';
+
+  @override
+  String get crisisBody =>
+      'Merci d\'avoir écrit cela. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si tu es en danger immédiat, appelle le numéro d\'urgence local. Tu peux trouver ci-dessous une ligne d\'écoute gratuite et confidentielle dans ton pays.';
+
+  @override
+  String get crisisFindHelpline => 'Trouver une ligne d\'écoute';
+
+  @override
+  String get crisisClose => 'Fermer';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ajouté à la mémoire : $sentence';
   }
