@@ -1550,7 +1550,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Flag an inaccurate or inappropriate AI output. Your report is kept on this device only.'**
+  /// **'Flag an inaccurate or inappropriate AI output. Your report is saved on this device; you can also email it to support yourself.'**
   String get aiReportSubtitle;
 
   /// No description provided for @aiReportReasonInaccurate.
@@ -10392,7 +10392,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorNoticeSub.
   ///
   /// In en, this message translates to:
-  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on.'**
+  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.'**
   String get settingsMentorNoticeSub;
 
   /// No description provided for @settingsMentorNoticeDaily.
@@ -22980,6 +22980,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No clear date on the receipt, so it will be saved to {date}. The image was read on your device and not kept.'**
   String receiptScanSheetUndated(String date);
+
+  /// No description provided for @aiReportEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to support by email'**
+  String get aiReportEmailAction;
+
+  /// No description provided for @aiReportIncludeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the answer text'**
+  String get aiReportIncludeAnswer;
+
+  /// No description provided for @aiReportEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS AI answer report'**
+  String get aiReportEmailSubject;
+
+  /// No description provided for @aiReportNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app found. Write to {email}.'**
+  String aiReportNoMail(String email);
+
+  /// No description provided for @crisisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not alone'**
+  String get crisisTitle;
+
+  /// No description provided for @crisisBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.'**
+  String get crisisBody;
+
+  /// No description provided for @crisisFindHelpline.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a helpline'**
+  String get crisisFindHelpline;
+
+  /// No description provided for @crisisClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get crisisClose;
+
+  /// No description provided for @settingsRowCoachingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaching'**
+  String get settingsRowCoachingTitle;
+
+  /// No description provided for @settingsRowCoachingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the coaching tone'**
+  String get settingsRowCoachingSub;
+
+  /// No description provided for @settingsRowMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get settingsRowMemoryTitle;
+
+  /// No description provided for @settingsRowMemorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers from your confirmed records'**
+  String get settingsRowMemorySub;
+
+  /// No description provided for @settingsMemoryHeroNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'What LifeOS remembers.'**
+  String get settingsMemoryHeroNoAi;
+
+  /// No description provided for @mentorAnswerNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No consistent link between {a} and {b} in your records yet.'**
+  String mentorAnswerNoLink(String a, String b);
 }
 
 class _AppLocalizationsDelegate

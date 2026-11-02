@@ -194,3 +194,95 @@ struct LifeOSTodayWidget_Previews: PreviewProvider {
         .previewContext(WidgetPreviewContext(family: .systemSmall))
     }
 }
+
+// MARK: - FK7 "Anlat" widget'ı
+
+/// Ana ekranda ve kilit ekranında tek dokunuşla "anlat" kapısı: uygulama
+/// Bugün'de açılır ve mikrofon (uygulama kilidi açıkken) başlar. Veri
+/// okumaz, göstermez; yalnız bağlantıdır. Hiçbir şey onaysız kaydedilmez.
+private let tellCaptureUrl = URL(string: "lifeos://capture?voice=1")!
+
+private func tellWidgetCopy() -> (label: String, name: String, description: String) {
+    switch preferredNativeWidgetTag() {
+    case "tr": return ("Anlat", "LifeOS Anlat", "Gününü söylemek için LifeOS'u mikrofonla açar.")
+    case "es-419": return ("Cuenta", "LifeOS Cuenta", "Abre LifeOS con el micrófono para contar tu día.")
+    case "pt-BR": return ("Conte", "LifeOS Conte", "Abre o LifeOS com o microfone para contar o seu dia.")
+    case "de": return ("Erzähl", "LifeOS Erzähl", "Öffnet LifeOS mit dem Mikrofon, um deinen Tag zu erzählen.")
+    case "fr": return ("Raconte", "LifeOS Raconte", "Ouvre LifeOS avec le micro pour raconter ta journée.")
+    case "ja": return ("話す", "LifeOS 話す", "マイクをオンにしてLifeOSを開き、今日のことを話せます。")
+    case "ar": return ("احكِ", "LifeOS احكِ", "يفتح LifeOS مع الميكروفون لتحكي عن يومك.")
+    case "it": return ("Racconta", "LifeOS Racconta", "Apre LifeOS con il microfono per raccontare la tua giornata.")
+    case "ko": return ("말하기", "LifeOS 말하기", "마이크를 켠 채 LifeOS를 열어 하루를 말해요.")
+    case "id": return ("Cerita", "LifeOS Cerita", "Buka LifeOS dengan mikrofon untuk menceritakan harimu.")
+    case "pl": return ("Opowiedz", "LifeOS Opowiedz", "Otwiera LifeOS z mikrofonem, by opowiedzieć o swoim dniu.")
+    case "hi": return ("बताएँ", "LifeOS बताएँ", "अपना दिन बताने के लिए LifeOS को माइक्रोफ़ोन के साथ खोलें।")
+    case "zh-Hans": return ("讲述", "LifeOS 讲述", "打开 LifeOS 并启用麦克风，讲讲你的一天。")
+    default: return ("Tell", "LifeOS Tell", "Opens LifeOS with the microphone to tell your day.")
+    }
+}
+
+struct LifeOSTellEntry: TimelineEntry {
+    let date: Date
+}
+
+struct LifeOSTellProvider: TimelineProvider {
+    func placeholder(in context: Context) -> LifeOSTellEntry { LifeOSTellEntry(date: Date()) }
+
+    func getSnapshot(in context: Context, completion: @escaping (LifeOSTellEntry) -> Void) {
+        completion(LifeOSTellEntry(date: Date()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<LifeOSTellEntry>) -> Void) {
+        completion(Timeline(entries: [LifeOSTellEntry(date: Date())], policy: .never))
+    }
+}
+
+struct LifeOSTellWidgetEntryView: View {
+    @Environment(\.widgetFamily) private var family
+    var entry: LifeOSTellEntry
+
+    var body: some View {
+        Group {
+            if family == .accessoryCircular {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    Image(systemName: "mic.fill").font(.title3)
+                }
+                .accessibilityLabel(Text(verbatim: tellWidgetCopy().name))
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("LifeOS")
+                        .font(.caption)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+                    Spacer(minLength: 0)
+                    Image(systemName: "mic.fill")
+                        .font(.title)
+                        .foregroundColor(Color(red: 0.78, green: 0.42, blue: 0.24))
+                    Text(verbatim: tellWidgetCopy().label)
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+        }
+        .widgetURL(tellCaptureUrl)
+        .containerBackground(for: .widget) {
+            Color(red: 0.12, green: 0.12, blue: 0.10)
+        }
+    }
+}
+
+struct LifeOSTellWidget: Widget {
+    let kind: String = "LifeOSTellWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: LifeOSTellProvider()) { entry in
+            LifeOSTellWidgetEntryView(entry: entry)
+        }
+        .configurationDisplayName(Text(verbatim: tellWidgetCopy().name))
+        .description(Text(verbatim: tellWidgetCopy().description))
+        .supportedFamilies([.systemSmall, .accessoryCircular])
+    }
+}

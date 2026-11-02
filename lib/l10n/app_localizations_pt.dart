@@ -856,7 +856,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Sinalize uma resposta incorreta ou inadequada da IA. Seu relato fica apenas neste dispositivo.';
+      'Sinalize uma resposta de IA incorreta ou inadequada. Sua denúncia fica salva neste dispositivo; você também pode enviá-la ao suporte por e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorreto';
@@ -5719,7 +5719,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado.';
+      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado. Se você tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diário';
@@ -13010,6 +13010,54 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'O recibo não tem uma data clara; o registro será salvo em $date. A imagem foi lida no seu dispositivo e não foi guardada.';
+  }
+
+  @override
+  String get aiReportEmailAction => 'Enviar ao suporte por e-mail';
+
+  @override
+  String get aiReportIncludeAnswer => 'Incluir o texto da resposta';
+
+  @override
+  String get aiReportEmailSubject => 'Denúncia de resposta de IA do LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nenhum app de e-mail encontrado. Escreva para $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Você não está sozinho';
+
+  @override
+  String get crisisBody =>
+      'Obrigado por escrever isso. O LifeOS não pode ajudar em uma emergência, e este texto não foi enviado à IA. Se você estiver em perigo imediato, ligue para o número de emergência local. Abaixo você encontra uma linha de apoio gratuita e confidencial no seu país.';
+
+  @override
+  String get crisisFindHelpline => 'Encontrar uma linha de apoio';
+
+  @override
+  String get crisisClose => 'Fechar';
+
+  @override
+  String get settingsRowCoachingTitle => 'Orientação';
+
+  @override
+  String get settingsRowCoachingSub => 'Escolha o tom da orientação';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memória';
+
+  @override
+  String get settingsRowMemorySub =>
+      'O que o LifeOS lembra dos seus registros confirmados';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'O que o LifeOS lembra.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Ainda não há uma relação consistente entre $a e $b nos seus registros.';
   }
 }
 
@@ -13864,7 +13912,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get aiReportSubtitle =>
-      'Sinalize uma resposta incorreta ou inadequada da IA. Seu relato fica apenas neste dispositivo.';
+      'Sinalize uma resposta de IA incorreta ou inadequada. Sua denúncia fica salva neste dispositivo; você também pode enviá-la ao suporte por e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorreto';
@@ -18727,7 +18775,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado.';
+      'Uma nota curta feita só com seus registros confirmados, com a fonte. Sem base, nada é enviado. Se você tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diário';
@@ -26018,5 +26066,53 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String receiptScanSheetUndated(String date) {
     return 'O recibo não tem uma data clara; o registro será salvo em $date. A imagem foi lida no seu dispositivo e não foi guardada.';
+  }
+
+  @override
+  String get aiReportEmailAction => 'Enviar ao suporte por e-mail';
+
+  @override
+  String get aiReportIncludeAnswer => 'Incluir o texto da resposta';
+
+  @override
+  String get aiReportEmailSubject => 'Denúncia de resposta de IA do LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nenhum app de e-mail encontrado. Escreva para $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Você não está sozinho';
+
+  @override
+  String get crisisBody =>
+      'Obrigado por escrever isso. O LifeOS não pode ajudar em uma emergência, e este texto não foi enviado à IA. Se você estiver em perigo imediato, ligue para o número de emergência local. Abaixo você encontra uma linha de apoio gratuita e confidencial no seu país.';
+
+  @override
+  String get crisisFindHelpline => 'Encontrar uma linha de apoio';
+
+  @override
+  String get crisisClose => 'Fechar';
+
+  @override
+  String get settingsRowCoachingTitle => 'Orientação';
+
+  @override
+  String get settingsRowCoachingSub => 'Escolha o tom da orientação';
+
+  @override
+  String get settingsRowMemoryTitle => 'Memória';
+
+  @override
+  String get settingsRowMemorySub =>
+      'O que o LifeOS lembra dos seus registros confirmados';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'O que o LifeOS lembra.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Ainda não há uma relação consistente entre $a e $b nos seus registros.';
   }
 }

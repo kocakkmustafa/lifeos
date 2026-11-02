@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -91,6 +92,13 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         await PremiumService.adoptLegacyEntitlementForCurrentScope();
       } catch (e) {
         debugPrint('BootScreen: legacy entitlement adoption failed: $e');
+      }
+      // Bulut eşzamanlama bu sürümde yok: eski sürümlerden kalan açık
+      // tercih sıfırlanır (gizlilik politikasıyla uyum, kCloudSyncAvailable).
+      try {
+        await SyncService.dropUnavailableSyncPreference();
+      } catch (e) {
+        debugPrint('BootScreen: sync preference reset failed: $e');
       }
       StartupTracker.mark('T2.5: Hive & Migration done');
     } catch (e) {

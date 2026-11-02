@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FK7 — "Anlat" widget'ı: 1x1, güncelleme yok (yalnız bağlantı). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="40dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/lifeos_tell_widget"
+    android:previewLayout="@layout/lifeos_tell_widget"
+    android:description="@string/lifeos_tell_widget_description"
+    android:resizeMode="none"
+    android:widgetCategory="home_screen">
+</appwidget-provider>

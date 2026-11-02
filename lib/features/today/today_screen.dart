@@ -61,6 +61,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         children: [
           TodayDomainHeader(onJournalFocus: _focusJournal),
           const SizedBox(height: 16),
+          // "Anlat" kapısı ilk ekranda: ana giriş yolu bu ve FK7 widget'ı
+          // mikrofonu yalnız çubuk kurulup görünür olduğunda başlatır (tembel
+          // ListView'da ekranın altında kalan çubuk hiç kurulmuyordu).
+          const CaptureBar(key: ValueKey('today-capture')),
+          const SizedBox(height: 12),
+          _quickChips(context),
+          const SizedBox(height: 18),
           TodayDomainPanel(date: date, onJournalFocus: _focusJournal),
           // Keep one stable sliver slot so changing domains cannot replace drafts.
           Column(
@@ -97,10 +104,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           const SizedBox(height: 12),
           const DaySummaryCard(),
-          const SizedBox(height: 18),
-          const CaptureBar(key: ValueKey('today-capture')),
-          const SizedBox(height: 12),
-          _quickChips(context),
           const SizedBox(height: 22),
           Text(l10n.todaySectionJournal, style: LifeType.sectionLabel(context)),
           const SizedBox(height: 10),

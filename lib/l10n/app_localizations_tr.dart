@@ -483,7 +483,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reengageChannelDesc =>
-      'Twin\'inin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
+      'İkinci benliğinin öğrendiklerine bakmak için nadir, nazik bir davet — asla dırdır değil.';
 
   @override
   String get earlyWindowTitle => 'İkinci hafta — en zor viraj';
@@ -497,7 +497,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reengageBody =>
-      'Twin\'inin senin hakkında öğrendiklerine bakmak için 2 dakika yeter. Log şart değil.';
+      'İkinci benliğinin senin hakkında öğrendiklerine bakmak için 2 dakika yeter. Kayıt girmen şart değil.';
 
   @override
   String get routinesTodayCompleteAction => 'Tamamla';
@@ -852,7 +852,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun yalnızca bu cihazda saklanır.';
+      'Yanlış ya da uygunsuz bir AI çıktısını işaretle. Raporun bu cihazda saklanır; istersen e-postayla destek ekibine de kendin gönderebilirsin.';
 
   @override
   String get aiReportReasonInaccurate => 'Yanlış';
@@ -5665,7 +5665,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez.';
+      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez. Rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
 
   @override
   String get settingsMentorNoticeDaily => 'Günlük';
@@ -7703,7 +7703,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2IntentSub =>
-      'Birini seç — twin\'in buradan başlar. Sonra her zaman değiştirebilirsin.';
+      'Birini seç — ikinci benliğin buradan başlar. Sonra her zaman değiştirebilirsin.';
 
   @override
   String get onb2IntentSleep => 'Daha iyi uyku';
@@ -7776,7 +7776,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2SkipStep => 'Atla';
 
   @override
-  String get onb2TwinForming => 'Twin\'in kuruluyor.';
+  String get onb2TwinForming => 'İkinci benliğin kuruluyor.';
 
   @override
   String get onb2TwinFormingSub =>
@@ -7823,7 +7823,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2FirstTouchSub =>
-      'Suyunu logla — twin\'in öğrenmeye buradan başlar.';
+      'Suyunu kaydet — ikinci benliğin öğrenmeye buradan başlar.';
 
   @override
   String get onb2WaterCup => 'Bir bardak su';
@@ -7938,7 +7938,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayArchiveRow => 'Arşiv — geçmiş günler';
 
   @override
-  String get pw2Hero => 'Sağlık, para ve öğrenme — tek ikizde.';
+  String get pw2Hero => 'Sağlık, para ve öğrenme — tek yerde.';
 
   @override
   String get pw2HeroSub =>
@@ -8093,7 +8093,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Buradayım, beklerim. Hazır olduğunda dönersin.';
 
   @override
-  String get twinLabel => 'TWIN\'İN';
+  String get twinLabel => 'İKİNCİ BENLİĞİN';
 
   @override
   String get healthConnectTitle => 'Sağlık verilerini bağla';
@@ -12855,5 +12855,53 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
+  }
+
+  @override
+  String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
+
+  @override
+  String get aiReportIncludeAnswer => 'Yanıt metnini ekle';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI yanıtı bildirimi';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Posta uygulaması bulunamadı. $email adresine yaz.';
+  }
+
+  @override
+  String get crisisTitle => 'Yalnız değilsin';
+
+  @override
+  String get crisisBody =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+
+  @override
+  String get crisisFindHelpline => 'Destek hattı bul';
+
+  @override
+  String get crisisClose => 'Kapat';
+
+  @override
+  String get settingsRowCoachingTitle => 'Koçluk';
+
+  @override
+  String get settingsRowCoachingSub => 'Koçluk tonunu seç';
+
+  @override
+  String get settingsRowMemoryTitle => 'Hafıza';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Onayladığın kayıtlardan LifeOS\'un hatırladıkları';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'LifeOS\'un hatırladıkları.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'Kayıtlarında $a ile $b arasında henüz tutarlı bir bağ yok.';
   }
 }

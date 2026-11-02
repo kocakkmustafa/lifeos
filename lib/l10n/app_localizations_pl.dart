@@ -850,7 +850,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Oznacz niepoprawną lub niestosowną odpowiedź AI. Zgłoszenie zostanie zapisane tylko na tym urządzeniu.';
+      'Oznacz niedokładną lub niestosowną odpowiedź AI. Zgłoszenie zostaje na tym urządzeniu; możesz też samodzielnie wysłać je e-mailem do pomocy.';
 
   @override
   String get aiReportReasonInaccurate => 'Niepoprawna';
@@ -5707,7 +5707,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane.';
+      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
 
   @override
   String get settingsMentorNoticeDaily => 'Codziennie';
@@ -13011,5 +13011,53 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String receiptScanSheetUndated(String date) {
     return 'Na paragonie nie ma wyraźnej daty, więc wpis zostanie zapisany pod datą $date. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.';
+  }
+
+  @override
+  String get aiReportEmailAction => 'Wyślij do pomocy e-mailem';
+
+  @override
+  String get aiReportIncludeAnswer => 'Dołącz tekst odpowiedzi';
+
+  @override
+  String get aiReportEmailSubject => 'Zgłoszenie odpowiedzi AI w LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nie znaleziono aplikacji pocztowej. Napisz na $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Nie jesteś sam';
+
+  @override
+  String get crisisBody =>
+      'Dziękujemy, że to napisałeś. LifeOS nie może pomóc w nagłej sytuacji, a ten tekst nie został wysłany do AI. Jeśli grozi Ci bezpośrednie niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy. Poniżej znajdziesz bezpłatny, poufny telefon zaufania w swoim kraju.';
+
+  @override
+  String get crisisFindHelpline => 'Znajdź telefon zaufania';
+
+  @override
+  String get crisisClose => 'Zamknij';
+
+  @override
+  String get settingsRowCoachingTitle => 'Coaching';
+
+  @override
+  String get settingsRowCoachingSub => 'Wybierz ton coachingu';
+
+  @override
+  String get settingsRowMemoryTitle => 'Pamięć';
+
+  @override
+  String get settingsRowMemorySub =>
+      'Co LifeOS pamięta z Twoich potwierdzonych wpisów';
+
+  @override
+  String get settingsMemoryHeroNoAi => 'Co pamięta LifeOS.';
+
+  @override
+  String mentorAnswerNoLink(String a, String b) {
+    return 'W Twoich wpisach nie ma jeszcze stałego związku między $a a $b.';
   }
 }
