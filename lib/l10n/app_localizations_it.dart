@@ -5817,6 +5817,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Non ci sono ancora dati per rispondere.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'UN ANNO FA OGGI · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Fonte: i tuoi dati confermati di quel giorno.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Aggiunto alla memoria: $sentence';
   }

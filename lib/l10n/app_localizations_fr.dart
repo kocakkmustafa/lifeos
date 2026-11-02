@@ -5820,6 +5820,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune entrée pour répondre pour l\'instant.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'IL Y A UN AN AUJOURD\'HUI · $date';
+  }
+
+  @override
+  String get onThisDaySource =>
+      'Source : tes entrées confirmées de ce jour-là.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ajouté à la mémoire : $sentence';
   }

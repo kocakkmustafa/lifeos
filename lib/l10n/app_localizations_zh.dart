@@ -5537,6 +5537,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
+  String onThisDayTitle(String date) {
+    return '一年前的今天 · $date';
+  }
+
+  @override
+  String get onThisDaySource => '来源：你那天确认过的记录。';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
@@ -17859,6 +17867,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
+
+  @override
+  String onThisDayTitle(String date) {
+    return '一年前的今天 · $date';
+  }
+
+  @override
+  String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
   String memoryAddedLine(String sentence) {

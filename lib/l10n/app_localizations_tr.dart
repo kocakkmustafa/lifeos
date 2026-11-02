@@ -5737,6 +5737,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'GEÇEN YIL BUGÜN · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Kaynak: o günkü onaylı kayıtların.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Hafızaya eklendi: $sentence';
   }

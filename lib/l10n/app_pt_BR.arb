@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "Fonte: {days} dias dos seus registros. Um padrão não é uma causa.",
   "mentorAnswerNotUnderstood": "Não consegui ligar a pergunta aos seus registros. Você tem registros de: {list}.",
   "mentorAnswerNoRecords": "Ainda não há registros para responder.",
+  "onThisDayTitle": "HÁ UM ANO HOJE · {date}",
+  "onThisDaySource": "Fonte: seus registros confirmados daquele dia.",
   "memoryAddedLine": "Adicionado à memória: {sentence}",
   "memoryAddedUndo": "Desfazer",
   "settingsMentorSaveButton": "Selecione um estilo",

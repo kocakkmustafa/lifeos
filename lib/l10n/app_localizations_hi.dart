@@ -5763,6 +5763,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorAnswerNoRecords => 'जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'एक साल पहले आज · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'स्रोत: उस दिन के आपके पुष्टि किए गए रिकॉर्ड।';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'मेमोरी में जोड़ा गया: $sentence';
   }

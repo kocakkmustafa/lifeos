@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "Quelle: {days} Tage deiner Einträge. Ein Muster ist keine Ursache.",
   "mentorAnswerNotUnderstood": "Ich konnte die Frage keinem Eintrag zuordnen. Einträge gibt es für: {list}.",
   "mentorAnswerNoRecords": "Noch keine Einträge, aus denen ich antworten kann.",
+  "onThisDayTitle": "HEUTE VOR EINEM JAHR · {date}",
+  "onThisDaySource": "Quelle: deine bestätigten Einträge von diesem Tag.",
   "memoryAddedLine": "Zum Gedächtnis hinzugefügt: {sentence}",
   "memoryAddedUndo": "Rückgängig",
   "settingsMentorSaveButton": "Stil wählen",

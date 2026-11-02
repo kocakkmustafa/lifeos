@@ -5610,6 +5610,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mentorAnswerNoRecords => '아직 답할 기록이 없어요.';
 
   @override
+  String onThisDayTitle(String date) {
+    return '1년 전 오늘 · $date';
+  }
+
+  @override
+  String get onThisDaySource => '출처: 그날 확인한 기록.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '기억에 추가됨: $sentence';
   }

@@ -5804,6 +5804,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'HACE UN AÑO HOY · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Fuente: tus registros confirmados de ese día.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Añadido a la memoria: $sentence';
   }
@@ -18745,6 +18753,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get mentorAnswerNoRecords => 'Aún no hay registros para responder.';
+
+  @override
+  String onThisDayTitle(String date) {
+    return 'HACE UN AÑO HOY · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Fuente: tus registros confirmados de ese día.';
 
   @override
   String memoryAddedLine(String sentence) {

@@ -5746,6 +5746,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no records yet to answer from.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'ONE YEAR AGO TODAY · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Source: your confirmed records from that day.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Added to memory: $sentence';
   }

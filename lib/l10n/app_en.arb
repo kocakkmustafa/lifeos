@@ -2471,6 +2471,15 @@
     }
   },
   "mentorAnswerNoRecords": "There are no records yet to answer from.",
+  "onThisDayTitle": "ONE YEAR AGO TODAY · {date}",
+  "@onThisDayTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onThisDaySource": "Source: your confirmed records from that day.",
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {

@@ -5731,6 +5731,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'قبل عام في مثل هذا اليوم · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'المصدر: سجلاتك المؤكدة من ذلك اليوم.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }

@@ -5772,6 +5772,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'SETAHUN LALU HARI INI · $date';
+  }
+
+  @override
+  String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ditambahkan ke memori: $sentence';
   }

@@ -5796,6 +5796,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Einträge, aus denen ich antworten kann.';
 
   @override
+  String onThisDayTitle(String date) {
+    return 'HEUTE VOR EINEM JAHR · $date';
+  }
+
+  @override
+  String get onThisDaySource =>
+      'Quelle: deine bestätigten Einträge von diesem Tag.';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Zum Gedächtnis hinzugefügt: $sentence';
   }

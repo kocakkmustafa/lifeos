@@ -5598,6 +5598,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
 
   @override
+  String onThisDayTitle(String date) {
+    return '1年前の今日 · $date';
+  }
+
+  @override
+  String get onThisDaySource => '出典：その日の確認済みの記録。';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'メモリーに追加：$sentence';
   }

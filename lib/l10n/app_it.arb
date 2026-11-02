@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "Fonte: {days} giorni dei tuoi dati. Un andamento non è una causa.",
   "mentorAnswerNotUnderstood": "Non ho collegato la domanda ai tuoi dati. Hai dati per: {list}.",
   "mentorAnswerNoRecords": "Non ci sono ancora dati per rispondere.",
+  "onThisDayTitle": "UN ANNO FA OGGI · {date}",
+  "onThisDaySource": "Fonte: i tuoi dati confermati di quel giorno.",
   "memoryAddedLine": "Aggiunto alla memoria: {sentence}",
   "memoryAddedUndo": "Annulla",
   "settingsMentorSaveButton": "Seleziona uno stile",

@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "出典：{days}日分の記録。傾向は原因ではありません。",
   "mentorAnswerNotUnderstood": "この質問を記録に結びつけられませんでした。記録がある項目：{list}。",
   "mentorAnswerNoRecords": "答えられる記録がまだありません。",
+  "onThisDayTitle": "1年前の今日 · {date}",
+  "onThisDaySource": "出典：その日の確認済みの記録。",
   "memoryAddedLine": "メモリーに追加：{sentence}",
   "memoryAddedUndo": "取り消す",
   "settingsMentorSaveButton": "話し方を選択",

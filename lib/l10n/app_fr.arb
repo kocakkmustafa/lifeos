@@ -2341,6 +2341,8 @@
   "mentorAnswerSource": "Source : {days} jours de tes entrées. Une tendance n'est pas une cause.",
   "mentorAnswerNotUnderstood": "Je n'ai pas pu relier cette question à tes entrées. Tu as des entrées pour : {list}.",
   "mentorAnswerNoRecords": "Aucune entrée pour répondre pour l'instant.",
+  "onThisDayTitle": "IL Y A UN AN AUJOURD'HUI · {date}",
+  "onThisDaySource": "Source : tes entrées confirmées de ce jour-là.",
   "memoryAddedLine": "Ajouté à la mémoire : {sentence}",
   "memoryAddedUndo": "Annuler",
   "settingsMentorSaveButton": "Choisir un style",

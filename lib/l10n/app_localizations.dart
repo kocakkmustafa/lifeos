@@ -10493,6 +10493,18 @@ abstract class AppLocalizations {
   /// **'There are no records yet to answer from.'**
   String get mentorAnswerNoRecords;
 
+  /// No description provided for @onThisDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ONE YEAR AGO TODAY · {date}'**
+  String onThisDayTitle(String date);
+
+  /// No description provided for @onThisDaySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: your confirmed records from that day.'**
+  String get onThisDaySource;
+
   /// No description provided for @memoryAddedLine.
   ///
   /// In en, this message translates to:
