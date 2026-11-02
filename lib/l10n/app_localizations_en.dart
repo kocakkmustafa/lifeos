@@ -875,20 +875,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiReportSaved => 'Thanks — your report is saved on this device.';
 
   @override
-  String get aiReportEmailAction => 'Send to support by email';
-
-  @override
-  String get aiReportIncludeAnswer => 'Include the answer text';
-
-  @override
-  String get aiReportEmailSubject => 'LifeOS AI answer report';
-
-  @override
-  String aiReportNoMail(String email) {
-    return 'No mail app found. Write to $email.';
-  }
-
-  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'Couldn\'t read cell count: $error';
   }
@@ -5760,17 +5746,85 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no records yet to answer from.';
 
   @override
-  String get crisisTitle => 'You\'re not alone';
+  String get mcpSettingsTitle => 'Connect your AI client';
 
   @override
-  String get crisisBody =>
-      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.';
+  String get mcpSettingsSub => 'Read-only access for your own AI app';
 
   @override
-  String get crisisFindHelpline => 'Find a helpline';
+  String get mcpIntro =>
+      'Give your own AI app (Claude, ChatGPT and others) read-only access to a summary of the categories you choose.';
 
   @override
-  String get crisisClose => 'Close';
+  String get mcpConsent =>
+      'With this connection, a summary of the categories you choose is stored encrypted on the server. When your AI client asks, the server opens it only for that moment and does not keep it. Anyone with the token can read this summary; do not share it.';
+
+  @override
+  String get mcpLabelField => 'Connection name';
+
+  @override
+  String get mcpCategoriesLabel => 'Categories';
+
+  @override
+  String get mcpCategoryOffHint => 'Turned off in mentor memory';
+
+  @override
+  String get mcpDurationLabel => 'Duration';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get mcpCreate => 'Create connection';
+
+  @override
+  String get mcpNoCategory => 'Choose at least one category.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Copy your token now';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'This token will not be shown again. Anyone who has it can read the summary; do not share it.';
+
+  @override
+  String get mcpCopy => 'Copy';
+
+  @override
+  String get mcpCopied => 'Copied';
+
+  @override
+  String get mcpDone => 'Done';
+
+  @override
+  String get mcpConnections => 'Your connections';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Revoked';
+
+  @override
+  String get mcpRevoke => 'Revoke';
+
+  @override
+  String get mcpAccessLog => 'Access log';
+
+  @override
+  String get mcpAccessLogEmpty => 'No access yet.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count items';
+  }
+
+  @override
+  String get mcpUnavailable => 'The connection server is not ready yet.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12844,6 +12898,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'No clear date on the receipt, so it will be saved to $date. The image was read on your device and not kept.';
   }
+
+  @override
+  String get aiReportEmailAction => 'Send to support by email';
+
+  @override
+  String get aiReportIncludeAnswer => 'Include the answer text';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI answer report';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'No mail app found. Write to $email.';
+  }
+
+  @override
+  String get crisisTitle => 'You\'re not alone';
+
+  @override
+  String get crisisBody =>
+      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number. You can find a free, confidential helpline in your country below.';
+
+  @override
+  String get crisisFindHelpline => 'Find a helpline';
+
+  @override
+  String get crisisClose => 'Close';
 
   @override
   String get settingsRowCoachingTitle => 'Coaching';

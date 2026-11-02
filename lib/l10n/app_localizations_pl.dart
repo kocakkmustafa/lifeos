@@ -875,20 +875,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Dziękujemy — zgłoszenie zapisano na tym urządzeniu.';
 
   @override
-  String get aiReportEmailAction => 'Wyślij do pomocy e-mailem';
-
-  @override
-  String get aiReportIncludeAnswer => 'Dołącz tekst odpowiedzi';
-
-  @override
-  String get aiReportEmailSubject => 'Zgłoszenie odpowiedzi AI w LifeOS';
-
-  @override
-  String aiReportNoMail(String email) {
-    return 'Nie znaleziono aplikacji pocztowej. Napisz na $email.';
-  }
-
-  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'Nie udało się odczytać liczby komórek: $error';
   }
@@ -5793,17 +5779,86 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Nie ma jeszcze wpisów, by odpowiedzieć.';
 
   @override
-  String get crisisTitle => 'Nie jesteś sam';
+  String get mcpSettingsTitle => 'Połącz swojego klienta AI';
 
   @override
-  String get crisisBody =>
-      'Dziękujemy, że to napisałeś. LifeOS nie może pomóc w nagłej sytuacji, a ten tekst nie został wysłany do AI. Jeśli grozi Ci bezpośrednie niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy. Poniżej znajdziesz bezpłatny, poufny telefon zaufania w swoim kraju.';
+  String get mcpSettingsSub =>
+      'Dostęp tylko do odczytu dla Twojej aplikacji AI';
 
   @override
-  String get crisisFindHelpline => 'Znajdź telefon zaufania';
+  String get mcpIntro =>
+      'Daj swojej aplikacji AI (Claude, ChatGPT i inne) dostęp tylko do odczytu do podsumowania wybranych kategorii.';
 
   @override
-  String get crisisClose => 'Zamknij';
+  String get mcpConsent =>
+      'Przy tym połączeniu podsumowanie wybranych kategorii jest przechowywane na serwerze w postaci zaszyfrowanej. Gdy Twój klient AI pyta, serwer otwiera je tylko na ten moment i go nie zapisuje. Każdy, kto ma token, może odczytać podsumowanie; nie udostępniaj go.';
+
+  @override
+  String get mcpLabelField => 'Nazwa połączenia';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategorie';
+
+  @override
+  String get mcpCategoryOffHint => 'Wyłączona w pamięci mentora';
+
+  @override
+  String get mcpDurationLabel => 'Czas trwania';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days dni';
+  }
+
+  @override
+  String get mcpCreate => 'Utwórz połączenie';
+
+  @override
+  String get mcpNoCategory => 'Wybierz co najmniej jedną kategorię.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Skopiuj teraz swój token';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Ten token nie zostanie pokazany ponownie. Każdy, kto go ma, może odczytać podsumowanie; nie udostępniaj go.';
+
+  @override
+  String get mcpCopy => 'Kopiuj';
+
+  @override
+  String get mcpCopied => 'Skopiowano';
+
+  @override
+  String get mcpDone => 'Gotowe';
+
+  @override
+  String get mcpConnections => 'Twoje połączenia';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Koniec: $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Odwołane';
+
+  @override
+  String get mcpRevoke => 'Odwołaj';
+
+  @override
+  String get mcpAccessLog => 'Dziennik dostępu';
+
+  @override
+  String get mcpAccessLogEmpty => 'Brak dostępu.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count elem.';
+  }
+
+  @override
+  String get mcpUnavailable => 'Serwer połączeń nie jest jeszcze gotowy.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12957,6 +13012,33 @@ class AppLocalizationsPl extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'Na paragonie nie ma wyraźnej daty, więc wpis zostanie zapisany pod datą $date. Zdjęcie zostało odczytane na Twoim urządzeniu i nie zostało zachowane.';
   }
+
+  @override
+  String get aiReportEmailAction => 'Wyślij do pomocy e-mailem';
+
+  @override
+  String get aiReportIncludeAnswer => 'Dołącz tekst odpowiedzi';
+
+  @override
+  String get aiReportEmailSubject => 'Zgłoszenie odpowiedzi AI w LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Nie znaleziono aplikacji pocztowej. Napisz na $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Nie jesteś sam';
+
+  @override
+  String get crisisBody =>
+      'Dziękujemy, że to napisałeś. LifeOS nie może pomóc w nagłej sytuacji, a ten tekst nie został wysłany do AI. Jeśli grozi Ci bezpośrednie niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy. Poniżej znajdziesz bezpłatny, poufny telefon zaufania w swoim kraju.';
+
+  @override
+  String get crisisFindHelpline => 'Znajdź telefon zaufania';
+
+  @override
+  String get crisisClose => 'Zamknij';
 
   @override
   String get settingsRowCoachingTitle => 'Coaching';

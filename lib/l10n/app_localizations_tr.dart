@@ -876,20 +876,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
 
   @override
-  String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
-
-  @override
-  String get aiReportIncludeAnswer => 'Yanıt metnini ekle';
-
-  @override
-  String get aiReportEmailSubject => 'LifeOS AI yanıtı bildirimi';
-
-  @override
-  String aiReportNoMail(String email) {
-    return 'Posta uygulaması bulunamadı. $email adresine yaz.';
-  }
-
-  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'Hücre sayısı okunamadı: $error';
   }
@@ -5751,17 +5737,85 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Yanıtlayacak kayıt henüz yok.';
 
   @override
-  String get crisisTitle => 'Yalnız değilsin';
+  String get mcpSettingsTitle => 'AI istemcine bağla';
 
   @override
-  String get crisisBody =>
-      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+  String get mcpSettingsSub => 'Kendi AI uygulaman için salt-okunur erişim';
 
   @override
-  String get crisisFindHelpline => 'Destek hattı bul';
+  String get mcpIntro =>
+      'Seçtiğin kategorilerin özetini kendi AI uygulamana (Claude, ChatGPT vb.) salt-okunur aç.';
 
   @override
-  String get crisisClose => 'Kapat';
+  String get mcpConsent =>
+      'Bu bağlantıyla seçtiğin kategorilerin özeti şifreli olarak sunucuda durur. AI istemcin sorduğunda sunucu özeti yalnız o an açar ve saklamaz. Token\'ı olan herkes bu özeti okuyabilir; paylaşma.';
+
+  @override
+  String get mcpLabelField => 'Bağlantı adı';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategoriler';
+
+  @override
+  String get mcpCategoryOffHint => 'Mentör hafızasında kapalı';
+
+  @override
+  String get mcpDurationLabel => 'Süre';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days gün';
+  }
+
+  @override
+  String get mcpCreate => 'Bağlantı oluştur';
+
+  @override
+  String get mcpNoCategory => 'En az bir kategori seç.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Token\'ını şimdi kopyala';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Bu token bir daha gösterilmez. Sahip olan herkes özeti okuyabilir; paylaşma.';
+
+  @override
+  String get mcpCopy => 'Kopyala';
+
+  @override
+  String get mcpCopied => 'Kopyalandı';
+
+  @override
+  String get mcpDone => 'Tamam';
+
+  @override
+  String get mcpConnections => 'Bağlantıların';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Bitiş: $date';
+  }
+
+  @override
+  String get mcpRevoked => 'İptal edildi';
+
+  @override
+  String get mcpRevoke => 'İptal et';
+
+  @override
+  String get mcpAccessLog => 'Erişim günlüğü';
+
+  @override
+  String get mcpAccessLogEmpty => 'Henüz erişim yok.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count öğe';
+  }
+
+  @override
+  String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12802,6 +12856,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'Fişte net bir tarih yok; kayıt $date gününe yazılacak. Görüntü cihazında okundu ve saklanmadı.';
   }
+
+  @override
+  String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
+
+  @override
+  String get aiReportIncludeAnswer => 'Yanıt metnini ekle';
+
+  @override
+  String get aiReportEmailSubject => 'LifeOS AI yanıtı bildirimi';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Posta uygulaması bulunamadı. $email adresine yaz.';
+  }
+
+  @override
+  String get crisisTitle => 'Yalnız değilsin';
+
+  @override
+  String get crisisBody =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+
+  @override
+  String get crisisFindHelpline => 'Destek hattı bul';
+
+  @override
+  String get crisisClose => 'Kapat';
 
   @override
   String get settingsRowCoachingTitle => 'Koçluk';

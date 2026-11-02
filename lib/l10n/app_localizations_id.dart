@@ -878,20 +878,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Terima kasih — laporan Anda disimpan di perangkat ini.';
 
   @override
-  String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
-
-  @override
-  String get aiReportIncludeAnswer => 'Sertakan teks jawaban';
-
-  @override
-  String get aiReportEmailSubject => 'Laporan jawaban AI LifeOS';
-
-  @override
-  String aiReportNoMail(String email) {
-    return 'Aplikasi email tidak ditemukan. Tulis ke $email.';
-  }
-
-  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'Tidak dapat membaca jumlah sel: $error';
   }
@@ -5786,17 +5772,85 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorAnswerNoRecords => 'Belum ada catatan untuk menjawab.';
 
   @override
-  String get crisisTitle => 'Kamu tidak sendirian';
+  String get mcpSettingsTitle => 'Hubungkan klien AI-mu';
 
   @override
-  String get crisisBody =>
-      'Terima kasih sudah menulis ini. LifeOS tidak bisa membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat. Di bawah ini kamu bisa menemukan layanan bantuan gratis dan rahasia di negaramu.';
+  String get mcpSettingsSub => 'Akses hanya-baca untuk aplikasi AI milikmu';
 
   @override
-  String get crisisFindHelpline => 'Cari layanan bantuan';
+  String get mcpIntro =>
+      'Beri aplikasi AI milikmu (Claude, ChatGPT, dan lainnya) akses hanya-baca ke ringkasan kategori yang kamu pilih.';
 
   @override
-  String get crisisClose => 'Tutup';
+  String get mcpConsent =>
+      'Dengan koneksi ini, ringkasan kategori yang kamu pilih disimpan terenkripsi di server. Saat klien AI-mu meminta, server membukanya hanya saat itu dan tidak menyimpannya. Siapa pun yang punya token dapat membaca ringkasan ini; jangan bagikan.';
+
+  @override
+  String get mcpLabelField => 'Nama koneksi';
+
+  @override
+  String get mcpCategoriesLabel => 'Kategori';
+
+  @override
+  String get mcpCategoryOffHint => 'Dimatikan di memori mentor';
+
+  @override
+  String get mcpDurationLabel => 'Durasi';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get mcpCreate => 'Buat koneksi';
+
+  @override
+  String get mcpNoCategory => 'Pilih setidaknya satu kategori.';
+
+  @override
+  String get mcpTokenOnceTitle => 'Salin token-mu sekarang';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'Token ini tidak akan ditampilkan lagi. Siapa pun yang memilikinya dapat membaca ringkasan; jangan bagikan.';
+
+  @override
+  String get mcpCopy => 'Salin';
+
+  @override
+  String get mcpCopied => 'Disalin';
+
+  @override
+  String get mcpDone => 'Selesai';
+
+  @override
+  String get mcpConnections => 'Koneksimu';
+
+  @override
+  String mcpExpires(String date) {
+    return 'Berakhir $date';
+  }
+
+  @override
+  String get mcpRevoked => 'Dicabut';
+
+  @override
+  String get mcpRevoke => 'Cabut';
+
+  @override
+  String get mcpAccessLog => 'Log akses';
+
+  @override
+  String get mcpAccessLogEmpty => 'Belum ada akses.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count item';
+  }
+
+  @override
+  String get mcpUnavailable => 'Server koneksi belum siap.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12905,6 +12959,33 @@ class AppLocalizationsId extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'Tanggal pada struk tidak jelas, jadi catatan akan disimpan ke $date. Gambar dibaca di perangkatmu dan tidak disimpan.';
   }
+
+  @override
+  String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
+
+  @override
+  String get aiReportIncludeAnswer => 'Sertakan teks jawaban';
+
+  @override
+  String get aiReportEmailSubject => 'Laporan jawaban AI LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'Aplikasi email tidak ditemukan. Tulis ke $email.';
+  }
+
+  @override
+  String get crisisTitle => 'Kamu tidak sendirian';
+
+  @override
+  String get crisisBody =>
+      'Terima kasih sudah menulis ini. LifeOS tidak bisa membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat. Di bawah ini kamu bisa menemukan layanan bantuan gratis dan rahasia di negaramu.';
+
+  @override
+  String get crisisFindHelpline => 'Cari layanan bantuan';
+
+  @override
+  String get crisisClose => 'Tutup';
 
   @override
   String get settingsRowCoachingTitle => 'Pendampingan';

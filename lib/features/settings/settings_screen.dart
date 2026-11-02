@@ -1,3 +1,4 @@
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,6 +109,13 @@ class SettingsScreen extends ConsumerWidget {
                 : l10n.settingsRowMemorySub,
             onTap: () => context.push('/settings/ai-memory'),
           ),
+          // K6-A: sunucu canlı ve kurucu onaylı olana kadar bayrakla gizli.
+          if (McpConfig.enabled)
+            _Row(
+              title: l10n.mcpSettingsTitle,
+              sub: l10n.mcpSettingsSub,
+              onTap: () => context.push('/settings/mcp'),
+            ),
           _Row(
             title: l10n.settingsRowRoutinesTitle,
             sub: l10n.settingsRowRoutinesSub,

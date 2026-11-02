@@ -867,20 +867,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiReportSaved => 'شكرًا — حُفظ بلاغك على هذا الجهاز.';
 
   @override
-  String get aiReportEmailAction => 'أرسل إلى الدعم بالبريد';
-
-  @override
-  String get aiReportIncludeAnswer => 'إرفاق نص الإجابة';
-
-  @override
-  String get aiReportEmailSubject => 'بلاغ عن إجابة ذكاء اصطناعي في LifeOS';
-
-  @override
-  String aiReportNoMail(String email) {
-    return 'لم يُعثر على تطبيق بريد. راسل $email.';
-  }
-
-  @override
   String brainSettingsCellCountReadError(Object error) {
     return 'تعذّرت قراءة عدد الخلايا: $error';
   }
@@ -5745,17 +5731,85 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorAnswerNoRecords => 'لا توجد سجلات بعد للإجابة.';
 
   @override
-  String get crisisTitle => 'لست وحدك';
+  String get mcpSettingsTitle => 'اربط عميل الذكاء الاصطناعي';
 
   @override
-  String get crisisBody =>
-      'شكراً لكتابتك هذا. لا يستطيع LifeOS المساعدة في حالات الطوارئ، ولم يُرسل هذا النص إلى الذكاء الاصطناعي. إذا كنت في خطر فوري، فاتصل برقم الطوارئ المحلي. يمكنك أدناه العثور على خط مساعدة مجاني وسري في بلدك.';
+  String get mcpSettingsSub => 'وصول للقراءة فقط لتطبيقك الخاص';
 
   @override
-  String get crisisFindHelpline => 'ابحث عن خط مساعدة';
+  String get mcpIntro =>
+      'امنح تطبيقك الخاص (Claude وChatGPT وغيرهما) وصولاً للقراءة فقط إلى ملخص الفئات التي تختارها.';
 
   @override
-  String get crisisClose => 'إغلاق';
+  String get mcpConsent =>
+      'مع هذا الاتصال يُحفظ ملخص الفئات المختارة مشفراً على الخادم. عندما يسأل عميلك، يفتحه الخادم في تلك اللحظة فقط ولا يحتفظ به. يمكن لأي شخص لديه الرمز قراءة هذا الملخص؛ لا تشاركه.';
+
+  @override
+  String get mcpLabelField => 'اسم الاتصال';
+
+  @override
+  String get mcpCategoriesLabel => 'الفئات';
+
+  @override
+  String get mcpCategoryOffHint => 'معطّلة في ذاكرة المرشد';
+
+  @override
+  String get mcpDurationLabel => 'المدة';
+
+  @override
+  String mcpDurationDays(int days) {
+    return '$days يوماً';
+  }
+
+  @override
+  String get mcpCreate => 'إنشاء الاتصال';
+
+  @override
+  String get mcpNoCategory => 'اختر فئة واحدة على الأقل.';
+
+  @override
+  String get mcpTokenOnceTitle => 'انسخ رمزك الآن';
+
+  @override
+  String get mcpTokenOnceBody =>
+      'لن يُعرض هذا الرمز مرة أخرى. يمكن لأي شخص يملكه قراءة الملخص؛ لا تشاركه.';
+
+  @override
+  String get mcpCopy => 'نسخ';
+
+  @override
+  String get mcpCopied => 'تم النسخ';
+
+  @override
+  String get mcpDone => 'تم';
+
+  @override
+  String get mcpConnections => 'اتصالاتك';
+
+  @override
+  String mcpExpires(String date) {
+    return 'ينتهي في $date';
+  }
+
+  @override
+  String get mcpRevoked => 'أُلغي';
+
+  @override
+  String get mcpRevoke => 'إلغاء';
+
+  @override
+  String get mcpAccessLog => 'سجل الوصول';
+
+  @override
+  String get mcpAccessLogEmpty => 'لا يوجد وصول بعد.';
+
+  @override
+  String mcpAccessEntry(String tool, String category, int count) {
+    return '$tool · $category · $count عنصر';
+  }
+
+  @override
+  String get mcpUnavailable => 'خادم الاتصال ليس جاهزاً بعد.';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -12863,6 +12917,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String receiptScanSheetUndated(String date) {
     return 'لا يوجد تاريخ واضح على الإيصال، لذا سيُحفظ الإدخال بتاريخ $date. قُرئت الصورة على جهازك ولم تُحفظ.';
   }
+
+  @override
+  String get aiReportEmailAction => 'أرسل إلى الدعم بالبريد';
+
+  @override
+  String get aiReportIncludeAnswer => 'إرفاق نص الإجابة';
+
+  @override
+  String get aiReportEmailSubject => 'بلاغ عن إجابة ذكاء اصطناعي في LifeOS';
+
+  @override
+  String aiReportNoMail(String email) {
+    return 'لم يُعثر على تطبيق بريد. راسل $email.';
+  }
+
+  @override
+  String get crisisTitle => 'لست وحدك';
+
+  @override
+  String get crisisBody =>
+      'شكراً لكتابتك هذا. لا يستطيع LifeOS المساعدة في حالات الطوارئ، ولم يُرسل هذا النص إلى الذكاء الاصطناعي. إذا كنت في خطر فوري، فاتصل برقم الطوارئ المحلي. يمكنك أدناه العثور على خط مساعدة مجاني وسري في بلدك.';
+
+  @override
+  String get crisisFindHelpline => 'ابحث عن خط مساعدة';
+
+  @override
+  String get crisisClose => 'إغلاق';
 
   @override
   String get settingsRowCoachingTitle => 'التوجيه';
