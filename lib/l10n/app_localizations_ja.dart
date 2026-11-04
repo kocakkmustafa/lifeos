@@ -12621,4 +12621,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return '記録の中では、$aと$bの間にまだ一貫したつながりはありません。';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'このチャットの直近 $count 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'このチャットの内容だけをもとにしています。保存済みの記録は共有されていません。';
+
+  @override
+  String get brainChatNew => '新しいチャット';
+
+  @override
+  String get brainChatDeviceOnly => 'このチャットはこの端末のメモリ上にのみ存在し、保存も同期もされません。';
 }

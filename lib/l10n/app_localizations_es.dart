@@ -13123,6 +13123,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'Todavía no hay una relación constante entre $a y $b en tus registros.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'También se envían como contexto los últimos $count mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda en su servidor.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Basado solo en este chat. Tus registros guardados no se compartieron.';
+
+  @override
+  String get brainChatNew => 'Nuevo chat';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Este chat solo se mantiene en la memoria de este dispositivo. No se guarda ni se sincroniza.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -26243,4 +26259,20 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String mentorAnswerNoLink(String a, String b) {
     return 'Todavía no hay una relación constante entre $a y $b en tus registros.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'También se envían como contexto los últimos $count mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda en su servidor.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Basado solo en este chat. Tus registros guardados no se compartieron.';
+
+  @override
+  String get brainChatNew => 'Nuevo chat';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Este chat solo se mantiene en la memoria de este dispositivo. No se guarda ni se sincroniza.';
 }

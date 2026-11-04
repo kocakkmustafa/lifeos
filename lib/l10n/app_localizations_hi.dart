@@ -13033,4 +13033,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'केवल इस चैट पर आधारित। आपके सहेजे गए रिकॉर्ड साझा नहीं किए गए।';
+
+  @override
+  String get brainChatNew => 'नई चैट';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'यह चैट केवल इस डिवाइस की मेमोरी में रहती है। इसे न सहेजा जाता है, न सिंक किया जाता है।';
 }

@@ -5882,5 +5882,9 @@
   "settingsRowMemoryTitle": "Mémoire",
   "settingsRowMemorySub": "Ce que LifeOS retient de tes entrées confirmées",
   "settingsMemoryHeroNoAi": "Ce que LifeOS retient.",
-  "mentorAnswerNoLink": "Pas encore de lien régulier entre {a} et {b} dans tes entrées."
+  "mentorAnswerNoLink": "Pas encore de lien régulier entre {a} et {b} dans tes entrées.",
+  "aiShareHistoryNote": "Les {count} derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas sur son serveur.",
+  "aiAnswerConversationOnly": "Fondé uniquement sur cette conversation. Vos données enregistrées n’ont pas été partagées.",
+  "brainChatNew": "Nouvelle conversation",
+  "brainChatDeviceOnly": "Cette conversation reste uniquement dans la mémoire de cet appareil. Elle n’est ni enregistrée ni synchronisée."
 }

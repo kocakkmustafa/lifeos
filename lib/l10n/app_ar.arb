@@ -5882,5 +5882,9 @@
   "settingsRowMemoryTitle": "الذاكرة",
   "settingsRowMemorySub": "ما يتذكره LifeOS من سجلاتك المؤكدة",
   "settingsMemoryHeroNoAi": "ما يتذكره LifeOS.",
-  "mentorAnswerNoLink": "لا توجد بعد علاقة ثابتة بين {a} و{b} في سجلاتك."
+  "mentorAnswerNoLink": "لا توجد بعد علاقة ثابتة بين {a} و{b} في سجلاتك.",
+  "aiShareHistoryNote": "تُرسَل أيضًا آخر {count} رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.",
+  "aiAnswerConversationOnly": "استنادًا إلى هذه المحادثة فقط. لم تُشارَك سجلاتك المحفوظة.",
+  "brainChatNew": "محادثة جديدة",
+  "brainChatDeviceOnly": "تبقى هذه المحادثة في ذاكرة هذا الجهاز فقط، ولا تُحفظ ولا تُزامَن."
 }

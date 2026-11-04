@@ -110,10 +110,13 @@ Future<(InMemoryBrainRepository, InMemorySemanticIndex)> _populated() async {
 AiGatewayClient _gateway({
   required bool enabled,
   List<Map<String, dynamic>>? posts,
+  int? maxHistoryMessages,
+  Object? Function(Map<String, dynamic> body)? result,
 }) => syntheticAiGateway(
   enabled: enabled,
-  result: (_) => 'test cevabı',
+  result: result ?? (_) => 'test cevabı',
   posts: posts,
+  maxHistoryMessages: maxHistoryMessages,
 );
 
 Widget _harness({
@@ -227,6 +230,121 @@ void main() {
       expect(ai.calls, 0, reason: 'no local cell retrieval or generation');
     },
   );
+
+  // Çok turlu mentör (kurucu kararı 2026-11-04): sohbet cihazda bellekte;
+  // her istekle yalnız sunucunun izin verdiği pencere gider, rıza her turda.
+  group('çok turlu sohbet', () {
+    Future<(List<Map<String, dynamic>>, AppLocalizations)> open(
+      WidgetTester tester, {
+      int? maxHistoryMessages = 8,
+    }) async {
+      _useTallView(tester);
+      final (repo, index) = await _populated();
+      final posts = <Map<String, dynamic>>[];
+      await tester.pumpWidget(
+        _harness(
+          repo: repo,
+          index: index,
+          ai: _FakeAi(),
+          gateway: _gateway(
+            enabled: true,
+            posts: posts,
+            maxHistoryMessages: maxHistoryMessages,
+            result: (b) => 'yanıt ${(b['history'] as List?)?.length ?? 0}',
+          ),
+        ),
+      );
+      await settleAiGateway(tester);
+      return (
+        posts,
+        AppLocalizations.of(tester.element(find.byType(BrainInsightsScreen)))!,
+      );
+    }
+
+    Future<void> ask(
+      WidgetTester tester,
+      AppLocalizations l10n,
+      String q, {
+      bool consent = true,
+    }) async {
+      await tester.enterText(find.byKey(const ValueKey('brain-ask-field')), q);
+      await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
+      await settleAiGateway(tester);
+      if (consent) {
+        await tester.tap(find.text(l10n.aiShareSend));
+        await settleAiGateway(tester);
+      }
+    }
+
+    testWidgets('ikinci tur önceki çifti taşır; rıza bunu açıkça söyler', (
+      tester,
+    ) async {
+      final (posts, l10n) = await open(tester);
+      await ask(tester, l10n, 'dün nasıl uyudum?');
+      expect(posts.single.containsKey('history'), isFalse);
+      expect(find.text('yanıt 0'), findsOneWidget);
+      expect(find.text(l10n.aiAnswerQuestionOnly), findsOneWidget);
+      expect(find.text(l10n.brainChatDeviceOnly), findsOneWidget);
+
+      await ask(tester, l10n, 'peki neden?', consent: false);
+      // Consent dialog names the window before anything is sent.
+      expect(find.text(l10n.aiShareHistoryNote(2)), findsOneWidget);
+      expect(posts, hasLength(1));
+      await tester.tap(find.text(l10n.aiShareSend));
+      await settleAiGateway(tester);
+
+      expect(posts, hasLength(2));
+      expect(posts.last['text'], 'peki neden?');
+      expect(posts.last['history'], [
+        {'role': 'user', 'text': 'dün nasıl uyudum?'},
+        {'role': 'assistant', 'text': 'yanıt 0'},
+      ]);
+      expect(find.text('dün nasıl uyudum?'), findsOneWidget);
+      expect(find.text('yanıt 2'), findsOneWidget);
+      expect(find.text(l10n.aiAnswerConversationOnly), findsOneWidget);
+    });
+
+    testWidgets('kriz ifadesi sohbetin ortasında: gönderilmez, sohbet biter', (
+      tester,
+    ) async {
+      final (posts, l10n) = await open(tester);
+      await ask(tester, l10n, 'bugün ne yaptım?');
+      expect(find.text('yanıt 0'), findsOneWidget);
+
+      await ask(tester, l10n, 'artık yaşamak istemiyorum', consent: false);
+      expect(posts, hasLength(1), reason: 'crisis text never leaves');
+      expect(find.text(l10n.aiShareTitle), findsNothing);
+      expect(find.text(l10n.crisisTitle), findsOneWidget);
+      expect(find.text('yanıt 0'), findsNothing, reason: 'thread cleared');
+      expect(find.text('bugün ne yaptım?'), findsNothing);
+    });
+
+    testWidgets('yeni sohbet geçmişi siler; sonraki soru tek turdur', (
+      tester,
+    ) async {
+      final (posts, l10n) = await open(tester);
+      await ask(tester, l10n, 'ilk soru');
+      await tester.tap(find.byKey(const ValueKey('brain-chat-new')));
+      await tester.pump();
+      expect(find.text('yanıt 0'), findsNothing);
+      expect(find.byKey(const ValueKey('brain-chat-new')), findsNothing);
+
+      await ask(tester, l10n, 'ikinci soru');
+      expect(find.text(l10n.aiShareHistoryNote(2)), findsNothing);
+      expect(posts.last.containsKey('history'), isFalse);
+    });
+
+    testWidgets('eski gateway (maxHistoryMessages yok) tek turda kalır', (
+      tester,
+    ) async {
+      final (posts, l10n) = await open(tester, maxHistoryMessages: null);
+      await ask(tester, l10n, 'ilk soru');
+      await ask(tester, l10n, 'ikinci soru');
+      expect(posts, hasLength(2));
+      expect(posts.every((p) => !p.containsKey('history')), isTrue);
+      expect(find.text('ilk soru'), findsOneWidget, reason: 'still shown');
+    });
+  });
 
   testWidgets('boş repo → nazik boş-durum görünür, ekran patlamaz', (
     tester,

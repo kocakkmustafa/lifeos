@@ -6311,5 +6311,16 @@
         "type": "String"
       }
     }
+  },
+  "aiShareHistoryNote": "The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.",
+  "aiAnswerConversationOnly": "Based only on this chat. Your saved records were not shared.",
+  "brainChatNew": "New chat",
+  "brainChatDeviceOnly": "This chat stays only in this device's memory. It is not saved or synced.",
+  "@aiShareHistoryNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

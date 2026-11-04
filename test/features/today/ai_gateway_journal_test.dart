@@ -39,11 +39,13 @@ class _ObservedGateway extends AiGatewayClient {
     AiTextTask task,
     String text, {
     required Future<bool> Function(AiTextDisclosure) approve,
+    List<AiChatExchange> conversation = const [],
   }) async {
     try {
       return await super.prepare(
         task,
         text,
+        conversation: conversation,
         approve: (d) {
           if (!ready.isCompleted) ready.complete();
           return approve(d);

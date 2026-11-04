@@ -321,7 +321,18 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   MentorAnswer? _recordsAnswer;
 
   bool _asking = false;
-  BrainAnswer? _answer;
+
+  /// Çok turlu mentör sohbeti (2026-11-04): yalnız bellekte, bu ekran
+  /// açıkken. Diske, senkrona ya da sunucuya yazılmaz; ekrandan çıkınca,
+  /// "Yeni sohbet"te, kriz ifadesinde ve beyin sıfırlamasında silinir.
+  final List<_ChatEntry> _chat = [];
+
+  /// Gateway'e bağlam olarak gidebilecek tamamlanmış çiftler (eskiden yeniye).
+  List<AiChatExchange> get _conversation => [
+    for (final c in _chat)
+      if (c.answer.text.trim().isNotEmpty)
+        AiChatExchange(c.question, c.answer.text),
+  ];
 
   /// "Güçlü" filtresi (motor hükmü: CorrelationVerdict.strong).
   bool _strongOnly = false;
@@ -397,6 +408,15 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   Future<void> _ask() async {
     final query = _askCtrl.text.trim();
     if (query.isEmpty || _asking || !brainIsCurrent) return;
+    // F4 + çok turlu sohbet: kriz ifadesi her turda kontrol edilir. Metin
+    // gönderilmez, sohbet sürdürülmez (bellekteki geçmiş silinir) ve
+    // yardım kaynağı gösterilir.
+    if (looksLikeCrisis(query)) {
+      FocusScope.of(context).unfocus();
+      setState(_chat.clear);
+      await showCrisisSupport(context);
+      return;
+    }
     // Owner rule 2026-10-23: AI is offered only while the provider is live
     // (entry points are hidden otherwise); the server then decides the
     // trial/subscription and entitlement_required opens the paywall below.
@@ -413,11 +433,9 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() {
-      _asking = true;
-      _answer = null;
-    });
+    setState(() => _asking = true);
     BrainAnswer? result;
+    var contextMessages = 0;
     try {
       final service = ref.read(brainServiceProvider);
       if (service.gateway != null) {
@@ -426,26 +444,29 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
           ref,
           AiTextTask.ask,
           query,
+          conversation: _conversation,
         );
         if (!brainIsCurrent) return;
         if (sharing == null) {
           setState(() => _asking = false);
           return;
         }
+        contextMessages = sharing.history.length;
         result = await service.answerApproved(query, sharing);
       } else {
         result = await service.answer(query);
       }
     } on AiGatewayException catch (e) {
       if (!mounted || !brainIsCurrent) return;
+      setState(() => _asking = false);
       if (e.code == 'entitlement_required') {
-        setState(() => _asking = false);
         await showPaywall(
           context,
           contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain,
         );
         return;
       }
+      // Soru alanda kalır; yanıtsız tur sohbete eklenmez.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -453,14 +474,15 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
           ),
         ),
       );
-      result = const BrainAnswer(text: '', usedCells: [], grounded: false);
+      return;
     } catch (_) {
       result = const BrainAnswer(text: '', usedCells: [], grounded: false);
     }
     if (!brainIsCurrent) return;
     setState(() {
       _asking = false;
-      _answer = result;
+      _chat.add(_ChatEntry(query, result!, contextMessages));
+      _askCtrl.clear();
     });
   }
 
@@ -597,6 +619,27 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
               style: LifeType.caption(context),
             ),
             const SizedBox(height: LifeTokens.space3),
+            Text(
+              AppLocalizations.of(context)!.brainChatDeviceOnly,
+              style: LifeType.caption(context).copyWith(fontSize: 11),
+            ),
+            for (final (i, entry) in _chat.indexed) ...[
+              const SizedBox(height: LifeTokens.space4),
+              _QuestionBubble(
+                key: ValueKey('brain-chat-question-$i'),
+                text: entry.question,
+              ),
+              const SizedBox(height: LifeTokens.space3),
+              _AnswerView(
+                answer: entry.answer,
+                contextMessages: entry.contextMessages,
+              ),
+            ],
+            if (_asking) ...[
+              const SizedBox(height: LifeTokens.space4),
+              const Center(child: CircularProgressIndicator()),
+            ],
+            const SizedBox(height: LifeTokens.space3),
             _AskField(controller: _askCtrl, enabled: !_asking, onSubmit: _ask),
             const SizedBox(height: LifeTokens.space3),
             SizedBox(
@@ -609,14 +652,16 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                 onPressed: _asking ? null : _ask,
               ),
             ),
-            if (_asking) ...[
-              const SizedBox(height: LifeTokens.space4),
-              const Center(child: CircularProgressIndicator()),
-            ],
-            if (_answer != null) ...[
-              const SizedBox(height: LifeTokens.space4),
-              _AnswerView(answer: _answer!),
-            ],
+            if (_chat.isNotEmpty && !_asking)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  key: const ValueKey('brain-chat-new'),
+                  onPressed: () => setState(_chat.clear),
+                  icon: const Icon(Icons.add_comment_outlined, size: 16),
+                  label: Text(AppLocalizations.of(context)!.brainChatNew),
+                ),
+              ),
           ],
 
           const SizedBox(height: LifeTokens.space7),
@@ -1266,9 +1311,41 @@ class _AskField extends StatelessWidget {
 }
 
 /// Beynin cevabı (grounded → AiCard; değilse dürüst fallback).
-class _AnswerView extends StatelessWidget {
-  const _AnswerView({required this.answer});
+/// Sohbetin bir turu: soru, yanıt ve yanıtla birlikte gönderilen önceki
+/// mesaj sayısı (0 = tek tur).
+class _ChatEntry {
+  const _ChatEntry(this.question, this.answer, this.contextMessages);
+  final String question;
   final BrainAnswer answer;
+  final int contextMessages;
+}
+
+class _QuestionBubble extends StatelessWidget {
+  const _QuestionBubble({super.key, required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 320),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: LifePalette.of(context).bgInset,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          border: Border.all(color: LifePalette.of(context).line),
+        ),
+        child: Text(text, style: LifeType.body(context).copyWith(fontSize: 15)),
+      ),
+    );
+  }
+}
+
+class _AnswerView extends StatelessWidget {
+  const _AnswerView({required this.answer, this.contextMessages = 0});
+  final BrainAnswer answer;
+  final int contextMessages;
 
   @override
   Widget build(BuildContext context) {
@@ -1331,6 +1408,8 @@ class _AnswerView extends StatelessWidget {
               ? AppLocalizations.of(
                   context,
                 )!.brainAnswerGroundedCells(answer.usedCells.length)
+              : contextMessages > 0
+              ? AppLocalizations.of(context)!.aiAnswerConversationOnly
               : AppLocalizations.of(context)!.aiAnswerQuestionOnly,
           style: LifeType.numCaption(context),
         ),
