@@ -12991,4 +12991,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'No consistent link between $a and $b in your records yet.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'The last $count messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Based only on this chat. Your saved records were not shared.';
+
+  @override
+  String get brainChatNew => 'New chat';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'This chat stays only in this device\'s memory. It is not saved or synced.';
 }

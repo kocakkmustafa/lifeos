@@ -12497,6 +12497,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
+  }
+
+  @override
+  String get aiAnswerConversationOnly => '仅根据本次对话回答，未分享已保存的记录。';
+
+  @override
+  String get brainChatNew => '新对话';
+
+  @override
+  String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -24991,4 +25005,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String mentorAnswerNoLink(String a, String b) {
     return '你的记录中，$a和$b之间还没有稳定的关联。';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
+  }
+
+  @override
+  String get aiAnswerConversationOnly => '仅根据本次对话回答，未分享已保存的记录。';
+
+  @override
+  String get brainChatNew => '新对话';
+
+  @override
+  String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
 }

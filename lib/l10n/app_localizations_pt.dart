@@ -13105,6 +13105,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'Ainda não há uma relação consistente entre $a e $b nos seus registros.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Com base apenas nesta conversa. Seus registros salvos não foram compartilhados.';
+
+  @override
+  String get brainChatNew => 'Nova conversa';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Esta conversa fica apenas na memória deste dispositivo. Ela não é salva nem sincronizada.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -26207,4 +26223,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String mentorAnswerNoLink(String a, String b) {
     return 'Ainda não há uma relação consistente entre $a e $b nos seus registros.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Com base apenas nesta conversa. Seus registros salvos não foram compartilhados.';
+
+  @override
+  String get brainChatNew => 'Nova conversa';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Esta conversa fica apenas na memória deste dispositivo. Ela não é salva nem sincronizada.';
 }

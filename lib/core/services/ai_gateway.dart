@@ -2,7 +2,11 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'package:http/http.dart' as http;
+import 'package:lifeos/domain/ai/mentor_chat.dart';
 import 'package:uuid/uuid.dart';
+
+export 'package:lifeos/domain/ai/mentor_chat.dart'
+    show AiChatTurn, AiChatExchange;
 
 enum AiTextTask {
   journalExtract('journal_extract'),
@@ -33,11 +37,16 @@ class AiTextDisclosure {
     this.text,
     this.provider,
     this.model,
-    this.dailyLimit,
-  );
+    this.dailyLimit, {
+    this.history = const [],
+  });
   final AiTextTask task;
   final String text, provider, model;
   final int dailyLimit;
+
+  /// Earlier turns of this on-device conversation that ride along with the
+  /// question (`ask` only). Empty for every other task and for single-turn.
+  final List<AiChatTurn> history;
 }
 
 /// Only prepare() can create a grant: exact text/task + account/session/epoch +
@@ -52,11 +61,15 @@ class AiTextGrant {
     this._session,
     this._epoch,
     this._policy,
+    this.history,
   );
   final Object _owner;
   final String id, text, _user, _session, _policy;
   final Object _epoch;
   final AiTextTask task;
+
+  /// Exactly the window shown in the consent dialog; unmodifiable.
+  final List<AiChatTurn> history;
   Future<Object?>? _result;
 }
 
@@ -141,11 +154,25 @@ class AiGatewayClient {
     }
   }
 
+  /// Server bound on history messages; 0 when the deployed gateway predates
+  /// multi-turn (field absent), so the client stays single-turn there.
+  static int _maxHistory(Map<String, dynamic> raw) {
+    final n = raw['maxHistoryMessages'];
+    return n is int && n > 0 ? n : 0;
+  }
+
+  /// [conversation] is the on-device mentor chat so far (`ask` only). The
+  /// window actually sent is chosen here from the server's limits and shown
+  /// in the disclosure; nothing outside that window leaves the device.
   Future<AiTextGrant> prepare(
     AiTextTask task,
     String text, {
     required Future<bool> Function(AiTextDisclosure) approve,
+    List<AiChatExchange> conversation = const [],
   }) async {
+    if (conversation.isNotEmpty && task != AiTextTask.ask) {
+      throw const AiGatewayException('input_limit');
+    }
     final owner = _current();
     final revision = epoch();
     if (text.trim().isEmpty || utf8.encode(text).length > 16384) {
@@ -159,6 +186,14 @@ class AiGatewayClient {
     if (utf8.encode(text).length > (raw['maxInputBytes'] as int)) {
       throw const AiGatewayException('input_limit');
     }
+    final history = List<AiChatTurn>.unmodifiable(
+      selectChatWindow(
+        conversation,
+        question: text,
+        maxMessages: _maxHistory(raw),
+        maxBytes: raw['maxInputBytes'] as int,
+      ),
+    );
     final allowed = await approve(
       AiTextDisclosure(
         task,
@@ -166,6 +201,7 @@ class AiGatewayClient {
         raw['provider'] as String,
         raw['model'] as String,
         raw['dailyRequests'] as int,
+        history: history,
       ),
     );
     _check(owner, revision);
@@ -179,6 +215,7 @@ class AiGatewayClient {
       owner.sessionId,
       revision,
       raw['policyVersion'] as String,
+      history,
     );
   }
 
@@ -210,6 +247,8 @@ class AiGatewayClient {
         'id': grant.id,
         'task': grant.task.wire,
         'text': grant.text,
+        if (grant.history.isNotEmpty)
+          'history': [for (final t in grant.history) t.toWire()],
         'consentVersion': consentVersion,
         'policyVersion': grant._policy,
       },

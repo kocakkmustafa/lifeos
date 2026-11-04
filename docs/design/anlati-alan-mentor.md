@@ -158,11 +158,12 @@ Gateway en fazla **bir** açıklayıcı soru döndürebilir (`question`): ör. "
 ## 7. Mentör davranışı
 
 1. **Biçim:** Kayda dayalı soru-cevap ve haftalık mektup. Her yanıt altında "dayandığı kayıtlar" gösterilir (provenance).
+   - **Çok turlu sohbet (kurucu kararı 2026-11-04):** "Beyne sor" tek soru-tek cevap olmaktan çıktı. Sohbet **yalnız cihaz belleğinde**, ekran açıkken tutulur; diske, senkrona ya da sunucuya yazılmaz. "Yeni sohbet", kriz ifadesi ve beyin sıfırlaması sohbeti siler. Her yeni soruyla en son turlardan bitişik bir pencere gider: en çok **8 mesaj** (4 soru-cevap çifti) ve soru dahil toplam **4096 UTF-8 bayt** (mevcut `max_input_bytes`). Sınırları sunucu GET metadata'sıyla bildirir (`maxHistoryMessages`); alanı bilmeyen eski gateway'de istemci tek turda kalır. Rıza her turda alınır ve diyalog kaç önceki mesajın gittiğini söyler. Yanıt altı notu: "Yalnız bu sohbete dayanır. Kayıtlı verilerin paylaşılmadı." Kayıt/olgu bağlamı sohbete henüz eklenmedi (§6 bütçesi ayrı iş).
 2. **Ton [K1]:** Persona seçimi (calm / tough / stoic) kaldırılır; mentör tek, sade ve saygılı bir üslupla konuşur. Terapist/koç iddiası kullanılmaz (`FABLE_PLAN.md:286`).
 3. **Proaktiflik [K5 — karara bağlandı]:** proaktif mentör bildirimi varsayılan **günlük**. Öneri haftalıktı; kurucu günlüğü seçti. Ayarlarda üç seçenek: günlük / haftalık / kapalı. Bildirim metni kayda dayanır ve kaynağını gösterir ("son 7 günde 5 kayıt" gibi); kayda dayanmayan cümle bildirime girmez. Kayıt yoksa o gün bildirim gönderilmez. Mentör tamamen kapatılabilir.
 4. **Sınırlar:**
    - Tıbbi tanı, ilaç ya da kişisel yatırım talimatı verilmez; "doktora/uzmana danış" hatırlatması yapılır (Apple 1.4.1, Play Health).
-   - Kriz ifadelerinde yerel acil hat yönlendirmesi yapılır ve sohbet sürdürülmez.
+   - Kriz ifadelerinde yerel acil hat yönlendirmesi yapılır ve sohbet sürdürülmez. Çok turlu sohbette bu **her turda** çalışır: istemci her yeni soruyu `looksLikeCrisis` ile denetler, metni göndermez ve bellekteki sohbeti siler; sunucu tarafında `ask` sistem talimatı, penceredeki herhangi bir kullanıcı turunda kriz ifadesi varsa sohbeti sürdürmeyip yalnız acil hatta yönlendirir (istemci listesini kaçıran ifadeler için ikinci katman).
    - "Ölçtüm" dili kullanılmaz.
 5. **Raporlama:** Her AI yanıtında "bildir" bulunur. İçerik saklamayan, sunucuya ulaşan bir rapor kaydı tutulur (Apple 1.2/4.7, Play AI-Generated Content); deploy kurucu onayıyla.
 6. **Katman ve kota [K4 — karara bağlandı]:** Mentör Premium'dadır; 20/gün ortak kota. Not: bugünkü `ai_gateway_reserve` Plus katmanına `journal_extract` ve `ask` görevlerini de açıyor; mentör görevi eklenirken yalnız Pro/Premium ürünlerine açılır (migration ile).

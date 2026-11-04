@@ -5882,5 +5882,9 @@
   "settingsRowMemoryTitle": "Memoria",
   "settingsRowMemorySub": "Ciò che LifeOS ricorda dai tuoi dati confermati",
   "settingsMemoryHeroNoAi": "Ciò che LifeOS ricorda.",
-  "mentorAnswerNoLink": "Nei tuoi dati non c'è ancora un legame costante tra {a} e {b}."
+  "mentorAnswerNoLink": "Nei tuoi dati non c'è ancora un legame costante tra {a} e {b}.",
+  "aiShareHistoryNote": "Anche gli ultimi {count} messaggi di questa chat (le tue domande e le risposte dell’IA) vengono inviati come contesto. LifeOS non li conserva sul suo server.",
+  "aiAnswerConversationOnly": "Basato solo su questa chat. I tuoi dati salvati non sono stati condivisi.",
+  "brainChatNew": "Nuova chat",
+  "brainChatDeviceOnly": "Questa chat resta solo nella memoria di questo dispositivo. Non viene salvata né sincronizzata."
 }

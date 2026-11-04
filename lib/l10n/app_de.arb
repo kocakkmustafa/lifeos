@@ -5882,5 +5882,9 @@
   "settingsRowMemoryTitle": "Gedächtnis",
   "settingsRowMemorySub": "Was LifeOS aus deinen bestätigten Einträgen behält",
   "settingsMemoryHeroNoAi": "Was LifeOS behält.",
-  "mentorAnswerNoLink": "In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen {a} und {b}."
+  "mentorAnswerNoLink": "In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen {a} und {b}.",
+  "aiShareHistoryNote": "Die letzten {count} Nachrichten dieses Chats (deine Fragen und die KI-Antworten) werden als Kontext mitgesendet. LifeOS speichert sie nicht auf seinem Server.",
+  "aiAnswerConversationOnly": "Nur auf Basis dieses Chats. Deine gespeicherten Einträge wurden nicht geteilt.",
+  "brainChatNew": "Neuer Chat",
+  "brainChatDeviceOnly": "Dieser Chat bleibt nur im Speicher dieses Geräts. Er wird weder gespeichert noch synchronisiert."
 }

@@ -13052,4 +13052,20 @@ class AppLocalizationsId extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'Belum ada hubungan yang konsisten antara $a dan $b di catatanmu.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return '$count pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Hanya berdasarkan obrolan ini. Catatan tersimpan Anda tidak dibagikan.';
+
+  @override
+  String get brainChatNew => 'Obrolan baru';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Obrolan ini hanya ada di memori perangkat ini. Tidak disimpan atau disinkronkan.';
 }

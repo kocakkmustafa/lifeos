@@ -13117,4 +13117,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'In deinen Einträgen gibt es noch keinen beständigen Zusammenhang zwischen $a und $b.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'Die letzten $count Nachrichten dieses Chats (deine Fragen und die KI-Antworten) werden als Kontext mitgesendet. LifeOS speichert sie nicht auf seinem Server.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Nur auf Basis dieses Chats. Deine gespeicherten Einträge wurden nicht geteilt.';
+
+  @override
+  String get brainChatNew => 'Neuer Chat';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Dieser Chat bleibt nur im Speicher dieses Geräts. Er wird weder gespeichert noch synchronisiert.';
 }

@@ -15,6 +15,8 @@ AiGatewayClient syntheticAiGateway({
   bool enabled = true,
   required Object? Function(Map<String, dynamic> body) result,
   List<Map<String, dynamic>>? posts,
+  // Multi-turn gateways advertise it; null mimics a pre-2026-11-04 gateway.
+  int? maxHistoryMessages,
 }) {
   final client = MockClient((r) async {
     if (r.method == 'GET') {
@@ -26,6 +28,7 @@ AiGatewayClient syntheticAiGateway({
           'consentVersion': 'ai-text-v2',
           'dailyRequests': 20,
           'maxInputBytes': 1000,
+          'maxHistoryMessages': ?maxHistoryMessages,
         }),
         200,
         headers: _json,

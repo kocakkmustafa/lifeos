@@ -5882,5 +5882,9 @@
   "settingsRowMemoryTitle": "Memória",
   "settingsRowMemorySub": "O que o LifeOS lembra dos seus registros confirmados",
   "settingsMemoryHeroNoAi": "O que o LifeOS lembra.",
-  "mentorAnswerNoLink": "Ainda não há uma relação consistente entre {a} e {b} nos seus registros."
+  "mentorAnswerNoLink": "Ainda não há uma relação consistente entre {a} e {b} nos seus registros.",
+  "aiShareHistoryNote": "As últimas {count} mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.",
+  "aiAnswerConversationOnly": "Com base apenas nesta conversa. Seus registros salvos não foram compartilhados.",
+  "brainChatNew": "Nova conversa",
+  "brainChatDeviceOnly": "Esta conversa fica apenas na memória deste dispositivo. Ela não é salva nem sincronizada."
 }

@@ -12949,4 +12949,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'Kayıtlarında $a ile $b arasında henüz tutarlı bir bağ yok.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Yalnız bu sohbete dayanır. Kayıtlı verilerin paylaşılmadı.';
+
+  @override
+  String get brainChatNew => 'Yeni sohbet';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz.';
 }

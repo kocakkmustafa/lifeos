@@ -5882,5 +5882,9 @@
   "settingsRowMemoryTitle": "Memori",
   "settingsRowMemorySub": "Yang diingat LifeOS dari catatan yang kamu konfirmasi",
   "settingsMemoryHeroNoAi": "Yang diingat LifeOS.",
-  "mentorAnswerNoLink": "Belum ada hubungan yang konsisten antara {a} dan {b} di catatanmu."
+  "mentorAnswerNoLink": "Belum ada hubungan yang konsisten antara {a} dan {b} di catatanmu.",
+  "aiShareHistoryNote": "{count} pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.",
+  "aiAnswerConversationOnly": "Hanya berdasarkan obrolan ini. Catatan tersimpan Anda tidak dibagikan.",
+  "brainChatNew": "Obrolan baru",
+  "brainChatDeviceOnly": "Obrolan ini hanya ada di memori perangkat ini. Tidak disimpan atau disinkronkan."
 }

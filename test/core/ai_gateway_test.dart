@@ -29,11 +29,12 @@ class _Fixture {
   _Fixture({
     bool enabled = true,
     Future<http.Response> Function(http.Request)? reply,
+    Map<String, Object> metadata = _metadata,
   }) {
     transport = MockClient((request) async {
       requests.add(request);
       if (request.method == 'GET') {
-        return http.Response(jsonEncode(_metadata), 200);
+        return http.Response(jsonEncode(metadata), 200);
       }
       if (reply != null) return reply(request);
       return http.Response(
@@ -449,4 +450,118 @@ void main() {
       expect(grant.text, _text);
     },
   );
+
+  // ── Çok turlu mentör (kurucu kararı 2026-11-04) ─────────────────────────
+  group('multi-turn history', () {
+    const conversation = [
+      AiChatExchange('Earlier question', 'Earlier answer'),
+      AiChatExchange('Second question', 'Second answer'),
+    ];
+    const multi = {..._metadata, 'maxHistoryMessages': 8};
+
+    test(
+      'window is disclosed, bound to the grant and posted as turns',
+      () async {
+        final f = _Fixture(metadata: multi);
+        addTearDown(f.close);
+        AiTextDisclosure? shown;
+        final grant = await f.gateway.prepare(
+          AiTextTask.ask,
+          _text,
+          conversation: conversation,
+          approve: (d) async {
+            shown = d;
+            return true;
+          },
+        );
+        expect(shown!.history, hasLength(4));
+        expect(grant.history, shown!.history);
+        expect(
+          () => grant.history.add(const AiChatTurn.user('x')),
+          throwsUnsupportedError,
+        );
+        await f.gateway.execute(grant, AiTextTask.ask, _text);
+        final payload =
+            jsonDecode(f.requests.last.body) as Map<String, dynamic>;
+        expect(payload['history'], [
+          {'role': 'user', 'text': 'Earlier question'},
+          {'role': 'assistant', 'text': 'Earlier answer'},
+          {'role': 'user', 'text': 'Second question'},
+          {'role': 'assistant', 'text': 'Second answer'},
+        ]);
+        expect(payload['text'], _text);
+        expect(payload.keys.toSet(), {
+          'id',
+          'task',
+          'text',
+          'history',
+          'consentVersion',
+          'policyVersion',
+        });
+      },
+    );
+
+    test('server limits choose the window (messages and bytes)', () async {
+      final f = _Fixture(metadata: {..._metadata, 'maxHistoryMessages': 2});
+      addTearDown(f.close);
+      final grant = await f.gateway.prepare(
+        AiTextTask.ask,
+        _text,
+        conversation: conversation,
+        approve: (_) async => true,
+      );
+      expect(grant.history, const [
+        AiChatTurn.user('Second question'),
+        AiChatTurn.assistant('Second answer'),
+      ]);
+      // maxInputBytes 1000: a long pair does not fit beside the question.
+      final g = _Fixture(metadata: multi);
+      addTearDown(g.close);
+      final long = await g.gateway.prepare(
+        AiTextTask.ask,
+        _text,
+        conversation: [AiChatExchange('q' * 600, 'a' * 400)],
+        approve: (_) async => true,
+      );
+      expect(long.history, isEmpty);
+    });
+
+    test('a gateway without maxHistoryMessages stays single-turn', () async {
+      final f = _Fixture();
+      addTearDown(f.close);
+      final grant = await f.gateway.prepare(
+        AiTextTask.ask,
+        _text,
+        conversation: conversation,
+        approve: (d) async {
+          expect(d.history, isEmpty);
+          return true;
+        },
+      );
+      await f.gateway.execute(grant, AiTextTask.ask, _text);
+      final payload = jsonDecode(f.requests.last.body) as Map<String, dynamic>;
+      expect(payload.containsKey('history'), isFalse);
+    });
+
+    test('conversation is ask-only and fails before any HTTP', () async {
+      final f = _Fixture(metadata: multi);
+      addTearDown(f.close);
+      for (final task in [
+        AiTextTask.journalExtract,
+        AiTextTask.metricsExtract,
+        AiTextTask.narrativeExtract,
+      ]) {
+        await expectLater(
+          f.gateway.prepare(
+            task,
+            _text,
+            conversation: conversation,
+            approve: (_) async => true,
+          ),
+          throwsA(_error('input_limit')),
+        );
+      }
+      expect(f.requests, isEmpty);
+    });
+  });
 }

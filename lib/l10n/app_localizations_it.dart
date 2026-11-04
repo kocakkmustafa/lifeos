@@ -13146,4 +13146,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'Nei tuoi dati non c\'è ancora un legame costante tra $a e $b.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'Anche gli ultimi $count messaggi di questa chat (le tue domande e le risposte dell’IA) vengono inviati come contesto. LifeOS non li conserva sul suo server.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Basato solo su questa chat. I tuoi dati salvati non sono stati condivisi.';
+
+  @override
+  String get brainChatNew => 'Nuova chat';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Questa chat resta solo nella memoria di questo dispositivo. Non viene salvata né sincronizzata.';
 }
