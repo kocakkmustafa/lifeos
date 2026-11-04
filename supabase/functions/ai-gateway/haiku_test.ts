@@ -382,3 +382,20 @@ Deno.test("ask system rule: crisis redirect every turn, short, no records or per
   ) assert(system.includes(phrase));
   assert(new TextEncoder().encode(system).length <= 2048);
 });
+Deno.test("provider HTTP failure carries only the call and status code", async () => {
+  for (
+    const [f, code] of [
+      [fixture(output, 100, 401), "provider_http_count_tokens_401"],
+      [fixture(output, 100, 404), "provider_http_count_tokens_404"],
+    ] as const
+  ) {
+    let message = "";
+    try {
+      await f.provider.complete(input);
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    assert(message === code);
+    assert(f.calls.length === 1); // no generation after a failed count
+  }
+});
