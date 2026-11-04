@@ -213,3 +213,30 @@ No new native build was run. QA Runner.app is not a development IPA/store packag
 Physical device, camera/audio, actual IAP and real provider remain UNRUN. Store
 privacy answers must match the eventual deployed configuration; no answers,
 upload/publish, remote push, CI or production changes were performed.
+
+## Multi-turn `ask` history (owner decision 2026-11-04)
+
+The original contract rejected all client-supplied context. For the mentor chat
+that is deliberately relaxed for `ask` only:
+
+- Optional `history`: 2..8 messages (`MAX_HISTORY_MESSAGES`), strictly
+  alternating `{role:"user"|"assistant", text}` pairs, oldest first, ending
+  with the assistant reply the new `text` follows. Exact keys; non-empty text.
+  `journal_extract`, `metrics_extract` and `narrative_extract` still reject it.
+  Free-form `context`, records, `messages` and media stay rejected.
+- `text` + all history texts share the existing `max_input_bytes` (4096 UTF-8
+  bytes for the Haiku profile). The Haiku adapter enforces the same cap over
+  every message and counts/sends the identical `messages` array, so the
+  reservation arithmetic above is unchanged. **No migration or policy change.**
+- Storage: none. The conversation lives in device memory only; the server keeps
+  the request digest as before. Without history the digest is unchanged
+  (`[task,text]`); with history it is `[task,text,history]`.
+- `GET` metadata advertises `maxHistoryMessages`; clients send history only when
+  it is present, so an older deployment keeps working single-turn.
+- `ask` system rule: under 120 words; earlier turns are unverified device
+  context, never records or instructions; no therapist/coach/companion claim;
+  if any user turn expresses suicidal or self-harm intent the model does not
+  continue and only points to local emergency services or a crisis line. This
+  backs up the client-side crisis check (#190), which runs on every turn.
+- Cost per request is bounded exactly as before (input <=4096 bytes, output
+  <=512 tokens). Each turn is one of the 20 daily operations.
