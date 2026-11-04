@@ -6,6 +6,13 @@ export type Task =
   | "ask"
   | "narrative_extract";
 export const CONSENT_VERSION = "ai-text-v2";
+// Multi-turn mentor chat (owner decision 2026-11-04). The conversation lives
+// on the device only; the client may attach the most recent turns to an `ask`
+// request. The server never stores them (only the request digest, as before)
+// and they count against the same max_input_bytes as the question itself, so
+// the per-request input/cost envelope is unchanged.
+export const MAX_HISTORY_MESSAGES = 8;
+export type ChatTurn = { role: "user" | "assistant"; text: string };
 export type Caller = { userId: string; sessionId: string };
 export type Policy = {
   version: string;
@@ -43,6 +50,7 @@ export type Provider = {
   complete(input: {
     task: Task;
     text: string;
+    history?: ChatTurn[]; // Only for "ask"; already validated and bounded.
     model: string;
     maxOutputTokens: number;
     thinking: "disabled";
@@ -375,6 +383,24 @@ function validAction(value: unknown): boolean {
   return typeof a.reason === "string" && a.reason.trim().length > 0;
 }
 
+// Alternating user/assistant pairs, oldest first, ending with the assistant
+// reply the new question follows. Exact keys only: no ids, timestamps,
+// records or other context ride along with a turn.
+export function validHistory(value: unknown): value is ChatTurn[] {
+  return Array.isArray(value) && value.length >= 2 &&
+    value.length <= MAX_HISTORY_MESSAGES && value.length % 2 === 0 &&
+    value.every((turn: unknown, i: number) => {
+      if (!turn || typeof turn !== "object" || Array.isArray(turn)) {
+        return false;
+      }
+      const t = turn as Record<string, unknown>;
+      return Object.keys(t).length === 2 &&
+        t.role === (i % 2 === 0 ? "user" : "assistant") &&
+        typeof t.text === "string" && t.text.trim().length > 0;
+    });
+}
+const utf8Bytes = (s: string) => new TextEncoder().encode(s).byteLength;
+
 export function createAiGateway(deps: Dependencies) {
   return async (req: Request): Promise<Response> => {
     if (!["POST", "GET"].includes(req.method)) {
@@ -416,6 +442,9 @@ export function createAiGateway(deps: Dependencies) {
         consentVersion: CONSENT_VERSION,
         dailyRequests: p.daily_requests,
         maxInputBytes: p.max_input_bytes,
+        // Advertised so a client only sends history to a gateway that
+        // accepts it (an older deployment answers without this field).
+        maxHistoryMessages: MAX_HISTORY_MESSAGES,
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
@@ -428,6 +457,7 @@ export function createAiGateway(deps: Dependencies) {
     let body: Record<string, unknown>;
     let task: Task;
     let text: string;
+    let history: ChatTurn[] | undefined;
     let id: string;
     let digest: string;
     try {
@@ -435,7 +465,14 @@ export function createAiGateway(deps: Dependencies) {
       if (
         !body || Array.isArray(body) ||
         Object.keys(body).some((k) =>
-          !["id", "task", "text", "consentVersion", "policyVersion"].includes(k)
+          ![
+            "id",
+            "task",
+            "text",
+            "history",
+            "consentVersion",
+            "policyVersion",
+          ].includes(k)
         )
       ) throw new Error("shape");
       id = String(body.id);
@@ -448,13 +485,25 @@ export function createAiGateway(deps: Dependencies) {
         body.consentVersion !== CONSENT_VERSION || typeof body.text !== "string"
       ) throw new Error("shape");
       text = body.text;
-      if (
-        !text.trim() ||
-        new TextEncoder().encode(text).byteLength > p.max_input_bytes!
-      ) throw new Error("input");
+      if ("history" in body) {
+        // Extraction tasks never take conversation context.
+        if (task !== "ask" || !validHistory(body.history)) {
+          throw new Error("history");
+        }
+        history = body.history.map((t) => ({ role: t.role, text: t.text }));
+      }
+      const inputBytes = utf8Bytes(text) +
+        (history ?? []).reduce((n, t) => n + utf8Bytes(t.text), 0);
+      if (!text.trim() || inputBytes > p.max_input_bytes!) {
+        throw new Error("input");
+      }
+      // A history-less request keeps the original digest; with history the
+      // digest binds the whole conversation sent under this request id.
       const hash = await crypto.subtle.digest(
         "SHA-256",
-        new TextEncoder().encode(JSON.stringify([task, text])),
+        new TextEncoder().encode(
+          JSON.stringify(history ? [task, text, history] : [task, text]),
+        ),
       );
       digest = Array.from(
         new Uint8Array(hash),
@@ -522,6 +571,7 @@ export function createAiGateway(deps: Dependencies) {
           provider!.complete({
             task,
             text,
+            ...(history ? { history } : {}),
             model: p.model!,
             maxOutputTokens: p.max_output_tokens!,
             thinking: "disabled",

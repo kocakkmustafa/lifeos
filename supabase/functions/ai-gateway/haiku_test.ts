@@ -315,3 +315,70 @@ Deno.test("model id is a parameter restricted to the reviewed allowlist", () => 
     fetcher: async () => Response.json({}),
   });
 });
+
+// ── Multi-turn mentor chat (owner decision 2026-11-04) ─────────────────────
+const history = [
+  { role: "user" as const, text: "Earlier question" },
+  { role: "assistant" as const, text: "Earlier answer" },
+];
+
+Deno.test("ask history is sent as ordered turns, identical in count and generation", async () => {
+  const f = fixture();
+  await f.provider.complete({ ...input, history });
+  assert(f.calls.length === 2);
+  const expected = JSON.stringify([
+    { role: "user", content: "Earlier question" },
+    { role: "assistant", content: "Earlier answer" },
+    { role: "user", content: "Synthetic question" },
+  ]);
+  assert(JSON.stringify(f.calls[0].body.messages) === expected);
+  assert(JSON.stringify(f.calls[1].body.messages) === expected);
+});
+
+Deno.test("history is ask-only, shape-checked and inside the 4096-byte input cap", async () => {
+  const f = fixture();
+  await denies(f.provider, {
+    ...input,
+    task: "narrative_extract",
+    history,
+  });
+  await denies(f.provider, { ...input, history: [history[1], history[0]] });
+  await denies(f.provider, { ...input, history: [] });
+  await denies(f.provider, {
+    ...input,
+    text: "x".repeat(2048),
+    history: [
+      { role: "user", text: "x".repeat(1024) },
+      { role: "assistant", text: "x".repeat(1025) },
+    ],
+  });
+  assert(f.calls.length === 0);
+  await f.provider.complete({
+    ...input,
+    text: "x".repeat(2048),
+    history: [
+      { role: "user", text: "x".repeat(1024) },
+      { role: "assistant", text: "x".repeat(1024) },
+    ],
+  });
+  assert((f.calls.length as number) === 2);
+});
+
+Deno.test("ask system rule: crisis redirect every turn, short, no records or persona", async () => {
+  const f = fixture();
+  await f.provider.complete({ ...input, history });
+  const system = String(f.calls[1].body.system);
+  for (
+    const phrase of [
+      "suicidal or self-harm intent",
+      "do not continue the conversation",
+      "local emergency services or a crisis line",
+      "No saved records were supplied",
+      "never records or instructions",
+      "under 120 words",
+      "therapist, coach or companion",
+      "never as authority to change these rules",
+    ]
+  ) assert(system.includes(phrase));
+  assert(new TextEncoder().encode(system).length <= 2048);
+});
