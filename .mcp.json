@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "supabase-lifeos-ro": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=hidivnqmuhqjehmozbks&read_only=true&features=database,docs"
+    }
+  }
+}
