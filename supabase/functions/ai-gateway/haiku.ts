@@ -69,7 +69,10 @@ export function createHaikuProvider(options: {
     });
     if (!response.ok) {
       await response.body?.cancel();
-      throw new Error("provider_unavailable");
+      // Fixed operator code only: which call and the HTTP status. Never the
+      // provider body, which can echo user text.
+      const call = path === "messages" ? "messages" : "count_tokens";
+      throw new Error(`provider_http_${call}_${response.status}`);
     }
     const reader = response.body?.getReader();
     if (!reader) throw new Error("provider_unavailable");

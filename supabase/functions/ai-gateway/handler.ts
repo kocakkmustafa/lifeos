@@ -174,6 +174,15 @@ export function estimatedReserve(
   return padded * p.long_input_nano_usd_per_token! +
     p.max_output_tokens! * p.long_output_nano_usd_per_token!;
 }
+/// A loggable failure code: our own fixed snake_case messages pass through;
+/// anything else (runtime/library text) collapses to its error class name.
+export function failureStage(error: unknown): string {
+  if (error instanceof Error) {
+    if (/^[a-z][a-z0-9_]{0,63}$/.test(error.message)) return error.message;
+    if (/^[A-Za-z]{1,40}$/.test(error.name)) return `exception_${error.name}`;
+  }
+  return "unknown";
+}
 export function usageCost(p: Policy, inputs: number, outputs: number): number {
   const long = inputs > 100000;
   return inputs *
@@ -628,7 +637,15 @@ export function createAiGateway(deps: Dependencies) {
       return Response.json({ id, result: out.result }, {
         headers: { "Cache-Control": "no-store" },
       });
-    } catch {
+    } catch (error) {
+      // Operators need the failing stage; nothing else is logged (no text,
+      // user, request id, key or provider body).
+      console.error(JSON.stringify({
+        event: "ai_gateway_provider_failure",
+        stage: failureStage(error),
+        estimateConfirmed,
+        terminal: Boolean(terminal),
+      }));
       // An HTTP error/abort is not proof of zero bill. Keep/charge the entire
       // estimated reservation (SQL reads the row, never stale local amount); never free it for a client retry or on a timer.
       try {

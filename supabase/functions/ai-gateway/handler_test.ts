@@ -3,6 +3,7 @@ import {
   createAiGateway,
   Dependencies,
   estimatedReserve,
+  failureStage,
   MAX_HISTORY_MESSAGES,
   Policy,
   Provider,
@@ -982,4 +983,18 @@ Deno.test("metadata advertises the history bound so old gateways stay single-tur
   const body = await res.json();
   assert(res.status === 200 && body.maxHistoryMessages === 8);
   assert(f.state.calls === 0 && f.state.reserves === 0);
+});
+Deno.test("failure stage logs fixed codes only, never runtime text", () => {
+  assert(
+    failureStage(new Error("provider_http_count_tokens_401")) ===
+      "provider_http_count_tokens_401",
+  );
+  assert(
+    failureStage(new Error("estimate_unconfirmed")) === "estimate_unconfirmed",
+  );
+  assert(
+    failureStage(new TypeError("fetch failed: Synthetic user text")) ===
+      "exception_TypeError",
+  );
+  assert(failureStage("Synthetic user text") === "unknown");
 });
