@@ -438,7 +438,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              rule.description,
+                              passwordRuleText(
+                                AppLocalizations.of(context)!,
+                                rule.id,
+                              ),
                               style: LifeType.caption(context).copyWith(
                                 fontSize: 11.5,
                                 color: passed

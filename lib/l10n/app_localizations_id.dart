@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6680,6 +6679,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get authPasswordMinHint => 'minimal 8 karakter';
 
   @override
+  String get authPasswordRuleMinLength => 'Minimal 8 karakter';
+
+  @override
+  String get authPasswordRuleUppercase => 'Minimal 1 huruf kapital';
+
+  @override
+  String get authPasswordRuleLowercase => 'Minimal 1 huruf kecil';
+
+  @override
+  String get authPasswordRuleDigit => 'Minimal 1 angka';
+
+  @override
+  String get authPasswordRuleSpecial =>
+      'Minimal 1 karakter khusus (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'Mungkin sudah ada akun dengan email ini. Coba masuk atau atur ulang kata sandimu.';
+
+  @override
   String get authErrorLabel => 'KESALAHAN';
 
   @override
@@ -11188,7 +11207,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6708,6 +6707,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authPasswordMinHint => 'mindestens 8 Zeichen';
 
   @override
+  String get authPasswordRuleMinLength => 'Mindestens 8 Zeichen';
+
+  @override
+  String get authPasswordRuleUppercase => 'Mindestens 1 Großbuchstabe';
+
+  @override
+  String get authPasswordRuleLowercase => 'Mindestens 1 Kleinbuchstabe';
+
+  @override
+  String get authPasswordRuleDigit => 'Mindestens 1 Ziffer';
+
+  @override
+  String get authPasswordRuleSpecial =>
+      'Mindestens 1 Sonderzeichen (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'Mit dieser E-Mail-Adresse besteht möglicherweise schon ein Konto. Melde dich an oder setze dein Passwort zurück.';
+
+  @override
   String get authErrorLabel => 'FEHLER';
 
   @override
@@ -11247,7 +11266,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

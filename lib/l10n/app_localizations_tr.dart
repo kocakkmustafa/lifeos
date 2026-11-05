@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6630,6 +6629,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => 'en az 8 karakter';
+
+  @override
+  String get authPasswordRuleMinLength => 'En az 8 karakter';
+
+  @override
+  String get authPasswordRuleUppercase => 'En az 1 büyük harf';
+
+  @override
+  String get authPasswordRuleLowercase => 'En az 1 küçük harf';
+
+  @override
+  String get authPasswordRuleDigit => 'En az 1 rakam';
+
+  @override
+  String get authPasswordRuleSpecial => 'En az 1 özel karakter (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'Bu e-postayla zaten bir hesap olabilir. Giriş yapmayı ya da şifreni sıfırlamayı dene.';
 
   @override
   String get authErrorLabel => 'HATA';

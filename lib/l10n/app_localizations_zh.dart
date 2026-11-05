@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6435,6 +6434,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleMinLength => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleUppercase => '至少 1 个大写字母';
+
+  @override
+  String get authPasswordRuleLowercase => '至少 1 个小写字母';
+
+  @override
+  String get authPasswordRuleDigit => '至少 1 个数字';
+
+  @override
+  String get authPasswordRuleSpecial => '至少 1 个特殊字符（!@#\$%^&*...）';
+
+  @override
+  String get authErrorEmailAlreadyRegistered => '此邮箱可能已注册账号。请尝试登录或重置密码。';
 
   @override
   String get authErrorLabel => '错误';
@@ -18943,6 +18960,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authPasswordMinHint => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleMinLength => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleUppercase => '至少 1 个大写字母';
+
+  @override
+  String get authPasswordRuleLowercase => '至少 1 个小写字母';
+
+  @override
+  String get authPasswordRuleDigit => '至少 1 个数字';
+
+  @override
+  String get authPasswordRuleSpecial => '至少 1 个特殊字符（!@#\$%^&*...）';
+
+  @override
+  String get authErrorEmailAlreadyRegistered => '此邮箱可能已注册账号。请尝试登录或重置密码。';
 
   @override
   String get authErrorLabel => '错误';

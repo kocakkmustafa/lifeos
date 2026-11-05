@@ -20,6 +20,18 @@ class AuthUser {
   const AuthUser({required this.id, required this.email});
 }
 
+/// With e-mail confirmation on, GoTrue answers a sign-up for an address that
+/// already has an account with a user whose `identities` list is empty and no
+/// session (it does not reveal the account through an error). Showing the
+/// "check your email to confirm" note there is misleading: no confirmation
+/// mail is coming, so the user is pointed to sign-in / password reset instead.
+bool isObfuscatedExistingAccount(AuthResponse response) {
+  final user = response.user;
+  return user != null &&
+      response.session == null &&
+      (user.identities?.isEmpty ?? false);
+}
+
 abstract class AuthService {
   AuthUser? get currentUser;
   Stream<AuthUser?> get onAuthStateChange;
@@ -273,6 +285,9 @@ class SupabaseAuthService
       password: password,
       emailRedirectTo: 'io.supabase.lifeos://login-callback',
     );
+    if (isObfuscatedExistingAccount(response)) {
+      throw const AuthFailure(AuthFailureKind.emailAlreadyRegistered);
+    }
     return _fromUser(response.user ?? response.session?.user);
   }
 

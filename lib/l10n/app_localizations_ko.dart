@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6509,6 +6508,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => '8자 이상';
+
+  @override
+  String get authPasswordRuleMinLength => '8자 이상';
+
+  @override
+  String get authPasswordRuleUppercase => '대문자 1자 이상';
+
+  @override
+  String get authPasswordRuleLowercase => '소문자 1자 이상';
+
+  @override
+  String get authPasswordRuleDigit => '숫자 1자 이상';
+
+  @override
+  String get authPasswordRuleSpecial => '특수문자 1자 이상 (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      '이 이메일로 이미 가입된 계정이 있을 수 있어요. 로그인하거나 비밀번호를 재설정해 보세요.';
 
   @override
   String get authErrorLabel => '오류';

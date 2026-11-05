@@ -11999,6 +11999,42 @@ abstract class AppLocalizations {
   /// **'at least 8 characters'**
   String get authPasswordMinHint;
 
+  /// No description provided for @authPasswordRuleMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get authPasswordRuleMinLength;
+
+  /// No description provided for @authPasswordRuleUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 uppercase letter'**
+  String get authPasswordRuleUppercase;
+
+  /// No description provided for @authPasswordRuleLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 lowercase letter'**
+  String get authPasswordRuleLowercase;
+
+  /// No description provided for @authPasswordRuleDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 digit'**
+  String get authPasswordRuleDigit;
+
+  /// No description provided for @authPasswordRuleSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 special character (!@#\$%^&*...)'**
+  String get authPasswordRuleSpecial;
+
+  /// No description provided for @authErrorEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'An account may already exist for this email. Try signing in or resetting your password.'**
+  String get authErrorEmailAlreadyRegistered;
+
   /// No description provided for @authErrorLabel.
   ///
   /// In en, this message translates to:
