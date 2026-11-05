@@ -13166,4 +13166,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'Pas encore de lien régulier entre $a et $b dans tes entrées.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas sur son serveur.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'Fondé uniquement sur cette conversation. Vos données enregistrées n’ont pas été partagées.';
+
+  @override
+  String get brainChatNew => 'Nouvelle conversation';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'Cette conversation reste uniquement dans la mémoire de cet appareil. Elle n’est ni enregistrée ni synchronisée.';
 }

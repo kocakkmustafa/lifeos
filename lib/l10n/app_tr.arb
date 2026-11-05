@@ -5750,5 +5750,9 @@
   "settingsRowMemoryTitle": "Hafıza",
   "settingsRowMemorySub": "Onayladığın kayıtlardan LifeOS'un hatırladıkları",
   "settingsMemoryHeroNoAi": "LifeOS'un hatırladıkları.",
-  "mentorAnswerNoLink": "Kayıtlarında {a} ile {b} arasında henüz tutarlı bir bağ yok."
+  "mentorAnswerNoLink": "Kayıtlarında {a} ile {b} arasında henüz tutarlı bir bağ yok.",
+  "aiShareHistoryNote": "Bu sohbetin son {count} mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.",
+  "aiAnswerConversationOnly": "Yalnız bu sohbete dayanır. Kayıtlı verilerin paylaşılmadı.",
+  "brainChatNew": "Yeni sohbet",
+  "brainChatDeviceOnly": "Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz."
 }

@@ -23136,6 +23136,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No consistent link between {a} and {b} in your records yet.'**
   String mentorAnswerNoLink(String a, String b);
+
+  /// No description provided for @aiShareHistoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.'**
+  String aiShareHistoryNote(int count);
+
+  /// No description provided for @aiAnswerConversationOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on this chat. Your saved records were not shared.'**
+  String get aiAnswerConversationOnly;
+
+  /// No description provided for @brainChatNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get brainChatNew;
+
+  /// No description provided for @brainChatDeviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat stays only in this device\'s memory. It is not saved or synced.'**
+  String get brainChatDeviceOnly;
 }
 
 class _AppLocalizationsDelegate

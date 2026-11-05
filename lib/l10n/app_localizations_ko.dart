@@ -12665,4 +12665,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return '기록에서 $a와(과) $b 사이에 아직 일관된 연관성이 없어요.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return '이 대화의 최근 메시지 $count개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      '이 대화만을 바탕으로 작성되었습니다. 저장된 기록은 공유되지 않았습니다.';
+
+  @override
+  String get brainChatNew => '새 대화';
+
+  @override
+  String get brainChatDeviceOnly => '이 대화는 이 기기의 메모리에만 있으며 저장되거나 동기화되지 않습니다.';
 }

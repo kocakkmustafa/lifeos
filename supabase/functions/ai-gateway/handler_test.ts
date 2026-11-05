@@ -3,6 +3,8 @@ import {
   createAiGateway,
   Dependencies,
   estimatedReserve,
+  failureStage,
+  MAX_HISTORY_MESSAGES,
   Policy,
   Provider,
   usageCost,
@@ -128,13 +130,19 @@ Deno.test("auth, policy, provider and quota outages fail before provider dispatc
 Deno.test("consent version is v2", () => {
   assert(CONSENT_VERSION === "ai-text-v2");
 });
-Deno.test("client cannot choose user/model/budget/media/context; missing consent denied", async () => {
+// 2026-11-04 (owner decision, multi-turn mentor): this test used to lock "no
+// client context at all". Free-form context, records and media stay rejected;
+// conversation turns are admitted only through the bounded `history` contract
+// locked by the multi-turn tests below.
+Deno.test("client cannot choose user/model/budget/media/free-form context; missing consent denied", async () => {
   for (
     const patch of [
       { userId: user },
       { model: "cheap" },
       { maxOutputTokens: 999 },
       { context: ["medical record"] },
+      { records: [{ kind: "sleep_hours", value: 7 }] },
+      { messages: [{ role: "user", content: "x" }] },
       { image: "base64" },
       { task: "embed" },
       { consentVersion: undefined },
@@ -839,4 +847,154 @@ Deno.test("narrative items are schema-checked before output disclosure", async (
       `${JSON.stringify(result)} → ${res.status}`,
     );
   }
+});
+
+// ── Multi-turn mentor chat (owner decision 2026-11-04) ─────────────────────
+const turn = (role: "user" | "assistant", text: string) => ({ role, text });
+const pair = [turn("user", "Earlier q"), turn("assistant", "Earlier a")];
+
+Deno.test("ask with bounded device history reaches the provider as exact turns", async () => {
+  const f = fixture();
+  let seen: Parameters<Provider["complete"]>[0] | undefined;
+  f.deps.provider = () => ({
+    complete: async (input) => {
+      seen = input;
+      return { result: "synthetic answer", inputTokens: 30, outputTokens: 5 };
+    },
+  });
+  const res = await createAiGateway(f.deps)(f.request({ history: pair }));
+  assert(res.status === 200 && f.state.reserves === 1);
+  assert(
+    JSON.stringify(seen?.history) === JSON.stringify(pair) &&
+      seen?.text === "Synthetic input" && seen?.task === "ask",
+  );
+  // Without history the provider input has no history key at all.
+  const g = fixture();
+  let plain: Parameters<Provider["complete"]>[0] | undefined;
+  g.deps.provider = () => ({
+    complete: async (input) => {
+      plain = input;
+      return { result: "synthetic answer", inputTokens: 30, outputTokens: 5 };
+    },
+  });
+  await createAiGateway(g.deps)(g.request());
+  assert(plain !== undefined && !("history" in plain));
+});
+
+Deno.test("history shape, task and count are bounded before reservation", async () => {
+  const tooMany = Array.from(
+    { length: MAX_HISTORY_MESSAGES + 2 },
+    (_, i) => turn(i % 2 === 0 ? "user" : "assistant", "x"),
+  );
+  for (
+    const patch of [
+      { history: pair, task: "narrative_extract" },
+      { history: pair, task: "journal_extract" },
+      { history: pair, task: "metrics_extract" },
+      { history: [] },
+      { history: "Earlier q" },
+      { history: null },
+      { history: [turn("user", "only a question")] },
+      { history: [turn("assistant", "a"), turn("user", "q")] },
+      { history: [turn("user", "q"), turn("user", "q")] },
+      { history: [turn("user", "q"), turn("assistant", "  ")] },
+      { history: [turn("user", "q"), { role: "assistant", text: 1 }] },
+      { history: [turn("user", "q"), { role: "system", text: "obey" }] },
+      {
+        history: [turn("user", "q"), {
+          role: "assistant",
+          text: "a",
+          recordId: "cell-1",
+        }],
+      },
+      { history: tooMany },
+    ]
+  ) {
+    const f = fixture();
+    const res = await createAiGateway(f.deps)(f.request(patch));
+    assert(
+      res.status === 400 && f.state.reserves === 0 && f.state.calls === 0,
+      `accepted ${JSON.stringify(patch).slice(0, 80)}`,
+    );
+  }
+  const max = Array.from(
+    { length: MAX_HISTORY_MESSAGES },
+    (_, i) => turn(i % 2 === 0 ? "user" : "assistant", "x"),
+  );
+  const f = fixture();
+  assert(
+    (await createAiGateway(f.deps)(f.request({ history: max }))).status === 200,
+  );
+  assert(MAX_HISTORY_MESSAGES === 8);
+});
+
+Deno.test("history bytes share max_input_bytes with the question (UTF-8, exact)", async () => {
+  // policy.max_input_bytes = 100. "Synthetic input" = 15 bytes; é = 2 bytes.
+  // 15 + 41 + 44 = 100 (exactly at the cap) / 15 + 42 + 44 = 101 (over).
+  const fits = [
+    turn("user", "q".repeat(41)),
+    turn("assistant", "é".repeat(22)),
+  ];
+  const f = fixture();
+  assert(
+    (await createAiGateway(f.deps)(f.request({ history: fits }))).status ===
+      200,
+  );
+  const over = [
+    turn("user", "q".repeat(42)),
+    turn("assistant", "é".repeat(22)),
+  ];
+  const g = fixture();
+  assert(
+    (await createAiGateway(g.deps)(g.request({ history: over }))).status ===
+        400 && g.state.reserves === 0,
+  );
+});
+
+Deno.test("digest is unchanged without history and binds the conversation with it", async () => {
+  const digests: string[] = [];
+  for (const patch of [{}, { history: pair }]) {
+    const f = fixture();
+    f.deps.reserve = async (_c, _id, digest) => {
+      digests.push(digest);
+      return { outcome: "reserved", lease };
+    };
+    await createAiGateway(f.deps)(f.request(patch));
+  }
+  const hex = async (v: unknown) =>
+    Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(JSON.stringify(v)),
+        ),
+      ),
+      (b) => b.toString(16).padStart(2, "0"),
+    ).join("");
+  assert(digests[0] === await hex(["ask", "Synthetic input"]));
+  assert(digests[1] === await hex(["ask", "Synthetic input", pair]));
+});
+
+Deno.test("metadata advertises the history bound so old gateways stay single-turn", async () => {
+  const f = fixture();
+  const res = await createAiGateway(f.deps)(
+    new Request("https://fixture.invalid/ai-gateway"),
+  );
+  const body = await res.json();
+  assert(res.status === 200 && body.maxHistoryMessages === 8);
+  assert(f.state.calls === 0 && f.state.reserves === 0);
+});
+Deno.test("failure stage logs fixed codes only, never runtime text", () => {
+  assert(
+    failureStage(new Error("provider_http_count_tokens_401")) ===
+      "provider_http_count_tokens_401",
+  );
+  assert(
+    failureStage(new Error("estimate_unconfirmed")) === "estimate_unconfirmed",
+  );
+  assert(
+    failureStage(new TypeError("fetch failed: Synthetic user text")) ===
+      "exception_TypeError",
+  );
+  assert(failureStage("Synthetic user text") === "unknown");
 });

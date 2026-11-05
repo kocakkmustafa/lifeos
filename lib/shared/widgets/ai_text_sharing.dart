@@ -31,6 +31,7 @@ Future<AiTextGrant?> requestAiTextSharing(
   AiTextTask task,
   String text, {
   VoidCallback? beforeDialog,
+  List<AiChatExchange> conversation = const [],
 }) async {
   // F4: kendine zarar sinyali taşıyan metin hiçbir AI görevine gitmez;
   // yerine yardım kaynağı gösterilir (iptal gibi null döner).
@@ -47,6 +48,7 @@ Future<AiTextGrant?> requestAiTextSharing(
         .prepare(
           task,
           text,
+          conversation: conversation,
           approve: (d) async {
             if (!context.mounted) return false;
             beforeDialog?.call();
@@ -68,6 +70,16 @@ Future<AiTextGrant?> requestAiTextSharing(
                           ),
                           const SizedBox(height: 12),
                           SelectableText(d.text),
+                          // Multi-turn: say plainly that earlier turns of
+                          // this chat go along, how many, and that the
+                          // server does not keep them.
+                          if (d.history.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.aiShareHistoryNote(d.history.length),
+                              key: const ValueKey('ai-share-history-note'),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           Text(
                             l10n.aiShareConsentLabel,

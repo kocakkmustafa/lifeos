@@ -13008,4 +13008,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return 'لا توجد بعد علاقة ثابتة بين $a و$b في سجلاتك.';
   }
+
+  @override
+  String aiShareHistoryNote(int count) {
+    return 'تُرسَل أيضًا آخر $count رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.';
+  }
+
+  @override
+  String get aiAnswerConversationOnly =>
+      'استنادًا إلى هذه المحادثة فقط. لم تُشارَك سجلاتك المحفوظة.';
+
+  @override
+  String get brainChatNew => 'محادثة جديدة';
+
+  @override
+  String get brainChatDeviceOnly =>
+      'تبقى هذه المحادثة في ذاكرة هذا الجهاز فقط، ولا تُحفظ ولا تُزامَن.';
 }

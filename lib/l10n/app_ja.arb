@@ -5882,5 +5882,9 @@
   "settingsRowMemoryTitle": "メモリー",
   "settingsRowMemorySub": "確認済みの記録からLifeOSが覚えていること",
   "settingsMemoryHeroNoAi": "LifeOSが覚えていること。",
-  "mentorAnswerNoLink": "記録の中では、{a}と{b}の間にまだ一貫したつながりはありません。"
+  "mentorAnswerNoLink": "記録の中では、{a}と{b}の間にまだ一貫したつながりはありません。",
+  "aiShareHistoryNote": "このチャットの直近 {count} 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。",
+  "aiAnswerConversationOnly": "このチャットの内容だけをもとにしています。保存済みの記録は共有されていません。",
+  "brainChatNew": "新しいチャット",
+  "brainChatDeviceOnly": "このチャットはこの端末のメモリ上にのみ存在し、保存も同期もされません。"
 }
