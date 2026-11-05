@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6669,6 +6668,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => 'कम से कम 8 अक्षर';
+
+  @override
+  String get authPasswordRuleMinLength => 'कम से कम 8 अक्षर';
+
+  @override
+  String get authPasswordRuleUppercase => 'कम से कम 1 बड़ा अक्षर (अपरकेस)';
+
+  @override
+  String get authPasswordRuleLowercase => 'कम से कम 1 छोटा अक्षर (लोअरकेस)';
+
+  @override
+  String get authPasswordRuleDigit => 'कम से कम 1 अंक';
+
+  @override
+  String get authPasswordRuleSpecial => 'कम से कम 1 विशेष चिह्न (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'इस ईमेल से पहले से कोई खाता हो सकता है। लॉग इन करने या पासवर्ड रीसेट करने की कोशिश करें।';
 
   @override
   String get authErrorLabel => 'त्रुटि';

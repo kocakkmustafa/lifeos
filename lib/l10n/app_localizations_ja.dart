@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6498,6 +6497,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => '8文字以上';
+
+  @override
+  String get authPasswordRuleMinLength => '8文字以上';
+
+  @override
+  String get authPasswordRuleUppercase => '大文字を1文字以上';
+
+  @override
+  String get authPasswordRuleLowercase => '小文字を1文字以上';
+
+  @override
+  String get authPasswordRuleDigit => '数字を1文字以上';
+
+  @override
+  String get authPasswordRuleSpecial => '記号を1文字以上（!@#\$%^&*...）';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'このメールアドレスのアカウントがすでにある可能性があります。ログインするか、パスワードをリセットしてください。';
 
   @override
   String get authErrorLabel => 'エラー';

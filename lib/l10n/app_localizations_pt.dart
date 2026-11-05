@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6701,6 +6700,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => 'pelo menos 8 caracteres';
+
+  @override
+  String get authPasswordRuleMinLength => 'Pelo menos 8 caracteres';
+
+  @override
+  String get authPasswordRuleUppercase => 'Pelo menos 1 letra maiúscula';
+
+  @override
+  String get authPasswordRuleLowercase => 'Pelo menos 1 letra minúscula';
+
+  @override
+  String get authPasswordRuleDigit => 'Pelo menos 1 dígito';
+
+  @override
+  String get authPasswordRuleSpecial =>
+      'Pelo menos 1 caractere especial (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'Já pode existir uma conta com este e-mail. Tente entrar ou redefinir sua senha.';
 
   @override
   String get authErrorLabel => 'ERRO';
@@ -19819,6 +19838,26 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get authPasswordMinHint => 'pelo menos 8 caracteres';
+
+  @override
+  String get authPasswordRuleMinLength => 'Pelo menos 8 caracteres';
+
+  @override
+  String get authPasswordRuleUppercase => 'Pelo menos 1 letra maiúscula';
+
+  @override
+  String get authPasswordRuleLowercase => 'Pelo menos 1 letra minúscula';
+
+  @override
+  String get authPasswordRuleDigit => 'Pelo menos 1 dígito';
+
+  @override
+  String get authPasswordRuleSpecial =>
+      'Pelo menos 1 caractere especial (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'Já pode existir uma conta com este e-mail. Tente entrar ou redefinir sua senha.';
 
   @override
   String get authErrorLabel => 'ERRO';

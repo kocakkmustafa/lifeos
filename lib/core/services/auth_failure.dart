@@ -12,6 +12,7 @@ enum AuthFailureKind {
   sessionExpired,
   sessionChanged,
   passwordPolicy,
+  emailAlreadyRegistered,
   unavailable,
 }
 
@@ -78,6 +79,9 @@ AuthFailureKind classifyAuthFailure(Object error, {bool recovery = false}) {
         return AuthFailureKind.sessionExpired;
       case 'weak_password':
         return AuthFailureKind.passwordPolicy;
+      case 'user_already_exists':
+      case 'email_exists':
+        return AuthFailureKind.emailAlreadyRegistered;
     }
     if (recovery) {
       // Locked GoTrue emits the missing PKCE verifier without an API code.

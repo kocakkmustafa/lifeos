@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6644,6 +6643,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => 'ثمانية محارف على الأقل';
+
+  @override
+  String get authPasswordRuleMinLength => '8 أحرف على الأقل';
+
+  @override
+  String get authPasswordRuleUppercase => 'حرف كبير واحد على الأقل';
+
+  @override
+  String get authPasswordRuleLowercase => 'حرف صغير واحد على الأقل';
+
+  @override
+  String get authPasswordRuleDigit => 'رقم واحد على الأقل';
+
+  @override
+  String get authPasswordRuleSpecial => 'رمز خاص واحد على الأقل (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'قد يكون هناك حساب بهذا البريد الإلكتروني بالفعل. جرّب تسجيل الدخول أو إعادة تعيين كلمة المرور.';
 
   @override
   String get authErrorLabel => 'خطأ';
