@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'routine_schedule.dart';
@@ -9,6 +9,7 @@ part of 'routine_schedule.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $RoutineScheduleCopyWith<RoutineSchedule> get copyWith => _$RoutineScheduleCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoutineSchedule&&(identical(other.id, id) || other.id == id)&&(identical(other.routineId, routineId) || other.routineId == routineId)&&(identical(other.weekMask, weekMask) || other.weekMask == weekMask)&&(identical(other.isEnabled, isEnabled) || other.isEnabled == isEnabled));
+  final _this = this as RoutineSchedule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoutineSchedule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.routineId, _this.routineId) || other.routineId == _this.routineId)&&(identical(other.weekMask, _this.weekMask) || other.weekMask == _this.weekMask)&&(identical(other.isEnabled, _this.isEnabled) || other.isEnabled == _this.isEnabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,routineId,weekMask,isEnabled);
+int get hashCode {
+  final _this = this as RoutineSchedule;
+  return Object.hash(runtimeType,_this.id,_this.routineId,_this.weekMask,_this.isEnabled);
+}
 
 @override
 String toString() {
-  return 'RoutineSchedule(id: $id, routineId: $routineId, weekMask: $weekMask, isEnabled: $isEnabled)';
+  final _this = this as RoutineSchedule;
+  return 'RoutineSchedule(id: ${_this.id}, routineId: ${_this.routineId}, weekMask: ${_this.weekMask}, isEnabled: ${_this.isEnabled})';
 }
 
 
@@ -66,7 +72,7 @@ class _$RoutineScheduleCopyWithImpl<$Res>
 /// Create a copy of RoutineSchedule
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? routineId = null,Object? weekMask = null,Object? isEnabled = null,}) {
-  return _then(_self.copyWith(
+  return _then(RoutineSchedule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,routineId: null == routineId ? _self.routineId : routineId // ignore: cast_nullable_to_non_nullable
 as String,weekMask: null == weekMask ? _self.weekMask : weekMask // ignore: cast_nullable_to_non_nullable
@@ -233,16 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoutineSchedule&&(identical(other.id, id) || other.id == id)&&(identical(other.routineId, routineId) || other.routineId == routineId)&&(identical(other.weekMask, weekMask) || other.weekMask == weekMask)&&(identical(other.isEnabled, isEnabled) || other.isEnabled == isEnabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoutineSchedule&&(identical(other.id, id) || other.id == id)&&(identical(other.routineId, routineId) || other.routineId == routineId)&&(identical(other.weekMask, weekMask) || other.weekMask == weekMask)&&(identical(other.isEnabled, isEnabled) || other.isEnabled == isEnabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,routineId,weekMask,isEnabled);
+int get hashCode {
+    return Object.hash(runtimeType,id,routineId,weekMask,isEnabled);
+}
 
 @override
 String toString() {
-  return 'RoutineSchedule(id: $id, routineId: $routineId, weekMask: $weekMask, isEnabled: $isEnabled)';
+    return 'RoutineSchedule(id: $id, routineId: $routineId, weekMask: $weekMask, isEnabled: $isEnabled)';
 }
 
 
