@@ -24868,7 +24868,7 @@ class $$UserProfilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$UserProfilesTable, UserProfileData>(table),
                   $$UserProfilesTableReferences(db, table, e),
                 ),
               )
@@ -24894,10 +24894,11 @@ class $$UserProfilesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (healthProfilesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           UserProfileData,
                           $UserProfilesTable,
-                          HealthProfileData
+                          HealthProfileData,
+                          $HealthProfilesTable
                         >(
                           currentTable: table,
                           referencedTable: $$UserProfilesTableReferences
@@ -24908,17 +24909,16 @@ class $$UserProfilesTableTableManager
                                 table,
                                 p0,
                               ).healthProfilesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
                           typedResults: items,
                         ),
                       if (workoutProgramsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           UserProfileData,
                           $UserProfilesTable,
-                          WorkoutProgramData
+                          WorkoutProgramData,
+                          $WorkoutProgramsTable
                         >(
                           currentTable: table,
                           referencedTable: $$UserProfilesTableReferences
@@ -24929,17 +24929,16 @@ class $$UserProfilesTableTableManager
                                 table,
                                 p0,
                               ).workoutProgramsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
                           typedResults: items,
                         ),
                       if (educationProfilesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           UserProfileData,
                           $UserProfilesTable,
-                          EducationProfileData
+                          EducationProfileData,
+                          $EducationProfilesTable
                         >(
                           currentTable: table,
                           referencedTable: $$UserProfilesTableReferences
@@ -24950,17 +24949,16 @@ class $$UserProfilesTableTableManager
                                 table,
                                 p0,
                               ).educationProfilesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
                           typedResults: items,
                         ),
                       if (financeProfilesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           UserProfileData,
                           $UserProfilesTable,
-                          FinanceProfileData
+                          FinanceProfileData,
+                          $FinanceProfilesTable
                         >(
                           currentTable: table,
                           referencedTable: $$UserProfilesTableReferences
@@ -24971,17 +24969,16 @@ class $$UserProfilesTableTableManager
                                 table,
                                 p0,
                               ).financeProfilesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
                           typedResults: items,
                         ),
                       if (lifeProfilesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           UserProfileData,
                           $UserProfilesTable,
-                          LifeProfileData
+                          LifeProfileData,
+                          $LifeProfilesTable
                         >(
                           currentTable: table,
                           referencedTable: $$UserProfilesTableReferences
@@ -24992,10 +24989,8 @@ class $$UserProfilesTableTableManager
                                 table,
                                 p0,
                               ).lifeProfilesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
                           typedResults: items,
                         ),
                     ];
@@ -25181,7 +25176,16 @@ class $$AppSettingsTableTableManager
                 id: id,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AppSettingsTable, AppSettingData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AppSettingsTable,
+                    AppSettingData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -25503,7 +25507,7 @@ class $$HealthProfilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$HealthProfilesTable, HealthProfileData>(table),
                   $$HealthProfilesTableReferences(db, table, e),
                 ),
               )
@@ -25942,7 +25946,7 @@ class $$WorkoutProgramsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$WorkoutProgramsTable, WorkoutProgramData>(table),
                   $$WorkoutProgramsTableReferences(db, table, e),
                 ),
               )
@@ -25991,10 +25995,11 @@ class $$WorkoutProgramsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (workoutExercisesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           WorkoutProgramData,
                           $WorkoutProgramsTable,
-                          WorkoutExerciseData
+                          WorkoutExerciseData,
+                          $WorkoutExercisesTable
                         >(
                           currentTable: table,
                           referencedTable: $$WorkoutProgramsTableReferences
@@ -26005,10 +26010,8 @@ class $$WorkoutProgramsTableTableManager
                                 table,
                                 p0,
                               ).workoutExercisesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.programId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'program_id',
                           typedResults: items,
                         ),
                     ];
@@ -26397,7 +26400,9 @@ class $$WorkoutExercisesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$WorkoutExercisesTable, WorkoutExerciseData>(
+                    table,
+                  ),
                   $$WorkoutExercisesTableReferences(db, table, e),
                 ),
               )
@@ -26696,7 +26701,16 @@ class $$DietTargetsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DietTargetsTable, DietTargetData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DietTargetsTable,
+                    DietTargetData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -26902,7 +26916,18 @@ class $$HydrationTargetsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HydrationTargetsTable, HydrationTargetData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HydrationTargetsTable,
+                    HydrationTargetData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -27108,7 +27133,16 @@ class $$SleepTargetsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SleepTargetsTable, SleepTargetData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SleepTargetsTable,
+                    SleepTargetData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -27352,7 +27386,16 @@ class $$SupplementListsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SupplementListsTable, SupplementData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SupplementListsTable,
+                    SupplementData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -27739,7 +27782,16 @@ class $$HealthDailyLogsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HealthDailyLogsTable, HealthDailyLogData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HealthDailyLogsTable,
+                    HealthDailyLogData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -28078,7 +28130,9 @@ class $$EducationProfilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$EducationProfilesTable, EducationProfileData>(
+                    table,
+                  ),
                   $$EducationProfilesTableReferences(db, table, e),
                 ),
               )
@@ -28581,7 +28635,7 @@ class $$CoursesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$CoursesTable, CourseData>(table),
                   $$CoursesTableReferences(db, table, e),
                 ),
               )
@@ -28598,10 +28652,11 @@ class $$CoursesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (studyProgramsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           CourseData,
                           $CoursesTable,
-                          StudyProgramData
+                          StudyProgramData,
+                          $StudyProgramsTable
                         >(
                           currentTable: table,
                           referencedTable: $$CoursesTableReferences
@@ -28612,17 +28667,16 @@ class $$CoursesTableTableManager
                                 table,
                                 p0,
                               ).studyProgramsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.courseId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'course_id',
                           typedResults: items,
                         ),
                       if (studyDailyLogsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           CourseData,
                           $CoursesTable,
-                          StudyDailyLogData
+                          StudyDailyLogData,
+                          $StudyDailyLogsTable
                         >(
                           currentTable: table,
                           referencedTable: $$CoursesTableReferences
@@ -28633,10 +28687,8 @@ class $$CoursesTableTableManager
                                 table,
                                 p0,
                               ).studyDailyLogsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.courseId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'course_id',
                           typedResults: items,
                         ),
                     ];
@@ -28961,7 +29013,7 @@ class $$StudyProgramsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$StudyProgramsTable, StudyProgramData>(table),
                   $$StudyProgramsTableReferences(db, table, e),
                 ),
               )
@@ -29344,7 +29396,7 @@ class $$StudyDailyLogsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$StudyDailyLogsTable, StudyDailyLogData>(table),
                   $$StudyDailyLogsTableReferences(db, table, e),
                 ),
               )
@@ -29860,7 +29912,7 @@ class $$FinanceProfilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$FinanceProfilesTable, FinanceProfileData>(table),
                   $$FinanceProfilesTableReferences(db, table, e),
                 ),
               )
@@ -30196,7 +30248,16 @@ class $$AssetsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AssetsTable, AssetData>(table),
+                  BaseReferences<_$AppDatabase, $AssetsTable, AssetData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -30500,7 +30561,19 @@ class $$FinanceTransactionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $FinanceTransactionsTable,
+                    FinanceTransactionData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FinanceTransactionsTable,
+                    FinanceTransactionData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -30774,7 +30847,18 @@ class $$PortfolioSnapshotsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PortfolioSnapshotsTable, PortfolioSnapshotData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PortfolioSnapshotsTable,
+                    PortfolioSnapshotData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -31043,7 +31127,16 @@ class $$FinanceBudgetsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$FinanceBudgetsTable, FinanceBudgetData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FinanceBudgetsTable,
+                    FinanceBudgetData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -31365,7 +31458,16 @@ class $$FinanceGoalsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$FinanceGoalsTable, FinanceGoalData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FinanceGoalsTable,
+                    FinanceGoalData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -31723,7 +31825,16 @@ class $$SubscriptionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SubscriptionsTable, SubscriptionData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SubscriptionsTable,
+                    SubscriptionData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -32319,7 +32430,7 @@ class $$PhysicalAssetsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$PhysicalAssetsTable, PhysicalAssetData>(table),
                   $$PhysicalAssetsTableReferences(db, table, e),
                 ),
               )
@@ -32339,10 +32450,11 @@ class $$PhysicalAssetsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (assetMaintenanceRecordsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           PhysicalAssetData,
                           $PhysicalAssetsTable,
-                          AssetMaintenanceRecordData
+                          AssetMaintenanceRecordData,
+                          $AssetMaintenanceRecordsTable
                         >(
                           currentTable: table,
                           referencedTable: $$PhysicalAssetsTableReferences
@@ -32353,17 +32465,16 @@ class $$PhysicalAssetsTableTableManager
                                 table,
                                 p0,
                               ).assetMaintenanceRecordsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.assetId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
                           typedResults: items,
                         ),
                       if (assetRemindersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           PhysicalAssetData,
                           $PhysicalAssetsTable,
-                          AssetReminderData
+                          AssetReminderData,
+                          $AssetRemindersTable
                         >(
                           currentTable: table,
                           referencedTable: $$PhysicalAssetsTableReferences
@@ -32374,10 +32485,8 @@ class $$PhysicalAssetsTableTableManager
                                 table,
                                 p0,
                               ).assetRemindersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.assetId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
                           typedResults: items,
                         ),
                     ];
@@ -32819,7 +32928,10 @@ class $$AssetMaintenanceRecordsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<
+                    $AssetMaintenanceRecordsTable,
+                    AssetMaintenanceRecordData
+                  >(table),
                   $$AssetMaintenanceRecordsTableReferences(db, table, e),
                 ),
               )
@@ -33224,7 +33336,7 @@ class $$AssetRemindersTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$AssetRemindersTable, AssetReminderData>(table),
                   $$AssetRemindersTableReferences(db, table, e),
                 ),
               )
@@ -33668,7 +33780,7 @@ class $$LifeProfilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$LifeProfilesTable, LifeProfileData>(table),
                   $$LifeProfilesTableReferences(db, table, e),
                 ),
               )
@@ -34111,7 +34223,7 @@ class $$LongTermGoalsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$LongTermGoalsTable, LongTermGoalData>(table),
                   $$LongTermGoalsTableReferences(db, table, e),
                 ),
               )
@@ -34126,10 +34238,11 @@ class $$LongTermGoalsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (goalProgressLogsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       LongTermGoalData,
                       $LongTermGoalsTable,
-                      GoalProgressLogData
+                      GoalProgressLogData,
+                      $GoalProgressLogsTable
                     >(
                       currentTable: table,
                       referencedTable: $$LongTermGoalsTableReferences
@@ -34140,8 +34253,8 @@ class $$LongTermGoalsTableTableManager
                             table,
                             p0,
                           ).goalProgressLogsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.goalId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'goal_id',
                       typedResults: items,
                     ),
                 ];
@@ -34470,7 +34583,9 @@ class $$GoalProgressLogsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$GoalProgressLogsTable, GoalProgressLogData>(
+                    table,
+                  ),
                   $$GoalProgressLogsTableReferences(db, table, e),
                 ),
               )
@@ -34742,7 +34857,18 @@ class $$DailyAlignmentLogsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DailyAlignmentLogsTable, DailyAlignmentLogData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DailyAlignmentLogsTable,
+                    DailyAlignmentLogData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -35161,7 +35287,7 @@ class $$RoutinesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$RoutinesTable, RoutineData>(table),
                   $$RoutinesTableReferences(db, table, e),
                 ),
               )
@@ -35174,10 +35300,11 @@ class $$RoutinesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (routineLogsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       RoutineData,
                       $RoutinesTable,
-                      RoutineLogData
+                      RoutineLogData,
+                      $RoutineLogsTable
                     >(
                       currentTable: table,
                       referencedTable: $$RoutinesTableReferences
@@ -35187,8 +35314,8 @@ class $$RoutinesTableTableManager
                         table,
                         p0,
                       ).routineLogsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.routineId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'routine_id',
                       typedResults: items,
                     ),
                 ];
@@ -35561,7 +35688,7 @@ class $$RoutineLogsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$RoutineLogsTable, RoutineLogData>(table),
                   $$RoutineLogsTableReferences(db, table, e),
                 ),
               )
@@ -36033,7 +36160,7 @@ class $$ProgramsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ProgramsTable, ProgramData>(table),
                   $$ProgramsTableReferences(db, table, e),
                 ),
               )
@@ -36050,10 +36177,11 @@ class $$ProgramsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (programDaysRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           ProgramData,
                           $ProgramsTable,
-                          ProgramDayData
+                          ProgramDayData,
+                          $ProgramDaysTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProgramsTableReferences
@@ -36064,17 +36192,16 @@ class $$ProgramsTableTableManager
                                 table,
                                 p0,
                               ).programDaysRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.programId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'program_id',
                           typedResults: items,
                         ),
                       if (programEnrollmentsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           ProgramData,
                           $ProgramsTable,
-                          ProgramEnrollmentData
+                          ProgramEnrollmentData,
+                          $ProgramEnrollmentsTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProgramsTableReferences
@@ -36085,10 +36212,8 @@ class $$ProgramsTableTableManager
                                 table,
                                 p0,
                               ).programEnrollmentsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.programId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'program_id',
                           typedResults: items,
                         ),
                     ];
@@ -36449,7 +36574,7 @@ class $$ProgramDaysTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ProgramDaysTable, ProgramDayData>(table),
                   $$ProgramDaysTableReferences(db, table, e),
                 ),
               )
@@ -36839,7 +36964,9 @@ class $$ProgramEnrollmentsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ProgramEnrollmentsTable, ProgramEnrollmentData>(
+                    table,
+                  ),
                   $$ProgramEnrollmentsTableReferences(db, table, e),
                 ),
               )
@@ -37165,7 +37292,16 @@ class $$DailyEntriesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DailyEntriesTable, DailyEntryData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DailyEntriesTable,
+                    DailyEntryData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -37386,7 +37522,19 @@ class $$LegacyWeeklySummariesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $LegacyWeeklySummariesTable,
+                    LegacyWeeklySummaryData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LegacyWeeklySummariesTable,
+                    LegacyWeeklySummaryData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -37613,7 +37761,19 @@ class $$LegacyMonthlySummariesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $LegacyMonthlySummariesTable,
+                    LegacyMonthlySummaryData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LegacyMonthlySummariesTable,
+                    LegacyMonthlySummaryData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -37943,7 +38103,16 @@ class $$DailyStatusTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DailyStatusTable, DailyStatusEntryData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DailyStatusTable,
+                    DailyStatusEntryData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -38168,7 +38337,18 @@ class $$OnboardingStatesTableTableManager
                 moduleStatuses: moduleStatuses,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$OnboardingStatesTable, OnboardingStateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OnboardingStatesTable,
+                    OnboardingStateRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -38519,7 +38699,18 @@ class $$TodayCardConfigsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TodayCardConfigsTable, TodayCardConfigRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TodayCardConfigsTable,
+                    TodayCardConfigRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -38790,7 +38981,16 @@ class $$WeeklySummariesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WeeklySummariesTable, WeeklySummary>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WeeklySummariesTable,
+                    WeeklySummary
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -39038,7 +39238,16 @@ class $$MonthlySummariesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$MonthlySummariesTable, MonthlySummary>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MonthlySummariesTable,
+                    MonthlySummary
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -39362,7 +39571,16 @@ class $$AlignmentDaysTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AlignmentDaysTable, AlignmentDay>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AlignmentDaysTable,
+                    AlignmentDay
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
