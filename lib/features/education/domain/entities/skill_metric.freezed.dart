@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'skill_metric.dart';
@@ -9,15 +9,14 @@ part of 'skill_metric.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SkillMetric {
 
- String get skillName; double get score;// 0-100
- String get trendDirection;// up, down, stable
- DateTime get lastUpdated;
+ String get skillName; double get score; String get trendDirection; DateTime get lastUpdated;
 /// Create a copy of SkillMetric
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,16 +29,21 @@ $SkillMetricCopyWith<SkillMetric> get copyWith => _$SkillMetricCopyWithImpl<Skil
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SkillMetric&&(identical(other.skillName, skillName) || other.skillName == skillName)&&(identical(other.score, score) || other.score == score)&&(identical(other.trendDirection, trendDirection) || other.trendDirection == trendDirection)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
+  final _this = this as SkillMetric;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SkillMetric&&(identical(other.skillName, _this.skillName) || other.skillName == _this.skillName)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.trendDirection, _this.trendDirection) || other.trendDirection == _this.trendDirection)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,skillName,score,trendDirection,lastUpdated);
+int get hashCode {
+  final _this = this as SkillMetric;
+  return Object.hash(runtimeType,_this.skillName,_this.score,_this.trendDirection,_this.lastUpdated);
+}
 
 @override
 String toString() {
-  return 'SkillMetric(skillName: $skillName, score: $score, trendDirection: $trendDirection, lastUpdated: $lastUpdated)';
+  final _this = this as SkillMetric;
+  return 'SkillMetric(skillName: ${_this.skillName}, score: ${_this.score}, trendDirection: ${_this.trendDirection}, lastUpdated: ${_this.lastUpdated})';
 }
 
 
@@ -68,7 +72,7 @@ class _$SkillMetricCopyWithImpl<$Res>
 /// Create a copy of SkillMetric
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? skillName = null,Object? score = null,Object? trendDirection = null,Object? lastUpdated = null,}) {
-  return _then(_self.copyWith(
+  return _then(SkillMetric(
 skillName: null == skillName ? _self.skillName : skillName // ignore: cast_nullable_to_non_nullable
 as String,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as double,trendDirection: null == trendDirection ? _self.trendDirection : trendDirection // ignore: cast_nullable_to_non_nullable
@@ -219,9 +223,7 @@ class _SkillMetric implements SkillMetric {
 
 @override final  String skillName;
 @override@JsonKey() final  double score;
-// 0-100
 @override@JsonKey() final  String trendDirection;
-// up, down, stable
 @override final  DateTime lastUpdated;
 
 /// Create a copy of SkillMetric
@@ -237,16 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SkillMetric&&(identical(other.skillName, skillName) || other.skillName == skillName)&&(identical(other.score, score) || other.score == score)&&(identical(other.trendDirection, trendDirection) || other.trendDirection == trendDirection)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SkillMetric&&(identical(other.skillName, skillName) || other.skillName == skillName)&&(identical(other.score, score) || other.score == score)&&(identical(other.trendDirection, trendDirection) || other.trendDirection == trendDirection)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,skillName,score,trendDirection,lastUpdated);
+int get hashCode {
+    return Object.hash(runtimeType,skillName,score,trendDirection,lastUpdated);
+}
 
 @override
 String toString() {
-  return 'SkillMetric(skillName: $skillName, score: $score, trendDirection: $trendDirection, lastUpdated: $lastUpdated)';
+    return 'SkillMetric(skillName: $skillName, score: $score, trendDirection: $trendDirection, lastUpdated: $lastUpdated)';
 }
 
 

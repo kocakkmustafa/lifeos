@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'tracker_definition.dart';
@@ -9,6 +9,7 @@ part of 'tracker_definition.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $TrackerDefinitionCopyWith<TrackerDefinition> get copyWith => _$TrackerDefinitio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.module, module) || other.module == module)&&(identical(other.type, type) || other.type == type)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max)&&(identical(other.step, step) || other.step == step)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+  final _this = this as TrackerDefinition;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerDefinition&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.module, _this.module) || other.module == _this.module)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.aggregation, _this.aggregation) || other.aggregation == _this.aggregation)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.min, _this.min) || other.min == _this.min)&&(identical(other.max, _this.max) || other.max == _this.max)&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,key,module,type,aggregation,unit,min,max,step,isActive);
+int get hashCode {
+  final _this = this as TrackerDefinition;
+  return Object.hash(runtimeType,_this.id,_this.key,_this.module,_this.type,_this.aggregation,_this.unit,_this.min,_this.max,_this.step,_this.isActive);
+}
 
 @override
 String toString() {
-  return 'TrackerDefinition(id: $id, key: $key, module: $module, type: $type, aggregation: $aggregation, unit: $unit, min: $min, max: $max, step: $step, isActive: $isActive)';
+  final _this = this as TrackerDefinition;
+  return 'TrackerDefinition(id: ${_this.id}, key: ${_this.key}, module: ${_this.module}, type: ${_this.type}, aggregation: ${_this.aggregation}, unit: ${_this.unit}, min: ${_this.min}, max: ${_this.max}, step: ${_this.step}, isActive: ${_this.isActive})';
 }
 
 
@@ -66,7 +72,7 @@ class _$TrackerDefinitionCopyWithImpl<$Res>
 /// Create a copy of TrackerDefinition
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? key = null,Object? module = null,Object? type = null,Object? aggregation = null,Object? unit = freezed,Object? min = freezed,Object? max = freezed,Object? step = freezed,Object? isActive = null,}) {
-  return _then(_self.copyWith(
+  return _then(TrackerDefinition(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,module: null == module ? _self.module : module // ignore: cast_nullable_to_non_nullable
@@ -245,16 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.module, module) || other.module == module)&&(identical(other.type, type) || other.type == type)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max)&&(identical(other.step, step) || other.step == step)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.module, module) || other.module == module)&&(identical(other.type, type) || other.type == type)&&(identical(other.aggregation, aggregation) || other.aggregation == aggregation)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max)&&(identical(other.step, step) || other.step == step)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,key,module,type,aggregation,unit,min,max,step,isActive);
+int get hashCode {
+    return Object.hash(runtimeType,id,key,module,type,aggregation,unit,min,max,step,isActive);
+}
 
 @override
 String toString() {
-  return 'TrackerDefinition(id: $id, key: $key, module: $module, type: $type, aggregation: $aggregation, unit: $unit, min: $min, max: $max, step: $step, isActive: $isActive)';
+    return 'TrackerDefinition(id: $id, key: $key, module: $module, type: $type, aggregation: $aggregation, unit: $unit, min: $min, max: $max, step: $step, isActive: $isActive)';
 }
 
 

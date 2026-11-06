@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'growth_recommendation.dart';
@@ -9,15 +9,14 @@ part of 'growth_recommendation.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GrowthRecommendation {
 
- String get id; RecommendationType get type; String get title; String get description; String get sourceName; String get url; String get reasonTag;// why recommended (e.g. "Aligns with ML Engineer goal")
- String get relatedSkill;// e.g. "System Design"
- int get estimatedMinutes; RecommendationDifficulty get difficulty; DateTime get createdAt; bool get isSaved; bool get isDone;
+ String get id; RecommendationType get type; String get title; String get description; String get sourceName; String get url; String get reasonTag; String get relatedSkill; int get estimatedMinutes; RecommendationDifficulty get difficulty; DateTime get createdAt; bool get isSaved; bool get isDone;
 /// Create a copy of GrowthRecommendation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,16 +29,21 @@ $GrowthRecommendationCopyWith<GrowthRecommendation> get copyWith => _$GrowthReco
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrowthRecommendation&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.url, url) || other.url == url)&&(identical(other.reasonTag, reasonTag) || other.reasonTag == reasonTag)&&(identical(other.relatedSkill, relatedSkill) || other.relatedSkill == relatedSkill)&&(identical(other.estimatedMinutes, estimatedMinutes) || other.estimatedMinutes == estimatedMinutes)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isSaved, isSaved) || other.isSaved == isSaved)&&(identical(other.isDone, isDone) || other.isDone == isDone));
+  final _this = this as GrowthRecommendation;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrowthRecommendation&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.sourceName, _this.sourceName) || other.sourceName == _this.sourceName)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.reasonTag, _this.reasonTag) || other.reasonTag == _this.reasonTag)&&(identical(other.relatedSkill, _this.relatedSkill) || other.relatedSkill == _this.relatedSkill)&&(identical(other.estimatedMinutes, _this.estimatedMinutes) || other.estimatedMinutes == _this.estimatedMinutes)&&(identical(other.difficulty, _this.difficulty) || other.difficulty == _this.difficulty)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.isSaved, _this.isSaved) || other.isSaved == _this.isSaved)&&(identical(other.isDone, _this.isDone) || other.isDone == _this.isDone));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,type,title,description,sourceName,url,reasonTag,relatedSkill,estimatedMinutes,difficulty,createdAt,isSaved,isDone);
+int get hashCode {
+  final _this = this as GrowthRecommendation;
+  return Object.hash(runtimeType,_this.id,_this.type,_this.title,_this.description,_this.sourceName,_this.url,_this.reasonTag,_this.relatedSkill,_this.estimatedMinutes,_this.difficulty,_this.createdAt,_this.isSaved,_this.isDone);
+}
 
 @override
 String toString() {
-  return 'GrowthRecommendation(id: $id, type: $type, title: $title, description: $description, sourceName: $sourceName, url: $url, reasonTag: $reasonTag, relatedSkill: $relatedSkill, estimatedMinutes: $estimatedMinutes, difficulty: $difficulty, createdAt: $createdAt, isSaved: $isSaved, isDone: $isDone)';
+  final _this = this as GrowthRecommendation;
+  return 'GrowthRecommendation(id: ${_this.id}, type: ${_this.type}, title: ${_this.title}, description: ${_this.description}, sourceName: ${_this.sourceName}, url: ${_this.url}, reasonTag: ${_this.reasonTag}, relatedSkill: ${_this.relatedSkill}, estimatedMinutes: ${_this.estimatedMinutes}, difficulty: ${_this.difficulty}, createdAt: ${_this.createdAt}, isSaved: ${_this.isSaved}, isDone: ${_this.isDone})';
 }
 
 
@@ -68,7 +72,7 @@ class _$GrowthRecommendationCopyWithImpl<$Res>
 /// Create a copy of GrowthRecommendation
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? title = null,Object? description = null,Object? sourceName = null,Object? url = null,Object? reasonTag = null,Object? relatedSkill = null,Object? estimatedMinutes = null,Object? difficulty = null,Object? createdAt = null,Object? isSaved = null,Object? isDone = null,}) {
-  return _then(_self.copyWith(
+  return _then(GrowthRecommendation(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as RecommendationType,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -233,9 +237,7 @@ class _GrowthRecommendation implements GrowthRecommendation {
 @override final  String sourceName;
 @override final  String url;
 @override final  String reasonTag;
-// why recommended (e.g. "Aligns with ML Engineer goal")
 @override final  String relatedSkill;
-// e.g. "System Design"
 @override@JsonKey() final  int estimatedMinutes;
 @override@JsonKey() final  RecommendationDifficulty difficulty;
 @override final  DateTime createdAt;
@@ -255,16 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrowthRecommendation&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.url, url) || other.url == url)&&(identical(other.reasonTag, reasonTag) || other.reasonTag == reasonTag)&&(identical(other.relatedSkill, relatedSkill) || other.relatedSkill == relatedSkill)&&(identical(other.estimatedMinutes, estimatedMinutes) || other.estimatedMinutes == estimatedMinutes)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isSaved, isSaved) || other.isSaved == isSaved)&&(identical(other.isDone, isDone) || other.isDone == isDone));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrowthRecommendation&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.url, url) || other.url == url)&&(identical(other.reasonTag, reasonTag) || other.reasonTag == reasonTag)&&(identical(other.relatedSkill, relatedSkill) || other.relatedSkill == relatedSkill)&&(identical(other.estimatedMinutes, estimatedMinutes) || other.estimatedMinutes == estimatedMinutes)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isSaved, isSaved) || other.isSaved == isSaved)&&(identical(other.isDone, isDone) || other.isDone == isDone));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,type,title,description,sourceName,url,reasonTag,relatedSkill,estimatedMinutes,difficulty,createdAt,isSaved,isDone);
+int get hashCode {
+    return Object.hash(runtimeType,id,type,title,description,sourceName,url,reasonTag,relatedSkill,estimatedMinutes,difficulty,createdAt,isSaved,isDone);
+}
 
 @override
 String toString() {
-  return 'GrowthRecommendation(id: $id, type: $type, title: $title, description: $description, sourceName: $sourceName, url: $url, reasonTag: $reasonTag, relatedSkill: $relatedSkill, estimatedMinutes: $estimatedMinutes, difficulty: $difficulty, createdAt: $createdAt, isSaved: $isSaved, isDone: $isDone)';
+    return 'GrowthRecommendation(id: $id, type: $type, title: $title, description: $description, sourceName: $sourceName, url: $url, reasonTag: $reasonTag, relatedSkill: $relatedSkill, estimatedMinutes: $estimatedMinutes, difficulty: $difficulty, createdAt: $createdAt, isSaved: $isSaved, isDone: $isDone)';
 }
 
 
