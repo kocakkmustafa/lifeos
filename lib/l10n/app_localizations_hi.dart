@@ -13187,6 +13187,141 @@ class AppLocalizationsHi extends AppLocalizations {
   String get todayPrioritySourceParsedAi => 'आपके टेक्स्ट से समझा गया';
 
   @override
+  String get memoryAskEntry => 'अपने रिकॉर्ड से पूछें';
+
+  @override
+  String get memoryAskHint => 'जैसे: पिछले महीने कौन से बिल देय थे?';
+
+  @override
+  String get memoryAskSend => 'पूछें';
+
+  @override
+  String get memoryNotUnderstood =>
+      'मैं यह समझ नहीं पाया। आप इस तरह पूछ सकते हैं:';
+
+  @override
+  String get memoryExampleBill => 'पिछले महीने कौन से बिल देय थे?';
+
+  @override
+  String get memoryExampleWarranty => 'क्या कोई वारंटी जल्द खत्म हो रही है?';
+
+  @override
+  String get memoryExampleAppointment => 'क्या इस हफ़्ते कोई अपॉइंटमेंट है?';
+
+  @override
+  String get memoryUnreadable =>
+      'अभी मैं आपके रिकॉर्ड नहीं पढ़ पाया, इसलिए जवाब नहीं दे सकता। बाद में फिर कोशिश करें।';
+
+  @override
+  String get memoryUnsupported =>
+      'मैं अभी इसका जवाब आपके रिकॉर्ड से नहीं दे सकता। खर्च, आय, कुल राशि और स्वास्थ्य रिकॉर्ड शामिल नहीं हैं।';
+
+  @override
+  String get memoryTopicBill => 'बिल';
+
+  @override
+  String get memoryTopicAppointment => 'अपॉइंटमेंट';
+
+  @override
+  String get memoryTopicWarranty => 'वारंटी';
+
+  @override
+  String get memoryPeriodAll => 'सभी तारीखें';
+
+  @override
+  String get memoryPeriodToday => 'आज';
+
+  @override
+  String get memoryPeriodTomorrow => 'कल';
+
+  @override
+  String get memoryPeriodThisWeek => 'इस हफ़्ते';
+
+  @override
+  String get memoryPeriodLastWeek => 'पिछले हफ़्ते';
+
+  @override
+  String get memoryPeriodThisMonth => 'इस महीने';
+
+  @override
+  String get memoryPeriodLastMonth => 'पिछले महीने';
+
+  @override
+  String get memoryPeriodUpcoming => 'आने वाले (आज से 30 दिन बाद तक)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन',
+      one: '1 दिन',
+    );
+    return 'अगले $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन',
+      one: '1 दिन',
+    );
+    return 'पिछले $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'अवधि: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$topic के $n रिकॉर्ड',
+      one: '$topic का 1 रिकॉर्ड',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'हाँ';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'इस अवधि में आपका पुष्टि किया हुआ कोई $topic रिकॉर्ड नहीं है।';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'आपने अभी तक कोई $topic रिकॉर्ड पुष्ट नहीं किया है, इसलिए मुझे नहीं पता।';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'सीमाएँ';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'सिर्फ़ वही रिकॉर्ड गिने जाते हैं जिनकी आपने पुष्टि की है।';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'बिल में भुगतान की स्थिति सहेजी नहीं जाती, इसलिए मैं नहीं बता सकता कि कौन से चुकाए गए।';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'वारंटी की सहेजी गई तारीख को उसकी समाप्ति तिथि माना जाता है।';
+
+  @override
+  String get memorySourcesTitle => 'स्रोत रिकॉर्ड';
+
+  @override
+  String get memoryItemAmount => 'राशि';
+
+  @override
   String get todayFocusTitle => 'आज के फ़ोकस क्षेत्र';
 
   @override

@@ -1,5 +1,6 @@
 // LIFE-P0-04 — Bugün öncelik kartları: boş durumda bölüm yok; dolu durumda
 // kartlar + gerekçe + dokununca kaynak sheet'i; sağlık izni reddedilse de çalışır.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
@@ -225,4 +227,70 @@ void main() {
     expect(find.text('Elektrik faturası'), findsOneWidget);
     expect(find.text('Fatura: bugün'), findsOneWidget);
   });
+
+  testWidgets('kart semantik dokunma eylemi sunar ve kaynak sheet\'ini açar', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final store = InMemoryCaptureCandidateStore();
+    await store.write(
+      _confirmed(CandidateKind.bill, 1, 'Su faturası', 's1'),
+      ownerRef: currentCaptureOwnerRef(),
+    );
+    await _pump(tester, store);
+    final card = find.bySemanticsLabel(RegExp('Su faturası'));
+    expect(card, findsOneWidget);
+    // Çocuk InkWell'in eylemi excludeSemantics ile silinir; eylem kartın
+    // kendi Semantics'inde olmalı (TalkBack/VoiceOver).
+    tester.semantics.tap(find.semantics.byLabel(RegExp('Su faturası')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('today-priority-sheet')), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets(
+    'hesap değişirken yükleme sürerken önceki sahibin kartı görünmez',
+    (tester) async {
+      ScopeService.setCurrentUserId('prio-a');
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final store = _GatedStore();
+      await store.write(
+        _confirmed(CandidateKind.bill, 0, 'A faturası', 'ga'),
+        ownerRef: currentCaptureOwnerRef(),
+      );
+      await _pump(tester, store);
+      expect(find.text('A faturası'), findsOneWidget);
+
+      // B'nin sorgusu tamamlanmadan: A'nın ham metni B'nin altında görünmemeli.
+      store.gate = Completer<void>();
+      ScopeService.setCurrentUserId('prio-b');
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('A faturası'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('today-priority-section')),
+        findsNothing,
+      );
+
+      store.gate!.complete();
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('A faturası'), findsNothing); // B'nin onaylı adayı yok
+    },
+  );
+}
+
+/// confirmedFor'u dışarıdan tutulabilen aday deposu (yükleme ara durumu için).
+class _GatedStore extends InMemoryCaptureCandidateStore {
+  Completer<void>? gate;
+
+  @override
+  Future<List<CaptureCandidate>> confirmedFor(String ownerRef) async {
+    final g = gate;
+    if (g != null) await g.future;
+    return super.confirmedFor(ownerRef);
+  }
 }

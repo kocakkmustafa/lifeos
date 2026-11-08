@@ -23371,6 +23371,204 @@ abstract class AppLocalizations {
   /// **'Read from your text'**
   String get todayPrioritySourceParsedAi;
 
+  /// No description provided for @memoryAskEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask my records'**
+  String get memoryAskEntry;
+
+  /// No description provided for @memoryAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Which bills were due last month?'**
+  String get memoryAskHint;
+
+  /// No description provided for @memoryAskSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get memoryAskSend;
+
+  /// No description provided for @memoryNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t understand that. You can ask things like:'**
+  String get memoryNotUnderstood;
+
+  /// No description provided for @memoryExampleBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Which bills were due last month?'**
+  String get memoryExampleBill;
+
+  /// No description provided for @memoryExampleWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Do I have a warranty ending soon?'**
+  String get memoryExampleWarranty;
+
+  /// No description provided for @memoryExampleAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Any appointments this week?'**
+  String get memoryExampleAppointment;
+
+  /// No description provided for @memoryUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read your records right now, so I can\'t answer. Try again later.'**
+  String get memoryUnreadable;
+
+  /// No description provided for @memoryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t answer that from your records yet. Spending, income, totals and health records aren\'t included.'**
+  String get memoryUnsupported;
+
+  /// No description provided for @memoryTopicBill.
+  ///
+  /// In en, this message translates to:
+  /// **'bill'**
+  String get memoryTopicBill;
+
+  /// No description provided for @memoryTopicAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'appointment'**
+  String get memoryTopicAppointment;
+
+  /// No description provided for @memoryTopicWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'warranty'**
+  String get memoryTopicWarranty;
+
+  /// No description provided for @memoryPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get memoryPeriodAll;
+
+  /// No description provided for @memoryPeriodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get memoryPeriodToday;
+
+  /// No description provided for @memoryPeriodTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get memoryPeriodTomorrow;
+
+  /// No description provided for @memoryPeriodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get memoryPeriodThisWeek;
+
+  /// No description provided for @memoryPeriodLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get memoryPeriodLastWeek;
+
+  /// No description provided for @memoryPeriodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get memoryPeriodThisMonth;
+
+  /// No description provided for @memoryPeriodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get memoryPeriodLastMonth;
+
+  /// No description provided for @memoryPeriodUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming (today through 30 days ahead)'**
+  String get memoryPeriodUpcoming;
+
+  /// No description provided for @memoryPeriodNextDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {days, plural, one{1 day} other{{days} days}}'**
+  String memoryPeriodNextDays(int days);
+
+  /// No description provided for @memoryPeriodLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days, plural, one{1 day} other{{days} days}}'**
+  String memoryPeriodLastDays(int days);
+
+  /// No description provided for @memoryPeriodLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {period}'**
+  String memoryPeriodLine(String period);
+
+  /// No description provided for @memoryHeadlineFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 {topic} record} other{{n} {topic} records}}'**
+  String memoryHeadlineFound(int n, String topic);
+
+  /// No description provided for @memoryAnswerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get memoryAnswerYes;
+
+  /// No description provided for @memoryNoneInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no confirmed {topic} records in this period.'**
+  String memoryNoneInRange(String topic);
+
+  /// No description provided for @memoryNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t confirmed any {topic} records yet, so I don\'t know.'**
+  String memoryNoRecords(String topic);
+
+  /// No description provided for @memoryLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get memoryLimitsTitle;
+
+  /// No description provided for @memoryLimitOnlyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only records you confirmed are counted.'**
+  String get memoryLimitOnlyConfirmed;
+
+  /// No description provided for @memoryLimitBillNoPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills don\'t store payment status, so I can\'t tell which ones were paid.'**
+  String get memoryLimitBillNoPayment;
+
+  /// No description provided for @memoryLimitWarrantyEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'A warranty\'s saved date is treated as its end date.'**
+  String get memoryLimitWarrantyEnd;
+
+  /// No description provided for @memorySourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source records'**
+  String get memorySourcesTitle;
+
+  /// No description provided for @memoryItemAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get memoryItemAmount;
+
   /// No description provided for @todayFocusTitle.
   ///
   /// In en, this message translates to:

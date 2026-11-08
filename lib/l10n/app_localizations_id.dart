@@ -13208,6 +13208,143 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayPrioritySourceParsedAi => 'Dibaca dari teksmu';
 
   @override
+  String get memoryAskEntry => 'Tanya catatanku';
+
+  @override
+  String get memoryAskHint => 'mis. Tagihan apa yang jatuh tempo bulan lalu?';
+
+  @override
+  String get memoryAskSend => 'Tanya';
+
+  @override
+  String get memoryNotUnderstood =>
+      'Aku tidak mengerti. Kamu bisa bertanya seperti:';
+
+  @override
+  String get memoryExampleBill => 'Tagihan apa yang jatuh tempo bulan lalu?';
+
+  @override
+  String get memoryExampleWarranty =>
+      'Apakah ada garansi yang segera berakhir?';
+
+  @override
+  String get memoryExampleAppointment => 'Ada janji temu minggu ini?';
+
+  @override
+  String get memoryUnreadable =>
+      'Aku tidak bisa membaca catatanmu sekarang, jadi tidak bisa menjawab. Coba lagi nanti.';
+
+  @override
+  String get memoryUnsupported =>
+      'Aku belum bisa menjawabnya dari catatanmu. Pengeluaran, pemasukan, total, dan data kesehatan tidak termasuk.';
+
+  @override
+  String get memoryTopicBill => 'tagihan';
+
+  @override
+  String get memoryTopicAppointment => 'janji temu';
+
+  @override
+  String get memoryTopicWarranty => 'garansi';
+
+  @override
+  String get memoryPeriodAll => 'Semua tanggal';
+
+  @override
+  String get memoryPeriodToday => 'Hari ini';
+
+  @override
+  String get memoryPeriodTomorrow => 'Besok';
+
+  @override
+  String get memoryPeriodThisWeek => 'Minggu ini';
+
+  @override
+  String get memoryPeriodLastWeek => 'Minggu lalu';
+
+  @override
+  String get memoryPeriodThisMonth => 'Bulan ini';
+
+  @override
+  String get memoryPeriodLastMonth => 'Bulan lalu';
+
+  @override
+  String get memoryPeriodUpcoming =>
+      'Mendatang (hari ini hingga 30 hari ke depan)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days hari',
+      one: '1 hari',
+    );
+    return '$_temp0 ke depan';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days hari',
+      one: '1 hari',
+    );
+    return '$_temp0 terakhir';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Periode: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n catatan $topic',
+      one: '1 catatan $topic',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Ya';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'Kamu tidak punya catatan $topic yang dikonfirmasi pada periode ini.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'Kamu belum mengonfirmasi catatan $topic apa pun, jadi aku tidak tahu.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Batasan';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'Hanya catatan yang kamu konfirmasi yang dihitung.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'Tagihan tidak menyimpan status pembayaran, jadi aku tidak bisa bilang mana yang sudah dibayar.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'Tanggal garansi yang tersimpan dianggap sebagai tanggal berakhirnya.';
+
+  @override
+  String get memorySourcesTitle => 'Catatan sumber';
+
+  @override
+  String get memoryItemAmount => 'Jumlah';
+
+  @override
   String get todayFocusTitle => 'Fokus Hari Ini';
 
   @override

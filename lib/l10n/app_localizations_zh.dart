@@ -12647,6 +12647,135 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayPrioritySourceParsedAi => '从你的文字中识别';
 
   @override
+  String get memoryAskEntry => '向我的记录提问';
+
+  @override
+  String get memoryAskHint => '例如:上个月哪些账单到期?';
+
+  @override
+  String get memoryAskSend => '提问';
+
+  @override
+  String get memoryNotUnderstood => '我没听懂。你可以这样问:';
+
+  @override
+  String get memoryExampleBill => '上个月哪些账单到期?';
+
+  @override
+  String get memoryExampleWarranty => '有快到期的保修吗?';
+
+  @override
+  String get memoryExampleAppointment => '这周有预约吗?';
+
+  @override
+  String get memoryUnreadable => '我现在无法读取你的记录,所以无法回答。请稍后再试。';
+
+  @override
+  String get memoryUnsupported => '我暂时还不能根据你的记录回答这个问题。支出、收入、合计和健康记录不包含在内。';
+
+  @override
+  String get memoryTopicBill => '账单';
+
+  @override
+  String get memoryTopicAppointment => '预约';
+
+  @override
+  String get memoryTopicWarranty => '保修';
+
+  @override
+  String get memoryPeriodAll => '所有日期';
+
+  @override
+  String get memoryPeriodToday => '今天';
+
+  @override
+  String get memoryPeriodTomorrow => '明天';
+
+  @override
+  String get memoryPeriodThisWeek => '本周';
+
+  @override
+  String get memoryPeriodLastWeek => '上周';
+
+  @override
+  String get memoryPeriodThisMonth => '本月';
+
+  @override
+  String get memoryPeriodLastMonth => '上个月';
+
+  @override
+  String get memoryPeriodUpcoming => '即将到来(今天起至 30 天后)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '未来 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '最近 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return '时间范围:$period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条$topic记录',
+      one: '1 条$topic记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => '有';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return '这段时间内你没有已确认的$topic记录。';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return '你还没有确认过任何$topic记录,所以我不知道。';
+  }
+
+  @override
+  String get memoryLimitsTitle => '限制';
+
+  @override
+  String get memoryLimitOnlyConfirmed => '只统计你已确认的记录。';
+
+  @override
+  String get memoryLimitBillNoPayment => '账单不保存付款状态,所以我无法判断哪些已付款。';
+
+  @override
+  String get memoryLimitWarrantyEnd => '保修中保存的日期按到期日处理。';
+
+  @override
+  String get memorySourcesTitle => '来源记录';
+
+  @override
+  String get memoryItemAmount => '金额';
+
+  @override
   String get todayFocusTitle => '今日关注领域';
 
   @override
@@ -25318,6 +25447,135 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get todayPrioritySourceParsedAi => '从你的文字中识别';
+
+  @override
+  String get memoryAskEntry => '向我的记录提问';
+
+  @override
+  String get memoryAskHint => '例如:上个月哪些账单到期?';
+
+  @override
+  String get memoryAskSend => '提问';
+
+  @override
+  String get memoryNotUnderstood => '我没听懂。你可以这样问:';
+
+  @override
+  String get memoryExampleBill => '上个月哪些账单到期?';
+
+  @override
+  String get memoryExampleWarranty => '有快到期的保修吗?';
+
+  @override
+  String get memoryExampleAppointment => '这周有预约吗?';
+
+  @override
+  String get memoryUnreadable => '我现在无法读取你的记录,所以无法回答。请稍后再试。';
+
+  @override
+  String get memoryUnsupported => '我暂时还不能根据你的记录回答这个问题。支出、收入、合计和健康记录不包含在内。';
+
+  @override
+  String get memoryTopicBill => '账单';
+
+  @override
+  String get memoryTopicAppointment => '预约';
+
+  @override
+  String get memoryTopicWarranty => '保修';
+
+  @override
+  String get memoryPeriodAll => '所有日期';
+
+  @override
+  String get memoryPeriodToday => '今天';
+
+  @override
+  String get memoryPeriodTomorrow => '明天';
+
+  @override
+  String get memoryPeriodThisWeek => '本周';
+
+  @override
+  String get memoryPeriodLastWeek => '上周';
+
+  @override
+  String get memoryPeriodThisMonth => '本月';
+
+  @override
+  String get memoryPeriodLastMonth => '上个月';
+
+  @override
+  String get memoryPeriodUpcoming => '即将到来(今天起至 30 天后)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '未来 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '最近 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return '时间范围:$period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条$topic记录',
+      one: '1 条$topic记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => '有';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return '这段时间内你没有已确认的$topic记录。';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return '你还没有确认过任何$topic记录,所以我不知道。';
+  }
+
+  @override
+  String get memoryLimitsTitle => '限制';
+
+  @override
+  String get memoryLimitOnlyConfirmed => '只统计你已确认的记录。';
+
+  @override
+  String get memoryLimitBillNoPayment => '账单不保存付款状态,所以我无法判断哪些已付款。';
+
+  @override
+  String get memoryLimitWarrantyEnd => '保修中保存的日期按到期日处理。';
+
+  @override
+  String get memorySourcesTitle => '来源记录';
+
+  @override
+  String get memoryItemAmount => '金额';
 
   @override
   String get todayFocusTitle => '今日关注领域';

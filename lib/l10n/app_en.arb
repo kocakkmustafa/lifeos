@@ -6404,6 +6404,84 @@
       }
     }
   },
+  "memoryAskEntry": "Ask my records",
+  "memoryAskHint": "e.g. Which bills were due last month?",
+  "memoryAskSend": "Ask",
+  "memoryNotUnderstood": "I couldn't understand that. You can ask things like:",
+  "memoryExampleBill": "Which bills were due last month?",
+  "memoryExampleWarranty": "Do I have a warranty ending soon?",
+  "memoryExampleAppointment": "Any appointments this week?",
+  "memoryUnreadable": "I couldn't read your records right now, so I can't answer. Try again later.",
+  "memoryUnsupported": "I can't answer that from your records yet. Spending, income, totals and health records aren't included.",
+  "memoryTopicBill": "bill",
+  "memoryTopicAppointment": "appointment",
+  "memoryTopicWarranty": "warranty",
+  "memoryPeriodAll": "All dates",
+  "memoryPeriodToday": "Today",
+  "memoryPeriodTomorrow": "Tomorrow",
+  "memoryPeriodThisWeek": "This week",
+  "memoryPeriodLastWeek": "Last week",
+  "memoryPeriodThisMonth": "This month",
+  "memoryPeriodLastMonth": "Last month",
+  "memoryPeriodUpcoming": "Upcoming (today through 30 days ahead)",
+  "memoryPeriodNextDays": "Next {days, plural, one{1 day} other{{days} days}}",
+  "memoryPeriodLastDays": "Last {days, plural, one{1 day} other{{days} days}}",
+  "memoryPeriodLine": "Period: {period}",
+  "memoryHeadlineFound": "{n, plural, one{1 {topic} record} other{{n} {topic} records}}",
+  "memoryAnswerYes": "Yes",
+  "memoryNoneInRange": "You have no confirmed {topic} records in this period.",
+  "memoryNoRecords": "You haven't confirmed any {topic} records yet, so I don't know.",
+  "memoryLimitsTitle": "Limits",
+  "memoryLimitOnlyConfirmed": "Only records you confirmed are counted.",
+  "memoryLimitBillNoPayment": "Bills don't store payment status, so I can't tell which ones were paid.",
+  "memoryLimitWarrantyEnd": "A warranty's saved date is treated as its end date.",
+  "memorySourcesTitle": "Source records",
+  "memoryItemAmount": "Amount",
+  "@memoryPeriodNextDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPeriodLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPeriodLine": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryHeadlineFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryNoneInRange": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryNoRecords": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
   "todayFocusTitle": "Today focus areas",
   "todayFocusSub": "Choose what Today puts first",
   "todayFocusIntro": "Pick what you want Today to put first. Leave it empty and Today keeps its general order.",
