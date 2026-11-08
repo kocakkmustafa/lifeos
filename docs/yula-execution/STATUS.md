@@ -1,13 +1,15 @@
 # STATUS — LifeOS (YULA icra durumu)
 
-Güncelleme: 2026-11-08 · Taban: `origin/develop` `5be025f5` (#215 merge). Durum kodları: ana talimat §12.4.
+Güncelleme: 2026-11-08 · Taban: `origin/develop` `fa2eb34d` (#217 merge). Durum kodları: ana talimat §12.4.
 
 | Bilet | Durum | Kanıt |
 |---|---|---|
 | AUDIT-01 / LIFE-P0-01 | READY (envanter yazıldı; vault `40 Referanslar/📑 AUDIT-01 — LifeOS (2026-11-08).md`) | develop'a göre `c1853f10`; sonra #215 ile `5be025f5` |
 | LIFE-P0-02 | DONE | [#215](https://github.com/kocakkmustafa/lifeos/pull/215) merge `5be025f5`; sözleşme + 28 birim testi; ADR-0001 |
-| LIFE-P0-03 | IN_REVIEW (bu PR) | aday ayrıştırıcı (TR+EN), `capture_candidates` (Drift v23), onay servisi, aday tabanlı onay sheet'i; 60 TR + 60 EN altın örnek; ADR-0002 |
-| LIFE-P0-04…08 | BACKLOG | LIFE-P0-03'e bağlı |
+| LIFE-P0-03 | DONE | [#216](https://github.com/kocakkmustafa/lifeos/pull/216) merge `9be729fd`; aday ayrıştırıcı (TR+EN), `capture_candidates` (Drift v23), onay servisi, aday tabanlı onay sheet'i; 60 TR + 60 EN altın örnek; ADR-0002 |
+| LIFE-P0-04 | DONE | [#217](https://github.com/kocakkmustafa/lifeos/pull/217) merge `fa2eb34d`; Bugün'de en çok 5 öncelik kartı (gerekçe + kaynak sheet'i), aday yoksa kart yok; sahip dönemi + gece yarısı yenileme; tam paket 5685/57 atlandı/0 düştü; ADR-0003. Açık sınır: kullanıcı hedefi (`focusKinds`) üretimde bağlı değil |
+| LIFE-QA-01 | IN_REVIEW (bu PR) | `capture_persistent_insight_journey_test` `drain()` koşula bağlandı (`drainUntil`); `test/features/today` `--concurrency=8` 250/250; flake yeniden üretilemedi, düzeltme tasarım gereği |
+| LIFE-P0-05…08 | BACKLOG | LIFE-P0-02…04'e bağlı |
 
 ## Neyin canlı olduğu (`CONFIRMED_PRODUCTION` verilmedi)
 - iOS 1.6.1 (30): App Store'da onaylı, yayın bekliyor (`PENDING_DEVELOPER_RELEASE`, ASC API okuması 2026-11-07/08); canlı sürüm 1.6.0.
