@@ -12727,4 +12727,92 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainChatDeviceOnly => '이 대화는 이 기기의 메모리에만 있으며 저장되거나 동기화되지 않습니다.';
+
+  @override
+  String get todayPriorityTitle => '먼저 확인할 것';
+
+  @override
+  String get todayPriorityWhyNow => '왜 지금인가요';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일',
+      one: '1일',
+    );
+    return '$kind: $_temp0 지남';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: 오늘';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: 내일';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일',
+      one: '1일',
+    );
+    return '$kind: $_temp0 후';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => '보증이 오늘 종료됩니다';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => '보증이 내일 종료됩니다';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일',
+      one: '1일',
+    );
+    return '보증이 $_temp0 후 종료됩니다';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => '입력한 내용';
+
+  @override
+  String get todayPrioritySheetType => '종류';
+
+  @override
+  String get todayPrioritySheetDate => '날짜';
+
+  @override
+  String get todayPrioritySheetSource => '출처';
+
+  @override
+  String get todayPrioritySheetConfirmed => '확인한 시각';
+
+  @override
+  String get todayPrioritySourceUserManual => '직접 입력';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV 가져오기';
+
+  @override
+  String get todayPrioritySourceHealthkit => '건강 데이터';
+
+  @override
+  String get todayPrioritySourceCalendar => '캘린더';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => '사진 스캔';
+
+  @override
+  String get todayPrioritySourceParsedAi => '입력한 글에서 해석';
 }

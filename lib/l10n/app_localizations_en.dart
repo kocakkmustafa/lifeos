@@ -13056,4 +13056,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'This chat stays only in this device\'s memory. It is not saved or synced.';
+
+  @override
+  String get todayPriorityTitle => 'Needs attention';
+
+  @override
+  String get todayPriorityWhyNow => 'Why now';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$kind: overdue by $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: today';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: tomorrow';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$kind: in $_temp0';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'Warranty ends today';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'Warranty ends tomorrow';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Warranty ends in $_temp0';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'What you wrote';
+
+  @override
+  String get todayPrioritySheetType => 'Type';
+
+  @override
+  String get todayPrioritySheetDate => 'Date';
+
+  @override
+  String get todayPrioritySheetSource => 'Source';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'Confirmed on';
+
+  @override
+  String get todayPrioritySourceUserManual => 'Typed by you';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV import';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'Health data';
+
+  @override
+  String get todayPrioritySourceCalendar => 'Calendar';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'Photo scan';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'Read from your text';
 }

@@ -23,6 +23,7 @@ import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
@@ -242,6 +243,8 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         ref.invalidate(moodTodayProvider);
         ref.invalidate(moodHistoryProvider);
         ref.invalidate(todayTransactionsProvider);
+        // Yeni onaylı fatura/randevu/garanti öncelik kartlarına yansısın.
+        ref.invalidate(todayPriorityCardsProvider);
         final messenger = ScaffoldMessenger.of(context);
         if (written > 0) {
           messenger.showSnackBar(

@@ -13013,4 +13013,92 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz.';
+
+  @override
+  String get todayPriorityTitle => 'Önce bunlar';
+
+  @override
+  String get todayPriorityWhyNow => 'Neden şimdi';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return '$kind: $_temp0 gecikti';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: bugün';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: yarın';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return '$kind: $_temp0 sonra';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'Garanti bugün bitiyor';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'Garanti yarın bitiyor';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return 'Garanti $_temp0 sonra bitiyor';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'Yazdığın';
+
+  @override
+  String get todayPrioritySheetType => 'Tür';
+
+  @override
+  String get todayPrioritySheetDate => 'Tarih';
+
+  @override
+  String get todayPrioritySheetSource => 'Kaynak';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'Onay zamanı';
+
+  @override
+  String get todayPrioritySourceUserManual => 'Sen yazdın';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV içe aktarma';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'Sağlık verisi';
+
+  @override
+  String get todayPrioritySourceCalendar => 'Takvim';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'Fotoğraf tarama';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'Yazından okundu';
 }

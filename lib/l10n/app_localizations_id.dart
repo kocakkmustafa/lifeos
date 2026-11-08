@@ -13118,4 +13118,92 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'Obrolan ini hanya ada di memori perangkat ini. Tidak disimpan atau disinkronkan.';
+
+  @override
+  String get todayPriorityTitle => 'Perlu perhatian';
+
+  @override
+  String get todayPriorityWhyNow => 'Mengapa sekarang';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days hari',
+      one: '1 hari',
+    );
+    return '$kind: terlambat $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: hari ini';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: besok';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days hari',
+      one: '1 hari',
+    );
+    return '$kind: $_temp0 lagi';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'Garansi berakhir hari ini';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'Garansi berakhir besok';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days hari',
+      one: '1 hari',
+    );
+    return 'Garansi berakhir dalam $_temp0';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'Yang kamu tulis';
+
+  @override
+  String get todayPrioritySheetType => 'Jenis';
+
+  @override
+  String get todayPrioritySheetDate => 'Tanggal';
+
+  @override
+  String get todayPrioritySheetSource => 'Sumber';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'Dikonfirmasi pada';
+
+  @override
+  String get todayPrioritySourceUserManual => 'Kamu ketik sendiri';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'Impor CSV';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'Data kesehatan';
+
+  @override
+  String get todayPrioritySourceCalendar => 'Kalender';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'Pindai foto';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'Dibaca dari teksmu';
 }

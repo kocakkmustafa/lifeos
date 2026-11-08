@@ -6342,5 +6342,66 @@
         "type": "int"
       }
     }
+  },
+  "todayPriorityTitle": "Needs attention",
+  "todayPriorityWhyNow": "Why now",
+  "todayPriorityReasonOverdue": "{kind}: overdue by {days, plural, one{1 day} other{{days} days}}",
+  "todayPriorityReasonToday": "{kind}: today",
+  "todayPriorityReasonTomorrow": "{kind}: tomorrow",
+  "todayPriorityReasonInDays": "{kind}: in {days, plural, one{1 day} other{{days} days}}",
+  "todayPriorityWarrantyToday": "Warranty ends today",
+  "todayPriorityWarrantyTomorrow": "Warranty ends tomorrow",
+  "todayPriorityWarrantyInDays": "Warranty ends in {days, plural, one{1 day} other{{days} days}}",
+  "todayPrioritySheetRaw": "What you wrote",
+  "todayPrioritySheetType": "Type",
+  "todayPrioritySheetDate": "Date",
+  "todayPrioritySheetSource": "Source",
+  "todayPrioritySheetConfirmed": "Confirmed on",
+  "todayPrioritySourceUserManual": "Typed by you",
+  "todayPrioritySourceImportCsv": "CSV import",
+  "todayPrioritySourceHealthkit": "Health data",
+  "todayPrioritySourceCalendar": "Calendar",
+  "todayPrioritySourcePhotoOcr": "Photo scan",
+  "todayPrioritySourceParsedAi": "Read from your text",
+  "@todayPriorityReasonOverdue": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayPriorityReasonToday": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@todayPriorityReasonTomorrow": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@todayPriorityReasonInDays": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayPriorityWarrantyInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

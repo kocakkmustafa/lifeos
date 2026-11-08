@@ -12557,6 +12557,94 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
+
+  @override
+  String get todayPriorityTitle => '需要优先处理';
+
+  @override
+  String get todayPriorityWhyNow => '为什么是现在';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：已逾期 $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind：今天';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind：明天';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：$_temp0后';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => '保修今天到期';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => '保修明天到期';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '保修将在 $_temp0后到期';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => '你输入的内容';
+
+  @override
+  String get todayPrioritySheetType => '类型';
+
+  @override
+  String get todayPrioritySheetDate => '日期';
+
+  @override
+  String get todayPrioritySheetSource => '来源';
+
+  @override
+  String get todayPrioritySheetConfirmed => '确认时间';
+
+  @override
+  String get todayPrioritySourceUserManual => '手动输入';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV 导入';
+
+  @override
+  String get todayPrioritySourceHealthkit => '健康数据';
+
+  @override
+  String get todayPrioritySourceCalendar => '日历';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => '照片扫描';
+
+  @override
+  String get todayPrioritySourceParsedAi => '从你的文字中识别';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -25112,4 +25200,92 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
+
+  @override
+  String get todayPriorityTitle => '需要优先处理';
+
+  @override
+  String get todayPriorityWhyNow => '为什么是现在';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：已逾期 $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind：今天';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind：明天';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：$_temp0后';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => '保修今天到期';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => '保修明天到期';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '保修将在 $_temp0后到期';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => '你输入的内容';
+
+  @override
+  String get todayPrioritySheetType => '类型';
+
+  @override
+  String get todayPrioritySheetDate => '日期';
+
+  @override
+  String get todayPrioritySheetSource => '来源';
+
+  @override
+  String get todayPrioritySheetConfirmed => '确认时间';
+
+  @override
+  String get todayPrioritySourceUserManual => '手动输入';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV 导入';
+
+  @override
+  String get todayPrioritySourceHealthkit => '健康数据';
+
+  @override
+  String get todayPrioritySourceCalendar => '日历';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => '照片扫描';
+
+  @override
+  String get todayPrioritySourceParsedAi => '从你的文字中识别';
 }
