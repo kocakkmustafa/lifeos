@@ -13101,4 +13101,138 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Yazından okundu';
+
+  @override
+  String get memoryAskEntry => 'Kayıtlarımdan sor';
+
+  @override
+  String get memoryAskHint => 'ör. Geçen ay hangi faturalarım vardı?';
+
+  @override
+  String get memoryAskSend => 'Sor';
+
+  @override
+  String get memoryNotUnderstood => 'Bunu anlayamadım. Şunları sorabilirsin:';
+
+  @override
+  String get memoryExampleBill => 'Geçen ay hangi faturalarım vardı?';
+
+  @override
+  String get memoryExampleWarranty => 'Garantisi yaklaşan cihazım var mı?';
+
+  @override
+  String get memoryExampleAppointment => 'Bu hafta randevum var mı?';
+
+  @override
+  String get memoryUnreadable =>
+      'Kayıtlarını şu an okuyamadım, bu yüzden cevap veremiyorum. Sonra tekrar dene.';
+
+  @override
+  String get memoryUnsupported =>
+      'Buna henüz kayıtlarından cevap veremiyorum. Harcama, gelir, toplamlar ve sağlık kayıtları dahil değil.';
+
+  @override
+  String get memoryTopicBill => 'fatura';
+
+  @override
+  String get memoryTopicAppointment => 'randevu';
+
+  @override
+  String get memoryTopicWarranty => 'garanti';
+
+  @override
+  String get memoryPeriodAll => 'Tüm tarihler';
+
+  @override
+  String get memoryPeriodToday => 'Bugün';
+
+  @override
+  String get memoryPeriodTomorrow => 'Yarın';
+
+  @override
+  String get memoryPeriodThisWeek => 'Bu hafta';
+
+  @override
+  String get memoryPeriodLastWeek => 'Geçen hafta';
+
+  @override
+  String get memoryPeriodThisMonth => 'Bu ay';
+
+  @override
+  String get memoryPeriodLastMonth => 'Geçen ay';
+
+  @override
+  String get memoryPeriodUpcoming =>
+      'Yaklaşan (bugünden 30 gün sonrasına kadar, bugün dahil)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return 'Önümüzdeki $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return 'Son $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Dönem: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n $topic kaydı',
+      one: '1 $topic kaydı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Evet';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'Bu dönemde onayladığın $topic kaydı yok.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'Henüz onayladığın bir $topic kaydı yok, bu yüzden bilmiyorum.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Sınırlar';
+
+  @override
+  String get memoryLimitOnlyConfirmed => 'Yalnız onayladığın kayıtlar sayılır.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'Faturalarda ödeme durumu tutulmaz; hangilerinin ödendiğini söyleyemem.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'Garantide kayıtlı tarih, bitiş tarihi sayılır.';
+
+  @override
+  String get memorySourcesTitle => 'Kaynak kayıtlar';
+
+  @override
+  String get memoryItemAmount => 'Tutar';
 }

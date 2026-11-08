@@ -12771,4 +12771,134 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => '入力文から解析';
+
+  @override
+  String get memoryAskEntry => '記録に質問';
+
+  @override
+  String get memoryAskHint => '例: 先月が期限の請求書は?';
+
+  @override
+  String get memoryAskSend => '質問';
+
+  @override
+  String get memoryNotUnderstood => '理解できませんでした。たとえば次のように聞けます:';
+
+  @override
+  String get memoryExampleBill => '先月が期限の請求書は?';
+
+  @override
+  String get memoryExampleWarranty => 'もうすぐ切れる保証はある?';
+
+  @override
+  String get memoryExampleAppointment => '今週の予約はある?';
+
+  @override
+  String get memoryUnreadable => '今は記録を読み取れないため、回答できません。後でもう一度お試しください。';
+
+  @override
+  String get memoryUnsupported => 'この質問には、まだ記録から答えられません。支出・収入・合計・健康の記録は対象外です。';
+
+  @override
+  String get memoryTopicBill => '請求書';
+
+  @override
+  String get memoryTopicAppointment => '予約';
+
+  @override
+  String get memoryTopicWarranty => '保証';
+
+  @override
+  String get memoryPeriodAll => 'すべての日付';
+
+  @override
+  String get memoryPeriodToday => '今日';
+
+  @override
+  String get memoryPeriodTomorrow => '明日';
+
+  @override
+  String get memoryPeriodThisWeek => '今週';
+
+  @override
+  String get memoryPeriodLastWeek => '先週';
+
+  @override
+  String get memoryPeriodThisMonth => '今月';
+
+  @override
+  String get memoryPeriodLastMonth => '先月';
+
+  @override
+  String get memoryPeriodUpcoming => '今後(今日から30日後まで)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日',
+      one: '1日',
+    );
+    return '今後$_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日',
+      one: '1日',
+    );
+    return '過去$_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return '期間: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$topicの記録 $n件',
+      one: '$topicの記録 1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'はい';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'この期間に確認済みの$topicの記録はありません。';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return '確認済みの$topicの記録がまだないため、わかりません。';
+  }
+
+  @override
+  String get memoryLimitsTitle => '制限';
+
+  @override
+  String get memoryLimitOnlyConfirmed => '確認した記録のみが対象です。';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      '請求書には支払い状況が保存されないため、どれが支払い済みかはわかりません。';
+
+  @override
+  String get memoryLimitWarrantyEnd => '保証に保存された日付は、終了日として扱います。';
+
+  @override
+  String get memorySourcesTitle => '元の記録';
+
+  @override
+  String get memoryItemAmount => '金額';
 }
