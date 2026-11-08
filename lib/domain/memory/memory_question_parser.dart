@@ -1,0 +1,233 @@
+import 'package:lifeos/domain/memory/memory_query.dart';
+
+/// LIFE-P0-05 — Türkçe/İngilizce soru → [MemoryQuery]. Deterministik, kural
+/// tabanlı; LLM/ağ yok. Anlaşılmayan soru `null` döner; soru metni hiçbir yere
+/// kaydedilmez.
+///
+/// Normalleştirme: I/İ/ı → i, Türkçe harfler ASCII'ye (ş→s, ç→c, ğ→g, ö→o,
+/// ü→u), küçük harf, noktalama/çok boşluk → tek boşluk. Eşleştirme önek
+/// tabanlıdır ("faturalarımı", "bills").
+class MemoryQuestionParser {
+  const MemoryQuestionParser._();
+
+  /// Aşırı uzun metin anlaşılmaz sayılır.
+  static const int maxQuestionLength = 200;
+
+  /// [now] bugünkü gün bilgisi için ayrılmıştır; dönemler motorda çözülür.
+  ///
+  /// Kural: tanınmayan/belirsiz dönem, olumsuz ve ödeme-durumu soruları,
+  /// bitmiş garanti soruları ve bozuk N → `null` (sessizce `all`/`upcoming`e
+  /// düşülmez; yanlış aralıkla cevap verilmez).
+  static MemoryQuery? parse(String question, DateTime now) {
+    if (question.length > maxQuestionLength) return null;
+    if (_minusDigit.hasMatch(question)) return null;
+    final norm = normalize(question);
+    if (norm.isEmpty) return null;
+    final s = ' $norm ';
+    final tokens = norm.split(' ');
+
+    // Olumsuz / ödeme-durumu / bitmiş garanti: bu sürümde yanıtlanamaz.
+    if (_negation.hasMatch(s) ||
+        tokens.any(_negTokens.hasMatch) ||
+        tokens.any(_expired.hasMatch)) {
+      return null;
+    }
+
+    final topic = _topic(s, tokens);
+    if (topic == null) return null;
+
+    final period = _period(s);
+    if (period == null) return null;
+
+    final intent = _count.hasMatch(s)
+        ? MemoryIntent.count
+        : _exists.hasMatch(s)
+        ? MemoryIntent.exists
+        : MemoryIntent.list;
+
+    return MemoryQuery(topic: topic, period: period, intent: intent);
+  }
+
+  /// Büyük/küçük harf ve Türkçe harf güvenli normalleştirme.
+  static String normalize(String input) {
+    final b = StringBuffer();
+    for (final rune in input.runes) {
+      final ch = String.fromCharCode(rune);
+      final mapped = switch (ch) {
+        'İ' || 'I' || 'ı' || 'î' || 'Î' => 'i',
+        'Ş' || 'ş' => 's',
+        'Ç' || 'ç' => 'c',
+        'Ğ' || 'ğ' => 'g',
+        'Ö' || 'ö' => 'o',
+        'Ü' || 'ü' || 'û' || 'Û' => 'u',
+        'â' || 'Â' => 'a',
+        _ => ch.toLowerCase(),
+      };
+      b.write(mapped);
+    }
+    return b
+        .toString()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+        .replaceAll(RegExp(r' +'), ' ')
+        .trim();
+  }
+
+  static MemoryTopic? _topic(String s, List<String> tokens) {
+    // Tutar/toplam soruları (harcama, gelir, "ne kadar") desteklenmez; motor
+    // dürüstçe "unsupported" der. Tutar toplamı türetmek yasak.
+    if (_financePhrase.hasMatch(s) || tokens.any(_finance.hasMatch)) {
+      return MemoryTopic.finance;
+    }
+    final hits = <MemoryTopic>{
+      if (tokens.any(_bill.hasMatch)) MemoryTopic.bill,
+      if (tokens.any(_appointment.hasMatch)) MemoryTopic.appointment,
+      if (tokens.any(_warranty.hasMatch)) MemoryTopic.warranty,
+    };
+    if (hits.length > 1) return null; // belirsiz: tek konu sor
+    if (hits.length == 1) return hits.first;
+    if (_healthPhrase.hasMatch(s) || tokens.any(_health.hasMatch)) {
+      return MemoryTopic.health;
+    }
+    return null;
+  }
+
+  /// Dönem; tanınmayan/belirsiz ifadede `null` (çağıran soruyu reddeder).
+  static MemoryPeriod? _period(String s) {
+    MemoryPeriod? explicit;
+    var hits = 0;
+    var weakUpcoming = false;
+
+    for (final m in _modPhrase.allMatches(s)) {
+      final mod = m.group(1)!;
+      final num = m.group(2);
+      final unit = _unitClass(m.group(3)!);
+      final isNext = _nextMods.contains(mod);
+      final isPast = mod == 'son' || mod == 'last' || mod == 'past';
+      if (unit == _Unit.other) {
+        if (num != null) return null; // "son 3 fatura"
+        if (isNext) {
+          weakUpcoming = true; // "gelecek randevular", "next bill"
+        } else if (isPast ||
+            mod == 'gecen' ||
+            mod == 'onceki' ||
+            mod == 'previous') {
+          return null; // "son faturam", "past due": belirsiz
+        }
+        continue;
+      }
+      MemoryPeriod? p;
+      if (num != null) {
+        if (num.contains(' ') || num.length > 3) return null; // 5.5, 1,000
+        final n = int.parse(num);
+        if (n < 1 || n > MemoryPeriod.maxDays || unit != _Unit.day) return null;
+        if (isNext) {
+          p = MemoryPeriod(MemoryPeriodKind.nextDays, n);
+        } else if (isPast) {
+          p = MemoryPeriod(MemoryPeriodKind.lastDays, n);
+        } else {
+          return null;
+        }
+      } else if (mod == 'gecen' || mod == 'last') {
+        p = switch (unit) {
+          _Unit.month => const MemoryPeriod(MemoryPeriodKind.lastMonth),
+          _Unit.week => const MemoryPeriod(MemoryPeriodKind.lastWeek),
+          _ => null,
+        };
+      } else if (mod == 'bu' || mod == 'this') {
+        p = switch (unit) {
+          _Unit.month => const MemoryPeriod(MemoryPeriodKind.thisMonth),
+          _Unit.week => const MemoryPeriod(MemoryPeriodKind.thisWeek),
+          _ => null,
+        };
+      }
+      if (p == null) return null; // önümüzdeki ay, son 2 hafta, geçen sene ...
+      explicit = p;
+      hits++;
+    }
+
+    // Kalan (eşleşmemiş) ifadeler.
+    final rest = s.replaceAll(_modPhrase, ' ');
+    if (_looseDuration.hasMatch(rest)) return null; // "7 gün içinde"
+    for (final t in rest.trim().split(' ')) {
+      if (_unsupportedTime.hasMatch(t)) return null;
+      if (_tomorrow.hasMatch(t)) {
+        explicit = const MemoryPeriod(MemoryPeriodKind.tomorrow);
+        hits++;
+      } else if (_today.hasMatch(t)) {
+        explicit = const MemoryPeriod(MemoryPeriodKind.today);
+        hits++;
+      } else if (_weakUpcoming.hasMatch(t)) {
+        weakUpcoming = true;
+      }
+    }
+    if (hits > 1) return null;
+    if (explicit != null) return explicit;
+    return weakUpcoming
+        ? const MemoryPeriod(MemoryPeriodKind.upcoming)
+        : MemoryPeriod.all;
+  }
+
+  static _Unit _unitClass(String u) {
+    if (RegExp(r'^(?:gun\w*|days?)$').hasMatch(u)) return _Unit.day;
+    if (RegExp(r'^(?:ay|ayki|ayin|aya|months?)$').hasMatch(u)) {
+      return _Unit.month;
+    }
+    if (RegExp(r'^(?:hafta\w*|weeks?)$').hasMatch(u)) return _Unit.week;
+    if (RegExp(r'^(?:yil\w*|sene\w*|years?)$').hasMatch(u)) return _Unit.year;
+    return _Unit.other;
+  }
+
+  static const _nextMods = {'onumuzdeki', 'sonraki', 'gelecek', 'next'};
+
+  // Konu: TOKEN SINIRI (billion/billing, giderim/gelirken eşleşmez); Türkçe
+  // ekler (faturalarım, randevum, garantisi) \w* ile korunur.
+  static final _bill = RegExp(r'^(?:fatura\w*|bills?|invoices?)$');
+  static final _appointment = RegExp(
+    r'^(?:randevu\w*|appointments?|meetings?|toplanti\w*)$',
+  );
+  static final _warranty = RegExp(r'^(?:garanti\w*|warrant(?:y|ies))$');
+  static final _finance = RegExp(
+    r'^(?:harca\w*|gider(?:ler(?:im(?:i)?)?|i|leri)?|expens\w*|spen[dt]\w*|gelir(?:ler(?:im(?:i)?)?|im(?:i)?)?|income\w*|maas\w*|salar(?:y|ies)|toplam\w*|total\w*)$',
+  );
+  static final _financePhrase = RegExp(r' (?:how much|ne kadar) ');
+  static final _health = RegExp(
+    r'^(?:water|uyku\w*|sleep\w*|adim\w*|steps?|kafein\w*|caffeine|kahve\w*|coffee|antrenman\w*|workout\w*|mood)$',
+  );
+  static final _healthPhrase = RegExp(r' ruh hali ');
+
+  // Olumsuz / ödeme-durumu soruları (ödeme durumu tutulmaz).
+  static final _negation = RegExp(
+    r' (?:yok mu|yokmu|don t|do not|doesn t|does not|haven t|have not|never|not|no|hic|degil) ',
+  );
+  static final _negTokens = RegExp(
+    r'^(?:odemedigim\w*|odemedim\w*|odenmemis\w*|odenmeyen\w*|odemedik|odemem|odenecek\w*|unpaid|overdue|gecikmis\w*|gecikti\w*|vadesi\w*)$',
+  );
+  // Bitmiş garanti bu sürümde sorgulanamaz.
+  static final _expired = RegExp(
+    r'^(?:biten|bitmis\w*|bitti|dolan|dolmus\w*|expired|ended)$',
+  );
+
+  static final _minusDigit = RegExp(r'[-\u2212]\s*\d');
+  // (değiştirici) [N] (birim): N yalnız tam sayı grupları; "5.5" → "5 5".
+  static final _modPhrase = RegExp(
+    r' (onumuzdeki|sonraki|gelecek|next|son|gecen|onceki|previous|last|past|this|bu)(?: (\d+(?: \d+)*))? ([a-z]+)(?= )',
+  );
+  static final _looseDuration = RegExp(
+    r' \d+ (?:gun|day|hafta|week|ay|month|yil|year)\w* ',
+  );
+  static final _unsupportedTime = RegExp(
+    r'^(?:yil\w*|sene\w*|years?|ay|aylik|hafta\w*|weeks?|weekly|months?|monthly|haftaya|dun|yesterday|yarindan)$',
+  );
+  static final _tomorrow = RegExp(r'^(?:yarin|tomorrow)$');
+  static final _today = RegExp(r'^(?:bugun|today)$');
+  static final _weakUpcoming = RegExp(
+    r'^(?:yaklasan\w*|upcoming|soon|yakinda|bitecek\w*|dolacak\w*|yaklasiyor|gelecek|gelecekte\w*|onumuzdeki|sonraki|next)$',
+  );
+
+  static final _count = RegExp(r' (?:kac|how many|number of) ');
+  static final _exists = RegExp(
+    r' (?:var mi|varmi|any|is there|are there|do i have|have i) ',
+  );
+}
+
+enum _Unit { day, week, month, year, other }

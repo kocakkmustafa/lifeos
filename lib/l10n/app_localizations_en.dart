@@ -13144,4 +13144,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Read from your text';
+
+  @override
+  String get memoryAskEntry => 'Ask my records';
+
+  @override
+  String get memoryAskHint => 'e.g. Which bills were due last month?';
+
+  @override
+  String get memoryAskSend => 'Ask';
+
+  @override
+  String get memoryNotUnderstood =>
+      'I couldn\'t understand that. You can ask things like:';
+
+  @override
+  String get memoryExampleBill => 'Which bills were due last month?';
+
+  @override
+  String get memoryExampleWarranty => 'Do I have a warranty ending soon?';
+
+  @override
+  String get memoryExampleAppointment => 'Any appointments this week?';
+
+  @override
+  String get memoryUnreadable =>
+      'I couldn\'t read your records right now, so I can\'t answer. Try again later.';
+
+  @override
+  String get memoryUnsupported =>
+      'I can\'t answer that from your records yet. Spending, income, totals and health records aren\'t included.';
+
+  @override
+  String get memoryTopicBill => 'bill';
+
+  @override
+  String get memoryTopicAppointment => 'appointment';
+
+  @override
+  String get memoryTopicWarranty => 'warranty';
+
+  @override
+  String get memoryPeriodAll => 'All dates';
+
+  @override
+  String get memoryPeriodToday => 'Today';
+
+  @override
+  String get memoryPeriodTomorrow => 'Tomorrow';
+
+  @override
+  String get memoryPeriodThisWeek => 'This week';
+
+  @override
+  String get memoryPeriodLastWeek => 'Last week';
+
+  @override
+  String get memoryPeriodThisMonth => 'This month';
+
+  @override
+  String get memoryPeriodLastMonth => 'Last month';
+
+  @override
+  String get memoryPeriodUpcoming => 'Upcoming (today through 30 days ahead)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Next $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Last $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Period: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n $topic records',
+      one: '1 $topic record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Yes';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'You have no confirmed $topic records in this period.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'You haven\'t confirmed any $topic records yet, so I don\'t know.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Limits';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'Only records you confirmed are counted.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'Bills don\'t store payment status, so I can\'t tell which ones were paid.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'A warranty\'s saved date is treated as its end date.';
+
+  @override
+  String get memorySourcesTitle => 'Source records';
+
+  @override
+  String get memoryItemAmount => 'Amount';
 }

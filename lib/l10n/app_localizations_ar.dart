@@ -13172,4 +13172,149 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'قُرئ من نصك';
+
+  @override
+  String get memoryAskEntry => 'اسأل سجلاتي';
+
+  @override
+  String get memoryAskHint => 'مثال: ما الفواتير التي استحقت الشهر الماضي؟';
+
+  @override
+  String get memoryAskSend => 'اسأل';
+
+  @override
+  String get memoryNotUnderstood => 'لم أفهم ذلك. يمكنك أن تسأل مثل:';
+
+  @override
+  String get memoryExampleBill => 'ما الفواتير التي استحقت الشهر الماضي؟';
+
+  @override
+  String get memoryExampleWarranty => 'هل لدي ضمان على وشك الانتهاء؟';
+
+  @override
+  String get memoryExampleAppointment => 'هل لدي مواعيد هذا الأسبوع؟';
+
+  @override
+  String get memoryUnreadable =>
+      'لم أستطع قراءة سجلاتك الآن، لذلك لا يمكنني الإجابة. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get memoryUnsupported =>
+      'لا يمكنني الإجابة عن هذا من سجلاتك بعد. المصروفات والدخل والمجاميع وسجلات الصحة غير مشمولة.';
+
+  @override
+  String get memoryTopicBill => 'فاتورة';
+
+  @override
+  String get memoryTopicAppointment => 'موعد';
+
+  @override
+  String get memoryTopicWarranty => 'ضمان';
+
+  @override
+  String get memoryPeriodAll => 'كل التواريخ';
+
+  @override
+  String get memoryPeriodToday => 'اليوم';
+
+  @override
+  String get memoryPeriodTomorrow => 'غدًا';
+
+  @override
+  String get memoryPeriodThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get memoryPeriodLastWeek => 'الأسبوع الماضي';
+
+  @override
+  String get memoryPeriodThisMonth => 'هذا الشهر';
+
+  @override
+  String get memoryPeriodLastMonth => 'الشهر الماضي';
+
+  @override
+  String get memoryPeriodUpcoming => 'القادم (من اليوم حتى بعد 30 يومًا)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return 'الأيام القادمة: $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return 'الأيام الماضية: $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'الفترة: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n سجل ($topic)',
+      many: '$n سجلًا ($topic)',
+      few: '$n سجلات ($topic)',
+      two: 'سجلان ($topic)',
+      one: 'سجل واحد ($topic)',
+      zero: 'لا سجلات ($topic)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'نعم';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'ليس لديك سجلات مؤكدة ($topic) في هذه الفترة.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'لم تؤكد أي سجلات ($topic) بعد، لذلك لا أعرف.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'الحدود';
+
+  @override
+  String get memoryLimitOnlyConfirmed => 'تُحتسب فقط السجلات التي أكدتها.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'الفواتير لا تحفظ حالة الدفع، لذلك لا أستطيع معرفة أيها دُفع.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'يُعامل التاريخ المحفوظ للضمان على أنه تاريخ انتهائه.';
+
+  @override
+  String get memorySourcesTitle => 'السجلات المصدر';
+
+  @override
+  String get memoryItemAmount => 'المبلغ';
 }

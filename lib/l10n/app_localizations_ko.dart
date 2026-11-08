@@ -12815,4 +12815,135 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => '입력한 글에서 해석';
+
+  @override
+  String get memoryAskEntry => '내 기록에 질문하기';
+
+  @override
+  String get memoryAskHint => '예: 지난달 납부 기한이던 청구서는?';
+
+  @override
+  String get memoryAskSend => '질문';
+
+  @override
+  String get memoryNotUnderstood => '이해하지 못했어요. 이런 질문을 해 보세요:';
+
+  @override
+  String get memoryExampleBill => '지난달 납부 기한이던 청구서는?';
+
+  @override
+  String get memoryExampleWarranty => '곧 만료되는 보증이 있어?';
+
+  @override
+  String get memoryExampleAppointment => '이번 주 약속이 있어?';
+
+  @override
+  String get memoryUnreadable => '지금은 기록을 읽을 수 없어서 답할 수 없어요. 나중에 다시 시도해 주세요.';
+
+  @override
+  String get memoryUnsupported =>
+      '이 질문은 아직 기록으로 답할 수 없어요. 지출, 수입, 합계, 건강 기록은 포함되지 않아요.';
+
+  @override
+  String get memoryTopicBill => '청구서';
+
+  @override
+  String get memoryTopicAppointment => '약속';
+
+  @override
+  String get memoryTopicWarranty => '보증';
+
+  @override
+  String get memoryPeriodAll => '모든 날짜';
+
+  @override
+  String get memoryPeriodToday => '오늘';
+
+  @override
+  String get memoryPeriodTomorrow => '내일';
+
+  @override
+  String get memoryPeriodThisWeek => '이번 주';
+
+  @override
+  String get memoryPeriodLastWeek => '지난주';
+
+  @override
+  String get memoryPeriodThisMonth => '이번 달';
+
+  @override
+  String get memoryPeriodLastMonth => '지난달';
+
+  @override
+  String get memoryPeriodUpcoming => '다가오는 일정 (오늘부터 30일 후까지)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일',
+      one: '1일',
+    );
+    return '앞으로 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일',
+      one: '1일',
+    );
+    return '최근 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return '기간: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$topic 기록 $n건',
+      one: '$topic 기록 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => '네';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return '이 기간에 확인한 $topic 기록이 없어요.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return '확인한 $topic 기록이 아직 없어서 알 수 없어요.';
+  }
+
+  @override
+  String get memoryLimitsTitle => '한계';
+
+  @override
+  String get memoryLimitOnlyConfirmed => '직접 확인한 기록만 집계돼요.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      '청구서에는 결제 상태가 저장되지 않아서 어떤 것이 결제됐는지 알 수 없어요.';
+
+  @override
+  String get memoryLimitWarrantyEnd => '보증에 저장된 날짜는 종료일로 취급해요.';
+
+  @override
+  String get memorySourcesTitle => '출처 기록';
+
+  @override
+  String get memoryItemAmount => '금액';
 }

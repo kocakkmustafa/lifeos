@@ -13264,4 +13264,147 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Odczytane z Twojego tekstu';
+
+  @override
+  String get memoryAskEntry => 'Zapytaj moje wpisy';
+
+  @override
+  String get memoryAskHint =>
+      'np. Jakie rachunki miały termin w zeszłym miesiącu?';
+
+  @override
+  String get memoryAskSend => 'Zapytaj';
+
+  @override
+  String get memoryNotUnderstood =>
+      'Nie zrozumiałem. Możesz zapytać na przykład:';
+
+  @override
+  String get memoryExampleBill =>
+      'Jakie rachunki miały termin w zeszłym miesiącu?';
+
+  @override
+  String get memoryExampleWarranty => 'Czy któraś gwarancja niedługo wygasa?';
+
+  @override
+  String get memoryExampleAppointment => 'Czy mam spotkania w tym tygodniu?';
+
+  @override
+  String get memoryUnreadable =>
+      'Nie mogłem teraz odczytać Twoich wpisów, więc nie mogę odpowiedzieć. Spróbuj później.';
+
+  @override
+  String get memoryUnsupported =>
+      'Na razie nie mogę odpowiedzieć na to z Twoich wpisów. Wydatki, przychody, sumy i dane zdrowotne nie są uwzględnione.';
+
+  @override
+  String get memoryTopicBill => 'rachunek';
+
+  @override
+  String get memoryTopicAppointment => 'spotkanie';
+
+  @override
+  String get memoryTopicWarranty => 'gwarancja';
+
+  @override
+  String get memoryPeriodAll => 'Wszystkie daty';
+
+  @override
+  String get memoryPeriodToday => 'Dziś';
+
+  @override
+  String get memoryPeriodTomorrow => 'Jutro';
+
+  @override
+  String get memoryPeriodThisWeek => 'Ten tydzień';
+
+  @override
+  String get memoryPeriodLastWeek => 'Zeszły tydzień';
+
+  @override
+  String get memoryPeriodThisMonth => 'Ten miesiąc';
+
+  @override
+  String get memoryPeriodLastMonth => 'Zeszły miesiąc';
+
+  @override
+  String get memoryPeriodUpcoming => 'Nadchodzące (od dziś do 30 dni naprzód)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dnia',
+      many: '$days dni',
+      few: '$days dni',
+      one: '1 dzień',
+    );
+    return 'Następne $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dnia',
+      many: '$days dni',
+      few: '$days dni',
+      one: '1 dzień',
+    );
+    return 'Ostatnie $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Okres: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n wpisu: $topic',
+      many: '$n wpisów: $topic',
+      few: '$n wpisy: $topic',
+      one: '1 wpis: $topic',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Tak';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'W tym okresie nie masz potwierdzonych wpisów ($topic).';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'Nie potwierdzono jeszcze żadnych wpisów ($topic), więc nie wiem.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Ograniczenia';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'Liczone są tylko wpisy, które potwierdziłeś.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'Rachunki nie przechowują statusu płatności, więc nie wiem, które zostały opłacone.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'Zapisana data gwarancji jest traktowana jako data jej końca.';
+
+  @override
+  String get memorySourcesTitle => 'Wpisy źródłowe';
+
+  @override
+  String get memoryItemAmount => 'Kwota';
 }

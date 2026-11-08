@@ -13258,6 +13258,141 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Lido do seu texto';
+
+  @override
+  String get memoryAskEntry => 'Perguntar aos meus registros';
+
+  @override
+  String get memoryAskHint => 'ex.: Quais contas venciam no mês passado?';
+
+  @override
+  String get memoryAskSend => 'Perguntar';
+
+  @override
+  String get memoryNotUnderstood =>
+      'Não entendi. Você pode perguntar coisas como:';
+
+  @override
+  String get memoryExampleBill => 'Quais contas venciam no mês passado?';
+
+  @override
+  String get memoryExampleWarranty => 'Tenho alguma garantia perto de acabar?';
+
+  @override
+  String get memoryExampleAppointment => 'Tenho compromissos esta semana?';
+
+  @override
+  String get memoryUnreadable =>
+      'Não consegui ler seus registros agora, então não posso responder. Tente de novo mais tarde.';
+
+  @override
+  String get memoryUnsupported =>
+      'Ainda não consigo responder isso com seus registros. Gastos, receitas, totais e dados de saúde não estão incluídos.';
+
+  @override
+  String get memoryTopicBill => 'conta';
+
+  @override
+  String get memoryTopicAppointment => 'compromisso';
+
+  @override
+  String get memoryTopicWarranty => 'garantia';
+
+  @override
+  String get memoryPeriodAll => 'Todas as datas';
+
+  @override
+  String get memoryPeriodToday => 'Hoje';
+
+  @override
+  String get memoryPeriodTomorrow => 'Amanhã';
+
+  @override
+  String get memoryPeriodThisWeek => 'Esta semana';
+
+  @override
+  String get memoryPeriodLastWeek => 'Semana passada';
+
+  @override
+  String get memoryPeriodThisMonth => 'Este mês';
+
+  @override
+  String get memoryPeriodLastMonth => 'Mês passado';
+
+  @override
+  String get memoryPeriodUpcoming => 'Próximos (de hoje até 30 dias depois)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias',
+      one: '1 dia',
+    );
+    return 'Próximos $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias',
+      one: '1 dia',
+    );
+    return 'Últimos $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Período: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n registros ($topic)',
+      one: '1 registro ($topic)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Sim';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'Você não tem registros confirmados ($topic) neste período.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'Você ainda não confirmou registros ($topic), então não sei.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Limites';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'Só contam os registros que você confirmou.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'As contas não guardam o status de pagamento, então não sei dizer quais foram pagas.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'A data salva de uma garantia é tratada como a data de término.';
+
+  @override
+  String get memorySourcesTitle => 'Registros de origem';
+
+  @override
+  String get memoryItemAmount => 'Valor';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -26514,4 +26649,139 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get todayPrioritySourceParsedAi => 'Lido do seu texto';
+
+  @override
+  String get memoryAskEntry => 'Perguntar aos meus registros';
+
+  @override
+  String get memoryAskHint => 'ex.: Quais contas venciam no mês passado?';
+
+  @override
+  String get memoryAskSend => 'Perguntar';
+
+  @override
+  String get memoryNotUnderstood =>
+      'Não entendi. Você pode perguntar coisas como:';
+
+  @override
+  String get memoryExampleBill => 'Quais contas venciam no mês passado?';
+
+  @override
+  String get memoryExampleWarranty => 'Tenho alguma garantia perto de acabar?';
+
+  @override
+  String get memoryExampleAppointment => 'Tenho compromissos esta semana?';
+
+  @override
+  String get memoryUnreadable =>
+      'Não consegui ler seus registros agora, então não posso responder. Tente de novo mais tarde.';
+
+  @override
+  String get memoryUnsupported =>
+      'Ainda não consigo responder isso com seus registros. Gastos, receitas, totais e dados de saúde não estão incluídos.';
+
+  @override
+  String get memoryTopicBill => 'conta';
+
+  @override
+  String get memoryTopicAppointment => 'compromisso';
+
+  @override
+  String get memoryTopicWarranty => 'garantia';
+
+  @override
+  String get memoryPeriodAll => 'Todas as datas';
+
+  @override
+  String get memoryPeriodToday => 'Hoje';
+
+  @override
+  String get memoryPeriodTomorrow => 'Amanhã';
+
+  @override
+  String get memoryPeriodThisWeek => 'Esta semana';
+
+  @override
+  String get memoryPeriodLastWeek => 'Semana passada';
+
+  @override
+  String get memoryPeriodThisMonth => 'Este mês';
+
+  @override
+  String get memoryPeriodLastMonth => 'Mês passado';
+
+  @override
+  String get memoryPeriodUpcoming => 'Próximos (de hoje até 30 dias depois)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias',
+      one: '1 dia',
+    );
+    return 'Próximos $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dias',
+      one: '1 dia',
+    );
+    return 'Últimos $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Período: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n registros ($topic)',
+      one: '1 registro ($topic)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Sim';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'Você não tem registros confirmados ($topic) neste período.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'Você ainda não confirmou registros ($topic), então não sei.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Limites';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'Só contam os registros que você confirmou.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'As contas não guardam o status de pagamento, então não sei dizer quais foram pagas.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'A data salva de uma garantia é tratada como a data de término.';
+
+  @override
+  String get memorySourcesTitle => 'Registros de origem';
+
+  @override
+  String get memoryItemAmount => 'Valor';
 }
