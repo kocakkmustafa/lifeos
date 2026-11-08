@@ -13276,6 +13276,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Leído de tu texto';
+
+  @override
+  String get todayFocusTitle => 'Prioridades de Hoy';
+
+  @override
+  String get todayFocusSub => 'Elige qué va primero en Hoy';
+
+  @override
+  String get todayFocusIntro =>
+      'Elige qué quieres ver primero en Hoy. Si lo dejas vacío, Hoy usa el orden general.';
+
+  @override
+  String get todayFocusAreaBills => 'Facturas';
+
+  @override
+  String get todayFocusAreaAppointments => 'Citas';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantías';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Sin selección: Hoy usa el orden general.';
+
+  @override
+  String get todayFocusSave => 'Guardar';
+
+  @override
+  String get todayFocusSaved => 'Prioridades guardadas';
+
+  @override
+  String get todayFocusOnbTitle => '¿Qué debe destacar Hoy? (opcional)';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -26550,4 +26582,36 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get todayPrioritySourceParsedAi => 'Leído de tu texto';
+
+  @override
+  String get todayFocusTitle => 'Prioridades de Hoy';
+
+  @override
+  String get todayFocusSub => 'Elige qué va primero en Hoy';
+
+  @override
+  String get todayFocusIntro =>
+      'Elige qué quieres ver primero en Hoy. Si lo dejas vacío, Hoy usa el orden general.';
+
+  @override
+  String get todayFocusAreaBills => 'Facturas';
+
+  @override
+  String get todayFocusAreaAppointments => 'Citas';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantías';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Sin selección: Hoy usa el orden general.';
+
+  @override
+  String get todayFocusSave => 'Guardar';
+
+  @override
+  String get todayFocusSaved => 'Prioridades guardadas';
+
+  @override
+  String get todayFocusOnbTitle => '¿Qué debe destacar Hoy? (opcional)';
 }

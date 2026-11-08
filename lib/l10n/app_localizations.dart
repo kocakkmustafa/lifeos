@@ -23370,6 +23370,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read from your text'**
   String get todayPrioritySourceParsedAi;
+
+  /// No description provided for @todayFocusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today focus areas'**
+  String get todayFocusTitle;
+
+  /// No description provided for @todayFocusSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what Today puts first'**
+  String get todayFocusSub;
+
+  /// No description provided for @todayFocusIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what you want Today to put first. Leave it empty and Today keeps its general order.'**
+  String get todayFocusIntro;
+
+  /// No description provided for @todayFocusAreaBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get todayFocusAreaBills;
+
+  /// No description provided for @todayFocusAreaAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get todayFocusAreaAppointments;
+
+  /// No description provided for @todayFocusAreaWarranties.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties'**
+  String get todayFocusAreaWarranties;
+
+  /// No description provided for @todayFocusGeneralHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing selected: Today uses the general order.'**
+  String get todayFocusGeneralHint;
+
+  /// No description provided for @todayFocusSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get todayFocusSave;
+
+  /// No description provided for @todayFocusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus areas saved'**
+  String get todayFocusSaved;
+
+  /// No description provided for @todayFocusOnbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should Today put first? (optional)'**
+  String get todayFocusOnbTitle;
 }
 
 class _AppLocalizationsDelegate

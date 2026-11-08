@@ -5926,5 +5926,15 @@
   "todayPrioritySourceHealthkit": "بيانات الصحة",
   "todayPrioritySourceCalendar": "التقويم",
   "todayPrioritySourcePhotoOcr": "مسح صورة",
-  "todayPrioritySourceParsedAi": "قُرئ من نصك"
+  "todayPrioritySourceParsedAi": "قُرئ من نصك",
+  "todayFocusTitle": "محاور تركيز اليوم",
+  "todayFocusSub": "اختر ما يظهر أولًا في اليوم",
+  "todayFocusIntro": "اختر ما تريد أن يظهر أولًا في اليوم. إذا تركته فارغًا يُستخدم الترتيب العام.",
+  "todayFocusAreaBills": "الفواتير",
+  "todayFocusAreaAppointments": "المواعيد",
+  "todayFocusAreaWarranties": "الضمانات",
+  "todayFocusGeneralHint": "لا اختيار: يستخدم اليوم الترتيب العام.",
+  "todayFocusSave": "حفظ",
+  "todayFocusSaved": "تم حفظ محاور التركيز",
+  "todayFocusOnbTitle": "ما الذي يجب أن يبرزه اليوم؟ (اختياري)"
 }

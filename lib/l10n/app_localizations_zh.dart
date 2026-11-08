@@ -12645,6 +12645,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => '从你的文字中识别';
+
+  @override
+  String get todayFocusTitle => '今日关注领域';
+
+  @override
+  String get todayFocusSub => '选择今日优先显示的内容';
+
+  @override
+  String get todayFocusIntro => '选择希望今日优先显示的内容。留空则使用常规排序。';
+
+  @override
+  String get todayFocusAreaBills => '账单';
+
+  @override
+  String get todayFocusAreaAppointments => '预约';
+
+  @override
+  String get todayFocusAreaWarranties => '保修';
+
+  @override
+  String get todayFocusGeneralHint => '未选择：今日使用常规排序。';
+
+  @override
+  String get todayFocusSave => '保存';
+
+  @override
+  String get todayFocusSaved => '已保存关注领域';
+
+  @override
+  String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -25288,4 +25318,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get todayPrioritySourceParsedAi => '从你的文字中识别';
+
+  @override
+  String get todayFocusTitle => '今日关注领域';
+
+  @override
+  String get todayFocusSub => '选择今日优先显示的内容';
+
+  @override
+  String get todayFocusIntro => '选择希望今日优先显示的内容。留空则使用常规排序。';
+
+  @override
+  String get todayFocusAreaBills => '账单';
+
+  @override
+  String get todayFocusAreaAppointments => '预约';
+
+  @override
+  String get todayFocusAreaWarranties => '保修';
+
+  @override
+  String get todayFocusGeneralHint => '未选择：今日使用常规排序。';
+
+  @override
+  String get todayFocusSave => '保存';
+
+  @override
+  String get todayFocusSaved => '已保存关注领域';
+
+  @override
+  String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
 }

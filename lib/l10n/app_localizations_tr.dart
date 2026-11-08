@@ -13101,4 +13101,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Yazından okundu';
+
+  @override
+  String get todayFocusTitle => 'Bugün odak alanları';
+
+  @override
+  String get todayFocusSub => 'Bugün\'de neyin önce geleceğini seç';
+
+  @override
+  String get todayFocusIntro =>
+      'Bugün\'de önce görmek istediklerini seç. Boş bırakırsan Bugün genel sıralamayı kullanır.';
+
+  @override
+  String get todayFocusAreaBills => 'Faturalar';
+
+  @override
+  String get todayFocusAreaAppointments => 'Randevular';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantiler';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Seçim yok: Bugün genel sıralamayı kullanır.';
+
+  @override
+  String get todayFocusSave => 'Kaydet';
+
+  @override
+  String get todayFocusSaved => 'Odak alanları kaydedildi';
+
+  @override
+  String get todayFocusOnbTitle => 'Bugün neyi öne çıkarsın? (isteğe bağlı)';
 }

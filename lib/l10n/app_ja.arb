@@ -5926,5 +5926,15 @@
   "todayPrioritySourceHealthkit": "ヘルスデータ",
   "todayPrioritySourceCalendar": "カレンダー",
   "todayPrioritySourcePhotoOcr": "写真スキャン",
-  "todayPrioritySourceParsedAi": "入力文から解析"
+  "todayPrioritySourceParsedAi": "入力文から解析",
+  "todayFocusTitle": "今日のフォーカス",
+  "todayFocusSub": "今日で先に表示するものを選ぶ",
+  "todayFocusIntro": "今日で先に見たいものを選びます。選ばない場合は通常の並び順になります。",
+  "todayFocusAreaBills": "請求書",
+  "todayFocusAreaAppointments": "予約",
+  "todayFocusAreaWarranties": "保証",
+  "todayFocusGeneralHint": "未選択：通常の並び順を使います。",
+  "todayFocusSave": "保存",
+  "todayFocusSaved": "フォーカスを保存しました",
+  "todayFocusOnbTitle": "今日で優先して表示するものは？（任意）"
 }

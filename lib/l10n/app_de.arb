@@ -5926,5 +5926,15 @@
   "todayPrioritySourceHealthkit": "Gesundheitsdaten",
   "todayPrioritySourceCalendar": "Kalender",
   "todayPrioritySourcePhotoOcr": "Foto-Scan",
-  "todayPrioritySourceParsedAi": "Aus deinem Text gelesen"
+  "todayPrioritySourceParsedAi": "Aus deinem Text gelesen",
+  "todayFocusTitle": "Fokus für Heute",
+  "todayFocusSub": "Lege fest, was Heute zuerst zeigt",
+  "todayFocusIntro": "Wähle, was Heute zuerst zeigen soll. Bleibt die Auswahl leer, gilt die allgemeine Reihenfolge.",
+  "todayFocusAreaBills": "Rechnungen",
+  "todayFocusAreaAppointments": "Termine",
+  "todayFocusAreaWarranties": "Garantien",
+  "todayFocusGeneralHint": "Keine Auswahl: Heute nutzt die allgemeine Reihenfolge.",
+  "todayFocusSave": "Speichern",
+  "todayFocusSaved": "Fokus gespeichert",
+  "todayFocusOnbTitle": "Was soll Heute zuerst zeigen? (optional)"
 }

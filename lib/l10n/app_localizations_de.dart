@@ -13271,4 +13271,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Aus deinem Text gelesen';
+
+  @override
+  String get todayFocusTitle => 'Fokus für Heute';
+
+  @override
+  String get todayFocusSub => 'Lege fest, was Heute zuerst zeigt';
+
+  @override
+  String get todayFocusIntro =>
+      'Wähle, was Heute zuerst zeigen soll. Bleibt die Auswahl leer, gilt die allgemeine Reihenfolge.';
+
+  @override
+  String get todayFocusAreaBills => 'Rechnungen';
+
+  @override
+  String get todayFocusAreaAppointments => 'Termine';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantien';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Keine Auswahl: Heute nutzt die allgemeine Reihenfolge.';
+
+  @override
+  String get todayFocusSave => 'Speichern';
+
+  @override
+  String get todayFocusSaved => 'Fokus gespeichert';
+
+  @override
+  String get todayFocusOnbTitle => 'Was soll Heute zuerst zeigen? (optional)';
 }

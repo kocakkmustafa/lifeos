@@ -89,6 +89,11 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowIdentitySub,
             onTap: () => context.push('/settings/profile'),
           ),
+          _Row(
+            title: l10n.todayFocusTitle,
+            sub: l10n.todayFocusSub,
+            onTap: () => context.push('/settings/today-focus'),
+          ),
           // AI yokken (bayrak kapalı ya da gateway erişilemez) "AI" demeyen
           // nötr adlar: hafıza yerel, onaylı içgörülerden türer.
           _Row(

@@ -5926,5 +5926,15 @@
   "todayPrioritySourceHealthkit": "健康数据",
   "todayPrioritySourceCalendar": "日历",
   "todayPrioritySourcePhotoOcr": "照片扫描",
-  "todayPrioritySourceParsedAi": "从你的文字中识别"
+  "todayPrioritySourceParsedAi": "从你的文字中识别",
+  "todayFocusTitle": "今日关注领域",
+  "todayFocusSub": "选择今日优先显示的内容",
+  "todayFocusIntro": "选择希望今日优先显示的内容。留空则使用常规排序。",
+  "todayFocusAreaBills": "账单",
+  "todayFocusAreaAppointments": "预约",
+  "todayFocusAreaWarranties": "保修",
+  "todayFocusGeneralHint": "未选择：今日使用常规排序。",
+  "todayFocusSave": "保存",
+  "todayFocusSaved": "已保存关注领域",
+  "todayFocusOnbTitle": "今日应优先显示什么？（可选）"
 }

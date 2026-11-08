@@ -14,6 +14,9 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/domain/today/priority/today_focus.dart';
+import 'package:lifeos/features/today/domain/today_focus_providers.dart';
+import 'package:lifeos/features/today/widgets/today_focus_picker.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -44,6 +47,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   bool _ack = false;
   // Ekran 2
   OnboardingIntent? _intent;
+  // Ekran 2, atlanabilir: Bugün odak alanları (boş = genel sıralama).
+  Set<TodayFocusArea> _focusAreas = const {};
+  bool _focusPersisted = false;
   // Ekran 3 (uyku bağlamı — diğer niyetlerde ekran atlanır)
   String? _bedtime;
   String? _wake;
@@ -72,6 +78,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   // ── Akış ────────────────────────────────────────────────────────────
 
   Future<void> _go(int step) async {
+    // Ekran 2'den uyku bağlamına ileri geçiş: odak seçimi burada yazılır.
+    if (_step == 1 && step == 2) await _saveFocusChoice();
     setState(() => _step = step);
     // Spec geçişi: 200ms ease-out (PageView opacity+translate'i üstlenir).
     await _page.animateToPage(
@@ -117,22 +125,40 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     await _go(1);
   }
 
+  /// Ekran 2 "Devam": isteğe bağlı odak seçimi, ekrandan çıkarken yazılır.
+  /// Hiç seçilmediyse hiçbir şey yazılmaz ("Şimdilik geç" de yazmaz); daha önce
+  /// yazılmış bir seçim geri dönüp kaldırıldıysa boş küme yazılarak temizlenir.
+  /// Yazım hatası akışı kesmez; kullanıcı Ayarlar'dan sonra da seçebilir.
+  Future<void> _saveFocusChoice() async {
+    if (_focusAreas.isEmpty && !_focusPersisted) return;
+    try {
+      await ref.read(todayFocusAreasProvider.notifier).save(_focusAreas);
+      _focusPersisted = _focusAreas.isNotEmpty;
+    } catch (_) {}
+  }
+
   Future<void> _seedAndShow() async {
+    // Çift dokunuşta ikinci çağrı, ilk bitmeden ilerlemesin.
+    if (_seeding) return;
     final l10n = AppLocalizations.of(context)!;
     final intent = _intent ?? OnboardingIntent.balance;
-    if (_routineId == null && !_seeding) {
-      setState(() => _seeding = true);
-      try {
-        _routineId = await ref
-            .read(onboardingV2SeederProvider)
-            .seedRoutine(
-              intent: intent,
-              localizedName: _routineName(l10n, intent),
-            );
-      } catch (_) {
-        // Seed başarısız olsa da akış kesilmez — Today boş-durum teaser'ı
-        // şablon kütüphanesine yönlendirir.
+    setState(() => _seeding = true);
+    try {
+      await _saveFocusChoice();
+      if (_routineId == null) {
+        try {
+          _routineId = await ref
+              .read(onboardingV2SeederProvider)
+              .seedRoutine(
+                intent: intent,
+                localizedName: _routineName(l10n, intent),
+              );
+        } catch (_) {
+          // Seed başarısız olsa da akış kesilmez — Today boş-durum teaser'ı
+          // şablon kütüphanesine yönlendirir.
+        }
       }
+    } finally {
       if (mounted) setState(() => _seeding = false);
     }
     if (mounted) await _go(3);
@@ -533,6 +559,16 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
               setState(() => _intent = intent);
             },
           ),
+        const SizedBox(height: 18),
+        Text(
+          l10n.todayFocusOnbTitle,
+          style: LifeType.body(context).copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 10),
+        TodayFocusPicker(
+          selected: _focusAreas,
+          onChanged: (next) => setState(() => _focusAreas = next),
+        ),
       ],
       footer: _footerRow(
         l10n.onb2SkipForNow,

@@ -13172,4 +13172,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'قُرئ من نصك';
+
+  @override
+  String get todayFocusTitle => 'محاور تركيز اليوم';
+
+  @override
+  String get todayFocusSub => 'اختر ما يظهر أولًا في اليوم';
+
+  @override
+  String get todayFocusIntro =>
+      'اختر ما تريد أن يظهر أولًا في اليوم. إذا تركته فارغًا يُستخدم الترتيب العام.';
+
+  @override
+  String get todayFocusAreaBills => 'الفواتير';
+
+  @override
+  String get todayFocusAreaAppointments => 'المواعيد';
+
+  @override
+  String get todayFocusAreaWarranties => 'الضمانات';
+
+  @override
+  String get todayFocusGeneralHint => 'لا اختيار: يستخدم اليوم الترتيب العام.';
+
+  @override
+  String get todayFocusSave => 'حفظ';
+
+  @override
+  String get todayFocusSaved => 'تم حفظ محاور التركيز';
+
+  @override
+  String get todayFocusOnbTitle => 'ما الذي يجب أن يبرزه اليوم؟ (اختياري)';
 }

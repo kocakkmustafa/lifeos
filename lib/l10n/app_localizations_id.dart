@@ -13206,4 +13206,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Dibaca dari teksmu';
+
+  @override
+  String get todayFocusTitle => 'Fokus Hari Ini';
+
+  @override
+  String get todayFocusSub => 'Pilih apa yang tampil lebih dulu';
+
+  @override
+  String get todayFocusIntro =>
+      'Pilih apa yang ingin ditampilkan lebih dulu di Hari Ini. Jika kosong, urutan umum dipakai.';
+
+  @override
+  String get todayFocusAreaBills => 'Tagihan';
+
+  @override
+  String get todayFocusAreaAppointments => 'Janji temu';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garansi';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Tidak ada pilihan: Hari Ini memakai urutan umum.';
+
+  @override
+  String get todayFocusSave => 'Simpan';
+
+  @override
+  String get todayFocusSaved => 'Fokus disimpan';
+
+  @override
+  String get todayFocusOnbTitle =>
+      'Apa yang perlu diutamakan Hari Ini? (opsional)';
 }

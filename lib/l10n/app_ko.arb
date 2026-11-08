@@ -5926,5 +5926,15 @@
   "todayPrioritySourceHealthkit": "건강 데이터",
   "todayPrioritySourceCalendar": "캘린더",
   "todayPrioritySourcePhotoOcr": "사진 스캔",
-  "todayPrioritySourceParsedAi": "입력한 글에서 해석"
+  "todayPrioritySourceParsedAi": "입력한 글에서 해석",
+  "todayFocusTitle": "오늘 집중 영역",
+  "todayFocusSub": "오늘에서 먼저 보여 줄 항목 선택",
+  "todayFocusIntro": "오늘에서 먼저 보고 싶은 항목을 고르세요. 비워 두면 기본 순서를 사용합니다.",
+  "todayFocusAreaBills": "청구서",
+  "todayFocusAreaAppointments": "예약",
+  "todayFocusAreaWarranties": "보증서",
+  "todayFocusGeneralHint": "선택 없음: 오늘은 기본 순서를 사용합니다.",
+  "todayFocusSave": "저장",
+  "todayFocusSaved": "집중 영역을 저장했어요",
+  "todayFocusOnbTitle": "오늘에서 무엇을 먼저 보여 줄까요? (선택)"
 }

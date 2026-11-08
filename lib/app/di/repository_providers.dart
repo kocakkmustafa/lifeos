@@ -1,4 +1,6 @@
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/data/repositories/hive_today_focus_store.dart';
+import 'package:lifeos/domain/today/priority/today_focus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -138,3 +140,9 @@ final alignmentRepositoryProvider = Provider<AlignmentRepository>((ref) {
 final captureCandidateStoreProvider = Provider<CaptureCandidateStore>((ref) {
   return DriftCaptureCandidateStore(ref.watch(appDatabaseProvider));
 });
+
+/// LIFE-P0-04b: Bugün odak alanı tercihi deposu (sahip kapsamlı Hive dilimi).
+/// Testler bu sağlayıcıyı adıyla geçersiz kılar.
+final todayFocusStoreProvider = Provider<TodayFocusStore>(
+  (ref) => const HiveTodayFocusStore(),
+);

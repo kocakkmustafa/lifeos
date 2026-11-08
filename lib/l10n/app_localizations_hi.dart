@@ -13185,4 +13185,36 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'आपके टेक्स्ट से समझा गया';
+
+  @override
+  String get todayFocusTitle => 'आज के फ़ोकस क्षेत्र';
+
+  @override
+  String get todayFocusSub => 'चुनें कि आज में पहले क्या दिखे';
+
+  @override
+  String get todayFocusIntro =>
+      'चुनें कि आज में आप पहले क्या देखना चाहते हैं। खाली छोड़ने पर सामान्य क्रम रहेगा।';
+
+  @override
+  String get todayFocusAreaBills => 'बिल';
+
+  @override
+  String get todayFocusAreaAppointments => 'अपॉइंटमेंट';
+
+  @override
+  String get todayFocusAreaWarranties => 'वारंटी';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'कोई चयन नहीं: आज सामान्य क्रम इस्तेमाल करता है।';
+
+  @override
+  String get todayFocusSave => 'सहेजें';
+
+  @override
+  String get todayFocusSaved => 'फ़ोकस क्षेत्र सहेजे गए';
+
+  @override
+  String get todayFocusOnbTitle => 'आज में पहले क्या दिखे? (वैकल्पिक)';
 }

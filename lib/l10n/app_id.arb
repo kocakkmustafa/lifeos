@@ -5926,5 +5926,15 @@
   "todayPrioritySourceHealthkit": "Data kesehatan",
   "todayPrioritySourceCalendar": "Kalender",
   "todayPrioritySourcePhotoOcr": "Pindai foto",
-  "todayPrioritySourceParsedAi": "Dibaca dari teksmu"
+  "todayPrioritySourceParsedAi": "Dibaca dari teksmu",
+  "todayFocusTitle": "Fokus Hari Ini",
+  "todayFocusSub": "Pilih apa yang tampil lebih dulu",
+  "todayFocusIntro": "Pilih apa yang ingin ditampilkan lebih dulu di Hari Ini. Jika kosong, urutan umum dipakai.",
+  "todayFocusAreaBills": "Tagihan",
+  "todayFocusAreaAppointments": "Janji temu",
+  "todayFocusAreaWarranties": "Garansi",
+  "todayFocusGeneralHint": "Tidak ada pilihan: Hari Ini memakai urutan umum.",
+  "todayFocusSave": "Simpan",
+  "todayFocusSaved": "Fokus disimpan",
+  "todayFocusOnbTitle": "Apa yang perlu diutamakan Hari Ini? (opsional)"
 }
