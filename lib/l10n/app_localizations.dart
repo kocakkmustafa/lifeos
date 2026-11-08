@@ -23250,6 +23250,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This chat stays only in this device\'s memory. It is not saved or synced.'**
   String get brainChatDeviceOnly;
+
+  /// No description provided for @todayPriorityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get todayPriorityTitle;
+
+  /// No description provided for @todayPriorityWhyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Why now'**
+  String get todayPriorityWhyNow;
+
+  /// No description provided for @todayPriorityReasonOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: overdue by {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityReasonOverdue(String kind, int days);
+
+  /// No description provided for @todayPriorityReasonToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: today'**
+  String todayPriorityReasonToday(String kind);
+
+  /// No description provided for @todayPriorityReasonTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: tomorrow'**
+  String todayPriorityReasonTomorrow(String kind);
+
+  /// No description provided for @todayPriorityReasonInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: in {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityReasonInDays(String kind, int days);
+
+  /// No description provided for @todayPriorityWarrantyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends today'**
+  String get todayPriorityWarrantyToday;
+
+  /// No description provided for @todayPriorityWarrantyTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends tomorrow'**
+  String get todayPriorityWarrantyTomorrow;
+
+  /// No description provided for @todayPriorityWarrantyInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends in {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityWarrantyInDays(int days);
+
+  /// No description provided for @todayPrioritySheetRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote'**
+  String get todayPrioritySheetRaw;
+
+  /// No description provided for @todayPrioritySheetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get todayPrioritySheetType;
+
+  /// No description provided for @todayPrioritySheetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get todayPrioritySheetDate;
+
+  /// No description provided for @todayPrioritySheetSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get todayPrioritySheetSource;
+
+  /// No description provided for @todayPrioritySheetConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed on'**
+  String get todayPrioritySheetConfirmed;
+
+  /// No description provided for @todayPrioritySourceUserManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by you'**
+  String get todayPrioritySourceUserManual;
+
+  /// No description provided for @todayPrioritySourceImportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV import'**
+  String get todayPrioritySourceImportCsv;
+
+  /// No description provided for @todayPrioritySourceHealthkit.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get todayPrioritySourceHealthkit;
+
+  /// No description provided for @todayPrioritySourceCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get todayPrioritySourceCalendar;
+
+  /// No description provided for @todayPrioritySourcePhotoOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo scan'**
+  String get todayPrioritySourcePhotoOcr;
+
+  /// No description provided for @todayPrioritySourceParsedAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from your text'**
+  String get todayPrioritySourceParsedAi;
 }
 
 class _AppLocalizationsDelegate

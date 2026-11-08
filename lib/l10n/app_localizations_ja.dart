@@ -12683,4 +12683,92 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainChatDeviceOnly => 'このチャットはこの端末のメモリ上にのみ存在し、保存も同期もされません。';
+
+  @override
+  String get todayPriorityTitle => '先に確認したいこと';
+
+  @override
+  String get todayPriorityWhyNow => '今なぜか';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日',
+      one: '1日',
+    );
+    return '$kind：$_temp0 超過';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind：今日';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind：明日';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日',
+      one: '1日',
+    );
+    return '$kind：$_temp0後';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => '保証は今日で終了します';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => '保証は明日で終了します';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日',
+      one: '1日',
+    );
+    return '保証は$_temp0後に終了します';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'あなたの入力';
+
+  @override
+  String get todayPrioritySheetType => '種類';
+
+  @override
+  String get todayPrioritySheetDate => '日付';
+
+  @override
+  String get todayPrioritySheetSource => 'ソース';
+
+  @override
+  String get todayPrioritySheetConfirmed => '確認日時';
+
+  @override
+  String get todayPrioritySourceUserManual => '手入力';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV取り込み';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'ヘルスデータ';
+
+  @override
+  String get todayPrioritySourceCalendar => 'カレンダー';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => '写真スキャン';
+
+  @override
+  String get todayPrioritySourceParsedAi => '入力文から解析';
 }

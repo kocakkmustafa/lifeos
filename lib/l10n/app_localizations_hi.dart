@@ -13097,4 +13097,92 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'यह चैट केवल इस डिवाइस की मेमोरी में रहती है। इसे न सहेजा जाता है, न सिंक किया जाता है।';
+
+  @override
+  String get todayPriorityTitle => 'पहले इन पर ध्यान दें';
+
+  @override
+  String get todayPriorityWhyNow => 'अभी क्यों';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन',
+      one: '$days दिन',
+    );
+    return '$kind: $_temp0 की देरी';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: आज';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: कल';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन',
+      one: '$days दिन',
+    );
+    return '$kind: $_temp0 में';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'वारंटी आज समाप्त हो रही है';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'वारंटी कल समाप्त हो रही है';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन',
+      one: '$days दिन',
+    );
+    return 'वारंटी $_temp0 में समाप्त होगी';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'आपने जो लिखा';
+
+  @override
+  String get todayPrioritySheetType => 'प्रकार';
+
+  @override
+  String get todayPrioritySheetDate => 'तारीख';
+
+  @override
+  String get todayPrioritySheetSource => 'स्रोत';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'पुष्टि का समय';
+
+  @override
+  String get todayPrioritySourceUserManual => 'आपने खुद लिखा';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV आयात';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'स्वास्थ्य डेटा';
+
+  @override
+  String get todayPrioritySourceCalendar => 'कैलेंडर';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'फ़ोटो स्कैन';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'आपके टेक्स्ट से समझा गया';
 }

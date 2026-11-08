@@ -13072,4 +13072,104 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'تبقى هذه المحادثة في ذاكرة هذا الجهاز فقط، ولا تُحفظ ولا تُزامَن.';
+
+  @override
+  String get todayPriorityTitle => 'يحتاج إلى اهتمام';
+
+  @override
+  String get todayPriorityWhyNow => 'لماذا الآن';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return '$kind: متأخر منذ $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: اليوم';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: غدًا';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return '$kind: بعد $_temp0';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'تنتهي الضمانة اليوم';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'تنتهي الضمانة غدًا';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return 'تنتهي الضمانة بعد $_temp0';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'ما كتبته';
+
+  @override
+  String get todayPrioritySheetType => 'النوع';
+
+  @override
+  String get todayPrioritySheetDate => 'التاريخ';
+
+  @override
+  String get todayPrioritySheetSource => 'المصدر';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'وقت التأكيد';
+
+  @override
+  String get todayPrioritySourceUserManual => 'كتبته بنفسك';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'استيراد CSV';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'بيانات الصحة';
+
+  @override
+  String get todayPrioritySourceCalendar => 'التقويم';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'مسح صورة';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'قُرئ من نصك';
 }

@@ -37,3 +37,16 @@ Kaynak talimat: Dört Ürün Ana Talimatı (2026-11-08) §4, §5. Her karar: ba�
 - **Geri alma:** `capture_candidates` tablosunu bırakıp `schemaVersion`'ı 22'ye çekmek (veri yalnız bu tabloda); ayrıştırıcı/sheet değişikliği PR'ın geri alınmasıyla kalkar. Özellik bayrağı yok.
 - **Maliyet / veri akışı / izin:** yeni maliyet 0; ağ akışı yok; yeni izin yok. Yeni yerel kişisel veri tablosu (ham metin, tutar) cihazdadır.
 
+
+## ADR-0003 — Bugün öncelik kartları (LIFE-P0-04)
+- **Bağlam:** Bugün config tabanlı bir kontrol listesiydi; "neden şimdi" gerekçesi ve kaynak izi yoktu. LIFE-P0-02/03 onaylı aday + kaynak izini verdi.
+- **Karar:** `lib/domain/today/priority/` saf Dart sıralayıcı (`TodayPriorityRanker`) + `TodayPriorityService` (yalnız `CaptureCandidateStore.confirmedFor(ownerRef)`) + `todayPriorityCardsProvider`; `TodayScreen`'de küçük bir bölüm. Config tabanlı akışa dokunulmadı; yeni şema yok.
+  1. **Kaynak:** yalnız ONAYLI fatura/randevu/garanti adayları (reddedilmiş/onaysız/onay anı yok → kart yok); sahip kapsamlı.
+  2. **Skor (tam sayı):** aciliyet + tür ağırlığı (fatura 30, randevu 25, garanti 10) + hedef artısı (+15, odak türü) + güncellik (onay ≤48 sa +5, ≤7 gün +2). Fatura: gecikmiş `100+min(gün,7)`, bugün 100, ileride `100−6·gün`; garanti `100−3·gün`. Eşitlikte erken tarih, sonra kaynak kimliği; girdi sırası etkisiz. En çok 5 kart.
+  3. **Pencere:** fatura −7..+14 gün; randevu bugün..+14 (geçmiş randevuda yapılacak iş yok → kart yok); garanti 0..+30 (bitmiş garanti kart vermez). Gün farkı yerel takvim günüyle (DST testli).
+  4. **Gerekçe/kaynak:** yapısal kod + gün sayısı; metin arayüzde l10n ile (14 dil, ICU plural). Dokununca kaynak sheet'i: ham metin, tür, tarih, kaynak, onay zamanı. Boş durumda bölüm hiç çizilmez.
+  5. **Yaşam döngüsü:** sağlayıcı `financeOwnerEpochProvider`'ı izler (hesap/misafir değişimi, silme/geri yükleme) ve gece yarısı yeniden kurulur; CaptureBar onayından sonra yenilenir.
+  6. **Sağlık:** servis sağlık verisi/iznini hiç okumaz; izin reddi Bugün'ü etkilemez. Depo hatası yutulur (debug günlüğü), liste boş döner.
+- **Açık sınırlar:** (a) "kullanıcının seçtiği hedef" girdisi (`focusKinds`) algoritmada var ve testli ama üretimde bağlı değil — OnboardingState'te hedef alanı yok; hedef ayarı gelince bağlanır (kurucu/yönetici kararı gerekir). (b) Tür ağırlığı farklı türlerde tarih yakınlığını bir ölçüde ezer (bugün biten garanti, 3 gün sonraki faturanın altında kalır); bilinçli tasarım. (c) Kaynak kimliği türetilmiştir (`confirmedFor` satır id'si vermez). (d) Rutin/sağlık kartları bu bölümde yoktur.
+- **Geri alma:** PR'ı geri almak; şema, bayrak, migration yok.
+- **Maliyet / veri akışı / izin:** maliyet 0; yeni ağ/veri akışı yok; yeni izin yok.
