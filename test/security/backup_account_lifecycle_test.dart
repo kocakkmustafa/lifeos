@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -9,6 +10,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -17,7 +19,12 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
+import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -54,6 +61,38 @@ class _CloseProbe implements PrivateDataResource {
   Future<void> reopenAfterErasure() async {}
   @override
   void invalidatePrivateState() {}
+}
+
+// LIFE-P0-06: oturumu açık hesap; remote silme sayılır, çıkış sayılır.
+class _SignedInAuth implements AuthService {
+  _SignedInAuth(String id) : _user = AuthUser(id: id, email: 'a@example.com');
+  final AuthUser _user;
+  int deleteCalls = 0;
+  int signOutCalls = 0;
+  @override
+  AuthUser? get currentUser => _user;
+  @override
+  Stream<AuthUser?> get onAuthStateChange => const Stream.empty();
+  @override
+  Stream<void> get onPasswordRecovery => const Stream.empty();
+  @override
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  }) async => null;
+  @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async => null;
+  @override
+  Future<void> sendPasswordReset({required String email}) async {}
+  @override
+  Future<void> updatePassword({required String newPassword}) async {}
+  @override
+  Future<void> signOut() async => signOutCalls++;
+  @override
+  Future<void> deleteAccount({String? idempotencyKey}) async => deleteCalls++;
 }
 
 List<ProviderDeletionReceipt> _credentialReceipts() => [
@@ -260,6 +299,92 @@ void main() {
       });
     }
   }
+
+  // Gerçek FinanceOwnerPurge, aday aşamasında patlatılır (SQLite tetikleyicisi
+  // capture_candidates silmesini iptal eder). Hesap silme başarı dönmemeli,
+  // yedek ve yerel veri yerinde kalmalı, çıkış yapılmamalı.
+  test('candidate-stage purge failure: account deletion is not reported '
+      'successful and backup + local data are preserved', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final refA = FinanceOwnerRefs.forScope('user-a');
+    final t0 = DateTime(2026, 11, 8, 10);
+    final store = DriftCaptureCandidateStore(db);
+    await store.write(
+      CaptureCandidate(
+        kind: CandidateKind.receipt,
+        raw: 'a-dekont',
+        amount: 450,
+        unit: 'tl',
+        date: DateTime(2026, 11, 3),
+        provenance: SourceProvenance(
+          source: CaptureSource.photoOcr,
+          createdAt: t0,
+          confidence: 1,
+        ),
+      ).confirm(t0),
+      ownerRef: refA,
+    );
+    await db.customStatement(
+      'CREATE TRIGGER fail_candidate_delete BEFORE DELETE ON capture_candidates '
+      "BEGIN SELECT RAISE(ABORT, 'synthetic candidate purge failure'); END",
+    );
+    expect(await store.confirmedFor(refA), hasLength(1));
+
+    await controller().exportBackup();
+    final path = state().lastExportPath!;
+    final bytes = await File(path).readAsBytes();
+    final auth = _SignedInAuth('user-a');
+    var scopePurged = false;
+    final failing = ProviderContainer(
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => _credentialReceipts(),
+            deleteSyncKeys: (_) async {},
+            purgeFinanceOwner: (owner) => FinanceOwnerPurge(db).purge(owner),
+            purgeScopeData: (scope) async {
+              scopePurged = true;
+              return HiveService.clearScopeData(scope);
+            },
+          ),
+        ),
+      ],
+    );
+    addTearDown(failing.dispose);
+
+    await expectLater(
+      failing
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(documentsDir: documents),
+      throwsA(
+        isA<Object>().having(
+          (e) => e.toString(),
+          'text',
+          contains('synthetic candidate purge failure'),
+        ),
+      ),
+    );
+
+    expect(auth.deleteCalls, 1, reason: 'remote deletion preceded the purge');
+    expect(auth.signOutCalls, 0, reason: 'no sign-out after a failed purge');
+    expect(scopePurged, isFalse, reason: 'scope purge never ran');
+    expect(await File(path).readAsBytes(), bytes, reason: 'backup preserved');
+    expect(
+      HiveService.readTrackers().map((row) => row['id']),
+      contains('owner-secret'),
+    );
+    expect(
+      await store.confirmedFor(refA),
+      hasLength(1),
+      reason: 'failed candidate purge rolled back, nothing half-deleted',
+    );
+    final ui = AccountErasureUi.state.value;
+    expect(ui.failed, isTrue, reason: 'UI reports the failed erasure');
+    expect(ui.retry, isNotNull, reason: 'retry for the same target offered');
+  });
 
   test(
     'guest-area purge removes only guest-scoped data and keeps backup files',
