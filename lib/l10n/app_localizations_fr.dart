@@ -663,6 +663,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get captureTypeMood => 'Humeur';
 
   @override
+  String get captureTypeBill => 'Facture';
+
+  @override
+  String get captureTypeAppointment => 'Rendez-vous';
+
+  @override
+  String get captureTypeWarranty => 'Garantie';
+
+  @override
+  String get captureTypeReceipt => 'Reçu';
+
+  @override
+  String get captureSheetDateNeeded => 'date requise';
+
+  @override
+  String get captureTwinTitle => 'Ressemble à un doublon';
+
+  @override
+  String get captureTwinBody =>
+      'Un enregistrement très similaire existe déjà. L’ajouter quand même ?';
+
+  @override
+  String get captureTwinAdd => 'Ajouter quand même';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count déjà enregistré(s) — ignoré(s)';
+  }
+
+  @override
   String get financeDueTitle => 'À ÉCHÉANCE';
 
   @override

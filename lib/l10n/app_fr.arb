@@ -278,6 +278,20 @@
   "captureTypeWorkout": "Exercice",
   "captureTypeSteps": "Pas",
   "captureTypeMood": "Humeur",
+  "captureTypeBill": "Facture",
+  "captureTypeAppointment": "Rendez-vous",
+  "captureTypeWarranty": "Garantie",
+  "captureTypeReceipt": "Reçu",
+  "captureSheetDateNeeded": "date requise",
+  "captureTwinTitle": "Ressemble à un doublon",
+  "captureTwinBody": "Un enregistrement très similaire existe déjà. L’ajouter quand même ?",
+  "captureTwinAdd": "Ajouter quand même",
+  "todayCaptureDuplicatesSkipped": "{count} déjà enregistré(s) — ignoré(s)",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "À ÉCHÉANCE",
   "financeDueConfirm": "Enregistrer",
   "financeDueSkip": "Passer",

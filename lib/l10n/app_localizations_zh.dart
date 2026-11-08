@@ -614,6 +614,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureTypeMood => '心情';
 
   @override
+  String get captureTypeBill => '账单';
+
+  @override
+  String get captureTypeAppointment => '预约';
+
+  @override
+  String get captureTypeWarranty => '保修';
+
+  @override
+  String get captureTypeReceipt => '收据';
+
+  @override
+  String get captureSheetDateNeeded => '需要日期';
+
+  @override
+  String get captureTwinTitle => '看起来是重复记录';
+
+  @override
+  String get captureTwinBody => '你已保存了非常相似的记录。仍要添加吗？';
+
+  @override
+  String get captureTwinAdd => '仍然添加';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count 条已保存，已跳过';
+  }
+
+  @override
   String get financeDueTitle => '当前到期';
 
   @override
@@ -13138,6 +13167,35 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get captureTypeMood => '心情';
+
+  @override
+  String get captureTypeBill => '账单';
+
+  @override
+  String get captureTypeAppointment => '预约';
+
+  @override
+  String get captureTypeWarranty => '保修';
+
+  @override
+  String get captureTypeReceipt => '收据';
+
+  @override
+  String get captureSheetDateNeeded => '需要日期';
+
+  @override
+  String get captureTwinTitle => '看起来是重复记录';
+
+  @override
+  String get captureTwinBody => '你已保存了非常相似的记录。仍要添加吗？';
+
+  @override
+  String get captureTwinAdd => '仍然添加';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count 条已保存，已跳过';
+  }
 
   @override
   String get financeDueTitle => '当前到期';

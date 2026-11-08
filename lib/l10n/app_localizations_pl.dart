@@ -654,6 +654,36 @@ class AppLocalizationsPl extends AppLocalizations {
   String get captureTypeMood => 'Nastrój';
 
   @override
+  String get captureTypeBill => 'Rachunek';
+
+  @override
+  String get captureTypeAppointment => 'Wizyta';
+
+  @override
+  String get captureTypeWarranty => 'Gwarancja';
+
+  @override
+  String get captureTypeReceipt => 'Paragon';
+
+  @override
+  String get captureSheetDateNeeded => 'potrzebna data';
+
+  @override
+  String get captureTwinTitle => 'To wygląda na duplikat';
+
+  @override
+  String get captureTwinBody =>
+      'Zapisano już coś bardzo podobnego. Dodać mimo to?';
+
+  @override
+  String get captureTwinAdd => 'Dodaj mimo to';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count już zapisano — pominięto';
+  }
+
+  @override
   String get financeDueTitle => 'DO OPŁACENIA TERAZ';
 
   @override

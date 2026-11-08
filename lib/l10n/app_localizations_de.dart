@@ -661,6 +661,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get captureTypeMood => 'Stimmung';
 
   @override
+  String get captureTypeBill => 'Rechnung';
+
+  @override
+  String get captureTypeAppointment => 'Termin';
+
+  @override
+  String get captureTypeWarranty => 'Garantie';
+
+  @override
+  String get captureTypeReceipt => 'Beleg';
+
+  @override
+  String get captureSheetDateNeeded => 'Datum nötig';
+
+  @override
+  String get captureTwinTitle => 'Sieht nach einem Duplikat aus';
+
+  @override
+  String get captureTwinBody =>
+      'Etwas sehr Ähnliches ist bereits gespeichert. Trotzdem hinzufügen?';
+
+  @override
+  String get captureTwinAdd => 'Trotzdem hinzufügen';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count bereits gespeichert – übersprungen';
+  }
+
+  @override
   String get financeDueTitle => 'JETZT FÄLLIG';
 
   @override

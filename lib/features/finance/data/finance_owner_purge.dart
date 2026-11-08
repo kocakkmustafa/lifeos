@@ -55,6 +55,22 @@ final class FinanceOwnerPurge {
           updateKind: UpdateKind.delete,
         );
       }
+      // LIFE-P0-03: onaylı aday kayıtlar (fatura/dekont tutarı, ham metin) da
+      // hesabın kişisel verisidir; aynı işlemde silinir ve doğrulanır.
+      deleted += await _db.customUpdate(
+        'DELETE FROM "capture_candidates" WHERE owner_ref = ?',
+        variables: [Variable.withString(ownerRef)],
+        updateKind: UpdateKind.delete,
+      );
+      final candidatesLeft = await _db
+          .customSelect(
+            'SELECT COUNT(*) AS n FROM "capture_candidates" WHERE owner_ref = ?',
+            variables: [Variable.withString(ownerRef)],
+          )
+          .getSingle();
+      if (candidatesLeft.read<int>('n') != 0) {
+        throw const FinanceOwnerPurgeIncomplete('capture_candidates');
+      }
       for (final table in financeRollbackTables) {
         final left = await _db
             .customSelect(

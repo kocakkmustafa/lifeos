@@ -278,6 +278,20 @@
   "captureTypeWorkout": "Olahraga",
   "captureTypeSteps": "Langkah",
   "captureTypeMood": "Suasana Hati",
+  "captureTypeBill": "Tagihan",
+  "captureTypeAppointment": "Janji temu",
+  "captureTypeWarranty": "Garansi",
+  "captureTypeReceipt": "Struk",
+  "captureSheetDateNeeded": "tanggal diperlukan",
+  "captureTwinTitle": "Sepertinya duplikat",
+  "captureTwinBody": "Anda sudah menyimpan yang sangat mirip. Tetap tambahkan?",
+  "captureTwinAdd": "Tetap tambahkan",
+  "todayCaptureDuplicatesSkipped": "{count} sudah tersimpan — dilewati",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "JATUH TEMPO SEKARANG",
   "financeDueConfirm": "Catat",
   "financeDueSkip": "Lewati",

@@ -275,6 +275,20 @@
   "captureTypeWorkout": "Egzersiz",
   "captureTypeSteps": "Adım",
   "captureTypeMood": "Ruh hali",
+  "captureTypeBill": "Fatura",
+  "captureTypeAppointment": "Randevu",
+  "captureTypeWarranty": "Garanti",
+  "captureTypeReceipt": "Dekont / fiş",
+  "captureSheetDateNeeded": "tarih gerekli",
+  "captureTwinTitle": "Daha önce kaydedilmiş gibi",
+  "captureTwinBody": "Buna çok benzer bir kayıt zaten var. Yine de eklensin mi?",
+  "captureTwinAdd": "Yine de ekle",
+  "todayCaptureDuplicatesSkipped": "{count} kayıt zaten vardı — atlandı",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "VADESİ GELENLER",
   "financeDueConfirm": "Onayla",
   "financeDueSkip": "Atla",

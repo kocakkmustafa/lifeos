@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -29,6 +30,8 @@ import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+
+import '../../support/in_memory_capture_candidate_store.dart';
 
 // Synthetic observations entered through the actual UI, never a real user's
 // health history. Hive uses a fixture AES key; Drift uses actual SQLite FILES.
@@ -110,6 +113,9 @@ void main() {
     store = activeStore;
     container = ProviderContainer(
       overrides: [
+        captureCandidateStoreProvider.overrideWithValue(
+          InMemoryCaptureCandidateStore(),
+        ),
         brainStoreProvider.overrideWith((ref) {
           ref.onDispose(activeStore.dispose);
           return activeStore;

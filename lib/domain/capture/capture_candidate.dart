@@ -56,6 +56,11 @@ enum CandidateKind {
   /// Tarihi zorunlu olan türler (tarih belirsizse sorulur/işaretlenir).
   bool get requiresDate =>
       this == bill || this == appointment || this == warranty;
+
+  /// Belge benzeri türler: aynı belgenin tekrar yüklenmesi (ikiz) kullanıcıya
+  /// gösterilir. Ölçüm/finans satırları ("su 250" iki kez) meşru tekrardır; onlar
+  /// için yalnız açık kaynak eşleşmesi engeller.
+  bool get isDocument => requiresDate || this == receipt;
 }
 
 enum CandidateStatus { pending, confirmed, rejected }
@@ -164,6 +169,9 @@ class CaptureCandidate {
       ),
     );
   }
+
+  /// Kalıcı depoda saklanan takvim günü (`YYYY-MM-DD`); tarihsizse null.
+  String? get dateKey => date == null ? null : _ymd(date!);
 
   /// Bu eşiğin altı önizlemede "gözden geçir" olarak vurgulanır.
   static const double reviewThreshold = 0.7;

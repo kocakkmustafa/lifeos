@@ -26,6 +26,8 @@ import 'package:lifeos/domain/repositories/read/education_read_repository.dart';
 import 'package:lifeos/domain/repositories/read/life_read_repository.dart';
 import 'package:lifeos/domain/alignment/repositories/alignment_repository.dart';
 import 'package:lifeos/data/alignment/alignment_repository_impl.dart';
+import 'package:lifeos/domain/capture/capture_candidate_store.dart';
+import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
 import 'package:lifeos/application/providers/event_bus_providers.dart';
 
 /// Composition root: write repositories (domain interfaces) wired to impls.
@@ -129,4 +131,10 @@ final lifeReadRepositoryProvider = Provider<LifeReadRepository>((ref) {
 final alignmentRepositoryProvider = Provider<AlignmentRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
   return AlignmentRepositoryImpl(db);
+});
+
+/// LIFE-P0-03: onaylı aday kayıtların kalıcı deposu (yazım anında çift-yazma
+/// denetimi; kaynak sahibi `owner_ref` ile ayrılır).
+final captureCandidateStoreProvider = Provider<CaptureCandidateStore>((ref) {
+  return DriftCaptureCandidateStore(ref.watch(appDatabaseProvider));
 });

@@ -62,14 +62,45 @@ bool isValidMoodCaptureAmount(double amount) =>
 /// Tek satırlık serbest girdiyi parçalara ayırır ve her parçayı sınıflar.
 /// Parça ayırıcıları: virgül (ondalık "7,5" HARİÇ — rakamlar arasındaki
 /// virgül bölmez), orta nokta, noktalı virgül, satır sonu, " ve ".
-List<CapturedEntry> parseQuickCapture(String input) {
-  final segments = input
-      .split(RegExp(r'[;·\n]|,(?!\d)| ve '))
+List<CapturedEntry> parseQuickCapture(String input) => [
+  for (final s in splitCaptureSegments(input)) _parseSegment(s),
+];
+
+final _splitBase = RegExp(r'[;·\n]|,(?!\d)| ve ');
+
+/// Girdiyi parçalara böler (bkz. [parseQuickCapture]); aday ayrıştırıcı
+/// (LIFE-P0-03) aynı bölmeyi paylaşır ki iki yol ayrışmasın.
+///
+/// [englishAnd] true ise " and " de ayırıcıdır (aday ayrıştırıcı kullanır;
+/// eski hızlı-kayıt davranışı değişmesin diye varsayılan kapalı).
+List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
+  final base = input
+      .split(_splitBase)
       .map((s) => s.trim())
-      .where((s) => s.isNotEmpty)
-      .toList();
-  return [for (final s in segments) _parseSegment(s)];
+      .where((s) => s.isNotEmpty);
+  if (!englishAnd) return base.toList();
+  // " and ": yalnız iki yanında da rakam varsa ayırıcı ("water 500 and coffee 2");
+  // "bread and butter 45 tl" tek parça kalır.
+  final digit = RegExp(r'\d');
+  final out = <String>[];
+  for (final seg in base) {
+    final parts = seg.split(' and ');
+    var cur = parts.first;
+    for (final p in parts.skip(1)) {
+      if (digit.hasMatch(cur) && digit.hasMatch(p)) {
+        out.add(cur.trim());
+        cur = p;
+      } else {
+        cur = '$cur and $p';
+      }
+    }
+    if (cur.trim().isNotEmpty) out.add(cur.trim());
+  }
+  return out;
 }
+
+/// Tek bir parçayı sınıflar ([parseQuickCapture] ile aynı kural seti).
+CapturedEntry parseCaptureSegment(String segment) => _parseSegment(segment);
 
 // ── Sözlükler (TR+EN) ────────────────────────────────────────────────────
 // NOT: Dart RegExp'te `\b`/`\w` ASCII'dir — Türkçe harflerde (ç,ğ,ş…) kelime

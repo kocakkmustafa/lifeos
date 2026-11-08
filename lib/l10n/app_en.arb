@@ -332,6 +332,20 @@
   "captureTypeWorkout": "Exercise",
   "captureTypeSteps": "Steps",
   "captureTypeMood": "Mood",
+  "captureTypeBill": "Bill",
+  "captureTypeAppointment": "Appointment",
+  "captureTypeWarranty": "Warranty",
+  "captureTypeReceipt": "Receipt",
+  "captureSheetDateNeeded": "date needed",
+  "captureTwinTitle": "Looks like a duplicate",
+  "captureTwinBody": "You already saved something very similar. Add it again anyway?",
+  "captureTwinAdd": "Add anyway",
+  "todayCaptureDuplicatesSkipped": "{count} already saved — skipped",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "DUE NOW",
   "financeDueConfirm": "Log it",
   "financeDueSkip": "Skip",

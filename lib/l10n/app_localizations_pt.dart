@@ -660,6 +660,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get captureTypeMood => 'Humor';
 
   @override
+  String get captureTypeBill => 'Fatura';
+
+  @override
+  String get captureTypeAppointment => 'Compromisso';
+
+  @override
+  String get captureTypeWarranty => 'Garantia';
+
+  @override
+  String get captureTypeReceipt => 'Recibo';
+
+  @override
+  String get captureSheetDateNeeded => 'data necessária';
+
+  @override
+  String get captureTwinTitle => 'Parece duplicado';
+
+  @override
+  String get captureTwinBody =>
+      'Você já salvou algo muito parecido. Adicionar mesmo assim?';
+
+  @override
+  String get captureTwinAdd => 'Adicionar mesmo assim';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count já salvo(s) — ignorado(s)';
+  }
+
+  @override
   String get financeDueTitle => 'VENCE AGORA';
 
   @override
@@ -13796,6 +13826,36 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get captureTypeMood => 'Humor';
+
+  @override
+  String get captureTypeBill => 'Fatura';
+
+  @override
+  String get captureTypeAppointment => 'Compromisso';
+
+  @override
+  String get captureTypeWarranty => 'Garantia';
+
+  @override
+  String get captureTypeReceipt => 'Recibo';
+
+  @override
+  String get captureSheetDateNeeded => 'data necessária';
+
+  @override
+  String get captureTwinTitle => 'Parece duplicado';
+
+  @override
+  String get captureTwinBody =>
+      'Você já salvou algo muito parecido. Adicionar mesmo assim?';
+
+  @override
+  String get captureTwinAdd => 'Adicionar mesmo assim';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count já salvo(s) — ignorado(s)';
+  }
 
   @override
   String get financeDueTitle => 'VENCE AGORA';

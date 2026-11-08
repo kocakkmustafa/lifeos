@@ -656,6 +656,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureTypeMood => 'Mood';
 
   @override
+  String get captureTypeBill => 'Bill';
+
+  @override
+  String get captureTypeAppointment => 'Appointment';
+
+  @override
+  String get captureTypeWarranty => 'Warranty';
+
+  @override
+  String get captureTypeReceipt => 'Receipt';
+
+  @override
+  String get captureSheetDateNeeded => 'date needed';
+
+  @override
+  String get captureTwinTitle => 'Looks like a duplicate';
+
+  @override
+  String get captureTwinBody =>
+      'You already saved something very similar. Add it again anyway?';
+
+  @override
+  String get captureTwinAdd => 'Add anyway';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count already saved — skipped';
+  }
+
+  @override
   String get financeDueTitle => 'DUE NOW';
 
   @override

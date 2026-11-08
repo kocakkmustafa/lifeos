@@ -2234,6 +2234,20 @@
   "captureTypeWorkout": "运动",
   "captureTypeSteps": "步数",
   "captureTypeMood": "心情",
+  "captureTypeBill": "账单",
+  "captureTypeAppointment": "预约",
+  "captureTypeWarranty": "保修",
+  "captureTypeReceipt": "收据",
+  "captureSheetDateNeeded": "需要日期",
+  "captureTwinTitle": "看起来是重复记录",
+  "captureTwinBody": "你已保存了非常相似的记录。仍要添加吗？",
+  "captureTwinAdd": "仍然添加",
+  "todayCaptureDuplicatesSkipped": "{count} 条已保存，已跳过",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "当前到期",
   "financeDueConfirm": "记录此项",
   "financeDueSkip": "跳过",

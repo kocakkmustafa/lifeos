@@ -660,6 +660,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get captureTypeMood => 'Ánimo';
 
   @override
+  String get captureTypeBill => 'Factura';
+
+  @override
+  String get captureTypeAppointment => 'Cita';
+
+  @override
+  String get captureTypeWarranty => 'Garantía';
+
+  @override
+  String get captureTypeReceipt => 'Recibo';
+
+  @override
+  String get captureSheetDateNeeded => 'falta la fecha';
+
+  @override
+  String get captureTwinTitle => 'Parece un duplicado';
+
+  @override
+  String get captureTwinBody =>
+      'Ya guardaste algo muy parecido. ¿Agregarlo de todos modos?';
+
+  @override
+  String get captureTwinAdd => 'Agregar de todos modos';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count ya guardado(s): omitido(s)';
+  }
+
+  @override
   String get financeDueTitle => 'VENCE AHORA';
 
   @override
@@ -13814,6 +13844,36 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get captureTypeMood => 'Ánimo';
+
+  @override
+  String get captureTypeBill => 'Factura';
+
+  @override
+  String get captureTypeAppointment => 'Cita';
+
+  @override
+  String get captureTypeWarranty => 'Garantía';
+
+  @override
+  String get captureTypeReceipt => 'Recibo';
+
+  @override
+  String get captureSheetDateNeeded => 'falta la fecha';
+
+  @override
+  String get captureTwinTitle => 'Parece un duplicado';
+
+  @override
+  String get captureTwinBody =>
+      'Ya guardaste algo muy parecido. ¿Agregarlo de todos modos?';
+
+  @override
+  String get captureTwinAdd => 'Agregar de todos modos';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count ya guardado(s): omitido(s)';
+  }
 
   @override
   String get financeDueTitle => 'VENCE AHORA';

@@ -625,6 +625,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get captureTypeMood => '気分';
 
   @override
+  String get captureTypeBill => '請求書';
+
+  @override
+  String get captureTypeAppointment => '予約';
+
+  @override
+  String get captureTypeWarranty => '保証';
+
+  @override
+  String get captureTypeReceipt => 'レシート';
+
+  @override
+  String get captureSheetDateNeeded => '日付が必要';
+
+  @override
+  String get captureTwinTitle => '重複の可能性があります';
+
+  @override
+  String get captureTwinBody => 'とても似た記録がすでに保存されています。それでも追加しますか？';
+
+  @override
+  String get captureTwinAdd => 'それでも追加';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count件は保存済みのためスキップしました';
+  }
+
+  @override
   String get financeDueTitle => '今回の予定';
 
   @override

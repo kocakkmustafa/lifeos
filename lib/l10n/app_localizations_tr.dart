@@ -657,6 +657,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get captureTypeMood => 'Ruh hali';
 
   @override
+  String get captureTypeBill => 'Fatura';
+
+  @override
+  String get captureTypeAppointment => 'Randevu';
+
+  @override
+  String get captureTypeWarranty => 'Garanti';
+
+  @override
+  String get captureTypeReceipt => 'Dekont / fiş';
+
+  @override
+  String get captureSheetDateNeeded => 'tarih gerekli';
+
+  @override
+  String get captureTwinTitle => 'Daha önce kaydedilmiş gibi';
+
+  @override
+  String get captureTwinBody =>
+      'Buna çok benzer bir kayıt zaten var. Yine de eklensin mi?';
+
+  @override
+  String get captureTwinAdd => 'Yine de ekle';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count kayıt zaten vardı — atlandı';
+  }
+
+  @override
   String get financeDueTitle => 'VADESİ GELENLER';
 
   @override
