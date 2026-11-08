@@ -11,7 +11,10 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/database/db_instance_guard.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
@@ -39,7 +42,7 @@ const _wrongKey = 'test-wrong-key-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=';
 AppDatabase _open(File file, String key) => AppDatabase.forTesting(
   NativeDatabase(
     file,
-    // Üretimdeki db_factory ile aynı şifre ayarı sırası.
+    // db_factory ile aynı üç şifre PRAGMA'sı, aynı sırada (WAL/foreign_keys yok).
     setup: (db) {
       db.execute("PRAGMA cipher = 'sqlcipher'");
       db.execute('PRAGMA legacy = 4');
@@ -190,23 +193,18 @@ void main() {
     expect(_digest(dbFile), digestBefore);
   });
 
-  test('RecoveryOrchestrator yalnız ÖNERİR, diske dokunmaz; boot hata metni '
-      'wipe önerisine eşlenmez', () async {
-    await DatabaseBootManager.bootstrap(track(_open(dbFile, _wrongKey)));
-    final real = DatabaseBootManager.lastError;
-    expect(real, isNotNull);
-    expect(
-      RecoveryOrchestrator.getRecommendedOption(real),
-      isNot(RecoveryOption.wipe),
-    );
-    // Açık eşleme: onaylı uyuşmazlık metni wipe SEÇENEĞİ olarak önerilir
-    // (yalnız öneri; silme recovery ekranında kullanıcı onayıyla olur).
-    expect(
-      RecoveryOrchestrator.getRecommendedOption('Cipher Mismatch'),
-      RecoveryOption.wipe,
-    );
-    expect(dbFile.existsSync(), isTrue);
-  });
+  test(
+    'bilgi amaçlı: öneri sınıfı wipe değil (üretimde çağrılmaz, kanıt değil)',
+    () async {
+      await DatabaseBootManager.bootstrap(track(_open(dbFile, _wrongKey)));
+      expect(
+        RecoveryOrchestrator.getRecommendedOption(
+          DatabaseBootManager.lastError,
+        ),
+        isNot(RecoveryOption.wipe),
+      );
+    },
+  );
 
   test(
     'yanlış anahtardan sonra doğru anahtarla açınca veri sağlam gelir',
@@ -221,4 +219,47 @@ void main() {
       expect(rows.single.onboardingCompleted, isTrue);
     },
   );
+
+  test('üretim yolu: createAppDatabase + yanlış anahtar -> gerçek durum, dosya '
+      'silinmez, wipe kurulmaz', () async {
+    // Üretim, anahtarı EncryptionKeyManager'dan alır (macOS debug: sabit dev
+    // anahtarı; diğerlerinde mock depo). Dosya _rightKey ile şifrelendi; ikisi
+    // de bu anahtardan farklı => gerçek uyuşmazlık.
+    FlutterSecureStorage.setMockInitialValues({});
+    DbInstanceGuard.reset();
+    final digestBefore = _digest(dbFile);
+    final sizeBefore = dbFile.lengthSync();
+
+    final prod = track(AppDatabase());
+    final status = await DatabaseBootManager.bootstrap(prod);
+    final err = DatabaseBootManager.lastError;
+
+    // BULGU: yanlış anahtar üretim yolunda failedUnknown (cipher mismatch
+    // olarak tanınmıyor): FinanceRollbackPoint (db_factory.dart:55) anahtarla
+    // PRAGMA user_version okurken SqliteException alır ve bunu
+    // FinanceRollbackPointUnavailable('read: SqliteException') yapar; bu metin
+    // DatabaseBootManager'daki 'not a database' kalıbına uymaz.
+    expect(err, isA<FinanceRollbackPointUnavailable>());
+    expect(
+      status,
+      DbBootStatus.failedUnknown,
+      reason:
+          'BULGU: üretim yolunda yanlış anahtar failedUnknown olarak '
+          'sınıflanıyor; failedCipherMismatch beklenirse bu assert güncellenmeli',
+    );
+    // Kullanıcının göreceği metin (RecoveryScreen -> getInstruction(error)).
+    expect(
+      RecoveryOrchestrator.getInstruction(err),
+      startsWith('An unknown error occurred'),
+    );
+
+    expect(dbFile.existsSync(), isTrue);
+    expect(dbFile.lengthSync(), sizeBefore);
+    expect(_digest(dbFile), digestBefore);
+    expect(await FailureJournal.getWipeState(), isNull);
+    expect(
+      File(p.join(fixture.path, FinanceRollbackPoint.fileName)).existsSync(),
+      isFalse,
+    );
+  });
 }
