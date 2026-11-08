@@ -197,24 +197,57 @@ void main() {
     });
   });
 
-  test('v22 database upgrades additively to v23', () async {
-    // Boş v22 şeması: capture_candidates olmadan açılıp yükseltilir.
-    final file = File(
-      '${Directory.systemTemp.createTempSync('mig_').path}/m.db',
-    );
-    final first = AppDatabase.forTesting(NativeDatabase(file));
-    await first.customSelect('SELECT 1').get();
-    await first.customStatement('DROP TABLE capture_candidates');
-    await first.customStatement('PRAGMA user_version = 22');
-    await first.close();
+  test(
+    'v22 database with data upgrades to v23 without touching any row',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('mig_');
+      final file = File('${dir.path}/m.db');
+      final first = AppDatabase.forTesting(NativeDatabase(file));
+      await first.customSelect('SELECT 1').get();
+      // Gerçek v22 verisi: mevcut tablolara satır yaz, sonra v22 durumuna getir.
+      await first.customStatement(
+        "INSERT INTO app_settings (theme_mode, reduce_motion, onboarding_completed) "
+        "VALUES ('dark', 1, 1), ('light', 0, 0)",
+      );
+      await first.customStatement('DROP TABLE capture_candidates');
+      await first.customStatement('PRAGMA user_version = 22');
+      final before = await _digest(first);
+      expect(before['app_settings'], isNotEmpty);
+      await first.close();
 
-    final second = AppDatabase.forTesting(NativeDatabase(file));
-    final n = await second
-        .customSelect('SELECT COUNT(*) AS n FROM capture_candidates')
-        .getSingle();
-    expect(n.read<int>('n'), 0);
-    final v = await second.customSelect('PRAGMA user_version').getSingle();
-    expect(v.data.values.single, 23);
-    await second.close();
-  });
+      final second = AppDatabase.forTesting(NativeDatabase(file));
+      final n = await second
+          .customSelect('SELECT COUNT(*) AS n FROM capture_candidates')
+          .getSingle();
+      expect(n.read<int>('n'), 0);
+      final v = await second.customSelect('PRAGMA user_version').getSingle();
+      expect(v.data.values.single, 23);
+      // Yükseltmede HİÇBİR mevcut tablo değişmez (satır içeriği birebir).
+      expect(await _digest(second), before);
+      final integrity = await second
+          .customSelect('PRAGMA integrity_check')
+          .getSingle();
+      expect(integrity.data.values.single, 'ok');
+      await second.close();
+      dir.deleteSync(recursive: true);
+    },
+  );
+}
+
+/// capture_candidates dışındaki her tablonun satırları (sıralı, metin).
+Future<Map<String, List<String>>> _digest(AppDatabase db) async {
+  final tables = await db
+      .customSelect(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%' AND name != 'capture_candidates' "
+        'ORDER BY name',
+      )
+      .get();
+  final out = <String, List<String>>{};
+  for (final t in tables) {
+    final name = t.read<String>('name');
+    final rows = await db.customSelect('SELECT * FROM "$name"').get();
+    out[name] = [for (final r in rows) r.data.toString()]..sort();
+  }
+  return out;
 }
