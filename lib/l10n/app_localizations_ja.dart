@@ -12901,4 +12901,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryItemAmount => '金額';
+
+  @override
+  String get todayFocusTitle => '今日のフォーカス';
+
+  @override
+  String get todayFocusSub => '今日で先に表示するものを選ぶ';
+
+  @override
+  String get todayFocusIntro => '今日で先に見たいものを選びます。選ばない場合は通常の並び順になります。';
+
+  @override
+  String get todayFocusAreaBills => '請求書';
+
+  @override
+  String get todayFocusAreaAppointments => '予約';
+
+  @override
+  String get todayFocusAreaWarranties => '保証';
+
+  @override
+  String get todayFocusGeneralHint => '未選択：通常の並び順を使います。';
+
+  @override
+  String get todayFocusSave => '保存';
+
+  @override
+  String get todayFocusSaved => 'フォーカスを保存しました';
+
+  @override
+  String get todayFocusOnbTitle => '今日で優先して表示するものは？（任意）';
 }

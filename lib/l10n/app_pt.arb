@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "As contas não guardam o status de pagamento, então não sei dizer quais foram pagas.",
   "memoryLimitWarrantyEnd": "A data salva de uma garantia é tratada como a data de término.",
   "memorySourcesTitle": "Registros de origem",
-  "memoryItemAmount": "Valor"
+  "memoryItemAmount": "Valor",
+  "todayFocusTitle": "Prioridades de Hoje",
+  "todayFocusSub": "Escolha o que vem primeiro em Hoje",
+  "todayFocusIntro": "Escolha o que você quer ver primeiro em Hoje. Se deixar vazio, Hoje usa a ordem geral.",
+  "todayFocusAreaBills": "Faturas",
+  "todayFocusAreaAppointments": "Compromissos",
+  "todayFocusAreaWarranties": "Garantias",
+  "todayFocusGeneralHint": "Nenhuma escolha: Hoje usa a ordem geral.",
+  "todayFocusSave": "Salvar",
+  "todayFocusSaved": "Prioridades salvas",
+  "todayFocusOnbTitle": "O que Hoje deve destacar? (opcional)"
 }

@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "Les factures ne conservent pas l'état du paiement, je ne peux donc pas dire lesquelles ont été payées.",
   "memoryLimitWarrantyEnd": "La date enregistrée d'une garantie est considérée comme sa date de fin.",
   "memorySourcesTitle": "Enregistrements sources",
-  "memoryItemAmount": "Montant"
+  "memoryItemAmount": "Montant",
+  "todayFocusTitle": "Priorités d'Aujourd'hui",
+  "todayFocusSub": "Choisis ce qui passe en premier",
+  "todayFocusIntro": "Choisis ce qu'Aujourd'hui doit mettre en avant. Si tu ne choisis rien, l'ordre général s'applique.",
+  "todayFocusAreaBills": "Factures",
+  "todayFocusAreaAppointments": "Rendez-vous",
+  "todayFocusAreaWarranties": "Garanties",
+  "todayFocusGeneralHint": "Aucun choix : Aujourd'hui suit l'ordre général.",
+  "todayFocusSave": "Enregistrer",
+  "todayFocusSaved": "Priorités enregistrées",
+  "todayFocusOnbTitle": "Que mettre en avant dans Aujourd'hui ? (facultatif)"
 }

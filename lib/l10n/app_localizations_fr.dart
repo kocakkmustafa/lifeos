@@ -13459,4 +13459,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryItemAmount => 'Montant';
+
+  @override
+  String get todayFocusTitle => 'Priorités d\'Aujourd\'hui';
+
+  @override
+  String get todayFocusSub => 'Choisis ce qui passe en premier';
+
+  @override
+  String get todayFocusIntro =>
+      'Choisis ce qu\'Aujourd\'hui doit mettre en avant. Si tu ne choisis rien, l\'ordre général s\'applique.';
+
+  @override
+  String get todayFocusAreaBills => 'Factures';
+
+  @override
+  String get todayFocusAreaAppointments => 'Rendez-vous';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garanties';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Aucun choix : Aujourd\'hui suit l\'ordre général.';
+
+  @override
+  String get todayFocusSave => 'Enregistrer';
+
+  @override
+  String get todayFocusSaved => 'Priorités enregistrées';
+
+  @override
+  String get todayFocusOnbTitle =>
+      'Que mettre en avant dans Aujourd\'hui ? (facultatif)';
 }

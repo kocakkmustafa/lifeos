@@ -6481,5 +6481,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "todayFocusTitle": "Today focus areas",
+  "todayFocusSub": "Choose what Today puts first",
+  "todayFocusIntro": "Pick what you want Today to put first. Leave it empty and Today keeps its general order.",
+  "todayFocusAreaBills": "Bills",
+  "todayFocusAreaAppointments": "Appointments",
+  "todayFocusAreaWarranties": "Warranties",
+  "todayFocusGeneralHint": "Nothing selected: Today uses the general order.",
+  "todayFocusSave": "Save",
+  "todayFocusSaved": "Focus areas saved",
+  "todayFocusOnbTitle": "What should Today put first? (optional)"
 }

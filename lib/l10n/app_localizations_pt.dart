@@ -13393,6 +13393,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryItemAmount => 'Valor';
+
+  @override
+  String get todayFocusTitle => 'Prioridades de Hoje';
+
+  @override
+  String get todayFocusSub => 'Escolha o que vem primeiro em Hoje';
+
+  @override
+  String get todayFocusIntro =>
+      'Escolha o que você quer ver primeiro em Hoje. Se deixar vazio, Hoje usa a ordem geral.';
+
+  @override
+  String get todayFocusAreaBills => 'Faturas';
+
+  @override
+  String get todayFocusAreaAppointments => 'Compromissos';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantias';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Nenhuma escolha: Hoje usa a ordem geral.';
+
+  @override
+  String get todayFocusSave => 'Salvar';
+
+  @override
+  String get todayFocusSaved => 'Prioridades salvas';
+
+  @override
+  String get todayFocusOnbTitle => 'O que Hoje deve destacar? (opcional)';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -26784,4 +26816,36 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get memoryItemAmount => 'Valor';
+
+  @override
+  String get todayFocusTitle => 'Prioridades de Hoje';
+
+  @override
+  String get todayFocusSub => 'Escolha o que vem primeiro em Hoje';
+
+  @override
+  String get todayFocusIntro =>
+      'Escolha o que você quer ver primeiro em Hoje. Se deixar vazio, Hoje usa a ordem geral.';
+
+  @override
+  String get todayFocusAreaBills => 'Faturas';
+
+  @override
+  String get todayFocusAreaAppointments => 'Compromissos';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantias';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Nenhuma escolha: Hoje usa a ordem geral.';
+
+  @override
+  String get todayFocusSave => 'Salvar';
+
+  @override
+  String get todayFocusSaved => 'Prioridades salvas';
+
+  @override
+  String get todayFocusOnbTitle => 'O que Hoje deve destacar? (opcional)';
 }

@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "Rachunki nie przechowują statusu płatności, więc nie wiem, które zostały opłacone.",
   "memoryLimitWarrantyEnd": "Zapisana data gwarancji jest traktowana jako data jej końca.",
   "memorySourcesTitle": "Wpisy źródłowe",
-  "memoryItemAmount": "Kwota"
+  "memoryItemAmount": "Kwota",
+  "todayFocusTitle": "Priorytety na dziś",
+  "todayFocusSub": "Wybierz, co pokazać najpierw",
+  "todayFocusIntro": "Wybierz, co ma być na górze w Dziś. Jeśli nic nie wybierzesz, obowiązuje kolejność ogólna.",
+  "todayFocusAreaBills": "Rachunki",
+  "todayFocusAreaAppointments": "Wizyty",
+  "todayFocusAreaWarranties": "Gwarancje",
+  "todayFocusGeneralHint": "Brak wyboru: Dziś używa ogólnej kolejności.",
+  "todayFocusSave": "Zapisz",
+  "todayFocusSaved": "Priorytety zapisane",
+  "todayFocusOnbTitle": "Co ma wyróżniać Dziś? (opcjonalnie)"
 }

@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "Le bollette non salvano lo stato di pagamento, quindi non so dire quali siano state pagate.",
   "memoryLimitWarrantyEnd": "La data salvata di una garanzia è considerata la sua data di scadenza.",
   "memorySourcesTitle": "Registri di origine",
-  "memoryItemAmount": "Importo"
+  "memoryItemAmount": "Importo",
+  "todayFocusTitle": "Priorità di Oggi",
+  "todayFocusSub": "Scegli cosa mostrare per primo",
+  "todayFocusIntro": "Scegli cosa vuoi vedere per primo in Oggi. Se non scegli nulla, Oggi usa l'ordine generale.",
+  "todayFocusAreaBills": "Bollette",
+  "todayFocusAreaAppointments": "Appuntamenti",
+  "todayFocusAreaWarranties": "Garanzie",
+  "todayFocusGeneralHint": "Nessuna scelta: Oggi usa l'ordine generale.",
+  "todayFocusSave": "Salva",
+  "todayFocusSaved": "Priorità salvate",
+  "todayFocusOnbTitle": "Cosa deve mettere in evidenza Oggi? (facoltativo)"
 }

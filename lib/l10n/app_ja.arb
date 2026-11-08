@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "請求書には支払い状況が保存されないため、どれが支払い済みかはわかりません。",
   "memoryLimitWarrantyEnd": "保証に保存された日付は、終了日として扱います。",
   "memorySourcesTitle": "元の記録",
-  "memoryItemAmount": "金額"
+  "memoryItemAmount": "金額",
+  "todayFocusTitle": "今日のフォーカス",
+  "todayFocusSub": "今日で先に表示するものを選ぶ",
+  "todayFocusIntro": "今日で先に見たいものを選びます。選ばない場合は通常の並び順になります。",
+  "todayFocusAreaBills": "請求書",
+  "todayFocusAreaAppointments": "予約",
+  "todayFocusAreaWarranties": "保証",
+  "todayFocusGeneralHint": "未選択：通常の並び順を使います。",
+  "todayFocusSave": "保存",
+  "todayFocusSaved": "フォーカスを保存しました",
+  "todayFocusOnbTitle": "今日で優先して表示するものは？（任意）"
 }

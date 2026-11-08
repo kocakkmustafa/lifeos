@@ -12946,4 +12946,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get memoryItemAmount => '금액';
+
+  @override
+  String get todayFocusTitle => '오늘 집중 영역';
+
+  @override
+  String get todayFocusSub => '오늘에서 먼저 보여 줄 항목 선택';
+
+  @override
+  String get todayFocusIntro => '오늘에서 먼저 보고 싶은 항목을 고르세요. 비워 두면 기본 순서를 사용합니다.';
+
+  @override
+  String get todayFocusAreaBills => '청구서';
+
+  @override
+  String get todayFocusAreaAppointments => '예약';
+
+  @override
+  String get todayFocusAreaWarranties => '보증서';
+
+  @override
+  String get todayFocusGeneralHint => '선택 없음: 오늘은 기본 순서를 사용합니다.';
+
+  @override
+  String get todayFocusSave => '저장';
+
+  @override
+  String get todayFocusSaved => '집중 영역을 저장했어요';
+
+  @override
+  String get todayFocusOnbTitle => '오늘에서 무엇을 먼저 보여 줄까요? (선택)';
 }

@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "الفواتير لا تحفظ حالة الدفع، لذلك لا أستطيع معرفة أيها دُفع.",
   "memoryLimitWarrantyEnd": "يُعامل التاريخ المحفوظ للضمان على أنه تاريخ انتهائه.",
   "memorySourcesTitle": "السجلات المصدر",
-  "memoryItemAmount": "المبلغ"
+  "memoryItemAmount": "المبلغ",
+  "todayFocusTitle": "محاور تركيز اليوم",
+  "todayFocusSub": "اختر ما يظهر أولًا في اليوم",
+  "todayFocusIntro": "اختر ما تريد أن يظهر أولًا في اليوم. إذا تركته فارغًا يُستخدم الترتيب العام.",
+  "todayFocusAreaBills": "الفواتير",
+  "todayFocusAreaAppointments": "المواعيد",
+  "todayFocusAreaWarranties": "الضمانات",
+  "todayFocusGeneralHint": "لا اختيار: يستخدم اليوم الترتيب العام.",
+  "todayFocusSave": "حفظ",
+  "todayFocusSaved": "تم حفظ محاور التركيز",
+  "todayFocusOnbTitle": "ما الذي يجب أن يبرزه اليوم؟ (اختياري)"
 }

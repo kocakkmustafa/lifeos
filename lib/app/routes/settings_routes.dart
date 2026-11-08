@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/brain/presentation/people_screen.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
+import 'package:lifeos/features/settings/today_focus_screen.dart';
 import 'package:lifeos/features/settings/user_profile_screen.dart';
 import 'package:lifeos/features/finance/screens/finance_rules_screen.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
@@ -32,6 +33,9 @@ final List<RouteBase> settingsRoutes = [
   //  * o ekran, gizlilik politikasıyla ÇELİŞEN ölü bir "AI sorguları Google
   //    Gemini'ya gönderilir" onay kutusu taşıyor (L12.2 denetimi) — bağlamak
   //    kullanıcıya yanlış bir beyan göstermek olurdu.
+  GoRoute(
+      path: '/settings/today-focus',
+      builder: (_, _) => const TodayFocusScreen()),
   GoRoute(
       path: '/settings/mentor-persona',
       builder: (_, _) => const MentorPersonaScreen()),

@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "Tagihan tidak menyimpan status pembayaran, jadi aku tidak bisa bilang mana yang sudah dibayar.",
   "memoryLimitWarrantyEnd": "Tanggal garansi yang tersimpan dianggap sebagai tanggal berakhirnya.",
   "memorySourcesTitle": "Catatan sumber",
-  "memoryItemAmount": "Jumlah"
+  "memoryItemAmount": "Jumlah",
+  "todayFocusTitle": "Fokus Hari Ini",
+  "todayFocusSub": "Pilih apa yang tampil lebih dulu",
+  "todayFocusIntro": "Pilih apa yang ingin ditampilkan lebih dulu di Hari Ini. Jika kosong, urutan umum dipakai.",
+  "todayFocusAreaBills": "Tagihan",
+  "todayFocusAreaAppointments": "Janji temu",
+  "todayFocusAreaWarranties": "Garansi",
+  "todayFocusGeneralHint": "Tidak ada pilihan: Hari Ini memakai urutan umum.",
+  "todayFocusSave": "Simpan",
+  "todayFocusSaved": "Fokus disimpan",
+  "todayFocusOnbTitle": "Apa yang perlu diutamakan Hari Ini? (opsional)"
 }

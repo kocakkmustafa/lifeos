@@ -13407,4 +13407,36 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get memoryItemAmount => 'Kwota';
+
+  @override
+  String get todayFocusTitle => 'Priorytety na dziś';
+
+  @override
+  String get todayFocusSub => 'Wybierz, co pokazać najpierw';
+
+  @override
+  String get todayFocusIntro =>
+      'Wybierz, co ma być na górze w Dziś. Jeśli nic nie wybierzesz, obowiązuje kolejność ogólna.';
+
+  @override
+  String get todayFocusAreaBills => 'Rachunki';
+
+  @override
+  String get todayFocusAreaAppointments => 'Wizyty';
+
+  @override
+  String get todayFocusAreaWarranties => 'Gwarancje';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Brak wyboru: Dziś używa ogólnej kolejności.';
+
+  @override
+  String get todayFocusSave => 'Zapisz';
+
+  @override
+  String get todayFocusSaved => 'Priorytety zapisane';
+
+  @override
+  String get todayFocusOnbTitle => 'Co ma wyróżniać Dziś? (opcjonalnie)';
 }

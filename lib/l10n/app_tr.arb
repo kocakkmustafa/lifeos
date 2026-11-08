@@ -5827,5 +5827,15 @@
   "memoryLimitBillNoPayment": "Faturalarda ödeme durumu tutulmaz; hangilerinin ödendiğini söyleyemem.",
   "memoryLimitWarrantyEnd": "Garantide kayıtlı tarih, bitiş tarihi sayılır.",
   "memorySourcesTitle": "Kaynak kayıtlar",
-  "memoryItemAmount": "Tutar"
+  "memoryItemAmount": "Tutar",
+  "todayFocusTitle": "Bugün odak alanları",
+  "todayFocusSub": "Bugün'de neyin önce geleceğini seç",
+  "todayFocusIntro": "Bugün'de önce görmek istediklerini seç. Boş bırakırsan Bugün genel sıralamayı kullanır.",
+  "todayFocusAreaBills": "Faturalar",
+  "todayFocusAreaAppointments": "Randevular",
+  "todayFocusAreaWarranties": "Garantiler",
+  "todayFocusGeneralHint": "Seçim yok: Bugün genel sıralamayı kullanır.",
+  "todayFocusSave": "Kaydet",
+  "todayFocusSaved": "Odak alanları kaydedildi",
+  "todayFocusOnbTitle": "Bugün neyi öne çıkarsın? (isteğe bağlı)"
 }

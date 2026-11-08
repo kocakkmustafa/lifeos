@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "Las facturas no guardan el estado de pago, así que no puedo decir cuáles se pagaron.",
   "memoryLimitWarrantyEnd": "La fecha guardada de una garantía se trata como su fecha de fin.",
   "memorySourcesTitle": "Registros de origen",
-  "memoryItemAmount": "Importe"
+  "memoryItemAmount": "Importe",
+  "todayFocusTitle": "Prioridades de Hoy",
+  "todayFocusSub": "Elige qué va primero en Hoy",
+  "todayFocusIntro": "Elige qué quieres ver primero en Hoy. Si lo dejas vacío, Hoy usa el orden general.",
+  "todayFocusAreaBills": "Facturas",
+  "todayFocusAreaAppointments": "Citas",
+  "todayFocusAreaWarranties": "Garantías",
+  "todayFocusGeneralHint": "Sin selección: Hoy usa el orden general.",
+  "todayFocusSave": "Guardar",
+  "todayFocusSaved": "Prioridades guardadas",
+  "todayFocusOnbTitle": "¿Qué debe destacar Hoy? (opcional)"
 }

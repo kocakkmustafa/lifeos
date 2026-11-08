@@ -5959,5 +5959,15 @@
   "memoryLimitBillNoPayment": "账单不保存付款状态,所以我无法判断哪些已付款。",
   "memoryLimitWarrantyEnd": "保修中保存的日期按到期日处理。",
   "memorySourcesTitle": "来源记录",
-  "memoryItemAmount": "金额"
+  "memoryItemAmount": "金额",
+  "todayFocusTitle": "今日关注领域",
+  "todayFocusSub": "选择今日优先显示的内容",
+  "todayFocusIntro": "选择希望今日优先显示的内容。留空则使用常规排序。",
+  "todayFocusAreaBills": "账单",
+  "todayFocusAreaAppointments": "预约",
+  "todayFocusAreaWarranties": "保修",
+  "todayFocusGeneralHint": "未选择：今日使用常规排序。",
+  "todayFocusSave": "保存",
+  "todayFocusSaved": "已保存关注领域",
+  "todayFocusOnbTitle": "今日应优先显示什么？（可选）"
 }
