@@ -1,10 +1,12 @@
 // LIFE-P0-06 PR-A: yedek/dışa aktarma ve geri yükleme başka sahibin verisini
-// taşımaz ve değiştirmez. Gerçek şifreli Hive + bellek-içi Drift; her kayıt
-// sentetiktir. Mevcut davranışı sabitler (kod değişmez).
+// taşımaz ve değiştirmez. Gerçek şifreli Hive; her kayıt sentetiktir.
+// Aday izolasyonunun gerçek kanıtı: drift_capture_candidate_store_test (sahip
+// izolasyonu) ve clear_scope_data_test (hesap silme). Yedek Drift'e bağlı
+// DEĞİLDİR (exportBackupMap sabit 5 Hive bölümü); bu dosya yalnız Hive
+// meta/odak/yetki/tracker sızıntısını sınar. Mevcut davranışı sabitler (kod değişmez).
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -13,12 +15,8 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
 import 'package:lifeos/data/repositories/hive_today_focus_store.dart';
-import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/today/priority/today_focus.dart';
-import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 final class _Paths extends PathProviderPlatform {
@@ -33,27 +31,10 @@ void main() {
   late Directory root;
   late Directory documents;
   late PathProviderPlatform previousPaths;
-  late AppDatabase db;
-  late DriftCaptureCandidateStore candidates;
   final cipher = HiveAesCipher(List<int>.generate(32, (i) => i + 1));
   const focus = HiveTodayFocusStore();
   const a = 'synthetic-owner-a';
   const b = 'synthetic-owner-b';
-  final refB = FinanceOwnerRefs.forScope(b);
-  final t0 = DateTime(2026, 11, 8, 10);
-
-  CaptureCandidate candidate(String raw, double amount) => CaptureCandidate(
-    kind: CandidateKind.receipt,
-    raw: raw,
-    amount: amount,
-    unit: 'tl',
-    date: DateTime(2026, 11, 3),
-    provenance: SourceProvenance(
-      source: CaptureSource.photoOcr,
-      createdAt: t0,
-      confidence: 1,
-    ),
-  ).confirm(t0);
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('lifeos_p006a_backup_');
@@ -70,8 +51,10 @@ void main() {
     HiveService.debugBackupOperatingSystem = 'ios';
     HiveService.debugBackupHomeDirectory = root.path;
     await HiveService.writeSchemaVersion(4);
-    db = AppDatabase.forTesting(NativeDatabase.memory());
-    candidates = DriftCaptureCandidateStore(db);
+    await HiveService.writeAppMeta({
+      ...?HiveService.readAppMeta(),
+      'deviceId': 'synthetic-meta-device',
+    });
 
     ScopeService.setCurrentUserId(b);
     await HiveService.writeTracker('b-tracker', {
@@ -80,7 +63,6 @@ void main() {
     });
     await focus.write({TodayFocusArea.bills, TodayFocusArea.warranties});
     await HiveService.writeEntitlement({'tier': 'b-private-tier'});
-    await candidates.write(candidate('B-PRIVATE-DEKONT', 777), ownerRef: refB);
 
     ScopeService.setCurrentUserId(a);
     await HiveService.writeTracker('a-tracker', {
@@ -88,10 +70,6 @@ void main() {
       'name': 'A-OWN-TRACKER',
     });
     await focus.write({TodayFocusArea.appointments});
-    await candidates.write(
-      candidate('A-OWN-DEKONT', 555),
-      ownerRef: FinanceOwnerRefs.forScope(a),
-    );
   });
 
   tearDown(() async {
@@ -102,7 +80,6 @@ void main() {
     EncryptedBoxOpener.debugCipherProvider = null;
     DeviceIdService.debugResetCacheForTesting();
     PathProviderPlatform.instance = previousPaths;
-    await db.close();
     await Hive.close();
     await root.delete(recursive: true);
   });
@@ -110,7 +87,6 @@ void main() {
   void expectNoOtherOwnerTrace(String text) {
     for (final marker in [
       'B-PRIVATE-TRACKER',
-      'B-PRIVATE-DEKONT',
       'b-private-tier',
       'synthetic-owner-b',
       'todayFocusAreas',
@@ -121,10 +97,9 @@ void main() {
     }
   }
 
-  test('A export (map, JSON and file) carries none of B candidates, focus '
-      'or meta', () async {
+  test('A export (map, JSON and file) carries none of B tracker, focus, '
+      'entitlement or meta', () async {
     // Ön koşul: B'nin verisi gerçekten var; A'nın verisi dışa aktarılıyor.
-    expect(await candidates.confirmedFor(refB), hasLength(1));
     ScopeService.setCurrentUserId(b);
     expect(await focus.read(), hasLength(2));
     expect(HiveService.readEntitlement(), isNotNull);
@@ -142,8 +117,7 @@ void main() {
     for (final text in [jsonEncode(map), json, fileText]) {
       expectNoOtherOwnerTrace(text);
     }
-    // Sabitlenen sınır (ADR-0002): A'nın kendi adayı da yedekte yoktur.
-    expect(json, isNot(contains('A-OWN-DEKONT')));
+    // Yapısal: yedek Drift içermez (ADR-0002 sınırı); yalnız 5 Hive bölümü.
     expect(
       (map['data'] as Map).keys,
       unorderedEquals([
@@ -156,7 +130,7 @@ void main() {
     );
   });
 
-  test('restore as A leaves B meta slice, entitlement and candidates '
+  test('restore as A leaves B meta slice, entitlement and tracker '
       'untouched, even when the file carries meta of its own', () async {
     ScopeService.setCurrentUserId(b);
     final bMetaBefore = jsonEncode(HiveService.readScopedMeta());
@@ -166,6 +140,7 @@ void main() {
     ScopeService.setCurrentUserId(a);
     final aMetaBefore = jsonEncode(HiveService.readScopedMeta());
     final deviceMetaBefore = HiveService.readAppMeta()!['deviceId'];
+    expect(deviceMetaBefore, 'synthetic-meta-device');
 
     // Yedek dosyası kendi meta/odak/yetki içeriğini taşımaya çalışıyor.
     final json = jsonEncode({
@@ -210,9 +185,6 @@ void main() {
     expect(await focus.read(), bFocusBefore);
     expect(HiveService.readEntitlement(), {'tier': 'b-private-tier'});
     expect(HiveService.readTrackers().map((t) => t['id']), ['b-tracker']);
-    expect((await candidates.confirmedFor(refB)).map((c) => c.raw), [
-      'B-PRIVATE-DEKONT',
-    ]);
     expect(jsonEncode(HiveService.readAppMeta()), isNot(contains('injected')));
   });
 }

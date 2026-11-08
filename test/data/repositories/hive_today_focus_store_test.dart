@@ -1,5 +1,5 @@
 // LIFE-P0-04b: odak alanı tercihi sahip kapsamlı Hive dilimidir; eski kayıtta
-// alan yoksa boş, hesaplar birbirini görmez, "verilerimi sil" onu temizler.
+// alan yoksa boş, hesaplar birbirini görmez, silme (clearScopeData) onu temizler.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +58,9 @@ void main() {
     expect(await store.read(), {TodayFocusArea.appointments});
   });
 
-  test('"verilerimi sil" (clearAllUserData) odak tercihini temizler', () async {
+  // Not: clearAllUserData üretimde çağrılmaz; hesap silmenin gerçek yolu
+  // clearScopeData'dır (clear_scope_data_test odak silmeyi orada sınar).
+  test('clearAllUserData odak tercihini temizler (eski yol)', () async {
     await store.write({TodayFocusArea.bills});
     ScopeService.setCurrentUserId('user-b');
     await store.write({TodayFocusArea.warranties});

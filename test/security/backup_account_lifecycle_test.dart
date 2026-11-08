@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -303,8 +304,8 @@ void main() {
   // Gerçek FinanceOwnerPurge, aday aşamasında patlatılır (SQLite tetikleyicisi
   // capture_candidates silmesini iptal eder). Hesap silme başarı dönmemeli,
   // yedek ve yerel veri yerinde kalmalı, çıkış yapılmamalı.
-  test('candidate-stage purge failure: account deletion is not reported '
-      'successful and backup + local data are preserved', () async {
+  test('remote account deleted, local purge fails at the candidate stage: '
+      'raw SQLite error surfaces, retry offered, local data stays', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
     final refA = FinanceOwnerRefs.forScope('user-a');
@@ -325,6 +326,27 @@ void main() {
       ).confirm(t0),
       ownerRef: refA,
     );
+    // A-owned finance row in a table FinanceOwnerPurge deletes BEFORE the
+    // candidate stage: its survival proves the transaction rolled back.
+    await db.customStatement(
+      'INSERT INTO user_profiles (id, created_at, updated_at, name, age, '
+      "gender, height_cm, weight_kg) VALUES ('u', 0, 0, 'n', 30, 'x', 1.0, 1.0)",
+    );
+    await db.customStatement(
+      'INSERT INTO finance_profiles (owner_ref, user_id, monthly_income, '
+      "monthly_fixed_expense, risk_profile, created_at, updated_at) VALUES (?, "
+      "'u', 1.0, 1.0, 'balanced', 0, 0)",
+      [refA],
+    );
+    Future<int> profileRows() async =>
+        (await db
+                .customSelect(
+                  'SELECT COUNT(*) AS n FROM finance_profiles WHERE owner_ref = ?',
+                  variables: [Variable.withString(refA)],
+                )
+                .getSingle())
+            .read<int>('n');
+    expect(await profileRows(), 1);
     await db.customStatement(
       'CREATE TRIGGER fail_candidate_delete BEFORE DELETE ON capture_candidates '
       "BEGIN SELECT RAISE(ABORT, 'synthetic candidate purge failure'); END",
@@ -371,10 +393,17 @@ void main() {
     expect(auth.deleteCalls, 1, reason: 'remote deletion preceded the purge');
     expect(auth.signOutCalls, 0, reason: 'no sign-out after a failed purge');
     expect(scopePurged, isFalse, reason: 'scope purge never ran');
-    expect(await File(path).readAsBytes(), bytes, reason: 'backup preserved');
+    // Managed backup files are not touched by the owner purge (success or
+    // failure), so this is a boundary pin, not a failure signal.
+    expect(await File(path).readAsBytes(), bytes);
     expect(
       HiveService.readTrackers().map((row) => row['id']),
       contains('owner-secret'),
+    );
+    expect(
+      await profileRows(),
+      1,
+      reason: 'earlier-stage finance row restored by transaction rollback',
     );
     expect(
       await store.confirmedFor(refA),
