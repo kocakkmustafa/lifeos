@@ -278,6 +278,20 @@
   "captureTypeWorkout": "Bewegung",
   "captureTypeSteps": "Schritte",
   "captureTypeMood": "Stimmung",
+  "captureTypeBill": "Rechnung",
+  "captureTypeAppointment": "Termin",
+  "captureTypeWarranty": "Garantie",
+  "captureTypeReceipt": "Beleg",
+  "captureSheetDateNeeded": "Datum nötig",
+  "captureTwinTitle": "Sieht nach einem Duplikat aus",
+  "captureTwinBody": "Etwas sehr Ähnliches ist bereits gespeichert. Trotzdem hinzufügen?",
+  "captureTwinAdd": "Trotzdem hinzufügen",
+  "todayCaptureDuplicatesSkipped": "{count} bereits gespeichert – übersprungen",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "JETZT FÄLLIG",
   "financeDueConfirm": "Erfassen",
   "financeDueSkip": "Überspringen",

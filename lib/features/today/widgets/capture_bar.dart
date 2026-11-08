@@ -14,12 +14,14 @@ import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
-import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
@@ -94,7 +96,13 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
       return;
     }
 
-    final parsed = parseQuickCapture(text);
+    // Sayısal "12/11" sırası: İngilizce ay-gün; belirsizse aday zaten
+    // "kontrol et" olarak işaretlenir ve varsayılan seçili gelmez.
+    final parsed = parseCaptureCandidates(
+      text,
+      now: DateTime.now(),
+      dayFirst: Localizations.localeOf(context).languageCode != 'en',
+    );
     if (parsed.isEmpty) return;
 
     // Keep one confirmation per draft, and bind it to the day currently
@@ -109,7 +117,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
   /// Ortak onay + yazma yolu: yazılı/sesli taslak ([draft]) ve FK6 fiş
   /// taraması. Taslak yoksa (fiş) metin alanına dokunulmaz.
   Future<void> _confirmAndApply(
-    List<CapturedEntry> parsed, {
+    List<CaptureCandidate> parsed, {
     required DateTime date,
     String? draft,
     String? note,
@@ -119,7 +127,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     bool current() =>
         !BackupLifecycle.isWiping && revision == BackupLifecycle.revision;
     final l10n = AppLocalizations.of(context)!;
-    final needsCurrency = parsed.any(captureNeedsCurrencyContext);
+    final needsCurrency = parsed.any(captureCandidateNeedsCurrencyContext);
     final symbol = ref.read(currencySymbolProvider).value ?? r'$';
     setState(() => _busy = true);
     var applyStarted = false;
@@ -154,30 +162,53 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
       }
       final writableCount = parsed
           .where(
-            (e) =>
-                e.type != CaptureType.unknown &&
-                e.amount != null &&
-                captureCurrencyMatches(e, currencyCode),
+            (c) =>
+                c.missingFields.isEmpty &&
+                captureCandidateCurrencyMatches(c, currencyCode),
           )
           .length;
       // Re-read the actual profile after approval. A changed currency must not
       // reinterpret the approved explicit amount as the new profile currency.
-      final applyCurrency = selected.any(captureNeedsCurrencyContext)
+      final applyCurrency = selected.any(captureCandidateNeedsCurrencyContext)
           ? await ref.refresh(currencyCodeProvider.future)
           : null;
       if (!mounted || !current()) return;
       // Revalidate the WHOLE selected batch before any sink. Skipping only a
       // mismatched finance row could save another row and clear its draft.
       if (selected.any(
-        (entry) => !captureCurrencyMatches(entry, applyCurrency),
+        (c) => !captureCandidateCurrencyMatches(c, applyCurrency),
       )) {
-        throw StateError('Capture currency changed before apply');
+        throw CaptureCurrencyChanged();
       }
       applyStarted = true;
-      final written = await ref
-          .read(quickCaptureApplyProvider)
-          .apply(selected, date, currencyCode: applyCurrency);
+      // Tek onay → önce kalıcı aday deposu (yazım anında çift-yazma kapısı),
+      // sonra yalnız ölçüm/finans türleri mevcut yüzeylere (LIFE-P0-03).
+      final commit = ref.read(captureCommitProvider);
+      final ownerRef = currentCaptureOwnerRef();
+      final result = await commit.commit(
+        selected,
+        day: date,
+        ownerRef: ownerRef,
+        currencyCode: applyCurrency,
+      );
       if (!mounted || !current()) return;
+      var written = result.written;
+      var duplicates = result.duplicates;
+      // Olası ikiz: yazılmadı; kullanıcı "yine de ekle" derse tek sefer daha.
+      final held = result.heldTwins;
+      if (held.isNotEmpty && await _askTwin(l10n)) {
+        if (!mounted || !current()) return;
+        final again = await commit.commit(
+          [for (final i in held) selected[i]],
+          day: date,
+          ownerRef: ownerRef,
+          currencyCode: applyCurrency,
+          allowTwinAt: {for (var k = 0; k < held.length; k++) k},
+        );
+        if (!mounted || !current()) return;
+        written += again.written;
+        duplicates += again.duplicates;
+      }
       if (written > 0 && chosenPeople.isNotEmpty && draft != null) {
         await ref
             .read(peopleStoreProvider)
@@ -189,13 +220,19 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
       await logCaptureEvent(
         parsed: parsed.length,
         unknownCount: parsed.length - writableCount,
-        lowConfidence: parsed.where((e) => !e.confident).length,
+        lowConfidence: parsed
+            .where(
+              (c) =>
+                  !(c.provenance.confidence >=
+                      CaptureCandidate.reviewThreshold),
+            )
+            .length,
         removedByUser: writableCount - selected.length,
         written: written,
       );
 
       if (!mounted || !current()) return;
-      if (written > 0) {
+      if (written > 0 || duplicates > 0) {
         if (draft != null) _ctrl.clear();
         // Yeni ölçümler korelasyon taramasına anında yansısın.
         ref.invalidate(brainCrossMetricInsightsProvider);
@@ -205,9 +242,19 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         ref.invalidate(moodTodayProvider);
         ref.invalidate(moodHistoryProvider);
         ref.invalidate(todayTransactionsProvider);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.todayCaptureSaved(written))),
-        );
+        final messenger = ScaffoldMessenger.of(context);
+        if (written > 0) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(l10n.todayCaptureSaved(written))),
+          );
+        }
+        if (duplicates > 0) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(l10n.todayCaptureDuplicatesSkipped(duplicates)),
+            ),
+          );
+        }
       }
     } catch (_) {
       if (!mounted || !current()) return;
@@ -226,6 +273,27 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     } finally {
       if (mounted && current()) setState(() => _busy = false);
     }
+  }
+
+  Future<bool> _askTwin(AppLocalizations l10n) async {
+    final add = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.captureTwinTitle),
+        content: Text(l10n.captureTwinBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.captureTwinAdd),
+          ),
+        ],
+      ),
+    );
+    return add ?? false;
   }
 
   /// FK6 — fiş tara: ilk dokunuşta uygulama içi açıklama, sonra kamera
@@ -308,7 +376,14 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
       Localizations.localeOf(context).toLanguageTag(),
     ).format(date);
     await _confirmAndApply(
-      [entry],
+      [
+        CaptureCandidate.fromCapturedEntry(
+          entry,
+          createdAt: DateTime.now(),
+          source: CaptureSource.photoOcr,
+          date: date,
+        ),
+      ],
       date: date,
       note: receiptDate != null
           ? l10n.receiptScanSheetDated(dateText)

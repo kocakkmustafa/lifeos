@@ -278,6 +278,20 @@
   "captureTypeWorkout": "運動",
   "captureTypeSteps": "歩数",
   "captureTypeMood": "気分",
+  "captureTypeBill": "請求書",
+  "captureTypeAppointment": "予約",
+  "captureTypeWarranty": "保証",
+  "captureTypeReceipt": "レシート",
+  "captureSheetDateNeeded": "日付が必要",
+  "captureTwinTitle": "重複の可能性があります",
+  "captureTwinBody": "とても似た記録がすでに保存されています。それでも追加しますか？",
+  "captureTwinAdd": "それでも追加",
+  "todayCaptureDuplicatesSkipped": "{count}件は保存済みのためスキップしました",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "今回の予定",
   "financeDueConfirm": "記録する",
   "financeDueSkip": "スキップ",

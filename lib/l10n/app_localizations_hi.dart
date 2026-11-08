@@ -657,6 +657,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get captureTypeMood => 'मनोदशा';
 
   @override
+  String get captureTypeBill => 'बिल';
+
+  @override
+  String get captureTypeAppointment => 'अपॉइंटमेंट';
+
+  @override
+  String get captureTypeWarranty => 'वारंटी';
+
+  @override
+  String get captureTypeReceipt => 'रसीद';
+
+  @override
+  String get captureSheetDateNeeded => 'तारीख चाहिए';
+
+  @override
+  String get captureTwinTitle => 'यह डुप्लिकेट लगता है';
+
+  @override
+  String get captureTwinBody =>
+      'इससे मिलता-जुलता रिकॉर्ड पहले से सहेजा हुआ है। फिर भी जोड़ें?';
+
+  @override
+  String get captureTwinAdd => 'फिर भी जोड़ें';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count पहले से सहेजे थे — छोड़े गए';
+  }
+
+  @override
   String get financeDueTitle => 'अभी देय';
 
   @override

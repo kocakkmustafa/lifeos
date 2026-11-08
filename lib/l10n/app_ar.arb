@@ -278,6 +278,20 @@
   "captureTypeWorkout": "التمرين",
   "captureTypeSteps": "الخطوات",
   "captureTypeMood": "المزاج",
+  "captureTypeBill": "فاتورة",
+  "captureTypeAppointment": "موعد",
+  "captureTypeWarranty": "ضمان",
+  "captureTypeReceipt": "إيصال",
+  "captureSheetDateNeeded": "التاريخ مطلوب",
+  "captureTwinTitle": "يبدو مكرّرًا",
+  "captureTwinBody": "لقد حفظت سجلًا مشابهًا جدًا من قبل. هل تريد إضافته على أي حال؟",
+  "captureTwinAdd": "أضِف على أي حال",
+  "todayCaptureDuplicatesSkipped": "{count} محفوظ مسبقًا — تم التخطي",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "مستحق الآن",
   "financeDueConfirm": "تسجيله",
   "financeDueSkip": "تخطّي",

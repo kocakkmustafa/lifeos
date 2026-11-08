@@ -626,6 +626,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get captureTypeMood => '기분';
 
   @override
+  String get captureTypeBill => '청구서';
+
+  @override
+  String get captureTypeAppointment => '예약';
+
+  @override
+  String get captureTypeWarranty => '보증';
+
+  @override
+  String get captureTypeReceipt => '영수증';
+
+  @override
+  String get captureSheetDateNeeded => '날짜 필요';
+
+  @override
+  String get captureTwinTitle => '중복으로 보입니다';
+
+  @override
+  String get captureTwinBody => '매우 비슷한 기록이 이미 저장되어 있어요. 그래도 추가할까요?';
+
+  @override
+  String get captureTwinAdd => '그래도 추가';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count건은 이미 저장되어 건너뜀';
+  }
+
+  @override
   String get financeDueTitle => '지금 납부할 항목';
 
   @override

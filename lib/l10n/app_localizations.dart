@@ -1211,6 +1211,60 @@ abstract class AppLocalizations {
   /// **'Mood'**
   String get captureTypeMood;
 
+  /// No description provided for @captureTypeBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get captureTypeBill;
+
+  /// No description provided for @captureTypeAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get captureTypeAppointment;
+
+  /// No description provided for @captureTypeWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get captureTypeWarranty;
+
+  /// No description provided for @captureTypeReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get captureTypeReceipt;
+
+  /// No description provided for @captureSheetDateNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'date needed'**
+  String get captureSheetDateNeeded;
+
+  /// No description provided for @captureTwinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like a duplicate'**
+  String get captureTwinTitle;
+
+  /// No description provided for @captureTwinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You already saved something very similar. Add it again anyway?'**
+  String get captureTwinBody;
+
+  /// No description provided for @captureTwinAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get captureTwinAdd;
+
+  /// No description provided for @todayCaptureDuplicatesSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already saved — skipped'**
+  String todayCaptureDuplicatesSkipped(Object count);
+
   /// No description provided for @financeDueTitle.
   ///
   /// In en, this message translates to:

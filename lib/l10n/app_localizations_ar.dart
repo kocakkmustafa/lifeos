@@ -647,6 +647,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get captureTypeMood => 'المزاج';
 
   @override
+  String get captureTypeBill => 'فاتورة';
+
+  @override
+  String get captureTypeAppointment => 'موعد';
+
+  @override
+  String get captureTypeWarranty => 'ضمان';
+
+  @override
+  String get captureTypeReceipt => 'إيصال';
+
+  @override
+  String get captureSheetDateNeeded => 'التاريخ مطلوب';
+
+  @override
+  String get captureTwinTitle => 'يبدو مكرّرًا';
+
+  @override
+  String get captureTwinBody =>
+      'لقد حفظت سجلًا مشابهًا جدًا من قبل. هل تريد إضافته على أي حال؟';
+
+  @override
+  String get captureTwinAdd => 'أضِف على أي حال';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count محفوظ مسبقًا — تم التخطي';
+  }
+
+  @override
   String get financeDueTitle => 'مستحق الآن';
 
   @override

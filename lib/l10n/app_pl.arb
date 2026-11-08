@@ -2234,6 +2234,20 @@
   "captureTypeWorkout": "Ćwiczenia",
   "captureTypeSteps": "Kroki",
   "captureTypeMood": "Nastrój",
+  "captureTypeBill": "Rachunek",
+  "captureTypeAppointment": "Wizyta",
+  "captureTypeWarranty": "Gwarancja",
+  "captureTypeReceipt": "Paragon",
+  "captureSheetDateNeeded": "potrzebna data",
+  "captureTwinTitle": "To wygląda na duplikat",
+  "captureTwinBody": "Zapisano już coś bardzo podobnego. Dodać mimo to?",
+  "captureTwinAdd": "Dodaj mimo to",
+  "todayCaptureDuplicatesSkipped": "{count} już zapisano — pominięto",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "DO OPŁACENIA TERAZ",
   "financeDueConfirm": "Zapisz",
   "financeDueSkip": "Pomiń",

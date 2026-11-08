@@ -278,6 +278,20 @@
   "captureTypeWorkout": "व्यायाम",
   "captureTypeSteps": "कदम",
   "captureTypeMood": "मनोदशा",
+  "captureTypeBill": "बिल",
+  "captureTypeAppointment": "अपॉइंटमेंट",
+  "captureTypeWarranty": "वारंटी",
+  "captureTypeReceipt": "रसीद",
+  "captureSheetDateNeeded": "तारीख चाहिए",
+  "captureTwinTitle": "यह डुप्लिकेट लगता है",
+  "captureTwinBody": "इससे मिलता-जुलता रिकॉर्ड पहले से सहेजा हुआ है। फिर भी जोड़ें?",
+  "captureTwinAdd": "फिर भी जोड़ें",
+  "todayCaptureDuplicatesSkipped": "{count} पहले से सहेजे थे — छोड़े गए",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "अभी देय",
   "financeDueConfirm": "दर्ज करें",
   "financeDueSkip": "छोड़ें",

@@ -278,6 +278,20 @@
   "captureTypeWorkout": "Ejercicio",
   "captureTypeSteps": "Pasos",
   "captureTypeMood": "Ánimo",
+  "captureTypeBill": "Factura",
+  "captureTypeAppointment": "Cita",
+  "captureTypeWarranty": "Garantía",
+  "captureTypeReceipt": "Recibo",
+  "captureSheetDateNeeded": "falta la fecha",
+  "captureTwinTitle": "Parece un duplicado",
+  "captureTwinBody": "Ya guardaste algo muy parecido. ¿Agregarlo de todos modos?",
+  "captureTwinAdd": "Agregar de todos modos",
+  "todayCaptureDuplicatesSkipped": "{count} ya guardado(s): omitido(s)",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "VENCE AHORA",
   "financeDueConfirm": "Registrar",
   "financeDueSkip": "Omitir",

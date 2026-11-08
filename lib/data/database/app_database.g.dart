@@ -24130,6 +24130,832 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
   }
 }
 
+class $CaptureCandidatesTable extends CaptureCandidates
+    with TableInfo<$CaptureCandidatesTable, CaptureCandidateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CaptureCandidatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rawTextMeta = const VerificationMeta(
+    'rawText',
+  );
+  @override
+  late final GeneratedColumn<String> rawText = GeneratedColumn<String>(
+    'raw_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceRefMeta = const VerificationMeta(
+    'sourceRef',
+  );
+  @override
+  late final GeneratedColumn<String> sourceRef = GeneratedColumn<String>(
+    'source_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _editHistoryJsonMeta = const VerificationMeta(
+    'editHistoryJson',
+  );
+  @override
+  late final GeneratedColumn<String> editHistoryJson = GeneratedColumn<String>(
+    'edit_history_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _confirmedAtMeta = const VerificationMeta(
+    'confirmedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> confirmedAt = GeneratedColumn<DateTime>(
+    'confirmed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerRef,
+    kind,
+    rawText,
+    amount,
+    unit,
+    date,
+    source,
+    sourceRef,
+    confidence,
+    fingerprint,
+    editHistoryJson,
+    createdAt,
+    confirmedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'capture_candidates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CaptureCandidateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerRefMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('raw_text')) {
+      context.handle(
+        _rawTextMeta,
+        rawText.isAcceptableOrUnknown(data['raw_text']!, _rawTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rawTextMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('source_ref')) {
+      context.handle(
+        _sourceRefMeta,
+        sourceRef.isAcceptableOrUnknown(data['source_ref']!, _sourceRefMeta),
+      );
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_confidenceMeta);
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fingerprintMeta);
+    }
+    if (data.containsKey('edit_history_json')) {
+      context.handle(
+        _editHistoryJsonMeta,
+        editHistoryJson.isAcceptableOrUnknown(
+          data['edit_history_json']!,
+          _editHistoryJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('confirmed_at')) {
+      context.handle(
+        _confirmedAtMeta,
+        confirmedAt.isAcceptableOrUnknown(
+          data['confirmed_at']!,
+          _confirmedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_confirmedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerRef, source, sourceRef},
+  ];
+  @override
+  CaptureCandidateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CaptureCandidateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      rawText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_text'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      ),
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      sourceRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_ref'],
+      ),
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      )!,
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      )!,
+      editHistoryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}edit_history_json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      confirmedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}confirmed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CaptureCandidatesTable createAlias(String alias) {
+    return $CaptureCandidatesTable(attachedDatabase, alias);
+  }
+}
+
+class CaptureCandidateRow extends DataClass
+    implements Insertable<CaptureCandidateRow> {
+  final String id;
+
+  /// Boş değil: `guest` ya da `acct:<scope>` (FinanceOwnerRefs).
+  final String ownerRef;
+
+  /// `CandidateKind.name`.
+  final String kind;
+
+  /// Kullanıcının yazdığı kaynak metin (yalnız cihazda).
+  final String rawText;
+  final double? amount;
+  final String? unit;
+
+  /// YYYY-MM-DD yerel takvim günü; tarihsiz türlerde null.
+  final String? date;
+
+  /// `CaptureSource.wireName`.
+  final String source;
+
+  /// Boş/boşluk yok sayılır (yazılmaz); aynı (owner, source, ref) bir kez.
+  final String? sourceRef;
+  final double confidence;
+
+  /// `CaptureCandidate.fingerprint` — olası ikiz sorgusu için.
+  final String fingerprint;
+
+  /// JSON: `[{at, field, from, to}]`.
+  final String editHistoryJson;
+  final DateTime createdAt;
+  final DateTime confirmedAt;
+  const CaptureCandidateRow({
+    required this.id,
+    required this.ownerRef,
+    required this.kind,
+    required this.rawText,
+    this.amount,
+    this.unit,
+    this.date,
+    required this.source,
+    this.sourceRef,
+    required this.confidence,
+    required this.fingerprint,
+    required this.editHistoryJson,
+    required this.createdAt,
+    required this.confirmedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_ref'] = Variable<String>(ownerRef);
+    map['kind'] = Variable<String>(kind);
+    map['raw_text'] = Variable<String>(rawText);
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<double>(amount);
+    }
+    if (!nullToAbsent || unit != null) {
+      map['unit'] = Variable<String>(unit);
+    }
+    if (!nullToAbsent || date != null) {
+      map['date'] = Variable<String>(date);
+    }
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || sourceRef != null) {
+      map['source_ref'] = Variable<String>(sourceRef);
+    }
+    map['confidence'] = Variable<double>(confidence);
+    map['fingerprint'] = Variable<String>(fingerprint);
+    map['edit_history_json'] = Variable<String>(editHistoryJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['confirmed_at'] = Variable<DateTime>(confirmedAt);
+    return map;
+  }
+
+  CaptureCandidatesCompanion toCompanion(bool nullToAbsent) {
+    return CaptureCandidatesCompanion(
+      id: Value(id),
+      ownerRef: Value(ownerRef),
+      kind: Value(kind),
+      rawText: Value(rawText),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
+      date: date == null && nullToAbsent ? const Value.absent() : Value(date),
+      source: Value(source),
+      sourceRef: sourceRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceRef),
+      confidence: Value(confidence),
+      fingerprint: Value(fingerprint),
+      editHistoryJson: Value(editHistoryJson),
+      createdAt: Value(createdAt),
+      confirmedAt: Value(confirmedAt),
+    );
+  }
+
+  factory CaptureCandidateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CaptureCandidateRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
+      kind: serializer.fromJson<String>(json['kind']),
+      rawText: serializer.fromJson<String>(json['rawText']),
+      amount: serializer.fromJson<double?>(json['amount']),
+      unit: serializer.fromJson<String?>(json['unit']),
+      date: serializer.fromJson<String?>(json['date']),
+      source: serializer.fromJson<String>(json['source']),
+      sourceRef: serializer.fromJson<String?>(json['sourceRef']),
+      confidence: serializer.fromJson<double>(json['confidence']),
+      fingerprint: serializer.fromJson<String>(json['fingerprint']),
+      editHistoryJson: serializer.fromJson<String>(json['editHistoryJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      confirmedAt: serializer.fromJson<DateTime>(json['confirmedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerRef': serializer.toJson<String>(ownerRef),
+      'kind': serializer.toJson<String>(kind),
+      'rawText': serializer.toJson<String>(rawText),
+      'amount': serializer.toJson<double?>(amount),
+      'unit': serializer.toJson<String?>(unit),
+      'date': serializer.toJson<String?>(date),
+      'source': serializer.toJson<String>(source),
+      'sourceRef': serializer.toJson<String?>(sourceRef),
+      'confidence': serializer.toJson<double>(confidence),
+      'fingerprint': serializer.toJson<String>(fingerprint),
+      'editHistoryJson': serializer.toJson<String>(editHistoryJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'confirmedAt': serializer.toJson<DateTime>(confirmedAt),
+    };
+  }
+
+  CaptureCandidateRow copyWith({
+    String? id,
+    String? ownerRef,
+    String? kind,
+    String? rawText,
+    Value<double?> amount = const Value.absent(),
+    Value<String?> unit = const Value.absent(),
+    Value<String?> date = const Value.absent(),
+    String? source,
+    Value<String?> sourceRef = const Value.absent(),
+    double? confidence,
+    String? fingerprint,
+    String? editHistoryJson,
+    DateTime? createdAt,
+    DateTime? confirmedAt,
+  }) => CaptureCandidateRow(
+    id: id ?? this.id,
+    ownerRef: ownerRef ?? this.ownerRef,
+    kind: kind ?? this.kind,
+    rawText: rawText ?? this.rawText,
+    amount: amount.present ? amount.value : this.amount,
+    unit: unit.present ? unit.value : this.unit,
+    date: date.present ? date.value : this.date,
+    source: source ?? this.source,
+    sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
+    confidence: confidence ?? this.confidence,
+    fingerprint: fingerprint ?? this.fingerprint,
+    editHistoryJson: editHistoryJson ?? this.editHistoryJson,
+    createdAt: createdAt ?? this.createdAt,
+    confirmedAt: confirmedAt ?? this.confirmedAt,
+  );
+  CaptureCandidateRow copyWithCompanion(CaptureCandidatesCompanion data) {
+    return CaptureCandidateRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      rawText: data.rawText.present ? data.rawText.value : this.rawText,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      date: data.date.present ? data.date.value : this.date,
+      source: data.source.present ? data.source.value : this.source,
+      sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      editHistoryJson: data.editHistoryJson.present
+          ? data.editHistoryJson.value
+          : this.editHistoryJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      confirmedAt: data.confirmedAt.present
+          ? data.confirmedAt.value
+          : this.confirmedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureCandidateRow(')
+          ..write('id: $id, ')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('kind: $kind, ')
+          ..write('rawText: $rawText, ')
+          ..write('amount: $amount, ')
+          ..write('unit: $unit, ')
+          ..write('date: $date, ')
+          ..write('source: $source, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('confidence: $confidence, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('editHistoryJson: $editHistoryJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('confirmedAt: $confirmedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerRef,
+    kind,
+    rawText,
+    amount,
+    unit,
+    date,
+    source,
+    sourceRef,
+    confidence,
+    fingerprint,
+    editHistoryJson,
+    createdAt,
+    confirmedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CaptureCandidateRow &&
+          other.id == this.id &&
+          other.ownerRef == this.ownerRef &&
+          other.kind == this.kind &&
+          other.rawText == this.rawText &&
+          other.amount == this.amount &&
+          other.unit == this.unit &&
+          other.date == this.date &&
+          other.source == this.source &&
+          other.sourceRef == this.sourceRef &&
+          other.confidence == this.confidence &&
+          other.fingerprint == this.fingerprint &&
+          other.editHistoryJson == this.editHistoryJson &&
+          other.createdAt == this.createdAt &&
+          other.confirmedAt == this.confirmedAt);
+}
+
+class CaptureCandidatesCompanion extends UpdateCompanion<CaptureCandidateRow> {
+  final Value<String> id;
+  final Value<String> ownerRef;
+  final Value<String> kind;
+  final Value<String> rawText;
+  final Value<double?> amount;
+  final Value<String?> unit;
+  final Value<String?> date;
+  final Value<String> source;
+  final Value<String?> sourceRef;
+  final Value<double> confidence;
+  final Value<String> fingerprint;
+  final Value<String> editHistoryJson;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> confirmedAt;
+  final Value<int> rowid;
+  const CaptureCandidatesCompanion({
+    this.id = const Value.absent(),
+    this.ownerRef = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.rawText = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.date = const Value.absent(),
+    this.source = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.editHistoryJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.confirmedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CaptureCandidatesCompanion.insert({
+    required String id,
+    required String ownerRef,
+    required String kind,
+    required String rawText,
+    this.amount = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.date = const Value.absent(),
+    required String source,
+    this.sourceRef = const Value.absent(),
+    required double confidence,
+    required String fingerprint,
+    this.editHistoryJson = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime confirmedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerRef = Value(ownerRef),
+       kind = Value(kind),
+       rawText = Value(rawText),
+       source = Value(source),
+       confidence = Value(confidence),
+       fingerprint = Value(fingerprint),
+       createdAt = Value(createdAt),
+       confirmedAt = Value(confirmedAt);
+  static Insertable<CaptureCandidateRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerRef,
+    Expression<String>? kind,
+    Expression<String>? rawText,
+    Expression<double>? amount,
+    Expression<String>? unit,
+    Expression<String>? date,
+    Expression<String>? source,
+    Expression<String>? sourceRef,
+    Expression<double>? confidence,
+    Expression<String>? fingerprint,
+    Expression<String>? editHistoryJson,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? confirmedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerRef != null) 'owner_ref': ownerRef,
+      if (kind != null) 'kind': kind,
+      if (rawText != null) 'raw_text': rawText,
+      if (amount != null) 'amount': amount,
+      if (unit != null) 'unit': unit,
+      if (date != null) 'date': date,
+      if (source != null) 'source': source,
+      if (sourceRef != null) 'source_ref': sourceRef,
+      if (confidence != null) 'confidence': confidence,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (editHistoryJson != null) 'edit_history_json': editHistoryJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (confirmedAt != null) 'confirmed_at': confirmedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CaptureCandidatesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerRef,
+    Value<String>? kind,
+    Value<String>? rawText,
+    Value<double?>? amount,
+    Value<String?>? unit,
+    Value<String?>? date,
+    Value<String>? source,
+    Value<String?>? sourceRef,
+    Value<double>? confidence,
+    Value<String>? fingerprint,
+    Value<String>? editHistoryJson,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? confirmedAt,
+    Value<int>? rowid,
+  }) {
+    return CaptureCandidatesCompanion(
+      id: id ?? this.id,
+      ownerRef: ownerRef ?? this.ownerRef,
+      kind: kind ?? this.kind,
+      rawText: rawText ?? this.rawText,
+      amount: amount ?? this.amount,
+      unit: unit ?? this.unit,
+      date: date ?? this.date,
+      source: source ?? this.source,
+      sourceRef: sourceRef ?? this.sourceRef,
+      confidence: confidence ?? this.confidence,
+      fingerprint: fingerprint ?? this.fingerprint,
+      editHistoryJson: editHistoryJson ?? this.editHistoryJson,
+      createdAt: createdAt ?? this.createdAt,
+      confirmedAt: confirmedAt ?? this.confirmedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (rawText.present) {
+      map['raw_text'] = Variable<String>(rawText.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (sourceRef.present) {
+      map['source_ref'] = Variable<String>(sourceRef.value);
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (editHistoryJson.present) {
+      map['edit_history_json'] = Variable<String>(editHistoryJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (confirmedAt.present) {
+      map['confirmed_at'] = Variable<DateTime>(confirmedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureCandidatesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('kind: $kind, ')
+          ..write('rawText: $rawText, ')
+          ..write('amount: $amount, ')
+          ..write('unit: $unit, ')
+          ..write('date: $date, ')
+          ..write('source: $source, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('confidence: $confidence, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('editHistoryJson: $editHistoryJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -24205,6 +25031,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $AlignmentDaysTable alignmentDays = $AlignmentDaysTable(this);
+  late final $CaptureCandidatesTable captureCandidates =
+      $CaptureCandidatesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -24252,6 +25080,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     weeklySummaries,
     monthlySummaries,
     alignmentDays,
+    captureCandidates,
   ];
 }
 
@@ -39604,6 +40433,409 @@ typedef $$AlignmentDaysTableProcessedTableManager =
       AlignmentDay,
       PrefetchHooks Function()
     >;
+typedef $$CaptureCandidatesTableCreateCompanionBuilder =
+    CaptureCandidatesCompanion Function({
+      required String id,
+      required String ownerRef,
+      required String kind,
+      required String rawText,
+      Value<double?> amount,
+      Value<String?> unit,
+      Value<String?> date,
+      required String source,
+      Value<String?> sourceRef,
+      required double confidence,
+      required String fingerprint,
+      Value<String> editHistoryJson,
+      required DateTime createdAt,
+      required DateTime confirmedAt,
+      Value<int> rowid,
+    });
+typedef $$CaptureCandidatesTableUpdateCompanionBuilder =
+    CaptureCandidatesCompanion Function({
+      Value<String> id,
+      Value<String> ownerRef,
+      Value<String> kind,
+      Value<String> rawText,
+      Value<double?> amount,
+      Value<String?> unit,
+      Value<String?> date,
+      Value<String> source,
+      Value<String?> sourceRef,
+      Value<double> confidence,
+      Value<String> fingerprint,
+      Value<String> editHistoryJson,
+      Value<DateTime> createdAt,
+      Value<DateTime> confirmedAt,
+      Value<int> rowid,
+    });
+
+class $$CaptureCandidatesTableFilterComposer
+    extends Composer<_$AppDatabase, $CaptureCandidatesTable> {
+  $$CaptureCandidatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rawText => $composableBuilder(
+    column: $table.rawText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get editHistoryJson => $composableBuilder(
+    column: $table.editHistoryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CaptureCandidatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CaptureCandidatesTable> {
+  $$CaptureCandidatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rawText => $composableBuilder(
+    column: $table.rawText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get editHistoryJson => $composableBuilder(
+    column: $table.editHistoryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CaptureCandidatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CaptureCandidatesTable> {
+  $$CaptureCandidatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get rawText =>
+      $composableBuilder(column: $table.rawText, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceRef =>
+      $composableBuilder(column: $table.sourceRef, builder: (column) => column);
+
+  GeneratedColumn<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get editHistoryJson => $composableBuilder(
+    column: $table.editHistoryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$CaptureCandidatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CaptureCandidatesTable,
+          CaptureCandidateRow,
+          $$CaptureCandidatesTableFilterComposer,
+          $$CaptureCandidatesTableOrderingComposer,
+          $$CaptureCandidatesTableAnnotationComposer,
+          $$CaptureCandidatesTableCreateCompanionBuilder,
+          $$CaptureCandidatesTableUpdateCompanionBuilder,
+          (
+            CaptureCandidateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $CaptureCandidatesTable,
+              CaptureCandidateRow
+            >,
+          ),
+          CaptureCandidateRow,
+          PrefetchHooks Function()
+        > {
+  $$CaptureCandidatesTableTableManager(
+    _$AppDatabase db,
+    $CaptureCandidatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CaptureCandidatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CaptureCandidatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CaptureCandidatesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerRef = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> rawText = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> date = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                Value<double> confidence = const Value.absent(),
+                Value<String> fingerprint = const Value.absent(),
+                Value<String> editHistoryJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> confirmedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureCandidatesCompanion(
+                id: id,
+                ownerRef: ownerRef,
+                kind: kind,
+                rawText: rawText,
+                amount: amount,
+                unit: unit,
+                date: date,
+                source: source,
+                sourceRef: sourceRef,
+                confidence: confidence,
+                fingerprint: fingerprint,
+                editHistoryJson: editHistoryJson,
+                createdAt: createdAt,
+                confirmedAt: confirmedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerRef,
+                required String kind,
+                required String rawText,
+                Value<double?> amount = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> date = const Value.absent(),
+                required String source,
+                Value<String?> sourceRef = const Value.absent(),
+                required double confidence,
+                required String fingerprint,
+                Value<String> editHistoryJson = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime confirmedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureCandidatesCompanion.insert(
+                id: id,
+                ownerRef: ownerRef,
+                kind: kind,
+                rawText: rawText,
+                amount: amount,
+                unit: unit,
+                date: date,
+                source: source,
+                sourceRef: sourceRef,
+                confidence: confidence,
+                fingerprint: fingerprint,
+                editHistoryJson: editHistoryJson,
+                createdAt: createdAt,
+                confirmedAt: confirmedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CaptureCandidatesTable, CaptureCandidateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CaptureCandidatesTable,
+                    CaptureCandidateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CaptureCandidatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CaptureCandidatesTable,
+      CaptureCandidateRow,
+      $$CaptureCandidatesTableFilterComposer,
+      $$CaptureCandidatesTableOrderingComposer,
+      $$CaptureCandidatesTableAnnotationComposer,
+      $$CaptureCandidatesTableCreateCompanionBuilder,
+      $$CaptureCandidatesTableUpdateCompanionBuilder,
+      (
+        CaptureCandidateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $CaptureCandidatesTable,
+          CaptureCandidateRow
+        >,
+      ),
+      CaptureCandidateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -39698,4 +40930,6 @@ class $AppDatabaseManager {
       $$MonthlySummariesTableTableManager(_db, _db.monthlySummaries);
   $$AlignmentDaysTableTableManager get alignmentDays =>
       $$AlignmentDaysTableTableManager(_db, _db.alignmentDays);
+  $$CaptureCandidatesTableTableManager get captureCandidates =>
+      $$CaptureCandidatesTableTableManager(_db, _db.captureCandidates);
 }

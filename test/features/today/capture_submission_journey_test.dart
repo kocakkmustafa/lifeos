@@ -15,7 +15,9 @@ import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import '../../support/in_memory_capture_candidate_store.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -101,6 +103,9 @@ void main() {
         currencyCodeProvider.overrideWith((ref) async => 'TRY'),
         quickCaptureApplyProvider.overrideWith(
           (ref) => QuickCaptureApplyService(sinks),
+        ),
+        captureCandidateStoreProvider.overrideWithValue(
+          InMemoryCaptureCandidateStore(),
         ),
       ],
     );

@@ -278,6 +278,20 @@
   "captureTypeWorkout": "Attività fisica",
   "captureTypeSteps": "Passi",
   "captureTypeMood": "Umore",
+  "captureTypeBill": "Fattura",
+  "captureTypeAppointment": "Appuntamento",
+  "captureTypeWarranty": "Garanzia",
+  "captureTypeReceipt": "Ricevuta",
+  "captureSheetDateNeeded": "data necessaria",
+  "captureTwinTitle": "Sembra un duplicato",
+  "captureTwinBody": "Hai già salvato qualcosa di molto simile. Aggiungerlo comunque?",
+  "captureTwinAdd": "Aggiungi comunque",
+  "todayCaptureDuplicatesSkipped": "{count} già salvato/i: saltato/i",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "IN SCADENZA ORA",
   "financeDueConfirm": "Registra",
   "financeDueSkip": "Salta",

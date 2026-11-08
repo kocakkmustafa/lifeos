@@ -657,6 +657,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get captureTypeMood => 'Suasana Hati';
 
   @override
+  String get captureTypeBill => 'Tagihan';
+
+  @override
+  String get captureTypeAppointment => 'Janji temu';
+
+  @override
+  String get captureTypeWarranty => 'Garansi';
+
+  @override
+  String get captureTypeReceipt => 'Struk';
+
+  @override
+  String get captureSheetDateNeeded => 'tanggal diperlukan';
+
+  @override
+  String get captureTwinTitle => 'Sepertinya duplikat';
+
+  @override
+  String get captureTwinBody =>
+      'Anda sudah menyimpan yang sangat mirip. Tetap tambahkan?';
+
+  @override
+  String get captureTwinAdd => 'Tetap tambahkan';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count sudah tersimpan — dilewati';
+  }
+
+  @override
   String get financeDueTitle => 'JATUH TEMPO SEKARANG';
 
   @override
