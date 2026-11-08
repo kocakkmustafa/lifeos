@@ -17,7 +17,13 @@ class TodayPrioritySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cards = ref.watch(todayPriorityCardsProvider).value ?? const [];
+    // Yeniden yüklenirken (hesap/misafir değişimi, silme/geri yükleme) Riverpod
+    // önceki sonucu `value`'da tutar; önceki sahibin ham metni yenisinin altında
+    // görünmesin diye yükleme sürerken bölüm çizilmez.
+    final async = ref.watch(todayPriorityCardsProvider);
+    final cards = async.isLoading
+        ? const <TodayPriorityCard>[]
+        : (async.value ?? const []);
     if (cards.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     return Padding(
@@ -52,6 +58,9 @@ class _PriorityCardTile extends StatelessWidget {
       button: true,
       label: '${card.candidate.raw}. ${l10n.todayPriorityWhyNow}: $reason',
       excludeSemantics: true,
+      // excludeSemantics çocuk InkWell'in dokunma eylemini siler; aynı sheet'i
+      // açan eylemi burada açıkça veriyoruz (TalkBack/VoiceOver etkinleştirebilsin).
+      onTap: () => showTodayPrioritySource(context, card),
       child: InkWell(
         key: ValueKey('today-priority-${card.sourceId}'),
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
