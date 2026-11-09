@@ -12890,6 +12890,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Basato solo sulla tua domanda. La cronologia salvata non è stata condivisa.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Gli importi in questa risposta non provengono dai tuoi dati registrati e potrebbero essere errati. Usa «Chiedi ai miei registri» per i tuoi dati.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'L\'esito della precedente richiesta IA è sconosciuto. Il testo è conservato. Contatta l\'assistenza per una verifica prima di inviare altre richieste IA. Puoi ancora aggiungere registrazioni manualmente.';
 

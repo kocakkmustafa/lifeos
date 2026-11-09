@@ -5975,6 +5975,7 @@
   "aiSharePrivacyLink": "Privacy policy",
   "aiShareProviderAnthropic": "Anthropic, PBC (USA)",
   "aiAnswerQuestionOnly": "Based only on your question. Your saved history was not shared.",
+  "aiAnswerUnsourcedAmountsNote": "The amounts in this answer don't come from your records and may be wrong. Use “Ask my records” for your own data.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {

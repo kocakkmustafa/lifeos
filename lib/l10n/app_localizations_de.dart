@@ -12862,6 +12862,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur auf Basis deiner Frage. Dein gespeicherter Verlauf wurde nicht geteilt.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Die Beträge in dieser Antwort stammen nicht aus deinen Aufzeichnungen und können falsch sein. Nutze „Meine Einträge fragen“ für deine eigenen Daten.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Das Ergebnis der vorherigen KI-Anfrage ist unbekannt. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung, bevor du weitere KI-Anfragen sendest. Du kannst weiterhin manuell Einträge hinzufügen.';
 

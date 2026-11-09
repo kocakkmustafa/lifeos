@@ -5811,6 +5811,7 @@
   "aiSharePrivacyLink": "Politique de confidentialité",
   "aiShareProviderAnthropic": "Anthropic, PBC (États-Unis)",
   "aiAnswerQuestionOnly": "Fondé uniquement sur votre question. Votre historique enregistré n’a pas été partagé.",
+  "aiAnswerUnsourcedAmountsNote": "Les montants de cette réponse ne proviennent pas de tes enregistrements et peuvent être faux. Utilise « Interroger mes enregistrements » pour tes propres données.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {

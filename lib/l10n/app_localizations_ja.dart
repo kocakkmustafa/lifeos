@@ -12365,6 +12365,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiAnswerQuestionOnly => '質問の内容だけをもとにしています。保存済みの履歴は共有されていません。';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'この回答の金額はあなたの記録に基づいておらず、正確でない可能性があります。ご自身のデータについては「記録に質問」をご利用ください。';
+
+  @override
   String get aiGatewayReviewRequired =>
       '前回のAI処理の結果が不明です。テキストは保持されています。AIリクエストを追加する前に、サポートに確認を依頼してください。手動での記録は引き続き利用できます。';
 
