@@ -12910,6 +12910,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Fondé uniquement sur votre question. Votre historique enregistré n’a pas été partagé.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Les montants de cette réponse ne proviennent pas de tes enregistrements et peuvent être faux. Utilise « Interroger mes enregistrements » pour tes propres données.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Contactez l’assistance pour un examen avant d’envoyer d’autres demandes d’IA. Vous pouvez toujours ajouter des données manuellement.';
 

@@ -12692,6 +12692,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Bu cevaptaki tutarlar kayıtlarından gelmiyor; doğru olmayabilir. Kendi kayıtların için “Kayıtlarımdan sor”u kullan.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
 

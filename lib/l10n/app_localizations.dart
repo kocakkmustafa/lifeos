@@ -22745,6 +22745,12 @@ abstract class AppLocalizations {
   /// **'Based only on your question. Your saved history was not shared.'**
   String get aiAnswerQuestionOnly;
 
+  /// No description provided for @aiAnswerUnsourcedAmountsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts in this answer don\'t come from your records and may be wrong. Use “Ask my records” for your own data.'**
+  String get aiAnswerUnsourcedAmountsNote;
+
   /// No description provided for @aiGatewayReviewRequired.
   ///
   /// In en, this message translates to:

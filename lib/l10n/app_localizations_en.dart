@@ -12737,6 +12737,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Based only on your question. Your saved history was not shared.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'The amounts in this answer don\'t come from your records and may be wrong. Use “Ask my records” for your own data.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.';
 

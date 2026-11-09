@@ -12797,6 +12797,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Hanya berdasarkan pertanyaan Anda. Riwayat tersimpan Anda tidak dibagikan.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Jumlah uang dalam jawaban ini tidak berasal dari catatanmu dan bisa saja salah. Gunakan “Tanya catatanku” untuk datamu sendiri.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.';
 

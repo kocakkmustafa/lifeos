@@ -5811,6 +5811,7 @@
   "aiSharePrivacyLink": "Informativa sulla privacy",
   "aiShareProviderAnthropic": "Anthropic, PBC (USA)",
   "aiAnswerQuestionOnly": "Basato solo sulla tua domanda. La cronologia salvata non è stata condivisa.",
+  "aiAnswerUnsourcedAmountsNote": "Gli importi in questa risposta non provengono dai tuoi dati registrati e potrebbero essere errati. Usa «Chiedi ai miei registri» per i tuoi dati.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {
