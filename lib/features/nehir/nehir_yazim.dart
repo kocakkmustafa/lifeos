@@ -1,0 +1,70 @@
+// LIFE-UX-04 adım B — onay → yazım. Mevcut sözleşme aynen: `CaptureCommitService`
+// önce aday deposuna, sonra (ölçüm/finans) mevcut yüzeye yazar; yüzey reddederse
+// aday satırı geri alınır.
+//
+// GÜN DAVRANIŞI (koddan): `commit(day: …)` gününü `QuickCaptureApplyService.apply`
+// → sink'lere tarih olarak iletir (`capture_commit_service.dart:97-101`,
+// `quick_capture_apply_service.dart:100-140`); sink'ler tarihi kullanır
+// (`quick_capture_providers.dart:35-75`). Yani ölçüm/finans SEÇİLEN güne
+// yazılabilir. CaptureBar'ın bugüne yazması `todayDateProvider`'ı okumasından
+// gelir (`capture_bar.dart:113`), serviste kısıt değildir. Burada gün açıkça
+// kartın gösterdiği gündür; `todayDateProvider`'a dokunulmaz.
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/features/nehir/nehir_taslak.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+
+enum NehirYazimSonucu {
+  /// Aday deposuna (ve gerekiyorsa yüzeye) yazıldı.
+  yazildi,
+
+  /// Aynı kaynak zaten yazılmıştı; yazılmadı.
+  tekrar,
+
+  /// Olası ikiz: yazılmadı, kullanıcı "yine de ekle" diyebilir.
+  ikiz,
+
+  /// Onaylanamadı ya da yüzey değeri reddetti; hiçbir şey kalmadı.
+  reddedildi,
+
+  /// Profil para birimiyle uyuşmuyor; yazılmadı.
+  paraBirimi,
+
+  /// Hata; aday satırı geri alındı.
+  hata,
+}
+
+Future<NehirYazimSonucu> nehirYaz({
+  required CaptureCommitService commit,
+  required String ownerRef,
+  required Future<String> Function() paraBirimi,
+  required NehirTaslak taslak,
+  bool ikizeIzin = false,
+  DateTime? simdi,
+}) async {
+  final c = taslak.onayAdayi(simdi ?? DateTime.now());
+  final gun = taslak.yazimGunu;
+  if (c == null || gun == null) return NehirYazimSonucu.reddedildi;
+  try {
+    final kod = captureCandidateNeedsCurrencyContext(c)
+        ? await paraBirimi()
+        : null;
+    if (!captureCandidateCurrencyMatches(c, kod)) {
+      return NehirYazimSonucu.paraBirimi;
+    }
+    final r = await commit.commit(
+      [c],
+      day: gun,
+      ownerRef: ownerRef,
+      currencyCode: kod,
+      allowTwinAt: ikizeIzin ? const {0} : const {},
+    );
+    if (r.heldTwins.isNotEmpty) return NehirYazimSonucu.ikiz;
+    if (r.written > 0) return NehirYazimSonucu.yazildi;
+    if (r.duplicates > 0) return NehirYazimSonucu.tekrar;
+    return NehirYazimSonucu.reddedildi;
+  } on CaptureCurrencyChanged {
+    return NehirYazimSonucu.paraBirimi;
+  } on Object {
+    return NehirYazimSonucu.hata;
+  }
+}
