@@ -452,13 +452,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
                 b.dateAskHint,
                 style: LifeType.caption(context).copyWith(color: p.warning),
               ),
-            if (gun != null && widget.secili != bugun)
-              Text(
-                b.selectedDayNote(s.dateTitle(widget.secili), s.dateTitle(gun)),
-                key: ValueKey('nehir-onay-gunnotu-${t.id}'),
-                style: LifeType.caption(context).copyWith(color: p.warning),
-              ),
-            if (gun != null && widget.secili != bugun)
+            if (gun != null && widget.secili != bugun && !gelecek)
               Text(
                 b.willBeSavedOn(s.dateTitle(gun)),
                 key: ValueKey('nehir-onay-kayitgunu-${t.id}'),

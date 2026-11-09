@@ -3,7 +3,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
-import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
@@ -11,9 +10,6 @@ import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
-
-/// Bayrak. Varsayılan [kNehirPrototype]; testte override edilir.
-final nehirEnabledProvider = Provider<bool>((ref) => kNehirPrototype);
 
 class NehirSeciliGun extends Notifier<DateTime> {
   @override

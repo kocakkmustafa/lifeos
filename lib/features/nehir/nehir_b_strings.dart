@@ -55,10 +55,6 @@ class NehirB {
     'Bu tür için tarih gerekli; Düzelt ile seç.',
     'This type needs a date; choose it with Fix.',
   );
-  String selectedDayNote(String selected, String target) => _s(
-    'Nehirde $selected seçili; kayıt $target gününe yazılır.',
-    'The river shows $selected; this will be saved on $target.',
-  );
   String get dateIsSelectedDay => _s('seçili gün', 'selected day');
   String get timeNote => _s(
     'Saat ayrı saklanmaz; ham metinde kalır.',

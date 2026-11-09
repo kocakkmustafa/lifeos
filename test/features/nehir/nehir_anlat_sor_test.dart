@@ -76,20 +76,42 @@ TextButton _dugme(WidgetTester t, Finder f) => t.widget<TextButton>(
   find.descendant(of: f, matching: find.byType(TextButton)),
 );
 
-/// Tarih seçicide [gun] gününü seçip Tamam der (bu ayın içinde).
-Future<void> _tarihSec(WidgetTester t, int gun) async {
-  await t.tap(find.text('$gun').last);
+/// Tarih seçicide [hedef] gününü seçip Tamam der. Hedef önceki aydaysa
+/// (ayın 1'inde "dün") önce önceki aya geçilir.
+Future<void> _tarihSec(WidgetTester t, DateTime hedef) async {
+  if (hedef.month != nehirBugun().month) {
+    final tip = MaterialLocalizations.of(
+      t.element(find.byType(DatePickerDialog)),
+    ).previousMonthTooltip;
+    await t.tap(find.byTooltip(tip));
+    await t.pumpAndSettle();
+  }
+  await t.tap(find.text('${hedef.day}').last);
   await t.pump();
   await t.tap(find.text('Tamam'));
   await t.pumpAndSettle();
 }
 
-/// Bu ayın GEÇMİŞ bir günü (gelecek güne gerçekleşen kayıt yazılmaz; ayın
-/// 1'inde bugünden önce gün yok, 1 bugünle aynı kalır).
-int _baskaGun() => 1;
+/// Bugünden her zaman FARKLI ve gelecek OLMAYAN gün: dün (ay sınırında
+/// DateTime önceki aya taşır).
+DateTime _baskaGun() => _gun(-1);
 
 void main() {
   group('(a) kayıt yolculuğu: yaz → onay kartı → onay → depoya yazıldı', () {
+    testWidgets('ekranda TEK metin alanı ve TEK kayıt yolu (eski çubuk yok)', (
+      t,
+    ) async {
+      final o = bellekOrtami();
+      await pumpNehir(t, o, gercekDepo: true);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byKey(const ValueKey('nehir-girdi')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nehir-anlat-alan')), findsNothing);
+      expect(find.byKey(const ValueKey('nehir-serit-baslik')), findsNothing);
+      await _yaz(t, 'bugün markete 450 TL');
+      expect(find.byType(TextField), findsOneWidget);
+      expect(await _depo(t, o), isEmpty, reason: 'onaysız yazım yok');
+    });
+
     testWidgets('"bugün markete 450 TL": kart alanları, onay, yüzey ve satır', (
       t,
     ) async {
@@ -186,7 +208,7 @@ void main() {
         final y = KayitliYuzey();
         await pumpNehir(t, o, gercekDepo: true, yuzey: y);
         await _yaz(t, 'bugün markete 450 TL');
-        final hedef = DateTime(_gun(0).year, _gun(0).month, _baskaGun());
+        final hedef = _baskaGun();
 
         await _dokun(t, find.byKey(const ValueKey('nehir-duzelt-1')));
         await t.enterText(
@@ -195,7 +217,7 @@ void main() {
         );
         await t.tap(find.byKey(const ValueKey('nehir-duzelt-tarih')));
         await t.pumpAndSettle();
-        await _tarihSec(t, hedef.day);
+        await _tarihSec(t, hedef);
         await t.tap(find.byKey(const ValueKey('nehir-duzelt-kaydet')));
         await t.pumpAndSettle();
 
@@ -234,11 +256,11 @@ void main() {
         );
         expect(await _depo(t, o), isEmpty);
 
-        final hedef = DateTime(_gun(0).year, _gun(0).month, _baskaGun());
+        final hedef = _baskaGun();
         await _dokun(t, find.byKey(const ValueKey('nehir-duzelt-1')));
         await t.tap(find.byKey(const ValueKey('nehir-duzelt-tarih')));
         await t.pumpAndSettle();
-        await _tarihSec(t, hedef.day);
+        await _tarihSec(t, hedef);
         await t.tap(find.byKey(const ValueKey('nehir-duzelt-kaydet')));
         await t.pumpAndSettle();
 
@@ -365,16 +387,22 @@ void main() {
 
         await _yaz(t, 'bugün markete 450 TL');
 
-        // Kart tarihi AÇIK ve seçili gün notu görünür; sessiz bugüne yazma yok.
+        // Kart tarihi AÇIK; tek "kaydedilecek" notu (çift not yok); bugüne yazma yok.
         expect(
           t.widget<Text>(find.byKey(const ValueKey('nehir-onay-tarih-1'))).data,
           contains(_s.dateTitle(_gun(-3))),
         );
         expect(
           t
-              .widget<Text>(find.byKey(const ValueKey('nehir-onay-gunnotu-1')))
+              .widget<Text>(
+                find.byKey(const ValueKey('nehir-onay-kayitgunu-1')),
+              )
               .data,
-          _b.selectedDayNote(_s.dateTitle(_gun(-3)), _s.dateTitle(_gun(-3))),
+          _b.willBeSavedOn(_s.dateTitle(_gun(-3))),
+        );
+        expect(
+          find.byKey(const ValueKey('nehir-onay-gunnotu-1')),
+          findsNothing,
         );
 
         await _dokun(t, find.byKey(const ValueKey('nehir-onayla-1')));
@@ -394,7 +422,7 @@ void main() {
     );
 
     testWidgets(
-      'açık tarihli belge seçili günle ezilmez; not iki günü de söyler',
+      'açık tarihli belge seçili günle ezilmez; tek kayıt-günü notu çıkar',
       (t) async {
         final o = bellekOrtami();
         await pumpNehir(t, o, gercekDepo: true);
@@ -408,9 +436,15 @@ void main() {
         );
         expect(
           t
-              .widget<Text>(find.byKey(const ValueKey('nehir-onay-gunnotu-1')))
+              .widget<Text>(
+                find.byKey(const ValueKey('nehir-onay-kayitgunu-1')),
+              )
               .data,
-          _b.selectedDayNote(_s.dateTitle(_gun(-3)), _s.dateTitle(_gun(1))),
+          _b.willBeSavedOn(_s.dateTitle(_gun(1))),
+        );
+        expect(
+          find.byKey(const ValueKey('nehir-onay-gunnotu-1')),
+          findsNothing,
         );
         await _dokun(t, find.byKey(const ValueKey('nehir-onayla-1')));
         expect((await _depo(t, o)).single.dateKey, gunAnahtari(_gun(1)));
@@ -477,6 +511,15 @@ void main() {
               .data,
           _b.futureMeasureNote,
         );
+        // Çelişen kombinasyon yok: yasak gelecek günde "kaydedilecek" notları yok.
+        expect(
+          find.byKey(const ValueKey('nehir-onay-kayitgunu-1')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('nehir-onay-gunnotu-1')),
+          findsNothing,
+        );
         final onayla = find.byKey(const ValueKey('nehir-onayla-1'));
         await t.ensureVisible(onayla);
         await t.pumpAndSettle();
@@ -488,6 +531,54 @@ void main() {
         expect(y.cagrilar, isEmpty);
         // Taslak duruyor (yazılmadı, kaybolmadı).
         expect(kapsayici(t).read(nehirBekleyenProvider), hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'gelecek gün seçili + "bugün market fişi 450 TL": hedef bugünse bugüne yazılır',
+      (t) async {
+        final o = bellekOrtami();
+        final y = KayitliYuzey();
+        await pumpNehir(t, o, gercekDepo: true, yuzey: y);
+        kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(3));
+        await t.pumpAndSettle();
+
+        await _yaz(t, 'bugün market fişi 450 TL');
+
+        expect(
+          find.byKey(const ValueKey('nehir-onay-gelecek-1')),
+          findsNothing,
+        );
+        await _dokun(t, find.byKey(const ValueKey('nehir-onayla-1')));
+        final k = (await _depo(t, o)).single;
+        expect(k.dateKey, gunAnahtari(_gun(0)));
+        expect(y.gunler, isNot(contains(_gun(3))));
+      },
+    );
+
+    testWidgets(
+      'bugün seçili + "yarın market fişi 450 TL": hedef gelecek → onay pasif, depo değişmez',
+      (t) async {
+        final o = bellekOrtami();
+        final y = KayitliYuzey();
+        await pumpNehir(t, o, gercekDepo: true, yuzey: y);
+
+        await _yaz(t, 'yarın market fişi 450 TL');
+
+        final onayla = find.byKey(const ValueKey('nehir-onayla-1'));
+        await t.ensureVisible(onayla);
+        await t.pumpAndSettle();
+        expect(_dugme(t, onayla).onPressed, isNull);
+        expect(
+          t
+              .widget<Text>(find.byKey(const ValueKey('nehir-onay-gelecek-1')))
+              .data,
+          _b.futureMeasureNote,
+        );
+        await t.tap(onayla, warnIfMissed: false);
+        await settleAsync(t);
+        expect(await _depo(t, o), isEmpty);
+        expect(y.cagrilar, isEmpty);
       },
     );
 

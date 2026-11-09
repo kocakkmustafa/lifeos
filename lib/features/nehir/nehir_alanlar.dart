@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
+import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// (anahtar, rota). Rotalar router'da doğrulandı: finance_routes:11,
@@ -101,4 +102,47 @@ Future<void> nehirAlanlariAc(BuildContext context) {
       );
     },
   );
+}
+
+/// Nehir → Alanlar derin katmanı. Mevcut alan ekranları aynen açılır
+/// (`push`: geri Nehir'e döner).
+class NehirAlanlar extends StatelessWidget {
+  const NehirAlanlar({super.key, required this.strings});
+  final NehirStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    final alanlar = <(String, String, String)>[
+      ('finans', '/finance', strings.areaFinance),
+      ('saglik', '/health', strings.areaHealth),
+      ('egitim', '/education', strings.areaEducation),
+      ('yasam', '/life-dashboard', strings.areaLife),
+      ('varlik', '/assets', strings.areaAssets),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(strings.areasTitle, style: LifeType.sectionLabel(context)),
+        Wrap(
+          spacing: LifeTokens.space2,
+          children: [
+            for (final (id, rota, ad) in alanlar)
+              Semantics(
+                button: true,
+                label: ad,
+                child: ExcludeSemantics(
+                  child: ActionChip(
+                    key: ValueKey('nehir-alan-$id'),
+                    label: Text(ad),
+                    side: BorderSide(color: p.line),
+                    onPressed: () => context.push(rota),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

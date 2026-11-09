@@ -45,25 +45,6 @@ class NehirStrings {
     required this.weekdaysShort,
     required this.weekdaysLong,
     required this.months,
-    required this.askHint,
-    required this.askButton,
-    required this.askNothing,
-    required this.detectedTitle,
-    required this.detectedHint,
-    required this.confirm,
-    required this.reject,
-    required this.edit,
-    required this.dateLabel,
-    required this.dateMissing,
-    required this.amountLabel,
-    required this.save,
-    required this.cancel,
-    required this.needsReview,
-    required this.twinWarn,
-    required this.twinAdd,
-    required this.writeFailed,
-    required this.editTitle,
-    required this.pickDateShort,
     required this.areasTitle,
     required this.areaFinance,
     required this.areaHealth,
@@ -112,25 +93,6 @@ class NehirStrings {
   final List<String> weekdaysShort; // Pzt..Paz
   final List<String> weekdaysLong;
   final List<String> months;
-  final String askHint;
-  final String askButton;
-  final String askNothing;
-  final String detectedTitle;
-  final String detectedHint;
-  final String confirm;
-  final String reject;
-  final String edit;
-  final String dateLabel;
-  final String dateMissing;
-  final String amountLabel;
-  final String save;
-  final String cancel;
-  final String needsReview;
-  final String twinWarn;
-  final String twinAdd;
-  final String writeFailed;
-  final String editTitle;
-  final String pickDateShort;
   final String areasTitle;
   final String areaFinance;
   final String areaHealth;
@@ -203,25 +165,6 @@ class NehirStrings {
       'Kasım',
       'Aralık',
     ],
-    askHint: 'Anlat: örn. "yarın 14.00 diş randevum var"',
-    askButton: 'Anlat',
-    askNothing: 'Anlaşılan bir kayıt bulunamadı',
-    detectedTitle: 'Algılandı',
-    detectedHint: 'Onay bekliyor. Onaylayana kadar kayıt sayılmaz.',
-    confirm: 'Onayla',
-    reject: 'Reddet',
-    edit: 'Düzelt',
-    dateLabel: 'Tarih',
-    dateMissing: 'Tarih yok · seç',
-    amountLabel: 'Tutar',
-    save: 'Kaydet',
-    cancel: 'Vazgeç',
-    needsReview: 'Gözden geçir',
-    twinWarn: 'Benzer bir kayıt zaten var.',
-    twinAdd: 'Yine de ekle',
-    writeFailed: 'Kaydedilemedi, tekrar dene.',
-    editTitle: 'Bilgiyi düzelt',
-    pickDateShort: 'Tarih seç',
     areasTitle: 'Alanlar',
     areaFinance: 'Finans',
     areaHealth: 'Sağlık',
@@ -307,25 +250,6 @@ class NehirStrings {
       'November',
       'December',
     ],
-    askHint: 'Tell me, e.g. "dentist appointment tomorrow"',
-    askButton: 'Tell',
-    askNothing: 'Nothing to record was understood',
-    detectedTitle: 'Detected',
-    detectedHint: 'Awaiting confirmation. Not a record until you confirm.',
-    confirm: 'Confirm',
-    reject: 'Reject',
-    edit: 'Fix',
-    dateLabel: 'Date',
-    dateMissing: 'No date · pick',
-    amountLabel: 'Amount',
-    save: 'Save',
-    cancel: 'Cancel',
-    needsReview: 'Review',
-    twinWarn: 'A similar record already exists.',
-    twinAdd: 'Add anyway',
-    writeFailed: 'Could not save, try again.',
-    editTitle: 'Fix the details',
-    pickDateShort: 'Pick date',
     areasTitle: 'Areas',
     areaFinance: 'Finance',
     areaHealth: 'Health',

@@ -10,7 +10,6 @@ import 'package:lifeos/features/nehir/nehir_alanlar.dart';
 import 'package:lifeos/features/nehir/nehir_anlat_sor.dart';
 import 'package:lifeos/features/nehir/nehir_ayrinti.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
-import 'package:lifeos/features/nehir/nehir_onay_seridi.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
@@ -71,7 +70,6 @@ class NehirScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            NehirOnaySeridi(strings: s),
             const NehirUstKatman(),
             Expanded(
               child: indeks.when(
@@ -133,10 +131,7 @@ class NehirScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: LifeTokens.space1),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                NehirAnlatCubugu(strings: s),
-                _AltCubuk(strings: s),
-              ],
+              children: [_AltCubuk(strings: s)],
             ),
           ),
         ),
