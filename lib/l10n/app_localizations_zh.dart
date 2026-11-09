@@ -5871,7 +5871,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayTabToday => '今天';
 
   @override
-  String get todayTabAreas => '领域';
+  String get todayTabAreas => '发现';
+
+  @override
+  String get discoverLensesTitle => '发现视角';
+
+  @override
+  String get discoverLensEducationWorkTitle => '学习与工作';
+
+  @override
+  String get discoverLensLifeQuestion => '目标、习惯、重要日期';
+
+  @override
+  String get discoverLensFinanceQuestion => '未来30天钱花在哪里？';
+
+  @override
+  String get discoverLensHealthQuestion => '仅限你开启的健康信号';
+
+  @override
+  String get discoverLensEducationWorkQuestion => '你的专注与学习计划';
+
+  @override
+  String get discoverLensAssetsQuestion => '保修、保单与维护';
 
   @override
   String get todayTabInsights => '洞察';
@@ -18673,7 +18694,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get todayTabToday => '今天';
 
   @override
-  String get todayTabAreas => '领域';
+  String get todayTabAreas => '发现';
+
+  @override
+  String get discoverLensesTitle => '发现视角';
+
+  @override
+  String get discoverLensEducationWorkTitle => '学习与工作';
+
+  @override
+  String get discoverLensLifeQuestion => '目标、习惯、重要日期';
+
+  @override
+  String get discoverLensFinanceQuestion => '未来30天钱花在哪里？';
+
+  @override
+  String get discoverLensHealthQuestion => '仅限你开启的健康信号';
+
+  @override
+  String get discoverLensEducationWorkQuestion => '你的专注与学习计划';
+
+  @override
+  String get discoverLensAssetsQuestion => '保修、保单与维护';
 
   @override
   String get todayTabInsights => '洞察';

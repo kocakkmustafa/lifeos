@@ -6155,7 +6155,31 @@ class AppLocalizationsIt extends AppLocalizations {
   String get todayTabToday => 'Oggi';
 
   @override
-  String get todayTabAreas => 'Aree';
+  String get todayTabAreas => 'Esplora';
+
+  @override
+  String get discoverLensesTitle => 'Prospettive da esplorare';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Istruzione e lavoro';
+
+  @override
+  String get discoverLensLifeQuestion => 'Obiettivi, routine, date importanti';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Dove vanno i tuoi soldi nei prossimi 30 giorni?';
+
+  @override
+  String get discoverLensHealthQuestion =>
+      'Solo i segnali di salute che attivi';
+
+  @override
+  String get discoverLensEducationWorkQuestion =>
+      'Il tuo piano di concentrazione e studio';
+
+  @override
+  String get discoverLensAssetsQuestion => 'Garanzie, polizze e manutenzione';
 
   @override
   String get todayTabInsights => 'Analisi';

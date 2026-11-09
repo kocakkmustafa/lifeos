@@ -6084,7 +6084,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayTabToday => 'Today';
 
   @override
-  String get todayTabAreas => 'Areas';
+  String get todayTabAreas => 'Discover';
+
+  @override
+  String get discoverLensesTitle => 'Discover lenses';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Education & Work';
+
+  @override
+  String get discoverLensLifeQuestion => 'Goals, routines, important dates';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Where is your money going over the next 30 days?';
+
+  @override
+  String get discoverLensHealthQuestion =>
+      'Only the health signals you turn on';
+
+  @override
+  String get discoverLensEducationWorkQuestion =>
+      'Your focus and learning plan';
+
+  @override
+  String get discoverLensAssetsQuestion =>
+      'Warranties, policies and maintenance';
 
   @override
   String get todayTabInsights => 'Insights';

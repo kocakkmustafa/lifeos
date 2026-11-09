@@ -11,6 +11,7 @@ import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/home/widgets/discover_lenses_section.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -99,6 +100,9 @@ class HomeScreen extends ConsumerWidget {
             const HealthConnectCard(compact: true),
             const SizedBox(height: 16),
           ],
+          // LIFE-P0-07: Keşfet lenses — one-tap links to existing areas.
+          // Placed BELOW the Health Connect card so it stays visible first.
+          const DiscoverLensesSection(),
           _buildHealthRow(context, ref, date),
           _buildFinanceRow(context, ref),
           _buildAssetsRow(context, ref),
@@ -292,6 +296,7 @@ class _DomainRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
+      key: ValueKey('area-row:$route'),
       padding: const EdgeInsets.only(bottom: 10),
       child: LifeGlass(
         onTap: () => context.push(route),

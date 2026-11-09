@@ -6110,7 +6110,30 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayTabToday => 'Hari Ini';
 
   @override
-  String get todayTabAreas => 'Bidang';
+  String get todayTabAreas => 'Jelajahi';
+
+  @override
+  String get discoverLensesTitle => 'Lensa Jelajahi';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Pendidikan & Kerja';
+
+  @override
+  String get discoverLensLifeQuestion => 'Tujuan, rutinitas, tanggal penting';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Ke mana uangmu pergi dalam 30 hari ke depan?';
+
+  @override
+  String get discoverLensHealthQuestion =>
+      'Hanya sinyal kesehatan yang kamu aktifkan';
+
+  @override
+  String get discoverLensEducationWorkQuestion => 'Rencana fokus dan belajarmu';
+
+  @override
+  String get discoverLensAssetsQuestion => 'Garansi, polis, dan perawatan';
 
   @override
   String get todayTabInsights => 'Wawasan';
