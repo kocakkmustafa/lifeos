@@ -145,6 +145,7 @@ Future<GoRouter> pumpNehir(
   KayitliYuzey? yuzey,
   double metinOlcegi = 1,
   bool yuksekKontrast = false,
+  String paraBirimi = 'TRY',
   Size boyut = const Size(800, 1600),
 }) async {
   tester.view.physicalSize = boyut;
@@ -176,7 +177,7 @@ Future<GoRouter> pumpNehir(
         quickCaptureApplyProvider.overrideWithValue(
           QuickCaptureApplyService(yuzey ?? KayitliYuzey()),
         ),
-        currencyCodeProvider.overrideWith((ref) async => 'TRY'),
+        currencyCodeProvider.overrideWith((ref) async => paraBirimi),
       ],
       child: MaterialApp.router(
         routerConfig: router,

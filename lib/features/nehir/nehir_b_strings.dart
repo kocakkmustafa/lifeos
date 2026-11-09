@@ -90,6 +90,25 @@ class NehirB {
     'Para birimi profilindekiyle uyuşmuyor; kayıt yazılmadı.',
     'The currency does not match your profile; nothing was saved.',
   );
+
+  /// [metinKodu]: kullanıcı metnindeki birim (TRY/USD/EUR); [profilKodu]:
+  /// profilin para birimi. Tutar dönüştürülmez; eyleme dönük metin.
+  String currencyMismatchDetail(String metinKodu, String profilKodu) => _s(
+    'Metinde $metinKodu, profilin $profilKodu; birimi değiştirmeden '
+        'kaydedilmez. Düzelt ile tutarı ya da metni değiştir.',
+    'Your text says $metinKodu, your profile is $profilKodu; it is not saved '
+        'unless the unit is changed. Use Fix to change the amount or text.',
+  );
+
+  /// Aday birimi (tl/usd/eur) → ISO kodu; bilinmeyen null.
+  static String? unitCode(String? unit) =>
+      switch ((unit ?? '').trim().toLowerCase()) {
+        'tl' || '₺' || 'try' || 'lira' => 'TRY',
+        'usd' || r'$' => 'USD',
+        'eur' || '€' => 'EUR',
+        _ => null,
+      };
+
   String get writeError => _s(
     'Yazarken hata oldu; kayıt geri alındı.',
     'An error occurred; the entry was rolled back.',
@@ -159,7 +178,13 @@ class NehirB {
     final a = c.amount;
     if (a == null) return '';
     final n = a == a.roundToDouble() ? '${a.toInt()}' : a.toStringAsFixed(2);
-    final u = (c.unit ?? '').trim();
+    final raw = (c.unit ?? '').trim();
+    final u = switch (raw.toLowerCase()) {
+      'tl' => 'TL',
+      'usd' => 'USD',
+      'eur' => 'EUR',
+      _ => raw,
+    };
     return u.isEmpty ? n : '$n $u';
   }
 }

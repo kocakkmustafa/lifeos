@@ -332,17 +332,42 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
 
   NehirTaslak get t => widget.taslak;
 
+  @override
+  void didUpdateWidget(NehirOnayKarti old) {
+    super.didUpdateWidget(old);
+    // Hata/ikiz satırı eklenince üst katman (kaydırılabilir, ekranın %30'u)
+    // kartın alt kenarı + düğmeler görünene dek kayar; kesik kalmaz.
+    final yeni =
+        (t.mesaj != null && t.mesaj != old.taslak.mesaj) ||
+        (t.ikizBekliyor && !old.taslak.ikizBekliyor);
+    if (yeni) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Scrollable.ensureVisible(
+          context,
+          alignment: 1,
+          duration: Duration.zero,
+        );
+      });
+    }
+  }
+
   Future<void> _onayla({bool ikizeIzin = false}) async {
     if (_busy) return;
     setState(() => _busy = true);
     final bekleyen = ref.read(nehirBekleyenProvider.notifier);
     final b = NehirB.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    String? profilKodu;
     try {
       final sonuc = await nehirYaz(
         commit: ref.read(captureCommitProvider),
         ownerRef: currentCaptureOwnerRef(),
-        paraBirimi: () => ref.refresh(currencyCodeProvider.future),
+        paraBirimi: () async {
+          final kod = await ref.refresh(currencyCodeProvider.future);
+          profilKodu = kod;
+          return kod;
+        },
         taslak: t,
         ikizeIzin: ikizeIzin,
       );
@@ -365,7 +390,13 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
         case NehirYazimSonucu.reddedildi:
           bekleyen.mesaj(t.id, b.rejectedWrite);
         case NehirYazimSonucu.paraBirimi:
-          bekleyen.mesaj(t.id, b.currencyMismatch);
+          final metinKodu = NehirB.unitCode(t.aday.unit);
+          bekleyen.mesaj(
+            t.id,
+            metinKodu == null || profilKodu == null
+                ? b.currencyMismatch
+                : b.currencyMismatchDetail(metinKodu, profilKodu!),
+          );
         case NehirYazimSonucu.hata:
           bekleyen.mesaj(t.id, b.writeError);
       }

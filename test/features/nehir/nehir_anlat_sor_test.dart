@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/features/nehir/nehir_anlat_sor.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
@@ -896,4 +897,76 @@ void main() {
       });
     },
   );
+
+  group('Bulgu: para birimi uyuşmazlığı kartı (profil USD, metin TL)', () {
+    Future<NehirOrtam> hazirla(WidgetTester t, double olcek) async {
+      final o = bellekOrtami();
+      await pumpNehir(
+        t,
+        o,
+        gercekDepo: true,
+        paraBirimi: 'USD',
+        metinOlcegi: olcek,
+        boyut: const Size(360, 740),
+      );
+      await _yaz(t, 'bugün market fişi 450 tl');
+      return o;
+    }
+
+    testWidgets(
+      'tutar "450 TL" biçimli; hata iki birimi açık yazar, yazım yok',
+      (t) async {
+        final o = await hazirla(t, 1);
+        expect(find.text('450 TL'), findsOneWidget);
+        await _dokun(t, find.byKey(const ValueKey('nehir-onayla-1')));
+        await settleAsync(t);
+        expect(
+          find.text(_b.currencyMismatchDetail('TRY', 'USD')),
+          findsOneWidget,
+        );
+        expect(await _depo(t, o), isEmpty, reason: 'koruma gevşemedi');
+      },
+    );
+
+    for (final olcek in [1.0, 1.5]) {
+      testWidgets('hata satırı sonrası kart kesilmez, düğmeler görünür '
+          '(ölçek $olcek)', (t) async {
+        await hazirla(t, olcek);
+        final kontrol = find.byKey(const ValueKey('nehir-kontrol-1'));
+        if (kontrol.evaluate().isNotEmpty) {
+          await t.ensureVisible(kontrol);
+          await t.pumpAndSettle();
+          await t.tap(kontrol);
+          await t.pump();
+        }
+        final onayla = find.byKey(const ValueKey('nehir-onayla-1'));
+        await t.ensureVisible(onayla);
+        await t.pumpAndSettle();
+        await t.tap(onayla);
+        await settleAsync(t);
+        expect(
+          find.byKey(const ValueKey('nehir-onay-mesaj-1')),
+          findsOneWidget,
+        );
+        // Elle kaydırmadan: Onayla/Düzelt/Vazgeç üst katman görünür alanında.
+        final katman = t.getRect(
+          find.descendant(
+            of: find.byType(NehirUstKatman),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        for (final k in ['onayla', 'duzelt', 'vazgec']) {
+          final f = find.byKey(ValueKey('nehir-$k-1'));
+          expect(
+            t.getRect(f).bottom,
+            lessThanOrEqualTo(katman.bottom + .5),
+            reason: '$k kesik kaldı',
+          );
+          await t.ensureVisible(f);
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull, reason: 'taşma yok');
+        }
+      });
+    }
+  });
 }
