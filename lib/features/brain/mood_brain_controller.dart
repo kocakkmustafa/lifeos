@@ -155,6 +155,35 @@ class MoodBrainController {
     await _brain.indexAndLink(cell);
   }
 
+  /// LIFE-P1-01b — içe aktarma yolu: o güne kullanıcı kaydı (mood hücresi)
+  /// zaten varsa değer ve dolu not KORUNUR, hücreye hiç dokunulmaz; yalnız
+  /// kullanıcı notu BOŞSA içe aktarılan not boşluğa yazılır. Kayıt yoksa
+  /// normal [submitMoodOnly]. Tekrar içe aktarma bu yüzden idempotenttir.
+  Future<void> importMood(int mood, DateTime date, {String? note}) async {
+    final existing = await _brain.repo.cellById('mood:${_dayKey(date)}');
+    if (existing == null) {
+      await submitMoodOnly(mood, date, note: note);
+      return;
+    }
+    final incoming = note?.trim() ?? '';
+    final kept = _keep(null, existing.data['note']);
+    if (kept != null || incoming.isEmpty) return;
+    final cell = Cell(
+      id: existing.id,
+      family: existing.family,
+      domain: existing.domain,
+      kind: existing.kind,
+      label: existing.label,
+      occurredAt: existing.occurredAt,
+      recordedAt: DateTime.now(),
+      provenance: existing.provenance,
+      confidence: existing.confidence,
+      data: <String, Object?>{...existing.data, 'note': incoming},
+    );
+    await _brain.repo.upsertCell(cell);
+    await _brain.indexAndLink(cell);
+  }
+
   /// Bugün girildi mi? Girildiyse [MoodEntry], yoksa null (ekran "bugünkü mood"
   /// özetini / boş durumu buna göre çizer).
   Future<MoodEntry?> entryFor(DateTime day) async {
@@ -188,10 +217,14 @@ class MoodBrainController {
   /// Son [days] günün mood girdileri (en yeni → en eski) — geçmiş ekranı için.
   /// mood + energy ayrı hücrelerdir; güne göre eşlenir.
   Future<List<MoodEntry>> history({int days = 30}) async {
-    final moodCells =
-        await _brain.repo.queryCells(family: CellFamily.measurement, kind: 'mood');
-    final energyCells = await _brain.repo
-        .queryCells(family: CellFamily.measurement, kind: 'energy');
+    final moodCells = await _brain.repo.queryCells(
+      family: CellFamily.measurement,
+      kind: 'mood',
+    );
+    final energyCells = await _brain.repo.queryCells(
+      family: CellFamily.measurement,
+      kind: 'energy',
+    );
     final anxietyCells = await _brain.repo.queryCells(
       domain: LifeDomain.health,
       family: CellFamily.measurement,
@@ -203,7 +236,8 @@ class MoodBrainController {
     // boundary without changing storage, write IDs or historical travel policy.
     final energyByDay = <String, int>{
       for (final c in energyCells)
-        _dayKey(c.occurredAt.toLocal()): (c.data['value'] as num?)?.toInt() ?? 0,
+        _dayKey(c.occurredAt.toLocal()):
+            (c.data['value'] as num?)?.toInt() ?? 0,
     };
     final out = <MoodEntry>[];
     final moodDays = <String>{};
@@ -213,27 +247,33 @@ class MoodBrainController {
       final day = _dayKey(c.occurredAt.toLocal());
       moodDays.add(day);
       final factors = c.data['factors'];
-      out.add(MoodEntry(
-        mood: v.toInt(),
-        energy: energyByDay[_dayKey(c.occurredAt.toLocal())] ?? 0,
-        anxiety: _anxietyValue(anxietyByDay[day]?.data['value']),
-        factors: factors is List ? factors.map((e) => '$e').toList() : const [],
-        date: c.occurredAt.toLocal(),
-        note: _text(c.data['note']),
-        gratitude: _text(c.data['gratitude']),
-      ));
+      out.add(
+        MoodEntry(
+          mood: v.toInt(),
+          energy: energyByDay[_dayKey(c.occurredAt.toLocal())] ?? 0,
+          anxiety: _anxietyValue(anxietyByDay[day]?.data['value']),
+          factors: factors is List
+              ? factors.map((e) => '$e').toList()
+              : const [],
+          date: c.occurredAt.toLocal(),
+          note: _text(c.data['note']),
+          gratitude: _text(c.data['gratitude']),
+        ),
+      );
     }
     // A standalone measurement is visible without inventing a mood value.
     for (final entry in anxietyByDay.entries) {
       if (moodDays.contains(entry.key)) continue;
       final anxiety = _anxietyValue(entry.value.data['value']);
       if (anxiety == null) continue;
-      out.add(MoodEntry(
-        mood: 0,
-        energy: energyByDay[entry.key] ?? 0,
-        anxiety: anxiety,
-        date: entry.value.occurredAt.toLocal(),
-      ));
+      out.add(
+        MoodEntry(
+          mood: 0,
+          energy: energyByDay[entry.key] ?? 0,
+          anxiety: anxiety,
+          date: entry.value.occurredAt.toLocal(),
+        ),
+      );
     }
     out.sort((a, b) => b.date.compareTo(a.date)); // en yeni önce
     return out.take(days).toList();
