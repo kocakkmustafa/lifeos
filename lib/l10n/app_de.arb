@@ -5811,6 +5811,7 @@
   "aiSharePrivacyLink": "Datenschutzerklärung",
   "aiShareProviderAnthropic": "Anthropic, PBC (USA)",
   "aiAnswerQuestionOnly": "Nur auf Basis deiner Frage. Dein gespeicherter Verlauf wurde nicht geteilt.",
+  "aiAnswerUnsourcedAmountsNote": "Die Beträge in dieser Antwort stammen nicht aus deinen Aufzeichnungen und können falsch sein. Nutze „Meine Einträge fragen“ für deine eigenen Daten.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {

@@ -12408,6 +12408,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aiAnswerQuestionOnly => '질문만을 바탕으로 작성되었습니다. 저장된 기록은 공유되지 않았습니다.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      '이 답변의 금액은 내 기록에서 온 것이 아니며 정확하지 않을 수 있습니다. 내 데이터는 ‘내 기록에 질문하기’를 사용하세요.';
+
+  @override
   String get aiGatewayReviewRequired =>
       '이전 AI 요청의 결과를 알 수 없습니다. 텍스트는 유지되었습니다. 추가 AI 요청을 보내기 전에 지원팀에 검토를 요청하세요. 수동으로는 계속 기록할 수 있습니다.';
 

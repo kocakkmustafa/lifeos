@@ -5811,6 +5811,7 @@
   "aiSharePrivacyLink": "Política de privacidad",
   "aiShareProviderAnthropic": "Anthropic, PBC (EE. UU.)",
   "aiAnswerQuestionOnly": "Basado solo en tu pregunta. Tu historial guardado no se compartió.",
+  "aiAnswerUnsourcedAmountsNote": "Los montos de esta respuesta no provienen de tus registros y pueden ser incorrectos. Usa “Preguntar a mis registros” para tus propios datos.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {

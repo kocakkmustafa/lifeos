@@ -5820,6 +5820,7 @@
   "aiSharePrivacyLink": "隐私政策",
   "aiShareProviderAnthropic": "Anthropic, PBC（美国）",
   "aiAnswerQuestionOnly": "仅根据你的问题回答，未分享已保存的历史记录。",
+  "aiAnswerUnsourcedAmountsNote": "此回答中的金额并非来自你的记录，可能不准确。要查询你自己的数据，请使用“向我的记录提问”。",
   "aiGatewayReviewRequired": "上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。",
   "aiGatewayNotRetryable": "此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。",
   "supportSummaryTitle": "支持摘要",

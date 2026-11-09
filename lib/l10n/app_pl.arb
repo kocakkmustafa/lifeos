@@ -5824,6 +5824,7 @@
   "aiSharePrivacyLink": "Polityka prywatności",
   "aiShareProviderAnthropic": "Anthropic, PBC (USA)",
   "aiAnswerQuestionOnly": "Wyłącznie na podstawie Twojego pytania. Twoja zapisana historia nie została udostępniona.",
+  "aiAnswerUnsourcedAmountsNote": "Kwoty w tej odpowiedzi nie pochodzą z Twoich zapisów i mogą być błędne. Do własnych danych użyj „Zapytaj moje wpisy”.",
   "aiGatewayReviewRequired": "Wynik poprzedniego żądania AI jest nieznany. Tekst został zachowany. Przed wysłaniem kolejnych żądań AI skontaktuj się z pomocą w celu sprawdzenia. Nadal możesz dodawać zapisy ręcznie.",
   "aiGatewayNotRetryable": "Wynik poprzedniego przetwarzania tego tekstu jest nieznany, więc nie można wysłać go ponownie. Tekst został zachowany. Skontaktuj się z pomocą w celu sprawdzenia lub dodaj zapis ręcznie.",
   "supportSummaryTitle": "Podsumowanie dla pomocy",

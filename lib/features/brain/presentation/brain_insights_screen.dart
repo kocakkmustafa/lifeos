@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/domain/ai/amount_like_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -630,7 +631,7 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                 text: entry.question,
               ),
               const SizedBox(height: LifeTokens.space3),
-              _AnswerView(
+              BrainAnswerView(
                 answer: entry.answer,
                 contextMessages: entry.contextMessages,
               ),
@@ -1342,8 +1343,10 @@ class _QuestionBubble extends StatelessWidget {
   }
 }
 
-class _AnswerView extends StatelessWidget {
-  const _AnswerView({required this.answer, this.contextMessages = 0});
+/// Cevap gövdesi; yalnız etiket/uyarı davranışını doğrudan sınamak için açık.
+@visibleForTesting
+class BrainAnswerView extends StatelessWidget {
+  const BrainAnswerView({required this.answer, this.contextMessages = 0});
   final BrainAnswer answer;
   final int contextMessages;
 
@@ -1413,6 +1416,33 @@ class _AnswerView extends StatelessWidget {
               : AppLocalizations.of(context)!.aiAnswerQuestionOnly,
           style: LifeType.numCaption(context),
         ),
+        // SEC-LIFE-03: kayda dayanmayan cevapta tutar-benzeri metin varsa
+        // metin filtrelenmez, ama kaynaksız olduğu açıkça söylenir.
+        if (!answer.grounded && containsAmountLikeText(answer.text)) ...[
+          const SizedBox(height: 6),
+          Row(
+            key: const ValueKey('ai-answer-unsourced-amounts'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  size: 15,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.aiAnswerUnsourcedAmountsNote,
+                  style: LifeType.numCaption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkSecondary),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

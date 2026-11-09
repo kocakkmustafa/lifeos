@@ -12752,6 +12752,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'استنادًا إلى سؤالك فقط. لم يُشارَك سجلّك المحفوظ.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'المبالغ في هذه الإجابة لا تأتي من سجلاتك وقد لا تكون صحيحة. استخدم «اسأل سجلاتي» لبياناتك الخاصة.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. تواصل مع الدعم للمراجعة قبل إرسال طلبات أخرى. ما زال بإمكانك إضافة السجلات يدويًا.';
 

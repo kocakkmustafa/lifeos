@@ -12848,6 +12848,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wyłącznie na podstawie Twojego pytania. Twoja zapisana historia nie została udostępniona.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Kwoty w tej odpowiedzi nie pochodzą z Twoich zapisów i mogą być błędne. Do własnych danych użyj „Zapytaj moje wpisy”.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Wynik poprzedniego żądania AI jest nieznany. Tekst został zachowany. Przed wysłaniem kolejnych żądań AI skontaktuj się z pomocą w celu sprawdzenia. Nadal możesz dodawać zapisy ręcznie.';
 

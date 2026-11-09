@@ -12867,6 +12867,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Basado solo en tu pregunta. Tu historial guardado no se compartió.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Los montos de esta respuesta no provienen de tus registros y pueden ser incorrectos. Usa “Preguntar a mis registros” para tus propios datos.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Se desconoce el resultado anterior de la IA. Tu texto se conserva. Contacta a soporte para una revisión antes de enviar más solicitudes de IA. Puedes seguir agregando registros manualmente.';
 
@@ -26331,6 +26335,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get aiAnswerQuestionOnly =>
       'Basado solo en tu pregunta. Tu historial guardado no se compartió.';
+
+  @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Los montos de esta respuesta no provienen de tus registros y pueden ser incorrectos. Usa “Preguntar a mis registros” para tus propios datos.';
 
   @override
   String get aiGatewayReviewRequired =>

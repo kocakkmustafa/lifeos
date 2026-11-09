@@ -5811,6 +5811,7 @@
   "aiSharePrivacyLink": "Kebijakan privasi",
   "aiShareProviderAnthropic": "Anthropic, PBC (AS)",
   "aiAnswerQuestionOnly": "Hanya berdasarkan pertanyaan Anda. Riwayat tersimpan Anda tidak dibagikan.",
+  "aiAnswerUnsourcedAmountsNote": "Jumlah uang dalam jawaban ini tidak berasal dari catatanmu dan bisa saja salah. Gunakan “Tanya catatanku” untuk datamu sendiri.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {
