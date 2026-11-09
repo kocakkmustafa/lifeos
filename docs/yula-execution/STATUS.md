@@ -1,6 +1,6 @@
 # STATUS — LifeOS (YULA icra durumu)
 
-Güncelleme: 2026-11-08 · Taban: `origin/develop` `fa2eb34d` (#217 merge). Durum kodları: ana talimat §12.4.
+Güncelleme: 2026-11-09 · Taban: `origin/develop` `b3a9bf6b` (#225 merge). Durum kodları: ana talimat §12.4.
 
 | Bilet | Durum | Kanıt |
 |---|---|---|
@@ -11,7 +11,7 @@ Güncelleme: 2026-11-08 · Taban: `origin/develop` `fa2eb34d` (#217 merge). Duru
 | LIFE-QA-01 | IN_REVIEW (bu PR) | `capture_persistent_insight_journey_test` `drain()` koşula bağlandı (`drainUntil`); `test/features/today` `--concurrency=8` 250/250; flake yeniden üretilemedi, düzeltme tasarım gereği |
 | LIFE-P0-05 | DONE | [#220](https://github.com/kocakkmustafa/lifeos/pull/220) merge `4c2c1941`; yerel kaynaklı "Kayıtlarımdan sor" (fatura/randevu/garanti, TR+EN, 39 soruluk altın test); ADR-0004 |
 | LIFE-P0-04b | DONE | [#221](https://github.com/kocakkmustafa/lifeos/pull/221) merge `00a6cdcd`; onboarding çipleri + Ayarlar "Bugün odak alanları", sahip kapsamlı Hive `todayFocusAreas`; ADR-0005 |
-| LIFE-P0-06 | IMPLEMENTING | Yedek/geri yükleme/silme/anahtar negatif testleri: #222 (B), #223 (C), #224 (A) test; düzeltmeler (D pre-v22 kopya silme, E bozuk `data` reddi, F yanlış anahtar sınıfı); ADR-0006 |
+| LIFE-P0-06 | IN_REVIEW | Test PR'ları merge: [#222](https://github.com/kocakkmustafa/lifeos/pull/222) `c0fb9846` (aday yedekte yok sınırı, bozuk yedek reddi), [#223](https://github.com/kocakkmustafa/lifeos/pull/223) `d36056a9` (yanlış anahtar), [#224](https://github.com/kocakkmustafa/lifeos/pull/224) `941b32ec` (silme/izolasyon); düzeltme [#225](https://github.com/kocakkmustafa/lifeos/pull/225) `b3a9bf6b` (pre-v22 kopya silme); açık: [#231](https://github.com/kocakkmustafa/lifeos/pull/231) (Map olmayan `data` reddi), [#232](https://github.com/kocakkmustafa/lifeos/pull/232) (yanlış anahtar sınıfı); ADR-0006 |
 | LIFE-P0-07…08 | BACKLOG | LIFE-P0-06'ya bağlı |
 
 ## Neyin canlı olduğu (`CONFIRMED_PRODUCTION` verilmedi)
