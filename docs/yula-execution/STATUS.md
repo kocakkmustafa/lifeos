@@ -16,6 +16,7 @@ Güncelleme: 2026-11-09 · Taban: `origin/develop` `b3a9bf6b` (#225 merge). Duru
 | LIFE-P0-08 | BLOCKED_ACCESS | Gerçek cihaz (iOS+Android ≥2) yok; kurucu cihaz/erişim sağlayınca |
 | SEC-LIFE-02 | IN_REVIEW | [#235](https://github.com/kocakkmustafa/lifeos/pull/235) nedensellik dili lint'i (14 dil, 29 test), ihlal yok |
 | SEC-LIFE-03 | IN_REVIEW (bu PR) | kaynaksız bulut cevabında tutar uyarısı (`amount_like_text`), ADR-0008 |
+| LIFE-P1-01 (dilim 1) | IN_REVIEW (bu PR) | içe aktarmada 20 çift kayıt senaryosu (`import_duplicate_scenarios_test`), kırmızı yok, ADR-0009. Dilim 1 bulgusu, sonraki bilet adayları: mood ezme düzeltmesi; satır bazlı 'yine de ekle'; tür dahil dedup anahtarı |
 
 ## Neyin canlı olduğu (`CONFIRMED_PRODUCTION` verilmedi)
 - iOS 1.6.1 (30): App Store'da onaylı, yayın bekliyor (`PENDING_DEVELOPER_RELEASE`, ASC API okuması 2026-11-07/08); canlı sürüm 1.6.0.

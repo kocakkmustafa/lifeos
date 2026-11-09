@@ -109,3 +109,34 @@ Kaynak talimat: Dört Ürün Ana Talimatı (2026-11-08) §4, §5. Her karar: ba�
 - **Açık sınırlar:** (a) Uyarı bir kanıt değil işarettir; model yalan söyleyebilir, kaçırma mümkün (sözcükle yazılan tutar "bin lira", "yüzde on"; listede olmayan para birimi). (b) Yanlış-pozitif kabul: IP/sürüm 4 parçalı, "1.250 km", "1.000 adım" gruplu sayı kuralına takılır. (c) Kalıp/çeviri metinleri ana dilci incelemesi bekler (taslak). (d) Sunucu tarafı sistem komutuyla "kayıt yoksa tutar verme" (ai-gateway değişikliği = deploy + kurucu onayı) bu bilette yapılmadı; ayrı bilet adayı. (e) Yerel `answer()` yolu üretimde ulaşılamaz; testle sabit.
 - **Geri alma:** PR'ı geri almak; şema, bayrak, migration yok; yeni l10n anahtarı zararsız kalır.
 - **Maliyet / veri akışı / izin:** maliyet 0; yeni ağ/telemetri yok; yeni izin yok.
+
+## ADR-0009 — İçe aktarmada çift kayıt politikası (LIFE-P1-01, dilim 1)
+- **Bağlam:** İçe aktarma `CaptureCandidates`'a yazmaz; finans satırı `FinanceTransactions`'a gider. Tablolarda sourceRef/parmak izi/UNIQUE yok; tek koruma `DriftImportDedupSource` (ownerRef, `deletedAt IS NULL`, gün, tutar ±0.005; not/kategori/tür anahtarda YOK). Plan apply'dan önce tüm satırlar için hesaplanır; mükerrer satır varsayılan atlanır, önizlemede görünür, kullanıcı `includeDuplicates` ile bilerek yazdırabilir.
+- **Karar:** Mevcut davranış korunur; 20 senaryo `test/features/import/import_duplicate_scenarios_test.dart` ile sabitlendi (gerçek parser + planImport/apply + Drift; finans/mood sink'i test çiftidir). Üretim kodu DEĞİŞMEDİ.
+
+| # | Senaryo | Davranış |
+|---|---|---|
+| D01 | Aynı CSV iki kez | 2. kez 0 yazım, tümü mükerrer |
+| D02 | Aynı dosya yeniden sıralı | Mükerrer; sıra önemsiz |
+| D03 | Örtüşen aralık | Yalnız yeni günler yazılır |
+| D04 | Aynı gün+tutar, farklı not | Mükerrer işaretlenir/atlanır; "yine de ekle" ile yazılır |
+| D05 | Aynı gün+not, farklı tutar | Ayrı işlem, ikisi kalır |
+| D06 | Dosyada iki özdeş satır | İlk yüklemede ikisi yazılır; tekrarda ikisi mükerrer |
+| D07 | "1.234,50" = "1234.50" | Aynı tutar, mükerrer |
+| D08 | Boşluk/harf farkı | Mükerrer; not kırpılarak saklanır |
+| D09 | gg.aa.yyyy / yyyy-aa-gg / gg/aa/yyyy | Aynı gün, tek kayıt |
+| D10 | Fuelio vs genel CSV | Ayrı defterler (varlık kaydı/finans), çapraz mükerrer sayılmaz |
+| D11 | Manuel kayıt sonra import | Mükerrer; manuel kayıt korunur |
+| D12 | Yarıda kalan import yeniden | Plan yeniden hesaplanınca eksikler tamamlanır, çiftlenme yok |
+| D13 | deletedAt'li aynı satır | Silinmiş sayılmaz; satır yeniden yazılır (silineni geri getirir) |
+| D14 | Farklı ownerRef / sahipsiz | İzole; mükerrer sayılmaz |
+| D15 | Boş / yalnız başlık | 0 satır, 0 yazım |
+| D16 | Sıfır tutar | Yazılır; tekrarda mükerrer |
+| D17 | Negatif tutar | Mutlak değer, gider; "-50" = "50" |
+| D18 | 2100 satır tekrar | Çiftlenme 0 |
+| D19 | Daylio mood tekrar | Mükerrer sayılmaz; gün başına tek kayıt (upsert) |
+| D20 | Loop rutin tekrar | (rutin,gün) mükerrer atlanır |
+
+- **Bulunan hata:** 20 senaryoda kırmızı çıkan yok; düzeltme yapılmadı.
+- **AÇIK sınırlar:** (a) Tür anahtarda yok: aynı gün+tutarlı gelir ve gider birbirini mükerrer işaretler (D17; çözüm `ImportDedupSource` imza değişikliği ister). (b) Dedup boolean: çökme iki özdeş satırın arasında olursa yeniden denemede ikinci özdeş satır yazılmaz (D12 ek; sayaçlı dedup gerekir). (c) Mükerrer varsayılan atlama + not anahtarda yok: farklı iki meşru aynı-gün-aynı-tutar işlem kullanıcı seçmezse atlanır. (d) D13: silinmiş işlem içe aktarmayla geri gelir. (e) Finans/mood sink'leri testte çifttir; `FinanceEntryService` + Hive yolu bu dilimde sınanmadı. (g) Mood ezme: D19'daki kalıcı sayım test çiftidir (`sinks.moods`). Üretimde `submitMoodOnly` (`lib/features/brain/mood_brain_controller.dart:126-154`) gün hücresinin `value`'sunu (satır 146) HER ZAMAN ezer, içe aktarılan not null değilse eski notu `_keep` (satır 111-118, çağrı 130) ile ezer; mood plana hep `apply` girdiği için önizlemede mükerrer görünmez (`import_apply_service.dart` mood dalı). Elle girilmiş mood/not sessizce ezilir. (h) "Yine de ekle" plan geneli (`import_screen.dart:647-649`, `apply(includeDuplicates)`): tek eksik ikiz satırı tamamlamak için tüm mükerrerler yeniden yazılır; 1 meşru + N gerçek mükerrer karması kullanıcıyı çiftlemeye zorlar. (i) D17: `typeCol` yoksa parser her satırı gider yapar (`generic_finance_parser.dart:94-98`); iade/gelir satırı `duplicateFinance` etiketiyle atlanır. (j) Gerçek `FinanceEntryService.record` önce Hive sonra Drift'e yazar (`finance_entry_service.dart:178-180`); dedup yalnız Drift'i okur: Hive yazılıp Drift düşerse yeniden denemede ikizleme riski (D12 yalnız Drift yolunu sınar). (k) Sınanmadı: D10'da yalnız Fuelio `Log` yolu (Costs ve Drivvo yok); D14'te hesap geçişi (A→B) yok; ±0.005 tutar toleransı sınırı; Fuelio tarih+saat kovası; aynı dosyada aynı gün iki Daylio satırı. (f) PDF/OCR: PDF metin çıkarma için bağımlılık yok (pdf paketi yalnız üretim); kamera fişi OCR yerel (Vision/ML Kit); dosyadan PDF OCR yeni bağımlılık + kurucu/Project orchestration kararı ister. Bu dilimde kod yok.
+- **Geri alma:** Yalnız test + doküman; şema/bayrak/migration yok (schemaVersion 23). **Maliyet/veri akışı/izin:** 0; ağ yok; izin yok.
