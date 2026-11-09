@@ -100,7 +100,7 @@ dependencies:
   google_fonts: ^8.1.0
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
-  in_app_purchase: ^3.3.0
+  in_app_purchase: ^3.3.1
   in_app_purchase_storekit: ^0.4.0
   in_app_purchase_android: ^0.5.0
   # Positive-moment store review prompts (SKStoreReviewController / Play
