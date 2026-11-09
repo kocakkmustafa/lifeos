@@ -5944,7 +5944,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayTabToday => '오늘';
 
   @override
-  String get todayTabAreas => '영역';
+  String get todayTabAreas => '탐색';
+
+  @override
+  String get discoverLensesTitle => '탐색 렌즈';
+
+  @override
+  String get discoverLensEducationWorkTitle => '교육 및 업무';
+
+  @override
+  String get discoverLensLifeQuestion => '목표, 루틴, 중요한 날짜';
+
+  @override
+  String get discoverLensFinanceQuestion => '앞으로 30일간 돈은 어디로 가나요?';
+
+  @override
+  String get discoverLensHealthQuestion => '직접 켠 건강 신호만';
+
+  @override
+  String get discoverLensEducationWorkQuestion => '집중 및 학습 계획';
+
+  @override
+  String get discoverLensAssetsQuestion => '보증, 보험, 정비';
 
   @override
   String get todayTabInsights => '분석';

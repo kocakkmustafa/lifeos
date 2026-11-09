@@ -12,7 +12,8 @@ Güncelleme: 2026-11-09 · Taban: `origin/develop` `b3a9bf6b` (#225 merge). Duru
 | LIFE-P0-05 | DONE | [#220](https://github.com/kocakkmustafa/lifeos/pull/220) merge `4c2c1941`; yerel kaynaklı "Kayıtlarımdan sor" (fatura/randevu/garanti, TR+EN, 39 soruluk altın test); ADR-0004 |
 | LIFE-P0-04b | DONE | [#221](https://github.com/kocakkmustafa/lifeos/pull/221) merge `00a6cdcd`; onboarding çipleri + Ayarlar "Bugün odak alanları", sahip kapsamlı Hive `todayFocusAreas`; ADR-0005 |
 | LIFE-P0-06 | IN_REVIEW | Test PR'ları merge: [#222](https://github.com/kocakkmustafa/lifeos/pull/222) `c0fb9846` (aday yedekte yok sınırı, bozuk yedek reddi), [#223](https://github.com/kocakkmustafa/lifeos/pull/223) `d36056a9` (yanlış anahtar), [#224](https://github.com/kocakkmustafa/lifeos/pull/224) `941b32ec` (silme/izolasyon); düzeltme [#225](https://github.com/kocakkmustafa/lifeos/pull/225) `b3a9bf6b` (pre-v22 kopya silme); açık: [#231](https://github.com/kocakkmustafa/lifeos/pull/231) (Map olmayan `data` reddi), [#232](https://github.com/kocakkmustafa/lifeos/pull/232) (yanlış anahtar sınıfı); ADR-0006 |
-| LIFE-P0-07…08 | BACKLOG | LIFE-P0-06'ya bağlı |
+| LIFE-P0-07 | IN_REVIEW (bu PR) | Keşfet lensleri: `/home`'da Health Connect kartının altında 5 lens kartı, alt bar "Keşfet", rotalar değişmez; 5 persona walkthrough (`walkthrough-LIFE-P0-07.md`); ADR-0007 |
+| LIFE-P0-08 | BACKLOG | LIFE-P0-03…07'ye bağlı |
 
 ## Neyin canlı olduğu (`CONFIRMED_PRODUCTION` verilmedi)
 - iOS 1.6.1 (30): App Store'da onaylı, yayın bekliyor (`PENDING_DEVELOPER_RELEASE`, ASC API okuması 2026-11-07/08); canlı sürüm 1.6.0.

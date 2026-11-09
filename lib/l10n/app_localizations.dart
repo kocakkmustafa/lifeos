@@ -11138,8 +11138,50 @@ abstract class AppLocalizations {
   /// No description provided for @todayTabAreas.
   ///
   /// In en, this message translates to:
-  /// **'Areas'**
+  /// **'Discover'**
   String get todayTabAreas;
+
+  /// No description provided for @discoverLensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover lenses'**
+  String get discoverLensesTitle;
+
+  /// No description provided for @discoverLensEducationWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Education & Work'**
+  String get discoverLensEducationWorkTitle;
+
+  /// No description provided for @discoverLensLifeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals, routines, important dates'**
+  String get discoverLensLifeQuestion;
+
+  /// No description provided for @discoverLensFinanceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is your money going over the next 30 days?'**
+  String get discoverLensFinanceQuestion;
+
+  /// No description provided for @discoverLensHealthQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the health signals you turn on'**
+  String get discoverLensHealthQuestion;
+
+  /// No description provided for @discoverLensEducationWorkQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your focus and learning plan'**
+  String get discoverLensEducationWorkQuestion;
+
+  /// No description provided for @discoverLensAssetsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties, policies and maintenance'**
+  String get discoverLensAssetsQuestion;
 
   /// No description provided for @todayTabInsights.
   ///

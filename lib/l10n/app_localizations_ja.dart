@@ -5933,7 +5933,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayTabToday => '今日';
 
   @override
-  String get todayTabAreas => '分野';
+  String get todayTabAreas => '見つける';
+
+  @override
+  String get discoverLensesTitle => '見つけるレンズ';
+
+  @override
+  String get discoverLensEducationWorkTitle => '学習と仕事';
+
+  @override
+  String get discoverLensLifeQuestion => '目標、習慣、大切な日付';
+
+  @override
+  String get discoverLensFinanceQuestion => '今後30日間、お金はどこへ向かう？';
+
+  @override
+  String get discoverLensHealthQuestion => 'オンにした健康シグナルだけ';
+
+  @override
+  String get discoverLensEducationWorkQuestion => '集中と学習のプラン';
+
+  @override
+  String get discoverLensAssetsQuestion => '保証、保険、メンテナンス';
 
   @override
   String get todayTabInsights => '分析';

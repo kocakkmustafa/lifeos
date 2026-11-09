@@ -6130,7 +6130,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get todayTabToday => 'Hoje';
 
   @override
-  String get todayTabAreas => 'Áreas';
+  String get todayTabAreas => 'Explorar';
+
+  @override
+  String get discoverLensesTitle => 'Perspectivas para explorar';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Educação e trabalho';
+
+  @override
+  String get discoverLensLifeQuestion => 'Metas, rotinas, datas importantes';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Para onde vai o seu dinheiro nos próximos 30 dias?';
+
+  @override
+  String get discoverLensHealthQuestion =>
+      'Só os sinais de saúde que você ativa';
+
+  @override
+  String get discoverLensEducationWorkQuestion =>
+      'Seu plano de foco e aprendizado';
+
+  @override
+  String get discoverLensAssetsQuestion => 'Garantias, apólices e manutenção';
 
   @override
   String get todayTabInsights => 'Análises';
@@ -19553,7 +19577,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get todayTabToday => 'Hoje';
 
   @override
-  String get todayTabAreas => 'Áreas';
+  String get todayTabAreas => 'Explorar';
+
+  @override
+  String get discoverLensesTitle => 'Perspectivas para explorar';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Educação e trabalho';
+
+  @override
+  String get discoverLensLifeQuestion => 'Metas, rotinas, datas importantes';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Para onde vai o seu dinheiro nos próximos 30 dias?';
+
+  @override
+  String get discoverLensHealthQuestion =>
+      'Só os sinais de saúde que você ativa';
+
+  @override
+  String get discoverLensEducationWorkQuestion =>
+      'Seu plano de foco e aprendizado';
+
+  @override
+  String get discoverLensAssetsQuestion => 'Garantias, apólices e manutenção';
 
   @override
   String get todayTabInsights => 'Análises';

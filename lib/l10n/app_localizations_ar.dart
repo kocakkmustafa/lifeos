@@ -6068,7 +6068,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayTabToday => 'اليوم';
 
   @override
-  String get todayTabAreas => 'المجالات';
+  String get todayTabAreas => 'اكتشف';
+
+  @override
+  String get discoverLensesTitle => 'عدسات الاكتشاف';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'التعليم والعمل';
+
+  @override
+  String get discoverLensLifeQuestion => 'الأهداف والروتين والتواريخ المهمة';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'إلى أين يذهب مالك خلال الأيام الثلاثين القادمة؟';
+
+  @override
+  String get discoverLensHealthQuestion => 'إشارات الصحة التي تفعّلها فقط';
+
+  @override
+  String get discoverLensEducationWorkQuestion => 'خطة تركيزك وتعلمك';
+
+  @override
+  String get discoverLensAssetsQuestion => 'الضمانات ووثائق التأمين والصيانة';
 
   @override
   String get todayTabInsights => 'الرؤى';
