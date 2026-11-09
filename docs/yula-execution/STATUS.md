@@ -9,7 +9,10 @@ Güncelleme: 2026-11-08 · Taban: `origin/develop` `fa2eb34d` (#217 merge). Duru
 | LIFE-P0-03 | DONE | [#216](https://github.com/kocakkmustafa/lifeos/pull/216) merge `9be729fd`; aday ayrıştırıcı (TR+EN), `capture_candidates` (Drift v23), onay servisi, aday tabanlı onay sheet'i; 60 TR + 60 EN altın örnek; ADR-0002 |
 | LIFE-P0-04 | DONE | [#217](https://github.com/kocakkmustafa/lifeos/pull/217) merge `fa2eb34d`; Bugün'de en çok 5 öncelik kartı (gerekçe + kaynak sheet'i), aday yoksa kart yok; sahip dönemi + gece yarısı yenileme; tam paket 5685/57 atlandı/0 düştü; ADR-0003. Açık sınır: kullanıcı hedefi (`focusKinds`) üretimde bağlı değil |
 | LIFE-QA-01 | IN_REVIEW (bu PR) | `capture_persistent_insight_journey_test` `drain()` koşula bağlandı (`drainUntil`); `test/features/today` `--concurrency=8` 250/250; flake yeniden üretilemedi, düzeltme tasarım gereği |
-| LIFE-P0-05…08 | BACKLOG | LIFE-P0-02…04'e bağlı |
+| LIFE-P0-05 | DONE | [#220](https://github.com/kocakkmustafa/lifeos/pull/220) merge `4c2c1941`; yerel kaynaklı "Kayıtlarımdan sor" (fatura/randevu/garanti, TR+EN, 39 soruluk altın test); ADR-0004 |
+| LIFE-P0-04b | DONE | [#221](https://github.com/kocakkmustafa/lifeos/pull/221) merge `00a6cdcd`; onboarding çipleri + Ayarlar "Bugün odak alanları", sahip kapsamlı Hive `todayFocusAreas`; ADR-0005 |
+| LIFE-P0-06 | IMPLEMENTING | Yedek/geri yükleme/silme/anahtar negatif testleri: #222 (B), #223 (C), #224 (A) test; düzeltmeler (D pre-v22 kopya silme, E bozuk `data` reddi, F yanlış anahtar sınıfı); ADR-0006 |
+| LIFE-P0-07…08 | BACKLOG | LIFE-P0-06'ya bağlı |
 
 ## Neyin canlı olduğu (`CONFIRMED_PRODUCTION` verilmedi)
 - iOS 1.6.1 (30): App Store'da onaylı, yayın bekliyor (`PENDING_DEVELOPER_RELEASE`, ASC API okuması 2026-11-07/08); canlı sürüm 1.6.0.
