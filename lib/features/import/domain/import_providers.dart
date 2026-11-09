@@ -49,7 +49,7 @@ class _RiverpodImportSinks implements ImportSinks {
 
   @override
   Future<void> setMood(int mood, DateTime date, {String? note}) =>
-      _mood.submitMoodOnly(mood, date, note: note);
+      _mood.importMood(mood, date, note: note);
 
   @override
   Future<void> addAssetRecord({
