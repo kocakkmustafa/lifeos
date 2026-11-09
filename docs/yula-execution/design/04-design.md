@@ -246,8 +246,8 @@ niyet = KAYIT (yazı: "Yarın doktor randevum var"):
 │ ▒ Anladığım:                                ▒│  üst katman cam (control)
 │ ▒  Tür: Randevu              [düzelt]       ▒│
 │ ▒  Tarih: Salı 10 Kas        [düzelt]       ▒│  AÇIK alan; belirsizse işaretli, sorulur
-│ ▒  Seçili gün ≠ bugün ise: "Nehirde 12 Kas  ▒│  sessiz yanlış güne yazma yok
-│ ▒   seçili; kayıt hangi güne? ○10 Kas ○12 Kas"▒│  kullanıcı seçer ve onaylar
+│ ▒  Seçili gün ≠ bugün ise: "12 Kas gününe  ▒│  kayıt SEÇİLİ güne yazılır; sessiz yanlış gün yok
+│ ▒   kaydedilecek."  Gelecek gün: Onayla pasif▒│  gerçekleşen kayıt gelecek güne yok, yalnız plan
 │ ▒  Saat: ham metinde kalır (ayrı alan yok)  ▒│  aday tarihi yalnız gün; saat saklama = ADR-D02
 │ ▒  Kaynak: yazdın · yerel ayrıştırıcı · %80 ▒│
 │ ▒  ┄ Algılandı — onaylayınca Planlanan olur ▒│
@@ -256,7 +256,7 @@ niyet = KAYIT (yazı: "Yarın doktor randevum var"):
 Onayla → satır nehirde Gün içi'nde Planlanan (opak); onay öncesi kalıcı yazım YOK (ADR-0001 `canPersist`).
 ```
 
-Niyet ayrımı (ADR-D01 Soru 4): yerel kural; belirsizse tek satır "Kaydet mi, sor mu? [Kaydet] [Sor]". Soru metni kayda dönüşmez. Eksik zorunlu alan (tarihsiz randevu) → "Tarih?" sorulur, "Onayla" pasif (ADR-0001 §2/6). `unknown` tür onaylanamaz. Çift kayıt: `possibleTwin` kartı "[Yine de ekle] [Vazgeç]" (ADR-0002 §2). **Seçili gün kuralı:** `nehirSeciliGun` bugünden farklıyken kayıt kartında tarih alanı AÇIK gösterilir; ayrıştırılan tarih yoksa seçili gün yalnız ÖNERİLİR, kullanıcı onaylamadan yazılmaz. Ölçüm/finans kaydının tarihi mevcut kodda `ref.read(todayDateProvider)`'dır (`capture_bar.dart:113,377`) ve `CaptureBar`'a parametre eklenmez: seçili gün ≠ bugün iken kart ölçüm/finans kaydının **bugüne** yazılacağını açık söyler ("Bugün · 12 Kas değil") ve onaylatır; geçmiş/gelecek güne ölçüm yazımı v1'de yoktur. **v1 kapsamı:** kayıt = ADR-0002 türleri; "iş teklifini kabul edersem aylık bütçem nasıl değişir" (T§3.2-C) senaryo/tutar çıkarımıdır → **v1 dışı, bulut AI (kapalı)/ADR-D02**.
+Niyet ayrımı (ADR-D01 Soru 4): yerel kural; belirsizse tek satır "Kaydet mi, sor mu? [Kaydet] [Sor]". Soru metni kayda dönüşmez. Eksik zorunlu alan (tarihsiz randevu) → "Tarih?" sorulur, "Onayla" pasif (ADR-0001 §2/6). `unknown` tür onaylanamaz. Çift kayıt: `possibleTwin` kartı "[Yine de ekle] [Vazgeç]" (ADR-0002 §2). **Seçili gün kuralı (kurucu kararı, PO 2026-11-09):** Nehir kaydı seçili güne yazar (`CaptureCommitService.commit(day:)`); kartta hedef tarih AÇIK gösterilir; seçili gün bugünden farklıysa kart ayrıca "<tarih> gününe kaydedilecek" uyarısı verir; ayrıştırılan tarih yoksa seçili gün yalnız ÖNERİLİR ve onaylanmadan yazılmaz. Gelecek güne gerçekleşen kayıt (harcama/ölçüm/fiş) YOK, yalnız plan: hedef gün gelecekteyse Onayla pasif ve kart nedenini yazar; tarihli belgeler (randevu/fatura/garanti) plan olarak gelecek güne yazılır. Ölçüm/finans yazımı `CaptureBar`'dan değil `commit(day:)`'den geçer, `todayDateProvider`'a dokunulmaz (eski "bugüne yazılır" notu kalktı). **v1 kapsamı:** kayıt = ADR-0002 türleri; "iş teklifini kabul edersem aylık bütçem nasıl değişir" (T§3.2-C) senaryo/tutar çıkarımıdır → **v1 dışı, bulut AI (kapalı)/ADR-D02**.
 
 ### W5 — Sor yanıt kartı (ADR-0004 motorunun gerçek çıktı biçimi: liste)
 

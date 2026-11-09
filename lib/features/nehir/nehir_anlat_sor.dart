@@ -404,6 +404,8 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     final gun = t.yazimGunu;
     final bugun = nehirBugun();
     final c = t.aday;
+    final gelecek =
+        gun != null && nehirGelecekKayit(c.kind, gun, DateTime.now());
     Widget alan(String ad, String deger, {Key? key}) => Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Row(
@@ -456,9 +458,16 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
                 key: ValueKey('nehir-onay-gunnotu-${t.id}'),
                 style: LifeType.caption(context).copyWith(color: p.warning),
               ),
-            if (gun != null && gun.isAfter(bugun) && c.kind.requiresAmount)
+            if (gun != null && widget.secili != bugun)
+              Text(
+                b.willBeSavedOn(s.dateTitle(gun)),
+                key: ValueKey('nehir-onay-kayitgunu-${t.id}'),
+                style: LifeType.caption(context).copyWith(color: p.warning),
+              ),
+            if (gelecek)
               Text(
                 b.futureMeasureNote,
+                key: ValueKey('nehir-onay-gelecek-${t.id}'),
                 style: LifeType.caption(context).copyWith(color: p.warning),
               ),
             if (c.kind.requiresDate)
@@ -542,13 +551,17 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
                   _Dugme(
                     key: ValueKey('nehir-ikiz-ekle-${t.id}'),
                     etiket: b.twinAdd,
-                    onPressed: _busy ? null : () => _onayla(ikizeIzin: true),
+                    onPressed: (_busy || gelecek)
+                        ? null
+                        : () => _onayla(ikizeIzin: true),
                   )
                 else
                   _Dugme(
                     key: ValueKey('nehir-onayla-${t.id}'),
                     etiket: b.confirm,
-                    onPressed: (_busy || !t.onaylanabilir) ? null : _onayla,
+                    onPressed: (_busy || gelecek || !t.onaylanabilir)
+                        ? null
+                        : _onayla,
                   ),
                 _Dugme(
                   key: ValueKey('nehir-duzelt-${t.id}'),

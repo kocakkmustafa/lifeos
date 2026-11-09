@@ -19,7 +19,7 @@
 | Parça | Rol | Nereden |
 |---|---|---|
 | **Gün Nehri (omurga)** | Tek dikey zaman ekseni; gün↔hafta↔ay↔ufuk aynı eksenin yakınlaştırma düzeyi; tarihe atlama; planlanan–gerçekleşen görünümü; tamamla (v1'de yalnız rutin); **ertele/yeniden planla v1'de salt-okunur, yazım yolu ADR-D02**; açılış ekranı | K1 |
-| **Anlat/Sor katmanı** | Nehrin altında kalıcı tek giriş; niyet → uygun yüzey (kayıt onay kartı / yanıt kartı / tarihe atlama); mevcut `CaptureBar` + onay sheet'i çekirdek | K2 |
+| **Anlat/Sor katmanı** | Nehrin altında kalıcı tek giriş; niyet → uygun yüzey (kayıt onay kartı / yanıt kartı / tarihe atlama); mevcut `CaptureBar` + onay sheet'i çekirdek; **Nehir kaydı seçili güne yazar; hedef tarih kartta açık; bugün değilse "<tarih> gününe kaydedilecek" uyarısı; gelecek güne kayıt yok, yalnız plan** (kurucu kararı, PO 2026-11-09) | K2 |
 | **Onay şeridi / kartları** | Nehir içinde; oturum içindeki onay bekleyen aday kayıtlar gizlenmez (kalıcı bekleyen-aday şeması kurucu/ADR-D02 kararıdır); durum etiketleri Planlanan · Algılandı · Onaylı · Gerçekleşen · Cihazdan, "algılandı ≠ gerçekleşen" | K3 |
 | **Alanlar derin katmanı** | Finans / Sağlık / Eğitim-İş / Yaşam / Varlıklar; mevcut alan ekranları aynen yeniden kullanılır | K4 (yalnız derin katman) |
 

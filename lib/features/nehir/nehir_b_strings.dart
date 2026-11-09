@@ -100,9 +100,13 @@ class NehirB {
   );
   String get savedOk => _s('Kaydedildi.', 'Saved.');
   String get futureMeasureNote => _s(
-    'Gelecek tarihli ölçüm/harcama: nehirde Gerçekleşen görünür.',
-    'Future-dated measurement/expense: it will show as Done in the river.',
+    'Gelecek güne kayıt yok, yalnız plan: gerçekleşen harcama/ölçüm '
+        'gelecek güne yazılmaz. Bugünü ya da geçmiş bir günü seç.',
+    'No entries on a future day, plans only: an actual expense/measurement '
+        'is not saved on a future day. Pick today or a past day.',
   );
+  String willBeSavedOn(String target) =>
+      _s('$target gününe kaydedilecek.', 'Will be saved on $target.');
 
   // Düzelt iletişim kutusu
   String get fixTitle => _s('Kaydı düzelt', 'Fix the entry');

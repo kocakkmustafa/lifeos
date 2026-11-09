@@ -9,7 +9,9 @@
 // yazılabilir. CaptureBar'ın bugüne yazması `todayDateProvider`'ı okumasından
 // gelir (`capture_bar.dart:113`), serviste kısıt değildir. Burada gün açıkça
 // kartın gösterdiği gündür; `todayDateProvider`'a dokunulmaz.
+import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 
@@ -33,6 +35,11 @@ enum NehirYazimSonucu {
   hata,
 }
 
+/// Gerçekleşen kayıt (ölçüm/finans/fiş) gelecek güne yazılamaz; tarihli
+/// belgeler (randevu/fatura/garanti) plandır ve yazılabilir.
+bool nehirGelecekKayit(CandidateKind tur, DateTime gun, DateTime simdi) =>
+    !tur.requiresDate && gun.isAfter(nehirGunu(simdi));
+
 Future<NehirYazimSonucu> nehirYaz({
   required CaptureCommitService commit,
   required String ownerRef,
@@ -44,6 +51,11 @@ Future<NehirYazimSonucu> nehirYaz({
   final c = taslak.onayAdayi(simdi ?? DateTime.now());
   final gun = taslak.yazimGunu;
   if (c == null || gun == null) return NehirYazimSonucu.reddedildi;
+  // Gelecek güne KAYIT yok (yalnız plan: randevu/fatura/garanti). Kart da
+  // düğmeyi pasif tutar; burası ikinci kilittir.
+  if (nehirGelecekKayit(taslak.aday.kind, gun, simdi ?? DateTime.now())) {
+    return NehirYazimSonucu.reddedildi;
+  }
   try {
     final kod = captureCandidateNeedsCurrencyContext(c)
         ? await paraBirimi()
