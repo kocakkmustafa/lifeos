@@ -114,7 +114,7 @@ dependencies:
   # Crash reporting & error monitoring (initialized in main.dart with DSN
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
-  sentry_flutter: ^9.6.0
+  sentry_flutter: ^10.3.0
   # Brain v2 / on-device AI: modular core + the single LiteRT-LM engine used
   # by all LifeOS model profiles and EmbeddingGemma. LifeOS owns GraphRAG in
   # Drift, so no flutter_gemma RAG/vector-store module is linked.
