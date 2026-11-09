@@ -141,6 +141,12 @@ abstract final class FinanceRollbackPoint {
       expected = financeDigests(source);
     } catch (e) {
       if (e is FinanceRollbackPointUnavailable) rethrow;
+      // Wrong key: keep the original SqliteException so the boot classifier
+      // reports a cipher mismatch. Still fail-closed: nothing is migrated.
+      if (e is SqliteException &&
+          e.message.toLowerCase().contains('not a database')) {
+        rethrow;
+      }
       throw FinanceRollbackPointUnavailable('read: ${e.runtimeType}');
     } finally {
       source.close();

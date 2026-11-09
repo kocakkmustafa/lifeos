@@ -234,23 +234,17 @@ void main() {
     final status = await DatabaseBootManager.bootstrap(prod);
     final err = DatabaseBootManager.lastError;
 
-    // BULGU: yanlış anahtar üretim yolunda failedUnknown (cipher mismatch
-    // olarak tanınmıyor): FinanceRollbackPoint (db_factory.dart:55) anahtarla
-    // PRAGMA user_version okurken SqliteException alır ve bunu
-    // FinanceRollbackPointUnavailable('read: SqliteException') yapar; bu metin
-    // DatabaseBootManager'daki 'not a database' kalıbına uymaz.
-    expect(err, isA<FinanceRollbackPointUnavailable>());
-    expect(
-      status,
-      DbBootStatus.failedUnknown,
-      reason:
-          'BULGU: üretim yolunda yanlış anahtar failedUnknown olarak '
-          'sınıflanıyor; failedCipherMismatch beklenirse bu assert güncellenmeli',
-    );
-    // Kullanıcının göreceği metin (RecoveryScreen -> getInstruction(error)).
+    // Üretim yolunda yanlış anahtar: FinanceRollbackPoint okuma aşamasında
+    // özgün SqliteException('file is not a database') korunur; açılış
+    // fail-closed kalır ama gerçek neden (anahtar uyuşmazlığı) sınıflanır.
+    expect(err, isA<SqliteException>());
+    expect(status, DbBootStatus.failedCipherMismatch);
     expect(
       RecoveryOrchestrator.getInstruction(err),
       startsWith('An unknown error occurred'),
+      reason:
+          'RecoveryOrchestrator metni değişmedi (kapsam dışı): wipe önerisi '
+          'yalnız doğrulanmış anahtar kalıplarında verilir',
     );
 
     expect(dbFile.existsSync(), isTrue);

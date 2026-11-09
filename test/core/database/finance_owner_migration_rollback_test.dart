@@ -249,4 +249,44 @@ void main() {
       isNull,
     );
   });
+
+  test('non-empty WAL is a FinanceRollbackPointUnavailable, no copy', () {
+    // A reader pinned to an old snapshot blocks wal_checkpoint(TRUNCATE), so
+    // the WAL stays non-empty when the point is taken.
+    final reader = sqlite3.open(main.path);
+    final writer = sqlite3.open(main.path);
+    try {
+      _cipher(reader);
+      reader.execute('BEGIN');
+      reader.select('SELECT COUNT(*) FROM assets');
+      _cipher(writer);
+      writer.execute(
+        "INSERT INTO assets (id, asset_name, asset_type, quantity, "
+        "avg_price, created_at, updated_at) VALUES ('as-2', 'Fund2', "
+        "'fund', 1, 1, 1760000000, 1760000000)",
+      );
+      expect(File('${main.path}-wal').lengthSync(), greaterThan(0));
+      expect(
+        () => FinanceRollbackPoint.ensureBeforeOwnerMigration(
+          mainDb: main,
+          key: _key,
+        ),
+        throwsA(
+          isA<FinanceRollbackPointUnavailable>().having(
+            (e) => e.reason,
+            'reason',
+            'wal not empty',
+          ),
+        ),
+      );
+      expect(FinanceRollbackPoint.pointFor(main).existsSync(), isFalse);
+      expect(
+        File('${FinanceRollbackPoint.pointFor(main).path}.tmp').existsSync(),
+        isFalse,
+      );
+    } finally {
+      writer.close();
+      reader.close();
+    }
+  });
 }
