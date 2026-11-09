@@ -35,7 +35,7 @@ Future<QueryExecutor> _openDatabaseWithRetry(
       final dbFolder = await getApplicationDocumentsDirectory();
       final plaintextFile = File(p.join(dbFolder.path, 'lifeos_drift.sqlite'));
       final encryptedFile = File(
-        p.join(dbFolder.path, 'lifeos_encrypted.sqlite'),
+        p.join(dbFolder.path, FinanceRollbackPoint.mainFileName),
       );
 
       // 1. Get or generate encryption key

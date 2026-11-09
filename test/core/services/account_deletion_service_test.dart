@@ -381,6 +381,9 @@ void main() {
     String providerMode = 'complete',
     int failScopePurges = 0,
     void Function()? duringProviderRemoval,
+    bool seedRollbackPoint = false,
+    int? userVersion,
+    Future<int?> Function()? readUserVersion,
   }) async {
     final fixtureAuth =
         auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
@@ -430,6 +433,7 @@ void main() {
               }
               return completeProviderReceipts();
             },
+            readUserVersion: readUserVersion,
             // Former device-global seams: must never be invoked.
             closeDatabase: () async => callbacks.add('close-database'),
             deleteDatabaseFiles: (_) async {
@@ -456,6 +460,17 @@ void main() {
     );
     addTearDown(container.dispose);
     final database = container.read(appDatabaseProvider);
+    if (userVersion != null) {
+      await database.customStatement('PRAGMA user_version = $userVersion');
+    }
+    if (seedRollbackPoint) {
+      for (final name in [
+        'lifeos_encrypted.pre-v22.sqlite',
+        'lifeos_encrypted.pre-v22.sqlite.tmp',
+      ]) {
+        File('${dbDir.path}/$name').writeAsBytesSync([1, 2, 3]);
+      }
+    }
     for (final id in ['user-a', 'user-b', 'legacy-unclaimed']) {
       await database
           .into(database.userProfiles)
@@ -647,6 +662,107 @@ void main() {
       expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
     },
   );
+
+  group('LIFE-P0-06d pre-v22 rollback point', () {
+    File pointFile(String suffix) =>
+        File('${dbDir.path}/lifeos_encrypted.pre-v22.sqlite$suffix');
+
+    test('account-only erasure deletes the stale pre-v22 copy', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(
+        (run.outcome! as LocalWipeReceipt).rollbackPointDeleteFailed,
+        isFalse,
+      );
+      expect(pointFile('').existsSync(), isFalse);
+      expect(pointFile('.tmp').existsSync(), isFalse);
+      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+      final rows = run.after.sql.keys.toList();
+      expect(rows, isNot(contains('finance_transactions:tx-acct:user-a')));
+      expect(rows, contains('finance_transactions:tx-acct:user-b'));
+    });
+
+    test('a database below v22 keeps the copy (rollback net)', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        userVersion: 21,
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(pointFile('').existsSync(), isTrue);
+      expect(pointFile('.tmp').existsSync(), isTrue);
+    });
+
+    test('an unreadable user_version keeps the copy', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        readUserVersion: () async => throw StateError('synthetic'),
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(
+        (run.outcome! as LocalWipeReceipt).rollbackPointDeleteFailed,
+        isFalse,
+      );
+      expect(pointFile('').existsSync(), isTrue);
+      expect(pointFile('.tmp').existsSync(), isTrue);
+    });
+
+    test('user_version 0 keeps the copy', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        userVersion: 0,
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(pointFile('').existsSync(), isTrue);
+      expect(pointFile('.tmp').existsSync(), isTrue);
+    });
+
+    test(
+      'deleteAccountAndWipe reports an undeletable copy; .tmp still goes',
+      () async {
+        final run = await runAccountOperation(
+          seedRollbackPoint: true,
+          operation: (service) async {
+            pointFile('').deleteSync();
+            Directory(pointFile('').path).createSync();
+            File('${pointFile('').path}/x').writeAsBytesSync([1]);
+            return service.deleteAccountAndWipe(documentsDir: dbDir);
+          },
+        );
+        expect(run.outcome, isA<AccountDeletionReceipt>());
+        final receipt = run.outcome! as AccountDeletionReceipt;
+        expect(receipt.localWipe.rollbackPointDeleteFailed, isTrue);
+        expect(pointFile('.tmp').existsSync(), isFalse);
+      },
+    );
+
+    test('a delete failure is reported, never fails the erasure', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        operation: (service) async {
+          // A directory squatting on the copy path cannot be file-deleted.
+          pointFile('').deleteSync();
+          Directory(pointFile('').path).createSync();
+          File('${pointFile('').path}/x').writeAsBytesSync([1]);
+          return service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir);
+        },
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(
+        (run.outcome! as LocalWipeReceipt).rollbackPointDeleteFailed,
+        isTrue,
+      );
+    });
+  });
 
   test('local-only purge of the current account erases only it', () async {
     final run = await runAccountOperation(

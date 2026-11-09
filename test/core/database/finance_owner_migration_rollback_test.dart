@@ -116,6 +116,47 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test(
+    'LIFE-P0-06d: real pre-v22 copy is deleted only after v22 migration',
+    () async {
+      final point = FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: _key,
+      )!;
+      File('${point.path}.tmp').writeAsBytesSync([1]);
+      // Still v21: the copy is the rollback net and stays.
+      expect(
+        FinanceRollbackPoint.deleteAfterOwnerMigration(
+          mainDb: main,
+          userVersion: 21,
+        ),
+        isFalse,
+      );
+      expect(point.existsSync(), isTrue);
+      final db = _open(main);
+      try {
+        final version =
+            (await db.customSelect('PRAGMA user_version').getSingle())
+                    .data
+                    .values
+                    .single
+                as int;
+        expect(version, greaterThanOrEqualTo(22));
+        expect(
+          FinanceRollbackPoint.deleteAfterOwnerMigration(
+            mainDb: main,
+            userVersion: version,
+          ),
+          isTrue,
+        );
+      } finally {
+        await db.close();
+      }
+      expect(point.existsSync(), isFalse);
+      expect(File('${point.path}.tmp').existsSync(), isFalse);
+    },
+  );
+
   test('rollback point is an encrypted, verified, consistent copy', () {
     final original = _read(main);
     final point = FinanceRollbackPoint.ensureBeforeOwnerMigration(

@@ -82,6 +82,9 @@ Map<String, String> financeDigests(
 /// main file, and [restore] puts the exact pre-migration database back.
 /// Full-device erasure deletes it with the other database files.
 abstract final class FinanceRollbackPoint {
+  /// The main encrypted database file name; shared with db_factory.dart and
+  /// the account-erasure service so there is a single definition.
+  static const mainFileName = 'lifeos_encrypted.sqlite';
   static const fileName = 'lifeos_encrypted.pre-v22.sqlite';
   static const _ownerSchemaVersion = 22;
   static const _sqliteMagic = 'SQLite format 3\u0000';
@@ -213,6 +216,38 @@ abstract final class FinanceRollbackPoint {
     final temp = File('${mainDb.path}.restore.tmp');
     point.copySync(temp.path);
     temp.renameSync(mainDb.path);
+  }
+
+  /// LIFE-P0-06d: after an account-only erasure the pre-v22 copy would keep
+  /// the erased account's ownerless finance rows on the device, and it cannot
+  /// be purged by owner. It is only a fallback for a failed v22 migration, so
+  /// once the main database is at/after the owner schema it is deleted.
+  /// Below that (or an unknown version) it is kept. Returns true when a copy
+  /// was removed; throws (FileSystemException) when it exists but cannot be.
+  static bool deleteAfterOwnerMigration({
+    required File mainDb,
+    required int? userVersion,
+  }) {
+    if (userVersion == null || userVersion < _ownerSchemaVersion) return false;
+    var existed = false;
+    Object? firstError;
+    for (final file in [
+      pointFor(mainDb),
+      File('${pointFor(mainDb).path}.tmp'),
+    ]) {
+      if (FileSystemEntity.typeSync(file.path, followLinks: false) ==
+          FileSystemEntityType.notFound) {
+        continue;
+      }
+      existed = true;
+      try {
+        file.deleteSync();
+      } catch (e) {
+        firstError ??= e; // still try the remaining file
+      }
+    }
+    if (firstError != null) throw firstError;
+    return existed;
   }
 
   static void delete(File mainDb) {
