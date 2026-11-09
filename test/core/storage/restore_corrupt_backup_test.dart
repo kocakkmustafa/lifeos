@@ -132,34 +132,50 @@ void main() {
     await expectRejectedUntouched(jsonEncode('bozuk'));
   });
 
-  test('BULGU: data bölümü Map değil (List) -> ret YOK; güvenlik yedeği '
-      'yazılır, kutular dokunulmaz, meta.schemaVersion yazılır', () async {
-    const reason =
-        'BULGU sabitlemesi bozuldu: restore data=List durumunu artık farklı '
-        'işliyor (LIFE-P0-06 bulgusu düzeldiyse bu testi reddetme '
-        'beklentisine çevir)';
-    final before = await snapshot();
-    expect((before['data'] as Map)['categories'], isNotEmpty);
-    expect(await safetyExports(), 0);
-    final json = jsonEncode({
-      'meta': {'schemaVersion': 9},
-      'data': ['not', 'a', 'map'],
-    });
-    // Bugünkü davranış: hata fırlatmaz (restoreBackupFromJson'da
-    // `map['data'] is Map ? ... : {}`); güvenlik yedeği yazılır
-    // (hive_service.dart ~2103), hiçbir bölüm "geri yüklenebilir" sayılmadığı
-    // için kutular temizlenmez; şema numarası ise 4 -> 9 olur.
-    try {
-      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
-    } on FormatException catch (e) {
-      fail('$reason (FormatException: $e)');
+  test('data anahtarı Map değil (List / String / sayı) reddedilir; veri, '
+      'schemaVersion ve güvenlik yedeği dokunulmaz', () async {
+    for (final bad in <Object>[
+      ['not', 'a', 'map'],
+      'bozuk',
+      42,
+    ]) {
+      await expectRejectedUntouched(
+        jsonEncode({
+          'meta': {'schemaVersion': 9},
+          'data': bad,
+        }),
+      );
     }
-    await reopen();
-    final after = await snapshot();
-    expect(after['data'], before['data'], reason: reason);
-    expect(after['schemaVersion'], 9, reason: reason);
-    expect(await safetyExports(), 1, reason: reason);
   });
+
+  test(
+    'data anahtarı yok ya da null: mevcut davranış korunur (güvenlik '
+    'yedeği yazılır, kutular dokunulmaz, meta.schemaVersion yazılır)',
+    () async {
+      for (final doc in <Map<String, Object?>>[
+        {
+          'meta': {'schemaVersion': 9},
+        },
+        {
+          'meta': {'schemaVersion': 9},
+          'data': null,
+        },
+      ]) {
+        final before = await snapshot();
+        final exportsBefore = await safetyExports();
+        await HiveService.restoreBackupFromJson(
+          jsonEncode(doc),
+          mode: RestoreMode.replace,
+        );
+        await reopen();
+        final after = await snapshot();
+        expect(after['data'], before['data']);
+        expect(after['schemaVersion'], 9);
+        expect(await safetyExports(), exportsBefore + 1);
+        await HiveService.writeSchemaVersion(4);
+      }
+    },
+  );
 
   test('bir bölümde yanlış tip (entries: String) yalnız o bölümü atlar; '
       'geçerli kardeş bölüm uygulanır, atlanan bölüm korunur', () async {
