@@ -6,6 +6,8 @@
 // başlığı): [ImportDrivvoUnsupportedCard] ve [ImportPreviewSection] sahte
 // veriyle doğrudan render edilir. Aşama A (dosya seç) ise ImportScreen'in
 // varsayılan (ilk) durumu olduğu için dosya seçilmeden test edilebilir.
+import 'dart:ui' show CheckedState;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -236,4 +238,69 @@ void main() {
       expect(applied, 1);
     },
   );
+
+  testWidgets('ImportPreviewSection (LIFE-P1-01c): satır onay kutusu ≥44dp ve '
+      'ekran okuyucu etiketi satırı tanımlar', (tester) async {
+    final handle = tester.ensureSemantics();
+    final rows = [
+      for (var d = 1; d <= 2; d++)
+        ImportRow(
+          kind: ImportRowKind.financeExpense,
+          date: DateTime(2026, 7, d),
+          sourceLine: d + 1,
+          amount: 10.0 * d,
+        ),
+    ];
+    await _pumpBare(
+      tester,
+      SingleChildScrollView(
+        child: ImportPreviewSection(
+          report: ImportParseReport(
+            format: 'genericFinance',
+            rows: rows,
+            errors: const [],
+          ),
+          plan: ImportPlan([
+            for (final r in rows)
+              ImportPlanItem(row: r, decision: ImportRowDecision.duplicate),
+          ]),
+          needsVehicleTarget: false,
+          vehicles: const [],
+          targetAssetId: null,
+          onTargetAssetChanged: (_) {},
+          onGoToAssets: () {},
+          habitNames: const [],
+          routines: const [],
+          routineIdByHabit: const {},
+          onHabitRoutineChanged: (_, _) {},
+          includedDuplicates: const {1},
+          onDuplicateToggled: (_, _) {},
+          onIncludeAllDuplicatesChanged: (_) {},
+          saving: false,
+          onApply: () {},
+        ),
+      ),
+    );
+
+    final box = find.byKey(const ValueKey('importDupInclude1'));
+    final size = tester.getSize(
+      find.ancestor(of: box, matching: find.byType(SizedBox)).first,
+    );
+    expect(size.width, greaterThanOrEqualTo(44));
+    expect(size.height, greaterThanOrEqualTo(44));
+    final node = tester.getSemantics(
+      find.bySemanticsLabel(RegExp(r'^2026-07-02, .*Mükerrer$')),
+    );
+    expect(node.label, contains('2026-07-02'));
+    expect(node.label, contains('20.00'));
+    // Satırlar birbirinden ayırt edilir.
+    expect(
+      tester
+          .getSemantics(find.byKey(const ValueKey('importDupInclude0')))
+          .label,
+      contains('2026-07-01'),
+    );
+    expect(node.flagsCollection.isChecked, CheckedState.isTrue);
+    handle.dispose();
+  });
 }

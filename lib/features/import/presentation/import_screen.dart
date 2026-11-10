@@ -628,7 +628,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         vehicles: vehicles,
         targetAssetId: _targetAssetId,
         onTargetAssetChanged: (id) {
-          setState(() => _targetAssetId = id);
+          // Seçim bu hedef bağlamında yapılmadı: plan değişince sıfırlanır.
+          setState(() {
+            _targetAssetId = id;
+            _includedDuplicates.clear();
+          });
           _recomputePlan();
         },
         onGoToAssets: () => context.push('/assets'),
@@ -642,6 +646,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             } else {
               _routineIdByHabit[habit] = routineId;
             }
+            _includedDuplicates.clear();
           });
           _recomputePlan();
         },
@@ -1155,16 +1160,24 @@ class ImportPreviewSection extends StatelessWidget {
             ),
           ),
           // Satır bazlı "yine de ekle": yalnız mükerrer satırlarda.
+          // Dokunma alanı ≥44dp (48x48) + ekran okuyucu için satırı
+          // tanımlayan etiket (tarih · tür · değer — ekranda görünen metin).
           SizedBox(
-            width: 28,
-            height: 24,
+            width: 48,
+            height: item.decision == ImportRowDecision.duplicate ? 48 : null,
             child: item.decision == ImportRowDecision.duplicate
-                ? Checkbox(
-                    key: ValueKey('importDupInclude$index'),
-                    value: includedDuplicates.contains(index),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    onChanged: (v) => onDuplicateToggled(index, v ?? false),
+                ? MergeSemantics(
+                    child: Semantics(
+                      label:
+                          '${_fmtDate(row.date)}, ${_kindNoun(l10n, row.kind)}, '
+                          '${_rowValue(row)}, $badgeLabel',
+                      checked: includedDuplicates.contains(index),
+                      child: Checkbox(
+                        key: ValueKey('importDupInclude$index'),
+                        value: includedDuplicates.contains(index),
+                        onChanged: (v) => onDuplicateToggled(index, v ?? false),
+                      ),
+                    ),
                   )
                 : null,
           ),
