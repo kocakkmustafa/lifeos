@@ -459,7 +459,7 @@ void main() {
       // AÇIK SINIR (ADR-0009): çökme iki ÖZDEŞ satırın ARASINDA olursa yeniden
       // denemede ikinci özdeş satır "mükerrer" görünür ve YAZILMAZ (dedup boolean,
       // sayaç değil). Yalnız yarım kalmış + dosya-içi özdeş satır birleşiminde olur;
-      // eksik ikinci satırı tamamlamak için TÜM mükerrerler yeniden yazılır ("yine de ekle" plan geneli, satır bazlı seçim yok). Davranış sabitlenir.
+      // eksik ikinci satır, "yine de ekle" SATIR BAZLI seçimle (includeDuplicateIndexes, LIFE-P1-01c) yalnız o satır için tamamlanabilir; seçim yoksa davranış sabitlenir.
       final twin = parseGenericFinance(
         '${header}2026-07-20,12.00,kafe,Kahve\n2026-07-20,12.00,kafe,Kahve\n',
         mapping,
@@ -707,4 +707,75 @@ void main() {
       expect(logs.length, 4);
     },
   );
+
+  group('LIFE-P1-01c satır bazlı "yine de ekle"', () {
+    const seed =
+        '${header}2026-04-01,10.00,a,A\n2026-04-02,20.00,b,B\n2026-04-03,30.00,c,C\n';
+    // 0..2 mükerrer olacak; 3 yeni.
+    const again = '${seed}2026-04-04,40.00,d,N\n';
+
+    Future<(ImportApplyService, ImportPlan)> planAgain() async {
+      expect((await importCsv(seed)).written, 3);
+      final service = ImportApplyService(_DbSinks(db), dedup);
+      final plan = await service.planImport(
+        parseGenericFinance(again, mapping).rows,
+      );
+      expect(plan.items.map((i) => i.decision).toList(), [
+        ImportRowDecision.duplicate,
+        ImportRowDecision.duplicate,
+        ImportRowDecision.duplicate,
+        ImportRowDecision.apply,
+      ]);
+      return (service, plan);
+    }
+
+    test(
+      'karışık plan: seçili mükerrerler + yeni yazılır, seçilmeyen atlanır',
+      () async {
+        final (service, plan) = await planAgain();
+        final r = await service.apply(plan, includeDuplicateIndexes: {0, 2});
+        expect(r.written, 3); // A, C (mükerrer, seçili) + N (yeni)
+        expect(r.skippedDuplicates, 1); // B
+        final amounts = (await finRows()).map((x) => x.amount).toList();
+        expect(amounts.where((a) => a == 10.0).length, 2);
+        expect(amounts.where((a) => a == 20.0).length, 1);
+        expect(amounts.where((a) => a == 30.0).length, 2);
+        expect(amounts.where((a) => a == 40.0).length, 1);
+        expect(await finCount(), 6);
+      },
+    );
+
+    test(
+      'varsayılan: hiç mükerrer eklenmez, yalnız yeni satır yazılır',
+      () async {
+        final (service, plan) = await planAgain();
+        final r = await service.apply(plan);
+        expect(r.written, 1);
+        expect(r.skippedDuplicates, 3);
+        expect(await finCount(), 4);
+      },
+    );
+
+    test(
+      'yeni satırın indeksi seçime girse de çift yazılmaz; boş seçim = atla',
+      () async {
+        final (service, plan) = await planAgain();
+        final r = await service.apply(plan, includeDuplicateIndexes: {3, 99});
+        expect(r.written, 1);
+        expect(r.skippedDuplicates, 3);
+        expect(await finCount(), 4);
+      },
+    );
+
+    test(
+      'includeDuplicates:true (tümünü seç kısayolu) hepsini yazar',
+      () async {
+        final (service, plan) = await planAgain();
+        final r = await service.apply(plan, includeDuplicates: true);
+        expect(r.written, 4);
+        expect(r.skippedDuplicates, 0);
+        expect(await finCount(), 7);
+      },
+    );
+  });
 }
