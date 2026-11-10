@@ -82,7 +82,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   bool _planLoading = false;
   String? _targetAssetId;
   final Map<String, String> _routineIdByHabit = {};
-  bool _includeDuplicates = false;
+  // Satır bazlı "yine de ekle": plan.items indeksleri (varsayılan boş).
+  final Set<int> _includedDuplicates = {};
   List<Routine> _routines = const [];
 
   // Aşama D — uygula.
@@ -566,7 +567,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _stage = _ImportStage.preview;
       _targetAssetId = null;
       _routineIdByHabit.clear();
-      _includeDuplicates = false;
+      _includedDuplicates.clear();
       _result = null;
       _plan = null;
     });
@@ -627,7 +628,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         vehicles: vehicles,
         targetAssetId: _targetAssetId,
         onTargetAssetChanged: (id) {
-          setState(() => _targetAssetId = id);
+          // Seçim bu hedef bağlamında yapılmadı: plan değişince sıfırlanır.
+          setState(() {
+            _targetAssetId = id;
+            _includedDuplicates.clear();
+          });
           _recomputePlan();
         },
         onGoToAssets: () => context.push('/assets'),
@@ -641,12 +646,29 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             } else {
               _routineIdByHabit[habit] = routineId;
             }
+            _includedDuplicates.clear();
           });
           _recomputePlan();
         },
-        includeDuplicates: _includeDuplicates,
-        onIncludeDuplicatesChanged: (v) =>
-            setState(() => _includeDuplicates = v),
+        includedDuplicates: _includedDuplicates,
+        onDuplicateToggled: (index, v) => setState(() {
+          if (v) {
+            _includedDuplicates.add(index);
+          } else {
+            _includedDuplicates.remove(index);
+          }
+        }),
+        onIncludeAllDuplicatesChanged: (v) => setState(() {
+          _includedDuplicates.clear();
+          if (v) {
+            final items = _plan?.items ?? const <ImportPlanItem>[];
+            for (var i = 0; i < items.length; i++) {
+              if (items[i].decision == ImportRowDecision.duplicate) {
+                _includedDuplicates.add(i);
+              }
+            }
+          }
+        }),
         saving: _saving || _planLoading,
         onApply: _apply,
       ),
@@ -660,7 +682,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     try {
       final result = await ref
           .read(importApplyServiceProvider)
-          .apply(plan, includeDuplicates: _includeDuplicates);
+          .apply(plan, includeDuplicateIndexes: Set.of(_includedDuplicates));
       if (!mounted) return;
       // v2 L5 asset_detail_screen invalidate deseni — aşağı akış görünümleri
       // yeni yazılan varlık kayıtlarını hemen görsün.
@@ -691,6 +713,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       // "apply" görünür ve kullanıcı tekrar dener → aynı satırlar İKİNCİ kez
       // yazılır). Planı ZORLA yeniden hesapla — dedup artık kısmi-yazılmış
       // satırları görür, önek `duplicate`'e döner, yalnız kuyruk `apply` kalır.
+      // Kısmi yazılan satırlar artık `duplicate`: eski seçim onları ÇİFT
+      // yazdırırdı → satır seçimi sıfırlanır.
+      if (mounted) setState(_includedDuplicates.clear);
       await _recomputePlan();
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -762,7 +787,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _daylioMoodSelections.clear();
       _targetAssetId = null;
       _routineIdByHabit.clear();
-      _includeDuplicates = false;
+      _includedDuplicates.clear();
     });
   }
 }
@@ -892,8 +917,9 @@ class ImportPreviewSection extends StatelessWidget {
     required this.routines,
     required this.routineIdByHabit,
     required this.onHabitRoutineChanged,
-    required this.includeDuplicates,
-    required this.onIncludeDuplicatesChanged,
+    required this.includedDuplicates,
+    required this.onDuplicateToggled,
+    required this.onIncludeAllDuplicatesChanged,
     required this.saving,
     required this.onApply,
   });
@@ -910,8 +936,13 @@ class ImportPreviewSection extends StatelessWidget {
   final Map<String, String> routineIdByHabit;
   final void Function(String habitName, String? routineId)
   onHabitRoutineChanged;
-  final bool includeDuplicates;
-  final ValueChanged<bool> onIncludeDuplicatesChanged;
+
+  /// Yine de eklenecek mükerrer satırların `plan.items` indeksleri.
+  final Set<int> includedDuplicates;
+  final void Function(int index, bool include) onDuplicateToggled;
+
+  /// "Tümünü seç / temizle" kısayolu.
+  final ValueChanged<bool> onIncludeAllDuplicatesChanged;
   final bool saving;
   final VoidCallback onApply;
 
@@ -919,11 +950,22 @@ class ImportPreviewSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final currentPlan = plan;
-    final applyCount = currentPlan == null
+    final selectedDuplicates = currentPlan == null
         ? 0
-        : currentPlan.items
-              .where((i) => i.decision == ImportRowDecision.apply)
-              .length;
+        : [
+            for (var i = 0; i < currentPlan.items.length; i++)
+              if (currentPlan.items[i].decision ==
+                      ImportRowDecision.duplicate &&
+                  includedDuplicates.contains(i))
+                i,
+          ].length;
+    final applyCount =
+        (currentPlan == null
+            ? 0
+            : currentPlan.items
+                  .where((i) => i.decision == ImportRowDecision.apply)
+                  .length) +
+        selectedDuplicates;
     final duplicateCount = currentPlan == null
         ? 0
         : currentPlan.items
@@ -1034,11 +1076,11 @@ class ImportPreviewSection extends StatelessWidget {
             l10n.importIncludeDuplicates,
             style: LifeType.body(context).copyWith(fontSize: 14),
           ),
-          value: includeDuplicates,
+          value: duplicateCount > 0 && selectedDuplicates == duplicateCount,
           activeThumbColor: LifePalette.of(context).accent,
-          onChanged: onIncludeDuplicatesChanged,
+          onChanged: duplicateCount == 0 ? null : onIncludeAllDuplicatesChanged,
         ),
-        if (includeDuplicates)
+        if (selectedDuplicates > 0)
           Text(
             l10n.importIncludeDuplicatesWarn,
             style: LifeType.caption(
@@ -1054,8 +1096,8 @@ class ImportPreviewSection extends StatelessWidget {
         ),
         const SizedBox(height: LifeTokens.space3),
         if (currentPlan != null)
-          for (final item in currentPlan.items.take(30))
-            _rowTile(context, l10n, item),
+          for (var i = 0; i < currentPlan.items.length && i < 30; i++)
+            _rowTile(context, l10n, currentPlan.items[i], i),
         const SizedBox(height: LifeTokens.space5),
         LifeButton.accent(
           label: l10n.importApplyCta,
@@ -1071,6 +1113,7 @@ class ImportPreviewSection extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     ImportPlanItem item,
+    int index,
   ) {
     final row = item.row;
     final badgeLabel = switch (item.decision) {
@@ -1115,6 +1158,28 @@ class ImportPreviewSection extends StatelessWidget {
               color: badgeColor,
               fontWeight: FontWeight.w600,
             ),
+          ),
+          // Satır bazlı "yine de ekle": yalnız mükerrer satırlarda.
+          // Dokunma alanı ≥44dp (48x48) + ekran okuyucu için satırı
+          // tanımlayan etiket (tarih · tür · değer — ekranda görünen metin).
+          SizedBox(
+            width: 48,
+            height: item.decision == ImportRowDecision.duplicate ? 48 : null,
+            child: item.decision == ImportRowDecision.duplicate
+                ? MergeSemantics(
+                    child: Semantics(
+                      label:
+                          '${_fmtDate(row.date)}, ${_kindNoun(l10n, row.kind)}, '
+                          '${_rowValue(row)}, $badgeLabel',
+                      checked: includedDuplicates.contains(index),
+                      child: Checkbox(
+                        key: ValueKey('importDupInclude$index'),
+                        value: includedDuplicates.contains(index),
+                        onChanged: (v) => onDuplicateToggled(index, v ?? false),
+                      ),
+                    ),
+                  )
+                : null,
           ),
         ],
       ),

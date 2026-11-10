@@ -119,7 +119,7 @@ Kaynak talimat: Dört Ürün Ana Talimatı (2026-11-08) §4, §5. Her karar: ba�
 | D01 | Aynı CSV iki kez | 2. kez 0 yazım, tümü mükerrer |
 | D02 | Aynı dosya yeniden sıralı | Mükerrer; sıra önemsiz |
 | D03 | Örtüşen aralık | Yalnız yeni günler yazılır |
-| D04 | Aynı gün+tutar, farklı not | Mükerrer işaretlenir/atlanır; "yine de ekle" ile yazılır |
+| D04 | Aynı gün+tutar, farklı not | Mükerrer işaretlenir/atlanır; "yine de ekle" ile yazılır (LIFE-P1-01c: artık SATIR BAZLI; plan geneli sınır kalktı, `apply(includeDuplicateIndexes)`, üstteki anahtar "tümünü seç" kısayolu) |
 | D05 | Aynı gün+not, farklı tutar | Ayrı işlem, ikisi kalır |
 | D06 | Dosyada iki özdeş satır | İlk yüklemede ikisi yazılır; tekrarda ikisi mükerrer |
 | D07 | "1.234,50" = "1234.50" | Aynı tutar, mükerrer |
