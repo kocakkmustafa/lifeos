@@ -9,6 +9,11 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/nehir/nehir_alanlar.dart';
 import 'package:lifeos/features/nehir/nehir_anlat_sor.dart';
 import 'package:lifeos/features/nehir/nehir_ayrinti.dart';
+import 'package:lifeos/features/nehir/nehir_c_strings.dart';
+import 'package:lifeos/features/nehir/nehir_eksen.dart';
+import 'package:lifeos/features/nehir/nehir_ozet.dart';
+import 'package:lifeos/features/nehir/nehir_gun_sonu.dart';
+import 'package:lifeos/features/nehir/nehir_hizli.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
@@ -112,7 +117,10 @@ class NehirScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(
                   horizontal: LifeTokens.space1,
                 ),
-                child: NehirAnlatSor(onAlanlar: () => nehirAlanlariAc(context)),
+                child: NehirAnlatSor(
+                  onAlanlar: () => nehirAlanlariAc(context),
+                  onHizli: () => nehirHizliKayitAc(context),
+                ),
               ),
             ),
           ],
@@ -346,7 +354,19 @@ class _GunGorunumu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = LifePalette.of(context);
-    final satirlar = indeks.satirlar(gun, bugun);
+    final c = NehirC.of(context);
+    final ix = indeks.ekliGun(
+      gun,
+      nehirSaatliSatirlar(
+        ref.watch(nehirSaglikKayitlariProvider(gun)),
+        suBasligi: c.summaryWater,
+      ),
+    );
+    final model = NehirOkumaModeli.olustur(
+      indeks: ix,
+      gun: gun,
+      simdi: DateTime.now(),
+    );
     final bugunMu = gun == bugun;
     final bilgi = bugunMu
         ? null
@@ -381,43 +401,30 @@ class _GunGorunumu extends ConsumerWidget {
               ),
             ),
           ),
-        if (satirlar.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: LifeTokens.space6),
-            child: Column(
-              key: const ValueKey('nehir-bos-gun'),
-              children: [
-                Icon(Icons.water_outlined, color: p.inkTertiary, size: 32),
-                const SizedBox(height: LifeTokens.space2),
-                Text(strings.emptyDay, style: LifeType.h2(context)),
-                const SizedBox(height: LifeTokens.space1),
-                Text(
-                  strings.emptyDayHint,
-                  textAlign: TextAlign.center,
-                  style: LifeType.caption(
-                    context,
-                  ).copyWith(color: p.inkSecondary),
-                ),
-              ],
-            ),
-          )
-        else ...[
-          Text(strings.groupUntimed, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          for (final r in satirlar)
-            NehirSatirKarti(
-              key: ValueKey(r.id),
-              satir: r,
-              strings: strings,
-              onTap: r.aday == null ? null : () => nehirAyrintiAc(context, r),
-              onTamamla: bugunMu && r.rutinId != null
-                  ? () => yaz(r.rutinId!, true)
-                  : null,
-              onAtla: bugunMu && r.rutinId != null
-                  ? () => yaz(r.rutinId!, false)
-                  : null,
-            ),
-        ],
+        NehirEksen(
+          model: model,
+          strings: strings,
+          gunSonu: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              NehirGunOzeti(indeks: ix, gun: gun),
+              NehirGunSonu(gun: gun, bugunMu: bugunMu),
+            ],
+          ),
+          onOrnek: (m) => ref.read(nehirOnDoldurProvider.notifier).koy(m),
+          satirKarti: (r) => NehirSatirKarti(
+            key: ValueKey(r.id),
+            satir: r,
+            strings: strings,
+            onTap: r.aday == null ? null : () => nehirAyrintiAc(context, r),
+            onTamamla: bugunMu && r.rutinId != null
+                ? () => yaz(r.rutinId!, true)
+                : null,
+            onAtla: bugunMu && r.rutinId != null
+                ? () => yaz(r.rutinId!, false)
+                : null,
+          ),
+        ),
         const SizedBox(height: LifeTokens.space4),
         NehirAlanlar(strings: strings),
         const SizedBox(height: LifeTokens.space4),

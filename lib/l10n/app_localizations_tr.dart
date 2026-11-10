@@ -13293,4 +13293,118 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'Bugün neyi öne çıkarsın? (isteğe bağlı)';
+
+  @override
+  String get nehirAxisPast => 'Geçmiş';
+
+  @override
+  String get nehirAxisNow => 'Şimdi';
+
+  @override
+  String get nehirAxisFuture => 'Gelecek';
+
+  @override
+  String get nehirAxisDayEnd => 'Gün sonu';
+
+  @override
+  String get nehirAxisTimed => 'Saatli';
+
+  @override
+  String nehirTomorrowRows(int n) {
+    return 'Yarın · $n satır';
+  }
+
+  @override
+  String get nehirTomorrowNone => 'Yarın · plan yok';
+
+  @override
+  String get nehirEmptyPlan => 'Bugün için plan yok.';
+
+  @override
+  String get nehirSaySomething => 'Şunu söyleyebilirsin:';
+
+  @override
+  String get nehirExample1 => 'Yarın doktor randevum var';
+
+  @override
+  String get nehirExample2 => 'Önümüzdeki 14 günde faturalarım?';
+
+  @override
+  String get nehirExample3 => 'Garantisi yaklaşan cihazım var mı?';
+
+  @override
+  String get nehirMood => 'Ruh hâli';
+
+  @override
+  String get nehirJournalHint => 'Günlük… bugün aklından neler geçiyor?';
+
+  @override
+  String get nehirJournalSave => 'Kaydet';
+
+  @override
+  String get nehirJournalSaved => 'Günlük kaydedildi';
+
+  @override
+  String get nehirJournalReadOnly =>
+      'Günlük yalnız bugün yazılır; bu gün için yalnız görüntülenir.';
+
+  @override
+  String get nehirJournalNone => 'Bu gün için günlük yok.';
+
+  @override
+  String get nehirMore => 'Daha fazla';
+
+  @override
+  String get nehirArchive => 'Arşiv — geçmiş günler';
+
+  @override
+  String get nehirPrograms => 'Programlar';
+
+  @override
+  String get nehirAiJournal => 'AI günlük';
+
+  @override
+  String get nehirZReport => 'Z-raporu';
+
+  @override
+  String get nehirQuickTooltip => 'Hızlı kayıt';
+
+  @override
+  String get nehirQuickTitle => 'Hızlı kayıt';
+
+  @override
+  String get nehirQuickNote => 'Elle giriş. Ana yol: Anlat ya da sor.';
+
+  @override
+  String get nehirSummaryTitle => 'Gün özeti';
+
+  @override
+  String get nehirSummaryNone => 'Bu gün için kayıt yok.';
+
+  @override
+  String nehirSummaryRoutines(int done, int total) {
+    return 'Rutinler: $done/$total tamamlandı';
+  }
+
+  @override
+  String nehirSummaryRecords(int n) {
+    return 'Onaylı kayıt: $n';
+  }
+
+  @override
+  String nehirSummaryWater(int ml) {
+    return 'Su: $ml ml';
+  }
+
+  @override
+  String get nehirWaterTitle => 'Su';
+
+  @override
+  String get nehirWaterAdd250 => '+250 ml';
+
+  @override
+  String get nehirWaterAdd500 => '+500 ml';
+
+  @override
+  String get nehirWaterTodayOnly => 'Su yalnız bugün eklenir.';
 }

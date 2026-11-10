@@ -22,13 +22,17 @@ import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/features/nehir/nehir_yazim.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/today_priority_providers.dart';
+import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Girdi satırı: metin alanı + gönder + Alanlar.
 class NehirAnlatSor extends ConsumerStatefulWidget {
-  const NehirAnlatSor({super.key, required this.onAlanlar});
+  const NehirAnlatSor({super.key, required this.onAlanlar, this.onHizli});
   final VoidCallback onAlanlar;
+
+  /// "+ Hızlı kayıt" (manuel giriş, ikincil katman).
+  final VoidCallback? onHizli;
 
   @override
   ConsumerState<NehirAnlatSor> createState() => _NehirAnlatSorState();
@@ -80,8 +84,22 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
   Widget build(BuildContext context) {
     final b = NehirB.of(context);
     final p = LifePalette.of(context);
+    ref.listen<String?>(nehirOnDoldurProvider, (_, metin) {
+      if (metin == null) return;
+      _ctrl.text = metin;
+      _ctrl.selection = TextSelection.collapsed(offset: metin.length);
+      ref.read(nehirOnDoldurProvider.notifier).tuket();
+    });
     return Row(
       children: [
+        if (widget.onHizli != null)
+          IconButton(
+            key: const ValueKey('nehir-hizli'),
+            tooltip: NehirC.of(context).quickTooltip,
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            onPressed: widget.onHizli,
+            icon: Icon(Icons.add_circle_outline, color: p.accent),
+          ),
         IconButton(
           key: const ValueKey('nehir-alanlar'),
           tooltip: b.areas,

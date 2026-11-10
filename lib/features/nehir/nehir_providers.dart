@@ -6,6 +6,9 @@ import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
+    show dailyEntryRepositoryProvider, healthEntriesProvider;
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
@@ -21,6 +24,19 @@ class NehirSeciliGun extends Notifier<DateTime> {
 /// Yalnız tarih; varsayılan bugün.
 final nehirSeciliGunProvider = NotifierProvider<NehirSeciliGun, DateTime>(
   NehirSeciliGun.new,
+);
+
+/// Boş durum örnek cümlesi → Anlat/Sor girdisine yazılır (GÖNDERİLMEZ).
+class NehirOnDoldur extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void koy(String metin) => state = metin;
+  void tuket() => state = null;
+}
+
+final nehirOnDoldurProvider = NotifierProvider<NehirOnDoldur, String?>(
+  NehirOnDoldur.new,
 );
 
 class NehirZoomDurumu extends Notifier<NehirZoom> {
@@ -70,3 +86,45 @@ final nehirIndeksProvider = FutureProvider.autoDispose<NehirIndeks>((
     adaylar: adaylar,
   );
 });
+
+/// Seçili günün sağlık günlüğü kayıtları (Hive; kutu açık değilse boş).
+/// `todayDateProvider`'a DOKUNMAZ: gün parametredir.
+final nehirSaglikKayitlariProvider =
+    Provider.family<List<DailyEntry>, DateTime>((ref, gun) {
+      if (!ref.watch(dailyEntryRepositoryProvider).isReady) return const [];
+      return ref.watch(healthEntriesProvider(nehirGunu(gun)));
+    });
+
+/// Sağlık günlüğü → nehir satırı (su). Spec §6: saat UYDURULMAZ.
+/// - Satırın günü `e.date`'tir (çağıran o günün kayıtlarını verir).
+/// - Saat yalnız ELLE girişte ve `createdAt`'in yerel günü == `date` iken
+///   kullanılır (ölçüm anı güvenilir sayılır). Geriye dönük girişte ya da
+///   cihaz kaynaklı kayıtta `createdAt` senkron/giriş anıdır → saatsiz
+///   ("Gün içi"); "Cihazdan" etiketi korunur.
+/// - Yalnız elle giriş "Gerçekleşen" olur; cihaz → "Cihazdan"; diğer
+///   kaynaklar (ör. `ai_estimated`) onaysız tahmindir → "Algılandı".
+List<NehirSatir> nehirSaatliSatirlar(
+  List<DailyEntry> kayitlar, {
+  required String Function(int ml) suBasligi,
+}) {
+  final out = <NehirSatir>[];
+  for (final e in kayitlar) {
+    if (e.trackerType != TrackerTypes.hydrationMl) continue;
+    final t = e.createdAt.toLocal();
+    final manuel = e.source == EntrySources.manual;
+    final guvenilirSaat = manuel && nehirGunu(t) == nehirGunu(e.date);
+    out.add(
+      NehirSatir(
+        id: 'saglik:${e.id}',
+        baslik: suBasligi(e.value.round()),
+        durum: manuel
+            ? NehirDurum.gerceklesen
+            : (e.source == 'device'
+                  ? NehirDurum.cihazdan
+                  : NehirDurum.algilandi),
+        saatDk: guvenilirSaat ? t.hour * 60 + t.minute : null,
+      ),
+    );
+  }
+  return out;
+}

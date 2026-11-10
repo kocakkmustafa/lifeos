@@ -64,6 +64,7 @@ class NehirSatir {
     this.kaynak,
     this.ayrinti,
     this.aday,
+    this.saatDk,
   });
 
   final String id;
@@ -80,7 +81,79 @@ class NehirSatir {
   /// Yalnız aday satırı: ayrıntı sayfası için onaylı aday.
   final CaptureCandidate? aday;
 
+  /// Gün başından dakika (0..1439). Yalnız saat taşıyan kaynak doldurur;
+  /// saat UYDURULMAZ (aday saati saklanmıyor; rutin hatırlatma saati
+  /// doğrulanmadı) → null = "Gün içi".
+  final int? saatDk;
+
   bool get rutinMi => rutinId != null;
+  bool get saatliMi => saatDk != null;
+}
+
+/// LIFE-UX-05a — Gün Nehri SALT-OKUNUR okuma modeli (W1/W11). Yazma yok.
+/// Eksen: Geçmiş (saatli, şimdiden önce) → Şimdi → Sonraki saatliler →
+/// Gün içi (saatsiz) → Gün sonu (UI) → Gelecek (yarın sayısı).
+class NehirOkumaModeli {
+  const NehirOkumaModeli({
+    required this.gun,
+    required this.bugunMu,
+    required this.gecmis,
+    required this.sonraki,
+    required this.gunIci,
+    required this.yarinSayisi,
+    this.simdiDk,
+  });
+
+  final DateTime gun;
+  final bool bugunMu;
+
+  /// Seçili gün bugünse şimdinin dakikası; değilse null (Şimdi çizgisi yok).
+  final int? simdiDk;
+
+  /// Saatli satırlar, şimdiden önce (zaman sıralı). Bugün değilse hepsi.
+  final List<NehirSatir> gecmis;
+
+  /// Saatli satırlar, şimdiden sonra (yalnız bugün).
+  final List<NehirSatir> sonraki;
+
+  /// Saatsiz satırlar.
+  final List<NehirSatir> gunIci;
+
+  /// Ertesi günün satır sayısı (yalnız bugün için anlamlı).
+  final int yarinSayisi;
+
+  bool get bos => gecmis.isEmpty && sonraki.isEmpty && gunIci.isEmpty;
+  int get toplam => gecmis.length + sonraki.length + gunIci.length;
+
+  factory NehirOkumaModeli.olustur({
+    required NehirIndeks indeks,
+    required DateTime gun,
+    required DateTime simdi,
+  }) {
+    final g = nehirGunu(gun);
+    final bugun = nehirGunu(simdi);
+    final bugunMu = g == bugun;
+    final tum = indeks.satirlar(g, bugun);
+    final saatli = tum.where((r) => r.saatliMi).toList()
+      ..sort((a, b) => a.saatDk!.compareTo(b.saatDk!));
+    final simdiDk = bugunMu ? simdi.hour * 60 + simdi.minute : null;
+    final yarin = DateTime(g.year, g.month, g.day + 1);
+    return NehirOkumaModeli(
+      gun: g,
+      bugunMu: bugunMu,
+      simdiDk: simdiDk,
+      gecmis: [
+        for (final r in saatli)
+          if (simdiDk == null || r.saatDk! <= simdiDk) r,
+      ],
+      sonraki: [
+        for (final r in saatli)
+          if (simdiDk != null && r.saatDk! > simdiDk) r,
+      ],
+      gunIci: tum.where((r) => !r.saatliMi).toList(),
+      yarinSayisi: bugunMu ? indeks.satirlar(yarin, bugun).length : 0,
+    );
+  }
 }
 
 /// Okuma indeksi: aktif rutinler + rutin günlükleri + onaylı adaylar.
@@ -90,6 +163,7 @@ class NehirIndeks {
     this.tamamlanan = const {},
     this.atlanan = const {},
     this.adaylar = const [],
+    this.ekSatirlar = const {},
   });
 
   final List<Routine> rutinler;
@@ -103,17 +177,47 @@ class NehirIndeks {
   /// Yalnız onaylı adaylar.
   final List<CaptureCandidate> adaylar;
 
+  /// gün anahtarı → saat taşıyan ek satırlar (ör. cihaz okuması). v1'de
+  /// üretici YOK (HC okuması 05'in sonraki dilimi); biçim hazırdır.
+  final Map<String, List<NehirSatir>> ekSatirlar;
+
   List<CaptureCandidate> _adaylarGun(DateTime gun) {
     final g = nehirGunu(gun);
     return adaylar.where((c) => nehirAdayGunu(c) == g).toList();
   }
 
-  /// Seçili günün satırları. Saat bilgisi saklanmadığı için hepsi "Gün içi".
+  /// [gun] için saat taşıyan ek satırlarla yeni indeks (okuma; kaynak değişmez).
+  NehirIndeks ekliGun(DateTime gun, List<NehirSatir> ek) => NehirIndeks(
+    rutinler: rutinler,
+    tamamlanan: tamamlanan,
+    atlanan: atlanan,
+    adaylar: adaylar,
+    ekSatirlar: {
+      ...ekSatirlar,
+      nehirGunAnahtari(gun): [...?ekSatirlar[nehirGunAnahtari(gun)], ...ek],
+    },
+  );
+
+  /// Gün özeti sayıları (salt-okunur): (tamamlanan rutin, toplam rutin,
+  /// onaylı kayıt sayısı).
+  (int, int, int) ozet(DateTime gun) {
+    final key = nehirGunAnahtari(gun);
+    final done = tamamlanan[key] ?? const <String>{};
+    return (
+      rutinler.where((r) => done.contains(r.id)).length,
+      rutinler.length,
+      _adaylarGun(gun).length,
+    );
+  }
+
+  /// Seçili günün satırları. Saat yalnız [ekSatirlar]'da vardır; geri kalan
+  /// "Gün içi" (saat uydurulmaz).
   List<NehirSatir> satirlar(DateTime gun, DateTime bugun) {
     final key = nehirGunAnahtari(gun);
     final done = tamamlanan[key] ?? const <String>{};
     final skipped = atlanan[key] ?? const <String>{};
     return [
+      ...?ekSatirlar[key],
       for (final r in rutinler)
         NehirSatir(
           id: 'rutin:${r.id}',

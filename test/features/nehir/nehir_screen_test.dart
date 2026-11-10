@@ -130,7 +130,7 @@ void main() {
       final o = bellekOrtami();
       await pumpNehir(t, o);
       expect(find.byKey(const ValueKey('nehir-bos-gun')), findsOneWidget);
-      expect(find.text(_tr.emptyDay), findsOneWidget);
+      expect(find.text('Bugün için plan yok.'), findsOneWidget);
       expect(find.byType(NehirSatirKarti), findsNothing);
     });
 
