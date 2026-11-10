@@ -13600,9 +13600,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nehirCellToday => 'today';
-
-  @override
-  String get nehirCellSelected => 'selected';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -27201,7 +27198,4 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nehirCellToday => 'today';
-
-  @override
-  String get nehirCellSelected => 'selected';
 }

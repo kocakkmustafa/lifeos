@@ -13148,7 +13148,4 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nehirCellToday => 'today';
-
-  @override
-  String get nehirCellSelected => 'selected';
 }

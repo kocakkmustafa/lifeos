@@ -23952,12 +23952,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'today'**
   String get nehirCellToday;
-
-  /// No description provided for @nehirCellSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'selected'**
-  String get nehirCellSelected;
 }
 
 class _AppLocalizationsDelegate

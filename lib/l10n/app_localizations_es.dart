@@ -13619,9 +13619,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nehirCellToday => 'today';
-
-  @override
-  String get nehirCellSelected => 'selected';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -27239,7 +27236,4 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get nehirCellToday => 'today';
-
-  @override
-  String get nehirCellSelected => 'selected';
 }

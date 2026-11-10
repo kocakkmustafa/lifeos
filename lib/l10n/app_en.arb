@@ -6576,6 +6576,5 @@
   "nehirNextWeek": "Next week",
   "nehirWeeklySummary": "Weekly summary",
   "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today",
-  "nehirCellSelected": "selected"
+  "nehirCellToday": "today"
 }

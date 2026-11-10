@@ -13440,7 +13440,4 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nehirCellToday => 'bugün';
-
-  @override
-  String get nehirCellSelected => 'seçili';
 }

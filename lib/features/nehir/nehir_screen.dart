@@ -447,11 +447,17 @@ class _HaftaGorunumu extends ConsumerWidget {
       for (var i = 0; i < 7; i++) DateTime(bas.year, bas.month, bas.day + i),
     ];
     final toplam = gunler.fold<int>(0, (a, g) => a + indeks.kayitSayisi(g));
+    final oncekiAktif = nehirAralikta(
+      DateTime(secili.year, secili.month, secili.day - 7),
+    );
+    final sonrakiAktif = nehirAralikta(
+      DateTime(secili.year, secili.month, secili.day + 7),
+    );
     void kaydir(int hafta) => ref
         .read(nehirSeciliGunProvider.notifier)
         .sec(DateTime(secili.year, secili.month, secili.day + 7 * hafta));
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: LifeTokens.space4),
+      padding: const EdgeInsets.symmetric(horizontal: nehirIzgaraYatay),
       children: [
         Row(
           children: [
@@ -459,7 +465,7 @@ class _HaftaGorunumu extends ConsumerWidget {
               key: const ValueKey('nehir-hafta-onceki'),
               tooltip: z.prevWeek,
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-              onPressed: () => kaydir(-1),
+              onPressed: oncekiAktif ? () => kaydir(-1) : null,
               icon: Icon(Icons.chevron_left, color: p.accent),
             ),
             Expanded(
@@ -475,7 +481,7 @@ class _HaftaGorunumu extends ConsumerWidget {
               key: const ValueKey('nehir-hafta-sonraki'),
               tooltip: z.nextWeekNav,
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-              onPressed: () => kaydir(1),
+              onPressed: sonrakiAktif ? () => kaydir(1) : null,
               icon: Icon(Icons.chevron_right, color: p.accent),
             ),
           ],
@@ -484,17 +490,14 @@ class _HaftaGorunumu extends ConsumerWidget {
           children: [
             for (var i = 0; i < 7; i++)
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: NehirGunHucresi(
-                    gun: gunler[i],
-                    sayi: indeks.kayitSayisi(gunler[i]),
-                    secili: gunler[i] == secili,
-                    bugunMu: gunler[i] == bugun,
-                    strings: strings,
-                    ustMetin: strings.weekdaysShort[i],
-                    onTap: () => _gunuAc(ref, gunler[i]),
-                  ),
+                child: NehirGunHucresi(
+                  gun: gunler[i],
+                  sayi: indeks.kayitSayisi(gunler[i]),
+                  secili: gunler[i] == secili,
+                  bugunMu: gunler[i] == bugun,
+                  strings: strings,
+                  ustMetin: strings.weekdaysShort[i],
+                  onTap: () => _gunuAc(ref, gunler[i]),
                 ),
               ),
           ],
@@ -539,6 +542,7 @@ class _ZamanBaglantisi extends StatelessWidget {
       child: Semantics(
         button: true,
         label: etiket,
+        onTap: () => context.push(rota),
         child: ExcludeSemantics(
           child: InkWell(
             key: ValueKey(anahtar),
@@ -591,7 +595,7 @@ class _AyGorunumuDurumu extends ConsumerState<_AyGorunumu> {
   Widget build(BuildContext context) {
     final z = NehirZ.of(context);
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: LifeTokens.space4),
+      padding: const EdgeInsets.symmetric(horizontal: nehirIzgaraYatay),
       children: [
         NehirAyIzgarasi(
           ay: _ay,

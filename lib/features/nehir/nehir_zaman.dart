@@ -11,6 +11,19 @@ import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
+/// Hücre dokunma hedefi (dp). Izgara yatay dolgusu [nehirIzgaraYatay]; 360dp'de
+/// (360-24)/7 = 48. 320dp'de 48'e ulaşılamaz: hücre mümkün olan en geniş
+/// değeri (genişlik-24)/7 alır (≈42.3dp).
+const double nehirHucreMin = 48;
+const double nehirIzgaraYatay = 12;
+
+/// Eski tarih seçicinin sınırı: 2000-01-01 .. 2100-12-31.
+final DateTime nehirEnErken = DateTime(2000, 1, 1);
+final DateTime nehirEnGec = DateTime(2100, 12, 31);
+
+bool nehirAralikta(DateTime g) =>
+    !g.isBefore(nehirEnErken) && !g.isAfter(nehirEnGec);
+
 /// Ayın ilk günü, [delta] ay kaydırılmış.
 DateTime nehirAyKaydir(DateTime ay, int delta) =>
     DateTime(ay.year, ay.month + delta, 1);
@@ -43,13 +56,11 @@ String nehirHucreAnlami(
   DateTime g,
   int n, {
   bool bugunMu = false,
-  bool secili = false,
 }) {
   final b = StringBuffer(
     '${s.dateTitle(g)}, ${n == 0 ? s.noRecords : '$n ${s.recordsUnit}'}',
   );
   if (bugunMu) b.write(', ${z.cellToday}');
-  if (secili) b.write(', ${z.cellSelected}');
   return b.toString();
 }
 
@@ -77,16 +88,19 @@ class NehirGunHucresi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = LifePalette.of(context);
+    // Semantics'e onTap verilir (ekran okuyucu eylemi); InkWell görsel/dokunma
+    // tetikleyicisidir ve ExcludeSemantics içinde kalır (tek eylem).
+    // Dokunma alanı hücrenin TAMAMIDIR; görsel boşluk iç dolguyla verilir.
     return Semantics(
       button: true,
       selected: secili,
+      onTap: onTap,
       label: nehirHucreAnlami(
         strings,
         NehirZ.of(context),
         gun,
         sayi,
         bugunMu: bugunMu,
-        secili: secili,
       ),
       child: ExcludeSemantics(
         child: InkWell(
@@ -94,27 +108,32 @@ class NehirGunHucresi extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 44),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: secili ? p.accentSoft : Colors.transparent,
-                borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
-                border: Border.all(
-                  color: bugunMu ? p.accent : (secili ? p.accent : p.line),
-                  width: bugunMu ? 2 : 1,
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (ustMetin != null)
-                    Text(ustMetin!, style: LifeType.caption(context)),
-                  Text('${gun.day}', style: LifeType.body(context)),
-                  Text(
-                    sayi == 0 ? ' ' : '● $sayi',
-                    style: LifeType.caption(context).copyWith(color: p.accent),
+            constraints: const BoxConstraints(minHeight: nehirHucreMin),
+            child: Padding(
+              padding: const EdgeInsets.all(2),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: secili ? p.accentSoft : Colors.transparent,
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
+                  border: Border.all(
+                    color: bugunMu ? p.accent : (secili ? p.accent : p.line),
+                    width: bugunMu ? 2 : 1,
                   ),
-                ],
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (ustMetin != null)
+                      Text(ustMetin!, style: LifeType.caption(context)),
+                    Text('${gun.day}', style: LifeType.body(context)),
+                    Text(
+                      sayi == 0 ? ' ' : '● $sayi',
+                      style: LifeType.caption(
+                        context,
+                      ).copyWith(color: p.accent),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -153,6 +172,8 @@ class NehirAyIzgarasi extends StatelessWidget {
     final z = NehirZ.of(context);
     final p = LifePalette.of(context);
     final hucreler = nehirAyHucreleri(ay);
+    final oncekiAktif = nehirAralikta(DateTime(ay.year, ay.month, 0));
+    final sonrakiAktif = nehirAralikta(DateTime(ay.year, ay.month + 1, 1));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -162,7 +183,7 @@ class NehirAyIzgarasi extends StatelessWidget {
               key: ValueKey('$baslikAnahtari-onceki'),
               tooltip: z.prevMonth,
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-              onPressed: () => onAy(-1),
+              onPressed: oncekiAktif ? () => onAy(-1) : null,
               icon: Icon(Icons.chevron_left, color: p.accent),
             ),
             Expanded(
@@ -180,7 +201,7 @@ class NehirAyIzgarasi extends StatelessWidget {
               key: ValueKey('$baslikAnahtari-sonraki'),
               tooltip: z.nextMonthNav,
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-              onPressed: () => onAy(1),
+              onPressed: sonrakiAktif ? () => onAy(1) : null,
               icon: Icon(Icons.chevron_right, color: p.accent),
             ),
           ],
@@ -202,20 +223,17 @@ class NehirAyIzgarasi extends StatelessWidget {
             children: [
               for (var c = 0; c < 7; c++)
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: hucreler[r * 7 + c] == null
-                        ? const SizedBox(height: 48)
-                        : NehirGunHucresi(
-                            gun: hucreler[r * 7 + c]!,
-                            sayi: sayi(hucreler[r * 7 + c]!),
-                            secili: hucreler[r * 7 + c] == secili,
-                            bugunMu: hucreler[r * 7 + c] == bugun,
-                            strings: strings,
-                            anahtarOnek: anahtarOnek,
-                            onTap: () => onGun(hucreler[r * 7 + c]!),
-                          ),
-                  ),
+                  child: hucreler[r * 7 + c] == null
+                      ? const SizedBox(height: nehirHucreMin)
+                      : NehirGunHucresi(
+                          gun: hucreler[r * 7 + c]!,
+                          sayi: sayi(hucreler[r * 7 + c]!),
+                          secili: hucreler[r * 7 + c] == secili,
+                          bugunMu: hucreler[r * 7 + c] == bugun,
+                          strings: strings,
+                          anahtarOnek: anahtarOnek,
+                          onTap: () => onGun(hucreler[r * 7 + c]!),
+                        ),
                 ),
             ],
           ),
@@ -272,7 +290,10 @@ class _TariheGitDurumu extends ConsumerState<_TariheGitSayfasi> {
       ('ay', z.nextMonth, nehirAyaAtla(bugun, 1)),
     ];
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(LifeTokens.space4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: nehirIzgaraYatay,
+        vertical: LifeTokens.space4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

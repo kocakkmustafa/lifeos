@@ -78,5 +78,4 @@ class NehirZ {
   String get weeklySummary => l.nehirWeeklySummary;
   String get monthlyDigest => l.nehirMonthlyDigest;
   String get cellToday => l.nehirCellToday;
-  String get cellSelected => l.nehirCellSelected;
 }

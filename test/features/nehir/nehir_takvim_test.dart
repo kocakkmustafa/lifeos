@@ -59,6 +59,124 @@ void main() {
     });
   });
 
+  group('Semantics tap eylemi (ekran okuyucu)', () {
+    testWidgets('gün hücresi ve bağlantılar semantics.tap ile çalışır', (
+      t,
+    ) async {
+      final o = bellekOrtami();
+      final h = t.ensureSemantics();
+      final r = await pumpNehir(t, o, ekRotalar: ['/monthly', '/weekly']);
+      final c = kapsayici(t);
+      c.read(nehirZoomProvider.notifier).sec(NehirZoom.ay);
+      await t.pumpAndSettle();
+      final hedef = DateTime(_gun(0).year, _gun(0).month, 1);
+      await t.ensureVisible(_hucre(hedef));
+      t.semantics.tap(
+        find.semantics.byLabel(RegExp('^${_tr.dateTitle(hedef)}, ')),
+      );
+      await t.pumpAndSettle();
+      expect(c.read(nehirSeciliGunProvider), hedef);
+      expect(c.read(nehirZoomProvider), NehirZoom.gun);
+
+      c.read(nehirZoomProvider.notifier).sec(NehirZoom.ay);
+      await t.pumpAndSettle();
+      t.semantics.tap(find.semantics.byLabel('Aylık Özet'));
+      await t.pumpAndSettle();
+      expect(r.state.uri.path, '/monthly');
+      r.pop();
+      await t.pumpAndSettle();
+
+      c.read(nehirZoomProvider.notifier).sec(NehirZoom.hafta);
+      await t.pumpAndSettle();
+      t.semantics.tap(find.semantics.byLabel('Hafta özeti'));
+      await t.pumpAndSettle();
+      expect(r.state.uri.path, '/weekly');
+      h.dispose();
+    });
+  });
+
+  group('hücre boyutu', () {
+    Future<void> olc(WidgetTester t, Size boyut, {required bool tam}) async {
+      final o = bellekOrtami();
+      await pumpNehir(t, o, boyut: boyut);
+      final c = kapsayici(t);
+      for (final z in [NehirZoom.ay, NehirZoom.hafta]) {
+        c.read(nehirZoomProvider.notifier).sec(z);
+        await t.pumpAndSettle();
+        final hucreler = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('nehir-hucre-'),
+        );
+        expect(hucreler, findsWidgets);
+        final en = (boyut.width - 24) / 7;
+        for (final e in hucreler.evaluate()) {
+          final sz = t.getSize(find.byWidget(e.widget));
+          expect(sz.height, greaterThanOrEqualTo(48));
+          expect(
+            sz.width,
+            tam ? greaterThanOrEqualTo(48) : greaterThanOrEqualTo(en - 0.01),
+          );
+        }
+        expect(t.takeException(), isNull);
+      }
+    }
+
+    testWidgets(
+      '360x800 hücre >=48x48',
+      (t) => olc(t, const Size(360, 800), tam: true),
+    );
+    testWidgets(
+      '393x852 hücre >=48x48',
+      (t) => olc(t, const Size(393, 852), tam: true),
+    );
+    testWidgets(
+      '320x800: en geniş değer, taşma yok',
+      (t) => olc(t, const Size(320, 800), tam: false),
+    );
+  });
+
+  group('ay satır sayısı (sabit değerler)', () {
+    test('Ağustos 2026 = 6 satır, Şubat 2027 = 4 satır', () {
+      expect(nehirAyHucreleri(DateTime(2026, 8, 1)).length ~/ 7, 6);
+      expect(nehirAyHucreleri(DateTime(2027, 2, 1)).length ~/ 7, 4);
+    });
+  });
+
+  group('2000–2100 sınırı', () {
+    IconButton dugme(WidgetTester t, String k) =>
+        t.widget<IconButton>(find.byKey(ValueKey(k)));
+
+    testWidgets('ay ‹ › sınırda pasif, içeride aktif', (t) async {
+      final o = bellekOrtami();
+      await pumpNehir(t, o);
+      final c = kapsayici(t);
+      c.read(nehirZoomProvider.notifier).sec(NehirZoom.ay);
+      c.read(nehirSeciliGunProvider.notifier).sec(DateTime(2000, 1, 10));
+      await t.pumpAndSettle();
+      expect(dugme(t, 'nehir-ay-baslik-onceki').onPressed, isNull);
+      expect(dugme(t, 'nehir-ay-baslik-sonraki').onPressed, isNotNull);
+      c.read(nehirSeciliGunProvider.notifier).sec(DateTime(2100, 12, 10));
+      await t.pumpAndSettle();
+      expect(dugme(t, 'nehir-ay-baslik-sonraki').onPressed, isNull);
+      expect(dugme(t, 'nehir-ay-baslik-onceki').onPressed, isNotNull);
+    });
+
+    testWidgets('hafta ‹ › sınırda pasif', (t) async {
+      final o = bellekOrtami();
+      await pumpNehir(t, o);
+      final c = kapsayici(t);
+      c.read(nehirZoomProvider.notifier).sec(NehirZoom.hafta);
+      c.read(nehirSeciliGunProvider.notifier).sec(DateTime(2000, 1, 5));
+      await t.pumpAndSettle();
+      expect(dugme(t, 'nehir-hafta-onceki').onPressed, isNull);
+      c.read(nehirSeciliGunProvider.notifier).sec(DateTime(2100, 12, 30));
+      await t.pumpAndSettle();
+      expect(dugme(t, 'nehir-hafta-sonraki').onPressed, isNull);
+      expect(dugme(t, 'nehir-hafta-onceki').onPressed, isNotNull);
+    });
+  });
+
   group('gün ↔ hafta', () {
     testWidgets('segment gün→hafta→gün; hafta ‹ › 7 gün kaydırır', (t) async {
       final o = bellekOrtami();
@@ -212,21 +330,21 @@ void main() {
       expect(c.read(nehirZoomProvider), NehirZoom.gun);
     });
 
-    testWidgets('Semantics: bugün+seçili etiketi, hedef ≥48dp', (t) async {
+    testWidgets('Semantics: bugün etiketi (seçili bayrakla), hedef ≥48dp', (
+      t,
+    ) async {
       final o = bellekOrtami();
       final h = t.ensureSemantics();
       await pumpNehir(t, o);
       kapsayici(t).read(nehirZoomProvider.notifier).sec(NehirZoom.ay);
       await t.pumpAndSettle();
       expect(
-        find.bySemanticsLabel(
-          RegExp('${_tr.dateTitle(_gun(0))}, .*bugün, seçili'),
-        ),
+        find.bySemanticsLabel(RegExp('${_tr.dateTitle(_gun(0))}, .*bugün')),
         findsOneWidget,
       );
       final boyut = t.getSize(_hucre(_gun(0)));
       expect(boyut.height, greaterThanOrEqualTo(48));
-      expect(boyut.width, greaterThanOrEqualTo(44));
+      expect(boyut.width, greaterThanOrEqualTo(48));
       for (final k in ['onceki', 'sonraki']) {
         expect(
           t.getSize(find.byKey(ValueKey('nehir-ay-baslik-$k'))).shortestSide,
