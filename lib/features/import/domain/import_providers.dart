@@ -101,26 +101,38 @@ class DriftImportDedupSource implements ImportDedupSource {
 
   /// Owner-bound: another owner's or an unclaimed legacy transaction never
   /// marks an import row as a duplicate (and never reveals it exists).
+  /// Tür anahtardadır (D17): gider → `expense`, gelir → `income`.
   @override
-  Future<bool> financeExists(DateTime day, double amount) async {
+  Future<bool> financeExists(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async => await financeCount(day, amount, isExpense: isExpense) > 0;
+
+  @override
+  Future<int> financeCount(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async {
     final owner = FinanceOwner.tryCapture();
-    if (owner == null) return false;
+    if (owner == null) return 0;
     final dayStr = _iso(day);
-    final row =
+    final rows =
         await (_db.select(_db.financeTransactions)
               ..where((t) => t.ownerRef.equals(owner.ref))
               ..where((t) => t.deletedAt.isNull())
               ..where((t) => t.date.equals(dayStr))
+              ..where((t) => t.type.equals(isExpense ? 'expense' : 'income'))
               ..where(
                 (t) => t.amount.isBetweenValues(
                   amount - _amountTolerance,
                   amount + _amountTolerance,
                 ),
-              )
-              ..limit(1))
-            .getSingleOrNull();
+              ))
+            .get();
     owner.check();
-    return row != null;
+    return rows.length;
   }
 
   @override

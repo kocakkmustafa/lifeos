@@ -63,8 +63,22 @@ abstract class ImportSinks {
 /// olmadığını sorgular — dosya iki kez import edilirse (veya kullanıcı zaten
 /// elle girmişse) çift kayıt oluşmasın diye.
 abstract class ImportDedupSource {
-  /// [day] + [amount] eşleşen (soft-delete HARİÇ) bir finans işlemi var mı?
-  Future<bool> financeExists(DateTime day, double amount);
+  /// [day] + [amount] + tür ([isExpense]: gider / gelir) eşleşen
+  /// (soft-delete HARİÇ) bir finans işlemi var mı? Tür anahtardadır (D17):
+  /// aynı gün+tutarlı gelir ile gider birbirinin mükerreri sayılmaz.
+  Future<bool> financeExists(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  });
+
+  /// [financeExists] ile aynı anahtarla eşleşen kayıt SAYISI (D12 sayaçlı
+  /// dedup: dosyadaki N özdeş satırın M'si zaten varsa yalnız N−M yenidir).
+  Future<int> financeCount(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  });
 
   /// [assetId] + [day] + [amount] eşleşen bir bakım/gider kaydı var mı?
   /// [amount] null olabilir (ör. yalnız km kaydı) — o durumda tutar
@@ -154,15 +168,25 @@ class ImportApplyService {
     Map<String, String> routineIdByHabit = const {},
   }) async {
     final items = <ImportPlanItem>[];
+    // D12 sayaçlı dedup: anahtar (gün|tutar|tür) başına DB'deki mevcut sayı
+    // bir kez okunur; aynı anahtarlı satırlar sırayla bu sayıyı tüketir.
+    final financeExisting = <String, int>{};
+    final financeSeen = <String, int>{};
 
     for (final row in rows) {
       switch (row.kind) {
         case ImportRowKind.financeExpense:
         case ImportRowKind.financeIncome:
-          final dup = await _dedup.financeExists(
-            _bucket(row.date),
+          final isExpense = row.kind == ImportRowKind.financeExpense;
+          final day = _bucket(row.date);
+          final key = '${day.toIso8601String()}|${row.amount}|$isExpense';
+          final existing = financeExisting[key] ??= await _dedup.financeCount(
+            day,
             row.amount!,
+            isExpense: isExpense,
           );
+          final seen = financeSeen[key] = (financeSeen[key] ?? 0) + 1;
+          final dup = seen <= existing;
           items.add(
             ImportPlanItem(
               row: row,

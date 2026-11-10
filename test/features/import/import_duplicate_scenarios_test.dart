@@ -456,10 +456,8 @@ void main() {
         50.0,
       ]);
 
-      // AÇIK SINIR (ADR-0009): çökme iki ÖZDEŞ satırın ARASINDA olursa yeniden
-      // denemede ikinci özdeş satır "mükerrer" görünür ve YAZILMAZ (dedup boolean,
-      // sayaç değil). Yalnız yarım kalmış + dosya-içi özdeş satır birleşiminde olur;
-      // eksik ikinci satır, "yine de ekle" SATIR BAZLI seçimle (includeDuplicateIndexes, LIFE-P1-01c) yalnız o satır için tamamlanabilir; seçim yoksa davranış sabitlenir.
+      // Sayaçlı dedup: çökme iki ÖZDEŞ satırın ARASINDA olsa da yeniden
+      // denemede yalnız eksik (N-M=1) satır yazılır.
       final twin = parseGenericFinance(
         '${header}2026-07-20,12.00,kafe,Kahve\n2026-07-20,12.00,kafe,Kahve\n',
         mapping,
@@ -474,12 +472,9 @@ void main() {
       final retryTwin = await healthy.apply(
         await healthy.planImport(twin.rows),
       );
-      expect(retryTwin.written, 0);
-      expect(retryTwin.skippedDuplicates, 2);
-      expect(
-        await finCount(),
-        6,
-      ); // ikinci kahve eksik kalır (belgelenmiş sınır)
+      expect(retryTwin.written, 1);
+      expect(retryTwin.skippedDuplicates, 1);
+      expect(await finCount(), 7);
     },
   );
 
@@ -573,7 +568,7 @@ void main() {
 
   test(
     'D17 negatif tutar: işaret mutlak değere çevrilir (gider); "-50" ile "50" aynı işlem sayılır. '
-    'AÇIK sınır: gelir ve gider aynı gün+tutarda birbirini mükerrer işaretler (tür anahtarda yok)',
+    'Gelir ve gider aynı gün+tutarda birbirini mükerrer SAYMAZ (tür anahtarda)',
     () async {
       expect(
         (await importCsv('${header}2026-07-13,-50.00,market,İade?\n')).written,
@@ -587,29 +582,55 @@ void main() {
       expect(plus.skippedDuplicates, 1);
       expect(await finCount(), 1);
 
-      // Tür sütunlu eşleme: gelir 50 aynı gün giderle çakışır → mükerrer işaretlenir.
+      // Tür sütunlu eşleme: gelir 50 aynı gün giderle ÇAKIŞMAZ → yazılır.
       const typed = GenericFinanceMapping(
         dateCol: 0,
         amountCol: 1,
         typeCol: 2,
         hasHeader: true,
       );
-      final income = await importCsv(
-        'tarih,tutar,tür\n2026-07-13,50.00,gelir\n',
-        m: typed,
-      );
-      expect(income.written, 0);
-      expect(income.skippedDuplicates, 1); // belgelenmiş açık sınır
-      final forced = await importCsv(
-        'tarih,tutar,tür\n2026-07-13,50.00,gelir\n',
-        m: typed,
-        includeDuplicates: true,
-      );
-      expect(forced.written, 1);
+      const incomeCsv = 'tarih,tutar,tür\n2026-07-13,50.00,gelir\n';
+      final income = await importCsv(incomeCsv, m: typed);
+      expect(income.written, 1);
+      expect(income.skippedDuplicates, 0);
       expect((await finRows()).map((r) => r.type).toSet(), {
         'expense',
         'income',
       });
+
+      // Aynı gelir dosyası ikinci kez: aynı tür → mükerrer (idempotens).
+      final again = await importCsv(incomeCsv, m: typed);
+      expect(again.written, 0);
+      expect(again.skippedDuplicates, 1);
+      expect(await finCount(), 2);
+    },
+  );
+
+  test(
+    'D12 sayaçlı dedup: yarıda kalan importta 2 özdeş satırdan biri yazılmışsa yeniden denemede yalnız eksik olan yazılır',
+    () async {
+      const csv =
+          '${header}2026-07-14,12.00,kafe,Kahve\n2026-07-14,12.00,kafe,Kahve\n';
+      final report = parseGenericFinance(csv, mapping);
+      final service1 = ImportApplyService(_DbSinks(db, failAtCall: 2), dedup);
+      final plan1 = await service1.planImport(report.rows);
+      await expectLater(service1.apply(plan1), throwsA(isA<_CrashAt>()));
+      expect(await finCount(), 1);
+
+      final service2 = ImportApplyService(_DbSinks(db), dedup);
+      final plan2 = await service2.planImport(report.rows);
+      expect(plan2.items.map((i) => i.decision).toList(), [
+        ImportRowDecision.duplicate,
+        ImportRowDecision.apply,
+      ]);
+      final retry = await service2.apply(plan2);
+      expect(retry.written, 1);
+      expect(await finCount(), 2);
+
+      // Tam yazıldıktan sonra üçüncü deneme: 0 yeni.
+      final third = await importCsv(csv);
+      expect(third.written, 0);
+      expect(third.skippedDuplicates, 2);
     },
   );
 
