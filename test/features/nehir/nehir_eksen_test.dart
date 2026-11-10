@@ -347,6 +347,28 @@ void main() {
       expect(find.byKey(const ValueKey('nehir-z-raporu')), findsOneWidget);
     });
 
+    testWidgets('Gün sonu satırı erişilebilirlik tap eylemiyle çalışır', (
+      t,
+    ) async {
+      final handle = t.ensureSemantics();
+      final o = bellekOrtami();
+      await pumpNehir(
+        t,
+        o,
+        ekRotalar: ['/today/mood'],
+        ekOverride: [
+          journalProvider.overrideWith((ref) => _SahteGunluk([])),
+          aiAvailableProvider.overrideWith((ref) async => false),
+        ],
+      );
+      await t.ensureVisible(find.byKey(const ValueKey('nehir-ruh-hali')));
+      await t.pumpAndSettle();
+      t.semantics.tap(find.semantics.byLabel('Ruh hâli'));
+      await t.pumpAndSettle();
+      expect(find.text('HEDEF:/today/mood'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('Ruh hâli düğmesi mevcut rotaya gider', (t) async {
       final o = bellekOrtami();
       await pumpNehir(

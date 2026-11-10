@@ -95,10 +95,14 @@ final nehirSaglikKayitlariProvider =
       return ref.watch(healthEntriesProvider(nehirGunu(gun)));
     });
 
-/// Saat taşıyan GERÇEK üretici: günlük kaydı `createdAt` (kayıt anı) →
-/// Geçmiş/Şimdi ekseninde saatli satır. Cihaz kaynaklı → "Cihazdan",
-/// elle → "Gerçekleşen". Şimdilik yalnız su (hydration_ml) satırı çizilir;
-/// başlık metni üstte (l10n) verilir.
+/// Sağlık günlüğü → nehir satırı (su). Spec §6: saat UYDURULMAZ.
+/// - Satırın günü `e.date`'tir (çağıran o günün kayıtlarını verir).
+/// - Saat yalnız ELLE girişte ve `createdAt`'in yerel günü == `date` iken
+///   kullanılır (ölçüm anı güvenilir sayılır). Geriye dönük girişte ya da
+///   cihaz kaynaklı kayıtta `createdAt` senkron/giriş anıdır → saatsiz
+///   ("Gün içi"); "Cihazdan" etiketi korunur.
+/// - Yalnız elle giriş "Gerçekleşen" olur; cihaz → "Cihazdan"; diğer
+///   kaynaklar (ör. `ai_estimated`) onaysız tahmindir → "Algılandı".
 List<NehirSatir> nehirSaatliSatirlar(
   List<DailyEntry> kayitlar, {
   required String Function(int ml) suBasligi,
@@ -107,14 +111,18 @@ List<NehirSatir> nehirSaatliSatirlar(
   for (final e in kayitlar) {
     if (e.trackerType != TrackerTypes.hydrationMl) continue;
     final t = e.createdAt.toLocal();
+    final manuel = e.source == EntrySources.manual;
+    final guvenilirSaat = manuel && nehirGunu(t) == nehirGunu(e.date);
     out.add(
       NehirSatir(
         id: 'saglik:${e.id}',
         baslik: suBasligi(e.value.round()),
-        durum: e.source == 'device'
-            ? NehirDurum.cihazdan
-            : NehirDurum.gerceklesen,
-        saatDk: t.hour * 60 + t.minute,
+        durum: manuel
+            ? NehirDurum.gerceklesen
+            : (e.source == 'device'
+                  ? NehirDurum.cihazdan
+                  : NehirDurum.algilandi),
+        saatDk: guvenilirSaat ? t.hour * 60 + t.minute : null,
       ),
     );
   }

@@ -96,7 +96,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
           IconButton(
             key: const ValueKey('nehir-hizli'),
             tooltip: NehirC.of(context).quickTooltip,
-            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             onPressed: widget.onHizli,
             icon: Icon(Icons.add_circle_outline, color: p.accent),
           ),

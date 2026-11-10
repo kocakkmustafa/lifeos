@@ -48,26 +48,46 @@ final _ek = [
 
 void main() {
   group('saat üreticisi (saf)', () {
-    test(
-      'su kaydı kayıt anıyla saatli satır; cihaz → Cihazdan, elle → Gerçekleşen',
-      () {
-        final satirlar = nehirSaatliSatirlar([
-          _su(_gun(0), 250, saat: 9),
-          _su(_gun(0), 500, source: 'device', saat: 14),
-          DailyEntry(
-            date: _gun(0),
-            trackerType: TrackerTypes.dietKcal,
-            value: 300,
-          ),
-        ], suBasligi: (ml) => 'Su $ml');
-        expect(satirlar.length, 2, reason: 'yalnız su satırı üretilir');
-        expect(satirlar[0].saatDk, 9 * 60);
-        expect(satirlar[0].durum, NehirDurum.gerceklesen);
-        expect(satirlar[1].saatDk, 14 * 60);
-        expect(satirlar[1].durum, NehirDurum.cihazdan);
-        expect(satirlar[1].baslik, 'Su 500');
-      },
-    );
+    List<NehirSatir> uret(List<DailyEntry> k) =>
+        nehirSaatliSatirlar(k, suBasligi: (ml) => 'Su $ml');
+
+    test('elle giriş + createdAt günü == date: saatli, Gerçekleşen', () {
+      final r = uret([
+        _su(_gun(0), 250, saat: 9),
+        DailyEntry(date: _gun(0), trackerType: TrackerTypes.dietKcal, value: 3),
+      ]);
+      expect(r.length, 1, reason: 'yalnız su satırı üretilir');
+      expect(r.single.saatDk, 9 * 60);
+      expect(r.single.durum, NehirDurum.gerceklesen);
+    });
+
+    test('geriye dönük giriş (date=dün, createdAt=bugün 14:05): saatsiz', () {
+      final e = DailyEntry(
+        date: _gun(-1),
+        trackerType: TrackerTypes.hydrationMl,
+        value: 300,
+        source: 'manual',
+        createdAt: DateTime(_gun(0).year, _gun(0).month, _gun(0).day, 14, 5),
+      );
+      final r = uret([e]).single;
+      expect(r.saatDk, isNull, reason: 'saat uydurulmaz (§6)');
+      expect(r.durum, NehirDurum.gerceklesen);
+    });
+
+    test('cihaz kaynaklı: saatsiz, Cihazdan etiketi korunur', () {
+      final r = uret([_su(_gun(0), 500, source: 'device', saat: 14)]).single;
+      expect(r.saatDk, isNull, reason: 'createdAt senkron anıdır');
+      expect(r.durum, NehirDurum.cihazdan);
+    });
+
+    test('ai_estimated: Gerçekleşen DEĞİL, saatsiz', () {
+      final r = uret([
+        _su(_gun(0), 200, source: 'ai_estimated', saat: 10),
+      ]).single;
+      expect(r.durum, isNot(NehirDurum.gerceklesen));
+      expect(r.durum, NehirDurum.algilandi);
+      expect(r.saatDk, isNull);
+    });
   });
 
   group('ekranda saatli satır', () {
@@ -82,6 +102,31 @@ void main() {
       expect(find.byKey(const ValueKey('nehir-eksen-gecmis')), findsOneWidget);
       expect(find.text('00:00'), findsOneWidget);
       expect(find.text(_c.summaryWater(250)), findsWidgets);
+    });
+
+    testWidgets('dünün nehrinde geriye dönük girilmiş su saatsiz (Gün içi)', (
+      t,
+    ) async {
+      final o = bellekOrtami();
+      final bugun = _gun(0);
+      final geri = DailyEntry(
+        date: _gun(-1),
+        trackerType: TrackerTypes.hydrationMl,
+        value: 300,
+        source: 'manual',
+        createdAt: DateTime(bugun.year, bugun.month, bugun.day, 14, 5),
+      );
+      await pumpNehir(
+        t,
+        o,
+        saglik: SahteSaglikDeposu(baslangic: [geri]),
+        ekOverride: _ek,
+      );
+      kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-1));
+      await t.pumpAndSettle();
+      expect(find.text('14:05'), findsNothing);
+      expect(find.byKey(const ValueKey('nehir-eksen-gecmis')), findsNothing);
+      expect(find.byKey(const ValueKey('nehir-eksen-gunici')), findsOneWidget);
     });
 
     testWidgets('sağlık kutusu kapalıysa çökmez, saatli satır yok', (t) async {

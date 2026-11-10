@@ -103,6 +103,7 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
     return Semantics(
       button: true,
       label: etiket,
+      onTap: onTap,
       child: ExcludeSemantics(
         child: InkWell(
           key: key,
