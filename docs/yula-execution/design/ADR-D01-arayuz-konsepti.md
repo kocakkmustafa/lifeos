@@ -19,11 +19,11 @@
 | Parça | Rol | Nereden |
 |---|---|---|
 | **Gün Nehri (omurga)** | Tek dikey zaman ekseni; gün↔hafta↔ay↔ufuk aynı eksenin yakınlaştırma düzeyi; tarihe atlama; planlanan–gerçekleşen görünümü; tamamla (v1'de yalnız rutin); **ertele/yeniden planla v1'de salt-okunur, yazım yolu ADR-D02**; açılış ekranı | K1 |
-| **Anlat/Sor katmanı** | Nehrin altında kalıcı tek giriş; niyet → uygun yüzey (kayıt onay kartı / yanıt kartı / tarihe atlama); mevcut `CaptureBar` + onay sheet'i çekirdek | K2 |
+| **Anlat/Sor katmanı** | Nehrin altında kalıcı tek giriş; niyet → uygun yüzey (kayıt onay kartı / yanıt kartı / tarihe atlama); mevcut `CaptureBar` + onay sheet'i çekirdek; **Nehir kaydı seçili güne yazar; hedef tarih kartta açık; bugün değilse "<tarih> gününe kaydedilecek" uyarısı; gelecek güne kayıt yok, yalnız plan** (kurucu kararı, PO 2026-11-09) | K2 |
 | **Onay şeridi / kartları** | Nehir içinde; oturum içindeki onay bekleyen aday kayıtlar gizlenmez (kalıcı bekleyen-aday şeması kurucu/ADR-D02 kararıdır); durum etiketleri Planlanan · Algılandı · Onaylı · Gerçekleşen · Cihazdan, "algılandı ≠ gerçekleşen" | K3 |
 | **Alanlar derin katmanı** | Finans / Sağlık / Eğitim-İş / Yaşam / Varlıklar; mevcut alan ekranları aynen yeniden kullanılır | K4 (yalnız derin katman) |
 
-Kapsam sınırları: kabuk **tek mekanikle** kurulur: `AppShell` ve `LifeMainTabs` (`life_main_tabs.dart:11-23`) DEĞİŞMEZ; yeni yüzey yeni rota `/nehir` ve kendi iskelesidir (kendi alt çubuğu Bugün · Alanlar · Değişimler · Ben + kalıcı Anlat/Sor; Alanlar/Değişimler/Ben hedefleri mevcut ekranlardır); bayrak router'da yalnız `/nehir` rotasını ve açılış/`/today` yönlendirmesini açar; K4'ün dinamik tuvali/layout motoru **alınmaz**; K3'ün kuyruk-merkezli ana ekranı **alınmaz**. Her şey bayrak arkasındadır (aşağıda).
+Kapsam sınırları: kabuk **tek mekanikle** kurulur: `AppShell` ve `LifeMainTabs` (`life_main_tabs.dart:11-23`) DEĞİŞMEZ; yeni yüzey yeni rota `/nehir` ve kendi iskelesidir (kendi alt çubuğu Bugün · Alanlar · Değişimler · Ben + kalıcı Anlat/Sor; Alanlar/Değişimler/Ben hedefleri mevcut ekranlardır); bayrak router'da yalnız `/nehir` rotasını ve açılış yönlendirmelerini açar (`/today` yönlendirmesi UX-05'e kalır); K4'ün dinamik tuvali/layout motoru **alınmaz**; K3'ün kuyruk-merkezli ana ekranı **alınmaz**. Her şey bayrak arkasındadır (aşağıda).
 
 ## Gerekçe (kullanıcı davranışına dayalı)
 
@@ -54,7 +54,7 @@ Kapsam sınırları: kabuk **tek mekanikle** kurulur: `AppShell` ve `LifeMainTab
 
 ## Geri alma yolu
 
-- Bayrak arkasında (UX-04): yeni `/nehir` rotası ve `/today`→`/nehir` yönlendirmesi yalnız bayrak açıkken devreye girer. **Bayrak kapalıyken mevcut ekranlar ve rota tablosu birebir aynıdır** (UX-04'te sayıya değil rota listesinin anlık görüntüsüne ve `LifeMainTabs` eşlemesine bağlı test). Geri alma = bayrağı kapatmak (kullanıcı verisi etkilenmez: yeni şema/migration yok).
+- Bayrak arkasında (UX-04): yeni `/nehir` rotası yalnız bayrak açıkken devreye girer; /today→/nehir yönlendirmesi LIFE-UX-05'e kalır (prototipte yalnız /, onboarding sonrası ve /home). **Bayrak kapalıyken mevcut ekranlar ve rota tablosu birebir aynıdır** (UX-04'te sayıya değil rota listesinin anlık görüntüsüne ve `LifeMainTabs` eşlemesine bağlı test). Geri alma = bayrağı kapatmak (kullanıcı verisi etkilenmez: yeni şema/migration yok).
 - Yeni kod yalnız yeni klasörde (öneri `lib/features/nehir/`) ve mevcut `TodayScreen` vb. dosyalar bayrak kapalıyken değişmeden kalır.
 
 ## Açık sorular (UX-02 §6'daki 5 soru)

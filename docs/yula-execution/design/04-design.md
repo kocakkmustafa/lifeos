@@ -33,7 +33,7 @@ Okuma kuralı: sayılar tahmindir ve "hedef" diye işaretlidir; ölçülmemişti
 | UX-01 §1 alan ekranı | Yeni deneyimde yeri | Kaybı yok kanıtı |
 |---|---|---|
 | Keşfet `/home` + 5 lens (ADR-0007) | Alanlar sekmesi ana ekranı | Rota ve `discover-lens-<id>`/`area-row:<rota>` anahtarları aynı |
-| Bugün `/today` (her öğe) | Ön tablo C: öğe öğe yeni yeri | `/today` rotası kalır; bayrak açıkken `/nehir`'e yönlendirilir; kapalıyken aynen |
+| Bugün `/today` (her öğe) | Ön tablo C: öğe öğe yeni yeri | `/today` rotası kalır; kapalıyken aynen; /today→/nehir yönlendirmesi LIFE-UX-05'e kalır (prototipte yalnız /, onboarding sonrası ve /home) |
 | Finans `/finance` + `/portfolio /budget /goals /quick-entry /subscriptions` | Alanlar > Finans derin katmanı; segmentler (Bugün/Portföy/Bütçe/Hedefler/Abonelik) aynen | `finance_screen.dart:25` ekranı gömülmez, olduğu gibi açılır |
 | Sağlık `/health` + 11 alt rota (workout, nutrition, biology, medications, chronic, bloodwork, body-measurements, recovery, stress-analytics, pss10, timeline) + `/today/health/*` | Alanlar > Sağlık derin katmanı | Rotalar aynen; Health Connect kartı Sağlık başlığında da durur |
 | Eğitim/İş `/education` + courses/pomodoro/weekly-plan/weekly-review/history/analytics (Premium) | Alanlar > Eğitim-İş; Premium kapısı değişmez | Aynı rotalar |
@@ -90,7 +90,7 @@ Kanıt ilkesi: tabloda karşılığı olmayan öğe yoktur; yeni yerler §11 ve 
 
 ## 2. Bilgi mimarisi ve navigasyon haritası
 
-**Tek mekanik (kabul edildi).** `AppShell` (`app_shell.dart:18-102`) ve `LifeMainTabs` (`life_main_tabs.dart:11-23`) DEĞİŞMEZ. Yeni yüzey yeni rota **`/nehir`** ve kendi iskelesidir (`NehirIskelesi`): kendi alt çubuğu **Bugün · Alanlar · Değişimler · Ben** (sekme adı tek: "Bugün", içerik Gün Nehri; mevcut `LifeMainTabs` etiketleri Keşfet/İçgörü olabilir, etiket birliği UX-04 kararı) ve kalıcı Anlat/Sor. Alanlar → `/home`, Değişimler → `/insights/cross-domain`, Ben → `/settings` mevcut ekranlardır ve kendi `LifeMainTabs`'lerini taşır; onların "Bugün" sekmesi `/today`'e gider, bayrak açıkken router `/today`→`/nehir` yönlendirir. Bayrak router'da yalnız `/nehir` rotasını ve açılış (`initialLocation`)/`/today` yönlendirmesini açar; çift alt çubuk oluşmaz (`/nehir` üzerinde yalnız kendi çubuğu vardır). Anlat/Sor kalıcılığı `/nehir` iskelesindedir; diğer ekranlar v1'de mevcut girişlerini korur.
+**Tek mekanik (kabul edildi).** `AppShell` (`app_shell.dart:18-102`) ve `LifeMainTabs` (`life_main_tabs.dart:11-23`) DEĞİŞMEZ. Yeni yüzey yeni rota **`/nehir`** ve kendi iskelesidir (`NehirIskelesi`): kendi alt çubuğu **Bugün · Alanlar · Değişimler · Ben** (sekme adı tek: "Bugün", içerik Gün Nehri; mevcut `LifeMainTabs` etiketleri Keşfet/İçgörü olabilir, etiket birliği UX-04 kararı) ve kalıcı Anlat/Sor. Alanlar → `/home`, Değişimler → `/insights/cross-domain`, Ben → `/settings` mevcut ekranlardır ve kendi `LifeMainTabs`'lerini taşır; onların "Bugün" sekmesi `/today`'e gider, (prototipte `/today`→`/nehir` yönlendirmesi yok; LIFE-UX-05'e kalır). Bayrak router'da yalnız `/nehir` rotasını ve açılış (`initialLocation`) yönlendirmelerini açar (`/today` yönlendirmesi UX-05'e kalır); çift alt çubuk oluşmaz (`/nehir` üzerinde yalnız kendi çubuğu vardır). Anlat/Sor kalıcılığı `/nehir` iskelesindedir; diğer ekranlar v1'de mevcut girişlerini korur.
 
 ```mermaid
 flowchart TD
@@ -133,7 +133,7 @@ flowchart TD
 
 | # | Ad | Amaç | Giriş yolu | Mevcut ekran/rota | Yeni/değişen |
 |---|---|---|---|---|---|
-| 1 | **Gün Nehri (gün düzeyi)** | Bugünün/seçili günün 8 sorusu + Gün sonu bölümü | Açılış; `/nehir`; `/today` yönlendirmesi | `/today` `TodayScreen` (`today_screen.dart:28,65-118`) | **Yeni rota** `/nehir`; `/today` bayrak kapalıyken aynen |
+| 1 | **Gün Nehri (gün düzeyi)** | Bugünün/seçili günün 8 sorusu + Gün sonu bölümü | Açılış; `/nehir` (`/today` yönlendirmesi UX-05'e kalır) | `/today` `TodayScreen` (`today_screen.dart:28,65-118`) | **Yeni rota** `/nehir`; `/today` bayrak kapalıyken aynen |
 | 2 | Hafta düzeyi | Haftanın gün başına özeti | Segment/pinch | `/weekly` yalnız özet veri kaynağı (`weekly_screen.dart:33`) | **Yeni** yüzey |
 | 3 | Ay düzeyi | Ay ızgarası + yoğunluk; atlama | Segment/pinch | `/monthly` Premium özeti değişmez | **Yeni** yüzey |
 | 4 | Ufuk düzeyi | Çeyrek/yıl hedef ve tarihleri | Segment | `/life/quarterly-plan`, `/life/vision` | **Yeni** yüzey, mevcut ekranlar derin |
@@ -246,8 +246,8 @@ niyet = KAYIT (yazı: "Yarın doktor randevum var"):
 │ ▒ Anladığım:                                ▒│  üst katman cam (control)
 │ ▒  Tür: Randevu              [düzelt]       ▒│
 │ ▒  Tarih: Salı 10 Kas        [düzelt]       ▒│  AÇIK alan; belirsizse işaretli, sorulur
-│ ▒  Seçili gün ≠ bugün ise: "Nehirde 12 Kas  ▒│  sessiz yanlış güne yazma yok
-│ ▒   seçili; kayıt hangi güne? ○10 Kas ○12 Kas"▒│  kullanıcı seçer ve onaylar
+│ ▒  Seçili gün ≠ bugün ise: "12 Kas gününe  ▒│  kayıt SEÇİLİ güne yazılır; sessiz yanlış gün yok
+│ ▒   kaydedilecek."  Gelecek gün: Onayla pasif▒│  gerçekleşen kayıt gelecek güne yok, yalnız plan
 │ ▒  Saat: ham metinde kalır (ayrı alan yok)  ▒│  aday tarihi yalnız gün; saat saklama = ADR-D02
 │ ▒  Kaynak: yazdın · yerel ayrıştırıcı · %80 ▒│
 │ ▒  ┄ Algılandı — onaylayınca Planlanan olur ▒│
@@ -255,8 +255,10 @@ niyet = KAYIT (yazı: "Yarın doktor randevum var"):
 └────────────────────────────────────────────┘
 Onayla → satır nehirde Gün içi'nde Planlanan (opak); onay öncesi kalıcı yazım YOK (ADR-0001 `canPersist`).
 ```
+> Prototipte (UX-04) yok, UX-05c'ye kalır: "Reddet", "Ayrıntılı form" bağlantısı, 🎙/📷 düğmeleri. Kodda onay kartı düğmeleri: Vazgeç / Düzelt / Onayla.
 
-Niyet ayrımı (ADR-D01 Soru 4): yerel kural; belirsizse tek satır "Kaydet mi, sor mu? [Kaydet] [Sor]". Soru metni kayda dönüşmez. Eksik zorunlu alan (tarihsiz randevu) → "Tarih?" sorulur, "Onayla" pasif (ADR-0001 §2/6). `unknown` tür onaylanamaz. Çift kayıt: `possibleTwin` kartı "[Yine de ekle] [Vazgeç]" (ADR-0002 §2). **Seçili gün kuralı:** `nehirSeciliGun` bugünden farklıyken kayıt kartında tarih alanı AÇIK gösterilir; ayrıştırılan tarih yoksa seçili gün yalnız ÖNERİLİR, kullanıcı onaylamadan yazılmaz. Ölçüm/finans kaydının tarihi mevcut kodda `ref.read(todayDateProvider)`'dır (`capture_bar.dart:113,377`) ve `CaptureBar`'a parametre eklenmez: seçili gün ≠ bugün iken kart ölçüm/finans kaydının **bugüne** yazılacağını açık söyler ("Bugün · 12 Kas değil") ve onaylatır; geçmiş/gelecek güne ölçüm yazımı v1'de yoktur. **v1 kapsamı:** kayıt = ADR-0002 türleri; "iş teklifini kabul edersem aylık bütçem nasıl değişir" (T§3.2-C) senaryo/tutar çıkarımıdır → **v1 dışı, bulut AI (kapalı)/ADR-D02**.
+
+Niyet ayrımı (ADR-D01 Soru 4): yerel kural; belirsizse tek satır "Kaydet mi, sor mu? [Kaydet] [Sor]". Soru metni kayda dönüşmez. Eksik zorunlu alan (tarihsiz randevu) → "Tarih?" sorulur, "Onayla" pasif (ADR-0001 §2/6). `unknown` tür onaylanamaz. Çift kayıt: `possibleTwin` kartı "[Yine de ekle] [Vazgeç]" (ADR-0002 §2). **Seçili gün kuralı (kurucu kararı, PO 2026-11-09):** Nehir kaydı seçili güne yazar (`CaptureCommitService.commit(day:)`); kartta hedef tarih AÇIK gösterilir; seçili gün bugünden farklıysa kart ayrıca "<tarih> gününe kaydedilecek" uyarısı verir; ayrıştırılan tarih yoksa seçili gün yalnız ÖNERİLİR ve onaylanmadan yazılmaz. Gelecek güne gerçekleşen kayıt (harcama/ölçüm/fiş) YOK, yalnız plan: hedef gün gelecekteyse Onayla pasif ve kart nedenini yazar; tarihli belgeler (randevu/fatura/garanti) plan olarak gelecek güne yazılır. Ölçüm/finans yazımı `CaptureBar`'dan değil `commit(day:)`'den geçer, `todayDateProvider`'a dokunulmaz (eski "bugüne yazılır" notu kalktı). **v1 kapsamı:** kayıt = ADR-0002 türleri; "iş teklifini kabul edersem aylık bütçem nasıl değişir" (T§3.2-C) senaryo/tutar çıkarımıdır → **v1 dışı, bulut AI (kapalı)/ADR-D02**.
 
 ### W5 — Sor yanıt kartı (ADR-0004 motorunun gerçek çıktı biçimi: liste)
 
@@ -317,7 +319,7 @@ ADR-0007 lens kartları (`discover-lens-<id>`) ve alan satırları (`area-row:<r
 └────────────────────────────────────────────┘
 ```
 
-Mevcut `/finance` ekranı olduğu gibi çizilir (`finance_screen.dart:25`); eklenen yalnız bayrak koşullu durum başlığı satırıdır (05e). Anlat/Sor v1'de bu ekranda yok; geri = Alanlar ana, Bugün sekmesi (`/today`→`/nehir`) nehre döner. Borç, nakit akışı, senaryo karşılaştırma: kodda doğrulanmadı (UX-01/M §3 D1); varsa mevcut segmentlerde kalır, yoksa bu tasarım **yeni işlev vaat etmez** (backlog dışı, ürün kararı).
+Mevcut `/finance` ekranı olduğu gibi çizilir (`finance_screen.dart:25`); eklenen yalnız bayrak koşullu durum başlığı satırıdır (05e). Anlat/Sor v1'de bu ekranda yok; geri = Alanlar ana, Bugün sekmesi (Bugün sekmesi) nehre döner. Borç, nakit akışı, senaryo karşılaştırma: kodda doğrulanmadı (UX-01/M §3 D1); varsa mevcut segmentlerde kalır, yoksa bu tasarım **yeni işlev vaat etmez** (backlog dışı, ürün kararı).
 
 ### W9 — Değişimler ve içgörüler
 
@@ -522,7 +524,7 @@ Veri kalıpları: satır sayısı sınırsız değil: gün düzeyi ilk 50 satır
 
 | Mevcut bileşen / dosya (UX-01 atıflı) | Karar | Not |
 |---|---|---|
-| `TodayScreen` (`today_screen.dart:28,65-118`) | **Dokunma** | Bayrak kapalıyken aynen; açıkken `/today`→`/nehir` yönlendirilir; bileşenleri aşağıda yeniden kullanılır |
+| `TodayScreen` (`today_screen.dart:28,65-118`) | **Dokunma** | Bayrak kapalıyken aynen; açıkken: /today→/nehir yönlendirmesi LIFE-UX-05'e kalır (prototipte yalnız /, onboarding sonrası ve /home); bileşenleri aşağıda yeniden kullanılır |
 | `TodayPrioritySection` (ADR-0003, `today_screen.dart:74`) | **Yeniden kullan** | Satır olarak (ACİL/Planlanan); kaynak sheet aynen |
 | `TodayRoutinesSection` (`today_routines_section.dart:35,89,128`) | **Uyarla** (parametre yok) | Seçili gün = bugün iken aynen; ≠ bugün iken gösterilmez, yerine yeni salt-okunur rutin satırı |
 | `DaySummaryCard` (`day_summary_card.dart:31`) | **Uyarla** (parametre yok) | Seçili gün = bugün iken aynen; ≠ bugün iken yeni salt-okunur özet |
@@ -556,9 +558,9 @@ Veri kalıpları: satır sayısı sınırsız değil: gün düzeyi ilk 50 satır
 
 **İlke: veri ve iş mantığına dokunulmaz (T§7 Aşama 7).** Drift şeması, Hive, repository'ler, ADR-0001/0002/0003/0004 sözleşmeleri değişmez. Yeni katman yalnız okuma bileşimi (view-model) ve sunumdur; kalıcı yazım yine `CaptureCommitService`/mevcut ekranlardan geçer.
 
-1. **UX-04 — Bayrak ve `/nehir` iskeleti.** Bayrak: derleme zamanı `--dart-define` (örnek ad `ENABLE_GUN_NEHRI`; `runtime_flags.dart` deseni) + isteğe bağlı kullanıcı anahtarı (Hive `app_meta` dilimi, ADR-0005 emsali, yeni şema yok); ad ve anahtar kararı UX-04'te. Bayrak router'da **yalnız** `/nehir` rotasını ve açılış/`/today` yönlendirmesini açar; `AppShell`/`LifeMainTabs` ve mevcut ekranlar değişmez. Bayrak kapalıyken **rota listesinin anlık görüntüsü** (sayı değil, tam liste) ve `LifeMainTabs` eşlemesi testle sabitlenir; açıkken tek fark `/nehir` ve yönlendirmedir.
+1. **UX-04 — Bayrak ve `/nehir` iskeleti.** Bayrak: derleme zamanı `--dart-define` (örnek ad `ENABLE_GUN_NEHRI`; `runtime_flags.dart` deseni) + isteğe bağlı kullanıcı anahtarı (Hive `app_meta` dilimi, ADR-0005 emsali, yeni şema yok); ad ve anahtar kararı UX-04'te. Bayrak router'da **yalnız** `/nehir` rotasını ve açılış yönlendirmelerini açar (`/today` yönlendirmesi UX-05'e kalır); `AppShell`/`LifeMainTabs` ve mevcut ekranlar değişmez. Bayrak kapalıyken **rota listesinin anlık görüntüsü** (sayı değil, tam liste) ve `LifeMainTabs` eşlemesi testle sabitlenir; açıkken tek fark `/nehir` ve yönlendirmedir.
 2. **UX-05a–05f** (§14) bayrak arkasında, test-önce, her adım ayrı PR; her PR "bayrak kapalı = regresyon yok" testi içerir.
-3. **Açılış:** bayrak açıkken üç `/home` hedefi de `/nehir` olur: `initialLocation` (`router.dart:59`), onboarding sonrası yönlendirme (`:86`) ve `/` yönlendirmesi (`:106`); ayrıca `/today`→`/nehir`. `/home` rotası kendisi kalır (Alanlar ana); kapalıyken değişmez. Alanlar/Değişimler/Ben'e eklenen bloklar (özet satırı, durum başlığı, izin özeti) ekran içinde bayrak koşulludur (05e/05f); bayrak kapalıyken piksel aynı.
+3. **Açılış:** bayrak açıkken üç `/home` hedefi de `/nehir` olur: `initialLocation` (`router.dart:59`), onboarding sonrası yönlendirme (`:86`) ve `/` yönlendirmesi (`:106`); `/today`→`/nehir` yönlendirmesi LIFE-UX-05'e kalır. `/home` rotası kendisi kalır (Alanlar ana); kapalıyken değişmez. Alanlar/Değişimler/Ben'e eklenen bloklar (özet satırı, durum başlığı, izin özeti) ekran içinde bayrak koşulludur (05e/05f); bayrak kapalıyken piksel aynı.
 4. **Keşfet:** `/home` ve ADR-0007 testleri bayrak açıkken de yeşil kalır (anahtarlar aynı).
 5. **Yayın:** dahili → kapalı test → varsayılan açık; mağaza/sürüm/varsayılan açma **kurucu onayı** (ürün mağaza durumu: iOS 1.6.1 beklemede; develop'ta P0-02…07; UX-01 §11).
 6. **Geri alma:** bayrağı kapatmak (ADR-D01). Yeni veri yazılmadığı için kayıp yok.
@@ -606,7 +608,7 @@ Genel kural: her bilet bayrak arkasında (UX-04), test-önce (önce kırmızı t
 
 | Bilet | Kapsam | Bağımlılık | Kabul (özet) | Boyut |
 |---|---|---|---|---|
-| **UX-04** | Bayrak + `/nehir` rotası + `NehirIskelesi` (kendi çubuğu, boş) + `/today` yönlendirmesi | — | Bayrak kapalı: rota listesi anlık görüntüsü ve `LifeMainTabs` eşlemesi aynı; açık: yalnız `/nehir` eklenir, çift çubuk yok | S |
+| **UX-04** | Bayrak + `/nehir` rotası + `NehirIskelesi` (kendi çubuğu, boş); `/today` yönlendirmesi UX-05'e kalır | — | Bayrak kapalı: rota listesi anlık görüntüsü ve `LifeMainTabs` eşlemesi aynı; açık: yalnız `/nehir` eklenir (+ üç `/home` hedefi), çift çubuk yok | S |
 | **LIFE-UX-05a** | Gün Nehri çekirdeği: `NehirOkumaModeli` (salt okuma; rutin, onaylı aday, ADR-0003 kartları, HC okuması), `nehirSeciliGunProvider`, `NehirEksen`, saatli/Gün içi gruplar, 5 durum etiketi (§6), Gün sonu bölümü (günlük, ruh hâli), Ön tablo C eşlemesi, W1 ve W11 | UX-04 | 8 soru yanıt yerleri (boşta bile); §6 durum eşleme birim testi; Ön tablo C'de karşılıksız öğe 0; `todayDateProvider`'a yazma 0 (test); seçili gün ≠ bugün → hiçbir yazma bugüne gitmez ve yanlış günün özeti çıkmaz (test: DaySummaryCard/HydrationCard/rutin bölümü gösterilmez, salt-okunur özet çıkar); "Alan özeti" ve Gün sonu bileşenleri; textScaler 2.0; Camı azalt düz yedek; blur ≤3 | L |
 | **LIFE-UX-05b** | Zaman: segment (Gün/Hafta/Ay/Ufuk), Tarihe git sheet, `nehirSeciliGunProvider` UI, elle çizilen ay ızgarası (bağımlılık yok), rutin tamamla/atla (yalnız seçili gün = bugün; geçmiş/gelecekte pasif), eğitim görevi yazım kararı (bugün için; v1 kararı bu bilette); ertele/yeniden planla **salt-okunur pasif** (yazım ADR-D02) | 05a; Premium durumu: kurucu (ızgara kapısı yayında bağlanır) | §13.1 #2: 1 dokunuş; #3: ≤3; #8 rutin tamamla/atla (yalnız bugün; geçmiş/gelecek pasif); #9 ertele pasif+neden; #10 Onaylı≠Gerçekleşen; hafta/ay pinch'siz erişilebilir; `/monthly` Premium kapısı değişmez; seçili gün ≠ bugün iken kayıt kartı tarihi açık gösterir (test) | L |
 | **LIFE-UX-05c** | Anlat/Sor kalıcı katman: `NiyetYonlendirici` (kural), onay kartı (W4), yanıt kartı (W5), çip→ön doldurma | 05a; ADR-D02 (çip aday yolu); bulut AI kararı: kurucu (kapalı kalır) | "+ Hızlı kayıt" sayfası (7 çip + su); örnek cümleler v1 kapsamında; seçili gün kuralı (W4); soru kayda dönüşmez; onaysız yazım yok; ADR-0001/0002/0004/0008 testleri yeşil; belirsizde [Kaydet][Sor] | L |
