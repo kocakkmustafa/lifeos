@@ -260,9 +260,9 @@ void main() {
 
       await t.tap(find.byKey(const ValueKey('nehir-tarih-ikon')));
       await t.pumpAndSettle();
-      await t.tap(find.text('$hedefGun').last);
-      await t.pump();
-      await t.tap(find.text('Tamam'));
+      await t.tap(
+        find.byKey(ValueKey('nehir-git-hucre-${gunAnahtari(hedef)}')),
+      );
       await t.pumpAndSettle();
 
       expect(c.read(nehirSeciliGunProvider), hedef);

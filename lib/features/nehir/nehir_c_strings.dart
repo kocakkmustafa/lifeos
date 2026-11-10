@@ -58,3 +58,25 @@ class NehirC {
   String summaryRecords(int n) => l.nehirSummaryRecords(n);
   String summaryWater(int ml) => l.nehirSummaryWater(ml);
 }
+
+/// LIFE-UX-05b — takvim (tarih atlama, ay ızgarası) metinleri; ARB'den.
+class NehirZ {
+  const NehirZ(this.l);
+  final AppLocalizations l;
+
+  static NehirZ of(BuildContext context) =>
+      NehirZ(AppLocalizations.of(context)!);
+
+  String get tomorrow => l.nehirJumpTomorrow;
+  String get nextWeek => l.nehirJumpNextWeek;
+  String get nextMonth => l.nehirJumpNextMonth;
+  String get close => l.nehirJumpClose;
+  String get prevMonth => l.nehirPrevMonth;
+  String get nextMonthNav => l.nehirNextMonth;
+  String get prevWeek => l.nehirPrevWeek;
+  String get nextWeekNav => l.nehirNextWeek;
+  String get weeklySummary => l.nehirWeeklySummary;
+  String get monthlyDigest => l.nehirMonthlyDigest;
+  String get cellToday => l.nehirCellToday;
+  String get cellSelected => l.nehirCellSelected;
+}

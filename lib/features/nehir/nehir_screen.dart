@@ -18,24 +18,12 @@ import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
+import 'package:lifeos/features/nehir/nehir_zaman.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class NehirScreen extends ConsumerWidget {
   const NehirScreen({super.key});
-
-  Future<void> _tarihSec(BuildContext context, WidgetRef ref) async {
-    final secili = ref.read(nehirSeciliGunProvider);
-    final secilen = await showDatePicker(
-      context: context,
-      initialDate: secili,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (secilen == null) return;
-    ref.read(nehirSeciliGunProvider.notifier).sec(secilen);
-    ref.read(nehirZoomProvider.notifier).sec(NehirZoom.gun);
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,7 +58,7 @@ class NehirScreen extends ConsumerWidget {
                     ref.read(nehirSeciliGunProvider.notifier).sec(bugun);
                     ref.read(nehirZoomProvider.notifier).sec(NehirZoom.gun);
                   },
-                  onTarih: () => _tarihSec(context, ref),
+                  onTarih: () => nehirTariheGit(context),
                   onZoom: (z) => ref.read(nehirZoomProvider.notifier).sec(z),
                 ),
               ),
@@ -438,70 +426,6 @@ void _gunuAc(WidgetRef ref, DateTime gun) {
   ref.read(nehirZoomProvider.notifier).sec(NehirZoom.gun);
 }
 
-String _hucreAnlami(NehirStrings s, DateTime g, int n) =>
-    '${s.dateTitle(g)}, ${n == 0 ? s.noRecords : '$n ${s.recordsUnit}'}';
-
-class _GunHucresi extends StatelessWidget {
-  const _GunHucresi({
-    required this.gun,
-    required this.sayi,
-    required this.secili,
-    required this.bugunMu,
-    required this.strings,
-    required this.onTap,
-    this.ustMetin,
-  });
-  final DateTime gun;
-  final int sayi;
-  final bool secili;
-  final bool bugunMu;
-  final NehirStrings strings;
-  final VoidCallback onTap;
-  final String? ustMetin;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = LifePalette.of(context);
-    return Semantics(
-      button: true,
-      selected: secili,
-      label: _hucreAnlami(strings, gun, sayi),
-      child: ExcludeSemantics(
-        child: InkWell(
-          key: ValueKey('nehir-hucre-${nehirGunAnahtari(gun)}'),
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 44),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: secili ? p.accentSoft : Colors.transparent,
-                borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
-                border: Border.all(
-                  color: bugunMu ? p.accent : (secili ? p.accent : p.line),
-                  width: bugunMu ? 2 : 1,
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (ustMetin != null)
-                    Text(ustMetin!, style: LifeType.caption(context)),
-                  Text('${gun.day}', style: LifeType.body(context)),
-                  Text(
-                    sayi == 0 ? ' ' : '● $sayi',
-                    style: LifeType.caption(context).copyWith(color: p.accent),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _HaftaGorunumu extends ConsumerWidget {
   const _HaftaGorunumu({
     required this.indeks,
@@ -517,21 +441,52 @@ class _HaftaGorunumu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = LifePalette.of(context);
+    final z = NehirZ.of(context);
     final bas = nehirHaftaBasi(secili);
     final gunler = [
       for (var i = 0; i < 7; i++) DateTime(bas.year, bas.month, bas.day + i),
     ];
     final toplam = gunler.fold<int>(0, (a, g) => a + indeks.kayitSayisi(g));
+    void kaydir(int hafta) => ref
+        .read(nehirSeciliGunProvider.notifier)
+        .sec(DateTime(secili.year, secili.month, secili.day + 7 * hafta));
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: LifeTokens.space4),
       children: [
+        Row(
+          children: [
+            IconButton(
+              key: const ValueKey('nehir-hafta-onceki'),
+              tooltip: z.prevWeek,
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              onPressed: () => kaydir(-1),
+              icon: Icon(Icons.chevron_left, color: p.accent),
+            ),
+            Expanded(
+              child: Text(
+                '${strings.dateTitle(gunler.first)} – '
+                '${strings.dateTitle(gunler.last)}',
+                key: const ValueKey('nehir-hafta-baslik'),
+                textAlign: TextAlign.center,
+                style: LifeType.caption(context),
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('nehir-hafta-sonraki'),
+              tooltip: z.nextWeekNav,
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              onPressed: () => kaydir(1),
+              icon: Icon(Icons.chevron_right, color: p.accent),
+            ),
+          ],
+        ),
         Row(
           children: [
             for (var i = 0; i < 7; i++)
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(2),
-                  child: _GunHucresi(
+                  child: NehirGunHucresi(
                     gun: gunler[i],
                     sayi: indeks.kayitSayisi(gunler[i]),
                     secili: gunler[i] == secili,
@@ -554,12 +509,58 @@ class _HaftaGorunumu extends ConsumerWidget {
               style: LifeType.caption(context).copyWith(color: p.inkSecondary),
             ),
           ),
+        _ZamanBaglantisi(
+          anahtar: 'nehir-hafta-ozeti',
+          etiket: z.weeklySummary,
+          rota: '/weekly',
+        ),
       ],
     );
   }
 }
 
-class _AyGorunumu extends ConsumerWidget {
+/// Mevcut ekrana giden satır (Hafta özeti, Aylık Özet). Kapı rotadadır:
+/// `/monthly` rotasının Premium kapısı aynen kalır.
+class _ZamanBaglantisi extends StatelessWidget {
+  const _ZamanBaglantisi({
+    required this.anahtar,
+    required this.etiket,
+    required this.rota,
+  });
+  final String anahtar;
+  final String etiket;
+  final String rota;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: LifeTokens.space3),
+      child: Semantics(
+        button: true,
+        label: etiket,
+        child: ExcludeSemantics(
+          child: InkWell(
+            key: ValueKey(anahtar),
+            onTap: () => context.push(rota),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  '$etiket ▸',
+                  style: LifeType.body(context).copyWith(color: p.accent),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AyGorunumu extends ConsumerStatefulWidget {
   const _AyGorunumu({
     required this.indeks,
     required this.secili,
@@ -572,60 +573,40 @@ class _AyGorunumu extends ConsumerWidget {
   final NehirStrings strings;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ilk = DateTime(secili.year, secili.month, 1);
-    final gunSayisi = DateTime(secili.year, secili.month + 1, 0).day;
-    final bosluk = ilk.weekday - 1;
-    final hucreler = <DateTime?>[
-      for (var i = 0; i < bosluk; i++) null,
-      for (var d = 1; d <= gunSayisi; d++)
-        DateTime(secili.year, secili.month, d),
-    ];
-    while (hucreler.length % 7 != 0) {
-      hucreler.add(null);
+  ConsumerState<_AyGorunumu> createState() => _AyGorunumuDurumu();
+}
+
+class _AyGorunumuDurumu extends ConsumerState<_AyGorunumu> {
+  late DateTime _ay = DateTime(widget.secili.year, widget.secili.month, 1);
+
+  @override
+  void didUpdateWidget(_AyGorunumu old) {
+    super.didUpdateWidget(old);
+    if (old.secili != widget.secili) {
+      _ay = DateTime(widget.secili.year, widget.secili.month, 1);
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final z = NehirZ.of(context);
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: LifeTokens.space4),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: LifeTokens.space2),
-          child: Text(
-            strings.monthTitle(secili),
-            key: const ValueKey('nehir-ay-baslik'),
-            style: LifeType.h2(context),
-          ),
+        NehirAyIzgarasi(
+          ay: _ay,
+          secili: widget.secili,
+          bugun: widget.bugun,
+          sayi: widget.indeks.kayitSayisi,
+          strings: widget.strings,
+          onAy: (d) => setState(() => _ay = nehirAyKaydir(_ay, d)),
+          onGun: (g) => _gunuAc(ref, g),
         ),
-        Row(
-          children: [
-            for (final w in strings.weekdaysShort)
-              Expanded(
-                child: Center(
-                  child: Text(w, style: LifeType.sectionLabel(context)),
-                ),
-              ),
-          ],
+        _ZamanBaglantisi(
+          anahtar: 'nehir-aylik-ozet',
+          etiket: z.monthlyDigest,
+          rota: '/monthly',
         ),
-        for (var r = 0; r < hucreler.length ~/ 7; r++)
-          Row(
-            children: [
-              for (var c = 0; c < 7; c++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: hucreler[r * 7 + c] == null
-                        ? const SizedBox(height: 48)
-                        : _GunHucresi(
-                            gun: hucreler[r * 7 + c]!,
-                            sayi: indeks.kayitSayisi(hucreler[r * 7 + c]!),
-                            secili: hucreler[r * 7 + c] == secili,
-                            bugunMu: hucreler[r * 7 + c] == bugun,
-                            strings: strings,
-                            onTap: () => _gunuAc(ref, hucreler[r * 7 + c]!),
-                          ),
-                  ),
-                ),
-            ],
-          ),
       ],
     );
   }

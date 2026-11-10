@@ -5911,5 +5911,17 @@
   "nehirWaterTitle": "Su",
   "nehirWaterAdd250": "+250 ml",
   "nehirWaterAdd500": "+500 ml",
-  "nehirWaterTodayOnly": "Su yalnız bugün eklenir."
+  "nehirWaterTodayOnly": "Su yalnız bugün eklenir.",
+  "nehirJumpTomorrow": "Yarın",
+  "nehirJumpNextWeek": "Gelecek hafta",
+  "nehirJumpNextMonth": "Gelecek ay",
+  "nehirJumpClose": "Kapat",
+  "nehirPrevMonth": "Önceki ay",
+  "nehirNextMonth": "Sonraki ay",
+  "nehirPrevWeek": "Önceki hafta",
+  "nehirNextWeek": "Sonraki hafta",
+  "nehirWeeklySummary": "Hafta özeti",
+  "nehirMonthlyDigest": "Aylık Özet",
+  "nehirCellToday": "bugün",
+  "nehirCellSelected": "seçili"
 }

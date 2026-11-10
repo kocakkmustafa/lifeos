@@ -23886,6 +23886,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Water can only be added today.'**
   String get nehirWaterTodayOnly;
+
+  /// No description provided for @nehirJumpTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get nehirJumpTomorrow;
+
+  /// No description provided for @nehirJumpNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nehirJumpNextWeek;
+
+  /// No description provided for @nehirJumpNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nehirJumpNextMonth;
+
+  /// No description provided for @nehirJumpClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get nehirJumpClose;
+
+  /// No description provided for @nehirPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get nehirPrevMonth;
+
+  /// No description provided for @nehirNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nehirNextMonth;
+
+  /// No description provided for @nehirPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get nehirPrevWeek;
+
+  /// No description provided for @nehirNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nehirNextWeek;
+
+  /// No description provided for @nehirWeeklySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly summary'**
+  String get nehirWeeklySummary;
+
+  /// No description provided for @nehirMonthlyDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly digest'**
+  String get nehirMonthlyDigest;
+
+  /// No description provided for @nehirCellToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get nehirCellToday;
+
+  /// No description provided for @nehirCellSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get nehirCellSelected;
 }
 
 class _AppLocalizationsDelegate
