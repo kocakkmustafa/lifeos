@@ -1,64 +1,60 @@
-// LIFE-UX-05a — Gün Nehri eksen, Gün sonu ve Hızlı kayıt metinleri.
-// ARB'ye YAZILMAZ (bkz. nehir_strings.dart notu). TR varsayılan, EN yedek.
+// LIFE-UX-05a — Gün Nehri eksen/Gün sonu/Hızlı kayıt/özet metinleri.
+// Metinler ARB'dedir (17 dosya, `nehir*` anahtarları); bu sınıf yalnız ince
+// bir sarmalayıcıdır (çağrı yerlerini kısa tutar).
 import 'package:flutter/widgets.dart';
 
+import 'package:lifeos/l10n/app_localizations.dart';
+
 class NehirC {
-  const NehirC(this.tr);
-  final bool tr;
+  const NehirC(this.l);
+  final AppLocalizations l;
 
   static NehirC of(BuildContext context) =>
-      NehirC(Localizations.localeOf(context).languageCode == 'tr');
-
-  String _s(String t, String e) => tr ? t : e;
+      NehirC(AppLocalizations.of(context)!);
 
   // Eksen
-  String get axisPast => _s('Geçmiş', 'Past');
-  String get axisNow => _s('Şimdi', 'Now');
-  String get axisFuture => _s('Gelecek', 'Upcoming');
-  String get axisDayEnd => _s('Gün sonu', 'End of day');
-  String get axisTimed => _s('Saatli', 'Timed');
-  String tomorrowRows(int n) => _s('Yarın · $n satır', 'Tomorrow · $n items');
-  String get tomorrowNone =>
-      _s('Yarın · plan yok', 'Tomorrow · nothing planned');
-  String get emptyPlan => _s('Bugün için plan yok.', 'Nothing planned today.');
-  String get saySomething => _s('Şunu söyleyebilirsin:', 'You can say:');
-  List<String> get examples => tr
-      ? const [
-          'Yarın doktor randevum var',
-          'Önümüzdeki 14 günde faturalarım?',
-          'Garantisi yaklaşan cihazım var mı?',
-        ]
-      : const [
-          'I have a doctor appointment tomorrow',
-          'My bills in the next 14 days?',
-          'Any device with a warranty ending soon?',
-        ];
+  String get axisPast => l.nehirAxisPast;
+  String get axisNow => l.nehirAxisNow;
+  String get axisFuture => l.nehirAxisFuture;
+  String get axisDayEnd => l.nehirAxisDayEnd;
+  String get axisTimed => l.nehirAxisTimed;
+  String tomorrowRows(int n) => l.nehirTomorrowRows(n);
+  String get tomorrowNone => l.nehirTomorrowNone;
+  String get emptyPlan => l.nehirEmptyPlan;
+  String get saySomething => l.nehirSaySomething;
+  List<String> get examples => [
+    l.nehirExample1,
+    l.nehirExample2,
+    l.nehirExample3,
+  ];
 
   // Gün sonu
-  String get mood => _s('Ruh hâli', 'Mood');
-  String get journalHint => _s(
-    'Günlük… bugün aklından neler geçiyor?',
-    'Journal… what is on your mind?',
-  );
-  String get journalSave => _s('Kaydet', 'Save');
-  String get journalSaved => _s('Günlük kaydedildi', 'Journal saved');
-  String get journalReadOnly => _s(
-    'Günlük yalnız bugün yazılır; bu gün için yalnız görüntülenir.',
-    'Journal can only be written today; this day is view-only.',
-  );
-  String get journalNone =>
-      _s('Bu gün için günlük yok.', 'No journal for this day.');
-  String get more => _s('Daha fazla', 'More');
-  String get archive => _s('Arşiv — geçmiş günler', 'Archive — past days');
-  String get programs => _s('Programlar', 'Programs');
-  String get aiJournal => _s('AI günlük', 'AI journal');
-  String get zReport => _s('Z-raporu', 'Z-report');
+  String get mood => l.nehirMood;
+  String get journalHint => l.nehirJournalHint;
+  String get journalSave => l.nehirJournalSave;
+  String get journalSaved => l.nehirJournalSaved;
+  String get journalReadOnly => l.nehirJournalReadOnly;
+  String get journalNone => l.nehirJournalNone;
+  String get more => l.nehirMore;
+  String get archive => l.nehirArchive;
+  String get programs => l.nehirPrograms;
+  String get aiJournal => l.nehirAiJournal;
+  String get zReport => l.nehirZReport;
 
   // Hızlı kayıt (manuel giriş, ikincil katman)
-  String get quickTooltip => _s('Hızlı kayıt', 'Quick entry');
-  String get quickTitle => _s('Hızlı kayıt', 'Quick entry');
-  String get quickNote => _s(
-    'Elle giriş. Ana yol: Anlat ya da sor.',
-    'Manual entry. Main way: Tell or ask.',
-  );
+  String get quickTooltip => l.nehirQuickTooltip;
+  String get quickTitle => l.nehirQuickTitle;
+  String get quickNote => l.nehirQuickNote;
+  String get waterTitle => l.nehirWaterTitle;
+  String get waterAdd250 => l.nehirWaterAdd250;
+  String get waterAdd500 => l.nehirWaterAdd500;
+  String get waterTodayOnly => l.nehirWaterTodayOnly;
+
+  // Gün özeti (salt-okunur)
+  String get summaryTitle => l.nehirSummaryTitle;
+  String get summaryNone => l.nehirSummaryNone;
+  String summaryRoutines(int done, int total) =>
+      l.nehirSummaryRoutines(done, total);
+  String summaryRecords(int n) => l.nehirSummaryRecords(n);
+  String summaryWater(int ml) => l.nehirSummaryWater(ml);
 }

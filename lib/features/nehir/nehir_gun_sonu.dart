@@ -24,11 +24,33 @@ class NehirGunSonu extends ConsumerStatefulWidget {
 
 class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
   final _ctrl = TextEditingController();
+  final _odak = FocusNode();
+  final _alanAnahtari = GlobalKey();
   bool _yaziyor = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Odaklanınca alan Anlat/Sor çubuğunun altında kalmasın: görünür alana kaydır.
+    _odak.addListener(() {
+      if (!_odak.hasFocus) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _alanAnahtari.currentContext;
+        if (ctx != null && ctx.mounted) {
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 200),
+            alignment: .3,
+          );
+        }
+      });
+    });
+  }
 
   @override
   void dispose() {
     _ctrl.dispose();
+    _odak.dispose();
     super.dispose();
   }
 
@@ -126,10 +148,13 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
           onTap: () => context.push('/today/mood'),
         ),
         if (widget.bugunMu) ...[
+          SizedBox(key: _alanAnahtari, height: 1),
           TextField(
             key: const ValueKey('nehir-gunluk-girdi'),
             controller: _ctrl,
-            minLines: 3,
+            focusNode: _odak,
+            scrollPadding: const EdgeInsets.only(bottom: 160),
+            minLines: 2,
             maxLines: null,
             decoration: InputDecoration(
               hintText: c.journalHint,

@@ -1,7 +1,6 @@
 // LIFE-UX-05a: NehirOkumaModeli (salt-okuma), NehirEksen, Gün sonu, Hızlı
 // kayıt (ikincil katman), W1 + W11.
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
@@ -15,11 +14,12 @@ import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'nehir_test_harness.dart';
 
 const _tr = NehirStrings.tr;
-const _c = NehirC(true);
+final _c = NehirC(lookupAppLocalizations(const Locale('tr')));
 
 class _SahteGunluk extends JournalProvider {
   _SahteGunluk(this.yazilan, {this.basari = true});
@@ -154,6 +154,9 @@ void main() {
       );
       await t.pumpWidget(
         MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
               child: NehirEksen(
@@ -177,7 +180,7 @@ void main() {
       expect(gunici < gunsonu, isTrue);
       expect(gunsonu < gelecek, isTrue);
       expect(find.text('08:10'), findsOneWidget);
-      expect(find.text('Now 11:42'), findsOneWidget);
+      expect(find.text('Şimdi 11:42'), findsOneWidget);
     });
   });
 

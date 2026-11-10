@@ -15,6 +15,10 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
+    show dailyEntryRepositoryProvider;
 import 'package:lifeos/features/nehir/nehir_screen.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
@@ -108,6 +112,32 @@ CaptureCandidate onayliAday(
   ),
 );
 
+/// Bellek içi sağlık günlüğü (Hive yok). `hazir=false` → kutu kapalı.
+class SahteSaglikDeposu extends DailyEntryRepository {
+  SahteSaglikDeposu({this.hazir = true, List<DailyEntry> baslangic = const []})
+    : kayitlar = [...baslangic];
+  final bool hazir;
+  final List<DailyEntry> kayitlar;
+
+  @override
+  bool get isReady => hazir;
+
+  @override
+  List<DailyEntry> listEntriesByDate(
+    DateTime date, {
+    String module = 'health',
+  }) => [
+    for (final e in kayitlar)
+      if (e.module == module && DateUtils.isSameDay(e.date, date)) e,
+  ];
+
+  @override
+  Future<DailyEntry> addEntry(DailyEntry entry) async {
+    kayitlar.add(entry);
+    return entry;
+  }
+}
+
 class NehirOrtam {
   NehirOrtam(this.db) : repo = RoutineRepository(db);
   final AppDatabase db;
@@ -150,6 +180,7 @@ Future<GoRouter> pumpNehir(
   Size boyut = const Size(800, 1600),
   List<Override> ekOverride = const [],
   List<String> ekRotalar = const [],
+  SahteSaglikDeposu? saglik,
 }) async {
   tester.view.physicalSize = boyut;
   tester.view.devicePixelRatio = 1;
@@ -181,6 +212,9 @@ Future<GoRouter> pumpNehir(
           QuickCaptureApplyService(yuzey ?? KayitliYuzey()),
         ),
         currencyCodeProvider.overrideWith((ref) async => paraBirimi),
+        dailyEntryRepositoryProvider.overrideWithValue(
+          saglik ?? SahteSaglikDeposu(),
+        ),
         ...ekOverride,
       ],
       child: MaterialApp.router(

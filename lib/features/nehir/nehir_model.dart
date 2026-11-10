@@ -186,6 +186,30 @@ class NehirIndeks {
     return adaylar.where((c) => nehirAdayGunu(c) == g).toList();
   }
 
+  /// [gun] için saat taşıyan ek satırlarla yeni indeks (okuma; kaynak değişmez).
+  NehirIndeks ekliGun(DateTime gun, List<NehirSatir> ek) => NehirIndeks(
+    rutinler: rutinler,
+    tamamlanan: tamamlanan,
+    atlanan: atlanan,
+    adaylar: adaylar,
+    ekSatirlar: {
+      ...ekSatirlar,
+      nehirGunAnahtari(gun): [...?ekSatirlar[nehirGunAnahtari(gun)], ...ek],
+    },
+  );
+
+  /// Gün özeti sayıları (salt-okunur): (tamamlanan rutin, toplam rutin,
+  /// onaylı kayıt sayısı).
+  (int, int, int) ozet(DateTime gun) {
+    final key = nehirGunAnahtari(gun);
+    final done = tamamlanan[key] ?? const <String>{};
+    return (
+      rutinler.where((r) => done.contains(r.id)).length,
+      rutinler.length,
+      _adaylarGun(gun).length,
+    );
+  }
+
   /// Seçili günün satırları. Saat yalnız [ekSatirlar]'da vardır; geri kalan
   /// "Gün içi" (saat uydurulmaz).
   List<NehirSatir> satirlar(DateTime gun, DateTime bugun) {

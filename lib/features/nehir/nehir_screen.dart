@@ -9,7 +9,9 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/nehir/nehir_alanlar.dart';
 import 'package:lifeos/features/nehir/nehir_anlat_sor.dart';
 import 'package:lifeos/features/nehir/nehir_ayrinti.dart';
+import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/features/nehir/nehir_eksen.dart';
+import 'package:lifeos/features/nehir/nehir_ozet.dart';
 import 'package:lifeos/features/nehir/nehir_gun_sonu.dart';
 import 'package:lifeos/features/nehir/nehir_hizli.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
@@ -352,8 +354,16 @@ class _GunGorunumu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = LifePalette.of(context);
+    final c = NehirC.of(context);
+    final ix = indeks.ekliGun(
+      gun,
+      nehirSaatliSatirlar(
+        ref.watch(nehirSaglikKayitlariProvider(gun)),
+        suBasligi: c.summaryWater,
+      ),
+    );
     final model = NehirOkumaModeli.olustur(
-      indeks: indeks,
+      indeks: ix,
       gun: gun,
       simdi: DateTime.now(),
     );
@@ -394,7 +404,13 @@ class _GunGorunumu extends ConsumerWidget {
         NehirEksen(
           model: model,
           strings: strings,
-          gunSonu: NehirGunSonu(gun: gun, bugunMu: bugunMu),
+          gunSonu: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              NehirGunOzeti(indeks: ix, gun: gun),
+              NehirGunSonu(gun: gun, bugunMu: bugunMu),
+            ],
+          ),
           onOrnek: (m) => ref.read(nehirOnDoldurProvider.notifier).koy(m),
           satirKarti: (r) => NehirSatirKarti(
             key: ValueKey(r.id),

@@ -5845,5 +5845,71 @@
   "todayFocusGeneralHint": "Seçim yok: Bugün genel sıralamayı kullanır.",
   "todayFocusSave": "Kaydet",
   "todayFocusSaved": "Odak alanları kaydedildi",
-  "todayFocusOnbTitle": "Bugün neyi öne çıkarsın? (isteğe bağlı)"
+  "todayFocusOnbTitle": "Bugün neyi öne çıkarsın? (isteğe bağlı)",
+  "nehirAxisPast": "Geçmiş",
+  "nehirAxisNow": "Şimdi",
+  "nehirAxisFuture": "Gelecek",
+  "nehirAxisDayEnd": "Gün sonu",
+  "nehirAxisTimed": "Saatli",
+  "nehirTomorrowRows": "Yarın · {n} satır",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Yarın · plan yok",
+  "nehirEmptyPlan": "Bugün için plan yok.",
+  "nehirSaySomething": "Şunu söyleyebilirsin:",
+  "nehirExample1": "Yarın doktor randevum var",
+  "nehirExample2": "Önümüzdeki 14 günde faturalarım?",
+  "nehirExample3": "Garantisi yaklaşan cihazım var mı?",
+  "nehirMood": "Ruh hâli",
+  "nehirJournalHint": "Günlük… bugün aklından neler geçiyor?",
+  "nehirJournalSave": "Kaydet",
+  "nehirJournalSaved": "Günlük kaydedildi",
+  "nehirJournalReadOnly": "Günlük yalnız bugün yazılır; bu gün için yalnız görüntülenir.",
+  "nehirJournalNone": "Bu gün için günlük yok.",
+  "nehirMore": "Daha fazla",
+  "nehirArchive": "Arşiv — geçmiş günler",
+  "nehirPrograms": "Programlar",
+  "nehirAiJournal": "AI günlük",
+  "nehirZReport": "Z-raporu",
+  "nehirQuickTooltip": "Hızlı kayıt",
+  "nehirQuickTitle": "Hızlı kayıt",
+  "nehirQuickNote": "Elle giriş. Ana yol: Anlat ya da sor.",
+  "nehirSummaryTitle": "Gün özeti",
+  "nehirSummaryNone": "Bu gün için kayıt yok.",
+  "nehirSummaryRoutines": "Rutinler: {done}/{total} tamamlandı",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Onaylı kayıt: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Su: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Su",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Su yalnız bugün eklenir."
 }

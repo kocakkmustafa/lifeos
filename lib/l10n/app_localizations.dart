@@ -23676,6 +23676,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What should Today put first? (optional)'**
   String get todayFocusOnbTitle;
+
+  /// No description provided for @nehirAxisPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get nehirAxisPast;
+
+  /// No description provided for @nehirAxisNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get nehirAxisNow;
+
+  /// No description provided for @nehirAxisFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get nehirAxisFuture;
+
+  /// No description provided for @nehirAxisDayEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of day'**
+  String get nehirAxisDayEnd;
+
+  /// No description provided for @nehirAxisTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed'**
+  String get nehirAxisTimed;
+
+  /// No description provided for @nehirTomorrowRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · {n} items'**
+  String nehirTomorrowRows(int n);
+
+  /// No description provided for @nehirTomorrowNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · nothing planned'**
+  String get nehirTomorrowNone;
+
+  /// No description provided for @nehirEmptyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned today.'**
+  String get nehirEmptyPlan;
+
+  /// No description provided for @nehirSaySomething.
+  ///
+  /// In en, this message translates to:
+  /// **'You can say:'**
+  String get nehirSaySomething;
+
+  /// No description provided for @nehirExample1.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a doctor appointment tomorrow'**
+  String get nehirExample1;
+
+  /// No description provided for @nehirExample2.
+  ///
+  /// In en, this message translates to:
+  /// **'My bills in the next 14 days?'**
+  String get nehirExample2;
+
+  /// No description provided for @nehirExample3.
+  ///
+  /// In en, this message translates to:
+  /// **'Any device with a warranty ending soon?'**
+  String get nehirExample3;
+
+  /// No description provided for @nehirMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get nehirMood;
+
+  /// No description provided for @nehirJournalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal… what is on your mind?'**
+  String get nehirJournalHint;
+
+  /// No description provided for @nehirJournalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get nehirJournalSave;
+
+  /// No description provided for @nehirJournalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal saved'**
+  String get nehirJournalSaved;
+
+  /// No description provided for @nehirJournalReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal can only be written today; this day is view-only.'**
+  String get nehirJournalReadOnly;
+
+  /// No description provided for @nehirJournalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No journal for this day.'**
+  String get nehirJournalNone;
+
+  /// No description provided for @nehirMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get nehirMore;
+
+  /// No description provided for @nehirArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive — past days'**
+  String get nehirArchive;
+
+  /// No description provided for @nehirPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get nehirPrograms;
+
+  /// No description provided for @nehirAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'AI journal'**
+  String get nehirAiJournal;
+
+  /// No description provided for @nehirZReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-report'**
+  String get nehirZReport;
+
+  /// No description provided for @nehirQuickTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick entry'**
+  String get nehirQuickTooltip;
+
+  /// No description provided for @nehirQuickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick entry'**
+  String get nehirQuickTitle;
+
+  /// No description provided for @nehirQuickNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry. Main way: Tell or ask.'**
+  String get nehirQuickNote;
+
+  /// No description provided for @nehirSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day summary'**
+  String get nehirSummaryTitle;
+
+  /// No description provided for @nehirSummaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded for this day.'**
+  String get nehirSummaryNone;
+
+  /// No description provided for @nehirSummaryRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines: {done} of {total} done'**
+  String nehirSummaryRoutines(int done, int total);
+
+  /// No description provided for @nehirSummaryRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed records: {n}'**
+  String nehirSummaryRecords(int n);
+
+  /// No description provided for @nehirSummaryWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water: {ml} ml'**
+  String nehirSummaryWater(int ml);
+
+  /// No description provided for @nehirWaterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get nehirWaterTitle;
+
+  /// No description provided for @nehirWaterAdd250.
+  ///
+  /// In en, this message translates to:
+  /// **'+250 ml'**
+  String get nehirWaterAdd250;
+
+  /// No description provided for @nehirWaterAdd500.
+  ///
+  /// In en, this message translates to:
+  /// **'+500 ml'**
+  String get nehirWaterAdd500;
+
+  /// No description provided for @nehirWaterTodayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Water can only be added today.'**
+  String get nehirWaterTodayOnly;
 }
 
 class _AppLocalizationsDelegate

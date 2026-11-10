@@ -6,6 +6,9 @@ import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
+    show dailyEntryRepositoryProvider, healthEntriesProvider;
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
@@ -83,3 +86,37 @@ final nehirIndeksProvider = FutureProvider.autoDispose<NehirIndeks>((
     adaylar: adaylar,
   );
 });
+
+/// Seçili günün sağlık günlüğü kayıtları (Hive; kutu açık değilse boş).
+/// `todayDateProvider`'a DOKUNMAZ: gün parametredir.
+final nehirSaglikKayitlariProvider =
+    Provider.family<List<DailyEntry>, DateTime>((ref, gun) {
+      if (!ref.watch(dailyEntryRepositoryProvider).isReady) return const [];
+      return ref.watch(healthEntriesProvider(nehirGunu(gun)));
+    });
+
+/// Saat taşıyan GERÇEK üretici: günlük kaydı `createdAt` (kayıt anı) →
+/// Geçmiş/Şimdi ekseninde saatli satır. Cihaz kaynaklı → "Cihazdan",
+/// elle → "Gerçekleşen". Şimdilik yalnız su (hydration_ml) satırı çizilir;
+/// başlık metni üstte (l10n) verilir.
+List<NehirSatir> nehirSaatliSatirlar(
+  List<DailyEntry> kayitlar, {
+  required String Function(int ml) suBasligi,
+}) {
+  final out = <NehirSatir>[];
+  for (final e in kayitlar) {
+    if (e.trackerType != TrackerTypes.hydrationMl) continue;
+    final t = e.createdAt.toLocal();
+    out.add(
+      NehirSatir(
+        id: 'saglik:${e.id}',
+        baslik: suBasligi(e.value.round()),
+        durum: e.source == 'device'
+            ? NehirDurum.cihazdan
+            : NehirDurum.gerceklesen,
+        saatDk: t.hour * 60 + t.minute,
+      ),
+    );
+  }
+  return out;
+}
