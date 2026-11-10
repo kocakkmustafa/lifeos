@@ -23,6 +23,19 @@ final nehirSeciliGunProvider = NotifierProvider<NehirSeciliGun, DateTime>(
   NehirSeciliGun.new,
 );
 
+/// Boş durum örnek cümlesi → Anlat/Sor girdisine yazılır (GÖNDERİLMEZ).
+class NehirOnDoldur extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void koy(String metin) => state = metin;
+  void tuket() => state = null;
+}
+
+final nehirOnDoldurProvider = NotifierProvider<NehirOnDoldur, String?>(
+  NehirOnDoldur.new,
+);
+
 class NehirZoomDurumu extends Notifier<NehirZoom> {
   @override
   NehirZoom build() => NehirZoom.gun;

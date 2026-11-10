@@ -2,6 +2,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -147,6 +148,8 @@ Future<GoRouter> pumpNehir(
   bool yuksekKontrast = false,
   String paraBirimi = 'TRY',
   Size boyut = const Size(800, 1600),
+  List<Override> ekOverride = const [],
+  List<String> ekRotalar = const [],
 }) async {
   tester.view.physicalSize = boyut;
   tester.view.devicePixelRatio = 1;
@@ -161,7 +164,7 @@ Future<GoRouter> pumpNehir(
         builder: (_, _) => const Text('ICGORU-HEDEF'),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const Text('BEN-HEDEF')),
-      for (final r in alanRotalari)
+      for (final r in [...alanRotalari, ...ekRotalar])
         GoRoute(path: r, builder: (_, _) => _hedef(r)),
     ],
   );
@@ -178,6 +181,7 @@ Future<GoRouter> pumpNehir(
           QuickCaptureApplyService(yuzey ?? KayitliYuzey()),
         ),
         currencyCodeProvider.overrideWith((ref) async => paraBirimi),
+        ...ekOverride,
       ],
       child: MaterialApp.router(
         routerConfig: router,

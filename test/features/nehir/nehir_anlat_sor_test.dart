@@ -104,12 +104,13 @@ void main() {
     ) async {
       final o = bellekOrtami();
       await pumpNehir(t, o, gercekDepo: true);
-      expect(find.byType(TextField), findsOneWidget);
+      // Anlat/Sor + Gün sonu günlük alanı (eski çubuk yok).
+      expect(find.byType(TextField), findsNWidgets(2));
       expect(find.byKey(const ValueKey('nehir-girdi')), findsOneWidget);
       expect(find.byKey(const ValueKey('nehir-anlat-alan')), findsNothing);
       expect(find.byKey(const ValueKey('nehir-serit-baslik')), findsNothing);
       await _yaz(t, 'bugün markete 450 TL');
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(TextField), findsNWidgets(2));
       expect(await _depo(t, o), isEmpty, reason: 'onaysız yazım yok');
     });
 
