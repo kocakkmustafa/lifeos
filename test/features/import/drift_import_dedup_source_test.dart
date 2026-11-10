@@ -26,6 +26,7 @@ void main() {
     required String date,
     required double amount,
     bool deleted = false,
+    String type = 'expense',
   }) async {
     final now = DateTime.now().toUtc();
     await db
@@ -35,7 +36,7 @@ void main() {
             id: uuid.v4(),
             ownerRef: const Value('guest'),
             date: date,
-            type: 'expense',
+            type: type,
             amount: amount,
             category: 'general',
             createdAt: now,
@@ -49,31 +50,98 @@ void main() {
     test('aynı gün + aynı tutar → true', () async {
       await insertFinance(date: '2026-07-20', amount: 150.0);
 
-      expect(await dedup.financeExists(DateTime(2026, 7, 20), 150.0), isTrue);
+      expect(
+        await dedup.financeExists(
+          DateTime(2026, 7, 20),
+          150.0,
+          isExpense: true,
+        ),
+        isTrue,
+      );
     });
 
     test('±0.005 tolerans içinde eşleşir', () async {
       await insertFinance(date: '2026-07-20', amount: 150.0);
 
-      expect(await dedup.financeExists(DateTime(2026, 7, 20), 150.004), isTrue);
+      expect(
+        await dedup.financeExists(
+          DateTime(2026, 7, 20),
+          150.004,
+          isExpense: true,
+        ),
+        isTrue,
+      );
     });
 
     test('tolerans dışı tutar → false', () async {
       await insertFinance(date: '2026-07-20', amount: 150.0);
 
-      expect(await dedup.financeExists(DateTime(2026, 7, 20), 150.1), isFalse);
+      expect(
+        await dedup.financeExists(
+          DateTime(2026, 7, 20),
+          150.1,
+          isExpense: true,
+        ),
+        isFalse,
+      );
     });
 
     test('farklı gün → false', () async {
       await insertFinance(date: '2026-07-20', amount: 150.0);
 
-      expect(await dedup.financeExists(DateTime(2026, 7, 21), 150.0), isFalse);
+      expect(
+        await dedup.financeExists(
+          DateTime(2026, 7, 21),
+          150.0,
+          isExpense: true,
+        ),
+        isFalse,
+      );
     });
 
     test('soft-deleted satır SAYILMAZ → false', () async {
       await insertFinance(date: '2026-07-20', amount: 150.0, deleted: true);
 
-      expect(await dedup.financeExists(DateTime(2026, 7, 20), 150.0), isFalse);
+      expect(
+        await dedup.financeExists(
+          DateTime(2026, 7, 20),
+          150.0,
+          isExpense: true,
+        ),
+        isFalse,
+      );
+    });
+    test(
+      'D17 negatif: aynı gün+tutar farklı tür (gider↔gelir) eşleşmez',
+      () async {
+        await insertFinance(date: '2026-07-20', amount: 150.0);
+        final day = DateTime(2026, 7, 20);
+        expect(
+          await dedup.financeExists(day, 150.0, isExpense: false),
+          isFalse,
+        );
+        expect(await dedup.financeCount(day, 150.0, isExpense: false), 0);
+      },
+    );
+
+    test(
+      'D17 pozitif: gelir kaydı gelirle eşleşir, giderle eşleşmez',
+      () async {
+        await insertFinance(date: '2026-07-20', amount: 150.0, type: 'income');
+        final day = DateTime(2026, 7, 20);
+        expect(await dedup.financeExists(day, 150.0, isExpense: false), isTrue);
+        expect(await dedup.financeExists(day, 150.0, isExpense: true), isFalse);
+      },
+    );
+
+    test('D12 financeCount: özdeş kayıtları sayar, silinmişi saymaz', () async {
+      await insertFinance(date: '2026-07-20', amount: 150.0);
+      await insertFinance(date: '2026-07-20', amount: 150.0);
+      await insertFinance(date: '2026-07-20', amount: 150.0, deleted: true);
+      expect(
+        await dedup.financeCount(DateTime(2026, 7, 20), 150.0, isExpense: true),
+        2,
+      );
     });
   });
 
