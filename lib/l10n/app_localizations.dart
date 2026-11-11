@@ -24042,6 +24042,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This PDF has more than {max} pages; split it and try again.'**
   String importPdfTooManyPages(int max);
+
+  /// No description provided for @nehirChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get nehirChangesTitle;
+
+  /// No description provided for @nehirChangesPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get nehirChangesPeriodLabel;
+
+  /// No description provided for @nehirChangesPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get nehirChangesPeriodWeek;
+
+  /// No description provided for @nehirChangesPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get nehirChangesPeriodMonth;
+
+  /// No description provided for @nehirChangesRecordDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}'**
+  String nehirChangesRecordDays(int count);
+
+  /// No description provided for @nehirChangesSourceRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: measurement records'**
+  String get nehirChangesSourceRecords;
+
+  /// No description provided for @nehirChangesSourcePairDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}'**
+  String nehirChangesSourcePairDays(int count);
+
+  /// No description provided for @nehirChangesConfCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: counted from records'**
+  String get nehirChangesConfCounted;
+
+  /// No description provided for @nehirChangesConfStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: high'**
+  String get nehirChangesConfStrong;
+
+  /// No description provided for @nehirChangesConfCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: candidate'**
+  String get nehirChangesConfCandidate;
+
+  /// No description provided for @nehirChangesRelationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible relation (not causal)'**
+  String get nehirChangesRelationLabel;
+
+  /// No description provided for @nehirChangesNoDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison with the previous range is not available yet; only what can be counted from records is shown here.'**
+  String get nehirChangesNoDiff;
+
+  /// No description provided for @nehirChangesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show in this range. They appear here as you add records.'**
+  String get nehirChangesEmpty;
+
+  /// No description provided for @nehirChangesMismatchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inconsistency'**
+  String get nehirChangesMismatchLabel;
 }
 
 class _AppLocalizationsDelegate
