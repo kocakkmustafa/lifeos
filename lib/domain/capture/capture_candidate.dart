@@ -294,6 +294,49 @@ class CaptureCandidate {
     );
   }
 
+  /// ONAYLI kaydın sonradan düzeltilmesi (LIFE-UX-05c). Onay durumu ve onay anı
+  /// KORUNUR (kayıt Onaylı kalır); eski değer [EditRecord] izinde saklanır, yani
+  /// düzeltme veri kaybı değildir. Yalnız tutar ve tarih; ham metin, tür ve
+  /// kaynak değişmez. Onaylı olmayan adayda [StateError] (taslak için [edited]).
+  CaptureCandidate amended({
+    double? amount,
+    DateTime? date,
+    required DateTime at,
+  }) {
+    if (status != CandidateStatus.confirmed) {
+      throw StateError('Yalnız onaylı aday sonradan düzeltilir');
+    }
+    final amountChanged = amount != null && amount != this.amount;
+    final dateChanged =
+        date != null && (this.date == null || _ymd(date) != _ymd(this.date!));
+    final edits = <EditRecord>[
+      ...provenance.editHistory,
+      if (amountChanged)
+        EditRecord(
+          at: at,
+          field: 'amount',
+          from: this.amount == null ? null : '${this.amount}',
+          to: '$amount',
+        ),
+      if (dateChanged)
+        EditRecord(
+          at: at,
+          field: 'date',
+          from: this.date == null ? null : _ymd(this.date!),
+          to: _ymd(date),
+        ),
+    ];
+    return CaptureCandidate(
+      kind: kind,
+      raw: raw,
+      amount: amountChanged ? amount : this.amount,
+      unit: unit,
+      date: dateChanged ? date : this.date,
+      status: CandidateStatus.confirmed,
+      provenance: provenance.copyWith(editHistory: edits),
+    );
+  }
+
   CaptureCandidate _copy({
     CandidateStatus? status,
     SourceProvenance? provenance,

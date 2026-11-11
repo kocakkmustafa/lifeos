@@ -13487,4 +13487,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nehirCellToday => 'today';
+
+  @override
+  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+
+  @override
+  String get nehirAmendSaved =>
+      'Correction saved; the old value is in the history.';
+
+  @override
+  String get nehirAmendFailed =>
+      'Could not save the correction; the record is unchanged.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
 }

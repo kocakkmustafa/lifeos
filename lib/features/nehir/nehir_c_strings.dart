@@ -57,6 +57,12 @@ class NehirC {
       l.nehirSummaryRoutines(done, total);
   String summaryRecords(int n) => l.nehirSummaryRecords(n);
   String summaryWater(int ml) => l.nehirSummaryWater(ml);
+
+  // LIFE-UX-05c — onaylı kaydı düzeltme + onay şeridi
+  String get amendKeepsOld => l.nehirAmendKeepsOld;
+  String get amendSaved => l.nehirAmendSaved;
+  String get amendFailed => l.nehirAmendFailed;
+  String get amendNotForKind => l.nehirAmendNotForKind;
 }
 
 /// LIFE-UX-05b — takvim (tarih atlama, ay ızgarası) metinleri; ARB'den.

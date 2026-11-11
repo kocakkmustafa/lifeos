@@ -23952,6 +23952,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'today'**
   String get nehirCellToday;
+
+  /// No description provided for @nehirAmendKeepsOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The old value stays in the edit history.'**
+  String get nehirAmendKeepsOld;
+
+  /// No description provided for @nehirAmendSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction saved; the old value is in the history.'**
+  String get nehirAmendSaved;
+
+  /// No description provided for @nehirAmendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the correction; the record is unchanged.'**
+  String get nehirAmendFailed;
+
+  /// No description provided for @nehirAmendNotForKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.'**
+  String get nehirAmendNotForKind;
 }
 
 class _AppLocalizationsDelegate

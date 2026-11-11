@@ -13440,4 +13440,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nehirCellToday => 'bugün';
+
+  @override
+  String get nehirAmendKeepsOld => 'Eski değer düzeltme geçmişinde kalır.';
+
+  @override
+  String get nehirAmendSaved => 'Düzeltme kaydedildi; eski değer geçmişte.';
+
+  @override
+  String get nehirAmendFailed => 'Düzeltme kaydedilemedi; kayıt değişmedi.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.';
 }

@@ -10,7 +10,8 @@ import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 /// LIFE-P0-03 — [CaptureCandidateStore]'un Drift gerçeklemesi. Çift-yazma
 /// denetimi ve yazım tek işlemde; veritabanı ayrıca `(owner_ref, source,
 /// source_ref)` benzersizliğiyle yarış durumuna karşı sert kapı tutar.
-class DriftCaptureCandidateStore implements CaptureCandidateStore {
+class DriftCaptureCandidateStore
+    implements CaptureCandidateStore, CaptureCandidateAmender {
   DriftCaptureCandidateStore(this._db, {this._uuid = const Uuid()});
 
   final AppDatabase _db;
@@ -75,17 +76,7 @@ class DriftCaptureCandidateStore implements CaptureCandidateStore {
                 sourceRef: Value(ref),
                 confidence: candidate.provenance.confidence,
                 fingerprint: fingerprint,
-                editHistoryJson: Value(
-                  jsonEncode([
-                    for (final e in candidate.provenance.editHistory)
-                      {
-                        'at': e.at.toIso8601String(),
-                        'field': e.field,
-                        'from': e.from,
-                        'to': e.to,
-                      },
-                  ]),
-                ),
+                editHistoryJson: Value(_editsJson(candidate)),
                 createdAt: candidate.provenance.createdAt,
                 confirmedAt: candidate.provenance.confirmedAt!,
               ),
@@ -102,6 +93,61 @@ class DriftCaptureCandidateStore implements CaptureCandidateStore {
       rethrow;
     }
   }
+
+  /// LIFE-UX-05c: onaylı BELGE adayında tutar/tarih düzeltmesi. Satır yerinde
+  /// güncellenir (şema yok); parmak izi yeniden hesaplanır; eski değer
+  /// `edit_history_json` izindedir. Ham metin/tür/kaynak/onay anı değişmez.
+  @override
+  Future<CandidateAmendOutcome> amend(
+    CaptureCandidate before,
+    CaptureCandidate after, {
+    required String ownerRef,
+  }) async {
+    _requireOwner(ownerRef);
+    if (!before.kind.isDocument ||
+        !after.canPersist ||
+        after.kind != before.kind ||
+        after.raw != before.raw ||
+        after.provenance.source != before.provenance.source ||
+        after.provenance.confirmedAt != before.provenance.confirmedAt) {
+      return CandidateAmendOutcome.notAmendable;
+    }
+    return _db.transaction(() async {
+      final rows =
+          await (_db.select(_db.captureCandidates)..where(
+                (t) =>
+                    t.ownerRef.equals(ownerRef) &
+                    t.fingerprint.equals(before.fingerprint) &
+                    t.rawText.equals(before.raw) &
+                    t.createdAt.equals(before.provenance.createdAt) &
+                    t.confirmedAt.equals(before.provenance.confirmedAt!),
+              ))
+              .get();
+      if (rows.isEmpty) return CandidateAmendOutcome.notFound;
+      await (_db.update(_db.captureCandidates)..where(
+            (t) => t.id.equals(rows.first.id) & t.ownerRef.equals(ownerRef),
+          ))
+          .write(
+            CaptureCandidatesCompanion(
+              amount: Value(after.amount),
+              date: Value(after.dateKey),
+              fingerprint: Value(after.fingerprint),
+              editHistoryJson: Value(_editsJson(after)),
+            ),
+          );
+      return CandidateAmendOutcome.amended;
+    });
+  }
+
+  static String _editsJson(CaptureCandidate c) => jsonEncode([
+    for (final e in c.provenance.editHistory)
+      {
+        'at': e.at.toIso8601String(),
+        'field': e.field,
+        'from': e.from,
+        'to': e.to,
+      },
+  ]);
 
   @override
   Future<void> remove(String id, {required String ownerRef}) async {

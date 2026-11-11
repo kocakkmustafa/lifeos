@@ -1,11 +1,18 @@
 // LIFE-UX-04 adım B — kayıt ayrıntısı (W12): kaynak, ham metin, güven, tarih.
 //
-// DÜZELTME YOLU BULGUSU: onaylı bir adayı sonradan düzelten yazım yolu YOK.
-// `CaptureCandidateStore` yalnız write/remove/confirmedFor sunar;
-// `CaptureCandidate.edited` yalnız ONAY ÖNCESİ (onay sheet'i) kullanılır;
-// `/log/edit` (LogEditScreen) kategori girişlerini düzenler, aday kaydını değil.
-// Bu yüzden "Düzelt" pasiftir ve nedenini yazar; uydurma yazım yoktur.
+// LIFE-UX-05c: ONAYLI BELGE adayında (fatura, randevu, garanti, dekont) "Düzelt"
+// açıktır: tutar/tarih aynı satırda güncellenir, kayıt Onaylı kalır, eski değer
+// düzeltme geçmişinde durur (veri kaybı yok). Ölçüm/finans türleri mevcut
+// yüzeylere de yazıldığından pasiftir ve nedenini yazar.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/domain/capture/capture_candidate_store.dart';
+import 'package:lifeos/features/nehir/nehir_c_strings.dart';
+import 'package:lifeos/features/nehir/nehir_duzeltme.dart';
+import 'package:lifeos/features/nehir/nehir_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
@@ -25,7 +32,7 @@ Future<void> nehirAyrintiAc(BuildContext context, NehirSatir satir) {
   );
 }
 
-class NehirAyrintiSayfasi extends StatelessWidget {
+class NehirAyrintiSayfasi extends ConsumerWidget {
   const NehirAyrintiSayfasi({
     super.key,
     required this.satir,
@@ -34,8 +41,44 @@ class NehirAyrintiSayfasi extends StatelessWidget {
   final NehirSatir satir;
   final CaptureCandidate aday;
 
+  Future<void> _duzelt(BuildContext context, WidgetRef ref) async {
+    final c = NehirC.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final sonuc = await showDialog<NehirDuzeltme>(
+      context: context,
+      builder: (_) => NehirDuzeltDialog(
+        tutar: aday.amount,
+        tutarDuzenlenebilir: aday.amount != null,
+        baslangicTarih: nehirAdayGunu(aday) ?? nehirBugun(),
+        not: c.amendKeepsOld,
+      ),
+    );
+    if (sonuc == null || (sonuc.tutar == null && sonuc.tarih == null)) return;
+    final yeni = aday.amended(
+      amount: sonuc.tutar,
+      date: sonuc.tarih == null ? null : nehirGunu(sonuc.tarih!),
+      at: DateTime.now(),
+    );
+    CandidateAmendOutcome? sonucDurum;
+    try {
+      sonucDurum = await ref
+          .read(captureCandidateAmenderProvider)
+          .amend(aday, yeni, ownerRef: currentCaptureOwnerRef());
+    } on Object {
+      sonucDurum = null;
+    }
+    if (sonucDurum == CandidateAmendOutcome.amended) {
+      ref.invalidate(nehirIndeksProvider);
+      if (navigator.mounted) navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(c.amendSaved)));
+    } else {
+      messenger.showSnackBar(SnackBar(content: Text(c.amendFailed)));
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final b = NehirB.of(context);
     final s = NehirStrings.of(context);
     final p = LifePalette.of(context);
@@ -121,19 +164,24 @@ class NehirAyrintiSayfasi extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                 child: TextButton(
                   key: const ValueKey('nehir-ayrinti-duzelt'),
-                  onPressed: null,
+                  onPressed: aday.kind.isDocument
+                      ? () => _duzelt(context, ref)
+                      : null,
                   child: Text(b.fix),
                 ),
               ),
             ),
-            Text(
-              b.detailFixDisabled,
-              key: const ValueKey('nehir-ayrinti-sinir'),
-              style: LifeType.caption(context).copyWith(color: p.inkSecondary),
-            ),
+            if (!aday.kind.isDocument)
+              Text(
+                NehirC.of(context).amendNotForKind,
+                key: const ValueKey('nehir-ayrinti-sinir'),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: p.inkSecondary),
+              ),
           ],
         ),
       ),

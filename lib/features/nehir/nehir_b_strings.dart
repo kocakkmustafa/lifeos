@@ -148,16 +148,6 @@ class NehirB {
   String get detailConfidence => _s('Güven', 'Confidence');
   String get detailEdits => _s('Düzeltme geçmişi', 'Edit history');
   String get detailNoEdits => _s('Düzeltme yok', 'No edits');
-  String get detailFixDisabled => _s(
-    'Onaylı bir kaydın sonradan düzeltilmesi bu sürümde yok '
-        '(ADR-0002 açık sınır). Kayıt yanlışsa kaynak ve ham metni '
-        'yukarıdan kontrol edebilirsin; kaydı değiştirmek için henüz bir yol '
-        'sunulmuyor.',
-    'Fixing a confirmed entry afterwards is not available in this version '
-        '(open limit, ADR-0002). If the entry is wrong you can check its '
-        'source and raw text above; there is no way to change it yet.',
-  );
-
   String kindLabel(CandidateKind k) => switch (k) {
     CandidateKind.expense => _s('Harcama', 'Expense'),
     CandidateKind.income => _s('Gelir', 'Income'),

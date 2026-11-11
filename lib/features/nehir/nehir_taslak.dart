@@ -186,3 +186,16 @@ class NehirYanitDurumu extends Notifier<NehirYanit?> {
 final nehirYanitProvider = NotifierProvider<NehirYanitDurumu, NehirYanit?>(
   NehirYanitDurumu.new,
 );
+
+/// Onay şeridinin açık/kapalı durumu (LIFE-UX-05c; varsayılan AÇIK: bekleyen
+/// kayıt gizlenmez). Yalnız görünümdür; taslaklar kapalıyken de korunur.
+class NehirSeritAcik extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  void degistir() => state = !state;
+}
+
+final nehirSeritAcikProvider = NotifierProvider<NehirSeritAcik, bool>(
+  NehirSeritAcik.new,
+);
