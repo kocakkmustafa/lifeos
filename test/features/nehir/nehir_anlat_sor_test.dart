@@ -780,24 +780,49 @@ void main() {
           findsWidgets,
         );
         expect(find.textContaining('%100'), findsOneWidget);
-        // Düzelt: yazım yolu yok → pasif ve nedeni yazılı; uydurma yazım yok.
+        // LIFE-UX-05c: onaylı BELGE kaydında Düzelt açık (yazım yolu var).
         expect(
           t
               .widget<TextButton>(
                 find.byKey(const ValueKey('nehir-ayrinti-duzelt')),
               )
               .onPressed,
-          isNull,
+          isNotNull,
         );
-        expect(
-          t
-              .widget<Text>(find.byKey(const ValueKey('nehir-ayrinti-sinir')))
-              .data,
-          _b.detailFixDisabled,
-        );
-        expect(_b.detailFixDisabled, contains('ADR-0002'));
+        expect(find.byKey(const ValueKey('nehir-ayrinti-sinir')), findsNothing);
       },
     );
+
+    testWidgets('onaylı finans kaydında Düzelt pasif ve nedeni yazılı', (
+      t,
+    ) async {
+      final o = bellekOrtami();
+      await pumpNehir(
+        t,
+        o,
+        adaylar: [
+          onayliAday(
+            CandidateKind.expense,
+            'market harcaması',
+            _gun(0),
+            amount: 450,
+          ),
+        ],
+      );
+      await _dokun(t, find.text('market harcaması'));
+      expect(
+        t
+            .widget<TextButton>(
+              find.byKey(const ValueKey('nehir-ayrinti-duzelt')),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        t.widget<Text>(find.byKey(const ValueKey('nehir-ayrinti-sinir'))).data,
+        contains('başka ekranlara da yazıldığı'),
+      );
+    });
 
     testWidgets('rutin satırı ayrıntı açmaz (yalnız aday satırları)', (
       t,

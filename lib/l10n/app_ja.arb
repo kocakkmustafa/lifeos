@@ -6054,5 +6054,10 @@
   "nehirNextWeek": "Next week",
   "nehirWeeklySummary": "Weekly summary",
   "nehirMonthlyDigest": "Monthly digest",
-  "nehirCellToday": "today"
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date."
 }

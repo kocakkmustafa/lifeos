@@ -13,6 +13,7 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
+import 'package:lifeos/features/nehir/nehir_duzeltme.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_niyet.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
@@ -103,7 +104,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
         IconButton(
           key: const ValueKey('nehir-alanlar'),
           tooltip: b.areas,
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           onPressed: widget.onAlanlar,
           icon: Icon(Icons.grid_view_outlined, color: p.accent),
         ),
@@ -125,7 +126,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
         IconButton(
           key: const ValueKey('nehir-gonder'),
           tooltip: b.send,
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           onPressed: _busy ? null : _gonder,
           icon: Icon(Icons.arrow_upward, color: p.accent),
         ),
@@ -142,11 +143,16 @@ class NehirUstKatman extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final yanit = ref.watch(nehirYanitProvider);
     final taslaklar = ref.watch(nehirBekleyenProvider);
+    final acik = ref.watch(nehirSeritAcikProvider);
     if (yanit == null && taslaklar.isEmpty) return const SizedBox.shrink();
     final b = NehirB.of(context);
     final p = LifePalette.of(context);
     final secili = ref.watch(nehirSeciliGunProvider);
-    final maxH = MediaQuery.sizeOf(context).height * .3;
+    // Büyük yazı ölçeğinde üst katman küçülür (kaydırılabilir): gövde ve girdi
+    // satırı için yer kalır, 2.0 ölçekte taşma olmaz.
+    final olcek = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final maxH =
+        MediaQuery.sizeOf(context).height * .3 / (olcek < 1 ? 1 : olcek);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxH),
       child: SingleChildScrollView(
@@ -156,31 +162,75 @@ class NehirUstKatman extends ConsumerWidget {
           children: [
             if (yanit != null) NehirYanitKarti(yanit: yanit),
             if (taslaklar.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.only(bottom: LifeTokens.space1),
-                child: Text(
-                  b.pendingTitle(taslaklar.length),
-                  key: const ValueKey('nehir-serit-baslik'),
-                  style: LifeType.sectionLabel(context),
+              _SeritBasligi(adet: taslaklar.length),
+              if (acik) ...[
+                for (final t in taslaklar)
+                  NehirOnayKarti(
+                    key: ValueKey('nehir-onay-${t.id}'),
+                    taslak: t,
+                    secili: secili,
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: LifeTokens.space2),
+                  child: Text(
+                    b.pendingNote,
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: p.inkSecondary),
+                  ),
                 ),
-              ),
-              for (final t in taslaklar)
-                NehirOnayKarti(
-                  key: ValueKey('nehir-onay-${t.id}'),
-                  taslak: t,
-                  secili: secili,
-                ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: LifeTokens.space2),
-                child: Text(
-                  b.pendingNote,
-                  style: LifeType.caption(
-                    context,
-                  ).copyWith(color: p.inkSecondary),
-                ),
-              ),
+              ],
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Onay şeridi başlığı: "Onay bekleyen N" + aç/kapa. Tek eylem: Semantics
+/// onTap dışta, InkWell ExcludeSemantics içinde; hedef >=48dp.
+class _SeritBasligi extends ConsumerWidget {
+  const _SeritBasligi({required this.adet});
+  final int adet;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final b = NehirB.of(context);
+    final p = LifePalette.of(context);
+    final acik = ref.watch(nehirSeritAcikProvider);
+    void degistir() => ref.read(nehirSeritAcikProvider.notifier).degistir();
+    return Semantics(
+      container: true,
+      button: true,
+      expanded: acik,
+      label: b.pendingTitle(adet),
+      onTap: degistir,
+      child: ExcludeSemantics(
+        child: InkWell(
+          key: const ValueKey('nehir-serit-ac'),
+          onTap: degistir,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: 48,
+              minWidth: double.infinity,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    b.pendingTitle(adet),
+                    key: const ValueKey('nehir-serit-baslik'),
+                    style: LifeType.sectionLabel(context),
+                  ),
+                ),
+                Icon(
+                  acik ? Icons.expand_less : Icons.expand_more,
+                  color: p.inkSecondary,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -249,8 +299,8 @@ class NehirYanitKarti extends ConsumerWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minHeight: 44,
-                    minWidth: 44,
+                    minHeight: 48,
+                    minWidth: 48,
                   ),
                   child: TextButton(
                     key: const ValueKey('nehir-yanit-kapat'),
@@ -374,15 +424,19 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     if (_busy) return;
     setState(() => _busy = true);
     final bekleyen = ref.read(nehirBekleyenProvider.notifier);
+    // Şerit kapanınca kart dispose olur: await sonrası `ref` kullanılmaz.
+    final container = ProviderScope.containerOf(context);
+    final commitSvc = ref.read(captureCommitProvider);
+    final ownerRef = currentCaptureOwnerRef();
     final b = NehirB.of(context);
     final messenger = ScaffoldMessenger.of(context);
     String? profilKodu;
     try {
       final sonuc = await nehirYaz(
-        commit: ref.read(captureCommitProvider),
-        ownerRef: currentCaptureOwnerRef(),
+        commit: commitSvc,
+        ownerRef: ownerRef,
         paraBirimi: () async {
-          final kod = await ref.refresh(currencyCodeProvider.future);
+          final kod = await container.refresh(currencyCodeProvider.future);
           profilKodu = kod;
           return kod;
         },
@@ -393,7 +447,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
         case NehirYazimSonucu.yazildi:
         case NehirYazimSonucu.tekrar:
           bekleyen.kaldir(t.id);
-          _tazele();
+          _tazele(container);
           messenger.showSnackBar(
             SnackBar(
               content: Text(
@@ -425,7 +479,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
 
   /// Yazdıktan sonra okuma indeksi ve Bugün'ün bağlı sağlayıcıları tazelenir
   /// (CaptureBar ile aynı; `todayDateProvider`'a DOKUNULMAZ).
-  void _tazele() {
+  void _tazele(ProviderContainer ref) {
     ref.invalidate(nehirIndeksProvider);
     ref.invalidate(brainCrossMetricInsightsProvider);
     ref.invalidate(moodTodayProvider);
@@ -435,9 +489,13 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
   }
 
   Future<void> _duzelt() async {
-    final sonuc = await showDialog<_Duzeltme>(
+    final sonuc = await showDialog<NehirDuzeltme>(
       context: context,
-      builder: (_) => _DuzeltDialog(taslak: t, secili: widget.secili),
+      builder: (_) => NehirDuzeltDialog(
+        tutar: t.aday.amount,
+        tutarDuzenlenebilir: t.aday.kind.requiresAmount,
+        baslangicTarih: t.yazimGunu ?? widget.secili,
+      ),
     );
     if (sonuc == null || !mounted) return;
     ref
@@ -636,109 +694,7 @@ class _Dugme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
     child: TextButton(onPressed: onPressed, child: Text(etiket)),
   );
-}
-
-class _Duzeltme {
-  const _Duzeltme({this.tutar, this.tarih});
-  final double? tutar;
-  final DateTime? tarih;
-}
-
-class _DuzeltDialog extends StatefulWidget {
-  const _DuzeltDialog({required this.taslak, required this.secili});
-  final NehirTaslak taslak;
-  final DateTime secili;
-
-  @override
-  State<_DuzeltDialog> createState() => _DuzeltDialogState();
-}
-
-class _DuzeltDialogState extends State<_DuzeltDialog> {
-  late final TextEditingController _tutar = TextEditingController(
-    text: widget.taslak.aday.amount == null
-        ? ''
-        : '${widget.taslak.aday.amount}',
-  );
-  DateTime? _tarih;
-  bool _gecersiz = false;
-
-  @override
-  void dispose() {
-    _tutar.dispose();
-    super.dispose();
-  }
-
-  Future<void> _tarihSec() async {
-    final p = await showDatePicker(
-      context: context,
-      initialDate: _tarih ?? widget.taslak.yazimGunu ?? widget.secili,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (p != null && mounted) setState(() => _tarih = nehirGunu(p));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final b = NehirB.of(context);
-    final s = NehirStrings.of(context);
-    final tutarVar = widget.taslak.aday.kind.requiresAmount;
-    return AlertDialog(
-      title: Text(b.fixTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (tutarVar)
-              TextField(
-                key: const ValueKey('nehir-duzelt-tutar'),
-                controller: _tutar,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: b.amountField,
-                  errorText: _gecersiz ? b.invalidAmount : null,
-                ),
-              ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: TextButton.icon(
-                key: const ValueKey('nehir-duzelt-tarih'),
-                onPressed: _tarihSec,
-                icon: const Icon(Icons.calendar_month_outlined),
-                label: Text(_tarih == null ? b.pickDate : s.dateTitle(_tarih!)),
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(b.discard),
-        ),
-        TextButton(
-          key: const ValueKey('nehir-duzelt-kaydet'),
-          onPressed: () {
-            double? tutar;
-            if (tutarVar) {
-              tutar = double.tryParse(_tutar.text.trim().replaceAll(',', '.'));
-              if (tutar == null || !tutar.isFinite || tutar <= 0) {
-                setState(() => _gecersiz = true);
-                return;
-              }
-              if (tutar == widget.taslak.aday.amount) tutar = null;
-            }
-            Navigator.of(context).pop(_Duzeltme(tutar: tutar, tarih: _tarih));
-          },
-          child: Text(b.save),
-        ),
-      ],
-    );
-  }
 }

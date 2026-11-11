@@ -5922,5 +5922,10 @@
   "nehirNextWeek": "Sonraki hafta",
   "nehirWeeklySummary": "Hafta özeti",
   "nehirMonthlyDigest": "Aylık Özet",
-  "nehirCellToday": "bugün"
+  "nehirCellToday": "bugün",
+  "nehirAmendKeepsOld": "Eski değer düzeltme geçmişinde kalır.",
+  "nehirAmendSaved": "Düzeltme kaydedildi; eski değer geçmişte.",
+  "nehirAmendFailed": "Düzeltme kaydedilemedi; kayıt değişmedi.",
+  "nehirAmendNotForKind": "Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.",
+  "nehirAmendFuture": "Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz."
 }

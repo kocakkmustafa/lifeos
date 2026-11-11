@@ -50,3 +50,45 @@ abstract interface class CaptureCandidateStore {
   /// Sahibin onaylı adayları (en yeni önce) — Bugün/Hafıza sorguları için.
   Future<List<CaptureCandidate>> confirmedFor(String ownerRef);
 }
+
+/// [CaptureCandidateAmender.amend] sonucu.
+enum CandidateAmendOutcome {
+  /// Satır yerinde güncellendi; eski değer düzeltme izinde.
+  amended,
+
+  /// Eşleşen onaylı satır yok (silinmiş ya da başka sahibin).
+  notFound,
+
+  /// Bu tür/değişiklik sonradan düzeltilemez (ölçüm/finans türleri mevcut
+  /// yüzeylere de yazılmıştır; belge türleri yalnız bu depodadır).
+  notAmendable,
+
+  /// Gerçekleşen kayıt (fiş) gelecek tarihe taşınamaz (PO kuralı).
+  futureNotAllowed,
+
+  /// Tutar sonlu/pozitif değil ya da düzeltme izi önceki izi kapsamıyor.
+  invalidValue,
+}
+
+/// Onaylı belge adaylarının (fatura, randevu, garanti, dekont) tutar/tarih
+/// düzeltmesi. Şema değişmez: aynı satır, aynı sütunlar (LIFE-UX-05c).
+abstract interface class CaptureCandidateAmender {
+  /// [before] depoda okunan hâl, [after] `before.amended(...)` sonucu.
+  Future<CandidateAmendOutcome> amend(
+    CaptureCandidate before,
+    CaptureCandidate after, {
+    required String ownerRef,
+  });
+}
+
+/// Düzeltmeyi desteklemeyen depolar için (yazım yok, dürüst sonuç).
+class UnsupportedCandidateAmender implements CaptureCandidateAmender {
+  const UnsupportedCandidateAmender();
+
+  @override
+  Future<CandidateAmendOutcome> amend(
+    CaptureCandidate before,
+    CaptureCandidate after, {
+    required String ownerRef,
+  }) async => CandidateAmendOutcome.notAmendable;
+}
