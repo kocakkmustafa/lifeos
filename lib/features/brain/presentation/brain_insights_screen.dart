@@ -1038,16 +1038,21 @@ class _InsightRowState extends State<_InsightRow> {
                                   context,
                                 )!.nehirChangesSourcePairDays(ins.n),
                               ),
-                              DegisimCipi(
-                                key: const ValueKey('degisim-guven'),
-                                simge: Icons.verified_outlined,
-                                metin: ins.verdict == CorrelationVerdict.strong
-                                    ? AppLocalizations.of(
-                                        context,
-                                      )!.nehirChangesConfStrong
-                                    : AppLocalizations.of(
-                                        context,
-                                      )!.nehirChangesConfCandidate,
+                              // Aynı güveni sağdaki verdict etiketi zaten okutur;
+                              // çip görsel kalır, ekran okuyucuda tek okuma.
+                              ExcludeSemantics(
+                                child: DegisimCipi(
+                                  key: const ValueKey('degisim-guven'),
+                                  simge: Icons.verified_outlined,
+                                  metin:
+                                      ins.verdict == CorrelationVerdict.strong
+                                      ? AppLocalizations.of(
+                                          context,
+                                        )!.nehirChangesConfStrong
+                                      : AppLocalizations.of(
+                                          context,
+                                        )!.nehirChangesConfCandidate,
+                                ),
                               ),
                             ],
                           ),

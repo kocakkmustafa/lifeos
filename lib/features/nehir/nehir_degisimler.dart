@@ -21,7 +21,7 @@ enum DegisimGuven { sayim, yuksek, aday }
 DateTime degisimBaslangic(DegisimAraligi a, DateTime simdi) {
   final bugun = DateTime(simdi.year, simdi.month, simdi.day);
   return switch (a) {
-    DegisimAraligi.hafta => bugun.subtract(const Duration(days: 6)),
+    DegisimAraligi.hafta => DateTime(bugun.year, bugun.month, bugun.day - 6),
     DegisimAraligi.ay => DateTime(simdi.year, simdi.month, 1),
   };
 }
@@ -232,6 +232,7 @@ class DegisimBandi extends StatelessWidget {
             button: true,
             selected: a == secili,
             label: etiket,
+            onTap: () => onSec(a),
             child: ExcludeSemantics(
               child: InkWell(
                 key: ValueKey('degisim-aralik-${a.name}'),

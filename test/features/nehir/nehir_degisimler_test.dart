@@ -141,6 +141,45 @@ void main() {
       h.dispose();
     });
 
+    testWidgets(
+      'ekran okuyucu: SemanticsAction.tap aralığı gerçekten değiştirir',
+      (t) async {
+        final h = t.ensureSemantics();
+        await t.pumpWidget(
+          _sar(NehirDegisimlerBlogu(byKindDay: const {}, simdi: degisimSimdi)),
+        );
+        t.semantics.tap(find.semantics.byLabel('Bu ay'));
+        await t.pump();
+        expect(
+          find
+              .ancestor(
+                of: find.byKey(const ValueKey('degisim-aralik-ay')),
+                matching: find.byWidgetPredicate(
+                  (w) => w is Semantics && w.properties.selected == true,
+                ),
+              )
+              .evaluate()
+              .isNotEmpty,
+          isTrue,
+        );
+        h.dispose();
+      },
+    );
+
+    test(
+      'hafta başlangıcı takvim aritmetiği (saat değişimi günlerinde de)',
+      () {
+        for (final s in [
+          DateTime(2026, 3, 30, 1),
+          DateTime(2026, 11, 2, 23, 30),
+        ]) {
+          final b = degisimBaslangic(DegisimAraligi.hafta, s);
+          expect(b, DateTime(s.year, s.month, s.day - 6));
+          expect(b.hour, 0);
+        }
+      },
+    );
+
     testWidgets('boş: dürüst boş durum, satır yok; fark-yok notu var', (
       t,
     ) async {
@@ -226,6 +265,25 @@ void main() {
       expect(find.byKey(const ValueKey('degisim-kaynak')), findsNWidgets(2));
       expect(find.byKey(const ValueKey('degisim-guven')), findsNWidgets(2));
     });
+
+    testWidgets(
+      'bayrak açık: güven yeni çipten ikinci kez okunmaz (tek okuma)',
+      (t) async {
+        final h = t.ensureSemantics();
+        telefonYuzeyi(t, boyut: const Size(400, 3000));
+        await t.pumpWidget(
+          degisimKabugu(
+            repo: await doluBeyin(),
+            degisimler: true,
+            simdi: degisimSimdi,
+          ),
+        );
+        await cozumle(t);
+        expect(find.bySemanticsLabel('Güven: yüksek'), findsNothing);
+        expect(find.bySemanticsLabel('Güven: aday'), findsNothing);
+        h.dispose();
+      },
+    );
 
     testWidgets(
       'bayrak KAPALI: eski akış — Değişimler öğesi yok, eski metinler var',
