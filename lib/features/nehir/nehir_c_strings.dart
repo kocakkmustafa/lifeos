@@ -64,6 +64,15 @@ class NehirC {
   String get amendFailed => l.nehirAmendFailed;
   String get amendFuture => l.nehirAmendFuture;
   String get amendNotForKind => l.nehirAmendNotForKind;
+
+  // Alanlar derin katmanı (LIFE-UX-05e)
+  String areaFinanceToday(int n) => l.nehirAreaFinanceToday(n);
+  String areaHealthToday(int n) => l.nehirAreaHealthToday(n);
+  String areaLifeRoutines(int n) => l.nehirAreaLifeRoutines(n);
+  String areaAssetsCount(int n) => l.assetsHomeCount(n);
+  String areaAssetsDue(int n) => l.assetsHomeDue(n);
+  String areaStudyMinutes(int n) => l.homeMetricMinutesToday(n);
+  String get areasNote => l.nehirAreasNote;
 }
 
 /// LIFE-UX-05b — takvim (tarih atlama, ay ızgarası) metinleri; ARB'den.

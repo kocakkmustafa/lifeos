@@ -622,3 +622,11 @@ Genel kural: her bilet bayrak arkasında (UX-04), test-önce (önce kırmızı t
 **Kurucu kararı işaretlenen noktalar (özet):** (1) takvim temel yüzey/ay ızgarası Premium olup olmadığı; (2) bulut AI açılması; (3) izinli dış takvim bağlantısı (izin/gizlilik); (4) mağaza yayını/varsayılan açma; (5) masaüstü hedef platform. Yeni bağımlılık/lisans kararı yok (ızgara elle çizilir). Hiçbiri bu belgede karara bağlanmadı.
 
 **Doğrulanamayanlar:** dolu veride Nehir yoğunluğu; saat bilgisinin aday kaydında saklanıp saklanmadığı (UX-01/M §5-4); Health Connect'in uygulama içinden kapatılması; masaüstü platform desteği; gerçek cihaz performansı (LIFE-P0-08); Ufuk düzeyindeki mevcut ekranların tarihli içeriği.
+
+## 05e uygulama notu (2026-11-11, LIFE-UX-05e)
+
+**Uygulandı (bayrak `ENABLE_NEHIR` arkasında, yeni ekran/Drift şeması yok):** Gün Nehri'nin Alanlar sayfası (`nehir_alanlar.dart`) alan başına mevcut yerel veriden tek satır özet gösterir: Finans "bugün N işlem", Sağlık "bugün N sağlık kaydı", Eğitim & İş bugünkü çalışma dakikası, Yaşam "N aktif rutin", Varlıklar "N varlık · M vadesi geldi". Kaynaklar mevcut sağlayıcılardır (`nehir_alan_ozet.dart`), her biri bağımsız ve paralel okunur; boş/okunamayan kaynakta özet çizilmez. Satır dokunuşu mevcut alan rotasını `push` eder. Sayfa her açılışta `todayStudyLogsProvider` ve `activeRoutinesProvider`'ı tazeler (gece yarısı sonrası eski gün kalmasın). Metinler ARB'de (17 dosya), satırlar ≥48dp ve `Semantics(button, onTap, label)` kalıbında.
+
+**Karar:** W7'deki "`/home` Alanlar ana özet satırı" kalemini Nehir'in Alanlar sayfası karşılar; `/home` ekranı bu dilimde değişmedi (kapalı bayrakta piksel aynı kalır).
+
+**Ertelendi (öneri: 05e2):** uyku/su özeti; Sağlık sarmalayıcısında public `CycleSection` (izin/üretici kuralıyla); Alanlar durum başlığı (W8: kaynak/izin/senkron); Ben izin özeti (W10); `/home` ekranına bayrak koşullu özet satırı (gerekirse). **05d'ye bağlı (BLOCKED_POLICY):** kalıcı bekleyen aday ve ona bağlı her şey; şema/migration yok.

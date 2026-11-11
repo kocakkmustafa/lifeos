@@ -5928,6 +5928,31 @@
   "nehirAmendFailed": "Düzeltme kaydedilemedi; kayıt değişmedi.",
   "nehirAmendNotForKind": "Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.",
   "nehirAmendFuture": "Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.",
+  "nehirAreaFinanceToday": "{count, plural, =1{Bugün 1 işlem} other{Bugün {count} işlem}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{Bugün 1 sağlık kaydı} other{Bugün {count} sağlık kaydı}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 aktif rutin} other{{count} aktif rutin}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.",
   "importPdfFormatNote": "Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.",
   "importPdfNoText": "Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.",
   "importPdfNoRows": "Bu PDF’de tarih ve tutar içeren satır bulunamadı.",
