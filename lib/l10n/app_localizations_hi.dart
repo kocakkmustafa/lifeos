@@ -13546,4 +13546,29 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get nehirAmendFuture =>
       'A completed record (receipt) can\'t be moved to a future date.';
+
+  @override
+  String get importPdfFormatNote =>
+      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+
+  @override
+  String get importPdfNoText =>
+      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+
+  @override
+  String get importPdfNoRows =>
+      'No lines with a date and an amount were found in this PDF.';
+
+  @override
+  String get importPdfEncrypted =>
+      'This PDF is password-protected or encrypted; remove the protection and try again.';
+
+  @override
+  String get importPdfUnreadable =>
+      'This PDF could not be read; the file may be damaged.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'This PDF has more than $max pages; split it and try again.';
+  }
 }

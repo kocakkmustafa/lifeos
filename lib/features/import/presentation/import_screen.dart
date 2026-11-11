@@ -31,6 +31,8 @@ import 'package:lifeos/features/finance/providers/finance_planning_providers.dar
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/import/domain/import_file_guard.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
+import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
+import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -197,6 +199,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         icon: Icons.upload_file_outlined,
         onPressed: _pickFile,
       ),
+      const SizedBox(height: LifeTokens.space3),
+      Text(
+        l10n.importPdfFormatNote,
+        style: LifeType.caption(context).copyWith(fontSize: 13),
+      ),
     ];
   }
 
@@ -204,11 +211,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() => _error = null);
     const typeGroup = XTypeGroup(
       label: 'import',
-      extensions: ['csv', 'zip', 'txt'],
+      extensions: ['csv', 'zip', 'txt', 'pdf'],
     );
     XFile? file;
     try {
-      file = await openFile(acceptedTypeGroups: [typeGroup]);
+      file = await ref.read(importFilePickerProvider)(typeGroup);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
       return;
@@ -227,6 +234,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         await _onReport(
           parseLoop(ImportFileGuard.readArchiveTextEntries(bytes)),
         );
+      } else if (file.name.toLowerCase().endsWith('.pdf')) {
+        await _onPdfPicked(file);
       } else {
         final content = await _readTextFile(file);
         final format = detectFormat(content, fileName: file.name);
@@ -243,6 +252,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             _startGenericMapping(content);
         }
       }
+    } on PdfTextExtractionFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = _pdfFailureMessage(e.reason));
+      }
     } catch (e) {
       // mühür P2-2 — ham istisna kullanıcıya GÖSTERİLMEZ; l10n'lu dürüst
       // mesaj (teknik ayrıntı yine de {error} yer tutucusunda görünür).
@@ -253,6 +266,37 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// LIFE-P1-01e — PDF: metin cihaz içinde çıkarılır (OCR yok), "tarih ...
+  /// tutar" satırları CSV adayına çevrilir ve MEVCUT genel CSV eşleme/önizleme
+  /// hattına girer (mükerrer/"yine de ekle" akışı aynen geçerli).
+  Future<void> _onPdfPicked(XFile file) async {
+    ImportFileGuard.checkFileSize(await file.length());
+    final bytes = await file.readAsBytes();
+    final result = await ref
+        .read(pdfTextExtractionServiceProvider)
+        .extract(bytes);
+    final candidates = PdfStatementCandidates.fromText(result.text);
+    if (!mounted) return;
+    if (candidates.candidateCount == 0) {
+      setState(() => _error = AppLocalizations.of(context)!.importPdfNoRows);
+      return;
+    }
+    _startGenericMapping(candidates.csv);
+  }
+
+  String _pdfFailureMessage(PdfExtractFailure reason) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (reason) {
+      PdfExtractFailure.noText => l10n.importPdfNoText,
+      PdfExtractFailure.encrypted => l10n.importPdfEncrypted,
+      PdfExtractFailure.tooManyPages => l10n.importPdfTooManyPages(
+        PdfTextExtractionService.maxPages,
+      ),
+      PdfExtractFailure.malformed ||
+      PdfExtractFailure.timedOut => l10n.importPdfUnreadable,
+    };
   }
 
   /// mühür P2-2 — bazı dosyalar geçerli UTF-8 değildir (ör. Latin-1/Windows-

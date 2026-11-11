@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -12,6 +13,8 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/import/domain/pdf_graphics_text_reader.dart';
+import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 
 /// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
@@ -187,3 +190,15 @@ final importApplyServiceProvider = Provider<ImportApplyService>((ref) {
 final importDedupSourceProvider = Provider<ImportDedupSource>((ref) {
   return DriftImportDedupSource(ref.watch(appDatabaseProvider));
 });
+
+/// LIFE-P1-01e — PDF metin çıkarma servisi (cihaz içi; testte override edilir).
+final pdfTextExtractionServiceProvider = Provider<PdfTextExtractionService>(
+  (ref) => const PdfTextExtractionService(PdfGraphicsTextReader()),
+);
+
+/// Dosya seçici (gerçek platform kanalı); widget testlerinde override edilir.
+final importFilePickerProvider =
+    Provider<Future<XFile?> Function(XTypeGroup typeGroup)>(
+      (ref) =>
+          (typeGroup) => openFile(acceptedTypeGroups: [typeGroup]),
+    );

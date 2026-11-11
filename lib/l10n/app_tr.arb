@@ -5927,5 +5927,18 @@
   "nehirAmendSaved": "Düzeltme kaydedildi; eski değer geçmişte.",
   "nehirAmendFailed": "Düzeltme kaydedilemedi; kayıt değişmedi.",
   "nehirAmendNotForKind": "Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.",
-  "nehirAmendFuture": "Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz."
+  "nehirAmendFuture": "Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.",
+  "importPdfFormatNote": "Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.",
+  "importPdfNoText": "Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.",
+  "importPdfNoRows": "Bu PDF’de tarih ve tutar içeren satır bulunamadı.",
+  "importPdfEncrypted": "Bu PDF parola korumalı ya da şifreli; korumayı kaldırıp yeniden dene.",
+  "importPdfUnreadable": "Bu PDF okunamadı; dosya bozuk olabilir.",
+  "importPdfTooManyPages": "Bu PDF {max} sayfadan uzun; bölüp yeniden dene.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }
