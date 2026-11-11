@@ -228,9 +228,9 @@ class NehirIndeks {
             skipped: skipped.contains(r.id),
           ),
         ),
-      for (final c in _adaylarGun(gun))
+      for (final (c, sira) in nehirAdaySiralari(_adaylarGun(gun)))
         NehirSatir(
-          id: 'aday:${c.kind.name}:${c.fingerprint}:${c.provenance.createdAt.microsecondsSinceEpoch}',
+          id: nehirAdayKimligi(c, sira),
           baslik: c.raw.trim().isEmpty ? c.kind.name : c.raw.trim(),
           durum: nehirAdayDurumu(c, gun: gun, bugun: bugun),
           kaynak: c.provenance.source,
@@ -244,5 +244,33 @@ class NehirIndeks {
   int kayitSayisi(DateTime gun) {
     final key = nehirGunAnahtari(gun);
     return (tamamlanan[key]?.length ?? 0) + _adaylarGun(gun).length;
+  }
+}
+
+/// Aday satır kimliği: (tür, parmak izi, oluşturma µs) üçlüsü + özdeşler
+/// arasındaki [sira]. İlk özdeş eski biçimi korur (`sira == 0` → ek yok).
+///
+/// Sınır: kalıcı kaynak kimliği domain'de yok (`CaptureCandidate` Drift satır
+/// id'sini taşımıyor). Id yalnız özdeş üçlü içinde, kaynak sırasındaki n-inci
+/// olma sırasına bağlıdır; özdeşlerden biri silinir/düzeltilirse kalan `#1`
+/// id'si `#0` biçimine (ekesiz) dönebilir. Kalıcı kimlik gerekirse ayrı iş:
+/// domain'e id taşımak şema/eşleme kapsamındadır.
+String nehirAdayKimligi(CaptureCandidate c, int sira) =>
+    'aday:${c.kind.name}:${c.fingerprint}:'
+    '${c.provenance.createdAt.microsecondsSinceEpoch}'
+    '${sira == 0 ? '' : '#$sira'}';
+
+/// Her adaya, kaynak sırasında yalnız kendisiyle özdeş (aynı tür, parmak izi,
+/// oluşturma µs) adaylar arasındaki sıra numarasını eşler. Deterministik;
+/// farklı adaylar birbirinin kimliğini kaydırmaz. Liste indeksi değildir.
+Iterable<(CaptureCandidate, int)> nehirAdaySiralari(
+  List<CaptureCandidate> adaylar,
+) sync* {
+  final sayac = <String, int>{};
+  for (final c in adaylar) {
+    final taban = nehirAdayKimligi(c, 0);
+    final sira = sayac[taban] ?? 0;
+    sayac[taban] = sira + 1;
+    yield (c, sira);
   }
 }
