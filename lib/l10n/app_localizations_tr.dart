@@ -13407,4 +13407,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nehirWaterTodayOnly => 'Su yalnız bugün eklenir.';
+
+  @override
+  String get nehirJumpTomorrow => 'Yarın';
+
+  @override
+  String get nehirJumpNextWeek => 'Gelecek hafta';
+
+  @override
+  String get nehirJumpNextMonth => 'Gelecek ay';
+
+  @override
+  String get nehirJumpClose => 'Kapat';
+
+  @override
+  String get nehirPrevMonth => 'Önceki ay';
+
+  @override
+  String get nehirNextMonth => 'Sonraki ay';
+
+  @override
+  String get nehirPrevWeek => 'Önceki hafta';
+
+  @override
+  String get nehirNextWeek => 'Sonraki hafta';
+
+  @override
+  String get nehirWeeklySummary => 'Hafta özeti';
+
+  @override
+  String get nehirMonthlyDigest => 'Aylık Özet';
+
+  @override
+  String get nehirCellToday => 'bugün';
 }
