@@ -215,7 +215,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     );
     XFile? file;
     try {
-      file = await openFile(acceptedTypeGroups: [typeGroup]);
+      file = await ref.read(importFilePickerProvider)(typeGroup);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
       return;
@@ -294,7 +294,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       PdfExtractFailure.tooManyPages => l10n.importPdfTooManyPages(
         PdfTextExtractionService.maxPages,
       ),
-      PdfExtractFailure.malformed => l10n.importPdfUnreadable,
+      PdfExtractFailure.malformed ||
+      PdfExtractFailure.timedOut => l10n.importPdfUnreadable,
     };
   }
 

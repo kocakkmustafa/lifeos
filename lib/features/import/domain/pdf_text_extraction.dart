@@ -18,6 +18,9 @@ enum PdfExtractFailure {
   /// Sayfa sayısı sınırı aşıldı (bellek/süre koruması).
   tooManyPages,
 
+  /// Çıkarma süre sınırını aştı (takılan/şişirilmiş dosya); iptal edildi.
+  timedOut,
+
   /// Metin katmanı yok ya da boş (ör. taranmış PDF). OCR yapılmaz.
   noText,
 }

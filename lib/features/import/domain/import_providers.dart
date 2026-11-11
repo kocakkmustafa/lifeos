@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -194,3 +195,10 @@ final importDedupSourceProvider = Provider<ImportDedupSource>((ref) {
 final pdfTextExtractionServiceProvider = Provider<PdfTextExtractionService>(
   (ref) => const PdfTextExtractionService(PdfGraphicsTextReader()),
 );
+
+/// Dosya seçici (gerçek platform kanalı); widget testlerinde override edilir.
+final importFilePickerProvider =
+    Provider<Future<XFile?> Function(XTypeGroup typeGroup)>(
+      (ref) =>
+          (typeGroup) => openFile(acceptedTypeGroups: [typeGroup]),
+    );

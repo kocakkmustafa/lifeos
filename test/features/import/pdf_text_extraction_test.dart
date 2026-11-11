@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:pdf_cos/pdf_cos.dart'
+    show CosPasswordException, UnsupportedEncryptionException;
 
 import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/domain/compute/import_parsers/import_parsers.dart';
@@ -197,6 +199,110 @@ void main() {
       expect(report.rows.first.amount, 250.0);
       expect(report.rows.first.kind, ImportRowKind.financeExpense);
       expect(report.rows.last.amount, 25000.0);
+    });
+  });
+
+  group('aday üretimi: tutar/tarih sertleştirme (reviewer ÖNEMLİ 1)', () {
+    List<String> row(String line) {
+      final c = PdfStatementCandidates.fromText(line);
+      expect(c.candidateCount, 1, reason: line);
+      return readCsv(c.csv)[1];
+    }
+
+    test('açıklamadaki tam sayı tutar sanılmaz (Taksit 3)', () {
+      expect(row('05.11.2026 Taksit 3 -250,00'), [
+        '05.11.2026',
+        'Taksit 3',
+        '-250,00',
+        '',
+      ]);
+    });
+
+    test('8 haneli referans no tutar sanılmaz', () {
+      expect(row('05.11.2026 Havale 20261105 -250,00'), [
+        '05.11.2026',
+        'Havale 20261105',
+        '-250,00',
+        '',
+      ]);
+    });
+
+    test('iki ondalıklı sayı: ilki tutar, ikincisi bakiye (extra)', () {
+      expect(row('05.11.2026 Market -250,00 12.340,00'), [
+        '05.11.2026',
+        'Market',
+        '-250,00',
+        '12.340,00',
+      ]);
+    });
+
+    test('ondalıksız tek sayı satırı aday olmaz', () {
+      expect(
+        PdfStatementCandidates.fromText('05.11.2026 Taksit 3').candidateCount,
+        0,
+      );
+    });
+
+    test('U+2212 eksi işareti ASCII - olur', () {
+      expect(row('05.11.2026 Market \u2212250,00')[2], '-250,00');
+    });
+
+    test('parserın tanımadığı/geçersiz tarih aday sayılmaz', () {
+      final c = PdfStatementCandidates.fromText(
+        '05-11-2026 A -1,00\n31.02.2026 B -1,00\n2026-13-01 C -1,00\n'
+        '5/11/2026 D -1,00\n2026-1-5 E -1,00\n',
+      );
+      expect(c.candidateCount, 2);
+      expect(c.skippedLineCount, 3);
+    });
+
+    test('U+2028 / U+0085 satır ayracı sayılır, CSV satırı bölünmez', () {
+      final c = PdfStatementCandidates.fromText(
+        '05.11.2026 Market\u2028Şubesi -1,00',
+      );
+      // U+2028 satır ayracıdır: iki parça da aday olmaz (biri tutarsız, biri
+      // tarihsiz); CSV'ye ham ayraç sızmaz.
+      expect(c.csv.contains('\u2028'), isFalse);
+      expect(c.candidateCount, 0);
+    });
+  });
+
+  group('okuyucu istisna eşlemesi (reviewer ÖNEMLİ 2/4)', () {
+    final dummy = Uint8List(4);
+
+    test('CosPasswordException → encrypted', () {
+      final r = readPdfPagesSync(
+        dummy,
+        10,
+        open: (_) => throw CosPasswordException(),
+      );
+      expect(r.$1, PdfExtractFailure.encrypted);
+    });
+
+    test('UnsupportedEncryptionException → encrypted', () {
+      final r = readPdfPagesSync(
+        dummy,
+        10,
+        open: (_) => throw UnsupportedEncryptionException('x'),
+      );
+      expect(r.$1, PdfExtractFailure.encrypted);
+    });
+
+    test('başka istisna → malformed', () {
+      final r = readPdfPagesSync(dummy, 10, open: (_) => throw StateError('x'));
+      expect(r.$1, PdfExtractFailure.malformed);
+    });
+
+    test('süre aşımı → timedOut (isolate öldürülür)', () async {
+      final bytes = await pdfOf([
+        for (var i = 0; i < 40; i++) ['01.01.2026 Satır$i -1,00'],
+      ]);
+      await expectLater(
+        const PdfGraphicsTextReader(
+          timeout: Duration(microseconds: 1),
+        ).readPages(bytes, maxPages: 300),
+        failsWith(PdfExtractFailure.timedOut),
+      );
     });
   });
 }
