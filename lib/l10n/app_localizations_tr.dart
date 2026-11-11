@@ -13494,4 +13494,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get nehirAreasNote =>
       'Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.';
+
+  @override
+  String get importPdfFormatNote =>
+      'Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.';
+
+  @override
+  String get importPdfNoText =>
+      'Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.';
+
+  @override
+  String get importPdfNoRows =>
+      'Bu PDF’de tarih ve tutar içeren satır bulunamadı.';
+
+  @override
+  String get importPdfEncrypted =>
+      'Bu PDF parola korumalı ya da şifreli; korumayı kaldırıp yeniden dene.';
+
+  @override
+  String get importPdfUnreadable => 'Bu PDF okunamadı; dosya bozuk olabilir.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'Bu PDF $max sayfadan uzun; bölüp yeniden dene.';
+  }
 }

@@ -24006,6 +24006,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens the existing area screen; your records stay where they are.'**
   String get nehirAreasNote;
+
+  /// No description provided for @importPdfFormatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.'**
+  String get importPdfFormatNote;
+
+  /// No description provided for @importPdfNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.'**
+  String get importPdfNoText;
+
+  /// No description provided for @importPdfNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'No lines with a date and an amount were found in this PDF.'**
+  String get importPdfNoRows;
+
+  /// No description provided for @importPdfEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is password-protected or encrypted; remove the protection and try again.'**
+  String get importPdfEncrypted;
+
+  /// No description provided for @importPdfUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF could not be read; the file may be damaged.'**
+  String get importPdfUnreadable;
+
+  /// No description provided for @importPdfTooManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has more than {max} pages; split it and try again.'**
+  String importPdfTooManyPages(int max);
 }
 
 class _AppLocalizationsDelegate

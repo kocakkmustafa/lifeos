@@ -5952,5 +5952,18 @@
       }
     }
   },
-  "nehirAreasNote": "Mevcut alan ekranını açar; kayıtların olduğu yerde kalır."
+  "nehirAreasNote": "Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.",
+  "importPdfFormatNote": "Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.",
+  "importPdfNoText": "Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.",
+  "importPdfNoRows": "Bu PDF’de tarih ve tutar içeren satır bulunamadı.",
+  "importPdfEncrypted": "Bu PDF parola korumalı ya da şifreli; korumayı kaldırıp yeniden dene.",
+  "importPdfUnreadable": "Bu PDF okunamadı; dosya bozuk olabilir.",
+  "importPdfTooManyPages": "Bu PDF {max} sayfadan uzun; bölüp yeniden dene.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }
