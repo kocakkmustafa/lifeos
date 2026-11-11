@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/education/domain/services/study_log_service.dart'
+    show todayStudyLogsProvider;
 import 'package:lifeos/features/nehir/nehir_alan_ozet.dart';
+import 'package:lifeos/features/routines/routines_list_screen.dart'
+    show activeRoutinesProvider;
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
@@ -24,6 +28,13 @@ const nehirKesfetRotasi = '/home';
 
 Future<void> nehirAlanlariAc(BuildContext context) {
   final router = GoRouter.of(context);
+  // `todayStudyLogsProvider` DateTime.now()'ı ilk hesapta yakalar ve
+  // `activeRoutinesProvider` autoDispose değildir → gece yarısından sonra eski
+  // gün kalabilir. Katman her açılışta ikisini tazeler; başka ekranların
+  // davranışı değişmez (aynı kaynak yeniden okunur).
+  final kap = ProviderScope.containerOf(context, listen: false);
+  kap.invalidate(todayStudyLogsProvider);
+  kap.invalidate(activeRoutinesProvider);
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,

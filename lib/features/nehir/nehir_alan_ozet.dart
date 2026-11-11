@@ -41,20 +41,27 @@ Future<T?> _dene<T>(Future<T> Function() f) async {
   }
 }
 
+/// Her kaynak bağımsızdır ve paralel okunur: biri hata verirse/takılırsa
+/// yalnız o alanın özeti düşer (`null`), diğerleri çizilir.
 final nehirAlanOzetProvider = FutureProvider.autoDispose<NehirAlanOzeti>((
   ref,
 ) async {
-  final islem = await _dene(() => ref.watch(todayTransactionsProvider.future));
-  final calisma = await _dene(() => ref.watch(todayStudyLogsProvider.future));
-  final rutinler = await _dene(() => ref.watch(activeRoutinesProvider.future));
-  final varliklar = await _dene(() => ref.watch(assetsListProvider.future));
-  final vadeler = await _dene(() => ref.watch(assetDueItemsProvider.future));
+  final islemF = _dene(() => ref.watch(todayTransactionsProvider.future));
+  final calismaF = _dene(() => ref.watch(todayStudyLogsProvider.future));
+  final rutinF = _dene(() => ref.watch(activeRoutinesProvider.future));
+  final varlikF = _dene(() => ref.watch(assetsListProvider.future));
+  final vadeF = _dene(() => ref.watch(assetDueItemsProvider.future));
   int? saglik;
   try {
     saglik = ref.watch(nehirSaglikKayitlariProvider(nehirBugun())).length;
   } on Object {
     saglik = null;
   }
+  final islem = await islemF;
+  final calisma = await calismaF;
+  final rutinler = await rutinF;
+  final varliklar = await varlikF;
+  final vadeler = await vadeF;
   return NehirAlanOzeti(
     islemBugun: islem?.length,
     saglikBugun: saglik,
