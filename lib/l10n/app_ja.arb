@@ -6059,5 +6059,30 @@
   "nehirAmendSaved": "Correction saved; the old value is in the history.",
   "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
   "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
-  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date."
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are."
 }

@@ -13457,4 +13457,41 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get nehirAmendFuture =>
       'Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.';
+
+  @override
+  String nehirAreaFinanceToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugün $count işlem',
+      one: 'Bugün 1 işlem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaHealthToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugün $count sağlık kaydı',
+      one: 'Bugün 1 sağlık kaydı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaLifeRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktif rutin',
+      one: '1 aktif rutin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirAreasNote =>
+      'Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.';
 }

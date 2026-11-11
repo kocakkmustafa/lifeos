@@ -23982,6 +23982,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A completed record (receipt) can\'t be moved to a future date.'**
   String get nehirAmendFuture;
+
+  /// No description provided for @nehirAreaFinanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction today} other{{count} transactions today}}'**
+  String nehirAreaFinanceToday(int count);
+
+  /// No description provided for @nehirAreaHealthToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 health record today} other{{count} health records today}}'**
+  String nehirAreaHealthToday(int count);
+
+  /// No description provided for @nehirAreaLifeRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active routine} other{{count} active routines}}'**
+  String nehirAreaLifeRoutines(int count);
+
+  /// No description provided for @nehirAreasNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the existing area screen; your records stay where they are.'**
+  String get nehirAreasNote;
 }
 
 class _AppLocalizationsDelegate
