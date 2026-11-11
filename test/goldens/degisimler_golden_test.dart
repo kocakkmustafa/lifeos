@@ -1,9 +1,12 @@
 // LIFE-UX-05f — golden altyapısı: 6 yüzey × açık/koyu × Camı azalt.
 // Yüzeyler saat/tarihten bağımsızdır (sabit "şimdi", sabit veri). flutter_test
 // varsayılan Ahem yazı tipi → platformdan bağımsız; %1'e kadar sapma toleranslı.
+// Yalnız macOS'ta koşar (diğerlerinde skip; LIFEOS_GOLDEN=1 zorlar).
 // Güncelleme: `flutter test --update-goldens test/goldens`.
 // Gün Nehri ve Alanlar günün tarih/saat metni taşıdığı için golden dışıdır
 // (textScaler testinde kapsanır).
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +15,16 @@ import 'package:lifeos/features/nehir/nehir_degisimler.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 import '../helpers/degisim_harness.dart';
+
+/// Golden'lar macOS'ta üretildi; Linux CI farklı rasterize eder (piksel farkı).
+/// `LIFEOS_GOLDEN=1` zorla koşturur, `LIFEOS_GOLDEN=0` zorla atlar.
+String? _atla() {
+  final env = Platform.environment['LIFEOS_GOLDEN'];
+  final calis = env == '1' ? true : (env == '0' ? false : Platform.isMacOS);
+  return calis
+      ? null
+      : "golden'lar macOS'ta üretildi; Linux CI piksel farkı → yerel regresyon aracı";
+}
 
 void main() {
   setUpAll(() {
@@ -135,14 +148,17 @@ void main() {
         },
       };
 
-  sahneler.forEach((ad, calistir) {
-    for (final b in Brightness.values) {
-      for (final cam in [false, true]) {
-        testWidgets(
-          '$ad ${b.name} ${cam ? 'camı azalt' : 'cam'}',
-          (t) => calistir(t, b, cam),
-        );
+  group(_atla() ?? 'golden', () {
+    sahneler.forEach((ad, calistir) {
+      for (final b in Brightness.values) {
+        for (final cam in [false, true]) {
+          testWidgets(
+            '$ad ${b.name} ${cam ? 'camı azalt' : 'cam'}',
+            (t) => calistir(t, b, cam),
+            skip: _atla() != null,
+          );
+        }
       }
-    }
+    });
   });
 }
