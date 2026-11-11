@@ -112,6 +112,29 @@ class DriftCaptureCandidateStore
         after.provenance.confirmedAt != before.provenance.confirmedAt) {
       return CandidateAmendOutcome.notAmendable;
     }
+    final a = after.amount;
+    if (a != null && (!a.isFinite || a <= 0)) {
+      return CandidateAmendOutcome.invalidValue;
+    }
+    final onceki = before.provenance.editHistory;
+    final sonraki = after.provenance.editHistory;
+    if (sonraki.length < onceki.length ||
+        [
+          for (var i = 0; i < onceki.length; i++)
+            if (sonraki[i].at != onceki[i].at ||
+                sonraki[i].field != onceki[i].field ||
+                sonraki[i].from != onceki[i].from ||
+                sonraki[i].to != onceki[i].to)
+              i,
+        ].isNotEmpty) {
+      return CandidateAmendOutcome.invalidValue;
+    }
+    final d = after.date;
+    if (d != null &&
+        (before.date == null || before.dateKey != after.dateKey) &&
+        futureRecordDate(after.kind, d, DateTime.now())) {
+      return CandidateAmendOutcome.futureNotAllowed;
+    }
     return _db.transaction(() async {
       final rows =
           await (_db.select(_db.captureCandidates)..where(

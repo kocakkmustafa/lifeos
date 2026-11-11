@@ -62,6 +62,7 @@ class NehirC {
   String get amendKeepsOld => l.nehirAmendKeepsOld;
   String get amendSaved => l.nehirAmendSaved;
   String get amendFailed => l.nehirAmendFailed;
+  String get amendFuture => l.nehirAmendFuture;
   String get amendNotForKind => l.nehirAmendNotForKind;
 }
 

@@ -20,11 +20,15 @@ class NehirDuzeltDialog extends StatefulWidget {
     required this.tutar,
     required this.tutarDuzenlenebilir,
     required this.baslangicTarih,
+    this.sonTarih,
     this.not,
   });
   final double? tutar;
   final bool tutarDuzenlenebilir;
   final DateTime baslangicTarih;
+
+  /// Seçilebilecek son gün; null = 2100. Gerçekleşen kayıtta (fiş) bugün.
+  final DateTime? sonTarih;
 
   /// Kutuda gösterilen bilgi satırı (ör. eski değerin izde kalacağı).
   final String? not;
@@ -46,12 +50,17 @@ class _NehirDuzeltDialogState extends State<NehirDuzeltDialog> {
     super.dispose();
   }
 
+  DateTime _sinirla(DateTime d) {
+    final son = widget.sonTarih;
+    return son != null && d.isAfter(son) ? son : d;
+  }
+
   Future<void> _tarihSec() async {
     final p = await showDatePicker(
       context: context,
-      initialDate: _tarih ?? widget.baslangicTarih,
+      initialDate: _tarih ?? _sinirla(widget.baslangicTarih),
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: widget.sonTarih ?? DateTime(2100),
     );
     if (p != null && mounted) setState(() => _tarih = nehirGunu(p));
   }

@@ -23976,6 +23976,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.'**
   String get nehirAmendNotForKind;
+
+  /// No description provided for @nehirAmendFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'A completed record (receipt) can\'t be moved to a future date.'**
+  String get nehirAmendFuture;
 }
 
 class _AppLocalizationsDelegate

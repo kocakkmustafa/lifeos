@@ -13453,4 +13453,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get nehirAmendNotForKind =>
       'Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.';
+
+  @override
+  String get nehirAmendFuture =>
+      'Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.';
 }

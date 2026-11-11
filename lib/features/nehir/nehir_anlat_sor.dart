@@ -424,15 +424,19 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     if (_busy) return;
     setState(() => _busy = true);
     final bekleyen = ref.read(nehirBekleyenProvider.notifier);
+    // Şerit kapanınca kart dispose olur: await sonrası `ref` kullanılmaz.
+    final container = ProviderScope.containerOf(context);
+    final commitSvc = ref.read(captureCommitProvider);
+    final ownerRef = currentCaptureOwnerRef();
     final b = NehirB.of(context);
     final messenger = ScaffoldMessenger.of(context);
     String? profilKodu;
     try {
       final sonuc = await nehirYaz(
-        commit: ref.read(captureCommitProvider),
-        ownerRef: currentCaptureOwnerRef(),
+        commit: commitSvc,
+        ownerRef: ownerRef,
         paraBirimi: () async {
-          final kod = await ref.refresh(currencyCodeProvider.future);
+          final kod = await container.refresh(currencyCodeProvider.future);
           profilKodu = kod;
           return kod;
         },
@@ -443,7 +447,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
         case NehirYazimSonucu.yazildi:
         case NehirYazimSonucu.tekrar:
           bekleyen.kaldir(t.id);
-          _tazele();
+          _tazele(container);
           messenger.showSnackBar(
             SnackBar(
               content: Text(
@@ -475,7 +479,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
 
   /// Yazdıktan sonra okuma indeksi ve Bugün'ün bağlı sağlayıcıları tazelenir
   /// (CaptureBar ile aynı; `todayDateProvider`'a DOKUNULMAZ).
-  void _tazele() {
+  void _tazele(ProviderContainer ref) {
     ref.invalidate(nehirIndeksProvider);
     ref.invalidate(brainCrossMetricInsightsProvider);
     ref.invalidate(moodTodayProvider);

@@ -306,6 +306,12 @@ class CaptureCandidate {
     if (status != CandidateStatus.confirmed) {
       throw StateError('Yalnız onaylı aday sonradan düzeltilir');
     }
+    if (amount != null && (!amount.isFinite || amount <= 0)) {
+      throw ArgumentError.value(amount, 'amount', 'sonlu ve pozitif olmalı');
+    }
+    if (date != null && futureRecordDate(kind, date, at)) {
+      throw FutureRecordDate();
+    }
     final amountChanged = amount != null && amount != this.amount;
     final dateChanged =
         date != null && (this.date == null || _ymd(date) != _ymd(this.date!));
@@ -401,3 +407,17 @@ String _normalize(String s) => s
     .toLowerCase()
     .trim()
     .replaceAll(RegExp(r'\s+'), ' ');
+
+/// Gerçekleşen kayıt (ölçüm/finans/fiş) gelecek güne yazılamaz; tarihli belgeler
+/// (randevu/fatura/garanti) plandır. [now] yerel takvim gününe indirgenir.
+bool futureRecordDate(CandidateKind kind, DateTime day, DateTime now) {
+  if (kind.requiresDate) return false;
+  final d = DateTime(day.year, day.month, day.day);
+  final n = DateTime(now.year, now.month, now.day);
+  return d.isAfter(n);
+}
+
+/// [CaptureCandidate.amended]: fiş/ölçüm/finans gelecek tarihe taşınamaz.
+class FutureRecordDate extends StateError {
+  FutureRecordDate() : super('Gerçekleşen kayıt gelecek güne taşınamaz');
+}

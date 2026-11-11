@@ -13,6 +13,7 @@ import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/features/nehir/nehir_duzeltme.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
@@ -45,35 +46,52 @@ class NehirAyrintiSayfasi extends ConsumerWidget {
     final c = NehirC.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    // `await` sırasında sheet kapanabilir: ref/context yerine kapsayıcı ve
+    // önceden okunan bağımlılıklar kullanılır.
+    final container = ProviderScope.containerOf(context);
+    final amender = ref.read(captureCandidateAmenderProvider);
+    final ownerRef = currentCaptureOwnerRef();
     final sonuc = await showDialog<NehirDuzeltme>(
       context: context,
       builder: (_) => NehirDuzeltDialog(
         tutar: aday.amount,
         tutarDuzenlenebilir: aday.amount != null,
         baslangicTarih: nehirAdayGunu(aday) ?? nehirBugun(),
+        // Gerçekleşen kayıt (fiş) gelecek güne taşınamaz; randevu/fatura/
+        // garanti plandır.
+        sonTarih: aday.kind.requiresDate ? null : nehirBugun(),
         not: c.amendKeepsOld,
       ),
     );
     if (sonuc == null || (sonuc.tutar == null && sonuc.tarih == null)) return;
-    final yeni = aday.amended(
-      amount: sonuc.tutar,
-      date: sonuc.tarih == null ? null : nehirGunu(sonuc.tarih!),
-      at: DateTime.now(),
-    );
-    CandidateAmendOutcome? sonucDurum;
+    CandidateAmendOutcome? durum;
     try {
-      sonucDurum = await ref
-          .read(captureCandidateAmenderProvider)
-          .amend(aday, yeni, ownerRef: currentCaptureOwnerRef());
+      final yeni = aday.amended(
+        amount: sonuc.tutar,
+        date: sonuc.tarih == null ? null : nehirGunu(sonuc.tarih!),
+        at: DateTime.now(),
+      );
+      durum = await amender.amend(aday, yeni, ownerRef: ownerRef);
+    } on FutureRecordDate {
+      durum = CandidateAmendOutcome.futureNotAllowed;
     } on Object {
-      sonucDurum = null;
+      durum = null;
     }
-    if (sonucDurum == CandidateAmendOutcome.amended) {
-      ref.invalidate(nehirIndeksProvider);
+    if (durum == CandidateAmendOutcome.amended) {
+      container.invalidate(nehirIndeksProvider);
+      container.invalidate(todayPriorityCardsProvider);
       if (navigator.mounted) navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(c.amendSaved)));
     } else {
-      messenger.showSnackBar(SnackBar(content: Text(c.amendFailed)));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            durum == CandidateAmendOutcome.futureNotAllowed
+                ? c.amendFuture
+                : c.amendFailed,
+          ),
+        ),
+      );
     }
   }
 

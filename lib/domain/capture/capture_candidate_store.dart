@@ -62,6 +62,12 @@ enum CandidateAmendOutcome {
   /// Bu tür/değişiklik sonradan düzeltilemez (ölçüm/finans türleri mevcut
   /// yüzeylere de yazılmıştır; belge türleri yalnız bu depodadır).
   notAmendable,
+
+  /// Gerçekleşen kayıt (fiş) gelecek tarihe taşınamaz (PO kuralı).
+  futureNotAllowed,
+
+  /// Tutar sonlu/pozitif değil ya da düzeltme izi önceki izi kapsamıyor.
+  invalidValue,
 }
 
 /// Onaylı belge adaylarının (fatura, randevu, garanti, dekont) tutar/tarih

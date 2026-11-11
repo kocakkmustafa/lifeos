@@ -13542,4 +13542,8 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get nehirAmendNotForKind =>
       'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+
+  @override
+  String get nehirAmendFuture =>
+      'A completed record (receipt) can\'t be moved to a future date.';
 }
