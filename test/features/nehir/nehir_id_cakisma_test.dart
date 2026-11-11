@@ -52,6 +52,13 @@ void main() {
     expect(ids.first, isNot(contains('#')));
   });
 
+  test('# ve : içeren ham metinli özdeş adaylar: id\'ler farklı', () {
+    CaptureCandidate ozdes() =>
+        onayliAday(CandidateKind.expense, 'a#1:b#0', _gun, amount: 5);
+    final ids = _idler(_indeks([ozdes(), ozdes(), ozdes()]));
+    expect(ids.toSet(), hasLength(3));
+  });
+
   testWidgets('NehirEksen iki özdeş adayla Duplicate keys atmaz', (t) async {
     final m = NehirOkumaModeli.olustur(
       indeks: _indeks([_fis(), _fis()]),
@@ -75,6 +82,26 @@ void main() {
         ),
       ),
     );
+    expect(t.takeException(), isNull);
+    // Duplicate keys denetimi yeniden build'de (updateChildren) çalışır.
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: NehirEksen(
+              model: m,
+              strings: NehirStrings.tr,
+              gunSonu: const Text('YENIDEN'),
+              satirKarti: (r) => Text('SATIR:${r.id}', key: ValueKey(r.id)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pump();
     expect(t.takeException(), isNull);
     expect(find.textContaining('SATIR:aday:receipt'), findsNWidgets(2));
   });

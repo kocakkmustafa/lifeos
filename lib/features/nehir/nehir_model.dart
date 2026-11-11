@@ -249,6 +249,12 @@ class NehirIndeks {
 
 /// Aday satır kimliği: (tür, parmak izi, oluşturma µs) üçlüsü + özdeşler
 /// arasındaki [sira]. İlk özdeş eski biçimi korur (`sira == 0` → ek yok).
+///
+/// Sınır: kalıcı kaynak kimliği domain'de yok (`CaptureCandidate` Drift satır
+/// id'sini taşımıyor). Id yalnız özdeş üçlü içinde, kaynak sırasındaki n-inci
+/// olma sırasına bağlıdır; özdeşlerden biri silinir/düzeltilirse kalan `#1`
+/// id'si `#0` biçimine (ekesiz) dönebilir. Kalıcı kimlik gerekirse ayrı iş:
+/// domain'e id taşımak şema/eşleme kapsamındadır.
 String nehirAdayKimligi(CaptureCandidate c, int sira) =>
     'aday:${c.kind.name}:${c.fingerprint}:'
     '${c.provenance.createdAt.microsecondsSinceEpoch}'
