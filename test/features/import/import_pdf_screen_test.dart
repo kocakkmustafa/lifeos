@@ -86,7 +86,14 @@ void main() {
     // Mevcut genel eşleme aşaması debug modda bir ListTile/DecoratedBox
     // assertion'ı atıyor (önceden var; bu bilet kapsamı dışı). Test yalnız
     // aşama geçişini doğrular, bu çerçeve uyarısını tüketir.
-    expect(tester.takeException(), isA<FlutterError>());
+    expect(
+      tester.takeException(),
+      isA<FlutterError>().having(
+        (e) => e.toString(),
+        'message',
+        allOf(contains('ListTile'), contains('DecoratedBox')),
+      ),
+    );
     expect(find.text('Tarih *'), findsOneWidget);
     expect(find.text('Tutar *'), findsOneWidget);
     // Önizleme tablosunda üretilen başlık ve satır görünür.

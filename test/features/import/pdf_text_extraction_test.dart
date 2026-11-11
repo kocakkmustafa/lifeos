@@ -297,6 +297,9 @@ void main() {
       final bytes = await pdfOf([
         for (var i = 0; i < 40; i++) ['01.01.2026 Satır$i -1,00'],
       ]);
+      // Yarış notu: 1 µs, isolate'ın açılıp sonuç yollamasından önce dolar
+      // (spawn tek başına ms mertebesi); 40 sayfa yalnız ek güvence. Çok hızlı
+      // bir ortamda teorik olarak flaky olabilir.
       await expectLater(
         const PdfGraphicsTextReader(
           timeout: Duration(microseconds: 1),
