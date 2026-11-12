@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/domain/ai/amount_like_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -32,6 +33,8 @@ import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
+import 'package:lifeos/features/nehir/nehir_degisimler.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 // tokens.dart kendi LifeDomain enum'unu tanımlar; biz beynin LifeDomain'ini
 // (cell.dart) kullanıyoruz → çakışmayı önlemek için tokens'ınkini gizle.
@@ -298,16 +301,40 @@ class BrainInsightsScreen extends StatelessWidget {
   /// Tab modu (İçgörü sekmesi): alt 4-tab bar gösterilir, geri butonu yok.
   /// Pushed mod (Ayarlar → Beyin içgörüleri): tab-bar yok, geri otomatik.
   final bool asTab;
-  const BrainInsightsScreen({super.key, this.asTab = false});
+
+  /// LIFE-UX-05f: Değişimler çerçevesi (zaman bandı + kaynak/güven çipleri).
+  /// Varsayılan `ENABLE_NEHIR` bayrağıdır; kapalıyken ekran eskisiyle aynıdır.
+  final bool degisimler;
+
+  /// Yalnız test: Değişimler aralık hesabı için sabit saat.
+  @visibleForTesting
+  final DateTime? degisimSimdi;
+  const BrainInsightsScreen({
+    super.key,
+    this.asTab = false,
+    this.degisimler = kNehirPrototype,
+    this.degisimSimdi,
+  });
 
   @override
-  Widget build(BuildContext context) =>
-      BrainPrivacyBoundary(child: _BrainInsightsBody(asTab: asTab));
+  Widget build(BuildContext context) => BrainPrivacyBoundary(
+    child: _BrainInsightsBody(
+      asTab: asTab,
+      degisimler: degisimler,
+      degisimSimdi: degisimSimdi,
+    ),
+  );
 }
 
 class _BrainInsightsBody extends ConsumerStatefulWidget {
-  const _BrainInsightsBody({required this.asTab});
+  const _BrainInsightsBody({
+    required this.asTab,
+    required this.degisimler,
+    this.degisimSimdi,
+  });
+  final DateTime? degisimSimdi;
   final bool asTab;
+  final bool degisimler;
 
   @override
   ConsumerState<_BrainInsightsBody> createState() =>
@@ -561,7 +588,13 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                   OnThisDayCard(memory: memory, view: view),
                 for (final f in ref.watch(recentlyDerivedFactsProvider))
                   _MemoryAddedLine(fact: f),
+                if (widget.degisimler && widget.asTab)
+                  NehirDegisimlerBlogu(
+                    byKindDay: view.byKindDay,
+                    simdi: widget.degisimSimdi,
+                  ),
                 _InsightsSection(
+                  degisimler: widget.degisimler && widget.asTab,
                   view: view,
                   strongOnly: _strongOnly,
                   hidden: _hidden,
@@ -630,7 +663,7 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                 text: entry.question,
               ),
               const SizedBox(height: LifeTokens.space3),
-              _AnswerView(
+              BrainAnswerView(
                 answer: entry.answer,
                 contextMessages: entry.contextMessages,
               ),
@@ -732,6 +765,7 @@ class _MemoryAddedLine extends ConsumerWidget {
 
 class _InsightsSection extends StatelessWidget {
   const _InsightsSection({
+    this.degisimler = false,
     required this.view,
     required this.strongOnly,
     required this.hidden,
@@ -739,6 +773,7 @@ class _InsightsSection extends StatelessWidget {
     required this.onHide,
   });
 
+  final bool degisimler;
   final BrainInsightsView view;
   final bool strongOnly;
   final Set<String> hidden;
@@ -857,6 +892,7 @@ class _InsightsSection extends StatelessWidget {
         else
           for (final ins in shown)
             _InsightRow(
+              degisimler: degisimler,
               insight: ins,
               labelA: _metricLabel(context, view.labels, ins.metricA),
               labelB: _metricLabel(context, view.labels, ins.metricB),
@@ -896,6 +932,7 @@ class _InsightsSection extends StatelessWidget {
 /// genişle (açıklama + 2 sparkline + gizle).
 class _InsightRow extends StatefulWidget {
   const _InsightRow({
+    this.degisimler = false,
     required this.insight,
     required this.labelA,
     required this.labelB,
@@ -906,6 +943,7 @@ class _InsightRow extends StatefulWidget {
     required this.onHide,
   });
 
+  final bool degisimler;
   final CrossMetricInsight insight;
   final String labelA;
   final String labelB;
@@ -978,6 +1016,47 @@ class _InsightRowState extends State<_InsightRow> {
                             height: 1.45,
                           ),
                         ),
+                        if (widget.degisimler) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.nehirChangesRelationLabel,
+                            style: LifeType.sectionLabel(
+                              context,
+                            ).copyWith(fontSize: 10),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              DegisimCipi(
+                                key: const ValueKey('degisim-kaynak'),
+                                simge: Icons.source_outlined,
+                                metin: AppLocalizations.of(
+                                  context,
+                                )!.nehirChangesSourcePairDays(ins.n),
+                              ),
+                              // Aynı güveni sağdaki verdict etiketi zaten okutur;
+                              // çip görsel kalır, ekran okuyucuda tek okuma.
+                              ExcludeSemantics(
+                                child: DegisimCipi(
+                                  key: const ValueKey('degisim-guven'),
+                                  simge: Icons.verified_outlined,
+                                  metin:
+                                      ins.verdict == CorrelationVerdict.strong
+                                      ? AppLocalizations.of(
+                                          context,
+                                        )!.nehirChangesConfStrong
+                                      : AppLocalizations.of(
+                                          context,
+                                        )!.nehirChangesConfCandidate,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1342,8 +1421,10 @@ class _QuestionBubble extends StatelessWidget {
   }
 }
 
-class _AnswerView extends StatelessWidget {
-  const _AnswerView({required this.answer, this.contextMessages = 0});
+/// Cevap gövdesi; yalnız etiket/uyarı davranışını doğrudan sınamak için açık.
+@visibleForTesting
+class BrainAnswerView extends StatelessWidget {
+  const BrainAnswerView({required this.answer, this.contextMessages = 0});
   final BrainAnswer answer;
   final int contextMessages;
 
@@ -1413,6 +1494,33 @@ class _AnswerView extends StatelessWidget {
               : AppLocalizations.of(context)!.aiAnswerQuestionOnly,
           style: LifeType.numCaption(context),
         ),
+        // SEC-LIFE-03: kayda dayanmayan cevapta tutar-benzeri metin varsa
+        // metin filtrelenmez, ama kaynaksız olduğu açıkça söylenir.
+        if (!answer.grounded && containsAmountLikeText(answer.text)) ...[
+          const SizedBox(height: 6),
+          Row(
+            key: const ValueKey('ai-answer-unsourced-amounts'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  size: 15,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.aiAnswerUnsourcedAmountsNote,
+                  style: LifeType.numCaption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkSecondary),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
