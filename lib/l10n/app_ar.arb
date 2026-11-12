@@ -1823,7 +1823,7 @@
   "onboardingConsentPrivacyLink": "قراءة سياسة الخصوصية",
   "onboardingConsentTermsTitle": "أوافق على شروط الاستخدام",
   "onboardingConsentTermsLink": "قراءة الشروط",
-  "onboardingConsentAiTitle": "تفعيل ميزات الذكاء الاصطناعي (تُرسَل الاستعلامات إلى Google Gemini)",
+  "onboardingConsentAiTitle": "تفعيل ميزات الذكاء الاصطناعي (تتم معالجة استعلاماتك بواسطة خدمة ذكاء اصطناعي)",
   "onboardingConsentAiHint": "لا تُستخدم بياناتك السابقة لتدريب الذكاء الاصطناعي. يمكنك تعطيل ذلك لاحقًا من أنا ← الخصوصية.",
   "onboardingConsentSyncTitle": "المزامنة السحابية (اختياري)",
   "onboardingConsentSyncHint": "للمزامنة بين الأجهزة. اتركها معطّلة إن كنت تفضّل ذلك.",

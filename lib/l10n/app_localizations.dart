@@ -7734,7 +7734,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentAiTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enable AI features (queries are sent to Google Gemini)'**
+  /// **'Enable AI features (your queries are processed by an AI service)'**
   String get onboardingConsentAiTitle;
 
   /// No description provided for @onboardingConsentAiHint.

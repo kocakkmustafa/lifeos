@@ -4132,7 +4132,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingConsentTermsLink => '利用規約を読む';
 
   @override
-  String get onboardingConsentAiTitle => 'AI機能を有効にする（質問はGoogle Geminiに送信されます）';
+  String get onboardingConsentAiTitle => 'AI機能を有効にする（質問はAIサービスで処理されます）';
 
   @override
   String get onboardingConsentAiHint =>

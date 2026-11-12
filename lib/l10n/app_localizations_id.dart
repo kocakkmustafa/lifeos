@@ -4243,7 +4243,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'Aktifkan fitur AI (kueri dikirim ke Google Gemini)';
+      'Aktifkan fitur AI (kueri Anda diproses oleh layanan AI)';
 
   @override
   String get onboardingConsentAiHint =>

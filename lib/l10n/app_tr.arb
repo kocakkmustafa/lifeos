@@ -1818,7 +1818,7 @@
   "onboardingConsentPrivacyLink": "Gizlilik politikasını oku",
   "onboardingConsentTermsTitle": "Kullanım koşullarını kabul ediyorum",
   "onboardingConsentTermsLink": "Koşulları oku",
-  "onboardingConsentAiTitle": "AI özelliklerini etkinleştir (Google Gemini'ya soru gönderilir)",
+  "onboardingConsentAiTitle": "AI özelliklerini etkinleştir (sorguların bir AI servisinde işlenir)",
   "onboardingConsentAiHint": "Geçmiş verin AI eğitiminde KULLANILMAZ. Sonra Ben → Gizlilik'ten kapatabilirsin.",
   "onboardingConsentSyncTitle": "Bulut senkronizasyonu (opsiyonel)",
   "onboardingConsentSyncHint": "Cihazlar arası senkron için. İstemezsen kapalı bırak.",

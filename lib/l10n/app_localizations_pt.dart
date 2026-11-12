@@ -4256,7 +4256,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'Ativar recursos de IA (as consultas são enviadas ao Google Gemini)';
+      'Ativar recursos de IA (suas consultas são processadas por um serviço de IA)';
 
   @override
   String get onboardingConsentAiHint =>
@@ -17995,7 +17995,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get onboardingConsentAiTitle =>
-      'Ativar recursos de IA (as consultas são enviadas ao Google Gemini)';
+      'Ativar recursos de IA (suas consultas são processadas por um serviço de IA)';
 
   @override
   String get onboardingConsentAiHint =>

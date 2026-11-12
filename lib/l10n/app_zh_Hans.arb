@@ -3324,7 +3324,7 @@
   "onboardingConsentPrivacyLink": "阅读隐私政策",
   "onboardingConsentTermsTitle": "我接受使用条款",
   "onboardingConsentTermsLink": "阅读条款",
-  "onboardingConsentAiTitle": "启用 AI 功能（查询将发送至 Google Gemini）",
+  "onboardingConsentAiTitle": "启用 AI 功能（你的查询将由 AI 服务处理）",
   "onboardingConsentAiHint": "你的历史数据不会用于训练 AI。之后可在“我 → 隐私”中关闭。",
   "onboardingConsentSyncTitle": "云同步（可选）",
   "onboardingConsentSyncHint": "用于在设备间同步。如果你愿意，也可以保持关闭。",

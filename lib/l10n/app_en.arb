@@ -1877,7 +1877,7 @@
   "onboardingConsentPrivacyLink": "Read the privacy policy",
   "onboardingConsentTermsTitle": "I accept the terms of use",
   "onboardingConsentTermsLink": "Read the terms",
-  "onboardingConsentAiTitle": "Enable AI features (queries are sent to Google Gemini)",
+  "onboardingConsentAiTitle": "Enable AI features (your queries are processed by an AI service)",
   "onboardingConsentAiHint": "Your past data is NOT used to train AI. You can turn this off later from Me → Privacy.",
   "onboardingConsentSyncTitle": "Cloud sync (optional)",
   "onboardingConsentSyncHint": "For syncing across devices. Leave it off if you prefer.",

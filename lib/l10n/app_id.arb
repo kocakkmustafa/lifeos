@@ -1823,7 +1823,7 @@
   "onboardingConsentPrivacyLink": "Baca kebijakan privasi",
   "onboardingConsentTermsTitle": "Saya menerima ketentuan penggunaan",
   "onboardingConsentTermsLink": "Baca ketentuan",
-  "onboardingConsentAiTitle": "Aktifkan fitur AI (kueri dikirim ke Google Gemini)",
+  "onboardingConsentAiTitle": "Aktifkan fitur AI (kueri Anda diproses oleh layanan AI)",
   "onboardingConsentAiHint": "Data lama Anda TIDAK digunakan untuk melatih AI. Anda dapat menonaktifkannya nanti dari Saya → Privasi.",
   "onboardingConsentSyncTitle": "Sinkronisasi cloud (opsional)",
   "onboardingConsentSyncHint": "Untuk menyinkronkan antarperangkat. Biarkan nonaktif jika Anda lebih suka.",

@@ -4259,7 +4259,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'KI-Funktionen aktivieren (Anfragen werden an Google Gemini gesendet)';
+      'KI-Funktionen aktivieren (Anfragen werden von einem KI-Dienst verarbeitet)';
 
   @override
   String get onboardingConsentAiHint =>

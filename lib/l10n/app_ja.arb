@@ -1823,7 +1823,7 @@
   "onboardingConsentPrivacyLink": "プライバシーポリシーを読む",
   "onboardingConsentTermsTitle": "利用規約に同意します",
   "onboardingConsentTermsLink": "利用規約を読む",
-  "onboardingConsentAiTitle": "AI機能を有効にする（質問はGoogle Geminiに送信されます）",
+  "onboardingConsentAiTitle": "AI機能を有効にする（質問はAIサービスで処理されます）",
   "onboardingConsentAiHint": "過去のデータがAIの学習に使われることはありません。後から「自分」→「プライバシー」で無効にできます。",
   "onboardingConsentSyncTitle": "クラウド同期（任意）",
   "onboardingConsentSyncHint": "端末間で同期するための機能です。必要がなければオフのままにしてください。",
