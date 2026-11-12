@@ -13681,6 +13681,66 @@ class AppLocalizationsPt extends AppLocalizations {
   String importPdfTooManyPages(int max) {
     return 'This PDF has more than $max pages; split it and try again.';
   }
+
+  @override
+  String get nehirChangesTitle => 'Changes';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Time range';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Last week';
+
+  @override
+  String get nehirChangesPeriodMonth => 'This month';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with records in this range',
+      one: '1 day with records in this range',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Source: measurement records';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Source: $count shared days',
+      one: 'Source: 1 shared day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Confidence: counted from records';
+
+  @override
+  String get nehirChangesConfStrong => 'Confidence: high';
+
+  @override
+  String get nehirChangesConfCandidate => 'Confidence: candidate';
+
+  @override
+  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'No records to show in this range. They appear here as you add records.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Inconsistency';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -27360,4 +27420,64 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String importPdfTooManyPages(int max) {
     return 'This PDF has more than $max pages; split it and try again.';
   }
+
+  @override
+  String get nehirChangesTitle => 'Changes';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Time range';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Last week';
+
+  @override
+  String get nehirChangesPeriodMonth => 'This month';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with records in this range',
+      one: '1 day with records in this range',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Source: measurement records';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Source: $count shared days',
+      one: 'Source: 1 shared day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Confidence: counted from records';
+
+  @override
+  String get nehirChangesConfStrong => 'Confidence: high';
+
+  @override
+  String get nehirChangesConfCandidate => 'Confidence: candidate';
+
+  @override
+  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'No records to show in this range. They appear here as you add records.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Inconsistency';
 }

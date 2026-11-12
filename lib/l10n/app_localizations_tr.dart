@@ -13518,4 +13518,64 @@ class AppLocalizationsTr extends AppLocalizations {
   String importPdfTooManyPages(int max) {
     return 'Bu PDF $max sayfadan uzun; bölüp yeniden dene.';
   }
+
+  @override
+  String get nehirChangesTitle => 'Değişimler';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Zaman aralığı';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Geçen hafta';
+
+  @override
+  String get nehirChangesPeriodMonth => 'Bu ay';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu aralıkta $count günde kayıt var',
+      one: 'Bu aralıkta 1 günde kayıt var',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Kaynak: ölçüm kayıtları';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaynak: $count ortak gün',
+      one: 'Kaynak: 1 ortak gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Güven: kayıttan sayım';
+
+  @override
+  String get nehirChangesConfStrong => 'Güven: yüksek';
+
+  @override
+  String get nehirChangesConfCandidate => 'Güven: aday';
+
+  @override
+  String get nehirChangesRelationLabel => 'Olası ilişki (nedensel değil)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Önceki aralıkla fark hesabı henüz yok; burada yalnız kayıttan sayılabilenler görünür.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'Bu aralıkta gösterilecek kayıt yok. Kayıt ekledikçe burada görünür.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Tutarsızlık';
 }

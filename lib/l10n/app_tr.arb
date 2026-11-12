@@ -5965,5 +5965,33 @@
         "type": "int"
       }
     }
-  }
+  },
+  "nehirChangesTitle": "Değişimler",
+  "nehirChangesPeriodLabel": "Zaman aralığı",
+  "nehirChangesPeriodWeek": "Geçen hafta",
+  "nehirChangesPeriodMonth": "Bu ay",
+  "nehirChangesRecordDays": "{count, plural, =1{Bu aralıkta 1 günde kayıt var} other{Bu aralıkta {count} günde kayıt var}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Kaynak: ölçüm kayıtları",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Kaynak: 1 ortak gün} other{Kaynak: {count} ortak gün}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Güven: kayıttan sayım",
+  "nehirChangesConfStrong": "Güven: yüksek",
+  "nehirChangesConfCandidate": "Güven: aday",
+  "nehirChangesRelationLabel": "Olası ilişki (nedensel değil)",
+  "nehirChangesNoDiff": "Önceki aralıkla fark hesabı henüz yok; burada yalnız kayıttan sayılabilenler görünür.",
+  "nehirChangesEmpty": "Bu aralıkta gösterilecek kayıt yok. Kayıt ekledikçe burada görünür.",
+  "nehirChangesMismatchLabel": "Tutarsızlık"
 }
