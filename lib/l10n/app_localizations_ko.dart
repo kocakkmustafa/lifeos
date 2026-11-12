@@ -4140,7 +4140,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingConsentTermsLink => '약관 읽기';
 
   @override
-  String get onboardingConsentAiTitle => 'AI 기능 켜기(질문이 Google Gemini로 전송됩니다)';
+  String get onboardingConsentAiTitle => 'AI 기능 켜기(질문이 AI 서비스에서 처리됩니다)';
 
   @override
   String get onboardingConsentAiHint =>

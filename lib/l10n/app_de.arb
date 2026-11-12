@@ -1823,7 +1823,7 @@
   "onboardingConsentPrivacyLink": "Datenschutzerklärung lesen",
   "onboardingConsentTermsTitle": "Ich akzeptiere die Nutzungsbedingungen",
   "onboardingConsentTermsLink": "Bedingungen lesen",
-  "onboardingConsentAiTitle": "KI-Funktionen aktivieren (Anfragen werden an Google Gemini gesendet)",
+  "onboardingConsentAiTitle": "KI-Funktionen aktivieren (Anfragen werden von einem KI-Dienst verarbeitet)",
   "onboardingConsentAiHint": "Deine bisherigen Daten werden NICHT zum Trainieren von KI verwendet. Du kannst dies später unter Ich → Datenschutz deaktivieren.",
   "onboardingConsentSyncTitle": "Cloud-Synchronisierung (optional)",
   "onboardingConsentSyncHint": "Zur Synchronisierung zwischen Geräten. Lass sie ausgeschaltet, wenn du möchtest.",

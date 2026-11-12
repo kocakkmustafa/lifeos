@@ -1823,7 +1823,7 @@
   "onboardingConsentPrivacyLink": "Lire la politique de confidentialité",
   "onboardingConsentTermsTitle": "J’accepte les conditions d’utilisation",
   "onboardingConsentTermsLink": "Lire les conditions",
-  "onboardingConsentAiTitle": "Activer les fonctions d’IA (les requêtes sont envoyées à Google Gemini)",
+  "onboardingConsentAiTitle": "Activer les fonctions d’IA (vos requêtes sont traitées par un service d’IA)",
   "onboardingConsentAiHint": "Vos données passées ne servent PAS à entraîner l’IA. Vous pourrez désactiver cette option dans Moi → Confidentialité.",
   "onboardingConsentSyncTitle": "Synchronisation cloud (facultatif)",
   "onboardingConsentSyncHint": "Pour synchroniser entre vos appareils. Laissez cette option désactivée si vous préférez.",

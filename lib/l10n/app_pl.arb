@@ -3325,7 +3325,7 @@
   "onboardingConsentPrivacyLink": "Przeczytaj politykę prywatności",
   "onboardingConsentTermsTitle": "Akceptuję warunki korzystania",
   "onboardingConsentTermsLink": "Przeczytaj warunki",
-  "onboardingConsentAiTitle": "Włącz funkcje AI (zapytania są wysyłane do Google Gemini)",
+  "onboardingConsentAiTitle": "Włącz funkcje AI (Twoje zapytania są przetwarzane przez usługę AI)",
   "onboardingConsentAiHint": "Twoje wcześniejsze dane NIE są używane do trenowania AI. Możesz później wyłączyć tę opcję w Ja → Prywatność.",
   "onboardingConsentSyncTitle": "Synchronizacja w chmurze (opcjonalna)",
   "onboardingConsentSyncHint": "Do synchronizacji między urządzeniami. Jeśli wolisz, pozostaw ją wyłączoną.",

@@ -4224,7 +4224,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'Enable AI features (queries are sent to Google Gemini)';
+      'Enable AI features (your queries are processed by an AI service)';
 
   @override
   String get onboardingConsentAiHint =>

@@ -1823,7 +1823,7 @@
   "onboardingConsentPrivacyLink": "Leer la política de privacidad",
   "onboardingConsentTermsTitle": "Acepto los términos de uso",
   "onboardingConsentTermsLink": "Leer los términos",
-  "onboardingConsentAiTitle": "Activar funciones de IA (las consultas se envían a Google Gemini)",
+  "onboardingConsentAiTitle": "Activar funciones de IA (tus consultas las procesa un servicio de IA)",
   "onboardingConsentAiHint": "Tus datos anteriores NO se usan para entrenar la IA. Puedes desactivarlo después en Yo → Privacidad.",
   "onboardingConsentSyncTitle": "Sincronización en la nube (opcional)",
   "onboardingConsentSyncHint": "Para sincronizar entre dispositivos. Déjala desactivada si prefieres.",

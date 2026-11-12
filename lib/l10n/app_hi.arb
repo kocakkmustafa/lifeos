@@ -1822,7 +1822,7 @@
   "onboardingConsentPrivacyLink": "गोपनीयता नीति पढ़ें",
   "onboardingConsentTermsTitle": "मैं उपयोग की शर्तें स्वीकार करता/करती हूँ",
   "onboardingConsentTermsLink": "शर्तें पढ़ें",
-  "onboardingConsentAiTitle": "AI सुविधाएँ चालू करें (सवाल Google Gemini को भेजे जाते हैं)",
+  "onboardingConsentAiTitle": "AI सुविधाएँ चालू करें (आपके सवाल एक AI सेवा द्वारा प्रोसेस किए जाते हैं)",
   "onboardingConsentAiHint": "आपके पिछले डेटा का इस्तेमाल AI को प्रशिक्षित करने में नहीं होता। आप बाद में मैं → गोपनीयता से इसे बंद कर सकते हैं।",
   "onboardingConsentSyncTitle": "क्लाउड सिंक (वैकल्पिक)",
   "onboardingConsentSyncHint": "अलग-अलग डिवाइस के बीच सिंक करने के लिए। चाहें तो इसे बंद रखें।",

@@ -4092,7 +4092,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingConsentTermsLink => '阅读条款';
 
   @override
-  String get onboardingConsentAiTitle => '启用 AI 功能（查询将发送至 Google Gemini）';
+  String get onboardingConsentAiTitle => '启用 AI 功能（你的查询将由 AI 服务处理）';
 
   @override
   String get onboardingConsentAiHint => '你的历史数据不会用于训练 AI。之后可在“我 → 隐私”中关闭。';
@@ -17207,7 +17207,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboardingConsentTermsLink => '阅读条款';
 
   @override
-  String get onboardingConsentAiTitle => '启用 AI 功能（查询将发送至 Google Gemini）';
+  String get onboardingConsentAiTitle => '启用 AI 功能（你的查询将由 AI 服务处理）';
 
   @override
   String get onboardingConsentAiHint => '你的历史数据不会用于训练 AI。之后可在“我 → 隐私”中关闭。';

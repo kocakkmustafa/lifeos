@@ -4221,7 +4221,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'تفعيل ميزات الذكاء الاصطناعي (تُرسَل الاستعلامات إلى Google Gemini)';
+      'تفعيل ميزات الذكاء الاصطناعي (تتم معالجة استعلاماتك بواسطة خدمة ذكاء اصطناعي)';
 
   @override
   String get onboardingConsentAiHint =>
