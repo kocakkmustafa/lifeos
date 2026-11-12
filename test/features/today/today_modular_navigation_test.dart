@@ -99,7 +99,7 @@ void main() {
     await tester.pump();
     expect(journalFocused, isTrue);
     for (final (label, path) in [
-      ('Alanlar', '/home'),
+      ('Keşfet', '/home'),
       ('İçgörü', '/insights/cross-domain'),
       ('Ben', '/settings'),
       ('Bugün', '/today'),

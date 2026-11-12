@@ -408,8 +408,8 @@ Future<void> _expectOnlyOwner(_Device device, String tag, double amount) async {
   expect(await isReflectionDone('2026-W43'), isFalse);
   // Duplicate detection never consults another owner's or legacy rows.
   final dedup = DriftImportDedupSource(device.db);
-  expect(await dedup.financeExists(_dayDate, amount), isTrue);
-  expect(await dedup.financeExists(_dayDate, 77.25), isFalse);
+  expect(await dedup.financeExists(_dayDate, amount, isExpense: true), isTrue);
+  expect(await dedup.financeExists(_dayDate, 77.25, isExpense: true), isFalse);
 }
 
 Future<void> _expectEmptyOwner(_Device device) async {
@@ -433,7 +433,9 @@ Future<void> _expectEmptyOwner(_Device device) async {
   expect(await readBudgetMethodology(), budgetMethodFlat);
   expect(await isReflectionDone('2026-W43'), isFalse);
   expect(
-    await DriftImportDedupSource(device.db).financeExists(_dayDate, 77.25),
+    await DriftImportDedupSource(
+      device.db,
+    ).financeExists(_dayDate, 77.25, isExpense: true),
     isFalse,
   );
 }
