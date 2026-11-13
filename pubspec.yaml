@@ -58,8 +58,8 @@ dependencies:
   # audio (Z-report voice) = record, location/geofence = geolocator.
   # image_picker (above) already covers food-photo capture. Each real impl is a
   # SEPARATE file that the DI layer can override onto the safe stub providers.
-  # record 7.x needs Dart >=3.12; this toolchain is 3.11, so pinned to the 6.x
-  # line (last supporting Dart 3.11). Bump to ^7 once the SDK floor rises.
+  # record 7.x needs Dart >=3.12; the SDK floor is already >=3.12 (toolchain
+  # 3.13), so the 7.x line is in use.
   record: ^7.1.2
   # v2 L-047: `geolocator` KALDIRILDI — Dart tarafında 0 çağrısı vardı ve
   # `NSLocation*` purpose string'i yoktu. Ayrıca Android'de yalnız bu paket
