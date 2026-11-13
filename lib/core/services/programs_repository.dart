@@ -357,7 +357,7 @@ class ProgramsRepository {
   /// by the pause duration so the user picks up the same day they
   /// paused on (no lost days).
   Future<void> pauseEnrollment(String enrollmentId) async {
-    final now = DateTime.now().toUtc();
+    final now = _now().toUtc();
     final nowStr = now.toIso8601String();
     final row =
         await (_db.select(_db.programEnrollments)
@@ -395,14 +395,26 @@ class ProgramsRepository {
             .getSingleOrNull();
     if (row == null || row.status != 'paused') return;
 
-    final now = DateTime.now().toUtc();
-    final pausedAt = row.updatedAt;
-    final pauseDuration = now.difference(pausedAt).inDays;
-    final newStartDate = DateTime.parse(
-      row.startDate,
-    ).add(Duration(days: pauseDuration));
+    final nowLocal = _now().toLocal();
+    final now = nowLocal.toUtc();
+    // `updatedAt` holds the pause instant (set by pauseEnrollment). Both
+    // ends are reduced to their LOCAL y/m/d and subtracted as UTC dates,
+    // so 23h / 25h DST days never shift the count (LIFE-PRG-02).
+    final pausedLocal = row.updatedAt.toLocal();
+    final pauseDays = DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day)
+        .difference(
+          DateTime.utc(pausedLocal.year, pausedLocal.month, pausedLocal.day),
+        )
+        .inDays;
+    // Pure calendar arithmetic in UTC; never local `add(Duration)`.
+    final start = DateTime.parse(row.startDate);
+    final shifted = DateTime.utc(
+      start.year,
+      start.month,
+      start.day,
+    ).add(Duration(days: pauseDays < 0 ? 0 : pauseDays));
     final newStartStr =
-        '${newStartDate.year}-${newStartDate.month.toString().padLeft(2, '0')}-${newStartDate.day.toString().padLeft(2, '0')}';
+        '${shifted.year}-${shifted.month.toString().padLeft(2, '0')}-${shifted.day.toString().padLeft(2, '0')}';
 
     await (_db.update(
       _db.programEnrollments,
