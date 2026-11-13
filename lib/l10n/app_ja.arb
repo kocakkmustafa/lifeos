@@ -1823,7 +1823,7 @@
   "onboardingConsentPrivacyLink": "プライバシーポリシーを読む",
   "onboardingConsentTermsTitle": "利用規約に同意します",
   "onboardingConsentTermsLink": "利用規約を読む",
-  "onboardingConsentAiTitle": "AI機能を有効にする（質問はGoogle Geminiに送信されます）",
+  "onboardingConsentAiTitle": "AI機能を有効にする（質問はAIサービスで処理されます）",
   "onboardingConsentAiHint": "過去のデータがAIの学習に使われることはありません。後から「自分」→「プライバシー」で無効にできます。",
   "onboardingConsentSyncTitle": "クラウド同期（任意）",
   "onboardingConsentSyncHint": "端末間で同期するための機能です。必要がなければオフのままにしてください。",
@@ -2458,7 +2458,14 @@
   "todayWeekdayShortSat": "土",
   "todayWeekdayShortSun": "日",
   "todayTabToday": "今日",
-  "todayTabAreas": "分野",
+  "todayTabAreas": "見つける",
+  "discoverLensesTitle": "見つけるレンズ",
+  "discoverLensEducationWorkTitle": "学習と仕事",
+  "discoverLensLifeQuestion": "目標、習慣、大切な日付",
+  "discoverLensFinanceQuestion": "今後30日間、お金はどこへ向かう？",
+  "discoverLensHealthQuestion": "オンにした健康シグナルだけ",
+  "discoverLensEducationWorkQuestion": "集中と学習のプラン",
+  "discoverLensAssetsQuestion": "保証、保険、メンテナンス",
   "todayTabInsights": "分析",
   "todayTabMe": "自分",
   "todayHowComputedHeader": "計算方法",
@@ -5804,6 +5811,7 @@
   "aiSharePrivacyLink": "プライバシーポリシー",
   "aiShareProviderAnthropic": "Anthropic, PBC（米国）",
   "aiAnswerQuestionOnly": "質問の内容だけをもとにしています。保存済みの履歴は共有されていません。",
+  "aiAnswerUnsourcedAmountsNote": "この回答の金額はあなたの記録に基づいておらず、正確でない可能性があります。ご自身のデータについては「記録に質問」をご利用ください。",
   "@aiShareBody": {
     "placeholders": {
       "provider": {
@@ -5969,5 +5977,153 @@
   "todayFocusGeneralHint": "未選択：通常の並び順を使います。",
   "todayFocusSave": "保存",
   "todayFocusSaved": "フォーカスを保存しました",
-  "todayFocusOnbTitle": "今日で優先して表示するものは？（任意）"
+  "todayFocusOnbTitle": "今日で優先して表示するものは？（任意）",
+  "nehirAxisPast": "Past",
+  "nehirAxisNow": "Now",
+  "nehirAxisFuture": "Upcoming",
+  "nehirAxisDayEnd": "End of day",
+  "nehirAxisTimed": "Timed",
+  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Tomorrow · nothing planned",
+  "nehirEmptyPlan": "Nothing planned today.",
+  "nehirSaySomething": "You can say:",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirMood": "Mood",
+  "nehirJournalHint": "Journal… what is on your mind?",
+  "nehirJournalSave": "Save",
+  "nehirJournalSaved": "Journal saved",
+  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
+  "nehirJournalNone": "No journal for this day.",
+  "nehirMore": "More",
+  "nehirArchive": "Archive — past days",
+  "nehirPrograms": "Programs",
+  "nehirAiJournal": "AI journal",
+  "nehirZReport": "Z-report",
+  "nehirQuickTooltip": "Quick entry",
+  "nehirQuickTitle": "Quick entry",
+  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
+  "nehirSummaryTitle": "Day summary",
+  "nehirSummaryNone": "Nothing recorded for this day.",
+  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Confirmed records: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Water: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Water",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Water can only be added today.",
+  "nehirJumpTomorrow": "Tomorrow",
+  "nehirJumpNextWeek": "Next week",
+  "nehirJumpNextMonth": "Next month",
+  "nehirJumpClose": "Close",
+  "nehirPrevMonth": "Previous month",
+  "nehirNextMonth": "Next month",
+  "nehirPrevWeek": "Previous week",
+  "nehirNextWeek": "Next week",
+  "nehirWeeklySummary": "Weekly summary",
+  "nehirMonthlyDigest": "Monthly digest",
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
+  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
+  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
+  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
+  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
+  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Changes",
+  "nehirChangesPeriodLabel": "Time range",
+  "nehirChangesPeriodWeek": "Last week",
+  "nehirChangesPeriodMonth": "This month",
+  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Source: measurement records",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Confidence: counted from records",
+  "nehirChangesConfStrong": "Confidence: high",
+  "nehirChangesConfCandidate": "Confidence: candidate",
+  "nehirChangesRelationLabel": "Possible relation (not causal)",
+  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
+  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
+  "nehirChangesMismatchLabel": "Inconsistency"
 }

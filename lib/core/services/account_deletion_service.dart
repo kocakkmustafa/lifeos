@@ -2,10 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -130,7 +133,15 @@ class LocalWipeReceipt {
     required this.providerCredentials,
     this.hiveWipeFailed = false,
     this.ownerRecordsDeleted = 0,
+    this.rollbackPointDeleteFailed = false,
   });
+
+  /// LIFE-P0-06d: true when the stale pre-v22 encrypted copy (it holds
+  /// ownerless finance rows of the erased account) existed, the database was
+  /// already migrated, and the copy still could not be deleted. Erasure itself
+  /// succeeded; this says the device may still hold that copy. Recorded, not
+  /// swallowed, like [hiveWipeFailed].
+  final bool rollbackPointDeleteFailed;
 
   /// lifeos-02: records removed for the erased owner only (finance rows in
   /// every finance store, scoped Hive keys). Account-only erasure never
@@ -286,10 +297,12 @@ class AccountDeletionService {
     @visibleForTesting WipeHiveScope? wipeHiveScope,
     @visibleForTesting PurgeFinanceOwner? purgeFinanceOwner,
     @visibleForTesting PurgeScopeData? purgeScopeData,
+    @visibleForTesting Future<int?> Function()? readUserVersion,
   }) : _deleteProviderCredentialsOverride = deleteProviderCredentials,
        _deleteSyncKeysOverride = deleteSyncKeys,
        _purgeFinanceOwnerOverride = purgeFinanceOwner,
-       _purgeScopeDataOverride = purgeScopeData;
+       _purgeScopeDataOverride = purgeScopeData,
+       _readUserVersionOverride = readUserVersion;
 
   final Ref _ref;
   static const _uuid = Uuid();
@@ -297,6 +310,7 @@ class AccountDeletionService {
   final DeleteSyncKeys? _deleteSyncKeysOverride;
   final PurgeFinanceOwner? _purgeFinanceOwnerOverride;
   final PurgeScopeData? _purgeScopeDataOverride;
+  final Future<int?> Function()? _readUserVersionOverride;
   // Process-wide: a rebuilt provider or a second instance joins the running
   // request instead of issuing a second remote deletion.
   static Future<AccountDeletionReceipt>? _accountPending;
@@ -342,16 +356,61 @@ class AccountDeletionService {
     return receipts;
   }
 
+  /// LIFE-P0-06d: drops the stale pre-v22 encrypted copy once the live
+  /// database is at/after v22 (read from the running connection). Returns
+  /// true when it should have been removed but could not be; never throws.
+  Future<bool> _dropStaleRollbackPoint(Directory? documentsDir) async {
+    try {
+      final dir = documentsDir ?? await getApplicationDocumentsDirectory();
+      final mainDb = File(p.join(dir.path, FinanceRollbackPoint.mainFileName));
+      final point = FinanceRollbackPoint.pointFor(mainDb);
+      final present = [point.path, '${point.path}.tmp'].any(
+        (path) =>
+            FileSystemEntity.typeSync(path, followLinks: false) !=
+            FileSystemEntityType.notFound,
+      );
+      if (!present) return false; // nothing to drop; no DB read needed
+      int? version;
+      try {
+        final override = _readUserVersionOverride;
+        if (override != null) {
+          version = await override();
+        } else {
+          final row = await _ref
+              .read(appDatabaseProvider)
+              .customSelect('PRAGMA user_version')
+              .getSingle();
+          version = row.data.values.single as int?;
+        }
+      } catch (_) {
+        version = null; // unreadable: keep the fallback copy
+      }
+      FinanceRollbackPoint.deleteAfterOwnerMigration(
+        mainDb: mainDb,
+        userVersion: version,
+      );
+      return false;
+    } catch (error) {
+      debugPrint(
+        'Account erasure: pre-v22 copy not deleted (${error.runtimeType})',
+      );
+      return true;
+    }
+  }
+
   /// Erases exactly the captured target's local records. Independent of the
   /// current scope, so a retry after sign-out still erases only that target.
-  Future<int> _purgeLocal(_OwnerPurgePlan plan) =>
-      BackupLifecycle.wipe(() async {
-        var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
-        removed += await _purgeScopeData(plan.scope);
-        final userId = plan.userId;
-        if (userId != null) await _deleteSyncKeys(userId);
-        return removed;
-      });
+  Future<({int removed, bool rollbackPointFailed})> _purgeLocal(
+    _OwnerPurgePlan plan,
+    Directory? documentsDir,
+  ) => BackupLifecycle.wipe(() async {
+    var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
+    removed += await _purgeScopeData(plan.scope);
+    final userId = plan.userId;
+    if (userId != null) await _deleteSyncKeys(userId);
+    final failed = await _dropStaleRollbackPoint(documentsDir);
+    return (removed: removed, rollbackPointFailed: failed);
+  });
 
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
     @visibleForTesting String? idempotencyKeyOverride,
@@ -368,12 +427,14 @@ class AccountDeletionService {
     return _accountPending = _deleteAccount(
       plan,
       idempotencyKeyOverride,
+      documentsDir,
     ).whenComplete(() => _accountPending = null);
   }
 
   Future<AccountDeletionReceipt> _deleteAccount(
     _OwnerPurgePlan plan,
     String? idempotencyKeyOverride,
+    Directory? documentsDir,
   ) async {
     final auth = _ref.read(authServiceProvider);
     // Recheck after one async boundary, before ANY side effect.
@@ -397,9 +458,12 @@ class AccountDeletionService {
       var localDone = false;
       var signedOut = false;
       var removed = 0;
+      var rollbackFailed = false;
       Future<void> completeRemaining() async {
         if (!localDone) {
-          removed = await _purgeLocal(plan);
+          final purged = await _purgeLocal(plan, documentsDir);
+          removed = purged.removed;
+          rollbackFailed = purged.rollbackPointFailed;
           localDone = true;
         }
         if (!signedOut) {
@@ -440,6 +504,7 @@ class AccountDeletionService {
           secureKeysCleared: false,
           providerCredentials: List.unmodifiable(providerCredentials),
           ownerRecordsDeleted: removed,
+          rollbackPointDeleteFailed: rollbackFailed,
         ),
       );
     } finally {
@@ -469,12 +534,13 @@ class AccountDeletionService {
       plan.checkBeforeIrreversible();
       final providerCredentials = await _requireProviderCredentialsRemoved();
       plan.checkBeforeIrreversible();
-      final removed = await _purgeLocal(plan);
+      final purged = await _purgeLocal(plan, documentsDir);
       return LocalWipeReceipt(
         databaseFilesDeleted: 0,
         secureKeysCleared: false,
         providerCredentials: List.unmodifiable(providerCredentials),
-        ownerRecordsDeleted: removed,
+        ownerRecordsDeleted: purged.removed,
+        rollbackPointDeleteFailed: purged.rollbackPointFailed,
       );
     }().whenComplete(() => _localPending = null);
   }

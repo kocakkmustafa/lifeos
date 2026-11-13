@@ -13,8 +13,13 @@ class _FakeSinks implements ImportSinks {
   final List<Map<String, dynamic>> routineCalls = [];
 
   @override
-  Future<void> addFinance(String type, double amount, String? category,
-      String? note, DateTime date) async {
+  Future<void> addFinance(
+    String type,
+    double amount,
+    String? category,
+    String? note,
+    DateTime date,
+  ) async {
     financeCalls.add({
       'type': type,
       'amount': amount,
@@ -54,10 +59,18 @@ class _FakeSinks implements ImportSinks {
   }
 
   @override
-  Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done, String? note}) async {
-    routineCalls
-        .add({'routineId': routineId, 'day': day, 'done': done, 'note': note});
+  Future<void> markRoutineDay(
+    String routineId,
+    DateTime day, {
+    required bool done,
+    String? note,
+  }) async {
+    routineCalls.add({
+      'routineId': routineId,
+      'day': day,
+      'done': done,
+      'note': note,
+    });
   }
 }
 
@@ -66,13 +79,35 @@ class _FakeDedup implements ImportDedupSource {
   bool assetDup = false;
   bool routineDup = false;
 
+  /// Tür başına mevcut kayıt sayısı (D12 sayaç testi); null → [financeDup] (true = hepsi var).
+  int? existingExpenses;
+  int? existingIncomes;
+  final List<bool> financeQueries = [];
+
   @override
-  Future<bool> financeExists(DateTime day, double amount) async => financeDup;
+  Future<bool> financeExists(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async => (await financeCount(day, amount, isExpense: isExpense)) > 0;
+
+  @override
+  Future<int> financeCount(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async {
+    financeQueries.add(isExpense);
+    final c = isExpense ? existingExpenses : existingIncomes;
+    return c ?? (financeDup ? 1 << 20 : 0);
+  }
 
   @override
   Future<bool> assetRecordExists(
-          String assetId, DateTime day, double? amount) async =>
-      assetDup;
+    String assetId,
+    DateTime day,
+    double? amount,
+  ) async => assetDup;
 
   @override
   Future<bool> routineLogExists(String routineId, DateTime day) async =>
@@ -91,52 +126,53 @@ void main() {
   });
 
   ImportRow expenseRow({DateTime? date}) => ImportRow(
-        kind: ImportRowKind.financeExpense,
-        date: date ?? DateTime(2026, 7, 20),
-        sourceLine: 1,
-        amount: 150.0,
-        category: 'market',
-        note: 'kaynak notu',
-      );
+    kind: ImportRowKind.financeExpense,
+    date: date ?? DateTime(2026, 7, 20),
+    sourceLine: 1,
+    amount: 150.0,
+    category: 'market',
+    note: 'kaynak notu',
+  );
 
   ImportRow incomeRow() => ImportRow(
-        kind: ImportRowKind.financeIncome,
-        date: DateTime(2026, 7, 20),
-        sourceLine: 2,
-        amount: 5000.0,
-      );
+    kind: ImportRowKind.financeIncome,
+    date: DateTime(2026, 7, 20),
+    sourceLine: 2,
+    amount: 5000.0,
+  );
 
   ImportRow moodRow({String? note}) => ImportRow(
-        kind: ImportRowKind.mood,
-        date: DateTime(2026, 7, 20),
-        sourceLine: 3,
-        mood: 4,
-        note: note,
-      );
+    kind: ImportRowKind.mood,
+    date: DateTime(2026, 7, 20),
+    sourceLine: 3,
+    mood: 4,
+    note: note,
+  );
 
   ImportRow fuelRow() => ImportRow(
-        kind: ImportRowKind.fuelRecord,
-        date: DateTime(2026, 7, 20),
-        sourceLine: 4,
-        amount: 800.0,
-        odometerKm: 45000,
-        recordType: 'fuel',
-        note: '35 litre',
-      );
+    kind: ImportRowKind.fuelRecord,
+    date: DateTime(2026, 7, 20),
+    sourceLine: 4,
+    amount: 800.0,
+    odometerKm: 45000,
+    recordType: 'fuel',
+    note: '35 litre',
+  );
 
-  ImportRow habitRow(
-          {bool? done, String habitName = 'Meditasyon', String? note}) =>
-      ImportRow(
-        kind: ImportRowKind.habitCheck,
-        date: DateTime(2026, 7, 20),
-        sourceLine: 5,
-        habitName: habitName,
-        habitDone: done,
-        note: note,
-      );
+  ImportRow habitRow({
+    bool? done,
+    String habitName = 'Meditasyon',
+    String? note,
+  }) => ImportRow(
+    kind: ImportRowKind.habitCheck,
+    date: DateTime(2026, 7, 20),
+    sourceLine: 5,
+    habitName: habitName,
+    habitDone: done,
+    note: note,
+  );
 
-  test('expense: finans + korelasyon köprü hücresi birlikte yazılır',
-      () async {
+  test('expense: finans + korelasyon köprü hücresi birlikte yazılır', () async {
     final plan = await service.planImport([expenseRow()]);
     final result = await service.apply(plan);
 
@@ -177,27 +213,32 @@ void main() {
     expect(sinks.financeCalls, hasLength(1));
   });
 
-  test('fuelRecord: targetAssetId verilmezse noTarget sayılır, yazılmaz',
-      () async {
-    final plan = await service.planImport([fuelRow()]);
-    final result = await service.apply(plan);
+  test(
+    'fuelRecord: targetAssetId verilmezse noTarget sayılır, yazılmaz',
+    () async {
+      final plan = await service.planImport([fuelRow()]);
+      final result = await service.apply(plan);
 
-    expect(result.written, 0);
-    expect(result.skippedNoTarget, 1);
-    expect(sinks.assetCalls, isEmpty);
-  });
+      expect(result.written, 0);
+      expect(result.skippedNoTarget, 1);
+      expect(sinks.assetCalls, isEmpty);
+    },
+  );
 
-  test('fuelRecord: targetAssetId verilirse doğru assetId ile yazılır',
-      () async {
-    final plan =
-        await service.planImport([fuelRow()], targetAssetId: 'asset-1');
-    final result = await service.apply(plan);
+  test(
+    'fuelRecord: targetAssetId verilirse doğru assetId ile yazılır',
+    () async {
+      final plan = await service.planImport([
+        fuelRow(),
+      ], targetAssetId: 'asset-1');
+      final result = await service.apply(plan);
 
-    expect(result.written, 1);
-    expect(sinks.assetCalls.single['assetId'], 'asset-1');
-    expect(sinks.assetCalls.single['type'], 'fuel');
-    expect(sinks.assetCalls.single['odometerKm'], 45000);
-  });
+      expect(result.written, 1);
+      expect(sinks.assetCalls.single['assetId'], 'asset-1');
+      expect(sinks.assetCalls.single['type'], 'fuel');
+      expect(sinks.assetCalls.single['odometerKm'], 45000);
+    },
+  );
 
   test('habitCheck: habitName haritada yoksa noTarget sayılır', () async {
     final plan = await service.planImport([habitRow()]);
@@ -208,15 +249,19 @@ void main() {
     expect(sinks.routineCalls, isEmpty);
   });
 
-  test('habitCheck: habitDone=false → markRoutineDay done:false (skip yolu)',
-      () async {
-    final plan = await service.planImport([habitRow(done: false)],
-        routineIdByHabit: {'Meditasyon': 'routine-1'});
-    final result = await service.apply(plan);
+  test(
+    'habitCheck: habitDone=false → markRoutineDay done:false (skip yolu)',
+    () async {
+      final plan = await service.planImport(
+        [habitRow(done: false)],
+        routineIdByHabit: {'Meditasyon': 'routine-1'},
+      );
+      final result = await service.apply(plan);
 
-    expect(result.written, 1);
-    expect(sinks.routineCalls.single['done'], isFalse);
-  });
+      expect(result.written, 1);
+      expect(sinks.routineCalls.single['done'], isFalse);
+    },
+  );
 
   // v2 L-034/L-035 — parser'ın topladığı not sink imzasında YOKTU; metin
   // sessizce atılıyordu. Sözleşme testi: not uçtan uca taşınmalı.
@@ -235,8 +280,10 @@ void main() {
   });
 
   test('habitCheck: Loop gün notu markRoutineDay ile taşınır', () async {
-    final plan = await service.planImport([habitRow(note: 'yoğun gün')],
-        routineIdByHabit: {'Meditasyon': 'routine-1'});
+    final plan = await service.planImport(
+      [habitRow(note: 'yoğun gün')],
+      routineIdByHabit: {'Meditasyon': 'routine-1'},
+    );
     await service.apply(plan);
 
     expect(sinks.routineCalls.single['note'], 'yoğun gün');
@@ -244,8 +291,9 @@ void main() {
 
   test('habitCheck: atlanan günde de not korunur', () async {
     final plan = await service.planImport(
-        [habitRow(done: false, note: 'hastaydım')],
-        routineIdByHabit: {'Meditasyon': 'routine-1'});
+      [habitRow(done: false, note: 'hastaydım')],
+      routineIdByHabit: {'Meditasyon': 'routine-1'},
+    );
     await service.apply(plan);
 
     expect(sinks.routineCalls.single['done'], isFalse);
@@ -253,15 +301,16 @@ void main() {
   });
 
   test('habitCheck: habitDone null → varsayılan done:true', () async {
-    final plan = await service.planImport([habitRow()],
-        routineIdByHabit: {'Meditasyon': 'routine-1'});
+    final plan = await service.planImport(
+      [habitRow()],
+      routineIdByHabit: {'Meditasyon': 'routine-1'},
+    );
     await service.apply(plan);
 
     expect(sinks.routineCalls.single['done'], isTrue);
   });
 
-  test(
-      'habitCheck: tek dosyada birden çok habitName — haritada olan yazılır, '
+  test('habitCheck: tek dosyada birden çok habitName — haritada olan yazılır, '
       'olmayan noTarget sayılır', () async {
     final plan = await service.planImport(
       [habitRow(habitName: 'Meditasyon'), habitRow(habitName: 'Koşu')],
@@ -275,23 +324,27 @@ void main() {
     expect(sinks.routineCalls.single['routineId'], 'routine-1');
   });
 
-  test('mood: dedup kaynağı ASLA duplicate saymaz (financeDup=true olsa da)',
-      () async {
-    dedup.financeDup = true;
-    dedup.assetDup = true;
-    dedup.routineDup = true;
-    final plan = await service.planImport([moodRow()]);
-    final result = await service.apply(plan);
+  test(
+    'mood: dedup kaynağı ASLA duplicate saymaz (financeDup=true olsa da)',
+    () async {
+      dedup.financeDup = true;
+      dedup.assetDup = true;
+      dedup.routineDup = true;
+      final plan = await service.planImport([moodRow()]);
+      final result = await service.apply(plan);
 
-    expect(result.written, 1);
-    expect(result.skippedDuplicates, 0);
-    expect(sinks.moodCalls.single['mood'], 4);
-  });
+      expect(result.written, 1);
+      expect(result.skippedDuplicates, 0);
+      expect(sinks.moodCalls.single['mood'], 4);
+    },
+  );
 
   test('byKind sayaçları kind başına doğru sayar', () async {
-    final plan = await service.planImport(
-      [expenseRow(), incomeRow(), moodRow()],
-    );
+    final plan = await service.planImport([
+      expenseRow(),
+      incomeRow(),
+      moodRow(),
+    ]);
     final result = await service.apply(plan);
 
     expect(result.byKind[ImportRowKind.financeExpense], 1);
@@ -305,5 +358,90 @@ void main() {
     await service.apply(plan);
 
     expect(sinks.financeCalls.single['date'], DateTime(2026, 7, 20));
+  });
+
+  group('D17 tür dahil dedup + D12 sayaçlı dedup', () {
+    test('D17 negatif: aynı gün+tutar FARKLI tür mükerrer sayılmaz', () async {
+      dedup.existingExpenses = 1; // DB'de yalnız gider var
+      dedup.existingIncomes = 0;
+      final plan = await service.planImport([
+        ImportRow(
+          kind: ImportRowKind.financeIncome,
+          date: DateTime(2026, 7, 20),
+          sourceLine: 1,
+          amount: 150.0,
+        ),
+      ]);
+      expect(plan.items.single.decision, ImportRowDecision.apply);
+      expect(dedup.financeQueries, [false]); // gelir türüyle sorgulandı
+    });
+
+    test('D17 pozitif: aynı tür+gün+tutar mükerrer kalır', () async {
+      dedup.existingExpenses = 1;
+      final plan = await service.planImport([expenseRow()]);
+      expect(plan.items.single.decision, ImportRowDecision.duplicate);
+      expect(plan.items.single.reason, 'duplicateFinance');
+      expect(dedup.financeQueries, [true]);
+    });
+
+    test('D12 N=3 özdeş satır, M=1 kayıt → yalnız 2 yeni', () async {
+      dedup.existingExpenses = 1;
+      final plan = await service.planImport([
+        expenseRow(),
+        expenseRow(),
+        expenseRow(),
+      ]);
+      expect(plan.items.map((i) => i.decision).toList(), [
+        ImportRowDecision.duplicate,
+        ImportRowDecision.apply,
+        ImportRowDecision.apply,
+      ]);
+      final result = await service.apply(plan);
+      expect(result.written, 2);
+      expect(result.skippedDuplicates, 1);
+    });
+
+    test(
+      'D12 N=2, M=0 → ikisi de yeni; N=2, M=2 → ikisi de mükerrer',
+      () async {
+        dedup.existingExpenses = 0;
+        var plan = await service.planImport([expenseRow(), expenseRow()]);
+        expect(
+          plan.items.every((i) => i.decision == ImportRowDecision.apply),
+          isTrue,
+        );
+        dedup.existingExpenses = 2;
+        plan = await service.planImport([expenseRow(), expenseRow()]);
+        expect(
+          plan.items.every((i) => i.decision == ImportRowDecision.duplicate),
+          isTrue,
+        );
+      },
+    );
+
+    test('D12 sayaç tür başına ayrı: gider M=1 gelire sızmaz', () async {
+      dedup.existingExpenses = 1;
+      dedup.existingIncomes = 0;
+      final inc = ImportRow(
+        kind: ImportRowKind.financeIncome,
+        date: DateTime(2026, 7, 20),
+        sourceLine: 3,
+        amount: 150.0,
+      );
+      final plan = await service.planImport([expenseRow(), inc, expenseRow()]);
+      expect(plan.items.map((i) => i.decision).toList(), [
+        ImportRowDecision.duplicate,
+        ImportRowDecision.apply,
+        ImportRowDecision.apply,
+      ]);
+    });
+
+    test('satır bazlı "yine de ekle" (#244) sayaçla bozulmaz', () async {
+      dedup.existingExpenses = 2;
+      final plan = await service.planImport([expenseRow(), expenseRow()]);
+      final result = await service.apply(plan, includeDuplicateIndexes: {1});
+      expect(result.written, 1);
+      expect(result.skippedDuplicates, 1);
+    });
   });
 }

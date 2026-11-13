@@ -3,8 +3,8 @@ import 'package:lifeos/domain/today/priority/today_focus.dart';
 
 /// [TodayFocusStore]: sahip kapsamlı Hive `app_meta` dilimi (`scopes[<sahip>]`).
 ///
-/// Bu dilim `HiveService.clearAllUserData` içinde sahip için tamamen silinir
-/// ("verilerimi sil" / hesap silme akışı); hesap değişince başka sahibin
+/// Bu dilim `HiveService.clearScopeData` ile sahip için tamamen silinir
+/// (hesap silme akışı); hesap değişince başka sahibin
 /// tercihi okunmaz. Yeni Drift şeması yok; ağ yok.
 class HiveTodayFocusStore implements TodayFocusStore {
   const HiveTodayFocusStore();
