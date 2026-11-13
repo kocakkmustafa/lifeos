@@ -141,6 +141,16 @@ final captureCandidateStoreProvider = Provider<CaptureCandidateStore>((ref) {
   return DriftCaptureCandidateStore(ref.watch(appDatabaseProvider));
 });
 
+/// LIFE-UX-05c: onaylı belge adaylarının sonradan düzeltilmesi. Aday deposu
+/// düzeltmeyi desteklemiyorsa yazım yapmayan dürüst gerçekleme döner.
+final captureCandidateAmenderProvider = Provider<CaptureCandidateAmender>((
+  ref,
+) {
+  final store = ref.watch(captureCandidateStoreProvider);
+  if (store is CaptureCandidateAmender) return store as CaptureCandidateAmender;
+  return const UnsupportedCandidateAmender();
+});
+
 /// LIFE-P0-04b: Bugün odak alanı tercihi deposu (sahip kapsamlı Hive dilimi).
 /// Testler bu sağlayıcıyı adıyla geçersiz kılar.
 final todayFocusStoreProvider = Provider<TodayFocusStore>(

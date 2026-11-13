@@ -51,16 +51,34 @@ abstract class ImportSinks {
   /// v2 L-035 — [note] Loop Habit Tracker'ın uzun-format (`Date,Value,Notes`)
   /// export'undaki gün notunu taşır; `RoutineLogs.note` kolonu ve rutin
   /// detay ekranının "son notlar" listesi bunu ZATEN destekliyordu.
-  Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done, String? note});
+  Future<void> markRoutineDay(
+    String routineId,
+    DateTime day, {
+    required bool done,
+    String? note,
+  });
 }
 
 /// Uygulamadan ÖNCE, hedef yüzeyde aynı gün için eşdeğer bir kayıt olup
 /// olmadığını sorgular — dosya iki kez import edilirse (veya kullanıcı zaten
 /// elle girmişse) çift kayıt oluşmasın diye.
 abstract class ImportDedupSource {
-  /// [day] + [amount] eşleşen (soft-delete HARİÇ) bir finans işlemi var mı?
-  Future<bool> financeExists(DateTime day, double amount);
+  /// [day] + [amount] + tür ([isExpense]: gider / gelir) eşleşen
+  /// (soft-delete HARİÇ) bir finans işlemi var mı? Tür anahtardadır (D17):
+  /// aynı gün+tutarlı gelir ile gider birbirinin mükerreri sayılmaz.
+  Future<bool> financeExists(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  });
+
+  /// [financeExists] ile aynı anahtarla eşleşen kayıt SAYISI (D12 sayaçlı
+  /// dedup: dosyadaki N özdeş satırın M'si zaten varsa yalnız N−M yenidir).
+  Future<int> financeCount(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  });
 
   /// [assetId] + [day] + [amount] eşleşen bir bakım/gider kaydı var mı?
   /// [amount] null olabilir (ör. yalnız km kaydı) — o durumda tutar
@@ -150,62 +168,94 @@ class ImportApplyService {
     Map<String, String> routineIdByHabit = const {},
   }) async {
     final items = <ImportPlanItem>[];
+    // D12 sayaçlı dedup: anahtar (gün|tutar|tür) başına DB'deki mevcut sayı
+    // bir kez okunur; aynı anahtarlı satırlar sırayla bu sayıyı tüketir.
+    final financeExisting = <String, int>{};
+    final financeSeen = <String, int>{};
 
     for (final row in rows) {
       switch (row.kind) {
         case ImportRowKind.financeExpense:
         case ImportRowKind.financeIncome:
-          final dup =
-              await _dedup.financeExists(_bucket(row.date), row.amount!);
-          items.add(ImportPlanItem(
-            row: row,
-            decision:
-                dup ? ImportRowDecision.duplicate : ImportRowDecision.apply,
-            reason: dup ? 'duplicateFinance' : null,
-          ));
+          final isExpense = row.kind == ImportRowKind.financeExpense;
+          final day = _bucket(row.date);
+          final key = '${day.toIso8601String()}|${row.amount}|$isExpense';
+          final existing = financeExisting[key] ??= await _dedup.financeCount(
+            day,
+            row.amount!,
+            isExpense: isExpense,
+          );
+          final seen = financeSeen[key] = (financeSeen[key] ?? 0) + 1;
+          final dup = seen <= existing;
+          items.add(
+            ImportPlanItem(
+              row: row,
+              decision: dup
+                  ? ImportRowDecision.duplicate
+                  : ImportRowDecision.apply,
+              reason: dup ? 'duplicateFinance' : null,
+            ),
+          );
 
         case ImportRowKind.mood:
           // Mood ASLA duplicate sayılmaz: submitMoodOnly gün-değerini
           // DEĞİŞTİRİR (idempotent yeniden-yazım), çift kayıt riski yok.
-          items.add(ImportPlanItem(row: row, decision: ImportRowDecision.apply));
+          items.add(
+            ImportPlanItem(row: row, decision: ImportRowDecision.apply),
+          );
 
         case ImportRowKind.fuelRecord:
         case ImportRowKind.costRecord:
           if (targetAssetId == null) {
-            items.add(ImportPlanItem(
-              row: row,
-              decision: ImportRowDecision.noTarget,
-              reason: 'noTargetAsset',
-            ));
+            items.add(
+              ImportPlanItem(
+                row: row,
+                decision: ImportRowDecision.noTarget,
+                reason: 'noTargetAsset',
+              ),
+            );
             continue;
           }
           final dup = await _dedup.assetRecordExists(
-              targetAssetId, _bucket(row.date), row.amount);
-          items.add(ImportPlanItem(
-            row: row,
-            decision:
-                dup ? ImportRowDecision.duplicate : ImportRowDecision.apply,
-            reason: dup ? 'duplicateAsset' : null,
-          ));
+            targetAssetId,
+            _bucket(row.date),
+            row.amount,
+          );
+          items.add(
+            ImportPlanItem(
+              row: row,
+              decision: dup
+                  ? ImportRowDecision.duplicate
+                  : ImportRowDecision.apply,
+              reason: dup ? 'duplicateAsset' : null,
+            ),
+          );
 
         case ImportRowKind.habitCheck:
           final routineId = routineIdByHabit[row.habitName];
           if (routineId == null) {
-            items.add(ImportPlanItem(
-              row: row,
-              decision: ImportRowDecision.noTarget,
-              reason: 'noTargetRoutine',
-            ));
+            items.add(
+              ImportPlanItem(
+                row: row,
+                decision: ImportRowDecision.noTarget,
+                reason: 'noTargetRoutine',
+              ),
+            );
             continue;
           }
-          final dup =
-              await _dedup.routineLogExists(routineId, _bucket(row.date));
-          items.add(ImportPlanItem(
-            row: row,
-            decision:
-                dup ? ImportRowDecision.duplicate : ImportRowDecision.apply,
-            reason: dup ? 'duplicateRoutine' : null,
-          ));
+          final dup = await _dedup.routineLogExists(
+            routineId,
+            _bucket(row.date),
+          );
+          items.add(
+            ImportPlanItem(
+              row: row,
+              decision: dup
+                  ? ImportRowDecision.duplicate
+                  : ImportRowDecision.apply,
+              reason: dup ? 'duplicateRoutine' : null,
+            ),
+          );
       }
     }
 
@@ -216,25 +266,32 @@ class ImportApplyService {
     );
   }
 
-  /// Planı sink'lere yazar. [includeDuplicates]=true iken `duplicate`
-  /// kararlı satırlar da yazılır — UI bunu "emin misin" diliyle sunar
-  /// (expense cell'leri gün toplamına İKİNCİ kez eklenir, bilerek).
+  /// Planı sink'lere yazar. `duplicate` kararlı satırlar varsayılan ATLANIR.
+  /// SATIR BAZLI seçim: [includeDuplicateIndexes] = `plan.items` içindeki
+  /// indeksler; yalnız bu mükerrer satırlar yazılır (LIFE-P1-01c).
+  /// [includeDuplicates]=true tüm mükerrerleri yazar ("tümünü seç" kısayolu).
+  /// UI bunu "emin misin" diliyle sunar (expense cell'leri gün toplamına
+  /// İKİNCİ kez eklenir, bilerek). Mükerrer olmayan satırlar hep yazılır;
+  /// `noTarget` hiçbir zaman yazılmaz.
   Future<ImportApplyResult> apply(
     ImportPlan plan, {
     bool includeDuplicates = false,
+    Set<int> includeDuplicateIndexes = const {},
   }) async {
     var written = 0;
     var skippedDuplicates = 0;
     var skippedNoTarget = 0;
     final byKind = <ImportRowKind, int>{};
 
-    for (final item in plan.items) {
+    for (var i = 0; i < plan.items.length; i++) {
+      final item = plan.items[i];
       if (item.decision == ImportRowDecision.noTarget) {
         skippedNoTarget++;
         continue;
       }
       if (item.decision == ImportRowDecision.duplicate &&
-          !includeDuplicates) {
+          !includeDuplicates &&
+          !includeDuplicateIndexes.contains(i)) {
         skippedDuplicates++;
         continue;
       }
@@ -245,12 +302,22 @@ class ImportApplyService {
       switch (row.kind) {
         case ImportRowKind.financeExpense:
           await _sinks.addFinance(
-              'expense', row.amount!, row.category, row.note, day);
+            'expense',
+            row.amount!,
+            row.category,
+            row.note,
+            day,
+          );
           await _sinks.financeCell(row.amount!, day);
 
         case ImportRowKind.financeIncome:
           await _sinks.addFinance(
-              'income', row.amount!, row.category, row.note, day);
+            'income',
+            row.amount!,
+            row.category,
+            row.note,
+            day,
+          );
 
         case ImportRowKind.mood:
           await _sinks.setMood(row.mood!, day, note: row.note);
@@ -259,7 +326,8 @@ class ImportApplyService {
         case ImportRowKind.costRecord:
           await _sinks.addAssetRecord(
             assetId: plan.targetAssetId!,
-            type: row.recordType ??
+            type:
+                row.recordType ??
                 (row.kind == ImportRowKind.fuelRecord ? 'fuel' : 'other'),
             amount: row.amount,
             date: day,

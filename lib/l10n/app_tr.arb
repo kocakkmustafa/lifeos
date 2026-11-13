@@ -1818,7 +1818,7 @@
   "onboardingConsentPrivacyLink": "Gizlilik politikasını oku",
   "onboardingConsentTermsTitle": "Kullanım koşullarını kabul ediyorum",
   "onboardingConsentTermsLink": "Koşulları oku",
-  "onboardingConsentAiTitle": "AI özelliklerini etkinleştir (Google Gemini'ya soru gönderilir)",
+  "onboardingConsentAiTitle": "AI özelliklerini etkinleştir (sorguların bir AI servisinde işlenir)",
   "onboardingConsentAiHint": "Geçmiş verin AI eğitiminde KULLANILMAZ. Sonra Ben → Gizlilik'ten kapatabilirsin.",
   "onboardingConsentSyncTitle": "Bulut senkronizasyonu (opsiyonel)",
   "onboardingConsentSyncHint": "Cihazlar arası senkron için. İstemezsen kapalı bırak.",
@@ -2453,7 +2453,14 @@
   "todayWeekdayShortSat": "Cmt",
   "todayWeekdayShortSun": "Paz",
   "todayTabToday": "Bugün",
-  "todayTabAreas": "Alanlar",
+  "todayTabAreas": "Keşfet",
+  "discoverLensesTitle": "Keşfet lensleri",
+  "discoverLensEducationWorkTitle": "Eğitim & İş",
+  "discoverLensLifeQuestion": "Hedefler, rutinler, önemli tarihler",
+  "discoverLensFinanceQuestion": "Önümüzdeki 30 gün para nereye gidiyor?",
+  "discoverLensHealthQuestion": "Yalnız açtığın sağlık sinyalleri",
+  "discoverLensEducationWorkQuestion": "Odak ve öğrenme planın",
+  "discoverLensAssetsQuestion": "Garanti, poliçe ve bakım",
   "todayTabInsights": "İçgörü",
   "todayTabMe": "Ben",
   "todayHowComputedHeader": "NASIL HESAPLANIYOR",
@@ -5685,6 +5692,7 @@
   "aiSharePrivacyLink": "Gizlilik politikası",
   "aiShareProviderAnthropic": "Anthropic, PBC (ABD)",
   "aiAnswerQuestionOnly": "Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.",
+  "aiAnswerUnsourcedAmountsNote": "Bu cevaptaki tutarlar kayıtlarından gelmiyor; doğru olmayabilir. Kendi kayıtların için “Kayıtlarımdan sor”u kullan.",
   "aiGatewayReviewRequired": "Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.",
   "aiGatewayNotRetryable": "Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.",
   "supportSummaryTitle": "Destek özeti",
@@ -5837,5 +5845,153 @@
   "todayFocusGeneralHint": "Seçim yok: Bugün genel sıralamayı kullanır.",
   "todayFocusSave": "Kaydet",
   "todayFocusSaved": "Odak alanları kaydedildi",
-  "todayFocusOnbTitle": "Bugün neyi öne çıkarsın? (isteğe bağlı)"
+  "todayFocusOnbTitle": "Bugün neyi öne çıkarsın? (isteğe bağlı)",
+  "nehirAxisPast": "Geçmiş",
+  "nehirAxisNow": "Şimdi",
+  "nehirAxisFuture": "Gelecek",
+  "nehirAxisDayEnd": "Gün sonu",
+  "nehirAxisTimed": "Saatli",
+  "nehirTomorrowRows": "Yarın · {n} satır",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Yarın · plan yok",
+  "nehirEmptyPlan": "Bugün için plan yok.",
+  "nehirSaySomething": "Şunu söyleyebilirsin:",
+  "nehirExample1": "Yarın doktor randevum var",
+  "nehirExample2": "Önümüzdeki 14 günde faturalarım?",
+  "nehirExample3": "Garantisi yaklaşan cihazım var mı?",
+  "nehirMood": "Ruh hâli",
+  "nehirJournalHint": "Günlük… bugün aklından neler geçiyor?",
+  "nehirJournalSave": "Kaydet",
+  "nehirJournalSaved": "Günlük kaydedildi",
+  "nehirJournalReadOnly": "Günlük yalnız bugün yazılır; bu gün için yalnız görüntülenir.",
+  "nehirJournalNone": "Bu gün için günlük yok.",
+  "nehirMore": "Daha fazla",
+  "nehirArchive": "Arşiv — geçmiş günler",
+  "nehirPrograms": "Programlar",
+  "nehirAiJournal": "AI günlük",
+  "nehirZReport": "Z-raporu",
+  "nehirQuickTooltip": "Hızlı kayıt",
+  "nehirQuickTitle": "Hızlı kayıt",
+  "nehirQuickNote": "Elle giriş. Ana yol: Anlat ya da sor.",
+  "nehirSummaryTitle": "Gün özeti",
+  "nehirSummaryNone": "Bu gün için kayıt yok.",
+  "nehirSummaryRoutines": "Rutinler: {done}/{total} tamamlandı",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Onaylı kayıt: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Su: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Su",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Su yalnız bugün eklenir.",
+  "nehirJumpTomorrow": "Yarın",
+  "nehirJumpNextWeek": "Gelecek hafta",
+  "nehirJumpNextMonth": "Gelecek ay",
+  "nehirJumpClose": "Kapat",
+  "nehirPrevMonth": "Önceki ay",
+  "nehirNextMonth": "Sonraki ay",
+  "nehirPrevWeek": "Önceki hafta",
+  "nehirNextWeek": "Sonraki hafta",
+  "nehirWeeklySummary": "Hafta özeti",
+  "nehirMonthlyDigest": "Aylık Özet",
+  "nehirCellToday": "bugün",
+  "nehirAmendKeepsOld": "Eski değer düzeltme geçmişinde kalır.",
+  "nehirAmendSaved": "Düzeltme kaydedildi; eski değer geçmişte.",
+  "nehirAmendFailed": "Düzeltme kaydedilemedi; kayıt değişmedi.",
+  "nehirAmendNotForKind": "Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.",
+  "nehirAmendFuture": "Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.",
+  "nehirAreaFinanceToday": "{count, plural, =1{Bugün 1 işlem} other{Bugün {count} işlem}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{Bugün 1 sağlık kaydı} other{Bugün {count} sağlık kaydı}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 aktif rutin} other{{count} aktif rutin}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.",
+  "importPdfFormatNote": "Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.",
+  "importPdfNoText": "Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.",
+  "importPdfNoRows": "Bu PDF’de tarih ve tutar içeren satır bulunamadı.",
+  "importPdfEncrypted": "Bu PDF parola korumalı ya da şifreli; korumayı kaldırıp yeniden dene.",
+  "importPdfUnreadable": "Bu PDF okunamadı; dosya bozuk olabilir.",
+  "importPdfTooManyPages": "Bu PDF {max} sayfadan uzun; bölüp yeniden dene.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Değişimler",
+  "nehirChangesPeriodLabel": "Zaman aralığı",
+  "nehirChangesPeriodWeek": "Geçen hafta",
+  "nehirChangesPeriodMonth": "Bu ay",
+  "nehirChangesRecordDays": "{count, plural, =1{Bu aralıkta 1 günde kayıt var} other{Bu aralıkta {count} günde kayıt var}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Kaynak: ölçüm kayıtları",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Kaynak: 1 ortak gün} other{Kaynak: {count} ortak gün}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Güven: kayıttan sayım",
+  "nehirChangesConfStrong": "Güven: yüksek",
+  "nehirChangesConfCandidate": "Güven: aday",
+  "nehirChangesRelationLabel": "Olası ilişki (nedensel değil)",
+  "nehirChangesNoDiff": "Önceki aralıkla fark hesabı henüz yok; burada yalnız kayıttan sayılabilenler görünür.",
+  "nehirChangesEmpty": "Bu aralıkta gösterilecek kayıt yok. Kayıt ekledikçe burada görünür.",
+  "nehirChangesMismatchLabel": "Tutarsızlık"
 }
