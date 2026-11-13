@@ -7,7 +7,7 @@ Kanıt kaynakları: `flutter pub get --enforce-lockfile` (lock değişmedi), `fl
 
 ## 1. Paketler
 
-Doğrudan bağımlılık 56 (dev 15 civarı ayrı). Tablo yalnız riskli/eskimiş olanları ve çekirdek yığını verir; kilitli sürüm `pubspec.lock`, "son" sütunu `pub outdated` (2026-11-14).
+Doğrudan bağımlılık 51 (+ 10 dev). Tablo yalnız riskli/eskimiş olanları ve çekirdek yığını verir; kilitli sürüm `pubspec.lock`, "son" sütunu `pub outdated` (2026-11-14).
 
 | Paket | pubspec | Kilitli | Son | Eskimiş | Risk notu |
 |---|---|---|---|---|---|
