@@ -180,6 +180,12 @@ hooks:
 # The following section is specific to Flutter packages.
 flutter:
 
+  # LIFE-IOS-01: iOS bağımlılıkları SwiftPM ile çözülür (CocoaPods trunk
+  # 2026-12-02'de salt-okur; sentry_flutter 10+ yalnız SwiftPM ister).
+  # Proje düzeyinde ayar: makinenin global `flutter config` değerinden bağımsız.
+  config:
+    enable-swift-package-manager: true
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
