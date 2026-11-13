@@ -20,8 +20,13 @@ class _FakeSinks implements ImportSinks {
   final List<Map<String, dynamic>> routineCalls = [];
 
   @override
-  Future<void> addFinance(String type, double amount, String? category,
-      String? note, DateTime date) async {
+  Future<void> addFinance(
+    String type,
+    double amount,
+    String? category,
+    String? note,
+    DateTime date,
+  ) async {
     financeCalls.add({
       'type': type,
       'amount': amount,
@@ -61,10 +66,18 @@ class _FakeSinks implements ImportSinks {
   }
 
   @override
-  Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done, String? note}) async {
-    routineCalls
-        .add({'routineId': routineId, 'day': day, 'done': done, 'note': note});
+  Future<void> markRoutineDay(
+    String routineId,
+    DateTime day, {
+    required bool done,
+    String? note,
+  }) async {
+    routineCalls.add({
+      'routineId': routineId,
+      'day': day,
+      'done': done,
+      'note': note,
+    });
   }
 }
 
@@ -73,16 +86,28 @@ class _FakeSinks implements ImportSinks {
 /// (import_apply_service_test.dart) kapsandı.
 class _NoDupDedup implements ImportDedupSource {
   @override
-  Future<bool> financeExists(DateTime day, double amount) async => false;
+  Future<bool> financeExists(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async => false;
+
+  @override
+  Future<int> financeCount(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async => 0;
 
   @override
   Future<bool> assetRecordExists(
-          String assetId, DateTime day, double? amount) async =>
-      false;
+    String assetId,
+    DateTime day,
+    double? amount,
+  ) async => false;
 
   @override
-  Future<bool> routineLogExists(String routineId, DateTime day) async =>
-      false;
+  Future<bool> routineLogExists(String routineId, DateTime day) async => false;
 }
 
 /// mühür P1-1 — GERÇEK DB'yi taklit eden dedup: yalnız [_CrashingSinks]
@@ -92,24 +117,44 @@ class _NoDupDedup implements ImportDedupSource {
 class _RecordingDedup implements ImportDedupSource {
   final Set<String> writtenFinance = {};
 
-  static String _key(DateTime day, double amount) =>
-      '${day.toIso8601String()}|$amount';
+  static String _key(DateTime day, double amount, bool isExpense) =>
+      '${day.toIso8601String()}|$amount|$isExpense';
 
-  void markFinanceWritten(DateTime day, double amount) =>
-      writtenFinance.add(_key(day, amount));
+  final Map<String, int> _counts = {};
+
+  void markFinanceWritten(
+    DateTime day,
+    double amount, {
+    bool isExpense = true,
+  }) {
+    final k = _key(day, amount, isExpense);
+    writtenFinance.add(k);
+    _counts[k] = (_counts[k] ?? 0) + 1;
+  }
 
   @override
-  Future<bool> financeExists(DateTime day, double amount) async =>
-      writtenFinance.contains(_key(day, amount));
+  Future<bool> financeExists(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async => writtenFinance.contains(_key(day, amount, isExpense));
+
+  @override
+  Future<int> financeCount(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async => _counts[_key(day, amount, isExpense)] ?? 0;
 
   @override
   Future<bool> assetRecordExists(
-          String assetId, DateTime day, double? amount) async =>
-      false;
+    String assetId,
+    DateTime day,
+    double? amount,
+  ) async => false;
 
   @override
-  Future<bool> routineLogExists(String routineId, DateTime day) async =>
-      false;
+  Future<bool> routineLogExists(String routineId, DateTime day) async => false;
 }
 
 /// [failAtCall]'ıncı `addFinance` çağrısında istisna fırlatır — bir apply
@@ -126,14 +171,19 @@ class _CrashingSinks implements ImportSinks {
   final List<Map<String, dynamic>> financeCalls = [];
 
   @override
-  Future<void> addFinance(String type, double amount, String? category,
-      String? note, DateTime date) async {
+  Future<void> addFinance(
+    String type,
+    double amount,
+    String? category,
+    String? note,
+    DateTime date,
+  ) async {
     calls++;
     if (calls == failAtCall) {
       throw Exception('simulated mid-batch crash at call $calls');
     }
     financeCalls.add({'type': type, 'amount': amount, 'date': date});
-    dedup.markFinanceWritten(date, amount);
+    dedup.markFinanceWritten(date, amount, isExpense: type == 'expense');
   }
 
   @override
@@ -153,8 +203,12 @@ class _CrashingSinks implements ImportSinks {
   }) async {}
 
   @override
-  Future<void> markRoutineDay(String routineId, DateTime day,
-      {required bool done, String? note}) async {}
+  Future<void> markRoutineDay(
+    String routineId,
+    DateTime day, {
+    required bool done,
+    String? note,
+  }) async {}
 }
 
 void main() {
@@ -166,31 +220,34 @@ void main() {
     service = ImportApplyService(sinks, _NoDupDedup());
   });
 
-  test('Daylio: parseDaylio → planImport → apply — mood satırları yazılır',
-      () async {
-    const content = 'full_date,date,weekday,time,mood,activities,note_title,note\n'
-        '2026-07-01,1 Jul,Wed,08:00,good,exercise | reading,,Great start\n'
-        '2026-07-02,2 Jul,Thu,09:15,meh,,,\n';
-
-    final report = parseDaylio(content);
-    expect(report.format, 'daylio');
-    expect(report.errors, isEmpty);
-    expect(report.rows, hasLength(2));
-
-    final plan = await service.planImport(report.rows);
-    final result = await service.apply(plan);
-
-    expect(result.written, 2);
-    expect(result.byKind[ImportRowKind.mood], 2);
-    expect(sinks.moodCalls, hasLength(2));
-    expect(sinks.moodCalls[0]['mood'], 4); // good
-    expect(sinks.moodCalls[1]['mood'], 3); // meh
-  });
-
   test(
-      'Fuelio: parseFuelio → planImport(targetAssetId) → apply — fuel+cost '
+    'Daylio: parseDaylio → planImport → apply — mood satırları yazılır',
+    () async {
+      const content =
+          'full_date,date,weekday,time,mood,activities,note_title,note\n'
+          '2026-07-01,1 Jul,Wed,08:00,good,exercise | reading,,Great start\n'
+          '2026-07-02,2 Jul,Thu,09:15,meh,,,\n';
+
+      final report = parseDaylio(content);
+      expect(report.format, 'daylio');
+      expect(report.errors, isEmpty);
+      expect(report.rows, hasLength(2));
+
+      final plan = await service.planImport(report.rows);
+      final result = await service.apply(plan);
+
+      expect(result.written, 2);
+      expect(result.byKind[ImportRowKind.mood], 2);
+      expect(sinks.moodCalls, hasLength(2));
+      expect(sinks.moodCalls[0]['mood'], 4); // good
+      expect(sinks.moodCalls[1]['mood'], 3); // meh
+    },
+  );
+
+  test('Fuelio: parseFuelio → planImport(targetAssetId) → apply — fuel+cost '
       'araç hedefiyle yazılır', () async {
-    const content = '## Vehicle\n'
+    const content =
+        '## Vehicle\n'
         'Name,Type\n'
         'My Car,Gasoline\n'
         '## Log\n'
@@ -208,8 +265,10 @@ void main() {
     expect(report.errors, isEmpty);
     expect(report.rows, hasLength(2));
 
-    final plan =
-        await service.planImport(report.rows, targetAssetId: 'asset-1');
+    final plan = await service.planImport(
+      report.rows,
+      targetAssetId: 'asset-1',
+    );
     final result = await service.apply(plan);
 
     expect(result.written, 2);
@@ -217,22 +276,24 @@ void main() {
     expect(sinks.assetCalls.every((c) => c['assetId'] == 'asset-1'), isTrue);
     expect(result.byKind[ImportRowKind.fuelRecord], 1);
     expect(result.byKind[ImportRowKind.costRecord], 1);
-    final costCall =
-        sinks.assetCalls.firstWhere((c) => c['type'] == 'service');
+    final costCall = sinks.assetCalls.firstWhere((c) => c['type'] == 'service');
     expect(costCall['amount'], 250.0);
   });
 
-  test(
-      'Loop (wide): parseLoop → planImport(kısmi routineIdByHabit) — '
+  test('Loop (wide): parseLoop → planImport(kısmi routineIdByHabit) — '
       'eşlenmeyen habit noTarget sayılır', () async {
-    const content = 'Date,Meditasyon,Koşu\n'
+    const content =
+        'Date,Meditasyon,Koşu\n'
         '2026-07-01,YES_MANUAL,SKIP\n'
         '2026-07-02,NO,YES_AUTO\n';
 
     final report = parseLoop({'Checkmarks.csv': content});
     expect(report.format, 'loopHabits');
     expect(report.errors, isEmpty);
-    expect(report.rows, hasLength(3)); // Meditasyon/07-01, Koşu/07-01, Koşu/07-02
+    expect(
+      report.rows,
+      hasLength(3),
+    ); // Meditasyon/07-01, Koşu/07-01, Koşu/07-02
 
     // Yalnız Meditasyon eşlenmiş — Koşu haritada YOK (kısmi harita).
     final plan = await service.planImport(
@@ -248,25 +309,27 @@ void main() {
     expect(sinks.routineCalls.single['done'], isTrue); // YES_MANUAL
   });
 
-  test(
-      'mühür P1-1 — kısmi apply sonrası planı yeniden hesaplayıp retry '
+  test('mühür P1-1 — kısmi apply sonrası planı yeniden hesaplayıp retry '
       'edince hiçbir satır İKİ kez yazılmaz', () async {
     final rows = [
       ImportRow(
-          kind: ImportRowKind.financeExpense,
-          date: DateTime(2026, 7, 1),
-          sourceLine: 1,
-          amount: 100.0),
+        kind: ImportRowKind.financeExpense,
+        date: DateTime(2026, 7, 1),
+        sourceLine: 1,
+        amount: 100.0,
+      ),
       ImportRow(
-          kind: ImportRowKind.financeExpense,
-          date: DateTime(2026, 7, 2),
-          sourceLine: 2,
-          amount: 200.0),
+        kind: ImportRowKind.financeExpense,
+        date: DateTime(2026, 7, 2),
+        sourceLine: 2,
+        amount: 200.0,
+      ),
       ImportRow(
-          kind: ImportRowKind.financeExpense,
-          date: DateTime(2026, 7, 3),
-          sourceLine: 3,
-          amount: 300.0),
+        kind: ImportRowKind.financeExpense,
+        date: DateTime(2026, 7, 3),
+        sourceLine: 3,
+        amount: 300.0,
+      ),
     ];
 
     final crashDedup = _RecordingDedup();
@@ -296,9 +359,10 @@ void main() {
 
     // Toplamda her satır TAM OLARAK bir kez yazıldı — tekillik kanıtlandı.
     expect(crashSinks.financeCalls, hasLength(3));
-    expect(
-      crashSinks.financeCalls.map((c) => c['amount']).toSet(),
-      {100.0, 200.0, 300.0},
-    );
+    expect(crashSinks.financeCalls.map((c) => c['amount']).toSet(), {
+      100.0,
+      200.0,
+      300.0,
+    });
   });
 }

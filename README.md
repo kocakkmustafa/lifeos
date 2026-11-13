@@ -132,7 +132,7 @@ Architectural rules are enforced in CI by `tool/architecture_check.sh`
 | Local DB | Drift ORM + SQLCipher |
 | Local cache | Hive (AES-256 via `HiveEncryptionService`) |
 | Cloud | Supabase (event-sourcing, RLS on every user-facing table) |
-| AI | Google Gemini (offline parser fallback when unconfigured) |
+| AI | Supabase `ai-gateway` Edge Function (Claude Haiku), consent-gated; on-device `OfflineParseService` fallback |
 | Routing | GoRouter with shell routes + redirect-based first-run gating |
 | Observability | Sentry (DSN injected at build time, opt-out by default) |
 | Payments | `in_app_purchase` (StoreKit 2 + Play Billing v6+) |
@@ -161,7 +161,6 @@ for the canonical list.
 
 ```bash
 flutter run \
-  --dart-define=GEMINI_API_KEY=<your_key> \
   --dart-define=SUPABASE_URL=https://<your-project>.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=<your_anon_key> \
   --dart-define=SENTRY_DSN=<your_sentry_dsn>
@@ -169,7 +168,7 @@ flutter run \
 
 Any unset key is gracefully degraded:
 
-- No `GEMINI_API_KEY` → on-device `OfflineParseService` parses entries.
+- AI unavailable or no consent → on-device `OfflineParseService` parses entries.
 - No `SUPABASE_URL` → cloud sync stays off, app is fully offline.
 - No `SENTRY_DSN` → crash reporting is disabled (CI / local dev friendly).
 - No `ENABLE_AI_GATEWAY=true` → online AI is compiled out and every AI entry
@@ -234,8 +233,9 @@ Product IDs (live on App Store Connect and Play Console):
   char, with a real-time strength meter.
 - **HTTPS-only**: iOS ATS enabled, Android `usesCleartextTraffic="false"`.
 - All API keys loaded through `--dart-define`; **never hardcoded**.
-- Gemini requests authenticate via the `x-goog-api-key` header — keys never
-  appear in URLs, logs, or crash traces.
+- AI requests go through the `ai-gateway` Edge Function with the user's
+  session token — provider keys stay server-side, never in the app, URLs,
+  logs, or crash traces.
 - Row Level Security enforced on every user-facing Supabase table.
 - Event-sourcing schema with an atomic `apply_event` RPC; sync uses signed
   Last-Write-Wins with soft deletes (`deleted_at`).

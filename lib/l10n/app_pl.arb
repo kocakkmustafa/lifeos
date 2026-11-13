@@ -3325,7 +3325,7 @@
   "onboardingConsentPrivacyLink": "Przeczytaj politykę prywatności",
   "onboardingConsentTermsTitle": "Akceptuję warunki korzystania",
   "onboardingConsentTermsLink": "Przeczytaj warunki",
-  "onboardingConsentAiTitle": "Włącz funkcje AI (zapytania są wysyłane do Google Gemini)",
+  "onboardingConsentAiTitle": "Włącz funkcje AI (Twoje zapytania są przetwarzane przez usługę AI)",
   "onboardingConsentAiHint": "Twoje wcześniejsze dane NIE są używane do trenowania AI. Możesz później wyłączyć tę opcję w Ja → Prywatność.",
   "onboardingConsentSyncTitle": "Synchronizacja w chmurze (opcjonalna)",
   "onboardingConsentSyncHint": "Do synchronizacji między urządzeniami. Jeśli wolisz, pozostaw ją wyłączoną.",
@@ -3890,7 +3890,14 @@
   "todayWeekdayShortSat": "Sob.",
   "todayWeekdayShortSun": "Niedz.",
   "todayTabToday": "Dzisiaj",
-  "todayTabAreas": "Obszary",
+  "todayTabAreas": "Odkrywaj",
+  "discoverLensesTitle": "Soczewki odkrywania",
+  "discoverLensEducationWorkTitle": "Edukacja i praca",
+  "discoverLensLifeQuestion": "Cele, rutyny, ważne daty",
+  "discoverLensFinanceQuestion": "Gdzie trafią Twoje pieniądze w ciągu 30 dni?",
+  "discoverLensHealthQuestion": "Tylko sygnały zdrowia, które włączysz",
+  "discoverLensEducationWorkQuestion": "Twój plan skupienia i nauki",
+  "discoverLensAssetsQuestion": "Gwarancje, polisy i konserwacja",
   "todayTabInsights": "Spostrzeżenia",
   "todayTabMe": "Ja",
   "todayHowComputedHeader": "SPOSÓB OBLICZANIA",
@@ -5817,6 +5824,7 @@
   "aiSharePrivacyLink": "Polityka prywatności",
   "aiShareProviderAnthropic": "Anthropic, PBC (USA)",
   "aiAnswerQuestionOnly": "Wyłącznie na podstawie Twojego pytania. Twoja zapisana historia nie została udostępniona.",
+  "aiAnswerUnsourcedAmountsNote": "Kwoty w tej odpowiedzi nie pochodzą z Twoich zapisów i mogą być błędne. Do własnych danych użyj „Zapytaj moje wpisy”.",
   "aiGatewayReviewRequired": "Wynik poprzedniego żądania AI jest nieznany. Tekst został zachowany. Przed wysłaniem kolejnych żądań AI skontaktuj się z pomocą w celu sprawdzenia. Nadal możesz dodawać zapisy ręcznie.",
   "aiGatewayNotRetryable": "Wynik poprzedniego przetwarzania tego tekstu jest nieznany, więc nie można wysłać go ponownie. Tekst został zachowany. Skontaktuj się z pomocą w celu sprawdzenia lub dodaj zapis ręcznie.",
   "supportSummaryTitle": "Podsumowanie dla pomocy",
@@ -5969,5 +5977,153 @@
   "todayFocusGeneralHint": "Brak wyboru: Dziś używa ogólnej kolejności.",
   "todayFocusSave": "Zapisz",
   "todayFocusSaved": "Priorytety zapisane",
-  "todayFocusOnbTitle": "Co ma wyróżniać Dziś? (opcjonalnie)"
+  "todayFocusOnbTitle": "Co ma wyróżniać Dziś? (opcjonalnie)",
+  "nehirAxisPast": "Past",
+  "nehirAxisNow": "Now",
+  "nehirAxisFuture": "Upcoming",
+  "nehirAxisDayEnd": "End of day",
+  "nehirAxisTimed": "Timed",
+  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Tomorrow · nothing planned",
+  "nehirEmptyPlan": "Nothing planned today.",
+  "nehirSaySomething": "You can say:",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirMood": "Mood",
+  "nehirJournalHint": "Journal… what is on your mind?",
+  "nehirJournalSave": "Save",
+  "nehirJournalSaved": "Journal saved",
+  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
+  "nehirJournalNone": "No journal for this day.",
+  "nehirMore": "More",
+  "nehirArchive": "Archive — past days",
+  "nehirPrograms": "Programs",
+  "nehirAiJournal": "AI journal",
+  "nehirZReport": "Z-report",
+  "nehirQuickTooltip": "Quick entry",
+  "nehirQuickTitle": "Quick entry",
+  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
+  "nehirSummaryTitle": "Day summary",
+  "nehirSummaryNone": "Nothing recorded for this day.",
+  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Confirmed records: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Water: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Water",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Water can only be added today.",
+  "nehirJumpTomorrow": "Tomorrow",
+  "nehirJumpNextWeek": "Next week",
+  "nehirJumpNextMonth": "Next month",
+  "nehirJumpClose": "Close",
+  "nehirPrevMonth": "Previous month",
+  "nehirNextMonth": "Next month",
+  "nehirPrevWeek": "Previous week",
+  "nehirNextWeek": "Next week",
+  "nehirWeeklySummary": "Weekly summary",
+  "nehirMonthlyDigest": "Monthly digest",
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
+  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
+  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
+  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
+  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
+  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Changes",
+  "nehirChangesPeriodLabel": "Time range",
+  "nehirChangesPeriodWeek": "Last week",
+  "nehirChangesPeriodMonth": "This month",
+  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Source: measurement records",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Confidence: counted from records",
+  "nehirChangesConfStrong": "Confidence: high",
+  "nehirChangesConfCandidate": "Confidence: candidate",
+  "nehirChangesRelationLabel": "Possible relation (not causal)",
+  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
+  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
+  "nehirChangesMismatchLabel": "Inconsistency"
 }

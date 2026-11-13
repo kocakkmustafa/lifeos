@@ -4218,7 +4218,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'AI özelliklerini etkinleştir (Google Gemini\'ya soru gönderilir)';
+      'AI özelliklerini etkinleştir (sorguların bir AI servisinde işlenir)';
 
   @override
   String get onboardingConsentAiHint =>
@@ -6075,7 +6075,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayTabToday => 'Bugün';
 
   @override
-  String get todayTabAreas => 'Alanlar';
+  String get todayTabAreas => 'Keşfet';
+
+  @override
+  String get discoverLensesTitle => 'Keşfet lensleri';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Eğitim & İş';
+
+  @override
+  String get discoverLensLifeQuestion => 'Hedefler, rutinler, önemli tarihler';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Önümüzdeki 30 gün para nereye gidiyor?';
+
+  @override
+  String get discoverLensHealthQuestion => 'Yalnız açtığın sağlık sinyalleri';
+
+  @override
+  String get discoverLensEducationWorkQuestion => 'Odak ve öğrenme planın';
+
+  @override
+  String get discoverLensAssetsQuestion => 'Garanti, poliçe ve bakım';
 
   @override
   String get todayTabInsights => 'İçgörü';
@@ -12670,6 +12692,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Bu cevaptaki tutarlar kayıtlarından gelmiyor; doğru olmayabilir. Kendi kayıtların için “Kayıtlarımdan sor”u kullan.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
 
@@ -13267,4 +13293,289 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'Bugün neyi öne çıkarsın? (isteğe bağlı)';
+
+  @override
+  String get nehirAxisPast => 'Geçmiş';
+
+  @override
+  String get nehirAxisNow => 'Şimdi';
+
+  @override
+  String get nehirAxisFuture => 'Gelecek';
+
+  @override
+  String get nehirAxisDayEnd => 'Gün sonu';
+
+  @override
+  String get nehirAxisTimed => 'Saatli';
+
+  @override
+  String nehirTomorrowRows(int n) {
+    return 'Yarın · $n satır';
+  }
+
+  @override
+  String get nehirTomorrowNone => 'Yarın · plan yok';
+
+  @override
+  String get nehirEmptyPlan => 'Bugün için plan yok.';
+
+  @override
+  String get nehirSaySomething => 'Şunu söyleyebilirsin:';
+
+  @override
+  String get nehirExample1 => 'Yarın doktor randevum var';
+
+  @override
+  String get nehirExample2 => 'Önümüzdeki 14 günde faturalarım?';
+
+  @override
+  String get nehirExample3 => 'Garantisi yaklaşan cihazım var mı?';
+
+  @override
+  String get nehirMood => 'Ruh hâli';
+
+  @override
+  String get nehirJournalHint => 'Günlük… bugün aklından neler geçiyor?';
+
+  @override
+  String get nehirJournalSave => 'Kaydet';
+
+  @override
+  String get nehirJournalSaved => 'Günlük kaydedildi';
+
+  @override
+  String get nehirJournalReadOnly =>
+      'Günlük yalnız bugün yazılır; bu gün için yalnız görüntülenir.';
+
+  @override
+  String get nehirJournalNone => 'Bu gün için günlük yok.';
+
+  @override
+  String get nehirMore => 'Daha fazla';
+
+  @override
+  String get nehirArchive => 'Arşiv — geçmiş günler';
+
+  @override
+  String get nehirPrograms => 'Programlar';
+
+  @override
+  String get nehirAiJournal => 'AI günlük';
+
+  @override
+  String get nehirZReport => 'Z-raporu';
+
+  @override
+  String get nehirQuickTooltip => 'Hızlı kayıt';
+
+  @override
+  String get nehirQuickTitle => 'Hızlı kayıt';
+
+  @override
+  String get nehirQuickNote => 'Elle giriş. Ana yol: Anlat ya da sor.';
+
+  @override
+  String get nehirSummaryTitle => 'Gün özeti';
+
+  @override
+  String get nehirSummaryNone => 'Bu gün için kayıt yok.';
+
+  @override
+  String nehirSummaryRoutines(int done, int total) {
+    return 'Rutinler: $done/$total tamamlandı';
+  }
+
+  @override
+  String nehirSummaryRecords(int n) {
+    return 'Onaylı kayıt: $n';
+  }
+
+  @override
+  String nehirSummaryWater(int ml) {
+    return 'Su: $ml ml';
+  }
+
+  @override
+  String get nehirWaterTitle => 'Su';
+
+  @override
+  String get nehirWaterAdd250 => '+250 ml';
+
+  @override
+  String get nehirWaterAdd500 => '+500 ml';
+
+  @override
+  String get nehirWaterTodayOnly => 'Su yalnız bugün eklenir.';
+
+  @override
+  String get nehirJumpTomorrow => 'Yarın';
+
+  @override
+  String get nehirJumpNextWeek => 'Gelecek hafta';
+
+  @override
+  String get nehirJumpNextMonth => 'Gelecek ay';
+
+  @override
+  String get nehirJumpClose => 'Kapat';
+
+  @override
+  String get nehirPrevMonth => 'Önceki ay';
+
+  @override
+  String get nehirNextMonth => 'Sonraki ay';
+
+  @override
+  String get nehirPrevWeek => 'Önceki hafta';
+
+  @override
+  String get nehirNextWeek => 'Sonraki hafta';
+
+  @override
+  String get nehirWeeklySummary => 'Hafta özeti';
+
+  @override
+  String get nehirMonthlyDigest => 'Aylık Özet';
+
+  @override
+  String get nehirCellToday => 'bugün';
+
+  @override
+  String get nehirAmendKeepsOld => 'Eski değer düzeltme geçmişinde kalır.';
+
+  @override
+  String get nehirAmendSaved => 'Düzeltme kaydedildi; eski değer geçmişte.';
+
+  @override
+  String get nehirAmendFailed => 'Düzeltme kaydedilemedi; kayıt değişmedi.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.';
+
+  @override
+  String get nehirAmendFuture =>
+      'Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.';
+
+  @override
+  String nehirAreaFinanceToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugün $count işlem',
+      one: 'Bugün 1 işlem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaHealthToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugün $count sağlık kaydı',
+      one: 'Bugün 1 sağlık kaydı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaLifeRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktif rutin',
+      one: '1 aktif rutin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirAreasNote =>
+      'Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.';
+
+  @override
+  String get importPdfFormatNote =>
+      'Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.';
+
+  @override
+  String get importPdfNoText =>
+      'Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.';
+
+  @override
+  String get importPdfNoRows =>
+      'Bu PDF’de tarih ve tutar içeren satır bulunamadı.';
+
+  @override
+  String get importPdfEncrypted =>
+      'Bu PDF parola korumalı ya da şifreli; korumayı kaldırıp yeniden dene.';
+
+  @override
+  String get importPdfUnreadable => 'Bu PDF okunamadı; dosya bozuk olabilir.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'Bu PDF $max sayfadan uzun; bölüp yeniden dene.';
+  }
+
+  @override
+  String get nehirChangesTitle => 'Değişimler';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Zaman aralığı';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Geçen hafta';
+
+  @override
+  String get nehirChangesPeriodMonth => 'Bu ay';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu aralıkta $count günde kayıt var',
+      one: 'Bu aralıkta 1 günde kayıt var',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Kaynak: ölçüm kayıtları';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaynak: $count ortak gün',
+      one: 'Kaynak: 1 ortak gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Güven: kayıttan sayım';
+
+  @override
+  String get nehirChangesConfStrong => 'Güven: yüksek';
+
+  @override
+  String get nehirChangesConfCandidate => 'Güven: aday';
+
+  @override
+  String get nehirChangesRelationLabel => 'Olası ilişki (nedensel değil)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Önceki aralıkla fark hesabı henüz yok; burada yalnız kayıttan sayılabilenler görünür.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'Bu aralıkta gösterilecek kayıt yok. Kayıt ekledikçe burada görünür.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Tutarsızlık';
 }
