@@ -1139,6 +1139,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Mikrofon tidak dapat dimulai — perekaman tidak dimulai dan tidak ada yang direkam. Periksa izin mikrofon, atau ketik cerita hari Anda di bawah.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Akses mikrofon ditolak, jadi perekaman tidak dimulai. Untuk mengizinkannya, buka Pengaturan, masuk ke izin aplikasi ini dan aktifkan Mikrofon — atau ketik harimu di bawah.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Buka pengaturan';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Jelaskan makanan dan minuman yang Anda lihat di foto ini, beserta perkiraan porsinya. Jawab dalam satu kalimat pendek. Jika tidak yakin, katakan demikian daripada menebak.';
 

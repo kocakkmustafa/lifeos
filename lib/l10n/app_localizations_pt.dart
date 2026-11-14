@@ -1143,6 +1143,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível iniciar o microfone — a gravação não começou e nada foi capturado. Verifique a permissão do microfone ou apenas digite seu dia abaixo.';
 
   @override
+  String get brainZReportMicDenied =>
+      'O acesso ao microfone foi negado, então a gravação não começou. Para permitir, abra os Ajustes, vá nas permissões deste app e ative o microfone — ou escreva seu dia abaixo.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Abrir ajustes';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Descreva os alimentos e as bebidas que você vê nesta foto, com porções aproximadas. Responda em uma frase curta. Se não tiver certeza, diga isso em vez de adivinhar.';
 
@@ -14880,6 +14887,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get brainZReportMicFailed =>
       'Não foi possível iniciar o microfone — a gravação não começou e nada foi capturado. Verifique a permissão do microfone ou apenas digite seu dia abaixo.';
+
+  @override
+  String get brainZReportMicDenied =>
+      'O acesso ao microfone foi negado, então a gravação não começou. Para permitir, abra os Ajustes, vá nas permissões deste app e ative o microfone — ou escreva seu dia abaixo.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Abrir ajustes';
 
   @override
   String get brainZReportPhotoPrompt =>

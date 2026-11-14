@@ -1136,6 +1136,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się uruchomić mikrofonu — nagrywanie nie rozpoczęło się i niczego nie zarejestrowano. Sprawdź uprawnienie do mikrofonu lub opisz swój dzień poniżej.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Odmówiono dostępu do mikrofonu, więc nagrywanie nie ruszyło. Aby zezwolić, otwórz Ustawienia, wejdź w uprawnienia tej aplikacji i włącz mikrofon — albo po prostu wpisz swój dzień poniżej.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Otwórz ustawienia';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Opisz jedzenie i napoje widoczne na zdjęciu, podając przybliżoną wielkość porcji. Odpowiedz jednym krótkim zdaniem. Jeśli nie masz pewności, powiedz to zamiast zgadywać.';
 

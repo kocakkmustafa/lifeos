@@ -483,6 +483,8 @@
   "brainSetupDisclaimer": "Les informations fournies restent sur votre appareil. Les suggestions sont uniquement informatives ; elles ne constituent ni un diagnostic ni un conseil en investissement.",
   "brainSetupAddButton": "Ajouter",
   "brainZReportMicFailed": "Le microphone n’a pas pu démarrer : aucun enregistrement n’a commencé et rien n’a été capturé. Vérifiez l’autorisation du micro ou décrivez simplement votre journée ci-dessous.",
+  "brainZReportMicDenied": "L'accès au microphone a été refusé, l'enregistrement n'a donc pas démarré. Pour l'autoriser, ouvre les Réglages, va dans les autorisations de cette app et active le micro — ou écris simplement ta journée ci-dessous.",
+  "brainZReportMicOpenSettings": "Ouvrir les réglages",
   "brainZReportPhotoPrompt": "Décrivez les aliments et boissons visibles sur cette photo, avec des portions approximatives. Répondez en une phrase courte. En cas de doute, dites-le au lieu de deviner.",
   "brainZReportPhotosPartlyAnalyzed": "Certaines photos n’ont pas pu être analysées et ont été exclues. Vérifiez le texte ci-dessus avant le traitement.",
   "brainZReportPhotosNotAnalyzed": "Vos photos n’ont pas pu être analysées : l’IA embarquée n’est pas prête, ou ce modèle ne peut pas lire les images. Elles n’ont pas été ajoutées au compte rendu du jour.",
