@@ -2380,6 +2380,8 @@
   "brainSetupDisclaimer": "你提供的信息保留在设备上。建议仅供参考，不构成诊断或投资建议。",
   "brainSetupAddButton": "添加",
   "brainZReportMicFailed": "无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。",
+  "brainZReportMicDenied": "麦克风权限被拒绝，录音未开始。要允许，请打开设置，进入此应用的权限并开启麦克风——或直接在下方输入你的一天。",
+  "brainZReportMicOpenSettings": "打开设置",
   "brainZReportPhotoPrompt": "描述照片中的食物和饮品，并估计份量。请用一句简短的话回答。不确定时请明确说明，不要猜测。",
   "brainZReportPhotosPartlyAnalyzed": "部分照片无法分析，已被排除。处理前请检查上方文本。",
   "brainZReportPhotosNotAnalyzed": "无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。",
@@ -6125,5 +6127,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "未来 30/90 天",
+  "financeForecastRowSub": "根据你的记录估算",
+  "financeForecastRange30": "30 天",
+  "financeForecastRange90": "90 天",
+  "financeForecastLoad": "订阅和账单",
+  "financeForecastIncome": "预期收入",
+  "financeForecastVar": "预估日常支出",
+  "financeForecastNet": "净额",
+  "financeForecastSkipped": "未计入估算的记录：{count} 条（没有可用的日期或周期）",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "暂时没有可估算的内容",
+  "financeForecastEmptyBody": "添加带有到期日的订阅或收入，再加上几天的支出，这里就会出现估算。",
+  "financeForecastDisclaimer": "这只是估算，并非确定。依据是你保存的记录和过去的支出。",
+  "financeForecastError": "无法加载估算。",
+  "financeForecastRangeLine": "可能的范围：{low} 至 {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。"
 }
