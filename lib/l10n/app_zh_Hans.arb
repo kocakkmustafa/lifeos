@@ -6127,5 +6127,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "未来 30/90 天",
+  "financeForecastRowSub": "根据你的记录估算",
+  "financeForecastRange30": "30 天",
+  "financeForecastRange90": "90 天",
+  "financeForecastLoad": "订阅和账单",
+  "financeForecastIncome": "预期收入",
+  "financeForecastVar": "预估日常支出",
+  "financeForecastNet": "净额",
+  "financeForecastSkipped": "未计入估算的记录：{count} 条（没有可用的日期或周期）",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "暂时没有可估算的内容",
+  "financeForecastEmptyBody": "添加带有到期日的订阅或收入，再加上几天的支出，这里就会出现估算。",
+  "financeForecastDisclaimer": "这只是估算，并非确定。依据是你保存的记录和过去的支出。",
+  "financeForecastError": "无法加载估算。",
+  "financeForecastRangeLine": "可能的范围：{low} 至 {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。"
 }
