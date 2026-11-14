@@ -6013,5 +6013,17 @@
   "financeForecastEmptyTitle": "Henüz tahmin edilecek veri yok",
   "financeForecastEmptyBody": "Ödeme tarihli abonelik ya da gelir ve birkaç günlük harcama ekleyince tahmin burada görünür.",
   "financeForecastDisclaimer": "Bu bir tahmindir, kesin değildir. Kayıtlı verilerine ve geçmiş harcamana dayanır.",
-  "financeForecastError": "Tahmin yüklenemedi."
+  "financeForecastError": "Tahmin yüklenemedi.",
+  "financeForecastRangeLine": "Olası aralık: {low} ile {high} arası",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Son 90 günlük günlük harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir."
 }

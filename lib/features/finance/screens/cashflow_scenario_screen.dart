@@ -58,8 +58,9 @@ class _CashflowScenarioScreenState
                 ),
                 label: Text(
                   l10n.financeSubsBackLabel,
-                  style: LifeType.body(context)
-                      .copyWith(fontSize: 14, color: palette.inkSecondary),
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontSize: 14, color: palette.inkSecondary),
                 ),
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
@@ -92,8 +93,9 @@ class _CashflowScenarioScreenState
                 child: Text(
                   l10n.financeForecastError,
                   key: const Key('forecast-error'),
-                  style: LifeType.body(context)
-                      .copyWith(color: palette.inkTertiary),
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(color: palette.inkTertiary),
                 ),
               ),
               data: (result) => _content(context, result),
@@ -102,8 +104,9 @@ class _CashflowScenarioScreenState
             Text(
               l10n.financeForecastDisclaimer,
               key: const Key('forecast-disclaimer'),
-              style: LifeType.caption(context)
-                  .copyWith(color: palette.inkTertiary),
+              style: LifeType.caption(
+                context,
+              ).copyWith(color: palette.inkTertiary),
             ),
           ],
         ),
@@ -149,15 +152,17 @@ class _CashflowScenarioScreenState
                 Text(
                   l10n.financeForecastEmptyTitle,
                   textAlign: TextAlign.center,
-                  style: LifeType.body(context)
-                      .copyWith(color: palette.inkSecondary),
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(color: palette.inkSecondary),
                 ),
                 const SizedBox(height: LifeTokens.space1),
                 Text(
                   l10n.financeForecastEmptyBody,
                   textAlign: TextAlign.center,
-                  style: LifeType.caption(context)
-                      .copyWith(color: palette.inkTertiary),
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: palette.inkTertiary),
                 ),
               ],
             ),
@@ -174,8 +179,9 @@ class _CashflowScenarioScreenState
               Expanded(
                 child: Text(
                   l10n.financeForecastSkipped(skipped),
-                  style: LifeType.caption(context)
-                      .copyWith(color: palette.inkSecondary),
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: palette.inkSecondary),
                 ),
               ),
             ],
@@ -193,7 +199,8 @@ class _CashflowScenarioScreenState
     String money(double v) =>
         formatFinanceAmount(v, locale: locale, symbol: symbol);
     final net = p.netFlow;
-    final netText = net < 0 ? '−${money(-net)}' : money(net);
+    String signedMoney(double v) => v < 0 ? '−${money(-v)}' : money(v);
+    final netText = signedMoney(net);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: LifeTokens.space4),
@@ -213,6 +220,27 @@ class _CashflowScenarioScreenState
             _row(context, l10n.financeForecastIncome, money(p.recurringIncome)),
             _row(context, l10n.financeForecastVar, money(p.variableSpend)),
             _row(context, l10n.financeForecastNet, netText, strong: true),
+            if (p.netRange case final range?) ...[
+              const SizedBox(height: LifeTokens.space2),
+              Text(
+                l10n.financeForecastRangeLine(
+                  signedMoney(range.low),
+                  signedMoney(range.high),
+                ),
+                key: Key('forecast-range-line-${p.currency}'),
+                style: LifeType.body(
+                  context,
+                ).copyWith(fontSize: 14, color: palette.inkSecondary),
+              ),
+              const SizedBox(height: LifeTokens.space1),
+              Text(
+                l10n.financeForecastRangeNote,
+                key: Key('forecast-range-note-${p.currency}'),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: palette.inkTertiary),
+              ),
+            ],
           ],
         ),
       ),

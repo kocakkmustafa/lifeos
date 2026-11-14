@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11261,7 +11260,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -13734,4 +13734,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeForecastError => 'Perkiraan tidak dapat dimuat.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Kisaran kemungkinan: $low sampai $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Kisaran berdasarkan pengeluaran harianmu selama 90 hari terakhir. Ini perkiraan, kenyataannya bisa berbeda.';
 }

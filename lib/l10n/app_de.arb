@@ -6145,5 +6145,17 @@
   "financeForecastEmptyTitle": "Noch nichts zu schätzen",
   "financeForecastEmptyBody": "Füge Abos oder Einnahmen mit Fälligkeitsdatum und ein paar Tage Ausgaben hinzu, dann erscheint hier eine Schätzung.",
   "financeForecastDisclaimer": "Das ist eine Schätzung, keine Gewissheit. Sie beruht auf deinen gespeicherten Einträgen und früheren Ausgaben.",
-  "financeForecastError": "Die Schätzung konnte nicht geladen werden."
+  "financeForecastError": "Die Schätzung konnte nicht geladen werden.",
+  "financeForecastRangeLine": "Mögliche Spanne: {low} bis {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Eine Spanne auf Basis deiner Alltagsausgaben der letzten 90 Tage. Sie ist nur eine Schätzung, die Realität kann abweichen."
 }

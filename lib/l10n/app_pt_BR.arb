@@ -6145,5 +6145,17 @@
   "financeForecastEmptyTitle": "Ainda não há nada para estimar",
   "financeForecastEmptyBody": "Adicione assinaturas ou receitas com data de vencimento e alguns dias de gastos, e uma estimativa aparecerá aqui.",
   "financeForecastDisclaimer": "Isto é uma estimativa, não uma certeza. Baseia-se nos seus registros salvos e nos gastos anteriores.",
-  "financeForecastError": "Não foi possível carregar a estimativa."
+  "financeForecastError": "Não foi possível carregar a estimativa.",
+  "financeForecastRangeLine": "Intervalo provável: de {low} a {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Um intervalo com base nos seus gastos do dia a dia nos últimos 90 dias. É uma estimativa, a realidade pode variar."
 }
