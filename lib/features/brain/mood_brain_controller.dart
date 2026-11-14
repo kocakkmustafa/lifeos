@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
@@ -320,7 +321,9 @@ final moodBrainControllerProvider = Provider<MoodBrainController>(
 /// Bugünün mood girdisi (FutureProvider) — ekran "bugün girildi mi" durumunu okur.
 /// Submit sonrası `ref.invalidate(moodTodayProvider)` ile tazelenir.
 final moodTodayProvider = FutureProvider<MoodEntry?>(
-  (ref) => ref.watch(moodBrainControllerProvider).entryFor(DateTime.now()),
+  (ref) => ref
+      .watch(moodBrainControllerProvider)
+      .entryFor(ref.watch(clockProvider).now()),
 );
 
 /// Son 30 günün mood geçmişi (geçmiş ekranı / sparkline).
