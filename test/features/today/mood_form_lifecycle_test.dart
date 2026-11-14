@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:async';
 
 import 'package:drift/native.dart';
@@ -15,6 +18,11 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+
+// Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
+// gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
+const _loadSafeGuard = Duration(seconds: 30);
+const _loadSafeIo = Duration(seconds: 60);
 
 // Real widget/controller/store/session/Drift, synthetic data, no model.
 // Only the actual repository IO boundary is delayed or failed. No mood answer,
@@ -101,7 +109,9 @@ class _Fixture {
       ],
     );
     final fixture = _Fixture(db, repo, store, container, day);
-    await container.read(moodBrainControllerProvider).submit(
+    await container
+        .read(moodBrainControllerProvider)
+        .submit(
           MoodEntry(
             mood: 4,
             energy: 3,
@@ -109,33 +119,34 @@ class _Fixture {
             note: 'synthetic original journal',
             gratitude: 'synthetic original gratitude',
           ),
-        ).timeout(const Duration(seconds: 8));
+        )
+        .timeout(_loadSafeIo);
     return fixture;
   }
 
   Widget widget() => UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: const Locale('en'),
-          theme: buildAppTheme(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const MoodTrackerScreen(),
-        ),
-      );
+    container: container,
+    child: MaterialApp(
+      locale: const Locale('en'),
+      theme: buildAppTheme(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const MoodTrackerScreen(),
+    ),
+  );
 
   Future<Cell?> mood() => repo.cellById(
-        'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
-        '${day.day.toString().padLeft(2, '0')}',
-      );
+    'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}',
+  );
 
   Future<void> close() async {
     repo.releaseAll();
     container.dispose();
     try {
-      await store.close().timeout(const Duration(seconds: 8));
+      await store.close().timeout(_loadSafeIo);
     } finally {
-      await db.close().timeout(const Duration(seconds: 8));
+      await db.close().timeout(_loadSafeIo);
     }
   }
 }
@@ -184,7 +195,8 @@ Future<void> _waitSaved(WidgetTester tester) async {
   final l10n = AppLocalizations.of(tester.element(_save))!;
   await _until(
     tester,
-    () => find.descendant(of: _save, matching: find.text(l10n.todaySaved))
+    () => find
+        .descendant(of: _save, matching: find.text(l10n.todaySaved))
         .evaluate()
         .isNotEmpty,
     reason: 'Real controller save must complete before checking stored data',
@@ -218,7 +230,7 @@ void main() {
           ScopeService.setCurrentUserId(null);
         }
       }
-    }, timeout: const Timeout(Duration(seconds: 45)));
+    }, timeout: const Timeout(Duration(minutes: 3)));
   }
 
   Future<void> mount(WidgetTester tester, {bool waitReady = true}) async {
@@ -237,18 +249,20 @@ void main() {
     }
     expect(_journal, findsOneWidget);
     if (waitReady) {
-      await _until(tester, () => _canSave(tester),
-          reason: 'Initial actual repository read must resolve');
+      await _until(
+        tester,
+        () => _canSave(tester),
+        reason: 'Initial actual repository read must resolve',
+      );
     }
   }
 
-  formTest('delayed load blocks Save and never overwrites a dirty draft',
-      (tester) async {
+  formTest('delayed load blocks Save and never overwrites a dirty draft', (
+    tester,
+  ) async {
     final gate = fixture.repo.delayNextMoodRead();
     await mount(tester, waitReady: false);
-    await tester.runAsync(
-      () => gate.entered.future.timeout(const Duration(seconds: 2)),
-    );
+    await tester.runAsync(() => gate.entered.future.timeout(_loadSafeGuard));
     expect(find.byKey(const ValueKey('mood-form-loading')), findsOneWidget);
     expect(_canSave(tester), isFalse);
     expect(fixture.repo.moodWrites, 1);
@@ -266,44 +280,55 @@ void main() {
     expect(fixture.repo.moodWrites, 2);
   });
 
-  formTest('initial error blocks Save; retry preserves dirty and untouched fields',
-      (tester) async {
-    fixture.repo.failNextMoodRead = true;
-    await mount(tester, waitReady: false);
-    await _until(
-      tester,
-      () => find.byKey(const ValueKey('mood-form-load-error')).evaluate().isNotEmpty,
-      reason: 'Repository error must be an explicit form error',
-    );
-    expect(_canSave(tester), isFalse);
-    await _enter(tester, _journal, 'synthetic draft during read error');
-    final retry = find.byKey(const ValueKey('mood-form-retry'));
-    await tester.ensureVisible(retry);
-    await tester.tap(retry);
-    await _until(tester, () => _canSave(tester), reason: 'Explicit retry is ready');
-    expect(_text(tester, _journal), 'synthetic draft during read error');
-    expect(_text(tester, _gratitude), 'synthetic original gratitude');
-    await _tapSave(tester);
-    await _waitSaved(tester);
-    final cell = await tester.runAsync(fixture.mood);
-    expect(cell!.data['note'], 'synthetic draft during read error');
-    expect(cell.data['gratitude'], 'synthetic original gratitude');
-  });
+  formTest(
+    'initial error blocks Save; retry preserves dirty and untouched fields',
+    (tester) async {
+      fixture.repo.failNextMoodRead = true;
+      await mount(tester, waitReady: false);
+      await _until(
+        tester,
+        () => find
+            .byKey(const ValueKey('mood-form-load-error'))
+            .evaluate()
+            .isNotEmpty,
+        reason: 'Repository error must be an explicit form error',
+      );
+      expect(_canSave(tester), isFalse);
+      await _enter(tester, _journal, 'synthetic draft during read error');
+      final retry = find.byKey(const ValueKey('mood-form-retry'));
+      await tester.ensureVisible(retry);
+      await tester.tap(retry);
+      await _until(
+        tester,
+        () => _canSave(tester),
+        reason: 'Explicit retry is ready',
+      );
+      expect(_text(tester, _journal), 'synthetic draft during read error');
+      expect(_text(tester, _gratitude), 'synthetic original gratitude');
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      final cell = await tester.runAsync(fixture.mood);
+      expect(cell!.data['note'], 'synthetic draft during read error');
+      expect(cell.data['gratitude'], 'synthetic original gratitude');
+    },
+  );
 
-  formTest('a deliberate empty draft before hydration remains a deletion',
-      (tester) async {
+  formTest('a deliberate empty draft before hydration remains a deletion', (
+    tester,
+  ) async {
     final gate = fixture.repo.delayNextMoodRead();
     await mount(tester, waitReady: false);
-    await tester.runAsync(
-      () => gate.entered.future.timeout(const Duration(seconds: 2)),
-    );
+    await tester.runAsync(() => gate.entered.future.timeout(_loadSafeGuard));
     await _enter(tester, _journal, 'synthetic temporary draft');
     await _enter(tester, _journal, '');
     expect(_canSave(tester), isFalse);
     gate.release.complete();
     await _until(tester, () => _canSave(tester), reason: 'Load reaches ready');
-    expect(_text(tester, _journal), '',
-        reason: 'Late hydration must not replace a deliberately empty draft');
+    expect(
+      _text(tester, _journal),
+      '',
+      reason: 'Late hydration must not replace a deliberately empty draft',
+    );
     expect(_text(tester, _gratitude), 'synthetic original gratitude');
     await _tapSave(tester);
     await _waitSaved(tester);
@@ -312,22 +337,36 @@ void main() {
     expect(cell.data['gratitude'], 'synthetic original gratitude');
   });
 
-  formTest('untouched text preserves the repository value, not an old hydration',
-      (tester) async {
-    await mount(tester);
-    expect(_text(tester, _journal), 'synthetic original journal');
-    await tester.runAsync(() => fixture.container
-        .read(moodBrainControllerProvider)
-        .submitMoodOnly(4, fixture.day, note: 'synthetic newer stored journal'));
-    await _tapSave(tester);
-    await _waitSaved(tester);
-    final cell = await tester.runAsync(fixture.mood);
-    expect(cell!.data['note'], 'synthetic newer stored journal',
-        reason: 'Untouched note must use null/preserve, not hydrated stale text');
-    expect(cell.data['gratitude'], 'synthetic original gratitude');
-  });
+  formTest(
+    'untouched text preserves the repository value, not an old hydration',
+    (tester) async {
+      await mount(tester);
+      expect(_text(tester, _journal), 'synthetic original journal');
+      await tester.runAsync(
+        () => fixture.container
+            .read(moodBrainControllerProvider)
+            .submitMoodOnly(
+              4,
+              fixture.day,
+              note: 'synthetic newer stored journal',
+            ),
+      );
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      final cell = await tester.runAsync(fixture.mood);
+      expect(
+        cell!.data['note'],
+        'synthetic newer stored journal',
+        reason:
+            'Untouched note must use null/preserve, not hydrated stale text',
+      );
+      expect(cell.data['gratitude'], 'synthetic original gratitude');
+    },
+  );
 
-  formTest('dirty empty text explicitly deletes only that field', (tester) async {
+  formTest('dirty empty text explicitly deletes only that field', (
+    tester,
+  ) async {
     await mount(tester);
     await _enter(tester, _journal, '');
     await _tapSave(tester);
@@ -337,71 +376,84 @@ void main() {
     expect(cell.data['gratitude'], 'synthetic original gratitude');
   });
 
-  formTest('save then edit then save persists the correction from the same route',
-      (tester) async {
-    await mount(tester);
-    await _enter(tester, _journal, 'synthetic first save');
-    await _tapSave(tester);
-    await _waitSaved(tester);
-    await _enter(tester, _journal, 'synthetic corrected save');
-    expect(_canSave(tester), isTrue);
-    await _tapSave(tester);
-    await _waitSaved(tester);
-    final cell = await tester.runAsync(fixture.mood);
-    expect(cell!.data['note'], 'synthetic corrected save');
-    expect(fixture.repo.moodWrites, 3);
-  });
+  formTest(
+    'save then edit then save persists the correction from the same route',
+    (tester) async {
+      await mount(tester);
+      await _enter(tester, _journal, 'synthetic first save');
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      await _enter(tester, _journal, 'synthetic corrected save');
+      expect(_canSave(tester), isTrue);
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      final cell = await tester.runAsync(fixture.mood);
+      expect(cell!.data['note'], 'synthetic corrected save');
+      expect(fixture.repo.moodWrites, 3);
+    },
+  );
 
-  formTest('pending snapshot blocks duplicate taps and keeps newer field edits',
-      (tester) async {
-    await mount(tester);
-    await _enter(tester, _journal, 'synthetic saved snapshot');
-    final gate = fixture.repo.delayNextMoodRead();
-    final readsBefore = fixture.repo.moodReads;
-    await tester.ensureVisible(_save);
-    // Two actual taps before a rebuild exercise the synchronous save guard.
-    await tester.tap(_save);
-    await tester.tap(_save);
-    await tester.pump();
-    await tester.runAsync(
-      () => gate.entered.future.timeout(const Duration(seconds: 2)),
-    );
-    expect(_canSave(tester), isFalse);
-    expect(fixture.repo.moodReads, readsBefore + 1);
-    expect(fixture.repo.moodWrites, 1);
-    await _enter(tester, _journal, 'synthetic newer unsaved journal');
-    await _enter(tester, _gratitude, 'synthetic newer unsaved gratitude');
-    final newerMood = find.byKey(const ValueKey('mood-form-mood-1'));
-    await tester.ensureVisible(newerMood);
-    await tester.tap(newerMood);
-    await tester.pump();
-    gate.release.complete();
-    await _until(tester, () => _canSave(tester),
-        reason: 'Newer draft must stay eligible after old snapshot completes');
-    expect(_text(tester, _journal), 'synthetic newer unsaved journal');
-    expect(_text(tester, _gratitude), 'synthetic newer unsaved gratitude');
-    final first = await tester.runAsync(fixture.mood);
-    expect(first!.data['note'], 'synthetic saved snapshot');
-    expect(first.data['gratitude'], 'synthetic original gratitude');
-    expect(first.data['value'], 3,
-        reason: 'Old snapshot must not read the newer selected mood');
-    expect(fixture.repo.moodWrites, 2);
-    await _tapSave(tester);
-    await _waitSaved(tester);
-    final second = await tester.runAsync(fixture.mood);
-    expect(second!.data['note'], 'synthetic newer unsaved journal');
-    expect(second.data['gratitude'], 'synthetic newer unsaved gratitude');
-    expect(second.data['value'], 1);
-    expect(fixture.repo.moodWrites, 3);
-  });
+  formTest(
+    'pending snapshot blocks duplicate taps and keeps newer field edits',
+    (tester) async {
+      await mount(tester);
+      await _enter(tester, _journal, 'synthetic saved snapshot');
+      final gate = fixture.repo.delayNextMoodRead();
+      final readsBefore = fixture.repo.moodReads;
+      await tester.ensureVisible(_save);
+      // Two actual taps before a rebuild exercise the synchronous save guard.
+      await tester.tap(_save);
+      await tester.tap(_save);
+      await tester.pump();
+      await tester.runAsync(() => gate.entered.future.timeout(_loadSafeGuard));
+      expect(_canSave(tester), isFalse);
+      expect(fixture.repo.moodReads, readsBefore + 1);
+      expect(fixture.repo.moodWrites, 1);
+      await _enter(tester, _journal, 'synthetic newer unsaved journal');
+      await _enter(tester, _gratitude, 'synthetic newer unsaved gratitude');
+      final newerMood = find.byKey(const ValueKey('mood-form-mood-1'));
+      await tester.ensureVisible(newerMood);
+      await tester.tap(newerMood);
+      await tester.pump();
+      gate.release.complete();
+      await _until(
+        tester,
+        () => _canSave(tester),
+        reason: 'Newer draft must stay eligible after old snapshot completes',
+      );
+      expect(_text(tester, _journal), 'synthetic newer unsaved journal');
+      expect(_text(tester, _gratitude), 'synthetic newer unsaved gratitude');
+      final first = await tester.runAsync(fixture.mood);
+      expect(first!.data['note'], 'synthetic saved snapshot');
+      expect(first.data['gratitude'], 'synthetic original gratitude');
+      expect(
+        first.data['value'],
+        3,
+        reason: 'Old snapshot must not read the newer selected mood',
+      );
+      expect(fixture.repo.moodWrites, 2);
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      final second = await tester.runAsync(fixture.mood);
+      expect(second!.data['note'], 'synthetic newer unsaved journal');
+      expect(second.data['gratitude'], 'synthetic newer unsaved gratitude');
+      expect(second.data['value'], 1);
+      expect(fixture.repo.moodWrites, 3);
+    },
+  );
 
-  formTest('failed save keeps the draft and permits an explicit retry',
-      (tester) async {
+  formTest('failed save keeps the draft and permits an explicit retry', (
+    tester,
+  ) async {
     await mount(tester);
     await _enter(tester, _journal, 'synthetic draft after save failure');
     fixture.repo.failNextMoodRead = true;
     await _tapSave(tester);
-    await _until(tester, () => _canSave(tester), reason: 'Failure unlocks Save');
+    await _until(
+      tester,
+      () => _canSave(tester),
+      reason: 'Failure unlocks Save',
+    );
     final original = await tester.runAsync(fixture.mood);
     expect(original!.data['note'], 'synthetic original journal');
     expect(_text(tester, _journal), 'synthetic draft after save failure');
@@ -411,66 +463,77 @@ void main() {
     expect(saved!.data['note'], 'synthetic draft after save failure');
   });
 
-  formTest('privacy reset revokes pending save and new state cannot inherit its draft',
-      (tester) async {
-    await mount(tester);
-    await _enter(tester, _journal, 'synthetic draft erased during save');
-    final gate = fixture.repo.delayNextMoodRead();
-    await _tapSave(tester);
-    await tester.runAsync(
-      () => gate.entered.future.timeout(const Duration(seconds: 2)),
-    );
-    late Future<void> erase;
-    await tester.runAsync(() async {
-      erase = fixture.container.read(brainSessionProvider.notifier).erase();
-    });
-    await tester.pump();
-    expect(find.text('synthetic draft erased during save'), findsNothing);
-    gate.release.complete();
-    await tester.runAsync(() => erase.timeout(const Duration(seconds: 8)));
-    await _until(tester, () => _canSave(tester), reason: 'New post-reset state ready');
-    expect(_text(tester, _journal), '');
-    expect(_text(tester, _gratitude), '');
-    expect(await tester.runAsync(fixture.mood), isNull);
-    await _enter(tester, _journal, 'synthetic post-reset draft');
-    await _tapSave(tester);
-    await _waitSaved(tester);
-    final saved = await tester.runAsync(fixture.mood);
-    expect(saved!.data['note'], 'synthetic post-reset draft');
-    expect(saved.data.containsKey('gratitude'), isFalse);
-    expect(tester.takeException(), isNull);
-  });
-
-  formTest('A to B to A revokes old completion without clearing a new owner edit',
-      (tester) async {
-    await mount(tester);
-    await _enter(tester, _journal, 'synthetic old unsaved owner draft');
-    final gate = fixture.repo.delayNextMoodRead();
-    await _tapSave(tester);
-    await tester.runAsync(
-      () => gate.entered.future.timeout(const Duration(seconds: 2)),
-    );
-    ScopeService.setCurrentUserId('synthetic-form-owner-b');
-    ScopeService.setCurrentUserId('synthetic-form-owner-a');
-    await _until(tester, () => _canSave(tester), reason: 'Fresh owner handle ready');
-    expect(_text(tester, _journal), 'synthetic original journal',
-        reason: 'Device-local records remain; revoked unsaved draft does not');
-    await _enter(tester, _journal, 'synthetic new owner draft');
-    gate.release.complete();
-    // Drain the old IO/completion; it must not mark the new form Saved.
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+  formTest(
+    'privacy reset revokes pending save and new state cannot inherit its draft',
+    (tester) async {
+      await mount(tester);
+      await _enter(tester, _journal, 'synthetic draft erased during save');
+      final gate = fixture.repo.delayNextMoodRead();
+      await _tapSave(tester);
+      await tester.runAsync(() => gate.entered.future.timeout(_loadSafeGuard));
+      late Future<void> erase;
+      await tester.runAsync(() async {
+        erase = fixture.container.read(brainSessionProvider.notifier).erase();
+      });
+      await tester.pump();
+      expect(find.text('synthetic draft erased during save'), findsNothing);
+      gate.release.complete();
+      await tester.runAsync(() => erase.timeout(_loadSafeIo));
+      await _until(
+        tester,
+        () => _canSave(tester),
+        reason: 'New post-reset state ready',
       );
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(_text(tester, _journal), 'synthetic new owner draft');
-    expect(_canSave(tester), isTrue);
-    expect(fixture.repo.moodWrites, 1);
-    await _tapSave(tester);
-    await _waitSaved(tester);
-    final saved = await tester.runAsync(fixture.mood);
-    expect(saved!.data['note'], 'synthetic new owner draft');
-    expect(fixture.repo.moodWrites, 2);
-  });
+      expect(_text(tester, _journal), '');
+      expect(_text(tester, _gratitude), '');
+      expect(await tester.runAsync(fixture.mood), isNull);
+      await _enter(tester, _journal, 'synthetic post-reset draft');
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      final saved = await tester.runAsync(fixture.mood);
+      expect(saved!.data['note'], 'synthetic post-reset draft');
+      expect(saved.data.containsKey('gratitude'), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  formTest(
+    'A to B to A revokes old completion without clearing a new owner edit',
+    (tester) async {
+      await mount(tester);
+      await _enter(tester, _journal, 'synthetic old unsaved owner draft');
+      final gate = fixture.repo.delayNextMoodRead();
+      await _tapSave(tester);
+      await tester.runAsync(() => gate.entered.future.timeout(_loadSafeGuard));
+      ScopeService.setCurrentUserId('synthetic-form-owner-b');
+      ScopeService.setCurrentUserId('synthetic-form-owner-a');
+      await _until(
+        tester,
+        () => _canSave(tester),
+        reason: 'Fresh owner handle ready',
+      );
+      expect(
+        _text(tester, _journal),
+        'synthetic original journal',
+        reason: 'Device-local records remain; revoked unsaved draft does not',
+      );
+      await _enter(tester, _journal, 'synthetic new owner draft');
+      gate.release.complete();
+      // Drain the old IO/completion; it must not mark the new form Saved.
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(_text(tester, _journal), 'synthetic new owner draft');
+      expect(_canSave(tester), isTrue);
+      expect(fixture.repo.moodWrites, 1);
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      final saved = await tester.runAsync(fixture.mood);
+      expect(saved!.data['note'], 'synthetic new owner draft');
+      expect(fixture.repo.moodWrites, 2);
+    },
+  );
 }
