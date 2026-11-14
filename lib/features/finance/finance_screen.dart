@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
 import 'package:lifeos/data/database/app_database.dart'
     show FinanceTransactionData;
 import 'package:lifeos/features/finance/domain/recurring_service.dart';
@@ -493,12 +494,13 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
           subtitle: l10n.financeHubSubscriptionsSub,
           route: '/finance/subscriptions',
         ),
-        HubSheetRow(
-          icon: Icons.insights_outlined,
-          title: l10n.financeForecastTitle,
-          subtitle: l10n.financeForecastRowSub,
-          route: '/finance/forecast',
-        ),
+        if (ref.read(cashflowForecastEnabledProvider))
+          HubSheetRow(
+            icon: Icons.insights_outlined,
+            title: l10n.financeForecastTitle,
+            subtitle: l10n.financeForecastRowSub,
+            route: '/finance/forecast',
+          ),
         HubSheetRow(
           icon: Icons.rule,
           title: l10n.financeHubRulesTitle,
