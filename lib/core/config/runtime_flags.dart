@@ -14,6 +14,15 @@ const bool kCloudSyncAvailable = bool.fromEnvironment('ENABLE_CLOUD_SYNC');
 /// Açmak: `--dart-define=ENABLE_NEHIR=true`.
 const bool kNehirPrototype = bool.fromEnvironment('ENABLE_NEHIR');
 
+/// LIFE-P2-02: ürünler arası izinli olay köprüsü (yalnız yerel çekirdek; kanal
+/// yok, ağ yok, kullanıcıya görünen arayüz yok). Varsayılan KAPALI: kapalıyken
+/// `EventBridgeService` tüm çağrılarda no-op'tur. Mağaza derleme betiklerine
+/// geçirilmez. Açmak: `--dart-define=ENABLE_EVENT_BRIDGE=true`.
+const bool kEventBridgeEnabled = bool.fromEnvironment(
+  'ENABLE_EVENT_BRIDGE',
+  defaultValue: false,
+);
+
 /// Finans nakit akışı ekranı ve olası aralık satırı (LIFE-P1-03c, LIFE-P2-01).
 /// Varsayılan KAPALI (kurucu 14 Kas: UI bayrak arkasında): kapalıyken finans
 /// ekranında giriş satırı yoktur ve `/finance/forecast` rotası tanımsızdır;
