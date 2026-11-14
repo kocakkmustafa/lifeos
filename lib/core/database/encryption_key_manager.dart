@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/core/security/ios_simulator_keychain.dart';
 
 /// Thrown when a key that must already exist (an active key ID is recorded
 /// in secure storage) cannot be read back — a real, unrecoverable read
@@ -54,16 +55,8 @@ class EncryptionKeyManager {
     // iOS Simulator DEV/DEBUG fallback — unsigned simulator builds lack the
     // keychain-access-groups entitlement (-34018). Use a deterministic dev key
     // for screenshot/QA builds. Never reached in device or release builds.
-    if (Platform.isIOS && kDebugMode) {
-      // Check if running in simulator (no actual device entitlements)
-      try {
-        await _storage.read(key: 'lifeos_entitlement_check');
-      } catch (e) {
-        if (e.toString().contains('-34018') ||
-            e.toString().contains('entitlement')) {
-          return _devMacosKey; // Same dev key for simulator QA
-        }
-      }
+    if (await iosSimulatorKeychainUnavailable(_storage)) {
+      return _devMacosKey; // Same dev key for simulator QA
     }
     return getOrGenerateKeyFromStorage();
   }
