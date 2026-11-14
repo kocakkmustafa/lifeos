@@ -6145,5 +6145,17 @@
   "financeForecastEmptyTitle": "Ancora niente da stimare",
   "financeForecastEmptyBody": "Aggiungi abbonamenti o entrate con una data di scadenza e qualche giorno di spese: qui comparirà una stima.",
   "financeForecastDisclaimer": "È una stima, non una certezza. Si basa sui dati che hai salvato e sulle spese passate.",
-  "financeForecastError": "Impossibile caricare la stima."
+  "financeForecastError": "Impossibile caricare la stima.",
+  "financeForecastRangeLine": "Intervallo probabile: da {low} a {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Un intervallo basato sulle tue spese quotidiane degli ultimi 90 giorni. È una stima, la realtà può variare."
 }

@@ -6145,5 +6145,17 @@
   "financeForecastEmptyTitle": "अभी अनुमान लगाने के लिए कुछ नहीं है",
   "financeForecastEmptyBody": "देय तारीख़ वाले सब्सक्रिप्शन या आय और कुछ दिनों का खर्च जोड़ें, तो अनुमान यहाँ दिखेगा।",
   "financeForecastDisclaimer": "यह अनुमान है, निश्चित नहीं। यह आपके सहेजे रिकॉर्ड और पिछले खर्च पर आधारित है।",
-  "financeForecastError": "अनुमान लोड नहीं हो सका।"
+  "financeForecastError": "अनुमान लोड नहीं हो सका।",
+  "financeForecastRangeLine": "संभावित दायरा: {low} से {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "पिछले 90 दिनों के रोज़मर्रा के खर्च पर आधारित दायरा। यह अनुमान है, असल में अलग हो सकता है।"
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:lifeos/domain/core/clock.dart';
 
 /// LIFE-P1-03 — deterministik 30/90 gün nakit akışı senaryo motoru.
@@ -15,12 +17,23 @@ import 'package:lifeos/domain/core/clock.dart';
 /// - `nextChargeDate == null` olan kayıt projeksiyona girmez, [skippedIds]'e yazılır.
 /// - Değişken harcama = geçmiş [historyWindowDays] günün günlük ortalaması;
 ///   çağıran yalnız tekrarlayan olmayan giderleri vermelidir (çifte sayım yok).
+/// - LIFE-P2-01 aralık: değişken harcama için NET aralığı (`low/base/high`)
+///   üretilir. Yöntem: "ortalama ± 1 standart sapma". Günlük harcama toplamları
+///   (harcamasız günler 0 sayılır) `historyWindowDays` pencerelerinde örnek
+///   ortalaması μ ve örnek standart sapması σ ile özetlenir; N günlük toplam
+///   için aralık `N·μ ± σ·√N` (günler bağımsız varsayımı), alt sınır 0'a
+///   kırpılır. Abonelik ve gelir sabit kabul edilir. Rastgelelik/Monte Carlo yok.
+///   Harcama kaydı olan farklı gün sayısı [minRangeDataDays]'den azsa aralık
+///   üretilmez (`rangeInsufficientData == true`, `netRange == null`).
 /// - Aylık/üç aylık/yıllık adım, ilk vadenin gününe çapalıdır; kısa ayda
 ///   ay sonuna sıkıştırılır, sonraki uygun ayda çapa güne döner.
 class CashflowScenarioEngine {
   const CashflowScenarioEngine(this._clock);
 
   final Clock _clock;
+
+  /// Aralık için gereken en az "harcama kaydı olan gün" sayısı.
+  static const int minRangeDataDays = 14;
 
   static const Set<String> supportedPeriods = {
     'daily',
@@ -59,6 +72,8 @@ class CashflowScenarioEngine {
     final outByCur = <String, List<double>>{};
     final inByCur = <String, List<double>>{};
     final variableByCur = <String, double>{};
+    // currency -> gün (UTC epoch günü) -> o günün harcama toplamı
+    final dailyByCur = <String, Map<int, double>>{};
 
     List<double> bucket(Map<String, List<double>> m, String c) =>
         m.putIfAbsent(c, () => List<double>.filled(horizonDays, 0));
@@ -99,6 +114,9 @@ class CashflowScenarioEngine {
       if (d.isBefore(histStart) || !d.isBefore(today)) continue;
       currencies.add(s.currency);
       variableByCur[s.currency] = (variableByCur[s.currency] ?? 0) + s.amount;
+      final dayKey = d.difference(histStart).inDays;
+      final perDay = dailyByCur.putIfAbsent(s.currency, () => <int, double>{});
+      perDay[dayKey] = (perDay[dayKey] ?? 0) + s.amount;
     }
 
     final sorted = currencies.toList()..sort();
@@ -134,9 +152,35 @@ class CashflowScenarioEngine {
           ),
         );
       }
+      final perDay = dailyByCur[c] ?? const <int, double>{};
+      final dataDays = perDay.length;
+      final recurringNet = _sum(inc) - _sum(out);
+      final variableTotal = dailyVar * horizonDays;
+      NetRange? range;
+      if (dataDays >= minRangeDataDays) {
+        final n = historyWindowDays;
+        final mean = (variableByCur[c] ?? 0) / n;
+        var sq = 0.0;
+        for (final v in perDay.values) {
+          sq += (v - mean) * (v - mean);
+        }
+        // Harcamasız (n - dataDays) gün 0 değerinde: her biri mean² katar.
+        sq += (n - dataDays) * mean * mean;
+        final sd = n > 1 ? math.sqrt(sq / (n - 1)) : 0.0;
+        final spread = sd * math.sqrt(horizonDays);
+        final lowSpend = math.max(0.0, variableTotal - spread);
+        final highSpend = variableTotal + spread;
+        range = NetRange(
+          low: _r(recurringNet - highSpend),
+          base: _r(recurringNet - variableTotal),
+          high: _r(recurringNet - lowSpend),
+        );
+      }
       result.add(
         CurrencyProjection(
           currency: c,
+          rangeDataDays: dataDays,
+          netRange: range,
           days: List.unmodifiable(days),
           weeks: List.unmodifiable(weeks),
           subscriptionLoad: _r(_sum(out)),
@@ -284,9 +328,20 @@ class CurrencyProjection {
     required this.subscriptionLoad,
     required this.recurringIncome,
     required this.variableSpend,
+    this.rangeDataDays = 0,
+    this.netRange,
   });
 
   final String currency;
+
+  /// Harcama kaydı olan farklı gün sayısı (aralık yeterlilik ölçüsü).
+  final int rangeDataDays;
+
+  /// LIFE-P2-01 — olası net aralığı; yeterli veri yoksa `null`.
+  final NetRange? netRange;
+
+  /// Aralık için veri yetersiz mi (harcama günü < `minRangeDataDays`).
+  bool get rangeInsufficientData => netRange == null;
   final List<ProjectedDay> days;
   final List<ProjectedWeek> weeks;
 
@@ -299,6 +354,15 @@ class CurrencyProjection {
       (((recurringIncome - subscriptionLoad - variableSpend) * 100)
           .roundToDouble()) /
       100;
+}
+
+/// Net nakit akışı için olası aralık (`low <= base <= high`). Tahmindir.
+class NetRange {
+  const NetRange({required this.low, required this.base, required this.high});
+
+  final double low;
+  final double base;
+  final double high;
 }
 
 class CashflowScenario {

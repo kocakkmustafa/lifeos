@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13798,4 +13797,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get financeForecastError => 'Nie udało się wczytać szacunku.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Prawdopodobny zakres: od $low do $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Zakres oparty na Twoich codziennych wydatkach z ostatnich 90 dni. To szacunek, w rzeczywistości może wyjść inaczej.';
 }

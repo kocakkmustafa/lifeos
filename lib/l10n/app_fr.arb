@@ -6145,5 +6145,17 @@
   "financeForecastEmptyTitle": "Rien à estimer pour l'instant",
   "financeForecastEmptyBody": "Ajoutez des abonnements ou des revenus avec une date d'échéance, ainsi que quelques jours de dépenses : une estimation apparaîtra ici.",
   "financeForecastDisclaimer": "Il s'agit d'une estimation, pas d'une certitude. Elle repose sur vos données enregistrées et vos dépenses passées.",
-  "financeForecastError": "L'estimation n'a pas pu être chargée."
+  "financeForecastError": "L'estimation n'a pas pu être chargée.",
+  "financeForecastRangeLine": "Fourchette probable : de {low} à {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Une fourchette fondée sur vos dépenses courantes des 90 derniers jours. C'est une estimation, la réalité peut différer."
 }

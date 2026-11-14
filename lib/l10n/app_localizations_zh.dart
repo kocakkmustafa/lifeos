@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13159,6 +13158,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get financeForecastError => '无法加载估算。';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '可能的范围：$low 至 $high';
+  }
+
+  @override
+  String get financeForecastRangeNote => '根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -26315,4 +26322,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get financeForecastError => '无法加载估算。';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '可能的范围：$low 至 $high';
+  }
+
+  @override
+  String get financeForecastRangeNote => '根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。';
 }

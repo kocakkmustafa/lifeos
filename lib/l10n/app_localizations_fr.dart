@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13853,4 +13852,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get financeForecastError => 'L\'estimation n\'a pas pu être chargée.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Fourchette probable : de $low à $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Une fourchette fondée sur vos dépenses courantes des 90 derniers jours. C\'est une estimation, la réalité peut différer.';
 }

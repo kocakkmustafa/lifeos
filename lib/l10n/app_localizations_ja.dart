@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13288,4 +13287,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get financeForecastError => '見込みを読み込めませんでした。';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '見込みの幅：$low〜$high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      '過去90日間の日々の支出をもとにした幅です。あくまで見込みなので、実際とは異なることがあります。';
 }

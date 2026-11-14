@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11320,7 +11319,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -13799,4 +13799,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get financeForecastError =>
       'Die Schätzung konnte nicht geladen werden.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Mögliche Spanne: $low bis $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Eine Spanne auf Basis deiner Alltagsausgaben der letzten 90 Tage. Sie ist nur eine Schätzung, die Realität kann abweichen.';
 }

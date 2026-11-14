@@ -6145,5 +6145,17 @@
   "financeForecastEmptyTitle": "Aún no hay nada que estimar",
   "financeForecastEmptyBody": "Añade suscripciones o ingresos con fecha de cobro y unos días de gastos, y aquí aparecerá una estimación.",
   "financeForecastDisclaimer": "Es una estimación, no una certeza. Se basa en tus registros guardados y en tus gastos pasados.",
-  "financeForecastError": "No se pudo cargar la estimación."
+  "financeForecastError": "No se pudo cargar la estimación.",
+  "financeForecastRangeLine": "Rango probable: de {low} a {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar."
 }

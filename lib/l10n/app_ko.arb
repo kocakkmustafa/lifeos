@@ -6145,5 +6145,17 @@
   "financeForecastEmptyTitle": "아직 예상할 데이터가 없어요",
   "financeForecastEmptyBody": "결제일이 있는 구독이나 수입, 그리고 며칠 치 지출을 추가하면 여기에 예상이 나타나요.",
   "financeForecastDisclaimer": "확정이 아닌 예상치입니다. 저장한 기록과 과거 지출을 바탕으로 합니다.",
-  "financeForecastError": "예상을 불러오지 못했어요."
+  "financeForecastError": "예상을 불러오지 못했어요.",
+  "financeForecastRangeLine": "예상 범위: {low} ~ {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "지난 90일간의 일상 지출을 바탕으로 한 범위예요. 예상치이므로 실제와 다를 수 있어요."
 }
