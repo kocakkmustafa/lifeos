@@ -63,9 +63,16 @@ class ProgramEnrollment {
   });
 
   /// 1-indexed current day, capped at programDurationDays.
-  int currentDayFor(int durationDays) {
-    final now = DateTime.now();
-    final dayIndex = now.difference(startDate).inDays + 1;
+  ///
+  /// Calendar-only comparison: both sides are reduced to their local
+  /// y/m/d and compared as UTC dates, so the hour of day and DST
+  /// transitions (23h / 25h days) never shift the day count. [startDate]
+  /// is the local midnight parsed from the stored `YYYY-MM-DD`.
+  int currentDayFor(int durationDays, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final today = DateTime.utc(n.year, n.month, n.day);
+    final start = DateTime.utc(startDate.year, startDate.month, startDate.day);
+    final dayIndex = today.difference(start).inDays + 1;
     if (dayIndex < 1) return 1;
     if (dayIndex > durationDays) return durationDays;
     return dayIndex;
@@ -76,10 +83,13 @@ class ProgramEnrollment {
 /// Drift schema (v14+). Also seeds a handful of sample programs the
 /// first time the user opens /programs so the screen never looks empty.
 class ProgramsRepository {
-  ProgramsRepository(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+  ProgramsRepository(this._db, {Uuid? uuid, DateTime Function()? now})
+    : _uuid = uuid ?? const Uuid(),
+      _now = now ?? DateTime.now;
 
   final AppDatabase _db;
   final Uuid _uuid;
+  final DateTime Function() _now;
 
   /// Catalogue of every seeded program. Adding a new entry here makes
   /// it appear in `/programs/library` after the next app boot without
@@ -273,8 +283,10 @@ class ProgramsRepository {
     if (active != null) return active.id;
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
+    // Program day = the user's LOCAL calendar day (LIFE-PRG-01).
+    final local = _now().toLocal();
     final startDateStr =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
     await _db
         .into(_db.programEnrollments)
         .insert(
