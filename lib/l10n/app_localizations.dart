@@ -24126,6 +24126,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inconsistency'**
   String get nehirChangesMismatchLabel;
+
+  /// No description provided for @financeForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 30/90 days'**
+  String get financeForecastTitle;
+
+  /// No description provided for @financeForecastRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate from your records'**
+  String get financeForecastRowSub;
+
+  /// No description provided for @financeForecastRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get financeForecastRange30;
+
+  /// No description provided for @financeForecastRange90.
+  ///
+  /// In en, this message translates to:
+  /// **'90 days'**
+  String get financeForecastRange90;
+
+  /// No description provided for @financeForecastLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions and bills'**
+  String get financeForecastLoad;
+
+  /// No description provided for @financeForecastIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected income'**
+  String get financeForecastIncome;
+
+  /// No description provided for @financeForecastVar.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated everyday spending'**
+  String get financeForecastVar;
+
+  /// No description provided for @financeForecastNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get financeForecastNet;
+
+  /// No description provided for @financeForecastSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out of the estimate: {count} (no usable date or period)'**
+  String financeForecastSkipped(int count);
+
+  /// No description provided for @financeForecastEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to estimate yet'**
+  String get financeForecastEmptyTitle;
+
+  /// No description provided for @financeForecastEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.'**
+  String get financeForecastEmptyBody;
+
+  /// No description provided for @financeForecastDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate, not a certainty. It is based on your saved records and past spending.'**
+  String get financeForecastDisclaimer;
+
+  /// No description provided for @financeForecastError.
+  ///
+  /// In en, this message translates to:
+  /// **'The estimate could not be loaded.'**
+  String get financeForecastError;
+
+  /// No description provided for @financeForecastRangeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely range: {low} to {high}'**
+  String financeForecastRangeLine(String low, String high);
+
+  /// No description provided for @financeForecastRangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.'**
+  String get financeForecastRangeNote;
 }
 
 class _AppLocalizationsDelegate

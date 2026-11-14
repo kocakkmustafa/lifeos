@@ -13578,4 +13578,56 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Tutarsızlık';
+
+  @override
+  String get financeForecastTitle => 'Önümüzdeki 30/90 gün';
+
+  @override
+  String get financeForecastRowSub => 'Kayıtlarına dayalı tahmin';
+
+  @override
+  String get financeForecastRange30 => '30 gün';
+
+  @override
+  String get financeForecastRange90 => '90 gün';
+
+  @override
+  String get financeForecastLoad => 'Abonelikler ve faturalar';
+
+  @override
+  String get financeForecastIncome => 'Beklenen gelir';
+
+  @override
+  String get financeForecastVar => 'Tahmini günlük harcama';
+
+  @override
+  String get financeForecastNet => 'Net';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Hesaba katılmayan kayıt: $count (kullanılabilir tarih ya da periyot yok)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Henüz tahmin edilecek veri yok';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Ödeme tarihli abonelik ya da gelir ve birkaç günlük harcama ekleyince tahmin burada görünür.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Bu bir tahmindir, kesin değildir. Kayıtlı verilerine ve geçmiş harcamana dayanır.';
+
+  @override
+  String get financeForecastError => 'Tahmin yüklenemedi.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Olası aralık: $low ile $high arası';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Son 90 günlük günlük harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir.';
 }
