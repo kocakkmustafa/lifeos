@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11260,8 +11261,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -13691,4 +13691,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '30/90 hari ke depan';
+
+  @override
+  String get financeForecastRowSub => 'Perkiraan dari catatanmu';
+
+  @override
+  String get financeForecastRange30 => '30 hari';
+
+  @override
+  String get financeForecastRange90 => '90 hari';
+
+  @override
+  String get financeForecastLoad => 'Langganan dan tagihan';
+
+  @override
+  String get financeForecastIncome => 'Pemasukan yang diharapkan';
+
+  @override
+  String get financeForecastVar => 'Perkiraan pengeluaran harian';
+
+  @override
+  String get financeForecastNet => 'Bersih';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Tidak masuk perkiraan: $count (tanggal atau periode tidak dapat dipakai)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Belum ada yang bisa diperkirakan';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Tambahkan langganan atau pemasukan dengan tanggal jatuh tempo, serta pengeluaran beberapa hari, lalu perkiraan akan muncul di sini.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Ini perkiraan, bukan kepastian. Dasarnya catatan yang kamu simpan dan pengeluaran sebelumnya.';
+
+  @override
+  String get financeForecastError => 'Perkiraan tidak dapat dimuat.';
 }

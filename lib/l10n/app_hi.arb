@@ -6125,5 +6125,25 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "अगले 30/90 दिन",
+  "financeForecastRowSub": "आपके रिकॉर्ड पर आधारित अनुमान",
+  "financeForecastRange30": "30 दिन",
+  "financeForecastRange90": "90 दिन",
+  "financeForecastLoad": "सब्सक्रिप्शन और बिल",
+  "financeForecastIncome": "अपेक्षित आय",
+  "financeForecastVar": "अनुमानित रोज़मर्रा का खर्च",
+  "financeForecastNet": "शुद्ध",
+  "financeForecastSkipped": "अनुमान में शामिल नहीं: {count} (उपयोग योग्य तारीख़ या अवधि नहीं)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "अभी अनुमान लगाने के लिए कुछ नहीं है",
+  "financeForecastEmptyBody": "देय तारीख़ वाले सब्सक्रिप्शन या आय और कुछ दिनों का खर्च जोड़ें, तो अनुमान यहाँ दिखेगा।",
+  "financeForecastDisclaimer": "यह अनुमान है, निश्चित नहीं। यह आपके सहेजे रिकॉर्ड और पिछले खर्च पर आधारित है।",
+  "financeForecastError": "अनुमान लोड नहीं हो सका।"
 }

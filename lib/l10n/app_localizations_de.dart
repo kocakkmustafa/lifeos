@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11319,8 +11320,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -13755,4 +13755,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Nächste 30/90 Tage';
+
+  @override
+  String get financeForecastRowSub => 'Schätzung aus deinen Einträgen';
+
+  @override
+  String get financeForecastRange30 => '30 Tage';
+
+  @override
+  String get financeForecastRange90 => '90 Tage';
+
+  @override
+  String get financeForecastLoad => 'Abos und Rechnungen';
+
+  @override
+  String get financeForecastIncome => 'Erwartete Einnahmen';
+
+  @override
+  String get financeForecastVar => 'Geschätzte Alltagsausgaben';
+
+  @override
+  String get financeForecastNet => 'Netto';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Nicht berücksichtigt: $count (kein nutzbares Datum oder Intervall)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Noch nichts zu schätzen';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Füge Abos oder Einnahmen mit Fälligkeitsdatum und ein paar Tage Ausgaben hinzu, dann erscheint hier eine Schätzung.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Das ist eine Schätzung, keine Gewissheit. Sie beruht auf deinen gespeicherten Einträgen und früheren Ausgaben.';
+
+  @override
+  String get financeForecastError =>
+      'Die Schätzung konnte nicht geladen werden.';
 }
