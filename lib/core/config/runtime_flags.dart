@@ -13,3 +13,12 @@ const bool kCloudSyncAvailable = bool.fromEnvironment('ENABLE_CLOUD_SYNC');
 /// kapalıyken `/nehir` rotası yoktur ve mevcut rota/açılış davranışı değişmez.
 /// Açmak: `--dart-define=ENABLE_NEHIR=true`.
 const bool kNehirPrototype = bool.fromEnvironment('ENABLE_NEHIR');
+
+/// LIFE-P2-02: ürünler arası izinli olay köprüsü (yalnız yerel çekirdek; kanal
+/// yok, ağ yok, kullanıcıya görünen arayüz yok). Varsayılan KAPALI: kapalıyken
+/// `EventBridgeService` tüm çağrılarda no-op'tur. Mağaza derleme betiklerine
+/// geçirilmez. Açmak: `--dart-define=ENABLE_EVENT_BRIDGE=true`.
+const bool kEventBridgeEnabled = bool.fromEnvironment(
+  'ENABLE_EVENT_BRIDGE',
+  defaultValue: false,
+);
