@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13251,4 +13252,47 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '今後30/90日';
+
+  @override
+  String get financeForecastRowSub => '記録からの見込み';
+
+  @override
+  String get financeForecastRange30 => '30日';
+
+  @override
+  String get financeForecastRange90 => '90日';
+
+  @override
+  String get financeForecastLoad => 'サブスクリプションと請求';
+
+  @override
+  String get financeForecastIncome => '見込みの収入';
+
+  @override
+  String get financeForecastVar => '日常支出の見込み';
+
+  @override
+  String get financeForecastNet => '差引';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '見込みに含めていない記録：$count件（使える日付や周期がありません）';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'まだ見込みを出せるデータがありません';
+
+  @override
+  String get financeForecastEmptyBody =>
+      '支払日つきのサブスクリプションや収入と、数日分の支出を追加すると、ここに見込みが表示されます。';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'これは見込みであり、確定ではありません。保存した記録と過去の支出をもとにしています。';
+
+  @override
+  String get financeForecastError => '見込みを読み込めませんでした。';
 }

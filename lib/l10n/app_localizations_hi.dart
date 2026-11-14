@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13675,4 +13676,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'अगले 30/90 दिन';
+
+  @override
+  String get financeForecastRowSub => 'आपके रिकॉर्ड पर आधारित अनुमान';
+
+  @override
+  String get financeForecastRange30 => '30 दिन';
+
+  @override
+  String get financeForecastRange90 => '90 दिन';
+
+  @override
+  String get financeForecastLoad => 'सब्सक्रिप्शन और बिल';
+
+  @override
+  String get financeForecastIncome => 'अपेक्षित आय';
+
+  @override
+  String get financeForecastVar => 'अनुमानित रोज़मर्रा का खर्च';
+
+  @override
+  String get financeForecastNet => 'शुद्ध';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'अनुमान में शामिल नहीं: $count (उपयोग योग्य तारीख़ या अवधि नहीं)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'अभी अनुमान लगाने के लिए कुछ नहीं है';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'देय तारीख़ वाले सब्सक्रिप्शन या आय और कुछ दिनों का खर्च जोड़ें, तो अनुमान यहाँ दिखेगा।';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'यह अनुमान है, निश्चित नहीं। यह आपके सहेजे रिकॉर्ड और पिछले खर्च पर आधारित है।';
+
+  @override
+  String get financeForecastError => 'अनुमान लोड नहीं हो सका।';
 }

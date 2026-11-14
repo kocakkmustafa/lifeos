@@ -6127,5 +6127,25 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Próximos 30/90 días",
+  "financeForecastRowSub": "Estimación a partir de tus registros",
+  "financeForecastRange30": "30 días",
+  "financeForecastRange90": "90 días",
+  "financeForecastLoad": "Suscripciones y facturas",
+  "financeForecastIncome": "Ingresos previstos",
+  "financeForecastVar": "Gasto cotidiano estimado",
+  "financeForecastNet": "Neto",
+  "financeForecastSkipped": "Sin incluir en la estimación: {count} (sin fecha o periodo utilizable)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Aún no hay nada que estimar",
+  "financeForecastEmptyBody": "Añade suscripciones o ingresos con fecha de cobro y unos días de gastos, y aquí aparecerá una estimación.",
+  "financeForecastDisclaimer": "Es una estimación, no una certeza. Se basa en tus registros guardados y en tus gastos pasados.",
+  "financeForecastError": "No se pudo cargar la estimación."
 }

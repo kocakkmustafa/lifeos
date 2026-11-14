@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13296,4 +13297,47 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '앞으로 30/90일';
+
+  @override
+  String get financeForecastRowSub => '기록 기반 예상';
+
+  @override
+  String get financeForecastRange30 => '30일';
+
+  @override
+  String get financeForecastRange90 => '90일';
+
+  @override
+  String get financeForecastLoad => '구독 및 청구';
+
+  @override
+  String get financeForecastIncome => '예상 수입';
+
+  @override
+  String get financeForecastVar => '예상 일상 지출';
+
+  @override
+  String get financeForecastNet => '순액';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '예상에서 제외된 기록: $count건 (사용할 수 있는 날짜나 주기 없음)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => '아직 예상할 데이터가 없어요';
+
+  @override
+  String get financeForecastEmptyBody =>
+      '결제일이 있는 구독이나 수입, 그리고 며칠 치 지출을 추가하면 여기에 예상이 나타나요.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      '확정이 아닌 예상치입니다. 저장한 기록과 과거 지출을 바탕으로 합니다.';
+
+  @override
+  String get financeForecastError => '예상을 불러오지 못했어요.';
 }

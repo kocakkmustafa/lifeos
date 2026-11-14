@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13767,6 +13768,49 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Próximos 30/90 días';
+
+  @override
+  String get financeForecastRowSub => 'Estimación a partir de tus registros';
+
+  @override
+  String get financeForecastRange30 => '30 días';
+
+  @override
+  String get financeForecastRange90 => '90 días';
+
+  @override
+  String get financeForecastLoad => 'Suscripciones y facturas';
+
+  @override
+  String get financeForecastIncome => 'Ingresos previstos';
+
+  @override
+  String get financeForecastVar => 'Gasto cotidiano estimado';
+
+  @override
+  String get financeForecastNet => 'Neto';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Sin incluir en la estimación: $count (sin fecha o periodo utilizable)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Aún no hay nada que estimar';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Añade suscripciones o ingresos con fecha de cobro y unos días de gastos, y aquí aparecerá una estimación.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Es una estimación, no una certeza. Se basa en tus registros guardados y en tus gastos pasados.';
+
+  @override
+  String get financeForecastError => 'No se pudo cargar la estimación.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -27532,4 +27576,47 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Próximos 30/90 días';
+
+  @override
+  String get financeForecastRowSub => 'Estimación a partir de tus registros';
+
+  @override
+  String get financeForecastRange30 => '30 días';
+
+  @override
+  String get financeForecastRange90 => '90 días';
+
+  @override
+  String get financeForecastLoad => 'Suscripciones y facturas';
+
+  @override
+  String get financeForecastIncome => 'Ingresos previstos';
+
+  @override
+  String get financeForecastVar => 'Gasto cotidiano estimado';
+
+  @override
+  String get financeForecastNet => 'Neto';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Sin incluir en la estimación: $count (sin fecha o periodo utilizable)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Aún no hay nada que estimar';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Añade suscripciones o ingresos con fecha de cobro y unos días de gastos, y aquí aparecerá una estimación.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Es una estimación, no una certeza. Se basa en tus registros guardados y en tus gastos pasados.';
+
+  @override
+  String get financeForecastError => 'No se pudo cargar la estimación.';
 }

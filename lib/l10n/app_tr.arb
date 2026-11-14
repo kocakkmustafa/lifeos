@@ -5995,5 +5995,25 @@
   "nehirChangesRelationLabel": "Olası ilişki (nedensel değil)",
   "nehirChangesNoDiff": "Önceki aralıkla fark hesabı henüz yok; burada yalnız kayıttan sayılabilenler görünür.",
   "nehirChangesEmpty": "Bu aralıkta gösterilecek kayıt yok. Kayıt ekledikçe burada görünür.",
-  "nehirChangesMismatchLabel": "Tutarsızlık"
+  "nehirChangesMismatchLabel": "Tutarsızlık",
+  "financeForecastTitle": "Önümüzdeki 30/90 gün",
+  "financeForecastRowSub": "Kayıtlarına dayalı tahmin",
+  "financeForecastRange30": "30 gün",
+  "financeForecastRange90": "90 gün",
+  "financeForecastLoad": "Abonelikler ve faturalar",
+  "financeForecastIncome": "Beklenen gelir",
+  "financeForecastVar": "Tahmini günlük harcama",
+  "financeForecastNet": "Net",
+  "financeForecastSkipped": "Hesaba katılmayan kayıt: {count} (kullanılabilir tarih ya da periyot yok)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Henüz tahmin edilecek veri yok",
+  "financeForecastEmptyBody": "Ödeme tarihli abonelik ya da gelir ve birkaç günlük harcama ekleyince tahmin burada görünür.",
+  "financeForecastDisclaimer": "Bu bir tahmindir, kesin değildir. Kayıtlı verilerine ve geçmiş harcamana dayanır.",
+  "financeForecastError": "Tahmin yüklenemedi."
 }

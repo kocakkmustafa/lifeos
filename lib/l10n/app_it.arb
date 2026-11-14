@@ -6127,5 +6127,25 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Prossimi 30/90 giorni",
+  "financeForecastRowSub": "Stima dai tuoi dati",
+  "financeForecastRange30": "30 giorni",
+  "financeForecastRange90": "90 giorni",
+  "financeForecastLoad": "Abbonamenti e bollette",
+  "financeForecastIncome": "Entrate previste",
+  "financeForecastVar": "Spese quotidiane stimate",
+  "financeForecastNet": "Netto",
+  "financeForecastSkipped": "Non incluse nella stima: {count} (data o periodo non utilizzabile)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Ancora niente da stimare",
+  "financeForecastEmptyBody": "Aggiungi abbonamenti o entrate con una data di scadenza e qualche giorno di spese: qui comparirà una stima.",
+  "financeForecastDisclaimer": "È una stima, non una certezza. Si basa sui dati che hai salvato e sulle spese passate.",
+  "financeForecastError": "Impossibile caricare la stima."
 }
