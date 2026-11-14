@@ -1,6 +1,10 @@
+import 'dart:math';
+
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/event_bridge/event_bridge_config.dart';
+import 'package:lifeos/core/event_bridge/event_consent.dart';
 import 'package:lifeos/core/event_bridge/event_reason.dart';
+import 'package:lifeos/core/event_bridge/event_stores.dart';
 import 'package:lifeos/core/event_bridge/permitted_event.dart';
 import 'package:lifeos/core/event_bridge/permitted_event_validator.dart';
 import 'package:lifeos/domain/core/clock.dart';
@@ -32,23 +36,119 @@ class EventBridgeResult {
 }
 
 /// Köprünün TEK giriş noktası. Bayrak kapalıyken (varsayılan) her çağrı no-op'tur:
-/// ham girdi okunmaz, doğrulanmaz, saklanmaz.
+/// ham girdi okunmaz, doğrulanmaz, saklanmaz; rıza verilmez/geri alınmaz.
+///
+/// Alıcı kapısı sırası: şema (doğrulayıcı) -> rıza (var mı, geri alındı mı,
+/// süresi, özne, scope) -> replay -> minimize kayıt. Rıza her olayda depodan
+/// okunur (önbellek yok), böylece `revoke` yeni olayı hemen durdurur.
 class EventBridgeService {
   EventBridgeService({
     this.enabled = kEventBridgeEnabled,
     Clock clock = const SystemClock(),
     EventBridgeConfig config = const EventBridgeConfig(),
-  }) : _validator = PermittedEventValidator(clock: clock, config: config);
+    ConsentStore? consents,
+    DeliveredEventStore? delivered,
+    String Function()? consentIdGenerator,
+  }) : _clock = clock,
+       _config = config,
+       _consents = consents ?? InMemoryConsentStore(),
+       _delivered = delivered ?? InMemoryDeliveredEventStore(),
+       _newConsentId = consentIdGenerator ?? _randomConsentId,
+       _validator = PermittedEventValidator(clock: clock, config: config);
 
   final bool enabled;
+  final Clock _clock;
+  final EventBridgeConfig _config;
+  final ConsentStore _consents;
+  final DeliveredEventStore _delivered;
+  final String Function() _newConsentId;
   final PermittedEventValidator _validator;
+
+  static String _randomConsentId() {
+    final r = Random.secure();
+    final hex = List.generate(
+      16,
+      (_) => r.nextInt(16).toRadixString(16),
+    ).join();
+    return 'cns_$hex';
+  }
+
+  /// Rıza verir; her çağrı YENİ `consent_id` üretir (yeniden verme = yeni kimlik).
+  /// Bayrak kapalıysa `null`.
+  EventConsent? grantConsent({
+    required String userSubjectId,
+    Set<String> scope = const {kScopeDuration},
+  }) {
+    if (!enabled) return null;
+    final now = _clock.now().toUtc();
+    final consent = EventConsent(
+      consentId: _newConsentId(),
+      userSubjectId: userSubjectId,
+      scope: Set.unmodifiable(scope),
+      grantedAt: now,
+      expiresAt: now.add(_config.consentValidity),
+    );
+    _consents.put(consent);
+    return consent;
+  }
+
+  /// Rızayı geri alır: yeni olay durur, kabul edilmişler `purge_delivered` ile
+  /// silinir, mezar taşı (`consent_id` + `revoked_at`) kalır.
+  RevocationResult revokeConsent(String consentId) {
+    if (!enabled) return RevocationResult.none;
+    final revoked = _consents.revoke(consentId, _clock.now().toUtc());
+    if (!revoked) return RevocationResult.none;
+    return RevocationResult(
+      revoked: true,
+      purgedCount: _delivered.purgeDelivered(consentId),
+    );
+  }
 
   Future<EventBridgeResult> receive(Object? raw) async {
     if (!enabled) return EventBridgeResult.disabled;
     final v = _validator.validate(raw);
     final event = v.event;
-    return event != null
-        ? EventBridgeResult.accepted(event)
-        : EventBridgeResult.rejected(v.reason!);
+    if (event == null) return EventBridgeResult.rejected(v.reason!);
+
+    final consent = _consents.find(event.consentId);
+    if (consent == null) {
+      return EventBridgeResult.rejected(
+        _consents.tombstone(event.consentId) != null
+            ? EventReason.consentRevoked
+            : EventReason.noConsent,
+      );
+    }
+    final now = _clock.now().toUtc();
+    if (consent.isExpiredAt(now)) {
+      return const EventBridgeResult.rejected(EventReason.consentExpired);
+    }
+    if (consent.userSubjectId != event.userSubjectId) {
+      return const EventBridgeResult.rejected(
+        EventReason.consentSubjectMismatch,
+      );
+    }
+    if (!consent.scope.containsAll(event.scope) ||
+        (event.instrumentCategory != null &&
+            !consent.scope.contains(kScopeInstrumentCategory))) {
+      return const EventBridgeResult.rejected(EventReason.scopeExceeded);
+    }
+    if (_delivered.hasSeen(
+      eventId: event.eventId,
+      idempotencyKey: event.idempotencyKey,
+    )) {
+      return const EventBridgeResult.rejected(EventReason.replay);
+    }
+    _delivered.add(
+      StoredEvent(
+        eventId: event.eventId,
+        idempotencyKey: event.idempotencyKey,
+        consentId: event.consentId,
+        userSubjectId: event.userSubjectId,
+        receivedAt: now,
+        durationSeconds: event.durationSeconds,
+        instrumentCategory: event.instrumentCategory,
+      ),
+    );
+    return EventBridgeResult.accepted(event);
   }
 }
