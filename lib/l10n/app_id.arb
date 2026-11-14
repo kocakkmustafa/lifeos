@@ -483,6 +483,8 @@
   "brainSetupDisclaimer": "Informasi yang Anda berikan tetap di perangkat Anda. Saran hanya untuk informasi; bukan saran diagnosis atau investasi.",
   "brainSetupAddButton": "Tambah",
   "brainZReportMicFailed": "Mikrofon tidak dapat dimulai — perekaman tidak dimulai dan tidak ada yang direkam. Periksa izin mikrofon, atau ketik cerita hari Anda di bawah.",
+  "brainZReportMicDenied": "Akses mikrofon ditolak, jadi perekaman tidak dimulai. Untuk mengizinkannya, buka Pengaturan, masuk ke izin aplikasi ini dan aktifkan Mikrofon — atau ketik harimu di bawah.",
+  "brainZReportMicOpenSettings": "Buka pengaturan",
   "brainZReportPhotoPrompt": "Jelaskan makanan dan minuman yang Anda lihat di foto ini, beserta perkiraan porsinya. Jawab dalam satu kalimat pendek. Jika tidak yakin, katakan demikian daripada menebak.",
   "brainZReportPhotosPartlyAnalyzed": "Beberapa foto tidak dapat dianalisis dan tidak disertakan. Periksa teks di atas sebelum memproses.",
   "brainZReportPhotosNotAnalyzed": "Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.",

@@ -2380,6 +2380,8 @@
   "brainSetupDisclaimer": "你提供的信息保留在设备上。建议仅供参考，不构成诊断或投资建议。",
   "brainSetupAddButton": "添加",
   "brainZReportMicFailed": "无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。",
+  "brainZReportMicDenied": "麦克风权限被拒绝，录音未开始。要允许，请打开设置，进入此应用的权限并开启麦克风——或直接在下方输入你的一天。",
+  "brainZReportMicOpenSettings": "打开设置",
   "brainZReportPhotoPrompt": "描述照片中的食物和饮品，并估计份量。请用一句简短的话回答。不确定时请明确说明，不要猜测。",
   "brainZReportPhotosPartlyAnalyzed": "部分照片无法分析，已被排除。处理前请检查上方文本。",
   "brainZReportPhotosNotAnalyzed": "无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。",

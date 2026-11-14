@@ -1144,6 +1144,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le microphone n’a pas pu démarrer : aucun enregistrement n’a commencé et rien n’a été capturé. Vérifiez l’autorisation du micro ou décrivez simplement votre journée ci-dessous.';
 
   @override
+  String get brainZReportMicDenied =>
+      'L\'accès au microphone a été refusé, l\'enregistrement n\'a donc pas démarré. Pour l\'autoriser, ouvre les Réglages, va dans les autorisations de cette app et active le micro — ou écris simplement ta journée ci-dessous.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Ouvrir les réglages';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Décrivez les aliments et boissons visibles sur cette photo, avec des portions approximatives. Répondez en une phrase courte. En cas de doute, dites-le au lieu de deviner.';
 

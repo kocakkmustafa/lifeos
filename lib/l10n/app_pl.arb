@@ -2380,6 +2380,8 @@
   "brainSetupDisclaimer": "Podane informacje pozostają na urządzeniu. Sugestie mają wyłącznie charakter informacyjny; nie są diagnozą ani poradą inwestycyjną.",
   "brainSetupAddButton": "Dodaj",
   "brainZReportMicFailed": "Nie udało się uruchomić mikrofonu — nagrywanie nie rozpoczęło się i niczego nie zarejestrowano. Sprawdź uprawnienie do mikrofonu lub opisz swój dzień poniżej.",
+  "brainZReportMicDenied": "Odmówiono dostępu do mikrofonu, więc nagrywanie nie ruszyło. Aby zezwolić, otwórz Ustawienia, wejdź w uprawnienia tej aplikacji i włącz mikrofon — albo po prostu wpisz swój dzień poniżej.",
+  "brainZReportMicOpenSettings": "Otwórz ustawienia",
   "brainZReportPhotoPrompt": "Opisz jedzenie i napoje widoczne na zdjęciu, podając przybliżoną wielkość porcji. Odpowiedz jednym krótkim zdaniem. Jeśli nie masz pewności, powiedz to zamiast zgadywać.",
   "brainZReportPhotosPartlyAnalyzed": "Niektórych zdjęć nie udało się przeanalizować i zostały pominięte. Przed przetwarzaniem sprawdź tekst powyżej.",
   "brainZReportPhotosNotAnalyzed": "Nie udało się przeanalizować zdjęć: AI na urządzeniu nie jest gotowe lub ten model nie odczytuje obrazów. Nie dodano ich do dzisiejszego raportu.",

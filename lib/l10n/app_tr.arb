@@ -477,6 +477,8 @@
   "brainSetupDisclaimer": "Verdiğin bilgiler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
   "brainSetupAddButton": "Ekle",
   "brainZReportMicFailed": "Mikrofon başlatılamadı — kayıt başlamadı, hiçbir şey kaydedilmedi. Mikrofon iznini kontrol et ya da gününü aşağıya yazabilirsin.",
+  "brainZReportMicDenied": "Mikrofon izni reddedildi, bu yüzden kayıt başlamadı. Açmak için Ayarlar'da bu uygulamanın izinlerinden Mikrofon'u aç — ya da gününü aşağıya yazabilirsin.",
+  "brainZReportMicOpenSettings": "Ayarları aç",
   "brainZReportPhotoPrompt": "Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.",
   "brainZReportPhotosPartlyAnalyzed": "Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.",
   "brainZReportPhotosNotAnalyzed": "Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.",

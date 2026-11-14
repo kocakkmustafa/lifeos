@@ -2057,6 +2057,18 @@ abstract class AppLocalizations {
   /// **'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.'**
   String get brainZReportMicFailed;
 
+  /// No description provided for @brainZReportMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app\'s permissions and turn on Microphone — or just type your day below.'**
+  String get brainZReportMicDenied;
+
+  /// No description provided for @brainZReportMicOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get brainZReportMicOpenSettings;
+
   /// No description provided for @brainZReportPhotoPrompt.
   ///
   /// In en, this message translates to:

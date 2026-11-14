@@ -1076,6 +1076,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。';
 
   @override
+  String get brainZReportMicDenied =>
+      '麦克风权限被拒绝，录音未开始。要允许，请打开设置，进入此应用的权限并开启麦克风——或直接在下方输入你的一天。';
+
+  @override
+  String get brainZReportMicOpenSettings => '打开设置';
+
+  @override
   String get brainZReportPhotoPrompt =>
       '描述照片中的食物和饮品，并估计份量。请用一句简短的话回答。不确定时请明确说明，不要猜测。';
 
@@ -14238,6 +14245,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get brainZReportMicFailed =>
       '无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。';
+
+  @override
+  String get brainZReportMicDenied =>
+      '麦克风权限被拒绝，录音未开始。要允许，请打开设置，进入此应用的权限并开启麦克风——或直接在下方输入你的一天。';
+
+  @override
+  String get brainZReportMicOpenSettings => '打开设置';
 
   @override
   String get brainZReportPhotoPrompt =>

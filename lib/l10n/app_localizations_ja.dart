@@ -1098,6 +1098,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'マイクを起動できませんでした。録音は開始されず、何も収録されていません。マイクの権限を確認するか、下に一日の内容を入力してください。';
 
   @override
+  String get brainZReportMicDenied =>
+      'マイクへのアクセスが拒否されたため、録音は始まりませんでした。許可するには、設定を開いてこのアプリの権限でマイクをオンにしてください。または、下に今日のことを入力できます。';
+
+  @override
+  String get brainZReportMicOpenSettings => '設定を開く';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'この写真に写っている食べ物と飲み物を、おおよその分量とともに説明してください。短い一文で答えてください。確信がない場合は、推測せず、その旨を伝えてください。';
 
