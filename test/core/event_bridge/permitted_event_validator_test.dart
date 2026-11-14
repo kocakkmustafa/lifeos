@@ -197,10 +197,8 @@ void main() {
 
     test('açıkken doğrular', () async {
       final s = EventBridgeService(enabled: true, clock: kFixtureClock);
-      expect(
-        (await s.receive(validEvent())).status,
-        EventBridgeStatus.accepted,
-      );
+      // Rıza kapısı b'de: rızasız geçerli olay artık reddedilir.
+      expect((await s.receive(validEvent())).reason, EventReason.noConsent);
       final bad = await s.receive({...validEvent(), 'version': 9});
       expect(bad.status, EventBridgeStatus.rejected);
       expect(bad.reason, EventReason.unknownVersion);
