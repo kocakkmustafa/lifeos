@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13662,4 +13663,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'الأيام الـ30/90 القادمة';
+
+  @override
+  String get financeForecastRowSub => 'تقدير من سجلاتك';
+
+  @override
+  String get financeForecastRange30 => '30 يومًا';
+
+  @override
+  String get financeForecastRange90 => '90 يومًا';
+
+  @override
+  String get financeForecastLoad => 'الاشتراكات والفواتير';
+
+  @override
+  String get financeForecastIncome => 'الدخل المتوقع';
+
+  @override
+  String get financeForecastVar => 'تقدير الإنفاق اليومي';
+
+  @override
+  String get financeForecastNet => 'الصافي';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'غير مشمولة في التقدير: $count (لا يوجد تاريخ أو دورية قابلة للاستخدام)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'لا يوجد ما يُقدَّر بعد';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'أضف اشتراكات أو دخلًا بتاريخ استحقاق، مع إنفاق بضعة أيام، وسيظهر التقدير هنا.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'هذا تقدير وليس يقينًا. يعتمد على سجلاتك المحفوظة وإنفاقك السابق.';
+
+  @override
+  String get financeForecastError => 'تعذّر تحميل التقدير.';
 }

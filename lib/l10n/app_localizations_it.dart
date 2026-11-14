@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13782,4 +13783,47 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Prossimi 30/90 giorni';
+
+  @override
+  String get financeForecastRowSub => 'Stima dai tuoi dati';
+
+  @override
+  String get financeForecastRange30 => '30 giorni';
+
+  @override
+  String get financeForecastRange90 => '90 giorni';
+
+  @override
+  String get financeForecastLoad => 'Abbonamenti e bollette';
+
+  @override
+  String get financeForecastIncome => 'Entrate previste';
+
+  @override
+  String get financeForecastVar => 'Spese quotidiane stimate';
+
+  @override
+  String get financeForecastNet => 'Netto';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Non incluse nella stima: $count (data o periodo non utilizzabile)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Ancora niente da stimare';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Aggiungi abbonamenti o entrate con una data di scadenza e qualche giorno di spese: qui comparirà una stima.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'È una stima, non una certezza. Si basa sui dati che hai salvato e sulle spese passate.';
+
+  @override
+  String get financeForecastError => 'Impossibile caricare la stima.';
 }

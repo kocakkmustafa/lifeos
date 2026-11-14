@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13117,6 +13118,47 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '未来 30/90 天';
+
+  @override
+  String get financeForecastRowSub => '根据你的记录估算';
+
+  @override
+  String get financeForecastRange30 => '30 天';
+
+  @override
+  String get financeForecastRange90 => '90 天';
+
+  @override
+  String get financeForecastLoad => '订阅和账单';
+
+  @override
+  String get financeForecastIncome => '预期收入';
+
+  @override
+  String get financeForecastVar => '预估日常支出';
+
+  @override
+  String get financeForecastNet => '净额';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '未计入估算的记录：$count 条（没有可用的日期或周期）';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => '暂时没有可估算的内容';
+
+  @override
+  String get financeForecastEmptyBody => '添加带有到期日的订阅或收入，再加上几天的支出，这里就会出现估算。';
+
+  @override
+  String get financeForecastDisclaimer => '这只是估算，并非确定。依据是你保存的记录和过去的支出。';
+
+  @override
+  String get financeForecastError => '无法加载估算。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -26232,4 +26274,45 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '未来 30/90 天';
+
+  @override
+  String get financeForecastRowSub => '根据你的记录估算';
+
+  @override
+  String get financeForecastRange30 => '30 天';
+
+  @override
+  String get financeForecastRange90 => '90 天';
+
+  @override
+  String get financeForecastLoad => '订阅和账单';
+
+  @override
+  String get financeForecastIncome => '预期收入';
+
+  @override
+  String get financeForecastVar => '预估日常支出';
+
+  @override
+  String get financeForecastNet => '净额';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '未计入估算的记录：$count 条（没有可用的日期或周期）';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => '暂时没有可估算的内容';
+
+  @override
+  String get financeForecastEmptyBody => '添加带有到期日的订阅或收入，再加上几天的支出，这里就会出现估算。';
+
+  @override
+  String get financeForecastDisclaimer => '这只是估算，并非确定。依据是你保存的记录和过去的支出。';
+
+  @override
+  String get financeForecastError => '无法加载估算。';
 }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13741,6 +13742,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Próximos 30/90 dias';
+
+  @override
+  String get financeForecastRowSub => 'Estimativa a partir dos seus registros';
+
+  @override
+  String get financeForecastRange30 => '30 dias';
+
+  @override
+  String get financeForecastRange90 => '90 dias';
+
+  @override
+  String get financeForecastLoad => 'Assinaturas e contas';
+
+  @override
+  String get financeForecastIncome => 'Receitas previstas';
+
+  @override
+  String get financeForecastVar => 'Gastos do dia a dia estimados';
+
+  @override
+  String get financeForecastNet => 'Líquido';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Fora da estimativa: $count (sem data ou período utilizável)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Ainda não há nada para estimar';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Adicione assinaturas ou receitas com data de vencimento e alguns dias de gastos, e uma estimativa aparecerá aqui.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Isto é uma estimativa, não uma certeza. Baseia-se nos seus registros salvos e nos gastos anteriores.';
+
+  @override
+  String get financeForecastError => 'Não foi possível carregar a estimativa.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -27480,4 +27524,47 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Próximos 30/90 dias';
+
+  @override
+  String get financeForecastRowSub => 'Estimativa a partir dos seus registros';
+
+  @override
+  String get financeForecastRange30 => '30 dias';
+
+  @override
+  String get financeForecastRange90 => '90 dias';
+
+  @override
+  String get financeForecastLoad => 'Assinaturas e contas';
+
+  @override
+  String get financeForecastIncome => 'Receitas previstas';
+
+  @override
+  String get financeForecastVar => 'Gastos do dia a dia estimados';
+
+  @override
+  String get financeForecastNet => 'Líquido';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Fora da estimativa: $count (sem data ou período utilizável)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Ainda não há nada para estimar';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Adicione assinaturas ou receitas com data de vencimento e alguns dias de gastos, e uma estimativa aparecerá aqui.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Isto é uma estimativa, não uma certeza. Baseia-se nos seus registros salvos e nos gastos anteriores.';
+
+  @override
+  String get financeForecastError => 'Não foi possível carregar a estimativa.';
 }

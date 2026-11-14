@@ -494,6 +494,12 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
           route: '/finance/subscriptions',
         ),
         HubSheetRow(
+          icon: Icons.insights_outlined,
+          title: l10n.financeForecastTitle,
+          subtitle: l10n.financeForecastRowSub,
+          route: '/finance/forecast',
+        ),
+        HubSheetRow(
           icon: Icons.rule,
           title: l10n.financeHubRulesTitle,
           subtitle: l10n.financeHubRulesSub,

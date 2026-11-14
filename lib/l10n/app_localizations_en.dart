@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13628,4 +13629,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Next 30/90 days';
+
+  @override
+  String get financeForecastRowSub => 'Estimate from your records';
+
+  @override
+  String get financeForecastRange30 => '30 days';
+
+  @override
+  String get financeForecastRange90 => '90 days';
+
+  @override
+  String get financeForecastLoad => 'Subscriptions and bills';
+
+  @override
+  String get financeForecastIncome => 'Expected income';
+
+  @override
+  String get financeForecastVar => 'Estimated everyday spending';
+
+  @override
+  String get financeForecastNet => 'Net';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Left out of the estimate: $count (no usable date or period)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Nothing to estimate yet';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'This is an estimate, not a certainty. It is based on your saved records and past spending.';
+
+  @override
+  String get financeForecastError => 'The estimate could not be loaded.';
 }
