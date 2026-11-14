@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/event_bridge/event_bridge_audit.dart';
 import 'package:lifeos/core/event_bridge/event_bridge_config.dart';
 import 'package:lifeos/core/event_bridge/event_consent.dart';
 import 'package:lifeos/core/event_bridge/event_reason.dart';
@@ -49,7 +50,9 @@ class EventBridgeService {
     ConsentStore? consents,
     DeliveredEventStore? delivered,
     String Function()? consentIdGenerator,
-  }) : _clock = clock,
+    EventBridgeAuditSink? audit,
+  }) : _audit = audit ?? InMemoryAuditSink(),
+       _clock = clock,
        _config = config,
        _consents = consents ?? InMemoryConsentStore(),
        _delivered = delivered ?? InMemoryDeliveredEventStore(),
@@ -62,6 +65,7 @@ class EventBridgeService {
   final ConsentStore _consents;
   final DeliveredEventStore _delivered;
   final String Function() _newConsentId;
+  final EventBridgeAuditSink _audit;
   final PermittedEventValidator _validator;
 
   static String _randomConsentId() {
@@ -104,12 +108,41 @@ class EventBridgeService {
     );
   }
 
+  /// Kabul edilen olaylar (yalnız cihazda; saklama süresi dolmuşlar dahil
+  /// temizlenene dek). Bayrak kapalıysa boş.
+  List<StoredEvent> loggedEvents({String? consentId}) {
+    if (!enabled) return const [];
+    return consentId == null
+        ? _delivered.all()
+        : _delivered.forConsent(consentId);
+  }
+
+  /// Saklama temizliği: `delete_at` geçmiş kayıtları siler, sayıyı döner.
+  int purgeExpiredEvents() {
+    if (!enabled) return 0;
+    return _delivered.purgeExpired(_clock.now().toUtc());
+  }
+
   Future<EventBridgeResult> receive(Object? raw) async {
     if (!enabled) return EventBridgeResult.disabled;
     final v = _validator.validate(raw);
     final event = v.event;
-    if (event == null) return EventBridgeResult.rejected(v.reason!);
+    final result = event == null
+        ? EventBridgeResult.rejected(v.reason!)
+        : _gate(event);
+    _audit.record(
+      EventBridgeAuditEntry(
+        status: result.status,
+        at: _clock.now().toUtc(),
+        reasonCode: result.reason?.code,
+        eventId: event?.eventId,
+        subjectShort: event?.userSubjectId.substring(0, 6),
+      ),
+    );
+    return result;
+  }
 
+  EventBridgeResult _gate(PermittedEvent event) {
     final consent = _consents.find(event.consentId);
     if (consent == null) {
       return EventBridgeResult.rejected(
@@ -145,6 +178,7 @@ class EventBridgeService {
         consentId: event.consentId,
         userSubjectId: event.userSubjectId,
         receivedAt: now,
+        deleteAt: now.add(_config.eventRetention),
         durationSeconds: event.durationSeconds,
         instrumentCategory: event.instrumentCategory,
       ),
