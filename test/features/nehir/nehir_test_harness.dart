@@ -176,6 +176,7 @@ Future<GoRouter> pumpNehir(
   KayitliYuzey? yuzey,
   double metinOlcegi = 1,
   bool yuksekKontrast = false,
+  Brightness parlaklik = Brightness.light,
   String paraBirimi = 'TRY',
   Size boyut = const Size(800, 1600),
   List<Override> ekOverride = const [],
@@ -219,6 +220,7 @@ Future<GoRouter> pumpNehir(
       ],
       child: MaterialApp.router(
         routerConfig: router,
+        theme: ThemeData(brightness: parlaklik),
         locale: const Locale('tr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
