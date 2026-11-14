@@ -6,7 +6,12 @@ class EventBridgeConfig {
     this.clockSkewTolerance = const Duration(seconds: 60),
     this.maxEventBytes = 2048,
     this.consentValidity = const Duration(days: 90),
+    this.eventRetention = const Duration(days: 30),
   });
+
+  /// Kabul edilen olayın alıcıda saklanma süresi (varsayılan 30 gün,
+  /// kurucu kararına kadar).
+  final Duration eventRetention;
 
   /// Rıza süresi: `expires_at = granted_at + consentValidity` (varsayılan 90 gün,
   /// kurucu kararına kadar).

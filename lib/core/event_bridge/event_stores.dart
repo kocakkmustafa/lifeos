@@ -17,6 +17,10 @@ abstract class DeliveredEventStore {
   bool hasSeen({required String eventId, required String idempotencyKey});
   List<StoredEvent> forConsent(String consentId);
   int count();
+  List<StoredEvent> all();
+
+  /// `deleteAt <= now` olan kayıtları siler, sayıyı döner (saklama temizliği).
+  int purgeExpired(DateTime now);
 
   /// `purge_delivered`: consent'e ait tüm kabul edilmiş olayları siler, sayıyı döner.
   int purgeDelivered(String consentId);
@@ -64,6 +68,16 @@ class InMemoryDeliveredEventStore implements DeliveredEventStore {
 
   @override
   int count() => _events.length;
+
+  @override
+  List<StoredEvent> all() => List.unmodifiable(_events);
+
+  @override
+  int purgeExpired(DateTime now) {
+    final before = _events.length;
+    _events.removeWhere((e) => !e.deleteAt.isAfter(now));
+    return before - _events.length;
+  }
 
   @override
   int purgeDelivered(String consentId) {
