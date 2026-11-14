@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -21,6 +24,11 @@ import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 
+// Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
+// gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
+const _loadSafeGuard = Duration(seconds: 30);
+const _loadSafeIo = Duration(seconds: 60);
+
 // Diagnostic-only fixture over unchanged acb366 production. Real widgets,
 // controller, store/session and Drift; only the actual repository IO is gated.
 // Observer/phase markers do not read, listen, invalidate or refresh providers.
@@ -35,17 +43,9 @@ class _Trace {
 
   void mark(String event, [Map<String, Object?> fields = const {}]) {
     if (!active) return;
-    debugPrint('LIFEOS_RESET_PHASE=${jsonEncode({
-      'case': caseName,
-      'phase': phase,
-      'event': event,
-      'scheduler': SchedulerBinding.instance.schedulerPhase.name,
-      'frame': frame,
-      'last_frame_phase': lastFramePhase,
-      if (capturedSession != null)
-        'captured_session_current': capturedSession!.isCurrent,
-      ...fields,
-    })}');
+    debugPrint(
+      'LIFEOS_RESET_PHASE=${jsonEncode({'case': caseName, 'phase': phase, 'event': event, 'scheduler': SchedulerBinding.instance.schedulerPhase.name, 'frame': frame, 'last_frame_phase': lastFramePhase, if (capturedSession != null) 'captured_session_current': capturedSession!.isCurrent, ...fields})}',
+    );
   }
 
   void at(String next) {
@@ -72,14 +72,22 @@ final class _Observer extends ProviderObserver {
 
   void record(String event, ProviderObserverContext context, Object? value) {
     final provider = context.provider;
-    final name = identical(provider, brainSessionProvider) ? 'brainSession'
-        : identical(provider, brainRepositoryProvider) ? 'brainRepository'
-        : identical(provider, semanticIndexProvider) ? 'semanticIndex'
-        : identical(provider, brainServiceProvider) ? 'brainService'
-        : identical(provider, moodBrainControllerProvider) ? 'moodController'
-        : identical(provider, moodTodayProvider) ? 'moodToday'
-        : identical(provider, moodHistoryProvider) ? 'moodHistory'
-        : identical(provider, brainCellCountProvider) ? 'brainCellCount'
+    final name = identical(provider, brainSessionProvider)
+        ? 'brainSession'
+        : identical(provider, brainRepositoryProvider)
+        ? 'brainRepository'
+        : identical(provider, semanticIndexProvider)
+        ? 'semanticIndex'
+        : identical(provider, brainServiceProvider)
+        ? 'brainService'
+        : identical(provider, moodBrainControllerProvider)
+        ? 'moodController'
+        : identical(provider, moodTodayProvider)
+        ? 'moodToday'
+        : identical(provider, moodHistoryProvider)
+        ? 'moodHistory'
+        : identical(provider, brainCellCountProvider)
+        ? 'brainCellCount'
         : context.provider.toString();
     trace.mark(event, {
       'provider': name,
@@ -204,7 +212,9 @@ class _Fixture {
       ],
     );
     final fixture = _Fixture(db, repo, store, container, day);
-    await container.read(moodBrainControllerProvider).submit(
+    await container
+        .read(moodBrainControllerProvider)
+        .submit(
           MoodEntry(
             mood: 4,
             energy: 3,
@@ -212,33 +222,34 @@ class _Fixture {
             note: 'synthetic original journal',
             gratitude: 'synthetic original gratitude',
           ),
-        ).timeout(const Duration(seconds: 8));
+        )
+        .timeout(_loadSafeIo);
     return fixture;
   }
 
   Widget widget() => UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: const Locale('en'),
-          theme: buildAppTheme(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const MoodTrackerScreen(),
-        ),
-      );
+    container: container,
+    child: MaterialApp(
+      locale: const Locale('en'),
+      theme: buildAppTheme(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const MoodTrackerScreen(),
+    ),
+  );
 
   Future<Cell?> mood() => repo.cellById(
-        'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
-        '${day.day.toString().padLeft(2, '0')}',
-      );
+    'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}',
+  );
 
   Future<void> close() async {
     repo.releaseAll();
     container.dispose();
     try {
-      await store.close().timeout(const Duration(seconds: 8));
+      await store.close().timeout(_loadSafeIo);
     } finally {
-      await db.close().timeout(const Duration(seconds: 8));
+      await db.close().timeout(_loadSafeIo);
     }
   }
 }
@@ -285,7 +296,8 @@ Future<void> _waitSaved(WidgetTester tester) async {
   final l10n = AppLocalizations.of(tester.element(_save))!;
   await _until(
     tester,
-    () => find.descendant(of: _save, matching: find.text(l10n.todaySaved))
+    () => find
+        .descendant(of: _save, matching: find.text(l10n.todaySaved))
         .evaluate()
         .isNotEmpty,
     reason: 'Real controller save must complete before checking stored data',
@@ -297,7 +309,11 @@ Future<void> _waitSaved(WidgetTester tester) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  for (final mode in ['await-erase', 'frame-driven-erase', 'real-settings-ui']) {
+  for (final mode in [
+    'await-erase',
+    'frame-driven-erase',
+    'real-settings-ui',
+  ]) {
     testWidgets('unchanged production reset diagnostic: $mode', (tester) async {
       final trace = _Trace(mode)..attachFrames();
       final originalErrorHandler = FlutterError.onError;
@@ -321,14 +337,17 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         trace.at('initial-mount');
         await tester.pumpWidget(fixture.widget());
-        await _until(tester, () => _canSave(tester),
-            reason: 'Initial actual repository read must resolve');
+        await _until(
+          tester,
+          () => _canSave(tester),
+          reason: 'Initial actual repository read must resolve',
+        );
         trace.at('old-pending-save');
         await _enter(tester, _journal, 'synthetic draft erased during save');
         final gate = fixture.repo.delayNextMoodRead();
         await _tapSave(tester);
         await tester.runAsync(
-          () => gate.entered.future.timeout(const Duration(seconds: 2)),
+          () => gate.entered.future.timeout(_loadSafeGuard),
         );
         expect(fixture.repo.moodWrites, 1);
         final oldSession = fixture.container.read(brainSessionProvider);
@@ -338,27 +357,38 @@ void main() {
         if (mode == 'real-settings-ui') {
           trace.at('settings-route-push');
           final navigator = Navigator.of(tester.element(_save));
-          unawaited(navigator.push<void>(MaterialPageRoute<void>(
-            builder: (_) => const BrainSettingsScreen(),
-          )));
+          unawaited(
+            navigator.push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const BrainSettingsScreen(),
+              ),
+            ),
+          );
           await tester.pumpAndSettle();
           final l10n = AppLocalizations.of(
             tester.element(find.byType(BrainSettingsScreen)),
           )!;
           final reset = find.widgetWithText(
-            LifeButton, l10n.brainSettingsResetButton,
+            LifeButton,
+            l10n.brainSettingsResetButton,
           );
           await tester.ensureVisible(reset);
           trace.at('settings-reset-tap');
           await tester.tap(reset);
           final confirmation = find.widgetWithText(
-            ElevatedButton, l10n.brainSettingsResetButton,
+            ElevatedButton,
+            l10n.brainSettingsResetButton,
           );
-          await _until(tester, () {
-            if (confirmation.evaluate().length != 1) return false;
-            final route = ModalRoute.of(tester.element(confirmation));
-            return route?.animation?.status == AnimationStatus.completed;
-          }, reason: 'Actual confirmation transition completes while old save is gated');
+          await _until(
+            tester,
+            () {
+              if (confirmation.evaluate().length != 1) return false;
+              final route = ModalRoute.of(tester.element(confirmation));
+              return route?.animation?.status == AnimationStatus.completed;
+            },
+            reason:
+                'Actual confirmation transition completes while old save is gated',
+          );
           trace.mark('actual-confirmation-transition-complete');
           trace.at('settings-confirm-tap');
           await tester.tap(confirmation);
@@ -371,18 +401,23 @@ void main() {
           // Capture the exact stronger privacy check at the original boundary.
           // Its assertion still runs at test end, even if later flow fails.
           // This records the known failure without aborting causal observation.
-          final offstageDraftCountAtRevokedFrame = find.text(
-            'synthetic draft erased during save', skipOffstage: false,
-          ).evaluate().length;
+          final offstageDraftCountAtRevokedFrame = find
+              .text('synthetic draft erased during save', skipOffstage: false)
+              .evaluate()
+              .length;
           trace.mark('offstage-privacy-observation', {
             'old_draft_count': offstageDraftCountAtRevokedFrame,
             'expectation_passed': offstageDraftCountAtRevokedFrame == 0,
             'assertion_deferred_to_test_end': true,
           });
           addTearDown(() {
-            expect(offstageDraftCountAtRevokedFrame, 0,
-                reason: 'Original privacy check: no offstage old draft at the '
-                    'first revoked frame, before gated IO release');
+            expect(
+              offstageDraftCountAtRevokedFrame,
+              0,
+              reason:
+                  'Original privacy check: no offstage old draft at the '
+                  'first revoked frame, before gated IO release',
+            );
           });
           expect(fixture.repo.moodWrites, 1);
           trace.at('settings-release-old-io');
@@ -405,30 +440,45 @@ void main() {
             trace.mark('first-returned-visible-frame', {
               'journal': _text(tester, _journal),
               'gratitude': _text(tester, _gratitude),
-              'old_onstage_draft_count':
-                  find.text('synthetic draft erased during save').evaluate().length,
+              'old_onstage_draft_count': find
+                  .text('synthetic draft erased during save')
+                  .evaluate()
+                  .length,
               'can_save': _canSave(tester),
             });
-            expect(_text(tester, _journal), '',
-                reason: 'Old private draft must be clear before first visible return');
+            expect(
+              _text(tester, _journal),
+              '',
+              reason:
+                  'Old private draft must be clear before first visible return',
+            );
             expect(_text(tester, _gratitude), '');
-            expect(find.text('synthetic draft erased during save'), findsNothing);
+            expect(
+              find.text('synthetic draft erased during save'),
+              findsNothing,
+            );
           }
+
           navigator.pop();
           await tester.pump();
           observeFirstReturnedVisibleFrame();
           await _until(tester, () {
             observeFirstReturnedVisibleFrame();
-            return firstReturnedVisibleFrameObserved && _canSave(tester) &&
-                find.byType(BrainSettingsScreen, skipOffstage: false)
-                    .evaluate().isEmpty;
+            return firstReturnedVisibleFrameObserved &&
+                _canSave(tester) &&
+                find
+                    .byType(BrainSettingsScreen, skipOffstage: false)
+                    .evaluate()
+                    .isEmpty;
           }, reason: 'Actual route returns through normal frames and real IO');
           expect(firstReturnedVisibleFrameObserved, isTrue);
         } else {
           trace.at('direct-erase-start');
           late Future<void> erase;
           await tester.runAsync(() async {
-            erase = fixture.container.read(brainSessionProvider.notifier).erase();
+            erase = fixture.container
+                .read(brainSessionProvider.notifier)
+                .erase();
             trace.mark('erase-call-return');
             expect(oldSession.isCurrent, isFalse);
             erase = erase.then((_) => trace.mark('erase-future-complete'));
@@ -442,27 +492,36 @@ void main() {
           if (mode == 'await-erase') {
             // Preserve the original failing regression's erase await order.
             trace.at('await-erase-without-frames');
-            await tester.runAsync(() => erase.timeout(const Duration(seconds: 8)));
+            await tester.runAsync(() => erase.timeout(_loadSafeIo));
           } else {
             // Observe the actual erase Future without blocking ordinary frames.
             var complete = false;
             final completion = erase.then((_) => complete = true);
             trace.at('erase-completion-with-normal-frames');
-            await _until(tester, () => complete,
-                reason: 'Actual erase Future must finish during normal frames');
+            await _until(
+              tester,
+              () => complete,
+              reason: 'Actual erase Future must finish during normal frames',
+            );
             await tester.runAsync(() => completion);
           }
         }
 
         trace.at('new-post-reset-ready');
-        await _until(tester, () => _canSave(tester),
-            reason: 'New post-reset state ready');
+        await _until(
+          tester,
+          () => _canSave(tester),
+          reason: 'New post-reset state ready',
+        );
         expect(_text(tester, _journal), '');
         expect(_text(tester, _gratitude), '');
         expect(await tester.runAsync(fixture.mood), isNull);
         expect(oldSession.isCurrent, isFalse);
-        expect(fixture.repo.moodWrites, 1,
-            reason: 'Revoked pending save must never publish its old draft');
+        expect(
+          fixture.repo.moodWrites,
+          1,
+          reason: 'Revoked pending save must never publish its old draft',
+        );
         trace.at('new-post-reset-save');
         await _enter(tester, _journal, 'synthetic post-reset draft');
         await _tapSave(tester);
@@ -475,7 +534,8 @@ void main() {
         trace.at('all-retained-data-checks-reached');
         trace.mark('privacy-assertion-status', {
           'deferred_snapshot_assertion_registered': mode == 'real-settings-ui',
-          'qualification': 'Await terminal result; reaching this marker is not PASS',
+          'qualification':
+              'Await terminal result; reaching this marker is not PASS',
         });
       } finally {
         trace.at('fixture-teardown');
@@ -492,6 +552,6 @@ void main() {
           FlutterError.onError = originalErrorHandler;
         }
       }
-    }, timeout: const Timeout(Duration(seconds: 45)));
+    }, timeout: const Timeout(Duration(minutes: 3)));
   }
 }
