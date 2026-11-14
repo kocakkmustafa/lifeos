@@ -58,7 +58,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   // and Privacy Policy links — underlined-but-dead text gets rejected.
   //
   // URL'ler `core/config/legal_urls.dart`'tan gelir; LifeOS gizlilik
-  // politikası YULA Lab sitesinde ayrı ve canlı bir sayfadır.
+  // politikası Yula Lab sitesinde ayrı ve canlı bir sayfadır.
   late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
     ..onTap = () => _openLegal(LegalUrls.terms);
   late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
