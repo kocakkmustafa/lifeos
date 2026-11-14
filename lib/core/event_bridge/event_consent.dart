@@ -48,6 +48,7 @@ class StoredEvent {
     required this.consentId,
     required this.userSubjectId,
     required this.receivedAt,
+    required this.deleteAt,
     required this.durationSeconds,
     this.instrumentCategory,
   });
@@ -57,6 +58,9 @@ class StoredEvent {
   final String consentId;
   final String userSubjectId;
   final DateTime receivedAt;
+
+  /// Alıcıda saklama sonu (`received_at + eventRetention`, varsayılan 30 gün).
+  final DateTime deleteAt;
   final int durationSeconds;
   final InstrumentCategory? instrumentCategory;
 
