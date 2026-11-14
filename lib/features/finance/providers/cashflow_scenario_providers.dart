@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/finance/domain/services/cashflow_scenario_engine.dart';
@@ -176,3 +177,9 @@ final cashflowScenario90Provider =
     FutureProvider.autoDispose<CashflowScenarioResult>(
       (ref) => _build(ref, 90),
     );
+
+/// Nakit akışı girişinin görünürlüğü; varsayılan derleme bayrağından gelir,
+/// testte geçersiz kılınır.
+final cashflowForecastEnabledProvider = Provider<bool>(
+  (_) => kCashflowForecast,
+);

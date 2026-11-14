@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/features/finance/finance_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
 import 'package:lifeos/features/finance/screens/budget_screen.dart';
@@ -7,7 +8,13 @@ import 'package:lifeos/features/finance/screens/finance_quick_entry_screen.dart'
 import 'package:lifeos/features/finance/screens/cashflow_scenario_screen.dart';
 import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
 
-final List<RouteBase> financeRoutes = [
+final List<RouteBase> financeRoutes = buildFinanceRoutes();
+
+/// [cashflowForecastEnabled] kapalıyken (varsayılan) `/finance/forecast`
+/// tanımsızdır (404 ekranı); testte bayrak parametreyle verilir.
+List<RouteBase> buildFinanceRoutes({
+  bool cashflowForecastEnabled = kCashflowForecast,
+}) => [
   GoRoute(path: '/finance', builder: (_, _) => const FinanceScreen()),
   GoRoute(path: '/finance-dashboard', redirect: (_, _) => '/finance'),
   GoRoute(
@@ -30,8 +37,9 @@ final List<RouteBase> financeRoutes = [
     path: '/finance/subscriptions',
     builder: (_, _) => const SubscriptionsScreen(),
   ),
-  GoRoute(
-    path: '/finance/forecast',
-    builder: (_, _) => const CashflowScenarioScreen(),
-  ),
+  if (cashflowForecastEnabled)
+    GoRoute(
+      path: '/finance/forecast',
+      builder: (_, _) => const CashflowScenarioScreen(),
+    ),
 ];
