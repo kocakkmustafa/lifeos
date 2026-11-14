@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13340,4 +13339,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeForecastError => '예상을 불러오지 못했어요.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '예상 범위: $low ~ $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      '지난 90일간의 일상 지출을 바탕으로 한 범위예요. 예상치이므로 실제와 다를 수 있어요.';
 }

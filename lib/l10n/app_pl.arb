@@ -6147,5 +6147,17 @@
   "financeForecastEmptyTitle": "Na razie nie ma czego szacować",
   "financeForecastEmptyBody": "Dodaj subskrypcje lub wpływy z terminem płatności oraz kilka dni wydatków, a tutaj pojawi się szacunek.",
   "financeForecastDisclaimer": "To szacunek, a nie pewność. Opiera się na zapisanych wpisach i dotychczasowych wydatkach.",
-  "financeForecastError": "Nie udało się wczytać szacunku."
+  "financeForecastError": "Nie udało się wczytać szacunku.",
+  "financeForecastRangeLine": "Prawdopodobny zakres: od {low} do {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Zakres oparty na Twoich codziennych wydatkach z ostatnich 90 dni. To szacunek, w rzeczywistości może wyjść inaczej."
 }

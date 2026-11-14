@@ -6147,5 +6147,17 @@
   "financeForecastEmptyTitle": "لا يوجد ما يُقدَّر بعد",
   "financeForecastEmptyBody": "أضف اشتراكات أو دخلًا بتاريخ استحقاق، مع إنفاق بضعة أيام، وسيظهر التقدير هنا.",
   "financeForecastDisclaimer": "هذا تقدير وليس يقينًا. يعتمد على سجلاتك المحفوظة وإنفاقك السابق.",
-  "financeForecastError": "تعذّر تحميل التقدير."
+  "financeForecastError": "تعذّر تحميل التقدير.",
+  "financeForecastRangeLine": "النطاق المحتمل: من {low} إلى {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "نطاق مبني على إنفاقك اليومي خلال آخر 90 يومًا. هذا تقدير، وقد يختلف الواقع."
 }

@@ -6147,5 +6147,17 @@
   "financeForecastEmptyTitle": "まだ見込みを出せるデータがありません",
   "financeForecastEmptyBody": "支払日つきのサブスクリプションや収入と、数日分の支出を追加すると、ここに見込みが表示されます。",
   "financeForecastDisclaimer": "これは見込みであり、確定ではありません。保存した記録と過去の支出をもとにしています。",
-  "financeForecastError": "見込みを読み込めませんでした。"
+  "financeForecastError": "見込みを読み込めませんでした。",
+  "financeForecastRangeLine": "見込みの幅：{low}〜{high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "過去90日間の日々の支出をもとにした幅です。あくまで見込みなので、実際とは異なることがあります。"
 }

@@ -24216,6 +24216,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The estimate could not be loaded.'**
   String get financeForecastError;
+
+  /// No description provided for @financeForecastRangeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely range: {low} to {high}'**
+  String financeForecastRangeLine(String low, String high);
+
+  /// No description provided for @financeForecastRangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.'**
+  String get financeForecastRangeNote;
 }
 
 class _AppLocalizationsDelegate

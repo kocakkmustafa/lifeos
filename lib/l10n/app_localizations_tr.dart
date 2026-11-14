@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13629,4 +13628,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeForecastError => 'Tahmin yüklenemedi.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Olası aralık: $low ile $high arası';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Son 90 günlük günlük harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir.';
 }

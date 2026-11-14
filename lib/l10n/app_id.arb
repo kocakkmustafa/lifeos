@@ -6147,5 +6147,17 @@
   "financeForecastEmptyTitle": "Belum ada yang bisa diperkirakan",
   "financeForecastEmptyBody": "Tambahkan langganan atau pemasukan dengan tanggal jatuh tempo, serta pengeluaran beberapa hari, lalu perkiraan akan muncul di sini.",
   "financeForecastDisclaimer": "Ini perkiraan, bukan kepastian. Dasarnya catatan yang kamu simpan dan pengeluaran sebelumnya.",
-  "financeForecastError": "Perkiraan tidak dapat dimuat."
+  "financeForecastError": "Perkiraan tidak dapat dimuat.",
+  "financeForecastRangeLine": "Kisaran kemungkinan: {low} sampai {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Kisaran berdasarkan pengeluaran harianmu selama 90 hari terakhir. Ini perkiraan, kenyataannya bisa berbeda."
 }

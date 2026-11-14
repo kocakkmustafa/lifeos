@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13833,4 +13832,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get financeForecastError => 'Impossibile caricare la stima.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Intervallo probabile: da $low a $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Un intervallo basato sulle tue spese quotidiane degli ultimi 90 giorni. È una stima, la realtà può variare.';
 }

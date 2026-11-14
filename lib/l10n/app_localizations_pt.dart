@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13792,6 +13791,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get financeForecastError => 'Não foi possível carregar a estimativa.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Intervalo provável: de $low a $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Um intervalo com base nos seus gastos do dia a dia nos últimos 90 dias. É uma estimativa, a realidade pode variar.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -27581,4 +27589,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get financeForecastError => 'Não foi possível carregar a estimativa.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Intervalo provável: de $low a $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Um intervalo com base nos seus gastos do dia a dia nos últimos 90 dias. É uma estimativa, a realidade pode variar.';
 }

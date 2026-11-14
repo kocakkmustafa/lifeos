@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13811,6 +13810,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get financeForecastError => 'No se pudo cargar la estimación.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Rango probable: de $low a $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -27619,4 +27627,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get financeForecastError => 'No se pudo cargar la estimación.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Rango probable: de $low a $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar.';
 }
