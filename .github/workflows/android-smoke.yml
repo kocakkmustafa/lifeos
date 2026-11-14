@@ -1,0 +1,65 @@
+name: Android Smoke
+
+# LIFE-CI-04: catch Gradle/NDK/packaging breakage before it reaches main.
+# Runs the same unsigned release smoke as ci.yml's `android_release_smoke`
+# (which stays as-is for main/tags/manual) on PRs that touch Android-relevant
+# paths, plus weekly (Mon 03:00 UTC) and on manual dispatch. No secrets, no
+# key.properties: LIFEOS_UNSIGNED_PREPARATION=1 yields a non-submittable bundle.
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'android/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/android-smoke.yml'
+      - 'lib/main.dart'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android_smoke:
+    name: Android release smoke (no signing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force 2>/dev/null || true
+          df -h /
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install pinned Android SDK packages
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.0' 'build-tools;37.0.0' \
+            'ndk;30.0.16248370' 'cmake;3.22.1'
+      - name: Flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
+      - name: Build unsigned release smoke bundle (not for submission)
+        env:
+          LIFEOS_UNSIGNED_PREPARATION: '1'
+        run: flutter build appbundle --release
+      - name: Verify Android 16 KiB ELF alignment
+        run: python3 tool/android_16kb_elf_check.py build/app/outputs/bundle/release/app-release.aab

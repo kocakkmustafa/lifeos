@@ -13809,4 +13809,56 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '30/90 prochains jours';
+
+  @override
+  String get financeForecastRowSub => 'Estimation à partir de vos données';
+
+  @override
+  String get financeForecastRange30 => '30 jours';
+
+  @override
+  String get financeForecastRange90 => '90 jours';
+
+  @override
+  String get financeForecastLoad => 'Abonnements et factures';
+
+  @override
+  String get financeForecastIncome => 'Revenus attendus';
+
+  @override
+  String get financeForecastVar => 'Dépenses courantes estimées';
+
+  @override
+  String get financeForecastNet => 'Net';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Non pris en compte : $count (date ou période inutilisable)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Rien à estimer pour l\'instant';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Ajoutez des abonnements ou des revenus avec une date d\'échéance, ainsi que quelques jours de dépenses : une estimation apparaîtra ici.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Il s\'agit d\'une estimation, pas d\'une certitude. Elle repose sur vos données enregistrées et vos dépenses passées.';
+
+  @override
+  String get financeForecastError => 'L\'estimation n\'a pas pu être chargée.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Fourchette probable : de $low à $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Une fourchette fondée sur vos dépenses courantes des 90 derniers jours. C\'est une estimation, la réalité peut différer.';
 }

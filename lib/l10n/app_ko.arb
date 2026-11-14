@@ -6125,5 +6125,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "앞으로 30/90일",
+  "financeForecastRowSub": "기록 기반 예상",
+  "financeForecastRange30": "30일",
+  "financeForecastRange90": "90일",
+  "financeForecastLoad": "구독 및 청구",
+  "financeForecastIncome": "예상 수입",
+  "financeForecastVar": "예상 일상 지출",
+  "financeForecastNet": "순액",
+  "financeForecastSkipped": "예상에서 제외된 기록: {count}건 (사용할 수 있는 날짜나 주기 없음)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "아직 예상할 데이터가 없어요",
+  "financeForecastEmptyBody": "결제일이 있는 구독이나 수입, 그리고 며칠 치 지출을 추가하면 여기에 예상이 나타나요.",
+  "financeForecastDisclaimer": "확정이 아닌 예상치입니다. 저장한 기록과 과거 지출을 바탕으로 합니다.",
+  "financeForecastError": "예상을 불러오지 못했어요.",
+  "financeForecastRangeLine": "예상 범위: {low} ~ {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "지난 90일간의 일상 지출을 바탕으로 한 범위예요. 예상치이므로 실제와 다를 수 있어요."
 }
