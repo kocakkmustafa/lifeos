@@ -22,3 +22,10 @@ const bool kEventBridgeEnabled = bool.fromEnvironment(
   'ENABLE_EVENT_BRIDGE',
   defaultValue: false,
 );
+
+/// Finans nakit akışı ekranı ve olası aralık satırı (LIFE-P1-03c, LIFE-P2-01).
+/// Varsayılan KAPALI (kurucu 14 Kas: UI bayrak arkasında): kapalıyken finans
+/// ekranında giriş satırı yoktur ve `/finance/forecast` rotası tanımsızdır;
+/// motor ve provider'lar yerinde kalır. Açmak:
+/// `--dart-define=ENABLE_CASHFLOW_FORECAST=true`.
+const bool kCashflowForecast = bool.fromEnvironment('ENABLE_CASHFLOW_FORECAST');

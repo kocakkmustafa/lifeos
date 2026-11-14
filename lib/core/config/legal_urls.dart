@@ -1,7 +1,7 @@
 /// Kullanıcıya açılan YASAL bağlantıların TEK doğruluk kaynağı.
 ///
 /// Bu iki URL paywall ve kimlik ekranından açılır. Uygulama ile mağaza
-/// bağlantıları aynı canlı YULA Lab yasal sayfalarına gitmelidir.
+/// bağlantıları aynı canlı Yula Lab yasal sayfalarına gitmelidir.
 ///
 /// Önceki Vercel `/#privacy` bağlantısı ve ayrı `/privacy` yolu
 /// yayındaki yasal sayfaların kaynağı değildir. Değişiklikte gerçek HTTP

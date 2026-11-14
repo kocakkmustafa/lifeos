@@ -6125,5 +6125,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "الأيام الـ30/90 القادمة",
+  "financeForecastRowSub": "تقدير من سجلاتك",
+  "financeForecastRange30": "30 يومًا",
+  "financeForecastRange90": "90 يومًا",
+  "financeForecastLoad": "الاشتراكات والفواتير",
+  "financeForecastIncome": "الدخل المتوقع",
+  "financeForecastVar": "تقدير الإنفاق اليومي",
+  "financeForecastNet": "الصافي",
+  "financeForecastSkipped": "غير مشمولة في التقدير: {count} (لا يوجد تاريخ أو دورية قابلة للاستخدام)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "لا يوجد ما يُقدَّر بعد",
+  "financeForecastEmptyBody": "أضف اشتراكات أو دخلًا بتاريخ استحقاق، مع إنفاق بضعة أيام، وسيظهر التقدير هنا.",
+  "financeForecastDisclaimer": "هذا تقدير وليس يقينًا. يعتمد على سجلاتك المحفوظة وإنفاقك السابق.",
+  "financeForecastError": "تعذّر تحميل التقدير.",
+  "financeForecastRangeLine": "النطاق المحتمل: من {low} إلى {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "نطاق مبني على إنفاقك اليومي خلال آخر 90 يومًا. هذا تقدير، وقد يختلف الواقع."
 }

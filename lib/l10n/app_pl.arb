@@ -6125,5 +6125,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Najbliższe 30/90 dni",
+  "financeForecastRowSub": "Szacunek na podstawie Twoich wpisów",
+  "financeForecastRange30": "30 dni",
+  "financeForecastRange90": "90 dni",
+  "financeForecastLoad": "Subskrypcje i rachunki",
+  "financeForecastIncome": "Oczekiwane wpływy",
+  "financeForecastVar": "Szacowane codzienne wydatki",
+  "financeForecastNet": "Saldo",
+  "financeForecastSkipped": "Pominięto w szacunku: {count} (brak użytecznej daty lub okresu)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Na razie nie ma czego szacować",
+  "financeForecastEmptyBody": "Dodaj subskrypcje lub wpływy z terminem płatności oraz kilka dni wydatków, a tutaj pojawi się szacunek.",
+  "financeForecastDisclaimer": "To szacunek, a nie pewność. Opiera się na zapisanych wpisach i dotychczasowych wydatkach.",
+  "financeForecastError": "Nie udało się wczytać szacunku.",
+  "financeForecastRangeLine": "Prawdopodobny zakres: od {low} do {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Zakres oparty na Twoich codziennych wydatkach z ostatnich 90 dni. To szacunek, w rzeczywistości może wyjść inaczej."
 }
