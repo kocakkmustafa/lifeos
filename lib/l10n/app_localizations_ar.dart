@@ -1127,6 +1127,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تشغيل الميكروفون — لم يبدأ التسجيل ولم يُلتقَط أي شيء. تحقّق من إذن الميكروفون، أو اكتب تفاصيل يومك أدناه.';
 
   @override
+  String get brainZReportMicDenied =>
+      'تم رفض إذن الميكروفون، لذلك لم يبدأ التسجيل. للسماح به، افتح الإعدادات، ثم أذونات هذا التطبيق وفعّل الميكروفون — أو اكتب يومك في الأسفل.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'فتح الإعدادات';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'صِف الطعام والشراب الظاهرَين في هذه الصورة، مع تقدير تقريبي لحجم الحصص. أجب بجملة قصيرة واحدة. إن لم تكن متأكدًا، فاذكر ذلك بدل التخمين.';
 

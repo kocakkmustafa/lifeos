@@ -1135,6 +1135,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Mikrofon başlatılamadı — kayıt başlamadı, hiçbir şey kaydedilmedi. Mikrofon iznini kontrol et ya da gününü aşağıya yazabilirsin.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Mikrofon izni reddedildi, bu yüzden kayıt başlamadı. Açmak için Ayarlar\'da bu uygulamanın izinlerinden Mikrofon\'u aç — ya da gününü aşağıya yazabilirsin.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Ayarları aç';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.';
 

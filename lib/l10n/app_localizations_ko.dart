@@ -1100,6 +1100,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '마이크를 시작하지 못해 녹음이 시작되지 않았으며 아무것도 수집되지 않았습니다. 마이크 권한을 확인하거나 아래에 하루를 직접 입력하세요.';
 
   @override
+  String get brainZReportMicDenied =>
+      '마이크 접근이 거부되어 녹음이 시작되지 않았습니다. 허용하려면 설정을 열고 이 앱의 권한에서 마이크를 켜세요. 또는 아래에 하루를 직접 입력해도 됩니다.';
+
+  @override
+  String get brainZReportMicOpenSettings => '설정 열기';
+
+  @override
   String get brainZReportPhotoPrompt =>
       '이 사진에 보이는 음식과 음료를 대략적인 분량과 함께 설명하세요. 짧은 문장 하나로 답하세요. 확실하지 않으면 추측하지 말고 그렇다고 말하세요.';
 
