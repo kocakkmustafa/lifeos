@@ -191,5 +191,10 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           git diff --exit-code -- pubspec.lock
+      - name: Generate iOS Xcode workspace (pod install)
+        run: |
+          flutter build ios --config-only --release --no-codesign
+          cd ios && pod install
+          test -d Runner.xcworkspace
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign
