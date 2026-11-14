@@ -347,6 +347,12 @@ void main() {
           if (connection != null) await tester.runAsync(connection.close);
           if (owned.existsSync()) owned.deleteSync(recursive: true);
         }
+        // LIFE-QA-04: skip gerekçesi (kalıcı, sınıf A): bu test makineye bağlı
+        // `_ownedReportRoot` mutlak yolu altında rapor-sahipli TMPDIR ister ve
+        // diske gerçek (şifresiz) SQLite dosyası yazar; CI/başka makinede
+        // çalışamaz. Opt-in: TMPDIR=<_ownedReportRoot>/<alt-dizin> ile
+        // `--dart-define=LIFEOS_FINANCE_FILE_SQLITE=true`. 2026-11-14'te bu
+        // şekilde 56/56 geçti (2 ardışık koşu).
       }, skip: !_fileSqliteEnabled);
 
       for (final fixture in localeFixture.acceptedAmounts) {
