@@ -17,7 +17,10 @@ Tarih: 2026-11-14 · Derleme: `develop` @ a21c8a5c + #280 keychain düzeltmesi (
 | Ay görünümü | açık | iPad | `ipad-acik-ay.png` | B9. |
 | Alan ekranı (Finans, Gün'deki "Alanlar" çipinden) | açık | iPad | `ipad-acik-alanlar.png` | Nehir dışı Finans ekranı açılıyor; iPad'de tüm içerik sol üstte, ekranın %70'i boş (B7). |
 | Arşiv Merkezi (yanlışlıkla; kayıtlı rota/Anlat-Sor çubuğu dokunuşu) | açık/koyu, büyük yazı | iPad | `ipad-koyu-gun.png`, `ipad-koyu-gun-buyuk-yazi.png`, `ipad-acik-gun-buyuk-yazi.png` | Adlarına rağmen Nehir DEĞİL, Arşiv Merkezi; kontrast ve 2.0x yazı temiz (arama alanı, boş durum okunur). |
-| Alanlar derin katmanı, Düzelt, Gün (koyu/büyük yazı, iPad), Hafta/Ay koyu | açık/koyu | iPad | yok | KALAN: araç bütçesi bitti; yeniden açılışta uygulama kayıtlı rotayı (Arşiv Merkezi) geri yükledi ve `lifeos:///nehir` tekrarında Nehir'e dönülemedi. |
+| Alanlar derin katmanı (alt sayfa: Finans, Sağlık, Eğitim & İş, Yaşam, Varlıklar, Keşfet) | açık | iPad | `ipad-acik-alanlar-katman.png` | Taşma yok. B11. |
+| Aynı | koyu | iPad | `ipad-koyu-alanlar-katman.png` | Kontrast iyi, renk şeritleri ayırt edilir. B11. |
+| Gün (Nehir) | koyu, `accessibility-extra-large` | iPad | `ipad-koyu-gun-buyuk-yazi.png` | Taşma yok; başlık, rutin kartı, Gün özeti büyür ve okunur; klavye açıkken alt çubuk örtülür (beklenen). iPhone'daki B2/B3 sorunu iPad'de görünmedi (alan geniş). |
+| iPad onay şeridi, Düzelt, Hafta/Ay koyu | açık/koyu | iPad | yok | KALAN: iPad'de metin girişi için `mobile_type_keys` WDA ajanı başlatamadı (uygulama ana ekrana düştü); `simctl` yapıştırma desteklemiyor. Onay şeridi/Düzelt yalnız iPhone'da ve widget testinde kanıtlı. |
 
 ## Bulgular
 
@@ -31,6 +34,7 @@ Tarih: 2026-11-14 · Derleme: `develop` @ a21c8a5c + #280 keychain düzeltmesi (
 - **B7 (orta, iPad)** Gün/Hafta/Ay ve Finans alan ekranı iPad 13" genişliğinde tam genişliğe yayılıyor: azami içerik genişliği yok, satırlar ~1000 pt uzuyor, Finans ekranı sol üstte toplanıp ekranın çoğu boş. Nehir için orta sütun (örn. 640–720 pt) önerilir.
 - **B8 (düşük)** iPad'de Anlat/Sor çubuğu ve alt çubuk tam genişlikte iki ayrı yüzen çubuk; iPhone'daki sıkışıklık yok ama aralarında çok az boşluk var.
 - **B9 (düşük)** Hafta alt başlığı "Hafta özeti •" (küçük harf) ile Ay "Aylık Özet •" (büyük Ö) tutarsız; ikisi de daraltılmış, içerik yokken tek başına kalıyor. Hafta görünümü boş: "Bu hafta kayıt yok" iyi, ama alt yarı tamamen boş.
+- **B11 (düşük)** Alanlar alt sayfası iPad'de ~620 pt orta sütunda, alt kenara yapışık; dipnot ekranın en altına çok yakın. iPad'de alt boşluk bırakmak yeterli.
 - **B10 (bilgi, yöntem)** Yeniden açılışta uygulama son rotayı geri yüklüyor; `lifeos:///nehir` iOS onayı ("LifeOS ile açılsın mı?") her seferinde çıkıyor; ekran kanıtı için ENABLE_NEHIR derlemesinde Nehir'e giriş yolu belirsiz (B4).
 
 ## Test sıkılaştırma
