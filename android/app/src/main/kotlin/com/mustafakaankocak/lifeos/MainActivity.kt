@@ -1,6 +1,7 @@
 package com.mustafakaankocak.lifeos
 
 import android.content.pm.ApplicationInfo
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
@@ -13,8 +14,33 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterFragmentActivity() {
+    // LIFE-P1-04a: paylaşılan düz metin. Soğuk başlangıçta Dart `takeInitial`
+    // ile tek sefer alır; çalışırken (onNewIntent) `onShared` ile itilir.
+    private var pendingSharedText: String? = null
+    private var shareChannel: MethodChannel? = null
+
+    private fun sharedTextFrom(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+        // Aynı intent yeniden işlenmesin (ekran döndürme/yeniden oluşturma).
+        intent.action = null
+        return text?.takeIf { it.isNotBlank() }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val text = sharedTextFrom(intent) ?: return
+        val channel = shareChannel
+        if (channel != null) {
+            channel.invokeMethod("onShared", text)
+        } else {
+            pendingSharedText = text
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingSharedText = sharedTextFrom(intent)
         // Block screenshots and hide task-switcher thumbnail — required for health + finance data.
         // Skipped in debuggable (debug) builds so store screenshots can be captured;
         // RELEASE builds keep FLAG_SECURE so end-user privacy protection is intact.
@@ -29,6 +55,17 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.share").also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                if (call.method == "takeInitial") {
+                    val text = pendingSharedText
+                    pendingSharedText = null
+                    result.success(text)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
         // FK6: fiş metni cihazda okunur (paketli ML Kit). Köprü dosyayı
         // yalnız okur; silme Dart tarafında, tarama bitince yapılır.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.receipt.ocr")
