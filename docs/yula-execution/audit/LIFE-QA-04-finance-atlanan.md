@@ -18,3 +18,11 @@ Not: `git log -S` yalnız ilk ekleyen commit 4c320e28 ("preserve sync history an
 - ENGEL: 0
 - Öncesi: +637 geçti, ~56 atlandı · Sonrası: değişmedi (yalnız yorum eklendi)
 - Öneri (kapsam dışı): `_ownedReportRoot` yerine `Directory.systemTemp` kullanılırsa test açılabilir; ayrı iş.
+
+## LIFE-QA-07 sonucu
+
+`finance_planning_forms_locale_test.dart` kurulumu `_ownedReportRoot`/TMPDIR bağımlılığından `Directory.systemTemp.createTempSync('lifeos_finance_')` + `finally` içinde `deleteSync(recursive: true)` kullanımına taşındı; `skip: !_fileSqliteEnabled` ve `LIFEOS_FINANCE_FILE_SQLITE` bayrağı kaldırıldı. Üretim (`lib/`) diff'i 0.
+
+- Önce: `flutter test test/features/finance` +637 ~56 (56 atlama).
+- Sonra: +693 ~0 (56 test varsayılan koşuda geçti); dosya tek başına 3 ardışık koşuda 338/338, ~25-35 sn.
+- Temizlik: koşu sonrası `$TMPDIR` içinde `lifeos_finance*` kalıntısı 0.
