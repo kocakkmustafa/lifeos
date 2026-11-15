@@ -33,16 +33,16 @@ void main() {
     }
   }
 
-  test('start: active enrollment, empty progress, UTC start date', () async {
-    final before = DateTime.now().toUtc();
+  test('start: active enrollment, empty progress, local start date', () async {
+    final before = DateTime.now();
     final id = await repo.enroll(_sleep);
-    final after = DateTime.now().toUtc();
+    final after = DateTime.now();
 
     final e = await byId(id);
     expect(e.programId, _sleep);
     expect(e.status, 'active');
     expect(e.completedDays, isEmpty);
-    // Either side of a UTC midnight rollover during the call is acceptable.
+    // Either side of a local midnight rollover during the call is acceptable.
     expect({_ymd(before), _ymd(after)}, contains(_ymd(e.startDate)));
     expect(await repo.activeEnrollments(), hasLength(1));
   });
