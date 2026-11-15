@@ -206,9 +206,9 @@ void main() {
     final id = await repo.enroll(_sleep);
     await repo.pauseEnrollment(id);
     final startBefore = (await byId(id)).startDate;
-    final threeDaysAgo = DateTime.now().toUtc().subtract(
-      const Duration(days: 3, hours: 1),
-    );
+    // Local noon three calendar days ago (calendar-day semantics).
+    final n = DateTime.now();
+    final threeDaysAgo = DateTime(n.year, n.month, n.day - 3, 12).toUtc();
     await db.customStatement(
       'UPDATE program_enrollments SET updated_at=? WHERE id=?',
       [threeDaysAgo.millisecondsSinceEpoch ~/ 1000, id],
@@ -218,7 +218,14 @@ void main() {
 
     final e = await byId(id);
     expect(e.status, 'active');
-    expect(e.startDate.difference(startBefore).inDays, 3);
+    expect(
+      DateTime.utc(e.startDate.year, e.startDate.month, e.startDate.day)
+          .difference(
+            DateTime.utc(startBefore.year, startBefore.month, startBefore.day),
+          )
+          .inDays,
+      3,
+    );
   });
 
   test('resume: only paused runs resume; unknown id is a no-op', () async {
