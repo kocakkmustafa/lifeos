@@ -120,6 +120,7 @@ Widget _harness({
   required LocalAiService ai,
   AudioCaptureService? audio,
   PhotoCaptureService? photo,
+  Future<bool> Function()? openSettings,
 }) {
   return ProviderScope(
     overrides: [
@@ -142,11 +143,11 @@ Widget _harness({
       // (entry gating by availability is covered in ai_availability_test).
       aiAvailableProvider.overrideWith((ref) async => true),
     ],
-    child: const MaterialApp(
-      locale: Locale('tr'),
+    child: MaterialApp(
+      locale: const Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: ZReportScreen(),
+      home: ZReportScreen(openSettings: openSettings),
     ),
   );
 }
@@ -207,6 +208,85 @@ class _VisionAi implements LocalAiService {
     describedPaths.add(imagePath);
     return description;
   }
+}
+
+/// Mikrofon izni reddedilmiş cihaz: `start()` throw etmeden no-op döner
+/// (RecordAudioCaptureService sözleşmesi), izin yok → isAvailable false.
+class _DeniedAudio implements AudioCaptureService {
+  @override
+  Future<bool> isAvailable() async => false;
+  @override
+  Future<void> start() async {}
+  @override
+  Future<String?> stop() async => null;
+  @override
+  Future<bool> isRecording() async => false;
+}
+
+void _micDeniedTests() {
+  testWidgets('LIFE-UX-06: izin reddi → kayıt yok, ret mesajı + Ayarları aç', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    var settingsOpened = 0;
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        ai: _FakeAi(),
+        audio: _DeniedAudio(),
+        openSettings: () async {
+          settingsOpened++;
+          return true;
+        },
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Kayıt durumu "kayıt yok": durdur düğmesi / kayıt göstergesi yok.
+    expect(find.text('Kaydediliyor'), findsNothing);
+    expect(find.widgetWithText(LifeButton, 'Kaydı durdur'), findsNothing);
+    expect(find.widgetWithText(LifeButton, 'Kaydı başlat'), findsOneWidget);
+    // Anlaşılır ret mesajı + ayarlar eylemi.
+    expect(find.textContaining('Mikrofon izni reddedildi'), findsOneWidget);
+    await tester.tap(find.widgetWithText(LifeButton, 'Ayarları aç'));
+    await tester.pump();
+    expect(settingsOpened, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'LIFE-UX-06: izin var ama kayıt başlamadı → genel hata, ayar yok',
+    (tester) async {
+      _useTallView(tester);
+      await tester.pumpWidget(
+        _harness(
+          repo: InMemoryBrainRepository(),
+          index: InMemorySemanticIndex(),
+          ai: _FakeAi(),
+          audio: _GrantedButSilentAudio(),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Kaydediliyor'), findsNothing);
+      expect(find.textContaining('Mikrofon başlatılamadı'), findsOneWidget);
+      expect(find.widgetWithText(LifeButton, 'Ayarları aç'), findsNothing);
+    },
+  );
+}
+
+class _GrantedButSilentAudio extends _DeniedAudio {
+  @override
+  Future<bool> isAvailable() async => true;
 }
 
 void _photoTests() {
@@ -294,6 +374,7 @@ void _photoTests() {
 
 void main() {
   _photoTests();
+  _micDeniedTests();
 
   testWidgets('ekran exception\'sız render olur ve 3 bölüm görünür', (
     tester,
