@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/security/ios_simulator_keychain.dart';
+
 /// Manages Hive encryption keys using flutter_secure_storage.
 ///
 /// On first launch a 256-bit AES key is generated and persisted in the
@@ -59,6 +61,11 @@ class HiveEncryptionService {
     // Keep the existing debug fallback out of the real storage path so tests
     // can exercise Android channel options even on the macOS development host.
     if (Platform.isMacOS && kDebugMode) {
+      return _cipher = HiveAesCipher(_deterministicDevKey());
+    }
+    // iOS Simulator DEBUG only (LIFE-QA-08): unsigned sim builds have no
+    // keychain-access-groups entitlement (-34018). Never device/release.
+    if (await iosSimulatorKeychainUnavailable(_secureStorage)) {
       return _cipher = HiveAesCipher(_deterministicDevKey());
     }
     return getEncryptionCipherFromStorage();

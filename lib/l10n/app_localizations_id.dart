@@ -1139,6 +1139,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Mikrofon tidak dapat dimulai — perekaman tidak dimulai dan tidak ada yang direkam. Periksa izin mikrofon, atau ketik cerita hari Anda di bawah.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Akses mikrofon ditolak, jadi perekaman tidak dimulai. Untuk mengizinkannya, buka Pengaturan, masuk ke izin aplikasi ini dan aktifkan Mikrofon — atau ketik harimu di bawah.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Buka pengaturan';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Jelaskan makanan dan minuman yang Anda lihat di foto ini, beserta perkiraan porsinya. Jawab dalam satu kalimat pendek. Jika tidak yakin, katakan demikian daripada menebak.';
 
@@ -13691,4 +13698,56 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '30/90 hari ke depan';
+
+  @override
+  String get financeForecastRowSub => 'Perkiraan dari catatanmu';
+
+  @override
+  String get financeForecastRange30 => '30 hari';
+
+  @override
+  String get financeForecastRange90 => '90 hari';
+
+  @override
+  String get financeForecastLoad => 'Langganan dan tagihan';
+
+  @override
+  String get financeForecastIncome => 'Pemasukan yang diharapkan';
+
+  @override
+  String get financeForecastVar => 'Perkiraan pengeluaran harian';
+
+  @override
+  String get financeForecastNet => 'Bersih';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Tidak masuk perkiraan: $count (tanggal atau periode tidak dapat dipakai)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Belum ada yang bisa diperkirakan';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Tambahkan langganan atau pemasukan dengan tanggal jatuh tempo, serta pengeluaran beberapa hari, lalu perkiraan akan muncul di sini.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Ini perkiraan, bukan kepastian. Dasarnya catatan yang kamu simpan dan pengeluaran sebelumnya.';
+
+  @override
+  String get financeForecastError => 'Perkiraan tidak dapat dimuat.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Kisaran kemungkinan: $low sampai $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Kisaran berdasarkan pengeluaran harianmu selama 90 hari terakhir. Ini perkiraan, kenyataannya bisa berbeda.';
 }
