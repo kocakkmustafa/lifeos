@@ -63,9 +63,16 @@ class ProgramEnrollment {
   });
 
   /// 1-indexed current day, capped at programDurationDays.
-  int currentDayFor(int durationDays) {
-    final now = DateTime.now();
-    final dayIndex = now.difference(startDate).inDays + 1;
+  ///
+  /// Calendar-only comparison: both sides are reduced to their local
+  /// y/m/d and compared as UTC dates, so the hour of day and DST
+  /// transitions (23h / 25h days) never shift the day count. [startDate]
+  /// is the local midnight parsed from the stored `YYYY-MM-DD`.
+  int currentDayFor(int durationDays, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final today = DateTime.utc(n.year, n.month, n.day);
+    final start = DateTime.utc(startDate.year, startDate.month, startDate.day);
+    final dayIndex = today.difference(start).inDays + 1;
     if (dayIndex < 1) return 1;
     if (dayIndex > durationDays) return durationDays;
     return dayIndex;
@@ -76,10 +83,13 @@ class ProgramEnrollment {
 /// Drift schema (v14+). Also seeds a handful of sample programs the
 /// first time the user opens /programs so the screen never looks empty.
 class ProgramsRepository {
-  ProgramsRepository(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+  ProgramsRepository(this._db, {Uuid? uuid, DateTime Function()? now})
+    : _uuid = uuid ?? const Uuid(),
+      _now = now ?? DateTime.now;
 
   final AppDatabase _db;
   final Uuid _uuid;
+  final DateTime Function() _now;
 
   /// Catalogue of every seeded program. Adding a new entry here makes
   /// it appear in `/programs/library` after the next app boot without
@@ -273,8 +283,10 @@ class ProgramsRepository {
     if (active != null) return active.id;
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
+    // Program day = the user's LOCAL calendar day (LIFE-PRG-01).
+    final local = _now().toLocal();
     final startDateStr =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
     await _db
         .into(_db.programEnrollments)
         .insert(
@@ -345,7 +357,7 @@ class ProgramsRepository {
   /// by the pause duration so the user picks up the same day they
   /// paused on (no lost days).
   Future<void> pauseEnrollment(String enrollmentId) async {
-    final now = DateTime.now().toUtc();
+    final now = _now().toUtc();
     final nowStr = now.toIso8601String();
     final row =
         await (_db.select(_db.programEnrollments)
@@ -383,14 +395,26 @@ class ProgramsRepository {
             .getSingleOrNull();
     if (row == null || row.status != 'paused') return;
 
-    final now = DateTime.now().toUtc();
-    final pausedAt = row.updatedAt;
-    final pauseDuration = now.difference(pausedAt).inDays;
-    final newStartDate = DateTime.parse(
-      row.startDate,
-    ).add(Duration(days: pauseDuration));
+    final nowLocal = _now().toLocal();
+    final now = nowLocal.toUtc();
+    // `updatedAt` holds the pause instant (set by pauseEnrollment). Both
+    // ends are reduced to their LOCAL y/m/d and subtracted as UTC dates,
+    // so 23h / 25h DST days never shift the count (LIFE-PRG-02).
+    final pausedLocal = row.updatedAt.toLocal();
+    final pauseDays = DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day)
+        .difference(
+          DateTime.utc(pausedLocal.year, pausedLocal.month, pausedLocal.day),
+        )
+        .inDays;
+    // Pure calendar arithmetic in UTC; never local `add(Duration)`.
+    final start = DateTime.parse(row.startDate);
+    final shifted = DateTime.utc(
+      start.year,
+      start.month,
+      start.day,
+    ).add(Duration(days: pauseDays < 0 ? 0 : pauseDays));
     final newStartStr =
-        '${newStartDate.year}-${newStartDate.month.toString().padLeft(2, '0')}-${newStartDate.day.toString().padLeft(2, '0')}';
+        '${shifted.year}-${shifted.month.toString().padLeft(2, '0')}-${shifted.day.toString().padLeft(2, '0')}';
 
     await (_db.update(
       _db.programEnrollments,

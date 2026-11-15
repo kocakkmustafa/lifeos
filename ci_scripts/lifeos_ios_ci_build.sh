@@ -3,13 +3,14 @@
 # Bypasses flutter's hanging xcodebuild signing.
 set -x
 set -uo pipefail
-cd "/Users/mustafakaankocak/Documents/YULAlab-AI/ventures/lifeos/app" || exit 1
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT" || exit 1
 export PATH="$HOME/.local/bin:$PATH" LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
 # lifeos_buildout yoksa oluştur ve build symlink'i kur (2026-06-27 reorg: dizin temizlendi)
 if [ ! -d "$HOME/lifeos_buildout" ]; then
   mkdir -p "$HOME/lifeos_buildout"
-  cd "/Users/mustafakaankocak/Documents/YULAlab-AI/ventures/lifeos/app"
+  cd "$REPO_ROOT"
   rm -rf build
   ln -sfn "$HOME/lifeos_buildout" build
 fi
@@ -28,10 +29,14 @@ DEFINES=(
   --dart-define=PAYWALL_TRIAL_DAYS="${TRIAL}"
 )
 
-KEYID=$(grep -oE '"APPLE_KEY_ID"[^,}]*' /Users/mustafakaankocak/Documents/YULAlab-AI/.mcp.json | head -1 | sed -E 's/.*:[[:space:]]*"([^"]+)".*/\1/')
-ISSUER=$(grep -oE '"APPLE_ISSUER_ID"[^,}]*' /Users/mustafakaankocak/Documents/YULAlab-AI/.mcp.json | head -1 | sed -E 's/.*:[[:space:]]*"([^"]+)".*/\1/')
+# ASC API key credentials come from the environment only (values are never logged).
+set +x
+: "${APPLE_KEY_ID:?APPLE_KEY_ID must be set in the environment}"
+: "${APPLE_ISSUER_ID:?APPLE_ISSUER_ID must be set in the environment}"
+KEYID="$APPLE_KEY_ID"
+ISSUER="$APPLE_ISSUER_ID"
 KEYPATH="$HOME/.appstoreconnect/private_keys/AuthKey_${KEYID}.p8"
-echo "KEYID=$KEYID ISSUER=${ISSUER:0:8}… KEYPATH=$KEYPATH"
+echo "ASC credentials loaded from environment (APPLE_KEY_ID, APPLE_ISSUER_ID)"
 
 ARCH="$HOME/lifeos_buildout/RunnerCI.xcarchive"
 EXPORT="$HOME/lifeos_buildout/ipa_ci"
