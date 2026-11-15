@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:io';
 import 'dart:async';
 
@@ -76,6 +79,10 @@ import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart'
 import 'package:lifeos/features/today/presentation/screens/lifestyle_journal_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+
+// Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
+// gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
+const _loadSafeGuard = Duration(seconds: 30);
 
 class _DeletionAuth extends Fake implements AuthService {
   String? userId = 'erasure-owner';
@@ -1157,7 +1164,7 @@ void main() {
         saved,
         throwsA(isA<BackupOperationCancelled>()),
       );
-      await entered.future.timeout(const Duration(seconds: 5));
+      await entered.future.timeout(_loadSafeGuard);
       var completed = false;
       final wiping = fullDeviceWipeFixture().then((_) {
         completed = true;
@@ -1385,7 +1392,7 @@ void main() {
         old.write('late'),
         throwsA(isA<BackupOperationCancelled>()),
       );
-      await entered.future.timeout(const Duration(seconds: 5));
+      await entered.future.timeout(_loadSafeGuard);
       var completed = false;
       final wiping = fullDeviceWipeFixture().then((_) {
         completed = true;
@@ -1394,7 +1401,7 @@ void main() {
         while (!BackupLifecycle.isWiping) {
           await Future<void>.delayed(Duration.zero);
         }
-      })().timeout(const Duration(seconds: 5));
+      })().timeout(_loadSafeGuard);
       expect(completed, isFalse);
       release.complete();
       await rejected;

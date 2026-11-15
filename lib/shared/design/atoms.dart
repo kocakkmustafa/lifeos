@@ -1033,18 +1033,27 @@ class LifeBottomTabBar extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 3,
                                 ),
-                                child: Text(
-                                  item.label,
-                                  textAlign: TextAlign.center,
-                                  style: LifeType.body(context).copyWith(
-                                    fontSize: 13,
-                                    height: 1.2,
-                                    fontWeight: item.id == selectedId
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    color: item.id == selectedId
-                                        ? LifePalette.of(context).accent
-                                        : LifePalette.of(context).inkSecondary,
+                                // Tek satır: büyük yazıda etiket iki satıra
+                                // bölünmez, sığmazsa küçülür (LIFE-A11Y-02).
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    textAlign: TextAlign.center,
+                                    style: LifeType.body(context).copyWith(
+                                      fontSize: 13,
+                                      height: 1.2,
+                                      fontWeight: item.id == selectedId
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                      color: item.id == selectedId
+                                          ? LifePalette.of(context).accent
+                                          : LifePalette.of(
+                                              context,
+                                            ).inkSecondary,
+                                    ),
                                   ),
                                 ),
                               ),
