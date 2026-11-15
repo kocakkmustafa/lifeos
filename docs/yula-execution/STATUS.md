@@ -38,7 +38,11 @@ Güncelleme: 2026-11-13 · Taban: `origin/develop` `a225213a` (#253 merge). Duru
 | dependabot in_app_purchase 3.3.1 | DONE | [#227](https://github.com/kocakkmustafa/lifeos/pull/227) merge `31d959ec` |
 | dependabot hive_ce_generator 1.12.1 | DONE | [#228](https://github.com/kocakkmustafa/lifeos/pull/228) merge `a56b4e81` |
 | dependabot record 7.1.2 | DONE | [#230](https://github.com/kocakkmustafa/lifeos/pull/230) merge `4e495a40` |
-| dependabot sentry_flutter 10 | IN_REVIEW | #229 kapatıldı: sentry_flutter 10 SwiftPM ister → LIFE-IOS-01, [#254](https://github.com/kocakkmustafa/lifeos/pull/254) açık |
+| dependabot sentry_flutter 10 | IN_REVIEW | #229 kapatıldı: sentry_flutter 10 SwiftPM ister; LIFE-IOS-01 [#254](https://github.com/kocakkmustafa/lifeos/pull/254) birleşti, yerine LIFE-IOS-02 [#256](https://github.com/kocakkmustafa/lifeos/pull/256) |
+| LIFE-IOS-01 | DONE | [#254](https://github.com/kocakkmustafa/lifeos/pull/254) merge `75fb1c42`; SwiftPM geçişi. Dayanak: pubspec `flutter.config.enable-swift-package-manager: true` + Flutter xcodeproj göçü; `home_widget` ve `printing` CocoaPods'ta kaldı (hibrit) |
+| STATUS.md docs güncellemesi | DONE | [#255](https://github.com/kocakkmustafa/lifeos/pull/255) merge `a21c8a5c` |
+| LIFE-IOS-02 | IN_REVIEW | [#256](https://github.com/kocakkmustafa/lifeos/pull/256) sentry_flutter 10; CI GitHub Actions faturalamasında bloklu; gizlilik kapısı `traceLifecycle=static`; 1.6.2'ye girmez |
+| Release 1.6.2+31 | IN_REVIEW | [#257](https://github.com/kocakkmustafa/lifeos/pull/257) `release/1.6.2` → `main`; aynı CI engeli; yerel analyze + architecture_check + tam test 6249 geçti (bu CI değildir) |
 
 ## Neyin canlı olduğu (`CONFIRMED_PRODUCTION` verilmedi)
 - iOS 1.6.1 (30): App Store'da onaylı, yayın bekliyor (`PENDING_DEVELOPER_RELEASE`, ASC API okuması 2026-11-07/08); canlı sürüm 1.6.0.
