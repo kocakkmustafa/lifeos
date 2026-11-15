@@ -1,4 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/core/database/database_boot_manager.dart';
@@ -149,8 +151,8 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                l10n.sysRecoveryDbFailed,
+              _WordSafeTitle(
+                text: l10n.sysRecoveryDbFailed,
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w500,
@@ -225,6 +227,50 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Başlık, büyük yazı ölçeğinde bile kelime ortasından bölünmez: en uzun
+/// kelime mevcut genişliğe sığmıyorsa yazı ölçeği yalnız bu başlık için
+/// kademeli olarak küçültülür (LIFE-A11Y-02). Çok satırlı akış korunur.
+class _WordSafeTitle extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  const _WordSafeTitle({required this.text, required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    final fontSize = style.fontSize ?? 14;
+    final system = MediaQuery.textScalerOf(context);
+    final systemScale = system.scale(fontSize) / fontSize;
+    final direction = Directionality.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var scale = systemScale;
+        if (constraints.maxWidth.isFinite) {
+          var longest = 0.0;
+          for (final word in text.split(RegExp(r'\s+'))) {
+            if (word.isEmpty) continue;
+            final painter = TextPainter(
+              text: TextSpan(text: word, style: style),
+              textDirection: direction,
+              textScaler: TextScaler.noScaling,
+            )..layout();
+            longest = math.max(longest, painter.width);
+            painter.dispose();
+          }
+          if (longest > 0) {
+            // %2 pay: harf aralığı/ölçüm yuvarlama farkı kelimeyi bölmesin.
+            scale = math.min(scale, constraints.maxWidth / (longest * 1.02));
+          }
+        }
+        return Text(
+          text,
+          style: style,
+          textScaler: TextScaler.linear(math.max(scale, 0.1)),
+        );
+      },
     );
   }
 }

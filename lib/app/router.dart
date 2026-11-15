@@ -62,7 +62,10 @@ final router = buildAppRouter();
 /// [nehirEnabled] LIFE-UX-04: bayrak kapalıyken (varsayılan) rota tablosu ve
 /// açılış hedefi eskisiyle birebir aynıdır; açıkken yalnız `/nehir` eklenir ve
 /// üç `/home` açılış hedefi `/nehir`'e gider. Testte bayrak parametreyle verilir.
-GoRouter buildAppRouter({bool nehirEnabled = kNehirPrototype}) => GoRouter(
+GoRouter buildAppRouter({
+  bool nehirEnabled = kNehirPrototype,
+  bool cashflowForecastEnabled = kCashflowForecast,
+}) => GoRouter(
   initialLocation: nehirEnabled ? '/nehir' : '/home',
   errorBuilder: (context, state) =>
       _RouteNotFoundScreen(location: state.uri.toString()),
@@ -135,7 +138,7 @@ GoRouter buildAppRouter({bool nehirEnabled = kNehirPrototype}) => GoRouter(
 
         // ── Imported route groups ──────────────────────────────
         ...healthRoutes,
-        ...financeRoutes,
+        ...buildFinanceRoutes(cashflowForecastEnabled: cashflowForecastEnabled),
         ...educationRoutes,
         ...lifeRoutes,
         ...settingsRoutes,
@@ -393,9 +396,8 @@ class _RouteNotFoundScreen extends StatelessWidget {
               const SizedBox(height: LifeTokens.space2),
               Text(
                 AppLocalizations.of(context)!.routerNotFoundMessage(location),
-                style: LifeType.body(
-                  context,
-                ).copyWith(color: LifePalette.of(context).inkSecondary),
+                style: LifeType.body(context)
+                    .copyWith(color: LifePalette.of(context).inkSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space6),

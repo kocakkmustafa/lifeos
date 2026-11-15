@@ -1136,6 +1136,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się uruchomić mikrofonu — nagrywanie nie rozpoczęło się i niczego nie zarejestrowano. Sprawdź uprawnienie do mikrofonu lub opisz swój dzień poniżej.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Odmówiono dostępu do mikrofonu, więc nagrywanie nie ruszyło. Aby zezwolić, otwórz Ustawienia, wejdź w uprawnienia tej aplikacji i włącz mikrofon — albo po prostu wpisz swój dzień poniżej.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Otwórz ustawienia';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Opisz jedzenie i napoje widoczne na zdjęciu, podając przybliżoną wielkość porcji. Odpowiedz jednym krótkim zdaniem. Jeśli nie masz pewności, powiedz to zamiast zgadywać.';
 
@@ -13754,4 +13761,56 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Najbliższe 30/90 dni';
+
+  @override
+  String get financeForecastRowSub => 'Szacunek na podstawie Twoich wpisów';
+
+  @override
+  String get financeForecastRange30 => '30 dni';
+
+  @override
+  String get financeForecastRange90 => '90 dni';
+
+  @override
+  String get financeForecastLoad => 'Subskrypcje i rachunki';
+
+  @override
+  String get financeForecastIncome => 'Oczekiwane wpływy';
+
+  @override
+  String get financeForecastVar => 'Szacowane codzienne wydatki';
+
+  @override
+  String get financeForecastNet => 'Saldo';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Pominięto w szacunku: $count (brak użytecznej daty lub okresu)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Na razie nie ma czego szacować';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Dodaj subskrypcje lub wpływy z terminem płatności oraz kilka dni wydatków, a tutaj pojawi się szacunek.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'To szacunek, a nie pewność. Opiera się na zapisanych wpisach i dotychczasowych wydatkach.';
+
+  @override
+  String get financeForecastError => 'Nie udało się wczytać szacunku.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Prawdopodobny zakres: od $low do $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Zakres oparty na Twoich codziennych wydatkach z ostatnich 90 dni. To szacunek, w rzeczywistości może wyjść inaczej.';
 }
