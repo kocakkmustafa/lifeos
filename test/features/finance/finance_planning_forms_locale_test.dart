@@ -278,11 +278,6 @@ Future<({String id, double amount})> _storedRecord(
   }
 }
 
-const _ownedReportRoot =
-    '/Users/mustafakaankocak/Developer/YULAlab-AI/ventures/lifeos/workspace/'
-    'implementation-02-2026-10-19/prepared/finance-forms-locales';
-const _fileSqliteEnabled = bool.fromEnvironment('LIFEOS_FINANCE_FILE_SQLITE');
-
 void main() {
   for (final localeFixture in financeLocaleFixtures) {
     final locale = localeFixture.tag;
@@ -292,20 +287,9 @@ void main() {
       testWidgets('$kind $locale real form survives file SQLite close/reopen', (
         tester,
       ) async {
-        // Prepared UNRUN: root owns the runtime lease and report-owned TMPDIR.
-        // This is unencrypted synthetic SQLite, not the production SQLCipher DB.
-        final tempPath = Platform.environment['TMPDIR'];
-        expect(
-          tempPath,
-          isNotNull,
-          reason: 'Root must set report-owned TMPDIR',
-        );
-        final reportRoot = Directory(
-          _ownedReportRoot,
-        ).resolveSymbolicLinksSync();
-        final tempRoot = Directory(tempPath!).resolveSymbolicLinksSync();
-        expect(tempRoot, startsWith('$reportRoot/'));
-        final owned = Directory(tempRoot).createTempSync('finance-form-');
+        // Unencrypted synthetic SQLite (not the production SQLCipher DB) lives
+        // only in a per-test system temp dir that is deleted in `finally`.
+        final owned = Directory.systemTemp.createTempSync('lifeos_finance_');
         final file = File('${owned.path}/synthetic-finance.sqlite');
         AppDatabase? connection;
         try {
@@ -347,7 +331,7 @@ void main() {
           if (connection != null) await tester.runAsync(connection.close);
           if (owned.existsSync()) owned.deleteSync(recursive: true);
         }
-      }, skip: !_fileSqliteEnabled);
+      });
 
       for (final fixture in localeFixture.acceptedAmounts) {
         testWidgets(
