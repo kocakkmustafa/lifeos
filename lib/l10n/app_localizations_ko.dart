@@ -1100,6 +1100,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '마이크를 시작하지 못해 녹음이 시작되지 않았으며 아무것도 수집되지 않았습니다. 마이크 권한을 확인하거나 아래에 하루를 직접 입력하세요.';
 
   @override
+  String get brainZReportMicDenied =>
+      '마이크 접근이 거부되어 녹음이 시작되지 않았습니다. 허용하려면 설정을 열고 이 앱의 권한에서 마이크를 켜세요. 또는 아래에 하루를 직접 입력해도 됩니다.';
+
+  @override
+  String get brainZReportMicOpenSettings => '설정 열기';
+
+  @override
   String get brainZReportPhotoPrompt =>
       '이 사진에 보이는 음식과 음료를 대략적인 분량과 함께 설명하세요. 짧은 문장 하나로 답하세요. 확실하지 않으면 추측하지 말고 그렇다고 말하세요.';
 
@@ -13289,4 +13296,56 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '앞으로 30/90일';
+
+  @override
+  String get financeForecastRowSub => '기록 기반 예상';
+
+  @override
+  String get financeForecastRange30 => '30일';
+
+  @override
+  String get financeForecastRange90 => '90일';
+
+  @override
+  String get financeForecastLoad => '구독 및 청구';
+
+  @override
+  String get financeForecastIncome => '예상 수입';
+
+  @override
+  String get financeForecastVar => '예상 일상 지출';
+
+  @override
+  String get financeForecastNet => '순액';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '예상에서 제외된 기록: $count건 (사용할 수 있는 날짜나 주기 없음)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => '아직 예상할 데이터가 없어요';
+
+  @override
+  String get financeForecastEmptyBody =>
+      '결제일이 있는 구독이나 수입, 그리고 며칠 치 지출을 추가하면 여기에 예상이 나타나요.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      '확정이 아닌 예상치입니다. 저장한 기록과 과거 지출을 바탕으로 합니다.';
+
+  @override
+  String get financeForecastError => '예상을 불러오지 못했어요.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '예상 범위: $low ~ $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      '지난 90일간의 일상 지출을 바탕으로 한 범위예요. 예상치이므로 실제와 다를 수 있어요.';
 }

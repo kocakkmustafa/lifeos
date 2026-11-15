@@ -12,6 +12,7 @@ import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
+import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
@@ -91,9 +92,8 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     if (text.isEmpty || _busy || BackupLifecycle.isWiping) return;
     final l10n = AppLocalizations.of(context)!;
     if (_uncertainDrafts.contains(text)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.todayCaptureUncertain)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.todayCaptureUncertain)));
       return;
     }
 
@@ -441,6 +441,23 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     // FK7: widget / kısayol / hızlı ayar "anlat" isteği. Yalnız çubuk
     // görünürken (uygulama kilidi açıkken TickerMode etkin) tüketilir.
     ref.watch(voiceCaptureRequestProvider);
+    // LIFE-P1-04a: paylaşım menüsünden gelen metin/URL yalnız TASLAK olarak
+    // metin alanına yazılır (kilit açık + çubuk görünür iken); gönderim ve
+    // onay sayfası kullanıcının işi, kendiliğinden kayıt yok.
+    final sharedPending = ref.watch(sharedCaptureInboxProvider).isNotEmpty;
+    if (sharedPending && TickerMode.valuesOf(context).enabled && !_busy) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _busy) return;
+        final draft = ref.read(sharedCaptureInboxProvider.notifier).consume();
+        if (draft == null) return;
+        // Tek satırlık alan: paylaşılan satır sonları boşluğa indirilir.
+        final line = draft.replaceAll(RegExp(r'\s*\n\s*'), ' ');
+        _ctrl.text = _ctrl.text.trim().isEmpty
+            ? line
+            : '${_ctrl.text.trim()}, $line';
+        _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
+      });
+    }
     // FK3: kişi önerisi ilk kayıtta da çalışsın diye hafıza kategorisi
     // tercihleri çubuk görünür olur olmaz yüklenir.
     ref.watch(memoryCategoryPreferencesProvider);
