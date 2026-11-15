@@ -1137,6 +1137,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'माइक्रोफ़ोन शुरू नहीं हो सका — रिकॉर्डिंग शुरू नहीं हुई और कुछ भी रिकॉर्ड नहीं किया गया। माइक्रोफ़ोन की अनुमति जाँचें या नीचे अपने दिन के बारे में लिखें।';
 
   @override
+  String get brainZReportMicDenied =>
+      'माइक्रोफ़ोन की अनुमति अस्वीकार कर दी गई, इसलिए रिकॉर्डिंग शुरू नहीं हुई। अनुमति देने के लिए सेटिंग्स खोलें, इस ऐप की अनुमतियों में माइक्रोफ़ोन चालू करें — या नीचे अपना दिन टाइप करें।';
+
+  @override
+  String get brainZReportMicOpenSettings => 'सेटिंग्स खोलें';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'इस तस्वीर में दिख रहे खाने और पेय का लगभग कितनी मात्रा है, इसके साथ वर्णन करें। एक छोटे वाक्य में जवाब दें। पक्का न हो तो अनुमान लगाने के बजाय ऐसा ही बताएँ।';
 
@@ -13668,4 +13675,56 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'अगले 30/90 दिन';
+
+  @override
+  String get financeForecastRowSub => 'आपके रिकॉर्ड पर आधारित अनुमान';
+
+  @override
+  String get financeForecastRange30 => '30 दिन';
+
+  @override
+  String get financeForecastRange90 => '90 दिन';
+
+  @override
+  String get financeForecastLoad => 'सब्सक्रिप्शन और बिल';
+
+  @override
+  String get financeForecastIncome => 'अपेक्षित आय';
+
+  @override
+  String get financeForecastVar => 'अनुमानित रोज़मर्रा का खर्च';
+
+  @override
+  String get financeForecastNet => 'शुद्ध';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'अनुमान में शामिल नहीं: $count (उपयोग योग्य तारीख़ या अवधि नहीं)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'अभी अनुमान लगाने के लिए कुछ नहीं है';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'देय तारीख़ वाले सब्सक्रिप्शन या आय और कुछ दिनों का खर्च जोड़ें, तो अनुमान यहाँ दिखेगा।';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'यह अनुमान है, निश्चित नहीं। यह आपके सहेजे रिकॉर्ड और पिछले खर्च पर आधारित है।';
+
+  @override
+  String get financeForecastError => 'अनुमान लोड नहीं हो सका।';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'संभावित दायरा: $low से $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'पिछले 90 दिनों के रोज़मर्रा के खर्च पर आधारित दायरा। यह अनुमान है, असल में अलग हो सकता है।';
 }

@@ -1,20 +1,45 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/security/ios_simulator_keychain.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 /// Owns the existing device-local journal namespace in both storage formats.
 /// No account attribution or key migration is inferred for these legacy rows.
 class GratitudeJournalStore {
-  const GratitudeJournalStore();
+  const GratitudeJournalStore({this._secure = _defaultSecure});
 
   static const _prefix = 'gratitude_';
-  static const _secure = FlutterSecureStorage(
+  static const _defaultSecure = FlutterSecureStorage(
     aOptions: AndroidOptions(resetOnError: false),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
   );
+
+  final FlutterSecureStorage _secure;
+
+  /// iOS Simulator DEBUG fallback (LIFE-QA-09): unsigned simulator builds have
+  /// no keychain entitlement (-34018). Only while the shared gate is true the
+  /// journal lives in this process memory (never disk); otherwise unchanged.
+  static final Map<String, String> _simMemory = {};
+
+  @visibleForTesting
+  static void resetSimMemory() => _simMemory.clear();
+
+  Future<bool> _sim() => iosSimulatorKeychainUnavailable(_secure);
+
+  Future<String?> _read(String key) async =>
+      await _sim() ? _simMemory[key] : await _secure.read(key: key);
+
+  Future<void> _write(String key, String value) async {
+    if (await _sim()) {
+      _simMemory[key] = value;
+      return;
+    }
+    await _secure.write(key: key, value: value);
+  }
 
   String _key(String day, int line) => '$_prefix${day}_l$line';
 
@@ -27,11 +52,11 @@ class GratitudeJournalStore {
     for (var line = 1; line <= 3; line++) {
       final key = _key(day, line);
       final legacy = prefs.getString(key);
-      final current = await _secure.read(key: key);
+      final current = await _read(key);
       operation.checkCurrent();
       // Preserve newer secure entries; only fill a genuinely absent value.
       if (current == null && legacy != null) {
-        await _secure.write(key: key, value: legacy);
+        await _write(key, legacy);
         operation.checkCurrent();
       }
       if (legacy != null) {
@@ -50,10 +75,7 @@ class GratitudeJournalStore {
     return BackupLifecycle.run((operation) async {
       for (var index = 0; index < snapshot.length; index++) {
         operation.checkCurrent();
-        await _secure.write(
-          key: _key(day, index + 1),
-          value: snapshot[index].trim(),
-        );
+        await _write(_key(day, index + 1), snapshot[index].trim());
         operation.checkCurrent();
       }
     });
@@ -65,24 +87,34 @@ class GratitudeJournalStore {
     if (!BackupLifecycle.isWiping) {
       throw StateError('Journal erasure requires a wipe boundary');
     }
+    if (await _sim()) {
+      _simMemory.removeWhere((key, _) => key.startsWith(_prefix));
+      await _erasePrefs();
+      return;
+    }
     final secureEntries = await _secure.readAll();
     for (final key in secureEntries.keys.where(
       (key) => key.startsWith(_prefix),
     )) {
       await _secure.delete(key: key);
     }
+    await _erasePrefs();
     final prefs = await SharedPreferences.getInstance();
-    for (final key in prefs.getKeys().where((key) => key.startsWith(_prefix))) {
-      if (!await prefs.remove(key)) {
-        throw StateError('Journal erasure did not complete');
-      }
-    }
     // A platform returning success without removing bytes is not a wipe receipt.
     final remaining = await _secure.readAll();
     await prefs.reload();
     if (remaining.keys.any((key) => key.startsWith(_prefix)) ||
         prefs.getKeys().any((key) => key.startsWith(_prefix))) {
       throw StateError('Journal erasure did not complete');
+    }
+  }
+
+  Future<void> _erasePrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in prefs.getKeys().where((key) => key.startsWith(_prefix))) {
+      if (!await prefs.remove(key)) {
+        throw StateError('Journal erasure did not complete');
+      }
     }
   }
 }
