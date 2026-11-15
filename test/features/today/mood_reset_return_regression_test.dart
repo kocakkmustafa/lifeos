@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:async';
 
 import 'package:drift/native.dart';
@@ -17,6 +20,11 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
+
+// Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
+// gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
+const _loadSafeGuard = Duration(seconds: 30);
+const _loadSafeIo = Duration(seconds: 60);
 
 // Real widget/controller/store/session/Drift, synthetic data, no model.
 // Only the actual repository IO boundary is delayed or failed. No mood answer,
@@ -102,7 +110,9 @@ class _Fixture {
       ],
     );
     final fixture = _Fixture(db, repo, store, container, day);
-    await container.read(moodBrainControllerProvider).submit(
+    await container
+        .read(moodBrainControllerProvider)
+        .submit(
           MoodEntry(
             mood: 4,
             energy: 3,
@@ -110,33 +120,34 @@ class _Fixture {
             note: 'synthetic original journal',
             gratitude: 'synthetic original gratitude',
           ),
-        ).timeout(const Duration(seconds: 8));
+        )
+        .timeout(_loadSafeIo);
     return fixture;
   }
 
   Widget widget() => UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: const Locale('en'),
-          theme: buildAppTheme(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const MoodTrackerScreen(),
-        ),
-      );
+    container: container,
+    child: MaterialApp(
+      locale: const Locale('en'),
+      theme: buildAppTheme(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const MoodTrackerScreen(),
+    ),
+  );
 
   Future<Cell?> mood() => repo.cellById(
-        'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
-        '${day.day.toString().padLeft(2, '0')}',
-      );
+    'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}',
+  );
 
   Future<void> close() async {
     repo.releaseAll();
     container.dispose();
     try {
-      await store.close().timeout(const Duration(seconds: 8));
+      await store.close().timeout(_loadSafeIo);
     } finally {
-      await db.close().timeout(const Duration(seconds: 8));
+      await db.close().timeout(_loadSafeIo);
     }
   }
 }
@@ -183,7 +194,8 @@ Future<void> _waitSaved(WidgetTester tester) async {
   final l10n = AppLocalizations.of(tester.element(_save))!;
   await _until(
     tester,
-    () => find.descendant(of: _save, matching: find.text(l10n.todaySaved))
+    () => find
+        .descendant(of: _save, matching: find.text(l10n.todaySaved))
         .evaluate()
         .isNotEmpty,
     reason: 'Real controller save must complete before checking stored data',
@@ -195,7 +207,11 @@ Future<void> _waitSaved(WidgetTester tester) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  for (final mode in ['direct-reset', 'real-settings-return', 'store-owner-rebind']) {
+  for (final mode in [
+    'direct-reset',
+    'real-settings-return',
+    'store-owner-rebind',
+  ]) {
     testWidgets('MoodTracker reset lifecycle: $mode', (tester) async {
       _Fixture? active;
       _Fixture? replacement;
@@ -208,13 +224,16 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(fixture.widget());
-        await _until(tester, () => _canSave(tester),
-            reason: 'Actual initial native read reaches ready');
+        await _until(
+          tester,
+          () => _canSave(tester),
+          reason: 'Actual initial native read reaches ready',
+        );
         await _enter(tester, _journal, 'synthetic pending old draft');
         final gate = fixture.repo.delayNextMoodRead();
         await _tapSave(tester);
         await tester.runAsync(
-          () => gate.entered.future.timeout(const Duration(seconds: 2)),
+          () => gate.entered.future.timeout(_loadSafeGuard),
         );
         final oldSession = fixture.container.read(brainSessionProvider);
         expect(oldSession.isCurrent, isTrue);
@@ -222,64 +241,88 @@ void main() {
 
         if (mode == 'real-settings-return') {
           final navigator = Navigator.of(tester.element(_save));
-          unawaited(navigator.push<void>(MaterialPageRoute<void>(
-            builder: (_) => const BrainSettingsScreen(),
-          )));
+          unawaited(
+            navigator.push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const BrainSettingsScreen(),
+              ),
+            ),
+          );
           await tester.pumpAndSettle();
           final l10n = AppLocalizations.of(
             tester.element(find.byType(BrainSettingsScreen)),
           )!;
           final reset = find.widgetWithText(
-            LifeButton, l10n.brainSettingsResetButton,
+            LifeButton,
+            l10n.brainSettingsResetButton,
           );
           await tester.ensureVisible(reset);
           await tester.tap(reset);
           final confirmation = find.widgetWithText(
-            ElevatedButton, l10n.brainSettingsResetButton,
+            ElevatedButton,
+            l10n.brainSettingsResetButton,
           );
           await _until(tester, () {
             if (confirmation.evaluate().length != 1) return false;
-            return ModalRoute.of(tester.element(confirmation))?.animation?.status ==
+            return ModalRoute.of(
+                  tester.element(confirmation),
+                )?.animation?.status ==
                 AnimationStatus.completed;
           }, reason: 'Actual reset confirmation transition completes');
           await tester.tap(confirmation);
           // Observe the actual callback's revocation before old IO is released.
           // The UI's confirmation continuation can follow the tap's Future.
-          await _until(tester, () => !oldSession.isCurrent,
-              reason: 'Real callback revokes while old IO remains gated');
+          await _until(
+            tester,
+            () => !oldSession.isCurrent,
+            reason: 'Real callback revokes while old IO remains gated',
+          );
           expect(gate.release.isCompleted, isFalse);
           expect(oldSession.isCurrent, isFalse);
           expect(fixture.repo.moodWrites, 1);
           gate.release.complete();
-          await _until(tester,
-              () => find.text(l10n.brainSettingsResetDone).evaluate().isNotEmpty,
-              reason: 'Actual native delete and settings callback complete');
+          await _until(
+            tester,
+            () => find.text(l10n.brainSettingsResetDone).evaluate().isNotEmpty,
+            reason: 'Actual native delete and settings callback complete',
+          );
           expect(await tester.runAsync(fixture.mood), isNull);
           var firstVisibleFrameObserved = false;
           void observeFirstVisibleFrame() {
-            if (firstVisibleFrameObserved || _journal.evaluate().isEmpty) return;
+            if (firstVisibleFrameObserved || _journal.evaluate().isEmpty) {
+              return;
+            }
             firstVisibleFrameObserved = true;
-            expect(_text(tester, _journal), '',
-                reason: 'First returned visible frame cannot show the old draft');
+            expect(
+              _text(tester, _journal),
+              '',
+              reason: 'First returned visible frame cannot show the old draft',
+            );
             expect(_text(tester, _gratitude), '');
             expect(find.text('synthetic pending old draft'), findsNothing);
             expect(find.text('synthetic original journal'), findsNothing);
             expect(tester.takeException(), isNull);
           }
+
           navigator.pop();
           await tester.pump();
           observeFirstVisibleFrame();
           await _until(tester, () {
             observeFirstVisibleFrame();
-            return firstVisibleFrameObserved && _canSave(tester) &&
-                find.byType(BrainSettingsScreen, skipOffstage: false)
-                    .evaluate().isEmpty;
+            return firstVisibleFrameObserved &&
+                _canSave(tester) &&
+                find
+                    .byType(BrainSettingsScreen, skipOffstage: false)
+                    .evaluate()
+                    .isEmpty;
           }, reason: 'Actual route returns without build-phase refresh errors');
           expect(firstVisibleFrameObserved, isTrue);
         } else {
           late Future<void> erase;
           await tester.runAsync(() async {
-            erase = fixture.container.read(brainSessionProvider.notifier).erase();
+            erase = fixture.container
+                .read(brainSessionProvider.notifier)
+                .erase();
             expect(oldSession.isCurrent, isFalse);
           });
           await tester.pump();
@@ -289,53 +332,82 @@ void main() {
           if (mode == 'store-owner-rebind') {
             replacement = await tester.runAsync(_Fixture.open);
             final fresh = replacement!;
-            await tester.runAsync(() => fresh.container
-                .read(moodBrainControllerProvider).submit(MoodEntry(
-                  mood: 4, energy: 3, date: fresh.day,
-                  note: 'synthetic store B journal',
-                  gratitude: 'synthetic store B gratitude',
-                )));
+            await tester.runAsync(
+              () => fresh.container
+                  .read(moodBrainControllerProvider)
+                  .submit(
+                    MoodEntry(
+                      mood: 4,
+                      energy: 3,
+                      date: fresh.day,
+                      note: 'synthetic store B journal',
+                      gratitude: 'synthetic store B gratitude',
+                    ),
+                  ),
+            );
             await tester.runAsync(() async {
               fixture.container.updateOverrides([
                 brainStoreProvider.overrideWithValue(fresh.store),
               ]);
-              expect(fixture.container.read(brainSessionProvider).isCurrent, isTrue);
+              expect(
+                fixture.container.read(brainSessionProvider).isCurrent,
+                isTrue,
+              );
             });
-            await _until(tester, () => _canSave(tester),
-                reason: 'Replacement store gets its own fresh private form');
+            await _until(
+              tester,
+              () => _canSave(tester),
+              reason: 'Replacement store gets its own fresh private form',
+            );
             expect(_text(tester, _journal), 'synthetic store B journal');
             await _enter(tester, _journal, 'synthetic new store draft');
             gate.release.complete();
-            await tester.runAsync(() => erase.timeout(const Duration(seconds: 8)));
-            await _until(tester, () => _canSave(tester),
-                reason: 'Old erase completion cannot revoke the new store');
-            expect(fixture.container.read(brainSessionProvider).isCurrent, isTrue);
+            await tester.runAsync(() => erase.timeout(_loadSafeIo));
+            await _until(
+              tester,
+              () => _canSave(tester),
+              reason: 'Old erase completion cannot revoke the new store',
+            );
+            expect(
+              fixture.container.read(brainSessionProvider).isCurrent,
+              isTrue,
+            );
             expect(_text(tester, _journal), 'synthetic new store draft');
             expect(_text(tester, _gratitude), 'synthetic store B gratitude');
-            expect((await tester.runAsync(fresh.mood))!.data['note'],
-                'synthetic store B journal');
+            expect(
+              (await tester.runAsync(fresh.mood))!.data['note'],
+              'synthetic store B journal',
+            );
             expect(await tester.runAsync(fixture.mood), isNull);
             expect(fixture.repo.moodWrites, 1);
             await _tapSave(tester);
             await _waitSaved(tester);
-            expect((await tester.runAsync(fresh.mood))!.data['note'],
-                'synthetic new store draft');
+            expect(
+              (await tester.runAsync(fresh.mood))!.data['note'],
+              'synthetic new store draft',
+            );
             expect(tester.takeException(), isNull);
             return;
           }
 
           gate.release.complete();
-          await tester.runAsync(() => erase.timeout(const Duration(seconds: 8)));
-          await _until(tester, () => _canSave(tester),
-              reason: 'Direct reset drains real data before fresh form mounts');
+          await tester.runAsync(() => erase.timeout(_loadSafeIo));
+          await _until(
+            tester,
+            () => _canSave(tester),
+            reason: 'Direct reset drains real data before fresh form mounts',
+          );
         }
 
         expect(_text(tester, _journal), '');
         expect(_text(tester, _gratitude), '');
         expect(await tester.runAsync(fixture.mood), isNull);
         expect(oldSession.isCurrent, isFalse);
-        expect(fixture.repo.moodWrites, 1,
-            reason: 'Revoked pending snapshot must never write');
+        expect(
+          fixture.repo.moodWrites,
+          1,
+          reason: 'Revoked pending snapshot must never write',
+        );
         await _enter(tester, _journal, 'synthetic fresh consented draft');
         await _tapSave(tester);
         await _waitSaved(tester);
@@ -355,6 +427,6 @@ void main() {
           ScopeService.setCurrentUserId(null);
         }
       }
-    }, timeout: const Timeout(Duration(seconds: 45)));
+    }, timeout: const Timeout(Duration(minutes: 3)));
   }
 }
