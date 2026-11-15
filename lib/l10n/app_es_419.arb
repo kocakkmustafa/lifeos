@@ -278,6 +278,20 @@
   "captureTypeWorkout": "Ejercicio",
   "captureTypeSteps": "Pasos",
   "captureTypeMood": "Ánimo",
+  "captureTypeBill": "Factura",
+  "captureTypeAppointment": "Cita",
+  "captureTypeWarranty": "Garantía",
+  "captureTypeReceipt": "Recibo",
+  "captureSheetDateNeeded": "falta la fecha",
+  "captureTwinTitle": "Parece un duplicado",
+  "captureTwinBody": "Ya guardaste algo muy parecido. ¿Agregarlo de todos modos?",
+  "captureTwinAdd": "Agregar de todos modos",
+  "todayCaptureDuplicatesSkipped": "{count} ya guardado(s): omitido(s)",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "VENCE AHORA",
   "financeDueConfirm": "Registrar",
   "financeDueSkip": "Omitir",
@@ -469,6 +483,8 @@
   "brainSetupDisclaimer": "La información que proporcionas permanece en tu dispositivo. Las sugerencias son solo informativas; no son diagnósticos ni consejos de inversión.",
   "brainSetupAddButton": "Agregar",
   "brainZReportMicFailed": "No se pudo iniciar el micrófono: la grabación no comenzó y no se capturó nada. Revisa el permiso del micrófono o escribe tu día abajo.",
+  "brainZReportMicDenied": "Se denegó el acceso al micrófono, así que la grabación no empezó. Para permitirlo, abre Ajustes, entra en los permisos de esta app y activa el micrófono — o escribe tu día abajo.",
+  "brainZReportMicOpenSettings": "Abrir ajustes",
   "brainZReportPhotoPrompt": "Describe los alimentos y bebidas que ves en esta foto e indica aproximadamente las porciones. Responde con una frase breve. Si no estás seguro, dilo en lugar de adivinar.",
   "brainZReportPhotosPartlyAnalyzed": "Algunas fotos no se pudieron analizar y se omitieron. Revisa el texto de arriba antes de procesarlo.",
   "brainZReportPhotosNotAnalyzed": "No se pudieron analizar tus fotos: la IA del dispositivo no está lista o este modelo no puede leer imágenes. No se agregaron al reporte de hoy.",
@@ -1809,7 +1825,7 @@
   "onboardingConsentPrivacyLink": "Leer la política de privacidad",
   "onboardingConsentTermsTitle": "Acepto los términos de uso",
   "onboardingConsentTermsLink": "Leer los términos",
-  "onboardingConsentAiTitle": "Activar funciones de IA (las consultas se envían a Google Gemini)",
+  "onboardingConsentAiTitle": "Activar funciones de IA (tus consultas las procesa un servicio de IA)",
   "onboardingConsentAiHint": "Tus datos anteriores NO se usan para entrenar la IA. Puedes desactivarlo después en Yo → Privacidad.",
   "onboardingConsentSyncTitle": "Sincronización en la nube (opcional)",
   "onboardingConsentSyncHint": "Para sincronizar entre dispositivos. Déjala desactivada si prefieres.",
@@ -2444,7 +2460,14 @@
   "todayWeekdayShortSat": "Sáb",
   "todayWeekdayShortSun": "Dom",
   "todayTabToday": "Hoy",
-  "todayTabAreas": "Áreas",
+  "todayTabAreas": "Explorar",
+  "discoverLensesTitle": "Perspectivas para explorar",
+  "discoverLensEducationWorkTitle": "Educación y trabajo",
+  "discoverLensLifeQuestion": "Metas, rutinas, fechas importantes",
+  "discoverLensFinanceQuestion": "¿A dónde va tu dinero en los próximos 30 días?",
+  "discoverLensHealthQuestion": "Solo las señales de salud que activas",
+  "discoverLensEducationWorkQuestion": "Tu enfoque y plan de aprendizaje",
+  "discoverLensAssetsQuestion": "Garantías, pólizas y mantenimiento",
   "todayTabInsights": "Análisis",
   "todayTabMe": "Yo",
   "todayHowComputedHeader": "CÓMO SE CALCULA",
@@ -2918,6 +2941,12 @@
   "authPasswordLabel": "CONTRASEÑA",
   "authForgotPasswordLink": "Olvidé mi contraseña",
   "authPasswordMinHint": "al menos 8 caracteres",
+  "authPasswordRuleMinLength": "Al menos 8 caracteres",
+  "authPasswordRuleUppercase": "Al menos 1 letra mayúscula",
+  "authPasswordRuleLowercase": "Al menos 1 letra minúscula",
+  "authPasswordRuleDigit": "Al menos 1 dígito",
+  "authPasswordRuleSpecial": "Al menos 1 carácter especial (!@#$%^&*...)",
+  "authErrorEmailAlreadyRegistered": "Puede que ya exista una cuenta con este correo. Prueba a iniciar sesión o a restablecer tu contraseña.",
   "authErrorLabel": "ERROR",
   "authCreateAccount": "Crear cuenta",
   "authSignIn": "Iniciar sesión",
@@ -5784,6 +5813,7 @@
   "aiSharePrivacyLink": "Política de privacidad",
   "aiShareProviderAnthropic": "Anthropic, PBC (EE. UU.)",
   "aiAnswerQuestionOnly": "Basado solo en tu pregunta. Tu historial guardado no se compartió.",
+  "aiAnswerUnsourcedAmountsNote": "Los montos de esta respuesta no provienen de tus registros y pueden ser incorrectos. Usa “Preguntar a mis registros” para tus propios datos.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {
@@ -5886,5 +5916,248 @@
   "aiShareHistoryNote": "También se envían como contexto los últimos {count} mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda en su servidor.",
   "aiAnswerConversationOnly": "Basado solo en este chat. Tus registros guardados no se compartieron.",
   "brainChatNew": "Nuevo chat",
-  "brainChatDeviceOnly": "Este chat solo se mantiene en la memoria de este dispositivo. No se guarda ni se sincroniza."
+  "brainChatDeviceOnly": "Este chat solo se mantiene en la memoria de este dispositivo. No se guarda ni se sincroniza.",
+  "todayPriorityTitle": "Requiere atención",
+  "todayPriorityWhyNow": "Por qué ahora",
+  "todayPriorityReasonOverdue": "{kind}: atrasado hace {days, plural, one{1 día} other{{days} días}}",
+  "todayPriorityReasonToday": "{kind}: hoy",
+  "todayPriorityReasonTomorrow": "{kind}: mañana",
+  "todayPriorityReasonInDays": "{kind}: en {days, plural, one{1 día} other{{days} días}}",
+  "todayPriorityWarrantyToday": "La garantía termina hoy",
+  "todayPriorityWarrantyTomorrow": "La garantía termina mañana",
+  "todayPriorityWarrantyInDays": "La garantía termina en {days, plural, one{1 día} other{{days} días}}",
+  "todayPrioritySheetRaw": "Lo que escribiste",
+  "todayPrioritySheetType": "Tipo",
+  "todayPrioritySheetDate": "Fecha",
+  "todayPrioritySheetSource": "Fuente",
+  "todayPrioritySheetConfirmed": "Confirmado el",
+  "todayPrioritySourceUserManual": "Escrito por ti",
+  "todayPrioritySourceImportCsv": "Importación CSV",
+  "todayPrioritySourceHealthkit": "Datos de salud",
+  "todayPrioritySourceCalendar": "Calendario",
+  "todayPrioritySourcePhotoOcr": "Escaneo de foto",
+  "todayPrioritySourceParsedAi": "Leído de tu texto",
+  "memoryAskEntry": "Preguntar a mis registros",
+  "memoryAskHint": "p. ej. ¿Qué facturas vencían el mes pasado?",
+  "memoryAskSend": "Preguntar",
+  "memoryNotUnderstood": "No lo he entendido. Puedes preguntar cosas como:",
+  "memoryExampleBill": "¿Qué facturas vencían el mes pasado?",
+  "memoryExampleWarranty": "¿Tengo alguna garantía a punto de vencer?",
+  "memoryExampleAppointment": "¿Tengo citas esta semana?",
+  "memoryUnreadable": "Ahora mismo no he podido leer tus registros, así que no puedo responder. Inténtalo más tarde.",
+  "memoryUnsupported": "Todavía no puedo responder eso con tus registros. Los gastos, ingresos, totales y datos de salud no están incluidos.",
+  "memoryTopicBill": "factura",
+  "memoryTopicAppointment": "cita",
+  "memoryTopicWarranty": "garantía",
+  "memoryPeriodAll": "Todas las fechas",
+  "memoryPeriodToday": "Hoy",
+  "memoryPeriodTomorrow": "Mañana",
+  "memoryPeriodThisWeek": "Esta semana",
+  "memoryPeriodLastWeek": "La semana pasada",
+  "memoryPeriodThisMonth": "Este mes",
+  "memoryPeriodLastMonth": "El mes pasado",
+  "memoryPeriodUpcoming": "Próximamente (de hoy a 30 días después)",
+  "memoryPeriodNextDays": "Próximos {days, plural, one{1 día} other{{days} días}}",
+  "memoryPeriodLastDays": "Últimos {days, plural, one{1 día} other{{days} días}}",
+  "memoryPeriodLine": "Periodo: {period}",
+  "memoryHeadlineFound": "{n, plural, one{1 registro de {topic}} other{{n} registros de {topic}}}",
+  "memoryAnswerYes": "Sí",
+  "memoryNoneInRange": "No tienes registros de {topic} confirmados en este periodo.",
+  "memoryNoRecords": "Aún no has confirmado ningún registro de {topic}, así que no lo sé.",
+  "memoryLimitsTitle": "Límites",
+  "memoryLimitOnlyConfirmed": "Solo se cuentan los registros que confirmaste.",
+  "memoryLimitBillNoPayment": "Las facturas no guardan el estado de pago, así que no puedo decir cuáles se pagaron.",
+  "memoryLimitWarrantyEnd": "La fecha guardada de una garantía se trata como su fecha de fin.",
+  "memorySourcesTitle": "Registros de origen",
+  "memoryItemAmount": "Importe",
+  "todayFocusTitle": "Prioridades de Hoy",
+  "todayFocusSub": "Elige qué va primero en Hoy",
+  "todayFocusIntro": "Elige qué quieres ver primero en Hoy. Si lo dejas vacío, Hoy usa el orden general.",
+  "todayFocusAreaBills": "Facturas",
+  "todayFocusAreaAppointments": "Citas",
+  "todayFocusAreaWarranties": "Garantías",
+  "todayFocusGeneralHint": "Sin selección: Hoy usa el orden general.",
+  "todayFocusSave": "Guardar",
+  "todayFocusSaved": "Prioridades guardadas",
+  "todayFocusOnbTitle": "¿Qué debe destacar Hoy? (opcional)",
+  "nehirAxisPast": "Past",
+  "nehirAxisNow": "Now",
+  "nehirAxisFuture": "Upcoming",
+  "nehirAxisDayEnd": "End of day",
+  "nehirAxisTimed": "Timed",
+  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Tomorrow · nothing planned",
+  "nehirEmptyPlan": "Nothing planned today.",
+  "nehirSaySomething": "You can say:",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirMood": "Mood",
+  "nehirJournalHint": "Journal… what is on your mind?",
+  "nehirJournalSave": "Save",
+  "nehirJournalSaved": "Journal saved",
+  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
+  "nehirJournalNone": "No journal for this day.",
+  "nehirMore": "More",
+  "nehirArchive": "Archive — past days",
+  "nehirPrograms": "Programs",
+  "nehirAiJournal": "AI journal",
+  "nehirZReport": "Z-report",
+  "nehirQuickTooltip": "Quick entry",
+  "nehirQuickTitle": "Quick entry",
+  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
+  "nehirSummaryTitle": "Day summary",
+  "nehirSummaryNone": "Nothing recorded for this day.",
+  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Confirmed records: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Water: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Water",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Water can only be added today.",
+  "nehirJumpTomorrow": "Tomorrow",
+  "nehirJumpNextWeek": "Next week",
+  "nehirJumpNextMonth": "Next month",
+  "nehirJumpClose": "Close",
+  "nehirPrevMonth": "Previous month",
+  "nehirNextMonth": "Next month",
+  "nehirPrevWeek": "Previous week",
+  "nehirNextWeek": "Next week",
+  "nehirWeeklySummary": "Weekly summary",
+  "nehirMonthlyDigest": "Monthly digest",
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
+  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
+  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
+  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
+  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
+  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Changes",
+  "nehirChangesPeriodLabel": "Time range",
+  "nehirChangesPeriodWeek": "Last week",
+  "nehirChangesPeriodMonth": "This month",
+  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Source: measurement records",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Confidence: counted from records",
+  "nehirChangesConfStrong": "Confidence: high",
+  "nehirChangesConfCandidate": "Confidence: candidate",
+  "nehirChangesRelationLabel": "Possible relation (not causal)",
+  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
+  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Próximos 30/90 días",
+  "financeForecastRowSub": "Estimación a partir de tus registros",
+  "financeForecastRange30": "30 días",
+  "financeForecastRange90": "90 días",
+  "financeForecastLoad": "Suscripciones y facturas",
+  "financeForecastIncome": "Ingresos previstos",
+  "financeForecastVar": "Gasto cotidiano estimado",
+  "financeForecastNet": "Neto",
+  "financeForecastSkipped": "Sin incluir en la estimación: {count} (sin fecha o periodo utilizable)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Aún no hay nada que estimar",
+  "financeForecastEmptyBody": "Añade suscripciones o ingresos con fecha de cobro y unos días de gastos, y aquí aparecerá una estimación.",
+  "financeForecastDisclaimer": "Es una estimación, no una certeza. Se basa en tus registros guardados y en tus gastos pasados.",
+  "financeForecastError": "No se pudo cargar la estimación.",
+  "financeForecastRangeLine": "Rango probable: de {low} a {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar."
 }

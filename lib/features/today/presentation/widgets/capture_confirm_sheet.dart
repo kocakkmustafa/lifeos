@@ -1,36 +1,40 @@
 import 'package:flutter/material.dart';
-import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
-
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/narrative/narrative_item.dart';
+import 'package:lifeos/features/brain/domain/people_suggest.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// v2 L3 — ZORUNLU onay-önizleme sheet'i ("bunu mu demek istedin?").
+/// v2 L3 + LIFE-P0-03 — ZORUNLU onay-önizleme sheet'i ("bunu mu demek istedin?").
+/// Satırlar [CaptureCandidate]'tir: ölçüm/finans türleri ve yeni belge türleri
+/// (fatura, randevu, garanti, dekont) aynı tek onaydan geçer.
 ///
 /// Dürüstlük kuralları:
-/// - `unknown`/sayısız parçalar SEÇİLEMEZ ve "anlaşılmadı — yazılmayacak"
-///   olarak açıkça görünür (sessizce yutulmaz, uydurulmaz).
+/// - Eksik zorunlu alanlı satır (anlaşılmayan parça, tarihsiz fatura/randevu/
+///   garanti) SEÇİLEMEZ ve nedeni açıkça görünür (sessizce yutulmaz, uydurulmaz).
 /// - Düşük-güvenli yorum sarı "kontrol et" çipiyle vurgulanır ve VARSAYILAN
 ///   SEÇİLİ GELMEZ (F1.3; tasarım §3.1): kullanıcı bilerek ekler.
-/// - Değer satırda düzeltilebilir; yeni değer birleşik anlatı şemasının
-///   doğrulamasından geçer (aralık, tamsayı), düzeltilen satır kullanıcı
-///   beyanı sayılır (güvenli) ve seçilir.
+/// - Değer ve tarih satırda düzeltilebilir; düzeltme izi adayda tutulur, yeni
+///   değer birleşik anlatı şemasının doğrulamasından geçer, düzeltilen satır
+///   kullanıcı beyanı sayılır (güvenli) ve seçilir.
 /// - Kullanıcı istemediği parçayı tek dokunuşla çıkarır; onay olmadan
-///   HİÇBİR ŞEY yazılmaz.
+///   HİÇBİR ŞEY yazılmaz. Dönen adaylar `confirm` edilmiştir (`canPersist`).
 class CaptureConfirmSheet extends StatefulWidget {
   const CaptureConfirmSheet({
     super.key,
-    required this.entries,
+    required this.candidates,
     this.currencySymbol = r'$',
     this.currencyCode,
     this.note,
     this.people = const [],
     this.onPeopleChosen,
   });
-  final List<CapturedEntry> entries;
+  final List<CaptureCandidate> candidates;
 
   /// FK3: metinde geçen kişi önerileri. Varsayılan SEÇİLİ DEĞİL; kullanıcı
   /// seçip onaylarsa [onPeopleChosen] seçilenlerle çağrılır (kişi kartı
@@ -47,10 +51,10 @@ class CaptureConfirmSheet extends StatefulWidget {
   final String currencySymbol;
   final String? currencyCode;
 
-  /// Kullanıcının onayladığı parçaları döndürür; iptalde null.
-  static Future<List<CapturedEntry>?> show(
+  /// Kullanıcının onayladığı (confirm edilmiş) adayları döndürür; iptalde null.
+  static Future<List<CaptureCandidate>?> show(
     BuildContext context,
-    List<CapturedEntry> entries, {
+    List<CaptureCandidate> candidates, {
     String currencySymbol = r'$',
     String? currencyCode,
     String? note,
@@ -59,7 +63,7 @@ class CaptureConfirmSheet extends StatefulWidget {
   }) {
     if (BackupLifecycle.isWiping) return Future.value(null);
     final revision = BackupLifecycle.revision;
-    return showModalBottomSheet<List<CapturedEntry>>(
+    return showModalBottomSheet<List<CaptureCandidate>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: LifePalette.of(context).bgPrimary,
@@ -81,7 +85,7 @@ class CaptureConfirmSheet extends StatefulWidget {
             return const SizedBox.shrink();
           }
           return CaptureConfirmSheet(
-            entries: entries,
+            candidates: candidates,
             currencySymbol: currencySymbol,
             currencyCode: currencyCode,
             note: note,
@@ -98,97 +102,156 @@ class CaptureConfirmSheet extends StatefulWidget {
 }
 
 class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
-  /// Satırda düzeltilen değerler burada tutulur; widget.entries değişmez.
-  late final List<CapturedEntry> _entries = [...widget.entries];
+  /// Satırda düzeltilen değerler burada tutulur; widget.candidates değişmez.
+  late final List<CaptureCandidate> _items = [...widget.candidates];
   final Set<PersonSuggestion> _people = {};
 
+  /// Kullanıcının kendi eliyle düzelttiği satırlar: kullanıcı beyanı sayılır.
+  final Set<int> _declared = {};
+
   late final Set<int> _selected = {
-    for (var i = 0; i < _entries.length; i++)
-      if (_writable(_entries[i]) && _entries[i].confident) i,
+    for (var i = 0; i < _items.length; i++)
+      if (_writable(_items[i]) && _confident(_items[i], declared: false)) i,
   };
 
-  /// Yeni değer bu tür için geçerli mi? Şema doğrulaması tek kaynaktır.
-  bool _validEdit(CapturedEntry e, double value) =>
-      narrativeItemFromCapture(
-        CapturedEntry(type: e.type, raw: e.raw, amount: value, unit: e.unit),
-        DateTime.now(),
-      ) !=
-      null;
+  bool _confident(CaptureCandidate c, {required bool declared}) =>
+      declared || c.provenance.confidence >= CaptureCandidate.reviewThreshold;
+
+  bool _writable(CaptureCandidate c) =>
+      c.missingFields.isEmpty &&
+      captureCandidateCurrencyMatches(c, widget.currencyCode);
+
+  bool _hasAmount(CandidateKind k) =>
+      k.requiresAmount || k == CandidateKind.bill || k == CandidateKind.receipt;
+
+  /// Yeni değer bu tür için geçerli mi? Ölçüm/finans: şema doğrulaması tek
+  /// kaynaktır; belge tutarı: sonlu ve pozitif.
+  bool _validEdit(CaptureCandidate c, double value) {
+    final legacy = legacyEntryOf(c);
+    if (legacy == null) return value.isFinite && value > 0;
+    return narrativeItemFromCapture(
+          CapturedEntry(
+            type: legacy.type,
+            raw: c.raw,
+            amount: value,
+            unit: c.unit,
+          ),
+          DateTime.now(),
+        ) !=
+        null;
+  }
 
   Future<void> _edit(int i) async {
     final l10n = AppLocalizations.of(context)!;
-    final e = _entries[i];
+    final c = _items[i];
     final value = await showDialog<double>(
       context: context,
       builder: (_) => _EditValueDialog(
-        title: _typeLabel(l10n, e.type),
-        initial: _num(e.amount!),
+        title: _kindLabel(l10n, c.kind),
+        initial: c.amount == null ? '' : _num(c.amount!),
         invalidText: l10n.captureSheetEditInvalid,
-        isValid: (v) => _validEdit(e, v),
+        isValid: (v) => _validEdit(c, v),
       ),
     );
     if (value == null || !mounted) return;
     setState(() {
-      _entries[i] = CapturedEntry(
-        type: e.type,
-        raw: e.raw,
-        amount: value,
-        unit: e.unit,
-      );
-      _selected.add(i);
+      _items[i] = c.edited(amount: value, at: DateTime.now());
+      _declared.add(i);
+      if (_writable(_items[i])) _selected.add(i);
     });
   }
 
-  bool _writable(CapturedEntry e) =>
-      e.type != CaptureType.unknown &&
-      e.amount != null &&
-      captureCurrencyMatches(e, widget.currencyCode);
+  Future<void> _pickDate(int i) async {
+    final c = _items[i];
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: c.date ?? DateTime(today.year, today.month, today.day),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _items[i] = c.edited(date: picked, at: DateTime.now());
+      _declared.add(i);
+      if (_writable(_items[i])) _selected.add(i);
+    });
+  }
 
   /// Finance rows use the profile symbol only after currency validation.
   /// Existing normalized physical-unit labels remain display-only mappings.
-  String _valueText(CapturedEntry e) {
-    final n = _num(e.amount!);
-    if (e.type == CaptureType.expense || e.type == CaptureType.income) {
-      return '${widget.currencySymbol}$n';
+  String _valueText(BuildContext context, CaptureCandidate c) {
+    final parts = <String>[];
+    if (c.amount != null) {
+      final n = _num(c.amount!);
+      final finance =
+          c.kind == CandidateKind.expense ||
+          c.kind == CandidateKind.income ||
+          c.kind == CandidateKind.bill ||
+          c.kind == CandidateKind.receipt;
+      if (finance) {
+        parts.add('${widget.currencySymbol}$n');
+      } else {
+        final u = switch (c.unit) {
+          'saat' => 'h',
+          'dk' => 'min',
+          'adet' => '×',
+          'adım' => null, // satırdaki tip etiketi zaten "Adım/Steps" diyor
+          null => null,
+          final other => other, // ml, kcal, km, kg… zaten evrensel
+        };
+        parts.add(u == null ? n : '$n $u');
+      }
     }
-    final u = switch (e.unit) {
-      'saat' => 'h',
-      'dk' => 'min',
-      'adet' => '×',
-      'adım' => null, // satırdaki tip etiketi zaten "Adım/Steps" diyor
-      null => null,
-      final other => other, // ml, kcal, km, kg… zaten evrensel
-    };
-    return u == null ? n : '$n $u';
+    if (c.date != null) {
+      parts.add(MaterialLocalizations.of(context).formatMediumDate(c.date!));
+    }
+    return parts.join(' · ');
   }
 
-  String _typeLabel(AppLocalizations l10n, CaptureType t) => switch (t) {
-    CaptureType.expense => l10n.captureTypeExpense,
-    CaptureType.income => l10n.captureTypeIncome,
-    CaptureType.water => l10n.captureTypeWater,
-    CaptureType.sleep => l10n.captureTypeSleep,
-    CaptureType.caffeine => l10n.captureTypeCaffeine,
-    CaptureType.workout => l10n.captureTypeWorkout,
-    CaptureType.steps => l10n.captureTypeSteps,
-    CaptureType.mood => l10n.captureTypeMood,
-    CaptureType.unknown => l10n.captureSheetUnknownLabel,
+  String _kindLabel(AppLocalizations l10n, CandidateKind k) => switch (k) {
+    CandidateKind.expense => l10n.captureTypeExpense,
+    CandidateKind.income => l10n.captureTypeIncome,
+    CandidateKind.water => l10n.captureTypeWater,
+    CandidateKind.sleep => l10n.captureTypeSleep,
+    CandidateKind.caffeine => l10n.captureTypeCaffeine,
+    CandidateKind.workout => l10n.captureTypeWorkout,
+    CandidateKind.steps => l10n.captureTypeSteps,
+    CandidateKind.mood => l10n.captureTypeMood,
+    CandidateKind.bill => l10n.captureTypeBill,
+    CandidateKind.appointment => l10n.captureTypeAppointment,
+    CandidateKind.warranty => l10n.captureTypeWarranty,
+    CandidateKind.receipt => l10n.captureTypeReceipt,
+    CandidateKind.unknown => l10n.captureSheetUnknownLabel,
   };
 
-  IconData _typeIcon(CaptureType t) => switch (t) {
-    CaptureType.expense => Icons.remove_circle_outline,
-    CaptureType.income => Icons.add_circle_outline,
-    CaptureType.water => Icons.water_drop_outlined,
-    CaptureType.sleep => Icons.bedtime_outlined,
-    CaptureType.caffeine => Icons.coffee_outlined,
-    CaptureType.workout => Icons.fitness_center,
-    CaptureType.steps => Icons.directions_walk,
-    CaptureType.mood => Icons.sentiment_satisfied_outlined,
-    CaptureType.unknown => Icons.help_outline,
+  IconData _kindIcon(CandidateKind k) => switch (k) {
+    CandidateKind.expense => Icons.remove_circle_outline,
+    CandidateKind.income => Icons.add_circle_outline,
+    CandidateKind.water => Icons.water_drop_outlined,
+    CandidateKind.sleep => Icons.bedtime_outlined,
+    CandidateKind.caffeine => Icons.coffee_outlined,
+    CandidateKind.workout => Icons.fitness_center,
+    CandidateKind.steps => Icons.directions_walk,
+    CandidateKind.mood => Icons.sentiment_satisfied_outlined,
+    CandidateKind.bill => Icons.receipt_long_outlined,
+    CandidateKind.appointment => Icons.event_outlined,
+    CandidateKind.warranty => Icons.verified_user_outlined,
+    CandidateKind.receipt => Icons.request_quote_outlined,
+    CandidateKind.unknown => Icons.help_outline,
   };
 
   /// Sayıyı gereksiz ondalıksız yazar (500.0 → 500; 7.5 → 7.5).
   static String _num(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  void _apply() {
+    if (_people.isNotEmpty) widget.onPeopleChosen?.call({..._people});
+    final at = DateTime.now();
+    Navigator.of(context).pop(<CaptureCandidate>[
+      for (final i in _selected.toList()..sort()) _items[i].confirm(at),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -227,8 +290,7 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
             child: ListView(
               shrinkWrap: true,
               children: [
-                for (var i = 0; i < _entries.length; i++)
-                  _row(context, l10n, i),
+                for (var i = 0; i < _items.length; i++) _row(context, l10n, i),
               ],
             ),
           ),
@@ -260,16 +322,7 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
             child: LifeButton.accent(
               label: l10n.captureSheetApply(count),
               icon: Icons.check,
-              onPressed: count == 0
-                  ? null
-                  : () {
-                      if (_people.isNotEmpty) {
-                        widget.onPeopleChosen?.call({..._people});
-                      }
-                      Navigator.of(context).pop(<CapturedEntry>[
-                        for (final i in _selected) _entries[i],
-                      ]);
-                    },
+              onPressed: count == 0 ? null : _apply,
             ),
           ),
           const SizedBox(height: LifeTokens.space2),
@@ -289,12 +342,36 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
     );
   }
 
-  Widget _row(BuildContext context, AppLocalizations l10n, int i) {
-    final e = _entries[i];
-    final writable = _writable(e);
-    final on = _selected.contains(i);
+  Widget _chip(BuildContext context, String text) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      color: LifePalette.of(context).warning.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Text(
+      text,
+      style: LifeType.caption(
+        context,
+      ).copyWith(fontSize: 10, color: LifePalette.of(context).warning),
+    ),
+  );
 
-    final valueText = writable ? _valueText(e) : l10n.captureSheetUnknown;
+  Widget _row(BuildContext context, AppLocalizations l10n, int i) {
+    final c = _items[i];
+    final writable = _writable(c);
+    final on = _selected.contains(i);
+    final needsDate =
+        c.kind.requiresDate &&
+        c.date == null &&
+        c.kind != CandidateKind.unknown;
+    // Anlaşılmayan / tutarı eksik / para birimi çelişen satır değer göstermez.
+    final showValue =
+        c.kind != CandidateKind.unknown &&
+        !c.missingFields.contains('amount') &&
+        captureCandidateCurrencyMatches(c, widget.currencyCode);
+    final valueText = showValue
+        ? _valueText(context, c)
+        : l10n.captureSheetUnknown;
 
     return InkWell(
       onTap: writable
@@ -320,7 +397,7 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
             ),
             const SizedBox(width: 12),
             Icon(
-              _typeIcon(e.type),
+              _kindIcon(c.kind),
               size: 18,
               color: writable
                   ? LifePalette.of(context).inkSecondary
@@ -335,7 +412,9 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
                     children: [
                       Flexible(
                         child: Text(
-                          '${_typeLabel(l10n, e.type)} · $valueText',
+                          valueText.isEmpty
+                              ? _kindLabel(l10n, c.kind)
+                              : '${_kindLabel(l10n, c.kind)} · $valueText',
                           style: LifeType.h2(context).copyWith(
                             fontSize: 14,
                             color: writable
@@ -345,41 +424,40 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (writable && !e.confident) ...[
+                      if (writable &&
+                          !_confident(c, declared: _declared.contains(i))) ...[
                         const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: LifePalette.of(
-                              context,
-                            ).warning.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            l10n.captureSheetLowConfidence,
-                            style: LifeType.caption(context).copyWith(
-                              fontSize: 10,
-                              color: LifePalette.of(context).warning,
-                            ),
-                          ),
-                        ),
+                        _chip(context, l10n.captureSheetLowConfidence),
+                      ],
+                      if (needsDate) ...[
+                        const SizedBox(width: 8),
+                        _chip(context, l10n.captureSheetDateNeeded),
                       ],
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '"${e.raw}"',
+                    '"${c.raw}"',
                     style: LifeType.caption(context).copyWith(fontSize: 11.5),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            if (writable)
+            if (c.kind.isDocument)
               IconButton(
+                key: ValueKey('capture-date-$i'),
+                onPressed: () => _pickDate(i),
+                icon: Icon(
+                  Icons.calendar_today_outlined,
+                  size: 18,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+                tooltip: MaterialLocalizations.of(context).datePickerHelpText,
+              ),
+            if (_hasAmount(c.kind) && (writable || c.kind.isDocument))
+              IconButton(
+                key: ValueKey('capture-edit-$i'),
                 onPressed: () => _edit(i),
                 icon: Icon(
                   Icons.edit_outlined,

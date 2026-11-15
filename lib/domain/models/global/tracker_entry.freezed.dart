@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'tracker_entry.dart';
@@ -9,6 +9,7 @@ part of 'tracker_entry.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $TrackerEntryCopyWith<TrackerEntry> get copyWith => _$TrackerEntryCopyWithImpl<T
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.entryAt, entryAt) || other.entryAt == entryAt)&&(identical(other.module, module) || other.module == module)&&(identical(other.trackerKey, trackerKey) || other.trackerKey == trackerKey)&&(identical(other.valueNum, valueNum) || other.valueNum == valueNum)&&(identical(other.valueInt, valueInt) || other.valueInt == valueInt)&&(identical(other.valueBool, valueBool) || other.valueBool == valueBool)&&(identical(other.valueText, valueText) || other.valueText == valueText)&&(identical(other.source, source) || other.source == source)&&(identical(other.note, note) || other.note == note));
+  final _this = this as TrackerEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerEntry&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.entryAt, _this.entryAt) || other.entryAt == _this.entryAt)&&(identical(other.module, _this.module) || other.module == _this.module)&&(identical(other.trackerKey, _this.trackerKey) || other.trackerKey == _this.trackerKey)&&(identical(other.valueNum, _this.valueNum) || other.valueNum == _this.valueNum)&&(identical(other.valueInt, _this.valueInt) || other.valueInt == _this.valueInt)&&(identical(other.valueBool, _this.valueBool) || other.valueBool == _this.valueBool)&&(identical(other.valueText, _this.valueText) || other.valueText == _this.valueText)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.note, _this.note) || other.note == _this.note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,entryAt,module,trackerKey,valueNum,valueInt,valueBool,valueText,source,note);
+int get hashCode {
+  final _this = this as TrackerEntry;
+  return Object.hash(runtimeType,_this.id,_this.entryAt,_this.module,_this.trackerKey,_this.valueNum,_this.valueInt,_this.valueBool,_this.valueText,_this.source,_this.note);
+}
 
 @override
 String toString() {
-  return 'TrackerEntry(id: $id, entryAt: $entryAt, module: $module, trackerKey: $trackerKey, valueNum: $valueNum, valueInt: $valueInt, valueBool: $valueBool, valueText: $valueText, source: $source, note: $note)';
+  final _this = this as TrackerEntry;
+  return 'TrackerEntry(id: ${_this.id}, entryAt: ${_this.entryAt}, module: ${_this.module}, trackerKey: ${_this.trackerKey}, valueNum: ${_this.valueNum}, valueInt: ${_this.valueInt}, valueBool: ${_this.valueBool}, valueText: ${_this.valueText}, source: ${_this.source}, note: ${_this.note})';
 }
 
 
@@ -66,7 +72,7 @@ class _$TrackerEntryCopyWithImpl<$Res>
 /// Create a copy of TrackerEntry
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? entryAt = null,Object? module = null,Object? trackerKey = null,Object? valueNum = freezed,Object? valueInt = freezed,Object? valueBool = freezed,Object? valueText = freezed,Object? source = null,Object? note = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(TrackerEntry(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,entryAt: null == entryAt ? _self.entryAt : entryAt // ignore: cast_nullable_to_non_nullable
 as DateTime,module: null == module ? _self.module : module // ignore: cast_nullable_to_non_nullable
@@ -245,16 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.entryAt, entryAt) || other.entryAt == entryAt)&&(identical(other.module, module) || other.module == module)&&(identical(other.trackerKey, trackerKey) || other.trackerKey == trackerKey)&&(identical(other.valueNum, valueNum) || other.valueNum == valueNum)&&(identical(other.valueInt, valueInt) || other.valueInt == valueInt)&&(identical(other.valueBool, valueBool) || other.valueBool == valueBool)&&(identical(other.valueText, valueText) || other.valueText == valueText)&&(identical(other.source, source) || other.source == source)&&(identical(other.note, note) || other.note == note));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.entryAt, entryAt) || other.entryAt == entryAt)&&(identical(other.module, module) || other.module == module)&&(identical(other.trackerKey, trackerKey) || other.trackerKey == trackerKey)&&(identical(other.valueNum, valueNum) || other.valueNum == valueNum)&&(identical(other.valueInt, valueInt) || other.valueInt == valueInt)&&(identical(other.valueBool, valueBool) || other.valueBool == valueBool)&&(identical(other.valueText, valueText) || other.valueText == valueText)&&(identical(other.source, source) || other.source == source)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,entryAt,module,trackerKey,valueNum,valueInt,valueBool,valueText,source,note);
+int get hashCode {
+    return Object.hash(runtimeType,id,entryAt,module,trackerKey,valueNum,valueInt,valueBool,valueText,source,note);
+}
 
 @override
 String toString() {
-  return 'TrackerEntry(id: $id, entryAt: $entryAt, module: $module, trackerKey: $trackerKey, valueNum: $valueNum, valueInt: $valueInt, valueBool: $valueBool, valueText: $valueText, source: $source, note: $note)';
+    return 'TrackerEntry(id: $id, entryAt: $entryAt, module: $module, trackerKey: $trackerKey, valueNum: $valueNum, valueInt: $valueInt, valueBool: $valueBool, valueText: $valueText, source: $source, note: $note)';
 }
 
 

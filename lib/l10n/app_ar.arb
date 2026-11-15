@@ -278,6 +278,20 @@
   "captureTypeWorkout": "التمرين",
   "captureTypeSteps": "الخطوات",
   "captureTypeMood": "المزاج",
+  "captureTypeBill": "فاتورة",
+  "captureTypeAppointment": "موعد",
+  "captureTypeWarranty": "ضمان",
+  "captureTypeReceipt": "إيصال",
+  "captureSheetDateNeeded": "التاريخ مطلوب",
+  "captureTwinTitle": "يبدو مكرّرًا",
+  "captureTwinBody": "لقد حفظت سجلًا مشابهًا جدًا من قبل. هل تريد إضافته على أي حال؟",
+  "captureTwinAdd": "أضِف على أي حال",
+  "todayCaptureDuplicatesSkipped": "{count} محفوظ مسبقًا — تم التخطي",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "مستحق الآن",
   "financeDueConfirm": "تسجيله",
   "financeDueSkip": "تخطّي",
@@ -469,6 +483,8 @@
   "brainSetupDisclaimer": "تبقى المعلومات التي تقدمها على جهازك. الاقتراحات للمعلومات فقط؛ وليست نصائح تشخيصية أو استثمارية.",
   "brainSetupAddButton": "إضافة",
   "brainZReportMicFailed": "تعذّر تشغيل الميكروفون — لم يبدأ التسجيل ولم يُلتقَط أي شيء. تحقّق من إذن الميكروفون، أو اكتب تفاصيل يومك أدناه.",
+  "brainZReportMicDenied": "تم رفض إذن الميكروفون، لذلك لم يبدأ التسجيل. للسماح به، افتح الإعدادات، ثم أذونات هذا التطبيق وفعّل الميكروفون — أو اكتب يومك في الأسفل.",
+  "brainZReportMicOpenSettings": "فتح الإعدادات",
   "brainZReportPhotoPrompt": "صِف الطعام والشراب الظاهرَين في هذه الصورة، مع تقدير تقريبي لحجم الحصص. أجب بجملة قصيرة واحدة. إن لم تكن متأكدًا، فاذكر ذلك بدل التخمين.",
   "brainZReportPhotosPartlyAnalyzed": "تعذّر تحليل بعض الصور فاستُبعِدت. تحقّق من النص أعلاه قبل المعالجة.",
   "brainZReportPhotosNotAnalyzed": "تعذّر تحليل صورك: الذكاء الاصطناعي على الجهاز غير جاهز (أو لا يستطيع هذا النموذج قراءة الصور). لم تُضَف إلى تقرير اليوم.",
@@ -1809,7 +1825,7 @@
   "onboardingConsentPrivacyLink": "قراءة سياسة الخصوصية",
   "onboardingConsentTermsTitle": "أوافق على شروط الاستخدام",
   "onboardingConsentTermsLink": "قراءة الشروط",
-  "onboardingConsentAiTitle": "تفعيل ميزات الذكاء الاصطناعي (تُرسَل الاستعلامات إلى Google Gemini)",
+  "onboardingConsentAiTitle": "تفعيل ميزات الذكاء الاصطناعي (تتم معالجة استعلاماتك بواسطة خدمة ذكاء اصطناعي)",
   "onboardingConsentAiHint": "لا تُستخدم بياناتك السابقة لتدريب الذكاء الاصطناعي. يمكنك تعطيل ذلك لاحقًا من أنا ← الخصوصية.",
   "onboardingConsentSyncTitle": "المزامنة السحابية (اختياري)",
   "onboardingConsentSyncHint": "للمزامنة بين الأجهزة. اتركها معطّلة إن كنت تفضّل ذلك.",
@@ -2444,7 +2460,14 @@
   "todayWeekdayShortSat": "السبت",
   "todayWeekdayShortSun": "الأحد",
   "todayTabToday": "اليوم",
-  "todayTabAreas": "المجالات",
+  "todayTabAreas": "اكتشف",
+  "discoverLensesTitle": "عدسات الاكتشاف",
+  "discoverLensEducationWorkTitle": "التعليم والعمل",
+  "discoverLensLifeQuestion": "الأهداف والروتين والتواريخ المهمة",
+  "discoverLensFinanceQuestion": "إلى أين يذهب مالك خلال الأيام الثلاثين القادمة؟",
+  "discoverLensHealthQuestion": "إشارات الصحة التي تفعّلها فقط",
+  "discoverLensEducationWorkQuestion": "خطة تركيزك وتعلمك",
+  "discoverLensAssetsQuestion": "الضمانات ووثائق التأمين والصيانة",
   "todayTabInsights": "الرؤى",
   "todayTabMe": "أنا",
   "todayHowComputedHeader": "كيفية الحساب",
@@ -2918,6 +2941,12 @@
   "authPasswordLabel": "كلمة المرور",
   "authForgotPasswordLink": "نسيت كلمة المرور",
   "authPasswordMinHint": "ثمانية محارف على الأقل",
+  "authPasswordRuleMinLength": "8 أحرف على الأقل",
+  "authPasswordRuleUppercase": "حرف كبير واحد على الأقل",
+  "authPasswordRuleLowercase": "حرف صغير واحد على الأقل",
+  "authPasswordRuleDigit": "رقم واحد على الأقل",
+  "authPasswordRuleSpecial": "رمز خاص واحد على الأقل (!@#$%^&*...)",
+  "authErrorEmailAlreadyRegistered": "قد يكون هناك حساب بهذا البريد الإلكتروني بالفعل. جرّب تسجيل الدخول أو إعادة تعيين كلمة المرور.",
   "authErrorLabel": "خطأ",
   "authCreateAccount": "إنشاء حساب",
   "authSignIn": "تسجيل الدخول",
@@ -5797,6 +5826,7 @@
   "aiSharePrivacyLink": "سياسة الخصوصية",
   "aiShareProviderAnthropic": "Anthropic, PBC (الولايات المتحدة)",
   "aiAnswerQuestionOnly": "استنادًا إلى سؤالك فقط. لم يُشارَك سجلّك المحفوظ.",
+  "aiAnswerUnsourcedAmountsNote": "المبالغ في هذه الإجابة لا تأتي من سجلاتك وقد لا تكون صحيحة. استخدم «اسأل سجلاتي» لبياناتك الخاصة.",
   "aiGatewayReviewRequired": "نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. تواصل مع الدعم للمراجعة قبل إرسال طلبات أخرى. ما زال بإمكانك إضافة السجلات يدويًا.",
   "aiGatewayNotRetryable": "نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا. احتُفظ بنصك. تواصل مع الدعم للمراجعة أو أضف السجل يدويًا.",
   "supportSummaryTitle": "ملخص للدعم",
@@ -5886,5 +5916,248 @@
   "aiShareHistoryNote": "تُرسَل أيضًا آخر {count} رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.",
   "aiAnswerConversationOnly": "استنادًا إلى هذه المحادثة فقط. لم تُشارَك سجلاتك المحفوظة.",
   "brainChatNew": "محادثة جديدة",
-  "brainChatDeviceOnly": "تبقى هذه المحادثة في ذاكرة هذا الجهاز فقط، ولا تُحفظ ولا تُزامَن."
+  "brainChatDeviceOnly": "تبقى هذه المحادثة في ذاكرة هذا الجهاز فقط، ولا تُحفظ ولا تُزامَن.",
+  "todayPriorityTitle": "يحتاج إلى اهتمام",
+  "todayPriorityWhyNow": "لماذا الآن",
+  "todayPriorityReasonOverdue": "{kind}: متأخر منذ {days, plural, zero{{days} يوم} one{يوم واحد} two{يومين} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}",
+  "todayPriorityReasonToday": "{kind}: اليوم",
+  "todayPriorityReasonTomorrow": "{kind}: غدًا",
+  "todayPriorityReasonInDays": "{kind}: بعد {days, plural, zero{{days} يوم} one{يوم واحد} two{يومين} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}",
+  "todayPriorityWarrantyToday": "تنتهي الضمانة اليوم",
+  "todayPriorityWarrantyTomorrow": "تنتهي الضمانة غدًا",
+  "todayPriorityWarrantyInDays": "تنتهي الضمانة بعد {days, plural, zero{{days} يوم} one{يوم واحد} two{يومين} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}",
+  "todayPrioritySheetRaw": "ما كتبته",
+  "todayPrioritySheetType": "النوع",
+  "todayPrioritySheetDate": "التاريخ",
+  "todayPrioritySheetSource": "المصدر",
+  "todayPrioritySheetConfirmed": "وقت التأكيد",
+  "todayPrioritySourceUserManual": "كتبته بنفسك",
+  "todayPrioritySourceImportCsv": "استيراد CSV",
+  "todayPrioritySourceHealthkit": "بيانات الصحة",
+  "todayPrioritySourceCalendar": "التقويم",
+  "todayPrioritySourcePhotoOcr": "مسح صورة",
+  "todayPrioritySourceParsedAi": "قُرئ من نصك",
+  "memoryAskEntry": "اسأل سجلاتي",
+  "memoryAskHint": "مثال: ما الفواتير التي استحقت الشهر الماضي؟",
+  "memoryAskSend": "اسأل",
+  "memoryNotUnderstood": "لم أفهم ذلك. يمكنك أن تسأل مثل:",
+  "memoryExampleBill": "ما الفواتير التي استحقت الشهر الماضي؟",
+  "memoryExampleWarranty": "هل لدي ضمان على وشك الانتهاء؟",
+  "memoryExampleAppointment": "هل لدي مواعيد هذا الأسبوع؟",
+  "memoryUnreadable": "لم أستطع قراءة سجلاتك الآن، لذلك لا يمكنني الإجابة. حاول مرة أخرى لاحقًا.",
+  "memoryUnsupported": "لا يمكنني الإجابة عن هذا من سجلاتك بعد. المصروفات والدخل والمجاميع وسجلات الصحة غير مشمولة.",
+  "memoryTopicBill": "فاتورة",
+  "memoryTopicAppointment": "موعد",
+  "memoryTopicWarranty": "ضمان",
+  "memoryPeriodAll": "كل التواريخ",
+  "memoryPeriodToday": "اليوم",
+  "memoryPeriodTomorrow": "غدًا",
+  "memoryPeriodThisWeek": "هذا الأسبوع",
+  "memoryPeriodLastWeek": "الأسبوع الماضي",
+  "memoryPeriodThisMonth": "هذا الشهر",
+  "memoryPeriodLastMonth": "الشهر الماضي",
+  "memoryPeriodUpcoming": "القادم (من اليوم حتى بعد 30 يومًا)",
+  "memoryPeriodNextDays": "الأيام القادمة: {days, plural, zero{{days} يوم} one{يوم واحد} two{يومان} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}",
+  "memoryPeriodLastDays": "الأيام الماضية: {days, plural, zero{{days} يوم} one{يوم واحد} two{يومان} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}",
+  "memoryPeriodLine": "الفترة: {period}",
+  "memoryHeadlineFound": "{n, plural, zero{لا سجلات ({topic})} one{سجل واحد ({topic})} two{سجلان ({topic})} few{{n} سجلات ({topic})} many{{n} سجلًا ({topic})} other{{n} سجل ({topic})}}",
+  "memoryAnswerYes": "نعم",
+  "memoryNoneInRange": "ليس لديك سجلات مؤكدة ({topic}) في هذه الفترة.",
+  "memoryNoRecords": "لم تؤكد أي سجلات ({topic}) بعد، لذلك لا أعرف.",
+  "memoryLimitsTitle": "الحدود",
+  "memoryLimitOnlyConfirmed": "تُحتسب فقط السجلات التي أكدتها.",
+  "memoryLimitBillNoPayment": "الفواتير لا تحفظ حالة الدفع، لذلك لا أستطيع معرفة أيها دُفع.",
+  "memoryLimitWarrantyEnd": "يُعامل التاريخ المحفوظ للضمان على أنه تاريخ انتهائه.",
+  "memorySourcesTitle": "السجلات المصدر",
+  "memoryItemAmount": "المبلغ",
+  "todayFocusTitle": "محاور تركيز اليوم",
+  "todayFocusSub": "اختر ما يظهر أولًا في اليوم",
+  "todayFocusIntro": "اختر ما تريد أن يظهر أولًا في اليوم. إذا تركته فارغًا يُستخدم الترتيب العام.",
+  "todayFocusAreaBills": "الفواتير",
+  "todayFocusAreaAppointments": "المواعيد",
+  "todayFocusAreaWarranties": "الضمانات",
+  "todayFocusGeneralHint": "لا اختيار: يستخدم اليوم الترتيب العام.",
+  "todayFocusSave": "حفظ",
+  "todayFocusSaved": "تم حفظ محاور التركيز",
+  "todayFocusOnbTitle": "ما الذي يجب أن يبرزه اليوم؟ (اختياري)",
+  "nehirAxisPast": "Past",
+  "nehirAxisNow": "Now",
+  "nehirAxisFuture": "Upcoming",
+  "nehirAxisDayEnd": "End of day",
+  "nehirAxisTimed": "Timed",
+  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Tomorrow · nothing planned",
+  "nehirEmptyPlan": "Nothing planned today.",
+  "nehirSaySomething": "You can say:",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirMood": "Mood",
+  "nehirJournalHint": "Journal… what is on your mind?",
+  "nehirJournalSave": "Save",
+  "nehirJournalSaved": "Journal saved",
+  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
+  "nehirJournalNone": "No journal for this day.",
+  "nehirMore": "More",
+  "nehirArchive": "Archive — past days",
+  "nehirPrograms": "Programs",
+  "nehirAiJournal": "AI journal",
+  "nehirZReport": "Z-report",
+  "nehirQuickTooltip": "Quick entry",
+  "nehirQuickTitle": "Quick entry",
+  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
+  "nehirSummaryTitle": "Day summary",
+  "nehirSummaryNone": "Nothing recorded for this day.",
+  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Confirmed records: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Water: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Water",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Water can only be added today.",
+  "nehirJumpTomorrow": "Tomorrow",
+  "nehirJumpNextWeek": "Next week",
+  "nehirJumpNextMonth": "Next month",
+  "nehirJumpClose": "Close",
+  "nehirPrevMonth": "Previous month",
+  "nehirNextMonth": "Next month",
+  "nehirPrevWeek": "Previous week",
+  "nehirNextWeek": "Next week",
+  "nehirWeeklySummary": "Weekly summary",
+  "nehirMonthlyDigest": "Monthly digest",
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
+  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
+  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
+  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
+  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
+  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Changes",
+  "nehirChangesPeriodLabel": "Time range",
+  "nehirChangesPeriodWeek": "Last week",
+  "nehirChangesPeriodMonth": "This month",
+  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Source: measurement records",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Confidence: counted from records",
+  "nehirChangesConfStrong": "Confidence: high",
+  "nehirChangesConfCandidate": "Confidence: candidate",
+  "nehirChangesRelationLabel": "Possible relation (not causal)",
+  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
+  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "الأيام الـ30/90 القادمة",
+  "financeForecastRowSub": "تقدير من سجلاتك",
+  "financeForecastRange30": "30 يومًا",
+  "financeForecastRange90": "90 يومًا",
+  "financeForecastLoad": "الاشتراكات والفواتير",
+  "financeForecastIncome": "الدخل المتوقع",
+  "financeForecastVar": "تقدير الإنفاق اليومي",
+  "financeForecastNet": "الصافي",
+  "financeForecastSkipped": "غير مشمولة في التقدير: {count} (لا يوجد تاريخ أو دورية قابلة للاستخدام)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "لا يوجد ما يُقدَّر بعد",
+  "financeForecastEmptyBody": "أضف اشتراكات أو دخلًا بتاريخ استحقاق، مع إنفاق بضعة أيام، وسيظهر التقدير هنا.",
+  "financeForecastDisclaimer": "هذا تقدير وليس يقينًا. يعتمد على سجلاتك المحفوظة وإنفاقك السابق.",
+  "financeForecastError": "تعذّر تحميل التقدير.",
+  "financeForecastRangeLine": "النطاق المحتمل: من {low} إلى {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "نطاق مبني على إنفاقك اليومي خلال آخر 90 يومًا. هذا تقدير، وقد يختلف الواقع."
 }

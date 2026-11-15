@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Bağlantı durumu — wifi / mobile / yok.
@@ -32,22 +33,19 @@ class ConnectivityService {
   static Future<void> init() async {
     try {
       final results = await _connectivity.checkConnectivity();
-      _current = _stateFromResults(results);
+      _current = stateFromResults(results);
     } catch (_) {
       _current = ConnectivityState.online; // assume online if check fails
     }
 
     _subscription?.cancel();
-    _subscription = _connectivity.onConnectivityChanged.listen(
-      (results) {
-        final next = _stateFromResults(results);
-        if (next != _current) {
-          _current = next;
-          _controller.add(next);
-        }
-      },
-      onError: (_) {},
-    );
+    _subscription = _connectivity.onConnectivityChanged.listen((results) {
+      final next = stateFromResults(results);
+      if (next != _current) {
+        _current = next;
+        _controller.add(next);
+      }
+    }, onError: (_) {});
   }
 
   /// Cleanup.
@@ -56,14 +54,16 @@ class ConnectivityService {
     await _controller.close();
   }
 
-  static ConnectivityState _stateFromResults(List<ConnectivityResult> r) {
-    if (r.any((c) =>
-        c == ConnectivityResult.wifi ||
-        c == ConnectivityResult.mobile ||
-        c == ConnectivityResult.ethernet)) {
-      return ConnectivityState.online;
+  /// Offline only when the platform reports no transport at all. `vpn`,
+  /// `other` and `bluetooth` are real connections: the iOS Simulator and VPN
+  /// setups report `other`/`vpn` while online, which used to raise a false
+  /// "offline" banner.
+  @visibleForTesting
+  static ConnectivityState stateFromResults(List<ConnectivityResult> r) {
+    if (r.isEmpty || r.every((c) => c == ConnectivityResult.none)) {
+      return ConnectivityState.offline;
     }
-    return ConnectivityState.offline;
+    return ConnectivityState.online;
   }
 }
 

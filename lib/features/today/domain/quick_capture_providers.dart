@@ -1,14 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_spending_fanout.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 
 /// v2 L3 — apply-service'in PROD kablolaması: sink'ler, kullanıcının zaten
@@ -88,3 +92,16 @@ final quickCaptureApplyProvider = Provider<QuickCaptureApplyService>(
     ),
   ),
 );
+
+/// LIFE-P0-03: aday deposu + mevcut yüzeyler tek onaydan yazılır.
+final captureCommitProvider = Provider<CaptureCommitService>(
+  (ref) => CaptureCommitService(
+    store: ref.watch(captureCandidateStoreProvider),
+    legacy: ref.watch(quickCaptureApplyProvider),
+  ),
+);
+
+/// Aday kayıtların sahibi: oturum kapsamından (misafir ya da hesap) türer;
+/// finans A/1 kararıyla aynı değerler (`guest` / `acct:<scope>`).
+String currentCaptureOwnerRef() =>
+    FinanceOwnerRefs.forScope(ScopeService.currentScope());

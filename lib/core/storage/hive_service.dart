@@ -2085,6 +2085,17 @@ class HiveService {
       throw UnsupportedError('Merge restore not supported');
     }
     final map = Map<String, dynamic>.from(decoded);
+    // LIFE-P0-06e: `data` anahtarı var, null değil ve Map değilse yedek
+    // bozuktur; güvenlik yedeği/şema yazımından ÖNCE reddedilir. Anahtar yok
+    // ya da null ise eski biçim yedekler için mevcut davranış korunur.
+    if (map['data'] != null && map['data'] is! Map) {
+      await _logHealth(
+        'error',
+        'backup_restore_failed',
+        data: {'reason': 'invalid_data_section'},
+      );
+      throw const FormatException('Invalid backup JSON');
+    }
     final meta = map['meta'] is Map
         ? Map<String, dynamic>.from(map['meta'])
         : {};

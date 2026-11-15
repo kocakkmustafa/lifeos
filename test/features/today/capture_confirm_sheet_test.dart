@@ -6,6 +6,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -28,13 +30,18 @@ const _entries = [
   CapturedEntry(type: CaptureType.unknown, raw: 'asdf qwer'),
 ];
 
-Future<List<CapturedEntry>?> _open(
+List<CaptureCandidate> _c(List<CapturedEntry> es) => [
+  for (final e in es)
+    CaptureCandidate.fromCapturedEntry(e, createdAt: DateTime(2026, 11, 8)),
+];
+
+Future<List<CaptureCandidate>?> _open(
   WidgetTester tester, {
   List<CapturedEntry> entries = _entries,
   Locale locale = const Locale('tr'),
   String currencySymbol = r'$',
 }) async {
-  List<CapturedEntry>? result;
+  List<CaptureCandidate>? result;
   var done = false;
   await tester.pumpWidget(
     MaterialApp(
@@ -48,7 +55,7 @@ Future<List<CapturedEntry>?> _open(
               onPressed: () async {
                 result = await CaptureConfirmSheet.show(
                   context,
-                  entries,
+                  _c(entries),
                   currencySymbol: currencySymbol,
                 );
                 done = true;
@@ -226,7 +233,7 @@ void main() {
   testWidgets('parça çıkarma sayacı günceller; onay seçilenleri döndürür', (
     tester,
   ) async {
-    List<CapturedEntry>? captured;
+    List<CaptureCandidate>? captured;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('tr'),
@@ -237,7 +244,7 @@ void main() {
             body: Center(
               child: ElevatedButton(
                 onPressed: () async => captured =
-                    await CaptureConfirmSheet.show(context, _entries),
+                    await CaptureConfirmSheet.show(context, _c(_entries)),
                 child: const Text('open'),
               ),
             ),
@@ -262,13 +269,13 @@ void main() {
 
     expect(captured, isNotNull);
     expect(captured!.length, 1);
-    expect(captured!.single.type, CaptureType.expense);
+    expect(captured!.single.kind, CandidateKind.expense);
   });
 
   testWidgets('iptal null döndürür — hiçbir şey yazılmaz sözleşmesi', (
     tester,
   ) async {
-    List<CapturedEntry>? captured = _entries; // sentinel
+    List<CaptureCandidate>? captured = _c(_entries); // sentinel
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('tr'),
@@ -279,7 +286,7 @@ void main() {
             body: Center(
               child: ElevatedButton(
                 onPressed: () async => captured =
-                    await CaptureConfirmSheet.show(context, _entries),
+                    await CaptureConfirmSheet.show(context, _c(_entries)),
                 child: const Text('open'),
               ),
             ),
@@ -299,12 +306,12 @@ void main() {
       MaterialLocalizations.of(tester.element(find.byType(AlertDialog)));
 
   group('F1.3 — satırda düzeltme', () {
-    Future<List<CapturedEntry>?> openAndCapture(
+    Future<List<CaptureCandidate>?> openAndCapture(
       WidgetTester tester,
       List<CapturedEntry> entries,
       Future<void> Function() interact,
     ) async {
-      List<CapturedEntry>? captured;
+      List<CaptureCandidate>? captured;
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('tr'),
@@ -315,7 +322,7 @@ void main() {
               body: Center(
                 child: ElevatedButton(
                   onPressed: () async => captured =
-                      await CaptureConfirmSheet.show(context, entries),
+                      await CaptureConfirmSheet.show(context, _c(entries)),
                   child: const Text('open'),
                 ),
               ),
@@ -352,7 +359,8 @@ void main() {
         await tester.pumpAndSettle();
       });
       expect(out!.single.amount, 5);
-      expect(out.single.confident, isTrue);
+      expect(out.single.provenance.userConfirmed, isTrue);
+      expect(out.single.canPersist, isTrue);
       expect(out.single.raw, 'ruh halim iyi');
     });
 
@@ -380,6 +388,147 @@ void main() {
         await tester.pumpAndSettle();
       });
       expect(out!.single.amount, 7);
+    });
+  });
+
+  group('LIFE-P0-03 belge türleri (fatura, randevu, garanti, dekont)', () {
+    Future<void> openCandidates(
+      WidgetTester tester,
+      List<CaptureCandidate> cs,
+      void Function(List<CaptureCandidate>?) onResult, {
+      Locale locale = const Locale('tr'),
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async => onResult(
+                    await CaptureConfirmSheet.show(
+                      context,
+                      cs,
+                      currencySymbol: '₺',
+                      currencyCode: 'TRY',
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    final now = DateTime(2026, 11, 8);
+
+    testWidgets(
+      'tarihli fatura seçili gelir; onay confirm edilmiş aday döndürür',
+      (tester) async {
+        List<CaptureCandidate>? out;
+        await openCandidates(
+          tester,
+          parseCaptureCandidates(
+            'elektrik faturası 450 tl 15 Kasım 2026',
+            now: now,
+          ),
+          (r) => out = r,
+        );
+        expect(find.textContaining('Fatura'), findsOneWidget);
+        expect(find.text('1 kaydı ekle'), findsOneWidget);
+        await tester.tap(find.widgetWithText(LifeButton, '1 kaydı ekle'));
+        await tester.pumpAndSettle();
+        expect(out, isNotNull);
+        final c = out!.single;
+        expect(c.kind, CandidateKind.bill);
+        expect(c.amount, 450);
+        expect(c.dateKey, '2026-11-15');
+        expect(c.canPersist, isTrue);
+      },
+    );
+
+    testWidgets('tarihsiz fatura seçilemez; tarih seçilince seçilir', (
+      tester,
+    ) async {
+      List<CaptureCandidate>? out;
+      await openCandidates(
+        tester,
+        parseCaptureCandidates('su faturası', now: now),
+        (r) => out = r,
+      );
+      expect(find.text('tarih gerekli'), findsOneWidget);
+      // Onay düğmesi pasif: hiçbir şey seçili değil.
+      expect(find.text('0 kaydı ekle'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('capture-date-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Tamam'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('tarih gerekli'), findsNothing);
+      expect(find.text('1 kaydı ekle'), findsOneWidget);
+      await tester.tap(find.widgetWithText(LifeButton, '1 kaydı ekle'));
+      await tester.pumpAndSettle();
+      final c = out!.single;
+      expect(c.date, isNotNull);
+      expect(c.provenance.editHistory.single.field, 'date');
+      expect(c.canPersist, isTrue);
+    });
+
+    testWidgets(
+      'belirsiz günü olan randevu seçili gelmez ve kontrol çipi taşır',
+      (tester) async {
+        await openCandidates(
+          tester,
+          parseCaptureCandidates('randevu 03/04', now: now),
+          (_) {},
+        );
+        expect(find.text('kontrol et'), findsOneWidget);
+        expect(find.text('0 kaydı ekle'), findsOneWidget);
+      },
+    );
+
+    testWidgets('fatura tutarı düzeltilebilir; düzeltme izi tutulur', (
+      tester,
+    ) async {
+      List<CaptureCandidate>? out;
+      await openCandidates(
+        tester,
+        parseCaptureCandidates(
+          'doğalgaz faturası 480 tl 20 Kasım 2026',
+          now: now,
+        ),
+        (r) => out = r,
+      );
+      await tester.tap(find.byKey(const ValueKey('capture-edit-0')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '510');
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(LifeButton, '1 kaydı ekle'));
+      await tester.pumpAndSettle();
+      expect(out!.single.amount, 510);
+      expect(out!.single.provenance.editHistory.single.field, 'amount');
+    });
+
+    testWidgets('İngilizce etiketler', (tester) async {
+      await openCandidates(
+        tester,
+        parseCaptureCandidates(
+          'warranty March 3 2028',
+          now: now,
+          dayFirst: false,
+        ),
+        (_) {},
+        locale: const Locale('en'),
+      );
+      expect(find.textContaining('Warranty'), findsOneWidget);
     });
   });
 }

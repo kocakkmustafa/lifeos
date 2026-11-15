@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -658,6 +657,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get captureTypeMood => 'Ruh hali';
 
   @override
+  String get captureTypeBill => 'Fatura';
+
+  @override
+  String get captureTypeAppointment => 'Randevu';
+
+  @override
+  String get captureTypeWarranty => 'Garanti';
+
+  @override
+  String get captureTypeReceipt => 'Dekont / fiş';
+
+  @override
+  String get captureSheetDateNeeded => 'tarih gerekli';
+
+  @override
+  String get captureTwinTitle => 'Daha önce kaydedilmiş gibi';
+
+  @override
+  String get captureTwinBody =>
+      'Buna çok benzer bir kayıt zaten var. Yine de eklensin mi?';
+
+  @override
+  String get captureTwinAdd => 'Yine de ekle';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count kayıt zaten vardı — atlandı';
+  }
+
+  @override
   String get financeDueTitle => 'VADESİ GELENLER';
 
   @override
@@ -1104,6 +1133,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainZReportMicFailed =>
       'Mikrofon başlatılamadı — kayıt başlamadı, hiçbir şey kaydedilmedi. Mikrofon iznini kontrol et ya da gününü aşağıya yazabilirsin.';
+
+  @override
+  String get brainZReportMicDenied =>
+      'Mikrofon izni reddedildi, bu yüzden kayıt başlamadı. Açmak için Ayarlar\'da bu uygulamanın izinlerinden Mikrofon\'u aç — ya da gününü aşağıya yazabilirsin.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Ayarları aç';
 
   @override
   String get brainZReportPhotoPrompt =>
@@ -4189,7 +4225,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'AI özelliklerini etkinleştir (Google Gemini\'ya soru gönderilir)';
+      'AI özelliklerini etkinleştir (sorguların bir AI servisinde işlenir)';
 
   @override
   String get onboardingConsentAiHint =>
@@ -6046,7 +6082,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayTabToday => 'Bugün';
 
   @override
-  String get todayTabAreas => 'Alanlar';
+  String get todayTabAreas => 'Keşfet';
+
+  @override
+  String get discoverLensesTitle => 'Keşfet lensleri';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Eğitim & İş';
+
+  @override
+  String get discoverLensLifeQuestion => 'Hedefler, rutinler, önemli tarihler';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Önümüzdeki 30 gün para nereye gidiyor?';
+
+  @override
+  String get discoverLensHealthQuestion => 'Yalnız açtığın sağlık sinyalleri';
+
+  @override
+  String get discoverLensEducationWorkQuestion => 'Odak ve öğrenme planın';
+
+  @override
+  String get discoverLensAssetsQuestion => 'Garanti, poliçe ve bakım';
 
   @override
   String get todayTabInsights => 'İçgörü';
@@ -6630,6 +6688,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => 'en az 8 karakter';
+
+  @override
+  String get authPasswordRuleMinLength => 'En az 8 karakter';
+
+  @override
+  String get authPasswordRuleUppercase => 'En az 1 büyük harf';
+
+  @override
+  String get authPasswordRuleLowercase => 'En az 1 küçük harf';
+
+  @override
+  String get authPasswordRuleDigit => 'En az 1 rakam';
+
+  @override
+  String get authPasswordRuleSpecial => 'En az 1 özel karakter (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'Bu e-postayla zaten bir hesap olabilir. Giriş yapmayı ya da şifreni sıfırlamayı dene.';
 
   @override
   String get authErrorLabel => 'HATA';
@@ -12622,6 +12699,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Bu cevaptaki tutarlar kayıtlarından gelmiyor; doğru olmayabilir. Kendi kayıtların için “Kayıtlarımdan sor”u kullan.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
 
@@ -12965,4 +13046,595 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz.';
+
+  @override
+  String get todayPriorityTitle => 'Önce bunlar';
+
+  @override
+  String get todayPriorityWhyNow => 'Neden şimdi';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return '$kind: $_temp0 gecikti';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: bugün';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: yarın';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return '$kind: $_temp0 sonra';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'Garanti bugün bitiyor';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'Garanti yarın bitiyor';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return 'Garanti $_temp0 sonra bitiyor';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'Yazdığın';
+
+  @override
+  String get todayPrioritySheetType => 'Tür';
+
+  @override
+  String get todayPrioritySheetDate => 'Tarih';
+
+  @override
+  String get todayPrioritySheetSource => 'Kaynak';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'Onay zamanı';
+
+  @override
+  String get todayPrioritySourceUserManual => 'Sen yazdın';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV içe aktarma';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'Sağlık verisi';
+
+  @override
+  String get todayPrioritySourceCalendar => 'Takvim';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'Fotoğraf tarama';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'Yazından okundu';
+
+  @override
+  String get memoryAskEntry => 'Kayıtlarımdan sor';
+
+  @override
+  String get memoryAskHint => 'ör. Geçen ay hangi faturalarım vardı?';
+
+  @override
+  String get memoryAskSend => 'Sor';
+
+  @override
+  String get memoryNotUnderstood => 'Bunu anlayamadım. Şunları sorabilirsin:';
+
+  @override
+  String get memoryExampleBill => 'Geçen ay hangi faturalarım vardı?';
+
+  @override
+  String get memoryExampleWarranty => 'Garantisi yaklaşan cihazım var mı?';
+
+  @override
+  String get memoryExampleAppointment => 'Bu hafta randevum var mı?';
+
+  @override
+  String get memoryUnreadable =>
+      'Kayıtlarını şu an okuyamadım, bu yüzden cevap veremiyorum. Sonra tekrar dene.';
+
+  @override
+  String get memoryUnsupported =>
+      'Buna henüz kayıtlarından cevap veremiyorum. Harcama, gelir, toplamlar ve sağlık kayıtları dahil değil.';
+
+  @override
+  String get memoryTopicBill => 'fatura';
+
+  @override
+  String get memoryTopicAppointment => 'randevu';
+
+  @override
+  String get memoryTopicWarranty => 'garanti';
+
+  @override
+  String get memoryPeriodAll => 'Tüm tarihler';
+
+  @override
+  String get memoryPeriodToday => 'Bugün';
+
+  @override
+  String get memoryPeriodTomorrow => 'Yarın';
+
+  @override
+  String get memoryPeriodThisWeek => 'Bu hafta';
+
+  @override
+  String get memoryPeriodLastWeek => 'Geçen hafta';
+
+  @override
+  String get memoryPeriodThisMonth => 'Bu ay';
+
+  @override
+  String get memoryPeriodLastMonth => 'Geçen ay';
+
+  @override
+  String get memoryPeriodUpcoming =>
+      'Yaklaşan (bugünden 30 gün sonrasına kadar, bugün dahil)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return 'Önümüzdeki $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '1 gün',
+    );
+    return 'Son $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Dönem: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n $topic kaydı',
+      one: '1 $topic kaydı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Evet';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'Bu dönemde onayladığın $topic kaydı yok.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'Henüz onayladığın bir $topic kaydı yok, bu yüzden bilmiyorum.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Sınırlar';
+
+  @override
+  String get memoryLimitOnlyConfirmed => 'Yalnız onayladığın kayıtlar sayılır.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'Faturalarda ödeme durumu tutulmaz; hangilerinin ödendiğini söyleyemem.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'Garantide kayıtlı tarih, bitiş tarihi sayılır.';
+
+  @override
+  String get memorySourcesTitle => 'Kaynak kayıtlar';
+
+  @override
+  String get memoryItemAmount => 'Tutar';
+
+  @override
+  String get todayFocusTitle => 'Bugün odak alanları';
+
+  @override
+  String get todayFocusSub => 'Bugün\'de neyin önce geleceğini seç';
+
+  @override
+  String get todayFocusIntro =>
+      'Bugün\'de önce görmek istediklerini seç. Boş bırakırsan Bugün genel sıralamayı kullanır.';
+
+  @override
+  String get todayFocusAreaBills => 'Faturalar';
+
+  @override
+  String get todayFocusAreaAppointments => 'Randevular';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantiler';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Seçim yok: Bugün genel sıralamayı kullanır.';
+
+  @override
+  String get todayFocusSave => 'Kaydet';
+
+  @override
+  String get todayFocusSaved => 'Odak alanları kaydedildi';
+
+  @override
+  String get todayFocusOnbTitle => 'Bugün neyi öne çıkarsın? (isteğe bağlı)';
+
+  @override
+  String get nehirAxisPast => 'Geçmiş';
+
+  @override
+  String get nehirAxisNow => 'Şimdi';
+
+  @override
+  String get nehirAxisFuture => 'Gelecek';
+
+  @override
+  String get nehirAxisDayEnd => 'Gün sonu';
+
+  @override
+  String get nehirAxisTimed => 'Saatli';
+
+  @override
+  String nehirTomorrowRows(int n) {
+    return 'Yarın · $n satır';
+  }
+
+  @override
+  String get nehirTomorrowNone => 'Yarın · plan yok';
+
+  @override
+  String get nehirEmptyPlan => 'Bugün için plan yok.';
+
+  @override
+  String get nehirSaySomething => 'Şunu söyleyebilirsin:';
+
+  @override
+  String get nehirExample1 => 'Yarın doktor randevum var';
+
+  @override
+  String get nehirExample2 => 'Önümüzdeki 14 günde faturalarım?';
+
+  @override
+  String get nehirExample3 => 'Garantisi yaklaşan cihazım var mı?';
+
+  @override
+  String get nehirMood => 'Ruh hâli';
+
+  @override
+  String get nehirJournalHint => 'Günlük… bugün aklından neler geçiyor?';
+
+  @override
+  String get nehirJournalSave => 'Kaydet';
+
+  @override
+  String get nehirJournalSaved => 'Günlük kaydedildi';
+
+  @override
+  String get nehirJournalReadOnly =>
+      'Günlük yalnız bugün yazılır; bu gün için yalnız görüntülenir.';
+
+  @override
+  String get nehirJournalNone => 'Bu gün için günlük yok.';
+
+  @override
+  String get nehirMore => 'Daha fazla';
+
+  @override
+  String get nehirArchive => 'Arşiv — geçmiş günler';
+
+  @override
+  String get nehirPrograms => 'Programlar';
+
+  @override
+  String get nehirAiJournal => 'AI günlük';
+
+  @override
+  String get nehirZReport => 'Z-raporu';
+
+  @override
+  String get nehirQuickTooltip => 'Hızlı kayıt';
+
+  @override
+  String get nehirQuickTitle => 'Hızlı kayıt';
+
+  @override
+  String get nehirQuickNote => 'Elle giriş. Ana yol: Anlat ya da sor.';
+
+  @override
+  String get nehirSummaryTitle => 'Gün özeti';
+
+  @override
+  String get nehirSummaryNone => 'Bu gün için kayıt yok.';
+
+  @override
+  String nehirSummaryRoutines(int done, int total) {
+    return 'Rutinler: $done/$total tamamlandı';
+  }
+
+  @override
+  String nehirSummaryRecords(int n) {
+    return 'Onaylı kayıt: $n';
+  }
+
+  @override
+  String nehirSummaryWater(int ml) {
+    return 'Su: $ml ml';
+  }
+
+  @override
+  String get nehirWaterTitle => 'Su';
+
+  @override
+  String get nehirWaterAdd250 => '+250 ml';
+
+  @override
+  String get nehirWaterAdd500 => '+500 ml';
+
+  @override
+  String get nehirWaterTodayOnly => 'Su yalnız bugün eklenir.';
+
+  @override
+  String get nehirJumpTomorrow => 'Yarın';
+
+  @override
+  String get nehirJumpNextWeek => 'Gelecek hafta';
+
+  @override
+  String get nehirJumpNextMonth => 'Gelecek ay';
+
+  @override
+  String get nehirJumpClose => 'Kapat';
+
+  @override
+  String get nehirPrevMonth => 'Önceki ay';
+
+  @override
+  String get nehirNextMonth => 'Sonraki ay';
+
+  @override
+  String get nehirPrevWeek => 'Önceki hafta';
+
+  @override
+  String get nehirNextWeek => 'Sonraki hafta';
+
+  @override
+  String get nehirWeeklySummary => 'Hafta özeti';
+
+  @override
+  String get nehirMonthlyDigest => 'Aylık Özet';
+
+  @override
+  String get nehirCellToday => 'bugün';
+
+  @override
+  String get nehirAmendKeepsOld => 'Eski değer düzeltme geçmişinde kalır.';
+
+  @override
+  String get nehirAmendSaved => 'Düzeltme kaydedildi; eski değer geçmişte.';
+
+  @override
+  String get nehirAmendFailed => 'Düzeltme kaydedilemedi; kayıt değişmedi.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.';
+
+  @override
+  String get nehirAmendFuture =>
+      'Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.';
+
+  @override
+  String nehirAreaFinanceToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugün $count işlem',
+      one: 'Bugün 1 işlem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaHealthToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugün $count sağlık kaydı',
+      one: 'Bugün 1 sağlık kaydı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaLifeRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktif rutin',
+      one: '1 aktif rutin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirAreasNote =>
+      'Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.';
+
+  @override
+  String get importPdfFormatNote =>
+      'Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.';
+
+  @override
+  String get importPdfNoText =>
+      'Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.';
+
+  @override
+  String get importPdfNoRows =>
+      'Bu PDF’de tarih ve tutar içeren satır bulunamadı.';
+
+  @override
+  String get importPdfEncrypted =>
+      'Bu PDF parola korumalı ya da şifreli; korumayı kaldırıp yeniden dene.';
+
+  @override
+  String get importPdfUnreadable => 'Bu PDF okunamadı; dosya bozuk olabilir.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'Bu PDF $max sayfadan uzun; bölüp yeniden dene.';
+  }
+
+  @override
+  String get nehirChangesTitle => 'Değişimler';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Zaman aralığı';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Geçen hafta';
+
+  @override
+  String get nehirChangesPeriodMonth => 'Bu ay';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu aralıkta $count günde kayıt var',
+      one: 'Bu aralıkta 1 günde kayıt var',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Kaynak: ölçüm kayıtları';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaynak: $count ortak gün',
+      one: 'Kaynak: 1 ortak gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Güven: kayıttan sayım';
+
+  @override
+  String get nehirChangesConfStrong => 'Güven: yüksek';
+
+  @override
+  String get nehirChangesConfCandidate => 'Güven: aday';
+
+  @override
+  String get nehirChangesRelationLabel => 'Olası ilişki (nedensel değil)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Önceki aralıkla fark hesabı henüz yok; burada yalnız kayıttan sayılabilenler görünür.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'Bu aralıkta gösterilecek kayıt yok. Kayıt ekledikçe burada görünür.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Tutarsızlık';
+
+  @override
+  String get financeForecastTitle => 'Önümüzdeki 30/90 gün';
+
+  @override
+  String get financeForecastRowSub => 'Kayıtlarına dayalı tahmin';
+
+  @override
+  String get financeForecastRange30 => '30 gün';
+
+  @override
+  String get financeForecastRange90 => '90 gün';
+
+  @override
+  String get financeForecastLoad => 'Abonelikler ve faturalar';
+
+  @override
+  String get financeForecastIncome => 'Beklenen gelir';
+
+  @override
+  String get financeForecastVar => 'Tahmini günlük harcama';
+
+  @override
+  String get financeForecastNet => 'Net';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Hesaba katılmayan kayıt: $count (kullanılabilir tarih ya da periyot yok)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Henüz tahmin edilecek veri yok';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Ödeme tarihli abonelik ya da gelir ve birkaç günlük harcama ekleyince tahmin burada görünür.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Bu bir tahmindir, kesin değildir. Kayıtlı verilerine ve geçmiş harcamana dayanır.';
+
+  @override
+  String get financeForecastError => 'Tahmin yüklenemedi.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Olası aralık: $low ile $high arası';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Son 90 günlük günlük harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir.';
 }

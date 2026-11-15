@@ -278,6 +278,20 @@
   "captureTypeWorkout": "運動",
   "captureTypeSteps": "歩数",
   "captureTypeMood": "気分",
+  "captureTypeBill": "請求書",
+  "captureTypeAppointment": "予約",
+  "captureTypeWarranty": "保証",
+  "captureTypeReceipt": "レシート",
+  "captureSheetDateNeeded": "日付が必要",
+  "captureTwinTitle": "重複の可能性があります",
+  "captureTwinBody": "とても似た記録がすでに保存されています。それでも追加しますか？",
+  "captureTwinAdd": "それでも追加",
+  "todayCaptureDuplicatesSkipped": "{count}件は保存済みのためスキップしました",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "今回の予定",
   "financeDueConfirm": "記録する",
   "financeDueSkip": "スキップ",
@@ -469,6 +483,8 @@
   "brainSetupDisclaimer": "入力した情報は端末内に保存されます。提案は情報提供のみを目的とし、診断や投資助言ではありません。",
   "brainSetupAddButton": "追加",
   "brainZReportMicFailed": "マイクを起動できませんでした。録音は開始されず、何も収録されていません。マイクの権限を確認するか、下に一日の内容を入力してください。",
+  "brainZReportMicDenied": "マイクへのアクセスが拒否されたため、録音は始まりませんでした。許可するには、設定を開いてこのアプリの権限でマイクをオンにしてください。または、下に今日のことを入力できます。",
+  "brainZReportMicOpenSettings": "設定を開く",
   "brainZReportPhotoPrompt": "この写真に写っている食べ物と飲み物を、おおよその分量とともに説明してください。短い一文で答えてください。確信がない場合は、推測せず、その旨を伝えてください。",
   "brainZReportPhotosPartlyAnalyzed": "一部の写真は分析できず、対象から除外されました。処理する前に上のテキストを確認してください。",
   "brainZReportPhotosNotAnalyzed": "写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。",
@@ -1809,7 +1825,7 @@
   "onboardingConsentPrivacyLink": "プライバシーポリシーを読む",
   "onboardingConsentTermsTitle": "利用規約に同意します",
   "onboardingConsentTermsLink": "利用規約を読む",
-  "onboardingConsentAiTitle": "AI機能を有効にする（質問はGoogle Geminiに送信されます）",
+  "onboardingConsentAiTitle": "AI機能を有効にする（質問はAIサービスで処理されます）",
   "onboardingConsentAiHint": "過去のデータがAIの学習に使われることはありません。後から「自分」→「プライバシー」で無効にできます。",
   "onboardingConsentSyncTitle": "クラウド同期（任意）",
   "onboardingConsentSyncHint": "端末間で同期するための機能です。必要がなければオフのままにしてください。",
@@ -2444,7 +2460,14 @@
   "todayWeekdayShortSat": "土",
   "todayWeekdayShortSun": "日",
   "todayTabToday": "今日",
-  "todayTabAreas": "分野",
+  "todayTabAreas": "見つける",
+  "discoverLensesTitle": "見つけるレンズ",
+  "discoverLensEducationWorkTitle": "学習と仕事",
+  "discoverLensLifeQuestion": "目標、習慣、大切な日付",
+  "discoverLensFinanceQuestion": "今後30日間、お金はどこへ向かう？",
+  "discoverLensHealthQuestion": "オンにした健康シグナルだけ",
+  "discoverLensEducationWorkQuestion": "集中と学習のプラン",
+  "discoverLensAssetsQuestion": "保証、保険、メンテナンス",
   "todayTabInsights": "分析",
   "todayTabMe": "自分",
   "todayHowComputedHeader": "計算方法",
@@ -2918,6 +2941,12 @@
   "authPasswordLabel": "パスワード",
   "authForgotPasswordLink": "パスワードを忘れた場合",
   "authPasswordMinHint": "8文字以上",
+  "authPasswordRuleMinLength": "8文字以上",
+  "authPasswordRuleUppercase": "大文字を1文字以上",
+  "authPasswordRuleLowercase": "小文字を1文字以上",
+  "authPasswordRuleDigit": "数字を1文字以上",
+  "authPasswordRuleSpecial": "記号を1文字以上（!@#$%^&*...）",
+  "authErrorEmailAlreadyRegistered": "このメールアドレスのアカウントがすでにある可能性があります。ログインするか、パスワードをリセットしてください。",
   "authErrorLabel": "エラー",
   "authCreateAccount": "アカウントを作成",
   "authSignIn": "ログイン",
@@ -5784,6 +5813,7 @@
   "aiSharePrivacyLink": "プライバシーポリシー",
   "aiShareProviderAnthropic": "Anthropic, PBC（米国）",
   "aiAnswerQuestionOnly": "質問の内容だけをもとにしています。保存済みの履歴は共有されていません。",
+  "aiAnswerUnsourcedAmountsNote": "この回答の金額はあなたの記録に基づいておらず、正確でない可能性があります。ご自身のデータについては「記録に質問」をご利用ください。",
   "@aiShareBody": {
     "placeholders": {
       "provider": {
@@ -5886,5 +5916,248 @@
   "aiShareHistoryNote": "このチャットの直近 {count} 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。",
   "aiAnswerConversationOnly": "このチャットの内容だけをもとにしています。保存済みの記録は共有されていません。",
   "brainChatNew": "新しいチャット",
-  "brainChatDeviceOnly": "このチャットはこの端末のメモリ上にのみ存在し、保存も同期もされません。"
+  "brainChatDeviceOnly": "このチャットはこの端末のメモリ上にのみ存在し、保存も同期もされません。",
+  "todayPriorityTitle": "先に確認したいこと",
+  "todayPriorityWhyNow": "今なぜか",
+  "todayPriorityReasonOverdue": "{kind}：{days, plural, one{1日} other{{days}日}} 超過",
+  "todayPriorityReasonToday": "{kind}：今日",
+  "todayPriorityReasonTomorrow": "{kind}：明日",
+  "todayPriorityReasonInDays": "{kind}：{days, plural, one{1日} other{{days}日}}後",
+  "todayPriorityWarrantyToday": "保証は今日で終了します",
+  "todayPriorityWarrantyTomorrow": "保証は明日で終了します",
+  "todayPriorityWarrantyInDays": "保証は{days, plural, one{1日} other{{days}日}}後に終了します",
+  "todayPrioritySheetRaw": "あなたの入力",
+  "todayPrioritySheetType": "種類",
+  "todayPrioritySheetDate": "日付",
+  "todayPrioritySheetSource": "ソース",
+  "todayPrioritySheetConfirmed": "確認日時",
+  "todayPrioritySourceUserManual": "手入力",
+  "todayPrioritySourceImportCsv": "CSV取り込み",
+  "todayPrioritySourceHealthkit": "ヘルスデータ",
+  "todayPrioritySourceCalendar": "カレンダー",
+  "todayPrioritySourcePhotoOcr": "写真スキャン",
+  "todayPrioritySourceParsedAi": "入力文から解析",
+  "memoryAskEntry": "記録に質問",
+  "memoryAskHint": "例: 先月が期限の請求書は?",
+  "memoryAskSend": "質問",
+  "memoryNotUnderstood": "理解できませんでした。たとえば次のように聞けます:",
+  "memoryExampleBill": "先月が期限の請求書は?",
+  "memoryExampleWarranty": "もうすぐ切れる保証はある?",
+  "memoryExampleAppointment": "今週の予約はある?",
+  "memoryUnreadable": "今は記録を読み取れないため、回答できません。後でもう一度お試しください。",
+  "memoryUnsupported": "この質問には、まだ記録から答えられません。支出・収入・合計・健康の記録は対象外です。",
+  "memoryTopicBill": "請求書",
+  "memoryTopicAppointment": "予約",
+  "memoryTopicWarranty": "保証",
+  "memoryPeriodAll": "すべての日付",
+  "memoryPeriodToday": "今日",
+  "memoryPeriodTomorrow": "明日",
+  "memoryPeriodThisWeek": "今週",
+  "memoryPeriodLastWeek": "先週",
+  "memoryPeriodThisMonth": "今月",
+  "memoryPeriodLastMonth": "先月",
+  "memoryPeriodUpcoming": "今後(今日から30日後まで)",
+  "memoryPeriodNextDays": "今後{days, plural, one{1日} other{{days}日}}",
+  "memoryPeriodLastDays": "過去{days, plural, one{1日} other{{days}日}}",
+  "memoryPeriodLine": "期間: {period}",
+  "memoryHeadlineFound": "{n, plural, one{{topic}の記録 1件} other{{topic}の記録 {n}件}}",
+  "memoryAnswerYes": "はい",
+  "memoryNoneInRange": "この期間に確認済みの{topic}の記録はありません。",
+  "memoryNoRecords": "確認済みの{topic}の記録がまだないため、わかりません。",
+  "memoryLimitsTitle": "制限",
+  "memoryLimitOnlyConfirmed": "確認した記録のみが対象です。",
+  "memoryLimitBillNoPayment": "請求書には支払い状況が保存されないため、どれが支払い済みかはわかりません。",
+  "memoryLimitWarrantyEnd": "保証に保存された日付は、終了日として扱います。",
+  "memorySourcesTitle": "元の記録",
+  "memoryItemAmount": "金額",
+  "todayFocusTitle": "今日のフォーカス",
+  "todayFocusSub": "今日で先に表示するものを選ぶ",
+  "todayFocusIntro": "今日で先に見たいものを選びます。選ばない場合は通常の並び順になります。",
+  "todayFocusAreaBills": "請求書",
+  "todayFocusAreaAppointments": "予約",
+  "todayFocusAreaWarranties": "保証",
+  "todayFocusGeneralHint": "未選択：通常の並び順を使います。",
+  "todayFocusSave": "保存",
+  "todayFocusSaved": "フォーカスを保存しました",
+  "todayFocusOnbTitle": "今日で優先して表示するものは？（任意）",
+  "nehirAxisPast": "Past",
+  "nehirAxisNow": "Now",
+  "nehirAxisFuture": "Upcoming",
+  "nehirAxisDayEnd": "End of day",
+  "nehirAxisTimed": "Timed",
+  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Tomorrow · nothing planned",
+  "nehirEmptyPlan": "Nothing planned today.",
+  "nehirSaySomething": "You can say:",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirMood": "Mood",
+  "nehirJournalHint": "Journal… what is on your mind?",
+  "nehirJournalSave": "Save",
+  "nehirJournalSaved": "Journal saved",
+  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
+  "nehirJournalNone": "No journal for this day.",
+  "nehirMore": "More",
+  "nehirArchive": "Archive — past days",
+  "nehirPrograms": "Programs",
+  "nehirAiJournal": "AI journal",
+  "nehirZReport": "Z-report",
+  "nehirQuickTooltip": "Quick entry",
+  "nehirQuickTitle": "Quick entry",
+  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
+  "nehirSummaryTitle": "Day summary",
+  "nehirSummaryNone": "Nothing recorded for this day.",
+  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Confirmed records: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Water: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Water",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Water can only be added today.",
+  "nehirJumpTomorrow": "Tomorrow",
+  "nehirJumpNextWeek": "Next week",
+  "nehirJumpNextMonth": "Next month",
+  "nehirJumpClose": "Close",
+  "nehirPrevMonth": "Previous month",
+  "nehirNextMonth": "Next month",
+  "nehirPrevWeek": "Previous week",
+  "nehirNextWeek": "Next week",
+  "nehirWeeklySummary": "Weekly summary",
+  "nehirMonthlyDigest": "Monthly digest",
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
+  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
+  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
+  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
+  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
+  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Changes",
+  "nehirChangesPeriodLabel": "Time range",
+  "nehirChangesPeriodWeek": "Last week",
+  "nehirChangesPeriodMonth": "This month",
+  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Source: measurement records",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Confidence: counted from records",
+  "nehirChangesConfStrong": "Confidence: high",
+  "nehirChangesConfCandidate": "Confidence: candidate",
+  "nehirChangesRelationLabel": "Possible relation (not causal)",
+  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
+  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "今後30/90日",
+  "financeForecastRowSub": "記録からの見込み",
+  "financeForecastRange30": "30日",
+  "financeForecastRange90": "90日",
+  "financeForecastLoad": "サブスクリプションと請求",
+  "financeForecastIncome": "見込みの収入",
+  "financeForecastVar": "日常支出の見込み",
+  "financeForecastNet": "差引",
+  "financeForecastSkipped": "見込みに含めていない記録：{count}件（使える日付や周期がありません）",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "まだ見込みを出せるデータがありません",
+  "financeForecastEmptyBody": "支払日つきのサブスクリプションや収入と、数日分の支出を追加すると、ここに見込みが表示されます。",
+  "financeForecastDisclaimer": "これは見込みであり、確定ではありません。保存した記録と過去の支出をもとにしています。",
+  "financeForecastError": "見込みを読み込めませんでした。",
+  "financeForecastRangeLine": "見込みの幅：{low}〜{high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "過去90日間の日々の支出をもとにした幅です。あくまで見込みなので、実際とは異なることがあります。"
 }

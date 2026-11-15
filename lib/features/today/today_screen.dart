@@ -9,6 +9,8 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/features/today/widgets/memory_ask_section.dart';
+import 'package:lifeos/features/today/widgets/today_priority_section.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
@@ -68,6 +70,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           const SizedBox(height: 12),
           _quickChips(context),
           const SizedBox(height: 18),
+          // LIFE-P0-04: onaylı fatura/randevu/garanti yoksa hiçbir şey çizmez.
+          const TodayPrioritySection(),
+          // LIFE-P0-05: onaylı kayıtlardan yerel sorgu; AI/ağ yok.
+          const MemoryAskEntry(),
           TodayDomainPanel(date: date, onJournalFocus: _focusJournal),
           // Keep one stable sliver slot so changing domains cannot replace drafts.
           Column(

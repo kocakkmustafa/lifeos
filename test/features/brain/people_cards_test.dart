@@ -16,6 +16,7 @@ import 'dart:io';
 
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
@@ -159,12 +160,15 @@ void main() {
                 child: ElevatedButton(
                   onPressed: () => CaptureConfirmSheet.show(
                     context,
-                    const [
-                      CapturedEntry(
-                        type: CaptureType.water,
-                        raw: 'su 500',
-                        amount: 500,
-                        unit: 'ml',
+                    [
+                      CaptureCandidate.fromCapturedEntry(
+                        const CapturedEntry(
+                          type: CaptureType.water,
+                          raw: 'su 500',
+                          amount: 500,
+                          unit: 'ml',
+                        ),
+                        createdAt: DateTime(2026, 11, 8),
                       ),
                     ],
                     people: const [_ayse, _annem],

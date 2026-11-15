@@ -34,7 +34,7 @@ class LifeTokens {
   static const Color inkSecondary = Color(0xFF62596F);
   // Darkened from #8A887F (≈3.4:1, below WCAG AA) to ≈5.0:1 on paper so the
   // 11-13px caption/label/section roles meet AA 4.5:1 for normal text.
-  static const Color inkTertiary = Color(0xFF70677D);
+  static const Color inkTertiary = Color(0xFF6F667C);
 
   // ── Accent + status ────────────────────────────────────────────────
   static const Color accent = Color(0xFF76558F); // muted violet
@@ -115,99 +115,126 @@ enum LifeDomain { health, finance, education, life, vehicle }
 class LifeType {
   LifeType._();
 
-  /// Platform display style for primary headings.
-  static TextStyle h1(BuildContext context) =>
-      Theme.of(context).textTheme.displayMedium!.copyWith(
-        fontSize: 28,
-        height: 1.15,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.56, // -0.02em at 28px
-        color: LifePalette.of(context).inkPrimary,
-      );
+  /// UX-05f: sistem "Kalın metin" tercihi açıkken yazı kalınlığı artar;
+  /// kapalıyken stil değişmez (mevcut davranış korunur).
+  static TextStyle _bold(BuildContext context, TextStyle style) =>
+      MediaQuery.boldTextOf(context)
+      ? style.copyWith(fontWeight: FontWeight.bold)
+      : style;
 
-  static TextStyle h2(BuildContext context) =>
-      Theme.of(context).textTheme.headlineMedium!.copyWith(
-        fontSize: 20,
-        height: 1.2,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.2,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  /// Platform display style for primary headings.
+  static TextStyle h1(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.displayMedium!.copyWith(
+      fontSize: 28,
+      height: 1.15,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -0.56, // -0.02em at 28px
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
+
+  static TextStyle h2(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.headlineMedium!.copyWith(
+      fontSize: 20,
+      height: 1.2,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -0.2,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
 
   /// Platform display style for large page titles.
-  static TextStyle hero(BuildContext context) =>
-      Theme.of(context).textTheme.displayLarge!.copyWith(
-        fontSize: 36,
-        height: 1.08,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.72,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  static TextStyle hero(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.displayLarge!.copyWith(
+      fontSize: 36,
+      height: 1.08,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -0.72,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
 
   /// 11px uppercase tertiary label — section markers.
-  static TextStyle sectionLabel(BuildContext context) =>
-      Theme.of(context).textTheme.labelSmall!.copyWith(
-        fontSize: 11,
-        height: 1.0,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.88, // ~0.08em at 11px
-        color: LifePalette.of(context).inkTertiary,
-      );
+  static TextStyle sectionLabel(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.labelSmall!.copyWith(
+      fontSize: 11,
+      height: 1.0,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.88, // ~0.08em at 11px
+      color: LifePalette.of(context).inkTertiary,
+    ),
+  );
 
   /// 15px body using the platform text family.
-  static TextStyle body(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: 15,
-        height: 1.55,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  static TextStyle body(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: 15,
+      height: 1.55,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
 
   /// 13px secondary caption.
-  static TextStyle caption(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall!.copyWith(
-        fontSize: 13,
-        height: 1.45,
-        color: LifePalette.of(context).inkSecondary,
-      );
+  static TextStyle caption(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodySmall!.copyWith(
+      fontSize: 13,
+      height: 1.45,
+      color: LifePalette.of(context).inkSecondary,
+    ),
+  );
 
   /// Italic platform text for explanatory content.
-  static TextStyle aiVoice(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: 17,
-        height: 1.5,
-        fontStyle: FontStyle.italic,
-        fontWeight: FontWeight.w400,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  static TextStyle aiVoice(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: 17,
+      height: 1.5,
+      fontStyle: FontStyle.italic,
+      fontWeight: FontWeight.w400,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
 
   /// 36px platform display style with tabular figures.
-  static TextStyle numLarge(BuildContext context) =>
-      Theme.of(context).textTheme.displayLarge!.copyWith(
-        fontSize: 36,
-        height: 1.0,
-        letterSpacing: 0,
-        fontWeight: FontWeight.w500,
-        color: LifePalette.of(context).inkPrimary,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+  static TextStyle numLarge(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.displayLarge!.copyWith(
+      fontSize: 36,
+      height: 1.0,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w500,
+      color: LifePalette.of(context).inkPrimary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
 
   /// 15px platform text style for aligned inline metrics.
-  static TextStyle numInline(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: 15,
-        height: 1.4,
-        letterSpacing: 0,
-        color: LifePalette.of(context).inkPrimary,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+  static TextStyle numInline(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: 15,
+      height: 1.4,
+      letterSpacing: 0,
+      color: LifePalette.of(context).inkPrimary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
 
   /// 12px platform text style for times and metric subtext.
-  static TextStyle numCaption(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall!.copyWith(
-        fontSize: 12,
-        height: 1.4,
-        letterSpacing: 0,
-        color: LifePalette.of(context).inkTertiary,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+  static TextStyle numCaption(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodySmall!.copyWith(
+      fontSize: 12,
+      height: 1.4,
+      letterSpacing: 0,
+      color: LifePalette.of(context).inkTertiary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
 }

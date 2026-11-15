@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -657,6 +656,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureTypeMood => 'Mood';
 
   @override
+  String get captureTypeBill => 'Bill';
+
+  @override
+  String get captureTypeAppointment => 'Appointment';
+
+  @override
+  String get captureTypeWarranty => 'Warranty';
+
+  @override
+  String get captureTypeReceipt => 'Receipt';
+
+  @override
+  String get captureSheetDateNeeded => 'date needed';
+
+  @override
+  String get captureTwinTitle => 'Looks like a duplicate';
+
+  @override
+  String get captureTwinBody =>
+      'You already saved something very similar. Add it again anyway?';
+
+  @override
+  String get captureTwinAdd => 'Add anyway';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count already saved — skipped';
+  }
+
+  @override
   String get financeDueTitle => 'DUE NOW';
 
   @override
@@ -1104,6 +1133,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get brainZReportMicFailed =>
       'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.';
+
+  @override
+  String get brainZReportMicDenied =>
+      'Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app\'s permissions and turn on Microphone — or just type your day below.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Open settings';
 
   @override
   String get brainZReportPhotoPrompt =>
@@ -4195,7 +4231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'Enable AI features (queries are sent to Google Gemini)';
+      'Enable AI features (your queries are processed by an AI service)';
 
   @override
   String get onboardingConsentAiHint =>
@@ -6055,7 +6091,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayTabToday => 'Today';
 
   @override
-  String get todayTabAreas => 'Areas';
+  String get todayTabAreas => 'Discover';
+
+  @override
+  String get discoverLensesTitle => 'Discover lenses';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Education & Work';
+
+  @override
+  String get discoverLensLifeQuestion => 'Goals, routines, important dates';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Where is your money going over the next 30 days?';
+
+  @override
+  String get discoverLensHealthQuestion =>
+      'Only the health signals you turn on';
+
+  @override
+  String get discoverLensEducationWorkQuestion =>
+      'Your focus and learning plan';
+
+  @override
+  String get discoverLensAssetsQuestion =>
+      'Warranties, policies and maintenance';
 
   @override
   String get todayTabInsights => 'Insights';
@@ -6652,6 +6713,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => 'at least 8 characters';
+
+  @override
+  String get authPasswordRuleMinLength => 'At least 8 characters';
+
+  @override
+  String get authPasswordRuleUppercase => 'At least 1 uppercase letter';
+
+  @override
+  String get authPasswordRuleLowercase => 'At least 1 lowercase letter';
+
+  @override
+  String get authPasswordRuleDigit => 'At least 1 digit';
+
+  @override
+  String get authPasswordRuleSpecial =>
+      'At least 1 special character (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'An account may already exist for this email. Try signing in or resetting your password.';
 
   @override
   String get authErrorLabel => 'ERROR';
@@ -12663,6 +12744,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Based only on your question. Your saved history was not shared.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'The amounts in this answer don\'t come from your records and may be wrong. Use “Ask my records” for your own data.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.';
 
@@ -13007,4 +13092,599 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'This chat stays only in this device\'s memory. It is not saved or synced.';
+
+  @override
+  String get todayPriorityTitle => 'Needs attention';
+
+  @override
+  String get todayPriorityWhyNow => 'Why now';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$kind: overdue by $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: today';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: tomorrow';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$kind: in $_temp0';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'Warranty ends today';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'Warranty ends tomorrow';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Warranty ends in $_temp0';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'What you wrote';
+
+  @override
+  String get todayPrioritySheetType => 'Type';
+
+  @override
+  String get todayPrioritySheetDate => 'Date';
+
+  @override
+  String get todayPrioritySheetSource => 'Source';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'Confirmed on';
+
+  @override
+  String get todayPrioritySourceUserManual => 'Typed by you';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV import';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'Health data';
+
+  @override
+  String get todayPrioritySourceCalendar => 'Calendar';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'Photo scan';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'Read from your text';
+
+  @override
+  String get memoryAskEntry => 'Ask my records';
+
+  @override
+  String get memoryAskHint => 'e.g. Which bills were due last month?';
+
+  @override
+  String get memoryAskSend => 'Ask';
+
+  @override
+  String get memoryNotUnderstood =>
+      'I couldn\'t understand that. You can ask things like:';
+
+  @override
+  String get memoryExampleBill => 'Which bills were due last month?';
+
+  @override
+  String get memoryExampleWarranty => 'Do I have a warranty ending soon?';
+
+  @override
+  String get memoryExampleAppointment => 'Any appointments this week?';
+
+  @override
+  String get memoryUnreadable =>
+      'I couldn\'t read your records right now, so I can\'t answer. Try again later.';
+
+  @override
+  String get memoryUnsupported =>
+      'I can\'t answer that from your records yet. Spending, income, totals and health records aren\'t included.';
+
+  @override
+  String get memoryTopicBill => 'bill';
+
+  @override
+  String get memoryTopicAppointment => 'appointment';
+
+  @override
+  String get memoryTopicWarranty => 'warranty';
+
+  @override
+  String get memoryPeriodAll => 'All dates';
+
+  @override
+  String get memoryPeriodToday => 'Today';
+
+  @override
+  String get memoryPeriodTomorrow => 'Tomorrow';
+
+  @override
+  String get memoryPeriodThisWeek => 'This week';
+
+  @override
+  String get memoryPeriodLastWeek => 'Last week';
+
+  @override
+  String get memoryPeriodThisMonth => 'This month';
+
+  @override
+  String get memoryPeriodLastMonth => 'Last month';
+
+  @override
+  String get memoryPeriodUpcoming => 'Upcoming (today through 30 days ahead)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Next $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Last $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Period: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n $topic records',
+      one: '1 $topic record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Yes';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'You have no confirmed $topic records in this period.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'You haven\'t confirmed any $topic records yet, so I don\'t know.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Limits';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'Only records you confirmed are counted.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'Bills don\'t store payment status, so I can\'t tell which ones were paid.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'A warranty\'s saved date is treated as its end date.';
+
+  @override
+  String get memorySourcesTitle => 'Source records';
+
+  @override
+  String get memoryItemAmount => 'Amount';
+
+  @override
+  String get todayFocusTitle => 'Today focus areas';
+
+  @override
+  String get todayFocusSub => 'Choose what Today puts first';
+
+  @override
+  String get todayFocusIntro =>
+      'Pick what you want Today to put first. Leave it empty and Today keeps its general order.';
+
+  @override
+  String get todayFocusAreaBills => 'Bills';
+
+  @override
+  String get todayFocusAreaAppointments => 'Appointments';
+
+  @override
+  String get todayFocusAreaWarranties => 'Warranties';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Nothing selected: Today uses the general order.';
+
+  @override
+  String get todayFocusSave => 'Save';
+
+  @override
+  String get todayFocusSaved => 'Focus areas saved';
+
+  @override
+  String get todayFocusOnbTitle => 'What should Today put first? (optional)';
+
+  @override
+  String get nehirAxisPast => 'Past';
+
+  @override
+  String get nehirAxisNow => 'Now';
+
+  @override
+  String get nehirAxisFuture => 'Upcoming';
+
+  @override
+  String get nehirAxisDayEnd => 'End of day';
+
+  @override
+  String get nehirAxisTimed => 'Timed';
+
+  @override
+  String nehirTomorrowRows(int n) {
+    return 'Tomorrow · $n items';
+  }
+
+  @override
+  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+
+  @override
+  String get nehirEmptyPlan => 'Nothing planned today.';
+
+  @override
+  String get nehirSaySomething => 'You can say:';
+
+  @override
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+
+  @override
+  String get nehirExample2 => 'My bills in the next 14 days?';
+
+  @override
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
+
+  @override
+  String get nehirMood => 'Mood';
+
+  @override
+  String get nehirJournalHint => 'Journal… what is on your mind?';
+
+  @override
+  String get nehirJournalSave => 'Save';
+
+  @override
+  String get nehirJournalSaved => 'Journal saved';
+
+  @override
+  String get nehirJournalReadOnly =>
+      'Journal can only be written today; this day is view-only.';
+
+  @override
+  String get nehirJournalNone => 'No journal for this day.';
+
+  @override
+  String get nehirMore => 'More';
+
+  @override
+  String get nehirArchive => 'Archive — past days';
+
+  @override
+  String get nehirPrograms => 'Programs';
+
+  @override
+  String get nehirAiJournal => 'AI journal';
+
+  @override
+  String get nehirZReport => 'Z-report';
+
+  @override
+  String get nehirQuickTooltip => 'Quick entry';
+
+  @override
+  String get nehirQuickTitle => 'Quick entry';
+
+  @override
+  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+
+  @override
+  String get nehirSummaryTitle => 'Day summary';
+
+  @override
+  String get nehirSummaryNone => 'Nothing recorded for this day.';
+
+  @override
+  String nehirSummaryRoutines(int done, int total) {
+    return 'Routines: $done of $total done';
+  }
+
+  @override
+  String nehirSummaryRecords(int n) {
+    return 'Confirmed records: $n';
+  }
+
+  @override
+  String nehirSummaryWater(int ml) {
+    return 'Water: $ml ml';
+  }
+
+  @override
+  String get nehirWaterTitle => 'Water';
+
+  @override
+  String get nehirWaterAdd250 => '+250 ml';
+
+  @override
+  String get nehirWaterAdd500 => '+500 ml';
+
+  @override
+  String get nehirWaterTodayOnly => 'Water can only be added today.';
+
+  @override
+  String get nehirJumpTomorrow => 'Tomorrow';
+
+  @override
+  String get nehirJumpNextWeek => 'Next week';
+
+  @override
+  String get nehirJumpNextMonth => 'Next month';
+
+  @override
+  String get nehirJumpClose => 'Close';
+
+  @override
+  String get nehirPrevMonth => 'Previous month';
+
+  @override
+  String get nehirNextMonth => 'Next month';
+
+  @override
+  String get nehirPrevWeek => 'Previous week';
+
+  @override
+  String get nehirNextWeek => 'Next week';
+
+  @override
+  String get nehirWeeklySummary => 'Weekly summary';
+
+  @override
+  String get nehirMonthlyDigest => 'Monthly digest';
+
+  @override
+  String get nehirCellToday => 'today';
+
+  @override
+  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+
+  @override
+  String get nehirAmendSaved =>
+      'Correction saved; the old value is in the history.';
+
+  @override
+  String get nehirAmendFailed =>
+      'Could not save the correction; the record is unchanged.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+
+  @override
+  String get nehirAmendFuture =>
+      'A completed record (receipt) can\'t be moved to a future date.';
+
+  @override
+  String nehirAreaFinanceToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions today',
+      one: '1 transaction today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaHealthToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count health records today',
+      one: '1 health record today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaLifeRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active routines',
+      one: '1 active routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirAreasNote =>
+      'Opens the existing area screen; your records stay where they are.';
+
+  @override
+  String get importPdfFormatNote =>
+      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+
+  @override
+  String get importPdfNoText =>
+      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+
+  @override
+  String get importPdfNoRows =>
+      'No lines with a date and an amount were found in this PDF.';
+
+  @override
+  String get importPdfEncrypted =>
+      'This PDF is password-protected or encrypted; remove the protection and try again.';
+
+  @override
+  String get importPdfUnreadable =>
+      'This PDF could not be read; the file may be damaged.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'This PDF has more than $max pages; split it and try again.';
+  }
+
+  @override
+  String get nehirChangesTitle => 'Changes';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Time range';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Last week';
+
+  @override
+  String get nehirChangesPeriodMonth => 'This month';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with records in this range',
+      one: '1 day with records in this range',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Source: measurement records';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Source: $count shared days',
+      one: 'Source: 1 shared day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Confidence: counted from records';
+
+  @override
+  String get nehirChangesConfStrong => 'Confidence: high';
+
+  @override
+  String get nehirChangesConfCandidate => 'Confidence: candidate';
+
+  @override
+  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'No records to show in this range. They appear here as you add records.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Next 30/90 days';
+
+  @override
+  String get financeForecastRowSub => 'Estimate from your records';
+
+  @override
+  String get financeForecastRange30 => '30 days';
+
+  @override
+  String get financeForecastRange90 => '90 days';
+
+  @override
+  String get financeForecastLoad => 'Subscriptions and bills';
+
+  @override
+  String get financeForecastIncome => 'Expected income';
+
+  @override
+  String get financeForecastVar => 'Estimated everyday spending';
+
+  @override
+  String get financeForecastNet => 'Net';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Left out of the estimate: $count (no usable date or period)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Nothing to estimate yet';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'This is an estimate, not a certainty. It is based on your saved records and past spending.';
+
+  @override
+  String get financeForecastError => 'The estimate could not be loaded.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Likely range: $low to $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.';
 }

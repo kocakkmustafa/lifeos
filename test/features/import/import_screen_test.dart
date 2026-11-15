@@ -6,6 +6,8 @@
 // başlığı): [ImportDrivvoUnsupportedCard] ve [ImportPreviewSection] sahte
 // veriyle doğrudan render edilir. Aşama A (dosya seç) ise ImportScreen'in
 // varsayılan (ilk) durumu olduğu için dosya seçilmeden test edilebilir.
+import 'dart:ui' show CheckedState;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,123 +41,266 @@ Future<void> _pumpBare(WidgetTester tester, Widget child) async {
 
 void main() {
   testWidgets(
-      'Aşama A: başlık + dosya-seç butonu + desteklenen format listesi render olur',
-      (tester) async {
-    await _pumpScreen(tester, const ImportScreen());
+    'Aşama A: başlık + dosya-seç butonu + desteklenen format listesi render olur',
+    (tester) async {
+      await _pumpScreen(tester, const ImportScreen());
 
-    expect(find.text('Veri içe aktar'), findsOneWidget); // top bar başlığı
-    expect(find.text('Dosya seç'), findsOneWidget);
-    expect(find.textContaining('Fuelio'), findsOneWidget);
-    expect(find.textContaining('Loop Habit Tracker'), findsOneWidget);
-  });
+      expect(find.text('Veri içe aktar'), findsOneWidget); // top bar başlığı
+      expect(find.text('Dosya seç'), findsOneWidget);
+      expect(find.textContaining('Fuelio'), findsOneWidget);
+      expect(find.textContaining('Loop Habit Tracker'), findsOneWidget);
+    },
+  );
 
   testWidgets('Drivvo dürüst-red kartı mesajı render eder', (tester) async {
     await _pumpBare(
-        tester, const ImportDrivvoUnsupportedCard(message: 'Test drivvo mesajı'));
+      tester,
+      const ImportDrivvoUnsupportedCard(message: 'Test drivvo mesajı'),
+    );
 
     expect(find.text('Test drivvo mesajı'), findsOneWidget);
   });
 
   testWidgets(
-      'ImportPreviewSection: sayılar + hata satırı + hedef araç dropdown render olur',
-      (tester) async {
-    final report = ImportParseReport(
-      format: 'fuelio',
-      rows: [
-        ImportRow(
-          kind: ImportRowKind.fuelRecord,
-          date: DateTime(2026, 7, 1),
-          sourceLine: 2,
-          amount: 500.0,
-          recordType: 'fuel',
-        ),
-      ],
-      errors: const [ImportRowError(line: 5, reason: 'badDate')],
-    );
-    final plan = ImportPlan(
-      [
+    'ImportPreviewSection: sayılar + hata satırı + hedef araç dropdown render olur',
+    (tester) async {
+      final report = ImportParseReport(
+        format: 'fuelio',
+        rows: [
+          ImportRow(
+            kind: ImportRowKind.fuelRecord,
+            date: DateTime(2026, 7, 1),
+            sourceLine: 2,
+            amount: 500.0,
+            recordType: 'fuel',
+          ),
+        ],
+        errors: const [ImportRowError(line: 5, reason: 'badDate')],
+      );
+      final plan = ImportPlan([
         ImportPlanItem(
-            row: report.rows.single, decision: ImportRowDecision.apply),
-      ],
-    );
-    final vehicle = PhysicalAssetData(
-      id: 'asset-1',
-      name: 'Honda Civic',
-      kind: 'vehicle',
-      currency: 'USD',
-      createdAt: DateTime(2026, 1, 1),
-      updatedAt: DateTime(2026, 1, 1),
-    );
+          row: report.rows.single,
+          decision: ImportRowDecision.apply,
+        ),
+      ]);
+      final vehicle = PhysicalAssetData(
+        id: 'asset-1',
+        name: 'Honda Civic',
+        kind: 'vehicle',
+        currency: 'USD',
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      );
 
-    await _pumpBare(
-      tester,
-      ImportPreviewSection(
-        report: report,
-        plan: plan,
-        needsVehicleTarget: true,
-        vehicles: [vehicle],
-        targetAssetId: null,
-        onTargetAssetChanged: (_) {},
-        onGoToAssets: () {},
-        habitNames: const [],
-        routines: const [],
-        routineIdByHabit: const {},
-        onHabitRoutineChanged: (_, _) {},
-        includeDuplicates: false,
-        onIncludeDuplicatesChanged: (_) {},
-        saving: false,
-        onApply: () {},
-      ),
-    );
+      await _pumpBare(
+        tester,
+        ImportPreviewSection(
+          report: report,
+          plan: plan,
+          needsVehicleTarget: true,
+          vehicles: [vehicle],
+          targetAssetId: null,
+          onTargetAssetChanged: (_) {},
+          onGoToAssets: () {},
+          habitNames: const [],
+          routines: const [],
+          routineIdByHabit: const {},
+          onHabitRoutineChanged: (_, _) {},
+          includedDuplicates: const {},
+          onDuplicateToggled: (_, _) {},
+          onIncludeAllDuplicatesChanged: (_) {},
+          saving: false,
+          onApply: () {},
+        ),
+      );
 
-    // Sayılar: 1 satır okundu · 1 hata.
-    expect(find.textContaining('1 satır okundu'), findsOneWidget);
-    // Hata satırı: satır no + lokalize neden.
-    expect(find.textContaining('Satır 5'), findsOneWidget);
-    expect(find.textContaining('Tarih okunamadı'), findsOneWidget);
-    // Hedef araç dropdown'ı render olur (başlık etiketi).
-    expect(find.text('Hedef araç'), findsWidgets);
-    expect(find.byType(DropdownButtonFormField<String?>), findsOneWidget);
-    // Dropdown'ı açınca araç adı seçenek olarak görünür.
-    await tester.tap(find.byType(DropdownButtonFormField<String?>));
-    await tester.pumpAndSettle();
-    expect(find.text('Honda Civic'), findsWidgets);
-  });
+      // Sayılar: 1 satır okundu · 1 hata.
+      expect(find.textContaining('1 satır okundu'), findsOneWidget);
+      // Hata satırı: satır no + lokalize neden.
+      expect(find.textContaining('Satır 5'), findsOneWidget);
+      expect(find.textContaining('Tarih okunamadı'), findsOneWidget);
+      // Hedef araç dropdown'ı render olur (başlık etiketi).
+      expect(find.text('Hedef araç'), findsWidgets);
+      expect(find.byType(DropdownButtonFormField<String?>), findsOneWidget);
+      // Dropdown'ı açınca araç adı seçenek olarak görünür.
+      await tester.tap(find.byType(DropdownButtonFormField<String?>));
+      await tester.pumpAndSettle();
+      expect(find.text('Honda Civic'), findsWidgets);
+    },
+  );
 
   testWidgets(
-      'ImportDaylioMoodMappingSection (mühür P1-2): başlık + etiket dropdown\'ları '
-      '+ Devam butonu render olur', (tester) async {
-    String? changedLabel;
-    int? changedLevel;
+    'ImportDaylioMoodMappingSection (mühür P1-2): başlık + etiket dropdown\'ları '
+    '+ Devam butonu render olur',
+    (tester) async {
+      String? changedLabel;
+      int? changedLevel;
 
+      await _pumpBare(
+        tester,
+        ImportDaylioMoodMappingSection(
+          unresolvedLabels: const ['harika', 'meh-ish'],
+          selections: const {},
+          onSelectionChanged: (label, level) {
+            changedLabel = label;
+            changedLevel = level;
+          },
+          onContinue: () {},
+        ),
+      );
+
+      expect(find.text('Ruh hâli etiketlerini eşle'), findsOneWidget);
+      // İki benzersiz etiket için iki dropdown alanı (labelText = etiket adı).
+      expect(find.text('harika'), findsOneWidget);
+      expect(find.text('meh-ish'), findsOneWidget);
+      expect(find.text('Devam'), findsOneWidget);
+
+      // İlk dropdown'ı açıp "3 Orta" seçeneğini seçince callback tetiklenir.
+      final dropdowns = find.byType(DropdownButtonFormField<int?>);
+      expect(dropdowns, findsNWidgets(2));
+      await tester.tap(dropdowns.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3 Orta').last);
+      await tester.pumpAndSettle();
+
+      expect(changedLabel, 'harika');
+      expect(changedLevel, 3);
+    },
+  );
+
+  testWidgets(
+    'ImportPreviewSection (LIFE-P1-01c): mükerrer satır onay kutusu yalnız o '
+    'satırı seçer; uygula düğmesi seçimle açılır',
+    (tester) async {
+      final rows = [
+        for (var d = 1; d <= 3; d++)
+          ImportRow(
+            kind: ImportRowKind.financeExpense,
+            date: DateTime(2026, 7, d),
+            sourceLine: d + 1,
+            amount: 10.0 * d,
+          ),
+      ];
+      final plan = ImportPlan([
+        for (final r in rows)
+          ImportPlanItem(row: r, decision: ImportRowDecision.duplicate),
+      ]);
+      final selected = <int>{};
+      var applied = 0;
+      await _pumpBare(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => SingleChildScrollView(
+            child: ImportPreviewSection(
+              report: ImportParseReport(
+                format: 'genericFinance',
+                rows: rows,
+                errors: const [],
+              ),
+              plan: plan,
+              needsVehicleTarget: false,
+              vehicles: const [],
+              targetAssetId: null,
+              onTargetAssetChanged: (_) {},
+              onGoToAssets: () {},
+              habitNames: const [],
+              routines: const [],
+              routineIdByHabit: const {},
+              onHabitRoutineChanged: (_, _) {},
+              includedDuplicates: selected,
+              onDuplicateToggled: (i, v) =>
+                  setState(() => v ? selected.add(i) : selected.remove(i)),
+              onIncludeAllDuplicatesChanged: (_) {},
+              saving: false,
+              onApply: () => applied++,
+            ),
+          ),
+        ),
+      );
+
+      Finder applyBtn() => find.text('İçe aktar');
+      // Varsayılan: seçim yok → uygulanacak satır 0, düğme pasif.
+      expect(find.byType(Checkbox), findsNWidgets(3));
+      expect(selected, isEmpty);
+      await tester.tap(applyBtn(), warnIfMissed: false);
+      expect(applied, 0);
+
+      await tester.tap(find.byKey(const ValueKey('importDupInclude1')));
+      await tester.pumpAndSettle();
+      expect(selected, {1});
+      expect(
+        tester
+            .widget<Checkbox>(find.byKey(const ValueKey('importDupInclude0')))
+            .value,
+        isFalse,
+      );
+      await tester.tap(applyBtn());
+      expect(applied, 1);
+    },
+  );
+
+  testWidgets('ImportPreviewSection (LIFE-P1-01c): satır onay kutusu ≥44dp ve '
+      'ekran okuyucu etiketi satırı tanımlar', (tester) async {
+    final handle = tester.ensureSemantics();
+    final rows = [
+      for (var d = 1; d <= 2; d++)
+        ImportRow(
+          kind: ImportRowKind.financeExpense,
+          date: DateTime(2026, 7, d),
+          sourceLine: d + 1,
+          amount: 10.0 * d,
+        ),
+    ];
     await _pumpBare(
       tester,
-      ImportDaylioMoodMappingSection(
-        unresolvedLabels: const ['harika', 'meh-ish'],
-        selections: const {},
-        onSelectionChanged: (label, level) {
-          changedLabel = label;
-          changedLevel = level;
-        },
-        onContinue: () {},
+      SingleChildScrollView(
+        child: ImportPreviewSection(
+          report: ImportParseReport(
+            format: 'genericFinance',
+            rows: rows,
+            errors: const [],
+          ),
+          plan: ImportPlan([
+            for (final r in rows)
+              ImportPlanItem(row: r, decision: ImportRowDecision.duplicate),
+          ]),
+          needsVehicleTarget: false,
+          vehicles: const [],
+          targetAssetId: null,
+          onTargetAssetChanged: (_) {},
+          onGoToAssets: () {},
+          habitNames: const [],
+          routines: const [],
+          routineIdByHabit: const {},
+          onHabitRoutineChanged: (_, _) {},
+          includedDuplicates: const {1},
+          onDuplicateToggled: (_, _) {},
+          onIncludeAllDuplicatesChanged: (_) {},
+          saving: false,
+          onApply: () {},
+        ),
       ),
     );
 
-    expect(find.text('Ruh hâli etiketlerini eşle'), findsOneWidget);
-    // İki benzersiz etiket için iki dropdown alanı (labelText = etiket adı).
-    expect(find.text('harika'), findsOneWidget);
-    expect(find.text('meh-ish'), findsOneWidget);
-    expect(find.text('Devam'), findsOneWidget);
-
-    // İlk dropdown'ı açıp "3 Orta" seçeneğini seçince callback tetiklenir.
-    final dropdowns = find.byType(DropdownButtonFormField<int?>);
-    expect(dropdowns, findsNWidgets(2));
-    await tester.tap(dropdowns.first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('3 Orta').last);
-    await tester.pumpAndSettle();
-
-    expect(changedLabel, 'harika');
-    expect(changedLevel, 3);
+    final box = find.byKey(const ValueKey('importDupInclude1'));
+    final size = tester.getSize(
+      find.ancestor(of: box, matching: find.byType(SizedBox)).first,
+    );
+    expect(size.width, greaterThanOrEqualTo(44));
+    expect(size.height, greaterThanOrEqualTo(44));
+    final node = tester.getSemantics(
+      find.bySemanticsLabel(RegExp(r'^2026-07-02, .*Mükerrer$')),
+    );
+    expect(node.label, contains('2026-07-02'));
+    expect(node.label, contains('20.00'));
+    // Satırlar birbirinden ayırt edilir.
+    expect(
+      tester
+          .getSemantics(find.byKey(const ValueKey('importDupInclude0')))
+          .label,
+      contains('2026-07-01'),
+    );
+    expect(node.flagsCollection.isChecked, CheckedState.isTrue);
+    handle.dispose();
   });
 }

@@ -275,6 +275,20 @@
   "captureTypeWorkout": "Egzersiz",
   "captureTypeSteps": "Adım",
   "captureTypeMood": "Ruh hali",
+  "captureTypeBill": "Fatura",
+  "captureTypeAppointment": "Randevu",
+  "captureTypeWarranty": "Garanti",
+  "captureTypeReceipt": "Dekont / fiş",
+  "captureSheetDateNeeded": "tarih gerekli",
+  "captureTwinTitle": "Daha önce kaydedilmiş gibi",
+  "captureTwinBody": "Buna çok benzer bir kayıt zaten var. Yine de eklensin mi?",
+  "captureTwinAdd": "Yine de ekle",
+  "todayCaptureDuplicatesSkipped": "{count} kayıt zaten vardı — atlandı",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "VADESİ GELENLER",
   "financeDueConfirm": "Onayla",
   "financeDueSkip": "Atla",
@@ -463,6 +477,8 @@
   "brainSetupDisclaimer": "Verdiğin bilgiler cihazında kalır. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
   "brainSetupAddButton": "Ekle",
   "brainZReportMicFailed": "Mikrofon başlatılamadı — kayıt başlamadı, hiçbir şey kaydedilmedi. Mikrofon iznini kontrol et ya da gününü aşağıya yazabilirsin.",
+  "brainZReportMicDenied": "Mikrofon izni reddedildi, bu yüzden kayıt başlamadı. Açmak için Ayarlar'da bu uygulamanın izinlerinden Mikrofon'u aç — ya da gününü aşağıya yazabilirsin.",
+  "brainZReportMicOpenSettings": "Ayarları aç",
   "brainZReportPhotoPrompt": "Bu fotoğraftaki yiyecek ve içecekleri, kabaca porsiyonlarıyla birlikte tek kısa cümlede anlat. Emin değilsen tahmin etme, emin olmadığını söyle.",
   "brainZReportPhotosPartlyAnalyzed": "Bazı fotoğraflar analiz edilemedi ve dışarıda kaldı. İşlemeden önce yukarıdaki metni kontrol et.",
   "brainZReportPhotosNotAnalyzed": "Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.",
@@ -1804,7 +1820,7 @@
   "onboardingConsentPrivacyLink": "Gizlilik politikasını oku",
   "onboardingConsentTermsTitle": "Kullanım koşullarını kabul ediyorum",
   "onboardingConsentTermsLink": "Koşulları oku",
-  "onboardingConsentAiTitle": "AI özelliklerini etkinleştir (Google Gemini'ya soru gönderilir)",
+  "onboardingConsentAiTitle": "AI özelliklerini etkinleştir (sorguların bir AI servisinde işlenir)",
   "onboardingConsentAiHint": "Geçmiş verin AI eğitiminde KULLANILMAZ. Sonra Ben → Gizlilik'ten kapatabilirsin.",
   "onboardingConsentSyncTitle": "Bulut senkronizasyonu (opsiyonel)",
   "onboardingConsentSyncHint": "Cihazlar arası senkron için. İstemezsen kapalı bırak.",
@@ -2439,7 +2455,14 @@
   "todayWeekdayShortSat": "Cmt",
   "todayWeekdayShortSun": "Paz",
   "todayTabToday": "Bugün",
-  "todayTabAreas": "Alanlar",
+  "todayTabAreas": "Keşfet",
+  "discoverLensesTitle": "Keşfet lensleri",
+  "discoverLensEducationWorkTitle": "Eğitim & İş",
+  "discoverLensLifeQuestion": "Hedefler, rutinler, önemli tarihler",
+  "discoverLensFinanceQuestion": "Önümüzdeki 30 gün para nereye gidiyor?",
+  "discoverLensHealthQuestion": "Yalnız açtığın sağlık sinyalleri",
+  "discoverLensEducationWorkQuestion": "Odak ve öğrenme planın",
+  "discoverLensAssetsQuestion": "Garanti, poliçe ve bakım",
   "todayTabInsights": "İçgörü",
   "todayTabMe": "Ben",
   "todayHowComputedHeader": "NASIL HESAPLANIYOR",
@@ -2917,6 +2940,12 @@
   "authPasswordLabel": "ŞİFRE",
   "authForgotPasswordLink": "Şifremi unuttum",
   "authPasswordMinHint": "en az 8 karakter",
+  "authPasswordRuleMinLength": "En az 8 karakter",
+  "authPasswordRuleUppercase": "En az 1 büyük harf",
+  "authPasswordRuleLowercase": "En az 1 küçük harf",
+  "authPasswordRuleDigit": "En az 1 rakam",
+  "authPasswordRuleSpecial": "En az 1 özel karakter (!@#$%^&*...)",
+  "authErrorEmailAlreadyRegistered": "Bu e-postayla zaten bir hesap olabilir. Giriş yapmayı ya da şifreni sıfırlamayı dene.",
   "authErrorLabel": "HATA",
   "authCreateAccount": "Hesap oluştur",
   "authSignIn": "Giriş yap",
@@ -5665,6 +5694,7 @@
   "aiSharePrivacyLink": "Gizlilik politikası",
   "aiShareProviderAnthropic": "Anthropic, PBC (ABD)",
   "aiAnswerQuestionOnly": "Yalnız sorunuza dayanır. Kayıtlı geçmişiniz paylaşılmadı.",
+  "aiAnswerUnsourcedAmountsNote": "Bu cevaptaki tutarlar kayıtlarından gelmiyor; doğru olmayabilir. Kendi kayıtların için “Kayıtlarımdan sor”u kullan.",
   "aiGatewayReviewRequired": "Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.",
   "aiGatewayNotRetryable": "Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.",
   "supportSummaryTitle": "Destek özeti",
@@ -5754,5 +5784,248 @@
   "aiShareHistoryNote": "Bu sohbetin son {count} mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.",
   "aiAnswerConversationOnly": "Yalnız bu sohbete dayanır. Kayıtlı verilerin paylaşılmadı.",
   "brainChatNew": "Yeni sohbet",
-  "brainChatDeviceOnly": "Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz."
+  "brainChatDeviceOnly": "Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, senkronlanmaz.",
+  "todayPriorityTitle": "Önce bunlar",
+  "todayPriorityWhyNow": "Neden şimdi",
+  "todayPriorityReasonOverdue": "{kind}: {days, plural, one{1 gün} other{{days} gün}} gecikti",
+  "todayPriorityReasonToday": "{kind}: bugün",
+  "todayPriorityReasonTomorrow": "{kind}: yarın",
+  "todayPriorityReasonInDays": "{kind}: {days, plural, one{1 gün} other{{days} gün}} sonra",
+  "todayPriorityWarrantyToday": "Garanti bugün bitiyor",
+  "todayPriorityWarrantyTomorrow": "Garanti yarın bitiyor",
+  "todayPriorityWarrantyInDays": "Garanti {days, plural, one{1 gün} other{{days} gün}} sonra bitiyor",
+  "todayPrioritySheetRaw": "Yazdığın",
+  "todayPrioritySheetType": "Tür",
+  "todayPrioritySheetDate": "Tarih",
+  "todayPrioritySheetSource": "Kaynak",
+  "todayPrioritySheetConfirmed": "Onay zamanı",
+  "todayPrioritySourceUserManual": "Sen yazdın",
+  "todayPrioritySourceImportCsv": "CSV içe aktarma",
+  "todayPrioritySourceHealthkit": "Sağlık verisi",
+  "todayPrioritySourceCalendar": "Takvim",
+  "todayPrioritySourcePhotoOcr": "Fotoğraf tarama",
+  "todayPrioritySourceParsedAi": "Yazından okundu",
+  "memoryAskEntry": "Kayıtlarımdan sor",
+  "memoryAskHint": "ör. Geçen ay hangi faturalarım vardı?",
+  "memoryAskSend": "Sor",
+  "memoryNotUnderstood": "Bunu anlayamadım. Şunları sorabilirsin:",
+  "memoryExampleBill": "Geçen ay hangi faturalarım vardı?",
+  "memoryExampleWarranty": "Garantisi yaklaşan cihazım var mı?",
+  "memoryExampleAppointment": "Bu hafta randevum var mı?",
+  "memoryUnreadable": "Kayıtlarını şu an okuyamadım, bu yüzden cevap veremiyorum. Sonra tekrar dene.",
+  "memoryUnsupported": "Buna henüz kayıtlarından cevap veremiyorum. Harcama, gelir, toplamlar ve sağlık kayıtları dahil değil.",
+  "memoryTopicBill": "fatura",
+  "memoryTopicAppointment": "randevu",
+  "memoryTopicWarranty": "garanti",
+  "memoryPeriodAll": "Tüm tarihler",
+  "memoryPeriodToday": "Bugün",
+  "memoryPeriodTomorrow": "Yarın",
+  "memoryPeriodThisWeek": "Bu hafta",
+  "memoryPeriodLastWeek": "Geçen hafta",
+  "memoryPeriodThisMonth": "Bu ay",
+  "memoryPeriodLastMonth": "Geçen ay",
+  "memoryPeriodUpcoming": "Yaklaşan (bugünden 30 gün sonrasına kadar, bugün dahil)",
+  "memoryPeriodNextDays": "Önümüzdeki {days, plural, one{1 gün} other{{days} gün}}",
+  "memoryPeriodLastDays": "Son {days, plural, one{1 gün} other{{days} gün}}",
+  "memoryPeriodLine": "Dönem: {period}",
+  "memoryHeadlineFound": "{n, plural, one{1 {topic} kaydı} other{{n} {topic} kaydı}}",
+  "memoryAnswerYes": "Evet",
+  "memoryNoneInRange": "Bu dönemde onayladığın {topic} kaydı yok.",
+  "memoryNoRecords": "Henüz onayladığın bir {topic} kaydı yok, bu yüzden bilmiyorum.",
+  "memoryLimitsTitle": "Sınırlar",
+  "memoryLimitOnlyConfirmed": "Yalnız onayladığın kayıtlar sayılır.",
+  "memoryLimitBillNoPayment": "Faturalarda ödeme durumu tutulmaz; hangilerinin ödendiğini söyleyemem.",
+  "memoryLimitWarrantyEnd": "Garantide kayıtlı tarih, bitiş tarihi sayılır.",
+  "memorySourcesTitle": "Kaynak kayıtlar",
+  "memoryItemAmount": "Tutar",
+  "todayFocusTitle": "Bugün odak alanları",
+  "todayFocusSub": "Bugün'de neyin önce geleceğini seç",
+  "todayFocusIntro": "Bugün'de önce görmek istediklerini seç. Boş bırakırsan Bugün genel sıralamayı kullanır.",
+  "todayFocusAreaBills": "Faturalar",
+  "todayFocusAreaAppointments": "Randevular",
+  "todayFocusAreaWarranties": "Garantiler",
+  "todayFocusGeneralHint": "Seçim yok: Bugün genel sıralamayı kullanır.",
+  "todayFocusSave": "Kaydet",
+  "todayFocusSaved": "Odak alanları kaydedildi",
+  "todayFocusOnbTitle": "Bugün neyi öne çıkarsın? (isteğe bağlı)",
+  "nehirAxisPast": "Geçmiş",
+  "nehirAxisNow": "Şimdi",
+  "nehirAxisFuture": "Gelecek",
+  "nehirAxisDayEnd": "Gün sonu",
+  "nehirAxisTimed": "Saatli",
+  "nehirTomorrowRows": "Yarın · {n} satır",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Yarın · plan yok",
+  "nehirEmptyPlan": "Bugün için plan yok.",
+  "nehirSaySomething": "Şunu söyleyebilirsin:",
+  "nehirExample1": "Yarın doktor randevum var",
+  "nehirExample2": "Önümüzdeki 14 günde faturalarım?",
+  "nehirExample3": "Garantisi yaklaşan cihazım var mı?",
+  "nehirMood": "Ruh hâli",
+  "nehirJournalHint": "Günlük… bugün aklından neler geçiyor?",
+  "nehirJournalSave": "Kaydet",
+  "nehirJournalSaved": "Günlük kaydedildi",
+  "nehirJournalReadOnly": "Günlük yalnız bugün yazılır; bu gün için yalnız görüntülenir.",
+  "nehirJournalNone": "Bu gün için günlük yok.",
+  "nehirMore": "Daha fazla",
+  "nehirArchive": "Arşiv — geçmiş günler",
+  "nehirPrograms": "Programlar",
+  "nehirAiJournal": "AI günlük",
+  "nehirZReport": "Z-raporu",
+  "nehirQuickTooltip": "Hızlı kayıt",
+  "nehirQuickTitle": "Hızlı kayıt",
+  "nehirQuickNote": "Elle giriş. Ana yol: Anlat ya da sor.",
+  "nehirSummaryTitle": "Gün özeti",
+  "nehirSummaryNone": "Bu gün için kayıt yok.",
+  "nehirSummaryRoutines": "Rutinler: {done}/{total} tamamlandı",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Onaylı kayıt: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Su: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Su",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Su yalnız bugün eklenir.",
+  "nehirJumpTomorrow": "Yarın",
+  "nehirJumpNextWeek": "Gelecek hafta",
+  "nehirJumpNextMonth": "Gelecek ay",
+  "nehirJumpClose": "Kapat",
+  "nehirPrevMonth": "Önceki ay",
+  "nehirNextMonth": "Sonraki ay",
+  "nehirPrevWeek": "Önceki hafta",
+  "nehirNextWeek": "Sonraki hafta",
+  "nehirWeeklySummary": "Hafta özeti",
+  "nehirMonthlyDigest": "Aylık Özet",
+  "nehirCellToday": "bugün",
+  "nehirAmendKeepsOld": "Eski değer düzeltme geçmişinde kalır.",
+  "nehirAmendSaved": "Düzeltme kaydedildi; eski değer geçmişte.",
+  "nehirAmendFailed": "Düzeltme kaydedilemedi; kayıt değişmedi.",
+  "nehirAmendNotForKind": "Ölçüm ve finans kayıtları başka ekranlara da yazıldığı için buradan düzeltilemez; ilgili ekrandan düzenle.",
+  "nehirAmendFuture": "Gerçekleşen kayıt (fiş) gelecek bir güne taşınamaz.",
+  "nehirAreaFinanceToday": "{count, plural, =1{Bugün 1 işlem} other{Bugün {count} işlem}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{Bugün 1 sağlık kaydı} other{Bugün {count} sağlık kaydı}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 aktif rutin} other{{count} aktif rutin}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Mevcut alan ekranını açar; kayıtların olduğu yerde kalır.",
+  "importPdfFormatNote": "Seçilebilir metinli PDF ekstreleri de cihazında okunur; taranmış PDF desteklenmez.",
+  "importPdfNoText": "Bu PDF’de metin bulunamadı. Taranmış olabilir; LifeOS OCR yapmaz.",
+  "importPdfNoRows": "Bu PDF’de tarih ve tutar içeren satır bulunamadı.",
+  "importPdfEncrypted": "Bu PDF parola korumalı ya da şifreli; korumayı kaldırıp yeniden dene.",
+  "importPdfUnreadable": "Bu PDF okunamadı; dosya bozuk olabilir.",
+  "importPdfTooManyPages": "Bu PDF {max} sayfadan uzun; bölüp yeniden dene.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Değişimler",
+  "nehirChangesPeriodLabel": "Zaman aralığı",
+  "nehirChangesPeriodWeek": "Geçen hafta",
+  "nehirChangesPeriodMonth": "Bu ay",
+  "nehirChangesRecordDays": "{count, plural, =1{Bu aralıkta 1 günde kayıt var} other{Bu aralıkta {count} günde kayıt var}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Kaynak: ölçüm kayıtları",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Kaynak: 1 ortak gün} other{Kaynak: {count} ortak gün}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Güven: kayıttan sayım",
+  "nehirChangesConfStrong": "Güven: yüksek",
+  "nehirChangesConfCandidate": "Güven: aday",
+  "nehirChangesRelationLabel": "Olası ilişki (nedensel değil)",
+  "nehirChangesNoDiff": "Önceki aralıkla fark hesabı henüz yok; burada yalnız kayıttan sayılabilenler görünür.",
+  "nehirChangesEmpty": "Bu aralıkta gösterilecek kayıt yok. Kayıt ekledikçe burada görünür.",
+  "nehirChangesMismatchLabel": "Tutarsızlık",
+  "financeForecastTitle": "Önümüzdeki 30/90 gün",
+  "financeForecastRowSub": "Kayıtlarına dayalı tahmin",
+  "financeForecastRange30": "30 gün",
+  "financeForecastRange90": "90 gün",
+  "financeForecastLoad": "Abonelikler ve faturalar",
+  "financeForecastIncome": "Beklenen gelir",
+  "financeForecastVar": "Tahmini günlük harcama",
+  "financeForecastNet": "Net",
+  "financeForecastSkipped": "Hesaba katılmayan kayıt: {count} (kullanılabilir tarih ya da periyot yok)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Henüz tahmin edilecek veri yok",
+  "financeForecastEmptyBody": "Ödeme tarihli abonelik ya da gelir ve birkaç günlük harcama ekleyince tahmin burada görünür.",
+  "financeForecastDisclaimer": "Bu bir tahmindir, kesin değildir. Kayıtlı verilerine ve geçmiş harcamana dayanır.",
+  "financeForecastError": "Tahmin yüklenemedi.",
+  "financeForecastRangeLine": "Olası aralık: {low} ile {high} arası",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Son 90 günlük günlük harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir."
 }

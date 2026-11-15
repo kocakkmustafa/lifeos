@@ -1,4 +1,6 @@
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/data/repositories/hive_today_focus_store.dart';
+import 'package:lifeos/domain/today/priority/today_focus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -26,6 +28,8 @@ import 'package:lifeos/domain/repositories/read/education_read_repository.dart';
 import 'package:lifeos/domain/repositories/read/life_read_repository.dart';
 import 'package:lifeos/domain/alignment/repositories/alignment_repository.dart';
 import 'package:lifeos/data/alignment/alignment_repository_impl.dart';
+import 'package:lifeos/domain/capture/capture_candidate_store.dart';
+import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
 import 'package:lifeos/application/providers/event_bus_providers.dart';
 
 /// Composition root: write repositories (domain interfaces) wired to impls.
@@ -130,3 +134,25 @@ final alignmentRepositoryProvider = Provider<AlignmentRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
   return AlignmentRepositoryImpl(db);
 });
+
+/// LIFE-P0-03: onaylı aday kayıtların kalıcı deposu (yazım anında çift-yazma
+/// denetimi; kaynak sahibi `owner_ref` ile ayrılır).
+final captureCandidateStoreProvider = Provider<CaptureCandidateStore>((ref) {
+  return DriftCaptureCandidateStore(ref.watch(appDatabaseProvider));
+});
+
+/// LIFE-UX-05c: onaylı belge adaylarının sonradan düzeltilmesi. Aday deposu
+/// düzeltmeyi desteklemiyorsa yazım yapmayan dürüst gerçekleme döner.
+final captureCandidateAmenderProvider = Provider<CaptureCandidateAmender>((
+  ref,
+) {
+  final store = ref.watch(captureCandidateStoreProvider);
+  if (store is CaptureCandidateAmender) return store as CaptureCandidateAmender;
+  return const UnsupportedCandidateAmender();
+});
+
+/// LIFE-P0-04b: Bugün odak alanı tercihi deposu (sahip kapsamlı Hive dilimi).
+/// Testler bu sağlayıcıyı adıyla geçersiz kılar.
+final todayFocusStoreProvider = Provider<TodayFocusStore>(
+  (ref) => const HiveTodayFocusStore(),
+);

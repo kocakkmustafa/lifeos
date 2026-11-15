@@ -1211,6 +1211,60 @@ abstract class AppLocalizations {
   /// **'Mood'**
   String get captureTypeMood;
 
+  /// No description provided for @captureTypeBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get captureTypeBill;
+
+  /// No description provided for @captureTypeAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get captureTypeAppointment;
+
+  /// No description provided for @captureTypeWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get captureTypeWarranty;
+
+  /// No description provided for @captureTypeReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get captureTypeReceipt;
+
+  /// No description provided for @captureSheetDateNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'date needed'**
+  String get captureSheetDateNeeded;
+
+  /// No description provided for @captureTwinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like a duplicate'**
+  String get captureTwinTitle;
+
+  /// No description provided for @captureTwinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You already saved something very similar. Add it again anyway?'**
+  String get captureTwinBody;
+
+  /// No description provided for @captureTwinAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get captureTwinAdd;
+
+  /// No description provided for @todayCaptureDuplicatesSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already saved — skipped'**
+  String todayCaptureDuplicatesSkipped(Object count);
+
   /// No description provided for @financeDueTitle.
   ///
   /// In en, this message translates to:
@@ -2002,6 +2056,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.'**
   String get brainZReportMicFailed;
+
+  /// No description provided for @brainZReportMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app\'s permissions and turn on Microphone — or just type your day below.'**
+  String get brainZReportMicDenied;
+
+  /// No description provided for @brainZReportMicOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get brainZReportMicOpenSettings;
 
   /// No description provided for @brainZReportPhotoPrompt.
   ///
@@ -7680,7 +7746,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentAiTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enable AI features (queries are sent to Google Gemini)'**
+  /// **'Enable AI features (your queries are processed by an AI service)'**
   String get onboardingConsentAiTitle;
 
   /// No description provided for @onboardingConsentAiHint.
@@ -11084,8 +11150,50 @@ abstract class AppLocalizations {
   /// No description provided for @todayTabAreas.
   ///
   /// In en, this message translates to:
-  /// **'Areas'**
+  /// **'Discover'**
   String get todayTabAreas;
+
+  /// No description provided for @discoverLensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover lenses'**
+  String get discoverLensesTitle;
+
+  /// No description provided for @discoverLensEducationWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Education & Work'**
+  String get discoverLensEducationWorkTitle;
+
+  /// No description provided for @discoverLensLifeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals, routines, important dates'**
+  String get discoverLensLifeQuestion;
+
+  /// No description provided for @discoverLensFinanceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is your money going over the next 30 days?'**
+  String get discoverLensFinanceQuestion;
+
+  /// No description provided for @discoverLensHealthQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the health signals you turn on'**
+  String get discoverLensHealthQuestion;
+
+  /// No description provided for @discoverLensEducationWorkQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your focus and learning plan'**
+  String get discoverLensEducationWorkQuestion;
+
+  /// No description provided for @discoverLensAssetsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties, policies and maintenance'**
+  String get discoverLensAssetsQuestion;
 
   /// No description provided for @todayTabInsights.
   ///
@@ -11998,6 +12106,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'at least 8 characters'**
   String get authPasswordMinHint;
+
+  /// No description provided for @authPasswordRuleMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get authPasswordRuleMinLength;
+
+  /// No description provided for @authPasswordRuleUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 uppercase letter'**
+  String get authPasswordRuleUppercase;
+
+  /// No description provided for @authPasswordRuleLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 lowercase letter'**
+  String get authPasswordRuleLowercase;
+
+  /// No description provided for @authPasswordRuleDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 digit'**
+  String get authPasswordRuleDigit;
+
+  /// No description provided for @authPasswordRuleSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 special character (!@#\$%^&*...)'**
+  String get authPasswordRuleSpecial;
+
+  /// No description provided for @authErrorEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'An account may already exist for this email. Try signing in or resetting your password.'**
+  String get authErrorEmailAlreadyRegistered;
 
   /// No description provided for @authErrorLabel.
   ///
@@ -22613,6 +22757,12 @@ abstract class AppLocalizations {
   /// **'Based only on your question. Your saved history was not shared.'**
   String get aiAnswerQuestionOnly;
 
+  /// No description provided for @aiAnswerUnsourcedAmountsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts in this answer don\'t come from your records and may be wrong. Use “Ask my records” for your own data.'**
+  String get aiAnswerUnsourcedAmountsNote;
+
   /// No description provided for @aiGatewayReviewRequired.
   ///
   /// In en, this message translates to:
@@ -23160,6 +23310,924 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This chat stays only in this device\'s memory. It is not saved or synced.'**
   String get brainChatDeviceOnly;
+
+  /// No description provided for @todayPriorityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get todayPriorityTitle;
+
+  /// No description provided for @todayPriorityWhyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Why now'**
+  String get todayPriorityWhyNow;
+
+  /// No description provided for @todayPriorityReasonOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: overdue by {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityReasonOverdue(String kind, int days);
+
+  /// No description provided for @todayPriorityReasonToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: today'**
+  String todayPriorityReasonToday(String kind);
+
+  /// No description provided for @todayPriorityReasonTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: tomorrow'**
+  String todayPriorityReasonTomorrow(String kind);
+
+  /// No description provided for @todayPriorityReasonInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: in {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityReasonInDays(String kind, int days);
+
+  /// No description provided for @todayPriorityWarrantyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends today'**
+  String get todayPriorityWarrantyToday;
+
+  /// No description provided for @todayPriorityWarrantyTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends tomorrow'**
+  String get todayPriorityWarrantyTomorrow;
+
+  /// No description provided for @todayPriorityWarrantyInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends in {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityWarrantyInDays(int days);
+
+  /// No description provided for @todayPrioritySheetRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote'**
+  String get todayPrioritySheetRaw;
+
+  /// No description provided for @todayPrioritySheetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get todayPrioritySheetType;
+
+  /// No description provided for @todayPrioritySheetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get todayPrioritySheetDate;
+
+  /// No description provided for @todayPrioritySheetSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get todayPrioritySheetSource;
+
+  /// No description provided for @todayPrioritySheetConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed on'**
+  String get todayPrioritySheetConfirmed;
+
+  /// No description provided for @todayPrioritySourceUserManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by you'**
+  String get todayPrioritySourceUserManual;
+
+  /// No description provided for @todayPrioritySourceImportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV import'**
+  String get todayPrioritySourceImportCsv;
+
+  /// No description provided for @todayPrioritySourceHealthkit.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get todayPrioritySourceHealthkit;
+
+  /// No description provided for @todayPrioritySourceCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get todayPrioritySourceCalendar;
+
+  /// No description provided for @todayPrioritySourcePhotoOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo scan'**
+  String get todayPrioritySourcePhotoOcr;
+
+  /// No description provided for @todayPrioritySourceParsedAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from your text'**
+  String get todayPrioritySourceParsedAi;
+
+  /// No description provided for @memoryAskEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask my records'**
+  String get memoryAskEntry;
+
+  /// No description provided for @memoryAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Which bills were due last month?'**
+  String get memoryAskHint;
+
+  /// No description provided for @memoryAskSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get memoryAskSend;
+
+  /// No description provided for @memoryNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t understand that. You can ask things like:'**
+  String get memoryNotUnderstood;
+
+  /// No description provided for @memoryExampleBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Which bills were due last month?'**
+  String get memoryExampleBill;
+
+  /// No description provided for @memoryExampleWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Do I have a warranty ending soon?'**
+  String get memoryExampleWarranty;
+
+  /// No description provided for @memoryExampleAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Any appointments this week?'**
+  String get memoryExampleAppointment;
+
+  /// No description provided for @memoryUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read your records right now, so I can\'t answer. Try again later.'**
+  String get memoryUnreadable;
+
+  /// No description provided for @memoryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t answer that from your records yet. Spending, income, totals and health records aren\'t included.'**
+  String get memoryUnsupported;
+
+  /// No description provided for @memoryTopicBill.
+  ///
+  /// In en, this message translates to:
+  /// **'bill'**
+  String get memoryTopicBill;
+
+  /// No description provided for @memoryTopicAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'appointment'**
+  String get memoryTopicAppointment;
+
+  /// No description provided for @memoryTopicWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'warranty'**
+  String get memoryTopicWarranty;
+
+  /// No description provided for @memoryPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get memoryPeriodAll;
+
+  /// No description provided for @memoryPeriodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get memoryPeriodToday;
+
+  /// No description provided for @memoryPeriodTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get memoryPeriodTomorrow;
+
+  /// No description provided for @memoryPeriodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get memoryPeriodThisWeek;
+
+  /// No description provided for @memoryPeriodLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get memoryPeriodLastWeek;
+
+  /// No description provided for @memoryPeriodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get memoryPeriodThisMonth;
+
+  /// No description provided for @memoryPeriodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get memoryPeriodLastMonth;
+
+  /// No description provided for @memoryPeriodUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming (today through 30 days ahead)'**
+  String get memoryPeriodUpcoming;
+
+  /// No description provided for @memoryPeriodNextDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {days, plural, one{1 day} other{{days} days}}'**
+  String memoryPeriodNextDays(int days);
+
+  /// No description provided for @memoryPeriodLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days, plural, one{1 day} other{{days} days}}'**
+  String memoryPeriodLastDays(int days);
+
+  /// No description provided for @memoryPeriodLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {period}'**
+  String memoryPeriodLine(String period);
+
+  /// No description provided for @memoryHeadlineFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 {topic} record} other{{n} {topic} records}}'**
+  String memoryHeadlineFound(int n, String topic);
+
+  /// No description provided for @memoryAnswerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get memoryAnswerYes;
+
+  /// No description provided for @memoryNoneInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no confirmed {topic} records in this period.'**
+  String memoryNoneInRange(String topic);
+
+  /// No description provided for @memoryNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t confirmed any {topic} records yet, so I don\'t know.'**
+  String memoryNoRecords(String topic);
+
+  /// No description provided for @memoryLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get memoryLimitsTitle;
+
+  /// No description provided for @memoryLimitOnlyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only records you confirmed are counted.'**
+  String get memoryLimitOnlyConfirmed;
+
+  /// No description provided for @memoryLimitBillNoPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills don\'t store payment status, so I can\'t tell which ones were paid.'**
+  String get memoryLimitBillNoPayment;
+
+  /// No description provided for @memoryLimitWarrantyEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'A warranty\'s saved date is treated as its end date.'**
+  String get memoryLimitWarrantyEnd;
+
+  /// No description provided for @memorySourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source records'**
+  String get memorySourcesTitle;
+
+  /// No description provided for @memoryItemAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get memoryItemAmount;
+
+  /// No description provided for @todayFocusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today focus areas'**
+  String get todayFocusTitle;
+
+  /// No description provided for @todayFocusSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what Today puts first'**
+  String get todayFocusSub;
+
+  /// No description provided for @todayFocusIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what you want Today to put first. Leave it empty and Today keeps its general order.'**
+  String get todayFocusIntro;
+
+  /// No description provided for @todayFocusAreaBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get todayFocusAreaBills;
+
+  /// No description provided for @todayFocusAreaAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get todayFocusAreaAppointments;
+
+  /// No description provided for @todayFocusAreaWarranties.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties'**
+  String get todayFocusAreaWarranties;
+
+  /// No description provided for @todayFocusGeneralHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing selected: Today uses the general order.'**
+  String get todayFocusGeneralHint;
+
+  /// No description provided for @todayFocusSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get todayFocusSave;
+
+  /// No description provided for @todayFocusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus areas saved'**
+  String get todayFocusSaved;
+
+  /// No description provided for @todayFocusOnbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should Today put first? (optional)'**
+  String get todayFocusOnbTitle;
+
+  /// No description provided for @nehirAxisPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get nehirAxisPast;
+
+  /// No description provided for @nehirAxisNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get nehirAxisNow;
+
+  /// No description provided for @nehirAxisFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get nehirAxisFuture;
+
+  /// No description provided for @nehirAxisDayEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of day'**
+  String get nehirAxisDayEnd;
+
+  /// No description provided for @nehirAxisTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed'**
+  String get nehirAxisTimed;
+
+  /// No description provided for @nehirTomorrowRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · {n} items'**
+  String nehirTomorrowRows(int n);
+
+  /// No description provided for @nehirTomorrowNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · nothing planned'**
+  String get nehirTomorrowNone;
+
+  /// No description provided for @nehirEmptyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned today.'**
+  String get nehirEmptyPlan;
+
+  /// No description provided for @nehirSaySomething.
+  ///
+  /// In en, this message translates to:
+  /// **'You can say:'**
+  String get nehirSaySomething;
+
+  /// No description provided for @nehirExample1.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a doctor appointment tomorrow'**
+  String get nehirExample1;
+
+  /// No description provided for @nehirExample2.
+  ///
+  /// In en, this message translates to:
+  /// **'My bills in the next 14 days?'**
+  String get nehirExample2;
+
+  /// No description provided for @nehirExample3.
+  ///
+  /// In en, this message translates to:
+  /// **'Any device with a warranty ending soon?'**
+  String get nehirExample3;
+
+  /// No description provided for @nehirMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get nehirMood;
+
+  /// No description provided for @nehirJournalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal… what is on your mind?'**
+  String get nehirJournalHint;
+
+  /// No description provided for @nehirJournalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get nehirJournalSave;
+
+  /// No description provided for @nehirJournalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal saved'**
+  String get nehirJournalSaved;
+
+  /// No description provided for @nehirJournalReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal can only be written today; this day is view-only.'**
+  String get nehirJournalReadOnly;
+
+  /// No description provided for @nehirJournalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No journal for this day.'**
+  String get nehirJournalNone;
+
+  /// No description provided for @nehirMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get nehirMore;
+
+  /// No description provided for @nehirArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive — past days'**
+  String get nehirArchive;
+
+  /// No description provided for @nehirPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get nehirPrograms;
+
+  /// No description provided for @nehirAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'AI journal'**
+  String get nehirAiJournal;
+
+  /// No description provided for @nehirZReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-report'**
+  String get nehirZReport;
+
+  /// No description provided for @nehirQuickTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick entry'**
+  String get nehirQuickTooltip;
+
+  /// No description provided for @nehirQuickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick entry'**
+  String get nehirQuickTitle;
+
+  /// No description provided for @nehirQuickNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry. Main way: Tell or ask.'**
+  String get nehirQuickNote;
+
+  /// No description provided for @nehirSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day summary'**
+  String get nehirSummaryTitle;
+
+  /// No description provided for @nehirSummaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded for this day.'**
+  String get nehirSummaryNone;
+
+  /// No description provided for @nehirSummaryRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines: {done} of {total} done'**
+  String nehirSummaryRoutines(int done, int total);
+
+  /// No description provided for @nehirSummaryRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed records: {n}'**
+  String nehirSummaryRecords(int n);
+
+  /// No description provided for @nehirSummaryWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water: {ml} ml'**
+  String nehirSummaryWater(int ml);
+
+  /// No description provided for @nehirWaterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get nehirWaterTitle;
+
+  /// No description provided for @nehirWaterAdd250.
+  ///
+  /// In en, this message translates to:
+  /// **'+250 ml'**
+  String get nehirWaterAdd250;
+
+  /// No description provided for @nehirWaterAdd500.
+  ///
+  /// In en, this message translates to:
+  /// **'+500 ml'**
+  String get nehirWaterAdd500;
+
+  /// No description provided for @nehirWaterTodayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Water can only be added today.'**
+  String get nehirWaterTodayOnly;
+
+  /// No description provided for @nehirJumpTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get nehirJumpTomorrow;
+
+  /// No description provided for @nehirJumpNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nehirJumpNextWeek;
+
+  /// No description provided for @nehirJumpNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nehirJumpNextMonth;
+
+  /// No description provided for @nehirJumpClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get nehirJumpClose;
+
+  /// No description provided for @nehirPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get nehirPrevMonth;
+
+  /// No description provided for @nehirNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nehirNextMonth;
+
+  /// No description provided for @nehirPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get nehirPrevWeek;
+
+  /// No description provided for @nehirNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nehirNextWeek;
+
+  /// No description provided for @nehirWeeklySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly summary'**
+  String get nehirWeeklySummary;
+
+  /// No description provided for @nehirMonthlyDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly digest'**
+  String get nehirMonthlyDigest;
+
+  /// No description provided for @nehirCellToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get nehirCellToday;
+
+  /// No description provided for @nehirAmendKeepsOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The old value stays in the edit history.'**
+  String get nehirAmendKeepsOld;
+
+  /// No description provided for @nehirAmendSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction saved; the old value is in the history.'**
+  String get nehirAmendSaved;
+
+  /// No description provided for @nehirAmendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the correction; the record is unchanged.'**
+  String get nehirAmendFailed;
+
+  /// No description provided for @nehirAmendNotForKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.'**
+  String get nehirAmendNotForKind;
+
+  /// No description provided for @nehirAmendFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'A completed record (receipt) can\'t be moved to a future date.'**
+  String get nehirAmendFuture;
+
+  /// No description provided for @nehirAreaFinanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction today} other{{count} transactions today}}'**
+  String nehirAreaFinanceToday(int count);
+
+  /// No description provided for @nehirAreaHealthToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 health record today} other{{count} health records today}}'**
+  String nehirAreaHealthToday(int count);
+
+  /// No description provided for @nehirAreaLifeRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active routine} other{{count} active routines}}'**
+  String nehirAreaLifeRoutines(int count);
+
+  /// No description provided for @nehirAreasNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the existing area screen; your records stay where they are.'**
+  String get nehirAreasNote;
+
+  /// No description provided for @importPdfFormatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.'**
+  String get importPdfFormatNote;
+
+  /// No description provided for @importPdfNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.'**
+  String get importPdfNoText;
+
+  /// No description provided for @importPdfNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'No lines with a date and an amount were found in this PDF.'**
+  String get importPdfNoRows;
+
+  /// No description provided for @importPdfEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is password-protected or encrypted; remove the protection and try again.'**
+  String get importPdfEncrypted;
+
+  /// No description provided for @importPdfUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF could not be read; the file may be damaged.'**
+  String get importPdfUnreadable;
+
+  /// No description provided for @importPdfTooManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has more than {max} pages; split it and try again.'**
+  String importPdfTooManyPages(int max);
+
+  /// No description provided for @nehirChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get nehirChangesTitle;
+
+  /// No description provided for @nehirChangesPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get nehirChangesPeriodLabel;
+
+  /// No description provided for @nehirChangesPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get nehirChangesPeriodWeek;
+
+  /// No description provided for @nehirChangesPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get nehirChangesPeriodMonth;
+
+  /// No description provided for @nehirChangesRecordDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}'**
+  String nehirChangesRecordDays(int count);
+
+  /// No description provided for @nehirChangesSourceRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: measurement records'**
+  String get nehirChangesSourceRecords;
+
+  /// No description provided for @nehirChangesSourcePairDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}'**
+  String nehirChangesSourcePairDays(int count);
+
+  /// No description provided for @nehirChangesConfCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: counted from records'**
+  String get nehirChangesConfCounted;
+
+  /// No description provided for @nehirChangesConfStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: high'**
+  String get nehirChangesConfStrong;
+
+  /// No description provided for @nehirChangesConfCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: candidate'**
+  String get nehirChangesConfCandidate;
+
+  /// No description provided for @nehirChangesRelationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible relation (not causal)'**
+  String get nehirChangesRelationLabel;
+
+  /// No description provided for @nehirChangesNoDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison with the previous range is not available yet; only what can be counted from records is shown here.'**
+  String get nehirChangesNoDiff;
+
+  /// No description provided for @nehirChangesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show in this range. They appear here as you add records.'**
+  String get nehirChangesEmpty;
+
+  /// No description provided for @nehirChangesMismatchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inconsistency'**
+  String get nehirChangesMismatchLabel;
+
+  /// No description provided for @financeForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 30/90 days'**
+  String get financeForecastTitle;
+
+  /// No description provided for @financeForecastRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate from your records'**
+  String get financeForecastRowSub;
+
+  /// No description provided for @financeForecastRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get financeForecastRange30;
+
+  /// No description provided for @financeForecastRange90.
+  ///
+  /// In en, this message translates to:
+  /// **'90 days'**
+  String get financeForecastRange90;
+
+  /// No description provided for @financeForecastLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions and bills'**
+  String get financeForecastLoad;
+
+  /// No description provided for @financeForecastIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected income'**
+  String get financeForecastIncome;
+
+  /// No description provided for @financeForecastVar.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated everyday spending'**
+  String get financeForecastVar;
+
+  /// No description provided for @financeForecastNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get financeForecastNet;
+
+  /// No description provided for @financeForecastSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out of the estimate: {count} (no usable date or period)'**
+  String financeForecastSkipped(int count);
+
+  /// No description provided for @financeForecastEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to estimate yet'**
+  String get financeForecastEmptyTitle;
+
+  /// No description provided for @financeForecastEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.'**
+  String get financeForecastEmptyBody;
+
+  /// No description provided for @financeForecastDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate, not a certainty. It is based on your saved records and past spending.'**
+  String get financeForecastDisclaimer;
+
+  /// No description provided for @financeForecastError.
+  ///
+  /// In en, this message translates to:
+  /// **'The estimate could not be loaded.'**
+  String get financeForecastError;
+
+  /// No description provided for @financeForecastRangeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely range: {low} to {high}'**
+  String financeForecastRangeLine(String low, String high);
+
+  /// No description provided for @financeForecastRangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.'**
+  String get financeForecastRangeNote;
 }
 
 class _AppLocalizationsDelegate

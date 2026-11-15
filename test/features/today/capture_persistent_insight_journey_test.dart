@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -29,6 +30,8 @@ import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+
+import '../../support/in_memory_capture_candidate_store.dart';
 
 // Synthetic observations entered through the actual UI, never a real user's
 // health history. Hive uses a fixture AES key; Drift uses actual SQLite FILES.
@@ -110,6 +113,9 @@ void main() {
     store = activeStore;
     container = ProviderContainer(
       overrides: [
+        captureCandidateStoreProvider.overrideWithValue(
+          InMemoryCaptureCandidateStore(),
+        ),
         brainStoreProvider.overrideWith((ref) {
           ref.onDispose(activeStore.dispose);
           return activeStore;
@@ -131,8 +137,8 @@ void main() {
 
   BoxBase<dynamic> fixtureBox(String name) =>
       name == DailyEntryRepository.boxName
-          ? Hive.box<Map>(name)
-          : Hive.box<dynamic>(name);
+      ? Hive.box<Map>(name)
+      : Hive.box<dynamic>(name);
 
   Future<void> close() => closing ??= () async {
     final activeContainer = container;
@@ -179,7 +185,7 @@ void main() {
                 detail: {
                   'isOpen': isOpen,
                   'length': isOpen ? fixtureBox(name).length : null,
-                'path': isOpen ? fixtureBox(name).path : null,
+                  'path': isOpen ? fixtureBox(name).path : null,
                 },
               );
               if (isOpen) {
@@ -326,6 +332,38 @@ void main() {
     mark('widget.drain', 'DONE');
   }
 
+  /// Koşula bağlı bekleme (LIFE-QA-01): sabit [drain] yalnız ≈200 ms gerçek IO
+  /// penceresi tanır; yük altında Drift/Hive yazımı bunu aşabilir. Burada
+  /// koşul olana dek (en çok [timeout] gerçek zaman) küçük adımlarla gerçek IO
+  /// beklenir ve çerçeve pompalanır. Süre dolarsa neden açıkça yazılır.
+  Future<void> drainUntil(
+    WidgetTester tester,
+    bool Function() condition, {
+    required String reason,
+    Duration timeout = const Duration(seconds: 20),
+  }) async {
+    mark('widget.drainUntil', 'BEGIN', detail: {'reason': reason});
+    final elapsed = Stopwatch()..start();
+    while (!condition() && elapsed.elapsed < timeout) {
+      await tester.runAsync(
+        () => Future<void>.delayed(
+          const Duration(milliseconds: 10),
+        ).timeout(const Duration(seconds: 2)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    mark(
+      'widget.drainUntil',
+      condition() ? 'DONE' : 'TIMEOUT',
+      detail: {'reason': reason, 'ms': elapsed.elapsedMilliseconds},
+    );
+    expect(
+      condition(),
+      isTrue,
+      reason: '$reason (bekleme ${timeout.inSeconds} sn içinde olmadı)',
+    );
+  }
+
   Future<void> mount(WidgetTester tester, Widget screen) async {
     mark('widget.mount', 'BEGIN');
     await tester.pumpWidget(
@@ -364,6 +402,17 @@ void main() {
     );
     expect(find.byType(CaptureConfirmSheet), findsOneWidget);
     await tester.tap(find.text('Add $entryCount entries'));
+    // Onay yazımı gerçek IO'dur: sabit tur yerine, sheet kapanıp taslak
+    // temizlenene dek bekle (LIFE-QA-01). Ardından eski sabit drain, sonraki
+    // adımların okuyacağı yazımın oturması için aynen korunur.
+    await drainUntil(
+      tester,
+      () =>
+          find.byType(CaptureConfirmSheet).evaluate().isEmpty &&
+          tester.widget<TextField>(find.byType(TextField)).controller!.text ==
+              '',
+      reason: 'onay sonrası sheet kapanmalı ve taslak temizlenmeli',
+    );
     await drain(tester);
     expect(find.byType(CaptureConfirmSheet), findsNothing);
     expect(

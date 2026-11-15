@@ -116,6 +116,47 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test(
+    'LIFE-P0-06d: real pre-v22 copy is deleted only after v22 migration',
+    () async {
+      final point = FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: _key,
+      )!;
+      File('${point.path}.tmp').writeAsBytesSync([1]);
+      // Still v21: the copy is the rollback net and stays.
+      expect(
+        FinanceRollbackPoint.deleteAfterOwnerMigration(
+          mainDb: main,
+          userVersion: 21,
+        ),
+        isFalse,
+      );
+      expect(point.existsSync(), isTrue);
+      final db = _open(main);
+      try {
+        final version =
+            (await db.customSelect('PRAGMA user_version').getSingle())
+                    .data
+                    .values
+                    .single
+                as int;
+        expect(version, greaterThanOrEqualTo(22));
+        expect(
+          FinanceRollbackPoint.deleteAfterOwnerMigration(
+            mainDb: main,
+            userVersion: version,
+          ),
+          isTrue,
+        );
+      } finally {
+        await db.close();
+      }
+      expect(point.existsSync(), isFalse);
+      expect(File('${point.path}.tmp').existsSync(), isFalse);
+    },
+  );
+
   test('rollback point is an encrypted, verified, consistent copy', () {
     final original = _read(main);
     final point = FinanceRollbackPoint.ensureBeforeOwnerMigration(
@@ -169,7 +210,7 @@ void main() {
       await retry.customSelect('SELECT 1').get();
       await retry.close();
       final migrated = _read(main);
-      expect(migrated['version'], 22);
+      expect(migrated['version'], 23);
       expect(migrated['hasOwner'], isTrue);
       expect(migrated['digests'], original['digests']);
       expect(migrated['integrity'], 'ok');
@@ -185,7 +226,7 @@ void main() {
       "UPDATE finance_transactions SET amount = -1 WHERE id = 'tx-3'",
     );
     await db.close();
-    expect(_read(main)['version'], 22);
+    expect(_read(main)['version'], 23);
 
     FinanceRollbackPoint.restore(mainDb: main, key: _key);
     expect(_read(main), original);
@@ -207,5 +248,45 @@ void main() {
       FinanceRollbackPoint.ensureBeforeOwnerMigration(mainDb: fresh, key: _key),
       isNull,
     );
+  });
+
+  test('non-empty WAL is a FinanceRollbackPointUnavailable, no copy', () {
+    // A reader pinned to an old snapshot blocks wal_checkpoint(TRUNCATE), so
+    // the WAL stays non-empty when the point is taken.
+    final reader = sqlite3.open(main.path);
+    final writer = sqlite3.open(main.path);
+    try {
+      _cipher(reader);
+      reader.execute('BEGIN');
+      reader.select('SELECT COUNT(*) FROM assets');
+      _cipher(writer);
+      writer.execute(
+        "INSERT INTO assets (id, asset_name, asset_type, quantity, "
+        "avg_price, created_at, updated_at) VALUES ('as-2', 'Fund2', "
+        "'fund', 1, 1, 1760000000, 1760000000)",
+      );
+      expect(File('${main.path}-wal').lengthSync(), greaterThan(0));
+      expect(
+        () => FinanceRollbackPoint.ensureBeforeOwnerMigration(
+          mainDb: main,
+          key: _key,
+        ),
+        throwsA(
+          isA<FinanceRollbackPointUnavailable>().having(
+            (e) => e.reason,
+            'reason',
+            'wal not empty',
+          ),
+        ),
+      );
+      expect(FinanceRollbackPoint.pointFor(main).existsSync(), isFalse);
+      expect(
+        File('${FinanceRollbackPoint.pointFor(main).path}.tmp').existsSync(),
+        isFalse,
+      );
+    } finally {
+      writer.close();
+      reader.close();
+    }
   });
 }

@@ -332,6 +332,20 @@
   "captureTypeWorkout": "Exercise",
   "captureTypeSteps": "Steps",
   "captureTypeMood": "Mood",
+  "captureTypeBill": "Bill",
+  "captureTypeAppointment": "Appointment",
+  "captureTypeWarranty": "Warranty",
+  "captureTypeReceipt": "Receipt",
+  "captureSheetDateNeeded": "date needed",
+  "captureTwinTitle": "Looks like a duplicate",
+  "captureTwinBody": "You already saved something very similar. Add it again anyway?",
+  "captureTwinAdd": "Add anyway",
+  "todayCaptureDuplicatesSkipped": "{count} already saved — skipped",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "DUE NOW",
   "financeDueConfirm": "Log it",
   "financeDueSkip": "Skip",
@@ -523,6 +537,8 @@
   "brainSetupDisclaimer": "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSetupAddButton": "Add",
   "brainZReportMicFailed": "The microphone couldn't be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.",
+  "brainZReportMicDenied": "Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app's permissions and turn on Microphone — or just type your day below.",
+  "brainZReportMicOpenSettings": "Open settings",
   "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
   "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
   "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
@@ -1863,7 +1879,7 @@
   "onboardingConsentPrivacyLink": "Read the privacy policy",
   "onboardingConsentTermsTitle": "I accept the terms of use",
   "onboardingConsentTermsLink": "Read the terms",
-  "onboardingConsentAiTitle": "Enable AI features (queries are sent to Google Gemini)",
+  "onboardingConsentAiTitle": "Enable AI features (your queries are processed by an AI service)",
   "onboardingConsentAiHint": "Your past data is NOT used to train AI. You can turn this off later from Me → Privacy.",
   "onboardingConsentSyncTitle": "Cloud sync (optional)",
   "onboardingConsentSyncHint": "For syncing across devices. Leave it off if you prefer.",
@@ -2602,7 +2618,14 @@
   "todayWeekdayShortSat": "Sat",
   "todayWeekdayShortSun": "Sun",
   "todayTabToday": "Today",
-  "todayTabAreas": "Areas",
+  "todayTabAreas": "Discover",
+  "discoverLensesTitle": "Discover lenses",
+  "discoverLensEducationWorkTitle": "Education & Work",
+  "discoverLensLifeQuestion": "Goals, routines, important dates",
+  "discoverLensFinanceQuestion": "Where is your money going over the next 30 days?",
+  "discoverLensHealthQuestion": "Only the health signals you turn on",
+  "discoverLensEducationWorkQuestion": "Your focus and learning plan",
+  "discoverLensAssetsQuestion": "Warranties, policies and maintenance",
   "todayTabInsights": "Insights",
   "todayTabMe": "Me",
   "todayHowComputedHeader": "HOW IT'S CALCULATED",
@@ -3076,6 +3099,12 @@
   "authPasswordLabel": "PASSWORD",
   "authForgotPasswordLink": "Forgot my password",
   "authPasswordMinHint": "at least 8 characters",
+  "authPasswordRuleMinLength": "At least 8 characters",
+  "authPasswordRuleUppercase": "At least 1 uppercase letter",
+  "authPasswordRuleLowercase": "At least 1 lowercase letter",
+  "authPasswordRuleDigit": "At least 1 digit",
+  "authPasswordRuleSpecial": "At least 1 special character (!@#$%^&*...)",
+  "authErrorEmailAlreadyRegistered": "An account may already exist for this email. Try signing in or resetting your password.",
   "authErrorLabel": "ERROR",
   "authCreateAccount": "Create account",
   "authSignIn": "Sign in",
@@ -5948,6 +5977,7 @@
   "aiSharePrivacyLink": "Privacy policy",
   "aiShareProviderAnthropic": "Anthropic, PBC (USA)",
   "aiAnswerQuestionOnly": "Based only on your question. Your saved history was not shared.",
+  "aiAnswerUnsourcedAmountsNote": "The amounts in this answer don't come from your records and may be wrong. Use “Ask my records” for your own data.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {
@@ -6322,5 +6352,334 @@
         "type": "int"
       }
     }
-  }
+  },
+  "todayPriorityTitle": "Needs attention",
+  "todayPriorityWhyNow": "Why now",
+  "todayPriorityReasonOverdue": "{kind}: overdue by {days, plural, one{1 day} other{{days} days}}",
+  "todayPriorityReasonToday": "{kind}: today",
+  "todayPriorityReasonTomorrow": "{kind}: tomorrow",
+  "todayPriorityReasonInDays": "{kind}: in {days, plural, one{1 day} other{{days} days}}",
+  "todayPriorityWarrantyToday": "Warranty ends today",
+  "todayPriorityWarrantyTomorrow": "Warranty ends tomorrow",
+  "todayPriorityWarrantyInDays": "Warranty ends in {days, plural, one{1 day} other{{days} days}}",
+  "todayPrioritySheetRaw": "What you wrote",
+  "todayPrioritySheetType": "Type",
+  "todayPrioritySheetDate": "Date",
+  "todayPrioritySheetSource": "Source",
+  "todayPrioritySheetConfirmed": "Confirmed on",
+  "todayPrioritySourceUserManual": "Typed by you",
+  "todayPrioritySourceImportCsv": "CSV import",
+  "todayPrioritySourceHealthkit": "Health data",
+  "todayPrioritySourceCalendar": "Calendar",
+  "todayPrioritySourcePhotoOcr": "Photo scan",
+  "todayPrioritySourceParsedAi": "Read from your text",
+  "@todayPriorityReasonOverdue": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayPriorityReasonToday": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@todayPriorityReasonTomorrow": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@todayPriorityReasonInDays": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayPriorityWarrantyInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryAskEntry": "Ask my records",
+  "memoryAskHint": "e.g. Which bills were due last month?",
+  "memoryAskSend": "Ask",
+  "memoryNotUnderstood": "I couldn't understand that. You can ask things like:",
+  "memoryExampleBill": "Which bills were due last month?",
+  "memoryExampleWarranty": "Do I have a warranty ending soon?",
+  "memoryExampleAppointment": "Any appointments this week?",
+  "memoryUnreadable": "I couldn't read your records right now, so I can't answer. Try again later.",
+  "memoryUnsupported": "I can't answer that from your records yet. Spending, income, totals and health records aren't included.",
+  "memoryTopicBill": "bill",
+  "memoryTopicAppointment": "appointment",
+  "memoryTopicWarranty": "warranty",
+  "memoryPeriodAll": "All dates",
+  "memoryPeriodToday": "Today",
+  "memoryPeriodTomorrow": "Tomorrow",
+  "memoryPeriodThisWeek": "This week",
+  "memoryPeriodLastWeek": "Last week",
+  "memoryPeriodThisMonth": "This month",
+  "memoryPeriodLastMonth": "Last month",
+  "memoryPeriodUpcoming": "Upcoming (today through 30 days ahead)",
+  "memoryPeriodNextDays": "Next {days, plural, one{1 day} other{{days} days}}",
+  "memoryPeriodLastDays": "Last {days, plural, one{1 day} other{{days} days}}",
+  "memoryPeriodLine": "Period: {period}",
+  "memoryHeadlineFound": "{n, plural, one{1 {topic} record} other{{n} {topic} records}}",
+  "memoryAnswerYes": "Yes",
+  "memoryNoneInRange": "You have no confirmed {topic} records in this period.",
+  "memoryNoRecords": "You haven't confirmed any {topic} records yet, so I don't know.",
+  "memoryLimitsTitle": "Limits",
+  "memoryLimitOnlyConfirmed": "Only records you confirmed are counted.",
+  "memoryLimitBillNoPayment": "Bills don't store payment status, so I can't tell which ones were paid.",
+  "memoryLimitWarrantyEnd": "A warranty's saved date is treated as its end date.",
+  "memorySourcesTitle": "Source records",
+  "memoryItemAmount": "Amount",
+  "@memoryPeriodNextDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPeriodLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPeriodLine": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryHeadlineFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryNoneInRange": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryNoRecords": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFocusTitle": "Today focus areas",
+  "todayFocusSub": "Choose what Today puts first",
+  "todayFocusIntro": "Pick what you want Today to put first. Leave it empty and Today keeps its general order.",
+  "todayFocusAreaBills": "Bills",
+  "todayFocusAreaAppointments": "Appointments",
+  "todayFocusAreaWarranties": "Warranties",
+  "todayFocusGeneralHint": "Nothing selected: Today uses the general order.",
+  "todayFocusSave": "Save",
+  "todayFocusSaved": "Focus areas saved",
+  "todayFocusOnbTitle": "What should Today put first? (optional)",
+  "nehirAxisPast": "Past",
+  "nehirAxisNow": "Now",
+  "nehirAxisFuture": "Upcoming",
+  "nehirAxisDayEnd": "End of day",
+  "nehirAxisTimed": "Timed",
+  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Tomorrow · nothing planned",
+  "nehirEmptyPlan": "Nothing planned today.",
+  "nehirSaySomething": "You can say:",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirMood": "Mood",
+  "nehirJournalHint": "Journal… what is on your mind?",
+  "nehirJournalSave": "Save",
+  "nehirJournalSaved": "Journal saved",
+  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
+  "nehirJournalNone": "No journal for this day.",
+  "nehirMore": "More",
+  "nehirArchive": "Archive — past days",
+  "nehirPrograms": "Programs",
+  "nehirAiJournal": "AI journal",
+  "nehirZReport": "Z-report",
+  "nehirQuickTooltip": "Quick entry",
+  "nehirQuickTitle": "Quick entry",
+  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
+  "nehirSummaryTitle": "Day summary",
+  "nehirSummaryNone": "Nothing recorded for this day.",
+  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Confirmed records: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Water: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Water",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Water can only be added today.",
+  "nehirJumpTomorrow": "Tomorrow",
+  "nehirJumpNextWeek": "Next week",
+  "nehirJumpNextMonth": "Next month",
+  "nehirJumpClose": "Close",
+  "nehirPrevMonth": "Previous month",
+  "nehirNextMonth": "Next month",
+  "nehirPrevWeek": "Previous week",
+  "nehirNextWeek": "Next week",
+  "nehirWeeklySummary": "Weekly summary",
+  "nehirMonthlyDigest": "Monthly digest",
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
+  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
+  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
+  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
+  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
+  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Changes",
+  "nehirChangesPeriodLabel": "Time range",
+  "nehirChangesPeriodWeek": "Last week",
+  "nehirChangesPeriodMonth": "This month",
+  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Source: measurement records",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Confidence: counted from records",
+  "nehirChangesConfStrong": "Confidence: high",
+  "nehirChangesConfCandidate": "Confidence: candidate",
+  "nehirChangesRelationLabel": "Possible relation (not causal)",
+  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
+  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Next 30/90 days",
+  "financeForecastRowSub": "Estimate from your records",
+  "financeForecastRange30": "30 days",
+  "financeForecastRange90": "90 days",
+  "financeForecastLoad": "Subscriptions and bills",
+  "financeForecastIncome": "Expected income",
+  "financeForecastVar": "Estimated everyday spending",
+  "financeForecastNet": "Net",
+  "financeForecastSkipped": "Left out of the estimate: {count} (no usable date or period)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Nothing to estimate yet",
+  "financeForecastEmptyBody": "Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.",
+  "financeForecastDisclaimer": "This is an estimate, not a certainty. It is based on your saved records and past spending.",
+  "financeForecastError": "The estimate could not be loaded.",
+  "financeForecastRangeLine": "Likely range: {low} to {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ."
 }

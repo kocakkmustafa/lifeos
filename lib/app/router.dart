@@ -44,6 +44,8 @@ import 'package:lifeos/app/routes/health_routes.dart';
 import 'package:lifeos/app/routes/finance_routes.dart';
 import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/app/routes/life_routes.dart';
+import 'package:lifeos/app/routes/nehir_routes.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
 import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
@@ -55,8 +57,16 @@ import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 
-final router = GoRouter(
-  initialLocation: '/home',
+final router = buildAppRouter();
+
+/// [nehirEnabled] LIFE-UX-04: bayrak kapalıyken (varsayılan) rota tablosu ve
+/// açılış hedefi eskisiyle birebir aynıdır; açıkken yalnız `/nehir` eklenir ve
+/// üç `/home` açılış hedefi `/nehir`'e gider. Testte bayrak parametreyle verilir.
+GoRouter buildAppRouter({
+  bool nehirEnabled = kNehirPrototype,
+  bool cashflowForecastEnabled = kCashflowForecast,
+}) => GoRouter(
+  initialLocation: nehirEnabled ? '/nehir' : '/home',
   errorBuilder: (context, state) =>
       _RouteNotFoundScreen(location: state.uri.toString()),
   redirect: (context, state) {
@@ -83,7 +93,9 @@ final router = GoRouter(
 
     // 4. If completed → block auto-open of /onboarding root
     //    BUT allow /onboarding/* sub-routes for "Update Setup" (edit mode)
-    if (completed && path == '/onboarding') return '/home';
+    if (completed && path == '/onboarding') {
+      return nehirEnabled ? '/nehir' : '/home';
+    }
 
     // 5. If NOT completed → check exit mode
     if (!completed) {
@@ -103,13 +115,17 @@ final router = GoRouter(
     return null;
   },
   routes: [
-    GoRoute(path: '/', redirect: (_, _) => '/home'),
+    GoRoute(path: '/', redirect: (_, _) => nehirEnabled ? '/nehir' : '/home'),
     GoRoute(path: '/auth', builder: (_, _) => const AuthScreen()),
     GoRoute(
       path: '/reset-password',
       builder: (_, _) => const ResetPasswordScreen(),
     ),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
+
+    // LIFE-UX-04: Gün Nehri kendi iskelesiyle ShellRoute dışındadır (çift alt
+    // çubuk olmaz); yalnız bayrak açıkken vardır.
+    if (nehirEnabled) ...nehirRoutes,
 
     // ── Shell Route: persistent bottom bar on all screens ──────
     ShellRoute(
@@ -122,7 +138,7 @@ final router = GoRouter(
 
         // ── Imported route groups ──────────────────────────────
         ...healthRoutes,
-        ...financeRoutes,
+        ...buildFinanceRoutes(cashflowForecastEnabled: cashflowForecastEnabled),
         ...educationRoutes,
         ...lifeRoutes,
         ...settingsRoutes,
@@ -380,9 +396,8 @@ class _RouteNotFoundScreen extends StatelessWidget {
               const SizedBox(height: LifeTokens.space2),
               Text(
                 AppLocalizations.of(context)!.routerNotFoundMessage(location),
-                style: LifeType.body(
-                  context,
-                ).copyWith(color: LifePalette.of(context).inkSecondary),
+                style: LifeType.body(context)
+                    .copyWith(color: LifePalette.of(context).inkSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space6),
