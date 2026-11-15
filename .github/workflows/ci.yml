@@ -36,22 +36,104 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  analyze_test:
-    name: Analyze + Test
+  # LIFE-CI-03: eski tek "Analyze + Test" işi (47-49 dk) bölündü:
+  #   analyze (hızlı) · test (3 shard, paralel) · apk_smoke (paralel) · coverage (birleştirme)
+  # `analyze_test` kimliği ve "Analyze + Test" adı KAPI olarak korunur: branch
+  # protection zorunlu kontrol adı ve `needs: analyze_test` bağımlılıkları kırılmasın.
+  analyze:
+    name: Analyze
     runs-on: ubuntu-latest
-    # 5300+ tests take 38-46 min on hosted runners (PR #181: a passing run
-    # was cancelled at 45 min in the debug-APK smoke step).
-    timeout-minutes: 60
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - name: Flutter pub get
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
+      - name: Analyze
+        run: flutter analyze --fatal-warnings --no-fatal-infos
+      # tool/architecture_check.sh ayrı iş akışında (architecture.yml) koşar.
+
+  test:
+    name: Test (shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    # Tam koşu ~39 dk idi; 3 shard ile shard başı hedef ~13-16 dk.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - name: Flutter pub get
+        run: flutter pub get --enforce-lockfile
+      - name: Test (shard ${{ matrix.shard }}/3)
+        run: |
+          if [ -d test ]; then
+            set -o pipefail
+            # Flutter shard-index 0 tabanlıdır; matrix 1..3 -> 0..2.
+            flutter test --coverage --reporter compact \
+              --total-shards 3 --shard-index $(( ${{ matrix.shard }} - 1 )) 2>&1 | tee test.log
+          else
+            echo "No tests found; skipping."
+          fi
+      - name: Test + coverage summary (shard ${{ matrix.shard }}/3)
+        if: always()
+        run: |
+          echo "#### Shard ${{ matrix.shard }}/3" >> "$GITHUB_STEP_SUMMARY"
+          bash tool/ci_test_summary.sh test.log coverage/lcov.info
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lcov-shard-${{ matrix.shard }}
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 7
+
+  coverage:
+    name: Coverage (birleştirme)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: lcov-shard-*
+          path: lcov-parts
+      - name: Merge lcov
+        run: |
+          sudo apt-get install -y -qq lcov
+          args=()
+          for f in lcov-parts/*/lcov.info; do args+=(-a "$f"); done
+          [ "${#args[@]}" -gt 0 ] || { echo "lcov parçası yok"; exit 1; }
+          mkdir -p coverage
+          lcov "${args[@]}" -o coverage/lcov.info | tail -n 5
+          bash tool/ci_test_summary.sh /dev/null coverage/lcov.info
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lifeos-lcov
+          path: coverage/lcov.info
+          retention-days: 7
+
+  apk_smoke:
+    name: Debug APK smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - name: Free disk space
-        # `flutter build apk --debug` started reaching :app:mergeDebugNativeLibs
-        # once the Gradle/AGP/Kotlin version-floor fixes let it past the earlier
-        # failure point (run 32190132270) and ran the ubuntu-latest runner's
-        # ~14GB disk out of space. Runs before flutter-action/setup-java so
-        # $AGENT_TOOLSDIRECTORY is still empty and safe to clear — these are
-        # unrelated preinstalled toolchains (.NET, Haskell, Boost), not
-        # anything Flutter/Android needs.
+        # `flutter build apk --debug` ubuntu-latest'in ~14GB diskini doldurabiliyor
+        # (run 32190132270); flutter-action/setup-java'dan ÖNCE koşar.
         run: |
           df -h /
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
@@ -74,17 +156,22 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           git diff --exit-code -- pubspec.lock
-      - name: Analyze
-        run: flutter analyze --fatal-warnings --no-fatal-infos
-      - name: Test
-        run: |
-          if [ -d test ]; then
-            flutter test --reporter compact
-          else
-            echo "No tests found; skipping."
-          fi
       - name: Build debug APK (smoke)
         run: flutter build apk --debug
+
+  # KAPI: eski zorunlu kontrol adı. Hepsi success değilse fail.
+  analyze_test:
+    name: Analyze + Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [analyze, test, apk_smoke, coverage]
+    if: always()
+    steps:
+      - name: Gate
+        run: |
+          echo "analyze=${{ needs.analyze.result }} test=${{ needs.test.result }} apk_smoke=${{ needs.apk_smoke.result }} coverage=${{ needs.coverage.result }}"
+          [ "${{ needs.analyze.result }}" = success ] && [ "${{ needs.test.result }}" = success ] \
+            && [ "${{ needs.apk_smoke.result }}" = success ] && [ "${{ needs.coverage.result }}" = success ]
 
   android_release_smoke:
     name: Android release smoke (no signing)
@@ -179,5 +266,10 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           git diff --exit-code -- pubspec.lock
+      - name: Generate iOS Xcode workspace (pod install)
+        run: |
+          flutter build ios --config-only --release --no-codesign
+          cd ios && pod install
+          test -d Runner.xcworkspace
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign

@@ -537,6 +537,8 @@
   "brainSetupDisclaimer": "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSetupAddButton": "Add",
   "brainZReportMicFailed": "The microphone couldn't be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.",
+  "brainZReportMicDenied": "Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app's permissions and turn on Microphone — or just type your day below.",
+  "brainZReportMicOpenSettings": "Open settings",
   "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
   "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
   "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
@@ -6647,5 +6649,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Next 30/90 days",
+  "financeForecastRowSub": "Estimate from your records",
+  "financeForecastRange30": "30 days",
+  "financeForecastRange90": "90 days",
+  "financeForecastLoad": "Subscriptions and bills",
+  "financeForecastIncome": "Expected income",
+  "financeForecastVar": "Estimated everyday spending",
+  "financeForecastNet": "Net",
+  "financeForecastSkipped": "Left out of the estimate: {count} (no usable date or period)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Nothing to estimate yet",
+  "financeForecastEmptyBody": "Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.",
+  "financeForecastDisclaimer": "This is an estimate, not a certainty. It is based on your saved records and past spending.",
+  "financeForecastError": "The estimate could not be loaded.",
+  "financeForecastRangeLine": "Likely range: {low} to {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ."
 }
