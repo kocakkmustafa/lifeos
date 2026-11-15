@@ -16,13 +16,7 @@ double _oran(Color a, Color b) {
 Color _opak(Color ust, Color taban) => Color.alphaBlend(ust, taban);
 
 /// Ölçülen ama eşiği karşılamayan çiftler ("palet/rol/yüzey" → neden).
-const bilinenYetersiz = <String, String>{
-  'acik/inkTertiary/bgInset':
-      '4.45:1 (<4.5). Değer değişmez; bgInset üstündeki metinde inkSecondary '
-      'kullanılmalı (kullanım yeri düzeltmesi 05g/UX-05e2 listesinde) ya da '
-      'kurucu değer kararı.',
-  'acik-yk/inkTertiary/bgInset': 'Aynı çift (yüksek kontrast açık palet).',
-};
+const bilinenYetersiz = <String, String>{};
 
 void main() {
   final paletler = <String, LifePalette>{
@@ -31,6 +25,19 @@ void main() {
     'acik-yk': LifePalette.light.copyWith(highContrast: true),
     'koyu-yk': LifePalette.dark.copyWith(highContrast: true),
   };
+
+  test('LIFE-A11Y-01: açık inkTertiary/bgInset ≥4.5 (0xFF6F667C)', () {
+    for (final p in [
+      LifePalette.light,
+      LifePalette.light.copyWith(highContrast: true),
+    ]) {
+      expect(
+        _oran(p.inkTertiary, _opak(p.bgInset, p.bgPrimary)),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(_oran(p.inkTertiary, p.bgPrimary), greaterThanOrEqualTo(4.5));
+    }
+  });
 
   test('metin ≥4.5, simge/kenar ≥3 — rapor basılır', () {
     final yetersiz = <String>[];

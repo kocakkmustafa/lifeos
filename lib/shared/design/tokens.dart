@@ -34,7 +34,7 @@ class LifeTokens {
   static const Color inkSecondary = Color(0xFF62596F);
   // Darkened from #8A887F (≈3.4:1, below WCAG AA) to ≈5.0:1 on paper so the
   // 11-13px caption/label/section roles meet AA 4.5:1 for normal text.
-  static const Color inkTertiary = Color(0xFF70677D);
+  static const Color inkTertiary = Color(0xFF6F667C);
 
   // ── Accent + status ────────────────────────────────────────────────
   static const Color accent = Color(0xFF76558F); // muted violet
