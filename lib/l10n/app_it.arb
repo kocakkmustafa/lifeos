@@ -483,6 +483,8 @@
   "brainSetupDisclaimer": "Le informazioni che fornisci restano sul tuo dispositivo. I suggerimenti hanno solo scopo informativo e non costituiscono diagnosi né consigli di investimento.",
   "brainSetupAddButton": "Aggiungi",
   "brainZReportMicFailed": "Impossibile avviare il microfono: la registrazione non è iniziata e non è stato acquisito nulla. Controlla l'autorizzazione del microfono oppure descrivi la tua giornata qui sotto.",
+  "brainZReportMicDenied": "L'accesso al microfono è stato negato, quindi la registrazione non è partita. Per consentirlo, apri Impostazioni, vai ai permessi di questa app e attiva il microfono — oppure scrivi la tua giornata qui sotto.",
+  "brainZReportMicOpenSettings": "Apri impostazioni",
   "brainZReportPhotoPrompt": "Descrivi i cibi e le bevande che vedi in questa foto, con porzioni approssimative. Rispondi con una sola frase breve. Se non sei sicuro, dillo invece di tirare a indovinare.",
   "brainZReportPhotosPartlyAnalyzed": "Alcune foto non sono state analizzate e sono state escluse. Controlla il testo qui sopra prima di elaborarlo.",
   "brainZReportPhotosNotAnalyzed": "Impossibile analizzare le foto: l'IA sul dispositivo non è pronta oppure questo modello non può leggere immagini. Non sono state aggiunte al resoconto di oggi.",
@@ -6125,5 +6127,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Prossimi 30/90 giorni",
+  "financeForecastRowSub": "Stima dai tuoi dati",
+  "financeForecastRange30": "30 giorni",
+  "financeForecastRange90": "90 giorni",
+  "financeForecastLoad": "Abbonamenti e bollette",
+  "financeForecastIncome": "Entrate previste",
+  "financeForecastVar": "Spese quotidiane stimate",
+  "financeForecastNet": "Netto",
+  "financeForecastSkipped": "Non incluse nella stima: {count} (data o periodo non utilizzabile)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Ancora niente da stimare",
+  "financeForecastEmptyBody": "Aggiungi abbonamenti o entrate con una data di scadenza e qualche giorno di spese: qui comparirà una stima.",
+  "financeForecastDisclaimer": "È una stima, non una certezza. Si basa sui dati che hai salvato e sulle spese passate.",
+  "financeForecastError": "Impossibile caricare la stima.",
+  "financeForecastRangeLine": "Intervallo probabile: da {low} a {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Un intervallo basato sulle tue spese quotidiane degli ultimi 90 giorni. È una stima, la realtà può variare."
 }

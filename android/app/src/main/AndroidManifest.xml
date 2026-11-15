@@ -94,6 +94,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="io.supabase.lifeos" />
             </intent-filter>
+            <!-- LIFE-P1-04a: paylaşım menüsünden düz metin/URL (görsel yok).
+                 İçerik yalnız kayıt çubuğuna taslak olur; onaysız kayıt yok. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
         <!-- Read-only policy entry: no app bootstrap, login or health access. -->
         <activity

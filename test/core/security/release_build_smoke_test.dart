@@ -94,9 +94,7 @@ exit 92
         expect(recordedCalls(), [
           '1|--version --machine',
           '1|pub get --enforce-lockfile',
-          ios
-              ? '1|build ios --release --no-codesign'
-              : '1|build apk --release',
+          ios ? '1|build ios --release --no-codesign' : '1|build apk --release',
         ]);
         expect(
           result.stdout,
@@ -170,17 +168,23 @@ exit 92
   });
 
   for (final mutation in ['SMOKE_MUTATE_LOCK', 'SMOKE_REMOVE_LOCK']) {
-    test('normal plugin preparation cannot accept dependency drift: $mutation', () async {
-      final result = await run(environment: {mutation: '1'});
-      expect(result.exitCode, 2);
-      expect(recordedCalls(), [
-        '1|--version --machine',
-        '1|pub get --enforce-lockfile',
-        '1|build apk --release',
-      ]);
-      expect(result.stdout, isNot(contains('Unsigned release compilation finished')));
-      expect(result.stderr, contains('Dependency lock'));
-    });
+    test(
+      'normal plugin preparation cannot accept dependency drift: $mutation',
+      () async {
+        final result = await run(environment: {mutation: '1'});
+        expect(result.exitCode, 2);
+        expect(recordedCalls(), [
+          '1|--version --machine',
+          '1|pub get --enforce-lockfile',
+          '1|build apk --release',
+        ]);
+        expect(
+          result.stdout,
+          isNot(contains('Unsigned release compilation finished')),
+        );
+        expect(result.stderr, contains('Dependency lock'));
+      },
+    );
   }
 
   test('the smoke version matches every current CI Flutter pin', () {

@@ -1135,6 +1135,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app\'s permissions and turn on Microphone — or just type your day below.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Open settings';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.';
 
@@ -13628,4 +13635,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Next 30/90 days';
+
+  @override
+  String get financeForecastRowSub => 'Estimate from your records';
+
+  @override
+  String get financeForecastRange30 => '30 days';
+
+  @override
+  String get financeForecastRange90 => '90 days';
+
+  @override
+  String get financeForecastLoad => 'Subscriptions and bills';
+
+  @override
+  String get financeForecastIncome => 'Expected income';
+
+  @override
+  String get financeForecastVar => 'Estimated everyday spending';
+
+  @override
+  String get financeForecastNet => 'Net';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Left out of the estimate: $count (no usable date or period)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Nothing to estimate yet';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'This is an estimate, not a certainty. It is based on your saved records and past spending.';
+
+  @override
+  String get financeForecastError => 'The estimate could not be loaded.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Likely range: $low to $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.';
 }
