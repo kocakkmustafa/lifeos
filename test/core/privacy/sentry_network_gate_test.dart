@@ -16,13 +16,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
-// SDK 9.22.0's protocol transaction requires this internal tracer. The fixture
+// SDK 10.x's protocol transaction requires this internal tracer. The fixture
 // never initializes Sentry, finishes its root span, or installs a transport.
 // sentry is pinned transitively by sentry_flutter in pubspec.lock.
 // ignore: implementation_imports, depend_on_referenced_packages
 import 'package:sentry/src/noop_hub.dart';
 // ignore: implementation_imports, depend_on_referenced_packages
-import 'package:sentry/src/sentry_tracer.dart';
+import 'package:sentry/src/telemetry/span/transaction/sentry_tracer.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/core/services/sentry_privacy_gate.dart';
@@ -310,6 +310,8 @@ void main() {
         // koşullu bırakılamaz (bkz. sentry_privacy_gate.dart yorum).
         expect(options.enableAutoSessionTracking, isFalse);
         expect(options.sendDefaultPii, isFalse);
+        // Streaming spans (sentry 10 default) would bypass beforeSendTransaction.
+        expect(options.traceLifecycle, SentryTraceLifecycle.static);
       },
     );
 

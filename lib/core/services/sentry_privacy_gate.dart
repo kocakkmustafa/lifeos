@@ -17,6 +17,10 @@ void configureSentryPrivacyGates(SentryFlutterOptions options) {
   // decided yet. Crash/error reporting itself stays consent-gated below,
   // which runs late enough (at actual error time) for Hive to be open.
   options.enableAutoSessionTracking = false;
+  // sentry_flutter 10 defaults to streaming spans, which bypass
+  // `beforeSendTransaction` (the gate below). Keep the transaction lifecycle
+  // so every trace payload still passes the consent/sanitising gate.
+  options.traceLifecycle = SentryTraceLifecycle.static;
   // Disable automatic PII enrichment; explicit envelope fields are stripped below.
   options.sendDefaultPii = false;
   // Release-mode debugPrint and native breadcrumbs can include private record
