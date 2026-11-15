@@ -1098,6 +1098,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'マイクを起動できませんでした。録音は開始されず、何も収録されていません。マイクの権限を確認するか、下に一日の内容を入力してください。';
 
   @override
+  String get brainZReportMicDenied =>
+      'マイクへのアクセスが拒否されたため、録音は始まりませんでした。許可するには、設定を開いてこのアプリの権限でマイクをオンにしてください。または、下に今日のことを入力できます。';
+
+  @override
+  String get brainZReportMicOpenSettings => '設定を開く';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'この写真に写っている食べ物と飲み物を、おおよその分量とともに説明してください。短い一文で答えてください。確信がない場合は、推測せず、その旨を伝えてください。';
 
@@ -13244,4 +13251,56 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '今後30/90日';
+
+  @override
+  String get financeForecastRowSub => '記録からの見込み';
+
+  @override
+  String get financeForecastRange30 => '30日';
+
+  @override
+  String get financeForecastRange90 => '90日';
+
+  @override
+  String get financeForecastLoad => 'サブスクリプションと請求';
+
+  @override
+  String get financeForecastIncome => '見込みの収入';
+
+  @override
+  String get financeForecastVar => '日常支出の見込み';
+
+  @override
+  String get financeForecastNet => '差引';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '見込みに含めていない記録：$count件（使える日付や周期がありません）';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'まだ見込みを出せるデータがありません';
+
+  @override
+  String get financeForecastEmptyBody =>
+      '支払日つきのサブスクリプションや収入と、数日分の支出を追加すると、ここに見込みが表示されます。';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'これは見込みであり、確定ではありません。保存した記録と過去の支出をもとにしています。';
+
+  @override
+  String get financeForecastError => '見込みを読み込めませんでした。';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '見込みの幅：$low〜$high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      '過去90日間の日々の支出をもとにした幅です。あくまで見込みなので、実際とは異なることがあります。';
 }
