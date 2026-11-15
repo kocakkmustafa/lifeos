@@ -7,6 +7,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:permission_handler/permission_handler.dart'
+    show openAppSettings;
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -44,7 +46,15 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// domain/data mantığına DOKUNMAZ — yalnız facade'i (brainServiceProvider)
 /// ve yakalama soyutlamalarını kullanır.
 class ZReportScreen extends StatelessWidget {
-  const ZReportScreen({super.key, this.createVoiceRecordingService});
+  const ZReportScreen({
+    super.key,
+    this.createVoiceRecordingService,
+    this.openSettings,
+  });
+
+  /// Seam for the "open settings" action shown after a mic permission denial.
+  /// Defaults to `permission_handler`'s `openAppSettings`.
+  final Future<bool> Function()? openSettings;
 
   /// Optional construction seam; each private subtree owns its service.
   final VoiceRecordingService Function()? createVoiceRecordingService;
@@ -53,14 +63,16 @@ class ZReportScreen extends StatelessWidget {
   Widget build(BuildContext context) => BrainPrivacyBoundary(
     child: _ZReportBody(
       createVoiceRecordingService: createVoiceRecordingService,
+      openSettings: openSettings,
     ),
   );
 }
 
 class _ZReportBody extends ConsumerStatefulWidget {
-  const _ZReportBody({this.createVoiceRecordingService});
+  const _ZReportBody({this.createVoiceRecordingService, this.openSettings});
 
   final VoiceRecordingService Function()? createVoiceRecordingService;
+  final Future<bool> Function()? openSettings;
 
   @override
   ConsumerState<_ZReportBody> createState() => _ZReportScreenState();
@@ -89,6 +101,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
   /// Mikrofon açılamadı (izin yok / plugin yok) — kayıt göstergesi YANMAZ ve
   /// kullanıcıya elle yazabileceği söylenir.
   bool _micFailed = false;
+  bool _micDenied = false;
 
   /// Fotoğraflar bu turda AI'a verildi mi (açıklamalar transkripte eklendi).
   /// İkinci basışta yeniden açıklanmaz — kullanıcı metni onaylamış olur.
@@ -338,9 +351,15 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       // not both enter audio.start while its permission/start Future is held.
       setState(() => _startingRecording = true);
       var micStarted = false;
+      var micDenied = false;
       try {
         await audio.start();
-        micStarted = true;
+        // start() swallows a permission denial (no-op, no throw): only a
+        // recorder that is really recording counts as started.
+        micStarted = await audio.isRecording();
+        if (!micStarted && _attemptIsCurrent(attempt)) {
+          micDenied = !await audio.isAvailable();
+        }
       } catch (_) {
         micStarted = false;
       }
@@ -356,12 +375,14 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
         setState(() {
           _startingRecording = false;
           _micFailed = true;
+          _micDenied = micDenied;
         });
         return;
       }
       setState(() {
         _startingRecording = false;
         _micFailed = false;
+        _micDenied = false;
         _recording = true;
         _recordingLanguageTag = appLanguageTag;
       });
@@ -671,9 +692,27 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: LifePalette.of(context).warning),
               ),
-              child: Text(
-                AppLocalizations.of(context)!.brainZReportMicFailed,
-                style: LifeType.caption(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _micDenied
+                        ? AppLocalizations.of(context)!.brainZReportMicDenied
+                        : AppLocalizations.of(context)!.brainZReportMicFailed,
+                    style: LifeType.caption(context),
+                  ),
+                  if (_micDenied)
+                    LifeButton.ghost(
+                      label: AppLocalizations.of(
+                        context,
+                      )!.brainZReportMicOpenSettings,
+                      icon: Icons.settings_outlined,
+                      onPressed: () {
+                        final open = widget.openSettings ?? openAppSettings;
+                        unawaited(open().catchError((_) => false));
+                      },
+                    ),
+                ],
               ),
             ),
           ],

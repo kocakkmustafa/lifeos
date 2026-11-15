@@ -1145,6 +1145,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo iniciar el micrófono: la grabación no comenzó y no se capturó nada. Revisa el permiso del micrófono o escribe tu día abajo.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Se denegó el acceso al micrófono, así que la grabación no empezó. Para permitirlo, abre Ajustes, entra en los permisos de esta app y activa el micrófono — o escribe tu día abajo.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Abrir ajustes';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Describe los alimentos y bebidas que ves en esta foto e indica aproximadamente las porciones. Responde con una frase breve. Si no estás seguro, dilo en lugar de adivinar.';
 
@@ -13760,6 +13767,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Próximos 30/90 días';
+
+  @override
+  String get financeForecastRowSub => 'Estimación a partir de tus registros';
+
+  @override
+  String get financeForecastRange30 => '30 días';
+
+  @override
+  String get financeForecastRange90 => '90 días';
+
+  @override
+  String get financeForecastLoad => 'Suscripciones y facturas';
+
+  @override
+  String get financeForecastIncome => 'Ingresos previstos';
+
+  @override
+  String get financeForecastVar => 'Gasto cotidiano estimado';
+
+  @override
+  String get financeForecastNet => 'Neto';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Sin incluir en la estimación: $count (sin fecha o periodo utilizable)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Aún no hay nada que estimar';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Añade suscripciones o ingresos con fecha de cobro y unos días de gastos, y aquí aparecerá una estimación.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Es una estimación, no una certeza. Se basa en tus registros guardados y en tus gastos pasados.';
+
+  @override
+  String get financeForecastError => 'No se pudo cargar la estimación.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Rango probable: de $low a $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -14903,6 +14962,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'No se pudo iniciar el micrófono: la grabación no comenzó y no se capturó nada. Revisa el permiso del micrófono o escribe tu día abajo.';
 
   @override
+  String get brainZReportMicDenied =>
+      'Se denegó el acceso al micrófono, así que la grabación no empezó. Para permitirlo, abre Ajustes, entra en los permisos de esta app y activa el micrófono — o escribe tu día abajo.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Abrir ajustes';
+
+  @override
   String get brainZReportPhotoPrompt =>
       'Describe los alimentos y bebidas que ves en esta foto e indica aproximadamente las porciones. Responde con una frase breve. Si no estás seguro, dilo en lugar de adivinar.';
 
@@ -27518,4 +27584,56 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Próximos 30/90 días';
+
+  @override
+  String get financeForecastRowSub => 'Estimación a partir de tus registros';
+
+  @override
+  String get financeForecastRange30 => '30 días';
+
+  @override
+  String get financeForecastRange90 => '90 días';
+
+  @override
+  String get financeForecastLoad => 'Suscripciones y facturas';
+
+  @override
+  String get financeForecastIncome => 'Ingresos previstos';
+
+  @override
+  String get financeForecastVar => 'Gasto cotidiano estimado';
+
+  @override
+  String get financeForecastNet => 'Neto';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Sin incluir en la estimación: $count (sin fecha o periodo utilizable)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Aún no hay nada que estimar';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Añade suscripciones o ingresos con fecha de cobro y unos días de gastos, y aquí aparecerá una estimación.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Es una estimación, no una certeza. Se basa en tus registros guardados y en tus gastos pasados.';
+
+  @override
+  String get financeForecastError => 'No se pudo cargar la estimación.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Rango probable: de $low a $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar.';
 }
