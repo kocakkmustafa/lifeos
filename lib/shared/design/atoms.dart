@@ -670,48 +670,55 @@ class ChipAtom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // QA-ALL-02: dokunma alanı en az 48 dp; görünen hap boyutu aynı kalır.
     return Material(
-      color: LifePalette.of(context).bgPrimary,
-      borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: accent
-                  ? LifePalette.of(context).accent
-                  : LifePalette.of(context).line,
-            ),
-            borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (leading != null) ...[
-                Icon(
-                  leading,
-                  size: 14,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: LifePalette.of(context).bgPrimary,
+                border: Border.all(
                   color: accent
                       ? LifePalette.of(context).accent
-                      : LifePalette.of(context).inkSecondary,
+                      : LifePalette.of(context).line,
                 ),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                fit: FlexFit.loose,
-                child: Text(
-                  label,
-                  style: LifeType.body(context).copyWith(
-                    fontSize: 13,
-                    color: accent
-                        ? LifePalette.of(context).accent
-                        : LifePalette.of(context).inkSecondary,
-                  ),
-                ),
+                borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leading != null) ...[
+                    Icon(
+                      leading,
+                      size: 14,
+                      color: accent
+                          ? LifePalette.of(context).accent
+                          : LifePalette.of(context).inkSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Text(
+                      label,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: accent
+                            ? LifePalette.of(context).accent
+                            : LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
