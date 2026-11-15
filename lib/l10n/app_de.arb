@@ -483,6 +483,8 @@
   "brainSetupDisclaimer": "Deine Angaben bleiben auf deinem Gerät. Vorschläge dienen nur der Information, nicht der Diagnose oder Anlageberatung.",
   "brainSetupAddButton": "Hinzufügen",
   "brainZReportMicFailed": "Das Mikrofon konnte nicht gestartet werden — die Aufnahme wurde nicht begonnen und nichts aufgezeichnet. Prüfe die Mikrofonberechtigung oder beschreibe deinen Tag einfach unten.",
+  "brainZReportMicDenied": "Der Mikrofonzugriff wurde verweigert, daher wurde die Aufnahme nicht gestartet. Öffne zum Erlauben die Einstellungen, dann die Berechtigungen dieser App und aktiviere das Mikrofon – oder tippe deinen Tag einfach unten ein.",
+  "brainZReportMicOpenSettings": "Einstellungen öffnen",
   "brainZReportPhotoPrompt": "Beschreibe die Speisen und Getränke auf diesem Foto mit ungefähren Portionsgrößen. Antworte in einem kurzen Satz. Wenn du unsicher bist, sage es, statt zu raten.",
   "brainZReportPhotosPartlyAnalyzed": "Einige Fotos konnten nicht analysiert werden und wurden ausgelassen. Prüfe den Text oben vor der Verarbeitung.",
   "brainZReportPhotosNotAnalyzed": "Deine Fotos konnten nicht analysiert werden: Die lokale KI ist nicht bereit, oder dieses Modell kann keine Bilder lesen. Sie wurden dem heutigen Bericht nicht hinzugefügt.",
@@ -6125,5 +6127,37 @@
   "nehirChangesRelationLabel": "Possible relation (not causal)",
   "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
   "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
-  "nehirChangesMismatchLabel": "Inconsistency"
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Nächste 30/90 Tage",
+  "financeForecastRowSub": "Schätzung aus deinen Einträgen",
+  "financeForecastRange30": "30 Tage",
+  "financeForecastRange90": "90 Tage",
+  "financeForecastLoad": "Abos und Rechnungen",
+  "financeForecastIncome": "Erwartete Einnahmen",
+  "financeForecastVar": "Geschätzte Alltagsausgaben",
+  "financeForecastNet": "Netto",
+  "financeForecastSkipped": "Nicht berücksichtigt: {count} (kein nutzbares Datum oder Intervall)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Noch nichts zu schätzen",
+  "financeForecastEmptyBody": "Füge Abos oder Einnahmen mit Fälligkeitsdatum und ein paar Tage Ausgaben hinzu, dann erscheint hier eine Schätzung.",
+  "financeForecastDisclaimer": "Das ist eine Schätzung, keine Gewissheit. Sie beruht auf deinen gespeicherten Einträgen und früheren Ausgaben.",
+  "financeForecastError": "Die Schätzung konnte nicht geladen werden.",
+  "financeForecastRangeLine": "Mögliche Spanne: {low} bis {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "Eine Spanne auf Basis deiner Alltagsausgaben der letzten 90 Tage. Sie ist nur eine Schätzung, die Realität kann abweichen."
 }
