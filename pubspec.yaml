@@ -142,7 +142,7 @@ dependencies:
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.
-  background_downloader: 9.5.9
+  background_downloader: 9.6.6
   flutter_test:
     sdk: flutter
   integration_test:
