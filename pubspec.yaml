@@ -131,7 +131,7 @@ dependencies:
   # v2 L9.2 — Android ana ekran widget'ı (bugün X/Y rutin özeti). Flutter ↔
   # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
   # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).
-  home_widget: ^0.7.0
+  home_widget: ^0.10.0
   cryptography: ^2.9.0
   local_auth: ^3.0.2
   # LIFE-P1-01e — PDF metin çıkarma (import hattı): saf Dart, Apache-2.0,
