@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_gemma/core/di/service_registry.dart';
 import 'package:flutter_gemma/core/infrastructure/in_memory_model_repository.dart';
 import 'package:flutter_gemma/core/infrastructure/platform_file_system_service.dart';
@@ -44,6 +45,13 @@ EmbeddingModelSpec _embeddingSpec() => EmbeddingModelSpec(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // background_downloader >= 9.6 queries connectivity_plus while the
+  // downloader becomes ready; answer it so no real platform channel is hit.
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/connectivity'),
+        (call) async => <String>['wifi'],
+      );
 
   // ServiceRegistry.reset() registers downloader group callbacks. Seed its
   // storage before the first reset so consent fixtures never spawn the real
