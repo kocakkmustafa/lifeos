@@ -126,7 +126,7 @@ class TodayDomainHeader extends ConsumerWidget {
                                     .state =
                                 todayDomains[i],
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 24),
+                          constraints: const BoxConstraints(minHeight: 28),
                           child: Center(
                             child: Text(
                               todayDomainLabel(l10n, todayDomains[i]),

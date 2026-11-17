@@ -103,7 +103,7 @@ void main() {
         ),
       );
       expect(renderedNumber.text.style!.letterSpacing, 0);
-      expect(roles['numLarge']!.fontSize, 36);
+      expect(roles['numLarge']!.fontSize, 40);
       expect(roles['numLarge']!.height, 1);
       expect(roles['numInline']!.fontSize, 15);
       expect(roles['numInline']!.height, 1.4);

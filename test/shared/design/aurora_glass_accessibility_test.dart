@@ -7,50 +7,53 @@ import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 void main() {
-  testWidgets('three glass levels become opaque together', (tester) async {
-    Future<void> render({bool reduced = false, bool contrast = false}) =>
-        tester.pumpWidget(
-          MaterialApp(
-            theme: buildAppTheme(),
-            home: MediaQuery(
-              data: MediaQueryData(highContrast: contrast),
-              child: AuroraSettings(
-                reduceGlass: reduced,
-                child: Scaffold(
-                  body: Column(
-                    children: [
-                      for (final level in GlassLevel.values)
-                        LifeGlass(level: level, child: Text(level.name)),
-                    ],
+  testWidgets(
+    'glass levels with blur become opaque together (card has no blur)',
+    (tester) async {
+      Future<void> render({bool reduced = false, bool contrast = false}) =>
+          tester.pumpWidget(
+            MaterialApp(
+              theme: buildAppTheme(),
+              home: MediaQuery(
+                data: MediaQueryData(highContrast: contrast),
+                child: AuroraSettings(
+                  reduceGlass: reduced,
+                  child: Scaffold(
+                    body: Column(
+                      children: [
+                        for (final level in GlassLevel.values)
+                          LifeGlass(level: level, child: Text(level.name)),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-    await render();
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is BackdropFilter && widget.enabled,
-      ),
-      findsNWidgets(3),
-    );
-    await render(reduced: true);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is BackdropFilter && widget.enabled,
-      ),
-      findsNothing,
-    );
-    expect(find.text('card'), findsOneWidget);
-    await render(contrast: true);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is BackdropFilter && widget.enabled,
-      ),
-      findsNothing,
-    );
-  });
+          );
+      await render();
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BackdropFilter && widget.enabled,
+        ),
+        findsNWidgets(GlassLevel.values.where((l) => l.blur > 0).length),
+      );
+      await render(reduced: true);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BackdropFilter && widget.enabled,
+        ),
+        findsNothing,
+      );
+      expect(find.text('card'), findsOneWidget);
+      await render(contrast: true);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BackdropFilter && widget.enabled,
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('four full tabs remain usable at 320px and 2x text', (
     tester,

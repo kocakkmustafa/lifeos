@@ -46,13 +46,13 @@ void main() {
 
   testWidgets('kalın metin kapalı: mevcut ağırlıklar korunur', (t) async {
     final s = await stiller(t, false);
-    expect(s['h1']!.fontWeight, FontWeight.w500);
+    expect(s['h1']!.fontWeight, FontWeight.w600);
     expect(s['sectionLabel']!.fontWeight, FontWeight.w600);
     expect(s['aiVoice']!.fontWeight, FontWeight.w400);
     expect(s['body']!.fontWeight, isNot(FontWeight.bold));
     expect(s['caption']!.fontWeight, isNot(FontWeight.bold));
     // Boyut/aralık değişmedi.
-    expect(s['h1']!.fontSize, 28);
+    expect(s['h1']!.fontSize, 32);
     expect(s['body']!.height, 1.55);
   });
 

@@ -1,0 +1,550 @@
+import 'package:flutter/material.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/motion.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Gümüş Erik component kit (LIFE-UI-00). Components only: screens adopt
+/// them in LIFE-UI-01..07. Everything reads colors from [LifePalette], sizes
+/// from the design system, and respects reduce-glass / high-contrast /
+/// reduce-motion through [AuroraSettings].
+///
+/// Cheat sheet:
+///  * [LifeCard]       list card, translucent, no blur, radius 20
+///  * [LifeHeroCard]   at most one per screen, real blur 24, radius 24
+///  * [LifeGlass]      the raw glass layer (aurora_glass.dart)
+///  * [LifeBar]        8 px pill progress bar, gradient fill
+///  * [LifeChip]       pill with a >= 48 dp touch target
+///  * [LifeRow]        >= 56 dp list row with hairline divider
+///  * [LifeDock]       64 dp bottom dock (Bugün · Keşfet · logo · İçgörü · Ben)
+///  * [LifeLogoButton] 48 dp centre button of the dock
+
+/// Minimum touch target in dp (A11Y-03b).
+const double kLifeTouchTarget = 48;
+
+/// Dock metrics from the design system.
+const double kLifeDockHeight = 64;
+const double kLifeDockRadius = 32;
+const double kLifeLogoSize = 48;
+
+// ── LifeCard ────────────────────────────────────────────────────────
+
+/// Translucent list card: no blur, radius 20, soft border. Optional title
+/// (15/600). Put [LifeRow]s inside for lists. Never place it on top of
+/// another glass.
+class LifeCard extends StatelessWidget {
+  final String? title;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  const LifeCard({
+    super.key,
+    this.title,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final body = title == null
+        ? child
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title!, style: LifeType.cardTitle(context)),
+              const SizedBox(height: 8),
+              child,
+            ],
+          );
+    return LifePress(
+      onTap: onTap,
+      child: LifeGlass(
+        level: GlassLevel.card,
+        padding: padding,
+        onTap: onTap,
+        child: SizedBox(width: double.infinity, child: body),
+      ),
+    );
+  }
+}
+
+// ── LifeHeroCard ────────────────────────────────────────────────────
+
+/// One stat shown in a [LifeHeroCard] footer.
+class LifeHeroStat {
+  final String label;
+  final String value;
+  const LifeHeroStat(this.label, this.value);
+}
+
+/// The screen's single hero: real glass (blur 24), radius 24. Label 12
+/// uppercase, big number 40/600, sub line, optional progress bar and 2-3
+/// mini values.
+class LifeHeroCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final String? caption;
+
+  /// 0..1; null hides the bar.
+  final double? progress;
+  final List<LifeHeroStat> stats;
+  final bool animateBar;
+  const LifeHeroCard({
+    super.key,
+    required this.label,
+    required this.value,
+    this.caption,
+    this.progress,
+    this.stats = const [],
+    this.animateBar = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    assert(stats.length <= 3, 'LifeHeroCard shows at most 3 stats');
+    return LifeGlass(
+      level: GlassLevel.hero,
+      borderRadius: BorderRadius.circular(LifeTokens.radiusHero),
+      padding: const EdgeInsets.all(20),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(LifeType.upper(label), style: LifeType.label(context)),
+            const SizedBox(height: 8),
+            Text(value, style: LifeType.hero(context)),
+            if (caption != null) ...[
+              const SizedBox(height: 6),
+              Text(caption!, style: LifeType.caption(context)),
+            ],
+            if (progress != null) ...[
+              const SizedBox(height: 16),
+              LifeBar(value: progress!, animate: animateBar),
+            ],
+            if (stats.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  for (final s in stats)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.value,
+                            style: LifeType.numInline(context)
+                                .copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          Text(s.label, style: LifeType.caption(context)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeBar ─────────────────────────────────────────────────────────
+
+/// 8 px pill progress bar. Track rgba(21,23,28,.07) / rgba(255,255,255,.08);
+/// fill is the 3-stop gradient (blue, plum, copper) with a soft glow. Pass
+/// [tone] for a solid color. With [animate] it fills from the left in 1 s
+/// (instant under reduce motion). Exposes the percent to semantics.
+class LifeBar extends StatelessWidget {
+  /// Progress, clamped to 0..1.
+  final double value;
+  final Color? tone;
+  final bool animate;
+  final String? semanticLabel;
+  const LifeBar({
+    super.key,
+    required this.value,
+    this.tone,
+    this.animate = false,
+    this.semanticLabel,
+  });
+
+  static const double height = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    final v = value.clamp(0.0, 1.0);
+    final solid = AuroraSettings.solid(context);
+    final stops = p.barGradient;
+    Widget fill(double f) => FractionallySizedBox(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: f,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tone,
+          gradient: tone == null ? LinearGradient(colors: stops) : null,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+          boxShadow: solid
+              ? null
+              : [
+                  BoxShadow(
+                    color: (tone ?? stops[1]).withValues(alpha: .35),
+                    blurRadius: 6,
+                  ),
+                ],
+        ),
+        child: const SizedBox(height: height),
+      ),
+    );
+    final duration = LifeMotion.of(context, LifeMotion.bar);
+    return Semantics(
+      label: semanticLabel,
+      value: '${(v * 100).round()}%',
+      child: ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: p.barTrack,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+          ),
+          child: SizedBox(
+            height: height,
+            child: animate && duration > Duration.zero
+                ? TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: v),
+                    duration: duration,
+                    curve: LifeMotion.curve,
+                    builder: (_, f, _) => fill(f),
+                  )
+                : fill(v),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeChip ────────────────────────────────────────────────────────
+
+/// Pill chip. The visible pill is compact, the touch target is at least
+/// 48 x 48 dp. [selected] uses the soft plum fill.
+class LifeChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final IconData? icon;
+  const LifeChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    this.onTap,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    final ink = selected ? p.accentText : p.inkSecondary;
+    return Semantics(
+      button: onTap != null,
+      selected: selected,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kLifeTouchTarget,
+              minWidth: kLifeTouchTarget,
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: AnimatedContainer(
+                duration: LifeMotion.tab,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? p.accentSoft : p.glassCard,
+                  border: Border.all(color: selected ? p.accent : p.line),
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 16, color: ink),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: LifeType.caption(context).copyWith(
+                          color: ink,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeRow ─────────────────────────────────────────────────────────
+
+/// List row: at least 56 dp tall, title (+ optional subtitle), on the right
+/// either [value] text, a custom [trailing], or a chevron when tappable.
+/// [divider] draws the hairline below.
+class LifeRow extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final String? value;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool divider;
+  const LifeRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.trailing,
+    this.onTap,
+    this.divider = true,
+  });
+
+  static const double minHeight = 56;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    final end =
+        trailing ??
+        (value != null
+            ? Text(
+                value!,
+                style: LifeType.numInline(context)
+                    .copyWith(fontWeight: FontWeight.w600),
+              )
+            : (onTap != null
+                  ? Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: p.inkSecondary,
+                    )
+                  : null));
+    return InkWell(
+      onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: divider ? Border(bottom: BorderSide(color: p.line)) : null,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: minHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: LifeType.body(context)),
+                      if (subtitle != null)
+                        Text(subtitle!, style: LifeType.caption(context)),
+                    ],
+                  ),
+                ),
+                if (end != null) ...[const SizedBox(width: 12), end],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeDock ────────────────────────────────────────────────────────
+
+/// One dock tab.
+class LifeDockItem {
+  final String id;
+  final String label;
+  final IconData icon;
+  const LifeDockItem(this.id, this.label, this.icon);
+}
+
+/// Centre button of the dock: 48 dp, opens the chat. [child] replaces the
+/// default mark (the real LifeOS logo arrives with UI-01).
+class LifeLogoButton extends StatelessWidget {
+  final VoidCallback? onTap;
+  final String semanticLabel;
+  final Widget? child;
+  const LifeLogoButton({
+    super.key,
+    required this.semanticLabel,
+    this.onTap,
+    this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    return LifePress(
+      onTap: onTap,
+      child: Semantics(
+        button: true,
+        label: semanticLabel,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: SizedBox(
+          width: kLifeLogoSize,
+          height: kLifeLogoSize,
+          child: Material(
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            color: p.accent,
+            child: InkWell(
+              onTap: onTap,
+              child: Center(
+                child:
+                    child ??
+                    Text(
+                      'L',
+                      style: LifeType.h2(context).copyWith(color: p.onAccent),
+                    ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom dock: ONE glass (blur 28), 64 dp tall, 32 radius. Layout is
+/// `[item0] [item1] [logo 48 dp] [item2] [item3]`. Exactly four items.
+/// Hide it yourself while the chat is open.
+class LifeDock extends StatelessWidget {
+  final List<LifeDockItem> items;
+  final String selectedId;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onLogoTap;
+  final String logoLabel;
+  final Widget? logo;
+  const LifeDock({
+    super.key,
+    required this.items,
+    required this.selectedId,
+    required this.onChanged,
+    required this.onLogoTap,
+    this.logoLabel = 'LifeOS',
+    this.logo,
+  }) : assert(items.length == 4);
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tab(LifeDockItem it) => Expanded(
+      child: _DockTab(
+        item: it,
+        selected: it.id == selectedId,
+        onTap: () => onChanged(it.id),
+      ),
+    );
+    return SizedBox(
+      height: kLifeDockHeight,
+      child: LifeGlass(
+        level: GlassLevel.dock,
+        borderRadius: BorderRadius.circular(kLifeDockRadius),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          children: [
+            tab(items[0]),
+            tab(items[1]),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: LifeLogoButton(
+                semanticLabel: logoLabel,
+                onTap: onLogoTap,
+                child: logo,
+              ),
+            ),
+            tab(items[2]),
+            tab(items[3]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DockTab extends StatelessWidget {
+  final LifeDockItem item;
+  final bool selected;
+  final VoidCallback onTap;
+  const _DockTab({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    final ink = selected ? p.accentText : p.inkSecondary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: ink),
+                duration: LifeMotion.tab,
+                builder: (_, c, _) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(item.icon, size: 22, color: c),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: LifeType.caption(context).copyWith(
+                        fontSize: 12,
+                        height: 1.2,
+                        color: c,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
