@@ -37,7 +37,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.9
-  flutter_riverpod: ^3.4.3
+  flutter_riverpod: ^3.5.0
   go_router: ^18.1.3
   freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
@@ -97,7 +97,7 @@ dependencies:
   equatable: ^3.0.0
   url_launcher: ^6.3.2
   health: ^13.3.1
-  google_fonts: ^8.1.0
+  google_fonts: ^9.0.0
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
   in_app_purchase: ^3.3.1
@@ -131,7 +131,7 @@ dependencies:
   # v2 L9.2 — Android ana ekran widget'ı (bugün X/Y rutin özeti). Flutter ↔
   # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
   # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).
-  home_widget: ^0.7.0
+  home_widget: ^0.10.0
   cryptography: ^2.9.0
   local_auth: ^3.0.2
   # LIFE-P1-01e — PDF metin çıkarma (import hattı): saf Dart, Apache-2.0,
