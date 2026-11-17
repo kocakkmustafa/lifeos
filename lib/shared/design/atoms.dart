@@ -10,6 +10,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 // ── PillNav ────────────────────────────────────────────────────────
 //
@@ -252,7 +253,7 @@ class MetricRow extends StatelessWidget {
 
 // ── ProgressLine ───────────────────────────────────────────────────
 //
-// Slim 4px track. Label · track · percent. Tone defaults to accent
+// 8px pill track (LifeBar). Label · track · percent. Tone defaults to accent
 // (terracotta) but can be tinted per category (warning, danger, etc.).
 
 class ProgressLine extends StatelessWidget {
@@ -286,23 +287,7 @@ class ProgressLine extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: LifePalette.of(context).bgInset,
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: clamped.toDouble(),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: tone ?? LifePalette.of(context).accent,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-          ),
+          child: LifeBar(value: clamped.toDouble(), tone: tone),
         ),
         if (trailing != null) ...[
           const SizedBox(width: 12),

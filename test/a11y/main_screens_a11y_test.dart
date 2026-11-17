@@ -54,6 +54,13 @@ Widget _uygulama(Widget home, List<dynamic> overrides, double olcek) =>
       ),
     );
 
+/// Veritabanı açma yeniden denemesinin (500 ms) bekleyen zamanlayıcısını boşaltır.
+Future<void> _bosalt(WidgetTester t) async {
+  for (var i = 0; i < 8; i++) {
+    await t.pump(const Duration(milliseconds: 500));
+  }
+}
+
 Future<void> _bekle(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 100));
@@ -141,23 +148,6 @@ final _ekranlar = <String, _Pompa>{
   },
 };
 
-/// Bilinen sınırlar (QA-ALL-02): tasarım kararı ister (palet belirteci ya da
-/// bileşen yüksekliği); kurucu revizesine bırakıldı. Anahtar: 'ekran|kılavuz'.
-const _bilinenSinir = <String, String>{
-  'Ana ekran|metin karşıtlığı':
-      '11 pt ikincil metin 4.5:1 altında (palet belirteci: tasarım kararı)',
-  'Bugün|Android dokunma hedefi':
-      'sekmeler ve +250/+500 ml düğmeleri 44 dp (Android 48 ister; yerleşim kararı)',
-  'Bugün|metin karşıtlığı': '11 pt ikincil metin 4.5:1 altında (palet)',
-  'Beyin|Android dokunma hedefi':
-      'süzgeç çipleri 33 dp yüksekliğinde (yerleşim kararı)',
-  'Beyin|iOS dokunma hedefi':
-      'süzgeç çipleri 33 dp yüksekliğinde (yerleşim kararı)',
-  'Finans|metin karşıtlığı': '11 pt ikincil metin 4.5:1 altında (palet)',
-  'Ayarlar|metin karşıtlığı':
-      '11 pt etiketler 4.29-4.31:1 (palet belirteci: tasarım kararı)',
-};
-
 void main() {
   late Directory hiveDizin;
   setUpAll(() {
@@ -180,19 +170,16 @@ void main() {
         'metin karşıtlığı': () => textContrastGuideline,
       };
       for (final k in kilavuzlar.entries) {
-        testWidgets(
-          k.key,
-          skip: _bilinenSinir.containsKey('${e.key}|${k.key}'),
-          (t) async {
-            final h = t.ensureSemantics();
-            try {
-              await e.value(t, 1);
-              await expectLater(t, meetsGuideline(k.value()));
-            } finally {
-              h.dispose();
-            }
-          },
-        );
+        testWidgets(k.key, (t) async {
+          final h = t.ensureSemantics();
+          try {
+            await e.value(t, 1);
+            await expectLater(t, meetsGuideline(k.value()));
+          } finally {
+            await _bosalt(t);
+            h.dispose();
+          }
+        });
       }
       testWidgets('2x metin ölçeği: taşma yok', (t) async {
         await e.value(t, 2);

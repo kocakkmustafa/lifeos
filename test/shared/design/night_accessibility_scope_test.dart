@@ -48,6 +48,7 @@ void main() {
                   builder: (context) {
                     palette = LifePalette.of(context);
                     return const LifeGlass(
+                      level: GlassLevel.hero,
                       child: TextField(key: ValueKey('draft')),
                     );
                   },

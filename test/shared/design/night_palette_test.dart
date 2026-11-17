@@ -9,7 +9,7 @@ double ratio(Color a, Color b) {
 }
 
 void main() {
-  test('light palette preserves accepted V6 constants', () {
+  test('light palette preserves Gümüş Erik constants', () {
     const p = LifePalette.light;
     expect(p.bgPrimary, LifeTokens.bgPrimary);
     expect(p.bgElevated, LifeTokens.bgElevated);
@@ -31,7 +31,7 @@ void main() {
     for (final stop in p.primaryGradient) {
       expect(ratio(p.onAccent, stop), greaterThanOrEqualTo(4.5));
     }
-    expect(p.bgElevated, const Color(0xFF202433));
+    expect(p.bgElevated, const Color(0xFF15161C));
   });
   test('palette interpolates without mutable global state', () {
     const light = LifePalette.light, dark = LifePalette.dark;

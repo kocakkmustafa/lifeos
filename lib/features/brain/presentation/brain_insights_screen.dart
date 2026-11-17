@@ -1312,25 +1312,35 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: on ? LifePalette.of(context).inkPrimary : Colors.transparent,
-          borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-          border: Border.all(
-            color: on
-                ? LifePalette.of(context).inkPrimary
-                : LifePalette.of(context).line,
-          ),
-        ),
-        child: Text(
-          label,
-          style: LifeType.body(context).copyWith(
-            fontSize: 12,
-            color: on
-                ? LifePalette.of(context).bgPrimary
-                : LifePalette.of(context).inkSecondary,
+      // A11Y-03b: dokunma alanı en az 48 dp; görünen hap aynı kalır.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Center(
+          widthFactor: 1,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: on
+                  ? LifePalette.of(context).inkPrimary
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+              border: Border.all(
+                color: on
+                    ? LifePalette.of(context).inkPrimary
+                    : LifePalette.of(context).line,
+              ),
+            ),
+            child: Text(
+              label,
+              style: LifeType.body(context).copyWith(
+                fontSize: 12,
+                color: on
+                    ? LifePalette.of(context).bgPrimary
+                    : LifePalette.of(context).inkSecondary,
+              ),
+            ),
           ),
         ),
       ),

@@ -41,16 +41,16 @@ ThemeData buildAppTheme({
     textTheme: TextTheme(
       displayLarge: TextStyle(
         color: p.inkPrimary,
-        fontWeight: FontWeight.w500,
-        fontSize: 36,
-        letterSpacing: -0.72,
-        height: 1.08,
+        fontWeight: FontWeight.w600,
+        fontSize: 40,
+        letterSpacing: -0.8,
+        height: 1.05,
       ),
       displayMedium: TextStyle(
         color: p.inkPrimary,
-        fontWeight: FontWeight.w500,
-        fontSize: 28,
-        letterSpacing: -0.56,
+        fontWeight: FontWeight.w600,
+        fontSize: 32,
+        letterSpacing: -0.64,
         height: 1.15,
       ),
       headlineLarge: TextStyle(
@@ -62,7 +62,7 @@ ThemeData buildAppTheme({
       ),
       headlineMedium: TextStyle(
         color: p.inkPrimary,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
         fontSize: 20,
         letterSpacing: -0.2,
         height: 1.25,
@@ -82,10 +82,10 @@ ThemeData buildAppTheme({
         fontWeight: FontWeight.w500,
       ),
       labelSmall: TextStyle(
-        color: p.inkTertiary,
-        fontSize: 11,
+        color: p.inkSecondary,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.88,
+        letterSpacing: 0.72,
       ),
     ),
     iconTheme: IconThemeData(color: p.inkSecondary, size: 18),
@@ -103,7 +103,7 @@ ThemeData buildAppTheme({
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         side: BorderSide(color: p.line),
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
       ),
     ),
     dividerColor: p.separator,
