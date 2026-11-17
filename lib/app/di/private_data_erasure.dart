@@ -15,11 +15,11 @@ final class PrivateDataErasure implements PrivateDataResource {
 
   @override
   Future<void> closeForErasure() async {
-    if (_container.exists(brainStoreProvider)) {
+    if (_container.read(brainStoreProvider.exists)) {
       await _container.read(brainStoreProvider).close();
     }
     await _container.read(brainPersistenceOwnerProvider)?.close();
-    if (_container.exists(appDatabaseProvider)) {
+    if (_container.read(appDatabaseProvider.exists)) {
       await _container.read(appDatabaseProvider).close();
     }
   }
