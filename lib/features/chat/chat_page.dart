@@ -18,6 +18,8 @@ import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/chat/chat_session_writes.dart';
+import 'package:lifeos/features/chat/local_edit_intent.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
@@ -71,6 +73,13 @@ enum _Who { user, assistant }
 
 enum _CardState { idle, busy, done, dismissed }
 
+/// Birden çok aday olduğunda kullanıcıdan seçim beklenen düzelt/sil isteği.
+class _PendingEdit {
+  _PendingEdit(this.intent, this.candidates);
+  final LocalEditIntent intent;
+  final List<ChatWrite> candidates;
+}
+
 class _Msg {
   _Msg.text(this.who, this.text, {this.deleteId})
     : image = null,
@@ -115,8 +124,25 @@ class _Msg {
 
 /// LIFE-UI-08b: sağlık kartı satırı; yazma YALNIZ onayda çağrılır.
 class _HealthItem {
-  _HealthItem({required this.rows, required this.write});
+  _HealthItem({
+    required this.rows,
+    required this.write,
+    this.track,
+    this.edit = false,
+    this.title,
+    this.confirmLabel,
+    this.okText,
+  });
   final List<String> rows;
+
+  /// Başarılı yazımdan sonra oturum günlüğüne eklenir (düzelt/sil adayı).
+  final ChatWrite? track;
+
+  /// LIFE-UI-08e: silme/düzeltme kartı (başlık, düğme ve sonuç metni özel).
+  final bool edit;
+  final String? title;
+  final String? confirmLabel;
+  final String? okText;
 
   /// true: yazıldı. Onaydan önce ASLA çağrılmaz.
   final Future<bool> Function() write;
@@ -174,6 +200,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   bool _voiceStarting = false;
   bool _busy = false;
   bool _promptShown = false;
+
+  /// LIFE-UI-08e: bu oturumda sohbetle yazılan kayıtlar (yalnız bellek).
+  final _writes = <ChatWrite>[];
+  _PendingEdit? _pendingEdit;
 
   @override
   void initState() {
@@ -240,6 +270,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
         // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
         // eskisi gibi bekleyen nota gider.
+        if (await _handleLocalEdit(text, s)) return;
+        if (!mounted) return;
         if (await _handleLocalLife(text, s)) return;
         if (!mounted) return;
         final rest = _handleLocalHealth(text, s);
@@ -328,7 +360,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       }
       setState(() {
         c.state = n > 0 ? _CardState.done : _CardState.idle;
-        c.result = n > 0 ? s.applied(n) : s.nothingApplied;
+        c.result = n > 0
+            ? (c.health?.okText ?? s.applied(n))
+            : (c.health?.edit == true ? s.editNotDone : s.nothingApplied);
       });
     } catch (_) {
       if (!mounted) return;
@@ -345,7 +379,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (BackupLifecycle.isWiping) return 0;
     final container = ProviderScope.containerOf(context, listen: false);
     final ok = await c.health!.write();
-    if (ok) container.invalidate(bloodworkEntriesProvider);
+    if (ok) {
+      container.invalidate(bloodworkEntriesProvider);
+      final t = c.health!.track;
+      if (t != null) _writes.add(t);
+    }
     return ok ? 1 : 0;
   }
 
@@ -418,17 +456,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         _add(_Msg.text(_Who.assistant, s.medExists(m.name)));
         continue;
       }
+      final medId = const Uuid().v4();
       _add(
         _Msg.card(
           _Card(
             original: text,
             day: DateTime.now(),
             health: _HealthItem(
+              track: ChatWrite(
+                kind: EditKind.med,
+                id: medId,
+                label: m.name,
+                dose: m.dose,
+              ),
               rows: [s.medRow(m), s.rawLine(m.raw), if (m.hedged) s.hedgeNote],
               write: () async {
                 final now = DateTime.now();
                 final item = MedManagementModel(
-                  id: const Uuid().v4(),
+                  id: medId,
                   name: m.name,
                   type: m.type,
                   dose: m.dose,
@@ -463,12 +508,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         _add(_Msg.text(_Who.assistant, s.habitExists(h.name)));
         continue;
       }
+      final newHabit = Habit(
+        name: h.name,
+        frequency: h.weeklyTarget == null
+            ? HabitFrequency.daily
+            : HabitFrequency.flexible,
+        weeklyTarget: h.weeklyTarget ?? 4,
+      );
       _add(
         _Msg.card(
           _Card(
             original: text,
             day: DateTime.now(),
             health: _HealthItem(
+              track: ChatWrite(
+                kind: EditKind.habit,
+                id: newHabit.id,
+                label: h.name,
+              ),
               rows: [
                 s.habitAddRow(h),
                 s.rawLine(h.raw),
@@ -480,15 +537,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 )) {
                   return false;
                 }
-                await habitRepo.addHabit(
-                  Habit(
-                    name: h.name,
-                    frequency: h.weeklyTarget == null
-                        ? HabitFrequency.daily
-                        : HabitFrequency.flexible,
-                    weeklyTarget: h.weeklyTarget ?? 4,
-                  ),
-                );
+                await habitRepo.addHabit(newHabit);
                 container.invalidate(habitProvider);
                 return true;
               },
@@ -548,12 +597,20 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         _add(_Msg.text(_Who.assistant, s.goalPlanFull));
         continue;
       }
+      final goalId = const Uuid().v4();
       _add(
         _Msg.card(
           _Card(
             original: text,
             day: DateTime.now(),
             health: _HealthItem(
+              track: ChatWrite(
+                kind: EditKind.goal,
+                id: goalId,
+                label: g.title,
+                target: g.target,
+                unit: g.unit,
+              ),
               rows: [s.goalRow(g), s.rawLine(g.raw)],
               write: () async {
                 final cur = await repo.getActivePlan();
@@ -567,7 +624,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     goals: [
                       ...cur.goals,
                       QuarterlyGoal(
-                        id: const Uuid().v4(),
+                        id: goalId,
                         title: g.title,
                         module: 'life',
                         targetValue: g.target,
@@ -661,6 +718,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             original: text,
             day: DateTime.now(),
             health: _HealthItem(
+              track: ChatWrite(
+                kind: EditKind.gratitude,
+                id: '',
+                label: g.text,
+                day: day,
+              ),
               rows: [s.gratitudeRow(g, slot + 1), s.rawLine(g.raw)],
               write: () async {
                 // Var olan satır EZİLMEZ: onay anında boş yer yeniden aranır.
@@ -682,6 +745,312 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _add(_Msg.text(_Who.assistant, s.askLife(parsed.asks)));
     }
     return true;
+  }
+
+  // ── LIFE-UI-08e: düzelt / sil ────────────────────────────────────
+  void _cancelEditCard(_Card c) {
+    if (c.state != _CardState.idle) return;
+    setState(() => c.state = _CardState.dismissed);
+    _add(_Msg.text(_Who.assistant, ChatStrings.of(context).editCancelled));
+  }
+
+  bool _hasOpenEditCard() => _msgs.any(
+    (m) =>
+        m.card != null &&
+        m.card!.health?.edit == true &&
+        m.card!.state == _CardState.idle,
+  );
+
+  /// true = işlendi (kart/soru/ret mesajı eklendi). Yazma YALNIZ onayda.
+  Future<bool> _handleLocalEdit(String text, ChatStrings s) async {
+    final pend = _pendingEdit;
+    if ((pend != null || _hasOpenEditCard()) && isEditCancel(text)) {
+      setState(() {
+        _pendingEdit = null;
+        for (final m in _msgs) {
+          final c = m.card;
+          if (c != null &&
+              c.health?.edit == true &&
+              c.state == _CardState.idle) {
+            c.state = _CardState.dismissed;
+          }
+        }
+      });
+      _add(_Msg.text(_Who.assistant, s.editCancelled));
+      return true;
+    }
+    if (pend != null) {
+      _pendingEdit = null;
+      final i = pickEditChoice(text, [
+        for (final w in pend.candidates) w.label,
+      ]);
+      if (i != null) {
+        await _editCard(pend.candidates[i], pend.intent, s);
+        return true;
+      }
+      // Seçim değil: yeni bir istek ya da başka mesaj; normal yola devam.
+      if (RegExp(r'^\s*\d{1,3}\s*[.)]?\s*$').hasMatch(text)) {
+        _add(_Msg.text(_Who.assistant, s.editChoiceDropped));
+        return true;
+      }
+    }
+    final intent = parseLocalEdit(text);
+    if (intent == null) return false;
+    if (intent.bulk) {
+      _add(_Msg.text(_Who.assistant, s.editBulk));
+      return true;
+    }
+    if (intent.kind == EditKind.multi) {
+      _add(_Msg.text(_Who.assistant, s.editMulti));
+      return true;
+    }
+    if (intent.op == EditOp.fix && intent.kind == EditKind.any) {
+      _add(_Msg.text(_Who.assistant, s.editNeedKind));
+      return true;
+    }
+    if (intent.kind != EditKind.any && !kEditableKinds.contains(intent.kind)) {
+      _add(
+        _Msg.text(_Who.assistant, s.editUnsupported(intent.kind, intent.op)),
+      );
+      return true;
+    }
+    if (intent.op == EditOp.fix) {
+      if (intent.kind == EditKind.gratitude) {
+        _add(
+          _Msg.text(_Who.assistant, s.editUnsupported(intent.kind, intent.op)),
+        );
+        return true;
+      }
+      if (intent.kind == EditKind.habit) {
+        _add(
+          _Msg.text(_Who.assistant, s.editUnsupported(intent.kind, intent.op)),
+        );
+        return true;
+      }
+      if (intent.kind == EditKind.med && intent.newDose == null) {
+        _add(_Msg.text(_Who.assistant, s.editNeedDose));
+        return true;
+      }
+      if (intent.kind == EditKind.goal &&
+          (intent.newNumber == null || intent.newNumber! <= 0)) {
+        _add(_Msg.text(_Who.assistant, s.editNeedNumber));
+        return true;
+      }
+    }
+    final cands = editCandidates(
+      [
+        for (final w in _writes)
+          if (intent.op == EditOp.delete ||
+              w.kind == EditKind.med ||
+              w.kind == EditKind.goal)
+            w,
+      ],
+      intent.kind,
+      intent.folded,
+    );
+    if (cands.isEmpty) {
+      _add(_Msg.text(_Who.assistant, s.editNone(intent.kind)));
+      return true;
+    }
+    if (cands.length > 1) {
+      _pendingEdit = _PendingEdit(intent, cands);
+      _add(_Msg.text(_Who.assistant, s.editChoose(cands, intent.op)));
+      return true;
+    }
+    await _editCard(cands.single, intent, s);
+    return true;
+  }
+
+  /// Kaydı depodan yeniden okur; yoksa/değişmişse null (günlükten düşer).
+  Future<Object?> _lookupWrite(ChatWrite w) async {
+    switch (w.kind) {
+      case EditKind.med:
+        for (final e in ref.read(medsManagementRepoProvider).load()) {
+          if (e.id == w.id &&
+              e.isActive &&
+              foldTr(e.name) == foldTr(w.label) &&
+              foldTr(e.dose) == foldTr(w.dose)) {
+            return e;
+          }
+        }
+        return null;
+      case EditKind.habit:
+        final repo = ref.read(habitRepositoryProvider);
+        await repo.ensureBoxOpen();
+        for (final h in await repo.getHabits()) {
+          if (h.id == w.id && foldTr(h.name) == foldTr(w.label)) return h;
+        }
+        return null;
+      case EditKind.goal:
+        final repo = ref.read(quarterlyPlanRepositoryProvider);
+        for (final p in await repo.getAllPlans()) {
+          for (final g in p.goals) {
+            if (g.id == w.id &&
+                g.title == w.label &&
+                g.targetValue == w.target) {
+              return (p, g);
+            }
+          }
+        }
+        return null;
+      case EditKind.gratitude:
+        final lines = await ref.read(chatGratitudeStoreProvider).readDay(w.day);
+        final i = lines.indexWhere(
+          (l) => foldTr(l).trim() == foldTr(w.label).trim(),
+        );
+        return i < 0 ? null : i;
+      default:
+        return null;
+    }
+  }
+
+  Future<void> _editCard(
+    ChatWrite w,
+    LocalEditIntent intent,
+    ChatStrings s,
+  ) async {
+    Object? cur;
+    try {
+      cur = await _lookupWrite(w);
+    } catch (_) {
+      if (mounted) _add(_Msg.text(_Who.assistant, s.saveFailed));
+      return;
+    }
+    if (!mounted) return;
+    if (cur == null) {
+      _writes.remove(w);
+      _add(_Msg.text(_Who.assistant, s.editChanged));
+      return;
+    }
+    final del = intent.op == EditOp.delete;
+    // Silmeyi kaskadla geri alınamaz hâle getirecek durumlar BURADA durur.
+    if (del && w.kind == EditKind.habit) {
+      final repo = ref.read(habitRepositoryProvider);
+      if (repo.getLogsForHabit(w.id).isNotEmpty) {
+        _add(_Msg.text(_Who.assistant, s.editHabitHasLogs));
+        return;
+      }
+    }
+    if (del && w.kind == EditKind.goal) {
+      final g = (cur as (QuarterlyPlan, QuarterlyGoal)).$2;
+      if (g.currentValue != 0 || g.weeklyMilestones.isNotEmpty) {
+        _add(_Msg.text(_Who.assistant, s.editGoalProgress));
+        return;
+      }
+    }
+    final container = ProviderScope.containerOf(context, listen: false);
+    final newDose = intent.newDose;
+    final newTarget = intent.newNumber;
+    final toText = w.kind == EditKind.med
+        ? newDose ?? ''
+        : _num(newTarget ?? 0) + (w.unit.isEmpty ? '' : ' ${w.unit}');
+    final rows = del
+        ? [s.delRow(w), if (w.kind == EditKind.med) s.healthDeleteNote]
+        : [
+            s.fixRow(w, toText),
+            if (w.kind == EditKind.med) s.healthDeleteNote.split('.').first,
+          ];
+    _add(
+      _Msg.card(
+        _Card(
+          original: '',
+          day: DateTime.now(),
+          health: _HealthItem(
+            edit: true,
+            title: del ? s.editDeleteTitle : s.editFixTitle,
+            confirmLabel: del ? s.confirmDelete : s.confirmFix,
+            okText: del ? s.deletedOk : s.fixedOk,
+            rows: rows,
+            write: () async {
+              // Onay anında yeniden doğrula: hâlâ var mı, değişmemiş mi.
+              final fresh = await _lookupWrite(w);
+              if (fresh == null) {
+                _writes.remove(w);
+                return false;
+              }
+              switch (w.kind) {
+                case EditKind.med:
+                  final repo = ref.read(medsManagementRepoProvider);
+                  final all = repo.load();
+                  final e = fresh as MedManagementModel;
+                  await repo.saveAll(
+                    del
+                        ? [
+                            for (final x in all)
+                              if (x.id != e.id) x,
+                          ]
+                        : [
+                            for (final x in all)
+                              if (x.id == e.id)
+                                x.copyWith(
+                                  dose: newDose,
+                                  updatedAt: DateTime.now(),
+                                )
+                              else
+                                x,
+                          ],
+                  );
+                  container.invalidate(medsManagementProvider);
+                  if (del) {
+                    _writes.remove(w);
+                  } else {
+                    w.dose = newDose!;
+                  }
+                case EditKind.habit:
+                  final repo = ref.read(habitRepositoryProvider);
+                  // Onay anında da: işaretli gün varsa kaskad silme yapılmaz.
+                  if (repo.getLogsForHabit(w.id).isNotEmpty) return false;
+                  await repo.deleteHabit(w.id);
+                  container.invalidate(habitProvider);
+                  _writes.remove(w);
+                case EditKind.goal:
+                  final repo = ref.read(quarterlyPlanRepositoryProvider);
+                  final (p, g) = fresh as (QuarterlyPlan, QuarterlyGoal);
+                  if (del &&
+                      (g.currentValue != 0 || g.weeklyMilestones.isNotEmpty)) {
+                    return false;
+                  }
+                  await repo.savePlan(
+                    p.copyWith(
+                      goals: del
+                          ? [
+                              for (final x in p.goals)
+                                if (x.id != g.id) x,
+                            ]
+                          : [
+                              for (final x in p.goals)
+                                if (x.id == g.id)
+                                  x.copyWith(targetValue: newTarget)
+                                else
+                                  x,
+                            ],
+                    ),
+                  );
+                  container.invalidate(quarterlyPlanProvider);
+                  if (del) {
+                    _writes.remove(w);
+                  } else {
+                    w.target = newTarget;
+                  }
+                case EditKind.gratitude:
+                  final store = ref.read(chatGratitudeStoreProvider);
+                  final lines = await store.readDay(w.day);
+                  final i = fresh as int;
+                  if (i >= lines.length ||
+                      foldTr(lines[i]).trim() != foldTr(w.label).trim()) {
+                    return false;
+                  }
+                  await store.writeDay(w.day, [...lines]..[i] = '');
+                  _writes.remove(w);
+                default:
+                  return false;
+              }
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
@@ -1257,7 +1626,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.candidates(c.count), style: _msgStyle(context)),
+          Text(
+            c.health?.title ?? s.candidates(c.count),
+            style: _msgStyle(context),
+          ),
           const SizedBox(height: 8),
           for (final r in rows)
             Padding(
@@ -1282,7 +1654,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               children: [
                 _pill(
                   context,
-                  s.approve,
+                  c.health?.confirmLabel ?? s.approve,
                   c.state == _CardState.busy || c.count == 0
                       ? null
                       : () => _approve(c),
@@ -1290,8 +1662,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 ),
                 _pill(
                   context,
-                  s.fix,
-                  c.state == _CardState.busy ? null : () => _fix(c),
+                  c.health?.edit == true ? s.cancelEdit : s.fix,
+                  c.state == _CardState.busy
+                      ? null
+                      : c.health?.edit == true
+                      ? () => _cancelEditCard(c)
+                      : () => _fix(c),
                   filled: false,
                 ),
               ],
