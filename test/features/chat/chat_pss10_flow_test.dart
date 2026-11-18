@@ -109,14 +109,26 @@ void main() {
       for (final t in [
         'PSS-10 yapalım',
         'pss10',
-        'stres testi yapalım',
-        'Stres Testi',
+        'algılanan stres ölçeği',
+        'Stres Ölçeği yapalım',
         'perceived stress scale',
-        'let us do the stress test',
+        'PSS yapalım',
       ]) {
         expect(wantsPss10(t), isTrue, reason: t);
       }
-      for (final t in ['çok stresliyim', 'su içtim 500 ml', 'ruh halim iyi']) {
+      for (final t in [
+        'çok stresliyim',
+        'su içtim 500 ml',
+        'ruh halim iyi',
+        'stres testi',
+        'stres testi sonucumu sil',
+        'kardiyak stres testi yaptırdım',
+        'stress test',
+        'cardiac stress test results',
+        'PSS-10 sonucumu sil',
+        'delete my PSS-10 result',
+        'PSS-10 sonucunu düzelt',
+      ]) {
         expect(wantsPss10(t), isFalse, reason: t);
       }
     });
@@ -174,7 +186,7 @@ void main() {
 
   for (final (lang, trigger, approve, q) in [
     ('tr', 'PSS-10 yapalım', 'Onayla', 'Soru'),
-    ('en', 'let us do the stress test', 'Approve', 'Question'),
+    ('en', 'perceived stress scale', 'Approve', 'Question'),
   ]) {
     testWidgets(
       '[$lang] 10 madde sırayla; onaysız yazım yok; onayda TEK kayıt',
@@ -228,7 +240,7 @@ void main() {
     tester,
   ) async {
     final e = await _pump(tester);
-    await _send(tester, 'stres testi');
+    await _send(tester, 'stres ölçeği');
     for (final bad in ['banana', '5', '7', '2,5', 'hiç']) {
       await _send(tester, bad);
     }

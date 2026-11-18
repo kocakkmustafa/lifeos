@@ -72,6 +72,21 @@ void main() {
     expect(all.map((e) => e.id), ['ok']);
   });
 
+  test('save: Map olmayan öğeyi atlar, geçerli kayıtları korur', () async {
+    await HiveService.healthV2CacheBox.put(Pss10Repository.storageKey, {
+      'list': [
+        'garbage',
+        42,
+        _r('keep', DateTime(2026, 11, 2), List.filled(10, 1)).toJson(),
+      ],
+    });
+    await Pss10Repository().save(
+      _r('new', DateTime(2026, 11, 3), List.filled(10, 2)),
+    );
+    final all = await Pss10Repository().getAll();
+    expect(all.map((e) => e.id), ['keep', 'new']);
+  });
+
   test(
     'DEL-02: PSS-10 kaydı hesap silme kapsamında; silme sonrası yok',
     () async {

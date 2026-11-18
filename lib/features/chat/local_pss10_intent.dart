@@ -6,13 +6,25 @@
 import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 
+// Genel "stres testi / stress test" TETİK DEĞİL (kardiyak stres testi vb.).
 final _start = RegExp(
-  r'\bpss[\s-]?10\b|stres testi|stres olcegi|algilanan stres|'
-  r'perceived stress|stress test|stress scale',
+  r'\bpss[\s-]?10\b|\bpss\b|stres olcegi|algilanan stres|'
+  r'perceived stress scale|perceived stress',
 );
 
-/// Açık PSS-10 isteği ("PSS-10 yapalım", "stres testi", "perceived stress scale").
-bool wantsPss10(String text) => _start.hasMatch(foldTr(text));
+// Silme/düzeltme/geçmiş-sonuç fiilleri varken tetik iptal (kayıt işlemleri
+// düzelt/sil yoluna aittir; "yaptırdım" tıbbi bir testi anlatır).
+final _veto = RegExp(
+  r'\bsil|\bsilsene|duzelt|degistir|guncelle|yaptirdim|yaptirdik|sonuc|'
+  r'\bdelete|\bremove|\bedit\b|\bcorrect|\bresults?\b|\bhad\b|\btook\b',
+);
+
+/// Açık PSS-10 isteği ("PSS-10 yapalım", "algılanan stres ölçeği",
+/// "perceived stress scale"); sil/düzelt/sonuç/yaptırdım fiilleriyle başlamaz.
+bool wantsPss10(String text) {
+  final f = foldTr(text);
+  return _start.hasMatch(f) && !_veto.hasMatch(f);
+}
 
 const _cancelWords = {
   'iptal',

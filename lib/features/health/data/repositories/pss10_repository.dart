@@ -53,7 +53,9 @@ class Pss10Repository {
     }
     if (list is List) {
       for (final e in list) {
-        final m = Map<String, dynamic>.from(e as Map);
+        // getAll gibi toleranslı: Map olmayan öğe atlanır.
+        if (e is! Map) continue;
+        final m = Map<String, dynamic>.from(e);
         if (m['id'] != result.id) raw.add(m);
       }
     }

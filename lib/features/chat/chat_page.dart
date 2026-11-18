@@ -290,7 +290,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (!await _aiOn()) {
         if (pendingId != null) return;
         // LIFE-UI-08d: açık PSS-10 isteği → 10 madde sohbette sorulur.
-        if (wantsPss10(text)) {
+        // Bekleyen düzelt seçimi varken PSS başlamaz (seçim yanıtı bekleniyor).
+        if (_pendingEdit == null && wantsPss10(text)) {
           _pssStart(text, s, l10n);
           return;
         }
@@ -398,6 +399,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   void _pssStart(String text, ChatStrings s, AppLocalizations l10n) {
+    _pendingEdit = null;
     _pss = <int>[];
     _pssTrigger = text;
     final scale = [
@@ -448,8 +450,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             ],
             write: () async {
               // Onay anında yazılır; aynı kart/id ikinci kez çift kayıt üretmez.
+              // Sayfa kapanmış olabilir: ref yerine kapsayıcıyla tazele.
+              final container = ProviderScope.containerOf(
+                context,
+                listen: false,
+              );
               await ref.read(pss10RepoProvider).save(result);
-              ref.invalidate(pss10ResultsProvider);
+              container.invalidate(pss10ResultsProvider);
               return true;
             },
           ),
