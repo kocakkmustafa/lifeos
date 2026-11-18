@@ -1,7 +1,6 @@
 import 'package:lifeos/core/services/supabase_service.dart' as supabase;
 import 'package:lifeos/features/health/models/health_models.dart' as models;
 import 'package:lifeos/core/storage/hive_service.dart' as hive;
-import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// v2 L-043 — SÖKÜLEN DÖRT OKUYUCU.
 ///
@@ -23,11 +22,6 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 abstract class HealthRepository {
   Future<List<models.MedicationScheduleModel>> getMedications(DateTime date);
   Future<void> syncData(DateTime date);
-
-  /// LIFE-UI-08b — günün ilaç programındaki [id]'li kaydı "alındı" yapar;
-  /// `getMedications` ile AYNI `meds_Y_M_D` kaydını okur/yazar (ilaç ekranının
-  /// okuduğu veri). Kayıt yoksa ya da zaten alınmışsa false (yazım yok).
-  Future<bool> markMedicationTaken(DateTime date, String id);
 }
 
 class HealthRepositoryImpl implements HealthRepository {
@@ -57,32 +51,6 @@ class HealthRepositoryImpl implements HealthRepository {
       return [];
     }
   }
-
-  final _lifetime = PrivateDataLifetime();
-
-  @override
-  Future<bool> markMedicationTaken(DateTime date, String id) =>
-      _lifetime.run(() async {
-        final key = _key('meds', date);
-        final cached = hive.HiveService.healthV2CacheBox.get(key);
-        if (cached == null) return false;
-        final list = (cached['list'] as List)
-            .map((e) => Map<String, dynamic>.from(e as Map))
-            .toList();
-        var changed = false;
-        for (final m in list) {
-          if (m['id'] == id && m['isTaken'] != true) {
-            m['isTaken'] = true;
-            changed = true;
-          }
-        }
-        if (!changed) return false;
-        await hive.HiveService.healthV2CacheBox.put(key, {
-          ...cached,
-          'list': list,
-        });
-        return true;
-      });
 
   @override
   Future<void> syncData(DateTime date) async {

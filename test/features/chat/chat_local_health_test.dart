@@ -16,16 +16,12 @@ import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
-import 'package:lifeos/features/health/models/health_models.dart';
-import 'package:lifeos/features/health/providers/health_provider.dart';
-import 'package:lifeos/features/health/repositories/health_repository.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
 
 class _FakeWrite implements HealthWriteRepository {
   final entries = <Map<String, dynamic>>[];
@@ -36,36 +32,6 @@ class _FakeWrite implements HealthWriteRepository {
   Future<List<Map<String, dynamic>>> getBloodworkEntries() async => entries;
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
-
-class _FakeMeds implements HealthRepository {
-  _FakeMeds(this.list);
-  List<MedicationScheduleModel> list;
-  final writes = <String>[];
-  @override
-  Future<List<MedicationScheduleModel>> getMedications(DateTime d) async =>
-      list;
-  @override
-  Future<bool> markMedicationTaken(DateTime d, String id) async {
-    writes.add(id);
-    list = [
-      for (final m in list)
-        if (m.id == id)
-          MedicationScheduleModel(
-            id: m.id,
-            name: m.name,
-            dosage: m.dosage,
-            scheduledTime: m.scheduledTime,
-            isTaken: true,
-          )
-        else
-          m,
-    ];
-    return true;
-  }
-
-  @override
-  Future<void> syncData(DateTime d) async {}
 }
 
 class _FakeParse implements AiParseService {
@@ -98,30 +64,18 @@ class _Mem {
 }
 
 class _Env {
-  _Env(this.write, this.meds, this.mem);
+  _Env(this.write, this.mem);
   final _FakeWrite write;
-  final _FakeMeds meds;
   final _Mem mem;
 }
-
-MedicationScheduleModel _med(String id, String name, {bool taken = false}) =>
-    MedicationScheduleModel(
-      id: id,
-      name: name,
-      dosage: '500 mg',
-      scheduledTime: DateTime(2026, 11, 18, 9),
-      isTaken: taken,
-    );
 
 Future<_Env> _pump(
   WidgetTester tester, {
   bool ai = false,
   String lang = 'tr',
-  List<MedicationScheduleModel> meds = const [],
   AiParseService? parse,
 }) async {
   final write = _FakeWrite();
-  final fm = _FakeMeds(meds);
   final mem = _Mem();
   var network = false;
   final container = ProviderContainer(
@@ -129,7 +83,6 @@ Future<_Env> _pump(
       aiAvailableProvider.overrideWith((ref) async => ai),
       chatPendingStoreProvider.overrideWithValue(mem.store),
       healthWriteRepositoryProvider.overrideWithValue(write),
-      healthRepositoryProvider.overrideWithValue(fm),
       if (parse != null) aiParseServiceProvider.overrideWithValue(parse),
       if (!ai)
         aiGatewayClientProvider.overrideWith((ref) {
@@ -153,7 +106,7 @@ Future<_Env> _pump(
     ),
   );
   await tester.pumpAndSettle();
-  return _Env(write, fm, mem);
+  return _Env(write, mem);
 }
 
 Future<void> _send(WidgetTester tester, String text) async {
@@ -167,8 +120,7 @@ final _markers = {
   for (final m in kBloodMarkers) m.id: LabMarkerInfo(m.id, m.name, m.unit),
 };
 
-LocalHealthParse _p(String t, {List<String> meds = const []}) =>
-    parseLocalHealth(t, markers: _markers, medicationNames: meds);
+LocalHealthParse _p(String t) => parseLocalHealth(t, markers: _markers);
 
 void main() {
   group('ayrıştırıcı (saf)', () {
@@ -205,24 +157,81 @@ void main() {
       expect(r.labAsks.single.reason, LabAskReason.ambiguousNumber);
     });
 
-    test('tanınmayan biyobelirteç → hiçbir şey', () {
-      expect(_p('xyzmarker 12').recognized, isFalse);
-      expect(_p('alt 5 dakika').labs, hasLength(1)); // ALT + sayı: onay ister
+    test(
+      'tanınmayan biyobelirteç / kısa takma ad yanlış pozitifi → aday yok',
+      () {
+        expect(_p('xyzmarker 12').recognized, isFalse);
+        expect(_p('alt 5 dakika').recognized, isFalse);
+        expect(_p('alt 5 dakika').labs, isEmpty);
+      },
+    );
+
+    test('doz/birim sızıntısı → soru, aday yok', () {
+      for (final t in [
+        'D vitamini 1000 IU',
+        'demir 80 mg',
+        'B12 1000 mcg',
+        'HbA1c 38 mmol',
+        'HbA1c 38 mmol/mol',
+        'hemoglobin 135 g/L',
+      ]) {
+        final r = _p(t);
+        expect(r.labs, isEmpty, reason: t);
+        expect(r.labAsks.single.reason, LabAskReason.unitMismatch, reason: t);
+      }
+    });
+
+    test('ilaç fiili/nesnesi → tahlil adayı da soru da yok', () {
+      for (final t in [
+        'D vitamini aldım',
+        'demir hapı aldım',
+        'kolesterol ilacı aldım',
+        'took vitamin D',
+        'taking iron',
+        'metformin aldım',
+      ]) {
+        expect(_p(t).recognized, isFalse, reason: t);
+      }
+    });
+
+    test('başkasının tahlili → aday yok', () {
+      for (final t in [
+        'annemin hemoglobini 9',
+        'babamın ferritin 40',
+        'my mother hemoglobin 9',
+        'my wife ferritin 40 ng/ml',
+        'eşimin TSH 2,1',
+      ]) {
+        expect(_p(t).recognized, isFalse, reason: t);
+      }
+    });
+
+    test('aralık/tarih/sayaç → değer okunmaz', () {
+      for (final t in [
+        'ferritin 40-50',
+        'hemoglobin 12.11.2025 13,5',
+        'HbA1c 3 ayda bir',
+        'LDL 2025-11-18 130',
+        'ferritin 40/50',
+      ]) {
+        final r = _p(t);
+        expect(r.labs, isEmpty, reason: t);
+        expect(r.labAsks, isNotEmpty, reason: t);
+      }
+    });
+
+    test('kalan metin korunur', () {
+      final r = _p('hemoglobin 13,5 ve market 200 TL');
+      expect(r.labs, hasLength(1));
+      expect(r.rest, 'market 200 TL');
+      expect(_p('hemoglobin 13,5').rest, '');
+      expect(_p('ferritin 40 ng/ml, LDL 130').labs, hasLength(2));
     });
 
     test('olumsuz/geçmiş/gelecek → hedged', () {
       expect(_p('hemoglobin 13,5 değil').labs.single.hedged, isTrue);
       expect(_p('yarın ferritin 40 olacak').labs.single.hedged, isTrue);
       expect(_p('ferritin 40').labs.single.hedged, isFalse);
-    });
-
-    test('ilaç: kayıtlı ad + fiil; ad yok → names boş', () {
-      expect(_p('metformin aldım', meds: ['Metformin']).med!.names, [
-        'Metformin',
-      ]);
-      expect(_p('took aspirin', meds: ['Aspirin']).med!.names, ['Aspirin']);
-      expect(_p('ekmek aldım', meds: ['Metformin']).med, isNull);
-      expect(_p('ilacımı aldım').med!.names, isEmpty);
     });
   });
 
@@ -300,55 +309,82 @@ void main() {
       expect(e.mem.store.load(), isNotEmpty);
     });
 
-    testWidgets('ilaç alındı: kayıtlı ilaç eşleşir, onayda o günün kaydı', (
+    testWidgets('ilaç fiili: tahlil kartı/sorusu yok, bekleyen not', (
       tester,
     ) async {
-      final e = await _pump(
-        tester,
-        meds: [_med('m1', 'Metformin'), _med('m2', 'Aspirin')],
-      );
-      await _send(tester, 'metformin aldım');
+      final e = await _pump(tester);
+      for (final t in [
+        'D vitamini aldım',
+        'demir hapı aldım',
+        'kolesterol ilacı aldım',
+      ]) {
+        await _send(tester, t);
+      }
+      expect(find.text('Onayla'), findsNothing);
+      expect(find.textContaining('değer ve birim net olmalı'), findsNothing);
+      expect(e.write.entries, isEmpty);
+      expect(e.mem.store.load(), hasLength(3));
+    });
+
+    testWidgets('annemin hemoglobini: kart yok, bekleyen not', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'annemin hemoglobini 9');
+      expect(find.text('Onayla'), findsNothing);
+      expect(e.write.entries, isEmpty);
+      expect(e.mem.store.load(), hasLength(1));
+    });
+
+    for (final t in [
+      'D vitamini 1000 IU',
+      'demir 80 mg',
+      'B12 1000 mcg',
+      'HbA1c 38 mmol',
+      'HbA1c 38 mmol/mol',
+      'hemoglobin 135 g/L',
+      'ferritin 40-50',
+      'hemoglobin 12.11.2025 13,5',
+      'HbA1c 3 ayda bir',
+    ]) {
+      testWidgets('"$t": soru, kart/yazım yok', (tester) async {
+        final e = await _pump(tester);
+        await _send(tester, t);
+        expect(find.text('Onayla'), findsNothing);
+        expect(
+          find.textContaining('değer ve birim net olmalı'),
+          findsOneWidget,
+        );
+        expect(e.write.entries, isEmpty);
+      });
+    }
+
+    testWidgets('kalan metin kaybolmaz: tahlil kartı + harcama kartı', (
+      tester,
+    ) async {
+      final e = await _pump(tester);
+      await _send(tester, 'hemoglobin 13,5 ve market 200 TL');
+      expect(find.text('Onayla'), findsNWidgets(2));
+      expect(e.write.entries, isEmpty);
+    });
+
+    testWidgets('kalan tanınmayan metin bekleyen nota gider', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'hemoglobin 13,5, öğlen salata yedim');
       expect(find.text('Onayla'), findsOneWidget);
-      expect(e.meds.writes, isEmpty);
+      expect(e.mem.store.load().single.text, contains('salata'));
+    });
+
+    testWidgets('aynı kartın iki kez onayı TEK yazım', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'hemoglobin 13,5');
       await tester.tap(find.text('Onayla'));
+      await tester.tap(find.text('Onayla'), warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(e.meds.writes, ['m1']);
-      final after = await e.meds.getMedications(DateTime.now());
-      expect(after.firstWhere((m) => m.id == 'm1').isTaken, isTrue);
-      expect(after.firstWhere((m) => m.id == 'm2').isTaken, isFalse);
-    });
-
-    testWidgets('[en] took aspirin: eşleşir', (tester) async {
-      final e = await _pump(tester, lang: 'en', meds: [_med('m2', 'Aspirin')]);
-      await _send(tester, 'took aspirin');
-      await tester.tap(find.text('Approve'));
-      await tester.pumpAndSettle();
-      expect(e.meds.writes, ['m2']);
-    });
-
-    testWidgets('ilaç eşleşmez ("ilacımı aldım"): soru, yazım yok', (
-      tester,
-    ) async {
-      final e = await _pump(tester, meds: [_med('m1', 'Metformin')]);
-      await _send(tester, 'ilacımı aldım');
+      expect(e.write.entries, hasLength(1));
       expect(find.text('Onayla'), findsNothing);
-      expect(find.textContaining('Kayıtlı ilacın bulunamadı'), findsOneWidget);
-      expect(e.meds.writes, isEmpty);
-    });
-
-    testWidgets('ilaç zaten alınmış: yeniden yazılmaz', (tester) async {
-      final e = await _pump(
-        tester,
-        meds: [_med('m1', 'Metformin', taken: true)],
-      );
-      await _send(tester, 'metformin aldım');
-      expect(find.text('Onayla'), findsNothing);
-      expect(find.textContaining('zaten alındı'), findsOneWidget);
-      expect(e.meds.writes, isEmpty);
     });
 
     testWidgets('kriz metni sağlık ayrıştırmasına girmez', (tester) async {
-      final e = await _pump(tester, meds: [_med('m1', 'Metformin')]);
+      final e = await _pump(tester);
       await _send(tester, 'hemoglobin 13,5, intihar etmek istiyorum');
       expect(find.byKey(const ValueKey('crisis-support')), findsOneWidget);
       expect(find.text('Onayla'), findsNothing);
@@ -397,23 +433,5 @@ void main() {
         expect(findMarker(rows.single['markerId'] as String), isNotNull);
       },
     );
-
-    test('ilaç: markMedicationTaken meds_Y_M_D kaydını günceller', () async {
-      await Hive.openBox<Map>('health_v2_cache');
-      final day = DateTime(2026, 11, 18);
-      HiveService.healthV2CacheBox.put('meds_2026_11_18', {
-        'list': [
-          _med('m1', 'Metformin').toMap(),
-          _med('m2', 'Aspirin').toMap(),
-        ],
-      });
-      final repo = HealthRepositoryImpl();
-      expect(await repo.markMedicationTaken(day, 'm1'), isTrue);
-      expect(await repo.markMedicationTaken(day, 'm1'), isFalse);
-      expect(await repo.markMedicationTaken(day, 'zz'), isFalse);
-      final list = await repo.getMedications(day);
-      expect(list.firstWhere((m) => m.id == 'm1').isTaken, isTrue);
-      expect(list.firstWhere((m) => m.id == 'm2').isTaken, isFalse);
-    });
   });
 }

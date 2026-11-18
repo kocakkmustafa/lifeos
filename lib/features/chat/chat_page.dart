@@ -23,8 +23,6 @@ import 'package:lifeos/features/chat/local_chat_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/app/di/repository_providers.dart'
     show healthWriteRepositoryProvider;
-import 'package:lifeos/features/health/providers/health_provider.dart'
-    show healthRepositoryProvider, medicationProvider;
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart'
     show kBloodMarkers;
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart'
@@ -231,41 +229,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
         // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
         // eskisi gibi bekleyen nota gider.
-        if (await _handleLocalHealth(text, s)) return;
-        if (!mounted) return;
-        final local = parseLocalChat(
-          text,
-          now: DateTime.now(),
-          dayFirst: dayFirst,
-        );
-        if (local.recognized) {
-          // Her aday kendi kartında: kısmi yazma hatasında diğer adayın
-          // yeniden onayı çift yazım üretmez.
-          for (final cand in local.ready) {
-            _add(
-              _Msg.card(
-                _Card(original: text, candidates: [cand], day: DateTime.now()),
-              ),
-            );
-          }
-          if (local.needAmount.isNotEmpty) {
-            _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
-          }
-          if (local.leftover.isNotEmpty) {
-            final ok = await ref
-                .read(chatPendingNotesProvider.notifier)
-                .add(local.leftover.join('; '));
-            if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
-          }
-          return;
-        }
-        final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
-        if (!mounted) return;
-        if (ok) {
-          _add(_Msg.aiOff());
-        } else {
-          _ctrl.text = text;
-          _add(_Msg.text(_Who.assistant, s.saveFailed));
+        final rest = _handleLocalHealth(text, s);
+        if (rest == null) {
+          await _localCapture(text, s, dayFirst);
+        } else if (rest.isNotEmpty) {
+          // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
+          await _localCapture(rest, s, dayFirst);
         }
         return;
       }
@@ -357,42 +326,63 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
   }
 
-  /// LIFE-UI-08b: onaylanan sağlık kaydını yazar; ekranların okuduğu sağlayıcıları
+  /// LIFE-UI-08b: onaylanan tahlil kaydını yazar; ekranın okuduğu sağlayıcıyı
   /// tazeler.
   Future<int> _applyHealth(_Card c) async {
     if (BackupLifecycle.isWiping) return 0;
     final container = ProviderScope.containerOf(context, listen: false);
     final ok = await c.health!.write();
-    if (ok) {
-      container.invalidate(bloodworkEntriesProvider);
-      container.invalidate(medicationProvider);
-    }
+    if (ok) container.invalidate(bloodworkEntriesProvider);
     return ok ? 1 : 0;
   }
 
-  /// LIFE-UI-08b: tahlil değeri / ilaç alındı. true = bu metin burada ele
-  /// alındı (kart ya da soru); false = yerel yola devam.
-  Future<bool> _handleLocalHealth(String text, ChatStrings s) async {
-    List<String> medNames = const [];
-    var schedule = const <dynamic>[];
-    try {
-      schedule = await ref
-          .read(healthRepositoryProvider)
-          .getMedications(DateTime.now());
-      medNames = [for (final m in schedule) m.name as String];
-    } catch (_) {}
+  /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
+  Future<void> _localCapture(String text, ChatStrings s, bool dayFirst) async {
+    final local = parseLocalChat(text, now: DateTime.now(), dayFirst: dayFirst);
+    if (local.recognized) {
+      // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
+      // onayı çift yazım üretmez.
+      for (final cand in local.ready) {
+        _add(
+          _Msg.card(
+            _Card(original: text, candidates: [cand], day: DateTime.now()),
+          ),
+        );
+      }
+      if (local.needAmount.isNotEmpty) {
+        _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
+      }
+      if (local.leftover.isNotEmpty) {
+        final ok = await ref
+            .read(chatPendingNotesProvider.notifier)
+            .add(local.leftover.join('; '));
+        if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
+      }
+      return;
+    }
+    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+    if (!mounted) return;
+    if (ok) {
+      _add(_Msg.aiOff());
+    } else {
+      _ctrl.text = text;
+      _add(_Msg.text(_Who.assistant, s.saveFailed));
+    }
+  }
+
+  /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
+  /// aksi hâlde kartlar/sorular eklendi ve dönen değer işlenmemiş KALAN metindir
+  /// ('' = kalan yok).
+  String? _handleLocalHealth(String text, ChatStrings s) {
     final parsed = parseLocalHealth(
       text,
       markers: {
         for (final m in kBloodMarkers)
           m.id: LabMarkerInfo(m.id, m.name, m.unit),
       },
-      medicationNames: medNames,
     );
-    if (!parsed.recognized) return false;
-    if (!mounted) return true;
+    if (!parsed.recognized) return null;
     for (final lab in parsed.labs) {
-      final shown = _num(lab.value);
       _add(
         _Msg.card(
           _Card(
@@ -400,7 +390,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             day: DateTime.now(),
             health: _HealthItem(
               rows: [
-                s.labRow(lab, shown),
+                s.labRow(lab, _num(lab.value)),
                 s.rawLine(lab.raw),
                 if (lab.hedged) s.hedgeNote,
               ],
@@ -422,46 +412,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (parsed.labAsks.isNotEmpty) {
       _add(_Msg.text(_Who.assistant, s.askLab(parsed.labAsks)));
     }
-    final med = parsed.med;
-    if (med != null) {
-      final distinct = {for (final n in med.names) n.toLowerCase()};
-      if (distinct.isEmpty) {
-        _add(_Msg.text(_Who.assistant, s.medNotFound));
-      } else if (distinct.length > 1) {
-        _add(_Msg.text(_Who.assistant, s.medAmbiguous(med.names)));
-      } else {
-        final entries = [
-          for (final m in schedule)
-            if ((m.name as String).toLowerCase() == distinct.first) m,
-        ];
-        final open = entries.where((m) => !(m.isTaken as bool)).toList();
-        if (open.isEmpty) {
-          _add(_Msg.text(_Who.assistant, s.medAlready(entries.first.name)));
-        } else {
-          final target = open.first;
-          final day = DateTime.now();
-          _add(
-            _Msg.card(
-              _Card(
-                original: text,
-                day: day,
-                health: _HealthItem(
-                  rows: [
-                    s.medRow(target.name as String),
-                    s.rawLine(med.raw),
-                    if (med.hedged) s.hedgeNote,
-                  ],
-                  write: () => ref
-                      .read(healthRepositoryProvider)
-                      .markMedicationTaken(day, target.id as String),
-                ),
-              ),
-            ),
-          );
-        }
-      }
-    }
-    return true;
+    return parsed.rest;
   }
 
   Future<int> _applyAi(_Card c) async {

@@ -183,23 +183,4 @@ class ChatStrings {
           '${parts.join('; ')}. Example: hemoglobin 13.5 g/dL',
     );
   }
-
-  String medRow(String name) =>
-      _s('İlaç alındı: $name · bugün', 'Medication taken: $name · today');
-  String get medNotFound => _s(
-    'Kayıtlı ilacın bulunamadı; hiçbir kayıt yazmadım. İlaç adını, bugünün '
-        'programındaki adıyla yazar mısın?',
-    'I could not find that medication in today\'s schedule; nothing was '
-        'saved. Could you write its name as in your schedule?',
-  );
-  String medAmbiguous(List<String> names) => _s(
-    'Birden fazla ilaç eşleşti (${names.join(', ')}); hangisi? Hiçbir kayıt '
-        'yazmadım.',
-    'More than one medication matched (${names.join(', ')}); which one? '
-        'Nothing was saved.',
-  );
-  String medAlready(String name) => _s(
-    '$name bugün zaten alındı olarak işaretli; yeniden yazmadım.',
-    '$name is already marked as taken today; I did not write it again.',
-  );
 }

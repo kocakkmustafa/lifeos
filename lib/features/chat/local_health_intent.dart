@@ -1,10 +1,11 @@
-// LIFE-UI-08b — AI kapalıyken sohbetten SAĞLIK niyetleri (tahlil değeri,
-// ilaç alındı), cihazda kural tabanlı. Saf Dart; ağ yok, AI yok, yazma yok.
+// LIFE-UI-08b — AI kapalıyken sohbetten TAHLİL DEĞERİ, cihazda kural tabanlı.
+// Saf Dart; ağ yok, AI yok, yazma yok.
 //
 // Kurallar: değer/birim UYDURULMAZ (belirsizse sorulur); birim yoksa yalnız
-// biyobelirtecin TEK kanonik birimi kartta açıkça gösterilir; birim farklıysa
-// dönüştürülmez, sorulur; biyobelirteç tanınmıyorsa aday üretilmez. Tıbbi
-// yorum/aralık değerlendirmesi yoktur.
+// biyobelirtecin TEK kanonik birimi kartta açıkça gösterilir; sayıdan hemen
+// sonra gelen birim kanonik olandan farklıysa dönüştürülmez, sorulur;
+// biyobelirteç tanınmıyorsa, ilaç/takviye fiili varsa ya da tahlil başkasına
+// aitse aday üretilmez. Tıbbi yorum/aralık değerlendirmesi yoktur.
 
 String foldTr(String s) {
   final b = StringBuffer();
@@ -27,8 +28,8 @@ String foldTr(String s) {
 /// Belirsiz ifade ipuçları: olumsuzlama, geçmiş/gelecek. Aday yine de çıkar
 /// ama kart "ifade belirsiz" uyarısı taşır; onay şart.
 final _hedge = RegExp(
-  r"degil|yok\b|olmadi|almadim|\bnot\b|n't|\bno\b|\bnever\b|"
-  r'yarin|gelecek|yapacagim|olacak|alacagim|\bwill\b|\bgoing to\b|'
+  r"degil|yok\b|olmadi|\bnot\b|n't|\bno\b|\bnever\b|"
+  r'yarin|gelecek|yapacagim|olacak|\bwill\b|\bgoing to\b|'
   r'tomorrow|dun\b|gecen|yesterday|\blast\b|\bwas\b|\bwere\b|\bhad\b|'
   r'\bif\b|\bmaybe\b|belki|\?',
 );
@@ -67,34 +68,20 @@ class LabAsk {
   final String canonicalUnit;
 }
 
-/// İlaç alındı niyeti; ilaç eşleştirmesi (kayıtlı listeye karşı) sayfada.
-class MedTakenIntent {
-  const MedTakenIntent({
-    required this.raw,
-    required this.names,
-    required this.hedged,
-    required this.hasMedCue,
-  });
-  final String raw;
-
-  /// Metinde geçen kayıtlı ilaç adları (boş = eşleşme yok).
-  final List<String> names;
-  final bool hedged;
-
-  /// "ilaç/hap/tablet/pill/medication/supplement/mg" gibi ilaç ipucu var mı.
-  final bool hasMedCue;
-}
-
 class LocalHealthParse {
   const LocalHealthParse({
     this.labs = const [],
     this.labAsks = const [],
-    this.med,
+    this.rest = '',
   });
   final List<LabCandidate> labs;
   final List<LabAsk> labAsks;
-  final MedTakenIntent? med;
-  bool get recognized => labs.isNotEmpty || labAsks.isNotEmpty || med != null;
+
+  /// Tahlil parçaları çıkarıldıktan sonra kalan metin ("hemoglobin 13,5 ve
+  /// market 200 TL" → "market 200 TL"). Sayfa bunu 08a yerel ayrıştırıcısına
+  /// verir; hiçbir parça sessizce kaybolmaz.
+  final String rest;
+  bool get recognized => labs.isNotEmpty || labAsks.isNotEmpty;
 }
 
 /// Biyobelirteç kataloğunun parser için gereken dar görünümü (saf Dart;
@@ -142,14 +129,39 @@ const _aliases = <String, List<String>>{
 };
 
 const _num = r'(\d+(?:[.,]\d+)?)';
-// "<sayı> [birim]" — birim yalnız "x/y" kalıbı, "%" ya da "fl" olabilir; düz
-// sözcük ("oldu", "çıktı") birim sayılmaz.
-final _unitTail = RegExp(
-  r'^\s*(?:'
-  r'(%)|([a-zµμ]+\s?/\s?[a-zµμ]+)|(fl)\b'
-  r')',
-  caseSensitive: false,
-  unicode: true,
+
+// Sayıdan HEMEN sonra gelen birim adayı (foldTr sonrası metinde). Eğik çizgili
+// ya da bilinen birim kökü ise "birim" sayılır ("ve", "oldu" gibi sözcükler
+// sayılmaz). Kanonik birimden farklıysa SORULUR, çevrilmez.
+final _unitTail = RegExp(r'^\s?(%|[a-z]+(?:\s?/\s?[a-z0-9]+)?)');
+final _unitWord = RegExp(
+  r'^(?:%|[mnpkdu]?(?:g|l|mol|eq|iu)|iu|ui|u|mcg|fl|mm|dl|ml|ug|'
+  r'[a-z0-9]+/[a-z0-9]+)$',
+);
+
+/// Sayı değil sayaç: "3 ayda bir", "2 kez", "5 dakika".
+final _counterTail = RegExp(
+  r'^\s?(?:ayda|gunde|haftada|yilda|kez|defa|kere|times|per\b|daily|weekly|'
+  r'monthly|months?|days?|weeks?|years?|hours?|minutes?|saat|dakika|dk\b|'
+  r'gun\b|hafta|ay\b|yil\b)',
+);
+
+/// "40-50", "12.11.2025", "2025-11-18", "120/80": tek değer değil.
+final _seqTail = RegExp(r'^[.\-/]\d');
+
+/// Başkasının tahlili: aday ÜRETİLMEZ (kullanıcının kaydı değil).
+final _other = RegExp(
+  r'\b(?:anne\w*|baba\w*|esim\w*|es\b|kardes\w*|cocuk\w*|cocug\w*|'
+  r'arkadas\w*)|'
+  r'\bmy (?:mother|father|mom|dad|wife|husband|son|daughter|friend|sister|'
+  r'brother|kid|child)\b|\b(?:his|her|their) ',
+);
+
+/// İlaç/takviye fiili ya da nesnesi: tahlil DEĞİL ("D vitamini aldım").
+final _medVerb = RegExp(
+  r'aldim|ictim|kullandim|kullaniyorum|\btook\b|\btaken\b|\btake\b|'
+  r'\btaking\b|\btakes\b|\bhap\w*|\bilac\w*|\bpills?\b|\btablets?\b|'
+  r'medicat|medicine|supplement|takviye',
 );
 
 String _unitKey(String u) => foldTr(u).replaceAll(' ', '');
@@ -181,12 +193,17 @@ List<_Hit> _findMarkers(String f) {
 LocalHealthParse parseLocalHealth(
   String text, {
   required Map<String, LabMarkerInfo> markers,
-  List<String> medicationNames = const [],
 }) {
   final f = foldTr(text);
+  // İlaç fiili ya da başkasının tahlili: aday/soru üretilmez; metin eskisi
+  // gibi (08a yolu → bekleyen not) ilerler.
+  if (_medVerb.hasMatch(f) || _other.hasMatch(f)) {
+    return const LocalHealthParse();
+  }
   final hedged = looksHedged(text);
   final labs = <LabCandidate>[];
   final asks = <LabAsk>[];
+  final spans = <(int, int)>[];
 
   final hits = _findMarkers(f);
   for (var i = 0; i < hits.length; i++) {
@@ -195,33 +212,51 @@ LocalHealthParse parseLocalHealth(
     if (info == null) continue; // katalogda yok → aday yok
     final limit = i + 1 < hits.length ? hits[i + 1].start : f.length;
     final seg = f.substring(h.end, limit);
+    final matched = f.substring(h.start, h.end);
+    final short = _aliases[h.markerId]!.any(
+      (a) => a.length <= 3 && matched == a,
+    );
+    final noisy = const {'alt', 'ast', 'hb'}.contains(matched);
     // Biyobelirteçten sonra yalnız ayraç/boşluk/"="/":" gelebilir, sonra sayı.
-    final m = RegExp(r'^[\s:=\-]*' + _num).firstMatch(seg);
-    final short = (_aliases[h.markerId]!.any(
-      (a) => a.length <= 3 && f.substring(h.start, h.end) == a,
-    ));
+    final m = RegExp('^[\\s:=\\-]*$_num').firstMatch(seg);
     if (m == null) {
-      if (!short) asks.add(LabAsk(info.name, LabAskReason.noValue));
+      if (!short) {
+        asks.add(LabAsk(info.name, LabAskReason.noValue));
+        spans.add((h.start, h.end));
+      }
       continue;
     }
     final numText = m.group(1)!;
-    if (RegExp(r'^\d{1,3}[.,]\d{3}$').hasMatch(numText)) {
-      asks.add(LabAsk(info.name, LabAskReason.ambiguousNumber));
+    final after = seg.substring(m.end);
+    var end = h.end + m.end;
+    // Gündelik sözcükle çakışan takma ad (alt, ast, hb) yanlış pozitif olabilir: sessizce geç.
+    void ask(LabAsk a) {
+      if (noisy) return;
+      asks.add(a);
+      spans.add((h.start, end));
+    }
+
+    if (_seqTail.hasMatch(after) ||
+        RegExp(r'^\d{1,3}[.,]\d{3}$').hasMatch(numText) ||
+        _counterTail.hasMatch(after)) {
+      ask(LabAsk(info.name, LabAskReason.ambiguousNumber));
       continue;
     }
     final value = double.tryParse(numText.replaceAll(',', '.'));
     if (value == null) continue;
-    final tail = seg.substring(m.end);
-    final um = _unitTail.firstMatch(tail);
-    final given = um == null
-        ? null
-        : (um.group(1) ?? um.group(2) ?? um.group(3));
+    final um = _unitTail.firstMatch(after);
+    String? given;
+    if (um != null && _unitWord.hasMatch(um.group(1)!.replaceAll(' ', ''))) {
+      given = um.group(1)!;
+      end += um.end;
+    }
     if (given != null && _unitKey(given) != _unitKey(info.unit)) {
-      asks.add(
+      ask(
         LabAsk(info.name, LabAskReason.unitMismatch, canonicalUnit: info.unit),
       );
       continue;
     }
+    spans.add((h.start, end));
     labs.add(
       LabCandidate(
         markerId: info.id,
@@ -235,32 +270,30 @@ LocalHealthParse parseLocalHealth(
     );
   }
 
-  MedTakenIntent? med;
-  if (labs.isEmpty && asks.isEmpty) {
-    final verb = RegExp(
-      r'aldim|ictim|kullandim|\btook\b|\btaken\b|\btake\b|\btaking\b',
-    ).hasMatch(f);
-    if (verb) {
-      final names = [
-        for (final n in medicationNames)
-          if (n.trim().isNotEmpty &&
-              RegExp(
-                '(?<![a-z0-9])${RegExp.escape(foldTr(n.trim()))}(?![a-z0-9])',
-              ).hasMatch(f))
-            n,
-      ];
-      final cue = RegExp(
-        r'ilac|hap\b|tablet|\bpill|medicat|medicine|supplement|\bmg\b',
-      ).hasMatch(f);
-      if (names.isNotEmpty || cue) {
-        med = MedTakenIntent(
-          raw: text.trim(),
-          names: names,
-          hedged: hedged,
-          hasMedCue: cue,
-        );
-      }
+  var rest = '';
+  if (spans.isNotEmpty) {
+    final src = text.length == f.length ? text : f;
+    final b = StringBuffer();
+    var pos = 0;
+    spans.sort((x, y) => x.$1.compareTo(y.$1));
+    for (final (a, e) in spans) {
+      if (a > pos) b.write(src.substring(pos, a));
+      b.write(' ');
+      if (e > pos) pos = e;
     }
+    if (pos < src.length) b.write(src.substring(pos));
+    rest = b
+        .toString()
+        .replaceAll(
+          RegExp(
+            r'(^|[\s,;])(ve|and|ile|ama|but)(?=[\s,;]|$)',
+            caseSensitive: false,
+          ),
+          ' ',
+        )
+        .replaceAll(RegExp(r'[\s,;:=\-]+'), ' ')
+        .trim();
+    if (!RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(rest)) rest = '';
   }
-  return LocalHealthParse(labs: labs, labAsks: asks, med: med);
+  return LocalHealthParse(labs: labs, labAsks: asks, rest: rest);
 }
