@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9054,6 +9053,51 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get healthPss10Reference =>
       'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => '从不';
+
+  @override
+  String get healthPss10OptionAlmostNever => '几乎从不';
+
+  @override
+  String get healthPss10OptionSometimes => '有时';
+
+  @override
+  String get healthPss10OptionFairlyOften => '较常';
+
+  @override
+  String get healthPss10OptionVeryOften => '很常';
+
+  @override
+  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
+
+  @override
+  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
+
+  @override
+  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
+
+  @override
+  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
+
+  @override
+  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
+
+  @override
+  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
+
+  @override
+  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
+
+  @override
+  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
+
+  @override
+  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
+
+  @override
+  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
 
   @override
   String get healthTimelineMilestonesHeading => '健康里程碑';
@@ -22222,6 +22266,51 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get healthPss10Reference =>
       'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => '从不';
+
+  @override
+  String get healthPss10OptionAlmostNever => '几乎从不';
+
+  @override
+  String get healthPss10OptionSometimes => '有时';
+
+  @override
+  String get healthPss10OptionFairlyOften => '较常';
+
+  @override
+  String get healthPss10OptionVeryOften => '很常';
+
+  @override
+  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
+
+  @override
+  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
+
+  @override
+  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
+
+  @override
+  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
+
+  @override
+  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
+
+  @override
+  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
+
+  @override
+  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
+
+  @override
+  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
+
+  @override
+  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
+
+  @override
+  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
 
   @override
   String get healthTimelineMilestonesHeading => '健康里程碑';

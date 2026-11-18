@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9388,6 +9387,61 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get healthPss10Reference =>
       'المرجع: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => 'أبدًا';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'نادرًا جدًا';
+
+  @override
+  String get healthPss10OptionSometimes => 'أحيانًا';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'كثيرًا نسبيًا';
+
+  @override
+  String get healthPss10OptionVeryOften => 'كثيرًا جدًا';
+
+  @override
+  String get healthPss10Question1 =>
+      'خلال الشهر الماضي، كم مرة انزعجت بسبب أمر حدث بصورة غير متوقعة؟';
+
+  @override
+  String get healthPss10Question2 =>
+      'خلال الشهر الماضي، كم مرة شعرت أنك غير قادر على التحكّم في الأمور المهمة في حياتك؟';
+
+  @override
+  String get healthPss10Question3 =>
+      'خلال الشهر الماضي، كم مرة شعرت بالعصبية والتوتر؟';
+
+  @override
+  String get healthPss10Question4 =>
+      'خلال الشهر الماضي، كم مرة شعرت بالثقة في قدرتك على التعامل مع مشكلاتك الشخصية؟';
+
+  @override
+  String get healthPss10Question5 =>
+      'خلال الشهر الماضي، كم مرة شعرت أن الأمور تسير كما تريد؟';
+
+  @override
+  String get healthPss10Question6 =>
+      'خلال الشهر الماضي، كم مرة وجدت أنك لا تستطيع التعامل مع جميع الأمور التي ينبغي عليك القيام بها؟';
+
+  @override
+  String get healthPss10Question7 =>
+      'خلال الشهر الماضي، كم مرة استطعت السيطرة على ما يثير انزعاجك في حياتك؟';
+
+  @override
+  String get healthPss10Question8 =>
+      'خلال الشهر الماضي، كم مرة شعرت أنك مسيطر على الأمور؟';
+
+  @override
+  String get healthPss10Question9 =>
+      'خلال الشهر الماضي، كم مرة غضبت بسبب أمور خارجة عن سيطرتك؟';
+
+  @override
+  String get healthPss10Question10 =>
+      'خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟';
 
   @override
   String get healthTimelineMilestonesHeading => 'المحطات الصحية';

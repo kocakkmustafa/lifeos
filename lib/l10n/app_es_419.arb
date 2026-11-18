@@ -6158,5 +6158,20 @@
       }
     }
   },
-  "financeForecastRangeNote": "Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar."
+  "financeForecastRangeNote": "Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar.",
+  "healthPss10OptionNever": "Nunca",
+  "healthPss10OptionAlmostNever": "Casi nunca",
+  "healthPss10OptionSometimes": "A veces",
+  "healthPss10OptionFairlyOften": "Con bastante frecuencia",
+  "healthPss10OptionVeryOften": "Muy a menudo",
+  "healthPss10Question1": "En el último mes, ¿con qué frecuencia te has sentido molesto por algo que ocurrió inesperadamente?",
+  "healthPss10Question2": "En el último mes, ¿con qué frecuencia has sentido que no podías controlar las cosas importantes de tu vida?",
+  "healthPss10Question3": "En el último mes, ¿con qué frecuencia te has sentido nervioso y estresado?",
+  "healthPss10Question4": "En el último mes, ¿con qué frecuencia has confiado en tu capacidad para manejar tus problemas personales?",
+  "healthPss10Question5": "En el último mes, ¿con qué frecuencia has sentido que las cosas iban como querías?",
+  "healthPss10Question6": "En el último mes, ¿con qué frecuencia has sentido que no podías afrontar todo lo que tenías que hacer?",
+  "healthPss10Question7": "En el último mes, ¿con qué frecuencia has podido controlar las molestias de tu vida?",
+  "healthPss10Question8": "En el último mes, ¿con qué frecuencia has sentido que tenías las cosas bajo control?",
+  "healthPss10Question9": "En el último mes, ¿con qué frecuencia te has enojado por cosas que estaban fuera de tu control?",
+  "healthPss10Question10": "En el último mes, ¿con qué frecuencia has sentido que las dificultades se acumulaban tanto que no podías superarlas?"
 }

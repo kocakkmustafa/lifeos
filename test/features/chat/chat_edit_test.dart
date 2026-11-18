@@ -440,6 +440,20 @@ void main() {
       expect(e.meds.items.single.name, 'metformin');
     });
 
+    testWidgets('LIFE-UI-08d: bekleyen düzelt seçimi varken PSS-10 başlamaz', (
+      tester,
+    ) async {
+      final e = await _pump(tester);
+      await _addMeds(tester);
+      await _send(tester, 'günde 1 kez 20 mg omeprazol ekle');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'ilacı sil');
+      expect(find.textContaining('hangisini'), findsOneWidget);
+      await _send(tester, 'PSS-10 yapalım');
+      expect(find.textContaining('Soru 1/10'), findsNothing);
+      expect(e.meds.items, hasLength(2));
+    });
+
     testWidgets('onay anında yeniden doğrulama: değişmişse dokunmaz', (
       tester,
     ) async {

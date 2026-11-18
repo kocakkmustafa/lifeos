@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9148,6 +9147,58 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get healthPss10Reference =>
       '参考文献：Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => 'まったくない';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'ほとんどない';
+
+  @override
+  String get healthPss10OptionSometimes => 'ときどきある';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'よくある';
+
+  @override
+  String get healthPss10OptionVeryOften => '非常によくある';
+
+  @override
+  String get healthPss10Question1 => '過去一か月に、予期せぬ出来事で動揺したことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question2 =>
+      '過去一か月に、人生で大切なことを自分でコントロールできないと感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question3 =>
+      '過去一か月に、神経質になったり、ストレスを感じたりしたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question4 =>
+      '過去一か月に、自分の問題に対処する力に自信を持てたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question5 =>
+      '過去一か月に、物事が思いどおりに進んでいると感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question6 =>
+      '過去一か月に、やるべきことすべてに対処できないと感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question7 => '過去一か月に、日々のいら立ちを抑えられたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question8 => '過去一か月に、物事をうまく扱えていると感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question9 =>
+      '過去一か月に、自分ではコントロールできないことに腹が立ったことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question10 =>
+      '過去一か月に、困難が積み重なりすぎて乗り越えられないと感じたことは、どのくらいありましたか？';
 
   @override
   String get healthTimelineMilestonesHeading => '健康の節目';

@@ -107,8 +107,8 @@ extension LifeStringsHealth on LifeStrings {
 
   // PSS-10
   String get pssBody => _h(
-    'Anket artık ekranda doldurulmuyor. Anketi sohbetle yanıtlama yakında; daha önceki sonucun burada aynen durur.',
-    'The survey is no longer filled in on screen. Answering it by chat is coming soon; your earlier result stays here unchanged.',
+    'PSS-10\'u sohbette yanıtlarsın: 10 soruyu sırayla sorarım, sonda toplamı onayına sunarım. Başlatmak için sohbete "PSS-10 yapalım" yaz. Bu bir tanı ya da tıbbi yorum değildir.',
+    'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write "let\'s do PSS-10" in chat. This is not a diagnosis or medical interpretation.',
   );
   String get pssSafety => _h(
     'Kendini çok bunalmış ya da güvende değil hissediyorsan sohbette yaz; destek yollarını gösteririz. Acil durumda yerel acil hattını ara.',

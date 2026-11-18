@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9443,6 +9442,61 @@ class AppLocalizationsId extends AppLocalizations {
       'Rujukan: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
+  String get healthPss10OptionNever => 'Tidak Pernah';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'Hampir Tidak Pernah';
+
+  @override
+  String get healthPss10OptionSometimes => 'Kadang-kadang';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Cukup Sering';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Sangat Sering';
+
+  @override
+  String get healthPss10Question1 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa kesal karena sesuatu yang terjadi secara tak terduga?';
+
+  @override
+  String get healthPss10Question2 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu mengendalikan hal-hal penting dalam hidup Anda?';
+
+  @override
+  String get healthPss10Question3 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa gugup dan stres?';
+
+  @override
+  String get healthPss10Question4 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa yakin akan kemampuan Anda menangani masalah pribadi?';
+
+  @override
+  String get healthPss10Question5 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa segala sesuatunya berjalan sesuai keinginan Anda?';
+
+  @override
+  String get healthPss10Question6 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu menangani semua hal yang harus Anda lakukan?';
+
+  @override
+  String get healthPss10Question7 =>
+      'Dalam sebulan terakhir, seberapa sering Anda mampu mengendalikan hal-hal yang mengganggu dalam hidup Anda?';
+
+  @override
+  String get healthPss10Question8 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa menguasai keadaan?';
+
+  @override
+  String get healthPss10Question9 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa marah karena hal-hal di luar kendali Anda?';
+
+  @override
+  String get healthPss10Question10 =>
+      'Dalam sebulan terakhir, seberapa sering Anda merasa kesulitan menumpuk begitu banyak hingga tidak mampu mengatasinya?';
+
+  @override
   String get healthTimelineMilestonesHeading => 'Tonggak Kesehatan';
 
   @override
@@ -11265,7 +11319,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

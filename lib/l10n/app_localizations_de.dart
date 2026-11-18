@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9485,6 +9484,61 @@ class AppLocalizationsDe extends AppLocalizations {
       'Quelle: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
+  String get healthPss10OptionNever => 'Nie';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'Fast nie';
+
+  @override
+  String get healthPss10OptionSometimes => 'Manchmal';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Ziemlich oft';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Sehr oft';
+
+  @override
+  String get healthPss10Question1 =>
+      'Wie oft warst du im letzten Monat aufgebracht, weil etwas Unerwartetes passiert ist?';
+
+  @override
+  String get healthPss10Question2 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, die wichtigen Dinge in deinem Leben nicht kontrollieren zu können?';
+
+  @override
+  String get healthPss10Question3 =>
+      'Wie oft hast du dich im letzten Monat nervös und gestresst gefühlt?';
+
+  @override
+  String get healthPss10Question4 =>
+      'Wie oft hattest du im letzten Monat Vertrauen in deine Fähigkeit, deine persönlichen Probleme zu bewältigen?';
+
+  @override
+  String get healthPss10Question5 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, dass die Dinge nach deinen Vorstellungen liefen?';
+
+  @override
+  String get healthPss10Question6 =>
+      'Wie oft hast du im letzten Monat festgestellt, dass du nicht alle anstehenden Aufgaben bewältigen konntest?';
+
+  @override
+  String get healthPss10Question7 =>
+      'Wie oft konntest du im letzten Monat Ärgernisse in deinem Leben unter Kontrolle halten?';
+
+  @override
+  String get healthPss10Question8 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, die Dinge im Griff zu haben?';
+
+  @override
+  String get healthPss10Question9 =>
+      'Wie oft hast du dich im letzten Monat über Dinge geärgert, die außerhalb deiner Kontrolle lagen?';
+
+  @override
+  String get healthPss10Question10 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?';
+
+  @override
   String get healthTimelineMilestonesHeading => 'Gesundheitsmeilensteine';
 
   @override
@@ -11324,7 +11378,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9431,6 +9430,61 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthPss10Reference =>
       'संदर्भ: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => 'कभी नहीं';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'लगभग कभी नहीं';
+
+  @override
+  String get healthPss10OptionSometimes => 'कभी-कभी';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'अक्सर';
+
+  @override
+  String get healthPss10OptionVeryOften => 'बहुत बार';
+
+  @override
+  String get healthPss10Question1 =>
+      'पिछले महीने, किसी अप्रत्याशित घटना के कारण आप कितनी बार परेशान हुए?';
+
+  @override
+  String get healthPss10Question2 =>
+      'पिछले महीने, आपको कितनी बार लगा कि आप अपने जीवन की महत्वपूर्ण चीज़ों को नियंत्रित नहीं कर पा रहे हैं?';
+
+  @override
+  String get healthPss10Question3 =>
+      'पिछले महीने, आपने कितनी बार घबराहट और तनाव महसूस किया?';
+
+  @override
+  String get healthPss10Question4 =>
+      'पिछले महीने, अपनी निजी समस्याएँ संभालने की क्षमता पर आपने कितनी बार भरोसा महसूस किया?';
+
+  @override
+  String get healthPss10Question5 =>
+      'पिछले महीने, आपको कितनी बार लगा कि चीज़ें आपके अनुकूल हो रही हैं?';
+
+  @override
+  String get healthPss10Question6 =>
+      'पिछले महीने, आपको कितनी बार लगा कि आपको जो कुछ करना था, वह सब आप संभाल नहीं पा रहे हैं?';
+
+  @override
+  String get healthPss10Question7 =>
+      'पिछले महीने, आप अपने जीवन की झुँझलाहटों को कितनी बार नियंत्रित कर पाए?';
+
+  @override
+  String get healthPss10Question8 =>
+      'पिछले महीने, आपको कितनी बार लगा कि स्थिति आपके नियंत्रण में है?';
+
+  @override
+  String get healthPss10Question9 =>
+      'पिछले महीने, अपने नियंत्रण से बाहर की चीज़ों के कारण आपको कितनी बार गुस्सा आया?';
+
+  @override
+  String get healthPss10Question10 =>
+      'पिछले महीने, आपको कितनी बार लगा कि मुश्किलें इतनी बढ़ती जा रही हैं कि आप उनसे पार नहीं पा सकते?';
 
   @override
   String get healthTimelineMilestonesHeading => 'स्वास्थ्य के महत्वपूर्ण पड़ाव';

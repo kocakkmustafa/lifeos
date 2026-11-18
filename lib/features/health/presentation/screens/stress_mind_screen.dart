@@ -7,6 +7,7 @@ import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_health.dart';
 import 'package:lifeos/shared/design/life_strings_health_detail.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -55,10 +56,7 @@ class StressMindScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                 ],
-                Text(
-                  l10n.healthPss10CollectionPaused,
-                  style: LifeType.caption(context),
-                ),
+                Text(s.pssBody, style: LifeType.caption(context)),
                 const SizedBox(height: 8),
                 Text(
                   l10n.healthStressPss10Citation,

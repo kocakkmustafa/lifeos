@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9523,6 +9522,61 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get healthPss10Reference =>
       'Référence : Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => 'Jamais';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'Presque jamais';
+
+  @override
+  String get healthPss10OptionSometimes => 'Parfois';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Assez souvent';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Très souvent';
+
+  @override
+  String get healthPss10Question1 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous été contrarié par un événement inattendu ?';
+
+  @override
+  String get healthPss10Question2 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de ne pas pouvoir maîtriser les choses importantes de votre vie ?';
+
+  @override
+  String get healthPss10Question3 =>
+      'Au cours du mois écoulé, à quelle fréquence vous êtes-vous senti nerveux et stressé ?';
+
+  @override
+  String get healthPss10Question4 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous eu confiance en votre capacité à gérer vos problèmes personnels ?';
+
+  @override
+  String get healthPss10Question5 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les choses allaient dans votre sens ?';
+
+  @override
+  String get healthPss10Question6 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous trouvé que vous ne pouviez pas faire face à tout ce que vous aviez à faire ?';
+
+  @override
+  String get healthPss10Question7 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous pu maîtriser les contrariétés de votre vie ?';
+
+  @override
+  String get healthPss10Question8 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de bien maîtriser la situation ?';
+
+  @override
+  String get healthPss10Question9 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous été en colère à cause de choses qui échappaient à votre contrôle ?';
+
+  @override
+  String get healthPss10Question10 =>
+      'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les difficultés s’accumulaient au point de ne pas pouvoir les surmonter ?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Étapes importantes de santé';

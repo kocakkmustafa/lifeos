@@ -6158,5 +6158,20 @@
       }
     }
   },
-  "financeForecastRangeNote": "Kisaran berdasarkan pengeluaran harianmu selama 90 hari terakhir. Ini perkiraan, kenyataannya bisa berbeda."
+  "financeForecastRangeNote": "Kisaran berdasarkan pengeluaran harianmu selama 90 hari terakhir. Ini perkiraan, kenyataannya bisa berbeda.",
+  "healthPss10OptionNever": "Tidak Pernah",
+  "healthPss10OptionAlmostNever": "Hampir Tidak Pernah",
+  "healthPss10OptionSometimes": "Kadang-kadang",
+  "healthPss10OptionFairlyOften": "Cukup Sering",
+  "healthPss10OptionVeryOften": "Sangat Sering",
+  "healthPss10Question1": "Dalam sebulan terakhir, seberapa sering Anda merasa kesal karena sesuatu yang terjadi secara tak terduga?",
+  "healthPss10Question2": "Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu mengendalikan hal-hal penting dalam hidup Anda?",
+  "healthPss10Question3": "Dalam sebulan terakhir, seberapa sering Anda merasa gugup dan stres?",
+  "healthPss10Question4": "Dalam sebulan terakhir, seberapa sering Anda merasa yakin akan kemampuan Anda menangani masalah pribadi?",
+  "healthPss10Question5": "Dalam sebulan terakhir, seberapa sering Anda merasa segala sesuatunya berjalan sesuai keinginan Anda?",
+  "healthPss10Question6": "Dalam sebulan terakhir, seberapa sering Anda merasa tidak mampu menangani semua hal yang harus Anda lakukan?",
+  "healthPss10Question7": "Dalam sebulan terakhir, seberapa sering Anda mampu mengendalikan hal-hal yang mengganggu dalam hidup Anda?",
+  "healthPss10Question8": "Dalam sebulan terakhir, seberapa sering Anda merasa menguasai keadaan?",
+  "healthPss10Question9": "Dalam sebulan terakhir, seberapa sering Anda merasa marah karena hal-hal di luar kendali Anda?",
+  "healthPss10Question10": "Dalam sebulan terakhir, seberapa sering Anda merasa kesulitan menumpuk begitu banyak hingga tidak mampu mengatasinya?"
 }

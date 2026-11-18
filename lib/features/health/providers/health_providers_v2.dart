@@ -13,6 +13,7 @@ import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart
 import 'package:lifeos/features/health/domain/notifiers/health_dashboard_notifier.dart';
 import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
 import 'package:lifeos/features/health/data/repositories/health_repository_v2.dart';
+import 'package:lifeos/features/health/data/repositories/pss10_repository.dart';
 import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
@@ -292,8 +293,19 @@ final restingHRValuesProvider = FutureProvider<List<double>>((ref) async {
 
 // ─── PSS-10 / PSQI Questionnaire Storage ─────────────────────────────────────
 
-/// Latest PSS-10 result. In production this would come from the repository.
-final latestPSS10Provider = StateProvider<PSS10Result?>((ref) => null);
+final pss10RepoProvider = Provider<Pss10Repository>((ref) => Pss10Repository());
+
+/// Kalıcı PSS-10 geçmişi (tarihe göre artan). Tek kaynak: Hive deposu.
+/// Yazıldıktan sonra `ref.invalidate(pss10ResultsProvider)` ile tazelenir.
+final pss10ResultsProvider = FutureProvider<List<PSS10Result>>(
+  (ref) => ref.watch(pss10RepoProvider).getAll(),
+);
+
+/// Latest PSS-10 result — depodan okunur; yüklenene/yoksa null (uydurma yok).
+final latestPSS10Provider = Provider<PSS10Result?>((ref) {
+  final all = ref.watch(pss10ResultsProvider).asData?.value;
+  return (all == null || all.isEmpty) ? null : all.last;
+});
 
 /// Latest PSQI result.
 final latestPSQIProvider = StateProvider<PSQIResult?>((ref) => null);

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9460,6 +9459,61 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get healthPss10Reference =>
       'Źródło: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => 'Nigdy';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'Prawie nigdy';
+
+  @override
+  String get healthPss10OptionSometimes => 'Czasami';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Dość często';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Bardzo często';
+
+  @override
+  String get healthPss10Question1 =>
+      'Jak często w ostatnim miesiącu zdarzało Ci się odczuwać zdenerwowanie z powodu czegoś niespodziewanego?';
+
+  @override
+  String get healthPss10Question2 =>
+      'Jak często w ostatnim miesiącu pojawiało się poczucie braku kontroli nad ważnymi sprawami w Twoim życiu?';
+
+  @override
+  String get healthPss10Question3 =>
+      'Jak często w ostatnim miesiącu zdarzało Ci się czuć napięcie i stres?';
+
+  @override
+  String get healthPss10Question4 =>
+      'Jak często w ostatnim miesiącu pojawiała się pewność, że potrafisz poradzić sobie z osobistymi problemami?';
+
+  @override
+  String get healthPss10Question5 =>
+      'Jak często w ostatnim miesiącu pojawiało się poczucie, że sprawy układają się po Twojej myśli?';
+
+  @override
+  String get healthPss10Question6 =>
+      'Jak często w ostatnim miesiącu zdarzało Ci się czuć, że nie radzisz sobie ze wszystkimi rzeczami, które musisz zrobić?';
+
+  @override
+  String get healthPss10Question7 =>
+      'Jak często w ostatnim miesiącu udawało Ci się panować nad rozdrażnieniem w swoim życiu?';
+
+  @override
+  String get healthPss10Question8 =>
+      'Jak często w ostatnim miesiącu pojawiało się poczucie panowania nad sytuacją?';
+
+  @override
+  String get healthPss10Question9 =>
+      'Jak często w ostatnim miesiącu zdarzało Ci się złościć z powodu rzeczy, nad którymi nie masz kontroli?';
+
+  @override
+  String get healthPss10Question10 =>
+      'Jak często w ostatnim miesiącu pojawiało się poczucie, że trudności narastają tak bardzo, że nie potrafisz ich pokonać?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Kamienie milowe zdrowia';
