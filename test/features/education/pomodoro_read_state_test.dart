@@ -11,6 +11,8 @@ import 'package:lifeos/features/education/domain/services/study_log_service.dart
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
 class _RecordingStudyLogService extends StudyLogService {
@@ -76,6 +78,13 @@ void _expectFullText(WidgetTester tester, Finder finder) {
   }
   painter.dispose();
 }
+
+// Gümüş Erik metinleri (LifeStrings, ARB dışı).
+LifeStrings _ls(AppLocalizations l) => LifeStrings(l.localeName == 'tr');
+String _err(AppLocalizations l) => _ls(l).eduLoadError;
+String _retry(AppLocalizations l) => _ls(l).eduRetry;
+String _noCourses(AppLocalizations l) => _ls(l).eduFocusNoCourses;
+String _dur(AppLocalizations l, int minutes) => _ls(l).eduDuration(minutes);
 
 void main() {
   late AppDatabase db;
@@ -180,18 +189,18 @@ void main() {
       );
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsNothing);
-      expect(find.text(h.l10n.educationPomodoroTodayTotalFocus), findsNothing);
+      expect(
+        find.textContaining(h.l10n.educationPomodoroTodayTotalFocus),
+        findsNothing,
+      );
       pending.completeError(StateError('logs unavailable'));
       await tester.pumpAndSettle();
-      expect(find.text(h.l10n.genericError), findsOneWidget);
+      expect(find.text(_err(h.l10n)), findsOneWidget);
       expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsNothing);
-      await _tap(tester, find.text(h.l10n.retry));
+      await _tap(tester, find.text(_retry(h.l10n)));
       await tester.pumpAndSettle();
       expect((logReads, courseReads), (2, 1));
-      expect(
-        find.text(h.l10n.educationPomodoroDurationMinutes(51)),
-        findsWidgets,
-      );
+      expect(find.text(_dur(h.l10n, 51)), findsWidgets);
       expect(find.text('Known Subject'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
@@ -219,21 +228,21 @@ void main() {
       );
       expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
       expect(find.text(id), findsNothing);
-      expect(find.text(h.l10n.educationPomodoroTodayTotalFocus), findsNothing);
-      expect(find.text(h.l10n.educationPomodoroNoCourses), findsNothing);
+      expect(
+        find.textContaining(h.l10n.educationPomodoroTodayTotalFocus),
+        findsNothing,
+      );
+      expect(find.text(_noCourses(h.l10n)), findsNothing);
       pending.completeError(StateError('courses unavailable'));
       await tester.pumpAndSettle();
-      expect(find.text(h.l10n.genericError), findsNWidgets(2));
+      expect(find.text(_err(h.l10n)), findsNWidgets(2));
       expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsNothing);
-      await _tap(tester, find.text(h.l10n.retry).last);
+      await _tap(tester, find.text(_retry(h.l10n)).last);
       await tester.pumpAndSettle();
       expect((logReads, courseReads), (1, 2));
       expect(find.text(id), findsNothing);
       expect(find.text('Known Subject'), findsWidgets);
-      expect(
-        find.text(h.l10n.educationPomodoroDurationMinutes(51)),
-        findsWidgets,
-      );
+      expect(find.text(_dur(h.l10n, 51)), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 
@@ -261,17 +270,14 @@ void main() {
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
         expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsNothing);
         expect(
-          find.text(h.l10n.educationPomodoroTodayTotalFocus),
+          find.textContaining(h.l10n.educationPomodoroTodayTotalFocus),
           findsNothing,
         );
         pending.complete(rows);
         await tester.pumpAndSettle();
         expect(reads, 2);
         expect(tester.state(find.byType(PomodoroScreen)), same(state));
-        expect(
-          find.text(h.l10n.educationPomodoroDurationMinutes(51)),
-          findsWidgets,
-        );
+        expect(find.text(_dur(h.l10n, 51)), findsWidgets);
         expect(tester.takeException(), isNull);
       },
     );
@@ -296,25 +302,25 @@ void main() {
         },
       );
       expect(
-        find.text(h.l10n.educationPomodoroTodayTotalFocus),
+        find.textContaining(h.l10n.educationPomodoroTodayTotalFocus),
         findsOneWidget,
       );
       h.container.invalidate(todayStudyLogsProvider);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.text(h.l10n.educationPomodoroTodayTotalFocus), findsNothing);
+      expect(
+        find.textContaining(h.l10n.educationPomodoroTodayTotalFocus),
+        findsNothing,
+      );
       pending.completeError(StateError('refresh failed'));
       await tester.pumpAndSettle();
-      expect(find.text(h.l10n.genericError), findsOneWidget);
+      expect(find.text(_err(h.l10n)), findsOneWidget);
       expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsNothing);
-      await _tap(tester, find.text(h.l10n.retry));
+      await _tap(tester, find.text(_retry(h.l10n)));
       await tester.pumpAndSettle();
       expect(reads, 3);
-      expect(
-        find.text(h.l10n.educationPomodoroDurationHoursMinutes(1, 13)),
-        findsOneWidget,
-      );
+      expect(find.textContaining(_dur(h.l10n, 73)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -351,22 +357,19 @@ void main() {
         expect(find.text('Before Name'), findsNothing);
         expect(find.text(id), findsNothing);
         expect(
-          find.text(h.l10n.educationPomodoroTodayTotalFocus),
+          find.textContaining(h.l10n.educationPomodoroTodayTotalFocus),
           findsNothing,
         );
         pending.completeError(StateError('catalog refresh failed'));
         await tester.pumpAndSettle();
-        expect(find.text(h.l10n.genericError), findsNWidgets(2));
-        await _tap(tester, find.text(h.l10n.retry).first);
+        expect(find.text(_err(h.l10n)), findsNWidgets(2));
+        await _tap(tester, find.text(_retry(h.l10n)).first);
         await tester.pumpAndSettle();
         expect(reads, 3);
         expect(tester.state(find.byType(PomodoroScreen)), same(state));
         expect(find.text('After Name'), findsWidgets);
         expect(find.text('Before Name'), findsNothing);
-        expect(
-          find.text(h.l10n.educationPomodoroDurationMinutes(51)),
-          findsWidgets,
-        );
+        expect(find.text(_dur(h.l10n, 51)), findsWidgets);
         expect(tester.takeException(), isNull);
       },
     );
@@ -380,10 +383,13 @@ void main() {
         courses: () => Future.error(StateError('catalog failed')),
       );
       expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsOneWidget);
-      expect(find.text(h.l10n.genericError), findsOneWidget);
-      expect(find.text(h.l10n.retry), findsOneWidget);
-      expect(find.text(h.l10n.educationPomodoroNoCourses), findsNothing);
-      expect(find.text(h.l10n.educationPomodoroTodayTotalFocus), findsNothing);
+      expect(find.text(_err(h.l10n)), findsOneWidget);
+      expect(find.text(_retry(h.l10n)), findsOneWidget);
+      expect(find.text(_noCourses(h.l10n)), findsNothing);
+      expect(
+        find.textContaining(h.l10n.educationPomodoroTodayTotalFocus),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -395,11 +401,8 @@ void main() {
         await repo.softDeleteCourse(id);
         final h = await pump(tester, language: language);
         expect(find.text(id), findsOneWidget);
-        expect(
-          find.text(h.l10n.educationPomodoroDurationMinutes(51)),
-          findsWidgets,
-        );
-        expect(find.text(h.l10n.educationPomodoroNoCourses), findsOneWidget);
+        expect(find.text(_dur(h.l10n, 51)), findsWidgets);
+        expect(find.text(_noCourses(h.l10n)), findsOneWidget);
         expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsNothing);
         expect(tester.takeException(), isNull);
       },
@@ -460,7 +463,7 @@ void main() {
         await repo.softDeleteCourse(a);
         h.container.invalidate(coursesListProvider);
         await tester.pumpAndSettle();
-        expect(find.text(h.l10n.educationPomodoroNoCourses), findsOneWidget);
+        expect(find.text(_noCourses(h.l10n)), findsOneWidget);
         await course('B Added Later');
         h.container.invalidate(coursesListProvider);
         await tester.pumpAndSettle();
@@ -543,7 +546,7 @@ void main() {
               width: width,
               scale: scale,
             );
-            final totalLabel = find.text(
+            final totalLabel = find.textContaining(
               h.l10n.educationPomodoroTodayTotalFocus,
             );
             await tester.scrollUntilVisible(
@@ -552,9 +555,8 @@ void main() {
               scrollable: find.byType(Scrollable).first,
             );
             await tester.pumpAndSettle();
-            final total = find.text(
-              h.l10n.educationPomodoroDurationHoursMinutes(2, 4),
-            );
+            // Etiket ve süre tek metindir: "Bugünkü odak: 2 sa 4 dk".
+            final total = find.textContaining(_dur(h.l10n, 124));
             expect(total, findsOneWidget);
             _expectFullText(tester, totalLabel);
             _expectFullText(tester, total);

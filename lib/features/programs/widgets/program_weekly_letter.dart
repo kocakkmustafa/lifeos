@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_program.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// "This week's letter" card — Fabulous Letters-inspired weekly note
@@ -14,7 +17,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// last user-facing surface that could send data to a cloud AI, which
 /// contradicted the ENABLE_CLOUD_AI kill-switch and the "on-device"
 /// promise. Do not reintroduce a network path here.)
-class ProgramWeeklyLetter extends StatefulWidget {
+class ProgramWeeklyLetter extends StatelessWidget {
   final Program program;
   final ProgramEnrollment enrollment;
   final int currentDay;
@@ -35,46 +38,19 @@ class ProgramWeeklyLetter extends StatefulWidget {
     return currentDay % 7 == 0;
   }
 
-  @override
-  State<ProgramWeeklyLetter> createState() => _ProgramWeeklyLetterState();
-}
-
-class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
-  Future<String>? _bodyFuture;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Initialise once — the template fallback needs a localized string,
-    // so we build the future here (where an inherited AppLocalizations
-    // is available) rather than in initState.
-    _bodyFuture ??= _generateBody(AppLocalizations.of(context)!);
-  }
-
-  Future<String> _generateBody(AppLocalizations l10n) async {
-    final weekNumber = widget.currentDay ~/ 7;
-    final daysThisWeek = widget.enrollment.completedDays
+  /// Behaviourally-grounded template body: tone varies with this week's
+  /// consistency (supportive, never shaming).
+  String _body(AppLocalizations l10n) {
+    final weekNumber = currentDay ~/ 7;
+    final daysThisWeek = enrollment.completedDays
         .where((d) => d > (weekNumber - 1) * 7 && d <= weekNumber * 7)
         .length;
-
-    return _templateLetter(
-      l10n: l10n,
-      weekNumber: weekNumber,
-      daysThisWeek: daysThisWeek,
-    );
-  }
-
-  /// Behaviourally-grounded template body — varies tone based on this
-  /// week's consistency. Mirrors the supportive (not shaming) framing
-  /// from the Kind Streak default.
-  String _templateLetter({
-    required AppLocalizations l10n,
-    required int weekNumber,
-    required int daysThisWeek,
-  }) {
-    final program = widget.program.name;
     if (daysThisWeek >= 6) {
-      return l10n.programsWeeklyLetterHigh(weekNumber, daysThisWeek, program);
+      return l10n.programsWeeklyLetterHigh(
+        weekNumber,
+        daysThisWeek,
+        program.name,
+      );
     }
     if (daysThisWeek >= 4) {
       return l10n.programsWeeklyLetterMid(weekNumber, daysThisWeek);
@@ -87,75 +63,13 @@ class _ProgramWeeklyLetterState extends State<ProgramWeeklyLetter> {
 
   @override
   Widget build(BuildContext context) {
-    final weekNumber = widget.currentDay ~/ 7;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: LifePalette.of(context).accent.withValues(alpha: 0.3),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.mail_outline,
-                color: LifePalette.of(context).accent.withValues(alpha: 0.9),
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(
-                  context,
-                )!.miscProgramWeeklyLetterBadge(weekNumber),
-                style: LifeType.caption(context).copyWith(
-                  color: LifePalette.of(context).accent,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          FutureBuilder<String>(
-            future: _bodyFuture,
-            builder: (ctx, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(
-                            LifePalette.of(context).accent,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        AppLocalizations.of(ctx)!.miscProgramLetterPreparing,
-                        style: LifeType.caption(ctx),
-                      ),
-                    ],
-                  ),
-                );
-              }
-              return Text(
-                snap.data ?? '',
-                style: LifeType.body(ctx).copyWith(height: 1.5),
-              );
-            },
-          ),
-        ],
+    final s = LifeStrings.of(context);
+    final weekNumber = currentDay ~/ 7;
+    return LifeCard(
+      title: s.programWeekLetter(weekNumber),
+      child: Text(
+        _body(AppLocalizations.of(context)!),
+        style: LifeType.body(context).copyWith(height: 1.5),
       ),
     );
   }

@@ -17,7 +17,6 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
 class _EducationParse extends AiParseService {
@@ -170,25 +169,10 @@ void main() {
           final review = await container.read(weeklyReviewStatsProvider.future);
           expect(review.totalMinutes, 51);
           expect(review.completion, isNull);
-          expect(find.text(labels.homeMetricMinutesToday(51)), findsOneWidget);
-          expect(
-            find.text(labels.unitHoursMinutesShort('0', '51')),
-            findsOneWidget,
-          );
-          for (final label in [
-            labels.educationPillCourses,
-            labels.educationPillReview,
-          ]) {
-            final pill = find.descendant(
-              of: find.byType(PillNav),
-              matching: find.text(label),
-            );
-            await tester.ensureVisible(pill);
-            await tester.pumpAndSettle();
-            await tester.tap(pill);
-            await tester.pumpAndSettle();
-            expect(find.text('AI Reading'), findsOneWidget);
-          }
+          // Gümüş Erik hub: kahraman (hafta toplamı) + bugünün satırı.
+          expect(find.text('51 min'), findsNWidgets(2));
+          expect(find.text('Today total 51 min'), findsOneWidget);
+          expect(find.text('AI Reading'), findsOneWidget);
         } else {
           expect(
             find.text('⚠️ ${labels.aiJournalNothingApplied}'),

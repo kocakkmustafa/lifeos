@@ -19,9 +19,7 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
-import 'package:lifeos/features/education/domain/services/study_log_service.dart';
-import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
-import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -305,11 +303,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       },
     );
     if (count > 0) {
-      container.invalidate(educationRangeStatsProvider);
-      container.invalidate(todayStudyLogsProvider);
-      container.invalidate(studyHeatmapProvider);
-      container.invalidate(coursesListProvider);
-      container.invalidate(weeklyReviewStatsProvider);
+      invalidateEducationProviders(container.invalidate);
       container.invalidate(aiSleepMinutesProvider);
       invalidateFinanceProviders(container.invalidate);
     }

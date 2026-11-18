@@ -11,9 +11,7 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
-import 'package:lifeos/features/education/domain/services/study_log_service.dart';
-import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
-import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -145,11 +143,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (count > 0) {
         // v2 kapı-3: AiEntryApplyService çalışma logu da yazabildiği için
         // eğitim analitiği (30 günlük istatistik) tazelenir (denetim 2026-07-29).
-        container.invalidate(educationRangeStatsProvider);
-        container.invalidate(todayStudyLogsProvider);
-        container.invalidate(studyHeatmapProvider);
-        container.invalidate(coursesListProvider);
-        container.invalidate(weeklyReviewStatsProvider);
+        invalidateEducationProviders(container.invalidate);
         container.invalidate(aiSleepMinutesProvider);
         invalidateFinanceProviders(container.invalidate);
       }

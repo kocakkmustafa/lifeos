@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/routines/widgets/routine_heatmap.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_rutin.dart';
 
 void _monthTextFits(
   WidgetTester tester,
@@ -70,7 +72,13 @@ void main() {
               await tester.pumpAndSettle();
 
               expect(tester.takeException(), isNull);
-              final cells = find.byType(Tooltip);
+              final cells = find.byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
+                      'routine-heatmap-cell-',
+                    ),
+              );
               expect(cells, findsNWidgets(84));
               final frame = tester.getRect(find.byType(RoutineHeatmap));
               for (final cell in cells.evaluate()) {
@@ -81,23 +89,36 @@ void main() {
                 expect(rect.bottom, lessThanOrEqualTo(frame.bottom + 0.01));
               }
               final gridTop = tester.getRect(cells.first).top;
-              final labels = find.descendant(
+              final texts = find.descendant(
                 of: find.byType(RoutineHeatmap),
                 matching: find.byType(Text),
               );
-              expect(labels, findsWidgets);
-              for (final label in labels.evaluate()) {
-                _monthTextFits(
-                  tester,
-                  find.byWidget(label.widget),
-                  frame,
-                  gridTop,
-                );
+              // Izgaranın üstündeki yazılar ay adlarıdır; altındakiler
+              // gösterge ve özet cümlesi (taşmamalı).
+              var months = 0;
+              for (final label in texts.evaluate()) {
+                final f = find.byWidget(label.widget);
+                if (tester.getRect(f).top < gridTop) {
+                  months++;
+                  _monthTextFits(tester, f, frame, gridTop);
+                } else {
+                  final r = tester.getRect(f);
+                  expect(r.left, greaterThanOrEqualTo(frame.left));
+                  expect(r.right, lessThanOrEqualTo(frame.right + 0.01));
+                }
               }
-              if (populated) {
-                expect(find.byTooltip('2026-09-07 · ✓'), findsOneWidget);
-                expect(find.byTooltip('2026-09-06 · —'), findsOneWidget);
-              }
+              expect(months, greaterThan(0));
+              // Metin göstergesi ve özet: renk tek başına anlam taşımaz.
+              final st = LifeStrings(locale == 'tr');
+              expect(find.text(st.heatmapLegendDone), findsOneWidget);
+              expect(find.text(st.heatmapLegendSkipped), findsOneWidget);
+              expect(find.text(st.heatmapLegendNone), findsOneWidget);
+              expect(
+                find.text(
+                  st.heatmapSummary(populated ? 1 : 0, populated ? 1 : 0),
+                ),
+                findsOneWidget,
+              );
             },
           );
         }

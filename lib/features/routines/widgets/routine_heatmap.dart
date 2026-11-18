@@ -1,31 +1,27 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_rutin.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// A GitHub-style year heatmap of routine completions.
+/// Rutin tamamlama ısı haritası: 7 satır (Pzt–Paz) × [weeks] sütun (hafta).
 ///
-/// 7 rows (Mon–Sun) × up to 53 columns (weeks). Each cell is a small
-/// rounded square coloured by whether a [RoutineLog] exists for that
-/// date. Completion intensity is binary in v1 (done / not done) — when
-/// the sealed `RoutineType` lands in Faz 1.2 (Quantity / Duration etc.)
-/// we'll scale opacity by progress vs. target.
-///
-/// Designed to be dropped into [RoutineDetailScreen]; not exported as a
-/// general widget so it can stay tight to the routine domain.
+/// Renk tek başına anlam taşımaz (Gümüş Erik): tamam = dolu kare, atlandı =
+/// içi boş çerçeveli kare, kayıt yok = soluk kare; altında metin göstergesi ve
+/// bir özet cümlesi vardır. Ekran okuyucu tek bir özet okur; 84 hücrenin her
+/// biri ayrı okunmaz.
 class RoutineHeatmap extends StatelessWidget {
-  /// Set of completed dates in `YYYY-MM-DD` string form.
+  /// Tamamlanan günler, `YYYY-MM-DD`.
   final Set<String> completedDates;
 
-  /// v2 L2.2 — bilinçli atlanan günler: nötr renkte gösterilir ("sarı kare"
-  /// deseni; kaçırılmış gibi soluk DEĞİL, tamamlanmış gibi dolu DEĞİL).
+  /// Bilinçli atlanan günler (v2 L2.2): ne dolu ne soluk.
   final Set<String> skippedDates;
 
-  /// Optional override for "today" — useful for tests / golden snapshots.
+  /// Test / golden için "bugün" geçersiz kılma.
   final DateTime? now;
 
-  /// How many weeks back to draw. 12 weeks ≈ 3 months fits comfortably
-  /// on a phone without horizontal scroll; 52 = a full year.
+  /// Kaç hafta geriye çizilir.
   final int weeks;
 
   const RoutineHeatmap({
@@ -36,98 +32,191 @@ class RoutineHeatmap extends StatelessWidget {
     this.weeks = 12,
   });
 
+  static String _key(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) {
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
     final today = now ?? DateTime.now();
-    // Align "this Sunday" so the right-most column ends on the current week.
-    final endSunday = today.add(
-      Duration(days: 7 - today.weekday),
-    ); // Sunday after today
+    // Sağdaki sütun içinde bulunulan hafta olsun: bu haftanın Pazarı.
+    final endSunday = today.add(Duration(days: 7 - today.weekday));
 
-    // Build the grid: 7 rows × N columns (weeks).
-    return LayoutBuilder(
-      builder: (ctx, constraints) {
-        // Cell size from available width — leave room for monthly labels and a
-        // 2-pixel gutter between each.
-        final w = constraints.maxWidth;
-        final cell = ((w - 24) / weeks).clamp(8.0, 18.0);
-        return Column(
-          mainAxisSize: MainAxisSize.min,
+    // Penceredeki sayılar (özet cümlesi için), gelecek günler hariç.
+    var doneCount = 0;
+    var skippedCount = 0;
+    for (var w = 0; w < weeks; w++) {
+      final weekEnd = endSunday.subtract(Duration(days: 7 * (weeks - 1 - w)));
+      for (var d = 0; d < 7; d++) {
+        final date = weekEnd.subtract(Duration(days: 6 - d));
+        if (date.isAfter(today)) continue;
+        final key = _key(date);
+        if (completedDates.contains(key)) {
+          doneCount++;
+        } else if (skippedDates.contains(key)) {
+          skippedCount++;
+        }
+      }
+    }
+    final summary = s.heatmapSummary(doneCount, skippedCount);
+
+    return Semantics(
+      container: true,
+      image: true,
+      label: summary,
+      child: ExcludeSemantics(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 16),
-              child: _MonthLabelRow(
-                weeks: weeks,
-                endSunday: endSunday,
-                cellSize: cell,
-              ),
-            ),
-            const SizedBox(height: 4),
-            // Grid
-            Row(
-              children: List.generate(weeks, (weekIdx) {
-                // weekIdx 0 = oldest, weeks-1 = current
-                final weekEnd = endSunday.subtract(
-                  Duration(days: 7 * (weeks - 1 - weekIdx)),
+            LayoutBuilder(
+              builder: (ctx, constraints) {
+                final cell = ((constraints.maxWidth - 24) / weeks).clamp(
+                  8.0,
+                  18.0,
                 );
-                return Padding(
-                  padding: EdgeInsets.only(right: weekIdx == weeks - 1 ? 0 : 2),
-                  child: Column(
-                    children: List.generate(7, (dayIdx) {
-                      // dayIdx 0 = Monday, 6 = Sunday
-                      final date = weekEnd.subtract(Duration(days: 6 - dayIdx));
-                      final key =
-                          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-                      final done = completedDates.contains(key);
-                      final skipped = !done && skippedDates.contains(key);
-                      final isFuture = date.isAfter(today);
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: dayIdx == 6 ? 0 : 2),
-                        child: Tooltip(
-                          message:
-                              '$key${done
-                                  ? " · ✓"
-                                  : skipped
-                                  ? " · —"
-                                  : ""}',
-                          waitDuration: const Duration(milliseconds: 400),
-                          child: Container(
-                            width: cell,
-                            height: cell,
-                            decoration: BoxDecoration(
-                              color: isFuture
-                                  ? Colors.transparent
-                                  : done
-                                  ? LifePalette.of(
-                                      context,
-                                    ).accent.withValues(alpha: 0.9)
-                                  : skipped
-                                  ? LifePalette.of(context).line
-                                  : LifePalette.of(
-                                      context,
-                                    ).accentSoft.withValues(alpha: 0.35),
-                              borderRadius: BorderRadius.circular(3),
-                              border: isFuture
-                                  ? Border.all(
-                                      color: LifePalette.of(
-                                        context,
-                                      ).accentSoft.withValues(alpha: 0.25),
-                                      width: 0.5,
-                                    )
-                                  : null,
-                            ),
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _MonthLabelRow(
+                      weeks: weeks,
+                      endSunday: endSunday,
+                      cellSize: cell,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: List.generate(weeks, (weekIdx) {
+                        final weekEnd = endSunday.subtract(
+                          Duration(days: 7 * (weeks - 1 - weekIdx)),
+                        );
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            right: weekIdx == weeks - 1 ? 0 : 2,
                           ),
-                        ),
-                      );
-                    }),
-                  ),
+                          child: Column(
+                            children: List.generate(7, (dayIdx) {
+                              final date = weekEnd.subtract(
+                                Duration(days: 6 - dayIdx),
+                              );
+                              final key = _key(date);
+                              final done = completedDates.contains(key);
+                              final skipped =
+                                  !done && skippedDates.contains(key);
+                              final isFuture = date.isAfter(today);
+                              return Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: dayIdx == 6 ? 0 : 2,
+                                ),
+                                child: _Cell(
+                                  key: ValueKey('routine-heatmap-cell-$key'),
+                                  size: cell,
+                                  state: isFuture
+                                      ? _CellState.future
+                                      : done
+                                      ? _CellState.done
+                                      : skipped
+                                      ? _CellState.skipped
+                                      : _CellState.none,
+                                  palette: p,
+                                ),
+                              );
+                            }),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
                 );
-              }),
+              },
             ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                _LegendItem(
+                  state: _CellState.done,
+                  label: s.heatmapLegendDone,
+                  palette: p,
+                ),
+                _LegendItem(
+                  state: _CellState.skipped,
+                  label: s.heatmapLegendSkipped,
+                  palette: p,
+                ),
+                _LegendItem(
+                  state: _CellState.none,
+                  label: s.heatmapLegendNone,
+                  palette: p,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(summary, style: LifeType.caption(context)),
           ],
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+enum _CellState { done, skipped, none, future }
+
+class _Cell extends StatelessWidget {
+  final double size;
+  final _CellState state;
+  final LifePalette palette;
+  const _Cell({
+    super.key,
+    required this.size,
+    required this.state,
+    required this.palette,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: switch (state) {
+          _CellState.done => p.accent,
+          _CellState.skipped => Colors.transparent,
+          _CellState.none => p.accentSoft,
+          _CellState.future => Colors.transparent,
+        },
+        borderRadius: BorderRadius.circular(3),
+        border: switch (state) {
+          _CellState.skipped => Border.all(color: p.accent, width: 1.5),
+          _CellState.future => Border.all(color: p.line, width: 0.5),
+          _ => null,
+        },
+      ),
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  final _CellState state;
+  final String label;
+  final LifePalette palette;
+  const _LegendItem({
+    required this.state,
+    required this.label,
+    required this.palette,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Cell(size: 14, state: state, palette: palette),
+        const SizedBox(width: 6),
+        Flexible(child: Text(label, style: LifeType.caption(context))),
+      ],
     );
   }
 }
@@ -146,6 +235,7 @@ class _MonthLabelRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
     final months = <int, String>{
       1: l10n.routinesMonthJan,
       2: l10n.routinesMonthFeb,
@@ -160,34 +250,53 @@ class _MonthLabelRow extends StatelessWidget {
       11: l10n.routinesMonthNov,
       12: l10n.routinesMonthDec,
     };
+    final style = LifeType.caption(context).copyWith(color: p.inkSecondary);
+    final scaler = MediaQuery.textScalerOf(context);
+    final pitch = cellSize + 2;
+    final total = pitch * weeks - 2;
+    final probe = TextPainter(
+      text: TextSpan(text: 'Mg', style: style),
+      textScaler: scaler,
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    final height = probe.height.ceilToDouble();
+    probe.dispose();
+
+    // Etiketler hücre genişliğinden geniş olabilir: serbest konumlanır, sağ
+    // kenara sığmayan ya da öncekiyle çakışan ay adı atlanır.
     int? lastShown;
+    var lastRight = -1.0;
     final labels = <Widget>[];
-    for (int i = 0; i < weeks; i++) {
+    for (var i = 0; i < weeks; i++) {
       final weekEnd = endSunday.subtract(Duration(days: 7 * (weeks - 1 - i)));
-      final monthOfWeek = weekEnd.month;
-      String? text;
-      if (monthOfWeek != lastShown) {
-        text = months[monthOfWeek];
-        lastShown = monthOfWeek;
-      }
+      final month = weekEnd.month;
+      if (month == lastShown) continue;
+      lastShown = month;
+      final text = months[month];
+      if (text == null) continue;
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textScaler: scaler,
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      final left = i * pitch;
+      if (left + w > total || left < lastRight + 4) continue;
+      lastRight = left + w;
       labels.add(
-        SizedBox(
-          width: cellSize + (i == weeks - 1 ? 0 : 2),
-          child: text != null
-              ? Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: LifePalette.of(
-                      context,
-                    ).inkSecondary.withValues(alpha: 0.7),
-                    fontWeight: FontWeight.w500,
-                  ),
-                )
-              : const SizedBox.shrink(),
+        Positioned(
+          left: left,
+          child: Text(text, style: style, maxLines: 1, softWrap: false),
         ),
       );
     }
-    return Row(children: labels);
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: Stack(children: labels),
+    );
   }
 }

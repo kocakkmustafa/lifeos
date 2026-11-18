@@ -1,3 +1,4 @@
+// LIFE-UI-06 — Eğitim ve İş ana ekranı (Gümüş Erik, salt okur) ve CourseRow.
 import 'dart:async';
 
 import 'package:drift/native.dart';
@@ -10,10 +11,8 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/education_screen.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
-import 'package:lifeos/features/education/screens/course_form_screen.dart';
 import 'package:lifeos/features/education/widgets/course_row.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 
 void main() {
   late AppDatabase db;
@@ -33,12 +32,24 @@ void main() {
     progressPct: progress,
   );
 
-  Future<GoRouter> pumpHub(
+  StudyDailyLogData log(String id, String courseId, int minutes) =>
+      StudyDailyLogData(
+        id: id,
+        date: StudyLogService.dayKey(DateTime.now()),
+        courseId: courseId,
+        minutesStudied: minutes,
+        completed: false,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+  Future<void> pumpHub(
     WidgetTester tester, {
-    Locale locale = const Locale('en'),
-    Size size = const Size(800, 1400),
+    Locale locale = const Locale('tr'),
+    Size size = const Size(800, 2400),
     double scale = 1,
-    Future<List<CourseData>> Function()? load,
+    Future<List<StudyDailyLogData>> Function()? logs,
+    Future<Map<String, int>> Function()? heatmap,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -48,9 +59,12 @@ void main() {
       routes: [
         GoRoute(path: '/education', builder: (_, _) => const EducationScreen()),
         GoRoute(
-          path: '/education/courses/:id/edit',
-          builder: (_, state) =>
-              CourseFormScreen(courseId: state.pathParameters['id']),
+          path: '/education/pomodoro',
+          builder: (_, _) => const Scaffold(body: Text('POMODORO_STUB')),
+        ),
+        GoRoute(
+          path: '/chat',
+          builder: (_, _) => const Scaffold(body: Text('CHAT_STUB')),
         ),
       ],
     );
@@ -59,10 +73,13 @@ void main() {
       ProviderScope(
         key: UniqueKey(),
         overrides: [
-          todayStudyLogsProvider.overrideWith((_) async => <StudyDailyLogData>[]),
+          todayStudyLogsProvider.overrideWith(
+            (_) => logs != null ? logs() : Future.value(<StudyDailyLogData>[]),
+          ),
           coursesRepositoryProvider.overrideWithValue(repo),
-          studyHeatmapProvider.overrideWith((_) async => <String, int>{}),
-          if (load != null) coursesListProvider.overrideWith((_) => load()),
+          studyHeatmapProvider.overrideWith(
+            (_) => heatmap != null ? heatmap() : Future.value(<String, int>{}),
+          ),
         ],
         child: MaterialApp.router(
           locale: locale,
@@ -79,167 +96,110 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    return router;
-  }
-
-  AppLocalizations l10n(WidgetTester tester) =>
-      AppLocalizations.of(tester.element(find.byType(EducationScreen)))!;
-
-  Future<void> selectPill(WidgetTester tester, String label) async {
-    final pill = find.descendant(
-      of: find.byType(PillNav),
-      matching: find.text(label),
-    );
-    await tester.ensureVisible(pill);
-    await tester.tap(pill);
-    await tester.pump();
   }
 
   testWidgets(
-    'persisted book at 51 percent is filtered and survives hub reload',
+    'boş durum nötr; çalışma kaydı bağlantısı ve araç satırları var',
     (tester) async {
-      await addBook();
-      await repo.upsertCourse(
-        name: 'Online Course',
-        type: 'online',
-        startDate: '2026-01-01',
-      );
-      final deleted = await repo.upsertCourse(
-        name: 'Deleted Book',
-        type: 'book',
-        startDate: '2026-01-01',
-      );
-      await repo.softDeleteCourse(deleted);
-
-      for (var visit = 0; visit < 2; visit++) {
-        final router = await pumpHub(tester);
-        final labels = l10n(tester);
-        await selectPill(tester, labels.educationPillBooks);
-        await tester.pumpAndSettle();
-
-        expect(find.text('QA Reading'), findsOneWidget);
-        expect(find.text('QA Press'), findsOneWidget);
-        expect(find.text(labels.coursesProgressPct(51)), findsOneWidget);
-        expect(find.text('Online Course'), findsNothing);
-        expect(find.text('Deleted Book'), findsNothing);
-        expect(find.text(labels.educationEmptyBooks), findsNothing);
-        expect(find.byType(Dismissible), findsNothing);
-        expect(find.byType(ListView), findsOneWidget);
-        expect(router.routeInformationProvider.value.uri.path, '/education');
-
-        await selectPill(tester, labels.educationPillCourses);
-        await tester.pumpAndSettle();
-        expect(find.text('QA Reading'), findsOneWidget);
-        expect(find.text('Online Course'), findsOneWidget);
-        expect(find.text('Deleted Book'), findsNothing);
-        expect(find.text(labels.educationEmptyCourses), findsNothing);
-      }
-      expect((await repo.getCourses()).length, 2);
+      await pumpHub(tester);
+      expect(find.text('Eğitim ve İş'), findsOneWidget);
+      expect(find.text('Bugün için çalışma kaydı yok.'), findsOneWidget);
+      // Sohbet yalnız çalışma kaydı yazar; bu ekran o depoyu okur.
+      expect(find.text('Sohbette çalışma kaydı ekle'), findsOneWidget);
+      expect(find.text('Sohbette ekle'), findsNothing);
+      expect(find.text('Sohbette düzelt'), findsNothing);
+      expect(find.text('Kurslar'), findsOneWidget);
+      expect(find.text('Kitaplar'), findsOneWidget);
+      expect(find.text('Odak'), findsOneWidget);
+      expect(find.text('Haftalık plan'), findsOneWidget);
+      // Eski form girişleri kalktı.
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
     },
   );
 
-  testWidgets('book empty state follows the filtered successful result', (
-    tester,
-  ) async {
-    await repo.upsertCourse(
-      name: 'Online Course',
-      type: 'online',
-      startDate: '2026-01-01',
-    );
-    await pumpHub(tester);
-    final labels = l10n(tester);
-    await selectPill(tester, labels.educationPillBooks);
-    await tester.pumpAndSettle();
-    expect(find.text(labels.educationEmptyBooks), findsOneWidget);
-    expect(find.text(labels.educationEmptyCourses), findsNothing);
-    expect(find.text('Online Course'), findsNothing);
-  });
-
-  testWidgets('loading is not empty and resolves to the persisted book', (
-    tester,
-  ) async {
-    await addBook();
-    final delayed = Completer<List<CourseData>>();
-    await pumpHub(tester, load: () => delayed.future);
-    final labels = l10n(tester);
-    await selectPill(tester, labels.educationPillBooks);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text(labels.educationEmptyBooks), findsNothing);
-
-    delayed.complete(await repo.getCourses());
-    await tester.pumpAndSettle();
-    expect(find.text('QA Reading'), findsOneWidget);
-    expect(find.text(labels.coursesProgressPct(51)), findsOneWidget);
-  });
-
-  testWidgets('failed read is not empty and retry loads real courses', (
-    tester,
-  ) async {
-    await addBook();
-    var attempts = 0;
-    await pumpHub(
-      tester,
-      load: () {
-        attempts++;
-        if (attempts == 1) return Future.error(StateError('read failed'));
-        return repo.getCourses();
-      },
-    );
-    final labels = l10n(tester);
-    await selectPill(tester, labels.educationPillCourses);
-    await tester.pumpAndSettle();
-    expect(find.text(labels.genericError), findsOneWidget);
-    expect(find.text(labels.educationEmptyCourses), findsNothing);
-    expect(find.text(labels.educationEmptyBooks), findsNothing);
-    await tester.tap(find.text(labels.retry));
-    await tester.pumpAndSettle();
-    expect(attempts, 2);
-    expect(find.text('QA Reading'), findsOneWidget);
-    expect(find.text(labels.genericError), findsNothing);
-  });
-
-  testWidgets('edit navigates by record ID and saving refreshes the same hub', (
+  testWidgets('bugünün gerçek kayıtları süreyle listelenir, toplam yazılır', (
     tester,
   ) async {
     final id = await addBook();
-    final router = await pumpHub(tester);
-    final labels = l10n(tester);
-    await selectPill(tester, labels.educationPillBooks);
-    await tester.pumpAndSettle();
-    final hubState = tester.state(find.byType(EducationScreen));
-
-    await tester.tap(find.text('QA Reading'));
-    await tester.pumpAndSettle();
-    expect(find.byType(CourseFormScreen), findsOneWidget);
-    final editContext = tester.element(find.byType(CourseFormScreen));
-    expect(
-      GoRouterState.of(editContext).uri.path,
-      '/education/courses/$id/edit',
+    await pumpHub(
+      tester,
+      logs: () async => [log('l1', id, 45), log('l2', id, 75)],
+      heatmap: () async => {StudyLogService.dayKey(DateTime.now()): 120},
     );
-    expect(
-      tester.widget<CourseFormScreen>(find.byType(CourseFormScreen)).courseId,
-      id,
+    expect(find.text('QA Reading'), findsNWidgets(2));
+    expect(find.text('45 dk'), findsOneWidget);
+    expect(find.text('1 sa 15 dk'), findsOneWidget);
+    expect(find.text('Bugün toplam 2 sa'), findsOneWidget);
+  });
+
+  testWidgets('yükleme boş değildir; hata yeniden dene ile düzelir', (
+    tester,
+  ) async {
+    final delayed = Completer<List<StudyDailyLogData>>();
+    await tester.runAsync(() async {});
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var attempts = 0;
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const EducationScreen())],
     );
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 51);
-
-    tester.widget<Slider>(find.byType(Slider)).onChanged!(73);
-    await tester.pump();
-    await tester.ensureVisible(find.text(labels.courseFormSave));
-    await tester.tap(find.text(labels.courseFormSave));
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayStudyLogsProvider.overrideWith((_) {
+            attempts++;
+            if (attempts == 1) return delayed.future;
+            return Future.value(<StudyDailyLogData>[]);
+          }),
+          coursesRepositoryProvider.overrideWithValue(repo),
+          studyHeatmapProvider.overrideWith((_) async => <String, int>{}),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Bugün için çalışma kaydı yok.'), findsNothing);
+    delayed.completeError(StateError('read failed'));
     await tester.pumpAndSettle();
+    expect(find.text('Veriler okunamadı.'), findsOneWidget);
+    expect(find.text('Bugün için çalışma kaydı yok.'), findsNothing);
+    await tester.tap(find.text('Yeniden dene'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün için çalışma kaydı yok.'), findsOneWidget);
+  });
 
-    expect(router.routeInformationProvider.value.uri.path, '/education');
-    expect(tester.state(find.byType(EducationScreen)), same(hubState));
-    expect(tester.widget<PillNav>(find.byType(PillNav)).selectedIndex, 2);
-    expect(find.text('QA Reading'), findsOneWidget);
-    expect(find.text(labels.coursesProgressPct(73)), findsOneWidget);
-    expect(find.text(labels.coursesProgressPct(51)), findsNothing);
-    expect((await repo.getCourse(id))!.progressPct, 73);
-    expect((await repo.getCourses()).length, 1);
+  testWidgets('araç satırı rotaya gider', (tester) async {
+    await pumpHub(tester);
+    await tester.ensureVisible(find.text('Odak'));
+    await tester.tap(find.text('Odak'));
+    await tester.pumpAndSettle();
+    expect(find.text('POMODORO_STUB'), findsOneWidget);
   });
 
   for (final language in ['en', 'tr']) {
+    testWidgets('$language ana ekran 320 genişlik, textScaler 2.0: taşma yok', (
+      tester,
+    ) async {
+      final id = await addBook();
+      await pumpHub(
+        tester,
+        locale: Locale(language),
+        size: const Size(320, 2400),
+        scale: 2.0,
+        logs: () async => [log('l1', id, 1234)],
+        heatmap: () async => {StudyLogService.dayKey(DateTime.now()): 1234},
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     for (final layout in [(320.0, 1.0), (390.0, 2.0)]) {
       testWidgets(
         '$language course row renders at width ${layout.$1}, scale ${layout.$2}',
@@ -275,16 +235,28 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          final labels = AppLocalizations.of(
-            tester.element(find.byType(CourseRow)),
-          )!;
-          expect(labels.localeName, language);
           expect(find.text('QA Reading'), findsOneWidget);
           expect(find.text('QA Press'), findsOneWidget);
-          expect(find.text(labels.coursesProgressPct(51)), findsOneWidget);
+          expect(find.text('%51'), findsOneWidget);
           expect(tester.takeException(), isNull);
         },
       );
     }
   }
+
+  testWidgets('NaN/sonsuz ilerleme çökmez, %0 gösterir', (tester) async {
+    final id = await addBook(progress: 10);
+    final book = (await repo.getCourse(id))!.copyWith(progressPct: double.nan);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: CourseRow(course: book, showTopBorder: false)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('%0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -5,7 +5,6 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/premium_feature_gate.dart';
 import 'package:lifeos/features/education/education_screen.dart';
 import 'package:lifeos/features/education/screens/courses_screen.dart';
-import 'package:lifeos/features/education/screens/course_form_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/task_detail_screen.dart';
 import 'package:lifeos/features/education/presentation/screens/pomodoro_screen.dart';
 import 'package:lifeos/features/education/screens/education_analytics_screen.dart';
@@ -19,17 +18,17 @@ final List<RouteBase> educationRoutes = [
   GoRoute(path: '/education-dashboard', redirect: (_, _) => '/education'),
   // ── Courses (v2 L8.2 — gerçek kurs/sertifika CRUD) ─────
   GoRoute(path: '/education/courses', builder: (_, _) => const CoursesScreen()),
+  // Kurs/kitap formu ekrandan kalktı (LIFE-UI-06): eski derin bağlantılar
+  // salt okur listeye yönlenir.
   GoRoute(
     path: '/education/courses/new',
-    // `?type=book` → kitap akışı (v2 L-045). Tanınmayan değer formda
-    // sessizce `online`'a düşer.
-    builder: (_, state) =>
-        CourseFormScreen(initialType: state.uri.queryParameters['type']),
+    redirect: (_, state) => state.uri.queryParameters['type'] == 'book'
+        ? '/education/books'
+        : '/education/courses',
   ),
   GoRoute(
     path: '/education/courses/:id/edit',
-    builder: (_, state) =>
-        CourseFormScreen(courseId: state.pathParameters['id']),
+    redirect: (_, _) => '/education/courses',
   ),
 
   // ── v2 L-045 — üç "ekle" vaadi gerçek depolara bağlandı ────────────────
