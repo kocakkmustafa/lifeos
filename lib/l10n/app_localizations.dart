@@ -17009,24 +17009,6 @@ abstract class AppLocalizations {
   /// **'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?'**
   String get healthPss10Question10;
 
-  /// No description provided for @healthTimelineMilestonesHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'Health Milestones'**
-  String get healthTimelineMilestonesHeading;
-
-  /// No description provided for @healthTimelineEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No milestones yet. Continue tracking to build your health timeline.'**
-  String get healthTimelineEmpty;
-
-  /// No description provided for @healthTimelineLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading timeline'**
-  String get healthTimelineLoadError;
-
   /// No description provided for @healthTimelinePreventiveTitle.
   ///
   /// In en, this message translates to:

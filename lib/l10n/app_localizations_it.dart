@@ -9564,17 +9564,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nell\'ultimo mese, quanto spesso hai sentito accumularsi difficoltà tali da non riuscire a superarle?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Traguardi di salute';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Ancora nessun traguardo. Continua a registrare dati per costruire la cronologia della salute.';
-
-  @override
-  String get healthTimelineLoadError =>
-      'Errore nel caricamento della cronologia';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Controlli preventivi';
 
   @override

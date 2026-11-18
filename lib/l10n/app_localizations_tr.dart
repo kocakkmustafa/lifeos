@@ -9429,16 +9429,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Son bir ayda, zorlukların üstesinden gelemeyeceğin kadar biriktiğini ne sıklıkla hissettin?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Sağlık Kilometre Taşları';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Henüz kilometre taşı yok. Sağlık zaman çizelgeni oluşturmak için takibe devam et.';
-
-  @override
-  String get healthTimelineLoadError => 'Zaman çizelgesi yüklenemedi';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Önleyici Taramalar';
 
   @override

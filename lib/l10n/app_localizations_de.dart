@@ -9539,16 +9539,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Gesundheitsmeilensteine';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Noch keine Meilensteine. Erfasse weiter, um deinen Gesundheitsverlauf aufzubauen.';
-
-  @override
-  String get healthTimelineLoadError => 'Fehler beim Laden des Verlaufs';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Vorsorgeuntersuchungen';
 
   @override

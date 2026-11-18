@@ -9444,16 +9444,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟';
 
   @override
-  String get healthTimelineMilestonesHeading => 'المحطات الصحية';
-
-  @override
-  String get healthTimelineEmpty =>
-      'لا توجد محطات بعد. واصل التتبّع لبناء خطك الزمني الصحي.';
-
-  @override
-  String get healthTimelineLoadError => 'خطأ في تحميل الخط الزمني';
-
-  @override
   String get healthTimelinePreventiveTitle => 'الفحوص الوقائية';
 
   @override

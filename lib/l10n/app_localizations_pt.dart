@@ -9538,16 +9538,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'No último mês, com que frequência você sentiu que as dificuldades se acumulavam tanto que não conseguia superá-las?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Marcos de saúde';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Ainda não há marcos. Continue acompanhando para construir sua linha do tempo da saúde.';
-
-  @override
-  String get healthTimelineLoadError => 'Erro ao carregar a linha do tempo';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Exames preventivos';
 
   @override
@@ -23386,16 +23376,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get healthPss10Question10 =>
       'No último mês, com que frequência você sentiu que as dificuldades se acumulavam tanto que não conseguia superá-las?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Marcos de saúde';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Ainda não há marcos. Continue acompanhando para construir sua linha do tempo da saúde.';
-
-  @override
-  String get healthTimelineLoadError => 'Erro ao carregar a linha do tempo';
 
   @override
   String get healthTimelinePreventiveTitle => 'Exames preventivos';

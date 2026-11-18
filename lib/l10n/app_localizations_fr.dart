@@ -9579,17 +9579,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les difficultés s’accumulaient au point de ne pas pouvoir les surmonter ?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Étapes importantes de santé';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Aucune étape pour le moment. Continuez le suivi pour construire votre chronologie de santé.';
-
-  @override
-  String get healthTimelineLoadError =>
-      'Erreur de chargement de la chronologie';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Dépistages préventifs';
 
   @override

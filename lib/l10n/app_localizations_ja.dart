@@ -9201,15 +9201,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '過去一か月に、困難が積み重なりすぎて乗り越えられないと感じたことは、どのくらいありましたか？';
 
   @override
-  String get healthTimelineMilestonesHeading => '健康の節目';
-
-  @override
-  String get healthTimelineEmpty => '節目の記録はまだありません。記録を続けて、健康のタイムラインを作りましょう。';
-
-  @override
-  String get healthTimelineLoadError => 'タイムラインの読み込みエラー';
-
-  @override
   String get healthTimelinePreventiveTitle => '予防的な検診';
 
   @override

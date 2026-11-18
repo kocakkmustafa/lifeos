@@ -42,12 +42,6 @@ extension LifeStringsHealthDetail on LifeStrings {
       _t('Henüz stres kaydı yok.', 'No stress entries yet.');
 
   // Zaman çizelgesi
-  String get milestoneLab => _t('Tahlil', 'Lab');
-  String get milestoneFitness => _t('Kondisyon', 'Fitness');
-  String get milestoneInjury => _t('Sakatlık', 'Injury');
-  String get milestoneWeight => _t('Kilo', 'Weight');
-  String get milestoneRisk => _t('Risk', 'Risk');
-  String get milestoneScreening => _t('Tarama', 'Screening');
 
   // Analiz
   String get analysisHeroLabel => _t('Analiz · son durum', 'Analysis · latest');

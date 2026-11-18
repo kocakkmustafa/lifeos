@@ -9487,16 +9487,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'पिछले महीने, आपको कितनी बार लगा कि मुश्किलें इतनी बढ़ती जा रही हैं कि आप उनसे पार नहीं पा सकते?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'स्वास्थ्य के महत्वपूर्ण पड़ाव';
-
-  @override
-  String get healthTimelineEmpty =>
-      'अभी कोई पड़ाव नहीं है। अपनी स्वास्थ्य समयरेखा बनाने के लिए ट्रैक करते रहें।';
-
-  @override
-  String get healthTimelineLoadError => 'समयरेखा लोड करने में त्रुटि';
-
-  @override
   String get healthTimelinePreventiveTitle => 'निवारक जाँचें';
 
   @override

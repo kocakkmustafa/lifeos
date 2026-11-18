@@ -9497,16 +9497,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Dalam sebulan terakhir, seberapa sering Anda merasa kesulitan menumpuk begitu banyak hingga tidak mampu mengatasinya?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Tonggak Kesehatan';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Belum ada tonggak. Terus mencatat untuk membangun linimasa kesehatan Anda.';
-
-  @override
-  String get healthTimelineLoadError => 'Kesalahan memuat linimasa';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Skrining Pencegahan';
 
   @override

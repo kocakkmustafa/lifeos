@@ -9458,16 +9458,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Health Milestones';
-
-  @override
-  String get healthTimelineEmpty =>
-      'No milestones yet. Continue tracking to build your health timeline.';
-
-  @override
-  String get healthTimelineLoadError => 'Error loading timeline';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Preventive Screenings';
 
   @override

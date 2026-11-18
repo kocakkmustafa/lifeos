@@ -9553,16 +9553,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'En el último mes, ¿con qué frecuencia has sentido que las dificultades se acumulaban tanto que no podías superarlas?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Hitos de salud';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Aún no hay hitos. Sigue registrando para construir tu cronología de salud.';
-
-  @override
-  String get healthTimelineLoadError => 'Error al cargar la cronología';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Pruebas preventivas';
 
   @override
@@ -23420,16 +23410,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get healthPss10Question10 =>
       'En el último mes, ¿con qué frecuencia has sentido que las dificultades se acumulaban tanto que no podías superarlas?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Hitos de salud';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Aún no hay hitos. Sigue registrando para construir tu cronología de salud.';
-
-  @override
-  String get healthTimelineLoadError => 'Error al cargar la cronología';
 
   @override
   String get healthTimelinePreventiveTitle => 'Pruebas preventivas';

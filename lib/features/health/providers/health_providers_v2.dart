@@ -966,18 +966,3 @@ final preventiveRemindersProvider = Provider<List<PreventiveReminder>>((ref) {
     age: profile.age,
   );
 });
-
-// ─── 6. Health Milestones (Timeline) ─────────────────────────────────────────
-
-final healthMilestonesProvider = FutureProvider<List<HealthMilestoneEvent>>((
-  ref,
-) async {
-  // Milestones must be derived from the user's REAL logged data (lab shifts,
-  // fitness thresholds, weight changes, completed screenings). Until that real
-  // aggregation pipeline is wired, return an empty list — the timeline screen
-  // renders an honest empty state. Never show fabricated milestones as if they
-  // were the user's own achievements.
-  // TODO: Aggregate real milestones from blood tests, workouts, body
-  // measurements, and screening history.
-  return const [];
-});

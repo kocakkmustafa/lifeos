@@ -9516,16 +9516,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Jak często w ostatnim miesiącu pojawiało się poczucie, że trudności narastają tak bardzo, że nie potrafisz ich pokonać?';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Kamienie milowe zdrowia';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Nie ma jeszcze kamieni milowych. Kontynuuj śledzenie, aby tworzyć oś czasu zdrowia.';
-
-  @override
-  String get healthTimelineLoadError => 'Błąd wczytywania osi czasu';
-
-  @override
   String get healthTimelinePreventiveTitle => 'Badania profilaktyczne';
 
   @override
