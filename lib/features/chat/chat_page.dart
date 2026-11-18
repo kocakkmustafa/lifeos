@@ -1824,11 +1824,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     for (final x in list) {
       if (!captureCandidateNeedsCurrencyContext(x)) continue;
       final code = captureExplicitCurrencyCode(x.raw);
-      if (code != null && code != profile.toUpperCase()) {
+      if (code == null) return NehirB.of(context).currencyUnclear;
+      if (code != profile.toUpperCase()) {
         return NehirB.of(context).currencyMismatchDetail(code, profile);
       }
     }
     return null;
+  }
+
+  /// Açık birim varsa onun sembolü; birim işareti hiç yoksa profil sembolü;
+  /// işaret var ama anlaşılamıyorsa (GBP, çoklu) sembol gösterilmez.
+  String _moneySymbol(CaptureCandidate x, String profileSymbol) {
+    if (!captureCandidateNeedsCurrencyContext(x)) return profileSymbol;
+    return _symbols[captureExplicitCurrencyCode(x.raw)] ?? '';
   }
 
   static String _num(double v) =>
@@ -1858,8 +1866,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     x.kind == CandidateKind.income
                 // Metindeki açık para birimi gösterilir (profil sembolü
                 // uydurulmaz); açık işaret yoksa profil sembolü.
-                ? '${_symbols[captureExplicitCurrencyCode(x.raw)] ?? symbol}'
-                      '${_num(x.amount!)}'
+                ? '${_moneySymbol(x, symbol)}${_num(x.amount!)}'
                 : '${_num(x.amount!)}${x.unit == null ? '' : ' ${x.unit}'}',
           ?_currencyNote(c, profile),
         ].join(' · '),

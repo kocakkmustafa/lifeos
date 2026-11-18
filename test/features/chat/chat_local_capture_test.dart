@@ -204,6 +204,39 @@ void main() {
     expect(e.sinks.calls, isEmpty);
   });
 
+  testWidgets(
+    'TRY profil + "maaşım 3000 dolardı": USD açık, uyuşmazlık, yazım yok',
+    (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'maaşım 3000 dolardı');
+      expect(find.textContaining('USD'), findsWidgets);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, isEmpty);
+      expect(find.textContaining('birimi değiştirmeden'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    '"50 GBP market": desteklenmeyen birim: profil simgesi uydurulmaz, kart/yazım yok',
+    (tester) async {
+      final e = await _pump(tester, symbol: r'$', code: 'USD');
+      await _send(tester, '50 GBP market');
+      expect(find.textContaining(r'$50'), findsNothing);
+      expect(find.text('Onayla'), findsNothing);
+      expect(e.sinks.calls, isEmpty);
+    },
+  );
+
+  testWidgets('"Euro 2024 izledim" ve "dolar kuru 50": yazım yok', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    await _send(tester, 'Euro 2024 izledim');
+    await _send(tester, 'dolar kuru 50');
+    expect(e.sinks.calls, isEmpty);
+  });
+
   testWidgets('"50 market" (birim ve tür yok): kart/yazım yok', (tester) async {
     final e = await _pump(tester, symbol: r'$', code: 'USD');
     await _send(tester, '50 market');

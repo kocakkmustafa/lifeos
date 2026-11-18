@@ -67,4 +67,26 @@ void main() {
       expect(container.read(habitProvider).totalActive, 2);
     },
   );
+
+  test('yükleme sürerken invalidate + toggle hata atmaz', () async {
+    final h = await repo.addHabit(Habit(name: 'Su iç'));
+    container.listen(habitProvider, (_, _) {});
+    container.invalidate(habitProvider);
+    // Liste henüz yüklenmedi: toggle eksik kayıtta atmamalı.
+    await container.read(habitProvider.notifier).toggleHabit(h.id);
+    container.invalidate(habitProvider);
+    await settle();
+    expect(container.read(habitProvider).habits, hasLength(1));
+  });
+
+  test('container dispose sonrası biten yükleme StateError atmaz', () async {
+    final c2 = ProviderContainer(
+      overrides: [habitRepositoryProvider.overrideWithValue(repo)],
+    );
+    c2.listen(habitProvider, (_, _) {});
+    final n = c2.read(habitProvider.notifier);
+    final f = n.addHabit(Habit(name: 'Kitap'));
+    c2.dispose();
+    await expectLater(f, completes);
+  });
 }
