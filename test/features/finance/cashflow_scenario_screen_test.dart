@@ -88,7 +88,7 @@ void main() {
     expect(find.text(r'$100.00'), findsOneWidget);
     expect(find.text(r'$1,000.00'), findsOneWidget);
     expect(find.text(r'$250.00'), findsOneWidget);
-    expect(find.text(r'$650.00'), findsOneWidget);
+    expect(find.text(r'+$650.00'), findsOneWidget);
     expect(find.byKey(const Key('forecast-empty')), findsNothing);
   });
 
@@ -177,7 +177,7 @@ void main() {
       ]),
     );
     expect(find.byKey(const Key('forecast-range-line-USD')), findsOneWidget);
-    expect(find.text(r'Likely range: $600.00 to $700.00'), findsOneWidget);
+    expect(find.text(r'Likely range: +$600.00 to +$700.00'), findsOneWidget);
     expect(find.byKey(const Key('forecast-range-note-USD')), findsOneWidget);
     expect(find.textContaining('estimate'), findsWidgets);
   });

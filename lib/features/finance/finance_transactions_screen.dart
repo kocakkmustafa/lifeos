@@ -1,0 +1,277 @@
+// LIFE-UI-05 — Hareketler ve Hareket ayrıntısı (tuval Finans1).
+// Salt okur: kayıt ekleme/düzeltme/silme sohbettedir.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import 'package:lifeos/data/database/app_database.dart'
+    show FinanceTransactionData;
+import 'package:lifeos/features/finance/finance_a_parts.dart';
+import 'package:lifeos/features/finance/finance_display.dart';
+import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_finans_a.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Eski AI kayıtları 'saving' (tekil) yazdı; ikisi de pozitif akış sayılır.
+const Set<String> kFinPositiveTypes = {
+  'income',
+  'saving',
+  'savings',
+  'investment_allocation',
+};
+
+bool finTxIsPositive(FinanceTransactionData tx) =>
+    kFinPositiveTypes.contains(tx.type);
+
+String finTxTypeLabel(LifeStrings s, String type) => switch (type) {
+  'expense' => s.finTypeExpense,
+  'income' => s.finTypeIncome,
+  'saving' || 'savings' => s.finTypeSavings,
+  'transfer' || 'investment_allocation' => s.finTypeTransfer,
+  _ => s.finTypeRecord,
+};
+
+String finTxTime(FinanceTransactionData tx) {
+  final t = tx.createdAt.toLocal();
+  return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+}
+
+/// Tek hareket satırı: ±işaretli tutar (renk tek başına işaret değildir).
+Widget buildFinTxRow(
+  BuildContext context,
+  FinanceTransactionData tx,
+  String symbol, {
+  bool divider = true,
+}) {
+  final s = LifeStrings.of(context);
+  final p = LifePalette.of(context);
+  final positive = finTxIsPositive(tx);
+  final amount = formatFinanceMoney(
+    positive ? tx.amount : -tx.amount,
+    symbol: symbol,
+    signed: true,
+  );
+  final what = tx.note.isEmpty ? finTxTypeLabel(s, tx.type) : tx.note;
+  return FinRow(
+    title: tx.category,
+    subtitle: '$what · ${finTxTime(tx)}',
+    value: amount,
+    valueColor: positive ? p.success : p.danger,
+    divider: divider,
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FinanceTransactionDetailScreen(tx: tx),
+      ),
+    ),
+  );
+}
+
+class FinanceTransactionsScreen extends ConsumerStatefulWidget {
+  const FinanceTransactionsScreen({super.key});
+
+  @override
+  ConsumerState<FinanceTransactionsScreen> createState() =>
+      _FinanceTransactionsScreenState();
+}
+
+class _FinanceTransactionsScreenState
+    extends ConsumerState<FinanceTransactionsScreen> {
+  late DateTime _month = financeMonthStart(DateTime.now());
+
+  @override
+  Widget build(BuildContext context) {
+    final s = LifeStrings.of(context);
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    final now = DateTime.now();
+    final months = [
+      for (var i = 0; i < 3; i++) DateTime(now.year, now.month - i),
+    ];
+    final summary = ref.watch(financeMonthSummaryProvider(_month));
+    final txs = ref.watch(financeMonthTransactionsProvider(_month));
+    return LifeScreenScaffold(
+      title: s.finTransactions,
+      showBack: true,
+      child: ListView(
+        padding: kFinPadding,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final m in months)
+                LifeChip(
+                  label: finMonthName(context, m),
+                  selected: m == _month,
+                  onTap: () => setState(() => _month = m),
+                ),
+            ],
+          ),
+          const SizedBox(height: LifeTokens.space4),
+          finAsync(context, summary, s.finLoadError, (sum) {
+            return LifeHeroCard(
+              label: s.finMonthRange(
+                finMonthName(context, _month),
+                1,
+                sum.lastDay,
+              ),
+              value: formatFinanceMoney(-sum.expense, symbol: symbol),
+              caption: s.finNetLine(
+                formatFinanceMoney(sum.income, symbol: symbol, signed: true),
+                formatFinanceMoney(sum.remaining, symbol: symbol),
+              ),
+            );
+          }),
+          finAsync(context, txs, s.finLoadError, (list) {
+            if (list.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.only(top: LifeTokens.space4),
+                child: FinNote(s.finNoTxMonth),
+              );
+            }
+            final groups = <String, List<FinanceTransactionData>>{};
+            for (final t in list) {
+              groups.putIfAbsent(t.date, () => []).add(t);
+            }
+            final todayIso = financeIso(now);
+            final yIso = financeIso(now.subtract(const Duration(days: 1)));
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final e in groups.entries) ...[
+                  FinSection(
+                    e.key == todayIso
+                        ? s.finToday
+                        : e.key == yIso
+                        ? s.finYesterday
+                        : finDayMonth(
+                            context,
+                            DateTime.tryParse(e.key) ?? _month,
+                          ),
+                  ),
+                  FinRows(
+                    rows: [
+                      for (var i = 0; i < e.value.length; i++)
+                        buildFinTxRow(
+                          context,
+                          e.value[i],
+                          symbol,
+                          divider: i != e.value.length - 1,
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            );
+          }),
+          const SizedBox(height: LifeTokens.space4),
+          // Gider/gelir listesi: sohbet bu türü Drift'e yazar ve bu liste
+          // aynı tabloyu okur.
+          LifeChatLink(label: s.chatAdd),
+        ],
+      ),
+    );
+  }
+}
+
+class FinanceTransactionDetailScreen extends ConsumerWidget {
+  const FinanceTransactionDetailScreen({super.key, required this.tx});
+  final FinanceTransactionData tx;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    final positive = finTxIsPositive(tx);
+    final date = DateTime.tryParse(tx.date);
+    final budgets = ref.watch(budgetsProvider).value ?? const <BudgetRow>[];
+    BudgetRow? budget;
+    if (tx.type == 'expense') {
+      for (final b in budgets) {
+        if (b.category == tx.category) budget = b;
+      }
+    }
+    final month = date ?? DateTime.now();
+    return LifeScreenScaffold(
+      title: s.finTxDetailTitle,
+      showBack: true,
+      child: ListView(
+        padding: kFinPadding,
+        children: [
+          LifeHeroCard(
+            label: tx.category,
+            value: formatFinanceMoney(
+              positive ? tx.amount : -tx.amount,
+              symbol: symbol,
+              signed: true,
+            ),
+            caption: [
+              if (date != null) finDayMonth(context, date),
+              finTxTime(tx),
+              if (tx.note.isNotEmpty) tx.note,
+            ].join(' · '),
+          ),
+          const SizedBox(height: LifeTokens.space4),
+          FinRows(
+            rows: [
+              FinKv(s.finKvType, finTxTypeLabel(s, tx.type)),
+              FinKv(s.finCategoryTitle, tx.category),
+              if (tx.note.isNotEmpty) FinKv(s.finKvNote, tx.note),
+              FinKv(
+                s.finKvDate,
+                date == null
+                    ? tx.date
+                    : DateFormat.yMMMd(
+                        Localizations.localeOf(context).toString(),
+                      ).format(date),
+              ),
+              FinKv(s.finKvTime, finTxTime(tx), divider: false),
+            ],
+          ),
+          if (budget != null) ...[
+            FinSection(s.finBudgetImpact),
+            LifeCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${budget.category} · ${finMonthName(context, month)}',
+                    style: LifeType.body(context),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${formatFinanceMoney(budget.actual, symbol: symbol)} / '
+                    '${formatFinanceMoney(budget.limit, symbol: symbol)}',
+                    style: LifeType.numInline(context),
+                  ),
+                  const SizedBox(height: 8),
+                  LifeBar(value: budget.ratio),
+                  const SizedBox(height: 6),
+                  Text(
+                    budget.remaining >= 0
+                        ? s.finBudgetLeft(
+                            formatFinanceMoney(
+                              budget.remaining,
+                              symbol: symbol,
+                            ),
+                          )
+                        : '↑ ${s.finBudgetOverBy(formatFinanceMoney(-budget.remaining, symbol: symbol))}',
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: budget.remaining >= 0 ? null : p.danger),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: LifeTokens.space4),
+          // Düzeltme/silme sohbetin yazabildiği bir tür değil: yalnız sor.
+          LifeChatLink(label: s.chatAsk),
+        ],
+      ),
+    );
+  }
+}

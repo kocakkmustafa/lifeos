@@ -16,6 +16,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/features/trackers/tracker_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_varlik_b.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -318,12 +320,12 @@ void registerTrackerEntryRestoreTests({
         await tester.tap(find.byKey(const Key('tracker_deleted_entries')));
         await tester.pumpAndSettle();
         expect(
-          find.text(labels.trackerDetailDeletedEntriesTitle),
+          find.text(LifeStrings(language == 'tr').trkDeletedTitle),
           findsOneWidget,
         );
         expect(find.text('7.25 unit'), findsOneWidget);
-        expect(find.text('2026-10-10 08:15'), findsOneWidget);
-        expect(find.text('Synthetic saved note'), findsOneWidget);
+        expect(find.textContaining('2026-10-10 08:15'), findsOneWidget);
+        expect(find.textContaining('Synthetic saved note'), findsOneWidget);
         expect(find.byKey(Key('deleted_entry_$protectedId')), findsNothing);
         if (onEvidence != null) {
           await onEvidence(tester, '${language}_deleted_preview');
@@ -335,7 +337,10 @@ void registerTrackerEntryRestoreTests({
         await tester.tap(find.byKey(Key('restore_entry_$id')));
         debugPrint('RESTORE_PHASE failed tap');
         final failureClock = Stopwatch()..start();
-        while (find.byKey(Key('restore_error_$id')).evaluate().isEmpty &&
+        while (find
+                .textContaining(labels.categoriesActionFailed)
+                .evaluate()
+                .isEmpty &&
             failureClock.elapsed < const Duration(seconds: 5)) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 10)),
@@ -344,7 +349,10 @@ void registerTrackerEntryRestoreTests({
         }
         await tester.pumpAndSettle();
         debugPrint('RESTORE_PHASE failure visible');
-        expect(find.byKey(Key('restore_error_$id')), findsOneWidget);
+        expect(
+          find.textContaining(labels.categoriesActionFailed),
+          findsOneWidget,
+        );
         expect(find.byKey(Key('deleted_entry_$id')), findsOneWidget);
         expect(tester.takeException(), isNull);
         await io(
@@ -366,7 +374,7 @@ void registerTrackerEntryRestoreTests({
         expect(container!.read(appRefreshProvider), greaterThan(refresh));
         await tester.pumpAndSettle();
         expect(
-          find.text(labels.trackerDetailDeletedEntriesEmpty),
+          find.text(LifeStrings(language == 'tr').trkDeletedEmpty),
           findsOneWidget,
         );
         final restored = HiveService.readTrackerEntries()
@@ -374,7 +382,13 @@ void registerTrackerEntryRestoreTests({
             .single;
         expect(HiveService.readEntry(id), source);
         expect(HiveService.readEntry(protectedId), protectedRow);
-        await tester.tap(find.byType(BackButton));
+        await tester.tap(
+          find.byTooltip(
+            MaterialLocalizations.of(
+              tester.element(find.byType(Scaffold).first),
+            ).backButtonTooltip,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(find.text('7.25 unit'), findsOneWidget);
         if (onEvidence != null) {
