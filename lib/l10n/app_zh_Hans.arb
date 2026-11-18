@@ -4640,8 +4640,6 @@
   "backupSectionRestore": "恢复",
   "backupRestoreMode": "恢复模式",
   "backupModeReplace": "替换",
-  "backupModeMerge": "合并",
-  "backupMergeComingSoon": "合并功能即将推出。",
   "backupFilePickerUnsupported": "暂不支持文件选择器",
   "backupChooseFile": "选择备份文件",
   "backupPasteFilePath": "粘贴文件路径",

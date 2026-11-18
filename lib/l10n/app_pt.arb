@@ -3780,8 +3780,6 @@
   "backupSectionRestore": "Restaurar",
   "backupRestoreMode": "Modo de restauração",
   "backupModeReplace": "Substituir",
-  "backupModeMerge": "Mesclar",
-  "backupMergeComingSoon": "A mesclagem chegará em breve.",
   "backupFilePickerUnsupported": "Seletor de arquivos ainda não compatível",
   "backupChooseFile": "Escolher arquivo de backup",
   "backupPasteFilePath": "Colar caminho do arquivo",

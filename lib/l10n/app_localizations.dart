@@ -15647,18 +15647,6 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get backupModeReplace;
 
-  /// No description provided for @backupModeMerge.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge'**
-  String get backupModeMerge;
-
-  /// No description provided for @backupMergeComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge is coming soon.'**
-  String get backupMergeComingSoon;
-
   /// No description provided for @backupFilePickerUnsupported.
   ///
   /// In en, this message translates to:

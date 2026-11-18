@@ -3944,8 +3944,6 @@
   "backupSectionRestore": "Restore",
   "backupRestoreMode": "Restore mode",
   "backupModeReplace": "Replace",
-  "backupModeMerge": "Merge",
-  "backupMergeComingSoon": "Merge is coming soon.",
   "backupFilePickerUnsupported": "File picker not supported yet",
   "backupChooseFile": "Choose backup file",
   "backupPasteFilePath": "Paste file path",

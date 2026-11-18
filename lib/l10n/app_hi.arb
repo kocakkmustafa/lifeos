@@ -3779,8 +3779,6 @@
   "backupSectionRestore": "बहाल करें",
   "backupRestoreMode": "बहाली का तरीका",
   "backupModeReplace": "बदलें",
-  "backupModeMerge": "मिलाएँ",
-  "backupMergeComingSoon": "मिलाने की सुविधा जल्द आएगी।",
   "backupFilePickerUnsupported": "फ़ाइल चुनने की सुविधा अभी समर्थित नहीं है",
   "backupChooseFile": "बैकअप फ़ाइल चुनें",
   "backupPasteFilePath": "फ़ाइल का पथ पेस्ट करें",

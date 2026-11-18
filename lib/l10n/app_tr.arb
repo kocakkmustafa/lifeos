@@ -3680,8 +3680,6 @@
   "backupSectionRestore": "Geri Yükle",
   "backupRestoreMode": "Geri yükleme modu",
   "backupModeReplace": "Değiştir",
-  "backupModeMerge": "Birleştir",
-  "backupMergeComingSoon": "Birleştirme yakında geliyor.",
   "backupFilePickerUnsupported": "Dosya seçici henüz desteklenmiyor",
   "backupChooseFile": "Yedek dosyası seç",
   "backupPasteFilePath": "Dosya yolunu yapıştır",

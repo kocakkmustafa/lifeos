@@ -8755,12 +8755,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get backupModeReplace => 'Substituir';
 
   @override
-  String get backupModeMerge => 'Mesclar';
-
-  @override
-  String get backupMergeComingSoon => 'A mesclagem chegará em breve.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Seletor de arquivos ainda não compatível';
 
@@ -22593,12 +22587,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get backupModeReplace => 'Substituir';
-
-  @override
-  String get backupModeMerge => 'Mesclar';
-
-  @override
-  String get backupMergeComingSoon => 'A mesclagem chegará em breve.';
 
   @override
   String get backupFilePickerUnsupported =>

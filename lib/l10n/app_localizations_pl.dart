@@ -8736,12 +8736,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backupModeReplace => 'Zastąp';
 
   @override
-  String get backupModeMerge => 'Scal';
-
-  @override
-  String get backupMergeComingSoon => 'Scalanie będzie dostępne wkrótce.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Wybór pliku nie jest jeszcze obsługiwany';
 

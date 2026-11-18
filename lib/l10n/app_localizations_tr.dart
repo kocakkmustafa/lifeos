@@ -8651,12 +8651,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupModeReplace => 'Değiştir';
 
   @override
-  String get backupModeMerge => 'Birleştir';
-
-  @override
-  String get backupMergeComingSoon => 'Birleştirme yakında geliyor.';
-
-  @override
   String get backupFilePickerUnsupported => 'Dosya seçici henüz desteklenmiyor';
 
   @override

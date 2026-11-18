@@ -4641,8 +4641,6 @@
   "backupSectionRestore": "Przywracanie",
   "backupRestoreMode": "Tryb przywracania",
   "backupModeReplace": "Zastąp",
-  "backupModeMerge": "Scal",
-  "backupMergeComingSoon": "Scalanie będzie dostępne wkrótce.",
   "backupFilePickerUnsupported": "Wybór pliku nie jest jeszcze obsługiwany",
   "backupChooseFile": "Wybierz plik kopii zapasowej",
   "backupPasteFilePath": "Wklej ścieżkę pliku",

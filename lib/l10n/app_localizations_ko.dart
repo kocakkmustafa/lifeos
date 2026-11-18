@@ -8469,12 +8469,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backupModeReplace => '바꾸기';
 
   @override
-  String get backupModeMerge => '병합';
-
-  @override
-  String get backupMergeComingSoon => '병합 기능은 곧 제공됩니다.';
-
-  @override
   String get backupFilePickerUnsupported => '파일 선택은 아직 지원되지 않습니다';
 
   @override

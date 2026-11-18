@@ -8709,12 +8709,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get backupModeReplace => 'बदलें';
 
   @override
-  String get backupModeMerge => 'मिलाएँ';
-
-  @override
-  String get backupMergeComingSoon => 'मिलाने की सुविधा जल्द आएगी।';
-
-  @override
   String get backupFilePickerUnsupported =>
       'फ़ाइल चुनने की सुविधा अभी समर्थित नहीं है';
 

@@ -8721,12 +8721,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get backupModeReplace => 'Ganti';
 
   @override
-  String get backupModeMerge => 'Gabung';
-
-  @override
-  String get backupMergeComingSoon => 'Penggabungan segera hadir.';
-
-  @override
   String get backupFilePickerUnsupported => 'Pemilih file belum didukung';
 
   @override

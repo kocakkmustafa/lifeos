@@ -3780,8 +3780,6 @@
   "backupSectionRestore": "復元",
   "backupRestoreMode": "復元モード",
   "backupModeReplace": "置き換え",
-  "backupModeMerge": "統合",
-  "backupMergeComingSoon": "統合は近日対応予定です。",
   "backupFilePickerUnsupported": "ファイル選択はまだ対応していません",
   "backupChooseFile": "バックアップファイルを選択",
   "backupPasteFilePath": "ファイルパスを貼り付け",

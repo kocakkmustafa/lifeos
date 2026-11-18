@@ -8778,13 +8778,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backupModeReplace => 'Sostituisci';
 
   @override
-  String get backupModeMerge => 'Unisci';
-
-  @override
-  String get backupMergeComingSoon =>
-      'L\'unione sarà disponibile prossimamente.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Selezione dei file non ancora supportata';
 

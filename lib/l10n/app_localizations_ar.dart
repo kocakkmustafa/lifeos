@@ -8668,12 +8668,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupModeReplace => 'استبدال';
 
   @override
-  String get backupModeMerge => 'دمج';
-
-  @override
-  String get backupMergeComingSoon => 'الدمج قريبًا.';
-
-  @override
   String get backupFilePickerUnsupported => 'منتقي الملفات غير مدعوم بعد';
 
   @override

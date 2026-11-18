@@ -8449,12 +8449,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupModeReplace => '置き換え';
 
   @override
-  String get backupModeMerge => '統合';
-
-  @override
-  String get backupMergeComingSoon => '統合は近日対応予定です。';
-
-  @override
   String get backupFilePickerUnsupported => 'ファイル選択はまだ対応していません';
 
   @override

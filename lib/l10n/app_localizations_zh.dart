@@ -8366,12 +8366,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupModeReplace => '替换';
 
   @override
-  String get backupModeMerge => '合并';
-
-  @override
-  String get backupMergeComingSoon => '合并功能即将推出。';
-
-  @override
   String get backupFilePickerUnsupported => '暂不支持文件选择器';
 
   @override
@@ -21568,12 +21562,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupModeReplace => '替换';
-
-  @override
-  String get backupModeMerge => '合并';
-
-  @override
-  String get backupMergeComingSoon => '合并功能即将推出。';
 
   @override
   String get backupFilePickerUnsupported => '暂不支持文件选择器';

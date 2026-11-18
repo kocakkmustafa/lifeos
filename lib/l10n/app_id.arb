@@ -3780,8 +3780,6 @@
   "backupSectionRestore": "Pulihkan",
   "backupRestoreMode": "Mode pemulihan",
   "backupModeReplace": "Ganti",
-  "backupModeMerge": "Gabung",
-  "backupMergeComingSoon": "Penggabungan segera hadir.",
   "backupFilePickerUnsupported": "Pemilih file belum didukung",
   "backupChooseFile": "Pilih file cadangan",
   "backupPasteFilePath": "Tempel jalur file",

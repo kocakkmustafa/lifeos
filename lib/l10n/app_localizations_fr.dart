@@ -8792,12 +8792,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupModeReplace => 'Remplacer';
 
   @override
-  String get backupModeMerge => 'Fusionner';
-
-  @override
-  String get backupMergeComingSoon => 'La fusion sera bientôt disponible.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Sélection de fichier non encore prise en charge';
 

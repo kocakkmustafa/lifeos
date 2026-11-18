@@ -3780,8 +3780,6 @@
   "backupSectionRestore": "복원",
   "backupRestoreMode": "복원 방식",
   "backupModeReplace": "바꾸기",
-  "backupModeMerge": "병합",
-  "backupMergeComingSoon": "병합 기능은 곧 제공됩니다.",
   "backupFilePickerUnsupported": "파일 선택은 아직 지원되지 않습니다",
   "backupChooseFile": "백업 파일 선택",
   "backupPasteFilePath": "파일 경로 붙여넣기",

@@ -8769,13 +8769,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupModeReplace => 'Reemplazar';
 
   @override
-  String get backupModeMerge => 'Combinar';
-
-  @override
-  String get backupMergeComingSoon =>
-      'La combinación estará disponible pronto.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'La selección de archivos aún no es compatible';
 
@@ -22626,13 +22619,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get backupModeReplace => 'Reemplazar';
-
-  @override
-  String get backupModeMerge => 'Combinar';
-
-  @override
-  String get backupMergeComingSoon =>
-      'La combinación estará disponible pronto.';
 
   @override
   String get backupFilePickerUnsupported =>
