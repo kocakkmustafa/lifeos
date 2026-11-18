@@ -83,6 +83,9 @@ class SecureWipeService {
       final cacheDir = tempDir ?? await getTemporaryDirectory();
       if (await cacheDir.exists()) {
         await cacheDir.delete(recursive: true);
+        // The running app (account deletion) keeps using this folder: an
+        // OS-provided cache root (iOS Library/Caches) is not recreated for it.
+        await cacheDir.create(recursive: true);
         debugPrint('[Wipe] Cleared temporary cache.');
       }
 

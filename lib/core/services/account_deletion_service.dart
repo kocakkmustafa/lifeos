@@ -10,6 +10,8 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/services/home_widget_service.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -294,9 +296,10 @@ class AccountDeletionService {
   AccountDeletionService(
     this._ref, {
     @visibleForTesting DeleteProviderCredentials? deleteProviderCredentials,
-    // Former device-global seams are kept for source compatibility and are
-    // never invoked: the device wipe is SecureWipeService's single,
-    // shared implementation (LIFE-DEL-02), not re-implemented per seam.
+    // [clearWidget]/[cancelNotifications] are used by the account-deletion
+    // device wipe (LIFE-DEL-02). The other device-global seams below are kept
+    // for source compatibility and never invoked: the wipe is
+    // SecureWipeService's single, shared implementation.
     @visibleForTesting CloseDatabase? closeDatabase,
     @visibleForTesting DeleteDatabaseFiles? deleteDatabaseFiles,
     @visibleForTesting ResetEncryptionKeys? resetEncryptionKeys,
@@ -309,7 +312,9 @@ class AccountDeletionService {
     @visibleForTesting Future<int?> Function()? readUserVersion,
     @visibleForTesting Directory? supportDir,
     @visibleForTesting Directory? tempDir,
-  }) : _supportDirOverride = supportDir,
+  }) : _clearWidgetOverride = clearWidget,
+       _cancelNotificationsOverride = cancelNotifications,
+       _supportDirOverride = supportDir,
        _tempDirOverride = tempDir,
        _deleteProviderCredentialsOverride = deleteProviderCredentials,
        _deleteSyncKeysOverride = deleteSyncKeys,
@@ -324,6 +329,8 @@ class AccountDeletionService {
   final PurgeFinanceOwner? _purgeFinanceOwnerOverride;
   final PurgeScopeData? _purgeScopeDataOverride;
   final Future<int?> Function()? _readUserVersionOverride;
+  final ClearWidget? _clearWidgetOverride;
+  final CancelNotifications? _cancelNotificationsOverride;
   final Directory? _supportDirOverride;
   final Directory? _tempDirOverride;
   // Process-wide: a rebuilt provider or a second instance joins the running
@@ -369,6 +376,26 @@ class AccountDeletionService {
       throw const FinanceOwnerPurgeIncomplete('health_daily_logs');
     }
     return deleted;
+  }
+
+  Future<void> _cancelNotifications() async {
+    try {
+      final override = _cancelNotificationsOverride;
+      if (override != null) return await override();
+      await _ref.read(routineNotificationServiceProvider).cancelAll();
+    } catch (_) {
+      // Best effort and content-free: never the reason erasure fails.
+    }
+  }
+
+  Future<void> _clearWidget() async {
+    try {
+      final override = _clearWidgetOverride;
+      if (override != null) return await override();
+      await _ref.read(homeWidgetServiceProvider).clear();
+    } catch (_) {
+      // Best effort and content-free.
+    }
   }
 
   Future<int> _purgeScopeData(String scope) =>
@@ -458,6 +485,12 @@ class AccountDeletionService {
     _OwnerPurgePlan plan, {
     Directory? documentsDir,
   }) async {
+    // OS-scheduled routine/mentor notifications (title = routine name) and the
+    // home-screen widget summary outlive the database: remove them first, while
+    // the providers are still alive (the wipe invalidates them). Both services
+    // swallow their own failures without logging content.
+    await _cancelNotifications();
+    await _clearWidget();
     final userId = plan.userId;
     if (userId != null) await _deleteSyncKeys(userId);
     return SecureWipeService.wipeAllData(

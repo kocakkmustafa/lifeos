@@ -27,6 +27,15 @@ class DatabaseFileWipe {
     // lifeos-03 encrypted pre-v22 rollback point (FinanceRollbackPoint).
     'lifeos_encrypted.pre-v22.sqlite',
     'lifeos_encrypted.pre-v22.sqlite.tmp',
+    // Interrupted plaintext->encrypted migration scratch (MigrationOrchestrator).
+    'lifeos_migration_temp.sqlite',
+    'lifeos_migration_temp.sqlite-wal',
+    'lifeos_migration_temp.sqlite-shm',
+    'lifeos_migration_temp.sqlite-journal',
+    // Interrupted finance rollback-point restore scratch (FinanceRollbackPoint).
+    'lifeos_encrypted.sqlite.restore.tmp',
+    'lifeos_drift.sqlite-wal',
+    'lifeos_drift.sqlite-shm',
     'brain.sqlite',
     'brain.sqlite-shm',
     'brain.sqlite-wal',

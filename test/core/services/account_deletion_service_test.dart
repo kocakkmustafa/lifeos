@@ -721,6 +721,8 @@ void main() {
   test(
     'account deletion wipes ALL local data of the device (A, B and guest)',
     () async {
+      final cache = Directory('${tempDir.path}/wipe_cache')..createSync();
+      File('${cache.path}/stale.bin').writeAsBytesSync([1]);
       final run = await runAccountOperation(
         operation: (service) => service.deleteAccountAndWipe(
           idempotencyKeyOverride: 'synthetic-idempotency-key',
@@ -737,7 +739,12 @@ void main() {
       expect(run.auth.deleteCalls, 1);
       expect(run.auth.capturedIdempotencyKey, 'synthetic-idempotency-key');
       expect(run.auth.signOutCalls, 1);
-      expect(run.callbacks, ['provider-credentials']);
+      // Order: remote deletion confirmed -> notifications + widget -> wipe.
+      expect(run.callbacks, [
+        'provider-credentials',
+        'cancel-notifications',
+        'clear-widget',
+      ]);
       // Fixture sanity: B, guest and the archive existed before.
       expect(
         run.before.sql.keys,
@@ -747,6 +754,9 @@ void main() {
       expect(run.before.sql.keys, contains('user_profiles:user-b'));
       expect(run.before.hive['lifeos_categories'], contains('user-b::row-1'));
       await expectDeviceWiped(run);
+      // Cache is emptied but recreated for the still-running app.
+      expect(cache.existsSync(), isTrue);
+      expect(cache.listSync(), isEmpty);
       expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
     },
   );
