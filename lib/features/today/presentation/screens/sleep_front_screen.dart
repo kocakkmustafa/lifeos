@@ -100,6 +100,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
 
     return HealthFrontPage(
       title: s.sleepDetail,
+      chatLabel: s.chatAdd,
       children: [
         Wrap(
           spacing: 8,

@@ -72,13 +72,9 @@ extension LifeStringsSaglik on LifeStrings {
   String waterGoal(int ml) => _h('Hedef $ml ml', 'Goal $ml ml');
   String get workoutRest => _h('Bugün dinlenme günü.', 'Today is a rest day.');
   String get programToday => _h('Bugünün programı', "Today's program");
-  String get cardioEmpty => _h(
-    'Bugün için kardiyo planı yok. Sohbette ekleyebilirsin.',
-    'No cardio plan for today. You can add a session in chat.',
-  );
-  String get stretchEmpty => _h(
-    'Bugün için esneme planı yok. Sohbette ekleyebilirsin.',
-    'No stretch plan for today. You can add a session in chat.',
-  );
+  String get cardioEmpty =>
+      _h('Bugün için kardiyo planı yok.', 'No cardio plan for today.');
+  String get stretchEmpty =>
+      _h('Bugün için esneme planı yok.', 'No stretch plan for today.');
   String get done => _h('Tamam', 'Done');
 }

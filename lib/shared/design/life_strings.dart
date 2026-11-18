@@ -18,12 +18,9 @@ class LifeStrings {
 
   // Sohbet bağlantı satırı: ekranlar gösterir, sohbet yazar.
   String get chatAdd => _s('Sohbette ekle', 'Add in chat');
-  String get chatChange => _s('Sohbette değiştir', 'Change in chat');
   String get chatReply => _s('Sohbette yanıtla', 'Reply in chat');
   String get chatFix => _s('Sohbette düzelt', 'Fix in chat');
   String get chatAsk => _s('Sohbette sor', 'Ask in chat');
-  String get chatAddOrChange =>
-      _s('Sohbette ekle / değiştir', 'Add / change in chat');
 
   // Güven metinleri
   String get notMedical =>

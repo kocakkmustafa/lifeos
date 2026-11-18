@@ -64,7 +64,8 @@ final _hasRecoveryDataProvider = FutureProvider.autoDispose<bool>((ref) async {
 
 /// Recovery Center detail screen (LIFE-UI-04, Gümüş Erik).
 /// Shows readiness, the factors behind it, sleep duration and sleep debt.
-/// Read-only: sleep/HRV/heart-rate data is added in chat.
+/// Read-only: the screen only reads; the chat link is "Ask in chat"
+/// (HRV/heart-rate cannot be written by chat).
 class RecoveryDetailScreen extends ConsumerWidget {
   const RecoveryDetailScreen({super.key});
 

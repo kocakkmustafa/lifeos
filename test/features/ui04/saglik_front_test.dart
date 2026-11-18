@@ -32,10 +32,11 @@ void main() {
       final repo = MemoryEntries();
       await pumpUi04(tester, entry.value, repo: repo);
       expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
-      final label = (entry.key == 'stres' || entry.key == 'ilaç')
-          ? 'Sohbette sor'
-          : 'Sohbette ekle';
-      expect(find.text(label), findsOneWidget);
+      // Bu ekranların hiçbiri sohbetin yazdığı health_log tablosunu
+      // okumaz (köprü UI-08): hepsinde etiket "Sohbette sor"; "Sohbette
+      // ekle" yalnız uyku ekranında (sleep_front_test) vardır.
+      expect(find.text('Sohbette sor'), findsOneWidget, reason: entry.key);
+      expect(find.text('Sohbette ekle'), findsNothing, reason: entry.key);
       expect(find.text('Bu bir tıbbi tavsiye değildir.'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(find.byType(ElevatedButton), findsNothing);

@@ -78,7 +78,7 @@ class HealthPill extends StatelessWidget {
 
 /// Programın: dört yönetim ekranının ortak, SALT-OKUR iskeleti.
 /// Kayıt/düzeltme/silme yoktur; yalnız mevcut kayıtlar listelenir ve
-/// "Sohbette ekle / değiştir" satırı vardır.
+/// "Sohbette sor" satırı vardır (sohbet bu türleri henüz yazmaz).
 class HealthProgramScaffold extends StatelessWidget {
   final String title;
   final String currentRoute;

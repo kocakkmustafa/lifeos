@@ -21,8 +21,9 @@ String healthPillMacroDetail(AppLocalizations l10n, NutritionRecord record) =>
 
 /// `/health/nutrition` — günün beslenme özeti (Gümüş Erik, UI-04).
 /// Yalnız okur: toplam `dailyNutritionAggregateProvider`, öğünler
-/// `nutritionRecordsProvider`. Hedef yoksa oran çubuğu çizilmez. Öğün ekleme
-/// sohbette.
+/// `nutritionRecordsProvider`. Hedef yoksa oran çubuğu çizilmez. Sohbetin
+/// yazdığı kalori/makro bu kaynakları henüz beslemez (UI-08); bu yüzden
+/// bağlantı "Sohbette sor".
 class DietDetailScreen extends ConsumerWidget {
   const DietDetailScreen({super.key});
 
@@ -83,7 +84,7 @@ class DietDetailScreen extends ConsumerWidget {
               error: (_, _) => HealthNote(s.loadError),
             ),
           ],
-          HealthFooter(chatLabel: s.chatAdd),
+          HealthFooter(chatLabel: s.chatAsk),
         ],
       ),
     );

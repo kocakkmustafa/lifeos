@@ -12,7 +12,8 @@ class HealthFrontPage extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  /// Sohbet satırı etiketi; null ise `chatAdd`.
+  /// Sohbet satırı etiketi; null ise `chatAsk` ("Sohbette ekle" yalnız ekranın
+  /// gerçekten okuduğu türlerde, ör. uyku).
   final String? chatLabel;
 
   const HealthFrontPage({
@@ -33,7 +34,7 @@ class HealthFrontPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           for (final c in children) ...[c, const SizedBox(height: 12)],
-          LifeChatLink(label: chatLabel ?? s.chatAdd),
+          LifeChatLink(label: chatLabel ?? s.chatAsk),
           const SizedBox(height: 16),
           Text(
             s.notMedical,

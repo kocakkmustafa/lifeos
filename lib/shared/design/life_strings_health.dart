@@ -63,10 +63,7 @@ extension LifeStringsHealth on LifeStrings {
 
   // Beslenme
   String get nutritionToday => _h('Bugünün dengesi', "Today's balance");
-  String get nutritionEmpty => _h(
-    'Bugün öğün kaydı yok. Sohbette ekleyebilirsin.',
-    'No meals today. You can add one in chat.',
-  );
+  String get nutritionEmpty => _h('Bugün öğün kaydı yok.', 'No meals today.');
   String get meals => _h('Öğünler', 'Meals');
   String get calories => _h('Kalori', 'Calories');
   String get protein => _h('Protein', 'Protein');
