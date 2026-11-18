@@ -15,7 +15,10 @@ import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureExplicitCurrencyCode;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
+import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
@@ -553,6 +556,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         c.result = n > 0
             ? (c.health?.okText ?? s.applied(n))
             : (c.health?.edit == true ? s.editNotDone : s.nothingApplied);
+      });
+    } on CaptureCurrencyChanged {
+      if (!mounted) return;
+      final profile = ref.read(currencyCodeProvider).asData?.value;
+      setState(() {
+        c.state = _CardState.idle;
+        c.result =
+            _currencyNote(c, profile) ?? NehirB.of(context).currencyMismatch;
       });
     } catch (_) {
       if (!mounted) return;
@@ -1803,12 +1814,30 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
+  static const _symbols = {'TRY': '₺', 'USD': r'$', 'EUR': '€'};
+
+  /// Kartın para adayları metinde açık ve profilinkinden FARKLI bir para birimi
+  /// taşıyorsa eyleme dönük uyarı (tutar dönüştürülmez, yazılmaz); yoksa null.
+  String? _currencyNote(_Card c, String? profile) {
+    final list = c.candidates;
+    if (list == null || profile == null) return null;
+    for (final x in list) {
+      if (!captureCandidateNeedsCurrencyContext(x)) continue;
+      final code = captureExplicitCurrencyCode(x.raw);
+      if (code != null && code != profile.toUpperCase()) {
+        return NehirB.of(context).currencyMismatchDetail(code, profile);
+      }
+    }
+    return null;
+  }
+
   static String _num(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = ref.watch(currencySymbolProvider).asData?.value ?? '';
+    final profile = ref.watch(currencyCodeProvider).asData?.value;
     if (c.health != null) return c.health!.rows;
     if (c.ai != null) {
       return [
@@ -1827,8 +1856,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             x.kind == CandidateKind.expense ||
                     x.kind == CandidateKind.receipt ||
                     x.kind == CandidateKind.income
-                ? '$symbol${_num(x.amount!)}'
+                // Metindeki açık para birimi gösterilir (profil sembolü
+                // uydurulmaz); açık işaret yoksa profil sembolü.
+                ? '${_symbols[captureExplicitCurrencyCode(x.raw)] ?? symbol}'
+                      '${_num(x.amount!)}'
                 : '${_num(x.amount!)}${x.unit == null ? '' : ' ${x.unit}'}',
+          ?_currencyNote(c, profile),
         ].join(' · '),
     ];
   }

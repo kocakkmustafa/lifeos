@@ -45,16 +45,22 @@ class HabitState {
 // ─── Notifier ───────────────────────────────────────────────────
 
 class HabitNotifier extends Notifier<HabitState> {
-  late final HabitRepository _repo;
+  // Getter (late final DEĞİL): invalidate build()'i aynı Notifier üzerinde
+  // yeniden çalıştırır; late final ikinci atamada LateInitializationError verir.
+  HabitRepository get _repo => ref.read(habitRepositoryProvider);
+
+  // Her build() yeni nesil; eski nesle ait yükleme state'e yazmaz.
+  int _generation = 0;
 
   @override
   HabitState build() {
-    _repo = ref.read(habitRepositoryProvider);
+    _generation++;
     _loadHabits();
     return const HabitState();
   }
 
   Future<void> _loadHabits() async {
+    final gen = _generation;
     try {
       await _repo.ensureBoxOpen();
       final habits = await _repo.getHabits();
@@ -67,6 +73,7 @@ class HabitNotifier extends Notifier<HabitState> {
         stats[habit.id] = _repo.getStats(habit);
       }
 
+      if (gen != _generation) return;
       state = state.copyWith(
         isLoading: false,
         habits: habits,
@@ -75,6 +82,7 @@ class HabitNotifier extends Notifier<HabitState> {
       );
     } catch (e) {
       debugPrint('HabitProvider: Error loading habits: $e');
+      if (gen != _generation) return;
       state = state.copyWith(isLoading: false);
     }
   }
