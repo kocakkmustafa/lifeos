@@ -7,6 +7,10 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_ben_d.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class BackupRestoreScreen extends ConsumerStatefulWidget {
   const BackupRestoreScreen({super.key});
@@ -38,14 +42,10 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   Widget build(BuildContext context) {
     final asyncState = ref.watch(backupRestoreControllerProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.backupTitle),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-      ),
-      body: asyncState.when(
+    return LifeScreenScaffold(
+      title: AppLocalizations.of(context)!.backupTitle,
+      showBack: true,
+      child: asyncState.when(
         loading: () => StateView.loading(
           title: AppLocalizations.of(context)!.backupLoadingTitle,
           message: AppLocalizations.of(context)!.backupLoadingMessage,
@@ -57,25 +57,24 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   }
 
   Widget _errorView(BuildContext context, Object error) {
+    final p = LifePalette.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 32),
+            Icon(Icons.error_outline, size: 32, color: p.danger),
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context)!.backupToolsUnavailable,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: LifeType.cardTitle(context),
             ),
             const SizedBox(height: 6),
             Text(
               error.toString(),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              style: LifeType.caption(context),
             ),
           ],
         ),
@@ -84,165 +83,159 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   }
 
   Widget _content(BuildContext context, BackupRestoreState state) {
+    final s = LifeStrings.of(context);
+    final lastAt = state.lastExportAtEpochMs;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
-        _sectionTitle(AppLocalizations.of(context)!.backupSectionBackup),
-        const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AppLocalizations.of(context)!.backupPartialScopeNotice),
-                const SizedBox(height: 8),
+        LifeHeroCard(
+          label: s.dLastBackup,
+          value: lastAt == null ? s.dNoBackupYet : _formatDateTime(lastAt),
+          caption: s.dOnThisDevice,
+        ),
+        const SizedBox(height: 16),
+        BenDSectionLabel(AppLocalizations.of(context)!.backupSectionBackup),
+        LifeCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context)!.backupPartialScopeNotice,
+                style: LifeType.body(context),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                AppLocalizations.of(context)!.backupLocalFileNotice,
+                style: LifeType.caption(context),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                style: benDPrimaryStyle(context),
+                onPressed: state.isBusy
+                    ? null
+                    : () async {
+                        final revision = BackupLifecycle.revision;
+                        await ref
+                            .read(backupRestoreControllerProvider.notifier)
+                            .exportBackup();
+                        if (!mounted || revision != BackupLifecycle.revision) {
+                          return;
+                        }
+                        final updated = ref
+                            .read(backupRestoreControllerProvider)
+                            .maybeWhen(data: (v) => v, orElse: () => null);
+                        if (updated?.error == null &&
+                            updated?.lastExportPath != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                AppLocalizations.of(
+                                  context,
+                                )!.backupExportedTo(updated!.lastExportPath!),
+                              ),
+                            ),
+                          );
+                        }
+                        if (updated?.error != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(updated!.error!)),
+                          );
+                        }
+                      },
+                icon: const Icon(Icons.file_download_outlined),
+                label: Text(AppLocalizations.of(context)!.backupExportToFile),
+              ),
+              const SizedBox(height: 8),
+              if (state.lastExportPath != null)
                 Text(
-                  AppLocalizations.of(context)!.backupLocalFileNotice,
+                  AppLocalizations.of(
+                    context,
+                  )!.backupLastExport(state.lastExportPath!),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: state.isBusy
-                      ? null
-                      : () async {
-                          final revision = BackupLifecycle.revision;
-                          await ref
-                              .read(backupRestoreControllerProvider.notifier)
-                              .exportBackup();
-                          if (!mounted || revision != BackupLifecycle.revision) {
-                            return;
-                          }
-                          final updated = ref
-                              .read(backupRestoreControllerProvider)
-                              .maybeWhen(data: (v) => v, orElse: () => null);
-                          if (updated?.error == null &&
-                              updated?.lastExportPath != null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.backupExportedTo(updated!.lastExportPath!),
-                                ),
-                              ),
-                            );
-                          }
-                          if (updated?.error != null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(updated!.error!)),
-                            );
-                          }
-                        },
-                  icon: const Icon(Icons.file_download_outlined),
-                  label: Text(AppLocalizations.of(context)!.backupExportToFile),
-                ),
-                const SizedBox(height: 8),
-                if (state.lastExportPath != null)
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    )!.backupLastExport(state.lastExportPath!),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                if (state.lastExportAtEpochMs != null)
-                  Text(
-                    AppLocalizations.of(context)!.backupExportedAt(
-                      _formatDateTime(state.lastExportAtEpochMs!),
-                    ),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
         const SizedBox(height: 16),
-        _sectionTitle(AppLocalizations.of(context)!.backupSectionRestore),
-        const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AppLocalizations.of(context)!.backupRestoreMode),
-                const SizedBox(height: 8),
-                SegmentedButton<RestoreMode>(
-                  segments: [
-                    ButtonSegment(
-                      value: RestoreMode.replace,
-                      label: Text(
-                        AppLocalizations.of(context)!.backupModeReplace,
-                      ),
-                    ),
-                  ],
-                  selected: const {RestoreMode.replace},
-                  onSelectionChanged: (values) => ref
+        BenDSectionLabel(AppLocalizations.of(context)!.backupSectionRestore),
+        LifeCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context)!.backupRestoreMode,
+                style: LifeType.body(context),
+              ),
+              const SizedBox(height: 8),
+              // Tek geri yükleme kipi var (değiştir); seçili çip olarak
+              // gösterilir, dokunma yine setMode'a gider.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LifeChip(
+                  label: AppLocalizations.of(context)!.backupModeReplace,
+                  selected: state.mode == RestoreMode.replace,
+                  icon: Icons.check_rounded,
+                  onTap: () => ref
                       .read(backupRestoreControllerProvider.notifier)
-                      .setMode(values.first),
+                      .setMode(RestoreMode.replace),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _pathController,
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(
-                      context,
-                    )!.backupPasteFilePath,
-                    prefixIcon: const Icon(Icons.insert_drive_file_outlined),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _pathController,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.backupPasteFilePath,
+                  prefixIcon: const Icon(Icons.insert_drive_file_outlined),
+                ),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                style: benDPrimaryStyle(context),
+                onPressed: state.isBusy
+                    ? null
+                    : () async {
+                        final revision = BackupLifecycle.revision;
+                        await ref
+                            .read(backupRestoreControllerProvider.notifier)
+                            .loadPreviewFromPath(_pathController.text.trim());
+                        if (!mounted || revision != BackupLifecycle.revision) {
+                          return;
+                        }
+                        final updated = ref
+                            .read(backupRestoreControllerProvider)
+                            .maybeWhen(data: (v) => v, orElse: () => null);
+                        if (updated?.error != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(updated!.error!)),
+                          );
+                        }
+                      },
+                child: Text(AppLocalizations.of(context)!.backupLoadPreview),
+              ),
+              const SizedBox(height: 12),
+              if (state.preview != null) _previewCard(context, state.preview!),
+              if (state.preview != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context)!.backupReplaceWarning,
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).danger),
                 ),
                 const SizedBox(height: 8),
                 FilledButton(
+                  style: benDPrimaryStyle(context),
                   onPressed: state.isBusy
                       ? null
-                      : () async {
-                          final revision = BackupLifecycle.revision;
-                          await ref
-                              .read(backupRestoreControllerProvider.notifier)
-                              .loadPreviewFromPath(_pathController.text.trim());
-                          if (!mounted || revision != BackupLifecycle.revision) {
-                            return;
-                          }
-                          final updated = ref
-                              .read(backupRestoreControllerProvider)
-                              .maybeWhen(data: (v) => v, orElse: () => null);
-                          if (updated?.error != null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(updated!.error!)),
-                            );
-                          }
-                        },
-                  child: Text(AppLocalizations.of(context)!.backupLoadPreview),
+                      : () => _confirmRestore(context),
+                  child: Text(
+                    AppLocalizations.of(context)!.backupRestoreButton,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                if (state.preview != null)
-                  _previewCard(context, state.preview!),
-                if (state.preview != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    AppLocalizations.of(context)!.backupReplaceWarning,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    onPressed: state.isBusy
-                        ? null
-                        : () => _confirmRestore(context),
-                    child: Text(
-                      AppLocalizations.of(context)!.backupRestoreButton,
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
         if (state.error != null) ...[
@@ -259,26 +252,41 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
 
   Widget _previewCard(BuildContext context, BackupPreview preview) {
     final l10n = AppLocalizations.of(context)!;
-    return Card(
-      color: const Color(0xFF8A887F).withValues(alpha: 0.06),
+    final p = LifePalette.of(context);
+    final style = LifeType.body(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
+        border: Border.all(color: p.line),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.backupPreviewTitle,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+            Text(l10n.backupPreviewTitle, style: LifeType.cardTitle(context)),
             const SizedBox(height: 6),
-            Text(l10n.backupPreviewSchema('${preview.schemaVersion}')),
-            Text(l10n.backupPreviewExportedAt(preview.exportedAt)),
-            Text(l10n.backupPreviewCategories(preview.categoriesCount)),
-            Text(l10n.backupPreviewEntries(preview.entriesCount)),
-            Text(l10n.backupPreviewPlans(preview.plansCount)),
-            Text(l10n.backupPreviewNotes(preview.journalCount)),
+            Text(
+              l10n.backupPreviewSchema('${preview.schemaVersion}'),
+              style: style,
+            ),
+            Text(
+              l10n.backupPreviewExportedAt(preview.exportedAt),
+              style: style,
+            ),
+            Text(
+              l10n.backupPreviewCategories(preview.categoriesCount),
+              style: style,
+            ),
+            Text(l10n.backupPreviewEntries(preview.entriesCount), style: style),
+            Text(l10n.backupPreviewPlans(preview.plansCount), style: style),
+            Text(l10n.backupPreviewNotes(preview.journalCount), style: style),
             if (preview.invalidCount > 0)
-              Text(l10n.backupPreviewSkippedInvalid(preview.invalidCount)),
+              Text(
+                l10n.backupPreviewSkippedInvalid(preview.invalidCount),
+                style: style,
+              ),
           ],
         ),
       ),
@@ -286,17 +294,20 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   }
 
   Widget _errorBanner(String message) {
+    final p = LifePalette.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFC86B3C).withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
+        color: p.danger.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        border: Border.all(color: p.danger),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber),
+          Icon(Icons.warning_amber_rounded, color: p.danger),
           const SizedBox(width: 8),
-          Expanded(child: Text(message)),
+          Expanded(child: Text(message, style: LifeType.body(context))),
         ],
       ),
     );
@@ -338,13 +349,6 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(updated!.error!)));
     }
-  }
-
-  Widget _sectionTitle(String text) {
-    return Text(
-      text,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-    );
   }
 
   String _formatDateTime(int epochMs) {

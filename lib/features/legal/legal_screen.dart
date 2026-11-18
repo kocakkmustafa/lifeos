@@ -53,8 +53,8 @@ class LegalScreen extends StatelessWidget {
           const SizedBox(height: LifeTokens.space5),
           for (final section in doc.sections) ...[
             Text(
-              section.heading.toUpperCase(),
-              style: LifeType.sectionLabel(context),
+              LifeType.upperOf(context, section.heading),
+              style: LifeType.label(context),
             ),
             const SizedBox(height: 8),
             for (final p in section.paragraphs) ...[
@@ -64,13 +64,7 @@ class LegalScreen extends StatelessWidget {
             const SizedBox(height: LifeTokens.space4),
           ],
           const SizedBox(height: LifeTokens.space5),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: LifePalette.of(context).glassCard,
-              borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-              border: Border.all(color: LifePalette.of(context).line),
-            ),
+          LifeCard(
             child: Text(doc.contactNote, style: LifeType.caption(context)),
           ),
         ],

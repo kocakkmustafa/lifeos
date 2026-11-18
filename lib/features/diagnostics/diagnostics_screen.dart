@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/diagnostics/presentation/diagnostics_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_ben_d.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/features/diagnostics/support_summary_card.dart';
 
@@ -17,32 +19,25 @@ class DiagnosticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(diagnosticsProvider);
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.diagnosticsTopBarLabel),
+    final s = LifeStrings.of(context);
+    return LifeScreenScaffold(
+      title: l10n.diagnosticsTitle,
+      showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          Text(
-            l10n.diagnosticsTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+            child: Text(l10n.diagnosticsIntro, style: LifeType.body(context)),
           ),
-          const SizedBox(height: 12),
-          Text(l10n.diagnosticsIntro, style: LifeType.body(context)),
-          const SizedBox(height: 16),
+          BenDSectionLabel(s.dSupportSection),
           const SupportSummaryCard(),
           // The existing detailed file export remains a macOS-only action.
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) ...[
             const SizedBox(height: 16),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: LifePalette.of(context).accent,
-                foregroundColor: LifePalette.of(context).bgPrimary,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
+            BenDSectionLabel(s.dExportSection),
+            FilledButton(
+              style: benDPrimaryStyle(context),
               onPressed: state.isBusy
                   ? null
                   : () async {
@@ -68,37 +63,15 @@ class DiagnosticsScreen extends ConsumerWidget {
             ),
             if (state.lastPath != null) ...[
               const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: LifePalette.of(context).bgInset,
-                  borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-                  border: Border.all(color: LifePalette.of(context).line),
-                ),
+              LifeCard(
+                title: l10n.diagnosticsLastGenerated,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.diagnosticsLastGenerated,
-                      style: LifeType.sectionLabel(context),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      state.lastPath!,
-                      style: LifeType.numCaption(context).copyWith(
-                        fontSize: 12,
-                        color: LifePalette.of(context).inkSecondary,
-                      ),
-                    ),
+                    Text(state.lastPath!, style: LifeType.numCaption(context)),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: LifePalette.of(context).inkSecondary,
-                        side: BorderSide(color: LifePalette.of(context).line),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
+                      style: benDQuietStyle(context),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: state.lastPath!));
                         ScaffoldMessenger.of(context).showSnackBar(

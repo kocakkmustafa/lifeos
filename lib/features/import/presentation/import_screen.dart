@@ -36,6 +36,7 @@ import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 enum _ImportStage {
@@ -95,8 +96,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.importTitle),
+    return LifeScreenScaffold(
+      title: l10n.importTitle,
+      showBack: true,
       child: _loading
           ? Center(
               child: CircularProgressIndicator(
@@ -1198,7 +1200,7 @@ class ImportPreviewSection extends StatelessWidget {
           Text(
             badgeLabel,
             style: LifeType.caption(context).copyWith(
-              fontSize: 11,
+              fontSize: LifeType.minSize,
               color: badgeColor,
               fontWeight: FontWeight.w600,
             ),

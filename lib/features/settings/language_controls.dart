@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 class LanguageControls extends ConsumerStatefulWidget {
   const LanguageControls({super.key});
@@ -40,27 +41,33 @@ class _LanguageControlsState extends ConsumerState<LanguageControls> {
   Widget build(BuildContext context) {
     final prefs = ref.watch(localePreferencesProvider);
     final l10n = AppLocalizations.of(context)!;
-    return DropdownButtonFormField<String>(
-      key: ValueKey(
-        '${prefs.locale?.toLanguageTag() ?? 'system'}:$_fieldRevision',
-      ),
-      initialValue: prefs.locale?.toLanguageTag() ?? 'system',
-      isExpanded: true,
-      decoration: InputDecoration(labelText: l10n.settingsProfileFieldLanguage),
-      items: [
-        DropdownMenuItem(value: 'system', child: Text(l10n.nightThemeSystem)),
-        for (final entry in AppLocale.names.entries)
-          DropdownMenuItem(
-            value: entry.key,
-            child: Text(
-              entry.value,
-              textDirection: entry.key == 'ar'
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
+    return LifeCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: DropdownButtonFormField<String>(
+        key: ValueKey(
+          '${prefs.locale?.toLanguageTag() ?? 'system'}:$_fieldRevision',
+        ),
+        initialValue: prefs.locale?.toLanguageTag() ?? 'system',
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: l10n.settingsProfileFieldLanguage,
+          border: InputBorder.none,
+        ),
+        items: [
+          DropdownMenuItem(value: 'system', child: Text(l10n.nightThemeSystem)),
+          for (final entry in AppLocale.names.entries)
+            DropdownMenuItem(
+              value: entry.key,
+              child: Text(
+                entry.value,
+                textDirection: entry.key == 'ar'
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+              ),
             ),
-          ),
-      ],
-      onChanged: !_saving && prefs.isLoaded ? _select : null,
+        ],
+        onChanged: !_saving && prefs.isLoaded ? _select : null,
+      ),
     );
   }
 }

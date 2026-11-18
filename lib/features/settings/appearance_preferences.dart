@@ -5,6 +5,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/app/di/platform_accessibility_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 @immutable
@@ -167,53 +168,74 @@ class _AppearanceControlsState extends ConsumerState<AppearanceControls> {
     final prefs = ref.watch(appearancePreferencesProvider);
     final l10n = AppLocalizations.of(context)!;
     final enabled = !_saving && prefs.isLoaded;
-    return LifeGlass(
+    final p = LifePalette.of(context);
+    return LifeCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final option in [
-                  (ThemeMode.system, l10n.nightThemeSystem),
-                  (ThemeMode.light, l10n.nightThemeLight),
-                  (ThemeMode.dark, l10n.nightThemeDark),
-                ])
-                  ChoiceChip(
-                    label: Text(option.$2),
-                    selected: prefs.themeMode == option.$1,
-                    selectedColor: LifePalette.of(context).accentSoft,
-                    labelStyle: LifeType.body(context),
-                    side: BorderSide(color: LifePalette.of(context).outline),
-                    onSelected: enabled ? (_) => _save(theme: option.$1) : null,
-                  ),
-              ],
+      child: Theme(
+        data: Theme.of(context).copyWith(switchTheme: lifeSwitchTheme(p)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 0,
+                children: [
+                  for (final option in [
+                    (ThemeMode.system, l10n.nightThemeSystem),
+                    (ThemeMode.light, l10n.nightThemeLight),
+                    (ThemeMode.dark, l10n.nightThemeDark),
+                  ])
+                    LifeChip(
+                      label: option.$2,
+                      selected: prefs.themeMode == option.$1,
+                      onTap: enabled ? () => _save(theme: option.$1) : null,
+                    ),
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Text(l10n.nightThemeHelp, style: LifeType.caption(context)),
-          ),
-          SwitchListTile.adaptive(
-            title: Text(l10n.v6ReduceGlass, style: LifeType.body(context)),
-            subtitle: Text(
-              l10n.v6ReduceGlassHelp,
-              style: LifeType.caption(context),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Text(
+                l10n.nightThemeHelp,
+                style: LifeType.caption(context),
+              ),
             ),
-            value: prefs.reduceGlass,
-            onChanged: enabled ? (value) => _save(glass: value) : null,
-          ),
-          SwitchListTile.adaptive(
-            title: Text(l10n.v6ReduceMotion, style: LifeType.body(context)),
-            value: prefs.reduceMotion,
-            onChanged: enabled ? (value) => _save(motion: value) : null,
-          ),
-        ],
+            SwitchListTile.adaptive(
+              title: Text(l10n.v6ReduceGlass, style: LifeType.body(context)),
+              subtitle: Text(
+                l10n.v6ReduceGlassHelp,
+                style: LifeType.caption(context),
+              ),
+              value: prefs.reduceGlass,
+              onChanged: enabled ? (value) => _save(glass: value) : null,
+            ),
+            SwitchListTile.adaptive(
+              title: Text(l10n.v6ReduceMotion, style: LifeType.body(context)),
+              value: prefs.reduceMotion,
+              onChanged: enabled ? (value) => _save(motion: value) : null,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+
+/// Gümüş Erik anahtarı: 52x32 (Material 3 ölçüsü), açık = erik iz + beyaz
+/// başparmak, kapalı = çizgili iz. Konum (sağ/sol) durumu rengin yanında da
+/// gösterir; renk tek başına anlam taşımaz.
+SwitchThemeData lifeSwitchTheme(LifePalette p) => SwitchThemeData(
+  trackColor: WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? p.accent : p.bgInset,
+  ),
+  trackOutlineColor: WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) ? p.accent : p.inkSecondary,
+  ),
+  thumbColor: WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) ? p.onAccent : p.inkSecondary,
+  ),
+);

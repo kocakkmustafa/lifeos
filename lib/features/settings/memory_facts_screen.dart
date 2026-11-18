@@ -12,15 +12,19 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
 import 'package:lifeos/features/brain/domain/memory_fact_classifier.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart'
+    show lifeSwitchTheme;
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_ben_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/settings/ai-memory` — Claude Design V2.
+/// `/settings/ai-memory` — Gümüş Erik (tuval Ben3).
 ///
-/// 1:1 port of `AI Memory.html`: serif "AI'ın hatırladığı." hero +
-/// section label with fact count, inline composer (bg-inset TextField
-/// + accent round "+" button), domain filter chip row, fact rows
-/// (mono caps category + italic serif body + mono confidence + × del).
-/// No cards — only hairline top/bottom borders.
+/// Başlık + olgu sayısı, elle ekleme satırı (serbest metin; kaldırılmadı),
+/// alan süzgeci ([LifeChip]), olgu kartı (kategori etiketi + metin + güven
+/// + Unut) ve hafıza denetimleri (kategori anahtarları, sıfırla, mentor
+/// bildirim sıklığı). Sohbet hafıza yazmaz; sohbet bağlantısı yoktur.
 class MemoryFactsScreen extends ConsumerStatefulWidget {
   const MemoryFactsScreen({super.key});
 
@@ -148,239 +152,179 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
       ('vehicle', l10n.settingsMemoryFilterVehicle(counts['vehicle'] ?? 0)),
     ];
 
-    return Scaffold(
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Top bar
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
-              child: Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(
-                      Icons.chevron_left,
-                      size: 18,
-                      color: LifePalette.of(context).inkSecondary,
-                    ),
-                    label: Text(
-                      // v2 L-031(f) — geri butonu sabit Türkçeydi.
-                      AppLocalizations.of(context)!.settingsTopBarTitle,
-                      style: LifeType.body(context).copyWith(
-                        fontSize: 14,
-                        color: LifePalette.of(context).inkSecondary,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '⋯',
-                    style: LifeType.body(context).copyWith(
-                      fontSize: 18,
-                      color: LifePalette.of(context).inkSecondary,
-                    ),
-                  ),
-                ],
+    final p = LifePalette.of(context);
+    final s = LifeStrings.of(context);
+    final aiOn = watchAiAvailable(ref);
+    return LifeScreenScaffold(
+      title: aiOn ? l10n.settingsRowAiMemoryTitle : l10n.settingsRowMemoryTitle,
+      showBack: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          // Hero
+          Text(
+            aiOn ? l10n.settingsMemoryHero : l10n.settingsMemoryHeroNoAi,
+            style: LifeType.cardTitle(context),
+          ),
+          const SizedBox(height: 8),
+          Semantics(
+            header: true,
+            child: Text(
+              LifeType.upperOf(
+                context,
+                l10n.settingsMemoryFactsCount(facts.length),
               ),
+              style: LifeType.label(context),
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
-                children: [
-                  // Hero
-                  Text(
-                    watchAiAvailable(ref)
-                        ? l10n.settingsMemoryHero
-                        : l10n.settingsMemoryHeroNoAi,
-                    style: LifeType.h1(context).copyWith(fontSize: 24),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.settingsMemoryFactsCount(facts.length),
-                    style: LifeType.sectionLabel(context),
-                  ),
-                  const SizedBox(height: 20),
+          ),
+          const SizedBox(height: 16),
 
-                  // Composer
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: LifePalette.of(context).bgInset,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: TextField(
-                            controller: _controller,
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => _add(),
-                            style: LifeType.body(
-                              context,
-                            ).copyWith(fontSize: 15),
-                            decoration: InputDecoration(
-                              hintText: l10n.settingsMemoryComposerHint,
-                              hintStyle: LifeType.body(context).copyWith(
-                                fontSize: 15,
-                                fontStyle: FontStyle.italic,
-                                color: LifePalette.of(context).inkTertiary,
-                              ),
-                              border: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: _classifying ? null : _add,
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: _classifying
-                                ? LifePalette.of(context).bgInset
-                                : LifePalette.of(context).accent,
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          // Denetim düzeltmesi: cihaz-içi çıkarım saniyeler
-                          // sürebiliyor; eskiden buton hiç değişmiyordu,
-                          // kullanıcı basıyor ve hiçbir şey olmuyor sanıyordu.
-                          child: _classifying
-                              ? SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: LifePalette.of(context).inkTertiary,
-                                  ),
-                                )
-                              : Text(
-                                  '+',
-                                  style: LifeType.h1(context).copyWith(
-                                    fontSize: 20,
-                                    color: LifePalette.of(context).bgPrimary,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ],
+          // Composer
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: kLifeTouchTarget,
                   ),
-
-                  // Adding preview
-                  if (_controller.text.trim().isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
+                  decoration: BoxDecoration(
+                    color: p.bgInset,
+                    borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
+                  ),
+                  child: TextField(
+                    controller: _controller,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _add(),
+                    style: LifeType.body(context),
+                    decoration: InputDecoration(
+                      hintText: l10n.settingsMemoryComposerHint,
+                      hintStyle: LifeType.body(
+                        context,
+                      ).copyWith(color: p.inkSecondary),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 12,
                       ),
-                      decoration: BoxDecoration(
-                        color: LifePalette.of(context).accentSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        // L-029(a): ne olacağını DOĞRU söyler — kategorileme
-                        // ancak cihaz-içi model hazırsa çalışır.
-                        (ref.watch(memoryClassifierAvailableProvider).value ??
-                                false)
-                            ? l10n.settingsMemoryAddPreviewAi
-                            : l10n.settingsMemoryAddPreviewNoAi,
-                        style: LifeType.aiVoice(context).copyWith(
-                          fontSize: 13,
-                          color: LifePalette.of(context).inkPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Semantics(
+                button: true,
+                label: s.aAddFact,
+                excludeSemantics: true,
+                onTap: _classifying ? null : _add,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _classifying ? null : _add,
+                  child: SizedBox(
+                    width: kLifeTouchTarget,
+                    height: kLifeTouchTarget,
+                    child: Center(
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: _classifying ? p.bgInset : p.accent,
+                          shape: BoxShape.circle,
                         ),
-                      ),
-                    ),
-                  ],
-
-                  const SizedBox(height: 24),
-
-                  // Filter chips
-                  SizedBox(
-                    height: 32,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: categoryDefs.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 6),
-                      itemBuilder: (context, i) {
-                        final (key, label) = categoryDefs[i];
-                        final on = _filter == key;
-                        return GestureDetector(
-                          onTap: () => setState(() => _filter = key),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: on
-                                  ? LifePalette.of(context).inkPrimary
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              label,
-                              style: LifeType.caption(context).copyWith(
-                                fontSize: 12,
-                                color: on
-                                    ? LifePalette.of(context).bgPrimary
-                                    : LifePalette.of(context).inkSecondary,
+                        alignment: Alignment.center,
+                        // Denetim düzeltmesi: cihaz-içi çıkarım saniyeler
+                        // sürebiliyor; buton durumu göstermeli.
+                        child: _classifying
+                            ? SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: p.inkSecondary,
+                                ),
+                              )
+                            : Text(
+                                '+',
+                                style: LifeType.h1(context).copyWith(
+                                  fontSize: 20,
+                                  color: p.onAccent,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  if (filtered.isEmpty)
-                    _EmptyState(allEmpty: facts.isEmpty)
-                  else
-                    for (var i = 0; i < filtered.length; i++)
-                      _FactRow(
-                        fact: filtered[i],
-                        isLast: i == filtered.length - 1,
-                        // v2 L-087: silme sonucu kontrol edilir — kutu
-                        // kapalıyken sessiz sahte-başarı olmaz (KVKK).
-                        onDelete: _deleting.contains(filtered[i].id)
-                            ? null
-                            : () => _delete(filtered[i].id),
-                      ),
-
-                  const SizedBox(height: 28),
-                  const _MemoryControls(),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.only(top: 18),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: LifePalette.of(context).line),
                       ),
                     ),
-                    child: Text(
-                      l10n.settingsMemoryFooter,
-                      style: LifeType.caption(context).copyWith(fontSize: 12),
-                    ),
                   ),
-                ],
+                ),
+              ),
+            ],
+          ),
+
+          // Adding preview
+          if (_controller.text.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: p.accentSoft,
+                borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
+              ),
+              child: Text(
+                // L-029(a): ne olacağını DOĞRU söyler — kategorileme
+                // ancak cihaz-içi model hazırsa çalışır.
+                (ref.watch(memoryClassifierAvailableProvider).value ?? false)
+                    ? l10n.settingsMemoryAddPreviewAi
+                    : l10n.settingsMemoryAddPreviewNoAi,
+                style: LifeType.caption(context).copyWith(color: p.inkPrimary),
               ),
             ),
           ],
-        ),
+
+          const SizedBox(height: 12),
+
+          // Filter chips
+          SizedBox(
+            height: kLifeTouchTarget,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: categoryDefs.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final (key, label) = categoryDefs[i];
+                return LifeChip(
+                  label: label,
+                  selected: _filter == key,
+                  onTap: () => setState(() => _filter = key),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          if (filtered.isEmpty)
+            _EmptyState(allEmpty: facts.isEmpty)
+          else
+            LifeCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Column(
+                children: [
+                  for (var i = 0; i < filtered.length; i++)
+                    _FactRow(
+                      fact: filtered[i],
+                      isLast: i == filtered.length - 1,
+                      // v2 L-087: silme sonucu kontrol edilir — kutu
+                      // kapalıyken sessiz sahte-başarı olmaz (KVKK).
+                      onDelete: _deleting.contains(filtered[i].id)
+                          ? null
+                          : () => _delete(filtered[i].id),
+                    ),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 24),
+          const _MemoryControls(),
+          const SizedBox(height: 16),
+          Text(l10n.settingsMemoryFooter, style: LifeType.caption(context)),
+        ],
       ),
     );
   }
@@ -397,21 +341,6 @@ class _FactRow extends StatelessWidget {
     required this.onDelete,
   });
 
-  LifeDomain _domainFor(String? cat) {
-    switch (cat) {
-      case 'health':
-        return LifeDomain.health;
-      case 'finance':
-        return LifeDomain.finance;
-      case 'education':
-        return LifeDomain.education;
-      case 'vehicle':
-        return LifeDomain.vehicle;
-      default:
-        return LifeDomain.life;
-    }
-  }
-
   /// v2 L-031(e) — dört etiketten üçü sabit Türkçeydi (biri doğru l10n
   /// kullanıyordu, yani kopyala-yapıştır kalıntısı). AI Hafıza kartındaki
   /// kategori rozeti 10 dilde Türkçe basılıyordu.
@@ -426,92 +355,89 @@ class _FactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final domain = _domainFor(fact.category);
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: LifePalette.of(context).line),
-          bottom: isLast
-              ? BorderSide(color: LifePalette.of(context).line)
-              : BorderSide.none,
-        ),
+        border: isLast ? null : Border(bottom: BorderSide(color: p.line)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 70,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text(
-                _label(l10n, fact.category).toUpperCase(),
-                style: LifeType.numCaption(context).copyWith(
-                  fontSize: 10,
-                  letterSpacing: 0.06 * 10,
-                  color: LifePalette.of(context).domain(domain),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      LifeType.upperOf(context, _label(l10n, fact.category)),
+                      style: LifeType.label(context),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      fact.isDerived && fact.sourceRefs.length == 2
+                          ? insightFactSentence(
+                              context,
+                              a: fact.sourceRefs[0],
+                              b: fact.sourceRefs[1],
+                              lagDays: fact.lagDays ?? 0,
+                              positive: fact.positive ?? true,
+                            )
+                          : '"${fact.content}"',
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(color: p.inkPrimary),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      fact.isDerived
+                          ? l10n.settingsMemoryDerivedMeta
+                          : _meta(context, fact),
+                      style: LifeType.caption(context),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  fact.isDerived && fact.sourceRefs.length == 2
-                      ? insightFactSentence(
-                          context,
-                          a: fact.sourceRefs[0],
-                          b: fact.sourceRefs[1],
-                          lagDays: fact.lagDays ?? 0,
-                          positive: fact.positive ?? true,
-                        )
-                      : '"${fact.content}"',
-                  style: LifeType.aiVoice(context).copyWith(
-                    fontSize: 14,
-                    color: LifePalette.of(context).inkPrimary,
+            // Denetim düzeltmesi: güven rozeti yalnız kayıt GERÇEKTEN
+            // sınıflandırıldığında (kategori var) anlamlıdır.
+            if (fact.category != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 14, left: 8),
+                child: Text(
+                  '%${(fact.confidence * 100).round()}',
+                  style: LifeType.numCaption(
+                    context,
+                  ).copyWith(color: p.inkSecondary),
+                ),
+              ),
+            Semantics(
+              button: true,
+              label: s.aForget,
+              excludeSemantics: true,
+              onTap: onDelete,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onDelete,
+                child: SizedBox(
+                  width: kLifeTouchTarget,
+                  height: kLifeTouchTarget,
+                  child: Center(
+                    child: Text(
+                      '×',
+                      style: LifeType.body(
+                        context,
+                      ).copyWith(fontSize: 18, color: p.inkSecondary),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  fact.isDerived
-                      ? AppLocalizations.of(context)!.settingsMemoryDerivedMeta
-                      : _meta(context, fact),
-                  style: LifeType.caption(context).copyWith(fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Denetim düzeltmesi: güven rozeti yalnız kayıt GERÇEKTEN
-          // sınıflandırıldığında (kategori var) anlamlıdır. AI yoksa/patlarsa
-          // confidence 1.0 kalıyor ve kart "%100" basıyordu — eski sabit
-          // "%72" yalanının yerine yeni bir sabit koymuş olurduk.
-          if (fact.category != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text(
-                '%${(fact.confidence * 100).round()}',
-                style: LifeType.numCaption(context).copyWith(
-                  fontSize: 11,
-                  color: LifePalette.of(context).inkTertiary,
-                ),
               ),
             ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onDelete,
-            child: Text(
-              '×',
-              style: LifeType.body(context).copyWith(
-                fontSize: 14,
-                color: LifePalette.of(context).inkTertiary,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -530,42 +456,27 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
     if (!allEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 36),
+        padding: const EdgeInsets.symmetric(vertical: 24),
         child: Text(
-          AppLocalizations.of(context)!.settingsMemoryCategoryEmpty,
-          style: LifeType.aiVoice(
-            context,
-          ).copyWith(fontSize: 14, color: LifePalette.of(context).inkTertiary),
+          l10n.settingsMemoryCategoryEmpty,
+          style: LifeType.aiVoice(context).copyWith(color: p.inkSecondary),
         ),
       );
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 60),
+    return LifeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.only(left: 14),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: LifePalette.of(context).line, width: 2),
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.settingsMemoryEmpty,
-              style: LifeType.aiVoice(context).copyWith(
-                fontSize: 16,
-                color: LifePalette.of(context).inkSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 22),
           Text(
-            AppLocalizations.of(context)!.settingsMemoryExamples,
-            style: LifeType.caption(context).copyWith(fontSize: 13),
+            l10n.settingsMemoryEmpty,
+            style: LifeType.aiVoice(context).copyWith(color: p.inkSecondary),
           ),
+          const SizedBox(height: 12),
+          Text(l10n.settingsMemoryExamples, style: LifeType.caption(context)),
         ],
       ),
     );
@@ -637,59 +548,90 @@ class _MemoryControls extends ConsumerWidget {
       _rearmMentorNotice(ref);
     }
 
+    final p = LifePalette.of(context);
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+      child: Semantics(
+        header: true,
+        child: Text(
+          LifeType.upperOf(context, text),
+          style: LifeType.label(context),
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.settingsMemoryCategoriesTitle,
-          style: LifeType.sectionLabel(context),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.settingsMemoryCategoriesSub,
-          style: LifeType.caption(context).copyWith(fontSize: 12),
-        ),
-        for (final category in MemoryCategoryPreferences.categories)
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(labels[category]!),
-            value: enabled.contains(category),
-            onChanged: (on) => toggle(category, on),
+        label(l10n.settingsMemoryCategoriesTitle),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          child: Text(
+            l10n.settingsMemoryCategoriesSub,
+            style: LifeType.caption(context),
           ),
-        TextButton.icon(
-          onPressed: reset,
-          icon: const Icon(Icons.restart_alt, size: 18),
-          label: Text(l10n.settingsMemoryReset),
+        ),
+        LifeCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Theme(
+            data: Theme.of(context).copyWith(switchTheme: lifeSwitchTheme(p)),
+            child: Column(
+              children: [
+                for (final category in MemoryCategoryPreferences.categories)
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      labels[category]!,
+                      style: LifeType.body(context),
+                    ),
+                    value: enabled.contains(category),
+                    onChanged: (on) => toggle(category, on),
+                  ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: reset,
+                    style: TextButton.styleFrom(
+                      foregroundColor: p.accentText,
+                      minimumSize: const Size(
+                        kLifeTouchTarget,
+                        kLifeTouchTarget,
+                      ),
+                    ),
+                    icon: const Icon(Icons.restart_alt, size: 18),
+                    label: Text(
+                      l10n.settingsMemoryReset,
+                      style: LifeType.body(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 16),
-        Text(
-          l10n.settingsMentorNoticeTitle,
-          style: LifeType.sectionLabel(context),
+        label(l10n.settingsMentorNoticeTitle),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          child: Text(
+            l10n.settingsMentorNoticeSub,
+            style: LifeType.caption(context),
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.settingsMentorNoticeSub,
-          style: LifeType.caption(context).copyWith(fontSize: 12),
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<MentorNoticeFrequency>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: MentorNoticeFrequency.daily,
-              label: Text(l10n.settingsMentorNoticeDaily),
-            ),
-            ButtonSegment(
-              value: MentorNoticeFrequency.weekly,
-              label: Text(l10n.settingsMentorNoticeWeekly),
-            ),
-            ButtonSegment(
-              value: MentorNoticeFrequency.off,
-              label: Text(l10n.settingsMentorNoticeOff),
-            ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final option in [
+              (MentorNoticeFrequency.daily, l10n.settingsMentorNoticeDaily),
+              (MentorNoticeFrequency.weekly, l10n.settingsMentorNoticeWeekly),
+              (MentorNoticeFrequency.off, l10n.settingsMentorNoticeOff),
+            ])
+              LifeChip(
+                label: option.$2,
+                selected: frequency == option.$1,
+                onTap: () => setFrequency(option.$1),
+              ),
           ],
-          selected: {frequency},
-          onSelectionChanged: (s) => setFrequency(s.single),
         ),
       ],
     );

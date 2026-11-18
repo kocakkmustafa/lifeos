@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 void main() {
   testWidgets('kapalı hassas kategori seçilemez; sunucu yok mesajı', (
@@ -32,10 +33,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final health = tester.widget<FilterChip>(
+    final health = tester.widget<LifeChip>(
       find.byKey(const ValueKey('mcp-category-health')),
     );
-    expect(health.onSelected, isNull);
+    expect(health.onTap, isNull);
     expect(find.text('Mentör hafızasında kapalı'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('mcp-category-life')));

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/settings/your-data` — "Verileriniz Hakkında" teknik güven sayfası
-/// (v2 L1.8).
+/// (v2 L1.8). Gümüş Erik giyimi (LIFE-UI-07): yalnız görsel değişti.
 ///
 /// Şüpheci/teknik kullanıcının "kanıt göster" ihtiyacı için: verinin nerede
 /// durduğu, yerel AI'ın cihaz/model koşulları, isteğe bağlı senkronun
@@ -19,33 +19,15 @@ class YourDataScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.yourDataTitle),
+    return LifeScreenScaffold(
+      title: l10n.yourDataTitle,
+      showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          // Hero — onboarding'deki vaatle AYNI cümle (tek ağız).
-          Container(
-            padding: const EdgeInsets.only(left: 12),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: LifePalette.of(context).accent,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Text(
-              l10n.yourDataHero,
-              style: LifeType.h2(context).copyWith(
-                fontSize: 17,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w500,
-                height: 1.45,
-              ),
-            ),
-          ),
-          const SizedBox(height: LifeTokens.space5),
+          // Hero cümle — onboarding'deki vaatle AYNI (tek ağız).
+          LifeInsightCard(tag: l10n.yourDataTitle, text: l10n.yourDataHero),
+          const SizedBox(height: LifeTokens.space4),
 
           _section(context, l10n.yourDataWhereTitle, l10n.yourDataWhereBody),
           _section(context, l10n.yourDataAiTitle, l10n.yourDataAiBody),
@@ -55,37 +37,40 @@ class YourDataScreen extends StatelessWidget {
           // v2 L6 WP3 — "kilitlenme yok" anlatısı: içe/dışa aktarım kod
           // gerçeğiyle birebir (import_screen.dart + export_screen.dart).
           Padding(
-            padding: const EdgeInsets.only(bottom: LifeTokens.space3),
-            child: Text(
-              l10n.yourDataNoLockIn,
-              style: LifeType.body(
-                context,
-              ).copyWith(fontSize: 14, height: 1.55),
-            ),
+            padding: const EdgeInsets.only(bottom: LifeTokens.space4),
+            child: Text(l10n.yourDataNoLockIn, style: LifeType.body(context)),
           ),
 
-          const SizedBox(height: LifeTokens.space3),
-          Text(l10n.yourDataYoursTitle, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          _linkRow(
-            context,
-            l10n.yourDataBackupCta,
-            () => context.push('/settings/backup'),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              LifeType.upperOf(context, l10n.yourDataYoursTitle),
+              style: LifeType.label(context),
+            ),
           ),
-          _linkRow(
-            context,
-            l10n.settingsRowExportTitle,
-            () => context.push('/settings/export'),
-          ),
-          _linkRow(
-            context,
-            l10n.settingsRowImportTitle,
-            () => context.push('/settings/import'),
-          ),
-          _linkRow(
-            context,
-            l10n.yourDataPolicyCta,
-            () => context.push('/legal/privacy'),
+          LifeCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                LifeRow(
+                  title: l10n.yourDataBackupCta,
+                  onTap: () => context.push('/settings/backup'),
+                ),
+                LifeRow(
+                  title: l10n.settingsRowExportTitle,
+                  onTap: () => context.push('/settings/export'),
+                ),
+                LifeRow(
+                  title: l10n.settingsRowImportTitle,
+                  onTap: () => context.push('/settings/import'),
+                ),
+                LifeRow(
+                  title: l10n.yourDataPolicyCta,
+                  divider: false,
+                  onTap: () => context.push('/legal/privacy'),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -94,42 +79,17 @@ class YourDataScreen extends StatelessWidget {
 
   Widget _section(BuildContext context, String title, String body) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: LifeTokens.space5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          Text(
-            body,
-            style: LifeType.body(context).copyWith(fontSize: 14, height: 1.55),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _linkRow(BuildContext context, String label, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: LifePalette.of(context).line)),
-        ),
-        child: Row(
+      padding: const EdgeInsets.only(bottom: LifeTokens.space4),
+      child: LifeCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                label,
-                style: LifeType.h2(context).copyWith(fontSize: 15),
-              ),
+            Text(
+              LifeType.upperOf(context, title),
+              style: LifeType.label(context),
             ),
-            Icon(
-              Icons.chevron_right,
-              size: 20,
-              color: LifePalette.of(context).inkTertiary,
-            ),
+            const SizedBox(height: LifeTokens.space2),
+            Text(body, style: LifeType.body(context)),
           ],
         ),
       ),

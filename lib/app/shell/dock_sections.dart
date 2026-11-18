@@ -12,12 +12,13 @@
 ///              /life-dashboard (Yaşam) · /assets (Varlıklar)
 ///  * İçgörü  : /insights/cross-domain (alanlar arası) · /brain/insights
 ///              (Beyin) · /weekly · /monthly
-///  * Ben     : /settings (ayarlar) · /legal/* · /categories
+///  * Ben     : /settings ve /settings/* alt ekranları (LIFE-UI-07) · /legal/* ·
+///              /categories
 /// Sağlık ve Yaşam ayrıntı yolları (/today/health/*, /health/*, /life/*) bu
 /// eşlemede OLMADIĞI için dok göstermez (LIFE-UI-04); yalnız `/health`
 /// (Keşfet) üst düzeydir.
 /// Dok bölümlerinde girişi olmayan alt ekranlar (ör. /routines, /programs,
-/// /trackers, /templates/library, /brain/z-report, /settings/*) mevcut
+/// /trackers, /templates/library, /brain/z-report) mevcut
 /// menülerinden açılmaya devam eder; yolları değişmedi.
 const Map<String, String> kDockSectionByPath = {
   '/today': 'today',
@@ -37,6 +38,21 @@ const Map<String, String> kDockSectionByPath = {
   '/weekly': 'insights',
   '/monthly': 'insights',
   '/settings': 'me',
+  '/settings/profile': 'me',
+  '/settings/today-focus': 'me',
+  '/settings/mentor-persona': 'me',
+  '/settings/ai-memory': 'me',
+  '/settings/people': 'me',
+  '/settings/mcp': 'me',
+  '/settings/finance-rules': 'me',
+  '/settings/health-logs': 'me',
+  '/settings/backup': 'me',
+  '/settings/export': 'me',
+  '/settings/import': 'me',
+  '/settings/archive-center': 'me',
+  '/settings/privacy': 'me',
+  '/settings/your-data': 'me',
+  '/settings/diagnostics': 'me',
   '/legal/privacy': 'me',
   '/legal/terms': 'me',
   '/categories': 'me',
