@@ -1,0 +1,162 @@
+// LIFE-UI-09c — paylaşım menüsü metni ve "anlat" isteği sohbet yoluna düşer.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/features/chat/chat_page.dart';
+import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
+import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/app_theme.dart';
+
+class _FakeVoice extends VoiceRecordingService {
+  int starts = 0;
+  @override
+  Future<bool> initialize() async => true;
+  @override
+  Future<SpeechListenResult> startListening({required String localeId}) async {
+    starts++;
+    return SpeechListenResult.requested;
+  }
+
+  @override
+  Future<String> stopListening() async => '';
+  @override
+  Future<void> dispose() async {}
+}
+
+class _Harness {
+  _Harness(this.container, this.voice, this.tickers);
+  final ProviderContainer container;
+  final _FakeVoice voice;
+  final ValueNotifier<bool> tickers;
+}
+
+Future<_Harness> _pump(WidgetTester tester, {bool unlocked = true}) async {
+  Object? mem;
+  final store = ChatPendingStore(
+    read: (_) => mem,
+    write: (_, v) async => mem = v,
+  );
+  final container = ProviderContainer(
+    overrides: [
+      aiAvailableProvider.overrideWith((ref) async => false),
+      chatPendingStoreProvider.overrideWithValue(store),
+      currencySymbolProvider.overrideWith((ref) async => '₺'),
+      aiGatewayClientProvider.overrideWith(
+        (ref) => throw StateError('ağ okunmamalı'),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  final voice = _FakeVoice();
+  final tickers = ValueNotifier<bool>(unlocked);
+  addTearDown(tickers.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(brightness: Brightness.light),
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ValueListenableBuilder<bool>(
+          valueListenable: tickers,
+          builder: (_, on, _) => TickerMode(
+            enabled: on,
+            child: ChatPage(createVoiceService: () => voice),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return _Harness(container, voice, tickers);
+}
+
+String _field(WidgetTester tester) => tester
+    .widget<TextField>(find.byKey(const ValueKey('chat-input')))
+    .controller!
+    .text;
+
+void main() {
+  tearDown(() => ScopeService.setCurrentUserId(null));
+
+  testWidgets('paylaşılan metin giriş alanına taslak düşer, gönderilmez', (
+    tester,
+  ) async {
+    final h = await _pump(tester);
+    h.container
+        .read(sharedCaptureInboxProvider.notifier)
+        .receive('kahve 45\nsu 500');
+    await tester.pumpAndSettle();
+    expect(_field(tester), 'kahve 45\nsu 500');
+    expect(h.container.read(sharedCaptureInboxProvider), isEmpty);
+    // Otomatik gönderim yok: kullanıcı mesajı/ekranda mesaj balonu yok.
+    expect(find.text('kahve 45\nsu 500'), findsOneWidget); // yalnız alan
+  });
+
+  testWidgets('dolu alana eklenir; kilitliyken bekler, açılınca tüketilir', (
+    tester,
+  ) async {
+    final h = await _pump(tester, unlocked: false);
+    h.container.read(sharedCaptureInboxProvider.notifier).receive('paylaşım');
+    await tester.pumpAndSettle();
+    expect(_field(tester), '');
+    expect(h.container.read(sharedCaptureInboxProvider), ['paylaşım']);
+    h.tickers.value = true;
+    await tester.pumpAndSettle();
+    expect(_field(tester), 'paylaşım');
+    expect(h.container.read(sharedCaptureInboxProvider), isEmpty);
+  });
+
+  testWidgets('anlat isteği mikrofonu bir kez başlatır', (tester) async {
+    final h = await _pump(tester);
+    h.container.read(voiceCaptureRequestProvider.notifier).request();
+    await tester.pumpAndSettle();
+    expect(h.voice.starts, 1);
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(h.voice.starts, 1);
+    expect(
+      h.container.read(voiceCaptureRequestProvider.notifier).pending,
+      isFalse,
+    );
+  });
+
+  testWidgets('anlat isteği kilitliyken mikrofon açmaz', (tester) async {
+    final h = await _pump(tester, unlocked: false);
+    h.container.read(voiceCaptureRequestProvider.notifier).request();
+    await tester.pumpAndSettle();
+    expect(h.voice.starts, 0);
+    h.tickers.value = true;
+    await tester.pumpAndSettle();
+    expect(h.voice.starts, 1);
+  });
+
+  testWidgets('hesap değişince alan ve bekleyen istekler temizlenir', (
+    tester,
+  ) async {
+    final h = await _pump(tester);
+    h.container
+        .read(sharedCaptureInboxProvider.notifier)
+        .receive('A hesabı notu');
+    await tester.pumpAndSettle();
+    expect(_field(tester), 'A hesabı notu');
+    h.tickers.value = false;
+    await tester.pumpAndSettle();
+    h.container.read(sharedCaptureInboxProvider.notifier).receive('bekleyen');
+    h.container.read(voiceCaptureRequestProvider.notifier).request();
+    ScopeService.setCurrentUserId('user-b');
+    await tester.pump();
+    h.tickers.value = true;
+    await tester.pumpAndSettle();
+    expect(_field(tester), '');
+    expect(h.container.read(sharedCaptureInboxProvider), isEmpty);
+    expect(h.voice.starts, 0);
+  });
+}

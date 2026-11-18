@@ -156,22 +156,25 @@ void main() {
 
   group('gizlilik / native', () {
     test('alıcı dosyası ağ/AI içe aktarmaz', () {
-      final src = File('lib/features/today/domain/shared_capture_inbox.dart')
-          .readAsStringSync();
-      final imports = RegExp(r"import '([^']+)'")
-          .allMatches(src)
-          .map((m) => m[1]!)
-          .toList();
+      final src = File(
+        'lib/features/today/domain/shared_capture_inbox.dart',
+      ).readAsStringSync();
+      final imports = RegExp(
+        r"import '([^']+)'",
+      ).allMatches(src).map((m) => m[1]!).toList();
       expect(imports, [
         'dart:async',
         'package:flutter/services.dart',
         'package:flutter_riverpod/flutter_riverpod.dart',
+        // LIFE-UI-09c: yalnız yerel silme sinyali (ağ/AI değil).
+        'package:lifeos/core/storage/backup_lifecycle.dart',
       ]);
     });
 
     test('Android: yalnız text/plain ACTION_SEND; görsel/çoklu yok', () {
-      final manifest = File('android/app/src/main/AndroidManifest.xml')
-          .readAsStringSync();
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
       expect(manifest, contains('android.intent.action.SEND"'));
       expect(manifest, contains('android:mimeType="text/plain"'));
       expect(manifest, isNot(contains('SEND_MULTIPLE')));

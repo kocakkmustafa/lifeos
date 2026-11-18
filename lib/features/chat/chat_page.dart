@@ -11,6 +11,8 @@ import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/receipt_parser.dart';
@@ -225,10 +227,54 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void initState() {
     super.initState();
     _ctrl.addListener(() => setState(() {}));
+    _ownerRevision = BackupLifecycle.revision;
+    BackupLifecycle.changes.addListener(_ownerChanged);
+  }
+
+  /// LIFE-UI-09c: hesap/kapsam değişince giriş alanındaki (paylaşılan olabilir)
+  /// taslak ile bekleyen paylaşım/"anlat" istekleri bir sonraki hesaba geçmez.
+  late int _ownerRevision;
+
+  void _ownerChanged() {
+    final revision = BackupLifecycle.revision;
+    if (!mounted || revision == _ownerRevision) return;
+    _ownerRevision = revision;
+    _ctrl.clear();
+    while (ref.read(sharedCaptureInboxProvider.notifier).consume() != null) {}
+    ref.read(voiceCaptureRequestProvider.notifier).consume();
+  }
+
+  /// LIFE-UI-09c: paylaşım menüsü metni + "anlat" isteği. Yalnız sayfa görünür
+  /// ve uygulama kilidi açıkken (TickerMode etkin) tüketilir; kilit arkasında
+  /// bellekte bekler, mikrofon açılmaz. Metin yalnız TASLAK olarak giriş
+  /// alanına yazılır, kendiliğinden gönderilmez.
+  void _consumeLaunchRequests() {
+    if (!TickerMode.valuesOf(context).enabled || BackupLifecycle.isWiping) {
+      return;
+    }
+    final inbox = ref.read(sharedCaptureInboxProvider.notifier);
+    if (inbox.pending && !_busy) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _busy || BackupLifecycle.isWiping) return;
+        final draft = inbox.consume();
+        if (draft == null) return;
+        final cur = _ctrl.text.trim();
+        _ctrl.text = cur.isEmpty ? draft : '$cur\n$draft';
+        _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
+      });
+    }
+    final voice = ref.read(voiceCaptureRequestProvider.notifier);
+    if (voice.pending && !_listening && !_voiceStarting && !_busy) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _listening || BackupLifecycle.isWiping) return;
+        if (voice.consume()) unawaited(_toggleVoice());
+      });
+    }
   }
 
   @override
   void dispose() {
+    BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;
     if (v != null) unawaited(v.dispose());
     _ctrl.dispose();
@@ -1504,6 +1550,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Widget build(BuildContext context) {
     final p = LifePalette.of(context);
     final s = ChatStrings.of(context);
+    ref.watch(sharedCaptureInboxProvider);
+    ref.watch(voiceCaptureRequestProvider);
+    _consumeLaunchRequests();
     final pending = ref.watch(chatPendingNotesProvider);
     final aiAsync = ref.watch(aiAvailableProvider);
     final aiOn = aiAsync.asData?.value ?? false;

@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+
 /// LIFE-P1-04a — sistem paylaşım menüsünden gelen metin/URL için alıcı.
 ///
 /// Gizlilik: içerik yalnız cihazda kalır; bu dosya ağ ya da AI çağırmaz
-/// (URL başlığı çekilmez). Paylaşılan içerik kayıt çubuğuna TASLAK olarak
-/// yazılır; kayıt ancak kullanıcı gönder'e basıp mevcut onay sayfasını
+/// (URL başlığı çekilmez). Paylaşılan içerik sohbet giriş alanına TASLAK olarak
+/// yazılır (otomatik gönderilmez); kayıt ancak kullanıcı gönder'e basıp mevcut onay sayfasını
 /// onaylarsa oluşur. Görsel paylaşımı bu bilet kapsamında değildir.
 
 /// Taslak için üst sınır (tasarım notu: ~4k karakter).
@@ -80,7 +82,13 @@ class MethodChannelSharedCaptureBridge implements SharedCaptureBridge {
 /// bekler ve sonra tüketilir.
 class SharedCaptureInbox extends Notifier<List<String>> {
   @override
-  List<String> build() => const [];
+  List<String> build() {
+    // Açık silme (cihaz verisi sıfırlama): bekleyen paylaşım bellekte kalmaz.
+    void erased() => state = const [];
+    BackupLifecycle.erasureChanges.addListener(erased);
+    ref.onDispose(() => BackupLifecycle.erasureChanges.removeListener(erased));
+    return const [];
+  }
 
   bool get pending => state.isNotEmpty;
 
