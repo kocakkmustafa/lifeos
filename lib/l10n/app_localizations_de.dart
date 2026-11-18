@@ -8761,12 +8761,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupModeReplace => 'Ersetzen';
 
   @override
-  String get backupModeMerge => 'Zusammenführen';
-
-  @override
-  String get backupMergeComingSoon => 'Zusammenführen ist demnächst verfügbar.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Dateiauswahl noch nicht unterstützt';
 
@@ -9537,16 +9531,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Gesundheitsmeilensteine';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Noch keine Meilensteine. Erfasse weiter, um deinen Gesundheitsverlauf aufzubauen.';
-
-  @override
-  String get healthTimelineLoadError => 'Fehler beim Laden des Verlaufs';
 
   @override
   String get healthTimelinePreventiveTitle => 'Vorsorgeuntersuchungen';

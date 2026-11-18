@@ -8469,12 +8469,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backupModeReplace => '바꾸기';
 
   @override
-  String get backupModeMerge => '병합';
-
-  @override
-  String get backupMergeComingSoon => '병합 기능은 곧 제공됩니다.';
-
-  @override
   String get backupFilePickerUnsupported => '파일 선택은 아직 지원되지 않습니다';
 
   @override
@@ -9225,15 +9219,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       '지난 한 달 동안, 어려움이 너무 많이 쌓여 극복할 수 없다고 느낀 적이 얼마나 자주 있었나요?';
-
-  @override
-  String get healthTimelineMilestonesHeading => '주요 건강 기록';
-
-  @override
-  String get healthTimelineEmpty => '아직 주요 기록이 없습니다. 계속 기록하여 건강 타임라인을 만들어 보세요.';
-
-  @override
-  String get healthTimelineLoadError => '타임라인을 불러오는 중 오류가 발생했습니다';
 
   @override
   String get healthTimelinePreventiveTitle => '예방 검진';

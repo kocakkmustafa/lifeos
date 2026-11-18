@@ -8709,12 +8709,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get backupModeReplace => 'बदलें';
 
   @override
-  String get backupModeMerge => 'मिलाएँ';
-
-  @override
-  String get backupMergeComingSoon => 'मिलाने की सुविधा जल्द आएगी।';
-
-  @override
   String get backupFilePickerUnsupported =>
       'फ़ाइल चुनने की सुविधा अभी समर्थित नहीं है';
 
@@ -9485,16 +9479,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'पिछले महीने, आपको कितनी बार लगा कि मुश्किलें इतनी बढ़ती जा रही हैं कि आप उनसे पार नहीं पा सकते?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'स्वास्थ्य के महत्वपूर्ण पड़ाव';
-
-  @override
-  String get healthTimelineEmpty =>
-      'अभी कोई पड़ाव नहीं है। अपनी स्वास्थ्य समयरेखा बनाने के लिए ट्रैक करते रहें।';
-
-  @override
-  String get healthTimelineLoadError => 'समयरेखा लोड करने में त्रुटि';
 
   @override
   String get healthTimelinePreventiveTitle => 'निवारक जाँचें';

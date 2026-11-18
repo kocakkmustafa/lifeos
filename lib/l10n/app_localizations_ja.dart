@@ -8449,12 +8449,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupModeReplace => '置き換え';
 
   @override
-  String get backupModeMerge => '統合';
-
-  @override
-  String get backupMergeComingSoon => '統合は近日対応予定です。';
-
-  @override
   String get backupFilePickerUnsupported => 'ファイル選択はまだ対応していません';
 
   @override
@@ -9199,15 +9193,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       '過去一か月に、困難が積み重なりすぎて乗り越えられないと感じたことは、どのくらいありましたか？';
-
-  @override
-  String get healthTimelineMilestonesHeading => '健康の節目';
-
-  @override
-  String get healthTimelineEmpty => '節目の記録はまだありません。記録を続けて、健康のタイムラインを作りましょう。';
-
-  @override
-  String get healthTimelineLoadError => 'タイムラインの読み込みエラー';
 
   @override
   String get healthTimelinePreventiveTitle => '予防的な検診';

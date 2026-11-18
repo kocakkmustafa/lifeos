@@ -8685,12 +8685,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupModeReplace => 'Replace';
 
   @override
-  String get backupModeMerge => 'Merge';
-
-  @override
-  String get backupMergeComingSoon => 'Merge is coming soon.';
-
-  @override
   String get backupFilePickerUnsupported => 'File picker not supported yet';
 
   @override
@@ -9456,16 +9450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Health Milestones';
-
-  @override
-  String get healthTimelineEmpty =>
-      'No milestones yet. Continue tracking to build your health timeline.';
-
-  @override
-  String get healthTimelineLoadError => 'Error loading timeline';
 
   @override
   String get healthTimelinePreventiveTitle => 'Preventive Screenings';

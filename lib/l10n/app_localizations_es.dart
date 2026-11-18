@@ -8769,13 +8769,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupModeReplace => 'Reemplazar';
 
   @override
-  String get backupModeMerge => 'Combinar';
-
-  @override
-  String get backupMergeComingSoon =>
-      'La combinación estará disponible pronto.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'La selección de archivos aún no es compatible';
 
@@ -9551,16 +9544,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'En el último mes, ¿con qué frecuencia has sentido que las dificultades se acumulaban tanto que no podías superarlas?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Hitos de salud';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Aún no hay hitos. Sigue registrando para construir tu cronología de salud.';
-
-  @override
-  String get healthTimelineLoadError => 'Error al cargar la cronología';
 
   @override
   String get healthTimelinePreventiveTitle => 'Pruebas preventivas';
@@ -22638,13 +22621,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get backupModeReplace => 'Reemplazar';
 
   @override
-  String get backupModeMerge => 'Combinar';
-
-  @override
-  String get backupMergeComingSoon =>
-      'La combinación estará disponible pronto.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'La selección de archivos aún no es compatible';
 
@@ -23420,16 +23396,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get healthPss10Question10 =>
       'En el último mes, ¿con qué frecuencia has sentido que las dificultades se acumulaban tanto que no podías superarlas?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Hitos de salud';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Aún no hay hitos. Sigue registrando para construir tu cronología de salud.';
-
-  @override
-  String get healthTimelineLoadError => 'Error al cargar la cronología';
 
   @override
   String get healthTimelinePreventiveTitle => 'Pruebas preventivas';

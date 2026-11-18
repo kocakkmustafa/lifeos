@@ -8366,12 +8366,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupModeReplace => '替换';
 
   @override
-  String get backupModeMerge => '合并';
-
-  @override
-  String get backupMergeComingSoon => '合并功能即将推出。';
-
-  @override
   String get backupFilePickerUnsupported => '暂不支持文件选择器';
 
   @override
@@ -9098,15 +9092,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
-
-  @override
-  String get healthTimelineMilestonesHeading => '健康里程碑';
-
-  @override
-  String get healthTimelineEmpty => '暂无里程碑。继续追踪以建立健康时间线。';
-
-  @override
-  String get healthTimelineLoadError => '加载时间线时出错';
 
   @override
   String get healthTimelinePreventiveTitle => '预防性筛查';
@@ -21579,12 +21564,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backupModeReplace => '替换';
 
   @override
-  String get backupModeMerge => '合并';
-
-  @override
-  String get backupMergeComingSoon => '合并功能即将推出。';
-
-  @override
   String get backupFilePickerUnsupported => '暂不支持文件选择器';
 
   @override
@@ -22311,15 +22290,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
-
-  @override
-  String get healthTimelineMilestonesHeading => '健康里程碑';
-
-  @override
-  String get healthTimelineEmpty => '暂无里程碑。继续追踪以建立健康时间线。';
-
-  @override
-  String get healthTimelineLoadError => '加载时间线时出错';
 
   @override
   String get healthTimelinePreventiveTitle => '预防性筛查';

@@ -8651,12 +8651,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupModeReplace => 'Değiştir';
 
   @override
-  String get backupModeMerge => 'Birleştir';
-
-  @override
-  String get backupMergeComingSoon => 'Birleştirme yakında geliyor.';
-
-  @override
   String get backupFilePickerUnsupported => 'Dosya seçici henüz desteklenmiyor';
 
   @override
@@ -9427,16 +9421,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'Son bir ayda, zorlukların üstesinden gelemeyeceğin kadar biriktiğini ne sıklıkla hissettin?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Sağlık Kilometre Taşları';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Henüz kilometre taşı yok. Sağlık zaman çizelgeni oluşturmak için takibe devam et.';
-
-  @override
-  String get healthTimelineLoadError => 'Zaman çizelgesi yüklenemedi';
 
   @override
   String get healthTimelinePreventiveTitle => 'Önleyici Taramalar';

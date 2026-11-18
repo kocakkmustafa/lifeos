@@ -8668,12 +8668,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupModeReplace => 'استبدال';
 
   @override
-  String get backupModeMerge => 'دمج';
-
-  @override
-  String get backupMergeComingSoon => 'الدمج قريبًا.';
-
-  @override
   String get backupFilePickerUnsupported => 'منتقي الملفات غير مدعوم بعد';
 
   @override
@@ -9442,16 +9436,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'المحطات الصحية';
-
-  @override
-  String get healthTimelineEmpty =>
-      'لا توجد محطات بعد. واصل التتبّع لبناء خطك الزمني الصحي.';
-
-  @override
-  String get healthTimelineLoadError => 'خطأ في تحميل الخط الزمني';
 
   @override
   String get healthTimelinePreventiveTitle => 'الفحوص الوقائية';

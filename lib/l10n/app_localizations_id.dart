@@ -8721,12 +8721,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get backupModeReplace => 'Ganti';
 
   @override
-  String get backupModeMerge => 'Gabung';
-
-  @override
-  String get backupMergeComingSoon => 'Penggabungan segera hadir.';
-
-  @override
   String get backupFilePickerUnsupported => 'Pemilih file belum didukung';
 
   @override
@@ -9495,16 +9489,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'Dalam sebulan terakhir, seberapa sering Anda merasa kesulitan menumpuk begitu banyak hingga tidak mampu mengatasinya?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Tonggak Kesehatan';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Belum ada tonggak. Terus mencatat untuk membangun linimasa kesehatan Anda.';
-
-  @override
-  String get healthTimelineLoadError => 'Kesalahan memuat linimasa';
 
   @override
   String get healthTimelinePreventiveTitle => 'Skrining Pencegahan';

@@ -8755,12 +8755,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get backupModeReplace => 'Substituir';
 
   @override
-  String get backupModeMerge => 'Mesclar';
-
-  @override
-  String get backupMergeComingSoon => 'A mesclagem chegará em breve.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Seletor de arquivos ainda não compatível';
 
@@ -9536,16 +9530,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'No último mês, com que frequência você sentiu que as dificuldades se acumulavam tanto que não conseguia superá-las?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Marcos de saúde';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Ainda não há marcos. Continue acompanhando para construir sua linha do tempo da saúde.';
-
-  @override
-  String get healthTimelineLoadError => 'Erro ao carregar a linha do tempo';
 
   @override
   String get healthTimelinePreventiveTitle => 'Exames preventivos';
@@ -22605,12 +22589,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get backupModeReplace => 'Substituir';
 
   @override
-  String get backupModeMerge => 'Mesclar';
-
-  @override
-  String get backupMergeComingSoon => 'A mesclagem chegará em breve.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Seletor de arquivos ainda não compatível';
 
@@ -23386,16 +23364,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get healthPss10Question10 =>
       'No último mês, com que frequência você sentiu que as dificuldades se acumulavam tanto que não conseguia superá-las?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Marcos de saúde';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Ainda não há marcos. Continue acompanhando para construir sua linha do tempo da saúde.';
-
-  @override
-  String get healthTimelineLoadError => 'Erro ao carregar a linha do tempo';
 
   @override
   String get healthTimelinePreventiveTitle => 'Exames preventivos';

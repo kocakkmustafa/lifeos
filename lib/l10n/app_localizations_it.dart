@@ -8778,13 +8778,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backupModeReplace => 'Sostituisci';
 
   @override
-  String get backupModeMerge => 'Unisci';
-
-  @override
-  String get backupMergeComingSoon =>
-      'L\'unione sarà disponibile prossimamente.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Selezione dei file non ancora supportata';
 
@@ -9562,17 +9555,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'Nell\'ultimo mese, quanto spesso hai sentito accumularsi difficoltà tali da non riuscire a superarle?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Traguardi di salute';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Ancora nessun traguardo. Continua a registrare dati per costruire la cronologia della salute.';
-
-  @override
-  String get healthTimelineLoadError =>
-      'Errore nel caricamento della cronologia';
 
   @override
   String get healthTimelinePreventiveTitle => 'Controlli preventivi';

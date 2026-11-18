@@ -8736,12 +8736,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backupModeReplace => 'Zastąp';
 
   @override
-  String get backupModeMerge => 'Scal';
-
-  @override
-  String get backupMergeComingSoon => 'Scalanie będzie dostępne wkrótce.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Wybór pliku nie jest jeszcze obsługiwany';
 
@@ -9514,16 +9508,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get healthPss10Question10 =>
       'Jak często w ostatnim miesiącu pojawiało się poczucie, że trudności narastają tak bardzo, że nie potrafisz ich pokonać?';
-
-  @override
-  String get healthTimelineMilestonesHeading => 'Kamienie milowe zdrowia';
-
-  @override
-  String get healthTimelineEmpty =>
-      'Nie ma jeszcze kamieni milowych. Kontynuuj śledzenie, aby tworzyć oś czasu zdrowia.';
-
-  @override
-  String get healthTimelineLoadError => 'Błąd wczytywania osi czasu';
 
   @override
   String get healthTimelinePreventiveTitle => 'Badania profilaktyczne';
