@@ -46,19 +46,6 @@ class _TemplateLibraryScreenState extends State<TemplateLibraryScreen> {
               )!.templatesLibraryDomainHeader(_selectedDomain!.label)
             : AppLocalizations.of(context)!.templatesLibraryTitle,
       ),
-      floatingAction: FloatingActionButton.extended(
-        onPressed: () => context.push('/routines/new'),
-        backgroundColor: LifePalette.of(context).accent,
-        foregroundColor: LifePalette.of(context).bgPrimary,
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(
-          AppLocalizations.of(context)!.templatesScratchRoutine,
-          style: LifeType.body(context).copyWith(
-            color: LifePalette.of(context).bgPrimary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
         children: [

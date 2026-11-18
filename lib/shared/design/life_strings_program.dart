@@ -92,8 +92,8 @@ extension LifeStringsProgram on LifeStrings {
             '${missed > 0 ? ' · $missed days skipped' : ''}.',
       );
   String get programRoutineAsk => _pg(
-    'Bu programdan kalıcı bir rutin kurmak için sohbette sor.',
-    'To build a lasting routine from this program, ask in the chat.',
+    'Program bitti. Sorularını sohbette sorabilirsin.',
+    'Program finished. You can ask questions in the chat.',
   );
 
   String get programLetterPreparing =>

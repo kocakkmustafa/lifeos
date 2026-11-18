@@ -15,8 +15,10 @@ extension LifeStringsEgitimA on LifeStrings {
   // ── Eğitim ve İş (ana) ────────────────────────────────────────────
   String get eduTitle => _ea('Eğitim ve İş', 'Education and work');
   String get eduWeekLabel => _ea('Bu hafta · çalışma', 'This week · study');
-  String get eduWeekChartLabel =>
-      _ea('Bu haftanın günlük çalışma dakikaları', 'Study minutes per day');
+  String get eduWeekChartLabel => _ea(
+    'Son 7 gün · günlük çalışma dakikaları',
+    'Last 7 days · study minutes per day',
+  );
   String get eduWeekHint => _ea(
     'Çalışma kaydı oldukça haftalık toplamın ve günlük dağılımın burada oluşur.',
     'Your weekly total and daily split build up here as study is logged.',

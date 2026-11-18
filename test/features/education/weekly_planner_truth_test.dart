@@ -18,6 +18,7 @@ import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_egitim.dart';
+import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/life_strings_egitim_b.dart';
 
 void main() {

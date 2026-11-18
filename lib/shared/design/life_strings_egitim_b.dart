@@ -19,20 +19,7 @@ String? eduPercent(double? ratio) {
 extension LifeStringsEgitimB on LifeStrings {
   String _eb(String t, String e) => tr ? t : e;
 
-  /// Dakika → "2 sa 30 dk" / "45 dk". Negatif 0 sayılır.
-  String eduDuration(int minutes) {
-    final m = minutes < 0 ? 0 : minutes;
-    final h = m ~/ 60;
-    final r = m % 60;
-    if (h > 0 && r > 0) return tr ? '$h sa $r dk' : '$h h $r min';
-    if (h > 0) return tr ? '$h sa' : '$h h';
-    return tr ? '$r dk' : '$r min';
-  }
-
-  // Ortak
-  String get eduLoadError =>
-      _eb('Eğitim verisi yüklenemedi.', 'Could not load study data.');
-  String get eduRetry => _eb('Yeniden dene', 'Try again');
+  // eduDuration / eduLoadError / eduRetry: life_strings_egitim_a.dart.
   String eduDays(int n) => _eb('$n gün', '$n days');
 
   // Haftalık plan

@@ -9,6 +9,7 @@ import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/life_strings_egitim_b.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 

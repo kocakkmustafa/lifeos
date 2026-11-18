@@ -9,7 +9,7 @@ import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Kurs / kitap satırı (salt okur): ad, tür · kaynak, ilerleme çubuğu ve
-/// `%62` yüzdesi. Düzeltme ve silme sohbettedir; satır dokununca bir şey
+/// `%62` yüzdesi. Düzeltme ve silme yolu bu ekranda yok; satır dokununca bir şey
 /// açmaz. Yüzde metindir (çubuk rengi tek başına anlam taşımaz).
 class CourseRow extends StatelessWidget {
   const CourseRow({
@@ -72,8 +72,9 @@ class CourseRow extends StatelessWidget {
                         const SizedBox(width: 12),
                         Text(
                           done ? s.eduDoneBadge : lifePercent(pct),
-                          style: LifeType.numInline(context)
-                              .copyWith(fontWeight: FontWeight.w600),
+                          style: LifeType.numInline(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),

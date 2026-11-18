@@ -8,6 +8,7 @@ import 'package:lifeos/features/education/domain/services/study_plan_service.dar
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/life_strings_egitim_b.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 

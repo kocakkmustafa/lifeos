@@ -47,6 +47,7 @@ AiParseResult _study(Object? minutes, {String course = 'Matematik'}) =>
     );
 
 void main() {
+  ctaTests();
   late AppDatabase db;
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -190,5 +191,33 @@ void main() {
       if (f.readAsStringSync().contains('.studyChatAdd')) bad.add(f.path);
     }
     expect(bad, isEmpty);
+  });
+}
+
+// Rutin kurma sohbette yok: kaldırılan rotaya giden CTA'lar geri gelmez.
+void ctaTests() {
+  test('lib içinde /routines/new çağrısı yok (yalnız yönlendirme tanımı)', () {
+    final bad = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      if (f.path == 'lib/app/router.dart') continue;
+      if (f.readAsStringSync().contains("'/routines/new'")) bad.add(f.path);
+    }
+    expect(bad, isEmpty);
+  });
+  test('kütüphane FAB ve Beyin "rutine çevir" CTA kalktı', () {
+    expect(
+      _read('lib/features/templates/screens/template_library_screen.dart'),
+      isNot(contains('templatesScratchRoutine')),
+    );
+    expect(
+      _read('lib/features/brain/presentation/brain_insights_screen.dart'),
+      isNot(contains('brainInsightActionCta')),
+    );
+  });
+  test('Program ekranı sohbetin yapamadığı işi ima etmez', () {
+    final src = _read('lib/shared/design/life_strings_program.dart');
+    expect(src, isNot(contains('rutin kurmak')));
+    expect(src, isNot(contains('build a lasting routine')));
   });
 }
