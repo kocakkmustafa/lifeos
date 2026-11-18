@@ -18,12 +18,9 @@ class LifeStrings {
 
   // Sohbet bağlantı satırı: ekranlar gösterir, sohbet yazar.
   String get chatAdd => _s('Sohbette ekle', 'Add in chat');
-  String get chatChange => _s('Sohbette değiştir', 'Change in chat');
   String get chatReply => _s('Sohbette yanıtla', 'Reply in chat');
   String get chatFix => _s('Sohbette düzelt', 'Fix in chat');
   String get chatAsk => _s('Sohbette sor', 'Ask in chat');
-  String get chatAddOrChange =>
-      _s('Sohbette ekle / değiştir', 'Add / change in chat');
 
   // Güven metinleri
   String get notMedical =>
@@ -41,8 +38,7 @@ class LifeStrings {
   String get today => _s('Bugün', 'Today');
   String get goalsLabel => _s('Günün hedefleri', "Today's goals");
   String get search => _s('Ara', 'Search');
-  String tasksProgress(int pct) =>
-      _s('İş tamamlama %$pct', 'Tasks done $pct%');
+  String tasksProgress(int pct) => _s('İş tamamlama %$pct', 'Tasks done $pct%');
   String get tasksName => _s('Günlük işler', 'Daily tasks');
   String get waterName => _s('Su', 'Water');
   String get caloriesIn => _s('Alınan kalori', 'Calories in');
@@ -51,10 +47,7 @@ class LifeStrings {
   String get routines => _s('Rutinler', 'Routines');
   String routinesDone(int done, int total) =>
       _s('$done / $total tamam', '$done / $total done');
-  String get routinesEmpty => _s(
-    'Henüz rutin yok. Sohbette kurabilirsin.',
-    'No routines yet. You can set one up in chat.',
-  );
+  String get routinesEmpty => _s('Henüz rutin yok.', 'No routines yet.');
   String get tasksTitle => _s('Bugünün görevleri', "Today's tasks");
 
   // Keşfet

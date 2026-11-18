@@ -11,7 +11,6 @@ import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/health_write_repository_impl.dart';
-import 'package:lifeos/features/health/screens/bloodwork/bloodwork_entry_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -69,10 +68,6 @@ void main() {
           builder: (_, _) => const BloodworkScreen(),
         ),
         GoRoute(
-          path: '/health/bloodwork/entry',
-          builder: (_, _) => const BloodworkEntryScreen(),
-        ),
-        GoRoute(
           path: '/health/bloodwork/marker/:id',
           builder: (_, state) =>
               MarkerDetailScreen(markerId: state.pathParameters['id']!),
@@ -94,7 +89,6 @@ void main() {
   Future<void> settleIO(
     WidgetTester tester, {
     Duration timeout = const Duration(seconds: 10),
-    int? savedEntryCount,
   }) async {
     final elapsed = Stopwatch()..start();
     while (true) {
@@ -109,22 +103,12 @@ void main() {
           .byType(CircularProgressIndicator)
           .evaluate()
           .isNotEmpty;
-      // The entry form has no spinner: its cached list may be ready while
-      // the new write is still pending. Require the returned route and data.
-      final savedRouteReady =
-          savedEntryCount == null ||
-          (find.byType(BloodworkScreen).evaluate().isNotEmpty &&
-              find.byType(BloodworkEntryScreen).evaluate().isEmpty &&
-              entries.asData?.value.length == savedEntryCount);
-      if (!entries.isLoading && !hasSpinner && savedRouteReady) {
+      if (!entries.isLoading && !hasSpinner) {
         expect(entries.hasError, isFalse);
         break;
       }
       if (elapsed.elapsed >= timeout) {
-        throw TestFailure(
-          'Timed out waiting for bloodwork IO and loading UI '
-          '(savedEntryCount=$savedEntryCount, savedRouteReady=$savedRouteReady)',
-        );
+        throw TestFailure('Timed out waiting for bloodwork IO and loading UI');
       }
     }
     await tester.pumpAndSettle();
@@ -199,188 +183,4 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });
-
-  testWidgets('settles a delayed real encrypted Hive write and route return', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(900, 1900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final gate = Completer<void>();
-    repo.beforeSave = () => gate.future;
-    Timer? release;
-    await tester.runAsync(() => tester.pumpWidget(app()));
-    await settleIO(tester);
-    await tester.tap(find.byType(FloatingActionButton));
-    await settleIO(tester);
-    await tester.enterText(find.byType(TextField).first, '7,25');
-    await tester.pumpAndSettle();
-    final l10n = lookupAppLocalizations(const Locale('en'));
-    await tester.runAsync(
-      () => tester.tap(find.text(l10n.healthBloodworkSaveButton)),
-    );
-    expect(repo.pendingSave, isNotNull);
-    expect(find.byType(BloodworkEntryScreen), findsOneWidget);
-    expect(container.read(bloodworkEntriesProvider).requireValue, isEmpty);
-    await tester.runAsync(() async {
-      release = Timer(const Duration(milliseconds: 350), gate.complete);
-    });
-    try {
-      await settleIO(tester, savedEntryCount: 1);
-      expect(gate.isCompleted, isTrue, reason: 'Must not accept the old list');
-      expect(find.byType(BloodworkScreen), findsOneWidget);
-      expect(find.byType(BloodworkEntryScreen), findsNothing);
-      final saved = await tester.runAsync(repo.getBloodworkEntries);
-      expect(saved, hasLength(1));
-      expect(saved!.single['value'], 7.25);
-      expect(container.read(bloodworkEntriesProvider).requireValue, saved);
-      expect(tester.takeException(), isNull);
-    } finally {
-      release?.cancel();
-      if (!gate.isCompleted) gate.complete();
-      await tester.runAsync(() => repo.pendingSave!);
-      await tester.pump();
-      await settleIO(tester, savedEntryCount: 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-    }
-  });
-
-  testWidgets('pending bloodwork write fails with a bounded diagnostic', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(900, 1900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final gate = Completer<void>();
-    repo.beforeSave = () => gate.future;
-    await tester.runAsync(() => tester.pumpWidget(app()));
-    await settleIO(tester);
-    await tester.tap(find.byType(FloatingActionButton));
-    await settleIO(tester);
-    await tester.enterText(find.byType(TextField).first, '7,25');
-    await tester.pumpAndSettle();
-    final l10n = lookupAppLocalizations(const Locale('en'));
-    await tester.runAsync(
-      () => tester.tap(find.text(l10n.healthBloodworkSaveButton)),
-    );
-    expect(repo.pendingSave, isNotNull);
-    try {
-      await expectLater(
-        settleIO(
-          tester,
-          savedEntryCount: 1,
-          timeout: const Duration(milliseconds: 50),
-        ),
-        throwsA(
-          isA<TestFailure>().having(
-            (e) => e.message,
-            'diagnostic',
-            contains('savedEntryCount=1, savedRouteReady=false'),
-          ),
-        ),
-      );
-      expect(gate.isCompleted, isFalse);
-      expect(find.byType(BloodworkEntryScreen), findsOneWidget);
-      expect(container.read(bloodworkEntriesProvider).requireValue, isEmpty);
-    } finally {
-      gate.complete();
-      await tester.runAsync(() => repo.pendingSave!);
-      await tester.pump();
-      await settleIO(tester, savedEntryCount: 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-    }
-  });
-
-  for (final first in ['en', 'tr']) {
-    testWidgets(
-      '$first form language switch preserves selected ID, decimal and raw note through disk reopen',
-      (tester) async {
-        tester.view.physicalSize = const Size(900, 1900);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        locale.value = Locale(first);
-        await tester.runAsync(() => tester.pumpWidget(app()));
-        await settleIO(tester);
-        await tester.tap(find.byType(FloatingActionButton));
-        await settleIO(tester);
-        await tester.tap(find.text('Hemoglobin'));
-        await tester.pumpAndSettle();
-        final search = find.byWidgetPredicate(
-          (w) => w is TextField && w.decoration?.prefixIcon is Icon,
-        );
-        await tester.enterText(
-          search,
-          first == 'en' ? 'white blood' : 'lökosit',
-        );
-        await tester.pump();
-        await tester.tap(
-          find.text(first == 'en' ? 'White blood cells' : 'Lökosit'),
-        );
-        await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextField).first, '7,25');
-        const note = 'My own lab note — Türkçe stays unchanged';
-        await tester.enterText(find.byType(TextField).last, note);
-        final second = first == 'en' ? 'tr' : 'en';
-        locale.value = Locale(second);
-        await tester.pumpAndSettle();
-        expect(
-          find.text(second == 'en' ? 'White blood cells' : 'Lökosit'),
-          findsOneWidget,
-        );
-        expect(find.text('7,25'), findsOneWidget);
-        expect(find.text(note), findsOneWidget);
-        final l10n = lookupAppLocalizations(Locale(second));
-        await tester.runAsync(
-          () => tester.tap(find.text(l10n.healthBloodworkSaveButton)),
-        );
-        await settleIO(tester, savedEntryCount: 1);
-        expect(find.byType(BloodworkScreen), findsOneWidget);
-        expect(find.byType(BloodworkEntryScreen), findsNothing);
-        expect(
-          find.text(second == 'en' ? 'White blood cells' : 'Lökosit'),
-          findsOneWidget,
-        );
-        final saved = await tester.runAsync(repo.getBloodworkEntries);
-        expect(saved, hasLength(1));
-        final row = saved!.single;
-        expect(row['markerId'], 'wbc');
-        expect(row['value'], 7.25);
-        expect(row['note'], note);
-        expect(DateTime.tryParse(row['date'] as String), isNotNull);
-        expect(row.containsKey('name'), isFalse);
-        await tester.tap(
-          find.text(second == 'en' ? 'White blood cells' : 'Lökosit'),
-        );
-        await settleIO(tester);
-        expect(
-          GoRouterState.of(
-            tester.element(find.byType(MarkerDetailScreen)),
-          ).uri.path,
-          '/health/bloodwork/marker/wbc',
-        );
-        expect(find.byType(MarkerDetailScreen), findsOneWidget);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.runAsync(() async {
-          await Hive.close();
-          final reread = await HealthWriteRepositoryImpl(
-            db,
-          ).getBloodworkEntries();
-          expect(reread, [row]);
-        });
-        container.invalidate(bloodworkEntriesProvider);
-        locale.value = Locale(first);
-        router.go('/health/bloodwork');
-        await tester.runAsync(() => tester.pumpWidget(app()));
-        await settleIO(tester);
-        expect(
-          find.text(first == 'en' ? 'White blood cells' : 'Lökosit'),
-          findsOneWidget,
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
 }

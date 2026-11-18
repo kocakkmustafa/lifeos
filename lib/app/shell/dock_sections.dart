@@ -13,6 +13,9 @@
 ///  * İçgörü  : /insights/cross-domain (alanlar arası) · /brain/insights
 ///              (Beyin) · /weekly · /monthly
 ///  * Ben     : /settings (ayarlar) · /legal/* · /categories
+/// Sağlık ve Yaşam ayrıntı yolları (/today/health/*, /health/*, /life/*) bu
+/// eşlemede OLMADIĞI için dok göstermez (LIFE-UI-04); yalnız `/health`
+/// (Keşfet) üst düzeydir.
 /// Dok bölümlerinde girişi olmayan alt ekranlar (ör. /routines, /programs,
 /// /trackers, /templates/library, /brain/z-report, /settings/*) mevcut
 /// menülerinden açılmaya devam eder; yolları değişmedi.

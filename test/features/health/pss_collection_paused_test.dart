@@ -13,7 +13,6 @@ import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/domain/services/stress_score_service.dart';
 import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
-import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -21,6 +20,7 @@ import 'package:lifeos/features/today/data/repositories/daily_entry_repository.d
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/screens/stress_front_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 const _targetLocales = <(Locale, String)>[
@@ -295,7 +295,7 @@ void main() {
       expect(container.read(latestPSS10Provider), same(previous));
       expect(previous.toJson(), jsonBefore);
       expect(router.canPop(), isTrue);
-      final back = find.byType(BackButton);
+      final back = find.byTooltip('Back');
       expect(back, findsOneWidget);
       await tester.tap(back);
       await tester.pumpAndSettle();
@@ -353,7 +353,7 @@ void main() {
   );
 
   testWidgets(
-    'daily slider logging still changes its real provider while PSS is paused',
+    'LIFE-UI-04: stress screen is read-only (no slider, no counters) and links to chat',
     (tester) async {
       final previous = _previous(26);
       final container = ProviderContainer(
@@ -364,61 +364,14 @@ void main() {
       container.read(dailyStressValuesProvider.notifier).state = [2, 4];
       await tester.pumpWidget(_harness(container, const StressMindScreen()));
       await tester.pumpAndSettle();
-      final l10n = _l10n(tester, StressMindScreen);
-      final slider = find.byType(Slider);
-      await tester.ensureVisible(slider);
-      await tester.drag(slider, const Offset(55, 0));
-      await tester.pump();
-      final selected = tester.widget<Slider>(slider).value;
-      final log = find.widgetWithText(
-        ElevatedButton,
-        l10n.healthStressLogToday,
-      );
-      await tester.ensureVisible(log);
-      await tester.tap(log);
-      await tester.pumpAndSettle();
-      expect(container.read(dailyStressValuesProvider), [2.0, 4.0, selected]);
-      expect(container.read(stressAnalyticsVMProvider).dailyStressHistory, [
-        2.0,
-        4.0,
-        selected,
-      ]);
-      expect(container.read(latestPSS10Provider), same(previous));
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'breathwork controls still update their real provider while PSS is paused',
-    (tester) async {
-      final container = ProviderContainer(
-        overrides: [moodRecordsProvider.overrideWith((ref) async => [])],
-      );
-      addTearDown(container.dispose);
-      await tester.pumpWidget(_harness(container, const StressMindScreen()));
-      await tester.pumpAndSettle();
-      final l10n = _l10n(tester, StressMindScreen);
-      final card = find.ancestor(
-        of: find.text(l10n.healthStressBreathworkTitle),
-        matching: find.byType(GlassHealthCard),
-      );
-      expect(card, findsOneWidget);
-      final plus = find.descendant(
-        of: card,
-        matching: find.widgetWithIcon(IconButton, Icons.add_circle_outline),
-      );
-      await tester.ensureVisible(plus);
-      await tester.tap(plus);
-      await tester.pumpAndSettle();
-      expect(container.read(breathworkSessionsWeekProvider), 1);
-      final minus = find.descendant(
-        of: card,
-        matching: find.widgetWithIcon(IconButton, Icons.remove_circle_outline),
-      );
-      await tester.tap(minus);
-      await tester.pumpAndSettle();
+      expect(find.byType(Slider), findsNothing);
+      expect(find.byType(ElevatedButton), findsNothing);
+      expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+      expect(find.byIcon(Icons.remove_circle_outline), findsNothing);
+      expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+      expect(container.read(dailyStressValuesProvider), [2.0, 4.0]);
       expect(container.read(breathworkSessionsWeekProvider), 0);
-      expect(container.read(latestPSS10Provider), isNull);
+      expect(container.read(latestPSS10Provider), same(previous));
       expect(tester.takeException(), isNull);
     },
   );
@@ -437,57 +390,25 @@ void main() {
           todayDateProvider.overrideWith((ref) => day),
         ],
       );
-      final router = _router(initialLocation: '/health/stress-analytics');
+      final router = _router(initialLocation: '/today/health/stress');
       addTearDown(container.dispose);
       addTearDown(router.dispose);
       container.read(latestPSS10Provider.notifier).state = previous;
       await tester.pumpWidget(_routerHarness(container, router));
       await tester.pumpAndSettle();
-      final stressL10n = _l10n(tester, StressMindScreen);
-      final openToday = find.byTooltip(stressL10n.healthStressLogTooltip);
-      await tester.tap(openToday);
-      await tester.pumpAndSettle();
       expect(find.byType(StressFrontScreen), findsOneWidget);
       final l10n = _l10n(tester, StressFrontScreen);
-      final frontList = find.descendant(
-        of: find.byType(StressFrontScreen),
-        matching: find.byType(ListView),
+      // LIFE-UI-04: ön ekran yalnız gösterir; "Kaydet" ve elle girişler kalktı,
+      // yerine "Sohbette ekle" satırı geldi. Ekran hiçbir kayıt yazmaz.
+      await tester.scrollUntilVisible(find.byType(LifeChatLink), 300);
+      expect(find.byType(LifeChatLink), findsOneWidget);
+      expect(find.text(l10n.todayStressSave), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(ElevatedButton), findsNothing);
+      expect(
+        repo.records.where((e) => e.trackerType == TrackerTypes.stressScore),
+        isEmpty,
       );
-      expect(frontList, findsOneWidget);
-      final scrollable = find.descendant(
-        of: frontList,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is Scrollable &&
-              widget.axisDirection == AxisDirection.down,
-        ),
-      );
-      expect(scrollable, findsOneWidget);
-      final save = find.descendant(
-        of: frontList,
-        matching: find.widgetWithText(ElevatedButton, l10n.todayStressSave),
-      );
-      await tester.scrollUntilVisible(
-        save.hitTestable(),
-        200,
-        scrollable: scrollable,
-        maxScrolls: 12,
-      );
-      await tester.pump();
-      expect(save, findsOneWidget);
-      expect(save.hitTestable(), findsOneWidget);
-      expect(tester.widget<ElevatedButton>(save).onPressed, isNotNull);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      final scores = repo.records
-          .where((entry) => entry.trackerType == TrackerTypes.stressScore)
-          .toList();
-      expect(scores, hasLength(1));
-      expect(scores.single.date, day);
-      expect(scores.single.value.isFinite, isTrue);
-      expect(scores.single.source, EntrySources.manual);
-      expect(container.read(healthEntriesProvider(day)), isNotEmpty);
-      expect(find.text(l10n.todaySaved), findsOneWidget);
       expect(container.read(latestPSS10Provider), same(previous));
       expect(previous.toJson(), jsonBefore);
       expect(tester.takeException(), isNull);

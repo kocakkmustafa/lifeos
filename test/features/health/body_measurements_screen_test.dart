@@ -12,7 +12,8 @@ import 'package:lifeos/features/health/data/models/health_timeseries_models.dart
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/screens/body_measurements_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/health/widgets/health_ui04.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 Widget _harness(List<BodyMeasurementRecord> records) {
   return ProviderScope(
@@ -34,9 +35,11 @@ void main() {
     await tester.pumpWidget(_harness(const []));
     await tester.pump(); // resolve the FutureProvider
 
-    expect(find.byType(EmptyState), findsOneWidget);
-    // No measurement rows are rendered (each row is a Wrap of values).
-    expect(find.byType(Wrap), findsNothing);
+    expect(find.byType(HealthNote), findsOneWidget);
+    // No measurement rows are rendered; entry happens in chat (UI-04).
+    expect(find.byType(LifeRow), findsNothing);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('logged measurement -> real value rendered, no empty state',
@@ -46,7 +49,7 @@ void main() {
     ]));
     await tester.pump();
 
-    expect(find.byType(EmptyState), findsNothing);
+    expect(find.byType(HealthNote), findsNothing);
     // The real logged value (82.0) is surfaced, not hidden behind a stub.
     expect(find.textContaining('82.0'), findsOneWidget);
   });

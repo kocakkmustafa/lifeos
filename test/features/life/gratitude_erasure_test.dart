@@ -198,10 +198,17 @@ void main() {
     );
   }
 
-  List<String> texts(WidgetTester tester) => tester
-      .widgetList<TextField>(find.byType(TextField))
-      .map((field) => field.controller!.text)
-      .toList();
+  // LIFE-UI-04: the screen is read-only; today's non-empty lines in order.
+  List<String> texts(WidgetTester tester) => [
+    for (var line = 1; line <= 3; line++)
+      for (final w in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byKey(ValueKey('gratitude-note-0-$line')),
+          matching: find.byType(Text),
+        ),
+      ))
+        w.data ?? '',
+  ];
 
   for (final owner in <String?>['user-a', null]) {
     test(
@@ -287,42 +294,32 @@ void main() {
       (tester) async {
         await tester.runAsync(fullDeviceWipeFixture);
         await mount(tester, language);
-        expect(texts(tester), ['', '', '']);
+        expect(texts(tester), isEmpty);
         await tester.runAsync(expectErased);
         expect(tester.takeException(), isNull);
       },
     );
 
-    testWidgets(
-      '$language full-device recovery clears the live journal draft',
-      (tester) async {
-        await mount(tester, language);
-        expect(texts(tester), [
-          'current private journal',
-          'current legacy plaintext',
-          '',
-        ]);
-        await tester.enterText(
-          find.byType(TextField).at(2),
-          'unsaved private draft',
-        );
-        await tester.runAsync(fullDeviceWipeFixture);
-        await tester.pumpAndSettle();
-        expect(texts(tester), ['', '', '']);
-        expect(tester.takeException(), isNull);
-      },
-    );
+    testWidgets('$language full-device recovery clears the mounted journal', (
+      tester,
+    ) async {
+      await mount(tester, language);
+      expect(texts(tester), [
+        'current private journal',
+        'current legacy plaintext',
+      ]);
+      await tester.runAsync(fullDeviceWipeFixture);
+      await tester.pumpAndSettle();
+      expect(texts(tester), isEmpty);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   for (final language in ['en', 'tr']) {
     for (final accountCommand in [false, true]) {
       testWidgets('$language unavailable owner purge preserves mounted journal '
-          'and unsaved draft (account=$accountCommand)', (tester) async {
+          '(account=$accountCommand)', (tester) async {
         await mount(tester, language);
-        await tester.enterText(
-          find.byType(TextField).at(2),
-          'unsaved private draft',
-        );
         final values = Map<String, String>.of(platform.values);
         final prefs = await SharedPreferences.getInstance();
         final beforePrefs = {for (final k in prefs.getKeys()) k: prefs.get(k)};
@@ -343,7 +340,6 @@ void main() {
         expect(texts(tester), [
           'current private journal',
           'current legacy plaintext',
-          'unsaved private draft',
         ]);
         expect(platform.values, values);
         expect({for (final k in prefs.getKeys()) k: prefs.get(k)}, beforePrefs);
@@ -355,36 +351,25 @@ void main() {
     }
   }
 
-  testWidgets(
-    'normal migration preserves newer secure content and normal save persists',
-    (tester) async {
-      await mount(tester, 'en');
-      expect(texts(tester), [
-        'current private journal',
-        'current legacy plaintext',
-        '',
-      ]);
-      await tester.runAsync(() async {
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getString(key(1)), isNull);
-        expect(prefs.getString(key(2)), isNull);
-        expect(prefs.getString(key(3, '2021-01-01')), 'old legacy plaintext');
-      });
-      await tester.enterText(
-        find.byType(TextField).at(0),
-        '  new private journal  ',
-      );
-      await tester.ensureVisible(find.byType(FilledButton));
-      await tester.tap(find.byType(FilledButton));
-      await tester.runAsync(() async => Future<void>(() {}));
-      await tester.pumpAndSettle();
-      expect(platform.values[key(1)], 'new private journal');
-      expect(platform.values[key(2)], 'current legacy plaintext');
-      expect(platform.values[key(3)], '');
-      expect(BackupLifecycle.isWiping, isFalse);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('normal migration preserves newer secure content', (
+    tester,
+  ) async {
+    await mount(tester, 'en');
+    expect(texts(tester), [
+      'current private journal',
+      'current legacy plaintext',
+    ]);
+    await tester.runAsync(() async {
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(key(1)), isNull);
+      expect(prefs.getString(key(2)), isNull);
+      expect(prefs.getString(key(3, '2021-01-01')), 'old legacy plaintext');
+    });
+    expect(platform.values[key(1)], 'current private journal');
+    expect(platform.values[key(2)], 'current legacy plaintext');
+    expect(BackupLifecycle.isWiping, isFalse);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final stage in ['read', 'migration', 'write']) {
     test(
@@ -438,20 +423,12 @@ void main() {
   });
 
   testWidgets(
-    'read failure cannot enable an empty overwrite and supports retry',
+    'read failure shows the error without writing and supports retry',
     (tester) async {
       platform.failRead = true;
       await mount(tester, 'en');
-      expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-        isNull,
-      );
-      expect(
-        tester
-            .widgetList<TextField>(find.byType(TextField))
-            .every((field) => field.enabled == false),
-        isTrue,
-      );
+      expect(find.byType(TextField), findsNothing);
+      expect(platform.writes, 0);
       expect(platform.values[key(1)], 'current private journal');
       final l10n = AppLocalizations.of(
         tester.element(find.byType(GratitudeJournalScreen)),
@@ -464,73 +441,29 @@ void main() {
       expect(texts(tester), [
         'current private journal',
         'current legacy plaintext',
-        '',
       ]);
-      expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-        isNotNull,
-      );
+      expect(find.text(l10n.genericError), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets(
-    'save failure reports no success and retains the editable draft',
-    (tester) async {
-      await mount(tester, 'en');
-      await tester.enterText(find.byType(TextField).at(0), 'new draft');
-      platform.failWrite = true;
-      await tester.ensureVisible(find.byType(FilledButton));
-      await tester.tap(find.byType(FilledButton));
-      await tester.runAsync(() async => Future<void>(() {}));
-      await tester.pumpAndSettle();
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(GratitudeJournalScreen)),
-      )!;
-      expect(find.text(l10n.genericError), findsOneWidget);
-      expect(find.text(l10n.lifeGratitudeSaved), findsNothing);
-      expect(texts(tester).first, 'new draft');
-      expect(platform.values[key(1)], 'current private journal');
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  for (final phase in ['read', 'save']) {
-    testWidgets('disposed journal safely finishes a pending $phase', (
-      tester,
-    ) async {
-      if (phase == 'save') await mount(tester, 'en');
-      await tester.runAsync(() async {
-        platform.gatedMethod = phase == 'read' ? 'read' : 'write';
-        platform.entered = Completer<void>();
-        platform.release = Completer<void>();
-      });
-      final previousWrites = platform.writes;
-      if (phase == 'read') {
-        await mount(tester, 'en');
-      } else {
-        await tester.enterText(
-          find.byType(TextField).at(0),
-          'keep saving after leaving',
-        );
-        await tester.ensureVisible(find.byType(FilledButton));
-        await tester.tap(find.byType(FilledButton));
-        await tester.pump();
-      }
-      expect(platform.entered!.isCompleted, isTrue);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.runAsync(() async {
-        platform.release!.complete();
-        await Future<void>(() {});
-      });
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      if (phase == 'read') {
-        expect(platform.reads, 3);
-      } else {
-        expect(platform.writes - previousWrites, 3);
-        expect(platform.values[key(1)], 'keep saving after leaving');
-      }
+  testWidgets('disposed journal safely finishes a pending read', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      platform.gatedMethod = 'read';
+      platform.entered = Completer<void>();
+      platform.release = Completer<void>();
     });
-  }
+    await mount(tester, 'en');
+    expect(platform.entered!.isCompleted, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() async {
+      platform.release!.complete();
+      await Future<void>(() {});
+    });
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(platform.reads, 3);
+  });
 }

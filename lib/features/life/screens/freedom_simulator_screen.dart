@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/features/life/models/life_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_yasam_detay.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/life/freedom` — Claude Design V2.
+/// `/life/freedom` — Gümüş Erik (LIFE-UI-04).
 ///
-/// 1:1 port of `Life Sub-Screens.html` → screen-freedom. 2 big mono
-/// stats (Net değer / Pasif gelir), terracotta slider for monthly
-/// spend, accent-soft AI badge "**51** yaşında özgürsün.", varsayım
-/// rows table.
-class FreedomSimulatorScreen extends StatefulWidget {
+/// Gerçek net değer ve birikim verisi olmadan uydurma sonuç göstermez:
+/// dürüst boş durum ve yatırım tavsiyesi olmadığı notu.
+class FreedomSimulatorScreen extends StatelessWidget {
   final LifeMetric freedomScore;
   final double currentRunway;
 
@@ -22,42 +22,27 @@ class FreedomSimulatorScreen extends StatefulWidget {
   });
 
   @override
-  State<FreedomSimulatorScreen> createState() => _FreedomSimulatorScreenState();
-}
-
-class _FreedomSimulatorScreenState extends State<FreedomSimulatorScreen> {
-  @override
   Widget build(BuildContext context) {
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.lifeTopBarFreedom,
-        sync: SyncStatus.synced,
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    return LifeScreenScaffold(
+      title: s.freedomScreenTitle,
+      showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          Text(
-            AppLocalizations.of(context)!.lifeFreedomTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
-          ),
-          const SizedBox(height: 24),
-          EmptyState(
-            icon: Icons.savings_outlined,
-            message: AppLocalizations.of(context)!.lifeFreedomEmptyMessage,
-          ),
-          const SizedBox(height: 22),
-          Container(
-            padding: const EdgeInsets.only(top: 18),
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: LifePalette.of(context).line),
-              ),
-            ),
+          Text(l10n.lifeFreedomTitle, style: LifeType.h2(context)),
+          const SizedBox(height: LifeTokens.space4),
+          LifeCard(
             child: Text(
-              AppLocalizations.of(context)!.lifeFreedomDisclaimer,
-              style: LifeType.caption(context).copyWith(fontSize: 12),
+              l10n.lifeFreedomEmptyMessage,
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
             ),
           ),
+          const SizedBox(height: LifeTokens.space4),
+          Text(l10n.lifeFreedomDisclaimer, style: LifeType.caption(context)),
         ],
       ),
     );

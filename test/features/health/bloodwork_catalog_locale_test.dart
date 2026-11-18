@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
-import 'package:lifeos/features/health/screens/bloodwork/bloodwork_entry_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/features/templates/universal_template_screen.dart';
@@ -107,7 +106,6 @@ void main() {
   for (final locale in ['en', 'tr']) {
     final tr = locale == 'tr';
     final hct = tr ? 'Hematokrit' : 'Hematocrit';
-    final wbc = tr ? 'Lökosit' : 'White blood cells';
     final panel = tr ? 'Tam Kan Sayımı (CBC)' : 'Complete blood count (CBC)';
     for (final brightness in Brightness.values) {
       final label = '$locale ${brightness.name}';
@@ -158,36 +156,6 @@ void main() {
         );
         expect(find.text(findMarker('hct')!.lowImpact), findsNothing);
         expect(find.text(findMarker('hct')!.highImpact), findsNothing);
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('$label picker searches displayed name and short code', (
-        tester,
-      ) async {
-        await mount(tester, const BloodworkEntryScreen(markerId: 'hct'));
-        expect(find.text(hct), findsOneWidget);
-        await tester.tap(find.text(hct));
-        await tester.pumpAndSettle();
-        final search = find.byWidgetPredicate(
-          (w) => w is TextField && w.decoration?.prefixIcon is Icon,
-        );
-        expect(search, findsOneWidget);
-        await tester.enterText(search, tr ? 'lökosit' : 'white blood');
-        await tester.pump();
-        expect(find.text(wbc), findsOneWidget);
-        await tester.enterText(search, tr ? 'İNSÜLİN' : 'INSULIN');
-        await tester.pump();
-        expect(
-          find.text(tr ? 'Açlık İnsülini' : 'Fasting insulin'),
-          findsOneWidget,
-        );
-        await tester.enterText(search, '  WBC  ');
-        await tester.pump();
-        expect(find.text(wbc), findsOneWidget);
-        await tester.tap(find.text(wbc));
-        await tester.pumpAndSettle();
-        expect(find.text(wbc), findsOneWidget);
-        expect(find.text(hct), findsNothing);
         expect(tester.takeException(), isNull);
       });
 

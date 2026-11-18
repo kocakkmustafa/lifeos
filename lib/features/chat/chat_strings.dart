@@ -21,12 +21,10 @@ class ChatStrings {
   /// Silik rehber cümle (örnek ya da öneri DEĞİL).
   String get guide => _s(
     'Gün içinde ne yaptığını yaz, söyle ya da fotoğrafını ekle; LifeOS '
-        'kaydeder. Yeni bir rutin kurmak, hedeflerini ya da görevlerini '
-        'değiştirmek, kayıtların hakkında soru sormak için de buraya '
+        'kaydeder. Kayıtların hakkında soru sormak için de buraya '
         'yazabilirsin.',
     'Write, say or photograph what you did today; LifeOS records it. You can '
-        'also set up a new routine, change your goals or tasks, or ask about '
-        'your records here.',
+        'also ask about your records here.',
   );
 
   String get hint => _s('Mesaj', 'Message');

@@ -9,7 +9,7 @@ import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers
 import 'package:lifeos/features/lifecenter/domain/services/alignment_compute_service.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 class _FixedHabits extends HabitNotifier {
   @override
@@ -95,7 +95,7 @@ Future<void> _pumpGoals(
   );
   await tester.pumpAndSettle();
   final goalsPill = find.descendant(
-    of: find.byType(PillNav),
+    of: find.byType(LifeChip),
     matching: find.text(locale == 'en' ? 'Goals' : 'Hedefler'),
   );
   await tester.tap(goalsPill);
@@ -107,32 +107,41 @@ void _expectRows(
   String locale,
   List<(String, String, String, String)> expected,
 ) {
+  // Hedef satırları değer (yüzde) taşır; bölüm satırları taşımaz.
   final rows = tester
-      .widgetList<TimelineRow>(find.byType(TimelineRow))
+      .widgetList<LifeRow>(find.byType(LifeRow))
+      .where((r) => r.value != null)
       .toList();
-  expect(
-    rows.map((r) => (r.time, r.title, r.detail, r.trailing)).toList(),
-    expected,
-  );
+  // Beklenen tuple: (yüzde/TOPLAM, başlık, ayrıntı, alan/toplam yüzde).
+  // Hedef satırı: değer = yüzde, altyazı = ayrıntı · alan.
+  // Özet satırı (son): değer = toplam yüzde, altyazı = özet.
+  final actual = <(String, String, String)>[];
+  final want = <(String, String, String)>[];
   for (var i = 0; i < rows.length; i++) {
-    final rowFinder = find.byWidget(rows[i]);
-    for (final text in [
-      expected[i].$1,
+    final last = i == rows.length - 1;
+    actual.add((rows[i].title, rows[i].subtitle!, rows[i].value!));
+    want.add((
       expected[i].$2,
-      expected[i].$3,
-      expected[i].$4,
-    ]) {
-      expect(
-        find.descendant(of: rowFinder, matching: find.text(text)),
-        findsWidgets,
-      );
-    }
+      last ? expected[i].$3 : '${expected[i].$3} · ${expected[i].$4}',
+      last ? expected[i].$4 : expected[i].$1,
+    ));
   }
-  expect(rows.last.showBottomBorder, isTrue);
+  expect(rows.length, expected.length);
+  expect(actual, want);
+  for (final row in rows) {
+    final rowFinder = find.byWidget(row);
+    expect(
+      find.descendant(of: rowFinder, matching: find.text(row.title)),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: rowFinder, matching: find.text(row.value!)),
+      findsWidgets,
+    );
+  }
+  expect(rows.last.divider, isFalse);
   if (locale == 'en') {
-    final rendered = rows
-        .map((r) => '${r.time} ${r.detail} ${r.trailing}')
-        .join(' ');
+    final rendered = rows.map((r) => '${r.subtitle} ${r.value}').join(' ');
     expect(rendered, isNot(contains('hedef')));
     expect(rendered, isNot(contains('ortalama')));
     expect(rendered, isNot(contains('hafta')));
@@ -330,7 +339,10 @@ void main() {
           final l10n = AppLocalizations.of(
             tester.element(find.byType(LifeDashboardScreen)),
           )!;
-          expect(find.byType(TimelineRow), findsNothing);
+          expect(
+            find.byWidgetPredicate((w) => w is LifeRow && w.value != null),
+            findsNothing,
+          );
           expect(
             find.text(
               loading ? l10n.lifeGoalsLoading : l10n.lifeNoActiveQuarterlyPlan,
