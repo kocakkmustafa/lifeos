@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -125,8 +126,10 @@ final class AccountDeletionBlocked implements Exception {
   final List<ProviderDeletionReceipt> providerCredentials;
 }
 
-/// Local erasure receipt. Account-only erasure issues it with
-/// [ownerRecordsDeleted]; the legacy device-wide fields stay zero/false.
+/// Local erasure receipt. Account deletion (LIFE-DEL-02) wipes ALL local data
+/// of the device and reports [databaseFilesDeleted]/[secureKeysCleared]; the
+/// local-only owner purge ([AccountDeletionService.wipeLocalDevice]) reports
+/// [ownerRecordsDeleted] with the device-wide fields zero/false.
 class LocalWipeReceipt {
   const LocalWipeReceipt({
     required this.databaseFilesDeleted,
@@ -145,9 +148,9 @@ class LocalWipeReceipt {
   final bool rollbackPointDeleteFailed;
 
   /// lifeos-02: records removed for the erased owner only (finance rows in
-  /// every finance store, scoped Hive keys). Account-only erasure never
-  /// deletes database files ([databaseFilesDeleted] is 0) nor resets the
-  /// shared keys ([secureKeysCleared] is false).
+  /// every finance store, scoped Hive keys) by the local-only owner purge.
+  /// Zero after account deletion: that path erases the whole device, files
+  /// and keys included, so there is no per-record count.
   final int ownerRecordsDeleted;
 
   /// How many of the former device-wide database file targets existed and were
@@ -262,33 +265,38 @@ final class _OwnerPurgePlan {
   }
 }
 
-/// lifeos-02: account-only erasure that is safe on a shared device.
+/// LIFE-DEL-02: account deletion erases ALL local data of this device.
 ///
-/// `deleteAccountAndWipe` deletes the signed-in account remotely, then erases
-/// on this device ONLY that account's records: its finance rows in every
-/// finance store (SQL, Hive, Brain finance cells), its scoped Hive data and
-/// app-meta slice, and its sync keys; then signs out. The shared SQLite file,
-/// the database/Hive encryption keys, other accounts, the guest area, the
-/// unclaimed legacy archive and device-global data are never touched. A
-/// separate, explicit full-device wipe remains in SecureWipeService.
+/// Founder decision (2026-11-18, "Tümünü sil"): the app is single-user per
+/// device, so deleting the account removes everything stored locally —
+/// including the guest area and any other account's records — not only the
+/// signed-in account's rows. Rows in tables without an owner column cannot be
+/// purged per owner anyway and the schema may not change.
+///
+/// `deleteAccountAndWipe` deletes the account remotely, then reuses the
+/// recovery wipe ([SecureWipeService.wipeAllData]): the Drift/Brain database
+/// files (+ WAL/shm), every Hive box (secure_settings, app_meta,
+/// onboarding_flags included), secure storage keys, legacy preferences and
+/// the temp cache. The app then boots from first-run onboarding. The wipe
+/// keeps a durable "started" marker, so a kill mid-way resumes at next boot.
 ///
 /// Order: target captured synchronously → provider credentials removed (as
 /// sign-out does) → remote deletion (any failure stops here, nothing local
-/// erased) → local purge for the captured target under the lifecycle wipe
-/// barrier → sign-out. A local or sign-out failure after remote success keeps
-/// the private UI detached and offers a retry that repeats only the missing
-/// local work for the SAME target, never the remote call.
+/// erased) → local device wipe under the lifecycle wipe barrier → sign-out. A
+/// local or sign-out failure after remote success keeps the private UI
+/// detached and offers a retry that repeats only the missing local work,
+/// never the remote call. A partial wipe is never reported as success.
 ///
-/// `wipeLocalDevice` is the same local purge without the remote call, for the
-/// current scope only (an account or the guest area); it does not sign out.
+/// `wipeLocalDevice` is NOT changed: it is the owner-targeted purge of the
+/// current scope without a remote call (no production caller; guest-area
+/// erasure is a different operation than account deletion).
 class AccountDeletionService {
   AccountDeletionService(
     this._ref, {
     @visibleForTesting DeleteProviderCredentials? deleteProviderCredentials,
     // Former device-global seams are kept for source compatibility and are
-    // never invoked: account-only erasure must not close/unlink the shared
-    // database, reset shared keys, clear the widget, cancel every
-    // notification or wipe Hive wholesale.
+    // never invoked: the device wipe is SecureWipeService's single,
+    // shared implementation (LIFE-DEL-02), not re-implemented per seam.
     @visibleForTesting CloseDatabase? closeDatabase,
     @visibleForTesting DeleteDatabaseFiles? deleteDatabaseFiles,
     @visibleForTesting ResetEncryptionKeys? resetEncryptionKeys,
@@ -299,7 +307,11 @@ class AccountDeletionService {
     @visibleForTesting PurgeFinanceOwner? purgeFinanceOwner,
     @visibleForTesting PurgeScopeData? purgeScopeData,
     @visibleForTesting Future<int?> Function()? readUserVersion,
-  }) : _deleteProviderCredentialsOverride = deleteProviderCredentials,
+    @visibleForTesting Directory? supportDir,
+    @visibleForTesting Directory? tempDir,
+  }) : _supportDirOverride = supportDir,
+       _tempDirOverride = tempDir,
+       _deleteProviderCredentialsOverride = deleteProviderCredentials,
        _deleteSyncKeysOverride = deleteSyncKeys,
        _purgeFinanceOwnerOverride = purgeFinanceOwner,
        _purgeScopeDataOverride = purgeScopeData,
@@ -312,6 +324,8 @@ class AccountDeletionService {
   final PurgeFinanceOwner? _purgeFinanceOwnerOverride;
   final PurgeScopeData? _purgeScopeDataOverride;
   final Future<int?> Function()? _readUserVersionOverride;
+  final Directory? _supportDirOverride;
+  final Directory? _tempDirOverride;
   // Process-wide: a rebuilt provider or a second instance joins the running
   // request instead of issuing a second remote deletion.
   static Future<AccountDeletionReceipt>? _accountPending;
@@ -430,6 +444,33 @@ class AccountDeletionService {
     return (removed: removed, rollbackPointFailed: failed);
   });
 
+  /// Erases EVERY local datum of the device (LIFE-DEL-02) through the single
+  /// recovery wipe. [SecureWipeService.wipeAllData] owns the lifecycle wipe
+  /// barrier (do not wrap it: wipes queue behind each other), closes the open
+  /// databases first, throws unless every step is confirmed, and keeps a
+  /// durable marker so an interrupted wipe resumes at the next boot.
+  ///
+  /// When a test supplies [documentsDir] without the constructor's
+  /// supportDir/tempDir, the Hive and cache folders are taken from it too, so
+  /// a test can never reach the real platform directories. Production passes
+  /// none of them.
+  Future<int> _wipeDevice(
+    _OwnerPurgePlan plan, {
+    Directory? documentsDir,
+  }) async {
+    final userId = plan.userId;
+    if (userId != null) await _deleteSyncKeys(userId);
+    return SecureWipeService.wipeAllData(
+      documentsDir: documentsDir,
+      tempDir:
+          _tempDirOverride ??
+          (documentsDir == null
+              ? null
+              : Directory(p.join(documentsDir.path, 'cache'))),
+      supportDir: _supportDirOverride ?? documentsDir,
+    );
+  }
+
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
     @visibleForTesting String? idempotencyKeyOverride,
     @visibleForTesting Directory? documentsDir,
@@ -475,13 +516,13 @@ class AccountDeletionService {
       AccountErasureUi.recordRemoteDeletionResult(succeeded: true);
       var localDone = false;
       var signedOut = false;
-      var removed = 0;
-      var rollbackFailed = false;
+      var databaseFilesDeleted = 0;
       Future<void> completeRemaining() async {
         if (!localDone) {
-          final purged = await _purgeLocal(plan, documentsDir);
-          removed = purged.removed;
-          rollbackFailed = purged.rollbackPointFailed;
+          databaseFilesDeleted = await _wipeDevice(
+            plan,
+            documentsDir: documentsDir,
+          );
           localDone = true;
         }
         if (!signedOut) {
@@ -518,11 +559,9 @@ class AccountDeletionService {
         idempotencyKey: idempotencyKey,
         remoteSucceeded: true,
         localWipe: LocalWipeReceipt(
-          databaseFilesDeleted: 0,
-          secureKeysCleared: false,
+          databaseFilesDeleted: databaseFilesDeleted,
+          secureKeysCleared: true,
           providerCredentials: List.unmodifiable(providerCredentials),
-          ownerRecordsDeleted: removed,
-          rollbackPointDeleteFailed: rollbackFailed,
         ),
       );
     } finally {

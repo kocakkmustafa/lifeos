@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
@@ -9,6 +10,7 @@ import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SafetyTraceAuth extends Fake implements AuthService {
   SafetyTraceAuth(this.calls, {this.userId = 'synthetic-safety-A'});
@@ -63,6 +65,10 @@ class AccountSafetyFixture {
   };
 
   static Future<AccountSafetyFixture> create() async {
+    // LIFE-DEL-02: the account path runs the real device wipe, which touches
+    // preferences and secure storage: both are in-memory mocks here.
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     final directory = await Directory.systemTemp.createTemp('lifeos_guard_');
     final fixture = AccountSafetyFixture._(directory);
     for (final name in ['owned-A.bin', 'owned-B.bin', 'unclaimed.bin']) {
@@ -120,6 +126,8 @@ class AccountSafetyFixture {
       records.clear();
     },
     // Owner-targeted ports: record the explicit target, erase only it.
+    supportDir: directory,
+    tempDir: Directory('${directory.path}/cache'),
     purgeFinanceOwner: (ownerRef) async {
       calls.add('finance-purge:$ownerRef');
       return 1;

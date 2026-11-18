@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -16,16 +17,21 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/private_preferences_erasure.dart';
 
 class SecureWipeService {
-  /// [documentsDir]/[tempDir] are test-only injection points — production
-  /// callers never pass them and get the real platform directories.
-  static Future<void> wipeAllData({
-    @visibleForTesting Directory? documentsDir,
-    @visibleForTesting Directory? tempDir,
-    @visibleForTesting Directory? supportDir,
+  /// [documentsDir]/[tempDir]/[supportDir] are injection points for tests and
+  /// for AccountDeletionService's test seam — production callers never pass
+  /// them and get the real platform directories.
+  ///
+  /// Returns how many database files were deleted (LIFE-DEL-02: the account
+  /// deletion receipt reports it). Throws unless every step is confirmed.
+  static Future<int> wipeAllData({
+    Directory? documentsDir,
+    Directory? tempDir,
+    Directory? supportDir,
     @visibleForTesting SupabaseClient? authClient,
   }) => BackupLifecycle.wipe(() async {
     debugPrint('[Wipe] Starting secure wipe protocol...');
     await FailureJournal.setWipeState('started');
+    var databaseFilesDeleted = 0;
 
     try {
       await PrivateDataResources.closeAll();
@@ -52,6 +58,7 @@ class SecureWipeService {
       final deleted = await DatabaseFileWipe.deleteAll(
         documentsDir: documentsDir,
       );
+      databaseFilesDeleted = deleted;
       debugPrint('[Wipe] Deleted $deleted database file(s).');
 
       // Hive lives in Application Support, not in the SQLite documents folder.
@@ -83,6 +90,7 @@ class SecureWipeService {
       await FailureJournal.setWipeState('completed');
       await FailureJournal.reset();
       debugPrint('[Wipe] Secure wipe protocol completed successfully.');
+      return databaseFilesDeleted;
     } catch (e) {
       debugPrint('[Wipe] ERROR during wipe: $e');
       // If failed, we don't mark as completed so it resumes on next boot

@@ -1,8 +1,9 @@
 // lifeos-02 orchestration safety: untrusted targets reject before any effect,
-// a trusted target erases only itself (shared DB/keys never touched), target
+// a trusted target wipes the whole device (LIFE-DEL-02), target
 // changes before the first irreversible step cannot retarget, and concurrent
 // requests never issue a second remote deletion.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
@@ -127,32 +128,44 @@ void main() {
     );
   }
 
-  test('a trusted target erases only itself, then signs out', () async {
+  test('a trusted target wipes the whole device, then signs out', () async {
+    // LIFE-DEL-02 (founder decision "Tümünü sil"): not owner-only any more.
+    // Real SecureWipeService runs against the fixture directory.
     final container = fixture.container();
     addTearDown(container.dispose);
     final service = container.read(accountDeletionServiceProvider);
-    final files = await fixture.fileBytes();
+    final database = File('${fixture.directory.path}/lifeos_encrypted.sqlite');
+    final wal = File('${fixture.directory.path}/lifeos_encrypted.sqlite-wal');
+    final brain = File('${fixture.directory.path}/brain.sqlite');
+    for (final file in [database, wal, brain]) {
+      await file.writeAsString('synthetic-db-bytes');
+    }
     final receipt = await service.deleteAccountAndWipe(
       idempotencyKeyOverride: 'synthetic-request',
+      documentsDir: fixture.directory,
     );
     expect(receipt.remoteSucceeded, isTrue);
+    expect(receipt.localWipe.databaseFilesDeleted, 3);
+    expect(receipt.localWipe.secureKeysCleared, isTrue);
     expect(fixture.calls, [
       'provider-delete',
       'remote-delete',
-      'finance-purge:acct:synthetic-safety-A',
-      'scope-purge:synthetic-safety-A',
       'sync-key-delete',
       'auth-sign-out',
     ]);
+    // The device wipe replaces the owner-targeted ports and every legacy seam.
     for (final call in _deviceGlobal) {
       expect(fixture.calls, isNot(contains(call)));
     }
-    // Shared files and shared keys survive; only A's records went.
-    expect(await fixture.fileBytes(), files);
-    expect(fixture.keys.keys, containsAll(['database', 'hive']));
-    expect(fixture.keys.containsKey('sync'), isFalse);
-    expect(fixture.records.containsKey('A'), isFalse);
-    expect(fixture.records.keys, containsAll(['B', 'unclaimed', 'pending']));
+    expect(
+      fixture.calls.where(
+        (c) => c.startsWith('finance-purge') || c.startsWith('scope-purge'),
+      ),
+      isEmpty,
+    );
+    for (final file in [database, wal, brain]) {
+      expect(file.existsSync(), isFalse, reason: file.path);
+    }
     expect(AccountErasureUi.state.value.failed, isFalse);
     expect(AccountErasureUi.state.value.busy, isFalse);
   });
@@ -219,11 +232,11 @@ void main() {
       final container = fixture.container();
       addTearDown(container.dispose);
       final old = container.read(accountDeletionServiceProvider);
-      final first = old.deleteAccountAndWipe();
+      final first = old.deleteAccountAndWipe(documentsDir: fixture.directory);
       container.invalidate(accountDeletionServiceProvider);
       final next = container.read(accountDeletionServiceProvider);
       expect(identical(old, next), isFalse);
-      final second = next.deleteAccountAndWipe();
+      final second = next.deleteAccountAndWipe(documentsDir: fixture.directory);
       final receipts = await Future.wait([first, second]);
       expect(identical(receipts[0], receipts[1]), isTrue);
       expect(
@@ -231,7 +244,7 @@ void main() {
         hasLength(1),
       );
       expect(
-        fixture.calls.where((call) => call.startsWith('finance-purge')),
+        fixture.calls.where((call) => call == 'sync-key-delete'),
         hasLength(1),
       );
     },

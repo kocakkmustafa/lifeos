@@ -37,15 +37,33 @@ class DatabaseFileWipe {
   /// responsible for closing any live connection to these files first —
   /// this only removes bytes from disk. Returns how many files were
   /// actually present and deleted.
+  ///
+  /// LIFE-DEL-02: nothing is skipped silently. A target that is not a plain
+  /// file/link (e.g. a directory squatting on the name), or that is still on
+  /// disk after the delete, throws [FileSystemException] — account erasure
+  /// must never report "deleted" while a database file survives.
   static Future<int> deleteAll({Directory? documentsDir}) async {
     final dbFolder = documentsDir ?? await getApplicationDocumentsDirectory();
     var deleted = 0;
     for (final fileName in fileNames) {
-      final file = File(p.join(dbFolder.path, fileName));
-      if (await file.exists()) {
-        await file.delete();
-        deleted++;
+      final path = p.join(dbFolder.path, fileName);
+      final type = FileSystemEntity.typeSync(path, followLinks: false);
+      if (type == FileSystemEntityType.notFound) continue;
+      if (type == FileSystemEntityType.link) {
+        await Link(path).delete();
+      } else if (type == FileSystemEntityType.file) {
+        await File(path).delete();
+      } else {
+        throw FileSystemException('Database file target is not a file', path);
       }
+      if (FileSystemEntity.typeSync(path, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+        throw FileSystemException(
+          'Database file still present after delete',
+          path,
+        );
+      }
+      deleted++;
     }
     return deleted;
   }
