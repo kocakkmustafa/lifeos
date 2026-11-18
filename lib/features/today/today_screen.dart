@@ -166,8 +166,10 @@ class _GoalsHero extends ConsumerWidget {
             ),
             _GoalRow(
               name: s.caloriesIn,
-              value:
-                  '${lifeGrouped(health.dietKcal)} / ${lifeGrouped(health.dietTargetKcal)} kcal',
+              // Hedef tanımsızsa uydurma "/ 0" yazılmaz.
+              value: health.dietTargetKcal > 0
+                  ? '${lifeGrouped(health.dietKcal)} / ${lifeGrouped(health.dietTargetKcal)} kcal'
+                  : '${lifeGrouped(health.dietKcal)} kcal',
               fraction: kcalFrac,
               last: true,
             ),
@@ -197,20 +199,24 @@ class _GoalRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            runSpacing: 2,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                name,
-                style: LifeType.body(
-                  context,
-                ).copyWith(fontWeight: FontWeight.w600),
+              Expanded(
+                child: Text(
+                  name,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(value, style: LifeType.numInline(context)),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: LifeType.numInline(context),
+                ),
               ),
             ],
           ),
