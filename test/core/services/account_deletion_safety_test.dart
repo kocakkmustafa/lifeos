@@ -17,8 +17,6 @@ const _deviceGlobal = [
   'database-close',
   'database-unlink',
   'database-key-reset',
-  'widget-clear',
-  'notifications-cancel',
   'hive-scope-wipe',
   'private-resource-access',
   'provider-store-access',
@@ -150,6 +148,8 @@ void main() {
     expect(fixture.calls, [
       'provider-delete',
       'remote-delete',
+      'notifications-cancel',
+      'widget-clear',
       'sync-key-delete',
       'auth-sign-out',
     ]);
