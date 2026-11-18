@@ -20,6 +20,13 @@ import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
+import 'package:lifeos/features/chat/local_health_intent.dart';
+import 'package:lifeos/app/di/repository_providers.dart'
+    show healthWriteRepositoryProvider;
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart'
+    show kBloodMarkers;
+import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart'
+    show bloodworkEntriesProvider;
 import 'package:lifeos/features/brain/mood_brain_controller.dart'
     show moodHistoryProvider, moodTodayProvider;
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
@@ -95,6 +102,15 @@ class _Msg {
   final String? deleteId;
 }
 
+/// LIFE-UI-08b: sağlık kartı satırı; yazma YALNIZ onayda çağrılır.
+class _HealthItem {
+  _HealthItem({required this.rows, required this.write});
+  final List<String> rows;
+
+  /// true: yazıldı. Onaydan önce ASLA çağrılmaz.
+  final Future<bool> Function() write;
+}
+
 /// Sohbetteki kayıt adayı kartı: ya AI eylemleri ya da cihazda okunan aday.
 class _Card {
   _Card({
@@ -104,6 +120,7 @@ class _Card {
     this.grant,
     this.candidates,
     this.pendingId,
+    this.health,
     required this.day,
   });
   final String original;
@@ -111,12 +128,15 @@ class _Card {
   final AiInput? input;
   final AiTextGrant? grant;
   final List<CaptureCandidate>? candidates;
+  final _HealthItem? health;
   final String? pendingId;
   final DateTime day;
   _CardState state = _CardState.idle;
   String? result;
 
-  int get count => ai != null
+  int get count => health != null
+      ? 1
+      : ai != null
       ? ai!.actions.where((a) => a.type != 'unknown').length
       : candidates!.length;
 }
@@ -209,39 +229,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
         // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
         // eskisi gibi bekleyen nota gider.
-        final local = parseLocalChat(
-          text,
-          now: DateTime.now(),
-          dayFirst: dayFirst,
-        );
-        if (local.recognized) {
-          // Her aday kendi kartında: kısmi yazma hatasında diğer adayın
-          // yeniden onayı çift yazım üretmez.
-          for (final cand in local.ready) {
-            _add(
-              _Msg.card(
-                _Card(original: text, candidates: [cand], day: DateTime.now()),
-              ),
-            );
-          }
-          if (local.needAmount.isNotEmpty) {
-            _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
-          }
-          if (local.leftover.isNotEmpty) {
-            final ok = await ref
-                .read(chatPendingNotesProvider.notifier)
-                .add(local.leftover.join('; '));
-            if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
-          }
-          return;
-        }
-        final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
-        if (!mounted) return;
-        if (ok) {
-          _add(_Msg.aiOff());
-        } else {
-          _ctrl.text = text;
-          _add(_Msg.text(_Who.assistant, s.saveFailed));
+        final rest = _handleLocalHealth(text, s);
+        if (rest == null) {
+          await _localCapture(text, s, dayFirst);
+        } else if (rest.isNotEmpty) {
+          // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
+          await _localCapture(rest, s, dayFirst);
         }
         return;
       }
@@ -311,7 +304,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final s = ChatStrings.of(context);
     setState(() => c.state = _CardState.busy);
     try {
-      final n = c.ai != null ? await _applyAi(c) : await _applyCandidates(c);
+      final n = c.health != null
+          ? await _applyHealth(c)
+          : c.ai != null
+          ? await _applyAi(c)
+          : await _applyCandidates(c);
       if (!mounted) return;
       if (n > 0 && c.pendingId != null) {
         await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
@@ -327,6 +324,95 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         c.result = s.failedBeforeWrite;
       });
     }
+  }
+
+  /// LIFE-UI-08b: onaylanan tahlil kaydını yazar; ekranın okuduğu sağlayıcıyı
+  /// tazeler.
+  Future<int> _applyHealth(_Card c) async {
+    if (BackupLifecycle.isWiping) return 0;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final ok = await c.health!.write();
+    if (ok) container.invalidate(bloodworkEntriesProvider);
+    return ok ? 1 : 0;
+  }
+
+  /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
+  Future<void> _localCapture(String text, ChatStrings s, bool dayFirst) async {
+    final local = parseLocalChat(text, now: DateTime.now(), dayFirst: dayFirst);
+    if (local.recognized) {
+      // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
+      // onayı çift yazım üretmez.
+      for (final cand in local.ready) {
+        _add(
+          _Msg.card(
+            _Card(original: text, candidates: [cand], day: DateTime.now()),
+          ),
+        );
+      }
+      if (local.needAmount.isNotEmpty) {
+        _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
+      }
+      if (local.leftover.isNotEmpty) {
+        final ok = await ref
+            .read(chatPendingNotesProvider.notifier)
+            .add(local.leftover.join('; '));
+        if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
+      }
+      return;
+    }
+    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+    if (!mounted) return;
+    if (ok) {
+      _add(_Msg.aiOff());
+    } else {
+      _ctrl.text = text;
+      _add(_Msg.text(_Who.assistant, s.saveFailed));
+    }
+  }
+
+  /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
+  /// aksi hâlde kartlar/sorular eklendi ve dönen değer işlenmemiş KALAN metindir
+  /// ('' = kalan yok).
+  String? _handleLocalHealth(String text, ChatStrings s) {
+    final parsed = parseLocalHealth(
+      text,
+      markers: {
+        for (final m in kBloodMarkers)
+          m.id: LabMarkerInfo(m.id, m.name, m.unit),
+      },
+    );
+    if (!parsed.recognized) return null;
+    for (final lab in parsed.labs) {
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              rows: [
+                s.labRow(lab, _num(lab.value)),
+                s.rawLine(lab.raw),
+                if (lab.hedged) s.hedgeNote,
+              ],
+              write: () async {
+                await ref
+                    .read(healthWriteRepositoryProvider)
+                    .saveBloodworkEntry({
+                      'markerId': lab.markerId,
+                      'value': lab.value,
+                      'date': DateTime.now().toIso8601String(),
+                    });
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+    if (parsed.labAsks.isNotEmpty) {
+      _add(_Msg.text(_Who.assistant, s.askLab(parsed.labAsks)));
+    }
+    return parsed.rest;
   }
 
   Future<int> _applyAi(_Card c) async {
@@ -822,6 +908,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = ref.watch(currencySymbolProvider).asData?.value ?? '';
+    if (c.health != null) return c.health!.rows;
     if (c.ai != null) {
       return [
         for (final a in c.ai!.actions)

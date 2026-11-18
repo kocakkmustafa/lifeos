@@ -5,6 +5,7 @@
 // (sohbet) ve Durum2 (yapay zekâ kapalı) panoları.
 import 'package:flutter/widgets.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/features/chat/local_health_intent.dart';
 
 class ChatStrings {
   const ChatStrings(this.tr);
@@ -131,6 +132,55 @@ class ChatStrings {
           'yazmadım; miktarla yeniden yazar mısın? Örnek: $ex',
       'I need the exact amount to record this ($names). No record was '
           'saved; could you write it again with the amount? Example: $ex',
+    );
+  }
+
+  // LIFE-UI-08b: tahlil değeri ve ilaç alındı (sağlık verisi; tıbbi yorum yok).
+  String rawLine(String raw) => _s('Yazdığın: “$raw”', 'You wrote: “$raw”');
+  String get hedgeNote => _s(
+    'İfade belirsiz görünüyor (olumsuz, geçmiş ya da gelecek olabilir). '
+        'Ham metne bakıp yalnız doğruysa onayla.',
+    'The wording looks uncertain (negated, past or future?). Check the raw '
+        'text and approve only if it is right.',
+  );
+  String labRow(LabCandidate c, String value) {
+    final unitNote = c.unitFromText
+        ? ''
+        : _s(
+            ' (birim yazılmadı; ${c.unit} olarak kaydedilir)',
+            ' (no unit written; saved as ${c.unit})',
+          );
+    return _s(
+      'Tahlil: ${c.markerName} = $value ${c.unit}$unitNote · tarih: bugün',
+      'Lab value: ${c.markerName} = $value ${c.unit}$unitNote · date: today',
+    );
+  }
+
+  String askLab(List<LabAsk> asks) {
+    final parts = [
+      for (final a in asks)
+        switch (a.reason) {
+          LabAskReason.noValue => _s(
+            '${a.markerName}: değer yazılmamış',
+            '${a.markerName}: no value written',
+          ),
+          LabAskReason.ambiguousNumber => _s(
+            '${a.markerName}: sayı net değil (ondalık ayracı?)',
+            '${a.markerName}: the number is unclear (decimal separator?)',
+          ),
+          LabAskReason.unitMismatch => _s(
+            '${a.markerName}: birim ${a.canonicalUnit} değil; birim '
+                'çevirmiyorum',
+            '${a.markerName}: the unit is not ${a.canonicalUnit}; I do not '
+                'convert units',
+          ),
+        },
+    ];
+    return _s(
+      'Tahlil kaydı için değer ve birim net olmalı. Hiçbir kayıt yazmadım. '
+          '${parts.join('; ')}. Örnek: hemoglobin 13,5 g/dL',
+      'A lab record needs a clear value and unit. Nothing was saved. '
+          '${parts.join('; ')}. Example: hemoglobin 13.5 g/dL',
     );
   }
 }

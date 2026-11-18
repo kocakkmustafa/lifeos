@@ -31,7 +31,8 @@ class HealthRepositoryImpl implements HealthRepository {
 
   @override
   Future<List<models.MedicationScheduleModel>> getMedications(
-      DateTime date) async {
+    DateTime date,
+  ) async {
     final key = _key('meds', date);
     try {
       // Read real data from local cache if present; never fabricate.
