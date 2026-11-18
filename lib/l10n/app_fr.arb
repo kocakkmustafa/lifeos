@@ -6158,5 +6158,20 @@
       }
     }
   },
-  "financeForecastRangeNote": "Une fourchette fondée sur vos dépenses courantes des 90 derniers jours. C'est une estimation, la réalité peut différer."
+  "financeForecastRangeNote": "Une fourchette fondée sur vos dépenses courantes des 90 derniers jours. C'est une estimation, la réalité peut différer.",
+  "healthPss10OptionNever": "Jamais",
+  "healthPss10OptionAlmostNever": "Presque jamais",
+  "healthPss10OptionSometimes": "Parfois",
+  "healthPss10OptionFairlyOften": "Assez souvent",
+  "healthPss10OptionVeryOften": "Très souvent",
+  "healthPss10Question1": "Au cours du mois écoulé, à quelle fréquence avez-vous été contrarié par un événement inattendu ?",
+  "healthPss10Question2": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de ne pas pouvoir maîtriser les choses importantes de votre vie ?",
+  "healthPss10Question3": "Au cours du mois écoulé, à quelle fréquence vous êtes-vous senti nerveux et stressé ?",
+  "healthPss10Question4": "Au cours du mois écoulé, à quelle fréquence avez-vous eu confiance en votre capacité à gérer vos problèmes personnels ?",
+  "healthPss10Question5": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les choses allaient dans votre sens ?",
+  "healthPss10Question6": "Au cours du mois écoulé, à quelle fréquence avez-vous trouvé que vous ne pouviez pas faire face à tout ce que vous aviez à faire ?",
+  "healthPss10Question7": "Au cours du mois écoulé, à quelle fréquence avez-vous pu maîtriser les contrariétés de votre vie ?",
+  "healthPss10Question8": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment de bien maîtriser la situation ?",
+  "healthPss10Question9": "Au cours du mois écoulé, à quelle fréquence avez-vous été en colère à cause de choses qui échappaient à votre contrôle ?",
+  "healthPss10Question10": "Au cours du mois écoulé, à quelle fréquence avez-vous eu le sentiment que les difficultés s’accumulaient au point de ne pas pouvoir les surmonter ?"
 }

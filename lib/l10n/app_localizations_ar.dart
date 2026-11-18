@@ -9389,59 +9389,59 @@ class AppLocalizationsAr extends AppLocalizations {
       'المرجع: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthPss10OptionNever => 'Never';
+  String get healthPss10OptionNever => 'أبدًا';
 
   @override
-  String get healthPss10OptionAlmostNever => 'Almost Never';
+  String get healthPss10OptionAlmostNever => 'نادرًا جدًا';
 
   @override
-  String get healthPss10OptionSometimes => 'Sometimes';
+  String get healthPss10OptionSometimes => 'أحيانًا';
 
   @override
-  String get healthPss10OptionFairlyOften => 'Fairly Often';
+  String get healthPss10OptionFairlyOften => 'كثيرًا نسبيًا';
 
   @override
-  String get healthPss10OptionVeryOften => 'Very Often';
+  String get healthPss10OptionVeryOften => 'كثيرًا جدًا';
 
   @override
   String get healthPss10Question1 =>
-      'In the last month, how often have you been upset because of something that happened unexpectedly?';
+      'خلال الشهر الماضي، كم مرة انزعجت بسبب أمر حدث بصورة غير متوقعة؟';
 
   @override
   String get healthPss10Question2 =>
-      'In the last month, how often have you felt that you were unable to control the important things in your life?';
+      'خلال الشهر الماضي، كم مرة شعرت أنك غير قادر على التحكّم في الأمور المهمة في حياتك؟';
 
   @override
   String get healthPss10Question3 =>
-      'In the last month, how often have you felt nervous and stressed?';
+      'خلال الشهر الماضي، كم مرة شعرت بالعصبية والتوتر؟';
 
   @override
   String get healthPss10Question4 =>
-      'In the last month, how often have you felt confident about your ability to handle your personal problems?';
+      'خلال الشهر الماضي، كم مرة شعرت بالثقة في قدرتك على التعامل مع مشكلاتك الشخصية؟';
 
   @override
   String get healthPss10Question5 =>
-      'In the last month, how often have you felt that things were going your way?';
+      'خلال الشهر الماضي، كم مرة شعرت أن الأمور تسير كما تريد؟';
 
   @override
   String get healthPss10Question6 =>
-      'In the last month, how often have you found that you could not cope with all the things that you had to do?';
+      'خلال الشهر الماضي، كم مرة وجدت أنك لا تستطيع التعامل مع جميع الأمور التي ينبغي عليك القيام بها؟';
 
   @override
   String get healthPss10Question7 =>
-      'In the last month, how often have you been able to control irritations in your life?';
+      'خلال الشهر الماضي، كم مرة استطعت السيطرة على ما يثير انزعاجك في حياتك؟';
 
   @override
   String get healthPss10Question8 =>
-      'In the last month, how often have you felt that you were on top of things?';
+      'خلال الشهر الماضي، كم مرة شعرت أنك مسيطر على الأمور؟';
 
   @override
   String get healthPss10Question9 =>
-      'In the last month, how often have you been angered because of things that were outside of your control?';
+      'خلال الشهر الماضي، كم مرة غضبت بسبب أمور خارجة عن سيطرتك؟';
 
   @override
   String get healthPss10Question10 =>
-      'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?';
+      'خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟';
 
   @override
   String get healthTimelineMilestonesHeading => 'المحطات الصحية';

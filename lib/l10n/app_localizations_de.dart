@@ -9484,59 +9484,59 @@ class AppLocalizationsDe extends AppLocalizations {
       'Quelle: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthPss10OptionNever => 'Never';
+  String get healthPss10OptionNever => 'Nie';
 
   @override
-  String get healthPss10OptionAlmostNever => 'Almost Never';
+  String get healthPss10OptionAlmostNever => 'Fast nie';
 
   @override
-  String get healthPss10OptionSometimes => 'Sometimes';
+  String get healthPss10OptionSometimes => 'Manchmal';
 
   @override
-  String get healthPss10OptionFairlyOften => 'Fairly Often';
+  String get healthPss10OptionFairlyOften => 'Ziemlich oft';
 
   @override
-  String get healthPss10OptionVeryOften => 'Very Often';
+  String get healthPss10OptionVeryOften => 'Sehr oft';
 
   @override
   String get healthPss10Question1 =>
-      'In the last month, how often have you been upset because of something that happened unexpectedly?';
+      'Wie oft warst du im letzten Monat aufgebracht, weil etwas Unerwartetes passiert ist?';
 
   @override
   String get healthPss10Question2 =>
-      'In the last month, how often have you felt that you were unable to control the important things in your life?';
+      'Wie oft hattest du im letzten Monat das Gefühl, die wichtigen Dinge in deinem Leben nicht kontrollieren zu können?';
 
   @override
   String get healthPss10Question3 =>
-      'In the last month, how often have you felt nervous and stressed?';
+      'Wie oft hast du dich im letzten Monat nervös und gestresst gefühlt?';
 
   @override
   String get healthPss10Question4 =>
-      'In the last month, how often have you felt confident about your ability to handle your personal problems?';
+      'Wie oft hattest du im letzten Monat Vertrauen in deine Fähigkeit, deine persönlichen Probleme zu bewältigen?';
 
   @override
   String get healthPss10Question5 =>
-      'In the last month, how often have you felt that things were going your way?';
+      'Wie oft hattest du im letzten Monat das Gefühl, dass die Dinge nach deinen Vorstellungen liefen?';
 
   @override
   String get healthPss10Question6 =>
-      'In the last month, how often have you found that you could not cope with all the things that you had to do?';
+      'Wie oft hast du im letzten Monat festgestellt, dass du nicht alle anstehenden Aufgaben bewältigen konntest?';
 
   @override
   String get healthPss10Question7 =>
-      'In the last month, how often have you been able to control irritations in your life?';
+      'Wie oft konntest du im letzten Monat Ärgernisse in deinem Leben unter Kontrolle halten?';
 
   @override
   String get healthPss10Question8 =>
-      'In the last month, how often have you felt that you were on top of things?';
+      'Wie oft hattest du im letzten Monat das Gefühl, die Dinge im Griff zu haben?';
 
   @override
   String get healthPss10Question9 =>
-      'In the last month, how often have you been angered because of things that were outside of your control?';
+      'Wie oft hast du dich im letzten Monat über Dinge geärgert, die außerhalb deiner Kontrolle lagen?';
 
   @override
   String get healthPss10Question10 =>
-      'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?';
+      'Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Gesundheitsmeilensteine';

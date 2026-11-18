@@ -6158,5 +6158,20 @@
       }
     }
   },
-  "financeForecastRangeNote": "根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。"
+  "financeForecastRangeNote": "根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。",
+  "healthPss10OptionNever": "从不",
+  "healthPss10OptionAlmostNever": "几乎从不",
+  "healthPss10OptionSometimes": "有时",
+  "healthPss10OptionFairlyOften": "较常",
+  "healthPss10OptionVeryOften": "很常",
+  "healthPss10Question1": "过去一个月中，你有多常因意外发生的事而感到不安？",
+  "healthPss10Question2": "过去一个月中，你有多常觉得无法控制生活中的重要事情？",
+  "healthPss10Question3": "过去一个月中，你有多常感到紧张和有压力？",
+  "healthPss10Question4": "过去一个月中，你有多常对自己处理个人问题的能力感到有信心？",
+  "healthPss10Question5": "过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？",
+  "healthPss10Question6": "过去一个月中，你有多常觉得无法应付所有必须做的事情？",
+  "healthPss10Question7": "过去一个月中，你有多常能够控制生活中的烦心事？",
+  "healthPss10Question8": "过去一个月中，你有多常觉得一切尽在掌握之中？",
+  "healthPss10Question9": "过去一个月中，你有多常因无法控制的事情而生气？",
+  "healthPss10Question10": "过去一个月中，你有多常觉得困难堆积如山，无法克服？"
 }

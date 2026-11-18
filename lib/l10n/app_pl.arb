@@ -6158,5 +6158,20 @@
       }
     }
   },
-  "financeForecastRangeNote": "Zakres oparty na Twoich codziennych wydatkach z ostatnich 90 dni. To szacunek, w rzeczywistości może wyjść inaczej."
+  "financeForecastRangeNote": "Zakres oparty na Twoich codziennych wydatkach z ostatnich 90 dni. To szacunek, w rzeczywistości może wyjść inaczej.",
+  "healthPss10OptionNever": "Nigdy",
+  "healthPss10OptionAlmostNever": "Prawie nigdy",
+  "healthPss10OptionSometimes": "Czasami",
+  "healthPss10OptionFairlyOften": "Dość często",
+  "healthPss10OptionVeryOften": "Bardzo często",
+  "healthPss10Question1": "Jak często w ostatnim miesiącu zdarzało Ci się odczuwać zdenerwowanie z powodu czegoś niespodziewanego?",
+  "healthPss10Question2": "Jak często w ostatnim miesiącu pojawiało się poczucie braku kontroli nad ważnymi sprawami w Twoim życiu?",
+  "healthPss10Question3": "Jak często w ostatnim miesiącu zdarzało Ci się czuć napięcie i stres?",
+  "healthPss10Question4": "Jak często w ostatnim miesiącu pojawiała się pewność, że potrafisz poradzić sobie z osobistymi problemami?",
+  "healthPss10Question5": "Jak często w ostatnim miesiącu pojawiało się poczucie, że sprawy układają się po Twojej myśli?",
+  "healthPss10Question6": "Jak często w ostatnim miesiącu zdarzało Ci się czuć, że nie radzisz sobie ze wszystkimi rzeczami, które musisz zrobić?",
+  "healthPss10Question7": "Jak często w ostatnim miesiącu udawało Ci się panować nad rozdrażnieniem w swoim życiu?",
+  "healthPss10Question8": "Jak często w ostatnim miesiącu pojawiało się poczucie panowania nad sytuacją?",
+  "healthPss10Question9": "Jak często w ostatnim miesiącu zdarzało Ci się złościć z powodu rzeczy, nad którymi nie masz kontroli?",
+  "healthPss10Question10": "Jak często w ostatnim miesiącu pojawiało się poczucie, że trudności narastają tak bardzo, że nie potrafisz ich pokonać?"
 }

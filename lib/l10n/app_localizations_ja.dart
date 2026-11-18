@@ -9149,59 +9149,56 @@ class AppLocalizationsJa extends AppLocalizations {
       '参考文献：Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthPss10OptionNever => 'Never';
+  String get healthPss10OptionNever => 'まったくない';
 
   @override
-  String get healthPss10OptionAlmostNever => 'Almost Never';
+  String get healthPss10OptionAlmostNever => 'ほとんどない';
 
   @override
-  String get healthPss10OptionSometimes => 'Sometimes';
+  String get healthPss10OptionSometimes => 'ときどきある';
 
   @override
-  String get healthPss10OptionFairlyOften => 'Fairly Often';
+  String get healthPss10OptionFairlyOften => 'よくある';
 
   @override
-  String get healthPss10OptionVeryOften => 'Very Often';
+  String get healthPss10OptionVeryOften => '非常によくある';
 
   @override
-  String get healthPss10Question1 =>
-      'In the last month, how often have you been upset because of something that happened unexpectedly?';
+  String get healthPss10Question1 => '過去一か月に、予期せぬ出来事で動揺したことは、どのくらいありましたか？';
 
   @override
   String get healthPss10Question2 =>
-      'In the last month, how often have you felt that you were unable to control the important things in your life?';
+      '過去一か月に、人生で大切なことを自分でコントロールできないと感じたことは、どのくらいありましたか？';
 
   @override
   String get healthPss10Question3 =>
-      'In the last month, how often have you felt nervous and stressed?';
+      '過去一か月に、神経質になったり、ストレスを感じたりしたことは、どのくらいありましたか？';
 
   @override
   String get healthPss10Question4 =>
-      'In the last month, how often have you felt confident about your ability to handle your personal problems?';
+      '過去一か月に、自分の問題に対処する力に自信を持てたことは、どのくらいありましたか？';
 
   @override
   String get healthPss10Question5 =>
-      'In the last month, how often have you felt that things were going your way?';
+      '過去一か月に、物事が思いどおりに進んでいると感じたことは、どのくらいありましたか？';
 
   @override
   String get healthPss10Question6 =>
-      'In the last month, how often have you found that you could not cope with all the things that you had to do?';
+      '過去一か月に、やるべきことすべてに対処できないと感じたことは、どのくらいありましたか？';
 
   @override
-  String get healthPss10Question7 =>
-      'In the last month, how often have you been able to control irritations in your life?';
+  String get healthPss10Question7 => '過去一か月に、日々のいら立ちを抑えられたことは、どのくらいありましたか？';
 
   @override
-  String get healthPss10Question8 =>
-      'In the last month, how often have you felt that you were on top of things?';
+  String get healthPss10Question8 => '過去一か月に、物事をうまく扱えていると感じたことは、どのくらいありましたか？';
 
   @override
   String get healthPss10Question9 =>
-      'In the last month, how often have you been angered because of things that were outside of your control?';
+      '過去一か月に、自分ではコントロールできないことに腹が立ったことは、どのくらいありましたか？';
 
   @override
   String get healthPss10Question10 =>
-      'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?';
+      '過去一か月に、困難が積み重なりすぎて乗り越えられないと感じたことは、どのくらいありましたか？';
 
   @override
   String get healthTimelineMilestonesHeading => '健康の節目';

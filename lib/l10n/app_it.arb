@@ -6158,5 +6158,20 @@
       }
     }
   },
-  "financeForecastRangeNote": "Un intervallo basato sulle tue spese quotidiane degli ultimi 90 giorni. È una stima, la realtà può variare."
+  "financeForecastRangeNote": "Un intervallo basato sulle tue spese quotidiane degli ultimi 90 giorni. È una stima, la realtà può variare.",
+  "healthPss10OptionNever": "Mai",
+  "healthPss10OptionAlmostNever": "Quasi mai",
+  "healthPss10OptionSometimes": "A volte",
+  "healthPss10OptionFairlyOften": "Piuttosto spesso",
+  "healthPss10OptionVeryOften": "Molto spesso",
+  "healthPss10Question1": "Nell'ultimo mese, quanto spesso ti ha turbato un evento inaspettato?",
+  "healthPss10Question2": "Nell'ultimo mese, quanto spesso hai sentito di non riuscire a controllare le cose importanti della tua vita?",
+  "healthPss10Question3": "Nell'ultimo mese, quanto spesso ti sei sentito nervoso e stressato?",
+  "healthPss10Question4": "Nell'ultimo mese, quanto spesso hai avuto fiducia nella tua capacità di gestire i problemi personali?",
+  "healthPss10Question5": "Nell'ultimo mese, quanto spesso hai sentito che le cose andavano come volevi?",
+  "healthPss10Question6": "Nell'ultimo mese, quanto spesso ti sei accorto di non riuscire a far fronte a tutte le cose da fare?",
+  "healthPss10Question7": "Nell'ultimo mese, quanto spesso sei riuscito a controllare le irritazioni nella tua vita?",
+  "healthPss10Question8": "Nell'ultimo mese, quanto spesso hai sentito di avere la situazione sotto controllo?",
+  "healthPss10Question9": "Nell'ultimo mese, quanto spesso ti sei arrabbiato per cose che non potevi controllare?",
+  "healthPss10Question10": "Nell'ultimo mese, quanto spesso hai sentito accumularsi difficoltà tali da non riuscire a superarle?"
 }

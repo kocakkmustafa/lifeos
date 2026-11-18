@@ -6158,5 +6158,20 @@
       }
     }
   },
-  "financeForecastRangeNote": "Eine Spanne auf Basis deiner Alltagsausgaben der letzten 90 Tage. Sie ist nur eine Schätzung, die Realität kann abweichen."
+  "financeForecastRangeNote": "Eine Spanne auf Basis deiner Alltagsausgaben der letzten 90 Tage. Sie ist nur eine Schätzung, die Realität kann abweichen.",
+  "healthPss10OptionNever": "Nie",
+  "healthPss10OptionAlmostNever": "Fast nie",
+  "healthPss10OptionSometimes": "Manchmal",
+  "healthPss10OptionFairlyOften": "Ziemlich oft",
+  "healthPss10OptionVeryOften": "Sehr oft",
+  "healthPss10Question1": "Wie oft warst du im letzten Monat aufgebracht, weil etwas Unerwartetes passiert ist?",
+  "healthPss10Question2": "Wie oft hattest du im letzten Monat das Gefühl, die wichtigen Dinge in deinem Leben nicht kontrollieren zu können?",
+  "healthPss10Question3": "Wie oft hast du dich im letzten Monat nervös und gestresst gefühlt?",
+  "healthPss10Question4": "Wie oft hattest du im letzten Monat Vertrauen in deine Fähigkeit, deine persönlichen Probleme zu bewältigen?",
+  "healthPss10Question5": "Wie oft hattest du im letzten Monat das Gefühl, dass die Dinge nach deinen Vorstellungen liefen?",
+  "healthPss10Question6": "Wie oft hast du im letzten Monat festgestellt, dass du nicht alle anstehenden Aufgaben bewältigen konntest?",
+  "healthPss10Question7": "Wie oft konntest du im letzten Monat Ärgernisse in deinem Leben unter Kontrolle halten?",
+  "healthPss10Question8": "Wie oft hattest du im letzten Monat das Gefühl, die Dinge im Griff zu haben?",
+  "healthPss10Question9": "Wie oft hast du dich im letzten Monat über Dinge geärgert, die außerhalb deiner Kontrolle lagen?",
+  "healthPss10Question10": "Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?"
 }

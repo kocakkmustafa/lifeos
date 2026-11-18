@@ -9172,59 +9172,59 @@ class AppLocalizationsKo extends AppLocalizations {
       '참고: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthPss10OptionNever => 'Never';
+  String get healthPss10OptionNever => '전혀 없음';
 
   @override
-  String get healthPss10OptionAlmostNever => 'Almost Never';
+  String get healthPss10OptionAlmostNever => '거의 없음';
 
   @override
-  String get healthPss10OptionSometimes => 'Sometimes';
+  String get healthPss10OptionSometimes => '가끔';
 
   @override
-  String get healthPss10OptionFairlyOften => 'Fairly Often';
+  String get healthPss10OptionFairlyOften => '꽤 자주';
 
   @override
-  String get healthPss10OptionVeryOften => 'Very Often';
+  String get healthPss10OptionVeryOften => '매우 자주';
 
   @override
   String get healthPss10Question1 =>
-      'In the last month, how often have you been upset because of something that happened unexpectedly?';
+      '지난 한 달 동안, 예상치 못한 일이 생겨 속상했던 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question2 =>
-      'In the last month, how often have you felt that you were unable to control the important things in your life?';
+      '지난 한 달 동안, 삶의 중요한 일을 통제할 수 없다고 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question3 =>
-      'In the last month, how often have you felt nervous and stressed?';
+      '지난 한 달 동안, 긴장하거나 스트레스를 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question4 =>
-      'In the last month, how often have you felt confident about your ability to handle your personal problems?';
+      '지난 한 달 동안, 개인적인 문제를 해결할 능력에 자신감을 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question5 =>
-      'In the last month, how often have you felt that things were going your way?';
+      '지난 한 달 동안, 일이 뜻대로 풀린다고 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question6 =>
-      'In the last month, how often have you found that you could not cope with all the things that you had to do?';
+      '지난 한 달 동안, 해야 할 모든 일을 감당할 수 없다고 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question7 =>
-      'In the last month, how often have you been able to control irritations in your life?';
+      '지난 한 달 동안, 일상에서 짜증 나는 일을 잘 다스릴 수 있었던 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question8 =>
-      'In the last month, how often have you felt that you were on top of things?';
+      '지난 한 달 동안, 상황을 잘 이끌어 가고 있다고 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question9 =>
-      'In the last month, how often have you been angered because of things that were outside of your control?';
+      '지난 한 달 동안, 통제할 수 없는 일 때문에 화가 난 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthPss10Question10 =>
-      'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?';
+      '지난 한 달 동안, 어려움이 너무 많이 쌓여 극복할 수 없다고 느낀 적이 얼마나 자주 있었나요?';
 
   @override
   String get healthTimelineMilestonesHeading => '주요 건강 기록';
