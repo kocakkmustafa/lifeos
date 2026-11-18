@@ -341,11 +341,20 @@ void main() {
       'HbA1c 38 mmol',
       'HbA1c 38 mmol/mol',
       'hemoglobin 135 g/L',
+      'hemoglobin 135  g/L',
+      'hemoglobin 135 (g/L)',
+      'hemoglobin 135, g/L',
+      'WBC 7500 /uL',
       'ferritin 40-50',
+      'ferritin 40 - 50',
+      'ferritin 40 ila 50',
+      'ferritin 40 ile 50 arası',
+      'ferritin 40 to 50',
+      'ferritin between 40 and 50',
       'hemoglobin 12.11.2025 13,5',
       'HbA1c 3 ayda bir',
     ]) {
-      testWidgets('"$t": soru, kart/yazım yok', (tester) async {
+      testWidgets('"$t": soru, kart/yazım yok, gürültü yok', (tester) async {
         final e = await _pump(tester);
         await _send(tester, t);
         expect(find.text('Onayla'), findsNothing);
@@ -353,6 +362,46 @@ void main() {
           find.textContaining('değer ve birim net olmalı'),
           findsOneWidget,
         );
+        expect(e.write.entries, isEmpty);
+        expect(
+          e.mem.store.load(),
+          isEmpty,
+          reason: 'artık parça bekleyen nota gitmez',
+        );
+      });
+    }
+
+    for (final t in [
+      'D vitamini 1000 alıyorum',
+      'demir 80 içiyorum',
+      'D vitamini 5000 kullanmaya başladım',
+      'D vitamini 3 damla',
+      'demir 1 kapsül',
+      'B12 1 ampul',
+      'ablamın hemoglobini 9',
+      'dedemin ferritin 40',
+      'my partner hemoglobin 9',
+    ]) {
+      testWidgets('"$t": kart ve soru yok, bekleyen not', (tester) async {
+        final e = await _pump(tester);
+        await _send(tester, t);
+        expect(find.text('Onayla'), findsNothing);
+        expect(find.textContaining('değer ve birim net olmalı'), findsNothing);
+        expect(e.write.entries, isEmpty);
+        expect(e.mem.store.load(), hasLength(1));
+      });
+    }
+
+    for (final t in [
+      'hemoglobin 13,5',
+      'HbA1c 5.4',
+      'ferritin 40 ng/ml',
+      'her gün hemoglobin 13,5 oldu',
+    ]) {
+      testWidgets('kontrol "$t": kart çıkar', (tester) async {
+        final e = await _pump(tester);
+        await _send(tester, t);
+        expect(find.text('Onayla'), findsOneWidget);
         expect(e.write.entries, isEmpty);
       });
     }

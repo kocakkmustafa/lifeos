@@ -28,7 +28,7 @@ String foldTr(String s) {
 /// Belirsiz ifade ipuçları: olumsuzlama, geçmiş/gelecek. Aday yine de çıkar
 /// ama kart "ifade belirsiz" uyarısı taşır; onay şart.
 final _hedge = RegExp(
-  r"degil|yok\b|olmadi|\bnot\b|n't|\bno\b|\bnever\b|"
+  r"degil|yok\b|olmadi|almadim|alacagim|icmedim|\bnot\b|n't|\bno\b|\bnever\b|"
   r'yarin|gelecek|yapacagim|olacak|\bwill\b|\bgoing to\b|'
   r'tomorrow|dun\b|gecen|yesterday|\blast\b|\bwas\b|\bwere\b|\bhad\b|'
   r'\bif\b|\bmaybe\b|belki|\?',
@@ -133,35 +133,56 @@ const _num = r'(\d+(?:[.,]\d+)?)';
 // Sayıdan HEMEN sonra gelen birim adayı (foldTr sonrası metinde). Eğik çizgili
 // ya da bilinen birim kökü ise "birim" sayılır ("ve", "oldu" gibi sözcükler
 // sayılmaz). Kanonik birimden farklıysa SORULUR, çevrilmez.
-final _unitTail = RegExp(r'^\s?(%|[a-z]+(?:\s?/\s?[a-z0-9]+)?)');
+final _unitTail = RegExp(
+  r'^[\s,]*\(?\s*(/[a-z]+|%|[a-z]+(?:\s?/\s?[a-z0-9]+)?)\s*\)?',
+);
 final _unitWord = RegExp(
-  r'^(?:%|[mnpkdu]?(?:g|l|mol|eq|iu)|iu|ui|u|mcg|fl|mm|dl|ml|ug|'
+  r'^(?:%|[mnpkdu]?(?:g|l|mol|eq|iu)|iu|ui|u|mcg|fl|mm|dl|ml|ug|/[a-z]+|'
   r'[a-z0-9]+/[a-z0-9]+)$',
+);
+
+/// Doz/adet sözcükleri: tahlil değeri DEĞİL ("D vitamini 3 damla"). Aday da
+/// soru da yok; metin bekleyen nota gider.
+final _doseTail = RegExp(
+  r'^\s?(?:damla|kapsul|ampul|adet|tane|birim|doz|tablet|drops?|capsules?|'
+  r'units?|pills?|ampoules?|shots?|sasel|sachets?)',
 );
 
 /// Sayı değil sayaç: "3 ayda bir", "2 kez", "5 dakika".
 final _counterTail = RegExp(
   r'^\s?(?:ayda|gunde|haftada|yilda|kez|defa|kere|times|per\b|daily|weekly|'
   r'monthly|months?|days?|weeks?|years?|hours?|minutes?|saat|dakika|dk\b|'
-  r'gun\b|hafta|ay\b|yil\b)',
+  r'gun\b|hafta|ay\b|yil\b)\w*(?:\s+(?:bir|once))?',
 );
 
 /// "40-50", "12.11.2025", "2025-11-18", "120/80": tek değer değil.
-final _seqTail = RegExp(r'^[.\-/]\d');
+final _dateLikeTail = RegExp(r'^(?:[.\-/]\d+)+(?:\s+\d+(?:[.,]\d+)?)?');
+final _seqRun = RegExp(r'^(?:[.\-/]\d+)+');
+
+/// Aralık: "40 - 50", "40 ila 50", "40 ile 50 arası", "40 to 50".
+final _rangeTail = RegExp(
+  r'^\s*(?:[-–—]|ila|ile|to|veya|or)\s*\d+(?:[.,]\d+)?(?:\s+arasi)?',
+);
 
 /// Başkasının tahlili: aday ÜRETİLMEZ (kullanıcının kaydı değil).
 final _other = RegExp(
   r'\b(?:anne\w*|baba\w*|esim\w*|es\b|kardes\w*|cocuk\w*|cocug\w*|'
-  r'arkadas\w*)|'
+  r'arkadas\w*|abla\w*|abim\w*|abi\b|agabey\w*|kizim\w*|kizi\b|oglum\w*|'
+  r'ogul\w*|dede\w*|nine\w*|teyze\w*|hala[mns]\w*|amca\w*|dayi\b|dayim\w*|'
+  r'sevgilim\w*)|'
   r'\bmy (?:mother|father|mom|dad|wife|husband|son|daughter|friend|sister|'
-  r'brother|kid|child)\b|\b(?:his|her|their) ',
+  r'brother|kid|child|partner|grandma|grandpa|grandmother|grandfather|'
+  r'patient|boyfriend|girlfriend|uncle|aunt)\b|\b(?:his|their) |'
+  r'\bher (?!gun|sabah|aksam|hafta|zaman|ay\b|yil|gece|saat|sey|biri|bir\b)',
 );
 
 /// İlaç/takviye fiili ya da nesnesi: tahlil DEĞİL ("D vitamini aldım").
 final _medVerb = RegExp(
-  r'aldim|ictim|kullandim|kullaniyorum|\btook\b|\btaken\b|\btake\b|'
-  r'\btaking\b|\btakes\b|\bhap\w*|\bilac\w*|\bpills?\b|\btablets?\b|'
-  r'medicat|medicine|supplement|takviye',
+  r'\b(?:aldim|almadim|alacagim|alirim|aliyor\w*|ictim|icmedim|iciyor\w*|'
+  r'kullan\w*|baslad\w*|basliyor\w*)\b|'
+  r'\b(?:took|taken|take|taking|takes|started|start|starting)\b|'
+  r'\bhap\w*|\bilac\w*|\bpills?\b|\btablets?\b|medicat|medicine|supplement|'
+  r'takviye',
 );
 
 String _unitKey(String u) => foldTr(u).replaceAll(' ', '');
@@ -220,6 +241,11 @@ LocalHealthParse parseLocalHealth(
     // Biyobelirteçten sonra yalnız ayraç/boşluk/"="/":" gelebilir, sonra sayı.
     final m = RegExp('^[\\s:=\\-]*$_num').firstMatch(seg);
     if (m == null) {
+      if (RegExp(r'^\s*(?:between|arasinda)\s+\d').hasMatch(seg)) {
+        asks.add(LabAsk(info.name, LabAskReason.ambiguousNumber));
+        spans.add((h.start, limit));
+        continue;
+      }
       if (!short) {
         asks.add(LabAsk(info.name, LabAskReason.noValue));
         spans.add((h.start, h.end));
@@ -236,9 +262,18 @@ LocalHealthParse parseLocalHealth(
       spans.add((h.start, end));
     }
 
-    if (_seqTail.hasMatch(after) ||
-        RegExp(r'^\d{1,3}[.,]\d{3}$').hasMatch(numText) ||
-        _counterTail.hasMatch(after)) {
+    if (_doseTail.hasMatch(after)) continue; // doz/adet: tahlil değil
+    final thousand = RegExp(r'^\d{1,3}[.,]\d{3}$').hasMatch(numText);
+    final tail =
+        ((numText.contains(RegExp(r'[.,]')) ||
+                RegExp(r'^(?:[.\-/]\d+){2,}').hasMatch(after)
+            ? _dateLikeTail.firstMatch(after)
+            : null) ??
+        _seqRun.firstMatch(after) ??
+        _rangeTail.firstMatch(after) ??
+        _counterTail.firstMatch(after));
+    if (thousand || tail != null) {
+      end += tail?.end ?? 0;
       ask(LabAsk(info.name, LabAskReason.ambiguousNumber));
       continue;
     }
