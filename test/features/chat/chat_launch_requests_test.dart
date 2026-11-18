@@ -1,5 +1,9 @@
 // LIFE-UI-09c — paylaşım menüsü metni ve "anlat" isteği sohbet yoluna düşer.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifeos/features/chat/chat_launch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
@@ -85,6 +89,7 @@ String _field(WidgetTester tester) => tester
 
 void main() {
   tearDown(() => ScopeService.setCurrentUserId(null));
+  extraTests();
 
   testWidgets('paylaşılan metin giriş alanına taslak düşer, gönderilmez', (
     tester,
@@ -158,5 +163,99 @@ void main() {
     expect(_field(tester), '');
     expect(h.container.read(sharedCaptureInboxProvider), isEmpty);
     expect(h.voice.starts, 0);
+  });
+}
+
+void extraTests() {
+  testWidgets('dinleme sürerken gelen anlat isteği düşer, yeniden açmaz', (
+    tester,
+  ) async {
+    final h = await _pump(tester);
+    final n = h.container.read(voiceCaptureRequestProvider.notifier);
+    n.request();
+    await tester.pumpAndSettle();
+    expect(h.voice.starts, 1);
+    n.request();
+    await tester.pumpAndSettle();
+    expect(h.voice.starts, 1);
+    expect(n.pending, isFalse);
+    await tester.tap(find.byIcon(Icons.stop_circle_outlined));
+    await tester.pumpAndSettle();
+    expect(h.voice.starts, 1);
+    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+  });
+
+  testWidgets('hesap değişince sürmekte olan dikte kapatılır', (tester) async {
+    final h = await _pump(tester);
+    h.container.read(voiceCaptureRequestProvider.notifier).request();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    ScopeService.setCurrentUserId('user-c');
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+    expect(_field(tester), '');
+  });
+
+  test('sohbet bağlı değilken hesap değişince bekleyenler boşalır', () {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    c.read(sharedCaptureInboxProvider.notifier).receive('gizli');
+    c.read(voiceCaptureRequestProvider.notifier).request();
+    expect(c.read(sharedCaptureInboxProvider), ['gizli']);
+    ScopeService.setCurrentUserId('user-d');
+    expect(c.read(sharedCaptureInboxProvider), isEmpty);
+    expect(c.read(voiceCaptureRequestProvider.notifier).pending, isFalse);
+  });
+
+  testWidgets('sohbet açıkken ikinci istek rotayı ve taslağı bozmaz', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        aiAvailableProvider.overrideWith((ref) async => false),
+        chatPendingStoreProvider.overrideWithValue(
+          ChatPendingStore(read: (_) => null, write: (_, _) async {}),
+        ),
+        currencySymbolProvider.overrideWith((ref) async => '₺'),
+        aiGatewayClientProvider.overrideWith(
+          (ref) => throw StateError('ağ okunmamalı'),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = GoRouter(
+      initialLocation: '/today',
+      routes: [
+        GoRoute(path: '/today', builder: (_, _) => const Text('bugun')),
+        GoRoute(path: '/chat', builder: (_, _) => const ChatPage()),
+        GoRoute(path: '/other', builder: (_, _) => const Text('diger')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    openChatForLaunch(router);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-input')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('chat-input')), 'yarım');
+    // Sohbetin üstüne başka rota gelse de ikinci istek rotayı değiştirmez.
+    unawaited(router.push<void>('/other'));
+    await tester.pumpAndSettle();
+    container.read(sharedCaptureInboxProvider.notifier).receive('ikinci');
+    openChatForLaunch(router);
+    await tester.pumpAndSettle();
+    expect(find.text('diger'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(_field(tester), 'yarım\nikinci');
   });
 }

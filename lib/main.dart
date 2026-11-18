@@ -13,6 +13,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/router.dart' show router;
+import 'package:lifeos/features/chat/chat_launch.dart';
 import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
@@ -305,10 +306,7 @@ Future<void> main() async {
 /// LIFE-UI-09c: paylaşım / "anlat" girişleri sohbeti açar (zaten açıksa
 /// yeniden itmez; sohbet sayfası sağlayıcıları kendisi tüketir).
 void _openChat() {
-  final path = router.routeInformationProvider.value.uri.path;
-  if (path == '/chat') return;
-  router.go('/today');
-  unawaited(router.push<void>('/chat'));
+  openChatForLaunch(router);
 }
 
 /// LIFE-P1-04a — Android paylaşım menüsünden gelen metin/URL sohbet giriş

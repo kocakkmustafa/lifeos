@@ -192,6 +192,10 @@ class _Card {
 /// AiParseService + metin paylaşım onayı + AiEntryApplyService; ağ, istek biçimi
 /// ve gizlilik kapıları değişmedi. Yapay zekâ kapalıyken yazılan not yalnız
 /// yerelde saklanır (ChatPendingStore), ağ çağrısı yapılmaz.
+/// Açık [ChatPage] sayısı; paylaşım/"anlat" girişi sohbet zaten açıksa rotayı
+/// değiştirmez (açık sohbeti, taslağı ve dinlemeyi yok etmez).
+final chatPageOpenCount = ValueNotifier<int>(0);
+
 class ChatPage extends ConsumerStatefulWidget {
   const ChatPage({super.key, this.createVoiceService});
 
@@ -229,6 +233,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _ctrl.addListener(() => setState(() {}));
     _ownerRevision = BackupLifecycle.revision;
     BackupLifecycle.changes.addListener(_ownerChanged);
+    chatPageOpenCount.value++;
   }
 
   /// LIFE-UI-09c: hesap/kapsam değişince giriş alanındaki (paylaşılan olabilir)
@@ -240,8 +245,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!mounted || revision == _ownerRevision) return;
     _ownerRevision = revision;
     _ctrl.clear();
-    while (ref.read(sharedCaptureInboxProvider.notifier).consume() != null) {}
-    ref.read(voiceCaptureRequestProvider.notifier).consume();
+    // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
+    if (_listening) {
+      setState(() => _listening = false);
+      unawaited(_voice?.stopListening());
+    }
   }
 
   /// LIFE-UI-09c: paylaşım menüsü metni + "anlat" isteği. Yalnız sayfa görünür
@@ -264,16 +272,27 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     }
     final voice = ref.read(voiceCaptureRequestProvider.notifier);
-    if (voice.pending && !_listening && !_voiceStarting && !_busy) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _listening || BackupLifecycle.isWiping) return;
-        if (voice.consume()) unawaited(_toggleVoice());
-      });
+    if (voice.pending) {
+      if (_listening || _voiceStarting) {
+        // Dinleme sürerken gelen istek BEKLEMEZ, düşer: kullanıcı durdurunca
+        // mikrofon kendiliğinden yeniden açılmaz.
+        voice.consume();
+      } else if (!_busy) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || BackupLifecycle.isWiping) return;
+          if (_listening || _voiceStarting) {
+            voice.consume();
+            return;
+          }
+          if (voice.consume()) unawaited(_toggleVoice());
+        });
+      }
     }
   }
 
   @override
   void dispose() {
+    chatPageOpenCount.value--;
     BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;
     if (v != null) unawaited(v.dispose());
@@ -1525,6 +1544,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     if (_voiceStarting || _busy) return;
     setState(() => _voiceStarting = true);
+    final startRevision = BackupLifecycle.revision;
     try {
       final v = _voice ??=
           (widget.createVoiceService ?? VoiceRecordingService.new)();
@@ -1533,7 +1553,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           await v.initialize() &&
           await v.startListening(localeId: tag) == SpeechListenResult.requested;
       if (!mounted) return;
-      if (ok) {
+      if (ok && startRevision != BackupLifecycle.revision) {
+        // Başlarken hesap değişti: dikte kapatılır, yeni hesapta açık kalmaz.
+        unawaited(v.stopListening());
+      } else if (ok) {
         setState(() => _listening = true);
       } else {
         messenger.showSnackBar(

@@ -26,6 +26,16 @@ class VoiceCaptureRequest extends Notifier<int> {
     void erased() => _handled = state;
     BackupLifecycle.erasureChanges.addListener(erased);
     ref.onDispose(() => BackupLifecycle.erasureChanges.removeListener(erased));
+    // Hesap/kapsam değişimi: bekleyen istek sonraki hesapta mikrofon açmaz.
+    var revision = BackupLifecycle.revision;
+    void ownerChanged() {
+      if (revision == BackupLifecycle.revision) return;
+      revision = BackupLifecycle.revision;
+      _handled = state;
+    }
+
+    BackupLifecycle.changes.addListener(ownerChanged);
+    ref.onDispose(() => BackupLifecycle.changes.removeListener(ownerChanged));
     return 0;
   }
 

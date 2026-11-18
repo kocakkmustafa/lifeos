@@ -87,6 +87,17 @@ class SharedCaptureInbox extends Notifier<List<String>> {
     void erased() => state = const [];
     BackupLifecycle.erasureChanges.addListener(erased);
     ref.onDispose(() => BackupLifecycle.erasureChanges.removeListener(erased));
+    // Hesap/kapsam değişimi: sohbet bağlı olmasa da bekleyen metin sonraki
+    // hesaba sızmaz.
+    var revision = BackupLifecycle.revision;
+    void ownerChanged() {
+      if (revision == BackupLifecycle.revision) return;
+      revision = BackupLifecycle.revision;
+      state = const [];
+    }
+
+    BackupLifecycle.changes.addListener(ownerChanged);
+    ref.onDispose(() => BackupLifecycle.changes.removeListener(ownerChanged));
     return const [];
   }
 
