@@ -685,8 +685,10 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     try {
-      // Account-only erasure (lifeos-02): remote deletion first, then only
-      // this account's on-device records; the device stays usable as guest.
+      // LIFE-DEL-02: remote deletion first, then ALL local data of this device
+      // (guest area and other accounts included; single-user device). The app
+      // restarts from onboarding. The dialog copy (ARB, 17 languages) still
+      // says "kapsam içi veriler"; it is vaguer than the behaviour, not false.
       final receipt = await ref
           .read(accountDeletionServiceProvider)
           .deleteAccountAndWipe();

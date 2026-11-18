@@ -23,9 +23,9 @@ import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
-import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
 import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -301,11 +301,78 @@ void main() {
     }
   }
 
+  // LIFE-DEL-02: hesap silme artık tüm cihaz verisini siler (SecureWipeService).
+  // Eski senaryo (FinanceOwnerPurge aday aşaması SQLite hatası) bu yolda
+  // çalışmaz; eşdeğeri: veritabanı dosyası silinemezse (adının üstünde klasör
+  // var) akış başarı dönmemeli, çıkış yapılmamalı, yeniden deneme sunulmalı,
+  // Hive verisi (silme sırasında henüz dokunulmamış) yerinde kalmalı. Engel
+  // kalkınca aynı yeniden deneme uzaktan silmeyi TEKRARLAMADAN tamamlanmalı.
+  test('remote account deleted, device wipe fails at the database stage: '
+      'error surfaces, retry offered, then completes without a 2nd remote '
+      'call', () async {
+    final auth = _SignedInAuth('user-a');
+    final squatter = Directory('${documents.path}/lifeos_encrypted.sqlite');
+    await squatter.create();
+    await File('${squatter.path}/x').writeAsString('1');
+    final failing = ProviderContainer(
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => _credentialReceipts(),
+            deleteSyncKeys: (_) async {},
+            supportDir: Directory('${fixture.path}/hive'),
+            tempDir: cache,
+          ),
+        ),
+      ],
+    );
+    addTearDown(failing.dispose);
+
+    await expectLater(
+      failing
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(documentsDir: documents),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    expect(auth.deleteCalls, 1, reason: 'remote deletion preceded the wipe');
+    expect(auth.signOutCalls, 0, reason: 'no sign-out after a failed wipe');
+    // The wipe already left the account scope before the failing stage.
+    ScopeService.setCurrentUserId('user-a');
+    expect(
+      HiveService.readTrackers().map((row) => row['id']),
+      contains('owner-secret'),
+      reason: 'Hive stage never ran; nothing half-reported as deleted',
+    );
+    final ui = AccountErasureUi.state.value;
+    expect(ui.failed, isTrue, reason: 'UI reports the failed erasure');
+    expect(ui.retry, isNotNull, reason: 'retry offered');
+
+    await squatter.delete(recursive: true);
+    await ui.retry!();
+    expect(auth.deleteCalls, 1, reason: 'remote deletion is never repeated');
+    expect(auth.signOutCalls, 1);
+    expect(AccountErasureUi.state.value.failed, isFalse);
+    expect(HiveService.isInitialized, isFalse, reason: 'Hive wiped and closed');
+    expect(
+      Directory(
+        '${fixture.path}/hive',
+      ).listSync().whereType<File>().where((f) => f.path.endsWith('.hive')),
+      isEmpty,
+      reason: 'every Hive box file removed',
+    );
+  });
+
   // Gerçek FinanceOwnerPurge, aday aşamasında patlatılır (SQLite tetikleyicisi
   // capture_candidates silmesini iptal eder). Hesap silme başarı dönmemeli,
   // yedek ve yerel veri yerinde kalmalı, çıkış yapılmamalı.
-  test('remote account deleted, local purge fails at the candidate stage: '
-      'raw SQLite error surfaces, retry offered, local data stays', () async {
+  // LIFE-DEL-02: hesap silme artık tüm cihazı siliyor; bu aday-aşaması geri
+  // alma testi, owner-hedefli yerel temizlik (wipeLocalDevice) için geçerli
+  // kalır ve oraya taşındı.
+  test('local-only owner purge fails at the candidate stage: raw SQLite '
+      'error surfaces, transaction rolled back, local data stays', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
     final refA = FinanceOwnerRefs.forScope('user-a');
@@ -380,7 +447,7 @@ void main() {
     await expectLater(
       failing
           .read(accountDeletionServiceProvider)
-          .deleteAccountAndWipe(documentsDir: documents),
+          .wipeLocalDevice(userId: 'user-a', documentsDir: documents),
       throwsA(
         isA<Object>().having(
           (e) => e.toString(),
@@ -390,7 +457,7 @@ void main() {
       ),
     );
 
-    expect(auth.deleteCalls, 1, reason: 'remote deletion preceded the purge');
+    expect(auth.deleteCalls, 0, reason: 'local-only: no remote call');
     expect(auth.signOutCalls, 0, reason: 'no sign-out after a failed purge');
     expect(scopePurged, isFalse, reason: 'scope purge never ran');
     // Managed backup files are not touched by the owner purge (success or
@@ -410,9 +477,6 @@ void main() {
       hasLength(1),
       reason: 'failed candidate purge rolled back, nothing half-deleted',
     );
-    final ui = AccountErasureUi.state.value;
-    expect(ui.failed, isTrue, reason: 'UI reports the failed erasure');
-    expect(ui.retry, isNotNull, reason: 'retry for the same target offered');
   });
 
   test(
