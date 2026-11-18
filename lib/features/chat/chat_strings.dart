@@ -346,4 +346,36 @@ class ChatStrings {
           'Example: add metformin 500 mg every day · add habit: walking',
     );
   }
+
+  // LIFE-UI-08d — PSS-10 sohbet akışı (madde sözü ARB'de; burada yalnız akış)
+  String pssIntro(String scale) => _s(
+    'PSS-10: son bir ayı düşün. 10 soru soracağım; her birine 0–4 arası bir '
+        'sayıyla ya da kelimeyle yanıt ver ($scale). Bırakmak için "iptal" yaz. '
+        'Bu bir tanı ya da tıbbi yorum değildir.',
+    'PSS-10: think about the last month. I will ask 10 questions; answer each '
+        'with a number 0–4 or with the words ($scale). Write "cancel" to stop. '
+        'This is not a diagnosis or medical interpretation.',
+  );
+  String pssQuestion(int n, String text) =>
+      _s('Soru $n/10: $text', 'Question $n/10: $text');
+  String get pssInvalid => _s(
+    'Bunu yanıt olarak anlayamadım; bir şey kaydetmedim. 0–4 arası bir sayı ya '
+        'da seçenek yaz. Aynı soruyu yeniden soruyorum.',
+    'I could not read that as an answer; nothing was saved. Write a number '
+        '0–4 or one of the options. Asking the same question again.',
+  );
+  String get pssCancelled => _s(
+    'PSS-10 iptal edildi. Hiçbir şey kaydedilmedi.',
+    'PSS-10 cancelled. Nothing was saved.',
+  );
+  String pssCardTitle(int total) => _s(
+    'PSS-10 tamamlandı. Toplam: $total/40. Onaylarsan kaydediyorum:',
+    'PSS-10 complete. Total: $total/40. I will save it once you approve:',
+  );
+  String pssRow(int n, int answer, String label) =>
+      _s('Madde $n: $answer ($label)', 'Item $n: $answer ($label)');
+  String pssTotalRow(int total) => _s(
+    'Toplam: $total/40 (4., 5., 7. ve 8. madde ters puanlanır)',
+    'Total: $total/40 (items 4, 5, 7 and 8 are reverse-scored)',
+  );
 }

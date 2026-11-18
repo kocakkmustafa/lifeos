@@ -16919,6 +16919,96 @@ abstract class AppLocalizations {
   /// **'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.'**
   String get healthPss10Reference;
 
+  /// No description provided for @healthPss10OptionNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get healthPss10OptionNever;
+
+  /// No description provided for @healthPss10OptionAlmostNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost Never'**
+  String get healthPss10OptionAlmostNever;
+
+  /// No description provided for @healthPss10OptionSometimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sometimes'**
+  String get healthPss10OptionSometimes;
+
+  /// No description provided for @healthPss10OptionFairlyOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairly Often'**
+  String get healthPss10OptionFairlyOften;
+
+  /// No description provided for @healthPss10OptionVeryOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Very Often'**
+  String get healthPss10OptionVeryOften;
+
+  /// No description provided for @healthPss10Question1.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you been upset because of something that happened unexpectedly?'**
+  String get healthPss10Question1;
+
+  /// No description provided for @healthPss10Question2.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt that you were unable to control the important things in your life?'**
+  String get healthPss10Question2;
+
+  /// No description provided for @healthPss10Question3.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt nervous and stressed?'**
+  String get healthPss10Question3;
+
+  /// No description provided for @healthPss10Question4.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt confident about your ability to handle your personal problems?'**
+  String get healthPss10Question4;
+
+  /// No description provided for @healthPss10Question5.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt that things were going your way?'**
+  String get healthPss10Question5;
+
+  /// No description provided for @healthPss10Question6.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you found that you could not cope with all the things that you had to do?'**
+  String get healthPss10Question6;
+
+  /// No description provided for @healthPss10Question7.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you been able to control irritations in your life?'**
+  String get healthPss10Question7;
+
+  /// No description provided for @healthPss10Question8.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt that you were on top of things?'**
+  String get healthPss10Question8;
+
+  /// No description provided for @healthPss10Question9.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you been angered because of things that were outside of your control?'**
+  String get healthPss10Question9;
+
+  /// No description provided for @healthPss10Question10.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?'**
+  String get healthPss10Question10;
+
   /// No description provided for @healthTimelineMilestonesHeading.
   ///
   /// In en, this message translates to:

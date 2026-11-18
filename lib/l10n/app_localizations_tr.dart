@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9373,6 +9372,61 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthPss10Reference =>
       'Kaynak: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+
+  @override
+  String get healthPss10OptionNever => 'Hiçbir zaman';
+
+  @override
+  String get healthPss10OptionAlmostNever => 'Neredeyse hiç';
+
+  @override
+  String get healthPss10OptionSometimes => 'Bazen';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Oldukça sık';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Çok sık';
+
+  @override
+  String get healthPss10Question1 =>
+      'Son bir ayda, beklenmedik bir olay yüzünden ne sıklıkla üzüldün?';
+
+  @override
+  String get healthPss10Question2 =>
+      'Son bir ayda, hayatındaki önemli şeyleri kontrol edemediğini ne sıklıkla hissettin?';
+
+  @override
+  String get healthPss10Question3 =>
+      'Son bir ayda, ne sıklıkla gergin ve stresli hissettin?';
+
+  @override
+  String get healthPss10Question4 =>
+      'Son bir ayda, kişisel sorunlarınla başa çıkma yeteneğine ne sıklıkla güvendin?';
+
+  @override
+  String get healthPss10Question5 =>
+      'Son bir ayda, işlerin yolunda gittiğini ne sıklıkla hissettin?';
+
+  @override
+  String get healthPss10Question6 =>
+      'Son bir ayda, yapman gereken her şeyle başa çıkamadığını ne sıklıkla fark ettin?';
+
+  @override
+  String get healthPss10Question7 =>
+      'Son bir ayda, hayatındaki sinirlilikleri ne sıklıkla kontrol edebildin?';
+
+  @override
+  String get healthPss10Question8 =>
+      'Son bir ayda, işlerin üstesinden geldiğini ne sıklıkla hissettin?';
+
+  @override
+  String get healthPss10Question9 =>
+      'Son bir ayda, kontrolün dışındaki şeyler yüzünden ne sıklıkla öfkelendin?';
+
+  @override
+  String get healthPss10Question10 =>
+      'Son bir ayda, zorlukların üstesinden gelemeyeceğin kadar biriktiğini ne sıklıkla hissettin?';
 
   @override
   String get healthTimelineMilestonesHeading => 'Sağlık Kilometre Taşları';

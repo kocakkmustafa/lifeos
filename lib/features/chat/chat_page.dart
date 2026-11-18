@@ -22,6 +22,10 @@ import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
+import 'package:lifeos/features/chat/local_pss10_intent.dart';
+import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart'
+    show pss10RepoProvider, pss10ResultsProvider;
 import 'package:lifeos/features/chat/chat_life_providers.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart'
@@ -115,8 +119,11 @@ class _Msg {
 
 /// LIFE-UI-08b: sağlık kartı satırı; yazma YALNIZ onayda çağrılır.
 class _HealthItem {
-  _HealthItem({required this.rows, required this.write});
+  _HealthItem({required this.rows, required this.write, this.heading});
   final List<String> rows;
+
+  /// Doluysa kart başlığı (varsayılan "N kayıt çıkardım" yerine).
+  final String? heading;
 
   /// true: yazıldı. Onaydan önce ASLA çağrılmaz.
   final Future<bool> Function() write;
@@ -175,6 +182,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   bool _busy = false;
   bool _promptShown = false;
 
+  /// LIFE-UI-08d: sürmekte olan PSS-10 sohbet akışının yanıtları (null = yok).
+  List<int>? _pss;
+  String _pssTrigger = '';
+
   @override
   void initState() {
     super.initState();
@@ -228,15 +239,26 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     // ne baloncuğa, ne bekleyen notlara yazılır ne de AI'ya/ağa gider; yalnız
     // yerel destek kartı gösterilir.
     if (looksLikeCrisis(text)) {
+      // PSS-10 akışı sürüyorsa kesilir; yanıtlar kaydedilmez.
+      _pss = null;
       FocusScope.of(context).unfocus();
       await showCrisisSupport(context);
       return;
     }
     if (pendingId == null) _add(_Msg.text(_Who.user, text));
+    if (_pss != null && pendingId == null) {
+      _pssStep(text, s, l10n);
+      return;
+    }
     setState(() => _busy = true);
     try {
       if (!await _aiOn()) {
         if (pendingId != null) return;
+        // LIFE-UI-08d: açık PSS-10 isteği → 10 madde sohbette sorulur.
+        if (wantsPss10(text)) {
+          _pssStart(text, s, l10n);
+          return;
+        }
         // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
         // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
         // eskisi gibi bekleyen nota gider.
@@ -309,6 +331,94 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  // ── PSS-10 akışı (LIFE-UI-08d) ───────────────────────────────────
+  String _pssOption(AppLocalizations l10n, int i) => [
+    l10n.healthPss10OptionNever,
+    l10n.healthPss10OptionAlmostNever,
+    l10n.healthPss10OptionSometimes,
+    l10n.healthPss10OptionFairlyOften,
+    l10n.healthPss10OptionVeryOften,
+  ][i];
+
+  String _pssItem(AppLocalizations l10n, int i) => [
+    l10n.healthPss10Question1,
+    l10n.healthPss10Question2,
+    l10n.healthPss10Question3,
+    l10n.healthPss10Question4,
+    l10n.healthPss10Question5,
+    l10n.healthPss10Question6,
+    l10n.healthPss10Question7,
+    l10n.healthPss10Question8,
+    l10n.healthPss10Question9,
+    l10n.healthPss10Question10,
+  ][i];
+
+  void _pssAskCurrent(ChatStrings s, AppLocalizations l10n) {
+    final i = _pss!.length;
+    _add(_Msg.text(_Who.assistant, s.pssQuestion(i + 1, _pssItem(l10n, i))));
+  }
+
+  void _pssStart(String text, ChatStrings s, AppLocalizations l10n) {
+    _pss = <int>[];
+    _pssTrigger = text;
+    final scale = [
+      for (var i = 0; i < 5; i++) '$i ${_pssOption(l10n, i)}',
+    ].join(' · ');
+    _add(_Msg.text(_Who.assistant, s.pssIntro(scale)));
+    _pssAskCurrent(s, l10n);
+  }
+
+  void _pssStep(String text, ChatStrings s, AppLocalizations l10n) {
+    final answers = _pss!;
+    if (isPss10Cancel(text)) {
+      _pss = null;
+      _add(_Msg.text(_Who.assistant, s.pssCancelled));
+      return;
+    }
+    final a = parsePss10Answer(text);
+    if (a == null) {
+      // Uydurma/varsayılan yok: aynı madde yeniden sorulur.
+      _add(_Msg.text(_Who.assistant, s.pssInvalid));
+      _pssAskCurrent(s, l10n);
+      return;
+    }
+    answers.add(a);
+    if (answers.length < PSS10Questions.itemCount) {
+      _pssAskCurrent(s, l10n);
+      return;
+    }
+    _pss = null;
+    final total = pss10Total(answers);
+    final result = PSS10Result(
+      id: const Uuid().v4(),
+      date: DateTime.now(),
+      responses: List<int>.unmodifiable(answers),
+      totalScore: total,
+    );
+    _add(
+      _Msg.card(
+        _Card(
+          original: _pssTrigger,
+          day: result.date,
+          health: _HealthItem(
+            heading: s.pssCardTitle(total),
+            rows: [
+              for (var i = 0; i < answers.length; i++)
+                s.pssRow(i + 1, answers[i], _pssOption(l10n, answers[i])),
+              s.pssTotalRow(total),
+            ],
+            write: () async {
+              // Onay anında yazılır; aynı kart/id ikinci kez çift kayıt üretmez.
+              await ref.read(pss10RepoProvider).save(result);
+              ref.invalidate(pss10ResultsProvider);
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   // ── Onay kartı ────────────────────────────────────────────────────
@@ -1257,7 +1367,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.candidates(c.count), style: _msgStyle(context)),
+          Text(
+            c.health?.heading ?? s.candidates(c.count),
+            style: _msgStyle(context),
+          ),
           const SizedBox(height: 8),
           for (final r in rows)
             Padding(
