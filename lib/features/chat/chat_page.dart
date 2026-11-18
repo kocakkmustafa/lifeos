@@ -22,6 +22,10 @@ import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
+import 'package:lifeos/features/chat/chat_life_providers.dart';
+import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
+import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart'
+    show quarterlyPlanProvider, quarterlyPlanRepositoryProvider;
 import 'package:lifeos/features/health/data/models/med_management_model.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart'
     show medsManagementProvider, medsManagementRepoProvider;
@@ -513,6 +517,155 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 }
                 await habitRepo.toggleHabit(d.habitId, DateTime.now());
                 container.invalidate(habitProvider);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final g in parsed.goals) {
+      final repo = ref.read(quarterlyPlanRepositoryProvider);
+      QuarterlyPlan? plan;
+      try {
+        plan = await repo.getActivePlan();
+      } catch (_) {}
+      if (!mounted) return false;
+      if (plan == null) {
+        _add(_Msg.text(_Who.assistant, s.goalNoPlan));
+        continue;
+      }
+      if (plan.goals.any((e) => foldTr(e.title) == foldTr(g.title))) {
+        _add(_Msg.text(_Who.assistant, s.goalExists(g.title)));
+        continue;
+      }
+      if (plan.goals.length >= 4) {
+        _add(_Msg.text(_Who.assistant, s.goalPlanFull));
+        continue;
+      }
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              rows: [s.goalRow(g), s.rawLine(g.raw)],
+              write: () async {
+                final cur = await repo.getActivePlan();
+                if (cur == null ||
+                    cur.goals.length >= 4 ||
+                    cur.goals.any((e) => foldTr(e.title) == foldTr(g.title))) {
+                  return false;
+                }
+                await repo.savePlan(
+                  cur.copyWith(
+                    goals: [
+                      ...cur.goals,
+                      QuarterlyGoal(
+                        id: const Uuid().v4(),
+                        title: g.title,
+                        module: 'life',
+                        targetValue: g.target,
+                        unit: g.unit,
+                        priority: cur.goals.length + 1,
+                      ),
+                    ],
+                  ),
+                );
+                container.invalidate(quarterlyPlanProvider);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final p in parsed.plans) {
+      final repo = ref.read(quarterlyPlanRepositoryProvider);
+      final start = DateTime(p.year, (p.quarter - 1) * 3 + 1, 1);
+      final end = DateTime(
+        p.year,
+        p.quarter * 3 + 1,
+        1,
+      ).subtract(const Duration(seconds: 1));
+      bool clash(List<QuarterlyPlan> all) => all.any(
+        (e) =>
+            e.title == p.title ||
+            (!e.startDate.isAfter(end) && !e.endDate.isBefore(start)),
+      );
+      var all = <QuarterlyPlan>[];
+      try {
+        all = await repo.getAllPlans();
+      } catch (_) {}
+      if (!mounted) return false;
+      if (clash(all)) {
+        _add(_Msg.text(_Who.assistant, s.planExists(p.title)));
+        continue;
+      }
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              rows: [s.planRow(p), s.rawLine(p.raw)],
+              write: () async {
+                if (clash(await repo.getAllPlans())) return false;
+                await repo.savePlan(
+                  QuarterlyPlan(
+                    id: const Uuid().v4(),
+                    title: p.title,
+                    startDate: start,
+                    endDate: end,
+                  ),
+                );
+                container.invalidate(quarterlyPlanProvider);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final g in parsed.gratitudes) {
+      final store = ref.read(chatGratitudeStoreProvider);
+      final day = DateTime.now().toIso8601String().substring(0, 10);
+      List<String> lines;
+      try {
+        lines = await store.readDay(day);
+      } catch (_) {
+        if (mounted) _add(_Msg.text(_Who.assistant, s.saveFailed));
+        continue;
+      }
+      if (!mounted) return false;
+      final norm = foldTr(g.text).trim();
+      if (lines.any((l) => foldTr(l).trim() == norm)) {
+        _add(_Msg.text(_Who.assistant, s.gratitudeExists));
+        continue;
+      }
+      final slot = lines.indexWhere((l) => l.trim().isEmpty);
+      if (slot < 0) {
+        _add(_Msg.text(_Who.assistant, s.gratitudeFull));
+        continue;
+      }
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              rows: [s.gratitudeRow(g, slot + 1), s.rawLine(g.raw)],
+              write: () async {
+                // Var olan satır EZİLMEZ: onay anında boş yer yeniden aranır.
+                final cur = await store.readDay(day);
+                if (cur.any((l) => foldTr(l).trim() == norm)) return false;
+                final i = cur.indexWhere((l) => l.trim().isEmpty);
+                if (i < 0) return false;
+                final next = [...cur]..[i] = g.text;
+                await store.writeDay(day, next);
                 return true;
               },
             ),

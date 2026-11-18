@@ -13,6 +13,10 @@ enum LifeAskReason {
   habitNoName,
   habitNoWeeklyCount,
   habitNotFound,
+  goalNoName,
+  goalNoTarget,
+  planNoQuarter,
+  gratitudeNoText,
 }
 
 class LifeAsk {
@@ -74,13 +78,53 @@ class HabitDoneCandidate {
   final bool hedged;
 }
 
+/// LIFE-UI-08c2: çeyrek hedefi (aktif plana eklenir). Ad/değer metinden;
+/// modül sabit `life` (kartta görünür), uydurma değer yok.
+class GoalCandidate {
+  const GoalCandidate({
+    required this.title,
+    required this.target,
+    required this.unit,
+    required this.raw,
+  });
+  final String title;
+  final double target;
+  final String unit;
+  final String raw;
+}
+
+/// Çeyrek planı: çeyrek metinde AÇIKÇA yazılmış olmalı; yıl yoksa bu yıl.
+class QuarterPlanCandidate {
+  const QuarterPlanCandidate({
+    required this.year,
+    required this.quarter,
+    required this.raw,
+  });
+  final int year;
+  final int quarter;
+  final String raw;
+  String get title => '$year Q$quarter';
+}
+
+class GratitudeCandidate {
+  const GratitudeCandidate({required this.text, required this.raw});
+  final String text;
+  final String raw;
+}
+
 class LocalLifeParse {
   const LocalLifeParse({
     this.meds = const [],
     this.habitAdds = const [],
     this.habitDones = const [],
+    this.goals = const [],
+    this.plans = const [],
+    this.gratitudes = const [],
     this.asks = const [],
   });
+  final List<GoalCandidate> goals;
+  final List<QuarterPlanCandidate> plans;
+  final List<GratitudeCandidate> gratitudes;
   final List<MedPlanCandidate> meds;
   final List<HabitAddCandidate> habitAdds;
   final List<HabitDoneCandidate> habitDones;
@@ -89,6 +133,9 @@ class LocalLifeParse {
       meds.isNotEmpty ||
       habitAdds.isNotEmpty ||
       habitDones.isNotEmpty ||
+      goals.isNotEmpty ||
+      plans.isNotEmpty ||
+      gratitudes.isNotEmpty ||
       asks.isNotEmpty;
 }
 
@@ -196,11 +243,21 @@ LocalLifeParse parseLocalLife(
   List<HabitInfo> habits = const [],
 }) {
   final f = foldTr(text);
+  // Şükran: başkasına-ait/geçmiş denetimi yalnız cümlenin ÖNEK kısmında
+  // ("annem şükran: ..." kart değil; "annem için şükrediyorum" kullanıcının).
+  final grat = _parseGratitude(text, f);
+  if (grat != null) return grat;
   if (_other.hasMatch(f)) return const LocalLifeParse();
   final hedged = _hedge.hasMatch(f);
 
   final habit = _parseHabit(text, f, habits, hedged);
   if (habit.recognized) return habit;
+  if (!hedged) {
+    final goal = _parseGoal(text, f);
+    if (goal != null) return goal;
+    final plan = _parsePlan(text, f);
+    if (plan != null) return plan;
+  }
   return _parseMed(text, f, hedged);
 }
 
@@ -404,4 +461,171 @@ LocalLifeParse _parseHabit(
     return const LocalLifeParse(asks: [LifeAsk(LifeAskReason.habitNotFound)]);
   }
   return const LocalLifeParse();
+}
+
+// ── HEDEF (LIFE-UI-08c2) ───────────────────────────────────────────
+final _goalRe = RegExp(
+  r'(?:hedef\w*\s*(?:ekle\w*|olustur\w*|belirle\w*|[:\-])|yeni hedef|'
+  r'add (?:a )?(?:new )?goal|new goal|set (?:a )?goal|goal\s*[:\-])',
+);
+final _numRe = RegExp(r'(\d+(?:[.,]\d+)?)\s*(%|[\p{L}]+)?', unicode: true);
+final _yearRe = RegExp(r'^20\d\d$');
+
+LocalLifeParse? _parseGoal(String text, String f) {
+  final m = _goalRe.firstMatch(f);
+  if (m == null) return null;
+  var rest = '${f.substring(0, m.start)} ${f.substring(m.end)}';
+  rest = rest
+      .replaceAll(
+        RegExp(
+          r'\b(?:ceyrek\w*|plan\w*|quarterly|quarter|to|my|the|a|bu|icin|'
+          r'lutfen|please|i want to|istiyorum|bir)\b',
+        ),
+        ' ',
+      )
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  final nums = [
+    for (final n in _numRe.allMatches(rest))
+      if (!_yearRe.hasMatch(n.group(1)!)) n,
+  ];
+  final title = _restoreCase(
+    text,
+    rest
+        .replaceAll(RegExp(r'[^\p{L}\p{N}\s%.,]', unicode: true), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim(),
+  );
+  final hasWords = RegExp(
+    r'\p{L}',
+    unicode: true,
+  ).hasMatch(rest.replaceAll(_numRe, ' '));
+  if (!hasWords) {
+    return const LocalLifeParse(asks: [LifeAsk(LifeAskReason.goalNoName)]);
+  }
+  if (nums.length != 1) {
+    return LocalLifeParse(
+      asks: [LifeAsk(LifeAskReason.goalNoTarget, name: title)],
+    );
+  }
+  final n = nums.single;
+  final target = double.tryParse(n.group(1)!.replaceAll(',', '.'));
+  if (target == null || target <= 0) {
+    return LocalLifeParse(
+      asks: [LifeAsk(LifeAskReason.goalNoTarget, name: title)],
+    );
+  }
+  final unit = _restoreCase(text, n.group(2) ?? '');
+  return LocalLifeParse(
+    goals: [
+      GoalCandidate(title: title, target: target, unit: unit, raw: text.trim()),
+    ],
+  );
+}
+
+// ── ÇEYREK PLANI ───────────────────────────────────────────────────
+final _planCreate = RegExp(
+  r'\b(?:olustur\w*|ekle\w*|yap\b|yapalim|baslat\w*|kur\b|belirle\w*|'
+  r'create|add|new|start|make|set up)\b',
+);
+
+LocalLifeParse? _parsePlan(String text, String f) {
+  if (!RegExp(r'\bplan\w*').hasMatch(f)) return null;
+  if (!RegExp(r'ceyrek|quarter|\bq[1-4]\b').hasMatch(f)) return null;
+  if (!_planCreate.hasMatch(f)) return null;
+  int? q;
+  const ord = {
+    'birinci': 1,
+    'ikinci': 2,
+    'ucuncu': 3,
+    'dorduncu': 4,
+    'first': 1,
+    'second': 2,
+    'third': 3,
+    'fourth': 4,
+  };
+  final byNum = RegExp(
+    r'\bq\s?([1-4])\b|\b([1-4])\s*\.?\s*ceyrek|ceyrek\s*([1-4])\b|'
+    r'quarter\s*([1-4])\b|\b([1-4])(?:st|nd|rd|th)\s*quarter',
+  ).firstMatch(f);
+  if (byNum != null) {
+    q = int.parse(byNum.groups([1, 2, 3, 4, 5]).whereType<String>().first);
+  } else {
+    final w = RegExp(
+      r'\b(birinci|ikinci|ucuncu|dorduncu|first|second|third|fourth)\s+'
+      r'(?:ceyrek|quarter)',
+    ).firstMatch(f);
+    if (w != null) {
+      q = ord[w.group(1)!];
+    } else if (RegExp(
+      r'\bbu ceyrek|this quarter|current quarter',
+    ).hasMatch(f)) {
+      q = (DateTime.now().month - 1) ~/ 3 + 1;
+    }
+  }
+  if (q == null) {
+    return const LocalLifeParse(asks: [LifeAsk(LifeAskReason.planNoQuarter)]);
+  }
+  final y = RegExp(r'\b(20\d\d)\b').firstMatch(f);
+  return LocalLifeParse(
+    plans: [
+      QuarterPlanCandidate(
+        year: y == null ? DateTime.now().year : int.parse(y.group(1)!),
+        quarter: q,
+        raw: text.trim(),
+      ),
+    ],
+  );
+}
+
+// ── ŞÜKRAN ─────────────────────────────────────────────────────────
+final _gratPrefix = RegExp(
+  r'(?:sukran(?:\s+gunlug\w*)?(?:\s+(?:ekle\w*|yaz\w*))?\s*[:\-]|'
+  r'sukran\s+gunlug\w*\s*(?:ekle\w*|yaz\w*)\s*[:\-]?|'
+  r'sukrettigim\s+sey\w*\s*[:\-]|minnettarim\s*[:\-]|'
+  r'gratitude(?:\s+journal)?(?:\s+(?:add|entry))?\s*[:\-]|'
+  r'(?:i am|i\x27?m|im|today i am|today i\x27?m) grateful for|'
+  r'add to (?:my )?gratitude(?: journal)?\s*[:\-])',
+);
+final _gratSuffix = RegExp(
+  r'^(.+?)\s+icin\s+(?:cok\s+)?(?:sukrediyorum|minnettarim)\b',
+);
+final _gratBare = RegExp(
+  r'^(?:sukran\s+gunlug\w*\s*(?:ekle\w*|yaz\w*)?|sukran\s*(?:ekle\w*|yaz\w*)|'
+  r'sukrediyorum|add (?:to )?(?:my )?gratitude(?: journal)?)\s*[.!]?$',
+);
+
+String _slice(String text, String f, int a, int b) => text.length == f.length
+    ? text.substring(a, b).trim()
+    : f.substring(a, b).trim();
+
+LocalLifeParse? _parseGratitude(String text, String f) {
+  if (f.contains('?')) return null;
+  const noText = LocalLifeParse(asks: [LifeAsk(LifeAskReason.gratitudeNoText)]);
+  String? body;
+  var prefix = '';
+  final m = _gratPrefix.firstMatch(f);
+  if (m != null) {
+    prefix = f.substring(0, m.start);
+    body = _slice(text, f, m.end, f.length);
+  } else {
+    final sm = _gratSuffix.firstMatch(f);
+    if (sm != null) {
+      final end = sm.start + sm.group(1)!.length;
+      body = _slice(text, f, sm.start, end);
+      prefix = f.substring(end); // "için şükrediyorum" sonrası
+    } else if (_gratBare.hasMatch(f.trim())) {
+      return noText;
+    } else {
+      return null;
+    }
+  }
+  if (_other.hasMatch(prefix) || _hedge.hasMatch(prefix)) {
+    return const LocalLifeParse();
+  }
+  body = body.replaceAll(RegExp(r'^[\s:\-,.]+|\s+$'), '');
+  if (!RegExp(r'\p{L}', unicode: true).hasMatch(body)) return noText;
+  return LocalLifeParse(
+    gratitudes: [GratitudeCandidate(text: body, raw: text.trim())],
+  );
 }
