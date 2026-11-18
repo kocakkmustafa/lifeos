@@ -70,11 +70,12 @@ final _bulkWord = RegExp(
 final _fixMark = RegExp(
   r'yanlis (?:yazdim|girdim|kaydettim|yaptim)|\bwrong\b|'
   r'\b(?:duzelt|degistir|guncelle|fix|change)\b|'
-  r'\d(?:[.,]\d+)?\s*(?:[\p{L}%]+\s*)?\byap\s*$|\bolarak duzelt\b|\bmake it\b',
+  r'\d(?:[.,]\d+)?\s*(?:[\p{L}%]+\s*)?\byap(?:\s*[,;]|\s*$)|\bolarak duzelt\b|\bmake it\b',
   unicode: true,
 );
 final _addWord = RegExp(
-  r'\bekle\w*|\bolustur\w*|\bkaydet\w*|\badd\b|\bcreate\b|\bset\b|'
+  // Ekleme KOMUTU ("eklediğim" bir komut değildir).
+  r'\bekle(?:yin|sene)?\b|\bolustur\b|\bkaydet\b|\badd\b|\bcreate\b|\bset\b|'
   r'\bsukran\w*\s*:|\bgrateful for\b|\bgratitude\s*:',
 );
 // Fix'te "değil" ("3 değil 2 bardak") meşru; delete'te olumsuzdur.
@@ -144,17 +145,30 @@ double? _parseNum(String s) {
   return double.tryParse(t.replaceAll(',', '.'));
 }
 
-LocalEditIntent? parseLocalEdit(String text) {
+/// [knownNames]: oturum günlüğündeki kayıt adları; cümlede adı geçen kayıt
+/// (ya da kayıt/son-önceki göstergesi) yoksa ekleme cümlesindeki "sil" silme
+/// sayılmaz ve uzun/ilgisiz cümleler ("ilaç listemdeki eski notları sil") aday
+/// üretmez.
+LocalEditIntent? parseLocalEdit(
+  String text, {
+  Iterable<String> knownNames = const [],
+}) {
   final f = foldTr(text);
   if (f.trim().isEmpty) return null;
-  if (_addWord.hasMatch(f) && !_delStrict.hasMatch(f)) return null;
+  final addCmd = _addWord.hasMatch(f);
+  if (addCmd && !_delStrict.hasMatch(f)) return null;
+  final nameHit = knownNames.any((n) {
+    final k = foldTr(n).trim();
+    return k.length >= 3 && f.contains(k);
+  });
   if (_hardBlock.hasMatch(f) || lifeTextOther(f) || _notDelete.hasMatch(f)) {
     return null;
   }
   final kinds = _kinds(f, text);
   final isFix = _fixMark.hasMatch(f.replaceAll(RegExp(r'[.!\s]+$'), ''));
+  // kaldır/remove yalnız ekleme KOMUTU yokken silme fiilidir.
   final isDel =
-      _delVerb.hasMatch(f) ||
+      (addCmd ? _delStrict : _delVerb).hasMatch(f) ||
       (_delVerbSoft.hasMatch(f) &&
           (kinds.contains(EditKind.med) || kinds.contains(EditKind.habit)));
 
@@ -164,6 +178,17 @@ LocalEditIntent? parseLocalEdit(String text) {
         _recordWord.hasMatch(f) ||
         _has(f, r'\bson\b|\baz once\w*|\blast\b|\blatest\b|\bprevious\b');
     final editable = kinds.any(kEditableKinds.contains);
+    final latest = _has(
+      f,
+      r'\bson\b|\baz once\w*|\blast\b|\blatest\b|\bprevious\b|\bekledigim|\byazdigim',
+    );
+    // Ekleme cümlesi: yalnız açık kayıt sözcüğü ya da kayıt adı silmeyi
+    // gösterir ("Alışkanlık ekle: gereksiz dosyaları sil" ekleme yoludur).
+    if (addCmd && !_recordWord.hasMatch(f) && !nameHit) return null;
+    // Ad/kayıt/son göstergesi yoksa kısa ve tür sözcüklü olmalı.
+    if (!hasRecord && !nameHit && !latest) {
+      if (f.trim().split(RegExp(r'\s+')).length > 4) return null;
+    }
     if (_bulkWord.hasMatch(f) && (hasRecord || kinds.isNotEmpty)) {
       return LocalEditIntent(
         op: EditOp.delete,
@@ -212,7 +237,14 @@ LocalEditIntent? parseLocalEdit(String text) {
     }
     String? dose;
     // Birden çok doz varsa YENİ olan sondakidir ("10 mg değil 5 mg yap").
-    final dms = _doseRe.allMatches(f).toList();
+    // "günde 2 tablet" sıklıktır, doz değil.
+    final dms = [
+      for (final m in _doseRe.allMatches(f))
+        if (!RegExp(
+          r'(?:gunde|haftada|her gun|daily|per day|a day)\s*$',
+        ).hasMatch(f.substring(0, m.start)))
+          m,
+    ];
     final dm = dms.isEmpty ? null : dms.last;
     if (dm != null) {
       final unit = text.length == f.length

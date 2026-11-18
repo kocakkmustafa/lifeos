@@ -313,7 +313,7 @@ void main() {
         parseLocalEdit('alışkanlık ekle: haftada 3 gün ağırlık kaldır'),
         isNull,
       );
-      expect(parseLocalEdit('alışkanlık ekle ama ilacı sil'), isNotNull);
+      expect(parseLocalEdit('alışkanlık ekle ama son kaydı sil'), isNotNull);
     });
     test('silme düzeltmeye üstün', () {
       final r = parseLocalEdit('yanlış girdim, ilacı sil')!;
@@ -335,6 +335,55 @@ void main() {
       expect(pickEditChoice("omega'yı silme", l), isNull);
       expect(pickEditChoice('omega dozunu 2000 yap', l), isNull);
       expect(pickEditChoice('omega değil', l), isNull);
+    });
+  });
+
+  group('inceleme turu 2 (saf)', () {
+    test('ekleme cümlesindeki sil ekleme yoluna düşer', () {
+      for (final t in [
+        'Alışkanlık ekle: gereksiz dosyaları sil',
+        'Hedef ekle: eski notları sil',
+        'gratitude: I can delete old files',
+        'şükran: eski dosyaları silebilmek',
+      ]) {
+        expect(parseLocalEdit(t, knownNames: ['metformin']), isNull, reason: t);
+      }
+      // Açık kayıt sözcüğü ya da kayıt adı varsa silmedir.
+      expect(parseLocalEdit('ilaç ekle ama son kaydı sil'), isNotNull);
+      expect(
+        parseLocalEdit(
+          'ilaç ekledim, metformin planını sil',
+          knownNames: ['metformin'],
+        ),
+        isNotNull,
+      );
+    });
+    test('ilgisiz uzun cümle aday üretmez; kısa tür cümlesi üretir', () {
+      expect(parseLocalEdit('ilaç listemdeki eski notları sil'), isNull);
+      expect(parseLocalEdit('ilacı sil'), isNotNull);
+      expect(parseLocalEdit('şu ilacı listemden sil'), isNotNull);
+      expect(
+        parseLocalEdit(
+          'ilaç listemdeki metformin satırını sil',
+          knownNames: ['metformin'],
+        ),
+        isNotNull,
+      );
+    });
+    test('doz: sıklık sayısı doz değil', () {
+      expect(
+        parseLocalEdit('Dozu 500 mg yap, günde 2 tablet')!.newDose,
+        '500 mg',
+      );
+    });
+    test('"eklediğim" komut değil; kaldır/remove silme', () {
+      for (final t in [
+        'Son eklediğim ilacı kaldır',
+        'remove the last medication I added',
+      ]) {
+        final r = parseLocalEdit(t)!;
+        expect((r.op, r.kind), (EditOp.delete, EditKind.med), reason: t);
+      }
     });
   });
 
@@ -565,6 +614,27 @@ void main() {
       expect(find.textContaining('metformin'), findsWidgets);
       await _approve(tester, 'Sil');
       expect(e.meds.items, isEmpty);
+    });
+
+    testWidgets('cümlede adı geçen kayıt, son-tür filtresinden önce gelir', (
+      tester,
+    ) async {
+      final e = await _pump(tester);
+      await _addMeds(tester);
+      await _send(tester, '500 ml su içtim');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'metformin ilacını sil');
+      expect(find.text('Sil'), findsOneWidget);
+      await _approve(tester, 'Sil');
+      expect(e.meds.items, isEmpty);
+    });
+
+    testWidgets('ilgisiz uzun "sil" cümlesi kart üretmez', (tester) async {
+      final e = await _pump(tester);
+      await _addMeds(tester);
+      await _send(tester, 'ilaç listemdeki eski notları sil');
+      expect(find.text('Sil'), findsNothing);
+      expect(e.meds.items, hasLength(1));
     });
   });
 }

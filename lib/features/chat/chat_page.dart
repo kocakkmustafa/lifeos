@@ -799,7 +799,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         return true;
       }
     }
-    final intent = parseLocalEdit(text);
+    final intent = parseLocalEdit(
+      text,
+      knownNames: [for (final w in _writes) w.label],
+    );
     if (intent == null) return false;
     if (intent.bulk) {
       _add(_Msg.text(_Who.assistant, s.editBulk));
@@ -844,8 +847,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     // "Az önceki/son kayıt" (tür belirtilmedi): en yeni yazım izlenmeyen bir
     // türdeyse (su, uyku, harcama, tahlil…) başka türden aday ÇIKARILMAZ.
+    final pool = [
+      for (final w in _writes)
+        if (intent.op == EditOp.delete ||
+            w.kind == EditKind.med ||
+            w.kind == EditKind.goal)
+          w,
+    ];
+    // Önce cümlede adı geçen kayıt; ad yoksa son-tür filtresi.
+    final named = namedCandidates(pool, intent.kind, intent.folded);
     var kindFilter = intent.kind;
-    if (intent.op == EditOp.delete && intent.kind == EditKind.any) {
+    if (named.isEmpty &&
+        intent.op == EditOp.delete &&
+        intent.kind == EditKind.any) {
       final last = _lastWriteKind;
       if (last == EditKind.multi) {
         _add(_Msg.text(_Who.assistant, s.editLastUntracked));
@@ -853,17 +867,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       }
       if (last != null) kindFilter = last;
     }
-    final cands = editCandidates(
-      [
-        for (final w in _writes)
-          if (intent.op == EditOp.delete ||
-              w.kind == EditKind.med ||
-              w.kind == EditKind.goal)
-            w,
-      ],
-      kindFilter,
-      intent.folded,
-    );
+    final cands = named.isNotEmpty
+        ? named
+        : editCandidates(pool, kindFilter, intent.folded);
     if (cands.isEmpty) {
       _add(_Msg.text(_Who.assistant, s.editNone(intent.kind)));
       return true;

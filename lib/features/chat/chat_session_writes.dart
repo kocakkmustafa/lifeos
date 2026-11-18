@@ -31,22 +31,30 @@ class ChatWrite {
   final String day;
 }
 
-/// Aday listesi (en yeni önce). Kullanıcı bir ad yazdıysa ve adı geçen kayıtlar
-/// varsa yalnız onlar; aksi hâlde türün tümü.
+List<ChatWrite> _pool(List<ChatWrite> writes, EditKind kind) => [
+  for (final w in writes.reversed)
+    if (kind == EditKind.any || w.kind == kind) w,
+];
+
+/// Cümlede ADI geçen kayıtlar (en yeni önce); ad yoksa boş.
+List<ChatWrite> namedCandidates(
+  List<ChatWrite> writes,
+  EditKind kind,
+  String foldedText,
+) => [
+  for (final w in _pool(writes, kind))
+    if (foldTr(w.label).trim().length >= 3 &&
+        foldedText.contains(foldTr(w.label).trim()))
+      w,
+];
+
+/// Ad eşleşmesi varsa yalnız o kayıtlar; yoksa türün (ya da son yazım türünün)
+/// kayıtları. Çağıran, ad yokken yalnız net bir gösterge varsa çağırır.
 List<ChatWrite> editCandidates(
   List<ChatWrite> writes,
   EditKind kind,
   String foldedText,
 ) {
-  final all = [
-    for (final w in writes.reversed)
-      if (kind == EditKind.any || w.kind == kind) w,
-  ];
-  final named = [
-    for (final w in all)
-      if (foldTr(w.label).trim().length >= 3 &&
-          foldedText.contains(foldTr(w.label).trim()))
-        w,
-  ];
-  return named.isNotEmpty ? named : all;
+  final named = namedCandidates(writes, kind, foldedText);
+  return named.isNotEmpty ? named : _pool(writes, kind);
 }
