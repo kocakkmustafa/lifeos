@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5232,7 +5233,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上属于处理范围的数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -5248,7 +5249,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除处理范围内的设备数据。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -18400,7 +18401,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上属于处理范围的数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -18416,7 +18417,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除处理范围内的设备数据。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

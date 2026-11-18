@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5478,7 +5479,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita la eliminación en línea y borra los datos correspondientes de este dispositivo.';
+      'Solicita la eliminación en línea y borra todos los datos de este dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -5496,7 +5497,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra los datos correspondientes del dispositivo. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -19292,7 +19293,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita la eliminación en línea y borra los datos correspondientes de este dispositivo.';
+      'Solicita la eliminación en línea y borra todos los datos de este dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -19310,7 +19311,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra los datos correspondientes del dispositivo. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5447,7 +5448,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Meminta penghapusan daring dan menghapus data dalam cakupan di perangkat ini.';
+      'Meminta penghapusan daring dan menghapus semua data di perangkat ini.';
 
   @override
   String get settingsAppFooter =>
@@ -5465,7 +5466,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikasi meminta penghapusan akun daring dan catatan tersinkron Anda, serta menghapus data perangkat dalam cakupan. Jika penghapusan daring tidak dapat dipastikan, Anda akan melihat peringatan terpisah.';
+      '• Aplikasi meminta penghapusan akun daring dan catatan tersinkron Anda, serta menghapus semua data di perangkat ini, termasuk area tamu dan akun lain. Setelah itu aplikasi dimulai ulang dari penyiapan awal. Jika penghapusan daring tidak dapat dipastikan, Anda akan melihat peringatan terpisah.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -11264,8 +11265,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
