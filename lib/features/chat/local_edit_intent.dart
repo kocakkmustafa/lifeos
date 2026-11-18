@@ -58,6 +58,7 @@ class LocalEditIntent {
 final _delVerb = RegExp(
   r'\b(?:sil|silsene|silin|kaldir|delete|remove|erase)\b|geri al\b',
 );
+final _delStrict = RegExp(r'\b(?:sil|silsene|silin|delete|erase)\b');
 final _delVerbSoft = RegExp(r'\bbirak\b');
 final _notDelete = RegExp(r'sil bastan|silip bastan|\bsilinmez|\bsilme\b');
 final _recordWord = RegExp(
@@ -127,6 +128,10 @@ Set<EditKind> _kinds(String f, String raw) {
   if (_has(f, r'\bsukran\w*|\bgratitude\b|\bgrateful\b')) {
     k.add(EditKind.gratitude);
   }
+  // Tür sözcüğü öncelik: alışkanlık > hedef ("uyku alışkanlığını sil",
+  // "D vitamini hedefini sil").
+  if (k.contains(EditKind.habit)) return {EditKind.habit};
+  if (k.contains(EditKind.goal)) return {EditKind.goal};
   // "ilaç planı" / "hedef planı": plan sözcüğü tür DEĞİL (çeyrek yoksa).
   return k;
 }
@@ -142,7 +147,7 @@ double? _parseNum(String s) {
 LocalEditIntent? parseLocalEdit(String text) {
   final f = foldTr(text);
   if (f.trim().isEmpty) return null;
-  if (_addWord.hasMatch(f) && !_delVerb.hasMatch(f)) return null;
+  if (_addWord.hasMatch(f) && !_delStrict.hasMatch(f)) return null;
   if (_hardBlock.hasMatch(f) || lifeTextOther(f) || _notDelete.hasMatch(f)) {
     return null;
   }
@@ -153,24 +158,24 @@ LocalEditIntent? parseLocalEdit(String text) {
       (_delVerbSoft.hasMatch(f) &&
           (kinds.contains(EditKind.med) || kinds.contains(EditKind.habit)));
 
-  if (isDel && !isFix) {
+  if (isDel) {
     if (lifeTextNegated(f) || _has(f, r'\bdegil\b|\bnot\b')) return null;
     final hasRecord =
         _recordWord.hasMatch(f) ||
         _has(f, r'\bson\b|\baz once\w*|\blast\b|\blatest\b|\bprevious\b');
     final editable = kinds.any(kEditableKinds.contains);
-    if (kinds.isEmpty && !hasRecord) return null;
-    if (kinds.isNotEmpty && !hasRecord && !editable) {
-      // Su/uyku/harcama… sözcüğü tek başına yetmez ("su faturası hatırlatıcısı").
-      return null;
-    }
-    if (_bulkWord.hasMatch(f) && hasRecord) {
+    if (_bulkWord.hasMatch(f) && (hasRecord || kinds.isNotEmpty)) {
       return LocalEditIntent(
         op: EditOp.delete,
         kind: EditKind.any,
         bulk: true,
         folded: f,
       );
+    }
+    if (kinds.isEmpty && !hasRecord) return null;
+    if (kinds.isNotEmpty && !hasRecord && !editable) {
+      // Su/uyku/harcama… sözcüğü tek başına yetmez ("su faturası hatırlatıcısı").
+      return null;
     }
     final kind = kinds.isEmpty
         ? EditKind.any
@@ -206,7 +211,9 @@ LocalEditIntent? parseLocalEdit(String text) {
       if (all.length == 1) n = _parseNum(all.single.group(0)!);
     }
     String? dose;
-    final dm = _doseRe.firstMatch(f);
+    // Birden çok doz varsa YENİ olan sondakidir ("10 mg değil 5 mg yap").
+    final dms = _doseRe.allMatches(f).toList();
+    final dm = dms.isEmpty ? null : dms.last;
     if (dm != null) {
       final unit = text.length == f.length
           ? text.substring(
@@ -244,6 +251,15 @@ int? pickEditChoice(String text, List<String> labels) {
   if (m != null) {
     final i = int.parse(m.group(1)!) - 1;
     return i >= 0 && i < labels.length ? i : null;
+  }
+  // Ad yanıtı kısa ve fiilsiz olmalı; fiil/olumsuz/sayı içeren cümle seçim
+  // DEĞİL, yeni bir mesajdır ("omega'yı silme", "dozunu 2000 yap").
+  if (f.split(RegExp(r'\s+')).length > 4 ||
+      RegExp(
+        r"\d|\?|\w*(?:sil|yap|duzelt|ekle|kaldir|birak|degistir|guncelle)\w*|"
+        r"degil|istem\w*|\b(?:not|no|delete|remove|make|fix|change|don'?t)\b",
+      ).hasMatch(f)) {
+    return null;
   }
   final hits = <int>[];
   for (var i = 0; i < labels.length; i++) {

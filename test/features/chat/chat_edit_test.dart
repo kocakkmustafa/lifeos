@@ -3,6 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import '../../support/in_memory_capture_candidate_store.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
@@ -59,6 +65,24 @@ class _MemGratitude implements GratitudeJournalStore {
 
   @override
   Future<void> deleteAll() async => days.clear();
+}
+
+class _NoSinks implements QuickCaptureSinks {
+  @override
+  Future<void> addExpense(double a, String? n, DateTime d) async {}
+  @override
+  Future<void> addFinance(String t, double a, String? n, DateTime d) async {}
+  @override
+  Future<void> addHealthEntry(
+    String t,
+    double v,
+    String? u,
+    DateTime d,
+  ) async {}
+  @override
+  Future<void> setMood(int m, DateTime d) async {}
+  @override
+  Future<void> brainIngest(CaptureType t, double a, DateTime d) async {}
 }
 
 class _MemMeds extends MedsManagementRepository {
@@ -148,6 +172,14 @@ Future<_Env> _pump(
   final container = ProviderContainer(
     overrides: [
       aiAvailableProvider.overrideWith((ref) async => false),
+      currencySymbolProvider.overrideWith((ref) async => '₺'),
+      currencyCodeProvider.overrideWith((ref) async => 'TRY'),
+      captureCommitProvider.overrideWithValue(
+        CaptureCommitService(
+          store: InMemoryCaptureCandidateStore(),
+          legacy: QuickCaptureApplyService(_NoSinks()),
+        ),
+      ),
       chatPendingStoreProvider.overrideWithValue(mem.store),
       medsManagementRepoProvider.overrideWithValue(meds),
       habitRepositoryProvider.overrideWithValue(habits),
@@ -262,6 +294,47 @@ void main() {
       expect(isEditCancel('iptal'), isTrue);
       expect(isEditCancel('Vazgeç.'), isTrue);
       expect(isEditCancel('iptal et bunu da'), isFalse);
+    });
+  });
+
+  group('inceleme turu 1 (saf)', () {
+    test('düzeltmede YENİ doz sondaki', () {
+      expect(
+        parseLocalEdit('ilaç dozunu 10 mg değil 5 mg yap')!.newDose,
+        '5 mg',
+      );
+      expect(
+        parseLocalEdit('Vitamin D 1000 IU yanlış, 2000 IU yap')!.newDose,
+        '2000 IU',
+      );
+    });
+    test('ekleme cümlesinde kaldır silme sayılmaz; sil kalır', () {
+      expect(
+        parseLocalEdit('alışkanlık ekle: haftada 3 gün ağırlık kaldır'),
+        isNull,
+      );
+      expect(parseLocalEdit('alışkanlık ekle ama ilacı sil'), isNotNull);
+    });
+    test('silme düzeltmeye üstün', () {
+      final r = parseLocalEdit('yanlış girdim, ilacı sil')!;
+      expect(r.op, EditOp.delete);
+      expect(r.kind, EditKind.med);
+    });
+    test('tür önceliği: alışkanlık > hedef > diğerleri', () {
+      expect(parseLocalEdit('uyku alışkanlığını sil')!.kind, EditKind.habit);
+      expect(parseLocalEdit('su içme alışkanlığını sil')!.kind, EditKind.habit);
+      expect(parseLocalEdit('D vitamini hedefini sil')!.kind, EditKind.goal);
+    });
+    test('"tüm ilaçları sil" toplu', () {
+      expect(parseLocalEdit('tüm ilaçları sil')!.bulk, isTrue);
+      expect(parseLocalEdit('bütün alışkanlıkları sil')!.bulk, isTrue);
+    });
+    test('seçim yanıtı kısa ve fiilsiz olmalı', () {
+      const l = ['omega', 'metformin'];
+      expect(pickEditChoice('omega', l), 0);
+      expect(pickEditChoice("omega'yı silme", l), isNull);
+      expect(pickEditChoice('omega dozunu 2000 yap', l), isNull);
+      expect(pickEditChoice('omega değil', l), isNull);
     });
   });
 
@@ -450,6 +523,48 @@ void main() {
       await _send(tester, 'ilacı sil');
       expect(find.textContaining('bulamadım'), findsOneWidget);
       expect(e.meds.items, hasLength(1));
+    });
+
+    testWidgets('seçim beklerken fiilli cevap seçim sayılmaz, yeni mesajdır', (
+      tester,
+    ) async {
+      final e = await _pump(tester);
+      await _addMeds(tester);
+      await _send(tester, 'günde 1 kez 20 mg omeprazol ekle');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'ilacı sil');
+      expect(find.textContaining('hangisini'), findsOneWidget);
+      await _send(tester, 'omeprazol dozunu 40 mg yap');
+      expect(find.textContaining('20 mg → 40 mg'), findsOneWidget);
+      expect(find.text('Sil'), findsNothing);
+      expect(e.meds.items, hasLength(2));
+    });
+
+    testWidgets('son yazım izlenmeyen türdeyse ilaç adayı çıkmaz', (
+      tester,
+    ) async {
+      final e = await _pump(tester);
+      await _addMeds(tester);
+      await _send(tester, '500 ml su içtim');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'az önceki kaydı sil');
+      expect(find.textContaining('silinemeyen bir türde'), findsOneWidget);
+      expect(find.text('Sil'), findsNothing);
+      expect(e.meds.items, hasLength(1));
+      // Tür açıkça söylenirse ilaç hâlâ silinebilir.
+      await _send(tester, 'ilacı sil');
+      expect(find.text('Sil'), findsOneWidget);
+    });
+
+    testWidgets('son yazım izlenen türdeyse "son kaydı sil" onu önerir', (
+      tester,
+    ) async {
+      final e = await _pump(tester);
+      await _addMeds(tester);
+      await _send(tester, 'son kaydı sil');
+      expect(find.textContaining('metformin'), findsWidgets);
+      await _approve(tester, 'Sil');
+      expect(e.meds.items, isEmpty);
     });
   });
 }

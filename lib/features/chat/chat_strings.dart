@@ -370,6 +370,14 @@ class ChatStrings {
     'I do not bulk-delete. Name one record (e.g. “delete the last '
         'medication”) or erase all data in Settings. I deleted nothing.',
   );
+  String get editLastUntracked => _s(
+    'En son yazdığım kayıt sohbetten silinemeyen bir türde (su, uyku, '
+        'harcama, ruh hâli, tahlil…); başka bir kaydı silmedim. İlgili '
+        'ekrandan sil. Hiçbir şeyi değiştirmedim.',
+    'The last record I wrote is of a kind I cannot delete from chat (water, '
+        'sleep, expense, mood, labs…); I deleted nothing else. Please delete '
+        'it on its screen. I changed nothing.',
+  );
   String get editMulti => _s(
     'Birden çok tür yazdın; hangisini? Tek türü adıyla söyle. Hiçbir şeyi '
         'değiştirmedim.',

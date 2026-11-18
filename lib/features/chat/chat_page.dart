@@ -205,6 +205,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _writes = <ChatWrite>[];
   _PendingEdit? _pendingEdit;
 
+  /// En son sohbetle yazılan kaydın türü; izlenmeyen türler (su, uyku, harcama,
+  /// ruh hâli, tahlil…) için [EditKind.multi]. Düzelt/sil bunu DEĞİŞTİRMEZ.
+  EditKind? _lastWriteKind;
+
   @override
   void initState() {
     super.initState();
@@ -383,6 +387,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       container.invalidate(bloodworkEntriesProvider);
       final t = c.health!.track;
       if (t != null) _writes.add(t);
+      if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
     }
     return ok ? 1 : 0;
   }
@@ -837,6 +842,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         return true;
       }
     }
+    // "Az önceki/son kayıt" (tür belirtilmedi): en yeni yazım izlenmeyen bir
+    // türdeyse (su, uyku, harcama, tahlil…) başka türden aday ÇIKARILMAZ.
+    var kindFilter = intent.kind;
+    if (intent.op == EditOp.delete && intent.kind == EditKind.any) {
+      final last = _lastWriteKind;
+      if (last == EditKind.multi) {
+        _add(_Msg.text(_Who.assistant, s.editLastUntracked));
+        return true;
+      }
+      if (last != null) kindFilter = last;
+    }
     final cands = editCandidates(
       [
         for (final w in _writes)
@@ -845,7 +861,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               w.kind == EditKind.goal)
             w,
       ],
-      intent.kind,
+      kindFilter,
       intent.folded,
     );
     if (cands.isEmpty) {
@@ -1111,6 +1127,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       },
     );
     if (count > 0) {
+      _lastWriteKind = EditKind.multi;
       invalidateEducationProviders(container.invalidate);
       container.invalidate(aiSleepMinutesProvider);
       invalidateFinanceProviders(container.invalidate);
@@ -1143,6 +1160,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
     }
     if (r.written > 0) {
+      _lastWriteKind = EditKind.multi;
       invalidateFinanceProviders(container.invalidate);
       // Yazılan türün ekranı bayat kalmasın (Today mood kartı, Sağlık uyku
       // özeti, korelasyon, öncelik kartları); capture_bar ile aynı küme.
