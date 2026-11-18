@@ -24282,6 +24282,834 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.'**
   String get financeForecastRangeNote;
+
+  /// No description provided for @chatClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close chat'**
+  String get chatClose;
+
+  /// No description provided for @chatGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Write, say or photograph what you did today; LifeOS records it. You can also ask about your records here.'**
+  String get chatGuide;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatHint;
+
+  /// No description provided for @chatHintAiOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Write now; processed later'**
+  String get chatHintAiOff;
+
+  /// No description provided for @chatAiOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is off right now'**
+  String get chatAiOffTitle;
+
+  /// No description provided for @chatAiOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved what you wrote as a note. When AI is on, I will turn it into a record and ask for your approval.'**
+  String get chatAiOffBody;
+
+  /// No description provided for @chatPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} pending note(s)'**
+  String chatPending(int n);
+
+  /// No description provided for @chatPendingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is on. Shall I turn your {n} pending note(s) into records?'**
+  String chatPendingReady(int n);
+
+  /// No description provided for @chatProcessNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Process now'**
+  String get chatProcessNow;
+
+  /// No description provided for @chatAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get chatAdd;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get chatReceipt;
+
+  /// No description provided for @chatGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get chatGallery;
+
+  /// No description provided for @chatPhotoReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.'**
+  String get chatPhotoReceived;
+
+  /// No description provided for @chatVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictate'**
+  String get chatVoiceStart;
+
+  /// No description provided for @chatVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get chatVoiceStop;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'I found {n} record(s). I will save them once you approve:'**
+  String chatCandidates(int n);
+
+  /// No description provided for @chatApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get chatApprove;
+
+  /// No description provided for @chatFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get chatFix;
+
+  /// No description provided for @chatApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} record(s) saved.'**
+  String chatApplied(int n);
+
+  /// No description provided for @chatNothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be saved. Your text is kept; you can try again.'**
+  String get chatNothingApplied;
+
+  /// No description provided for @chatFixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the message and send it again.'**
+  String get chatFixHint;
+
+  /// No description provided for @chatFixKeptPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The box has text; your pending note was kept.'**
+  String get chatFixKeptPending;
+
+  /// No description provided for @chatDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get chatDeleteNote;
+
+  /// No description provided for @chatNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not turn that into a record. Could you add a bit more detail?'**
+  String get chatNoRecords;
+
+  /// No description provided for @chatThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get chatThinking;
+
+  /// No description provided for @chatUnknownRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not understood'**
+  String get chatUnknownRow;
+
+  /// No description provided for @chatSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not save the note. Your text is kept; try again.'**
+  String get chatSaveFailed;
+
+  /// No description provided for @chatTwinSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar record exists; not added again.'**
+  String get chatTwinSkipped;
+
+  /// No description provided for @chatFailedBeforeWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not process it. Nothing was saved.'**
+  String get chatFailedBeforeWrite;
+
+  /// No description provided for @chatKindWater.
+  ///
+  /// In en, this message translates to:
+  /// **'water'**
+  String get chatKindWater;
+
+  /// No description provided for @chatKindSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'sleep'**
+  String get chatKindSleep;
+
+  /// No description provided for @chatKindExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'expense'**
+  String get chatKindExpense;
+
+  /// No description provided for @chatKindIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'income'**
+  String get chatKindIncome;
+
+  /// No description provided for @chatKindMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood'**
+  String get chatKindMood;
+
+  /// No description provided for @chatKindRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'record'**
+  String get chatKindRecord;
+
+  /// No description provided for @chatExampleWater.
+  ///
+  /// In en, this message translates to:
+  /// **'drank 500 ml water'**
+  String get chatExampleWater;
+
+  /// No description provided for @chatExampleSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'slept 7 hours'**
+  String get chatExampleSleep;
+
+  /// No description provided for @chatExampleExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'120 TL groceries'**
+  String get chatExampleExpense;
+
+  /// No description provided for @chatExampleIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'3000 TL salary'**
+  String get chatExampleIncome;
+
+  /// No description provided for @chatExampleMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood 4'**
+  String get chatExampleMood;
+
+  /// No description provided for @chatAskAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'I need the exact amount to record this ({names}). No record was saved; could you write it again with the amount? Example: {example}'**
+  String chatAskAmount(String names, String example);
+
+  /// No description provided for @chatRawLine.
+  ///
+  /// In en, this message translates to:
+  /// **'You wrote: “{raw}”'**
+  String chatRawLine(String raw);
+
+  /// No description provided for @chatHedgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The wording looks uncertain (negated, past or future?). Check the raw text and approve only if it is right.'**
+  String get chatHedgeNote;
+
+  /// No description provided for @chatLabUnitNote.
+  ///
+  /// In en, this message translates to:
+  /// **' (no unit written; saved as {unit})'**
+  String chatLabUnitNote(String unit);
+
+  /// No description provided for @chatLabRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab value: {marker} = {value} {unit}{unitNote} · date: today'**
+  String chatLabRow(String marker, String value, String unit, String unitNote);
+
+  /// No description provided for @chatLabAskNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{marker}: no value written'**
+  String chatLabAskNoValue(String marker);
+
+  /// No description provided for @chatLabAskAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'{marker}: the number is unclear (decimal separator?)'**
+  String chatLabAskAmbiguous(String marker);
+
+  /// No description provided for @chatLabAskUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{marker}: the unit is not {unit}; I do not convert units'**
+  String chatLabAskUnit(String marker, String unit);
+
+  /// No description provided for @chatAskLab.
+  ///
+  /// In en, this message translates to:
+  /// **'A lab record needs a clear value and unit. Nothing was saved. {parts}. Example: hemoglobin 13.5 g/dL'**
+  String chatAskLab(String parts);
+
+  /// No description provided for @chatTimingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'morning'**
+  String get chatTimingMorning;
+
+  /// No description provided for @chatTimingNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'noon'**
+  String get chatTimingNoon;
+
+  /// No description provided for @chatTimingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'evening'**
+  String get chatTimingEvening;
+
+  /// No description provided for @chatMedKindSupplement.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplement'**
+  String get chatMedKindSupplement;
+
+  /// No description provided for @chatMedKindMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get chatMedKindMedication;
+
+  /// No description provided for @chatFreqWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get chatFreqWeekly;
+
+  /// No description provided for @chatFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'daily'**
+  String get chatFreqDaily;
+
+  /// No description provided for @chatMedRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} plan: {name} · {dose} · {freq}{timing} · start: today'**
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  );
+
+  /// No description provided for @chatMedExists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your plan; not added again.'**
+  String chatMedExists(String name);
+
+  /// No description provided for @chatHabitFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'daily'**
+  String get chatHabitFreqDaily;
+
+  /// No description provided for @chatHabitFreqWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days a week'**
+  String chatHabitFreqWeekly(int n);
+
+  /// No description provided for @chatHabitAddRow.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit: {name} · {freq}'**
+  String chatHabitAddRow(String name, String freq);
+
+  /// No description provided for @chatHabitExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The habit {name} already exists; not added again.'**
+  String chatHabitExists(String name);
+
+  /// No description provided for @chatHabitDoneRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit done: {name} · date: today'**
+  String chatHabitDoneRow(String name);
+
+  /// No description provided for @chatHabitAlreadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already checked today; I wrote nothing.'**
+  String chatHabitAlreadyDone(String name);
+
+  /// No description provided for @chatGoalRow.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal: {title} · target: {target} · area: life'**
+  String chatGoalRow(String title, String target);
+
+  /// No description provided for @chatGoalExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal {title} is already in the plan; not added again.'**
+  String chatGoalExists(String title);
+
+  /// No description provided for @chatGoalNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no active quarterly plan; create one first (e.g. create 2026 Q4 plan). I wrote nothing.'**
+  String get chatGoalNoPlan;
+
+  /// No description provided for @chatGoalPlanFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The active plan already has 4 goals; I did not add another.'**
+  String get chatGoalPlanFull;
+
+  /// No description provided for @chatPlanRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly plan: {title} · {range}'**
+  String chatPlanRow(String title, String range);
+
+  /// No description provided for @chatQuarterRange1.
+  ///
+  /// In en, this message translates to:
+  /// **'Jan–Mar {year}'**
+  String chatQuarterRange1(int year);
+
+  /// No description provided for @chatQuarterRange2.
+  ///
+  /// In en, this message translates to:
+  /// **'Apr–Jun {year}'**
+  String chatQuarterRange2(int year);
+
+  /// No description provided for @chatQuarterRange3.
+  ///
+  /// In en, this message translates to:
+  /// **'Jul–Sep {year}'**
+  String chatQuarterRange3(int year);
+
+  /// No description provided for @chatQuarterRange4.
+  ///
+  /// In en, this message translates to:
+  /// **'Oct–Dec {year}'**
+  String chatQuarterRange4(int year);
+
+  /// No description provided for @chatPlanExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan for {title} (or an overlapping one) already exists; not added again.'**
+  String chatPlanExists(String title);
+
+  /// No description provided for @chatGratitudeRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude journal (today, line {line}): {text}'**
+  String chatGratitudeRow(int line, String text);
+
+  /// No description provided for @chatGratitudeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s gratitude journal already has 3 lines; I did not overwrite.'**
+  String get chatGratitudeFull;
+
+  /// No description provided for @chatGratitudeExists.
+  ///
+  /// In en, this message translates to:
+  /// **'That line is already in today’s gratitude journal; not added again.'**
+  String get chatGratitudeExists;
+
+  /// No description provided for @chatMixedLife.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one entry in one message; I wrote none. Please send these separately: {parts}'**
+  String chatMixedLife(String parts);
+
+  /// No description provided for @chatAskMedNoDose.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no dose written'**
+  String chatAskMedNoDose(String name);
+
+  /// No description provided for @chatAskMedNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'no name'**
+  String get chatAskMedNoName;
+
+  /// No description provided for @chatAskMedNoFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no frequency written (daily / weekly)'**
+  String chatAskMedNoFrequency(String name);
+
+  /// No description provided for @chatAskHabitNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'no habit name written'**
+  String get chatAskHabitNoName;
+
+  /// No description provided for @chatAskHabitNoWeeklyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: how many days a week (1-7)?'**
+  String chatAskHabitNoWeeklyCount(String name);
+
+  /// No description provided for @chatAskHabitNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not find a habit with that name'**
+  String get chatAskHabitNotFound;
+
+  /// No description provided for @chatAskGoalNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'no goal name written'**
+  String get chatAskGoalNoName;
+
+  /// No description provided for @chatAskGoalNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the target is not written as a single number (e.g. 12 books)'**
+  String chatAskGoalNoTarget(String name);
+
+  /// No description provided for @chatAskPlanNoQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'which quarter? (e.g. create 2026 Q4 plan)'**
+  String get chatAskPlanNoQuarter;
+
+  /// No description provided for @chatAskGratitudeNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'no gratitude text written (e.g. gratitude: my family is well)'**
+  String get chatAskGratitudeNoText;
+
+  /// No description provided for @chatAskLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are missing. Nothing was saved. {parts}. Example: add metformin 500 mg every day · add habit: walking'**
+  String chatAskLife(String parts);
+
+  /// No description provided for @chatPssIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10: think about the last month. I will ask 10 questions; answer each with a number 0–4 or with the words ({scale}). Write \"cancel\" to stop. This is not a diagnosis or medical interpretation.'**
+  String chatPssIntro(String scale);
+
+  /// No description provided for @chatPssQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n}/10: {text}'**
+  String chatPssQuestion(int n, String text);
+
+  /// No description provided for @chatPssInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not read that as an answer; nothing was saved. Write a number 0–4 or one of the options. Asking the same question again.'**
+  String get chatPssInvalid;
+
+  /// No description provided for @chatPssCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10 cancelled. Nothing was saved.'**
+  String get chatPssCancelled;
+
+  /// No description provided for @chatPssCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10 complete. Total: {total}/40. I will save it once you approve:'**
+  String chatPssCardTitle(int total);
+
+  /// No description provided for @chatPssRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {n}: {answer} ({label})'**
+  String chatPssRow(int n, int answer, String label);
+
+  /// No description provided for @chatPssTotalRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {total}/40 (items 4, 5, 7 and 8 are reverse-scored)'**
+  String chatPssTotalRow(int total);
+
+  /// No description provided for @chatEditKindMed.
+  ///
+  /// In en, this message translates to:
+  /// **'medication/supplement plan'**
+  String get chatEditKindMed;
+
+  /// No description provided for @chatEditKindHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'habit'**
+  String get chatEditKindHabit;
+
+  /// No description provided for @chatEditKindGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'goal'**
+  String get chatEditKindGoal;
+
+  /// No description provided for @chatEditKindGratitude.
+  ///
+  /// In en, this message translates to:
+  /// **'gratitude line'**
+  String get chatEditKindGratitude;
+
+  /// No description provided for @chatEditKindWater.
+  ///
+  /// In en, this message translates to:
+  /// **'water record'**
+  String get chatEditKindWater;
+
+  /// No description provided for @chatEditKindSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'sleep record'**
+  String get chatEditKindSleep;
+
+  /// No description provided for @chatEditKindExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'expense record'**
+  String get chatEditKindExpense;
+
+  /// No description provided for @chatEditKindIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'income record'**
+  String get chatEditKindIncome;
+
+  /// No description provided for @chatEditKindMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood record'**
+  String get chatEditKindMood;
+
+  /// No description provided for @chatEditKindLab.
+  ///
+  /// In en, this message translates to:
+  /// **'lab record'**
+  String get chatEditKindLab;
+
+  /// No description provided for @chatEditKindPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'quarterly plan'**
+  String get chatEditKindPlan;
+
+  /// No description provided for @chatEditAnyKind.
+  ///
+  /// In en, this message translates to:
+  /// **'editable record'**
+  String get chatEditAnyKind;
+
+  /// No description provided for @chatEditBulk.
+  ///
+  /// In en, this message translates to:
+  /// **'I do not bulk-delete. Name one record (e.g. “delete the last medication”) or erase all data in Settings. I deleted nothing.'**
+  String get chatEditBulk;
+
+  /// No description provided for @chatEditLastUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'The last record I wrote is of a kind I cannot delete from chat (water, sleep, expense, mood, labs…); I deleted nothing else. Please delete it on its screen. I changed nothing.'**
+  String get chatEditLastUntracked;
+
+  /// No description provided for @chatEditMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'You named more than one kind; which one? Say a single kind. I changed nothing.'**
+  String get chatEditMulti;
+
+  /// No description provided for @chatEditNeedKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I fix? Name the kind (e.g. “make the goal 12”, “make the dose 10 mg”). I changed nothing.'**
+  String get chatEditNeedKind;
+
+  /// No description provided for @chatEditUnsupportedDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot delete a {kind} from chat: it is written to several places and cannot be reversed safely. Please delete it on its screen. I changed nothing.'**
+  String chatEditUnsupportedDelete(String kind);
+
+  /// No description provided for @chatEditUnsupportedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot fix a {kind} from chat: it is written to several places and cannot be reversed safely. Please fix it on its screen. I changed nothing.'**
+  String chatEditUnsupportedFix(String kind);
+
+  /// No description provided for @chatEditNone.
+  ///
+  /// In en, this message translates to:
+  /// **'I found no {kind} that I wrote from chat in this session. I changed nothing.'**
+  String chatEditNone(String kind);
+
+  /// No description provided for @chatEditChooseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one record; which should I delete? Reply with a number or name (or “cancel”):\n{list}'**
+  String chatEditChooseDelete(String list);
+
+  /// No description provided for @chatEditChooseFix.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one record; which should I fix? Reply with a number or name (or “cancel”):\n{list}'**
+  String chatEditChooseFix(String list);
+
+  /// No description provided for @chatEditChoiceDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not understand the choice; I changed nothing. Say it again if you like.'**
+  String get chatEditChoiceDropped;
+
+  /// No description provided for @chatEditCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay, cancelled; I changed nothing.'**
+  String get chatEditCancelled;
+
+  /// No description provided for @chatEditChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'That record is gone or changed since; I did not touch it.'**
+  String get chatEditChanged;
+
+  /// No description provided for @chatEditHabitHasLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'This habit has checked days; deleting would erase them irreversibly. Delete it from the Habits screen. I did not touch it.'**
+  String get chatEditHabitHasLogs;
+
+  /// No description provided for @chatEditGoalProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal has progress; deleting would erase it. Delete it from the Goals screen. I did not touch it.'**
+  String get chatEditGoalProgress;
+
+  /// No description provided for @chatEditNeedDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the new dose with a unit (e.g. “make the dose 10 mg”). I changed nothing.'**
+  String get chatEditNeedDose;
+
+  /// No description provided for @chatEditNeedNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the new value as a single number (e.g. “make the goal 12”). I changed nothing.'**
+  String get chatEditNeedNumber;
+
+  /// No description provided for @chatEditDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you confirm deleting this record? It cannot be undone:'**
+  String get chatEditDeleteTitle;
+
+  /// No description provided for @chatEditFixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you confirm this change?'**
+  String get chatEditFixTitle;
+
+  /// No description provided for @chatConfirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get chatConfirmDelete;
+
+  /// No description provided for @chatConfirmFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get chatConfirmFix;
+
+  /// No description provided for @chatCancelEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatCancelEdit;
+
+  /// No description provided for @chatDeletedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get chatDeletedOk;
+
+  /// No description provided for @chatFixedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed.'**
+  String get chatFixedOk;
+
+  /// No description provided for @chatEditNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed: the record is gone or changed since.'**
+  String get chatEditNotDone;
+
+  /// No description provided for @chatDelRow.
+  ///
+  /// In en, this message translates to:
+  /// **'To delete: {item}'**
+  String chatDelRow(String item);
+
+  /// No description provided for @chatHealthDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.'**
+  String get chatHealthDeleteNote;
+
+  /// No description provided for @chatFixRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Will change: {item} → {to}'**
+  String chatFixRow(String item, String to);
 }
 
 class _AppLocalizationsDelegate
