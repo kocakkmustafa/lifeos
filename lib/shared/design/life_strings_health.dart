@@ -62,8 +62,8 @@ extension LifeStringsHealth on LifeStrings {
   );
   String get bodyComposition => _h('Vücut kompozisyonu', 'Body composition');
   String get bodyEmpty => _h(
-    'Henüz vücut verisi yok. Sohbette ekleyebilirsin.',
-    'No body data yet. You can add it in chat.',
+    'Henüz vücut verisi yok.',
+    'No body data yet.',
   );
 
   // Beslenme
@@ -83,15 +83,15 @@ extension LifeStringsHealth on LifeStrings {
   // Biyoloji
   String get vitals => _h('Vitaller', 'Vitals');
   String get vitalsEmpty => _h(
-    'Henüz vital kaydı yok. Sohbette ekleyebilirsin.',
-    'No vitals yet. You can add one in chat.',
+    'Henüz vital kaydı yok.',
+    'No vitals yet.',
   );
 
   // İlaç
   String get medsToday => _h('Bugünün programı', "Today's schedule");
   String get medsEmpty => _h(
-    'Bugün için ilaç yok. Sohbette kurabilirsin.',
-    'No medications today. You can set them up in chat.',
+    'Bugün için ilaç yok.',
+    'No medications today.',
   );
   String get taken => _h('Alındı', 'Taken');
   String get pending => _h('Bekliyor', 'Pending');
@@ -108,8 +108,8 @@ extension LifeStringsHealth on LifeStrings {
   String get bodyTitle => _h('Vücut ölçüleri', 'Body measurements');
   String get bodyRecords => _h('Kayıtlar', 'Records');
   String get bodyNone => _h(
-    'Henüz ölçüm yok. Sohbette ekleyebilirsin.',
-    'No measurements yet. You can add one in chat.',
+    'Henüz ölçüm yok.',
+    'No measurements yet.',
   );
 
   // Skor ayrıntısı
@@ -124,8 +124,8 @@ extension LifeStringsHealth on LifeStrings {
 
   // PSS-10
   String get pssBody => _h(
-    'Anket artık ekranda doldurulmuyor. İstersen sohbette yanıtlayabilirsin; daha önceki sonucun burada aynen durur.',
-    'The survey is no longer filled in on screen. You can answer it in chat; your earlier result stays here unchanged.',
+    'Anket artık ekranda doldurulmuyor. Anketi sohbetle yanıtlama yakında; daha önceki sonucun burada aynen durur.',
+    'The survey is no longer filled in on screen. Answering it by chat is coming soon; your earlier result stays here unchanged.',
   );
   String get pssSafety => _h(
     'Kendini çok bunalmış ya da güvende değil hissediyorsan sohbette yaz; destek yollarını gösteririz. Acil durumda yerel acil hattını ara.',

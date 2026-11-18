@@ -66,7 +66,7 @@ class HabitsScreen extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: LifeTokens.space5),
-                LifeChatLink(label: s.chatAddOrChange),
+                LifeChatLink(label: s.chatAsk),
               ],
             ),
     );

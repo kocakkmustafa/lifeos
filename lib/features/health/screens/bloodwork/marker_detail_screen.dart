@@ -20,7 +20,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// `/health/bloodwork` ([bloodworkEntriesProvider]), matched by exact
 /// `BloodMarker.id` (never fuzzy). Both are KESİNLİKLE non-diagnostic: see
 /// [lifeos.domain.compute.bloodwork_trend]. Read-only: adding, correcting or
-/// deleting a value is done in chat.
+/// deleting a value is not available on screen.
 class MarkerDetailScreen extends ConsumerWidget {
   final String markerId;
   const MarkerDetailScreen({super.key, required this.markerId});
@@ -92,7 +92,7 @@ class MarkerDetailScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           const _ReferenceGuidanceCard(),
           const SizedBox(height: 20),
-          LifeChatLink(label: s.chatChange),
+          LifeChatLink(label: s.chatAsk),
           const HealthNotMedical(),
         ],
       ),

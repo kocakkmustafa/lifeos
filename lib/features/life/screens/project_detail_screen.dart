@@ -66,7 +66,7 @@ class ProjectDetailScreen extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          LifeChatLink(label: s.projectChatUpdate),
+          LifeChatLink(label: s.chatAsk),
         ],
       ),
     );

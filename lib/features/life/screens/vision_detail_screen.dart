@@ -75,7 +75,7 @@ class VisionDetailScreen extends StatelessWidget {
               const SizedBox(height: LifeTokens.space3),
             ],
           const SizedBox(height: LifeTokens.space2),
-          LifeChatLink(label: entries.isEmpty ? s.chatAdd : s.chatChange),
+          LifeChatLink(label: s.chatAsk),
         ],
       ),
     );

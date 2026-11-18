@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/features/today/domain/logic/sleep_summary.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/health_front_page.dart';
@@ -15,6 +16,27 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// `/today/health/sleep` — Gümüş Erik "Uyku ayrıntısı" (LIFE-UI-04).
 /// Ekran yalnız okur: ortalama kahraman kartı, gece sütun grafiği (hedef 7 sa),
 /// dün gece ayrıntısı ve içgörü. Kayıt sohbette yazılır.
+/// Yapay zekâ sohbetinin yazdığı uyku (`healthDailyLogs.sleepHours`, saat) ->
+/// gün başına dakika. Salt okur; veri yoksa ya da okunamazsa boş harita.
+final aiSleepMinutesProvider = FutureProvider<Map<DateTime, double>>((
+  ref,
+) async {
+  try {
+    final logs = await ref
+        .watch(healthReadRepositoryProvider)
+        .getHealthDailyLogsPaginated(limit: 40);
+    final out = <DateTime, double>{};
+    for (final l in logs) {
+      final d = DateTime.tryParse(l.date);
+      if (d == null || l.sleepHours <= 0) continue;
+      out[DateTime(d.year, d.month, d.day)] = l.sleepHours * 60;
+    }
+    return out;
+  } catch (_) {
+    return const {};
+  }
+});
+
 class SleepFrontScreen extends ConsumerStatefulWidget {
   const SleepFrontScreen({super.key});
 
@@ -25,6 +47,9 @@ class SleepFrontScreen extends ConsumerStatefulWidget {
 class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
   static const _targetMinutes = 7 * 60;
   int _days = 7;
+
+  bool _isRecent(DateTime last, DateTime today) =>
+      today.difference(last).inDays <= 1;
 
   DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -57,6 +82,11 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     List<DailyEntry> range(String type) =>
         repo.listEntriesByDateRange(start, end, type);
     final tst = _byDay(range(TrackerTypes.sleepTstMin), start, end);
+    // Sohbetin yazdığı süre: elle/izleyici kaydı olmayan günleri tamamlar.
+    final ai = ref.watch(aiSleepMinutesProvider).value ?? const {};
+    ai.forEach((d, m) {
+      if (!d.isBefore(start) && !d.isAfter(end)) tst.putIfAbsent(d, () => m);
+    });
     final tib = _byDay(range(TrackerTypes.sleepTibMin), start, end);
     final se = _byDay(range(TrackerTypes.sleepSePct), start, end);
     final waso = _byDay(range(TrackerTypes.sleepWasoMin), start, end);
@@ -125,13 +155,15 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             ],
           ),
           LifeCard(
-            title: s.lastNight,
+            title: _isRecent(last!, end)
+                ? s.lastNight
+                : s.lastRecordOf(last.day, last.month),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Column(
               children: [
                 HealthKvRow(
                   title: s.sleepTotal,
-                  value: s.hoursMinutes(tst[last!]!),
+                  value: s.hoursMinutes(tst[last]!),
                 ),
                 if (tib[last] != null)
                   HealthKvRow(
@@ -143,11 +175,12 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                     title: s.sleepEfficiency,
                     value: lifePercent(se[last]!),
                   ),
-                HealthKvRow(
-                  title: s.sleepAwake,
-                  value: s.hoursMinutes(waso[last] ?? 0),
-                  divider: false,
-                ),
+                if (waso[last] != null)
+                  HealthKvRow(
+                    title: s.sleepAwake,
+                    value: s.hoursMinutes(waso[last]!),
+                    divider: false,
+                  ),
               ],
             ),
           ),

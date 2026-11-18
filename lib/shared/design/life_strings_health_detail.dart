@@ -28,10 +28,10 @@ extension LifeStringsHealthDetail on LifeStrings {
   String get thisValue => _t('Bu değer', 'This value');
   String get consultTag => _t('Doktora danış', 'Talk to a doctor');
   String get bloodEntryBody => _t(
-    'Tahlil değerlerini artık sohbette eklersin. Eklediğin değerler '
-        'kan tahlili ekranında listelenir.',
-    'You now add blood test values in chat. Added values are listed on '
-        'the bloodwork screen.',
+    'Tahlil değeri girişi ekrandan kalktı; sohbetle ekleme yakında. '
+        'Kayıtlı değerler kan tahlili ekranında listelenir.',
+    'Blood test entry has left the screen; adding by chat is coming soon. '
+        'Saved values are listed on the bloodwork screen.',
   );
   String bloodEntryMarker(String name) =>
       _t('Seçili değer: $name', 'Selected value: $name');
@@ -41,10 +41,8 @@ extension LifeStringsHealthDetail on LifeStrings {
   String recoveryScoreOf100(String score) => '$score / 100';
   String get factors => _t('Etkenler', 'Factors');
   String get recoveryEmptyBody => _t(
-    'Uyku, HRV ya da nabız verisi eklendiğinde toparlanma burada görünür. '
-        'Veriyi sohbette ekleyebilirsin.',
-    'Recovery appears here once sleep, HRV or heart-rate data is added. '
-        'You can add it in chat.',
+    'Uyku, HRV ya da nabız verisi eklendiğinde toparlanma burada görünür.',
+    'Recovery appears here once sleep, HRV or heart-rate data is available.',
   );
 
   // Stres ve zihin
@@ -79,8 +77,8 @@ extension LifeStringsHealthDetail on LifeStrings {
   String get programChange =>
       _t('Programı sohbette değiştir', 'Change the program in chat');
   String get programReadOnlyNote => _t(
-    'Bu ekran kayıtlı programını gösterir; ekleme ve değişiklik sohbette yapılır.',
-    'This screen shows your saved program; additions and changes are made in chat.',
+    'Bu ekran kayıtlı programını gösterir. Program değişikliğini sohbetle yapma yakında.',
+    'This screen shows your saved program. Changing it by chat is coming soon.',
   );
   String get programActive => _t('Etkin', 'Active');
   String get programPaused => _t('Duraklatıldı', 'Paused');

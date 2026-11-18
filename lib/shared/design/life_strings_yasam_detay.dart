@@ -56,14 +56,14 @@ extension LifeStringsYasamDetay on LifeStrings {
   String get areaLifestyle => _y('Yaşam tarzı', 'Lifestyle');
   String get projectScreenTitle => _y('Proje', 'Project');
   String get projectChatUpdate =>
-      _y('Projeyi sohbette güncelle', 'Update the project in chat');
+      _y('Projeyi sohbetle güncelleme yakında', 'Updating the project by chat is coming soon');
   String get projectNoSteps => _y('Henüz adım yok.', 'No steps yet.');
   String get projectSteps => _y('Adımlar', 'Steps');
   String get freedomScreenTitle => _y('Özgürlük hesabı', 'Freedom calculator');
 
   // Şablon kütüphanesi
   String get templatesChatHint => _y(
-    'Bir şablonu kullanmak için sohbette ekle.',
-    'To use a template, add it in chat.',
+    'Şablonu sohbetle uygulama yakında.',
+    'Applying a template by chat is coming soon.',
   );
 }

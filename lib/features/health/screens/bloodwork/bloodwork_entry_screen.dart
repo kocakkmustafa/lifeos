@@ -43,7 +43,7 @@ class BloodworkEntryScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          LifeChatLink(label: s.chatAdd),
+          LifeChatLink(label: s.chatAsk),
           const HealthNotMedical(),
         ],
       ),

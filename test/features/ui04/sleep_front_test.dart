@@ -45,6 +45,51 @@ void main() {
     expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
   });
 
+  testWidgets('uyku: veri yokken Uyanık satırı gizli, "0 dk" yazmaz', (
+    tester,
+  ) async {
+    final repo = MemoryEntries();
+    seedSleep(repo);
+    await pumpUi04(tester, const SleepFrontScreen(), repo: repo);
+    expect(find.text('Uyanık'), findsNothing);
+    expect(find.text('Dün gece'), findsOneWidget);
+  });
+
+  testWidgets('uyku: yalnız sohbetin yazdığı uyku (sleepHours) da gösterilir', (
+    tester,
+  ) async {
+    await pumpUi04(
+      tester,
+      const SleepFrontScreen(),
+      repo: MemoryEntries(),
+      overrides: [
+        aiSleepMinutesProvider.overrideWith(
+          (ref) async => {DateTime(2026, 11, 17): 450.0},
+        ),
+      ],
+    );
+    expect(find.textContaining('Henüz uyku kaydı yok'), findsNothing);
+    expect(find.byType(LifeHeroCard), findsOneWidget);
+    expect(find.text('Dün gece'), findsOneWidget);
+  });
+
+  testWidgets('uyku: son kayıt eskiyse başlık gerçek tarihi yazar', (
+    tester,
+  ) async {
+    await pumpUi04(
+      tester,
+      const SleepFrontScreen(),
+      repo: MemoryEntries(),
+      overrides: [
+        aiSleepMinutesProvider.overrideWith(
+          (ref) async => {DateTime(2026, 11, 12): 420.0},
+        ),
+      ],
+    );
+    expect(find.text('Dün gece'), findsNothing);
+    expect(find.text('Son kayıt · 12.11'), findsOneWidget);
+  });
+
   testWidgets('uyku: Ay seçilince 30 gece grafiği çizilir', (tester) async {
     final repo = MemoryEntries();
     seedSleep(repo, nights: 10);

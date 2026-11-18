@@ -22,17 +22,6 @@ import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
-// Kanonik metrik anahtarı → birim (UI-04: ölçüm sheet'i kalktı, eşleme testte).
-const vitalUnits = <String, String>{
-  'resting_hr': 'bpm',
-  'hrv_rmssd': 'ms',
-  'systolic_bp': 'mmHg',
-  'diastolic_bp': 'mmHg',
-  'spo2': '%',
-  'body_temp': '°C',
-  'blood_glucose': 'mg/dL',
-};
-
 void main() {
   late Directory tempDir;
 
@@ -60,42 +49,55 @@ void main() {
     final repo = container.read(healthRepoV2Provider);
 
     // 2 yıl önceki kayıt — eski ±365 gün penceresinin DIŞINDA.
-    await repo.saveWorkout(WorkoutRecord(
-      date: DateTime(2024, 7, 27),
-      type: WorkoutType.strength,
-      sessionName: 'Eski seans',
-      durationMinutes: 40,
-    ));
-    await repo.saveWorkout(WorkoutRecord(
-      date: DateTime(2026, 7, 27),
-      type: WorkoutType.strength,
-      sessionName: 'Yeni seans',
-      durationMinutes: 50,
-    ));
+    await repo.saveWorkout(
+      WorkoutRecord(
+        date: DateTime(2024, 7, 27),
+        type: WorkoutType.strength,
+        sessionName: 'Eski seans',
+        durationMinutes: 40,
+      ),
+    );
+    await repo.saveWorkout(
+      WorkoutRecord(
+        date: DateTime(2026, 7, 27),
+        type: WorkoutType.strength,
+        sessionName: 'Yeni seans',
+        durationMinutes: 50,
+      ),
+    );
 
     final all = await repo.getWorkouts(DateTime(2020), DateTime(2030));
-    expect(all.length, 2,
-        reason: 'eski sürüm pencere dışındaki kaydı sessizce siliyordu');
-    expect(all.map((w) => w.sessionName), containsAll(['Eski seans', 'Yeni seans']));
+    expect(
+      all.length,
+      2,
+      reason: 'eski sürüm pencere dışındaki kaydı sessizce siliyordu',
+    );
+    expect(
+      all.map((w) => w.sessionName),
+      containsAll(['Eski seans', 'Yeni seans']),
+    );
   });
 
   test('GELECEK tarihli kardiyo kaydı sonraki yazımda SİLİNMEZ', () async {
     final container = makeContainer();
     final repo = container.read(healthRepoV2Provider);
 
-    await repo.saveCardioSession(CardioRecord(
-      date: DateTime.now().add(const Duration(days: 30)),
-      activityName: 'Planlı koşu',
-      durationMinutes: 45,
-    ));
-    await repo.saveCardioSession(CardioRecord(
-      date: DateTime.now(),
-      activityName: 'Bugünkü koşu',
-      durationMinutes: 20,
-    ));
+    await repo.saveCardioSession(
+      CardioRecord(
+        date: DateTime.now().add(const Duration(days: 30)),
+        activityName: 'Planlı koşu',
+        durationMinutes: 45,
+      ),
+    );
+    await repo.saveCardioSession(
+      CardioRecord(
+        date: DateTime.now(),
+        activityName: 'Bugünkü koşu',
+        durationMinutes: 20,
+      ),
+    );
 
-    final all =
-        await repo.getCardioSessions(DateTime(2020), DateTime(2030));
+    final all = await repo.getCardioSessions(DateTime(2020), DateTime(2030));
     expect(all.length, 2);
   });
 
@@ -103,12 +105,16 @@ void main() {
 
   test('kaydedilen antrenman, ekranın okuduğu provider\'da GÖRÜNÜR', () async {
     final container = makeContainer();
-    await container.read(healthRepoV2Provider).saveWorkout(WorkoutRecord(
-          date: DateTime.now(),
-          type: WorkoutType.hiit,
-          sessionName: 'Tabata',
-          durationMinutes: 25,
-        ));
+    await container
+        .read(healthRepoV2Provider)
+        .saveWorkout(
+          WorkoutRecord(
+            date: DateTime.now(),
+            type: WorkoutType.hiit,
+            sessionName: 'Tabata',
+            durationMinutes: 25,
+          ),
+        );
 
     final entries = await container.read(trainingEntriesProvider.future);
     expect(entries.single.title, 'Tabata');
@@ -123,17 +129,22 @@ void main() {
     final repo = container.read(healthRepoV2Provider);
 
     for (final key in kVitalMetricKeys) {
-      await repo.saveBiometric(BiometricReading(
-        timestamp: DateTime.now(),
-        metricKey: key,
-        value: 60,
-        unit: vitalUnits[key] ?? '',
-      ));
+      await repo.saveBiometric(
+        BiometricReading(
+          timestamp: DateTime.now(),
+          metricKey: key,
+          value: 60,
+          unit: '',
+        ),
+      );
     }
 
     final vitals = await container.read(latestVitalsProvider.future);
-    expect(vitals.length, kVitalMetricKeys.length,
-        reason: 'yazılan her kanonik anahtar okuyucuda görünmeli');
+    expect(
+      vitals.length,
+      kVitalMetricKeys.length,
+      reason: 'yazılan her kanonik anahtar okuyucuda görünmeli',
+    );
   });
 
   // ── Giriş kapısı GERÇEKTEN var mı ───────────────────────────────────────
@@ -164,8 +175,9 @@ void main() {
   }
 
   // UI-04: formlar kalktı; boş durum "Sohbette ekle" satırına yönlendirir.
-  testWidgets('beslenme ekranı boş durumda sohbet satırı sunar, form yok',
-      (tester) async {
+  testWidgets('beslenme ekranı boş durumda sohbet satırı sunar, form yok', (
+    tester,
+  ) async {
     await pump(tester, const DietDetailScreen());
 
     expect(find.textContaining('Bugün öğün kaydı yok'), findsOneWidget);
@@ -174,8 +186,9 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('biyoloji ekranı boş durumda sohbet satırı sunar, form yok',
-      (tester) async {
+  testWidgets('biyoloji ekranı boş durumda sohbet satırı sunar, form yok', (
+    tester,
+  ) async {
     await pump(tester, const BiologyDetailScreen());
 
     expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
@@ -185,29 +198,33 @@ void main() {
 
   // ── Adversarial tur 2026-07-28 düzeltmeleri ─────────────────────────────
 
-  test('BOZUK kutu üzerine YAZILMAZ — geçmiş tek kayıtla yer değiştirmez',
-      () async {
-    // R1: `_rawList` bozuk kutuda sessizce [] dönüyordu; ardından yazma
-    // "boş listeye tek kayıt ekle" deyip TÜM anahtarı eziyordu.
-    final box = Hive.box<Map>('health_v2_cache');
-    await box.put('workouts_list', {'list': 'bu bir liste değil'});
+  test(
+    'BOZUK kutu üzerine YAZILMAZ — geçmiş tek kayıtla yer değiştirmez',
+    () async {
+      // R1: `_rawList` bozuk kutuda sessizce [] dönüyordu; ardından yazma
+      // "boş listeye tek kayıt ekle" deyip TÜM anahtarı eziyordu.
+      final box = Hive.box<Map>('health_v2_cache');
+      await box.put('workouts_list', {'list': 'bu bir liste değil'});
 
-    final container = makeContainer();
-    final repo = container.read(healthRepoV2Provider);
+      final container = makeContainer();
+      final repo = container.read(healthRepoV2Provider);
 
-    await expectLater(
-      repo.saveWorkout(WorkoutRecord(
-        date: DateTime.now(),
-        type: WorkoutType.strength,
-        durationMinutes: 30,
-      )),
-      throwsA(isA<StateError>()),
-      reason: 'bozuk veriyi sessizce ezmektense kaydetmeyi reddet',
-    );
+      await expectLater(
+        repo.saveWorkout(
+          WorkoutRecord(
+            date: DateTime.now(),
+            type: WorkoutType.strength,
+            durationMinutes: 30,
+          ),
+        ),
+        throwsA(isA<StateError>()),
+        reason: 'bozuk veriyi sessizce ezmektense kaydetmeyi reddet',
+      );
 
-    // Bozuk değer HÂLÂ yerinde — üzerine yazılmadı.
-    expect(box.get('workouts_list')?['list'], 'bu bir liste değil');
-  });
+      // Bozuk değer HÂLÂ yerinde — üzerine yazılmadı.
+      expect(box.get('workouts_list')?['list'], 'bu bir liste değil');
+    },
+  );
 
   test('TEK bozuk kayıt ne okumayı öldürür ne yazmayı engeller', () async {
     // R1b: `fromJson` try dışındaydı — tek bozuk kayıt yazmayı KALICI olarak
@@ -224,7 +241,7 @@ void main() {
       'list': [
         good.toJson(),
         {'id': 'bozuk', 'date': 'bu tarih değil'},
-      ]
+      ],
     });
 
     final container = makeContainer();
@@ -235,15 +252,21 @@ void main() {
     expect(read.map((w) => w.sessionName), ['Sağlam']);
 
     // Yazma: fırlatmaz VE bozuk kayıt korunur (silinmez).
-    await repo.saveWorkout(WorkoutRecord(
-      date: DateTime(2026, 7, 22),
-      type: WorkoutType.cardio,
-      sessionName: 'Yeni',
-      durationMinutes: 20,
-    ));
-    final rawIds =
-        (box.get('workouts_list')!['list'] as List).map((e) => e['id']).toList();
-    expect(rawIds, containsAll(['iyi', 'bozuk']),
-        reason: 'ayrıştırılamayan kayıt yazma sırasında KAYBOLMAMALI');
+    await repo.saveWorkout(
+      WorkoutRecord(
+        date: DateTime(2026, 7, 22),
+        type: WorkoutType.cardio,
+        sessionName: 'Yeni',
+        durationMinutes: 20,
+      ),
+    );
+    final rawIds = (box.get('workouts_list')!['list'] as List)
+        .map((e) => e['id'])
+        .toList();
+    expect(
+      rawIds,
+      containsAll(['iyi', 'bozuk']),
+      reason: 'ayrıştırılamayan kayıt yazma sırasında KAYBOLMAMALI',
+    );
   });
 }

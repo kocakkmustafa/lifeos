@@ -12,12 +12,12 @@ extension LifeStringsYasamAna on LifeStrings {
 
   // Hedef kurma (sohbette)
   String get goalIntroTitle =>
-      _a('Hedefi sohbette kurarsın', 'You set goals in chat');
+      _a('Hedef kurma ekrandan kalktı', 'Goal setting has left the screen');
   String get goalIntroBody => _a(
-    'Hedefini sohbete yaz. Ölçütü, tarihi ve ara adımları birlikte '
-        'netleştirir, kaydetmeden önce sana gösteririm.',
-    'Write your goal in chat. We shape the measure, date and steps '
-        'together and I show it to you before saving.',
+    'Hedefleri sohbetle kurma yakında. Şimdilik bu ekran kayıtlı '
+        'hedeflerini gösterir.',
+    'Setting goals by chat is coming soon. For now this screen shows '
+        'your saved goals.',
   );
   String get goalSafetyNote => _a(
     'Hedef kurmak tıbbi ya da psikolojik bir değerlendirme değildir. '
@@ -34,8 +34,8 @@ extension LifeStringsYasamAna on LifeStrings {
   // Alışkanlıklar
   String get habitsTitle => _a('Alışkanlıkların', 'Your habits');
   String get habitsEmpty => _a(
-    'Henüz alışkanlık yok. Sohbette kurabilirsin.',
-    'No habits yet. You can set one up in chat.',
+    'Henüz alışkanlık yok.',
+    'No habits yet.',
   );
   String streakDays(int n) => _a('$n gün', '$n d');
   String get habitDoneToday => _a('Bugün yapıldı', 'Done today');
@@ -45,8 +45,8 @@ extension LifeStringsYasamAna on LifeStrings {
   String weekOf(int w) => _a('Hafta $w / 12', 'Week $w / 12');
   String get qpGoals => _a('Hedefler', 'Goals');
   String get qpEmptyBody => _a(
-    'Bu çeyrek için plan yok. Sohbette kurabilirsin.',
-    'There is no plan for this quarter. You can set one up in chat.',
+    'Bu çeyrek için plan yok.',
+    'There is no plan for this quarter.',
   );
   String get qpTimeline => _a('Kilometre taşları', 'Milestones');
   String get qpNoMilestones =>

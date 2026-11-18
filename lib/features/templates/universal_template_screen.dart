@@ -138,7 +138,7 @@ class _UniversalTemplateScreenState extends State<UniversalTemplateScreen> {
           const SizedBox(height: LifeTokens.space2),
           Text(s.templatesChatHint, style: LifeType.caption(context)),
           const SizedBox(height: LifeTokens.space2),
-          LifeChatLink(label: s.chatAdd),
+          LifeChatLink(label: s.chatAsk),
         ],
       ),
     );

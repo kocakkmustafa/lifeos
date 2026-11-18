@@ -142,7 +142,7 @@ class _LifestyleJournalScreenState extends State<LifestyleJournalScreen> {
             ),
           ],
           const SizedBox(height: LifeTokens.space5),
-          LifeChatLink(label: s.chatAdd),
+          LifeChatLink(label: s.chatAsk),
           const SizedBox(height: LifeTokens.space4),
           Text(s.notMedical, style: LifeType.caption(context)),
         ],

@@ -166,7 +166,7 @@ class HealthProgramScaffold extends StatelessWidget {
           const SizedBox(height: 12),
           Text(s.programReadOnlyNote, style: LifeType.caption(context)),
           const SizedBox(height: 20),
-          LifeChatLink(label: s.programChange),
+          LifeChatLink(label: s.chatAsk),
           const HealthNotMedical(),
         ],
       ),

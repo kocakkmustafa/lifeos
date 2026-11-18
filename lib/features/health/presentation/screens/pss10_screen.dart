@@ -73,7 +73,7 @@ class PSS10Screen extends ConsumerWidget {
           const SizedBox(height: 12),
           LifeCard(child: Text(s.pssSafety, style: LifeType.body(context))),
           const SizedBox(height: 16),
-          LifeChatLink(label: s.chatReply),
+          LifeChatLink(label: s.chatAsk),
         ],
       ),
     );

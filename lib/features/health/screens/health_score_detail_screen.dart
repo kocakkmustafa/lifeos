@@ -57,7 +57,7 @@ class HealthScoreDetailScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                HealthFooter(chatLabel: s.chatAdd),
+                HealthFooter(chatLabel: s.chatAsk),
               ],
             );
           }

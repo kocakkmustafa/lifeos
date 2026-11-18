@@ -149,7 +149,7 @@ void main() {
     testWidgets('İlaç: işaret kutusu yok, sohbet satırı var', (t) async {
       await _pump(t, const MedicationDetailScreen());
       expect(find.byType(Checkbox), findsNothing);
-      expect(find.text('Sohbette değiştir'), findsOneWidget);
+      expect(find.text('Sohbette sor'), findsOneWidget);
     });
 
     testWidgets('PSS-10: anket yok, sohbette yanıtla ve güvenlik notu var', (
@@ -158,8 +158,8 @@ void main() {
       await _pump(t, const PSS10Screen());
       expect(find.byType(Radio), findsNothing);
       expect(find.byType(ElevatedButton), findsNothing);
-      await t.scrollUntilVisible(find.text('Sohbette yanıtla'), 300);
-      expect(find.text('Sohbette yanıtla'), findsOneWidget);
+      await t.scrollUntilVisible(find.text('Sohbette sor'), 300);
+      expect(find.text('Sohbette sor'), findsOneWidget);
       expect(find.textContaining('güvende değil'), findsOneWidget);
     });
   });

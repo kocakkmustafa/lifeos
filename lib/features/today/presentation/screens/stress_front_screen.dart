@@ -63,6 +63,7 @@ class StressFrontScreen extends ConsumerWidget {
 
     return HealthFrontPage(
       title: l10n.todayStressTitle,
+      chatLabel: s.chatAsk,
       children: [
         LifeHeroCard(
           label: l10n.todayStressTitle,

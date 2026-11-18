@@ -32,7 +32,10 @@ void main() {
       final repo = MemoryEntries();
       await pumpUi04(tester, entry.value, repo: repo);
       expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
-      expect(find.text('Sohbette ekle'), findsOneWidget);
+      final label = (entry.key == 'stres' || entry.key == 'ilaç')
+          ? 'Sohbette sor'
+          : 'Sohbette ekle';
+      expect(find.text(label), findsOneWidget);
       expect(find.text('Bu bir tıbbi tavsiye değildir.'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(find.byType(ElevatedButton), findsNothing);

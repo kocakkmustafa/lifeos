@@ -55,7 +55,7 @@ class MedicationDetailScreen extends ConsumerWidget {
               return HealthNote(s.loadError);
             },
           ),
-          HealthFooter(chatLabel: s.chatChange),
+          HealthFooter(chatLabel: s.chatAsk),
         ],
       ),
     );

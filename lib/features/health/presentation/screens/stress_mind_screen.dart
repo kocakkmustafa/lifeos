@@ -68,7 +68,7 @@ class StressMindScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          LifeChatLink(label: s.chatReply),
+          LifeChatLink(label: s.chatAsk),
           const SizedBox(height: 16),
           HealthSectionLabel(l10n.healthStressDailyLogTitle),
           LifeCard(

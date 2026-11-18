@@ -65,6 +65,7 @@ class MedsFrontScreen extends ConsumerWidget {
 
     return HealthFrontPage(
       title: l10n.todayMedsTitle,
+      chatLabel: s.chatAsk,
       children: [
         if (plan.items.isEmpty)
           LifeCard(child: Text(s.medsEmpty, style: LifeType.body(context)))

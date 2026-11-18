@@ -112,7 +112,7 @@ void main() {
   ) async {
     final router = await _pump(t, const BloodworkEntryScreen(markerId: 'hct'));
     _expectCommon(t);
-    expect(find.text('Sohbette ekle'), findsOneWidget);
+    expect(find.text('Sohbette sor'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('life-chat-link')));
     await t.pumpAndSettle();
     expect(
@@ -191,7 +191,7 @@ void main() {
       expect(find.text('Levotiroksin'), findsOneWidget);
       expect(find.byType(OutlinedButton), findsNothing);
       expect(find.byIcon(Icons.delete_outline), findsNothing);
-      expect(find.text('Programı sohbette değiştir'), findsOneWidget);
+      expect(find.text('Sohbette sor'), findsOneWidget);
       _expectCommon(t);
     });
 

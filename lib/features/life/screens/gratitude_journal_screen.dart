@@ -190,7 +190,7 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
     }
     children
       ..add(const SizedBox(height: LifeTokens.space5))
-      ..add(LifeChatLink(label: s.chatAdd));
+      ..add(LifeChatLink(label: s.chatAsk));
 
     return LifeScreenScaffold(
       title: s.gratitudeScreenTitle,

@@ -52,7 +52,7 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
         children: [
           LifeCard(child: Text(s.goalIntroBody, style: LifeType.body(context))),
           const SizedBox(height: LifeTokens.space4),
-          LifeChatLink(label: s.chatAdd),
+          LifeChatLink(label: s.chatAsk),
           const SizedBox(height: LifeTokens.space5),
           Text(s.goalsSaved, style: LifeType.label(context)),
           const SizedBox(height: LifeTokens.space2),

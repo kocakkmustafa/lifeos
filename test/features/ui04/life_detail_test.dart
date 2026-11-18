@@ -77,7 +77,7 @@ void main() {
   }
 
   for (final language in ['tr', 'en']) {
-    final chatAdd = language == 'tr' ? 'Sohbette ekle' : 'Add in chat';
+    final chatAdd = language == 'tr' ? 'Sohbette sor' : 'Ask in chat';
     for (final brightness in Brightness.values) {
       final tag = '$language ${brightness.name}';
 

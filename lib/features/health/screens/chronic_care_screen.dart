@@ -125,7 +125,7 @@ class ChronicCareScreen extends ConsumerWidget {
               ),
             ],
           ),
-          HealthFooter(chatLabel: s.chatAddOrChange),
+          HealthFooter(chatLabel: s.chatAsk),
         ],
       ),
     );

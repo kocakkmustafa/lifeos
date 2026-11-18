@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -55,6 +56,7 @@ Future<List<String>> pumpUi04(
   double width = 390,
   double scale = 1,
   Brightness brightness = Brightness.light,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = Size(width, 1800);
   tester.view.devicePixelRatio = 1;
@@ -79,6 +81,7 @@ Future<List<String>> pumpUi04(
         dailyEntryRepositoryProvider.overrideWithValue(repo),
         todayDateProvider.overrideWith((ref) => ui04Today),
         hydrationGoalMlProvider.overrideWith((ref) => 2500),
+        ...overrides,
       ],
       child: MaterialApp.router(
         routerConfig: router,

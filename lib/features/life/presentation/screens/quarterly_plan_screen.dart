@@ -53,7 +53,7 @@ class QuarterlyPlanScreen extends ConsumerWidget {
                   ..._planContent(context, plan),
                 const SizedBox(height: LifeTokens.space5),
                 LifeChatLink(
-                  label: plan == null ? s.chatAdd : s.chatAddOrChange,
+                  label: s.chatAsk,
                 ),
               ],
             ),

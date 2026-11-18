@@ -77,7 +77,7 @@ void main() {
               findsOneWidget,
             );
             expect(
-              find.text(language == 'en' ? 'Add in chat' : 'Sohbette ekle'),
+              find.text(language == 'en' ? 'Ask in chat' : 'Sohbette sor'),
               findsOneWidget,
             );
             expect(tester.takeException(), isNull);

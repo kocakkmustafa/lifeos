@@ -46,7 +46,7 @@ class BodyMeasurementsScreen extends ConsumerWidget {
               );
             },
           ),
-          HealthFooter(chatLabel: s.chatAdd),
+          HealthFooter(chatLabel: s.chatAsk),
         ],
       ),
     );

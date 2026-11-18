@@ -19,6 +19,8 @@ extension LifeStringsSaglik on LifeStrings {
   String get sleepTotal => _h('Toplam uyku', 'Time asleep');
   String get sleepInBed => _h('Yatakta', 'In bed');
   String get sleepAwake => _h('Uyanık', 'Awake');
+  String lastRecordOf(int day, int month) =>
+      _h('Son kayıt · $day.$month', 'Last record · $month/$day');
   String get sleepEfficiency => _h('Verimlilik', 'Efficiency');
   String get sleepEmpty => _h(
     'Henüz uyku kaydı yok. Sohbette söyleyebilirsin.',
@@ -57,8 +59,8 @@ extension LifeStringsSaglik on LifeStrings {
   String get medsTaken => _h('Alındı', 'Taken');
   String get medsPending => _h('Bekliyor', 'Pending');
   String get medsEmpty => _h(
-    'Bugün için ilaç ya da takviye planı yok. Sohbette kurabilirsin.',
-    'No medication or supplement plan for today. You can set one up in chat.',
+    'Bugün için ilaç ya da takviye planı yok.',
+    'No medication or supplement plan for today.',
   );
   String get mealsEmpty => _h(
     'Bugün için öğün planı yok. Sohbette ekleyebilirsin.',
@@ -73,12 +75,12 @@ extension LifeStringsSaglik on LifeStrings {
   String get workoutRest => _h('Bugün dinlenme günü.', 'Today is a rest day.');
   String get programToday => _h('Bugünün programı', "Today's program");
   String get cardioEmpty => _h(
-    'Bugün için kardiyo planı yok. Sohbette kurabilirsin.',
-    'No cardio plan for today. You can set one up in chat.',
+    'Bugün için kardiyo planı yok. Sohbette ekleyebilirsin.',
+    'No cardio plan for today. You can add a session in chat.',
   );
   String get stretchEmpty => _h(
-    'Bugün için esneme planı yok. Sohbette kurabilirsin.',
-    'No stretch plan for today. You can set one up in chat.',
+    'Bugün için esneme planı yok. Sohbette ekleyebilirsin.',
+    'No stretch plan for today. You can add a session in chat.',
   );
   String get done => _h('Tamam', 'Done');
 }

@@ -120,7 +120,7 @@ class HealthTimelineScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          LifeChatLink(label: s.chatAdd),
+          LifeChatLink(label: s.chatAsk),
           const HealthNotMedical(),
         ],
       ),
