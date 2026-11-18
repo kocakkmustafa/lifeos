@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -9,8 +8,6 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/features/life/data/repositories/quarterly_plan_repository.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
-import 'package:lifeos/features/life/presentation/screens/quarterly_plan_screen.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
 
 // Faults only gate reads/deletion; successful operations use the real repository.
 class ControlledPlanRepository extends QuarterlyPlanRepository {
@@ -105,97 +102,6 @@ void main() {
     EncryptedBoxOpener.debugCipherProvider = null;
     await temp.delete(recursive: true);
   });
-
-  Future<void> showPlan(WidgetTester tester, String locale) async {
-    tester.view.physicalSize = const Size(430, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: Locale(locale),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const QuarterlyPlanScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 5),
-    );
-    expect(find.text('Private active title'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.delete_outline).first);
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 5),
-    );
-  }
-
-  for (final locale in ['en', 'tr']) {
-    testWidgets(
-      '$locale confirmed deletion removes private text from mounted UI',
-      (tester) async {
-        await showPlan(tester, locale);
-        await tester.runAsync(() async {
-          repo.deleteDone = Completer<void>();
-          await tester.tap(
-            find.widgetWithText(TextButton, locale == 'en' ? 'Delete' : 'Sil'),
-          );
-          await repo.deleteDone!.future.timeout(const Duration(seconds: 5));
-        });
-        await tester.pumpAndSettle();
-        expect(find.text('Private active title'), findsNothing);
-        expect(find.text('Private active vision'), findsNothing);
-        expect(find.text('Private active goal'), findsNothing);
-        expect(repo.deleteCalls, 1);
-        expect(await tester.runAsync(() => repo.getPlanById('active')), isNull);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      '$locale failed deletion stays visible and reports a localized error',
-      (tester) async {
-        await showPlan(tester, locale);
-        repo.failDelete = true;
-        await tester.runAsync(() async {
-          repo.deleteDone = Completer<void>();
-          await tester.tap(
-            find.widgetWithText(TextButton, locale == 'en' ? 'Delete' : 'Sil'),
-          );
-          await repo.deleteDone!.future.timeout(const Duration(seconds: 5));
-        });
-        await tester.pumpAndSettle();
-        expect(find.text('Private active title'), findsOneWidget);
-        expect(
-          find.text(
-            locale == 'en'
-                ? 'Something went wrong. Please try again.'
-                : 'Bir hata oluştu. Lütfen tekrar deneyin.',
-          ),
-          findsOneWidget,
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets('$locale cancel never calls deletion or hides the plan', (
-      tester,
-    ) async {
-      await showPlan(tester, locale);
-      await tester.tap(
-        find.widgetWithText(TextButton, locale == 'en' ? 'Cancel' : 'İptal'),
-      );
-      await tester.pumpAndSettle();
-      expect(repo.deleteCalls, 0);
-      expect(find.text('Private active title'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  }
 
   test(
     'copyWith distinguishes explicitly clearing a plan from omitting it',

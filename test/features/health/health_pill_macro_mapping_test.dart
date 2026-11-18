@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
-import 'package:lifeos/features/health/health_screen.dart';
+import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations_en.dart';
 import 'package:lifeos/l10n/app_localizations_tr.dart';
 

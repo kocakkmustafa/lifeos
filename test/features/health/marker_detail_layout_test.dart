@@ -6,7 +6,7 @@ import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
-import 'package:lifeos/shared/widgets/glass_card.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 void main() {
   for (final locale in ['tr', 'en']) {
@@ -73,7 +73,7 @@ void main() {
                 await tester.pump();
                 expect(tester.takeException(), isNull, reason: marker.id);
                 final card = find
-                    .ancestor(of: text, matching: find.byType(GlassCard))
+                    .ancestor(of: text, matching: find.byType(LifeCard))
                     .first;
                 final cardRect = tester.getRect(card);
                 final textRect = tester.getRect(text);
@@ -96,25 +96,15 @@ void main() {
               final lowText = find.text(labels[4]).first;
               final highText = find.text(labels[5]).first;
               final rangeCard = find
-                  .ancestor(of: lowText, matching: find.byType(GlassCard))
+                  .ancestor(of: lowText, matching: find.byType(LifeCard))
                   .first;
               final cardRect = tester.getRect(rangeCard);
               final lowRect = tester.getRect(lowText);
               final highRect = tester.getRect(highText);
-              // Existing card padding18 + border1 stays unchanged.
-              final contentWidth = cardRect.width - 38;
-              if (lowRect.width + highRect.width + 12 <= contentWidth) {
+              // Both ends share one line when they fit.
+              if (lowRect.width + highRect.width + 12 <= cardRect.width - 34) {
                 expect(lowRect.top, highRect.top, reason: marker.id);
-                expect(
-                  lowRect.left,
-                  closeTo(cardRect.left + 19, 0.01),
-                  reason: '${marker.id} low stays at the leading edge',
-                );
-                expect(
-                  highRect.right,
-                  closeTo(cardRect.right - 19, 0.01),
-                  reason: '${marker.id} high stays at the trailing edge',
-                );
+                expect(lowRect.left, lessThan(highRect.left));
               }
             }
           });

@@ -4,14 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_yasam_detay.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/life/breathing` — Claude Design V2.
-///
-/// 1:1 port of `Life Sub-Screens.html` → screen-breathing. 240px ring
-/// timer (CustomPaint), 4-bar phase counter mono `4`, ritm caption
-/// `4·4·4·4 · döngü 3/6`, 4-pattern grid (Box / Sakin / Denge / Uzun).
+/// `/life/breathing` — Gümüş Erik (tuval Yasam6): halka sayaç, ritim seçici,
+/// duraklat düğmesi. Sayaç düğmeleri ekranda kalır.
 class BreathingScreen extends StatefulWidget {
   const BreathingScreen({super.key});
 
@@ -100,6 +99,8 @@ class _BreathingScreenState extends State<BreathingScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    final pal = LifePalette.of(context);
     final p = _patterns[_patternIndex];
     final phaseLabel = switch (_phase) {
       0 => l10n.lifeBreathingPhaseInhale,
@@ -108,39 +109,26 @@ class _BreathingScreenState extends State<BreathingScreen>
       _ => l10n.lifeBreathingPhaseHold,
     };
     final ritmStr = p.seconds
-        .where((s) => s > 0)
-        .map((s) => s.toString())
+        .where((v) => v > 0)
+        .map((v) => v.toString())
         .join(' · ');
+    String patternName(int i) => switch (i) {
+      0 => l10n.lifeBreathingPatternBox,
+      1 => l10n.lifeBreathingPatternCalm,
+      2 => l10n.lifeBreathingPatternBalance,
+      _ => l10n.lifeBreathingPatternLong,
+    };
 
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.lifeTopBarBreathing,
-        sync: SyncStatus.synced,
-      ),
+    return LifeScreenScaffold(
+      title: s.breathingScreenTitle,
+      showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          Text(
-            AppLocalizations.of(context)!.lifeBreathingTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.only(left: 14),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: LifePalette.of(context).accent,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Text(
-              l10n.lifeBreathingGuidance,
-              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-            ),
-          ),
-          const SizedBox(height: 28),
+          Text(l10n.lifeBreathingTitle, style: LifeType.h2(context)),
+          const SizedBox(height: 8),
+          Text(l10n.lifeBreathingGuidance, style: LifeType.caption(context)),
+          const SizedBox(height: LifeTokens.space6),
           Center(
             child: SizedBox(
               width: 240,
@@ -153,7 +141,7 @@ class _BreathingScreenState extends State<BreathingScreen>
                     builder: (_, _) => CustomPaint(
                       size: const Size(240, 240),
                       painter: _BreathRingPainter(
-                        palette: LifePalette.of(context),
+                        palette: pal,
                         progress:
                             1.0 -
                             (_phaseSecondsLeft /
@@ -165,29 +153,24 @@ class _BreathingScreenState extends State<BreathingScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        phaseLabel,
-                        style: LifeType.sectionLabel(
-                          context,
-                        ).copyWith(fontSize: 11, letterSpacing: 0.12 * 11),
+                        LifeType.upperOf(context, phaseLabel),
+                        style: LifeType.label(context),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Text(
                         '$_phaseSecondsLeft',
                         style: LifeType.numLarge(
                           context,
                         ).copyWith(fontSize: 56, height: 1),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       Text(
-                        AppLocalizations.of(context)!.lifeBreathingRhythmCycle(
+                        l10n.lifeBreathingRhythmCycle(
                           ritmStr,
                           _cycle,
                           _totalCycles,
                         ),
-                        style: LifeType.numCaption(context).copyWith(
-                          fontSize: 12,
-                          color: LifePalette.of(context).inkTertiary,
-                        ),
+                        style: LifeType.numCaption(context),
                       ),
                     ],
                   ),
@@ -196,90 +179,84 @@ class _BreathingScreenState extends State<BreathingScreen>
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Text(l10n.lifeBreathingRhythm, style: LifeType.sectionLabel(context)),
+          Text(
+            LifeType.upperOf(context, l10n.lifeBreathingRhythm),
+            style: LifeType.label(context),
+          ),
           const SizedBox(height: LifeTokens.space2),
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 4,
-            childAspectRatio: 1.4,
-            mainAxisSpacing: 6,
-            crossAxisSpacing: 6,
+          Row(
             children: [
-              for (var i = 0; i < _patterns.length; i++)
-                GestureDetector(
-                  onTap: () => _selectPattern(i),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: _patternIndex == i
-                          ? LifePalette.of(context).inkPrimary
-                          : Colors.transparent,
-                      border: Border.all(
-                        color: _patternIndex == i
-                            ? LifePalette.of(context).inkPrimary
-                            : LifePalette.of(context).line,
+              for (var i = 0; i < _patterns.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: _patternIndex == i,
+                    child: InkWell(
+                      onTap: () => _selectPattern(i),
+                      borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: LifeRow.minHeight,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _patternIndex == i
+                              ? pal.accentSoft
+                              : pal.glassCard,
+                          border: Border.all(
+                            color: _patternIndex == i ? pal.accent : pal.line,
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            LifeTokens.radiusSm,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _patterns[i].label,
+                              style: LifeType.numCaption(context).copyWith(
+                                color: _patternIndex == i
+                                    ? pal.accentText
+                                    : pal.inkPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              patternName(i),
+                              style: LifeType.caption(context),
+                            ),
+                          ],
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _patterns[i].label,
-                          style: LifeType.numCaption(context).copyWith(
-                            fontSize: 12,
-                            color: _patternIndex == i
-                                ? LifePalette.of(context).bgPrimary
-                                : LifePalette.of(context).inkSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          switch (i) {
-                            0 => l10n.lifeBreathingPatternBox,
-                            1 => l10n.lifeBreathingPatternCalm,
-                            2 => l10n.lifeBreathingPatternBalance,
-                            _ => l10n.lifeBreathingPatternLong,
-                          },
-                          style: LifeType.aiVoice(context).copyWith(
-                            fontSize: 11,
-                            color: _patternIndex == i
-                                ? LifePalette.of(
-                                    context,
-                                  ).bgPrimary.withValues(alpha: 0.65)
-                                : LifePalette.of(context).inkTertiary,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
           FilledButton(
             onPressed: () => setState(() => _running = !_running),
             style: FilledButton.styleFrom(
-              backgroundColor: LifePalette.of(context).accent,
-              foregroundColor: LifePalette.of(context).bgPrimary,
-              minimumSize: const Size.fromHeight(48),
+              backgroundColor: pal.accent,
+              foregroundColor: pal.onAccent,
+              minimumSize: const Size.fromHeight(kLifeTouchTarget),
               shape: const StadiumBorder(),
+              textStyle: LifeType.body(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600),
             ),
             child: Text(
               _running ? l10n.lifeBreathingPause : l10n.lifeBreathingResume,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Center(
             child: Text(
-              AppLocalizations.of(
-                context,
-              )!.lifeBreathingCyclesHeartbeat(_cycle, _totalCycles),
-              style: LifeType.numCaption(context).copyWith(
-                fontSize: 11,
-                color: LifePalette.of(context).inkTertiary,
-              ),
+              l10n.lifeBreathingCyclesHeartbeat(_cycle, _totalCycles),
+              style: LifeType.numCaption(context),
             ),
           ),
         ],
@@ -304,15 +281,15 @@ class _BreathRingPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final radius = size.width / 2 - 12;
     final track = Paint()
-      ..color = palette.bgInset
+      ..color = palette.barTrack
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+      ..strokeWidth = 4;
     canvas.drawCircle(center, radius, track);
 
     final fill = Paint()
       ..color = palette.accent
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
     const start = -math.pi / 2;
     final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);

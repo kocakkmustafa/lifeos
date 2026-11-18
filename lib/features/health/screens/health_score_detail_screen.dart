@@ -3,56 +3,62 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 import 'package:lifeos/features/health/domain/services/uhi_v2/uhi_v2.dart';
+import 'package:lifeos/features/health/health_screen.dart'
+    show healthDimensionLabel;
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/health/widgets/health_ui04.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_health.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/health/score-detail` — UHI skoru + tam şeffaflık (v2 L1.2/L1.3).
+/// `/health/score-detail` — Sağlık skoru ve tam şeffaflık (Gümüş Erik, UI-04).
 ///
-/// Skor tek başına değil; penceresi, güveni, alan ağırlıkları, hariç
-/// tutulanlar ve modifier'larıyla birlikte sunulur ("bu skor nasıl
-/// hesaplanıyor" bölümü). Motorun servis-üretimi serbest metinleri
-/// (SubScore.explain — karışık dilli) BİLEREK render edilmez; görünür her
-/// metin l10n'den, her sayı motorun gerçek çıktısından gelir. Veri yoksa
-/// dürüst EmptyState — sabitten skor uydurulmaz.
+/// Skor penceresi, güveni, alan ağırlıkları, hariç tutulanlar ve
+/// değiştiricileriyle birlikte sunulur. Motorun serbest metin açıklamaları
+/// (SubScore.explain, karışık dilli) bilerek gösterilmez; her metin ARB ya da
+/// kendi alan metinlerinden, her sayı motorun gerçek çıktısından gelir. Veri
+/// yoksa skor uydurulmaz. Yalnız okur.
 class HealthScoreDetailScreen extends ConsumerWidget {
   const HealthScoreDetailScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
     final asyncUhi = ref.watch(uhiV2Provider);
 
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.healthWellnessTopBarLabel),
+    return LifeScreenScaffold(
+      title: s.scoreTitle,
+      showBack: true,
       child: asyncUhi.when(
-        loading: () => Center(
-          child: CircularProgressIndicator(
-            color: LifePalette.of(context).accent,
-          ),
-        ),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              l10n.healthScoreLoadError,
-              style: LifeType.caption(context),
-            ),
-          ),
+        loading: () => healthLoading(context),
+        error: (e, _) => ListView(
+          padding: kHealthPadding,
+          children: [HealthNote(l10n.healthScoreLoadError)],
         ),
         data: (uhi) {
-          // Hiçbir alanda yeterli veri yoksa skor YOK — uydurma yok.
+          // Hiçbir alanda yeterli veri yoksa skor yok.
           if (uhi.explanation.dataQuality.activeDimensions == 0) {
-            return Center(
-              child: EmptyState(
-                icon: Icons.favorite_outline,
-                message: l10n.healthScoreEmptyMessage,
-                cta: l10n.healthScoreEmptyCta,
-                onCta: () => context.go('/health'),
-              ),
+            return ListView(
+              padding: kHealthPadding,
+              children: [
+                HealthNote(l10n.healthScoreEmptyMessage),
+                const SizedBox(height: 12),
+                HealthRows(
+                  rows: [
+                    LifeRow(
+                      title: l10n.healthScoreEmptyCta,
+                      divider: false,
+                      onTap: () => context.go('/health'),
+                    ),
+                  ],
+                ),
+                HealthFooter(chatLabel: s.chatAdd),
+              ],
             );
           }
           return _ScoreBody(uhi: uhi);
@@ -68,9 +74,11 @@ class _ScoreBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = LifeStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
     final fmt = DateFormat.MMMd(locale);
+    final p = LifePalette.of(context);
 
     // Ağırlığı büyükten küçüğe: skoru en çok neyin belirlediği önce görünür.
     final dims = uhi.appliedWeights.keys.toList()
@@ -78,210 +86,143 @@ class _ScoreBody extends StatelessWidget {
         (a, b) =>
             (uhi.appliedWeights[b] ?? 0).compareTo(uhi.appliedWeights[a] ?? 0),
       );
+    final confidencePct = (uhi.totalConfidence * 100).toInt();
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.healthWellnessScoreTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
+    return ListView(
+      padding: kHealthPadding,
+      children: [
+        LifeHeroCard(
+          label: l10n.healthScoreWindow(
+            fmt.format(uhi.rangeStart),
+            fmt.format(uhi.rangeEnd),
           ),
-          const SizedBox(height: 4),
-          // Trend-önce sunum: skor bir GÜN değil, bir PENCERE anlatır.
-          Text(
-            l10n.healthScoreWindow(
-              fmt.format(uhi.rangeStart),
-              fmt.format(uhi.rangeEnd),
-            ),
-            style: LifeType.caption(context),
-          ),
-          const SizedBox(height: LifeTokens.space5),
-
-          // Üst skor + güven
-          Center(
-            child: Column(
+          value: uhi.totalScore.toInt().toString(),
+          caption: '${s.healthOutOf100} · ${s.healthConfidence(confidencePct)}',
+          progress: (uhi.totalScore / 100).clamp(0.0, 1.0),
+        ),
+        if (uhi.totalConfidence < 0.8) ...[
+          const SizedBox(height: 12),
+          LifeCard(
+            child: Row(
               children: [
-                Text(
-                  uhi.totalScore.toInt().toString(),
-                  style: LifeType.numLarge(context).copyWith(
-                    fontSize: 64,
-                    fontWeight: FontWeight.w600,
-                    color: _scoreColor(context, uhi.totalScore),
+                Icon(Icons.info_outline, size: 20, color: p.warning),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.healthLowConfidenceWarning(confidencePct),
+                    style: LifeType.body(context),
                   ),
-                ),
-                Text(
-                  l10n.healthTotalWellness,
-                  textAlign: TextAlign.center,
-                  style: LifeType.caption(context),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.healthScoreConfidencePct(
-                    (uhi.totalConfidence * 100).toInt(),
-                  ),
-                  style: LifeType.sectionLabel(context).copyWith(fontSize: 10),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          if (uhi.totalConfidence < 0.8)
-            Container(
-              padding: const EdgeInsets.all(12),
-              margin: const EdgeInsets.only(bottom: 20),
-              decoration: BoxDecoration(
-                color: LifePalette.of(context).warning.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-                border: Border.all(
-                  color: LifePalette.of(context).warning.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: LifePalette.of(context).warning,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.healthLowConfidenceWarning(
-                        (uhi.totalConfidence * 100).toInt(),
-                      ),
-                      style: LifeType.body(context).copyWith(fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-          Text(
-            l10n.healthDomainDistribution,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: 12),
-          for (final dim in dims) _dimCard(context, dim),
-
-          const SizedBox(height: LifeTokens.space5),
-          // ── "Bu skor nasıl hesaplanıyor" — şeffaflık bölümü (L1.2) ──
-          Text(l10n.healthHowTitle, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: LifePalette.of(context).bgInset,
-              borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-              border: Border.all(color: LifePalette.of(context).line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.healthHowShrinkage,
-                  style: LifeType.body(
-                    context,
-                  ).copyWith(fontSize: 13, height: 1.5),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  l10n.healthHowDataQuality(
-                    uhi.explanation.dataQuality.activeDimensions,
-                    uhi.explanation.dataQuality.totalDimensions,
-                    (uhi.explanation.dataQuality.averageConfidence * 100)
-                        .toInt(),
-                  ),
-                  style: LifeType.body(context).copyWith(fontSize: 13),
-                ),
-                for (final entry
-                    in uhi.explanation.dataQuality.missingComponents.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      l10n.healthHowExcludedNoData(_dimLabel(l10n, entry.key)),
-                      style: LifeType.caption(context).copyWith(fontSize: 12.5),
-                    ),
-                  ),
-                if (uhi.strainModifier != 0) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.healthHowStrain(uhi.strainModifier.toStringAsFixed(1)),
-                    style: LifeType.body(context).copyWith(fontSize: 13),
-                  ),
-                ],
-                if (uhi.autonomicModifier != 0) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.healthHowAutonomic(
-                      uhi.autonomicModifier.toStringAsFixed(1),
-                    ),
-                    style: LifeType.body(context).copyWith(fontSize: 13),
-                  ),
-                ],
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 24),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                l10n.healthMedicalDisclaimer,
-                style: LifeType.caption(context).copyWith(fontSize: 12),
-              ),
             ),
           ),
         ],
-      ),
+        HealthSectionLabel(s.components),
+        LifeCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(
+            children: [
+              for (var i = 0; i < dims.length; i++)
+                _DimRow(uhi: uhi, dim: dims[i], divider: i < dims.length - 1),
+            ],
+          ),
+        ),
+        HealthSectionLabel(s.howTitle),
+        LifeCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.healthHowShrinkage, style: LifeType.body(context)),
+              const SizedBox(height: 10),
+              Text(
+                l10n.healthHowDataQuality(
+                  uhi.explanation.dataQuality.activeDimensions,
+                  uhi.explanation.dataQuality.totalDimensions,
+                  (uhi.explanation.dataQuality.averageConfidence * 100).toInt(),
+                ),
+                style: LifeType.body(context),
+              ),
+              for (final entry
+                  in uhi.explanation.dataQuality.missingComponents.entries)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    l10n.healthHowExcludedNoData(
+                      healthDimensionLabel(l10n, entry.key),
+                    ),
+                    style: LifeType.caption(context),
+                  ),
+                ),
+              if (uhi.strainModifier != 0) ...[
+                const SizedBox(height: 10),
+                Text(
+                  l10n.healthHowStrain(uhi.strainModifier.toStringAsFixed(1)),
+                  style: LifeType.body(context),
+                ),
+              ],
+              if (uhi.autonomicModifier != 0) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.healthHowAutonomic(
+                    uhi.autonomicModifier.toStringAsFixed(1),
+                  ),
+                  style: LifeType.body(context),
+                ),
+              ],
+            ],
+          ),
+        ),
+        HealthFooter(chatLabel: s.chatAsk, correlation: true),
+      ],
     );
   }
+}
 
-  Widget _dimCard(BuildContext context, HealthDimension dim) {
+class _DimRow extends StatelessWidget {
+  const _DimRow({required this.uhi, required this.dim, required this.divider});
+  final UHIv2Result uhi;
+  final HealthDimension dim;
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
     final adjusted = uhi.adjustedSubScores[dim] ?? 0;
     final weight = uhi.appliedWeights[dim] ?? 0;
     final sub = uhi.subScores[dim];
-
+    final label = healthDimensionLabel(l10n, dim);
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      constraints: const BoxConstraints(minHeight: LifeRow.minHeight),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: LifePalette.of(context).bgInset,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifePalette.of(context).line),
+        border: divider ? Border(bottom: BorderSide(color: p.line)) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                _dimLabel(l10n, dim),
-                style: LifeType.h2(context).copyWith(fontSize: 17),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: _scoreColor(context, adjusted).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
+              Expanded(
                 child: Text(
-                  adjusted.toInt().toString(),
-                  style: LifeType.numInline(context).copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: _scoreColor(context, adjusted),
-                  ),
+                  label,
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
                 ),
+              ),
+              Text(
+                adjusted.toInt().toString(),
+                style: LifeType.numInline(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
             ],
+          ),
+          const SizedBox(height: 6),
+          LifeBar(
+            value: (adjusted / 100).clamp(0.0, 1.0),
+            semanticLabel: '$label ${adjusted.toInt()}',
           ),
           const SizedBox(height: 6),
           Text(
@@ -289,43 +230,18 @@ class _ScoreBody extends StatelessWidget {
               (weight * 100).toInt(),
               ((sub?.confidence ?? 0) * 100).toInt(),
             ),
-            style: LifeType.caption(context).copyWith(fontSize: 12.5),
+            style: LifeType.caption(context),
           ),
-          if ((sub?.guidelineRef ?? '').isNotEmpty) ...[
-            const SizedBox(height: 4),
+          if ((sub?.guidelineRef ?? '').isNotEmpty)
             // Bilimsel referans (ör. "AASM 2015") — evrensel atıf, çevrilmez.
             Text(
               sub!.guidelineRef,
               style: LifeType.caption(
                 context,
-              ).copyWith(fontSize: 11.5, fontStyle: FontStyle.italic),
+              ).copyWith(fontStyle: FontStyle.italic),
             ),
-          ],
         ],
       ),
     );
-  }
-
-  static String _dimLabel(AppLocalizations l10n, HealthDimension dim) {
-    switch (dim) {
-      case HealthDimension.fitness:
-        return l10n.healthDimFitness;
-      case HealthDimension.strength:
-        return l10n.healthDimStrength;
-      case HealthDimension.sleep:
-        return l10n.healthDimSleep;
-      case HealthDimension.nutrition:
-        return l10n.healthDimNutrition;
-      case HealthDimension.stress:
-        return l10n.healthDimStress;
-      case HealthDimension.cardiometabolic:
-        return l10n.healthDimCardio;
-    }
-  }
-
-  static Color _scoreColor(BuildContext context, double score) {
-    if (score >= 80) return LifePalette.of(context).success;
-    if (score >= 50) return LifePalette.of(context).accent;
-    return LifePalette.of(context).danger;
   }
 }

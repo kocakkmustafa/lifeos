@@ -1065,7 +1065,7 @@ void main() {
 
   for (final language in ['en', 'tr']) {
     testWidgets(
-      'internal full-device barrier: $language lifestyle controller and draft erase',
+      'internal full-device barrier: $language lifestyle screen erases',
       (tester) async {
         await tester.runAsync(
           () => LifestyleRepository().save(
@@ -1093,16 +1093,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final field = find.byType(TextField);
+        final note = find.byKey(const ValueKey('lifestyle-note'));
         await tester.scrollUntilVisible(
-          field,
+          note,
           450,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(
-          tester.widget<TextField>(field).controller!.text,
-          'private-lifestyle-note',
-        );
+        expect(find.text('private-lifestyle-note'), findsOneWidget);
         late Future<void> wiping;
         await tester.runAsync(() async {
           wiping = fullDeviceWipeFixture();
@@ -1114,28 +1111,10 @@ void main() {
         await tester.pump();
         await tester.runAsync(() => wiping);
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          field,
-          450,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+        // LIFE-UI-04: read-only screen; erased entry is gone from the screen.
+        expect(find.text('private-lifestyle-note'), findsNothing);
+        expect(find.byKey(const ValueKey('lifestyle-note')), findsNothing);
         expect(LifestyleRepository().getToday(), isNull);
-        final l10n = AppLocalizations.of(tester.element(field))!;
-        await tester.scrollUntilVisible(
-          find.text(l10n.todayLifestyleSave),
-          300,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.runAsync(
-          () => tester.tap(find.text(l10n.todayLifestyleSave)),
-        );
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pumpAndSettle();
-        expect(LifestyleRepository().getToday()!.notes, isNull);
-        expect(LifestyleRepository().getToday()!.caffeineCups, 0);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },

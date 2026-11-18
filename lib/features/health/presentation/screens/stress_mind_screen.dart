@@ -1,398 +1,127 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/tokens.dart';
+
+import 'package:lifeos/features/health/presentation/widgets/health_detail_parts.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/providers/health_viewmodels_provider.dart';
-import 'package:lifeos/features/health/presentation/widgets/shared/glass_health_card.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_health_detail.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
-/// Stress & Mind Center detail screen.
-/// Shows an existing PSS-10 result (collection removed), daily stress log,
-/// breathwork tracking, and correlation insights.
+/// Stres ve zihin (LIFE-UI-04, Gümüş Erik). Salt-okur: mevcut PSS-10 sonucu,
+/// günlük stres özeti, nefes oturumları ve ruh hâli sayısı gösterilir.
+/// Anket, günlük stres ve nefes sayacı girişi ekrandan kalktı; sohbette
+/// yanıtlanır / eklenir.
 class StressMindScreen extends ConsumerWidget {
   const StressMindScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
     final vm = ref.watch(stressAnalyticsVMProvider);
     final moodAsync = ref.watch(moodRecordsProvider);
+    final pss = vm.pss10;
 
-    return Scaffold(
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      appBar: AppBar(
-        title: Text(
-          l10n.healthStressScreenTitle,
-          style: TextStyle(
-            color: LifePalette.of(context).inkPrimary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        backgroundColor: LifePalette.of(context).bgPrimary,
-        scrolledUnderElevation: 0,
-        elevation: 0,
-        iconTheme: IconThemeData(
-          color: LifePalette.of(context).inkPrimary,
-          size: 18,
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.add_circle_outline,
-              color: LifePalette.of(context).accent,
-            ),
-            onPressed: () => context.push('/today/health/stress'),
-            tooltip: l10n.healthStressLogTooltip,
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // PSS-10 Section
-            GlassHealthCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GlassCardHeader(
-                    title: l10n.healthStressPss10Title,
-                    icon: Icons.psychology,
-                    accentColor: LifePalette.of(context).accent,
-                  ),
-                  const SizedBox(height: 12),
-                  if (vm.pss10 != null) ...[
-                    Text(
-                      l10n.healthStressPss10LatestScore(vm.pss10!.totalScore),
-                      style: TextStyle(
-                        color: LifePalette.of(context).inkPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.healthPss10ResultDisclaimer,
-                      style: TextStyle(
-                        color: LifePalette.of(context).inkSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.healthStressPss10Completed(
-                        '${vm.pss10!.date.day}/${vm.pss10!.date.month}/${vm.pss10!.date.year}',
-                      ),
-                      style: TextStyle(
-                        color: LifePalette.of(context).inkTertiary,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
-                  if (vm.pss10 != null) const SizedBox(height: 6),
-                  Text(
-                    l10n.healthPss10CollectionPaused,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.healthStressPss10Citation,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkTertiary,
-                      fontSize: 9,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Daily Quick Stress
-            GlassHealthCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GlassCardHeader(
-                    title: l10n.healthStressDailyLogTitle,
-                    icon: Icons.speed,
-                    accentColor: LifePalette.of(context).accent,
-                  ),
-                  const SizedBox(height: 12),
-                  _DailyStressSlider(
-                    currentValues: vm.dailyStressHistory,
-                    onAdd: (v) {
-                      ref.read(dailyStressValuesProvider.notifier).state = [
-                        ...vm.dailyStressHistory,
-                        v,
-                      ];
-                    },
-                  ),
-                  if (vm.dailyStressHistory.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.healthStressDailySummary(
-                        vm.dailyStressHistory.length,
-                        l10n.healthStressAverage(vm.averageStressText),
-                      ),
-                      style: TextStyle(
-                        color: LifePalette.of(context).inkSecondary,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.healthStressDailyHint,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkTertiary,
-                      fontSize: 9,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Breathwork & Meditation
-            GlassHealthCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GlassCardHeader(
-                    title: l10n.healthStressBreathworkTitle,
-                    icon: Icons.air,
-                    accentColor: LifePalette.of(context).success,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.healthStressBreathworkSessions(
-                          vm.breathworkSessions,
-                        ),
-                        style: TextStyle(
-                          color: LifePalette.of(context).inkPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              Icons.remove_circle_outline,
-                              color: LifePalette.of(context).inkTertiary,
-                              size: 20,
-                            ),
-                            onPressed: vm.breathworkSessions > 0
-                                ? () =>
-                                      ref
-                                              .read(
-                                                breathworkSessionsWeekProvider
-                                                    .notifier,
-                                              )
-                                              .state =
-                                          vm.breathworkSessions - 1
-                                : null,
-                          ),
-                          IconButton(
-                            icon: Icon(
-                              Icons.add_circle_outline,
-                              color: LifePalette.of(context).success,
-                              size: 20,
-                            ),
-                            onPressed: () =>
-                                ref
-                                        .read(
-                                          breathworkSessionsWeekProvider
-                                              .notifier,
-                                        )
-                                        .state =
-                                    vm.breathworkSessions + 1,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Text(
-                    l10n.healthStressBreathworkNote,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkTertiary,
-                      fontSize: 9,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Mood Summary
-            moodAsync.when(
-              data: (moods) {
-                if (moods.isEmpty) {
-                  return GlassHealthCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        GlassCardHeader(
-                          title: l10n.healthStressMoodTitle,
-                          icon: Icons.emoji_emotions,
-                          accentColor: LifePalette.of(context).warning,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.healthStressMoodEmpty,
-                          style: TextStyle(
-                            color: LifePalette.of(context).inkSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                return _MoodSummaryCard(moods: moods);
-              },
-              loading: () => const SizedBox(),
-              error: (_, _) => const SizedBox(),
-            ),
-            const SizedBox(height: 12),
-
-            // Correlation Insight
-            GlassHealthCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GlassCardHeader(
-                    title: l10n.healthStressCorrelationTitle,
-                    icon: Icons.insights,
-                    accentColor: LifePalette.of(context).accent,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.healthStressCorrelationEmpty,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.healthStressCorrelationNote,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkTertiary,
-                      fontSize: 9,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DailyStressSlider extends StatefulWidget {
-  final List<double> currentValues;
-  final ValueChanged<double> onAdd;
-
-  const _DailyStressSlider({required this.currentValues, required this.onAdd});
-
-  @override
-  State<_DailyStressSlider> createState() => _DailyStressSliderState();
-}
-
-class _DailyStressSliderState extends State<_DailyStressSlider> {
-  double _value = 5;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        Row(
-          children: [
-            Text(
-              '0',
-              style: TextStyle(
-                color: LifePalette.of(context).inkTertiary,
-                fontSize: 11,
-              ),
-            ),
-            Expanded(
-              child: Slider(
-                value: _value,
-                min: 0,
-                max: 10,
-                divisions: 10,
-                activeColor: LifePalette.of(context).accent,
-                inactiveColor: LifePalette.of(context).line,
-                label: _value.round().toString(),
-                onChanged: (v) => setState(() => _value = v),
-              ),
-            ),
-            Text(
-              '10',
-              style: TextStyle(
-                color: LifePalette.of(context).inkTertiary,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-        ElevatedButton(
-          onPressed: () => widget.onAdd(_value),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: LifePalette.of(context).accentSoft,
-            foregroundColor: LifePalette.of(context).accent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          child: Text(l10n.healthStressLogToday),
-        ),
-      ],
-    );
-  }
-}
-
-class _MoodSummaryCard extends StatelessWidget {
-  final List<dynamic> moods;
-  const _MoodSummaryCard({required this.moods});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return GlassHealthCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return LifeScreenScaffold(
+      title: l10n.healthStressScreenTitle,
+      showBack: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          GlassCardHeader(
-            title: l10n.healthStressMoodSummaryTitle,
-            icon: Icons.emoji_emotions,
-            accentColor: LifePalette.of(context).warning,
+          LifeCard(
+            title: l10n.healthStressPss10Title,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (pss != null) ...[
+                  Text(
+                    l10n.healthStressPss10LatestScore(pss.totalScore),
+                    style: LifeType.h2(context),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.healthPss10ResultDisclaimer,
+                    style: LifeType.caption(context),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.healthStressPss10Completed(
+                      '${pss.date.day}/${pss.date.month}/${pss.date.year}',
+                    ),
+                    style: LifeType.caption(context),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Text(
+                  l10n.healthPss10CollectionPaused,
+                  style: LifeType.caption(context),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.healthStressPss10Citation,
+                  style: LifeType.caption(context),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          Text(
-            l10n.healthStressMoodCount(moods.length),
-            style: TextStyle(
-              color: LifePalette.of(context).inkPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+          LifeChatLink(label: s.chatReply),
+          const SizedBox(height: 16),
+          HealthSectionLabel(l10n.healthStressDailyLogTitle),
+          LifeCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: LifeRow(
+              title: vm.dailyStressHistory.isEmpty
+                  ? s.stressDailyEmpty
+                  : l10n.healthStressDailySummary(
+                      vm.dailyStressHistory.length,
+                      l10n.healthStressAverage(vm.averageStressText),
+                    ),
+              divider: false,
             ),
           ),
+          const SizedBox(height: 16),
+          HealthSectionLabel(l10n.healthStressBreathworkTitle),
+          LifeCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                LifeRow(
+                  title: l10n.healthStressBreathworkSessions(
+                    vm.breathworkSessions,
+                  ),
+                  subtitle: l10n.healthStressBreathworkNote,
+                  divider: false,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          HealthSectionLabel(l10n.healthStressMoodTitle),
+          LifeCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: moodAsync.when(
+              data: (moods) => LifeRow(
+                title: moods.isEmpty
+                    ? l10n.healthStressMoodEmpty
+                    : l10n.healthStressMoodCount(moods.length),
+                divider: false,
+              ),
+              loading: () => const LifeRow(title: '…', divider: false),
+              error: (_, _) =>
+                  LifeRow(title: l10n.healthStressMoodEmpty, divider: false),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LifeInsightCard(
+            tag: s.patternsTag,
+            text: l10n.healthStressCorrelationEmpty,
+            footer: Text(s.correlationNote, style: LifeType.caption(context)),
+          ),
+          const HealthNotMedical(),
         ],
       ),
     );

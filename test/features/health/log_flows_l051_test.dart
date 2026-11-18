@@ -20,8 +20,18 @@ import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
-import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+
+// Kanonik metrik anahtarı → birim (UI-04: ölçüm sheet'i kalktı, eşleme testte).
+const vitalUnits = <String, String>{
+  'resting_hr': 'bpm',
+  'hrv_rmssd': 'ms',
+  'systolic_bp': 'mmHg',
+  'diastolic_bp': 'mmHg',
+  'spo2': '%',
+  'body_temp': '°C',
+  'blood_glucose': 'mg/dL',
+};
 
 void main() {
   late Directory tempDir;
@@ -126,15 +136,6 @@ void main() {
         reason: 'yazılan her kanonik anahtar okuyucuda görünmeli');
   });
 
-  test('her kanonik vital anahtarının bir BİRİMİ tanımlı', () {
-    // Birim eşlemesi eksik kalırsa ölçüm birimsiz yazılır — sağlık
-    // verisinde birimsiz sayı yanıltıcıdır.
-    for (final key in kVitalMetricKeys) {
-      expect(vitalUnits[key], isNotNull, reason: 'birim eksik: $key');
-      expect(vitalUnits[key], isNotEmpty);
-    }
-  });
-
   // ── Giriş kapısı GERÇEKTEN var mı ───────────────────────────────────────
   //
   // L-045'in dersi: `onAdd` verilmemiş bir ekranda "ekle" butonu HİÇ
@@ -162,38 +163,24 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('beslenme ekranı boş durumda ÖĞÜN EKLE yolu sunar',
+  // UI-04: formlar kalktı; boş durum "Sohbette ekle" satırına yönlendirir.
+  testWidgets('beslenme ekranı boş durumda sohbet satırı sunar, form yok',
       (tester) async {
     await pump(tester, const DietDetailScreen());
 
-    expect(find.textContaining('Henüz beslenme kaydı yok'), findsOneWidget);
-    // Boş-durum metni artık "ekle butonuyla kaydet" diyor — o buton VAR mı?
-    expect(find.text('Öğün ekle'), findsWidgets);
-
-    await tester.tap(find.text('Öğün ekle').first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // Sheet açıldı: kendi alanları görünür.
-    expect(find.text('Kalori (kcal)'), findsOneWidget);
-    expect(find.text('Kahvaltı'), findsOneWidget);
-    expect(find.text('Kaydet'), findsOneWidget);
+    expect(find.textContaining('Bugün öğün kaydı yok'), findsOneWidget);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    expect(find.text('Öğün ekle'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('biyoloji ekranı boş durumda ÖLÇÜM EKLE yolu sunar',
+  testWidgets('biyoloji ekranı boş durumda sohbet satırı sunar, form yok',
       (tester) async {
     await pump(tester, const BiologyDetailScreen());
 
-    expect(find.text('Ölçüm ekle'), findsWidgets);
-    await tester.tap(find.text('Ölçüm ekle').first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // Kanonik anahtarların HEPSİ seçilebilir olmalı — biri eksik kalırsa
-    // o metrik hiçbir zaman yazılamaz (L-058'in kök nedeni).
-    expect(find.text('Dinlenme nabzı'), findsOneWidget);
-    expect(find.text('Kan şekeri'), findsOneWidget);
-    expect(find.text('Kaydet'), findsOneWidget);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    expect(find.text('Ölçüm ekle'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
   });
 
   // ── Adversarial tur 2026-07-28 düzeltmeleri ─────────────────────────────
@@ -258,20 +245,5 @@ void main() {
         (box.get('workouts_list')!['list'] as List).map((e) => e['id']).toList();
     expect(rawIds, containsAll(['iyi', 'bozuk']),
         reason: 'ayrıştırılamayan kayıt yazma sırasında KAYBOLMAMALI');
-  });
-
-  test('ayrıştırılamayan makro girdisi KAYDI ENGELLER (sessiz 0 yok)', () {
-    // P1-5: formatter birden çok ayırıcıya izin veriyor; `1,5,` gibi girdi
-    // eski `_double` ile 0 dönüyor ve öğün "0 g protein" yazılıyordu.
-    final ctrl = TextEditingController(text: '1,5,');
-    addTearDown(ctrl.dispose);
-    expect(isUnparseableForTest(ctrl), isTrue);
-
-    ctrl.text = '70,5';
-    expect(isUnparseableForTest(ctrl), isFalse);
-
-    ctrl.text = '';
-    expect(isUnparseableForTest(ctrl), isFalse,
-        reason: 'boş alan geçerli — kullanıcı girmedi demektir');
   });
 }
