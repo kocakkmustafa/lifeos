@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -212,8 +213,15 @@ final class AccountOwnerPurgeUnavailable implements Exception {
 typedef PurgeFinanceOwner = Future<int> Function(String ownerRef);
 typedef PurgeScopeData = Future<int> Function(String scope);
 
-/// Remote deletion could not be confirmed. Nothing local was erased; the
-/// account and every on-device record are unchanged and the user can retry.
+/// Wipe-recovery marker values (FailureJournal). Only 'started' makes the next
+/// boot resume a wipe; SecureWipeService writes 'completed' when it finishes.
+const _wipeMarkerStarted = 'started';
+const _wipeMarkerAborted = 'aborted';
+
+/// Remote deletion could not be confirmed (or, LIFE-DEL-04, the recovery marker
+/// that must precede it could not be persisted, so no remote call was made).
+/// Nothing local was erased; the account and every on-device record are
+/// unchanged and the user can retry.
 final class AccountRemoteDeletionFailed implements Exception {
   const AccountRemoteDeletionFailed();
   @override
@@ -312,7 +320,9 @@ class AccountDeletionService {
     @visibleForTesting Future<int?> Function()? readUserVersion,
     @visibleForTesting Directory? supportDir,
     @visibleForTesting Directory? tempDir,
-  }) : _clearWidgetOverride = clearWidget,
+    @visibleForTesting Future<void> Function(String state)? setWipeMarker,
+  }) : _setWipeMarkerOverride = setWipeMarker,
+       _clearWidgetOverride = clearWidget,
        _cancelNotificationsOverride = cancelNotifications,
        _supportDirOverride = supportDir,
        _tempDirOverride = tempDir,
@@ -329,6 +339,7 @@ class AccountDeletionService {
   final PurgeFinanceOwner? _purgeFinanceOwnerOverride;
   final PurgeScopeData? _purgeScopeDataOverride;
   final Future<int?> Function()? _readUserVersionOverride;
+  final Future<void> Function(String state)? _setWipeMarkerOverride;
   final ClearWidget? _clearWidgetOverride;
   final CancelNotifications? _cancelNotificationsOverride;
   final Directory? _supportDirOverride;
@@ -396,6 +407,21 @@ class AccountDeletionService {
     } catch (_) {
       // Best effort and content-free.
     }
+  }
+
+  Future<void> _setWipeMarker(String state) =>
+      (_setWipeMarkerOverride ?? FailureJournal.setWipeState)(state);
+
+  /// Withdraws the 'started' marker (two attempts, content-free). A marker that
+  /// cannot be withdrawn is logged: the caller still reports the real failure.
+  Future<void> _withdrawWipeMarker() async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        await _setWipeMarker(_wipeMarkerAborted);
+        return;
+      } catch (_) {}
+    }
+    debugPrint('[Wipe] Recovery marker could not be withdrawn.');
   }
 
   Future<int> _purgeScopeData(String scope) =>
@@ -535,10 +561,33 @@ class AccountDeletionService {
     final providerCredentials = await _requireProviderCredentialsRemoved();
     plan.checkBeforeIrreversible();
     final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();
+    // LIFE-DEL-04: the durable recovery marker is written BEFORE the remote
+    // deletion. If the app dies after the server deleted the account but
+    // before the local wipe ran, the next boot (SecureWipeService
+    // .checkAndResumeWipe) finishes the wipe instead of leaving the data of a
+    // deleted account on the device. Fail closed: no marker, no remote call.
+    // Any path that ends without a remote deletion withdraws the marker: a
+    // stale 'started' would wipe a live account's data at the next boot.
+    try {
+      await _setWipeMarker(_wipeMarkerStarted);
+    } catch (_) {
+      // The write may have reached the disk before the readback failed.
+      await _withdrawWipeMarker();
+      throw const AccountRemoteDeletionFailed();
+    }
+    try {
+      // The marker write awaited: re-check the target with NO await between
+      // this check and the remote call.
+      plan.checkBeforeIrreversible();
+    } catch (_) {
+      await _withdrawWipeMarker();
+      rethrow;
+    }
     try {
       await auth.deleteAccount(idempotencyKey: idempotencyKey);
     } catch (_) {
       // Nothing local was erased; the account may still exist remotely.
+      await _withdrawWipeMarker();
       throw const AccountRemoteDeletionFailed();
     }
 
