@@ -400,6 +400,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       habits: [for (final h in habits) HabitInfo(h.id, h.name)],
     );
     if (!parsed.recognized) return false;
+    if (parsed.mixed.isNotEmpty) {
+      _add(_Msg.text(_Who.assistant, s.mixedLife(parsed.mixed)));
+      return true;
+    }
     final container = ProviderScope.containerOf(context, listen: false);
 
     for (final m in parsed.meds) {

@@ -256,6 +256,107 @@ void main() {
       }
     });
 
+    test('inceleme 1: -ma/-me olumsuzu ve istememe kart üretmez', () {
+      for (final t in [
+        '2026 Q4 planını oluşturmadım',
+        'Q4 planı oluşturmak istemiyorum',
+        'hedef ekle: 10 kitap eklemedim',
+        'hedef ekle: 10 kitap yapmayacağım',
+        'şükran: ailem, yazmak istemiyorum',
+        'şükretmedim şükran: ailem',
+        "I didn't create the Q4 plan",
+      ]) {
+        final r = parseLocalLife(t);
+        expect(
+          r.goals.isEmpty && r.plans.isEmpty && r.gratitudes.isEmpty,
+          isTrue,
+          reason: t,
+        );
+      }
+    });
+
+    test('inceleme 2: binlik ayırıcı; ondalık kalır', () {
+      expect(
+        parseLocalLife('hedef: günde 10.000 adım').goals.single.target,
+        10000,
+      );
+      expect(
+        parseLocalLife('hedef ekle: 10 000 adım at').goals.single.target,
+        10000,
+      );
+      expect(
+        parseLocalLife('hedef ekle: 1.5 litre su iç').goals.single.target,
+        1.5,
+      );
+    });
+
+    test('inceleme 3: yıl yalnız bağlamda (2000 TL/kalori yıl değil)', () {
+      expect(
+        parseLocalLife('hedef ekle: 2000 TL biriktir').goals.single.target,
+        2000,
+      );
+      expect(
+        parseLocalLife('hedef ekle: günde 2000 kalori').goals.single.target,
+        2000,
+      );
+      expect(
+        parseLocalLife(
+          '2026 yılında hedef ekle: 3 sertifika',
+        ).goals.single.target,
+        3,
+      );
+      expect(parseLocalLife('Q4 2027 planı oluştur').plans.single.year, 2027);
+    });
+
+    test('inceleme 4: "bu çeyrek" çeyrek-rakamından önce', () {
+      final q = (DateTime.now().month - 1) ~/ 3 + 1;
+      final r = parseLocalLife('bu çeyrek için 2 plan oluştur');
+      expect(r.plans.single.quarter, q);
+    });
+
+    test(
+      'inceleme 5: karışık mesaj → hiçbiri yazılmaz, parçalar bildirilir',
+      () {
+        for (final t in [
+          '500 ml su içtim, şükran: ailem',
+          '3 saat uyudum. hedef: 5 kitap',
+          'hedef: 5 kitap. 3 saat uyudum',
+          'şükran: ailem. 500 ml su içtim',
+          'şükran: ailem, 500 ml su içtim',
+          '500 ml su içtim, 2026 Q4 planı oluştur',
+        ]) {
+          final r = parseLocalLife(t);
+          expect(r.mixed, isNotEmpty, reason: t);
+          expect(
+            r.goals.isEmpty && r.plans.isEmpty && r.gratitudes.isEmpty,
+            isTrue,
+            reason: t,
+          );
+        }
+        expect(parseLocalLife('bugün şükran: ailem').gratitudes, hasLength(1));
+        expect(
+          parseLocalLife('Şükran: ailem, sağlığım').gratitudes.single.text,
+          'ailem, sağlığım',
+        );
+      },
+    );
+
+    test('inceleme 6/7: ifade kalıpları', () {
+      for (final t in [
+        'Yeni hedefim yok',
+        'New goal achieved!',
+        'Şükran - doğum günü hediyesi al',
+        'Şükran Hanım geldi',
+      ]) {
+        expect(parseLocalLife(t).recognized, isFalse, reason: t);
+      }
+      expect(
+        parseLocalLife('I am thankful for my team').gratitudes.single.text,
+        'my team',
+      );
+      expect(parseLocalLife('yeni hedef: 4 kitap').goals, hasLength(1));
+    });
+
     test('önceki yollar bozulmadı (su/harcama/ilaç/alışkanlık)', () {
       for (final t in [
         '500 ml su ekle',

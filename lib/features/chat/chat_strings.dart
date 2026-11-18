@@ -288,6 +288,12 @@ class ChatStrings {
     'Bu satır bugünün şükran günlüğünde zaten var; yeniden eklenmedi.',
     'That line is already in today’s gratitude journal; not added again.',
   );
+  String mixedLife(List<String> parts) => _s(
+    'Tek mesajda birden çok kayıt var; hiçbirini yazmadım. Şunları ayrı '
+        'ayrı yazar mısın: ${parts.map((e) => '«$e»').join(' · ')}',
+    'There is more than one entry in one message; I wrote none. Please send '
+        'these separately: ${parts.map((e) => '«$e»').join(' · ')}',
+  );
   String askLife(List<LifeAsk> asks) {
     final parts = [
       for (final a in asks)
