@@ -168,7 +168,8 @@ class TrackerEntryDto {
     final updatedAt = _parseIso(updatedAtIso);
     final createdAt = _parseIso(createdAtIso, fallback: updatedAt);
     final occurredAt = _parseDate(occurredAtIso) ?? DateTime.now();
-    final entryDate = _parseDate(entryDateIso) ??
+    final entryDate =
+        _parseDate(entryDateIso) ??
         DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
     return TrackerEntry(
       id: id,

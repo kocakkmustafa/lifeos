@@ -64,10 +64,25 @@ String? _canonicalKindFromName(String name) {
     'sleep': ['uyku', 'uy ', 'erken yat', 'sleep', 'yat '],
     'steps': ['adim', 'yuru', 'step', 'walk', '10k', 'yuruyus'],
     'workout': [
-      'antren', 'egzersiz', 'spor', 'workout', 'gym', 'fitness',
-      'kardiyo', 'cardio', 'kos', 'agirlik', 'weight train',
+      'antren',
+      'egzersiz',
+      'spor',
+      'workout',
+      'gym',
+      'fitness',
+      'kardiyo',
+      'cardio',
+      'kos',
+      'agirlik',
+      'weight train',
     ],
-    'meditation': ['meditasyon', 'nefes', 'breath', 'mindfulness', 'farkindalik'],
+    'meditation': [
+      'meditasyon',
+      'nefes',
+      'breath',
+      'mindfulness',
+      'farkindalik',
+    ],
     'caffeine': ['kahve', 'kafein', 'caffeine', 'coffee', 'cay '],
     'weight': ['kilo', 'tarti', 'body weight', 'vucut agirligi'],
     'reading': ['kitap', 'oku', 'read', 'study', 'ders calis'],
@@ -87,8 +102,16 @@ String? _canonicalKindFromName(String name) {
 String _fold(String s) {
   final lower = s.toLowerCase();
   const map = {
-    'ç': 'c', 'ğ': 'g', 'ı': 'i', 'i̇': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u',
-    'â': 'a', 'î': 'i', 'û': 'u',
+    'ç': 'c',
+    'ğ': 'g',
+    'ı': 'i',
+    'i̇': 'i',
+    'ö': 'o',
+    'ş': 's',
+    'ü': 'u',
+    'â': 'a',
+    'î': 'i',
+    'û': 'u',
   };
   final b = StringBuffer();
   for (final ch in lower.split('')) {
@@ -102,14 +125,11 @@ String _slug(String name) {
   final folded = _fold(name);
   final buf = StringBuffer();
   for (final ch in folded.split('')) {
-    final isAlnum = (ch.codeUnitAt(0) >= 97 && ch.codeUnitAt(0) <= 122) ||
+    final isAlnum =
+        (ch.codeUnitAt(0) >= 97 && ch.codeUnitAt(0) <= 122) ||
         (ch.codeUnitAt(0) >= 48 && ch.codeUnitAt(0) <= 57);
     buf.write(isAlnum ? ch : '_');
   }
   // Çoklu `_` sadeleştir + kenarları kırp.
-  return buf
-      .toString()
-      .split('_')
-      .where((p) => p.isNotEmpty)
-      .join('_');
+  return buf.toString().split('_').where((p) => p.isNotEmpty).join('_');
 }

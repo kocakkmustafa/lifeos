@@ -33,15 +33,15 @@ class SystemStrainScore {
   });
 
   Map<String, dynamic> toJson() => {
-        'restingHRTrend': restingHRTrend,
-        'hrvDeviation': hrvDeviation,
-        'sleepDebt': sleepDebt,
-        'stressScore': stressScore,
-        'trainingLoadSpike': trainingLoadSpike,
-        'finalScore': finalScore,
-        'category': category.name,
-        'contributingFactors': contributingFactors,
-      };
+    'restingHRTrend': restingHRTrend,
+    'hrvDeviation': hrvDeviation,
+    'sleepDebt': sleepDebt,
+    'stressScore': stressScore,
+    'trainingLoadSpike': trainingLoadSpike,
+    'finalScore': finalScore,
+    'category': category.name,
+    'contributingFactors': contributingFactors,
+  };
 }
 
 /// Service for computing system strain.
@@ -76,12 +76,13 @@ class SystemStrainService {
     // Normalize: 0% above baseline = 0 strain, 15%+ above = 100
     final rhrPctAbove = restingHRBaseline > 0
         ? ((restingHRCurrent - restingHRBaseline) / restingHRBaseline * 100)
-            .clamp(0.0, 15.0)
+              .clamp(0.0, 15.0)
         : 0.0;
     final rhrStrain = (rhrPctAbove / 15 * 100).clamp(0.0, 100.0);
     if (rhrStrain > 40) {
       factors.add(
-          'Resting HR elevated ${rhrPctAbove.toStringAsFixed(1)}% above baseline');
+        'Resting HR elevated ${rhrPctAbove.toStringAsFixed(1)}% above baseline',
+      );
     }
 
     // 2. HRV deviation (below baseline = more strain)
@@ -92,7 +93,8 @@ class SystemStrainService {
     final hrvStrain = (hrvPctBelow / 30 * 100).clamp(0.0, 100.0);
     if (hrvStrain > 40) {
       factors.add(
-          'HRV ${hrvPctBelow.toStringAsFixed(1)}% below personal baseline');
+        'HRV ${hrvPctBelow.toStringAsFixed(1)}% below personal baseline',
+      );
     }
 
     // 3. Sleep debt (more debt = more strain)
@@ -100,7 +102,8 @@ class SystemStrainService {
     final sleepStrain = (sleepDebtHours / 10 * 100).clamp(0.0, 100.0);
     if (sleepStrain > 40) {
       factors.add(
-          'Sleep debt: ${sleepDebtHours.toStringAsFixed(1)} hours accumulated');
+        'Sleep debt: ${sleepDebtHours.toStringAsFixed(1)} hours accumulated',
+      );
     }
 
     // 4. Stress (invert: low stress score = high strain)
@@ -118,17 +121,19 @@ class SystemStrainService {
       loadStrain = ((ratio - 1.0) / 1.0 * 100).clamp(0.0, 100.0);
       if (loadStrain > 50) {
         factors.add(
-            'Training load spike: ${(ratio * 100).toStringAsFixed(0)}% of last week');
+          'Training load spike: ${(ratio * 100).toStringAsFixed(0)}% of last week',
+        );
       }
     }
 
     // Composite: equal weights (20% each)
-    final finalScore = (rhrStrain * 0.20 +
-            hrvStrain * 0.20 +
-            sleepStrain * 0.20 +
-            stressStrain * 0.20 +
-            loadStrain * 0.20)
-        .clamp(0.0, 100.0);
+    final finalScore =
+        (rhrStrain * 0.20 +
+                hrvStrain * 0.20 +
+                sleepStrain * 0.20 +
+                stressStrain * 0.20 +
+                loadStrain * 0.20)
+            .clamp(0.0, 100.0);
 
     final category = _categorize(finalScore);
 

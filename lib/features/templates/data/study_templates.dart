@@ -7,9 +7,9 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Barbara Oakley (Learning How to Learn), Andrew Huberman ultradian rhythm.
 class StudyTemplates {
   static List<PresetTemplate> get all => [
-        ..._pomodoroVariants,
-        ..._studyMethods,
-      ];
+    ..._pomodoroVariants,
+    ..._studyMethods,
+  ];
 
   // ════════════════════════════════════════════════════════════════════
   // POMODORO VARYANTLARI
@@ -38,7 +38,12 @@ class StudyTemplates {
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.beginner,
     duration: '2-4 saat çalışma',
-    metadata: {'focus': 25, 'shortBreak': 5, 'longBreak': 25, 'cyclesBeforeLong': 4},
+    metadata: {
+      'focus': 25,
+      'shortBreak': 5,
+      'longBreak': 25,
+      'cyclesBeforeLong': 4,
+    },
     evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
       citations: [
@@ -68,7 +73,10 @@ class StudyTemplates {
       TemplateItem(name: '🍅 25 dk', detail: ''),
       TemplateItem(name: '☕ 5 dk mola', detail: ''),
       TemplateItem(name: '🍅 25 dk', detail: '4. pomodoro'),
-      TemplateItem(name: '🌴 25-30 dk uzun mola', detail: 'Beslenme, sosyal, yürüyüş'),
+      TemplateItem(
+        name: '🌴 25-30 dk uzun mola',
+        detail: 'Beslenme, sosyal, yürüyüş',
+      ),
     ],
   );
 
@@ -145,7 +153,10 @@ class StudyTemplates {
       TemplateItem(name: '🧠 90 dk', detail: 'Derin iş — flow hedefi'),
       TemplateItem(name: '🚶 25-30 dk', detail: 'Yürüyüş + protein atıştırma'),
       TemplateItem(name: 'Blok 2-4', detail: 'Günde toplam 2-4 blok'),
-      TemplateItem(name: 'Gün sonu', detail: 'En zor 5-8 saat derin iş tamamlandı'),
+      TemplateItem(
+        name: 'Gün sonu',
+        detail: 'En zor 5-8 saat derin iş tamamlandı',
+      ),
     ],
   );
 
@@ -169,7 +180,8 @@ class StudyTemplates {
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
-          source: 'Csikszentmihalyi M (1990) — Flow: The Psychology of Optimal Experience',
+          source:
+              'Csikszentmihalyi M (1990) — Flow: The Psychology of Optimal Experience',
           level: EvidenceLevel.expertConsensus,
           finding:
               '"Flow" kavramının kaynağı — gerçek bir psikolojik durum, ama "flowmodoro" tekniğini test etmez.',
@@ -188,7 +200,10 @@ class StudyTemplates {
           'Genel nüfus için güvenli. Kesintisiz uzun seanslar yorgunluk/göz/postür sorununa yol açabilir; "akışı koruma" molasız çalışmanın gerekçesi olmamalı.',
     ),
     items: [
-      TemplateItem(name: '🌊 Flow\'a gir', detail: 'Zaman bilinci olmadan çalış'),
+      TemplateItem(
+        name: '🌊 Flow\'a gir',
+        detail: 'Zaman bilinci olmadan çalış',
+      ),
       TemplateItem(
         name: 'Doğal çıkış',
         detail: 'İhtiyaç hissedince dur',
@@ -232,7 +247,8 @@ class StudyTemplates {
           url: 'https://doi.org/10.1016/j.cognition.2010.12.007',
         ),
         Citation(
-          source: 'Deci & Ryan (1985) — Intrinsic Motivation and Self-Determination',
+          source:
+              'Deci & Ryan (1985) — Intrinsic Motivation and Self-Determination',
           level: EvidenceLevel.expertConsensus,
           finding:
               'Dış ödüller iç motivasyonu zedeleyebilir — ödül-tabanlı molanın bir riski.',
@@ -244,7 +260,10 @@ class StudyTemplates {
           'Uzun ödül molasının (20-45 dk dizi) çalışma ritmine zarar verip vermediğini kişisel izle. Ödül çerçevesi dizi-bağımlılığı veya erteleme davranışıyla etkileşebilir; risk bireye göre değişir.',
     ),
     items: [
-      TemplateItem(name: '📚 40-60 dk çalışma', detail: 'Hiçbir distraction yok'),
+      TemplateItem(
+        name: '📚 40-60 dk çalışma',
+        detail: 'Hiçbir distraction yok',
+      ),
       TemplateItem(name: '📺 20 dk anime/dizi', detail: '1 bölüm'),
       TemplateItem(name: 'Tekrar', detail: '3-5 cycle'),
     ],
@@ -277,7 +296,10 @@ class StudyTemplates {
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Sürekli pratik',
-    metadata: {'intervals': [1, 3, 7, 14, 30, 90], 'tool': 'Anki'},
+    metadata: {
+      'intervals': [1, 3, 7, 14, 30, 90],
+      'tool': 'Anki',
+    },
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
@@ -295,8 +317,7 @@ class StudyTemplates {
           level: EvidenceLevel.systematicReview,
           finding:
               '10 teknik incelemesinde dağıtılmış pratik, en yüksek "fayda" notu alan iki teknikten biri.',
-          url:
-              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+          url: 'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
         ),
       ],
       caveat:
@@ -338,8 +359,7 @@ class StudyTemplates {
           level: EvidenceLevel.metaAnalysis,
           finding:
               '217 çalışma: pratik test (geri çağırma) tüm karşılaştırma koşullarından üstün; genel etki g=0.61.',
-          url:
-              'https://journals.sagepub.com/doi/abs/10.3102/0034654316689306',
+          url: 'https://journals.sagepub.com/doi/abs/10.3102/0034654316689306',
         ),
         Citation(
           source: 'Karpicke JD, Roediger HL (2008) — Science',
@@ -392,8 +412,7 @@ class StudyTemplates {
           level: EvidenceLevel.systematicReview,
           finding:
               'Öz-açıklama (self-explanation) ve detaylandırıcı sorgulama "orta düzey fayda" değerlendirmesi aldı.',
-          url:
-              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+          url: 'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
         ),
       ],
       caveat:
@@ -488,8 +507,7 @@ class StudyTemplates {
           level: EvidenceLevel.systematicReview,
           finding:
               '10 teknik incelemesinde dağıtılmış pratik + pratik test, en yüksek fayda notu alan iki teknik; bu plan ikisini birleştirir.',
-          url:
-              'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
+          url: 'https://journals.sagepub.com/doi/abs/10.1177/1529100612453266',
         ),
       ],
       caveat:

@@ -1,9 +1,5 @@
 /// Block type in a routine (class / study / review).
-enum RoutineBlockType {
-  class_,
-  study,
-  review,
-}
+enum RoutineBlockType { class_, study, review }
 
 /// Single block in a day: start/end time + tracker + label.
 class RoutineBlock {

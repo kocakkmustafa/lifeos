@@ -10,7 +10,8 @@ class DataValidator {
     final pattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
     if (!pattern.hasMatch(value)) {
       throw ValidationException(
-          '$fieldName must be YYYY-MM-DD format, got "$value"');
+        '$fieldName must be YYYY-MM-DD format, got "$value"',
+      );
     }
     // Verify it parses to a real date.
     final parsed = DateTime.tryParse(value);

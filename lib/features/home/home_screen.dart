@@ -47,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
               onTap: () => context.push('/search'),
               borderRadius: BorderRadius.circular(20),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                padding: const EdgeInsets.all(14),
                 child: Icon(
                   Icons.search,
                   size: 20,
@@ -64,7 +64,7 @@ class HomeScreen extends ConsumerWidget {
               onTap: () => context.push('/monthly'),
               borderRadius: BorderRadius.circular(20),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                padding: const EdgeInsets.all(14),
                 child: Icon(
                   Icons.calendar_month_outlined,
                   size: 20,
@@ -79,7 +79,7 @@ class HomeScreen extends ConsumerWidget {
               onTap: () => context.push('/weekly'),
               borderRadius: BorderRadius.circular(20),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                padding: const EdgeInsets.all(14),
                 child: Icon(
                   Icons.auto_stories_outlined,
                   size: 20,

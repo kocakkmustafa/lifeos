@@ -51,16 +51,16 @@ EducationTaskEntity taskEntityFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> taskEntityToJson(EducationTaskEntity t) => {
-      'id': t.id,
-      'title': t.title,
-      'trackerId': t.trackerId,
-      'dueDateTime': t.dueDateTime?.toIso8601String(),
-      'priority': _priorityStr(t.priority),
-      'estimatedMinutes': t.estimatedMinutes,
-      'status': _statusStr(t.status),
-      'createdAt': t.createdAt.toIso8601String(),
-      'completedAt': t.completedAt?.toIso8601String(),
-    };
+  'id': t.id,
+  'title': t.title,
+  'trackerId': t.trackerId,
+  'dueDateTime': t.dueDateTime?.toIso8601String(),
+  'priority': _priorityStr(t.priority),
+  'estimatedMinutes': t.estimatedMinutes,
+  'status': _statusStr(t.status),
+  'createdAt': t.createdAt.toIso8601String(),
+  'completedAt': t.completedAt?.toIso8601String(),
+};
 
 EducationTaskEntity createTaskEntity({
   String? id,

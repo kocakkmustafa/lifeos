@@ -12,29 +12,33 @@ class HealthReadRepositoryImpl implements HealthReadRepository {
 
   @override
   Future<HealthProfile?> getHealthProfile(String userId) async {
-    final data = await (_db.select(_db.healthProfiles)
-          ..where((t) => t.userId.equals(userId))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final data =
+        await (_db.select(_db.healthProfiles)
+              ..where((t) => t.userId.equals(userId))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
     return data != null ? HealthProfileMapper.fromData(data) : null;
   }
 
   @override
   Future<List<WorkoutExercise>> getWorkoutExercisesForProgram(
-      String programId) async {
-    final data = await (_db.select(_db.workoutExercises)
-          ..where((t) => t.programId.equals(programId))
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    String programId,
+  ) async {
+    final data =
+        await (_db.select(_db.workoutExercises)
+              ..where((t) => t.programId.equals(programId))
+              ..where((t) => t.deletedAt.isNull()))
+            .get();
     return data.map<WorkoutExercise>(WorkoutExerciseMapper.fromData).toList();
   }
 
   @override
   Future<HealthDailyLog?> getHealthDailyLog(String date) async {
-    final data = await (_db.select(_db.healthDailyLogs)
-          ..where((t) => t.date.equals(date))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final data =
+        await (_db.select(_db.healthDailyLogs)
+              ..where((t) => t.date.equals(date))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
     return data != null ? HealthDailyLogMapper.fromData(data) : null;
   }
 

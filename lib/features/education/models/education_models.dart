@@ -205,8 +205,7 @@ class EducationCourse {
   @HiveField(10)
   final bool isArchived;
   @HiveField(11)
-  final double
-      manualProgress; // 0.0 to 1.0, overrides module calculation if needed
+  final double manualProgress; // 0.0 to 1.0, overrides module calculation if needed
 
   EducationCourse({
     required this.id,
@@ -226,15 +225,13 @@ class EducationCourse {
   double get totalProgress {
     if (modules.isEmpty) return manualProgress;
     final totalModules = modules.length;
-    final completedModules =
-        modules.map((m) => m.progress).fold(0.0, (a, b) => a + b);
+    final completedModules = modules
+        .map((m) => m.progress)
+        .fold(0.0, (a, b) => a + b);
     return (completedModules / totalModules).clamp(0.0, 1.0);
   }
 
-  EducationCourse copyWith({
-    double? completedHoursThisWeek,
-    bool? isArchived,
-  }) {
+  EducationCourse copyWith({double? completedHoursThisWeek, bool? isArchived}) {
     return EducationCourse(
       id: id,
       title: title,
@@ -296,8 +293,7 @@ class EducationDailySnapshot {
   @HiveField(4)
   final List<String> completedTaskIds;
   @HiveField(5)
-  final double
-      moodScore; // Optional, for "how did you feel about studying today"
+  final double moodScore; // Optional, for "how did you feel about studying today"
 
   EducationDailySnapshot({
     required this.date,

@@ -52,9 +52,9 @@ class CompletionEvaluators {
     String entityType,
     String dateKey,
   ) async {
-    final entry = await (_db.select(_db.dailyEntries)
-          ..where((e) => e.date.equals(dateKey)))
-        .getSingleOrNull();
+    final entry = await (_db.select(
+      _db.dailyEntries,
+    )..where((e) => e.date.equals(dateKey))).getSingleOrNull();
 
     if (entry == null) {
       return const _CompletionResult(CardCompletionStatus.notStarted, 0.0);
@@ -81,9 +81,9 @@ class CompletionEvaluators {
     String dateKey,
     Map<String, dynamic> payload,
   ) async {
-    final entry = await (_db.select(_db.dailyEntries)
-          ..where((e) => e.date.equals(dateKey)))
-        .getSingleOrNull();
+    final entry = await (_db.select(
+      _db.dailyEntries,
+    )..where((e) => e.date.equals(dateKey))).getSingleOrNull();
 
     if (entry == null || !entry.hasHealthEntry) {
       return const _CompletionResult(CardCompletionStatus.notStarted, 0.0);
@@ -92,9 +92,9 @@ class CompletionEvaluators {
   }
 
   Future<_CompletionResult> _evaluateAlignment(String dateKey) async {
-    final entry = await (_db.select(_db.dailyAlignmentLogs)
-          ..where((e) => e.date.equals(dateKey)))
-        .getSingleOrNull();
+    final entry = await (_db.select(
+      _db.dailyAlignmentLogs,
+    )..where((e) => e.date.equals(dateKey))).getSingleOrNull();
 
     if (entry == null) {
       return const _CompletionResult(CardCompletionStatus.notStarted, 0.0);
@@ -111,10 +111,11 @@ class CompletionEvaluators {
       return const _CompletionResult(CardCompletionStatus.error, 0.0);
     }
 
-    final log = await (_db.select(_db.routineLogs)
-          ..where(
-              (l) => l.routineId.equals(routineId) & l.date.equals(dateKey)))
-        .getSingleOrNull();
+    final log =
+        await (_db.select(_db.routineLogs)..where(
+              (l) => l.routineId.equals(routineId) & l.date.equals(dateKey),
+            ))
+            .getSingleOrNull();
 
     if (log == null) {
       return const _CompletionResult(CardCompletionStatus.notStarted, 0.0);

@@ -20,10 +20,10 @@ class SummaryEventListener {
         .bufferTime(const Duration(milliseconds: 500))
         .where((batch) => batch.isNotEmpty)
         .listen((events) async {
-      // Extract unique dates from the batch
-      final uniqueDates = events.map((e) => DateTime.parse(e.date)).toSet();
-      await _runner.recomputeForDates(uniqueDates);
-    });
+          // Extract unique dates from the batch
+          final uniqueDates = events.map((e) => DateTime.parse(e.date)).toSet();
+          await _runner.recomputeForDates(uniqueDates);
+        });
   }
 
   void dispose() {

@@ -36,16 +36,16 @@ class PortfolioAsset {
     required this.type,
     this.currentValue = 0,
     DateTime? lastUpdated,
-  })  : id = id ?? _uuid.v4(),
-        lastUpdated = lastUpdated ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       lastUpdated = lastUpdated ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'type': type,
-        'currentValue': currentValue,
-        'lastUpdated': lastUpdated.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'type': type,
+    'currentValue': currentValue,
+    'lastUpdated': lastUpdated.toIso8601String(),
+  };
 
   factory PortfolioAsset.fromJson(Map<String, dynamic> json) {
     return PortfolioAsset(
@@ -91,19 +91,19 @@ class DailyFinanceEntry {
     this.targetAssetId,
     this.note,
     DateTime? createdAt,
-  })  : id = id ?? _uuid.v4(),
-        createdAt = createdAt ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'type': type,
-        'amount': amount,
-        'category': category,
-        'targetAssetId': targetAssetId,
-        'note': note,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'type': type,
+    'amount': amount,
+    'category': category,
+    'targetAssetId': targetAssetId,
+    'note': note,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory DailyFinanceEntry.fromJson(Map<String, dynamic> json) {
     return DailyFinanceEntry(
@@ -130,9 +130,9 @@ class PortfolioSnapshot {
   PortfolioSnapshot({required this.date, required this.totalValue});
 
   Map<String, dynamic> toJson() => {
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'totalValue': totalValue,
-      };
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'totalValue': totalValue,
+  };
 
   factory PortfolioSnapshot.fromJson(Map<String, dynamic> json) {
     return PortfolioSnapshot(

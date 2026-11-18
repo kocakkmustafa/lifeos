@@ -64,12 +64,12 @@ extension _ColorTagX on TrackerColorTag {
 }
 
 Map<String, dynamic> _goalToJson(TrackerGoal g) => {
-      'weeklyTargetMinutes': g.weeklyTargetMinutes,
-      'monthlyTargetMinutes': g.monthlyTargetMinutes,
-      'yearlyTargetMinutes': g.yearlyTargetMinutes,
-      'deadlineDate': g.deadlineDate?.toIso8601String(),
-      'minimumDailyMinutesForStreak': g.minimumDailyMinutesForStreak,
-    };
+  'weeklyTargetMinutes': g.weeklyTargetMinutes,
+  'monthlyTargetMinutes': g.monthlyTargetMinutes,
+  'yearlyTargetMinutes': g.yearlyTargetMinutes,
+  'deadlineDate': g.deadlineDate?.toIso8601String(),
+  'minimumDailyMinutesForStreak': g.minimumDailyMinutesForStreak,
+};
 
 TrackerGoal _goalFromJson(Map<String, dynamic>? j) {
   if (j == null) return const TrackerGoal();
@@ -86,12 +86,12 @@ TrackerGoal _goalFromJson(Map<String, dynamic>? j) {
 }
 
 Map<String, dynamic> _metaToJson(TrackerMetadata m) => {
-      'provider': m.provider,
-      'notes': m.notes,
-      'link': m.link,
-      'startDate': m.startDate.toIso8601String(),
-      'endDate': m.endDate?.toIso8601String(),
-    };
+  'provider': m.provider,
+  'notes': m.notes,
+  'link': m.link,
+  'startDate': m.startDate.toIso8601String(),
+  'endDate': m.endDate?.toIso8601String(),
+};
 
 TrackerMetadata _metaFromJson(Map<String, dynamic>? j) {
   if (j == null) return TrackerMetadata(startDate: DateTime.now());
@@ -100,8 +100,9 @@ TrackerMetadata _metaFromJson(Map<String, dynamic>? j) {
     notes: j['notes'] as String?,
     link: j['link'] as String?,
     startDate: DateTime.parse(j['startDate'] as String),
-    endDate:
-        j['endDate'] != null ? DateTime.parse(j['endDate'] as String) : null,
+    endDate: j['endDate'] != null
+        ? DateTime.parse(j['endDate'] as String)
+        : null,
   );
 }
 
@@ -124,17 +125,17 @@ EducationTracker trackerFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> trackerToJson(EducationTracker t) => {
-      'id': t.id,
-      'title': t.title,
-      'type': t.type.value,
-      'isActive': t.isActive,
-      'priority': t.priority.value,
-      'colorTag': t.colorTag?.value,
-      'goal': _goalToJson(t.goal),
-      'scheduleTemplateId': t.scheduleTemplateId,
-      'metadata': _metaToJson(t.metadata),
-      'archivedAt': t.archivedAt?.toIso8601String(),
-    };
+  'id': t.id,
+  'title': t.title,
+  'type': t.type.value,
+  'isActive': t.isActive,
+  'priority': t.priority.value,
+  'colorTag': t.colorTag?.value,
+  'goal': _goalToJson(t.goal),
+  'scheduleTemplateId': t.scheduleTemplateId,
+  'metadata': _metaToJson(t.metadata),
+  'archivedAt': t.archivedAt?.toIso8601String(),
+};
 
 EducationTracker createTracker({
   String? id,

@@ -26,10 +26,7 @@ class OKRService {
 
     cycles[cycle.id] = cycle.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'okrCycles': cycles,
-    });
+    await HiveService.writeAppMeta({...meta, 'okrCycles': cycles});
   }
 
   /// Get current (active) OKR cycle
@@ -65,9 +62,7 @@ class OKRService {
     final meta = HiveService.readAppMeta() ?? {};
     final cycles = _readCycles(meta);
 
-    return cycles.values
-        .map((c) => OKRCycle.fromMap(c))
-        .toList()
+    return cycles.values.map((c) => OKRCycle.fromMap(c)).toList()
       ..sort((a, b) => b.startDate.compareTo(a.startDate));
   }
 
@@ -80,10 +75,7 @@ class OKRService {
 
     objectives[objective.id] = objective.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'okrObjectives': objectives,
-    });
+    await HiveService.writeAppMeta({...meta, 'okrObjectives': objectives});
   }
 
   /// Get objectives for a specific cycle
@@ -109,10 +101,7 @@ class OKRService {
 
     objectives[objective.id] = objective.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'okrObjectives': objectives,
-    });
+    await HiveService.writeAppMeta({...meta, 'okrObjectives': objectives});
   }
 
   // ─── Key Results Management ─────────────────────────────────────────
@@ -124,10 +113,7 @@ class OKRService {
 
     keyResults[kr.id] = kr.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'okrKeyResults': keyResults,
-    });
+    await HiveService.writeAppMeta({...meta, 'okrKeyResults': keyResults});
   }
 
   /// Get key results for an objective
@@ -153,10 +139,7 @@ class OKRService {
 
     keyResults[kr.id] = kr.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'okrKeyResults': keyResults,
-    });
+    await HiveService.writeAppMeta({...meta, 'okrKeyResults': keyResults});
   }
 
   // ─── Scoring & Progress ────────────────────────────────────────────
@@ -173,10 +156,7 @@ class OKRService {
       final updated = kr.copyWith(score: score);
       keyResults[krId] = updated.toMap();
 
-      await HiveService.writeAppMeta({
-        ...meta,
-        'okrKeyResults': keyResults,
-      });
+      await HiveService.writeAppMeta({...meta, 'okrKeyResults': keyResults});
     }
   }
 
@@ -194,8 +174,9 @@ class OKRService {
     final objectives = getObjectivesForCycle(cycleId);
     if (objectives.isEmpty) return 0.0;
 
-    final scores =
-        objectives.map((obj) => calculateObjectiveScore(obj.id)).toList();
+    final scores = objectives
+        .map((obj) => calculateObjectiveScore(obj.id))
+        .toList();
     return scores.fold(0.0, (a, b) => a + b) / scores.length;
   }
 
@@ -227,10 +208,7 @@ class OKRService {
 
     healthChecks[check.keyResultId] = check.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'okrHealthChecks': healthChecks,
-    });
+    await HiveService.writeAppMeta({...meta, 'okrHealthChecks': healthChecks});
   }
 
   /// Get health check summary for objective
@@ -288,10 +266,7 @@ class OKRService {
       'linkedAt': DateTime.now().toIso8601String(),
     };
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'okrMetricLinks': links,
-    });
+    await HiveService.writeAppMeta({...meta, 'okrMetricLinks': links});
   }
 
   /// Get linked metrics for a key result
@@ -353,52 +328,57 @@ class OKRService {
   Map<String, Map<String, dynamic>> _readCycles(Map<String, dynamic> meta) {
     try {
       final raw = meta['okrCycles'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
   }
 
-  Map<String, Map<String, dynamic>> _readObjectives(
-      Map<String, dynamic> meta) {
+  Map<String, Map<String, dynamic>> _readObjectives(Map<String, dynamic> meta) {
     try {
       final raw = meta['okrObjectives'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
   }
 
-  Map<String, Map<String, dynamic>> _readKeyResults(
-      Map<String, dynamic> meta) {
+  Map<String, Map<String, dynamic>> _readKeyResults(Map<String, dynamic> meta) {
     try {
       final raw = meta['okrKeyResults'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
   }
 
   Map<String, Map<String, dynamic>> _readHealthChecks(
-      Map<String, dynamic> meta) {
+    Map<String, dynamic> meta,
+  ) {
     try {
       final raw = meta['okrHealthChecks'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
   }
 
   Map<String, Map<String, dynamic>> _readMetricLinks(
-      Map<String, dynamic> meta) {
+    Map<String, dynamic> meta,
+  ) {
     try {
       final raw = meta['okrMetricLinks'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
@@ -425,22 +405,22 @@ class OKRCycle {
   }) : id = id ?? _uuid.v4();
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'notes': notes,
-        'isActive': isActive,
-      };
+    'id': id,
+    'name': name,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate.toIso8601String(),
+    'notes': notes,
+    'isActive': isActive,
+  };
 
   factory OKRCycle.fromMap(Map<String, dynamic> map) => OKRCycle(
-        id: map['id'] as String,
-        name: map['name'] as String? ?? '',
-        startDate: DateTime.parse(map['startDate'] as String),
-        endDate: DateTime.parse(map['endDate'] as String),
-        notes: map['notes'] as String?,
-        isActive: map['isActive'] as bool? ?? true,
-      );
+    id: map['id'] as String,
+    name: map['name'] as String? ?? '',
+    startDate: DateTime.parse(map['startDate'] as String),
+    endDate: DateTime.parse(map['endDate'] as String),
+    notes: map['notes'] as String?,
+    isActive: map['isActive'] as bool? ?? true,
+  );
 }
 
 class Objective {
@@ -458,43 +438,42 @@ class Objective {
     this.description,
     DateTime? createdAt,
     this.isCompleted = false,
-  })  : id = id ?? _uuid.v4(),
-        createdAt = createdAt ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       createdAt = createdAt ?? DateTime.now();
 
   Objective copyWith({
     String? cycleId,
     String? title,
     String? description,
     bool? isCompleted,
-  }) =>
-      Objective(
-        id: id,
-        cycleId: cycleId ?? this.cycleId,
-        title: title ?? this.title,
-        description: description ?? this.description,
-        createdAt: createdAt,
-        isCompleted: isCompleted ?? this.isCompleted,
-      );
+  }) => Objective(
+    id: id,
+    cycleId: cycleId ?? this.cycleId,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    createdAt: createdAt,
+    isCompleted: isCompleted ?? this.isCompleted,
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'cycleId': cycleId,
-        'title': title,
-        'description': description,
-        'createdAt': createdAt.toIso8601String(),
-        'isCompleted': isCompleted,
-      };
+    'id': id,
+    'cycleId': cycleId,
+    'title': title,
+    'description': description,
+    'createdAt': createdAt.toIso8601String(),
+    'isCompleted': isCompleted,
+  };
 
   factory Objective.fromMap(Map<String, dynamic> map) => Objective(
-        id: map['id'] as String,
-        cycleId: map['cycleId'] as String,
-        title: map['title'] as String? ?? '',
-        description: map['description'] as String?,
-        createdAt: map['createdAt'] != null
-            ? DateTime.parse(map['createdAt'] as String)
-            : DateTime.now(),
-        isCompleted: map['isCompleted'] as bool? ?? false,
-      );
+    id: map['id'] as String,
+    cycleId: map['cycleId'] as String,
+    title: map['title'] as String? ?? '',
+    description: map['description'] as String?,
+    createdAt: map['createdAt'] != null
+        ? DateTime.parse(map['createdAt'] as String)
+        : DateTime.now(),
+    isCompleted: map['isCompleted'] as bool? ?? false,
+  );
 }
 
 class KeyResult {
@@ -516,8 +495,8 @@ class KeyResult {
     this.score = 0.0,
     this.unit = '',
     DateTime? createdAt,
-  })  : id = id ?? _uuid.v4(),
-        createdAt = createdAt ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       createdAt = createdAt ?? DateTime.now();
 
   KeyResult copyWith({
     String? objectiveId,
@@ -526,41 +505,40 @@ class KeyResult {
     double? currentValue,
     double? score,
     String? unit,
-  }) =>
-      KeyResult(
-        id: id,
-        objectiveId: objectiveId ?? this.objectiveId,
-        description: description ?? this.description,
-        targetValue: targetValue ?? this.targetValue,
-        currentValue: currentValue ?? this.currentValue,
-        score: score ?? this.score,
-        unit: unit ?? this.unit,
-        createdAt: createdAt,
-      );
+  }) => KeyResult(
+    id: id,
+    objectiveId: objectiveId ?? this.objectiveId,
+    description: description ?? this.description,
+    targetValue: targetValue ?? this.targetValue,
+    currentValue: currentValue ?? this.currentValue,
+    score: score ?? this.score,
+    unit: unit ?? this.unit,
+    createdAt: createdAt,
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'objectiveId': objectiveId,
-        'description': description,
-        'targetValue': targetValue,
-        'currentValue': currentValue,
-        'score': score,
-        'unit': unit,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'objectiveId': objectiveId,
+    'description': description,
+    'targetValue': targetValue,
+    'currentValue': currentValue,
+    'score': score,
+    'unit': unit,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory KeyResult.fromMap(Map<String, dynamic> map) => KeyResult(
-        id: map['id'] as String,
-        objectiveId: map['objectiveId'] as String,
-        description: map['description'] as String? ?? '',
-        targetValue: (map['targetValue'] as num?)?.toDouble() ?? 0.0,
-        currentValue: (map['currentValue'] as num?)?.toDouble() ?? 0.0,
-        score: (map['score'] as num?)?.toDouble() ?? 0.0,
-        unit: map['unit'] as String? ?? '',
-        createdAt: map['createdAt'] != null
-            ? DateTime.parse(map['createdAt'] as String)
-            : DateTime.now(),
-      );
+    id: map['id'] as String,
+    objectiveId: map['objectiveId'] as String,
+    description: map['description'] as String? ?? '',
+    targetValue: (map['targetValue'] as num?)?.toDouble() ?? 0.0,
+    currentValue: (map['currentValue'] as num?)?.toDouble() ?? 0.0,
+    score: (map['score'] as num?)?.toDouble() ?? 0.0,
+    unit: map['unit'] as String? ?? '',
+    createdAt: map['createdAt'] != null
+        ? DateTime.parse(map['createdAt'] as String)
+        : DateTime.now(),
+  );
 }
 
 class OKRHealthCheck {
@@ -579,22 +557,22 @@ class OKRHealthCheck {
   });
 
   Map<String, dynamic> toMap() => {
-        'keyResultId': keyResultId,
-        'confidenceLevel': confidenceLevel,
-        'status': status,
-        'notes': notes,
-        'lastUpdated': lastUpdated.toIso8601String(),
-      };
+    'keyResultId': keyResultId,
+    'confidenceLevel': confidenceLevel,
+    'status': status,
+    'notes': notes,
+    'lastUpdated': lastUpdated.toIso8601String(),
+  };
 
   factory OKRHealthCheck.fromMap(Map<String, dynamic> map) => OKRHealthCheck(
-        keyResultId: map['keyResultId'] as String,
-        confidenceLevel: map['confidenceLevel'] as int? ?? 50,
-        status: map['status'] as String? ?? 'on_track',
-        notes: map['notes'] as String? ?? '',
-        lastUpdated: map['lastUpdated'] != null
-            ? DateTime.parse(map['lastUpdated'] as String)
-            : DateTime.now(),
-      );
+    keyResultId: map['keyResultId'] as String,
+    confidenceLevel: map['confidenceLevel'] as int? ?? 50,
+    status: map['status'] as String? ?? 'on_track',
+    notes: map['notes'] as String? ?? '',
+    lastUpdated: map['lastUpdated'] != null
+        ? DateTime.parse(map['lastUpdated'] as String)
+        : DateTime.now(),
+  );
 }
 
 class MetricLink {
@@ -611,18 +589,18 @@ class MetricLink {
   });
 
   Map<String, dynamic> toMap() => {
-        'keyResultId': keyResultId,
-        'metricType': metricType,
-        'metricName': metricName,
-        'linkedAt': linkedAt.toIso8601String(),
-      };
+    'keyResultId': keyResultId,
+    'metricType': metricType,
+    'metricName': metricName,
+    'linkedAt': linkedAt.toIso8601String(),
+  };
 
   factory MetricLink.fromMap(Map<String, dynamic> map) => MetricLink(
-        keyResultId: map['keyResultId'] as String,
-        metricType: map['metricType'] as String? ?? '',
-        metricName: map['metricName'] as String? ?? '',
-        linkedAt: map['linkedAt'] != null
-            ? DateTime.parse(map['linkedAt'] as String)
-            : DateTime.now(),
-      );
+    keyResultId: map['keyResultId'] as String,
+    metricType: map['metricType'] as String? ?? '',
+    metricName: map['metricName'] as String? ?? '',
+    linkedAt: map['linkedAt'] != null
+        ? DateTime.parse(map['linkedAt'] as String)
+        : DateTime.now(),
+  );
 }

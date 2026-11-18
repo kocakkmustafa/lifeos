@@ -7,36 +7,42 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 
-final journalProvider =
-    StateNotifierProvider<JournalProvider, JournalState>((ref) {
+final journalProvider = StateNotifierProvider<JournalProvider, JournalState>((
+  ref,
+) {
   // v2 E3 (denetim 2026-07-29): /weekly "Günlük girişi" metriğinin
   // (kLifeEntryCount ← Drift dailyEntries.hasLifeEntry) onboarding dışında
   // HİÇBİR runtime yazarı yoktu — metrik yapısal olarak donuktu. Gerçek
   // kullanıcı eylemi = günlük kaydı; başarılı her kayıtta gün satırının
   // hasLifeEntry bayrağı kaldırılır (upsert; diğer modül bayrakları korunur,
   // yazım LogChangedEvent yayar → özet arka planda tazelenir).
-  return JournalProvider(onEntryPersisted: (date) async {
-    final dateStr = '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-    final existing = await ref
-        .read(crossModuleReadRepositoryProvider)
-        .getDailyEntry(dateStr);
-    if (existing?.hasLifeEntry == true) return; // zaten işaretli
-    final now = DateTime.now().toUtc();
-    await ref.read(crossModuleWriteRepositoryProvider).insertDailyEntry(
-          DailyEntry(
-            id: existing?.id ?? const Uuid().v4(),
-            date: dateStr,
-            hasHealthEntry: existing?.hasHealthEntry ?? false,
-            hasEducationEntry: existing?.hasEducationEntry ?? false,
-            hasFinanceEntry: existing?.hasFinanceEntry ?? false,
-            hasLifeEntry: true,
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-          ),
-        );
-  });
+  return JournalProvider(
+    onEntryPersisted: (date) async {
+      final dateStr =
+          '${date.year.toString().padLeft(4, '0')}-'
+          '${date.month.toString().padLeft(2, '0')}-'
+          '${date.day.toString().padLeft(2, '0')}';
+      final existing = await ref
+          .read(crossModuleReadRepositoryProvider)
+          .getDailyEntry(dateStr);
+      if (existing?.hasLifeEntry == true) return; // zaten işaretli
+      final now = DateTime.now().toUtc();
+      await ref
+          .read(crossModuleWriteRepositoryProvider)
+          .insertDailyEntry(
+            DailyEntry(
+              id: existing?.id ?? const Uuid().v4(),
+              date: dateStr,
+              hasHealthEntry: existing?.hasHealthEntry ?? false,
+              hasEducationEntry: existing?.hasEducationEntry ?? false,
+              hasFinanceEntry: existing?.hasFinanceEntry ?? false,
+              hasLifeEntry: true,
+              createdAt: existing?.createdAt ?? now,
+              updatedAt: now,
+            ),
+          );
+    },
+  );
 });
 
 class JournalState {
@@ -204,10 +210,12 @@ class JournalProvider extends StateNotifier<JournalState> {
     }
 
     final filtered = state.entries
-        .where((entry) =>
-            entry.title.toLowerCase().contains(trimmed) ||
-            entry.content.toLowerCase().contains(trimmed) ||
-            entry.tags.any((tag) => tag.toLowerCase().contains(trimmed)))
+        .where(
+          (entry) =>
+              entry.title.toLowerCase().contains(trimmed) ||
+              entry.content.toLowerCase().contains(trimmed) ||
+              entry.tags.any((tag) => tag.toLowerCase().contains(trimmed)),
+        )
         .toList();
 
     state = state.copyWith(filteredEntries: filtered);
@@ -231,8 +239,7 @@ class JournalProvider extends StateNotifier<JournalState> {
 
     // Apply mood filter
     if (state.moodFilter != null) {
-      filtered =
-          filtered.where((e) => e.mood == state.moodFilter).toList();
+      filtered = filtered.where((e) => e.mood == state.moodFilter).toList();
     }
 
     // Apply tag filter
@@ -246,10 +253,12 @@ class JournalProvider extends StateNotifier<JournalState> {
     if ((state.searchQuery ?? '').isNotEmpty) {
       final query = state.searchQuery!.toLowerCase();
       filtered = filtered
-          .where((entry) =>
-              entry.title.toLowerCase().contains(query) ||
-              entry.content.toLowerCase().contains(query) ||
-              entry.tags.any((tag) => tag.toLowerCase().contains(query)))
+          .where(
+            (entry) =>
+                entry.title.toLowerCase().contains(query) ||
+                entry.content.toLowerCase().contains(query) ||
+                entry.tags.any((tag) => tag.toLowerCase().contains(query)),
+          )
           .toList();
     }
 
@@ -269,9 +278,7 @@ class JournalProvider extends StateNotifier<JournalState> {
   /// Get entries for a specific date
   List<JournalEntry> getEntriesForDate(DateTime date) {
     final dateKey = date.toIso8601String().split('T').first;
-    return state.entries
-        .where((e) => e.dateKey == dateKey)
-        .toList();
+    return state.entries.where((e) => e.dateKey == dateKey).toList();
   }
 
   /// Get entries for a date range

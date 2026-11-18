@@ -9,21 +9,10 @@ enum EducationTrackerType {
 }
 
 /// Priority for trackers and tasks.
-enum EducationPriority {
-  low,
-  medium,
-  high,
-}
+enum EducationPriority { low, medium, high }
 
 /// Simple color tag for UI.
-enum TrackerColorTag {
-  blue,
-  green,
-  orange,
-  purple,
-  red,
-  teal,
-}
+enum TrackerColorTag { blue, green, orange, purple, red, teal }
 
 /// Goal configuration for a tracker (weekly/monthly/yearly targets).
 class TrackerGoal {

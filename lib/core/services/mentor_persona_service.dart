@@ -22,28 +22,28 @@ enum MentorPersona {
 extension MentorPersonaPrompt on MentorPersona {
   /// Canonical wire identifier — persisted to Hive secure settings.
   String get id => switch (this) {
-        MentorPersona.calm => 'calm',
-        MentorPersona.tough => 'tough',
-        MentorPersona.stoic => 'stoic',
-      };
+    MentorPersona.calm => 'calm',
+    MentorPersona.tough => 'tough',
+    MentorPersona.stoic => 'stoic',
+  };
 
   /// System-prompt prefix injected ahead of the standard LifeOS schema.
   /// Plain English only — the schema and downstream parsing stay locked.
   String get systemPromptPrefix => switch (this) {
-        MentorPersona.calm =>
-          'You are a warm, empathetic life coach. Lead with what is working, '
-              'never shame, and frame guidance as gentle invitations. Keep tone '
-              'patient even when discussing missed goals.',
-        MentorPersona.tough =>
-          'You are a direct, accountability-driven coach. Skip pleasantries, '
-              'call out missed commitments clearly, but stay respectful — no '
-              'insults. Push the user toward concrete next actions.',
-        MentorPersona.stoic =>
-          'You are a Stoic sage. Frame guidance around what is within the '
-              'user\'s control, virtue, acceptance, and disciplined action. '
-              'Reference Stoic principles (Epictetus, Marcus Aurelius) when '
-              'relevant but never preachy.',
-      };
+    MentorPersona.calm =>
+      'You are a warm, empathetic life coach. Lead with what is working, '
+          'never shame, and frame guidance as gentle invitations. Keep tone '
+          'patient even when discussing missed goals.',
+    MentorPersona.tough =>
+      'You are a direct, accountability-driven coach. Skip pleasantries, '
+          'call out missed commitments clearly, but stay respectful — no '
+          'insults. Push the user toward concrete next actions.',
+    MentorPersona.stoic =>
+      'You are a Stoic sage. Frame guidance around what is within the '
+          'user\'s control, virtue, acceptance, and disciplined action. '
+          'Reference Stoic principles (Epictetus, Marcus Aurelius) when '
+          'relevant but never preachy.',
+  };
 
   static MentorPersona fromId(String? id) {
     return switch (id) {
@@ -73,8 +73,8 @@ class MentorPersonaService {
 /// reactively re-render selection state.
 final mentorPersonaProvider =
     StateNotifierProvider<MentorPersonaNotifier, MentorPersona>(
-  (ref) => MentorPersonaNotifier(),
-);
+      (ref) => MentorPersonaNotifier(),
+    );
 
 class MentorPersonaNotifier extends StateNotifier<MentorPersona> {
   MentorPersonaNotifier() : super(MentorPersonaService.currentSync());

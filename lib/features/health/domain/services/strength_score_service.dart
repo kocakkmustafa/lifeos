@@ -39,7 +39,8 @@ class StrengthScoreService {
     if (strengthDaysThisWeek >= 3) {
       score = 100;
       explain.add(
-          'Exceeds WHO strength guideline: $strengthDaysThisWeek days/week (target: 2+)');
+        'Exceeds WHO strength guideline: $strengthDaysThisWeek days/week (target: 2+)',
+      );
     } else if (strengthDaysThisWeek == 2) {
       score = 85;
       explain.add('Meets WHO strength guideline: 2 days/week');
@@ -62,7 +63,8 @@ class StrengthScoreService {
           final ratio = currentWeekTotal / prevWeekTotal;
           if (ratio > 1.5) {
             explain.add(
-                'Load spike detected: ${(ratio * 100).round()}% of last week (>150% threshold)');
+              'Load spike detected: ${(ratio * 100).round()}% of last week (>150% threshold)',
+            );
           }
         }
       }

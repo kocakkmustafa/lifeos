@@ -27,8 +27,10 @@ class CharacterDetailScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(l10n.lifeCharacterTitle,
-              style: LifeType.h1(context).copyWith(fontSize: 24)),
+          Text(
+            l10n.lifeCharacterTitle,
+            style: LifeType.h1(context).copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 24),
           EmptyState(
             icon: Icons.psychology_outlined,

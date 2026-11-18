@@ -48,14 +48,14 @@ class Tracker {
     final pinnedRank = pinnedRaw is num
         ? pinnedRaw.toInt()
         : pinnedRaw is String
-            ? int.tryParse(pinnedRaw)
-            : null;
+        ? int.tryParse(pinnedRaw)
+        : null;
     final targetRaw = map['targetValue'];
     final targetValue = targetRaw is num
         ? targetRaw.toDouble()
         : targetRaw is String
-            ? double.tryParse(targetRaw.replaceAll(',', '.'))
-            : null;
+        ? double.tryParse(targetRaw.replaceAll(',', '.'))
+        : null;
     final targetDirection = map['targetDirection']?.toString() ?? 'atLeast';
     final aggregation = map['aggregation']?.toString() ?? 'sum';
     return Tracker(
@@ -145,12 +145,15 @@ class TrackerEntry {
     required this.isDeleted,
   });
 
-  String get dateKey => '${entryDate.year.toString().padLeft(4, '0')}-'
+  String get dateKey =>
+      '${entryDate.year.toString().padLeft(4, '0')}-'
       '${entryDate.month.toString().padLeft(2, '0')}-'
       '${entryDate.day.toString().padLeft(2, '0')}';
-  int get dateEpochMs =>
-      DateTime(entryDate.year, entryDate.month, entryDate.day)
-          .millisecondsSinceEpoch;
+  int get dateEpochMs => DateTime(
+    entryDate.year,
+    entryDate.month,
+    entryDate.day,
+  ).millisecondsSinceEpoch;
   double get value {
     if (valueNum != null) return valueNum!;
     if (valueBool != null) return valueBool! ? 1.0 : 0.0;
@@ -171,7 +174,8 @@ class TrackerEntry {
       trackerId: (map['trackerId'] ?? map['categoryId']) as String,
       occurredAt: DateTime.fromMillisecondsSinceEpoch(occurredAtMs),
       entryDate: DateTime.fromMillisecondsSinceEpoch(entryDateMs),
-      valueNum: (map['valueNum'] as num?)?.toDouble() ??
+      valueNum:
+          (map['valueNum'] as num?)?.toDouble() ??
           (map['value'] as num?)?.toDouble(),
       valueBool: map['valueBool'] as bool?,
       valueText: map['valueText'] as String?,
@@ -180,7 +184,8 @@ class TrackerEntry {
           ? Map<String, dynamic>.from(map['meta'] as Map)
           : null,
       createdAtEpochMs: map['createdAtEpochMs'] as int? ?? 0,
-      updatedAtEpochMs: map['updatedAtEpochMs'] as int? ??
+      updatedAtEpochMs:
+          map['updatedAtEpochMs'] as int? ??
           map['createdAtEpochMs'] as int? ??
           0,
       deviceId: map['deviceId'] as String?,

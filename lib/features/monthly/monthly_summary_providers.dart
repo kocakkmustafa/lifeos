@@ -43,21 +43,21 @@ List<DateTime> mondaysOfMonth(int year, int month) {
 
 final monthlySummaryProvider = FutureProvider.autoDispose
     .family<MonthlySummary?, String>((ref, month) async {
-  final repo = ref.watch(summaryRepositoryProvider);
-  final orchestrator = ref.watch(summaryOrchestratorProvider);
+      final repo = ref.watch(summaryRepositoryProvider);
+      final orchestrator = ref.watch(summaryOrchestratorProvider);
 
-  final parts = month.split('-');
-  final year = int.tryParse(parts.first);
-  final m = parts.length > 1 ? int.tryParse(parts[1]) : null;
-  if (year == null || m == null) return null;
+      final parts = month.split('-');
+      final year = int.tryParse(parts.first);
+      final m = parts.length > 1 ? int.tryParse(parts[1]) : null;
+      if (year == null || m == null) return null;
 
-  // Haftalık satırları tazele (/weekly de bu aydan beslenir), sonra aylık
-  // özeti GÜN-BAZLI yeniden hesapla — haftalar değişmemiş olsa bile eski
-  // hafta-bazlı aylık satır hash uyuşmazlığıyla güncellenir (L-078).
-  await orchestrator.recomputeForDates(mondaysOfMonth(year, m).toSet());
-  await orchestrator.recomputeMonth(month);
-  return repo.getMonthlySummary(month);
-});
+      // Haftalık satırları tazele (/weekly de bu aydan beslenir), sonra aylık
+      // özeti GÜN-BAZLI yeniden hesapla — haftalar değişmemiş olsa bile eski
+      // hafta-bazlı aylık satır hash uyuşmazlığıyla güncellenir (L-078).
+      await orchestrator.recomputeForDates(mondaysOfMonth(year, m).toSet());
+      await orchestrator.recomputeMonth(month);
+      return repo.getMonthlySummary(month);
+    });
 
 /// Sıfırlarla dolu bir kart "veri yok"tan farklı bir şey iddia etmemeli.
 ///

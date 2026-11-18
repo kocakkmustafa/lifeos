@@ -102,7 +102,8 @@ class HealthLogsState {
 
 final healthLogsProvider =
     AsyncNotifierProvider<HealthLogsNotifier, HealthLogsState>(
-        HealthLogsNotifier.new);
+      HealthLogsNotifier.new,
+    );
 
 class HealthLogsNotifier extends AsyncNotifier<HealthLogsState> {
   static const int _limit = 300;
@@ -162,8 +163,10 @@ DateTime? _parseTimestamp(Object? raw) {
   if (raw is num) {
     final value = raw.toInt();
     if (value < 100000000000) {
-      return DateTime.fromMillisecondsSinceEpoch(value * 1000, isUtc: true)
-          .toLocal();
+      return DateTime.fromMillisecondsSinceEpoch(
+        value * 1000,
+        isUtc: true,
+      ).toLocal();
     }
     return DateTime.fromMillisecondsSinceEpoch(value, isUtc: true).toLocal();
   }

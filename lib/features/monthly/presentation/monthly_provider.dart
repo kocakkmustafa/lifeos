@@ -47,8 +47,9 @@ class MonthCursor extends Notifier<DateTime> {
   void next() => state = DateTime(state.year, state.month + 1, 1);
 }
 
-final monthCursorProvider =
-    NotifierProvider<MonthCursor, DateTime>(MonthCursor.new);
+final monthCursorProvider = NotifierProvider<MonthCursor, DateTime>(
+  MonthCursor.new,
+);
 
 int _bestStreak(List<bool> valuesOldestToNewest) {
   int best = 0;
@@ -106,12 +107,14 @@ final monthlyProvider = Provider<MonthState>((ref) {
       valuesByCategory[category.id]!.add(completed[category.id] ?? false);
     }
 
-    days.add(MonthDay(
-      date: dt,
-      key: key,
-      hasData: dayEntries.isNotEmpty,
-      completedByCategoryId: completed,
-    ));
+    days.add(
+      MonthDay(
+        date: dt,
+        key: key,
+        hasData: dayEntries.isNotEmpty,
+        completedByCategoryId: completed,
+      ),
+    );
   }
 
   final summaries = <CategoryMonthlySummary>[];
@@ -119,11 +122,13 @@ final monthlyProvider = Provider<MonthState>((ref) {
     final valuesOldestToNewest = valuesByCategory[category.id] ?? const [];
     final count = valuesOldestToNewest.where((v) => v).length;
     final best = _bestStreak(valuesOldestToNewest);
-    summaries.add(CategoryMonthlySummary(
-      category: category,
-      count: count,
-      bestStreak: best,
-    ));
+    summaries.add(
+      CategoryMonthlySummary(
+        category: category,
+        count: count,
+        bestStreak: best,
+      ),
+    );
   }
   summaries.sort((a, b) => a.category.title.compareTo(b.category.title));
 

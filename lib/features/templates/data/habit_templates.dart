@@ -7,28 +7,28 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Tim Ferriss morning routines, BJ Fogg (Tiny Habits), Cal Newport (Deep Work).
 class HabitTemplates {
   static List<PresetTemplate> get all => [
-        _atomicHabits,
-        _miracleMorning,
-        _seventyFiveHard,
-        _tinyHabits,
-        _deepWorkRoutine,
-        _morningStack,
-        _eveningStack,
-        _digitalDetox,
-        _consistentSleepSchedule,
-        _morningSunlight,
-        _lutealHrvRest,
-        _periodHeatTherapy,
-        _perimenopauseCbti,
-        _alcoholFreeDays,
-        _dryJanuary,
-        _auditSelfCheck,
-        _sleepAlcoholLink,
-        _urgeSurfing,
-        _sittingBreaks,
-        _sitStandDesk,
-        _ergonomicSetup,
-      ];
+    _atomicHabits,
+    _miracleMorning,
+    _seventyFiveHard,
+    _tinyHabits,
+    _deepWorkRoutine,
+    _morningStack,
+    _eveningStack,
+    _digitalDetox,
+    _consistentSleepSchedule,
+    _morningSunlight,
+    _lutealHrvRest,
+    _periodHeatTherapy,
+    _perimenopauseCbti,
+    _alcoholFreeDays,
+    _dryJanuary,
+    _auditSelfCheck,
+    _sleepAlcoholLink,
+    _urgeSurfing,
+    _sittingBreaks,
+    _sitStandDesk,
+    _ergonomicSetup,
+  ];
 
   static final _atomicHabits = const PresetTemplate(
     id: 'atomic_habits',
@@ -50,7 +50,8 @@ class HabitTemplates {
       level: EvidenceLevel.rct,
       citations: [
         Citation(
-          source: 'Keller J et al. (2021) — British Journal of Health Psychology',
+          source:
+              'Keller J et al. (2021) — British Journal of Health Psychology',
           level: EvidenceLevel.rct,
           finding:
               'Hem rutin hem zaman tabanlı tetikleyiciler otomatikliği artırdı; tutarlı tekrar en güçlü belirleyici.',
@@ -128,7 +129,10 @@ class HabitTemplates {
     items: [
       TemplateItem(name: 'S — Silence', detail: '10 dk meditasyon/sessizlik'),
       TemplateItem(name: 'A — Affirmations', detail: '10 dk olumlu beyanlar'),
-      TemplateItem(name: 'V — Visualization', detail: '10 dk gün/hedef görselleştirme'),
+      TemplateItem(
+        name: 'V — Visualization',
+        detail: '10 dk gün/hedef görselleştirme',
+      ),
       TemplateItem(name: 'E — Exercise', detail: '10 dk antrenman/yoga'),
       TemplateItem(name: 'R — Reading', detail: '10 dk gelişim kitabı'),
       TemplateItem(name: 'S — Scribing', detail: '10 dk günlük/yazı'),
@@ -156,7 +160,8 @@ class HabitTemplates {
       level: EvidenceLevel.cohort,
       citations: [
         Citation(
-          source: 'Lally P et al. (2010) — European Journal of Social Psychology',
+          source:
+              'Lally P et al. (2010) — European Journal of Social Psychology',
           level: EvidenceLevel.cohort,
           finding:
               'Tek bir günü atlamak alışkanlık oluşumunu anlamlı bozmaz; otomatiklik ortalama 66 günde (18-254 aralığı).',
@@ -226,7 +231,8 @@ class HabitTemplates {
       level: EvidenceLevel.expertConsensus,
       citations: [
         Citation(
-          source: 'Keller J et al. (2021) — British Journal of Health Psychology',
+          source:
+              'Keller J et al. (2021) — British Journal of Health Psychology',
           level: EvidenceLevel.rct,
           finding:
               'Mevcut bir rutine bağlanan (yığınlanan) yeni davranışlar daha güçlü otomatiklik gösterdi.',
@@ -371,13 +377,28 @@ class HabitTemplates {
           'Sabah ışığının sirkadiyen mekanizması iyi desteklenir; ancak "kaç dakika" gibi kesin reçeteler güçlü RKÇ ile test edilmemiştir. Vardiyalı çalışanlarda sabah vurgusu pratik olmayabilir.',
     ),
     items: [
-      TemplateItem(name: '06:30 Uyanış', detail: 'Alarm dışarıda — kalkmak için yürümeli'),
-      TemplateItem(name: '06:35 Güneş ışığı', detail: '10 dk dışarı (Huberman protokolü)'),
+      TemplateItem(
+        name: '06:30 Uyanış',
+        detail: 'Alarm dışarıda — kalkmak için yürümeli',
+      ),
+      TemplateItem(
+        name: '06:35 Güneş ışığı',
+        detail: '10 dk dışarı (Huberman protokolü)',
+      ),
       TemplateItem(name: '06:45 1 bardak su', detail: 'Sodyum + limon ops.'),
-      TemplateItem(name: '06:50 Hareket', detail: '15 dk yoga/yürüyüş/mobility'),
-      TemplateItem(name: '07:05 Duş + giyinme', detail: 'Soğuk duş ops. (Huberman)'),
+      TemplateItem(
+        name: '06:50 Hareket',
+        detail: '15 dk yoga/yürüyüş/mobility',
+      ),
+      TemplateItem(
+        name: '07:05 Duş + giyinme',
+        detail: 'Soğuk duş ops. (Huberman)',
+      ),
       TemplateItem(name: '07:20 Kahvaltı', detail: 'Protein + lif ağırlıklı'),
-      TemplateItem(name: '07:30 Günlük planlama', detail: '3 öncelik + 1 derin iş'),
+      TemplateItem(
+        name: '07:30 Günlük planlama',
+        detail: '3 öncelik + 1 derin iş',
+      ),
     ],
   );
 
@@ -422,11 +443,17 @@ class HabitTemplates {
           'Ciddi kardiyovasküler hastalık, hipotansiyon veya diyabetik nöropatide sıcak su sıcaklığı dikkatle ayarlanmalıdır.',
     ),
     items: [
-      TemplateItem(name: '21:30 Ekran kapansın', detail: 'Mavi ışık filtresi açık'),
+      TemplateItem(
+        name: '21:30 Ekran kapansın',
+        detail: 'Mavi ışık filtresi açık',
+      ),
       TemplateItem(name: '21:35 Sıcak duş', detail: 'Cilt damarları açılır'),
       TemplateItem(name: '21:50 Loş ışık', detail: 'Sadece kırmızı/sarı lamba'),
       TemplateItem(name: '22:00 Okuma', detail: 'Fiziksel kitap, kurgu tercih'),
-      TemplateItem(name: '22:20 Şükran journal', detail: '3 madde gün için minnet'),
+      TemplateItem(
+        name: '22:20 Şükran journal',
+        detail: '3 madde gün için minnet',
+      ),
       TemplateItem(name: '22:30 Yatak', detail: 'Aynı saat her gece'),
     ],
   );
@@ -469,7 +496,10 @@ class HabitTemplates {
           'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır (d=-0.02). Gerçek etki küçük ve bağlama bağlıdır — abartılı "%40 iyileşme" türü iddialar desteklenmez.',
     ),
     items: [
-      TemplateItem(name: 'Gün 1', detail: 'Bütün sosyal app sil (geri yüklenebilir)'),
+      TemplateItem(
+        name: 'Gün 1',
+        detail: 'Bütün sosyal app sil (geri yüklenebilir)',
+      ),
       TemplateItem(name: 'Gün 2-3', detail: 'En zor 48 saat. Sıkıntı normal.'),
       TemplateItem(name: 'Gün 4-5', detail: 'Odak ve uyku iyileşmeye başlar'),
       TemplateItem(name: 'Gün 6-7', detail: 'Net zihin. Bağımlılık kırıldı.'),
@@ -574,8 +604,7 @@ class HabitTemplates {
           url: 'https://academic.oup.com/jcem/article/86/1/151/2841140',
         ),
         Citation(
-          source:
-              'Figueiro MG & Rea MS (2012) — Int. Journal of Endocrinology',
+          source: 'Figueiro MG & Rea MS (2012) — Int. Journal of Endocrinology',
           level: EvidenceLevel.cohort,
           finding:
               'Uyanışta 470 nm ışık kortizol uyanış tepkisini anlamlı artırdı (küçük örneklem, n=18 ergen).',
@@ -609,10 +638,13 @@ class HabitTemplates {
     metadata: {'signal': 'HRV', 'phase': 'luteal'},
     items: [
       TemplateItem(
-          name: 'Taban çizgisi kur', detail: 'En az 2-3 tam döngü HRV verisi'),
+        name: 'Taban çizgisi kur',
+        detail: 'En az 2-3 tam döngü HRV verisi',
+      ),
       TemplateItem(
-          name: 'Luteal fazı izle',
-          detail: 'HRV taban altına düşerse dinlenme sinyali'),
+        name: 'Luteal fazı izle',
+        detail: 'HRV taban altına düşerse dinlenme sinyali',
+      ),
       TemplateItem(
         name: 'Bütüncül yorumla',
         detail: 'Uyku, semptomlar ve subjektif iyilikle birlikte',
@@ -658,7 +690,10 @@ class HabitTemplates {
     items: [
       TemplateItem(name: 'Hedef belirle', detail: 'Haftada 2-3 temiz gün'),
       TemplateItem(name: 'Her günü kaydet', detail: 'İçtin mi, içmedin mi'),
-      TemplateItem(name: 'Kademeli artır', detail: 'Hedef gün sayısını yükselt'),
+      TemplateItem(
+        name: 'Kademeli artır',
+        detail: 'Hedef gün sayısını yükselt',
+      ),
     ],
     evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
@@ -743,14 +778,17 @@ class HabitTemplates {
     items: [
       TemplateItem(name: 'AUDIT-10 doldur', detail: '10 soruluk standart test'),
       TemplateItem(
-          name: 'Skoru yorumla', detail: '≥8 riskli · ≥15 klinik değerlendirme'),
+        name: 'Skoru yorumla',
+        detail: '≥8 riskli · ≥15 klinik değerlendirme',
+      ),
       TemplateItem(name: 'Haftalık birim', detail: 'Standart içki cinsinden'),
     ],
     evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
-          source: 'Reinert DF, Allen JP (2007) — Alcoholism: Clin. & Exp. Research',
+          source:
+              'Reinert DF, Allen JP (2007) — Alcoholism: Clin. & Exp. Research',
           level: EvidenceLevel.systematicReview,
           finding:
               'AUDIT erkeklerde ~%91 duyarlılık / %86 özgüllük; ≥8 kesim puanı riskli içiciyi doğru saptadı.',
@@ -825,11 +863,14 @@ class HabitTemplates {
     items: [
       TemplateItem(name: 'İsteği fark et', detail: 'Bastırma, gözlemle'),
       TemplateItem(
-          name: 'Kaydet', detail: 'Zaman · yoğunluk (0-10) · tetikleyici'),
+        name: 'Kaydet',
+        detail: 'Zaman · yoğunluk (0-10) · tetikleyici',
+      ),
       TemplateItem(
-          name: 'Dalgayı izle',
-          detail: 'Geçmesini bekle',
-          note: 'Arzu bir dalga gibi yükselir ve düşer.'),
+        name: 'Dalgayı izle',
+        detail: 'Geçmesini bekle',
+        note: 'Arzu bir dalga gibi yükselir ve düşer.',
+      ),
     ],
     evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
@@ -872,7 +913,9 @@ class HabitTemplates {
       TemplateItem(name: 'Zamanlayıcı kur', detail: 'Her 30 dk hatırlatma'),
       TemplateItem(name: '2-5 dk yürü', detail: 'Hafif tempo'),
       TemplateItem(
-          name: 'Hareket et', detail: 'Sadece ayakta durmak yeterli değil'),
+        name: 'Hareket et',
+        detail: 'Sadece ayakta durmak yeterli değil',
+      ),
     ],
     evidence: EvidenceCard(
       level: EvidenceLevel.cohort,
@@ -951,7 +994,9 @@ class HabitTemplates {
     metadata: {'monitor': 'eye_level', 'elbows': '90deg'},
     items: [
       TemplateItem(
-          name: 'Monitör', detail: 'Üst kenar göz hizası, 50-70 cm uzak'),
+        name: 'Monitör',
+        detail: 'Üst kenar göz hizası, 50-70 cm uzak',
+      ),
       TemplateItem(name: 'Dirsek/bilek', detail: '~90°, bilek nötr'),
       TemplateItem(name: 'Sandalye', detail: 'Bel desteği, kalça ~90-100°'),
     ],
@@ -1021,7 +1066,10 @@ class HabitTemplates {
         name: '~40°C lokal ısı',
         detail: 'Alt karın/bel, ince kumaş üzerine',
       ),
-      TemplateItem(name: 'İlk 1-2 gün öncelikli', detail: 'Ağrının en yoğun zamanı'),
+      TemplateItem(
+        name: 'İlk 1-2 gün öncelikli',
+        detail: 'Ağrının en yoğun zamanı',
+      ),
       TemplateItem(name: 'Döngüye bağla', detail: 'Ağrılı günleri işaretle'),
     ],
   );
@@ -1050,7 +1098,8 @@ class HabitTemplates {
       level: EvidenceLevel.rct,
       citations: [
         Citation(
-          source: 'McCurry SM et al. (2016) — JAMA Internal Medicine 176(7) (MsFLASH)',
+          source:
+              'McCurry SM et al. (2016) — JAMA Internal Medicine 176(7) (MsFLASH)',
           level: EvidenceLevel.rct,
           finding:
               'n=106 RKÇ: telefon-tabanlı CBT-I ile ISI skoru 9.9 puan düştü; %70-84\'ü uykusuzluk-yok aralığında. Sıcak basması sıklığı değişmedi.',
@@ -1069,7 +1118,10 @@ class HabitTemplates {
         detail: '20 dk kuralı',
         note: 'Yatağı yalnızca uykuyla ilişkilendir (uyaran-kontrolü).',
       ),
-      TemplateItem(name: 'Uyku/sıcak basması günlüğü', detail: 'Her gün kısa not'),
+      TemplateItem(
+        name: 'Uyku/sıcak basması günlüğü',
+        detail: 'Her gün kısa not',
+      ),
     ],
   );
 }

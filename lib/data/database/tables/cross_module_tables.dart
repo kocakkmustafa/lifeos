@@ -7,10 +7,12 @@ class Routines extends Table {
   TextColumn get name => text()();
   TextColumn get frequency => text()();
   // ── Stage 4.2 additions ──
-  TextColumn get frequencyType => text()
-      .withDefault(const Constant('daily'))(); // daily | weekly_specific_days
-  TextColumn get specificDays => text()
-      .withDefault(const Constant('[]'))(); // JSON list of weekday ints [1,3,5]
+  TextColumn get frequencyType => text().withDefault(
+    const Constant('daily'),
+  )(); // daily | weekly_specific_days
+  TextColumn get specificDays => text().withDefault(
+    const Constant('[]'),
+  )(); // JSON list of weekday ints [1,3,5]
   BoolColumn get critical => boolean().withDefault(const Constant(false))();
   TextColumn get streakType =>
       text().withDefault(const Constant('strict'))(); // strict | flexible
@@ -23,8 +25,7 @@ class Routines extends Table {
   ///   - `trackerLinkIds: []` for auto-completion plumbing — Faz 1.3
   /// Always reads as a valid JSON object (default '{}'), so callers can
   /// safely `jsonDecode` without null-check ceremony.
-  TextColumn get metadataJson =>
-      text().withDefault(const Constant('{}'))();
+  TextColumn get metadataJson => text().withDefault(const Constant('{}'))();
 
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
@@ -78,11 +79,12 @@ class Programs extends Table {
   TextColumn get name => text()();
   TextColumn get description => text()();
   IntColumn get durationDays => integer()();
+
   /// Optional source attribution ("Fabulous Letters", "Atomic Habits 21d", ...).
   TextColumn get source => text().nullable()();
+
   /// Free-form JSON for evolver hints, category, tags, etc.
-  TextColumn get metadataJson =>
-      text().withDefault(const Constant('{}'))();
+  TextColumn get metadataJson => text().withDefault(const Constant('{}'))();
 
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
@@ -99,6 +101,7 @@ class ProgramDays extends Table {
   IntColumn get dayNumber => integer()();
   TextColumn get title => text()();
   TextColumn get instruction => text()();
+
   /// JSON list of optional routine template ids the day suggests.
   TextColumn get suggestedTemplateIds =>
       text().withDefault(const Constant('[]'))();
@@ -115,10 +118,13 @@ class ProgramDays extends Table {
 class ProgramEnrollments extends Table {
   TextColumn get id => text()();
   TextColumn get programId => text().references(Programs, #id)();
+
   /// ISO date 'YYYY-MM-DD' when the user enrolled — drives currentDay calc.
   TextColumn get startDate => text()();
+
   /// active | completed | paused | abandoned
   TextColumn get status => text().withDefault(const Constant('active'))();
+
   /// JSON list of completed day numbers e.g. [1, 2, 3, 5].
   TextColumn get completedDaysJson =>
       text().withDefault(const Constant('[]'))();

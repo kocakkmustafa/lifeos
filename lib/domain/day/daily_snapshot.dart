@@ -50,15 +50,9 @@ class DietSnapshot {
   final Map<String, dynamic> manual;
   final Map<String, dynamic> effective;
 
-  const DietSnapshot({
-    required this.manual,
-    required this.effective,
-  });
+  const DietSnapshot({required this.manual, required this.effective});
 
   factory DietSnapshot.empty() {
-    return const DietSnapshot(
-      manual: {},
-      effective: {},
-    );
+    return const DietSnapshot(manual: {}, effective: {});
   }
 }

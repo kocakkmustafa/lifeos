@@ -34,7 +34,7 @@ class AutonomicBalanceState {
     required this.description,
     this.disclaimer =
         'Behavioral insight based on trends. Not a clinical autonomic '
-            'nervous system assessment.',
+        'nervous system assessment.',
   });
 
   /// Label for UI display.
@@ -50,12 +50,12 @@ class AutonomicBalanceState {
   }
 
   Map<String, dynamic> toJson() => {
-        'hrvTrend': hrvTrend,
-        'stressTrend': stressTrend,
-        'sleepTrend': sleepTrend,
-        'state': state.name,
-        'description': description,
-      };
+    'hrvTrend': hrvTrend,
+    'stressTrend': stressTrend,
+    'sleepTrend': sleepTrend,
+    'state': state.name,
+    'description': description,
+  };
 }
 
 /// Service for detecting autonomic balance state.
@@ -96,24 +96,29 @@ class AutonomicBalanceService {
 
     if (hrvDown && stressHigh && sleepPoor) {
       state = AutonomicState.sympatheticElevated;
-      description = 'HRV declining, stress elevated, sleep insufficient. '
+      description =
+          'HRV declining, stress elevated, sleep insufficient. '
           'System shows signs of increased sympathetic activity. '
           'Consider prioritizing recovery.';
     } else if (hrvUp && stressLow && sleepGood) {
       state = AutonomicState.recoveryDominant;
-      description = 'HRV improving, stress well-managed, sleep adequate. '
+      description =
+          'HRV improving, stress well-managed, sleep adequate. '
           'System in favorable recovery state.';
     } else if (hrvDown && stressHigh) {
       state = AutonomicState.sympatheticElevated;
-      description = 'HRV declining and stress elevated. '
+      description =
+          'HRV declining and stress elevated. '
           'Consider stress management and sleep optimization.';
     } else if (hrvUp && stressLow) {
       state = AutonomicState.recoveryDominant;
-      description = 'HRV trending up with low stress. '
+      description =
+          'HRV trending up with low stress. '
           'Favorable autonomic balance.';
     } else {
       state = AutonomicState.balanced;
-      description = 'Autonomic indicators within normal variation. '
+      description =
+          'Autonomic indicators within normal variation. '
           'No significant imbalance detected.';
     }
 

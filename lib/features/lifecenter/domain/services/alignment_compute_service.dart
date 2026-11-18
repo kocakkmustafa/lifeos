@@ -75,18 +75,24 @@ class AlignmentComputeService {
       if (dietHasData)
         _Part(0.3, (health.dietKcal / health.dietTargetKcal).clamp(0.0, 1.0)),
       if (hydrationHasData)
-        _Part(0.2,
-            (health.hydrationMl / health.hydrationTargetMl).clamp(0.0, 1.0)),
+        _Part(
+          0.2,
+          (health.hydrationMl / health.hydrationTargetMl).clamp(0.0, 1.0),
+        ),
       if (medsHasData)
         _Part(
-            0.2,
-            (health.totalMedsDosesTaken / health.totalMedsDosesScheduled)
-                .clamp(0.0, 1.0)),
+          0.2,
+          (health.totalMedsDosesTaken / health.totalMedsDosesScheduled).clamp(
+            0.0,
+            1.0,
+          ),
+        ),
       if (workoutHasData)
         _Part(
-            0.3,
-            (health.workoutProgress.completed / health.workoutProgress.total)
-                .clamp(0.0, 1.0)),
+          0.3,
+          (health.workoutProgress.completed / health.workoutProgress.total)
+              .clamp(0.0, 1.0),
+        ),
     ];
     final healthHasData = healthParts.isNotEmpty;
     final healthScore = healthHasData ? _weightedMean(healthParts) : 0.0;
@@ -95,7 +101,8 @@ class AlignmentComputeService {
     // KRİTİK: `dailyNet == 0` İKİ ayrı durumdur — (a) hiç işlem yok = VERİ YOK,
     // (b) gelir = gider = gerçek denge. Eskiden ikisi de 0.6 sayılıyordu, yani
     // hiç işlem girmemiş kullanıcı "disiplinli" puanı alıyordu.
-    final financeHasData = finSummary.dailyIncome != 0 ||
+    final financeHasData =
+        finSummary.dailyIncome != 0 ||
         finSummary.dailyExpense != 0 ||
         finSummary.dailySavings != 0;
     double financeScore = 0.0;
@@ -117,8 +124,8 @@ class AlignmentComputeService {
     final lifeCenterScore = lifeCenterEntriesCount == 0
         ? 0.0
         : lifeCenterEntriesCount == 1
-            ? 0.6
-            : 1.0;
+        ? 0.6
+        : 1.0;
 
     // ── Sleep score (0–1)
     final sleepHasData = health.sleepSePct > 0;

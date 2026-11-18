@@ -33,8 +33,9 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   ) {
     final controller = pool.putIfAbsent(
       id,
-      () => TextEditingController(text: text)
-        ..selection = TextSelection.collapsed(offset: text.length),
+      () =>
+          TextEditingController(text: text)
+            ..selection = TextSelection.collapsed(offset: text.length),
     );
     if (controller.text != text) {
       controller.text = text;
@@ -104,8 +105,9 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                   context,
                   ref,
                   result.entryIds,
-                  AppLocalizations.of(context)!
-                      .quickAddAddedEntries(result.entryIds.length),
+                  AppLocalizations.of(
+                    context,
+                  )!.quickAddAddedEntries(result.entryIds.length),
                 );
                 if (result.hadInvalid) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -128,14 +130,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               itemBuilder: (context, index) {
                 final tracker = pinned[index];
                 final row = state.rows[tracker.id];
-                return _row(
-                  context,
-                  ref,
-                  tracker,
-                  row,
-                  controller,
-                  today,
-                );
+                return _row(context, ref, tracker, row, controller, today);
               },
             ),
           ],
@@ -191,8 +186,11 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               )
             else
               TextField(
-                controller:
-                    _controllerFor(_valueControllers, tracker.id, valueText),
+                controller: _controllerFor(
+                  _valueControllers,
+                  tracker.id,
+                  valueText,
+                ),
                 keyboardType: isText
                     ? TextInputType.text
                     : const TextInputType.numberWithOptions(
@@ -217,8 +215,11 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
             if (showNote) ...[
               const SizedBox(height: 8),
               TextField(
-                controller:
-                    _controllerFor(_noteControllers, tracker.id, noteText),
+                controller: _controllerFor(
+                  _noteControllers,
+                  tracker.id,
+                  noteText,
+                ),
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.quickAddNoteLabel,
                 ),
@@ -230,16 +231,19 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               alignment: Alignment.centerRight,
               child: FilledButton(
                 onPressed: () async {
-                  final result =
-                      await controller.addOne(tracker: tracker, date: date);
+                  final result = await controller.addOne(
+                    tracker: tracker,
+                    date: date,
+                  );
                   if (!context.mounted) return;
                   if (result.entryId == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
                           result.error ??
-                              AppLocalizations.of(context)!
-                                  .quickAddInvalidNumber,
+                              AppLocalizations.of(
+                                context,
+                              )!.quickAddInvalidNumber,
                         ),
                       ),
                     );
@@ -251,8 +255,9 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                     context,
                     ref,
                     [result.entryId!],
-                    AppLocalizations.of(context)!
-                        .quickAddAddedSingle(tracker.title),
+                    AppLocalizations.of(
+                      context,
+                    )!.quickAddAddedSingle(tracker.title),
                   );
                   _tryHaptic();
                 },

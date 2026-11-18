@@ -5,8 +5,9 @@ import 'package:lifeos/features/life/data/repositories/quarterly_plan_repository
 
 const _uuid = Uuid();
 
-final quarterlyPlanRepositoryProvider =
-    Provider<QuarterlyPlanRepository>((ref) => QuarterlyPlanRepository());
+final quarterlyPlanRepositoryProvider = Provider<QuarterlyPlanRepository>(
+  (ref) => QuarterlyPlanRepository(),
+);
 
 /// State for the quarterly plan feature.
 class QuarterlyPlanState {
@@ -141,14 +142,20 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
 
   /// Update progress value for a goal.
   Future<void> updateGoalProgress(
-      String planId, String goalId, double value) async {
+    String planId,
+    String goalId,
+    double value,
+  ) async {
     await _repo.updateGoalProgress(planId, goalId, value);
     await _loadData();
   }
 
   /// Toggle milestone completion.
   Future<void> toggleMilestone(
-      String planId, String goalId, int weekNumber) async {
+    String planId,
+    String goalId,
+    int weekNumber,
+  ) async {
     await _repo.toggleMilestone(planId, goalId, weekNumber);
     await _loadData();
   }
@@ -169,5 +176,5 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
 
 final quarterlyPlanProvider =
     NotifierProvider<QuarterlyPlanNotifier, QuarterlyPlanState>(() {
-  return QuarterlyPlanNotifier();
-});
+      return QuarterlyPlanNotifier();
+    });

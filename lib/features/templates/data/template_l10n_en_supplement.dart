@@ -6,21 +6,24 @@ const Map<String, String> _enContentSupplement = {
   // ── foundational ──
   'foundational.description':
       '3 core supplements: 80% of the population shows a deficiency. Low side '
-          'effects, high evidence level.',
+      'effects, high evidence level.',
   'foundational.rationale':
       'D3: northern latitudes + office life = insufficient sun. The clinical norm '
-          'is 40-80 ng/mL, most people are below 20. Magnesium: depleted farm soil, '
-          'most people deficient. Omega-3: anti-inflammatory, heart-protective, strong '
-          'evidence.',
+      'is 40-80 ng/mL, most people are below 20. Magnesium: depleted farm soil, '
+      'most people deficient. Omega-3: anti-inflammatory, heart-protective, strong '
+      'evidence.',
   'foundational.item.0.name': 'Vitamin D3',
   'foundational.item.0.detail': '2000-4000 IU/day',
-  'foundational.item.0.note': 'Take with fat (fat-soluble). Combined with K2 = better absorption.',
+  'foundational.item.0.note':
+      'Take with fat (fat-soluble). Combined with K2 = better absorption.',
   'foundational.item.1.name': 'Magnesium Glycinate',
   'foundational.item.1.detail': '300-400 mg/evening',
-  'foundational.item.1.note': 'The glycinate form for sleep. Citrate for digestion, malate for energy.',
+  'foundational.item.1.note':
+      'The glycinate form for sleep. Citrate for digestion, malate for energy.',
   'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
   'foundational.item.2.detail': '2-3 g/day',
-  'foundational.item.2.note': 'At least 1g EPA + 0.5g DHA. Triglyceride or re-esterified form.',
+  'foundational.item.2.note':
+      'At least 1g EPA + 0.5g DHA. Triglyceride or re-esterified form.',
   'foundational.citation.0.finding':
       'Daily D3 (400-1,200 IU) reduces the risk of respiratory infection (superior to a bolus dose).',
   'foundational.citation.1.finding':
@@ -33,23 +36,25 @@ const Map<String, String> _enContentSupplement = {
   // ── morning_stack ──
   'morning_stack.description':
       'Vitamin D, B-Complex, Creatine, optional Rhodiola. Take before coffee or '
-          'with coffee.',
+      'with coffee.',
   'morning_stack.rationale':
       'B vitamins are cofactors for energy metabolism. Morning intake is most '
-          'efficient (not for sleep at night). Creatine is the same morning or evening, '
-          'but morning is easy as part of the routine.',
+      'efficient (not for sleep at night). Creatine is the same morning or evening, '
+      'but morning is easy as part of the routine.',
   'morning_stack.item.0.name': 'Vitamin D3',
   'morning_stack.item.0.detail': '4000 IU',
   'morning_stack.item.0.note': 'With the fat in breakfast.',
   'morning_stack.item.1.name': 'B-Complex',
   'morning_stack.item.1.detail': '1 capsule',
-  'morning_stack.item.1.note': 'B12, B6, folate forward. Methylated forms preferred.',
+  'morning_stack.item.1.note':
+      'B12, B6, folate forward. Methylated forms preferred.',
   'morning_stack.item.2.name': 'Creatine Monohydrate',
   'morning_stack.item.2.detail': '5 g',
   'morning_stack.item.2.note': 'Mix into milk/water. No loading phase needed.',
   'morning_stack.item.3.name': 'Rhodiola (optional)',
   'morning_stack.item.3.detail': '200-400 mg',
-  'morning_stack.item.3.note': 'An adaptogen. Stress + focus. More effective on an empty stomach.',
+  'morning_stack.item.3.note':
+      'An adaptogen. Stress + focus. More effective on an empty stomach.',
   'morning_stack.citation.0.finding':
       '23 RCTs (487 people): 3-5 g/day creatine + resistance training increased upper-body strength by ~+4.4 kg and lower-body strength by ~+11.4 kg (no loading phase needed).',
   'morning_stack.evidence.caveat':
@@ -60,11 +65,11 @@ const Map<String, String> _enContentSupplement = {
   // ── evening_stack ──
   'evening_stack.description':
       'Magnesium, Glycine, optional Ashwagandha. Supports stress + sleep, increases '
-          'REM/deep sleep.',
+      'REM/deep sleep.',
   'evening_stack.rationale':
       'Magnesium glycinate: supports GABA receptors. Glycine: lowers body '
-          'temperature, improves sleep quality. Ashwagandha: lowers cortisol '
-          '(Chandrasekhar et al. 2012).',
+      'temperature, improves sleep quality. Ashwagandha: lowers cortisol '
+      '(Chandrasekhar et al. 2012).',
   'evening_stack.item.0.name': 'Magnesium Glycinate',
   'evening_stack.item.0.detail': '300-400 mg',
   'evening_stack.item.0.note': '30 min before bed.',
@@ -73,7 +78,8 @@ const Map<String, String> _enContentSupplement = {
   'evening_stack.item.1.note': 'As powder in water. For deep sleep.',
   'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
   'evening_stack.item.2.detail': '600 mg',
-  'evening_stack.item.2.note': 'Stress + cortisol. A break is needed after 8 weeks.',
+  'evening_stack.item.2.note':
+      'Stress + cortisol. A break is needed after 8 weeks.',
   'evening_stack.item.3.name': 'L-Theanine (optional)',
   'evening_stack.item.3.detail': '200 mg',
   'evening_stack.item.3.note': 'Anxiety-soothing. On stressful days.',
@@ -89,22 +95,25 @@ const Map<String, String> _enContentSupplement = {
   // ── pre_workout ──
   'pre_workout.description':
       'Caffeine, Beta-alanine, Citrulline Malate. An ISSN-approved combo for '
-          'strength + endurance + pump.',
+      'strength + endurance + pump.',
   'pre_workout.rationale':
       'Caffeine: 3-6 mg/kg → strength +5-10%. Beta-alanine: increases anaerobic '
-          'capacity. Citrulline: NO synthesis → blood flow + pump + endurance.',
+      'capacity. Citrulline: NO synthesis → blood flow + pump + endurance.',
   'pre_workout.item.0.name': 'Caffeine',
   'pre_workout.item.0.detail': '200-400 mg',
-  'pre_workout.item.0.note': '3-6 mg per kg of body weight. A late-hour workout = a low dose.',
+  'pre_workout.item.0.note':
+      '3-6 mg per kg of body weight. A late-hour workout = a low dose.',
   'pre_workout.item.1.name': 'Beta-Alanine',
   'pre_workout.item.1.detail': '3-5 g',
-  'pre_workout.item.1.note': 'A tingling sensation is normal (paresthesia). 4 weeks of loading.',
+  'pre_workout.item.1.note':
+      'A tingling sensation is normal (paresthesia). 4 weeks of loading.',
   'pre_workout.item.2.name': 'Citrulline Malate',
   'pre_workout.item.2.detail': '6-8 g',
   'pre_workout.item.2.note': 'Pump + endurance. Ineffective below 6g.',
   'pre_workout.item.3.name': 'Creatine',
   'pre_workout.item.3.detail': '5 g',
-  'pre_workout.item.3.note': 'Pre or post makes no difference. Daily is what matters.',
+  'pre_workout.item.3.note':
+      'Pre or post makes no difference. Daily is what matters.',
   'pre_workout.citation.0.finding':
       '23 RCTs: daily 3-5 g creatine (timing irrelevant) significantly increased strength gains with resistance training.',
   'pre_workout.evidence.caveat':
@@ -115,14 +124,15 @@ const Map<String, String> _enContentSupplement = {
   // ── longevity ──
   'longevity.description':
       'NMN, Resveratrol, Omega-3, K2, CoQ10. The current consensus of anti-aging '
-          'research. An expensive stack — moderate-to-high evidence level.',
+      'research. An expensive stack — moderate-to-high evidence level.',
   'longevity.rationale':
       'NMN: an NAD+ precursor (falls with age). Resveratrol: a sirtuin activator. '
-          'CoQ10: mitochondrial health. Sinclair\'s Lifespan book + Bryan Johnson\'s '
-          'Blueprint protocol.',
+      'CoQ10: mitochondrial health. Sinclair\'s Lifespan book + Bryan Johnson\'s '
+      'Blueprint protocol.',
   'longevity.item.0.name': 'NMN',
   'longevity.item.0.detail': '500-1000 mg/morning',
-  'longevity.item.0.note': 'The sublingual form has better absorption. Expensive.',
+  'longevity.item.0.note':
+      'The sublingual form has better absorption. Expensive.',
   'longevity.item.1.name': 'Resveratrol',
   'longevity.item.1.detail': '500 mg/morning',
   'longevity.item.1.note': 'Synergistic with NMN. Take with fat.',
@@ -147,11 +157,11 @@ const Map<String, String> _enContentSupplement = {
   // ── sleep ──
   'sleep.description':
       'Magnesium, Glycine, Apigenin (chamomile), Melatonin (short-term). Matt Walker '
-          '(Why We Sleep) + Huberman recommendations.',
+      '(Why We Sleep) + Huberman recommendations.',
   'sleep.rationale':
       'Melatonin starts sleep but lowers its quality — only for jet lag. The '
-          'Magnesium + Glycine + Apigenin combo improves sleep quality without leaving '
-          'you groggy in the morning.',
+      'Magnesium + Glycine + Apigenin combo improves sleep quality without leaving '
+      'you groggy in the morning.',
   'sleep.item.0.name': 'Magnesium Threonate',
   'sleep.item.0.detail': '144 mg',
   'sleep.item.0.note': 'Crosses the blood-brain barrier. Cognitive + sleep.',
@@ -163,7 +173,8 @@ const Map<String, String> _enContentSupplement = {
   'sleep.item.2.note': 'Reduces anxiety, faster sleep.',
   'sleep.item.3.name': 'Melatonin (optional)',
   'sleep.item.3.detail': '0.3-1 mg (LOW)',
-  'sleep.item.3.note': 'Most products are 5-10 mg, needlessly high. Only for jet lag.',
+  'sleep.item.3.note':
+      'Most products are 5-10 mg, needlessly high. Only for jet lag.',
   'sleep.citation.0.finding':
       'Magnesium (300-729 mg/day) is positive in most sleep/anxiety studies; ≤100 mg is insufficient.',
   'sleep.citation.1.finding':
@@ -176,17 +187,19 @@ const Map<String, String> _enContentSupplement = {
   // ── immunity ──
   'immunity.description':
       'Vitamin C, Zn, D3, Quercetin, Elderberry. At the onset of a cold or in the '
-          'cold season.',
+      'cold season.',
   'immunity.rationale':
       'Cochrane meta-analyses: Vitamin C reduces duration. Zinc is effective in the '
-          'first 24 hours. D3 lowers the risk of viral infection. Quercetin: a Zn '
-          'ionophore (carries Zn into the cell).',
+      'first 24 hours. D3 lowers the risk of viral infection. Quercetin: a Zn '
+      'ionophore (carries Zn into the cell).',
   'immunity.item.0.name': 'Vitamin C',
   'immunity.item.0.detail': '1000-2000 mg',
-  'immunity.item.0.note': 'A divided dose is better. When sick, 500mg every 4 hours.',
+  'immunity.item.0.note':
+      'A divided dose is better. When sick, 500mg every 4 hours.',
   'immunity.item.1.name': 'Zinc',
   'immunity.item.1.detail': '15-30 mg',
-  'immunity.item.1.note': 'Balance with copper (15:1). Better absorbed on an empty stomach.',
+  'immunity.item.1.note':
+      'Balance with copper (15:1). Better absorbed on an empty stomach.',
   'immunity.item.2.name': 'D3',
   'immunity.item.2.detail': '5000 IU',
   'immunity.item.2.note': 'The optimum for immunity is 50-80 ng/mL.',
@@ -206,11 +219,11 @@ const Map<String, String> _enContentSupplement = {
   // ── vegan ──
   'vegan.description':
       'Essential supplements to replace the nutrients that come from animal sources '
-          'in a vegan diet.',
+      'in a vegan diet.',
   'vegan.rationale':
       'EPIC-Oxford and other studies: B12 is only in animal sources, its deficiency '
-          'is neurological. D3 (the vegan form is lichen), Omega-3 (algae), iron and '
-          'zinc have low absorption from plant sources.',
+      'is neurological. D3 (the vegan form is lichen), Omega-3 (algae), iron and '
+      'zinc have low absorption from plant sources.',
   'vegan.item.0.name': 'B12 (Methylcobalamin)',
   'vegan.item.0.detail': '1000 mcg/day',
   'vegan.item.0.note': 'ESSENTIAL. Deficiency causes neurological damage.',
@@ -222,7 +235,8 @@ const Map<String, String> _enContentSupplement = {
   'vegan.item.2.note': 'Instead of fish oil. The same efficacy.',
   'vegan.item.3.name': 'Iron',
   'vegan.item.3.detail': '18 mg (women), 8 mg (men)',
-  'vegan.item.3.note': 'Absorption increases with vitamin C. Decreases with tea/coffee.',
+  'vegan.item.3.note':
+      'Absorption increases with vitamin C. Decreases with tea/coffee.',
   'vegan.item.4.name': 'Zinc',
   'vegan.item.4.detail': '15 mg',
   'vegan.item.4.note': 'Phytic acid in plant sources lowers absorption.',
@@ -239,11 +253,11 @@ const Map<String, String> _enContentSupplement = {
   // ── pms_calcium ──
   'pms_calcium.description':
       'If you have PMS symptoms in the luteal phase and cannot get enough calcium '
-          'from diet, take 1000-1200 mg of calcium carbonate a day (a divided dose: '
-          '600 mg × 2) for at least 3 cycles. Increase dietary calcium first.',
+      'from diet, take 1000-1200 mg of calcium carbonate a day (a divided dose: '
+      '600 mg × 2) for at least 3 cycles. Increase dietary calcium first.',
   'pms_calcium.rationale':
       'Calcium is one of the few interventions showing a consistent positive effect '
-          'on the psychological and physical symptoms of PMS.',
+      'on the psychological and physical symptoms of PMS.',
   'pms_calcium.item.0.name': 'Diet first',
   'pms_calcium.item.0.detail': 'Increase with dairy/greens',
   'pms_calcium.item.1.name': 'Divided dose',
@@ -260,12 +274,12 @@ const Map<String, String> _enContentSupplement = {
   // ── menstrual_iron ──
   'menstrual_iron.description':
       'Have serum ferritin measured once a year. If the athlete threshold of '
-          'ferritin <30 ng/mL applies (the general WHO clinical threshold is '
-          '15 ng/mL), consider supplementation under doctor supervision. Take it with '
-          'vitamin C, away from coffee/tea.',
+      'ferritin <30 ng/mL applies (the general WHO clinical threshold is '
+      '15 ng/mL), consider supplementation under doctor supervision. Take it with '
+      'vitamin C, away from coffee/tea.',
   'menstrual_iron.rationale':
       'Iron deficiency lowers aerobic performance and energy in women of '
-          'reproductive age; supplementation benefits iron-deficient women the most.',
+      'reproductive age; supplementation benefits iron-deficient women the most.',
   'menstrual_iron.item.0.name': 'Annual ferritin',
   'menstrual_iron.item.0.detail': 'Measure with a blood test',
   'menstrual_iron.item.1.name': 'Improve absorption',
@@ -282,12 +296,12 @@ const Map<String, String> _enContentSupplement = {
   // ── prebiotic_fiber ──
   'prebiotic_fiber.description':
       'Take 5-10 g of prebiotic fiber (inulin, FOS or GOS) a day from food or a '
-          'supplement. To reduce GI side effects, start with 3-5 g/day and increase '
-          'over 2 weeks.',
+      'supplement. To reduce GI side effects, start with 3-5 g/day and increase '
+      'over 2 weeks.',
   'prebiotic_fiber.rationale':
       'Prebiotic fiber selectively feeds beneficial bacteria (Bifidobacterium, '
-          'Lactobacillus); but it does not reliably increase total microbiome '
-          'diversity.',
+      'Lactobacillus); but it does not reliably increase total microbiome '
+      'diversity.',
   'prebiotic_fiber.item.0.name': 'Start with 3-5 g',
   'prebiotic_fiber.item.0.detail': 'For GI tolerance',
   'prebiotic_fiber.item.1.name': '5-10 g over 2 weeks',
@@ -304,11 +318,11 @@ const Map<String, String> _enContentSupplement = {
   // ── probiotic_gut_brain ──
   'probiotic_gut_brain.description':
       'Multi-strain probiotics containing Lactobacillus + Bifidobacterium (≥10⁹ '
-          'CFU/day) for 4-8 weeks, used IN ADDITION to standard treatment, may provide '
-          'a modest improvement in depression/anxiety symptoms.',
+      'CFU/day) for 4-8 weeks, used IN ADDITION to standard treatment, may provide '
+      'a modest improvement in depression/anxiety symptoms.',
   'probiotic_gut_brain.rationale':
       'Meta-analyses show probiotics may reduce depressive/anxiety symptoms; but the '
-          'effect shrinks markedly when bias is corrected — supportive, not a treatment.',
+      'effect shrinks markedly when bias is corrected — supportive, not a treatment.',
   'probiotic_gut_brain.item.0.name': 'Multi-strain',
   'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
   'probiotic_gut_brain.item.1.name': '≥10⁹ CFU/day',
@@ -325,14 +339,14 @@ const Map<String, String> _enContentSupplement = {
   // ── period_ginger ──
   'period_ginger.description':
       'For those with dysmenorrhea: for the first 3-4 days of menstrual bleeding '
-          '(optionally starting 1-2 days before), take 750-2000 mg of ginger powder a '
-          'day in divided doses (e.g. 250-500 mg ×3). Mark it as a supplement habit '
-          'triggered only on painful cycles.',
+      '(optionally starting 1-2 days before), take 750-2000 mg of ginger powder a '
+      'day in divided doses (e.g. 250-500 mg ×3). Mark it as a supplement habit '
+      'triggered only on painful cycles.',
   'period_ginger.rationale':
       'Meta-analysis (4 placebo-controlled RCTs): 750-2000 mg/day ginger powder for '
-          'the first 3-4 days of the cycle significantly lowered the pain score. The '
-          'mechanism is prostaglandin/leukotriene (COX) suppression; in some studies '
-          'similar efficacy to ibuprofen/mefenamic acid.',
+      'the first 3-4 days of the cycle significantly lowered the pain score. The '
+      'mechanism is prostaglandin/leukotriene (COX) suppression; in some studies '
+      'similar efficacy to ibuprofen/mefenamic acid.',
   'period_ginger.item.0.name': '750-2000 mg/day',
   'period_ginger.item.0.detail': 'A divided dose (250-500 mg ×3)',
   'period_ginger.item.1.name': 'The first 3-4 days',
@@ -349,18 +363,19 @@ const Map<String, String> _enContentSupplement = {
   // ── period_zinc ──
   'period_zinc.description':
       'For those with dysmenorrhea, an alternative/add-on supplement: ~7-50 mg of '
-          'elemental zinc a day (e.g. zinc gluconate) for at least 8 weeks, ideally '
-          'taken regularly before and during the first days of the period. Track the '
-          'effect with a cycle-based pain score.',
+      'elemental zinc a day (e.g. zinc gluconate) for at least 8 weeks, ideally '
+      'taken regularly before and during the first days of the period. Track the '
+      'effect with a cycle-based pain score.',
   'period_zinc.rationale':
       'Meta-analysis (6 RCTs, n=739): zinc significantly reduced pain; even low '
-          'doses (~7 mg/day) can be effective, ≥8 weeks of use gives a better result. '
-          'Less established evidence than ginger — a secondary option.',
+      'doses (~7 mg/day) can be effective, ≥8 weeks of use gives a better result. '
+      'Less established evidence than ginger — a secondary option.',
   'period_zinc.item.0.name': '~7-50 mg elemental zinc',
   'period_zinc.item.0.detail': 'E.g. zinc gluconate',
   'period_zinc.item.1.name': '≥8 weeks regularly',
   'period_zinc.item.1.detail': 'Before the period + first days',
-  'period_zinc.item.1.note': 'The effect is cumulative; don\'t expect it in a single cycle.',
+  'period_zinc.item.1.note':
+      'The effect is cumulative; don\'t expect it in a single cycle.',
   'period_zinc.item.2.name': 'UL 40 mg/day',
   'period_zinc.item.2.detail': 'Don\'t exceed (copper deficiency)',
   'period_zinc.citation.0.finding':
@@ -373,15 +388,15 @@ const Map<String, String> _enContentSupplement = {
   // ── vitamin_d3 ──
   'vitamin_d3.description':
       'The benefit of vitamin D supplementation depends on the baseline level. The '
-          'safest path: first have your blood 25-OH-D level measured; only correct it '
-          'with a reasonable target dose (800-2000 IU/day for most adults) if low, and '
-          'follow up. The idea that "everyone should take a high dose" is not supported '
-          'by evidence.',
+      'safest path: first have your blood 25-OH-D level measured; only correct it '
+      'with a reasonable target dose (800-2000 IU/day for most adults) if low, and '
+      'follow up. The idea that "everyone should take a high dose" is not supported '
+      'by evidence.',
   'vitamin_d3.rationale':
       'In truly deficient people (the elderly who get no sun), a reasonable dose '
-          'with calcium reduces hip/total fracture risk by ~16%. But in a non-deficient '
-          'general population, routine high doses (VITAL, 2000 IU, 5 years) showed no '
-          'benefit for cancer/CV/fracture.',
+      'with calcium reduces hip/total fracture risk by ~16%. But in a non-deficient '
+      'general population, routine high doses (VITAL, 2000 IU, 5 years) showed no '
+      'benefit for cancer/CV/fracture.',
   'vitamin_d3.item.0.name': 'Measure 25-OH-D first',
   'vitamin_d3.item.0.detail': 'Blood level',
   'vitamin_d3.item.0.note': 'Not a blind high dose — targeted.',
@@ -405,15 +420,15 @@ const Map<String, String> _enContentSupplement = {
   // ── magnesium ──
   'magnesium.description':
       'Magnesium shows a moderate benefit in certain situations, not a "miracle". '
-          'The most consistent benefit is in constipation (the oxide form). A small '
-          'benefit for falling asleep (~17 min, low quality). A meaningful benefit for '
-          'cramps is unlikely. The form matters: citrate/glycinate are better absorbed '
-          'than oxide.',
+      'The most consistent benefit is in constipation (the oxide form). A small '
+      'benefit for falling asleep (~17 min, low quality). A meaningful benefit for '
+      'cramps is unlikely. The form matters: citrate/glycinate are better absorbed '
+      'than oxide.',
   'magnesium.rationale':
       'In constipation, magnesium oxide is clearly superior to placebo (response '
-          '~71% vs 25%). Sleep: in a meta-analysis, sleep onset shortened by ~17 min '
-          'but the evidence is low quality. Cramps: Cochrane says "a meaningful benefit '
-          'is unlikely". In migraine prophylaxis "probably effective" (Grade C).',
+      '~71% vs 25%). Sleep: in a meta-analysis, sleep onset shortened by ~17 min '
+      'but the evidence is low quality. Cramps: Cochrane says "a meaningful benefit '
+      'is unlikely". In migraine prophylaxis "probably effective" (Grade C).',
   'magnesium.item.0.name': 'Form: citrate/glycinate',
   'magnesium.item.0.detail': 'Oxide is poorly absorbed',
   'magnesium.item.1.name': 'Supplement UL 350 mg/day',
@@ -437,15 +452,15 @@ const Map<String, String> _enContentSupplement = {
   // ── omega3 ──
   'omega3.description':
       'Omega-3 is strong and dose-dependent for lowering triglycerides (>2 g/day '
-          'significant, 4 g/day ~20-30%). But the evidence for general cardiovascular '
-          'protection is mixed (REDUCE-IT positive but the placebo is debated; '
-          'STRENGTH/VITAL neutral). Without high triglycerides, 2 servings of oily fish '
-          'a week is a better approach for most people.',
+      'significant, 4 g/day ~20-30%). But the evidence for general cardiovascular '
+      'protection is mixed (REDUCE-IT positive but the placebo is debated; '
+      'STRENGTH/VITAL neutral). Without high triglycerides, 2 servings of oily fish '
+      'a week is a better approach for most people.',
   'omega3.rationale':
       'Lowering triglycerides is the most robustly evidenced benefit (90-RCT '
-          'meta-analysis). General CV protection is contradictory: high-dose pure EPA '
-          '(REDUCE-IT) showed a 25% reduction but the mineral-oil placebo may have '
-          'inflated the benefit; EPA+DHA (STRENGTH/VITAL) was neutral.',
+      'meta-analysis). General CV protection is contradictory: high-dose pure EPA '
+      '(REDUCE-IT) showed a 25% reduction but the mineral-oil placebo may have '
+      'inflated the benefit; EPA+DHA (STRENGTH/VITAL) was neutral.',
   'omega3.item.0.name': 'OTC ≤1-2 g/day EPA+DHA',
   'omega3.item.0.detail': 'High doses with a doctor',
   'omega3.item.1.name': 'Caution with AF/blood thinners',

@@ -17,7 +17,8 @@ class ImpactConfidenceCalculator {
     double slopeConsistency = 0.6,
     double lowVarianceFactor = 0.5,
   }) {
-    final raw = 0.4 * absCorrelation.clamp(0.0, 1.0) +
+    final raw =
+        0.4 * absCorrelation.clamp(0.0, 1.0) +
         0.3 * dataDensity.clamp(0.0, 1.0) +
         0.2 * slopeConsistency.clamp(0.0, 1.0) +
         0.1 * lowVarianceFactor.clamp(0.0, 1.0);

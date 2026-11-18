@@ -32,20 +32,20 @@ class NutritionPlanModel {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'type': type,
-        'targetCalories': targetCalories,
-        'proteinG': proteinG,
-        'carbsG': carbsG,
-        'fatsG': fatsG,
-        'mealCount': mealCount,
-        'hydrationGoalMl': hydrationGoalMl,
-        'notes': notes,
-        'isActive': isActive,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'type': type,
+    'targetCalories': targetCalories,
+    'proteinG': proteinG,
+    'carbsG': carbsG,
+    'fatsG': fatsG,
+    'mealCount': mealCount,
+    'hydrationGoalMl': hydrationGoalMl,
+    'notes': notes,
+    'isActive': isActive,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory NutritionPlanModel.fromJson(Map<String, dynamic> json) =>
       NutritionPlanModel(
@@ -78,20 +78,19 @@ class NutritionPlanModel {
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      NutritionPlanModel(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        type: type ?? this.type,
-        targetCalories: targetCalories ?? this.targetCalories,
-        proteinG: proteinG ?? this.proteinG,
-        carbsG: carbsG ?? this.carbsG,
-        fatsG: fatsG ?? this.fatsG,
-        mealCount: mealCount ?? this.mealCount,
-        hydrationGoalMl: hydrationGoalMl ?? this.hydrationGoalMl,
-        notes: notes ?? this.notes,
-        isActive: isActive ?? this.isActive,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => NutritionPlanModel(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    targetCalories: targetCalories ?? this.targetCalories,
+    proteinG: proteinG ?? this.proteinG,
+    carbsG: carbsG ?? this.carbsG,
+    fatsG: fatsG ?? this.fatsG,
+    mealCount: mealCount ?? this.mealCount,
+    hydrationGoalMl: hydrationGoalMl ?? this.hydrationGoalMl,
+    notes: notes ?? this.notes,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 }

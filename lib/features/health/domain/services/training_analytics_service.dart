@@ -58,10 +58,7 @@ class MovementCoverage {
   final Map<MovementPattern, double> coveragePercent;
   final List<String> gaps;
 
-  const MovementCoverage({
-    required this.coveragePercent,
-    required this.gaps,
-  });
+  const MovementCoverage({required this.coveragePercent, required this.gaps});
 }
 
 /// Service for training performance analysis.
@@ -142,8 +139,9 @@ class TrainingAnalyticsService {
   /// Check if a set is a new PR compared to history.
   static bool isNewPR(ExerciseSet set, List<PersonalRecord> currentPRs) {
     final oneRM = _estimateOneRM(set.weight, set.reps);
-    final existing =
-        currentPRs.where((pr) => pr.exerciseName == set.exerciseName);
+    final existing = currentPRs.where(
+      (pr) => pr.exerciseName == set.exerciseName,
+    );
     if (existing.isEmpty) return true;
     return oneRM > existing.first.estimatedOneRM;
   }
@@ -189,7 +187,8 @@ class TrainingAnalyticsService {
         if (increase > 0.20) {
           risk += 25;
           signals.add(
-              'Volume spike: +${(increase * 100).toStringAsFixed(0)}% vs last week');
+            'Volume spike: +${(increase * 100).toStringAsFixed(0)}% vs last week',
+          );
           recs.add('Consider a deload week');
         }
       }
@@ -234,8 +233,8 @@ class TrainingAnalyticsService {
     final level = risk >= 60
         ? 'High'
         : risk >= 30
-            ? 'Moderate'
-            : 'Low';
+        ? 'Moderate'
+        : 'Low';
 
     if (recs.isEmpty) recs.add('Training load looks sustainable');
 
@@ -249,7 +248,8 @@ class TrainingAnalyticsService {
 
   /// Analyze movement pattern coverage over recent workouts.
   static MovementCoverage analyzeMovementCoverage(
-      List<WorkoutRecord> workouts) {
+    List<WorkoutRecord> workouts,
+  ) {
     final patterns = {for (final p in MovementPattern.values) p: 0};
 
     for (final w in workouts) {

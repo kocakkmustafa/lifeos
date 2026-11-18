@@ -33,17 +33,10 @@ final List<RouteBase> lifeRoutes = [
     builder: (_, _) => const GoalSettingScreen(),
   ),
   // Journal — redirected to Today; legacy screen removed.
-  GoRoute(
-    path: '/life/journal',
-    redirect: (_, _) => '/today',
-  ),
+  GoRoute(path: '/life/journal', redirect: (_, _) => '/today'),
   // ── Assets (v2 L5 — vehicle_screen'in yerini alır) ──
-  GoRoute(
-      path: '/assets',
-      builder: (_, _) => const AssetsListScreen()),
-  GoRoute(
-      path: '/assets/new',
-      builder: (_, _) => const AssetFormScreen()),
+  GoRoute(path: '/assets', builder: (_, _) => const AssetsListScreen()),
+  GoRoute(path: '/assets/new', builder: (_, _) => const AssetFormScreen()),
   GoRoute(
     path: '/assets/:id',
     builder: (context, state) =>
@@ -63,43 +56,45 @@ final List<RouteBase> lifeRoutes = [
 
   // ── Cross-Domain Insights ───────────────────────────
   GoRoute(
-      path: '/insights/cross-domain',
-      builder: (_, _) => const BrainInsightsScreen(asTab: true)),
+    path: '/insights/cross-domain',
+    builder: (_, _) => const BrainInsightsScreen(asTab: true),
+  ),
 
   // ── Breathing ────────────────────────────────────────
-  GoRoute(
-      path: '/life/breathing',
-      builder: (_, _) => const BreathingScreen()),
+  GoRoute(path: '/life/breathing', builder: (_, _) => const BreathingScreen()),
 
   // ── Universal template / library browser ────────────
   GoRoute(
-      path: '/templates',
-      builder: (_, _) => const UniversalTemplateScreen()),
+    path: '/templates',
+    builder: (_, _) => const UniversalTemplateScreen(),
+  ),
 
   // ── Habit programs (8 programs, 30/60/90 day) ──────
-  GoRoute(
-      path: '/life/habits',
-      builder: (_, _) => const HabitsScreen()),
+  GoRoute(path: '/life/habits', builder: (_, _) => const HabitsScreen()),
 
   // ── Lifestyle activities ───────────────────────────
   GoRoute(
-      path: '/life/lifestyle',
-      builder: (_, _) => const LifestyleActivitiesScreen()),
+    path: '/life/lifestyle',
+    builder: (_, _) => const LifestyleActivitiesScreen(),
+  ),
 
   // ── Quarterly plan ─────────────────────────────────
   GoRoute(
-      path: '/life/quarterly-plan',
-      builder: (_, _) => const QuarterlyPlanScreen()),
+    path: '/life/quarterly-plan',
+    builder: (_, _) => const QuarterlyPlanScreen(),
+  ),
 
   // ── Gratitude Journal (full screen) ───────────────
   GoRoute(
-      path: '/life/gratitude',
-      builder: (_, _) => const GratitudeJournalScreen()),
+    path: '/life/gratitude',
+    builder: (_, _) => const GratitudeJournalScreen(),
+  ),
 
   // ── Meditation Programs (6 programs) ──────────────
   GoRoute(
-      path: '/life/meditation',
-      builder: (_, _) => const MeditationProgramsScreen()),
+    path: '/life/meditation',
+    builder: (_, _) => const MeditationProgramsScreen(),
+  ),
 
   // ── Character ────────────────────────────────────
   GoRoute(
@@ -151,12 +146,12 @@ final List<RouteBase> lifeRoutes = [
 
   // ── Lifestyle journal ────────────────────────────
   GoRoute(
-      path: '/life/lifestyle-journal',
-      builder: (_, _) => const LifestyleJournalScreen()),
+    path: '/life/lifestyle-journal',
+    builder: (_, _) => const LifestyleJournalScreen(),
+  ),
 ];
 
 /// Tiny helper to inline-build screens that need a constructed model.
 extension _Let<T> on T {
   R let<R>(R Function(T) f) => f(this);
 }
-

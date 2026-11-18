@@ -7,23 +7,14 @@ import 'package:lifeos/features/finance/screens/finance_quick_entry_screen.dart'
 import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
 
 final List<RouteBase> financeRoutes = [
-  GoRoute(
-    path: '/finance',
-    builder: (_, _) => const FinanceScreen(),
-  ),
+  GoRoute(path: '/finance', builder: (_, _) => const FinanceScreen()),
   GoRoute(path: '/finance-dashboard', redirect: (_, _) => '/finance'),
   GoRoute(
     path: '/finance/portfolio',
     builder: (_, _) => const PortfolioScreen(),
   ),
-  GoRoute(
-    path: '/finance/budget',
-    builder: (_, _) => const BudgetScreen(),
-  ),
-  GoRoute(
-    path: '/finance/goals',
-    builder: (_, _) => const GoalsScreen(),
-  ),
+  GoRoute(path: '/finance/budget', builder: (_, _) => const BudgetScreen()),
+  GoRoute(path: '/finance/goals', builder: (_, _) => const GoalsScreen()),
 
   // v2 L-021 triyajı (kurucu onayı 2026-07-25) — SİLİNDİ.
   // `/today/finance/{income,expense,savings}` üç rota TEK ekrana
@@ -31,9 +22,11 @@ final List<RouteBase> financeRoutes = [
   // yoktu. Canlı yol `/finance/quick-entry` (L-020'de Today çipine bağlandı).
   // ── Finance Quick Entry & Subscriptions ────────────
   GoRoute(
-      path: '/finance/quick-entry',
-      builder: (_, _) => const FinanceQuickEntryScreen()),
+    path: '/finance/quick-entry',
+    builder: (_, _) => const FinanceQuickEntryScreen(),
+  ),
   GoRoute(
-      path: '/finance/subscriptions',
-      builder: (_, _) => const SubscriptionsScreen()),
+    path: '/finance/subscriptions',
+    builder: (_, _) => const SubscriptionsScreen(),
+  ),
 ];

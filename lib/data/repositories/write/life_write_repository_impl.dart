@@ -32,12 +32,12 @@ class LifeWriteRepositoryImpl implements LifeWriteRepository {
   Future<void> insertDailyAlignmentLog(DailyAlignmentLog log) async {
     final now = DateTime.now().toUtc();
     final companion = log.toCompanion();
-    
+
     String? existingId;
     if (companion.date.present) {
-      final existing = await (db.select(db.dailyAlignmentLogs)
-            ..where((t) => t.date.equals(companion.date.value)))
-          .getSingleOrNull();
+      final existing = await (db.select(
+        db.dailyAlignmentLogs,
+      )..where((t) => t.date.equals(companion.date.value))).getSingleOrNull();
       existingId = existing?.id;
     }
 
@@ -46,15 +46,19 @@ class LifeWriteRepositoryImpl implements LifeWriteRepository {
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    await db.into(db.dailyAlignmentLogs).insert(prepared, mode: InsertMode.replace);
+    await db
+        .into(db.dailyAlignmentLogs)
+        .insert(prepared, mode: InsertMode.replace);
 
     if (prepared.date.present && domainEventBus != null) {
-      domainEventBus!.broadcast(LogChangedEvent(
-        date: prepared.date.value,
-        module: 'life',
-        entityType: 'alignment_log',
-        change: ChangeType.created,
-      ));
+      domainEventBus!.broadcast(
+        LogChangedEvent(
+          date: prepared.date.value,
+          module: 'life',
+          entityType: 'alignment_log',
+          change: ChangeType.created,
+        ),
+      );
     }
   }
 

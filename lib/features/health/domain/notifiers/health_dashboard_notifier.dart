@@ -17,14 +17,18 @@ class HealthDashboardNotifier extends StateNotifier<HealthDashboardState> {
 
   void setFromUhi(UHIv2Result result) {
     state = HealthDashboardState(
-      activityProgress:
-          safePercent(result.adjustedSubScores[HealthDimension.fitness]),
-      dietProgress:
-          safePercent(result.adjustedSubScores[HealthDimension.nutrition]),
-      recoveryProgress:
-          safePercent(result.adjustedSubScores[HealthDimension.strength]),
-      sleepProgress:
-          safePercent(result.adjustedSubScores[HealthDimension.sleep]),
+      activityProgress: safePercent(
+        result.adjustedSubScores[HealthDimension.fitness],
+      ),
+      dietProgress: safePercent(
+        result.adjustedSubScores[HealthDimension.nutrition],
+      ),
+      recoveryProgress: safePercent(
+        result.adjustedSubScores[HealthDimension.strength],
+      ),
+      sleepProgress: safePercent(
+        result.adjustedSubScores[HealthDimension.sleep],
+      ),
       isLoading: false,
       errorMessage: null,
     );
@@ -35,9 +39,6 @@ class HealthDashboardNotifier extends StateNotifier<HealthDashboardState> {
   }
 
   void setError(String message) {
-    state = state.copyWith(
-      isLoading: false,
-      errorMessage: message,
-    );
+    state = state.copyWith(isLoading: false, errorMessage: message);
   }
 }

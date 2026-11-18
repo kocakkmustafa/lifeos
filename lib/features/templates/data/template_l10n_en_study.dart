@@ -6,11 +6,11 @@ const Map<String, String> _enContentStudy = {
   // ── classic_pomodoro ──
   'classic_pomodoro.description':
       '25 min focus + 5 min break. 4 pomodoros = 1 set. A 15-30 min long break after '
-          'a set. The classic structure for cognitive work.',
+      'a set. The classic structure for cognitive work.',
   'classic_pomodoro.rationale':
       '25 min: the 75-90% lower limit of an adult\'s continuous focus span. 5 min '
-          'break: a prefrontal cortex reset. Short breaks feel insufficient but '
-          'maximize cognitive efficiency.',
+      'break: a prefrontal cortex reset. Short breaks feel insufficient but '
+      'maximize cognitive efficiency.',
   'classic_pomodoro.item.0.name': '🍅 25 min focus',
   'classic_pomodoro.item.0.detail': 'Single task, no notifications',
   'classic_pomodoro.item.1.name': '☕ 5 min break',
@@ -33,11 +33,11 @@ const Map<String, String> _enContentStudy = {
   // ── 52_17 ──
   '52_17.description':
       '52 min focus + 17 min full break. The optimal ratio that the productivity '
-          'tracking app DeskTime derived from millions of users\' data.',
+      'tracking app DeskTime derived from millions of users\' data.',
   '52_17.rationale':
       'DeskTime\'s 2014 research: the most productive 10% of users worked for 52 min '
-          'on average and took 17 min breaks. 2× the real work output of the classic '
-          '25/5.',
+      'on average and took 17 min breaks. 2× the real work output of the classic '
+      '25/5.',
   '52_17.item.0.name': '⚡ 52 min',
   '52_17.item.0.detail': 'Deep focus',
   '52_17.item.1.name': '🌳 17 min',
@@ -52,12 +52,12 @@ const Map<String, String> _enContentStudy = {
   // ── 90min_ultradian ──
   '90min_ultradian.description':
       '90 min intense focus + 20-30 min break. The brain\'s natural activity cycle. '
-          '2-4 blocks a day.',
+      '2-4 blocks a day.',
   '90min_ultradian.rationale':
       'Nathaniel Kleitman discovered it in the 1950s: sleep and wakefulness run in '
-          '90-min cycles. Tony Schwartz (The Energy Project): high-performing '
-          'professionals work to this rhythm. Superior to Pomodoro — the brain gets a '
-          'chance to fully warm up.',
+      '90-min cycles. Tony Schwartz (The Energy Project): high-performing '
+      'professionals work to this rhythm. Superior to Pomodoro — the brain gets a '
+      'chance to fully warm up.',
   '90min_ultradian.item.0.name': '🧠 90 min',
   '90min_ultradian.item.0.detail': 'Deep work — flow target',
   '90min_ultradian.item.1.name': '🚶 25-30 min',
@@ -74,11 +74,11 @@ const Map<String, String> _enContentStudy = {
   // ── flowmodoro ──
   'flowmodoro.description':
       'A flexible version of Pomodoro. Don\'t use a timer — work as long as you stay '
-          'in flow. Take a 5-15 min break at the natural exit point.',
+      'in flow. Take a 5-15 min break at the natural exit point.',
   'flowmodoro.rationale':
       'Flow research (Csikszentmihalyi): a timer can break flow. For flow-dependent '
-          'work like creative/programming, the classic pomodoro is counterproductive. '
-          'The natural cycle is more efficient.',
+      'work like creative/programming, the classic pomodoro is counterproductive. '
+      'The natural cycle is more efficient.',
   'flowmodoro.item.0.name': '🌊 Enter flow',
   'flowmodoro.item.0.detail': 'Work without awareness of time',
   'flowmodoro.item.1.name': 'Natural exit',
@@ -100,11 +100,11 @@ const Map<String, String> _enContentStudy = {
   // ── animedoro ──
   'animedoro.description':
       '40-60 min of study + a 20 min show/anime episode. The reward is long and '
-          'clear = motivation. Went viral among Gen-Z students.',
+      'clear = motivation. Went viral among Gen-Z students.',
   'animedoro.rationale':
       'The "Premack principle" — a high-probability behavior (a show) reinforces a '
-          'low-probability behavior (studying). A clear reward in advance engages the '
-          'dopamine system. Use it for a limited time (exam week).',
+      'low-probability behavior (studying). A clear reward in advance engages the '
+      'dopamine system. Use it for a limited time (exam week).',
   'animedoro.item.0.name': '📚 40-60 min study',
   'animedoro.item.0.detail': 'No distractions',
   'animedoro.item.1.name': '📺 20 min anime/show',
@@ -125,11 +125,11 @@ const Map<String, String> _enContentStudy = {
   // ── spaced_repetition ──
   'spaced_repetition.description':
       'Review information just before you fully forget it. Algorithm: 1 day → 3 days '
-          '→ 7 days → 14 days → 30 days → 90 days. Anki automates this.',
+      '→ 7 days → 14 days → 30 days → 90 days. Anki automates this.',
   'spaced_repetition.rationale':
       'The Ebbinghaus forgetting curve (1885): information is forgotten at an '
-          'exponential rate. Spaced repetition = transfer to long-term memory. The most '
-          'common method among medical students (>80% of USMLE students).',
+      'exponential rate. Spaced repetition = transfer to long-term memory. The most '
+      'common method among medical students (>80% of USMLE students).',
   'spaced_repetition.item.0.name': 'Day 0 (learn)',
   'spaced_repetition.item.0.detail': 'First encounter',
   'spaced_repetition.item.1.name': 'Day 1',
@@ -152,11 +152,11 @@ const Map<String, String> _enContentStudy = {
   // ── active_recall ──
   'active_recall.description':
       'Read the chapter → close the book → recount it in writing/aloud → check the '
-          'gaps. Highlighting + rereading gives 10%, recall gives 80% learning.',
+      'gaps. Highlighting + rereading gives 10%, recall gives 80% learning.',
   'active_recall.rationale':
       'Roediger & Karpicke (Science 2008): the testing effect. Retrieval strengthens '
-          'synaptic links. Drop highlighting — active recall is much stronger. What a '
-          'medical student does passively in 70 hours, actively in 20.',
+      'synaptic links. Drop highlighting — active recall is much stronger. What a '
+      'medical student does passively in 70 hours, actively in 20.',
   'active_recall.item.0.name': '1. Read',
   'active_recall.item.0.detail': 'Chapter/topic, normal pace',
   'active_recall.item.1.name': '2. Close',
@@ -178,12 +178,12 @@ const Map<String, String> _enContentStudy = {
   // ── feynman ──
   'feynman.description':
       '1) Write down the topic · 2) Explain it as if teaching a child · 3) Identify '
-          'the gaps · 4) Simplify + add analogies. The most powerful test for '
-          'realizing what you don\'t understand.',
+      'the gaps · 4) Simplify + add analogies. The most powerful test for '
+      'realizing what you don\'t understand.',
   'feynman.rationale':
       'Richard Feynman: "If you can\'t explain it to a 6-year-old, you haven\'t really '
-          'understood it." Explaining requires deep processing → information moves to '
-          'the long term.',
+      'understood it." Explaining requires deep processing → information moves to '
+      'the long term.',
   'feynman.item.0.name': '1. Write down the topic',
   'feynman.item.0.detail': 'On top of a blank page',
   'feynman.item.1.name': '2. Explain it to a 6-year-old',
@@ -200,11 +200,11 @@ const Map<String, String> _enContentStudy = {
   // ── interleaving ──
   'interleaving.description':
       '60 min math → 60 min physics → 60 min chemistry. Mix topics instead of '
-          'block-studying the same subject.',
+      'block-studying the same subject.',
   'interleaving.rationale':
       'Rohrer & Pashler (2010): mixed study gives 43% better long-term learning than '
-          'block study. It feels hard at first — the result is a "use" signal to the '
-          'brain. Athletes also mix up the set order.',
+      'block study. It feels hard at first — the result is a "use" signal to the '
+      'brain. Athletes also mix up the set order.',
   'interleaving.item.0.name': 'Block 1 (60 min)',
   'interleaving.item.0.detail': 'Subject A',
   'interleaving.item.1.name': 'Block 2 (60 min)',
@@ -223,11 +223,11 @@ const Map<String, String> _enContentStudy = {
   // ── exam_prep_30 ──
   'exam_prep_30.description':
       'Start 30 days ahead. Days 1-15: study the material. Days 16-25: active review '
-          '+ practice questions. Days 26-30: mock exams + weak points.',
+      '+ practice questions. Days 26-30: mock exams + weak points.',
   'exam_prep_30.rationale':
       'Cramming brings forgetting, not learning. The 30-day plan uses the trio of '
-          'spaced repetition + active recall + interleaving. Sleep and rest are '
-          'essential.',
+      'spaced repetition + active recall + interleaving. Sleep and rest are '
+      'essential.',
   'exam_prep_30.item.0.name': 'Phase 1: Days 1-15',
   'exam_prep_30.item.0.detail': 'Study the material · 4-6 hours/day',
   'exam_prep_30.item.0.note': 'Feynman + Active Recall. Create Anki cards.',

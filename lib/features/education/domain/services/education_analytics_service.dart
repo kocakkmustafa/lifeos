@@ -3,11 +3,7 @@ import 'package:lifeos/features/education/domain/entities/education_log.dart';
 import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
 
 /// Time range for dashboard aggregation.
-enum EducationTimeRange {
-  week,
-  month,
-  year,
-}
+enum EducationTimeRange { week, month, year }
 
 /// Task risk counts for radar (overdue, due soon, ok).
 class TaskRiskCounts {
@@ -136,11 +132,14 @@ class EducationAnalyticsService {
     required List<EducationLog> logsInRange,
     required List<EducationTaskEntity> allTasks,
   }) {
-    final totalMinutes =
-        logsInRange.fold<int>(0, (sum, l) => sum + l.minutesStudied);
+    final totalMinutes = logsInRange.fold<int>(
+      0,
+      (sum, l) => sum + l.minutesStudied,
+    );
     final totalTasksInRange = allTasks.length;
-    final totalTasksCompleted =
-        allTasks.where((t) => t.status == EducationTaskStatus.done).length;
+    final totalTasksCompleted = allTasks
+        .where((t) => t.status == EducationTaskStatus.done)
+        .length;
 
     int totalTargetMinutes = 0;
     int progressMinutes = 0;
@@ -153,8 +152,8 @@ class EducationAnalyticsService {
     final completionRatePercent = totalTargetMinutes > 0
         ? (progressMinutes / totalTargetMinutes * 100).clamp(0.0, 200.0)
         : 0.0;
-    final remainingMinutesToTarget =
-        (totalTargetMinutes - progressMinutes).clamp(0, 999999);
+    final remainingMinutesToTarget = (totalTargetMinutes - progressMinutes)
+        .clamp(0, 999999);
     final avgDailyMinutes = days > 0 ? totalMinutes / days : 0.0;
 
     final activeWithTarget = trackersWithComputed
@@ -176,8 +175,9 @@ class EducationAnalyticsService {
           });
 
     final incomplete = allTasks
-        .where((t) =>
-            t.status != EducationTaskStatus.done && t.dueDateTime != null)
+        .where(
+          (t) => t.status != EducationTaskStatus.done && t.dueDateTime != null,
+        )
         .toList();
     incomplete.sort((a, b) => (a.dueDateTime!).compareTo(b.dueDateTime!));
     final nextDeadlines = incomplete.take(3).toList();
@@ -193,8 +193,9 @@ class EducationAnalyticsService {
         ok++;
         continue;
       }
-      final daysLeft =
-          due.difference(DateTime(now.year, now.month, now.day)).inDays;
+      final daysLeft = due
+          .difference(DateTime(now.year, now.month, now.day))
+          .inDays;
       if (daysLeft < 0) {
         overdue++;
       } else if (daysLeft <= 3) {
@@ -203,13 +204,17 @@ class EducationAnalyticsService {
         ok++;
       }
     }
-    final riskCounts =
-        TaskRiskCounts(overdue: overdue, dueSoon: dueSoon, ok: ok);
+    final riskCounts = TaskRiskCounts(
+      overdue: overdue,
+      dueSoon: dueSoon,
+      ok: ok,
+    );
 
-    final behindTrackers = trackersWithComputed
-        .where((t) => t.behindByMinutes > 0 && t.isActive)
-        .toList()
-      ..sort((a, b) => b.behindByMinutes.compareTo(a.behindByMinutes));
+    final behindTrackers =
+        trackersWithComputed
+            .where((t) => t.behindByMinutes > 0 && t.isActive)
+            .toList()
+          ..sort((a, b) => b.behindByMinutes.compareTo(a.behindByMinutes));
 
     final dayTotals = <DateTime, int>{};
     for (final l in logsInRange) {
@@ -247,8 +252,9 @@ class EducationAnalyticsService {
     }
     final due = task.dueDateTime!;
     final now = DateTime.now();
-    final daysLeft =
-        due.difference(DateTime(now.year, now.month, now.day)).inDays;
+    final daysLeft = due
+        .difference(DateTime(now.year, now.month, now.day))
+        .inDays;
     double base = 0.0;
     if (daysLeft < 0) {
       base = 1.0;
@@ -283,16 +289,19 @@ class EducationAnalyticsService {
     final consistency = (activeDays / days * 20).round().clamp(0, 20);
     var deadlinePressure = 20;
     if (t.goal.deadlineDate != null && t.behindByMinutes > 0) {
-      final daysToDeadline =
-          t.goal.deadlineDate!.difference(DateTime.now()).inDays;
+      final daysToDeadline = t.goal.deadlineDate!
+          .difference(DateTime.now())
+          .inDays;
       if (daysToDeadline <= 7) {
         deadlinePressure = 5;
       } else if (daysToDeadline <= 30) {
         deadlinePressure = 10;
       }
     }
-    final score =
-        (goalAdherence + consistency + deadlinePressure).clamp(0, 100);
+    final score = (goalAdherence + consistency + deadlinePressure).clamp(
+      0,
+      100,
+    );
     String label;
     if (score >= 70) {
       label = 'On Track';
@@ -316,7 +325,8 @@ class EducationAnalyticsService {
     double avgWeeklyMinutesLastWeeks,
   ) {
     final yearlyTarget = t.goal.yearlyTargetMinutes;
-    final weeksLeft = 52 -
+    final weeksLeft =
+        52 -
         (DateTime.now().difference(DateTime(DateTime.now().year, 1, 1)).inDays /
                 7)
             .floor();
@@ -329,9 +339,11 @@ class EducationAnalyticsService {
     final probability = yearlyTarget <= 0
         ? 1.0
         : (avgWeeklyMinutesLastWeeks >= requiredWeekly
-            ? 0.9
-            : (avgWeeklyMinutesLastWeeks / (requiredWeekly + 1))
-                .clamp(0.0, 0.8));
+              ? 0.9
+              : (avgWeeklyMinutesLastWeeks / (requiredWeekly + 1)).clamp(
+                  0.0,
+                  0.8,
+                ));
     final pct = yearlyTarget > 0
         ? (projectedYearly / yearlyTarget * 100).clamp(0.0, 150.0)
         : 100.0;
@@ -353,7 +365,10 @@ class EducationAnalyticsService {
   }
 
   static int _progressForRange(
-      DateTime start, DateTime end, EducationTracker t) {
+    DateTime start,
+    DateTime end,
+    EducationTracker t,
+  ) {
     final days = end.difference(start).inDays + 1;
     if (days <= 7) return t.progressWeeklyMinutes;
     if (days <= 31) return t.progressMonthlyMinutes;
@@ -361,7 +376,10 @@ class EducationAnalyticsService {
   }
 
   static double _completionForRange(
-      DateTime start, DateTime end, EducationTracker t) {
+    DateTime start,
+    DateTime end,
+    EducationTracker t,
+  ) {
     final target = _targetForRange(start, end, t);
     if (target == 0) return 1.0;
     final progress = _progressForRange(start, end, t);
@@ -380,8 +398,9 @@ class EducationAnalyticsService {
     final isMonth = days <= 31;
 
     return trackers.map((t) {
-      final trackerLogs =
-          logsInRange.where((l) => l.trackerId == t.id).toList();
+      final trackerLogs = logsInRange
+          .where((l) => l.trackerId == t.id)
+          .toList();
       int weekly = 0, monthly = 0, yearly = 0;
       for (final l in trackerLogs) {
         final min = l.minutesStudied;
@@ -409,13 +428,13 @@ class EducationAnalyticsService {
       final target = isWeek
           ? t.goal.weeklyTargetMinutes
           : isMonth
-              ? t.goal.monthlyTargetMinutes
-              : t.goal.yearlyTargetMinutes;
+          ? t.goal.monthlyTargetMinutes
+          : t.goal.yearlyTargetMinutes;
       final progress = isWeek
           ? weekly
           : isMonth
-              ? monthly
-              : yearly;
+          ? monthly
+          : yearly;
       final behind = (target - progress).clamp(0, 999999);
 
       return t.withComputed(
@@ -466,8 +485,9 @@ class EducationAnalyticsService {
       currentStreak = run;
     }
     if (currentStreak > bestStreak) bestStreak = currentStreak;
-    final consistencyPercent =
-        totalDays > 0 ? (daysWithMinimum / totalDays * 100) : 0.0;
+    final consistencyPercent = totalDays > 0
+        ? (daysWithMinimum / totalDays * 100)
+        : 0.0;
 
     return ConsistencyMetrics(
       currentStreakDays: currentStreak,

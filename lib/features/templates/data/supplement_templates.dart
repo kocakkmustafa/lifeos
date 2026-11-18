@@ -7,24 +7,24 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Andrew Huberman protocols, Rhonda Patrick recommendations, ISSN guidelines.
 class SupplementTemplates {
   static List<PresetTemplate> get all => [
-        _foundationalStack,
-        _morningStack,
-        _eveningStack,
-        _preWorkoutStack,
-        _longevityStack,
-        _sleepStack,
-        _immunityStack,
-        _veganStack,
-        _pmsCalcium,
-        _menstrualIron,
-        _periodGinger,
-        _periodZinc,
-        _prebioticFiber,
-        _probioticGutBrain,
-        _vitaminD3,
-        _magnesium,
-        _omega3,
-      ];
+    _foundationalStack,
+    _morningStack,
+    _eveningStack,
+    _preWorkoutStack,
+    _longevityStack,
+    _sleepStack,
+    _immunityStack,
+    _veganStack,
+    _pmsCalcium,
+    _menstrualIron,
+    _periodGinger,
+    _periodZinc,
+    _prebioticFiber,
+    _probioticGutBrain,
+    _vitaminD3,
+    _magnesium,
+    _omega3,
+  ];
 
   static final _foundationalStack = const PresetTemplate(
     id: 'foundational',
@@ -539,7 +539,9 @@ class SupplementTemplates {
     items: [
       TemplateItem(name: 'Önce diyet', detail: 'Süt ürünleri/yeşillikle artır'),
       TemplateItem(
-          name: 'Bölünmüş doz', detail: '600 mg × 2 (toplam 1000-1200)'),
+        name: 'Bölünmüş doz',
+        detail: '600 mg × 2 (toplam 1000-1200)',
+      ),
       TemplateItem(name: 'En az 3 döngü', detail: 'Etki birikimli'),
     ],
     evidence: EvidenceCard(
@@ -581,10 +583,13 @@ class SupplementTemplates {
     items: [
       TemplateItem(name: 'Yılda bir ferritin', detail: 'Kan testiyle ölç'),
       TemplateItem(
-          name: 'Emilimi artır', detail: 'C vitaminiyle, çay/kahveden uzak'),
+        name: 'Emilimi artır',
+        detail: 'C vitaminiyle, çay/kahveden uzak',
+      ),
       TemplateItem(
-          name: 'Doktor gözetimi',
-          detail: 'Doz kan sonucuna göre kişiselleştir'),
+        name: 'Doktor gözetimi',
+        detail: 'Doz kan sonucuna göre kişiselleştir',
+      ),
     ],
     evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
@@ -627,7 +632,9 @@ class SupplementTemplates {
       TemplateItem(name: '3-5 g ile başla', detail: 'GI uyumu için'),
       TemplateItem(name: '2 haftada 5-10 g', detail: 'Kademeli artır'),
       TemplateItem(
-          name: 'Besinden de al', detail: 'Soğan, sarımsak, pırasa, muz'),
+        name: 'Besinden de al',
+        detail: 'Soğan, sarımsak, pırasa, muz',
+      ),
     ],
     evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
@@ -666,7 +673,9 @@ class SupplementTemplates {
     metadata: {'cfu': '>=1e9', 'multistrain': true},
     items: [
       TemplateItem(
-          name: 'Çok-suşlu', detail: 'Lactobacillus + Bifidobacterium'),
+        name: 'Çok-suşlu',
+        detail: 'Lactobacillus + Bifidobacterium',
+      ),
       TemplateItem(name: '≥10⁹ CFU/gün', detail: 'Yeterli doz'),
       TemplateItem(name: '4-8 hafta', detail: 'Standart tedaviye EK olarak'),
     ],
@@ -725,9 +734,18 @@ class SupplementTemplates {
           'Yüksek doz zencefil mide rahatsızlığı yapabilir ve kan sulandırıcılarla (warfarin vb.) etkileşebilir; kanama bozukluğu, ameliyat öncesi dönem veya antikoagülan kullanımında hekime danış. Gebelikte yüksek dozdan kaçın. Şiddetli/ilerleyen adet ağrısında jinekolojik değerlendirme şart.',
     ),
     items: [
-      TemplateItem(name: '750-2000 mg/gün', detail: 'Bölünmüş doz (250-500 mg ×3)'),
-      TemplateItem(name: 'İlk 3-4 gün', detail: 'İsteğe bağlı 1-2 gün önce başla'),
-      TemplateItem(name: 'Sadece ağrılı döngüde', detail: 'Tetiklenen alışkanlık'),
+      TemplateItem(
+        name: '750-2000 mg/gün',
+        detail: 'Bölünmüş doz (250-500 mg ×3)',
+      ),
+      TemplateItem(
+        name: 'İlk 3-4 gün',
+        detail: 'İsteğe bağlı 1-2 gün önce başla',
+      ),
+      TemplateItem(
+        name: 'Sadece ağrılı döngüde',
+        detail: 'Tetiklenen alışkanlık',
+      ),
     ],
   );
 
@@ -766,7 +784,10 @@ class SupplementTemplates {
           'Uzun süreli yüksek doz çinko (>40 mg/gün) bakır eksikliğine ve bağışıklık baskılanmasına yol açabilir; üst güvenli sınır genel olarak 40 mg/gün elementer çinkodur. Sürekli yüksek doz kullanmadan önce hekime danış. Şiddetli adet ağrısında jinekolojik değerlendirme şart.',
     ),
     items: [
-      TemplateItem(name: '~7-50 mg elementer çinko', detail: 'Ör. çinko glukonat'),
+      TemplateItem(
+        name: '~7-50 mg elementer çinko',
+        detail: 'Ör. çinko glukonat',
+      ),
       TemplateItem(
         name: '≥8 hafta düzenli',
         detail: 'Adet öncesi + ilk günler',
@@ -815,14 +836,16 @@ class SupplementTemplates {
           url: 'https://www.nejm.org/doi/full/10.1056/NEJMoa2202106',
         ),
         Citation(
-          source: 'Chakhtoura M et al. (2022) — J Clin Endocrinol Metab (umbrella)',
+          source:
+              'Chakhtoura M et al. (2022) — J Clin Endocrinol Metab (umbrella)',
           level: EvidenceLevel.systematicReview,
           finding:
               'Kalsiyum+D, kurumda yaşayan/eksik yaşlıda kalça kırığında ~%16 azalma; toplum bireylerinde fayda yok, D tek başına düşmede artış eğilimi.',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8852203/',
         ),
         Citation(
-          source: 'Institute of Medicine (2011) — DRI for Calcium and Vitamin D',
+          source:
+              'Institute of Medicine (2011) — DRI for Calcium and Vitamin D',
           level: EvidenceLevel.expertConsensus,
           finding:
               'Yetişkin için tolere edilebilir üst sınır (UL) 4000 IU/gün; ≥50.000 IU/gün haftalarca toksisite/hiperkalsemi yapar.',
@@ -840,7 +863,10 @@ class SupplementTemplates {
         detail: 'Kan düzeyi',
         note: 'Körlemesine yüksek doz değil — hedefli.',
       ),
-      TemplateItem(name: 'Eksikse 800-2000 IU/gün', detail: 'Çoğu yetişkin için'),
+      TemplateItem(
+        name: 'Eksikse 800-2000 IU/gün',
+        detail: 'Çoğu yetişkin için',
+      ),
       TemplateItem(name: 'UL 4000 IU/gün', detail: 'Aşma'),
     ],
   );
@@ -868,14 +894,16 @@ class SupplementTemplates {
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
-          source: 'Mah J, Pitre T (2021) — BMC Complementary Medicine & Therapies',
+          source:
+              'Mah J, Pitre T (2021) — BMC Complementary Medicine & Therapies',
           level: EvidenceLevel.metaAnalysis,
           finding:
               '3 RKÇ/151 yaşlı: uykuya dalma ~17 dk kısaldı ama kanıt düşük/çok düşük kaliteli; literatür "yetersiz".',
           url: 'https://pubmed.ncbi.nlm.nih.gov/33865376/',
         ),
         Citation(
-          source: 'Garrison SR et al. (2020) — Cochrane Database (CD009402.pub3)',
+          source:
+              'Garrison SR et al. (2020) — Cochrane Database (CD009402.pub3)',
           level: EvidenceLevel.systematicReview,
           finding:
               '11 RKÇ/735 kişi: genel/yaşlı popülasyonda kas kramplarına anlamlı fayda "olası değil".',
@@ -889,11 +917,13 @@ class SupplementTemplates {
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6786451/',
         ),
         Citation(
-          source: 'NIH Office of Dietary Supplements (2022) — Magnesium Fact Sheet',
+          source:
+              'NIH Office of Dietary Supplements (2022) — Magnesium Fact Sheet',
           level: EvidenceLevel.expertConsensus,
           finding:
               'Takviye magnezyumu için üst sınır (UL) 350 mg/gün; böbrek yetmezliğinde toksisite riski.',
-          url: 'https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/',
+          url:
+              'https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/',
         ),
       ],
       caveat:
@@ -961,7 +991,8 @@ class SupplementTemplates {
           level: EvidenceLevel.metaAnalysis,
           finding:
               'Omega-3 atriyal fibrilasyon riskini artırır; yüksek dozda (>1 g/gün) ~%49 artış.',
-          url: 'https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.121.055654',
+          url:
+              'https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.121.055654',
         ),
       ],
       caveat:
@@ -970,7 +1001,10 @@ class SupplementTemplates {
           'Reçetesiz takviyede genel olarak ≤1-2 g/gün EPA+DHA makul; 3-4 g/gün yalnızca hekim gözetiminde. Dikkat/kaçınma: atriyal fibrilasyon öyküsü (yüksek doz AF riskini ~1.5×), kan sulandırıcı (varfarin/DOAK/aspirin) veya ameliyat öncesi (kanama — ~7 gün önce kesilmesi önerilir), yüksek LDL (DHA ağırlıklı ürünler LDL\'yi biraz yükseltebilir), balık alerjisi. Üçüncü-taraf test edilmiş (saflık/tazelik) ürün tercih et; acımış balık yağı pro-oksidandır.',
     ),
     items: [
-      TemplateItem(name: 'OTC ≤1-2 g/gün EPA+DHA', detail: 'Yüksek doz hekimle'),
+      TemplateItem(
+        name: 'OTC ≤1-2 g/gün EPA+DHA',
+        detail: 'Yüksek doz hekimle',
+      ),
       TemplateItem(
         name: 'AF/kan sulandırıcıda dikkat',
         detail: 'Ameliyattan ~7 gün önce kes',

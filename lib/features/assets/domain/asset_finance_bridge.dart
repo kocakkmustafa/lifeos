@@ -18,18 +18,17 @@ import 'package:lifeos/features/finance/domain/providers/finance_today_providers
 /// var olan id AYNEN döndürülür. T15 (silme-senkron) zemini: [onRecordDeleted]
 /// köprülü bir kayıt silinirken finans tarafını da (Hive+Drift) soft-delete
 /// eder; köprüsüz kayıtta no-op'tur.
-typedef RecordFinanceExpense = Future<String> Function({
-  required double amount,
-  required String category,
-  required String note,
-  required DateTime date,
-});
-typedef DeleteFinanceBothSurfaces = Future<void> Function({
-  required String txId,
-  required DateTime day,
-});
-typedef SetRecordFinanceTx = Future<void> Function(
-    String recordId, String? txId);
+typedef RecordFinanceExpense =
+    Future<String> Function({
+      required double amount,
+      required String category,
+      required String note,
+      required DateTime date,
+    });
+typedef DeleteFinanceBothSurfaces =
+    Future<void> Function({required String txId, required DateTime day});
+typedef SetRecordFinanceTx =
+    Future<void> Function(String recordId, String? txId);
 
 class AssetFinanceBridge {
   const AssetFinanceBridge(this._record, this._delete, this._setLink);
@@ -82,14 +81,15 @@ class AssetFinanceBridge {
 
 final assetFinanceBridgeProvider = Provider<AssetFinanceBridge>((ref) {
   return AssetFinanceBridge(
-    ({required amount, required category, required note, required date}) =>
-        ref.read(financeEntryServiceProvider).record(
-              type: FinanceEntryType.expense,
-              amount: amount,
-              category: category,
-              note: note,
-              date: date,
-            ),
+    ({required amount, required category, required note, required date}) => ref
+        .read(financeEntryServiceProvider)
+        .record(
+          type: FinanceEntryType.expense,
+          amount: amount,
+          category: category,
+          note: note,
+          date: date,
+        ),
     ({required txId, required day}) async {
       await ref
           .read(financeWriteRepositoryProvider)

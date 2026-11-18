@@ -7,6 +7,7 @@ class Routine {
   final String specificDays;
   final bool critical;
   final String streakType;
+
   /// JSON bag (default `'{}'`). Reserved keys per faz:
   /// - `reminderTime`: "HH:mm" string (faz 1.1)
   /// - `type`: sealed RoutineType payload (faz 1.2.1)

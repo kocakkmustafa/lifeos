@@ -4,20 +4,20 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Araç bakımı + Hedef çerçeveleri.
 class MiscTemplates {
   static List<PresetTemplate> get vehicleTemplates => [
-        _genericServiceSchedule,
-        _gasolineService,
-        _dieselService,
-        _hybridEvService,
-        _winterPrep,
-        _summerPrep,
-      ];
+    _genericServiceSchedule,
+    _gasolineService,
+    _dieselService,
+    _hybridEvService,
+    _winterPrep,
+    _summerPrep,
+  ];
 
   static List<PresetTemplate> get goalFrameworks => [
-        _smart,
-        _okr,
-        _bhag,
-        _wholeLife,
-      ];
+    _smart,
+    _okr,
+    _bhag,
+    _wholeLife,
+  ];
 
   // ════════════════════════════════════════════════════════════════════
   // ARAÇ BAKIM ŞABLONLARI
@@ -57,14 +57,8 @@ class MiscTemplates {
         detail: 'Triger seti + su devirdaim pompası',
         note: 'KRİTİK — kopuş motor patlatır.',
       ),
-      TemplateItem(
-        name: '100,000 km',
-        detail: 'Şanzıman yağı + diferansiyel',
-      ),
-      TemplateItem(
-        name: 'Yılda 1',
-        detail: 'Akü test + balata + rot/balans',
-      ),
+      TemplateItem(name: '100,000 km', detail: 'Şanzıman yağı + diferansiyel'),
+      TemplateItem(name: 'Yılda 1', detail: 'Akü test + balata + rot/balans'),
     ],
   );
 
@@ -146,14 +140,8 @@ class MiscTemplates {
         detail: 'Batarya termal yönetim kontrolü',
         note: 'EV için en kritik bakım.',
       ),
-      TemplateItem(
-        name: '80K km',
-        detail: 'Şanzıman yağı (hybrid)',
-      ),
-      TemplateItem(
-        name: 'Yıllık',
-        detail: 'Batarya sağlık raporu',
-      ),
+      TemplateItem(name: '80K km', detail: 'Şanzıman yağı (hybrid)'),
+      TemplateItem(name: 'Yıllık', detail: 'Batarya sağlık raporu'),
     ],
   );
 
@@ -178,26 +166,11 @@ class MiscTemplates {
         name: 'Kış lastiği',
         detail: '7°C\'altında zorunlu (Aralık-Mart)',
       ),
-      TemplateItem(
-        name: 'Antifriz',
-        detail: 'Konsantrasyon -25°C\'ye kadar',
-      ),
-      TemplateItem(
-        name: 'Akü test',
-        detail: 'Voltaj + soğuk akım (CCA)',
-      ),
-      TemplateItem(
-        name: 'Cam suyu',
-        detail: 'Kışlık (donmaz) sıvı doldur',
-      ),
-      TemplateItem(
-        name: 'Silecek',
-        detail: 'Lastiği eskimişse değiştir',
-      ),
-      TemplateItem(
-        name: 'Acil kit',
-        detail: 'Battaniye, takoz, halat, ışık',
-      ),
+      TemplateItem(name: 'Antifriz', detail: 'Konsantrasyon -25°C\'ye kadar'),
+      TemplateItem(name: 'Akü test', detail: 'Voltaj + soğuk akım (CCA)'),
+      TemplateItem(name: 'Cam suyu', detail: 'Kışlık (donmaz) sıvı doldur'),
+      TemplateItem(name: 'Silecek', detail: 'Lastiği eskimişse değiştir'),
+      TemplateItem(name: 'Acil kit', detail: 'Battaniye, takoz, halat, ışık'),
     ],
   );
 
@@ -222,7 +195,10 @@ class MiscTemplates {
       TemplateItem(name: 'Klima gaz dolumu', detail: '2 yılda 1 zorunlu'),
       TemplateItem(name: 'Fren kontrolü', detail: 'Balata + disk + hidrolik'),
       TemplateItem(name: 'Akü voltaj', detail: 'Sıcak akü test'),
-      TemplateItem(name: 'Tüm sıvılar', detail: 'Motor, fren, direksiyon, klima'),
+      TemplateItem(
+        name: 'Tüm sıvılar',
+        detail: 'Motor, fren, direksiyon, klima',
+      ),
       TemplateItem(name: 'Uzun yol kiti', detail: 'Yedek, takoz, ilk yardım'),
     ],
   );
@@ -258,7 +234,8 @@ class MiscTemplates {
               'SMART akronimini türeten orijinal yazı — akademik test değil, deneyime dayalı yönetim önerisi.',
         ),
         Citation(
-          source: 'Locke & Latham (1990/2002) — A Theory of Goal Setting / American Psychologist',
+          source:
+              'Locke & Latham (1990/2002) — A Theory of Goal Setting / American Psychologist',
           level: EvidenceLevel.systematicReview,
           finding:
               'Spesifik+ZOR hedefler performansı tutarlı artırır — ama bu, SMART\'ın "Achievable" (ulaşılabilir) bileşeniyle ÇELİŞİR.',
@@ -396,7 +373,8 @@ class MiscTemplates {
               'https://med.stanford.edu/content/dam/sm/s-spire/documents/PD.locke-and-latham-retrospective_Paper.pdf',
         ),
         Citation(
-          source: 'Ordóñez, Schweitzer, Galinsky & Bazerman (2009) — Academy of Management Perspectives',
+          source:
+              'Ordóñez, Schweitzer, Galinsky & Bazerman (2009) — Academy of Management Perspectives',
           level: EvidenceLevel.expertConsensus,
           finding:
               'Stretch hedeflerin belgelenmiş zararları: etik-dışı davranış, çarpık risk alma, dar odak, iç motivasyon kaybı.',
@@ -419,10 +397,7 @@ class MiscTemplates {
         detail: '10 yıl sonra ne olacağım?',
         note: 'Korku verici büyüklükte hedef.',
       ),
-      TemplateItem(
-        name: '3. Yıllık hedef',
-        detail: 'BHAG\'a 1 yıllık adım',
-      ),
+      TemplateItem(name: '3. Yıllık hedef', detail: 'BHAG\'a 1 yıllık adım'),
       TemplateItem(
         name: '4. Çeyreklik OKR',
         detail: 'Yıllık hedefin 3 aylık parçası',
@@ -450,7 +425,8 @@ class MiscTemplates {
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
-          source: 'Diener E (1984) — Subjective well-being, Psychological Bulletin 95(3)',
+          source:
+              'Diener E (1984) — Subjective well-being, Psychological Bulletin 95(3)',
           level: EvidenceLevel.expertConsensus,
           finding:
               'Çok-alanlı iyi-oluş kavramını destekler — ama "8 alanda DENGE" mantığını doğrudan kanıtlamaz.',

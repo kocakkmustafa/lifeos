@@ -15,7 +15,8 @@ class VerificationCheck {
   });
 
   @override
-  String toString() => '$name: ${passed ? "✓" : "✗"}'
+  String toString() =>
+      '$name: ${passed ? "✓" : "✗"}'
       '${detail != null ? " ($detail)" : ""}';
 }
 
@@ -66,40 +67,46 @@ class MigrationVerifier {
         final tgtResult = await tgtQuery.getSingle();
         final tgtCount = tgtResult.read(countAll()) ?? 0;
 
-        checks.add(VerificationCheck(
-          name: 'row_count:$tableName',
-          passed: srcCount == tgtCount,
-          detail: 'source=$srcCount, target=$tgtCount',
-        ));
+        checks.add(
+          VerificationCheck(
+            name: 'row_count:$tableName',
+            passed: srcCount == tgtCount,
+            detail: 'source=$srcCount, target=$tgtCount',
+          ),
+        );
       } catch (e) {
-        checks.add(VerificationCheck(
-          name: 'row_count:$tableName',
-          passed: false,
-          detail: 'ERROR: $e',
-        ));
+        checks.add(
+          VerificationCheck(
+            name: 'row_count:$tableName',
+            passed: false,
+            detail: 'ERROR: $e',
+          ),
+        );
       }
     }
 
     // 2. PRAGMA foreign_key_check on target
     try {
       final fkResults = await target
-          .customSelect(
-            'PRAGMA foreign_key_check',
-          )
+          .customSelect('PRAGMA foreign_key_check')
           .get();
 
       final violations = fkResults.length;
-      checks.add(VerificationCheck(
-        name: 'fk_integrity',
-        passed: violations == 0,
-        detail: '$violations violations',
-      ));
+      checks.add(
+        VerificationCheck(
+          name: 'fk_integrity',
+          passed: violations == 0,
+          detail: '$violations violations',
+        ),
+      );
     } catch (e) {
-      checks.add(VerificationCheck(
-        name: 'fk_integrity',
-        passed: false,
-        detail: 'ERROR: $e',
-      ));
+      checks.add(
+        VerificationCheck(
+          name: 'fk_integrity',
+          passed: false,
+          detail: 'ERROR: $e',
+        ),
+      );
     }
 
     return VerificationResult(checks: checks);
@@ -157,7 +164,8 @@ class MigrationVerifier {
 
     if (kDebugMode) {
       debugPrint(
-          '[Migration Verifier] Deep check: ${deepChecks.length} checks');
+        '[Migration Verifier] Deep check: ${deepChecks.length} checks',
+      );
     }
 
     return VerificationResult(checks: deepChecks);
@@ -171,17 +179,17 @@ class MigrationVerifier {
     try {
       final result = await target.customSelect(sql).getSingle();
       final orphanCount = result.data['cnt'] as int? ?? 0;
-      checks.add(VerificationCheck(
-        name: name,
-        passed: orphanCount == 0,
-        detail: '$orphanCount orphan rows',
-      ));
+      checks.add(
+        VerificationCheck(
+          name: name,
+          passed: orphanCount == 0,
+          detail: '$orphanCount orphan rows',
+        ),
+      );
     } catch (e) {
-      checks.add(VerificationCheck(
-        name: name,
-        passed: false,
-        detail: 'ERROR: $e',
-      ));
+      checks.add(
+        VerificationCheck(name: name, passed: false, detail: 'ERROR: $e'),
+      );
     }
   }
 }
@@ -198,38 +206,42 @@ class DatabaseIntegrityChecker {
 
     // FK check
     try {
-      final fkResults = await db
-          .customSelect(
-            'PRAGMA foreign_key_check',
-          )
-          .get();
-      checks.add(VerificationCheck(
-        name: 'fk_integrity',
-        passed: fkResults.isEmpty,
-        detail: '${fkResults.length} violations',
-      ));
+      final fkResults = await db.customSelect('PRAGMA foreign_key_check').get();
+      checks.add(
+        VerificationCheck(
+          name: 'fk_integrity',
+          passed: fkResults.isEmpty,
+          detail: '${fkResults.length} violations',
+        ),
+      );
     } catch (e) {
-      checks.add(VerificationCheck(
-        name: 'fk_integrity',
-        passed: false,
-        detail: 'ERROR: $e',
-      ));
+      checks.add(
+        VerificationCheck(
+          name: 'fk_integrity',
+          passed: false,
+          detail: 'ERROR: $e',
+        ),
+      );
     }
 
     // Table accessibility
     for (final table in db.allTables) {
       try {
         await db.select(table).get();
-        checks.add(VerificationCheck(
-          name: 'access:${table.actualTableName}',
-          passed: true,
-        ));
+        checks.add(
+          VerificationCheck(
+            name: 'access:${table.actualTableName}',
+            passed: true,
+          ),
+        );
       } catch (e) {
-        checks.add(VerificationCheck(
-          name: 'access:${table.actualTableName}',
-          passed: false,
-          detail: 'ERROR: $e',
-        ));
+        checks.add(
+          VerificationCheck(
+            name: 'access:${table.actualTableName}',
+            passed: false,
+            detail: 'ERROR: $e',
+          ),
+        );
       }
     }
 
@@ -242,17 +254,21 @@ class DatabaseIntegrityChecker {
       final scheme = result.data.values.isEmpty
           ? null
           : result.data.values.first?.toString();
-      checks.add(VerificationCheck(
-        name: 'cipher_scheme',
-        passed: scheme != null && scheme.isNotEmpty,
-        detail: scheme == null || scheme.isEmpty ? 'NOT ACTIVE' : scheme,
-      ));
+      checks.add(
+        VerificationCheck(
+          name: 'cipher_scheme',
+          passed: scheme != null && scheme.isNotEmpty,
+          detail: scheme == null || scheme.isEmpty ? 'NOT ACTIVE' : scheme,
+        ),
+      );
     } catch (e) {
-      checks.add(VerificationCheck(
-        name: 'cipher_scheme',
-        passed: false,
-        detail: 'ERROR: $e',
-      ));
+      checks.add(
+        VerificationCheck(
+          name: 'cipher_scheme',
+          passed: false,
+          detail: 'ERROR: $e',
+        ),
+      );
     }
 
     return VerificationResult(checks: checks);

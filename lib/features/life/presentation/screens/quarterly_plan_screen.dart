@@ -1081,7 +1081,9 @@ class _QuarterlyPlanScreenState extends ConsumerState<QuarterlyPlanScreen> {
             onPressed: () async {
               Navigator.pop(ctx);
               try {
-                await ref.read(quarterlyPlanProvider.notifier).deletePlan(planId);
+                await ref
+                    .read(quarterlyPlanProvider.notifier)
+                    .deletePlan(planId);
               } catch (_) {
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(

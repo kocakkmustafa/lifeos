@@ -26,7 +26,10 @@ class LifeComputeService {
     return (netWorth / 1000000 * 10).clamp(0.0, 10.0);
   }
 
-  static double computeFinancialRunway(double netWorth, {double monthlyBurn = 15000}) {
+  static double computeFinancialRunway(
+    double netWorth, {
+    double monthlyBurn = 15000,
+  }) {
     return netWorth <= 0 ? 0.0 : netWorth / monthlyBurn;
   }
 
@@ -44,7 +47,8 @@ class LifeComputeService {
 
     // Composite Score
     // Note: satisfaction, discipline, growth, energy, alignment are 0-10
-    final lifeScore = (satisfaction.value * 10 +
+    final lifeScore =
+        (satisfaction.value * 10 +
             fScore * 10 +
             growth.value * 10 +
             alignment.value * 10 +
@@ -66,7 +70,7 @@ class LifeComputeService {
     double weakestVal = 10.1;
     String strongest = 'Health';
     double strongestVal = -0.1;
-    
+
     for (final entry in radarAxes.entries) {
       final value = entry.value;
       if (value < weakestVal) {
@@ -79,7 +83,8 @@ class LifeComputeService {
       }
     }
 
-    final message = '$weakest progress lags behind $strongest. Consider rebalancing effort.';
+    final message =
+        '$weakest progress lags behind $strongest. Consider rebalancing effort.';
 
     return LifeComputeResult(
       lifeScore: lifeScore,

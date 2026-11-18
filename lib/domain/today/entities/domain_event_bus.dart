@@ -19,5 +19,3 @@ class DomainEventBus {
     _events.close();
   }
 }
-
-

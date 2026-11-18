@@ -4,13 +4,13 @@ import 'package:lifeos/domain/today/repositories/today_repository.dart';
 /// Service to check the integrity of today's configuration.
 class ConfigIntegrityService {
   final TodayRepository _repository;
-  
+
   ConfigIntegrityService(this._repository);
 
   Future<TodayIntegrityReport> normalize() async {
     final configs = await _repository.getAllConfigs();
     int disabled = 0;
-    
+
     // Convert to dynamic to access fields easily or use a cast
     final List<dynamic> sorted = List.from(configs);
     sorted.sort((a, b) {
@@ -21,7 +21,7 @@ class ConfigIntegrityService {
 
     for (int i = 0; i < sorted.length; i++) {
       final config = sorted[i];
-      
+
       // Fix overlapping position if it differs from its index in sorted list
       if (config.position != i) {
         await _repository.updatePosition(config.id, i);
@@ -33,7 +33,8 @@ class ConfigIntegrityService {
       if (config.cardType == 'magic_teleport') {
         shouldDisable = true;
         reason = 'unknown_type: magic_teleport';
-      } else if (config.payloadJson != null && (config.payloadJson as String).contains('r_missing')) {
+      } else if (config.payloadJson != null &&
+          (config.payloadJson as String).contains('r_missing')) {
         shouldDisable = true;
         reason = 'missing_routine: r_missing';
       }

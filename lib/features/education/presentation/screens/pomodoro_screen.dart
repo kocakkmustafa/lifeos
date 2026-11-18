@@ -187,7 +187,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final textDirection = Directionality.of(context);
     final locale = Localizations.maybeLocaleOf(context);
     final heightBehavior =
-        defaults.textHeightBehavior ?? DefaultTextHeightBehavior.maybeOf(context);
+        defaults.textHeightBehavior ??
+        DefaultTextHeightBehavior.maybeOf(context);
 
     ({double height, bool withinWidth, int lines}) measure(
       String text,
@@ -195,7 +196,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     ) {
       var effective = style.inherit ? defaults.style.merge(style) : style;
       if (MediaQuery.boldTextOf(context)) {
-        effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+        effective = effective.merge(
+          const TextStyle(fontWeight: FontWeight.bold),
+        );
       }
       final painter = TextPainter(
         text: TextSpan(text: text, style: effective),

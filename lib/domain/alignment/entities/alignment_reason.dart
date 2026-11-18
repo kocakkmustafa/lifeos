@@ -28,17 +28,17 @@ class AlignmentReason {
   });
 
   Map<String, dynamic> toJson() => {
-        'plannedCount': plannedCount,
-        'doneCount': doneCount,
-        'partialCount': partialCount,
-        'missedCount': missedCount,
-        'adHocBonusCount': adHocBonusCount,
-        if (selfRatingRaw != null) 'selfRatingRaw': selfRatingRaw,
-        'confidence': confidence,
-        'topPositive': topPositive,
-        'topNegative': topNegative,
-        'notes': notes,
-      };
+    'plannedCount': plannedCount,
+    'doneCount': doneCount,
+    'partialCount': partialCount,
+    'missedCount': missedCount,
+    'adHocBonusCount': adHocBonusCount,
+    if (selfRatingRaw != null) 'selfRatingRaw': selfRatingRaw,
+    'confidence': confidence,
+    'topPositive': topPositive,
+    'topNegative': topNegative,
+    'notes': notes,
+  };
 
   factory AlignmentReason.fromJson(Map<String, dynamic> json) {
     return AlignmentReason(

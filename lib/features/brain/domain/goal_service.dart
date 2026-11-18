@@ -23,24 +23,26 @@ class GoalService {
     required DateTime deadline,
     String unit = '',
   }) async {
-    await _repo.upsertCell(Cell(
-      id: id,
-      family: CellFamily.goal,
-      domain: domain,
-      kind: 'timed_goal',
-      label: title,
-      occurredAt: start,
-      recordedAt: start,
-      provenance: Provenance.userStated,
-      data: {
-        'type': 'timed',
-        'target': target,
-        'done': 0.0,
-        'unit': unit,
-        'startMs': start.millisecondsSinceEpoch,
-        'deadlineMs': deadline.millisecondsSinceEpoch,
-      },
-    ));
+    await _repo.upsertCell(
+      Cell(
+        id: id,
+        family: CellFamily.goal,
+        domain: domain,
+        kind: 'timed_goal',
+        label: title,
+        occurredAt: start,
+        recordedAt: start,
+        provenance: Provenance.userStated,
+        data: {
+          'type': 'timed',
+          'target': target,
+          'done': 0.0,
+          'unit': unit,
+          'startMs': start.millisecondsSinceEpoch,
+          'deadlineMs': deadline.millisecondsSinceEpoch,
+        },
+      ),
+    );
   }
 
   /// Hedefe ilerleme kaydet (kümülatif yapılan miktar). Hedef yoksa no-op.
@@ -58,10 +60,10 @@ class GoalService {
     if (c == null || c.data['type'] != 'timed') return null;
     final target = (c.data['target'] as num).toDouble();
     final done = (c.data['done'] as num?)?.toDouble() ?? 0;
-    final start =
-        DateTime.fromMillisecondsSinceEpoch(c.data['startMs'] as int);
-    final deadline =
-        DateTime.fromMillisecondsSinceEpoch(c.data['deadlineMs'] as int);
+    final start = DateTime.fromMillisecondsSinceEpoch(c.data['startMs'] as int);
+    final deadline = DateTime.fromMillisecondsSinceEpoch(
+      c.data['deadlineMs'] as int,
+    );
     return planTask(
       totalEffort: target,
       doneEffort: done,
@@ -72,6 +74,9 @@ class GoalService {
   }
 
   /// Tüm aktif timed hedefler.
-  Future<List<Cell>> timedGoals({LifeDomain? domain}) =>
-      _repo.queryCells(family: CellFamily.goal, kind: 'timed_goal', domain: domain);
+  Future<List<Cell>> timedGoals({LifeDomain? domain}) => _repo.queryCells(
+    family: CellFamily.goal,
+    kind: 'timed_goal',
+    domain: domain,
+  );
 }

@@ -15,10 +15,9 @@ class NutritionManagementState {
     List<NutritionPlanModel>? plans,
     bool? isLoading,
     String? error,
-  }) =>
-      NutritionManagementState(
-        plans: plans ?? this.plans,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => NutritionManagementState(
+    plans: plans ?? this.plans,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }

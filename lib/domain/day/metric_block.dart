@@ -10,10 +10,6 @@ class MetricBlock {
   });
 
   factory MetricBlock.empty() {
-    return const MetricBlock(
-      auto: {},
-      manual: {},
-      effective: {},
-    );
+    return const MetricBlock(auto: {}, manual: {}, effective: {});
   }
 }

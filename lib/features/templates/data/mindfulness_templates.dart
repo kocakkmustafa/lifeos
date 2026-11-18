@@ -7,10 +7,10 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Headspace/Calm pedagojisi, Tim Ferriss morning routines.
 class MindfulnessTemplates {
   static List<PresetTemplate> get all => [
-        ..._breathingPresets,
-        ..._meditationPresets,
-        ..._gratitudePresets,
-      ];
+    ..._breathingPresets,
+    ..._meditationPresets,
+    ..._gratitudePresets,
+  ];
 
   // ════════════════════════════════════════════════════════════════════
   // NEFES EGZERSİZLERİ
@@ -189,18 +189,12 @@ class MindfulnessTemplates {
           'Çalışma uzaktan ve öz-bildirime dayalı, 28 günlük kısa süreli; etki büyüklüğü mütevazı.',
     ),
     items: [
-      TemplateItem(
-        name: 'İlk nefes',
-        detail: 'Burundan orta yoğunlukta al',
-      ),
+      TemplateItem(name: 'İlk nefes', detail: 'Burundan orta yoğunlukta al'),
       TemplateItem(
         name: 'İkinci nefes (üstüne)',
         detail: 'Burundan kısa ek nefes',
       ),
-      TemplateItem(
-        name: 'Uzun ver',
-        detail: 'Ağızdan tüm nefesi yavaşça ver',
-      ),
+      TemplateItem(name: 'Uzun ver', detail: 'Ağızdan tüm nefesi yavaşça ver'),
       TemplateItem(name: '1-3 kez tekrar', detail: 'Genelde 1 yeterli'),
     ],
   );
@@ -286,8 +280,7 @@ class MindfulnessTemplates {
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
-          source:
-              'Pan X et al. (2024) — Evidence-Based Compl. & Alt. Medicine',
+          source: 'Pan X et al. (2024) — Evidence-Based Compl. & Alt. Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
               '29 RKÇ: MBSR anksiyete (SMD -0.29), depresyon (-0.32) ve algılanan stresi (-0.41) azaltır.',
@@ -437,8 +430,14 @@ class MindfulnessTemplates {
     ),
     items: [
       TemplateItem(name: 'Yatay pozisyon', detail: 'Sırt üstü, eller serbest'),
-      TemplateItem(name: 'Ayak parmakları → baş', detail: 'Her bölgeyi 30-60 sn'),
-      TemplateItem(name: 'Yargısız gözlem', detail: 'Hissetmeden değil hissedeli'),
+      TemplateItem(
+        name: 'Ayak parmakları → baş',
+        detail: 'Her bölgeyi 30-60 sn',
+      ),
+      TemplateItem(
+        name: 'Yargısız gözlem',
+        detail: 'Hissetmeden değil hissedeli',
+      ),
       TemplateItem(name: 'Bitir', detail: 'Tüm vücut bir bütün olarak'),
     ],
   );
@@ -659,10 +658,7 @@ class MindfulnessTemplates {
         name: '2. Ne iyi yaptım?',
         detail: 'Kendine güç verdiğin an',
       ),
-      TemplateItem(
-        name: '3. Yarın için?',
-        detail: 'Bugünden ne öğrendim',
-      ),
+      TemplateItem(name: '3. Yarın için?', detail: 'Bugünden ne öğrendim'),
     ],
   );
 }

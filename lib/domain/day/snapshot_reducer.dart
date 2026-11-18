@@ -69,7 +69,7 @@ class SnapshotReducer {
   static MetricBlock _applyToMetricBlock(MetricBlock block, DayEvent event) {
     Map<String, dynamic> newAuto = Map.from(block.auto);
     Map<String, dynamic> newManual = Map.from(block.manual);
-    
+
     if (event.action == LifeosAction.set) {
       if (event.source == ValueSource.auto) {
         newAuto.addAll(event.payload);
@@ -121,14 +121,19 @@ class SnapshotReducer {
   static DietSnapshot _applyToDiet(DietSnapshot diet, DayEvent event) {
     Map<String, dynamic> newManual = Map.from(diet.manual);
     Map<String, dynamic> newEffective = Map.from(diet.effective);
-    
+
     if (event.action == LifeosAction.update) {
       final String? meal = event.payload['meal'];
       if (meal != null) {
-        if (!newManual.containsKey('meals')) newManual['meals'] = <String, dynamic>{};
-        final mealsMap = Map<String, dynamic>.from(newManual['meals'] as Map? ?? {});
-        final specificMealMap = Map<String, dynamic>.from(mealsMap[meal] as Map? ?? {});
-        
+        if (!newManual.containsKey('meals'))
+          newManual['meals'] = <String, dynamic>{};
+        final mealsMap = Map<String, dynamic>.from(
+          newManual['meals'] as Map? ?? {},
+        );
+        final specificMealMap = Map<String, dynamic>.from(
+          mealsMap[meal] as Map? ?? {},
+        );
+
         for (final entry in event.payload.entries) {
           if (entry.key != 'meal') {
             specificMealMap[entry.key] = entry.value;
@@ -138,12 +143,9 @@ class SnapshotReducer {
         newManual['meals'] = mealsMap;
       }
     }
-    
+
     newEffective = Map.from(newManual);
-    
-    return DietSnapshot(
-      manual: newManual,
-      effective: newEffective,
-    );
+
+    return DietSnapshot(manual: newManual, effective: newEffective);
   }
 }

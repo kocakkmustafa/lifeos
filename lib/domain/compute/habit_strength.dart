@@ -29,8 +29,9 @@ double computeHabitStrength({
   Set<int>? weekdays; // null = daily
   if (frequencyType != 'daily') {
     try {
-      weekdays =
-          (jsonDecode(specificDaysJson) as List).map((e) => e as int).toSet();
+      weekdays = (jsonDecode(specificDaysJson) as List)
+          .map((e) => e as int)
+          .toSet();
       if (weekdays.isEmpty) weekdays = null;
     } catch (_) {
       weekdays = null;

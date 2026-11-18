@@ -19,14 +19,15 @@ import 'package:lifeos/domain/core/clock.dart';
 /// karıştırılınca, alışkanlık kutusu geçici olarak açılamadığında daha önce
 /// `habits_completed: 5` yazılmış bir hafta `0` ile EZİLİYOR ve ekrandaki
 /// alışkanlık satırı kayboluyordu.
-typedef HabitLogReader = Future<List<dynamic>?> Function(
-    DateTime from, DateTime to);
+typedef HabitLogReader =
+    Future<List<dynamic>?> Function(DateTime from, DateTime to);
 
 class SummaryOrchestrator implements SummaryRecomputeRunner {
   final AppDatabase _db;
   final SummaryRepository _summaryRepo;
   final Clock _clock;
   final HabitLogReader? _habitLogReader;
+
   /// v2 L-063 — devam eden hesap DÜŞÜRÜLMEZ, BEKLENİR.
   ///
   /// Eski sürüm işlenmekte olan haftayı `targetWeeks`'ten çıkarıp sessizce
@@ -34,8 +35,12 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   /// yazılmamış oluyor ve ekran veri VARKEN "veri yok" çiziyordu.
   final Map<String, Future<void>> _inFlight = {};
 
-  SummaryOrchestrator(this._db, this._summaryRepo, this._clock,
-      {this._habitLogReader});
+  SummaryOrchestrator(
+    this._db,
+    this._summaryRepo,
+    this._clock, {
+    this._habitLogReader,
+  });
 
   @override
   Future<void> recomputeForDates(Set<DateTime> dates) async {
@@ -83,7 +88,10 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         // düşüyor → o haftanın PAZAR logları özete HİÇ girmiyor ve her
         // yeniden hesapta aynı şekilde eksik kalıyor (kendini onarmıyor).
         final weekEndDt = DateTime(
-            weekStartDt.year, weekStartDt.month, weekStartDt.day + 6);
+          weekStartDt.year,
+          weekStartDt.month,
+          weekStartDt.day + 6,
+        );
         final logsQueryStart = weekStart;
         final logsQueryEnd =
             '${weekEndDt.year}-${weekEndDt.month.toString().padLeft(2, '0')}-${weekEndDt.day.toString().padLeft(2, '0')}';
@@ -94,33 +102,43 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         // haftalık sayıya katmaya devam ediyordu. Somut vaka: bir rutini
         // 5 gün işaretleyip rutini silen kullanıcıya `/weekly` hâlâ
         // "Alışkanlık tamamlama %100" diyordu.
-        final healthLogs = await (_db.select(_db.healthDailyLogs)
-              ..where((t) =>
-                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
-                  t.deletedAt.isNull()))
-            .get();
-        final studyLogs = await (_db.select(_db.studyDailyLogs)
-              ..where((t) =>
-                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
-                  t.deletedAt.isNull()))
-            .get();
-        final routineLogs = await (_db.select(_db.routineLogs)
-              ..where((t) =>
-                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
-                  t.deletedAt.isNull()))
-            .get();
-        final dailyEntries = await (_db.select(_db.dailyEntries)
-              ..where((t) =>
-                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
-                  t.deletedAt.isNull()))
-            .get();
+        final healthLogs =
+            await (_db.select(_db.healthDailyLogs)..where(
+                  (t) =>
+                      t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                      t.deletedAt.isNull(),
+                ))
+                .get();
+        final studyLogs =
+            await (_db.select(_db.studyDailyLogs)..where(
+                  (t) =>
+                      t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                      t.deletedAt.isNull(),
+                ))
+                .get();
+        final routineLogs =
+            await (_db.select(_db.routineLogs)..where(
+                  (t) =>
+                      t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                      t.deletedAt.isNull(),
+                ))
+                .get();
+        final dailyEntries =
+            await (_db.select(_db.dailyEntries)..where(
+                  (t) =>
+                      t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                      t.deletedAt.isNull(),
+                ))
+                .get();
         // v2 L-044: hizalama günleri de haftalık özete girer — `/weekly`
         // "Hizalama" kartının kaynağı budur.
-        final alignmentDays = await (_db.select(_db.alignmentDays)
-              ..where((t) =>
-                  t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
-                  t.deletedAt.isNull()))
-            .get();
+        final alignmentDays =
+            await (_db.select(_db.alignmentDays)..where(
+                  (t) =>
+                      t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
+                      t.deletedAt.isNull(),
+                ))
+                .get();
 
         // Alışkanlık logları. `null` → okuma başarısız (bilinmiyor).
         final habitLogsOrNull = _habitLogReader == null
@@ -151,16 +169,17 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         // Bilinmeyeni 0 diye yazmak da (ekrandaki satırı yok eder), her şeyi
         // dondurmak da yanlıştı.
         if (habitReadFailed && existingWeek != null) {
-          final carried = existingWeek
-              .metrics[WeeklySummaryCalculator.kHabitsCompleted];
+          final carried =
+              existingWeek.metrics[WeeklySummaryCalculator.kHabitsCompleted];
           if (carried != null) {
-            newWeek = newWeek.copyWith(metrics: {
-              ...newWeek.metrics,
-              WeeklySummaryCalculator.kHabitsCompleted: carried,
-            });
+            newWeek = newWeek.copyWith(
+              metrics: {
+                ...newWeek.metrics,
+                WeeklySummaryCalculator.kHabitsCompleted: carried,
+              },
+            );
           }
         }
-
 
         // v2 L-044: HİÇ ham kaydı olmayan bir hafta için satır AÇILMAZ.
         // `/weekly` ekranı geçmiş haftalarda gezinirken satırı olmayan
@@ -168,7 +187,8 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         // için sıfır-metrikli satırlar birikir ve AYLIK ortalamaları
         // (haftalar üzerinden ortalama alınıyor) aşağı çekerdi.
         // Satır ZATEN varsa yazılır — silinen loglar özete yansımalı.
-        final hasAnySource = healthLogs.isNotEmpty ||
+        final hasAnySource =
+            healthLogs.isNotEmpty ||
             studyLogs.isNotEmpty ||
             routineLogs.isNotEmpty ||
             dailyEntries.isNotEmpty ||
@@ -182,13 +202,14 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
           // yayılabilir (31 Ağustos'ta başlayan hafta Eylül günleri taşır) →
           // değişen hafta İKİ ayın da özetini etkileyebilir; ikisi de
           // yeniden hesaplanır.
-          affectedMonths
-              .add(WeeklySummaryCalculator.getMonthString(weekStartDt));
-          affectedMonths
-              .add(WeeklySummaryCalculator.getMonthString(weekEndDt));
+          affectedMonths.add(
+            WeeklySummaryCalculator.getMonthString(weekStartDt),
+          );
+          affectedMonths.add(WeeklySummaryCalculator.getMonthString(weekEndDt));
         } else if (kDebugMode) {
           print(
-              '[SummaryOrchestrator] Week $weekStart hash match. Skipping DB write.');
+            '[SummaryOrchestrator] Week $weekStart hash match. Skipping DB write.',
+          );
         }
       }
 
@@ -226,26 +247,41 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
     final endStr = fmt(last);
 
     // Haftalık kolla AYNI filtre disiplini: soft-delete dışarıda (L-044).
-    final healthLogs = await (_db.select(_db.healthDailyLogs)
-          ..where((t) =>
-              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
-        .get();
-    final studyLogs = await (_db.select(_db.studyDailyLogs)
-          ..where((t) =>
-              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
-        .get();
-    final routineLogs = await (_db.select(_db.routineLogs)
-          ..where((t) =>
-              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
-        .get();
-    final dailyEntries = await (_db.select(_db.dailyEntries)
-          ..where((t) =>
-              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
-        .get();
-    final alignmentDays = await (_db.select(_db.alignmentDays)
-          ..where((t) =>
-              t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
-        .get();
+    final healthLogs =
+        await (_db.select(_db.healthDailyLogs)..where(
+              (t) =>
+                  t.date.isBetweenValues(startStr, endStr) &
+                  t.deletedAt.isNull(),
+            ))
+            .get();
+    final studyLogs =
+        await (_db.select(_db.studyDailyLogs)..where(
+              (t) =>
+                  t.date.isBetweenValues(startStr, endStr) &
+                  t.deletedAt.isNull(),
+            ))
+            .get();
+    final routineLogs =
+        await (_db.select(_db.routineLogs)..where(
+              (t) =>
+                  t.date.isBetweenValues(startStr, endStr) &
+                  t.deletedAt.isNull(),
+            ))
+            .get();
+    final dailyEntries =
+        await (_db.select(_db.dailyEntries)..where(
+              (t) =>
+                  t.date.isBetweenValues(startStr, endStr) &
+                  t.deletedAt.isNull(),
+            ))
+            .get();
+    final alignmentDays =
+        await (_db.select(_db.alignmentDays)..where(
+              (t) =>
+                  t.date.isBetweenValues(startStr, endStr) &
+                  t.deletedAt.isNull(),
+            ))
+            .get();
 
     final habitLogsOrNull = _habitLogReader == null
         ? const <dynamic>[]
@@ -272,16 +308,19 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
       final carried =
           existingMonth.metrics[WeeklySummaryCalculator.kHabitsCompleted];
       if (carried != null) {
-        newMonth = newMonth.copyWith(metrics: {
-          ...newMonth.metrics,
-          WeeklySummaryCalculator.kHabitsCompleted: carried,
-        });
+        newMonth = newMonth.copyWith(
+          metrics: {
+            ...newMonth.metrics,
+            WeeklySummaryCalculator.kHabitsCompleted: carried,
+          },
+        );
       }
     }
 
     // Hiç ham kaydı olmayan ay için satır AÇILMAZ (L-044 koruması) —
     // satır zaten varsa yazılır ki silinen loglar özete yansısın.
-    final hasAnySource = healthLogs.isNotEmpty ||
+    final hasAnySource =
+        healthLogs.isNotEmpty ||
         studyLogs.isNotEmpty ||
         routineLogs.isNotEmpty ||
         dailyEntries.isNotEmpty ||
@@ -293,7 +332,8 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
       await _summaryRepo.upsertMonthlySummary(newMonth);
     } else if (kDebugMode) {
       print(
-          '[SummaryOrchestrator] Month $month hash match. Skipping DB write.');
+        '[SummaryOrchestrator] Month $month hash match. Skipping DB write.',
+      );
     }
   }
 }

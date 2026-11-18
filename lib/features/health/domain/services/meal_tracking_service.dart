@@ -49,7 +49,11 @@ class MealTrackingService {
     DateTime? date,
   }) {
     final mealDate = date ?? DateTime.now();
-    final normalizedDate = DateTime(mealDate.year, mealDate.month, mealDate.day);
+    final normalizedDate = DateTime(
+      mealDate.year,
+      mealDate.month,
+      mealDate.day,
+    );
 
     final nutrition = foodItem.forPortion(portionGrams);
     final entry = MealEntry(
@@ -76,9 +80,9 @@ class MealTrackingService {
 
   /// Get meals by type for a specific date
   List<MealEntry> getMealsByType(DateTime date, MealType mealType) {
-    return getMealsForDate(date)
-        .where((meal) => meal.mealType == mealType)
-        .toList();
+    return getMealsForDate(
+      date,
+    ).where((meal) => meal.mealType == mealType).toList();
   }
 
   /// Remove a meal entry
@@ -351,19 +355,22 @@ final selectedMealDateProvider = StateProvider<DateTime>((ref) {
 /// Today's nutrition summary
 final todayNutritionSummaryProvider =
     Provider.family<NutritionSummary, DateTime>((ref, date) {
-  final service = ref.watch(mealTrackingServiceProvider);
-  return service.getNutritionSummary(date);
-});
+      final service = ref.watch(mealTrackingServiceProvider);
+      return service.getNutritionSummary(date);
+    });
 
 /// Weekly nutrition summary
 final weeklyNutritionSummaryProvider =
     Provider.family<List<NutritionSummary>, DateTime>((ref, endDate) {
-  final service = ref.watch(mealTrackingServiceProvider);
-  return service.getWeeklySummary(endDate: endDate);
-});
+      final service = ref.watch(mealTrackingServiceProvider);
+      return service.getWeeklySummary(endDate: endDate);
+    });
 
 /// Daily meals for selected date
-final dailyMealsProvider = Provider.family<List<MealEntry>, DateTime>((ref, date) {
+final dailyMealsProvider = Provider.family<List<MealEntry>, DateTime>((
+  ref,
+  date,
+) {
   final service = ref.watch(mealTrackingServiceProvider);
   return service.getMealsForDate(date);
 });
@@ -371,16 +378,16 @@ final dailyMealsProvider = Provider.family<List<MealEntry>, DateTime>((ref, date
 /// Meals by type for selected date
 final mealsByTypeProvider =
     Provider.family<List<MealEntry>, (DateTime, MealType)>((ref, params) {
-  final service = ref.watch(mealTrackingServiceProvider);
-  return service.getMealsByType(params.$1, params.$2);
-});
+      final service = ref.watch(mealTrackingServiceProvider);
+      return service.getMealsByType(params.$1, params.$2);
+    });
 
 /// Daily nutrition totals
 final dailyNutritionTotalsProvider =
     Provider.family<DailyNutritionTotals, DateTime>((ref, date) {
-  final service = ref.watch(mealTrackingServiceProvider);
-  return service.getDailyTotals(date);
-});
+      final service = ref.watch(mealTrackingServiceProvider);
+      return service.getDailyTotals(date);
+    });
 
 /// Daily nutrition goals
 final dailyGoalsProvider = StateProvider<Map<String, double>>((ref) {
@@ -394,11 +401,10 @@ final foodSearchProvider = StateProvider<List<FoodItem>>((ref) {
 });
 
 /// Search food by query
-final foodSearchQueryProvider = StateNotifierProvider<
-    FoodSearchNotifier,
-    List<FoodItem>>((ref) {
-  return FoodSearchNotifier();
-});
+final foodSearchQueryProvider =
+    StateNotifierProvider<FoodSearchNotifier, List<FoodItem>>((ref) {
+      return FoodSearchNotifier();
+    });
 
 class FoodSearchNotifier extends StateNotifier<List<FoodItem>> {
   FoodSearchNotifier() : super(NutritionDatabase.getAllFoods());

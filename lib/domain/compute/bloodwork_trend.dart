@@ -74,15 +74,19 @@ List<MarkerPoint> markerSeries(
     }
 
     if (shouldReplace) {
-      byDay[dayKey] =
-          (date: date, value: rawValue.toDouble(), savedAt: savedAt);
+      byDay[dayKey] = (
+        date: date,
+        value: rawValue.toDouble(),
+        savedAt: savedAt,
+      );
     }
   }
 
-  final points = byDay.values
-      .map((e) => MarkerPoint(date: e.date, value: e.value))
-      .toList()
-    ..sort((a, b) => a.date.compareTo(b.date));
+  final points =
+      byDay.values
+          .map((e) => MarkerPoint(date: e.date, value: e.value))
+          .toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
   return points;
 }
 

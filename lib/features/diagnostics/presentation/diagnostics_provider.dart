@@ -17,11 +17,7 @@ class DiagnosticsState {
     required this.error,
   });
 
-  DiagnosticsState copyWith({
-    bool? isBusy,
-    String? lastPath,
-    String? error,
-  }) {
+  DiagnosticsState copyWith({bool? isBusy, String? lastPath, String? error}) {
     return DiagnosticsState(
       isBusy: isBusy ?? this.isBusy,
       lastPath: lastPath ?? this.lastPath,
@@ -32,8 +28,8 @@ class DiagnosticsState {
 
 final diagnosticsProvider =
     NotifierProvider<DiagnosticsController, DiagnosticsState>(
-  DiagnosticsController.new,
-);
+      DiagnosticsController.new,
+    );
 
 class DiagnosticsController extends Notifier<DiagnosticsState> {
   @override

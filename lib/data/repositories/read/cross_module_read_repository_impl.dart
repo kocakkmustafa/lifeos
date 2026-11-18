@@ -11,26 +11,27 @@ class CrossModuleReadRepositoryImpl implements CrossModuleReadRepository {
 
   @override
   Future<DailyEntry?> getDailyEntry(String date) async {
-    final data = await (_db.select(_db.dailyEntries)
-          ..where((t) => t.date.equals(date))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final data =
+        await (_db.select(_db.dailyEntries)
+              ..where((t) => t.date.equals(date))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
     return data != null ? DailyEntryMapper.fromData(data) : null;
   }
 
   @override
   Future<LegacyWeeklySummary?> getWeeklySummary(String weekStart) async {
-    final data = await (_db.select(_db.legacyWeeklySummaries)
-          ..where((t) => t.weekStart.equals(weekStart)))
-        .getSingleOrNull();
+    final data = await (_db.select(
+      _db.legacyWeeklySummaries,
+    )..where((t) => t.weekStart.equals(weekStart))).getSingleOrNull();
     return data != null ? LegacyWeeklySummaryMapper.fromData(data) : null;
   }
 
   @override
   Future<LegacyMonthlySummary?> getMonthlySummary(String monthStart) async {
-    final data = await (_db.select(_db.legacyMonthlySummaries)
-          ..where((t) => t.monthStart.equals(monthStart)))
-        .getSingleOrNull();
+    final data = await (_db.select(
+      _db.legacyMonthlySummaries,
+    )..where((t) => t.monthStart.equals(monthStart))).getSingleOrNull();
     return data != null ? LegacyMonthlySummaryMapper.fromData(data) : null;
   }
 }

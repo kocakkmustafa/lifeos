@@ -72,8 +72,10 @@ class CardiometabolicScoreService {
       totalScore += bpScore * 0.6;
       totalWeight += 0.6;
 
-      explain.add('BP: ${sbp.round()}/${dbp.round()} mmHg ($category) '
-          '[$bpMeasurementCount measurements]');
+      explain.add(
+        'BP: ${sbp.round()}/${dbp.round()} mmHg ($category) '
+        '[$bpMeasurementCount measurements]',
+      );
       explain.add('Not a diagnosis. Consult your healthcare provider.');
     }
 

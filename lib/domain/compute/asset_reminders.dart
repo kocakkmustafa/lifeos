@@ -153,20 +153,22 @@ List<AssetDueItem> computeAssetDue({
 
     final combinedStatus =
         (dateStatus == AssetDueStatus.due || kmStatus == AssetDueStatus.due)
-            ? AssetDueStatus.due
-            : AssetDueStatus.upcoming;
+        ? AssetDueStatus.due
+        : AssetDueStatus.upcoming;
 
-    items.add(AssetDueItem(
-      assetId: asset.id,
-      assetName: asset.name,
-      reminderKind: r.kind,
-      customTitle: r.title,
-      status: combinedStatus,
-      dueDate: r.dueDate,
-      dueInDays: dateDueInDays,
-      dueMileageKm: r.dueMileageKm,
-      kmRemaining: kmRemaining,
-    ));
+    items.add(
+      AssetDueItem(
+        assetId: asset.id,
+        assetName: asset.name,
+        reminderKind: r.kind,
+        customTitle: r.title,
+        status: combinedStatus,
+        dueDate: r.dueDate,
+        dueInDays: dateDueInDays,
+        dueMileageKm: r.dueMileageKm,
+        kmRemaining: kmRemaining,
+      ),
+    );
   }
 
   // Garanti — yalnız bitmeden uyarır, geçmişse spam olmaz.
@@ -175,25 +177,29 @@ List<AssetDueItem> computeAssetDue({
     final daysLeft = _daysBetween(now, a.warrantyUntil!);
     if (daysLeft < 0) continue; // süresi geçmiş
     if (daysLeft == 0) {
-      items.add(AssetDueItem(
-        assetId: a.id,
-        assetName: a.name,
-        reminderKind: 'warranty',
-        customTitle: '',
-        status: AssetDueStatus.due,
-        dueDate: a.warrantyUntil,
-        dueInDays: daysLeft,
-      ));
+      items.add(
+        AssetDueItem(
+          assetId: a.id,
+          assetName: a.name,
+          reminderKind: 'warranty',
+          customTitle: '',
+          status: AssetDueStatus.due,
+          dueDate: a.warrantyUntil,
+          dueInDays: daysLeft,
+        ),
+      );
     } else if (daysLeft <= dateWindowDays) {
-      items.add(AssetDueItem(
-        assetId: a.id,
-        assetName: a.name,
-        reminderKind: 'warranty',
-        customTitle: '',
-        status: AssetDueStatus.upcoming,
-        dueDate: a.warrantyUntil,
-        dueInDays: daysLeft,
-      ));
+      items.add(
+        AssetDueItem(
+          assetId: a.id,
+          assetName: a.name,
+          reminderKind: 'warranty',
+          customTitle: '',
+          status: AssetDueStatus.upcoming,
+          dueDate: a.warrantyUntil,
+          dueInDays: daysLeft,
+        ),
+      );
     }
   }
 
@@ -202,16 +208,19 @@ List<AssetDueItem> computeAssetDue({
     if (a.insuranceRenewal == null) continue;
     final daysLeft = _daysBetween(now, a.insuranceRenewal!);
     if (daysLeft > dateWindowDays) continue; // henüz çok uzak
-    if (daysLeft < -_insuranceOverdueCapDays) continue; // çok eski, artık gösterme
-    items.add(AssetDueItem(
-      assetId: a.id,
-      assetName: a.name,
-      reminderKind: 'insurance',
-      customTitle: '',
-      status: daysLeft <= 0 ? AssetDueStatus.due : AssetDueStatus.upcoming,
-      dueDate: a.insuranceRenewal,
-      dueInDays: daysLeft,
-    ));
+    if (daysLeft < -_insuranceOverdueCapDays)
+      continue; // çok eski, artık gösterme
+    items.add(
+      AssetDueItem(
+        assetId: a.id,
+        assetName: a.name,
+        reminderKind: 'insurance',
+        customTitle: '',
+        status: daysLeft <= 0 ? AssetDueStatus.due : AssetDueStatus.upcoming,
+        dueDate: a.insuranceRenewal,
+        dueInDays: daysLeft,
+      ),
+    );
   }
 
   items.sort((a, b) {
@@ -251,7 +260,10 @@ List<MaintenanceTemplate> maintenanceTemplatesFor({required String? fuelType}) {
   }
   return const [
     MaintenanceTemplate(
-        kind: 'oil_change', intervalMonths: 12, intervalKm: 10000),
+      kind: 'oil_change',
+      intervalMonths: 12,
+      intervalKm: 10000,
+    ),
     MaintenanceTemplate(kind: 'tire_seasonal', intervalMonths: 6),
     MaintenanceTemplate(kind: 'brake_fluid', intervalMonths: 24),
     MaintenanceTemplate(kind: 'inspection', intervalMonths: 24),
@@ -268,7 +280,11 @@ DateTime assetDueFireTime({
 }) {
   final at = DateTime(dueDate.year, dueDate.month, dueDate.day, hour);
   if (at.isAfter(now)) return at;
-  final tomorrow =
-      DateTime(now.year, now.month, now.day, hour).add(const Duration(days: 1));
+  final tomorrow = DateTime(
+    now.year,
+    now.month,
+    now.day,
+    hour,
+  ).add(const Duration(days: 1));
   return tomorrow;
 }

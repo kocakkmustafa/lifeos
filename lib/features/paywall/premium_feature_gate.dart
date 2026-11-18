@@ -36,10 +36,14 @@ class PremiumFeatureGate extends ConsumerWidget {
             children: [
               const Icon(Icons.lock_outline, size: 48),
               const SizedBox(height: 12),
-              Text(l10n.paywallFeaturePremiumLabel(label),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(
+                l10n.paywallFeaturePremiumLabel(label),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => showPaywall(context, contextLabel: label),

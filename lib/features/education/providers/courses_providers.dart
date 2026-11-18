@@ -23,9 +23,9 @@ class CoursesRepository {
   }
 
   Future<CourseData?> getCourse(String id) {
-    return (_db.select(_db.courses)
-          ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
-        .getSingleOrNull();
+    return (_db.select(
+      _db.courses,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
   /// Var olan bir kaydı günceller (id verilirse) ya da yeni oluşturur.
@@ -45,9 +45,12 @@ class CoursesRepository {
     // createdAt'i ezmemek için mevcut satırı önce çek.
     final existing = id == null
         ? null
-        : await (_db.select(_db.courses)..where((t) => t.id.equals(id)))
-            .getSingleOrNull();
-    await _db.into(_db.courses).insert(
+        : await (_db.select(
+            _db.courses,
+          )..where((t) => t.id.equals(id))).getSingleOrNull();
+    await _db
+        .into(_db.courses)
+        .insert(
           CoursesCompanion.insert(
             id: resolvedId,
             name: name,
@@ -67,8 +70,9 @@ class CoursesRepository {
 
   Future<void> softDeleteCourse(String id) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.courses)..where((t) => t.id.equals(id)))
-        .write(CoursesCompanion(deletedAt: Value(now)));
+    await (_db.update(_db.courses)..where((t) => t.id.equals(id))).write(
+      CoursesCompanion(deletedAt: Value(now)),
+    );
   }
 }
 
@@ -76,12 +80,11 @@ final coursesRepositoryProvider = Provider<CoursesRepository>((ref) {
   return CoursesRepository(ref.watch(appDatabaseProvider));
 });
 
-final coursesListProvider =
-    FutureProvider.autoDispose<List<CourseData>>((ref) {
+final coursesListProvider = FutureProvider.autoDispose<List<CourseData>>((ref) {
   return ref.watch(coursesRepositoryProvider).getCourses();
 });
 
 final courseDetailProvider = FutureProvider.autoDispose
     .family<CourseData?, String>((ref, courseId) {
-  return ref.watch(coursesRepositoryProvider).getCourse(courseId);
-});
+      return ref.watch(coursesRepositoryProvider).getCourse(courseId);
+    });

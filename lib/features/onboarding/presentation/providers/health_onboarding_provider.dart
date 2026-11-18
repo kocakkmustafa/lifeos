@@ -148,24 +148,33 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
   final OnboardingService _onboardingService;
 
   HealthOnboardingNotifier(this._compute, this._onboardingService)
-      : super(const HealthOnboardingState());
+    : super(const HealthOnboardingState());
 
-  void setBasicInfo(
-      {required int age,
-      required bool isMale,
-      required double heightCm,
-      required double weightKg}) {
+  void setBasicInfo({
+    required int age,
+    required bool isMale,
+    required double heightCm,
+    required double weightKg,
+  }) {
     state = state.copyWith(
-        age: age, isMale: isMale, heightCm: heightCm, weightKg: weightKg);
+      age: age,
+      isMale: isMale,
+      heightCm: heightCm,
+      weightKg: weightKg,
+    );
     _recalculate();
   }
 
-  void setMedical(
-      {required List<String> illnesses,
-      required List<String> medications,
-      required List<String> allergies}) {
+  void setMedical({
+    required List<String> illnesses,
+    required List<String> medications,
+    required List<String> allergies,
+  }) {
     state = state.copyWith(
-        illnesses: illnesses, medications: medications, allergies: allergies);
+      illnesses: illnesses,
+      medications: medications,
+      allergies: allergies,
+    );
   }
 
   void setGoalType(String goalType) {
@@ -182,10 +191,14 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
     state = state.copyWith(dietPreference: pref);
   }
 
-  void setWorkoutStructure(
-      {required String splitType, required int weeklyFrequency}) {
-    state =
-        state.copyWith(splitType: splitType, weeklyFrequency: weeklyFrequency);
+  void setWorkoutStructure({
+    required String splitType,
+    required int weeklyFrequency,
+  }) {
+    state = state.copyWith(
+      splitType: splitType,
+      weeklyFrequency: weeklyFrequency,
+    );
   }
 
   void setWorkoutExercises(Map<String, List<Map<String, dynamic>>> exercises) {
@@ -337,30 +350,34 @@ class HealthOnboardingNotifier extends StateNotifier<HealthOnboardingState> {
       final workoutExercises = <WorkoutExercise>[];
       state.workoutExercises.forEach((day, exercises) {
         for (final ex in exercises) {
-          workoutExercises.add(WorkoutExercise(
-            id: uuid.v4(),
-            programId: programID,
-            dayName: day,
-            muscleGroup: ex['muscleGroup'] ?? '',
-            exerciseName: ex['exerciseName'] ?? '',
-            sets: ex['sets'] ?? 3,
-            reps: ex['reps'] ?? '10-12',
-            createdAt: now,
-            updatedAt: now,
-          ));
+          workoutExercises.add(
+            WorkoutExercise(
+              id: uuid.v4(),
+              programId: programID,
+              dayName: day,
+              muscleGroup: ex['muscleGroup'] ?? '',
+              exerciseName: ex['exerciseName'] ?? '',
+              sets: ex['sets'] ?? 3,
+              reps: ex['reps'] ?? '10-12',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
         }
       });
 
       final supplementsList = <Supplement>[];
       for (final supp in state.supplements) {
-        supplementsList.add(Supplement(
-          id: uuid.v4(),
-          name: supp['name'] ?? '',
-          dosage: supp['dosage'] ?? '',
-          frequency: supp['frequency'] ?? 'Daily',
-          createdAt: now,
-          updatedAt: now,
-        ));
+        supplementsList.add(
+          Supplement(
+            id: uuid.v4(),
+            name: supp['name'] ?? '',
+            dosage: supp['dosage'] ?? '',
+            frequency: supp['frequency'] ?? 'Daily',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
       }
 
       final initialDailyEntry = DailyEntry(
@@ -401,8 +418,11 @@ final healthComputeProvider = Provider<HealthComputeService>((ref) {
 });
 
 final healthOnboardingProvider =
-    StateNotifierProvider<HealthOnboardingNotifier, HealthOnboardingState>(
-        (ref) {
-  return HealthOnboardingNotifier(
-      ref.watch(healthComputeProvider), ref.watch(onboardingServiceProvider));
-});
+    StateNotifierProvider<HealthOnboardingNotifier, HealthOnboardingState>((
+      ref,
+    ) {
+      return HealthOnboardingNotifier(
+        ref.watch(healthComputeProvider),
+        ref.watch(onboardingServiceProvider),
+      );
+    });

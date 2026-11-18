@@ -27,11 +27,13 @@ final selectedDateProvider = StateProvider<DateTime>((ref) {
 
 // 6. Medication Provider
 final medicationProvider =
-    FutureProvider.family<List<MedicationScheduleModel>, DateTime>(
-        (ref, date) async {
-  final repository = ref.watch(healthRepositoryProvider);
-  return repository.getMedications(date);
-});
+    FutureProvider.family<List<MedicationScheduleModel>, DateTime>((
+      ref,
+      date,
+    ) async {
+      final repository = ref.watch(healthRepositoryProvider);
+      return repository.getMedications(date);
+    });
 
 // ─── AGGREGATED STATE (Optional, for simplified UI access if needed) ──────────
 /*

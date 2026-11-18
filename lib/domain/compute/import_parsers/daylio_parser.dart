@@ -53,8 +53,13 @@ ImportParseReport parseDaylio(
     if (mood == null) {
       // mühür P1-2 — ham etiket (trim'li, orijinal harf durumuyla) UI'ın
       // mood-eşleme aşamasında kullanıcıya göstermesi için detail'e girer.
-      errors.add(ImportRowError(
-          line: row.line, reason: 'unknownMood', detail: moodRawOriginal));
+      errors.add(
+        ImportRowError(
+          line: row.line,
+          reason: 'unknownMood',
+          detail: moodRawOriginal,
+        ),
+      );
       continue;
     }
 

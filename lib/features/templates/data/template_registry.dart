@@ -14,16 +14,16 @@ import 'package:lifeos/features/templates/data/misc_templates.dart';
 class TemplateRegistry {
   /// Tüm domain'lerden tüm şablonları döndür.
   static List<PresetTemplate> get all => [
-        ...WorkoutTemplates.programs,
-        ...NutritionTemplates.all,
-        ...SupplementTemplates.all,
-        ...HabitTemplates.all,
-        ...MindfulnessTemplates.all,
-        ...StudyTemplates.all,
-        ...FinanceTemplates.all,
-        ...MiscTemplates.vehicleTemplates,
-        ...MiscTemplates.goalFrameworks,
-      ];
+    ...WorkoutTemplates.programs,
+    ...NutritionTemplates.all,
+    ...SupplementTemplates.all,
+    ...HabitTemplates.all,
+    ...MindfulnessTemplates.all,
+    ...StudyTemplates.all,
+    ...FinanceTemplates.all,
+    ...MiscTemplates.vehicleTemplates,
+    ...MiscTemplates.goalFrameworks,
+  ];
 
   /// Belirli bir domain için şablonlar.
   static List<PresetTemplate> byDomain(TemplateDomain domain) {
@@ -46,13 +46,13 @@ class TemplateRegistry {
 
   /// Egzersiz katalogları (kas grubu bazlı) — şablon değil, ham veri.
   static Map<String, List<TemplateItem>> get exerciseLibrary => {
-        'Göğüs': WorkoutTemplates.chestExercises,
-        'Sırt': WorkoutTemplates.backExercises,
-        'Bacak': WorkoutTemplates.legExercises,
-        'Omuz': WorkoutTemplates.shoulderExercises,
-        'Kol': WorkoutTemplates.armExercises,
-        'Karın': WorkoutTemplates.coreExercises,
-      };
+    'Göğüs': WorkoutTemplates.chestExercises,
+    'Sırt': WorkoutTemplates.backExercises,
+    'Bacak': WorkoutTemplates.legExercises,
+    'Omuz': WorkoutTemplates.shoulderExercises,
+    'Kol': WorkoutTemplates.armExercises,
+    'Karın': WorkoutTemplates.coreExercises,
+  };
 
   /// Domain → şablon sayısı haritası (UI için).
   static Map<TemplateDomain, int> get domainCounts {

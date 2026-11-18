@@ -10,19 +10,21 @@ class DbOpenGuard {
     final retryCount = await FailureJournal.getRetryCount();
 
     if (retryCount >= maxRetries) {
-      debugPrint('[Integrity] Max retries reached ($retryCount). Forced recovery.');
+      debugPrint(
+        '[Integrity] Max retries reached ($retryCount). Forced recovery.',
+      );
       return DbBootStatus.failedUnknown; // BootScreen will show recovery
     }
 
     try {
       final status = await DatabaseBootManager.bootstrap(db);
-      
+
       if (status == DbBootStatus.success) {
         await FailureJournal.reset();
       } else {
         await FailureJournal.recordFailure(status.toString());
       }
-      
+
       return status;
     } catch (e) {
       debugPrint('[Integrity] Critical open failure: $e');

@@ -90,8 +90,10 @@ class PublicDataGatewayStub implements PublicDataGateway {
   Future<Quote?> quote(String symbol) async => null;
 
   @override
-  Future<List<NewsItem>> newsFor(List<String> symbols, {int limit = 10}) async =>
-      const [];
+  Future<List<NewsItem>> newsFor(
+    List<String> symbols, {
+    int limit = 10,
+  }) async => const [];
 
   @override
   Future<WeatherNow?> weather(double lat, double lon) async => null;

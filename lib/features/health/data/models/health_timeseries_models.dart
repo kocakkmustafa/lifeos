@@ -17,7 +17,7 @@ enum BloodTestCategory {
   liver,
   kidney,
   hormone,
-  inflammatory
+  inflammatory,
 }
 
 enum MealType { breakfast, lunch, dinner, snack, preworkout, postworkout }
@@ -68,22 +68,22 @@ class DailyHealthSnapshot {
   });
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'healthIndex': healthIndex,
-        'fitnessScore': fitnessScore,
-        'nutritionScore': nutritionScore,
-        'recoveryScore': recoveryScore,
-        'stressScore': stressScore,
-        'mobilityScore': mobilityScore,
-        'hydrationScore': hydrationScore,
-        'hrv': hrv,
-        'restingHR': restingHR,
-        'weight': weight,
-        'vo2max': vo2max,
-        'sleepDebt': sleepDebt,
-        'readinessScore': readinessScore,
-        'confidence': confidence,
-      };
+    'date': date.toIso8601String(),
+    'healthIndex': healthIndex,
+    'fitnessScore': fitnessScore,
+    'nutritionScore': nutritionScore,
+    'recoveryScore': recoveryScore,
+    'stressScore': stressScore,
+    'mobilityScore': mobilityScore,
+    'hydrationScore': hydrationScore,
+    'hrv': hrv,
+    'restingHR': restingHR,
+    'weight': weight,
+    'vo2max': vo2max,
+    'sleepDebt': sleepDebt,
+    'readinessScore': readinessScore,
+    'confidence': confidence,
+  };
 
   factory DailyHealthSnapshot.fromJson(Map<String, dynamic> json) =>
       DailyHealthSnapshot(
@@ -127,24 +127,24 @@ class ExerciseSet {
   });
 
   Map<String, dynamic> toJson() => {
-        'exerciseName': exerciseName,
-        'pattern': pattern.index,
-        'setNumber': setNumber,
-        'reps': reps,
-        'weight': weight,
-        'rpe': rpe,
-        'isWarmup': isWarmup,
-      };
+    'exerciseName': exerciseName,
+    'pattern': pattern.index,
+    'setNumber': setNumber,
+    'reps': reps,
+    'weight': weight,
+    'rpe': rpe,
+    'isWarmup': isWarmup,
+  };
 
   factory ExerciseSet.fromJson(Map<String, dynamic> json) => ExerciseSet(
-        exerciseName: json['exerciseName'] as String,
-        pattern: MovementPattern.values[json['pattern'] as int? ?? 6],
-        setNumber: (json['setNumber'] as num).toInt(),
-        reps: (json['reps'] as num).toInt(),
-        weight: (json['weight'] as num).toDouble(),
-        rpe: (json['rpe'] as num?)?.toDouble(),
-        isWarmup: json['isWarmup'] as bool? ?? false,
-      );
+    exerciseName: json['exerciseName'] as String,
+    pattern: MovementPattern.values[json['pattern'] as int? ?? 6],
+    setNumber: (json['setNumber'] as num).toInt(),
+    reps: (json['reps'] as num).toInt(),
+    weight: (json['weight'] as num).toDouble(),
+    rpe: (json['rpe'] as num?)?.toDouble(),
+    isWarmup: json['isWarmup'] as bool? ?? false,
+  );
 }
 
 // ─── WorkoutRecord ───────────────────────────────────────────────────────────
@@ -189,48 +189,53 @@ class WorkoutRecord {
       .fold(0.0, (sum, s) => sum + s.reps * s.weight);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'type': type.index,
-        'programName': programName,
-        'sessionName': sessionName,
-        'durationMinutes': durationMinutes,
-        'sets': sets.map((s) => s.toJson()).toList(),
-        'avgHeartRate': avgHeartRate,
-        'maxHeartRate': maxHeartRate,
-        'hrZoneMinutes':
-            hrZoneMinutes?.map((k, v) => MapEntry(k.index.toString(), v)),
-        'caloriesBurned': caloriesBurned,
-        'notes': notes,
-        'hasInjuryFlag': hasInjuryFlag,
-        'injuryNotes': injuryNotes,
-        'source': source.index,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'type': type.index,
+    'programName': programName,
+    'sessionName': sessionName,
+    'durationMinutes': durationMinutes,
+    'sets': sets.map((s) => s.toJson()).toList(),
+    'avgHeartRate': avgHeartRate,
+    'maxHeartRate': maxHeartRate,
+    'hrZoneMinutes': hrZoneMinutes?.map(
+      (k, v) => MapEntry(k.index.toString(), v),
+    ),
+    'caloriesBurned': caloriesBurned,
+    'notes': notes,
+    'hasInjuryFlag': hasInjuryFlag,
+    'injuryNotes': injuryNotes,
+    'source': source.index,
+  };
 
   factory WorkoutRecord.fromJson(Map<String, dynamic> json) => WorkoutRecord(
-        id: json['id'] as String?,
-        date: DateTime.parse(json['date'] as String),
-        type: WorkoutType.values[json['type'] as int? ?? 6],
-        programName: json['programName'] as String?,
-        sessionName: json['sessionName'] as String?,
-        durationMinutes: (json['durationMinutes'] as num).toInt(),
-        sets: (json['sets'] as List?)
-                ?.map((s) =>
-                    ExerciseSet.fromJson(Map<String, dynamic>.from(s as Map)))
-                .toList() ??
-            [],
-        avgHeartRate: (json['avgHeartRate'] as num?)?.toInt(),
-        maxHeartRate: (json['maxHeartRate'] as num?)?.toInt(),
-        hrZoneMinutes: (json['hrZoneMinutes'] as Map?)?.map(
-          (k, v) => MapEntry(
-              CardioZone.values[int.parse(k as String)], (v as num).toInt()),
-        ),
-        caloriesBurned: (json['caloriesBurned'] as num?)?.toInt() ?? 0,
-        notes: json['notes'] as String?,
-        hasInjuryFlag: json['hasInjuryFlag'] as bool? ?? false,
-        injuryNotes: json['injuryNotes'] as String?,
-        source: MetricDataSource.values[json['source'] as int? ?? 0],
-      );
+    id: json['id'] as String?,
+    date: DateTime.parse(json['date'] as String),
+    type: WorkoutType.values[json['type'] as int? ?? 6],
+    programName: json['programName'] as String?,
+    sessionName: json['sessionName'] as String?,
+    durationMinutes: (json['durationMinutes'] as num).toInt(),
+    sets:
+        (json['sets'] as List?)
+            ?.map(
+              (s) => ExerciseSet.fromJson(Map<String, dynamic>.from(s as Map)),
+            )
+            .toList() ??
+        [],
+    avgHeartRate: (json['avgHeartRate'] as num?)?.toInt(),
+    maxHeartRate: (json['maxHeartRate'] as num?)?.toInt(),
+    hrZoneMinutes: (json['hrZoneMinutes'] as Map?)?.map(
+      (k, v) => MapEntry(
+        CardioZone.values[int.parse(k as String)],
+        (v as num).toInt(),
+      ),
+    ),
+    caloriesBurned: (json['caloriesBurned'] as num?)?.toInt() ?? 0,
+    notes: json['notes'] as String?,
+    hasInjuryFlag: json['hasInjuryFlag'] as bool? ?? false,
+    injuryNotes: json['injuryNotes'] as String?,
+    source: MetricDataSource.values[json['source'] as int? ?? 0],
+  );
 }
 
 // ─── CardioRecord ────────────────────────────────────────────────────────────
@@ -263,35 +268,37 @@ class CardioRecord {
   int get zone2Minutes => zoneMinutes[CardioZone.zone2] ?? 0;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'activityName': activityName,
-        'durationMinutes': durationMinutes,
-        'distanceKm': distanceKm,
-        'avgHeartRate': avgHeartRate,
-        'maxHeartRate': maxHeartRate,
-        'zoneMinutes':
-            zoneMinutes.map((k, v) => MapEntry(k.index.toString(), v)),
-        'caloriesBurned': caloriesBurned,
-        'source': source.index,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'activityName': activityName,
+    'durationMinutes': durationMinutes,
+    'distanceKm': distanceKm,
+    'avgHeartRate': avgHeartRate,
+    'maxHeartRate': maxHeartRate,
+    'zoneMinutes': zoneMinutes.map((k, v) => MapEntry(k.index.toString(), v)),
+    'caloriesBurned': caloriesBurned,
+    'source': source.index,
+  };
 
   factory CardioRecord.fromJson(Map<String, dynamic> json) => CardioRecord(
-        id: json['id'] as String?,
-        date: DateTime.parse(json['date'] as String),
-        activityName: json['activityName'] as String,
-        durationMinutes: (json['durationMinutes'] as num).toInt(),
-        distanceKm: (json['distanceKm'] as num?)?.toDouble(),
-        avgHeartRate: (json['avgHeartRate'] as num?)?.toInt(),
-        maxHeartRate: (json['maxHeartRate'] as num?)?.toInt(),
-        zoneMinutes: (json['zoneMinutes'] as Map?)?.map(
-              (k, v) => MapEntry(CardioZone.values[int.parse(k as String)],
-                  (v as num).toInt()),
-            ) ??
-            {},
-        caloriesBurned: (json['caloriesBurned'] as num?)?.toInt() ?? 0,
-        source: MetricDataSource.values[json['source'] as int? ?? 0],
-      );
+    id: json['id'] as String?,
+    date: DateTime.parse(json['date'] as String),
+    activityName: json['activityName'] as String,
+    durationMinutes: (json['durationMinutes'] as num).toInt(),
+    distanceKm: (json['distanceKm'] as num?)?.toDouble(),
+    avgHeartRate: (json['avgHeartRate'] as num?)?.toInt(),
+    maxHeartRate: (json['maxHeartRate'] as num?)?.toInt(),
+    zoneMinutes:
+        (json['zoneMinutes'] as Map?)?.map(
+          (k, v) => MapEntry(
+            CardioZone.values[int.parse(k as String)],
+            (v as num).toInt(),
+          ),
+        ) ??
+        {},
+    caloriesBurned: (json['caloriesBurned'] as num?)?.toInt() ?? 0,
+    source: MetricDataSource.values[json['source'] as int? ?? 0],
+  );
 }
 
 // ─── NutritionRecord ─────────────────────────────────────────────────────────
@@ -346,29 +353,29 @@ class NutritionRecord {
   }) : id = id ?? const Uuid().v4();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'mealType': mealType.index,
-        'mealName': mealName,
-        'calories': calories,
-        'proteinG': proteinG,
-        'carbsG': carbsG,
-        'fatG': fatG,
-        'fiberG': fiberG,
-        'sodiumMg': sodiumMg,
-        'potassiumMg': potassiumMg,
-        'magnesiumMg': magnesiumMg,
-        'omega3G': omega3G,
-        'ironMg': ironMg,
-        'vitB12Mcg': vitB12Mcg,
-        'vitDIu': vitDIu,
-        'zincMg': zincMg,
-        'glycemicLoad': glycemicLoad,
-        'waterMl': waterMl,
-        'mealTime': mealTime?.toIso8601String(),
-        'barcode': barcode,
-        'source': source.index,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'mealType': mealType.index,
+    'mealName': mealName,
+    'calories': calories,
+    'proteinG': proteinG,
+    'carbsG': carbsG,
+    'fatG': fatG,
+    'fiberG': fiberG,
+    'sodiumMg': sodiumMg,
+    'potassiumMg': potassiumMg,
+    'magnesiumMg': magnesiumMg,
+    'omega3G': omega3G,
+    'ironMg': ironMg,
+    'vitB12Mcg': vitB12Mcg,
+    'vitDIu': vitDIu,
+    'zincMg': zincMg,
+    'glycemicLoad': glycemicLoad,
+    'waterMl': waterMl,
+    'mealTime': mealTime?.toIso8601String(),
+    'barcode': barcode,
+    'source': source.index,
+  };
 
   factory NutritionRecord.fromJson(Map<String, dynamic> json) =>
       NutritionRecord(
@@ -424,12 +431,12 @@ class BloodTestMarker {
   bool get isHigh => refHigh != null && value > refHigh!;
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'value': value,
-        'unit': unit,
-        'refLow': refLow,
-        'refHigh': refHigh,
-      };
+    'name': name,
+    'value': value,
+    'unit': unit,
+    'refLow': refLow,
+    'refHigh': refHigh,
+  };
 
   factory BloodTestMarker.fromJson(Map<String, dynamic> json) =>
       BloodTestMarker(
@@ -461,13 +468,13 @@ class BloodTestRecord {
   int get abnormalCount => markers.where((m) => !m.isNormal).length;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'category': category.index,
-        'labName': labName,
-        'markers': markers.map((m) => m.toJson()).toList(),
-        'notes': notes,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'category': category.index,
+    'labName': labName,
+    'markers': markers.map((m) => m.toJson()).toList(),
+    'notes': notes,
+  };
 
   factory BloodTestRecord.fromJson(Map<String, dynamic> json) =>
       BloodTestRecord(
@@ -475,9 +482,13 @@ class BloodTestRecord {
         date: DateTime.parse(json['date'] as String),
         category: BloodTestCategory.values[json['category'] as int? ?? 0],
         labName: json['labName'] as String?,
-        markers: (json['markers'] as List?)
-                ?.map((m) => BloodTestMarker.fromJson(
-                    Map<String, dynamic>.from(m as Map)))
+        markers:
+            (json['markers'] as List?)
+                ?.map(
+                  (m) => BloodTestMarker.fromJson(
+                    Map<String, dynamic>.from(m as Map),
+                  ),
+                )
                 .toList() ??
             [],
         notes: json['notes'] as String?,
@@ -508,15 +519,15 @@ class MedicalDocument {
   }) : id = id ?? const Uuid().v4();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'type': type.index,
-        'title': title,
-        'description': description,
-        'encryptedFilePath': encryptedFilePath,
-        'mimeType': mimeType,
-        'fileSizeBytes': fileSizeBytes,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'type': type.index,
+    'title': title,
+    'description': description,
+    'encryptedFilePath': encryptedFilePath,
+    'mimeType': mimeType,
+    'fileSizeBytes': fileSizeBytes,
+  };
 
   factory MedicalDocument.fromJson(Map<String, dynamic> json) =>
       MedicalDocument(
@@ -569,22 +580,21 @@ class MedicationRecord {
   bool get isActive => endDate == null || endDate!.isAfter(DateTime.now());
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'dosage': dosage,
-        'category': category,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate?.toIso8601String(),
-        'isCyclic': isCyclic,
-        'cycleDaysOn': cycleDaysOn,
-        'cycleDaysOff': cycleDaysOff,
-        'scheduledTimes':
-            scheduledTimes.map((t) => t.toIso8601String()).toList(),
-        'sideEffects': sideEffects,
-        'effectivenessRating': effectivenessRating,
-        'monthlyCost': monthlyCost,
-        'notes': notes,
-      };
+    'id': id,
+    'name': name,
+    'dosage': dosage,
+    'category': category,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate?.toIso8601String(),
+    'isCyclic': isCyclic,
+    'cycleDaysOn': cycleDaysOn,
+    'cycleDaysOff': cycleDaysOff,
+    'scheduledTimes': scheduledTimes.map((t) => t.toIso8601String()).toList(),
+    'sideEffects': sideEffects,
+    'effectivenessRating': effectivenessRating,
+    'monthlyCost': monthlyCost,
+    'notes': notes,
+  };
 
   factory MedicationRecord.fromJson(Map<String, dynamic> json) =>
       MedicationRecord(
@@ -599,7 +609,8 @@ class MedicationRecord {
         isCyclic: json['isCyclic'] as bool? ?? false,
         cycleDaysOn: (json['cycleDaysOn'] as num?)?.toInt(),
         cycleDaysOff: (json['cycleDaysOff'] as num?)?.toInt(),
-        scheduledTimes: (json['scheduledTimes'] as List?)
+        scheduledTimes:
+            (json['scheduledTimes'] as List?)
                 ?.map((t) => DateTime.parse(t as String))
                 .toList() ??
             [],
@@ -631,37 +642,39 @@ class RoutineItem {
     this.bestStreak = 0,
   });
 
-  RoutineItem copyWith(
-          {bool? isCompleted, int? currentStreak, int? bestStreak}) =>
-      RoutineItem(
-        id: id,
-        name: name,
-        icon: icon,
-        frequency: frequency,
-        isCompleted: isCompleted ?? this.isCompleted,
-        currentStreak: currentStreak ?? this.currentStreak,
-        bestStreak: bestStreak ?? this.bestStreak,
-      );
+  RoutineItem copyWith({
+    bool? isCompleted,
+    int? currentStreak,
+    int? bestStreak,
+  }) => RoutineItem(
+    id: id,
+    name: name,
+    icon: icon,
+    frequency: frequency,
+    isCompleted: isCompleted ?? this.isCompleted,
+    currentStreak: currentStreak ?? this.currentStreak,
+    bestStreak: bestStreak ?? this.bestStreak,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'icon': icon,
-        'frequency': frequency.index,
-        'isCompleted': isCompleted,
-        'currentStreak': currentStreak,
-        'bestStreak': bestStreak,
-      };
+    'id': id,
+    'name': name,
+    'icon': icon,
+    'frequency': frequency.index,
+    'isCompleted': isCompleted,
+    'currentStreak': currentStreak,
+    'bestStreak': bestStreak,
+  };
 
   factory RoutineItem.fromJson(Map<String, dynamic> json) => RoutineItem(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        icon: json['icon'] as String? ?? '✓',
-        frequency: RoutineFrequency.values[json['frequency'] as int? ?? 0],
-        isCompleted: json['isCompleted'] as bool? ?? false,
-        currentStreak: (json['currentStreak'] as num?)?.toInt() ?? 0,
-        bestStreak: (json['bestStreak'] as num?)?.toInt() ?? 0,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    icon: json['icon'] as String? ?? '✓',
+    frequency: RoutineFrequency.values[json['frequency'] as int? ?? 0],
+    isCompleted: json['isCompleted'] as bool? ?? false,
+    currentStreak: (json['currentStreak'] as num?)?.toInt() ?? 0,
+    bestStreak: (json['bestStreak'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class RoutineCompletionRecord {
@@ -690,22 +703,28 @@ class RoutineCompletionRecord {
   }
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'dailyItems': dailyItems.map((i) => i.toJson()).toList(),
-        'weeklyItems': weeklyItems.map((i) => i.toJson()).toList(),
-      };
+    'date': date.toIso8601String(),
+    'dailyItems': dailyItems.map((i) => i.toJson()).toList(),
+    'weeklyItems': weeklyItems.map((i) => i.toJson()).toList(),
+  };
 
   factory RoutineCompletionRecord.fromJson(Map<String, dynamic> json) =>
       RoutineCompletionRecord(
         date: DateTime.parse(json['date'] as String),
-        dailyItems: (json['dailyItems'] as List?)
-                ?.map((i) =>
-                    RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)))
+        dailyItems:
+            (json['dailyItems'] as List?)
+                ?.map(
+                  (i) =>
+                      RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)),
+                )
                 .toList() ??
             [],
-        weeklyItems: (json['weeklyItems'] as List?)
-                ?.map((i) =>
-                    RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)))
+        weeklyItems:
+            (json['weeklyItems'] as List?)
+                ?.map(
+                  (i) =>
+                      RoutineItem.fromJson(Map<String, dynamic>.from(i as Map)),
+                )
                 .toList() ??
             [],
       );
@@ -745,20 +764,20 @@ class BodyMeasurementRecord {
   }) : id = id ?? const Uuid().v4();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'chestCm': chestCm,
-        'waistCm': waistCm,
-        'hipsCm': hipsCm,
-        'leftArmCm': leftArmCm,
-        'rightArmCm': rightArmCm,
-        'leftThighCm': leftThighCm,
-        'rightThighCm': rightThighCm,
-        'leftCalfCm': leftCalfCm,
-        'rightCalfCm': rightCalfCm,
-        'neckCm': neckCm,
-        'shouldersCm': shouldersCm,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'chestCm': chestCm,
+    'waistCm': waistCm,
+    'hipsCm': hipsCm,
+    'leftArmCm': leftArmCm,
+    'rightArmCm': rightArmCm,
+    'leftThighCm': leftThighCm,
+    'rightThighCm': rightThighCm,
+    'leftCalfCm': leftCalfCm,
+    'rightCalfCm': rightCalfCm,
+    'neckCm': neckCm,
+    'shouldersCm': shouldersCm,
+  };
 
   factory BodyMeasurementRecord.fromJson(Map<String, dynamic> json) =>
       BodyMeasurementRecord(
@@ -806,30 +825,30 @@ class MoodRecord {
   }) : id = id ?? const Uuid().v4();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'mood': mood.index,
-        'anxietyScore': anxietyScore,
-        'burnoutScore': burnoutScore,
-        'mentalClarity': mentalClarity,
-        'deepWorkHours': deepWorkHours,
-        'screenTimeHours': screenTimeHours,
-        'breathworkMinutes': breathworkMinutes,
-        'notes': notes,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'mood': mood.index,
+    'anxietyScore': anxietyScore,
+    'burnoutScore': burnoutScore,
+    'mentalClarity': mentalClarity,
+    'deepWorkHours': deepWorkHours,
+    'screenTimeHours': screenTimeHours,
+    'breathworkMinutes': breathworkMinutes,
+    'notes': notes,
+  };
 
   factory MoodRecord.fromJson(Map<String, dynamic> json) => MoodRecord(
-        id: json['id'] as String?,
-        date: DateTime.parse(json['date'] as String),
-        mood: MoodLevel.values[json['mood'] as int? ?? 2],
-        anxietyScore: (json['anxietyScore'] as num?)?.toInt(),
-        burnoutScore: (json['burnoutScore'] as num?)?.toInt(),
-        mentalClarity: (json['mentalClarity'] as num?)?.toInt(),
-        deepWorkHours: (json['deepWorkHours'] as num?)?.toDouble(),
-        screenTimeHours: (json['screenTimeHours'] as num?)?.toDouble(),
-        breathworkMinutes: (json['breathworkMinutes'] as num?)?.toInt(),
-        notes: json['notes'] as String?,
-      );
+    id: json['id'] as String?,
+    date: DateTime.parse(json['date'] as String),
+    mood: MoodLevel.values[json['mood'] as int? ?? 2],
+    anxietyScore: (json['anxietyScore'] as num?)?.toInt(),
+    burnoutScore: (json['burnoutScore'] as num?)?.toInt(),
+    mentalClarity: (json['mentalClarity'] as num?)?.toInt(),
+    deepWorkHours: (json['deepWorkHours'] as num?)?.toDouble(),
+    screenTimeHours: (json['screenTimeHours'] as num?)?.toDouble(),
+    breathworkMinutes: (json['breathworkMinutes'] as num?)?.toInt(),
+    notes: json['notes'] as String?,
+  );
 }
 
 // ─── BiometricReading ────────────────────────────────────────────────────────
@@ -852,13 +871,13 @@ class BiometricReading {
   }) : id = id ?? const Uuid().v4();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'timestamp': timestamp.toIso8601String(),
-        'metricKey': metricKey,
-        'value': value,
-        'unit': unit,
-        'source': source.index,
-      };
+    'id': id,
+    'timestamp': timestamp.toIso8601String(),
+    'metricKey': metricKey,
+    'value': value,
+    'unit': unit,
+    'source': source.index,
+  };
 
   factory BiometricReading.fromJson(Map<String, dynamic> json) =>
       BiometricReading(

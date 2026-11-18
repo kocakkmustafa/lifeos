@@ -2,10 +2,10 @@ import 'dart:math';
 
 /// Risk zones for ACWR (Acute:Chronic Workload Ratio)
 enum ACWRRiskZone {
-  undertrained,    // < 0.8
-  optimal,         // 0.8 - 1.3
-  caution,         // 1.3 - 1.5
-  danger,          // > 1.5
+  undertrained, // < 0.8
+  optimal, // 0.8 - 1.3
+  caution, // 1.3 - 1.5
+  danger, // > 1.5
 }
 
 /// ACWR Analysis Result
@@ -43,7 +43,8 @@ class ACWRService {
   /// load increase injury risk. The sweet spot is 0.8-1.3 (no more than 10% increase week over week).
   static ACWRResult analyzeWorkloadRatio({
     required List<double> last7DaysLoads, // Daily loads (TRIMP) for last 7 days
-    required List<double> last28DaysLoads, // Daily loads (TRIMP) for last 28 days
+    required List<double>
+    last28DaysLoads, // Daily loads (TRIMP) for last 28 days
   }) {
     // Validate inputs
     if (last7DaysLoads.isEmpty || last28DaysLoads.isEmpty) {
@@ -55,7 +56,8 @@ class ACWRService {
 
     // Calculate chronic load (last 28 days rolling average)
     // Chronic load = average weekly load over 4 weeks
-    double chronicLoad = last28DaysLoads.fold(0.0, (sum, load) => sum + load) / 4.0;
+    double chronicLoad =
+        last28DaysLoads.fold(0.0, (sum, load) => sum + load) / 4.0;
 
     // Prevent division by zero
     if (chronicLoad == 0) {
@@ -87,7 +89,10 @@ class ACWRService {
     String recommendationTurkish = _generateRecommendationTurkish(acwrRatio);
 
     // Banister Fitness-Fatigue Model
-    Map<String, double> baniesterModel = _calculateBaniesterModel(last7DaysLoads, last28DaysLoads);
+    Map<String, double> baniesterModel = _calculateBaniesterModel(
+      last7DaysLoads,
+      last28DaysLoads,
+    );
 
     return ACWRResult(
       acwrRatio: acwrRatio,
@@ -216,8 +221,10 @@ class ACWRService {
       chronicLoad: 0.0,
       riskZone: ACWRRiskZone.optimal,
       riskLevel: "Insufficient data",
-      trainingRecommendation: "Insufficient training data to assess workload ratio.",
-      trainingRecommendationTurkish: "Workload oranını değerlendirmek için yeterli veri yok.",
+      trainingRecommendation:
+          "Insufficient training data to assess workload ratio.",
+      trainingRecommendationTurkish:
+          "Workload oranını değerlendirmek için yeterli veri yok.",
       last7DaysLoad: [],
       last28DaysLoad: [],
       baniesterModel: {

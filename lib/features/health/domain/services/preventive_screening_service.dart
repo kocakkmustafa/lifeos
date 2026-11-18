@@ -44,18 +44,18 @@ class PreventiveReminder {
     this.ageRationale = '',
     this.disclaimer =
         'General health awareness reminder. Consult your healthcare '
-            'provider for personalized screening recommendations.',
+        'provider for personalized screening recommendations.',
   });
 
   Map<String, dynamic> toJson() => {
-        'type': type.name,
-        'title': title,
-        'recommendedIntervalDays': recommendedInterval.inDays,
-        'lastCompleted': lastCompleted?.toIso8601String(),
-        'nextDue': nextDue?.toIso8601String(),
-        'isOverdue': isOverdue,
-        'ageRationale': ageRationale,
-      };
+    'type': type.name,
+    'title': title,
+    'recommendedIntervalDays': recommendedInterval.inDays,
+    'lastCompleted': lastCompleted?.toIso8601String(),
+    'nextDue': nextDue?.toIso8601String(),
+    'isOverdue': isOverdue,
+    'ageRationale': ageRationale,
+  };
 }
 
 /// Health milestone event for the lifetime timeline.
@@ -73,11 +73,11 @@ class HealthMilestoneEvent {
   });
 
   Map<String, dynamic> toJson() => {
-        'type': type.name,
-        'date': date.toIso8601String(),
-        'description': description,
-        'details': details,
-      };
+    'type': type.name,
+    'date': date.toIso8601String(),
+    'description': description,
+    'details': details,
+  };
 }
 
 /// Types of health milestones for the timeline.
@@ -107,103 +107,121 @@ class PreventiveScreeningService {
     final reminders = <PreventiveReminder>[];
 
     // Annual checkup — all adults
-    reminders.add(_reminder(
-      type: ScreeningType.annualCheckup,
-      title: l10n.screeningAnnualCheckupTitle,
-      interval: const Duration(days: 365),
-      lastCompleted: completedScreenings[ScreeningType.annualCheckup],
-      now: now,
-      rationale: l10n.screeningAnnualCheckupRationale,
-    ));
+    reminders.add(
+      _reminder(
+        type: ScreeningType.annualCheckup,
+        title: l10n.screeningAnnualCheckupTitle,
+        interval: const Duration(days: 365),
+        lastCompleted: completedScreenings[ScreeningType.annualCheckup],
+        now: now,
+        rationale: l10n.screeningAnnualCheckupRationale,
+      ),
+    );
 
     // Blood panel — annually for 18+
-    reminders.add(_reminder(
-      type: ScreeningType.bloodPanel,
-      title: l10n.screeningBloodPanelTitle,
-      interval: const Duration(days: 365),
-      lastCompleted: completedScreenings[ScreeningType.bloodPanel],
-      now: now,
-      rationale: l10n.screeningBloodPanelRationale,
-    ));
+    reminders.add(
+      _reminder(
+        type: ScreeningType.bloodPanel,
+        title: l10n.screeningBloodPanelTitle,
+        interval: const Duration(days: 365),
+        lastCompleted: completedScreenings[ScreeningType.bloodPanel],
+        now: now,
+        rationale: l10n.screeningBloodPanelRationale,
+      ),
+    );
 
     // Dental — every 6 months
-    reminders.add(_reminder(
-      type: ScreeningType.dental,
-      title: l10n.screeningDentalTitle,
-      interval: const Duration(days: 180),
-      lastCompleted: completedScreenings[ScreeningType.dental],
-      now: now,
-      rationale: l10n.screeningDentalRationale,
-    ));
+    reminders.add(
+      _reminder(
+        type: ScreeningType.dental,
+        title: l10n.screeningDentalTitle,
+        interval: const Duration(days: 180),
+        lastCompleted: completedScreenings[ScreeningType.dental],
+        now: now,
+        rationale: l10n.screeningDentalRationale,
+      ),
+    );
 
     // Eye exam — every 1-2 years
-    reminders.add(_reminder(
-      type: ScreeningType.eyeExam,
-      title: l10n.screeningEyeExamTitle,
-      interval: Duration(days: age >= 60 ? 365 : 730),
-      lastCompleted: completedScreenings[ScreeningType.eyeExam],
-      now: now,
-      rationale: age >= 60
-          ? l10n.screeningEyeExamRationaleSenior
-          : l10n.screeningEyeExamRationale,
-    ));
+    reminders.add(
+      _reminder(
+        type: ScreeningType.eyeExam,
+        title: l10n.screeningEyeExamTitle,
+        interval: Duration(days: age >= 60 ? 365 : 730),
+        lastCompleted: completedScreenings[ScreeningType.eyeExam],
+        now: now,
+        rationale: age >= 60
+            ? l10n.screeningEyeExamRationaleSenior
+            : l10n.screeningEyeExamRationale,
+      ),
+    );
 
     // Blood pressure — at least annually, more if elevated
-    reminders.add(_reminder(
-      type: ScreeningType.bloodPressureCheck,
-      title: l10n.screeningBloodPressureTitle,
-      interval: const Duration(days: 180),
-      lastCompleted: completedScreenings[ScreeningType.bloodPressureCheck],
-      now: now,
-      rationale: l10n.screeningBloodPressureRationale,
-    ));
+    reminders.add(
+      _reminder(
+        type: ScreeningType.bloodPressureCheck,
+        title: l10n.screeningBloodPressureTitle,
+        interval: const Duration(days: 180),
+        lastCompleted: completedScreenings[ScreeningType.bloodPressureCheck],
+        now: now,
+        rationale: l10n.screeningBloodPressureRationale,
+      ),
+    );
 
     // Lipid panel — every 5 years (20-39), every 1-2 years (40+)
-    reminders.add(_reminder(
-      type: ScreeningType.lipidPanel,
-      title: l10n.screeningLipidPanelTitle,
-      interval: Duration(days: age >= 40 ? 365 : 1825),
-      lastCompleted: completedScreenings[ScreeningType.lipidPanel],
-      now: now,
-      rationale: age >= 40
-          ? l10n.screeningLipidPanelRationaleSenior
-          : l10n.screeningLipidPanelRationale,
-    ));
+    reminders.add(
+      _reminder(
+        type: ScreeningType.lipidPanel,
+        title: l10n.screeningLipidPanelTitle,
+        interval: Duration(days: age >= 40 ? 365 : 1825),
+        lastCompleted: completedScreenings[ScreeningType.lipidPanel],
+        now: now,
+        rationale: age >= 40
+            ? l10n.screeningLipidPanelRationaleSenior
+            : l10n.screeningLipidPanelRationale,
+      ),
+    );
 
     // Diabetes screening — every 3 years (45+), or if overweight
     if (age >= 35) {
-      reminders.add(_reminder(
-        type: ScreeningType.diabetesScreening,
-        title: l10n.screeningDiabetesTitle,
-        interval: const Duration(days: 1095),
-        lastCompleted: completedScreenings[ScreeningType.diabetesScreening],
-        now: now,
-        rationale: l10n.screeningDiabetesRationale,
-      ));
+      reminders.add(
+        _reminder(
+          type: ScreeningType.diabetesScreening,
+          title: l10n.screeningDiabetesTitle,
+          interval: const Duration(days: 1095),
+          lastCompleted: completedScreenings[ScreeningType.diabetesScreening],
+          now: now,
+          rationale: l10n.screeningDiabetesRationale,
+        ),
+      );
     }
 
     // Colon screening — starting at 45
     if (age >= 45) {
-      reminders.add(_reminder(
-        type: ScreeningType.colonScreening,
-        title: l10n.screeningColonTitle,
-        interval: const Duration(days: 3650), // every 10 years
-        lastCompleted: completedScreenings[ScreeningType.colonScreening],
-        now: now,
-        rationale: l10n.screeningColonRationale,
-      ));
+      reminders.add(
+        _reminder(
+          type: ScreeningType.colonScreening,
+          title: l10n.screeningColonTitle,
+          interval: const Duration(days: 3650), // every 10 years
+          lastCompleted: completedScreenings[ScreeningType.colonScreening],
+          now: now,
+          rationale: l10n.screeningColonRationale,
+        ),
+      );
     }
 
     // Skin check — annually for 30+
     if (age >= 30) {
-      reminders.add(_reminder(
-        type: ScreeningType.skinCheck,
-        title: l10n.screeningSkinTitle,
-        interval: const Duration(days: 365),
-        lastCompleted: completedScreenings[ScreeningType.skinCheck],
-        now: now,
-        rationale: l10n.screeningSkinRationale,
-      ));
+      reminders.add(
+        _reminder(
+          type: ScreeningType.skinCheck,
+          title: l10n.screeningSkinTitle,
+          interval: const Duration(days: 365),
+          lastCompleted: completedScreenings[ScreeningType.skinCheck],
+          now: now,
+          rationale: l10n.screeningSkinRationale,
+        ),
+      );
     }
 
     return reminders;

@@ -28,7 +28,7 @@ class LifeCenterEntriesNotifier extends StateNotifier<List<LifeCenterEntry>> {
   final DateTime _date;
 
   LifeCenterEntriesNotifier(this._repo, this._date)
-      : super(_repo.listEntriesByDate(_date)) {
+    : super(_repo.listEntriesByDate(_date)) {
     _init();
   }
 
@@ -55,18 +55,22 @@ class LifeCenterEntriesNotifier extends StateNotifier<List<LifeCenterEntry>> {
   }
 }
 
-final lifeCenterEntriesProvider = StateNotifierProvider.family<
-    LifeCenterEntriesNotifier, List<LifeCenterEntry>, DateTime>(
-  (ref, date) {
-    final repo = ref.watch(lifeCenterRepoProvider);
-    return LifeCenterEntriesNotifier(repo, date);
-  },
-);
+final lifeCenterEntriesProvider =
+    StateNotifierProvider.family<
+      LifeCenterEntriesNotifier,
+      List<LifeCenterEntry>,
+      DateTime
+    >((ref, date) {
+      final repo = ref.watch(lifeCenterRepoProvider);
+      return LifeCenterEntriesNotifier(repo, date);
+    });
 
 // ─── Alignment Score Engine (0–100) ──────────────────────────────
 
-final alignmentScoreProvider =
-    Provider.family<AlignmentResult, DateTime>((ref, date) {
+final alignmentScoreProvider = Provider.family<AlignmentResult, DateTime>((
+  ref,
+  date,
+) {
   final eduSummary = ref.watch(educationSummaryProvider(date));
   final health = ref.watch(healthAggregatesProvider(date));
   final finSummary = ref.watch(financeSummaryProvider(date));

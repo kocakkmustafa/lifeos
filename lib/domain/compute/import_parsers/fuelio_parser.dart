@@ -326,7 +326,9 @@ String _classifyCostCategory(String name) {
   if (lower.contains('sigorta') || lower.contains('insurance')) {
     return 'insurance';
   }
-  if (lower.contains('vergi') || lower.contains('tax') || lower.contains('mtv')) {
+  if (lower.contains('vergi') ||
+      lower.contains('tax') ||
+      lower.contains('mtv')) {
     return 'tax';
   }
   if (lower.contains('muayene') || lower.contains('inspection')) {

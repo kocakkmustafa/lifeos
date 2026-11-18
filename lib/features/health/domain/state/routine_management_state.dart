@@ -15,10 +15,9 @@ class RoutineManagementState {
     List<RoutineModel>? routines,
     bool? isLoading,
     String? error,
-  }) =>
-      RoutineManagementState(
-        routines: routines ?? this.routines,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => RoutineManagementState(
+    routines: routines ?? this.routines,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }

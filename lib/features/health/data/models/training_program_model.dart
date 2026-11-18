@@ -30,19 +30,19 @@ class TrainingProgramModel {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'type': type,
-        'weeklyFrequency': weeklyFrequency,
-        'durationMinutes': durationMinutes,
-        'intensityLevel': intensityLevel,
-        'targetMuscleGroups': targetMuscleGroups,
-        'notes': notes,
-        'isActive': isActive,
-        'sportBranch': sportBranch,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'type': type,
+    'weeklyFrequency': weeklyFrequency,
+    'durationMinutes': durationMinutes,
+    'intensityLevel': intensityLevel,
+    'targetMuscleGroups': targetMuscleGroups,
+    'notes': notes,
+    'isActive': isActive,
+    'sportBranch': sportBranch,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory TrainingProgramModel.fromJson(Map<String, dynamic> json) =>
       TrainingProgramModel(
@@ -52,7 +52,8 @@ class TrainingProgramModel {
         weeklyFrequency: json['weeklyFrequency'] as int? ?? 3,
         durationMinutes: json['durationMinutes'] as int? ?? 45,
         intensityLevel: json['intensityLevel'] as String? ?? 'moderate',
-        targetMuscleGroups: (json['targetMuscleGroups'] as List<dynamic>?)
+        targetMuscleGroups:
+            (json['targetMuscleGroups'] as List<dynamic>?)
                 ?.map((e) => e as String)
                 .toList() ??
             [],
@@ -76,19 +77,18 @@ class TrainingProgramModel {
     String? sportBranch,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      TrainingProgramModel(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        type: type ?? this.type,
-        weeklyFrequency: weeklyFrequency ?? this.weeklyFrequency,
-        durationMinutes: durationMinutes ?? this.durationMinutes,
-        intensityLevel: intensityLevel ?? this.intensityLevel,
-        targetMuscleGroups: targetMuscleGroups ?? this.targetMuscleGroups,
-        notes: notes ?? this.notes,
-        isActive: isActive ?? this.isActive,
-        sportBranch: sportBranch ?? this.sportBranch,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => TrainingProgramModel(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    weeklyFrequency: weeklyFrequency ?? this.weeklyFrequency,
+    durationMinutes: durationMinutes ?? this.durationMinutes,
+    intensityLevel: intensityLevel ?? this.intensityLevel,
+    targetMuscleGroups: targetMuscleGroups ?? this.targetMuscleGroups,
+    notes: notes ?? this.notes,
+    isActive: isActive ?? this.isActive,
+    sportBranch: sportBranch ?? this.sportBranch,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 }

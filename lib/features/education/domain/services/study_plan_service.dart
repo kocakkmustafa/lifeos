@@ -27,10 +27,11 @@ class StudyPlanService {
 
   /// Kurs id → haftalık planlanan dakika.
   Future<Map<String, int>> loadWeeklyPlan() async {
-    final rows = await (_db.select(_db.studyPrograms)
-          ..where((t) => t.deletedAt.isNull())
-          ..where((t) => t.scheduledDay.equals(kWeeklyBucket)))
-        .get();
+    final rows =
+        await (_db.select(_db.studyPrograms)
+              ..where((t) => t.deletedAt.isNull())
+              ..where((t) => t.scheduledDay.equals(kWeeklyBucket)))
+            .get();
     return {for (final r in rows) r.courseId: r.plannedMinutes};
   }
 
@@ -40,13 +41,13 @@ class StudyPlanService {
   /// Var olmayan kurs id'leri sessizce atlanır (FK ihlali yerine): tablo
   /// `Courses`'a FK'lı.
   Future<int> saveWeeklyPlan(Map<String, int> minutesByCourse) async {
-    final courses = await (_db.select(_db.courses)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    final courses = await (_db.select(
+      _db.courses,
+    )..where((t) => t.deletedAt.isNull())).get();
     final validIds = {for (final c in courses) c.id};
-    final existing = await (_db.select(_db.studyPrograms)
-          ..where((t) => t.scheduledDay.equals(kWeeklyBucket)))
-        .get();
+    final existing = await (_db.select(
+      _db.studyPrograms,
+    )..where((t) => t.scheduledDay.equals(kWeeklyBucket))).get();
     final idByCourse = {for (final r in existing) r.courseId: r.id};
 
     final now = DateTime.now().toUtc();
@@ -57,14 +58,20 @@ class StudyPlanService {
       final rowId = idByCourse[entry.key];
       if (entry.value <= 0) {
         if (rowId != null) {
-          await (_db.update(_db.studyPrograms)
-                ..where((t) => t.id.equals(rowId)))
-              .write(StudyProgramsCompanion(
-                  deletedAt: Value(now), updatedAt: Value(now)));
+          await (_db.update(
+            _db.studyPrograms,
+          )..where((t) => t.id.equals(rowId))).write(
+            StudyProgramsCompanion(
+              deletedAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
         }
         continue;
       }
-      await _db.into(_db.studyPrograms).insert(
+      await _db
+          .into(_db.studyPrograms)
+          .insert(
             StudyProgramsCompanion.insert(
               id: rowId ?? _uuid.v4(),
               courseId: entry.key,
@@ -131,14 +138,19 @@ class WeeklyReviewStats {
       plannedMinutes > 0 ? totalMinutes / plannedMinutes : null;
 }
 
-final weeklyReviewStatsProvider =
-    FutureProvider<WeeklyReviewStats>((ref) async {
+final weeklyReviewStatsProvider = FutureProvider<WeeklyReviewStats>((
+  ref,
+) async {
   final logSvc = ref.watch(studyLogServiceProvider);
   final plan = await ref.watch(weeklyStudyPlanProvider.future);
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  final start = DateTime(today.year, today.month, today.day - (now.weekday - 1));
+  final start = DateTime(
+    today.year,
+    today.month,
+    today.day - (now.weekday - 1),
+  );
   final end = DateTime(start.year, start.month, start.day + 6);
 
   final actualByName = await logSvc.minutesByCourse(start, end);

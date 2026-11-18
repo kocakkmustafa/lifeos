@@ -94,11 +94,9 @@ class NutritionAnalyticsService {
 
     // Estimate fasting window from first and last meal times
     double? fastingWindow;
-    final mealTimes = meals
-        .where((m) => m.mealTime != null)
-        .map((m) => m.mealTime!)
-        .toList()
-      ..sort();
+    final mealTimes =
+        meals.where((m) => m.mealTime != null).map((m) => m.mealTime!).toList()
+          ..sort();
     if (mealTimes.length >= 2) {
       final eatingWindow =
           mealTimes.last.difference(mealTimes.first).inMinutes / 60.0;
@@ -194,9 +192,7 @@ class NutritionAnalyticsService {
 
     // Processing penalty heuristic: if lots of meals have no micronutrients logged
     final noMicros = meals
-        .where(
-          (m) => m.fiberG == null && m.omega3G == null && m.vitDIu == null,
-        )
+        .where((m) => m.fiberG == null && m.omega3G == null && m.vitDIu == null)
         .length;
     if (noMicros > meals.length * 0.7) score -= 5;
 
@@ -221,37 +217,43 @@ class NutritionAnalyticsService {
     // Protein: 1.6g/kg for active
     final proteinTarget = bodyweightKg * 1.6;
     if (avgProtein < proteinTarget * 0.7) {
-      alerts.add(NutrientAlert(
-        nutrient: 'Protein',
-        currentIntake: avgProtein,
-        recommendedIntake: proteinTarget,
-        unit: 'g',
-        severity: avgProtein < proteinTarget * 0.5 ? 'critical' : 'moderate',
-      ));
+      alerts.add(
+        NutrientAlert(
+          nutrient: 'Protein',
+          currentIntake: avgProtein,
+          recommendedIntake: proteinTarget,
+          unit: 'g',
+          severity: avgProtein < proteinTarget * 0.5 ? 'critical' : 'moderate',
+        ),
+      );
     }
 
     // Fiber: 25g+ (women), 38g+ (men)
     final fiberTarget = sexAtBirth == 1 ? 38.0 : 25.0;
     if (avgFiber < fiberTarget * 0.6) {
-      alerts.add(NutrientAlert(
-        nutrient: 'Fiber',
-        currentIntake: avgFiber,
-        recommendedIntake: fiberTarget,
-        unit: 'g',
-        severity: avgFiber < fiberTarget * 0.4 ? 'critical' : 'low',
-      ));
+      alerts.add(
+        NutrientAlert(
+          nutrient: 'Fiber',
+          currentIntake: avgFiber,
+          recommendedIntake: fiberTarget,
+          unit: 'g',
+          severity: avgFiber < fiberTarget * 0.4 ? 'critical' : 'low',
+        ),
+      );
     }
 
     // Water: 2500ml+ (men), 2000ml+ (women)
     final waterTarget = sexAtBirth == 1 ? 2500.0 : 2000.0;
     if (avgWater < waterTarget * 0.7) {
-      alerts.add(NutrientAlert(
-        nutrient: 'Water',
-        currentIntake: avgWater,
-        recommendedIntake: waterTarget,
-        unit: 'ml',
-        severity: 'moderate',
-      ));
+      alerts.add(
+        NutrientAlert(
+          nutrient: 'Water',
+          currentIntake: avgWater,
+          recommendedIntake: waterTarget,
+          unit: 'ml',
+          severity: 'moderate',
+        ),
+      );
     }
 
     return alerts;

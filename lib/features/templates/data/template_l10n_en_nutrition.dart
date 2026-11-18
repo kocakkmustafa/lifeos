@@ -6,12 +6,12 @@ const Map<String, String> _enContentNutrition = {
   // ── cutting_diet ──
   'cutting_diet.description':
       'Calories 15-20% below TDEE. Protein 2-2.4 g per kg of body weight — critical '
-          'to preserve muscle. Carbs around the workout. Fat: 0.8 g/kg for basic '
-          'health.',
+      'to preserve muscle. Carbs around the workout. Fat: 0.8 g/kg for basic '
+      'health.',
   'cutting_diet.rationale':
       'Helms and Aragon: a maximum loss of 0.5-1% of body weight/week = minimal '
-          'muscle loss. High protein gives satiety, the thermic effect of food, and '
-          'muscle preservation. Sustainable, clinically backed.',
+      'muscle loss. High protein gives satiety, the thermic effect of food, and '
+      'muscle preservation. Sustainable, clinically backed.',
   'cutting_diet.item.0.name': 'Calories',
   'cutting_diet.item.0.detail': 'TDEE − 500 (e.g. 2000 kcal)',
   'cutting_diet.item.1.name': 'Protein',
@@ -32,11 +32,11 @@ const Map<String, String> _enContentNutrition = {
   // ── bulking_diet ──
   'bulking_diet.description':
       'Calories 5-10% above TDEE. Slow but clean muscle building. Carbs free. '
-          'Protein still high. Fat moderate.',
+      'Protein still high. Fat moderate.',
   'bulking_diet.rationale':
       'The Schoenfeld 2017 meta-analysis: a large surplus is not needed to build '
-          'muscle. A slight surplus = the best muscle/fat ratio. A 0.5-1 kg monthly '
-          'weight gain is normal — fast gain is usually fat.',
+      'muscle. A slight surplus = the best muscle/fat ratio. A 0.5-1 kg monthly '
+      'weight gain is normal — fast gain is usually fat.',
   'bulking_diet.item.0.name': 'Calories',
   'bulking_diet.item.0.detail': 'TDEE + 250 (e.g. 2750 kcal)',
   'bulking_diet.item.1.name': 'Protein',
@@ -57,11 +57,11 @@ const Map<String, String> _enContentNutrition = {
   // ── maintain_diet ──
   'maintain_diet.description':
       'Focused on food quality. Calories balanced, macros optimal. Ideal for body '
-          'recomp (losing fat and gaining muscle at the same time).',
+      'recomp (losing fat and gaining muscle at the same time).',
   'maintain_diet.rationale':
       'Constant cut/bulk is tiring. Body recomp works especially for beginners, '
-          'returning athletes or female athletes. Stable performance + hormonal '
-          'balance.',
+      'returning athletes or female athletes. Stable performance + hormonal '
+      'balance.',
   'maintain_diet.item.0.name': 'Calories',
   'maintain_diet.item.0.detail': 'TDEE (e.g. 2500 kcal)',
   'maintain_diet.item.1.name': 'Protein',
@@ -80,11 +80,11 @@ const Map<String, String> _enContentNutrition = {
   // ── mediterranean ──
   'mediterranean.description':
       'Olive oil, fish, vegetables, whole grains, nuts, legumes. Red meat 1-2 a '
-          'week. Moderate wine (optional). Sugar minimal.',
+      'week. Moderate wine (optional). Sugar minimal.',
   'mediterranean.rationale':
       'The PREDIMED study (n=7447): a 30% reduction in heart attacks. Lancet 2021: '
-          '33% lower Alzheimer\'s risk. Among longevity diets, the strongest clinical '
-          'evidence.',
+      '33% lower Alzheimer\'s risk. Among longevity diets, the strongest clinical '
+      'evidence.',
   'mediterranean.item.0.name': 'Olive oil',
   'mediterranean.item.0.detail': 'The main daily fat source',
   'mediterranean.item.1.name': 'Fish',
@@ -109,11 +109,11 @@ const Map<String, String> _enContentNutrition = {
   // ── keto ──
   'keto.description':
       'Carbs <50 g/day → glucose depletes → the body uses ketones. Fat 70%, Protein '
-          '25%, Carbs 5%. "Keto flu" possible in the first 2 weeks.',
+      '25%, Carbs 5%. "Keto flu" possible in the first 2 weeks.',
   'keto.rationale':
       'Clinical evidence: epilepsy, PCOS, Type 2 diabetes management. Fast water '
-          'loss + appetite suppression. Low long-term sustainability (50% annual '
-          'drop-off). Lifting performance can fall.',
+      'loss + appetite suppression. Low long-term sustainability (50% annual '
+      'drop-off). Lifting performance can fall.',
   'keto.item.0.name': 'Fat 70%',
   'keto.item.0.detail': 'Avocado, olive oil, nuts',
   'keto.item.1.name': 'Protein 25%',
@@ -140,11 +140,11 @@ const Map<String, String> _enContentNutrition = {
   // ── intermittent_fasting ──
   'intermittent_fasting.description':
       'The most common IF protocol. Usually a 13:00-21:00 eating window. Skip '
-          'breakfast, start in the afternoon. In the morning only water/coffee/tea.',
+      'breakfast, start in the afternoon. In the morning only water/coffee/tea.',
   'intermittent_fasting.rationale':
       'Krista Varady\'s research: little extra benefit beyond calorie control, but '
-          'appetite management and insulin sensitivity improve. Easy to integrate into '
-          'social life. The window should include your workout.',
+      'appetite management and insulin sensitivity improve. Easy to integrate into '
+      'social life. The window should include your workout.',
   'intermittent_fasting.item.0.name': '21:00 - 13:00',
   'intermittent_fasting.item.0.detail': 'Fast (water, coffee, tea OK)',
   'intermittent_fasting.item.1.name': '13:00',
@@ -165,11 +165,11 @@ const Map<String, String> _enContentNutrition = {
   // ── plant_based ──
   'plant_based.description':
       'No/minimal animal protein. Legumes, tofu, tempeh, seitan, nuts as the main '
-          'protein. B12, D3, Omega-3 supplements mandatory.',
+      'protein. B12, D3, Omega-3 supplements mandatory.',
   'plant_based.rationale':
       'The EPIC-Oxford study: 30% lower type 2 diabetes, 20% lower heart disease '
-          'risk. The diet with the lowest environmental footprint. With planned '
-          'protein, no deficiency.',
+      'risk. The diet with the lowest environmental footprint. With planned '
+      'protein, no deficiency.',
   'plant_based.item.0.name': 'Protein',
   'plant_based.item.0.detail': 'Lentils, chickpeas, tofu, tempeh, seitan',
   'plant_based.item.1.name': 'Carbs',
@@ -190,11 +190,11 @@ const Map<String, String> _enContentNutrition = {
   // ── carnivore ──
   'carnivore.description':
       'Only meat, fish, eggs, dairy. No vegetables/fruit/grains. Usually used as a '
-          '30-90 day elimination.',
+      '30-90 day elimination.',
   'carnivore.rationale':
       'Scientific evidence is limited. An elimination approach that works for some '
-          'people in autoimmune conditions (Crohn\'s, rheumatoid). Fiber deficiency and '
-          'microbiome change are debated long-term.',
+      'people in autoimmune conditions (Crohn\'s, rheumatoid). Fiber deficiency and '
+      'microbiome change are debated long-term.',
   'carnivore.item.0.name': 'Allowed',
   'carnivore.item.0.detail': 'Beef, lamb, fish, eggs, butter',
   'carnivore.item.1.name': 'Dairy',
@@ -217,11 +217,11 @@ const Map<String, String> _enContentNutrition = {
   // ── carb_cycling ──
   'carb_cycling.description':
       'Training days 4-6 g/kg carbs, rest days 2-3 g/kg. Protein fixed. Fat '
-          'inversely proportional.',
+      'inversely proportional.',
   'carb_cycling.rationale':
       'Insulin sensitivity and glycogen replenishment are maximal on training days. '
-          'Off days are optimal for fat oxidation. Composition optimization for '
-          'advanced athletes.',
+      'Off days are optimal for fat oxidation. Composition optimization for '
+      'advanced athletes.',
   'carb_cycling.item.0.name': 'Training day',
   'carb_cycling.item.0.detail': '+50% carbs, -25% fat',
   'carb_cycling.item.1.name': 'Rest day',
@@ -244,11 +244,11 @@ const Map<String, String> _enContentNutrition = {
   // ── plant_variety_30 ──
   'plant_variety_30.description':
       'Aim to eat 30+ different plant species a week (vegetables, fruit, legumes, '
-          'whole grains, nuts, seeds, herbs and spices count SEPARATELY). Even going '
-          'from 10 to 20 is associated with microbiome diversity.',
+      'whole grains, nuts, seeds, herbs and spices count SEPARATELY). Even going '
+      'from 10 to 20 is associated with microbiome diversity.',
   'plant_variety_30.rationale':
       'People with high plant variety have higher gut microbiome diversity; VARIETY '
-          'matters more than eating a lot of a single food.',
+      'matters more than eating a lot of a single food.',
   'plant_variety_30.item.0.name': 'Count the species',
   'plant_variety_30.item.0.detail': 'Herbs and spices included',
   'plant_variety_30.item.1.name': 'Increase gradually',
@@ -265,11 +265,11 @@ const Map<String, String> _enContentNutrition = {
   // ── fermented_foods ──
   'fermented_foods.description':
       'Eat 1-6 servings of fermented food a day (yogurt, kefir, kimchi, sauerkraut, '
-          'kombucha). Variety matters more than eating a lot of one product.',
+      'kombucha). Variety matters more than eating a lot of one product.',
   'fermented_foods.rationale':
       'A high-fermented-food diet increased microbiome diversity and lowered '
-          'inflammatory markers in a small trial — but the finding is not yet '
-          'independently confirmed.',
+      'inflammatory markers in a small trial — but the finding is not yet '
+      'independently confirmed.',
   'fermented_foods.item.0.name': 'Varied products',
   'fermented_foods.item.0.detail': 'A mix, not a single type',
   'fermented_foods.item.1.name': 'Look for live cultures',
@@ -286,19 +286,20 @@ const Map<String, String> _enContentNutrition = {
   // ── period_omega3 ──
   'period_omega3.description':
       'A longer-term, anti-inflammatory approach: for 2-3 months, eat a diet rich in '
-          'omega-3 (EPA+DHA) or take fish oil (300-1800 mg/day of long-chain omega-3 in '
-          'studies). Link this to a continuous weekly eating habit, not to the cycle; '
-          'track the effect with a monthly pain/painkiller diary.',
+      'omega-3 (EPA+DHA) or take fish oil (300-1800 mg/day of long-chain omega-3 in '
+      'studies). Link this to a continuous weekly eating habit, not to the cycle; '
+      'track the effect with a monthly pain/painkiller diary.',
   'period_omega3.rationale':
       'Meta-analysis (12 studies, n=881): 2-3 months of omega-3 use reduced '
-          'dysmenorrhea pain (d=-1.02) and lowered the need for painkillers in 86% of '
-          'studies. The mechanism is anti-inflammatory eicosanoid balance. HONEST note: '
-          '83% of the studies are of "neutral" quality, the effect may be inflated.',
+      'dysmenorrhea pain (d=-1.02) and lowered the need for painkillers in 86% of '
+      'studies. The mechanism is anti-inflammatory eicosanoid balance. HONEST note: '
+      '83% of the studies are of "neutral" quality, the effect may be inflated.',
   'period_omega3.item.0.name': '300-1800 mg/day EPA+DHA',
   'period_omega3.item.0.detail': 'Fish oil or oily fish',
   'period_omega3.item.1.name': '2-3 months continuous',
   'period_omega3.item.1.detail': 'Link to weekly diet, not the cycle',
-  'period_omega3.item.1.note': 'The effect is over weeks-months; not for acute pain.',
+  'period_omega3.item.1.note':
+      'The effect is over weeks-months; not for acute pain.',
   'period_omega3.item.2.name': 'Monthly diary',
   'period_omega3.item.2.detail': 'Track pain/painkillers',
   'period_omega3.citation.0.finding':

@@ -7,19 +7,19 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Eric Helms (Muscle and Strength Pyramid), Aragon & Schoenfeld (meal timing).
 class NutritionTemplates {
   static List<PresetTemplate> get all => [
-        _cuttingDiet,
-        _bulkingDiet,
-        _maintainDiet,
-        _mediterraneanDiet,
-        _ketoDiet,
-        _intermittentFasting,
-        _plantBased,
-        _carnivore,
-        _carbCycling,
-        _plantVariety,
-        _fermentedFoods,
-        _periodOmega3,
-      ];
+    _cuttingDiet,
+    _bulkingDiet,
+    _maintainDiet,
+    _mediterraneanDiet,
+    _ketoDiet,
+    _intermittentFasting,
+    _plantBased,
+    _carnivore,
+    _carbCycling,
+    _plantVariety,
+    _fermentedFoods,
+    _periodOmega3,
+  ];
 
   static final _cuttingDiet = const PresetTemplate(
     id: 'cutting_diet',
@@ -42,7 +42,8 @@ class NutritionTemplates {
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
-          source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
+          source:
+              'Morton RW et al. (2018) — British Journal of Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
               '49 RKÇ (1.863 kişi): protein ~1.62 g/kg üzerinde ek kas/kuvvet kazanımı saptanmadı (95% CI 1.03-2.20).',
@@ -78,12 +79,17 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: '12-20 hafta',
-    metadata: {'surplus': '+250 kcal', 'proteinPerKg': 1.8, 'goal': 'muscle_gain'},
+    metadata: {
+      'surplus': '+250 kcal',
+      'proteinPerKg': 1.8,
+      'goal': 'muscle_gain',
+    },
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
-          source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
+          source:
+              'Morton RW et al. (2018) — British Journal of Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
               '~1.62 g/kg protein üzerinde ek kazanım yok; günlük toplam, "anabolik pencere" zamanlamasından daha belirleyici.',
@@ -124,7 +130,8 @@ class NutritionTemplates {
       level: EvidenceLevel.metaAnalysis,
       citations: [
         Citation(
-          source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
+          source:
+              'Morton RW et al. (2018) — British Journal of Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
               '49 RKÇ: ~1.6 g/kg protein kas/kuvvet için yeterli; üzerinde ek fayda yok.',
@@ -214,14 +221,16 @@ class NutritionTemplates {
       level: EvidenceLevel.systematicReview,
       citations: [
         Citation(
-          source: 'Bueno NB et al. (2013) — British Journal of Nutrition 110(7)',
+          source:
+              'Bueno NB et al. (2013) — British Journal of Nutrition 110(7)',
           level: EvidenceLevel.metaAnalysis,
           finding:
               '12 ay+ VLCKD: düşük-yağlıya göre biraz daha fazla kilo kaybı (-0.91 kg) + TG düşüşü/HDL artışı; ANCAK LDL de yükseldi (+0.12 mmol/L).',
           url: 'https://doi.org/10.1017/S0007114513000548',
         ),
         Citation(
-          source: 'Ghasemi P et al. (2024) — Nutrition & Metabolism 21:50 (GRADE)',
+          source:
+              'Ghasemi P et al. (2024) — Nutrition & Metabolism 21:50 (GRADE)',
           level: EvidenceLevel.metaAnalysis,
           finding:
               'Tip-2 diyabette HbA1c -0.29%, TG -18 mg/dL; LDL artışı anlamlı değil. Çoğu sonuç için kanıt kalitesi düşük/çok düşük.',
@@ -299,7 +308,10 @@ class NutritionTemplates {
     ),
     items: [
       TemplateItem(name: '21:00 - 13:00', detail: 'Oruç (su, kahve, çay OK)'),
-      TemplateItem(name: '13:00', detail: 'İlk öğün — büyük + protein ağırlıklı'),
+      TemplateItem(
+        name: '13:00',
+        detail: 'İlk öğün — büyük + protein ağırlıklı',
+      ),
       TemplateItem(name: '17:00', detail: 'Ara öğün veya antrenman'),
       TemplateItem(name: '20:30', detail: 'Son öğün — karbonhidrat ağırlıklı'),
     ],
@@ -320,7 +332,10 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
-    metadata: {'animalProducts': 'none', 'requiredSupps': ['B12', 'D3', 'Omega-3']},
+    metadata: {
+      'animalProducts': 'none',
+      'requiredSupps': ['B12', 'D3', 'Omega-3'],
+    },
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
@@ -339,10 +354,16 @@ class NutritionTemplates {
           'B12, D vitamini, omega-3, demir ve çinko izlenmeli/takviye edilmeli. Kronik böbrek hastalığında yüksek potasyumlu gıdalar hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
     ),
     items: [
-      TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
+      TemplateItem(
+        name: 'Protein',
+        detail: 'Mercimek, nohut, tofu, tempeh, seitan',
+      ),
       TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
       TemplateItem(name: 'Yağ', detail: 'Avokado, zeytin yağı, ceviz'),
-      TemplateItem(name: 'Zorunlu supp.', detail: 'B12 1000mcg, D3 2000 IU, Algae Omega-3'),
+      TemplateItem(
+        name: 'Zorunlu supp.',
+        detail: 'B12 1000mcg, D3 2000 IU, Algae Omega-3',
+      ),
       TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot'),
     ],
   );
@@ -367,14 +388,16 @@ class NutritionTemplates {
       level: EvidenceLevel.preliminary,
       citations: [
         Citation(
-          source: 'Lennerz BS et al. (2021) — Current Developments in Nutrition 5(12)',
+          source:
+              'Lennerz BS et al. (2021) — Current Developments in Nutrition 5(12)',
           level: EvidenceLevel.cohort,
           finding:
               '2029 kişilik ANKET: BMI 27.2→24.3, yüksek memnuniyet — ama kendi-beyanı, kontrol grubu YOK, seçilim yanlılığı; LDL belirgin yüksek (~172 mg/dL).',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8684475/',
         ),
         Citation(
-          source: 'Lietz A et al. (2026) — Nutrients 18(2):348 (kapsam derlemesi)',
+          source:
+              'Lietz A et al. (2026) — Nutrients 18(2):348 (kapsam derlemesi)',
           level: EvidenceLevel.systematicReview,
           finding:
               'Kısa vadeli kilo/tokluk faydası mümkün ama LDL artışı (157→256 mg/dL\'ye kadar), lif <1 g/gün, C/D-vitamini/kalsiyum/magnezyum/iyot/folat eksiklik riski.',
@@ -387,10 +410,19 @@ class NutritionTemplates {
           'Kimler kaçınmalı: böbrek hastalığı/taş öyküsü (yüksek protein+pürin), ailesel/yüksek kolesterol veya kalp-damar hastalığı (LDL ikiye-üçe katlanabilir), gebe/emziren ve çocuklar (folat/kalsiyum/C-vitamini/lif eksikliği — gelişimsel risk), bağışıklığı baskılanmışlar (çiğ/az pişmiş et patojeni), gut. Riskler: belirgin LDL artışı, lif yokluğu (kabızlık, mikrobiyota bozulması), mikrobesin eksikliği (C-vitamini eksikliğinde skorbüt). Başlamadan hekime danışın, lipid/böbrek/mikrobesin izletin. İlaçlarınızı hekim onayı olmadan bırakmayın.',
     ),
     items: [
-      TemplateItem(name: 'İzin verilen', detail: 'Sığır, kuzu, balık, yumurta, tereyağı'),
-      TemplateItem(name: 'Süt ürünleri', detail: 'Toleranslıysa peynir, tereyağı, ekşi krema'),
+      TemplateItem(
+        name: 'İzin verilen',
+        detail: 'Sığır, kuzu, balık, yumurta, tereyağı',
+      ),
+      TemplateItem(
+        name: 'Süt ürünleri',
+        detail: 'Toleranslıysa peynir, tereyağı, ekşi krema',
+      ),
       TemplateItem(name: 'Tuz + su', detail: 'Yüksek sodyum + elektrolit'),
-      TemplateItem(name: 'Yasak', detail: 'Tahıl, baklagil, sebze, meyve, şeker'),
+      TemplateItem(
+        name: 'Yasak',
+        detail: 'Tahıl, baklagil, sebze, meyve, şeker',
+      ),
       TemplateItem(name: 'Süre', detail: '30 gün eliminasyon → değerlendir'),
     ],
   );
@@ -426,7 +458,8 @@ class NutritionTemplates {
           level: EvidenceLevel.metaAnalysis,
           finding:
               '41 çalışma, 1379 kişi: ZAYIF bireylerde düşük-karb LDL\'yi ~41 mg/dL ARTIRIR (obezlerde düşürür).',
-          url: 'https://www.sciencedirect.com/science/article/pii/S0002916524000091',
+          url:
+              'https://www.sciencedirect.com/science/article/pii/S0002916524000091',
         ),
         Citation(
           source: 'Mountjoy M et al. (2023) — IOC RED-S konsensüsü',
@@ -445,7 +478,10 @@ class NutritionTemplates {
       TemplateItem(name: 'Antrenman günü', detail: '+50% karb, -25% yağ'),
       TemplateItem(name: 'Dinlenme günü', detail: '-25% karb, +25% yağ'),
       TemplateItem(name: 'Protein', detail: 'Her gün sabit (2 g/kg)'),
-      TemplateItem(name: 'Yüksek karb timing', detail: 'Antrenman sonrası 2 saat'),
+      TemplateItem(
+        name: 'Yüksek karb timing',
+        detail: 'Antrenman sonrası 2 saat',
+      ),
     ],
   );
 
@@ -510,7 +546,9 @@ class NutritionTemplates {
     items: [
       TemplateItem(name: 'Çeşitli ürünler', detail: 'Tek tip değil, karışım'),
       TemplateItem(
-          name: 'Canlı kültür ara', detail: 'Pastörize/ısıl işlemli değil'),
+        name: 'Canlı kültür ara',
+        detail: 'Pastörize/ısıl işlemli değil',
+      ),
       TemplateItem(name: 'Günde 1-6 porsiyon', detail: 'Kademeli başla'),
     ],
     evidence: EvidenceCard(
@@ -560,7 +598,8 @@ class NutritionTemplates {
           level: EvidenceLevel.systematicReview,
           finding:
               '12 çalışma (n=881) derlemesi: omega-3 ağrıyı azalttı (Cohen d -1.02); analjezik kullanımını ölçen çalışmaların %86\'sında azalma.',
-          url: 'https://onlinelibrary.wiley.com/doi/full/10.1111/1747-0080.12835',
+          url:
+              'https://onlinelibrary.wiley.com/doi/full/10.1111/1747-0080.12835',
         ),
       ],
       caveat:
@@ -569,7 +608,10 @@ class NutritionTemplates {
           'Yüksek doz balık yağı kanama süresini uzatabilir ve antikoagülanlarla etkileşebilir; kanama bozukluğu/ameliyat öncesi veya kan sulandırıcı kullanımında hekime danış. Şiddetli, ilerleyen veya yeni başlayan dismenorede sekonder nedenler için jinekolojik değerlendirme gereklidir.',
     ),
     items: [
-      TemplateItem(name: '300-1800 mg/gün EPA+DHA', detail: 'Balık yağı veya yağlı balık'),
+      TemplateItem(
+        name: '300-1800 mg/gün EPA+DHA',
+        detail: 'Balık yağı veya yağlı balık',
+      ),
       TemplateItem(
         name: '2-3 ay sürekli',
         detail: 'Döngüye değil, haftalık beslenmeye bağla',

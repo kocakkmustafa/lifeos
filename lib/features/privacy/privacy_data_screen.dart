@@ -58,13 +58,9 @@ class PrivacyDataScreen extends ConsumerWidget {
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    l10n.privacyLogsBody1,
-                  ),
+                  Text(l10n.privacyLogsBody1),
                   const SizedBox(height: 4),
-                  Text(
-                    l10n.privacyLogsBody2,
-                  ),
+                  Text(l10n.privacyLogsBody2),
                   const SizedBox(height: 8),
                   Text(
                     l10n.privacyDiagnosticsLogsLabel,
@@ -94,9 +90,7 @@ class PrivacyDataScreen extends ConsumerWidget {
                     },
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    l10n.privacyVerbosityHelp,
-                  ),
+                  Text(l10n.privacyVerbosityHelp),
                 ],
               ),
             ),
@@ -171,10 +165,7 @@ class PrivacyDataScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             ...body.map(
               (line) => Padding(

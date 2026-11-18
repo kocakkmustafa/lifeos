@@ -85,8 +85,7 @@ class JournalEntry {
           : null,
       sentiment: map['sentiment'] as String? ?? 'neutral',
       tags: List<String>.from((map['tags'] as List?) ?? []),
-      extractedItems:
-          List<String>.from((map['extractedItems'] as List?) ?? []),
+      extractedItems: List<String>.from((map['extractedItems'] as List?) ?? []),
       createdAt: map['createdAt'] != null
           ? DateTime.parse(map['createdAt'] as String)
           : DateTime.now(),

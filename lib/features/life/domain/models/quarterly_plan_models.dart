@@ -58,13 +58,13 @@ class QuarterlyPlan {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'vision': vision,
-        'goals': goals.map((g) => g.toJson()).toList(),
-      };
+    'id': id,
+    'title': title,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate.toIso8601String(),
+    'vision': vision,
+    'goals': goals.map((g) => g.toJson()).toList(),
+  };
 
   factory QuarterlyPlan.fromJson(Map<String, dynamic> json) {
     return QuarterlyPlan(
@@ -73,9 +73,12 @@ class QuarterlyPlan {
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
       vision: json['vision'] as String?,
-      goals: (json['goals'] as List<dynamic>?)
-              ?.map((e) =>
-                  QuarterlyGoal.fromJson(Map<String, dynamic>.from(e as Map)))
+      goals:
+          (json['goals'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    QuarterlyGoal.fromJson(Map<String, dynamic>.from(e as Map)),
+              )
               .toList() ??
           [],
     );
@@ -135,16 +138,16 @@ class QuarterlyGoal {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'module': module,
-        'targetValue': targetValue,
-        'unit': unit,
-        'currentValue': currentValue,
-        'priority': priority,
-        'weeklyMilestones': weeklyMilestones.map((m) => m.toJson()).toList(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'module': module,
+    'targetValue': targetValue,
+    'unit': unit,
+    'currentValue': currentValue,
+    'priority': priority,
+    'weeklyMilestones': weeklyMilestones.map((m) => m.toJson()).toList(),
+  };
 
   factory QuarterlyGoal.fromJson(Map<String, dynamic> json) {
     return QuarterlyGoal(
@@ -156,9 +159,13 @@ class QuarterlyGoal {
       unit: json['unit'] as String? ?? '',
       currentValue: (json['currentValue'] as num?)?.toDouble() ?? 0,
       priority: json['priority'] as int? ?? 4,
-      weeklyMilestones: (json['weeklyMilestones'] as List<dynamic>?)
-              ?.map((e) => WeeklyMilestone.fromJson(
-                  Map<String, dynamic>.from(e as Map)))
+      weeklyMilestones:
+          (json['weeklyMilestones'] as List<dynamic>?)
+              ?.map(
+                (e) => WeeklyMilestone.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
               .toList() ??
           [],
     );
@@ -176,11 +183,7 @@ class WeeklyMilestone {
     this.isCompleted = false,
   });
 
-  WeeklyMilestone copyWith({
-    int? weekNumber,
-    String? task,
-    bool? isCompleted,
-  }) {
+  WeeklyMilestone copyWith({int? weekNumber, String? task, bool? isCompleted}) {
     return WeeklyMilestone(
       weekNumber: weekNumber ?? this.weekNumber,
       task: task ?? this.task,
@@ -189,10 +192,10 @@ class WeeklyMilestone {
   }
 
   Map<String, dynamic> toJson() => {
-        'weekNumber': weekNumber,
-        'task': task,
-        'isCompleted': isCompleted,
-      };
+    'weekNumber': weekNumber,
+    'task': task,
+    'isCompleted': isCompleted,
+  };
 
   factory WeeklyMilestone.fromJson(Map<String, dynamic> json) {
     return WeeklyMilestone(

@@ -15,9 +15,9 @@ class AlignmentRepositoryImpl implements AlignmentRepository {
 
   @override
   Future<AlignmentDayInput> fetchDaySnapshot(String dateKey) async {
-    final allRoutines = await (_db.select(_db.routines)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    final allRoutines = await (_db.select(
+      _db.routines,
+    )..where((t) => t.deletedAt.isNull())).get();
 
     final logsQuery = _db.select(_db.routineLogs)
       ..where((t) => t.date.equals(dateKey))
@@ -76,13 +76,16 @@ class AlignmentRepositoryImpl implements AlignmentRepository {
   }
 
   @override
-  Future<void> upsertAlignmentDay(String dateKey, ComputedAlignmentDay day) async {
+  Future<void> upsertAlignmentDay(
+    String dateKey,
+    ComputedAlignmentDay day,
+  ) async {
     final now = DateTime.now().toUtc();
 
     String? existingId;
-    final existing = await (_db.select(_db.alignmentDays)
-          ..where((t) => t.date.equals(dateKey)))
-        .getSingleOrNull();
+    final existing = await (_db.select(
+      _db.alignmentDays,
+    )..where((t) => t.date.equals(dateKey))).getSingleOrNull();
     existingId = existing?.id;
 
     final id = existingId ?? _uuid.v4();

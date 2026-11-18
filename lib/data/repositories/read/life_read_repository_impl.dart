@@ -12,16 +12,19 @@ class LifeReadRepositoryImpl implements LifeReadRepository {
 
   @override
   Future<LifeProfile?> getLifeProfile(String userId) async {
-    final data = await (_db.select(_db.lifeProfiles)
-          ..where((t) => t.userId.equals(userId))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final data =
+        await (_db.select(_db.lifeProfiles)
+              ..where((t) => t.userId.equals(userId))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
     return data != null ? LifeProfileMapper.fromData(data) : null;
   }
 
   @override
   Future<List<LongTermGoal>> getLongTermGoals() async {
-    final data = await (_db.select(_db.longTermGoals)..where((t) => t.deletedAt.isNull())).get();
+    final data = await (_db.select(
+      _db.longTermGoals,
+    )..where((t) => t.deletedAt.isNull())).get();
     return data.map<LongTermGoal>(LongTermGoalMapper.fromData).toList();
   }
 
@@ -39,7 +42,9 @@ class LifeReadRepositoryImpl implements LifeReadRepository {
 
     if (lastDate != null) {
       // Assuming lastDate is an ISO string mapped against createdAt.
-      query.where((t) => t.createdAt.isSmallerThanValue(DateTime.parse(lastDate)));
+      query.where(
+        (t) => t.createdAt.isSmallerThanValue(DateTime.parse(lastDate)),
+      );
     }
 
     final results = await query.get();

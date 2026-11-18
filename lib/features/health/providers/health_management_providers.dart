@@ -18,29 +18,34 @@ import 'package:lifeos/features/health/domain/state/training_management_state.da
 // ─── Repositories ─────────────────────────────────────────────────────────────
 
 final routineManagementRepoProvider = Provider<RoutineManagementRepository>(
-    (ref) => RoutineManagementRepository());
+  (ref) => RoutineManagementRepository(),
+);
 
 final trainingManagementRepoProvider = Provider<TrainingManagementRepository>(
-    (ref) => TrainingManagementRepository());
+  (ref) => TrainingManagementRepository(),
+);
 
 final nutritionManagementRepoProvider = Provider<NutritionManagementRepository>(
-    (ref) => NutritionManagementRepository());
+  (ref) => NutritionManagementRepository(),
+);
 
-final medsManagementRepoProvider =
-    Provider<MedsManagementRepository>((ref) => MedsManagementRepository());
+final medsManagementRepoProvider = Provider<MedsManagementRepository>(
+  (ref) => MedsManagementRepository(),
+);
 
 // ─── Routine Management ──────────────────────────────────────────────────────
 
 final routineManagementProvider =
-    StateNotifierProvider<RoutineManagementNotifier, RoutineManagementState>(
-        (ref) {
-  final repo = ref.watch(routineManagementRepoProvider);
-  return RoutineManagementNotifier(repo);
-});
+    StateNotifierProvider<RoutineManagementNotifier, RoutineManagementState>((
+      ref,
+    ) {
+      final repo = ref.watch(routineManagementRepoProvider);
+      return RoutineManagementNotifier(repo);
+    });
 
 class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
   RoutineManagementNotifier(this._repo)
-      : super(const RoutineManagementState()) {
+    : super(const RoutineManagementState()) {
     load();
   }
 
@@ -60,11 +65,7 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
   Future<void> add(RoutineModel item) async {
     final now = DateTime.now();
     final newItem = item.id.isEmpty
-        ? item.copyWith(
-            id: _uuid.v4(),
-            createdAt: now,
-            updatedAt: now,
-          )
+        ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
     final list = [...state.routines, newItem];
     state = state.copyWith(routines: list);
@@ -73,8 +74,9 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
 
   Future<void> update(RoutineModel item) async {
     final list = state.routines
-        .map((e) =>
-            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .map(
+          (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
+        )
         .toList();
     state = state.copyWith(routines: list);
     await _repo.saveAll(list);
@@ -90,16 +92,17 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
 // ─── Training Management ──────────────────────────────────────────────────────
 
 final trainingManagementProvider =
-    StateNotifierProvider<TrainingManagementNotifier, TrainingManagementState>(
-        (ref) {
-  final repo = ref.watch(trainingManagementRepoProvider);
-  return TrainingManagementNotifier(repo);
-});
+    StateNotifierProvider<TrainingManagementNotifier, TrainingManagementState>((
+      ref,
+    ) {
+      final repo = ref.watch(trainingManagementRepoProvider);
+      return TrainingManagementNotifier(repo);
+    });
 
 class TrainingManagementNotifier
     extends StateNotifier<TrainingManagementState> {
   TrainingManagementNotifier(this._repo)
-      : super(const TrainingManagementState()) {
+    : super(const TrainingManagementState()) {
     load();
   }
 
@@ -119,11 +122,7 @@ class TrainingManagementNotifier
   Future<void> add(TrainingProgramModel item) async {
     final now = DateTime.now();
     final newItem = item.id.isEmpty
-        ? item.copyWith(
-            id: _uuid.v4(),
-            createdAt: now,
-            updatedAt: now,
-          )
+        ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
     final list = [...state.programs, newItem];
     state = state.copyWith(programs: list);
@@ -132,8 +131,9 @@ class TrainingManagementNotifier
 
   Future<void> update(TrainingProgramModel item) async {
     final list = state.programs
-        .map((e) =>
-            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .map(
+          (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
+        )
         .toList();
     state = state.copyWith(programs: list);
     await _repo.saveAll(list);
@@ -148,16 +148,19 @@ class TrainingManagementNotifier
 
 // ─── Nutrition Management ────────────────────────────────────────────────────
 
-final nutritionManagementProvider = StateNotifierProvider<
-    NutritionManagementNotifier, NutritionManagementState>((ref) {
-  final repo = ref.watch(nutritionManagementRepoProvider);
-  return NutritionManagementNotifier(repo);
-});
+final nutritionManagementProvider =
+    StateNotifierProvider<
+      NutritionManagementNotifier,
+      NutritionManagementState
+    >((ref) {
+      final repo = ref.watch(nutritionManagementRepoProvider);
+      return NutritionManagementNotifier(repo);
+    });
 
 class NutritionManagementNotifier
     extends StateNotifier<NutritionManagementState> {
   NutritionManagementNotifier(this._repo)
-      : super(const NutritionManagementState()) {
+    : super(const NutritionManagementState()) {
     load();
   }
 
@@ -177,11 +180,7 @@ class NutritionManagementNotifier
   Future<void> add(NutritionPlanModel item) async {
     final now = DateTime.now();
     final newItem = item.id.isEmpty
-        ? item.copyWith(
-            id: _uuid.v4(),
-            createdAt: now,
-            updatedAt: now,
-          )
+        ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
     final list = [...state.plans, newItem];
     await _repo.saveAll(list); // yazma önce (meds'teki not)
@@ -190,8 +189,9 @@ class NutritionManagementNotifier
 
   Future<void> update(NutritionPlanModel item) async {
     final list = state.plans
-        .map((e) =>
-            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .map(
+          (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
+        )
         .toList();
     await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(plans: list);
@@ -208,9 +208,9 @@ class NutritionManagementNotifier
 
 final medsManagementProvider =
     StateNotifierProvider<MedsManagementNotifier, MedsManagementState>((ref) {
-  final repo = ref.watch(medsManagementRepoProvider);
-  return MedsManagementNotifier(repo);
-});
+      final repo = ref.watch(medsManagementRepoProvider);
+      return MedsManagementNotifier(repo);
+    });
 
 class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
   MedsManagementNotifier(this._repo) : super(const MedsManagementState()) {
@@ -233,11 +233,7 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
   Future<void> add(MedManagementModel item) async {
     final now = DateTime.now();
     final newItem = item.id.isEmpty
-        ? item.copyWith(
-            id: _uuid.v4(),
-            createdAt: now,
-            updatedAt: now,
-          )
+        ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
     final list = [...state.items, newItem];
     // v2 B-P0 (denetim 2026-07-29): eskiden state ÖNCE güncellenip sonra
@@ -250,8 +246,9 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
 
   Future<void> update(MedManagementModel item) async {
     final list = state.items
-        .map((e) =>
-            e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e)
+        .map(
+          (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
+        )
         .toList();
     await _repo.saveAll(list); // yazma önce (yukarıdaki not)
     state = state.copyWith(items: list);

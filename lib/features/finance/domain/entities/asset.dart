@@ -32,15 +32,15 @@ class Asset extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        type,
-        name,
-        ticker,
-        quantity,
-        currentPrice,
-        averagePrice,
-        allocationPercent
-      ];
+    id,
+    type,
+    name,
+    ticker,
+    quantity,
+    currentPrice,
+    averagePrice,
+    allocationPercent,
+  ];
 }
 
 class Liability extends Equatable {
@@ -59,8 +59,13 @@ class Liability extends Equatable {
   });
 
   @override
-  List<Object?> get props =>
-      [id, name, totalAmount, monthlyPayment, interestRate];
+  List<Object?> get props => [
+    id,
+    name,
+    totalAmount,
+    monthlyPayment,
+    interestRate,
+  ];
 }
 
 class Portfolio extends Equatable {
@@ -99,11 +104,11 @@ class Portfolio extends Equatable {
 
   @override
   List<Object?> get props => [
-        assets,
-        liabilities,
-        dailyGrowthPercent,
-        monthlyGrowthPercent,
-        ytdGrowthPercent,
-        history
-      ];
+    assets,
+    liabilities,
+    dailyGrowthPercent,
+    monthlyGrowthPercent,
+    ytdGrowthPercent,
+    history,
+  ];
 }

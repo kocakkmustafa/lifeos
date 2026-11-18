@@ -23,8 +23,9 @@ final List<RouteBase> settingsRoutes = [
 
   // ── Settings sub-routes ────────────────────────────────
   GoRoute(
-      path: '/settings/profile',
-      builder: (_, _) => const UserProfileScreen()),
+    path: '/settings/profile',
+    builder: (_, _) => const UserProfileScreen(),
+  ),
   // v2 L-021 triyajı — SİLİNDİ (kendi önerimin düzeltmesi).
   // Başta "BAĞLA" önermiştim; sonra kanıt aksini gösterdi:
   //  * `/settings/identity` ESKİ v1 `OnboardingScreen`'e bakıyor, canlı akış
@@ -34,43 +35,47 @@ final List<RouteBase> settingsRoutes = [
   //    Gemini'ya gönderilir" onay kutusu taşıyor (L12.2 denetimi) — bağlamak
   //    kullanıcıya yanlış bir beyan göstermek olurdu.
   GoRoute(
-      path: '/settings/today-focus',
-      builder: (_, _) => const TodayFocusScreen()),
+    path: '/settings/today-focus',
+    builder: (_, _) => const TodayFocusScreen(),
+  ),
   GoRoute(
-      path: '/settings/mentor-persona',
-      builder: (_, _) => const MentorPersonaScreen()),
+    path: '/settings/mentor-persona',
+    builder: (_, _) => const MentorPersonaScreen(),
+  ),
   GoRoute(
-      path: '/settings/ai-memory',
-      builder: (_, _) => const MemoryFactsScreen()),
+    path: '/settings/ai-memory',
+    builder: (_, _) => const MemoryFactsScreen(),
+  ),
+  GoRoute(path: '/settings/people', builder: (_, _) => const PeopleScreen()),
+  GoRoute(path: '/settings/mcp', builder: (_, _) => const McpConnectScreen()),
   GoRoute(
-      path: '/settings/people',
-      builder: (_, _) => const PeopleScreen()),
+    path: '/settings/finance-rules',
+    builder: (_, _) => const FinanceRulesScreen(),
+  ),
   GoRoute(
-      path: '/settings/mcp',
-      builder: (_, _) => const McpConnectScreen()),
+    path: '/settings/health-logs',
+    builder: (_, _) => const HealthLogsScreen(),
+  ),
   GoRoute(
-      path: '/settings/finance-rules',
-      builder: (_, _) => const FinanceRulesScreen()),
+    path: '/settings/backup',
+    builder: (_, _) => const BackupRestoreScreen(),
+  ),
+  GoRoute(path: '/settings/export', builder: (_, _) => const ExportScreen()),
+  GoRoute(path: '/settings/import', builder: (_, _) => const ImportScreen()),
   GoRoute(
-      path: '/settings/health-logs',
-      builder: (_, _) => const HealthLogsScreen()),
+    path: '/settings/archive-center',
+    builder: (_, _) => const ArchiveCenterScreen(),
+  ),
   GoRoute(
-      path: '/settings/backup',
-      builder: (_, _) => const BackupRestoreScreen()),
+    path: '/settings/privacy',
+    builder: (_, _) => const PrivacyDataScreen(),
+  ),
   GoRoute(
-      path: '/settings/export', builder: (_, _) => const ExportScreen()),
+    path: '/settings/your-data',
+    builder: (_, _) => const YourDataScreen(),
+  ),
   GoRoute(
-      path: '/settings/import', builder: (_, _) => const ImportScreen()),
-  GoRoute(
-      path: '/settings/archive-center',
-      builder: (_, _) => const ArchiveCenterScreen()),
-  GoRoute(
-      path: '/settings/privacy',
-      builder: (_, _) => const PrivacyDataScreen()),
-  GoRoute(
-      path: '/settings/your-data',
-      builder: (_, _) => const YourDataScreen()),
-  GoRoute(
-      path: '/settings/diagnostics',
-      builder: (_, _) => const DiagnosticsScreen()),
+    path: '/settings/diagnostics',
+    builder: (_, _) => const DiagnosticsScreen(),
+  ),
 ];

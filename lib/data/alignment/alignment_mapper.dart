@@ -17,7 +17,9 @@ AlignmentDaysCompanion toAlignmentDaysCompanion(
     date: dateKey,
     overallScore: day.overallScore,
     routineScore: day.routineScore,
-    selfScore: day.selfScore != null ? Value(day.selfScore!) : const Value.absent(),
+    selfScore: day.selfScore != null
+        ? Value(day.selfScore!)
+        : const Value.absent(),
     completenessRatio: day.completenessRatio,
     reasonsJson: jsonEncode(day.reasons.toJson()),
     createdAt: now,

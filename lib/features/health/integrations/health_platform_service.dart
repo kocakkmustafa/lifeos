@@ -91,8 +91,7 @@ class HealthPlatformServiceStub implements HealthPlatformService {
     required HealthDataType type,
     required DateTime from,
     required DateTime to,
-  }) async =>
-      [];
+  }) async => [];
 
   @override
   Future<int> fetchSteps(DateTime from, DateTime to) async => 0;
@@ -108,8 +107,7 @@ class HealthPlatformServiceStub implements HealthPlatformService {
   Future<List<DateTime>> fetchMenstruationDays(
     DateTime from,
     DateTime to,
-  ) async =>
-      [];
+  ) async => [];
 
   @override
   Future<bool> requestMenstruationPermission() async => false;

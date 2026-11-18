@@ -15,10 +15,9 @@ class MedsManagementState {
     List<MedManagementModel>? items,
     bool? isLoading,
     String? error,
-  }) =>
-      MedsManagementState(
-        items: items ?? this.items,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => MedsManagementState(
+    items: items ?? this.items,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }

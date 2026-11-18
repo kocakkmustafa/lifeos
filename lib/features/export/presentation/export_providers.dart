@@ -114,8 +114,8 @@ class ExportFilterResult {
 
 final exportFiltersProvider =
     NotifierProvider<ExportFiltersNotifier, ExportFilters>(
-  ExportFiltersNotifier.new,
-);
+      ExportFiltersNotifier.new,
+    );
 
 class ExportFiltersNotifier extends Notifier<ExportFilters> {
   @override
@@ -193,11 +193,7 @@ class ExportState {
     required this.error,
   });
 
-  ExportState copyWith({
-    bool? isBusy,
-    String? lastPath,
-    String? error,
-  }) {
+  ExportState copyWith({bool? isBusy, String? lastPath, String? error}) {
     return ExportState(
       isBusy: isBusy ?? this.isBusy,
       lastPath: lastPath ?? this.lastPath,
@@ -322,13 +318,13 @@ ExportFilterResult _buildExportRows(
     filters.endDate.month,
     filters.endDate.day,
   );
-  final categoryMap = <String, Tracker>{
-    for (final c in categories) c.id: c,
-  };
-  final selectedCategory =
-      filters.categoryId == null ? null : categoryMap[filters.categoryId!];
-  final categoryLabel =
-      selectedCategory == null ? 'All categories' : selectedCategory.title;
+  final categoryMap = <String, Tracker>{for (final c in categories) c.id: c};
+  final selectedCategory = filters.categoryId == null
+      ? null
+      : categoryMap[filters.categoryId!];
+  final categoryLabel = selectedCategory == null
+      ? 'All categories'
+      : selectedCategory.title;
 
   final rows = <ExportRow>[];
   int skipped = 0;
@@ -350,18 +346,20 @@ ExportFilterResult _buildExportRows(
     if (filters.categoryId != null && entry.trackerId != filters.categoryId) {
       continue;
     }
-    final value = entry.valueNum ??
-        (entry.valueBool ?? (entry.valueText?.trim().isEmpty ?? true
-                ? null
-                : entry.valueText));
+    final value =
+        entry.valueNum ??
+        (entry.valueBool ??
+            (entry.valueText?.trim().isEmpty ?? true ? null : entry.valueText));
     final createdAtIso = entry.createdAtEpochMs == 0
         ? ''
-        : DateTime.fromMillisecondsSinceEpoch(entry.createdAtEpochMs)
-            .toIso8601String();
+        : DateTime.fromMillisecondsSinceEpoch(
+            entry.createdAtEpochMs,
+          ).toIso8601String();
     final updatedAtIso = entry.updatedAtEpochMs == 0
         ? ''
-        : DateTime.fromMillisecondsSinceEpoch(entry.updatedAtEpochMs)
-            .toIso8601String();
+        : DateTime.fromMillisecondsSinceEpoch(
+            entry.updatedAtEpochMs,
+          ).toIso8601String();
     rows.add(
       ExportRow(
         id: entry.id,
@@ -399,18 +397,21 @@ String debugBuildExportCsv(List<ExportRow> rows) => _buildCsv(rows);
 
 String _buildCsv(List<ExportRow> rows) {
   final buffer = StringBuffer();
-  buffer
-      .writeln('date,categoryId,categoryTitle,value,note,createdAt,updatedAt');
+  buffer.writeln(
+    'date,categoryId,categoryTitle,value,note,createdAt,updatedAt',
+  );
   for (final row in rows) {
-    buffer.writeln(_csvRow([
-      row.dateKey,
-      row.categoryId,
-      row.categoryTitle,
-      row.value,
-      row.note ?? '',
-      row.createdAtIso,
-      row.updatedAtIso,
-    ]));
+    buffer.writeln(
+      _csvRow([
+        row.dateKey,
+        row.categoryId,
+        row.categoryTitle,
+        row.value,
+        row.note ?? '',
+        row.createdAtIso,
+        row.updatedAtIso,
+      ]),
+    );
   }
   return buffer.toString();
 }
@@ -437,21 +438,20 @@ String _buildJson({
       if (meta['appVersion'] != null) 'appVersion': meta['appVersion'],
     },
     'entries': rows
-        .map((r) => {
-              'id': r.id,
-              'date': r.dateKey,
-              'categoryId': r.categoryId,
-              'categoryTitle': r.categoryTitle,
-              'value': r.value,
-              'note': r.note,
-              'createdAt': r.createdAtIso,
-              'updatedAt': r.updatedAtIso,
-            })
+        .map(
+          (r) => {
+            'id': r.id,
+            'date': r.dateKey,
+            'categoryId': r.categoryId,
+            'categoryTitle': r.categoryTitle,
+            'value': r.value,
+            'note': r.note,
+            'createdAt': r.createdAtIso,
+            'updatedAt': r.updatedAtIso,
+          },
+        )
         .toList(),
-    'summary': {
-      'exported': rows.length,
-      'skippedInvalid': skippedInvalid,
-    },
+    'summary': {'exported': rows.length, 'skippedInvalid': skippedInvalid},
   };
   return jsonEncode(data);
 }
@@ -516,12 +516,7 @@ String? _exportPath({
   if (!exportDir.existsSync()) {
     exportDir.createSync(recursive: true);
   }
-  return '${exportDir.path}/${_exportFileName(
-    extension: extension,
-    categoryLabel: categoryLabel,
-    start: start,
-    end: end,
-  )}';
+  return '${exportDir.path}/${_exportFileName(extension: extension, categoryLabel: categoryLabel, start: start, end: end)}';
 }
 
 /// Dosya adı — masaüstünde diske yazarken de mobilde paylaşım sayfasına

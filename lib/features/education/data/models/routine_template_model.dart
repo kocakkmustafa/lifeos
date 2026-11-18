@@ -27,12 +27,12 @@ RoutineBlock routineBlockFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> routineBlockToJson(RoutineBlock b) => {
-      'trackerId': b.trackerId,
-      'title': b.title,
-      'startTime': b.startTime,
-      'endTime': b.endTime,
-      'blockType': _blockTypeStr(b.blockType),
-    };
+  'trackerId': b.trackerId,
+  'title': b.title,
+  'startTime': b.startTime,
+  'endTime': b.endTime,
+  'blockType': _blockTypeStr(b.blockType),
+};
 
 WeeklyRoutineTemplate templateFromJson(Map<String, dynamic> json) {
   final daysRaw = json['days'] as Map<String, dynamic>? ?? {};
@@ -40,9 +40,11 @@ WeeklyRoutineTemplate templateFromJson(Map<String, dynamic> json) {
   for (final e in daysRaw.entries) {
     final weekday = int.tryParse(e.key);
     if (weekday == null || weekday < 1 || weekday > 7) continue;
-    final list = (e.value as List<dynamic>?)
-            ?.map((x) =>
-                routineBlockFromJson(Map<String, dynamic>.from(x as Map)))
+    final list =
+        (e.value as List<dynamic>?)
+            ?.map(
+              (x) => routineBlockFromJson(Map<String, dynamic>.from(x as Map)),
+            )
             .toList() ??
         [];
     days[weekday] = list;
@@ -59,15 +61,14 @@ Map<String, dynamic> templateToJson(WeeklyRoutineTemplate t) {
   for (final e in t.days.entries) {
     days['${e.key}'] = e.value.map(routineBlockToJson).toList();
   }
-  return {
-    'id': t.id,
-    'name': t.name,
-    'days': days,
-  };
+  return {'id': t.id, 'name': t.name, 'days': days};
 }
 
-WeeklyRoutineTemplate createTemplate(
-    {String? id, required String name, Map<int, List<RoutineBlock>>? days}) {
+WeeklyRoutineTemplate createTemplate({
+  String? id,
+  required String name,
+  Map<int, List<RoutineBlock>>? days,
+}) {
   return WeeklyRoutineTemplate(
     id: id ?? _uuid.v4(),
     name: name,

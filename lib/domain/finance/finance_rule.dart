@@ -1,18 +1,13 @@
 /// Field the rule inspects on an incoming transaction.
-enum FinanceRuleField {
-  merchant,
-  description,
-  amount,
-  account,
-}
+enum FinanceRuleField { merchant, description, amount, account }
 
 extension FinanceRuleFieldCodec on FinanceRuleField {
   String get id => switch (this) {
-        FinanceRuleField.merchant => 'merchant',
-        FinanceRuleField.description => 'description',
-        FinanceRuleField.amount => 'amount',
-        FinanceRuleField.account => 'account',
-      };
+    FinanceRuleField.merchant => 'merchant',
+    FinanceRuleField.description => 'description',
+    FinanceRuleField.amount => 'amount',
+    FinanceRuleField.account => 'account',
+  };
 
   static FinanceRuleField fromId(String? id) {
     return switch (id) {
@@ -44,12 +39,12 @@ enum FinanceRuleOp {
 
 extension FinanceRuleOpCodec on FinanceRuleOp {
   String get id => switch (this) {
-        FinanceRuleOp.contains => 'contains',
-        FinanceRuleOp.equals => 'equals',
-        FinanceRuleOp.startsWith => 'startsWith',
-        FinanceRuleOp.greaterThan => 'greaterThan',
-        FinanceRuleOp.lessThan => 'lessThan',
-      };
+    FinanceRuleOp.contains => 'contains',
+    FinanceRuleOp.equals => 'equals',
+    FinanceRuleOp.startsWith => 'startsWith',
+    FinanceRuleOp.greaterThan => 'greaterThan',
+    FinanceRuleOp.lessThan => 'lessThan',
+  };
 
   static FinanceRuleOp fromId(String? id) {
     return switch (id) {
@@ -63,8 +58,7 @@ extension FinanceRuleOpCodec on FinanceRuleOp {
 
   /// True when [field] is compatible with this operator.
   bool acceptsField(FinanceRuleField field) {
-    if (this == FinanceRuleOp.greaterThan ||
-        this == FinanceRuleOp.lessThan) {
+    if (this == FinanceRuleOp.greaterThan || this == FinanceRuleOp.lessThan) {
       return field == FinanceRuleField.amount;
     }
     return field != FinanceRuleField.amount;
@@ -130,16 +124,16 @@ class FinanceRule {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'field': field.id,
-        'op': op.id,
-        'value': value,
-        'targetCategory': targetCategory,
-        'priority': priority,
-        'enabled': enabled,
-        'createdAt': createdAt,
-      };
+    'id': id,
+    'name': name,
+    'field': field.id,
+    'op': op.id,
+    'value': value,
+    'targetCategory': targetCategory,
+    'priority': priority,
+    'enabled': enabled,
+    'createdAt': createdAt,
+  };
 
   FinanceRule copyWith({
     String? name,
@@ -157,8 +151,9 @@ class FinanceRule {
       field: field ?? this.field,
       op: op ?? this.op,
       value: value ?? this.value,
-      targetCategory:
-          clearTargetCategory ? null : (targetCategory ?? this.targetCategory),
+      targetCategory: clearTargetCategory
+          ? null
+          : (targetCategory ?? this.targetCategory),
       priority: priority ?? this.priority,
       enabled: enabled ?? this.enabled,
       createdAt: createdAt,

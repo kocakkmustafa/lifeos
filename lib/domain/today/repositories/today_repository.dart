@@ -1,5 +1,3 @@
-
-
 abstract class TodayRepository {
   Future<bool> hasDailyEntryFlag(String date, String module);
   Future<dynamic> getRoutineLog(String routineId, String date);

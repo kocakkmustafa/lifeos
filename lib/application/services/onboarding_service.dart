@@ -20,7 +20,9 @@ import 'package:lifeos/domain/models/finance/finance_profile.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/domain/models/life/life_profile.dart';
 import 'package:lifeos/domain/models/life/long_term_goal.dart';
-import 'package:lifeos/domain/models/cross_module/daily_entry.dart';/// The ONLY service UI should use to handle Onboarding.
+import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
+
+/// The ONLY service UI should use to handle Onboarding.
 /// STRICTLY WRITE-ONLY boundary.
 class OnboardingService {
   final CoreWriteRepository _coreRepo;

@@ -29,8 +29,7 @@ class WeekCursor extends Notifier<DateTime> {
   @override
   DateTime build() => mondayOf(DateTime.now());
 
-  void prev() =>
-      state = DateTime(state.year, state.month, state.day - 7);
+  void prev() => state = DateTime(state.year, state.month, state.day - 7);
 
   /// İleri gitmek yalnız içinde bulunulan haftaya KADAR mümkün — gelecek
   /// haftanın özeti diye bir şey yok.
@@ -41,8 +40,9 @@ class WeekCursor extends Notifier<DateTime> {
   }
 }
 
-final weekCursorProvider =
-    NotifierProvider<WeekCursor, DateTime>(WeekCursor.new);
+final weekCursorProvider = NotifierProvider<WeekCursor, DateTime>(
+  WeekCursor.new,
+);
 
 /// İmleç bu haftada mı (ileri oku pasifleştirmek için).
 final weekCursorAtCurrentProvider = Provider<bool>((ref) {
@@ -64,28 +64,28 @@ final weekCursorAtCurrentProvider = Provider<bool>((ref) {
 /// dönen `null`/sıfır-sayım ekranda dürüst boş durum olur.
 final weeklySummaryProvider = FutureProvider.autoDispose
     .family<WeeklySummary?, String>((ref, weekStart) async {
-  final repo = ref.watch(summaryRepositoryProvider);
-  // `ref` await'ten SONRA kullanılmamalı: autoDispose provider bekleme
-  // sırasında atılırsa (hızlı hafta gezinme / geri tuşu) hata fırlar ve
-  // ekran veri VARKEN "veri yok" çizerdi. İkisini de önden çöz.
-  final orchestrator = ref.watch(summaryOrchestratorProvider);
+      final repo = ref.watch(summaryRepositoryProvider);
+      // `ref` await'ten SONRA kullanılmamalı: autoDispose provider bekleme
+      // sırasında atılırsa (hızlı hafta gezinme / geri tuşu) hata fırlar ve
+      // ekran veri VARKEN "veri yok" çizerdi. İkisini de önden çöz.
+      final orchestrator = ref.watch(summaryOrchestratorProvider);
 
-  // HER görüntülemede yeniden hesapla.
-  //
-  // Adversarial tur (2026-07-27) bunu yakaladı: önceki sürüm satır varsa
-  // olduğu gibi dönüyordu. Satırı tazeleyecek BAŞKA hiçbir yol da yok
-  // (bkz. DEFTER L-056: olay veri yolu write-repo'lara hiç bağlanmamış).
-  // Sonuç: Pazartesi `/weekly` açan kullanıcı "6,5 sa" görüyor, hafta
-  // boyunca log giriyor, Cuma yine "6,5 sa" görüyordu — KALICI BAYAT SAYI.
-  // L-044'ün içeriğe duyarlı hash'i tam da bunun için yazılmıştı ama
-  // hiç çağrılmadığı için işe yaramıyordu.
-  //
-  // Maliyet sınırlı: 5 sorgu + hash karşılaştırması. Hash aynıysa
-  // orkestratör YAZMAZ (`sourceVersionHash` kapısı), yani gereksiz yazma
-  // olmaz — hesabın kendisi zaten haftaya sınırlı.
-  await orchestrator.recomputeForDates({DateTime.parse(weekStart)});
-  return repo.getWeeklySummary(weekStart);
-});
+      // HER görüntülemede yeniden hesapla.
+      //
+      // Adversarial tur (2026-07-27) bunu yakaladı: önceki sürüm satır varsa
+      // olduğu gibi dönüyordu. Satırı tazeleyecek BAŞKA hiçbir yol da yok
+      // (bkz. DEFTER L-056: olay veri yolu write-repo'lara hiç bağlanmamış).
+      // Sonuç: Pazartesi `/weekly` açan kullanıcı "6,5 sa" görüyor, hafta
+      // boyunca log giriyor, Cuma yine "6,5 sa" görüyordu — KALICI BAYAT SAYI.
+      // L-044'ün içeriğe duyarlı hash'i tam da bunun için yazılmıştı ama
+      // hiç çağrılmadığı için işe yaramıyordu.
+      //
+      // Maliyet sınırlı: 5 sorgu + hash karşılaştırması. Hash aynıysa
+      // orkestratör YAZMAZ (`sourceVersionHash` kapısı), yani gereksiz yazma
+      // olmaz — hesabın kendisi zaten haftaya sınırlı.
+      await orchestrator.recomputeForDates({DateTime.parse(weekStart)});
+      return repo.getWeeklySummary(weekStart);
+    });
 
 /// Özette gösterilecek GERÇEK veri var mı — sıfırlarla dolu bir kart
 /// "veri yok"tan farklı bir şey iddia etmemeli.
@@ -107,9 +107,9 @@ bool weeklySummaryHasData(WeeklySummary? s) {
 /// (`readWeeklyInsights()`: 0 okuyucu). Bu provider o kaydı görünür kılar.
 ///
 /// Testlerde override edilebilsin diye kaynak ayrı bir provider'da.
-final weeklyInsightsSourceProvider =
-    FutureProvider<List<Map<String, dynamic>>>(
-        (ref) async => HiveService.readWeeklyInsights());
+final weeklyInsightsSourceProvider = FutureProvider<List<Map<String, dynamic>>>(
+  (ref) async => HiveService.readWeeklyInsights(),
+);
 
 /// İçgörüler 7 GÜNLÜK NOT bloğuna göre tarihlenir — takvim haftasıyla hizalı
 /// DEĞİLDİR. Bu yüzden yalnız görüntülenen haftayla ÖRTÜŞEN kayıt döner ve
@@ -117,24 +117,24 @@ final weeklyInsightsSourceProvider =
 /// refleksiyonu" diye başka bir aralığın metni gösterilirdi.
 final weeklyInsightProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>?, String>((ref, weekStart) async {
-  final all = await ref.watch(weeklyInsightsSourceProvider.future);
-  if (all.isEmpty) return null;
+      final all = await ref.watch(weeklyInsightsSourceProvider.future);
+      if (all.isEmpty) return null;
 
-  final start = DateTime.parse(weekStart);
-  final end = DateTime(start.year, start.month, start.day + 6);
+      final start = DateTime.parse(weekStart);
+      final end = DateTime(start.year, start.month, start.day + 6);
 
-  Map<String, dynamic>? best;
-  DateTime? bestEnd;
-  for (final insight in all) {
-    final s = DateTime.tryParse('${insight['startDate']}');
-    final e = DateTime.tryParse('${insight['endDate']}');
-    if (s == null || e == null) continue;
-    // Kapalı aralık kesişimi.
-    if (e.isBefore(start) || s.isAfter(end)) continue;
-    if (bestEnd == null || e.isAfter(bestEnd)) {
-      best = insight;
-      bestEnd = e;
-    }
-  }
-  return best;
-});
+      Map<String, dynamic>? best;
+      DateTime? bestEnd;
+      for (final insight in all) {
+        final s = DateTime.tryParse('${insight['startDate']}');
+        final e = DateTime.tryParse('${insight['endDate']}');
+        if (s == null || e == null) continue;
+        // Kapalı aralık kesişimi.
+        if (e.isBefore(start) || s.isAfter(end)) continue;
+        if (bestEnd == null || e.isAfter(bestEnd)) {
+          best = insight;
+          bestEnd = e;
+        }
+      }
+      return best;
+    });

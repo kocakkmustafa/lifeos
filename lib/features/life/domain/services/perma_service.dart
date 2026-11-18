@@ -44,7 +44,8 @@ class PERMAService {
   };
 
   static const Map<String, String> dimensionDescriptionsEn = {
-    'positive_emotion': 'Experience joy, pleasure, satisfaction, and contentment',
+    'positive_emotion':
+        'Experience joy, pleasure, satisfaction, and contentment',
     'engagement': 'Find flow and deep absorption in activities',
     'relationships': 'Build meaningful connections and social bonds',
     'meaning': 'Live with purpose and align with values',
@@ -69,10 +70,7 @@ class PERMAService {
     final dateKey = _getDateKey(entry.date);
     entries[dateKey] = entry.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'permaScores': entries,
-    });
+    await HiveService.writeAppMeta({...meta, 'permaScores': entries});
   }
 
   /// Get today's PERMA entry
@@ -148,7 +146,7 @@ class PERMAService {
       // Trend: first vs last
       final trend = entries.length > 1
           ? (entries.first.scores[dim] ?? 0).toDouble() -
-              (entries.last.scores[dim] ?? 0).toDouble()
+                (entries.last.scores[dim] ?? 0).toDouble()
           : 0.0;
 
       trends[dim] = trend;
@@ -204,7 +202,7 @@ class PERMAService {
     if (entries.length < 7) {
       return {
         for (final dim in dimensions)
-          dim: const CorrelationResult(coefficient: 0, dataPoints: 0)
+          dim: const CorrelationResult(coefficient: 0, dataPoints: 0),
       };
     }
 
@@ -221,7 +219,8 @@ class PERMAService {
 
       // Check steps
       if (healthMetrics['steps'] != null) {
-        final steps = (healthMetrics['steps'] as List?)
+        final steps =
+            (healthMetrics['steps'] as List?)
                 ?.map((s) => (s as num).toDouble())
                 .toList() ??
             [];
@@ -236,7 +235,8 @@ class PERMAService {
 
       // Check sleep hours
       if (healthMetrics['sleepHours'] != null) {
-        final sleep = (healthMetrics['sleepHours'] as List?)
+        final sleep =
+            (healthMetrics['sleepHours'] as List?)
                 ?.map((s) => (s as num).toDouble())
                 .toList() ??
             [];
@@ -266,7 +266,7 @@ class PERMAService {
     if (entries.length < 7) {
       return {
         for (final dim in dimensions)
-          dim: const CorrelationResult(coefficient: 0, dataPoints: 0)
+          dim: const CorrelationResult(coefficient: 0, dataPoints: 0),
       };
     }
 
@@ -282,7 +282,8 @@ class PERMAService {
       int bestPoints = 0;
 
       if (educationMetrics['studyHours'] != null) {
-        final studyHours = (educationMetrics['studyHours'] as List?)
+        final studyHours =
+            (educationMetrics['studyHours'] as List?)
                 ?.map((s) => (s as num).toDouble())
                 .toList() ??
             [];
@@ -312,7 +313,7 @@ class PERMAService {
     if (entries.length < 7) {
       return {
         for (final dim in dimensions)
-          dim: const CorrelationResult(coefficient: 0, dataPoints: 0)
+          dim: const CorrelationResult(coefficient: 0, dataPoints: 0),
       };
     }
 
@@ -328,7 +329,8 @@ class PERMAService {
 
       // Correlate with savings amount
       if (financeMetrics['savings'] != null) {
-        final savings = (financeMetrics['savings'] as List?)
+        final savings =
+            (financeMetrics['savings'] as List?)
                 ?.map((s) => (s as num).toDouble())
                 .toList() ??
             [];
@@ -354,9 +356,7 @@ class PERMAService {
 
   /// Generate radar chart data for hexagon visualization
   /// Returns normalized scores (0-10) and labels for each dimension
-  Map<String, dynamic> getRadarChartData({
-    bool turkish = true,
-  }) {
+  Map<String, dynamic> getRadarChartData({bool turkish = true}) {
     final entry = getTodayEntry();
     if (entry == null) {
       return {
@@ -391,17 +391,19 @@ class PERMAService {
   // ─── Helper Methods ────────────────────────────────────────────────────
 
   String _getDateKey(DateTime date) {
-    return DateTime(date.year, date.month, date.day)
-        .toIso8601String()
-        .split('T')[0];
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).toIso8601String().split('T')[0];
   }
 
-  Map<String, Map<String, dynamic>> _readEntries(
-      Map<String, dynamic> meta) {
+  Map<String, Map<String, dynamic>> _readEntries(Map<String, dynamic> meta) {
     try {
       final raw = meta['permaScores'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
@@ -441,23 +443,19 @@ class PERMADailyEntry {
   final Map<String, int> scores; // dimension -> score (0-10)
   final String? notes;
 
-  PERMADailyEntry({
-    required this.date,
-    required this.scores,
-    this.notes,
-  });
+  PERMADailyEntry({required this.date, required this.scores, this.notes});
 
   Map<String, dynamic> toMap() => {
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'scores': scores,
-        'notes': notes,
-      };
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'scores': scores,
+    'notes': notes,
+  };
 
   factory PERMADailyEntry.fromMap(Map<String, dynamic> map) => PERMADailyEntry(
-        date: DateTime.parse(map['date'] as String),
-        scores: Map<String, int>.from(map['scores'] as Map? ?? {}),
-        notes: map['notes'] as String?,
-      );
+    date: DateTime.parse(map['date'] as String),
+    scores: Map<String, int>.from(map['scores'] as Map? ?? {}),
+    notes: map['notes'] as String?,
+  );
 }
 
 class DimensionHealth {

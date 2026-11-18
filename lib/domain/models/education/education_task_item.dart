@@ -26,15 +26,15 @@ class EducationTaskItem {
   }) : id = id ?? _uuid.v4();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'estimatedDurationMin': estimatedDurationMin,
-        'targetProgress': targetProgress,
-        'dueDate': dueDate?.toIso8601String(),
-        'isRecurring': isRecurring,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'estimatedDurationMin': estimatedDurationMin,
+    'targetProgress': targetProgress,
+    'dueDate': dueDate?.toIso8601String(),
+    'isRecurring': isRecurring,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory EducationTaskItem.fromJson(Map<String, dynamic> json) {
     return EducationTaskItem(

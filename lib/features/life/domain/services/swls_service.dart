@@ -15,13 +15,7 @@ class SWLSService {
 
   // ─── SWLS Questions ─────────────────────────────────────────────────────
 
-  static const List<String> questionIds = [
-    'q1',
-    'q2',
-    'q3',
-    'q4',
-    'q5',
-  ];
+  static const List<String> questionIds = ['q1', 'q2', 'q3', 'q4', 'q5'];
 
   static const Map<String, String> questionsEn = {
     'q1': 'In most ways my life is close to my ideal.',
@@ -36,7 +30,8 @@ class SWLSService {
     'q2': 'Yaşamımın koşulları mükemmeldir.',
     'q3': 'Yaşamımdan memnunum.',
     'q4': 'Şimdiye kadar hayatımda istediğim önemli şeyleri elde ettim.',
-    'q5': 'Hayatımı yeniden yaşayacak olsam, neredeyse hiçbir şeyi değiştirmezdim.',
+    'q5':
+        'Hayatımı yeniden yaşayacak olsam, neredeyse hiçbir şeyi değiştirmezdim.',
   };
 
   // ─── Likert Scale ───────────────────────────────────────────────────────
@@ -95,7 +90,9 @@ class SWLSService {
 
   /// Get classification description with interpretation
   Map<String, dynamic> getClassification(int score, {bool turkish = true}) {
-    final classification = turkish ? classifyScoreTr(score) : classifyScoreEn(score);
+    final classification = turkish
+        ? classifyScoreTr(score)
+        : classifyScoreEn(score);
 
     final interpretationTr = score <= 9
         ? 'Yaşam memnuniyetiniz çok düşük. Profesyonel destek almayı düşünebilirsiniz.'
@@ -144,10 +141,7 @@ class SWLSService {
     final weekKey = _getWeekKey(assessment.week);
     assessments[weekKey] = assessment.toMap();
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'swlsAssessments': assessments,
-    });
+    await HiveService.writeAppMeta({...meta, 'swlsAssessments': assessments});
   }
 
   /// Get assessment for a specific week
@@ -206,7 +200,8 @@ class SWLSService {
     }
 
     // Calculate average
-    final avgScore = assessments.fold<double>(0, (sum, a) => sum + a.score) /
+    final avgScore =
+        assessments.fold<double>(0, (sum, a) => sum + a.score) /
         assessments.length;
 
     // Find min/max
@@ -221,10 +216,12 @@ class SWLSService {
         : 0.0;
 
     // Calculate stability (lower std dev = more stable)
-    final variance = assessments.fold<double>(0, (sum, a) {
-      final diff = a.score - avgScore;
-      return sum + (diff * diff);
-    }) / assessments.length;
+    final variance =
+        assessments.fold<double>(0, (sum, a) {
+          final diff = a.score - avgScore;
+          return sum + (diff * diff);
+        }) /
+        assessments.length;
     final stdDev = variance > 0 ? (variance).sqrt() : 0.0;
     final stability = (35.0 - stdDev) / 35.0; // normalize to 0-1
 
@@ -248,11 +245,13 @@ class SWLSService {
   }
 
   Map<String, Map<String, dynamic>> _readAssessments(
-      Map<String, dynamic> meta) {
+    Map<String, dynamic> meta,
+  ) {
     try {
       final raw = meta['swlsAssessments'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
@@ -277,22 +276,22 @@ class SWLSAssessment {
   }) : completedAt = completedAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() => {
-        'week': week.toIso8601String(),
-        'responses': responses,
-        'score': score,
-        'completedAt': completedAt.toIso8601String(),
-        'notes': notes,
-      };
+    'week': week.toIso8601String(),
+    'responses': responses,
+    'score': score,
+    'completedAt': completedAt.toIso8601String(),
+    'notes': notes,
+  };
 
   factory SWLSAssessment.fromMap(Map<String, dynamic> map) => SWLSAssessment(
-        week: DateTime.parse(map['week'] as String),
-        responses: Map<String, int>.from(map['responses'] as Map? ?? {}),
-        score: map['score'] as int? ?? 0,
-        completedAt: map['completedAt'] != null
-            ? DateTime.parse(map['completedAt'] as String)
-            : DateTime.now(),
-        notes: map['notes'] as String?,
-      );
+    week: DateTime.parse(map['week'] as String),
+    responses: Map<String, int>.from(map['responses'] as Map? ?? {}),
+    score: map['score'] as int? ?? 0,
+    completedAt: map['completedAt'] != null
+        ? DateTime.parse(map['completedAt'] as String)
+        : DateTime.now(),
+    notes: map['notes'] as String?,
+  );
 }
 
 class SWLSTrend {

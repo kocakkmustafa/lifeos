@@ -17,56 +17,88 @@ class WorkoutTemplates {
       detail: 'Yatay Bench · 4×6-10',
       note: 'Compound — göğüsün ana hareketi. Lopata sıkı, ayaklar zeminde.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'chest'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'chest',
+      },
     ),
     TemplateItem(
       name: 'Incline Dumbbell Press',
       detail: '30° eğim · 4×8-12',
       note: 'Üst göğüs vurgusu. Dumbbell daha geniş hareket açısı verir.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'dumbbell', 'primaryMuscle': 'upper_chest'},
+      data: {
+        'category': 'compound',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'upper_chest',
+      },
     ),
     TemplateItem(
       name: 'Decline Bench Press',
       detail: 'Aşağı eğim · 3×8-10',
       note: 'Alt göğüs. Bench yatay yetmez kalanlar için.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'lower_chest'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'lower_chest',
+      },
     ),
     TemplateItem(
       name: 'Dumbbell Fly',
       detail: 'Yatay/eğimli · 3×12-15',
       note: 'İzole. Açıyı zorla, dirseği yumuşak tut.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'dumbbell', 'primaryMuscle': 'chest'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'chest',
+      },
     ),
     TemplateItem(
       name: 'Cable Crossover',
       detail: '3×12-15',
       note: 'Sürekli gerilim — peak kontraksiyon için 1-2 sn squeeze.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'cable', 'primaryMuscle': 'chest'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'cable',
+        'primaryMuscle': 'chest',
+      },
     ),
     TemplateItem(
       name: 'Push-up (Klasik)',
       detail: '4×AMRAP',
       note: 'Vücut ağırlığı klasiği. El omuz altında, gövde düz.',
       icon: Icons.fitness_center,
-      data: {'category': 'bodyweight', 'equipment': 'none', 'primaryMuscle': 'chest'},
+      data: {
+        'category': 'bodyweight',
+        'equipment': 'none',
+        'primaryMuscle': 'chest',
+      },
     ),
     TemplateItem(
       name: 'Dip (Göğüs Versiyonu)',
       detail: 'Önde eğil · 3×6-10',
       note: 'Vücudu 30-45° öne eğ — triceps yerine göğüse vurur.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'bodyweight', 'primaryMuscle': 'chest'},
+      data: {
+        'category': 'compound',
+        'equipment': 'bodyweight',
+        'primaryMuscle': 'chest',
+      },
     ),
     TemplateItem(
       name: 'Pec Deck Machine',
       detail: '3×12-15',
       note: 'Stabil makine. Form kontrolü kolay, beginner-friendly.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'machine', 'primaryMuscle': 'chest'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'machine',
+        'primaryMuscle': 'chest',
+      },
     ),
   ];
 
@@ -76,56 +108,88 @@ class WorkoutTemplates {
       detail: 'Konvansiyonel · 4×5',
       note: 'Tüm vücut compound. Form > ağırlık. Bel pozitif.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'back'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'back',
+      },
     ),
     TemplateItem(
       name: 'Pull-up',
       detail: 'Wide grip · 4×AMRAP',
       note: 'Sırt genişliğinin en iyi göstergesi. Tam ROM.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'bodyweight', 'primaryMuscle': 'lats'},
+      data: {
+        'category': 'compound',
+        'equipment': 'bodyweight',
+        'primaryMuscle': 'lats',
+      },
     ),
     TemplateItem(
       name: 'Barbell Row',
       detail: 'Bent over · 4×8-10',
       note: 'Gövde 45°, dirseği vücuda yakın çek. Lats vurgusu.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'mid_back'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'mid_back',
+      },
     ),
     TemplateItem(
       name: 'Lat Pulldown',
       detail: 'Wide grip · 4×10-12',
       note: 'Pull-up alternatifi. Göğüse doğru çek, sırt kaslarını hisset.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'cable', 'primaryMuscle': 'lats'},
+      data: {
+        'category': 'compound',
+        'equipment': 'cable',
+        'primaryMuscle': 'lats',
+      },
     ),
     TemplateItem(
       name: 'Seated Cable Row',
       detail: '3×10-12',
       note: 'Orta sırt kalınlığı. Lopataları sıkıştırarak çek.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'cable', 'primaryMuscle': 'mid_back'},
+      data: {
+        'category': 'compound',
+        'equipment': 'cable',
+        'primaryMuscle': 'mid_back',
+      },
     ),
     TemplateItem(
       name: 'T-Bar Row',
       detail: 'Chest supported · 3×8-10',
       note: 'Mid-back kalınlığı. Bel desteği için göğüs yastığı kullan.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'machine', 'primaryMuscle': 'mid_back'},
+      data: {
+        'category': 'compound',
+        'equipment': 'machine',
+        'primaryMuscle': 'mid_back',
+      },
     ),
     TemplateItem(
       name: 'Face Pull',
       detail: '3×15-20',
       note: 'Posterior delt + rotator cuff. Postür için kritik.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'cable', 'primaryMuscle': 'rear_delt'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'cable',
+        'primaryMuscle': 'rear_delt',
+      },
     ),
     TemplateItem(
       name: 'Hyperextension',
       detail: '3×12-15',
       note: 'Lower back + glute. Yavaş kontrol ile.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'bodyweight', 'primaryMuscle': 'lower_back'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'bodyweight',
+        'primaryMuscle': 'lower_back',
+      },
     ),
   ];
 
@@ -135,70 +199,110 @@ class WorkoutTemplates {
       detail: 'High bar · 5×5',
       note: 'Bacak antrenmanının kralı. Diz parmak ucu hizası, derinlik 90°+.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'quad'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'quad',
+      },
     ),
     TemplateItem(
       name: 'Front Squat',
       detail: 'Clean grip · 4×6-8',
       note: 'Quad-dominant. Gövde daha dik, kor yüksek talep.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'quad'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'quad',
+      },
     ),
     TemplateItem(
       name: 'Romanian Deadlift',
       detail: 'Hinge · 4×8-10',
       note: 'Hamstring ve glute. Dizler hafif bükük, kalçayı geri it.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'hamstring'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'hamstring',
+      },
     ),
     TemplateItem(
       name: 'Bulgarian Split Squat',
       detail: 'Tek bacak · 3×10-12',
       note: 'Unilateral. Sol-sağ dengesizliği kapatır.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'dumbbell', 'primaryMuscle': 'quad'},
+      data: {
+        'category': 'compound',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'quad',
+      },
     ),
     TemplateItem(
       name: 'Leg Press',
       detail: '4×10-15',
       note: 'Bel desteği, yüksek volume. Form öğrenirken iyi alternatif.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'machine', 'primaryMuscle': 'quad'},
+      data: {
+        'category': 'compound',
+        'equipment': 'machine',
+        'primaryMuscle': 'quad',
+      },
     ),
     TemplateItem(
       name: 'Lunge (Walking)',
       detail: '3×10/bacak',
       note: 'Glute ve quad. Stabilite ve denge kazandırır.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'dumbbell', 'primaryMuscle': 'quad'},
+      data: {
+        'category': 'compound',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'quad',
+      },
     ),
     TemplateItem(
       name: 'Leg Curl',
       detail: 'Lying/seated · 3×12-15',
       note: 'Hamstring izole. RDL ile dengelemek için.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'machine', 'primaryMuscle': 'hamstring'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'machine',
+        'primaryMuscle': 'hamstring',
+      },
     ),
     TemplateItem(
       name: 'Leg Extension',
       detail: '3×12-15',
       note: 'Quad izole. Squat sonrası bitirici.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'machine', 'primaryMuscle': 'quad'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'machine',
+        'primaryMuscle': 'quad',
+      },
     ),
     TemplateItem(
       name: 'Hip Thrust',
       detail: 'Barbell · 4×10-12',
       note: 'Glute kralı. Üstte 1 sn squeeze, gövde nötr.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'glute'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'glute',
+      },
     ),
     TemplateItem(
       name: 'Calf Raise',
       detail: 'Standing · 4×15-20',
       note: 'Baldır. Tam ROM, üstte squeeze.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'machine', 'primaryMuscle': 'calf'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'machine',
+        'primaryMuscle': 'calf',
+      },
     ),
   ];
 
@@ -208,42 +312,66 @@ class WorkoutTemplates {
       detail: 'Standing · 4×5-8',
       note: 'Omuz compoundu. Kor sıkı, glute sıkı, barı yüze yakın geçir.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'shoulder'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'shoulder',
+      },
     ),
     TemplateItem(
       name: 'Dumbbell Shoulder Press',
       detail: 'Seated · 3×8-12',
       note: 'OHP alternatifi. Daha geniş ROM, daha az stres.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'dumbbell', 'primaryMuscle': 'shoulder'},
+      data: {
+        'category': 'compound',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'shoulder',
+      },
     ),
     TemplateItem(
       name: 'Lateral Raise',
       detail: '4×12-15',
       note: 'Yan delt — omuz genişliği. Hafif tut, formu öne çıkar.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'dumbbell', 'primaryMuscle': 'side_delt'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'side_delt',
+      },
     ),
     TemplateItem(
       name: 'Rear Delt Fly',
       detail: 'Bent-over · 3×12-15',
       note: 'Postür için kritik arka delt. Çoğu kişi atlar — atlama.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'dumbbell', 'primaryMuscle': 'rear_delt'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'rear_delt',
+      },
     ),
     TemplateItem(
       name: 'Arnold Press',
       detail: 'Seated · 3×10-12',
       note: 'Tüm 3 delt başı. Rotasyon ile compound benzeri etki.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'dumbbell', 'primaryMuscle': 'shoulder'},
+      data: {
+        'category': 'compound',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'shoulder',
+      },
     ),
     TemplateItem(
       name: 'Upright Row',
       detail: '3×10-12',
       note: 'Traps + side delt. Dirsek omuzdan yukarı çıkmasın.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'traps'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'traps',
+      },
     ),
   ];
 
@@ -253,49 +381,77 @@ class WorkoutTemplates {
       detail: '4×8-10',
       note: 'Biceps temel. Dirsek sabit, sallama yok.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'barbell', 'primaryMuscle': 'biceps'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'barbell',
+        'primaryMuscle': 'biceps',
+      },
     ),
     TemplateItem(
       name: 'Hammer Curl',
       detail: 'Nötr grip · 3×10-12',
       note: 'Biceps + brachialis. Önkol kalınlığı için.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'dumbbell', 'primaryMuscle': 'biceps'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'dumbbell',
+        'primaryMuscle': 'biceps',
+      },
     ),
     TemplateItem(
       name: 'Preacher Curl',
       detail: '3×10-12',
       note: 'Bicepsi izole eder. Sallama imkânı yok.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'barbell', 'primaryMuscle': 'biceps'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'barbell',
+        'primaryMuscle': 'biceps',
+      },
     ),
     TemplateItem(
       name: 'Tricep Pushdown',
       detail: 'Rope/V-bar · 4×10-15',
       note: 'Triceps. Dirsek yan tarafta sabit.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'cable', 'primaryMuscle': 'triceps'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'cable',
+        'primaryMuscle': 'triceps',
+      },
     ),
     TemplateItem(
       name: 'Skull Crusher',
       detail: 'EZ bar · 3×8-12',
       note: 'Triceps long head. Yavaş kontrol, dirsek sabit.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'barbell', 'primaryMuscle': 'triceps'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'barbell',
+        'primaryMuscle': 'triceps',
+      },
     ),
     TemplateItem(
       name: 'Close-Grip Bench',
       detail: '3×6-10',
       note: 'Triceps compound. Eller omuz genişliği.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'barbell', 'primaryMuscle': 'triceps'},
+      data: {
+        'category': 'compound',
+        'equipment': 'barbell',
+        'primaryMuscle': 'triceps',
+      },
     ),
     TemplateItem(
       name: 'Dip (Triceps Versiyonu)',
       detail: 'Dik gövde · 3×AMRAP',
       note: 'Gövde dik tutursan triceps. Beginner için iyi.',
       icon: Icons.fitness_center,
-      data: {'category': 'compound', 'equipment': 'bodyweight', 'primaryMuscle': 'triceps'},
+      data: {
+        'category': 'compound',
+        'equipment': 'bodyweight',
+        'primaryMuscle': 'triceps',
+      },
     ),
   ];
 
@@ -305,42 +461,66 @@ class WorkoutTemplates {
       detail: '3×30-60 sn',
       note: 'İzometrik kor. Kalça yüksek/alçak olmasın.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'bodyweight', 'primaryMuscle': 'core'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'bodyweight',
+        'primaryMuscle': 'core',
+      },
     ),
     TemplateItem(
       name: 'Hanging Leg Raise',
       detail: '3×8-15',
       note: 'Alt karın. Yavaş indir, sallama yok.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'bodyweight', 'primaryMuscle': 'abs'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'bodyweight',
+        'primaryMuscle': 'abs',
+      },
     ),
     TemplateItem(
       name: 'Russian Twist',
       detail: 'Plate · 3×20',
       note: 'Oblique. Ayak yerden, plateyi yan-yan çevir.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'plate', 'primaryMuscle': 'obliques'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'plate',
+        'primaryMuscle': 'obliques',
+      },
     ),
     TemplateItem(
       name: 'Cable Crunch',
       detail: '4×12-15',
       note: 'Üst karın hipertrofi. Diz üstünde, karını topla.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'cable', 'primaryMuscle': 'abs'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'cable',
+        'primaryMuscle': 'abs',
+      },
     ),
     TemplateItem(
       name: 'Ab Wheel',
       detail: '3×8-12',
       note: 'Anti-extension. Kalçayı tutmak için kor patlatma.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'wheel', 'primaryMuscle': 'core'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'wheel',
+        'primaryMuscle': 'core',
+      },
     ),
     TemplateItem(
       name: 'Pallof Press',
       detail: 'Cable · 3×10/yön',
       note: 'Anti-rotation. Spor performansı için kritik.',
       icon: Icons.fitness_center,
-      data: {'category': 'isolation', 'equipment': 'cable', 'primaryMuscle': 'core'},
+      data: {
+        'category': 'isolation',
+        'equipment': 'cable',
+        'primaryMuscle': 'core',
+      },
     ),
   ];
 
@@ -349,21 +529,21 @@ class WorkoutTemplates {
   // ════════════════════════════════════════════════════════════════════
 
   static List<PresetTemplate> get programs => [
-        _stronglifts5x5,
-        _pushPullLegs,
-        _upperLower,
-        _fullBody3x,
-        _ppl6Day,
-        _bodyweightBeginner,
-        _couchTo5K,
-        _intervalRunner,
-        _zone2Cardio,
-        _mictCardio,
-        _dailySteps,
-        _perimenopauseStrength,
-        _cyclePhaseStrength,
-        _pmsAerobic,
-      ];
+    _stronglifts5x5,
+    _pushPullLegs,
+    _upperLower,
+    _fullBody3x,
+    _ppl6Day,
+    _bodyweightBeginner,
+    _couchTo5K,
+    _intervalRunner,
+    _zone2Cardio,
+    _mictCardio,
+    _dailySteps,
+    _perimenopauseStrength,
+    _cyclePhaseStrength,
+    _pmsAerobic,
+  ];
 
   static final _stronglifts5x5 = const PresetTemplate(
     id: 'stronglifts_5x5',
@@ -382,7 +562,11 @@ class WorkoutTemplates {
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.beginner,
     duration: '12 hafta',
-    metadata: {'daysPerWeek': 3, 'sessionMinutes': 45, 'split': 'A/B alternating'},
+    metadata: {
+      'daysPerWeek': 3,
+      'sessionMinutes': 45,
+      'split': 'A/B alternating',
+    },
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
@@ -581,13 +765,18 @@ class WorkoutTemplates {
       ],
       caveat:
           'Hipertrofi için kas başına haftalık ~10 set hacmine ulaşmak önemli; 3 güne yayıldığında seans başına set sayısı yönetilebilir kalır.',
-      safety:
-          'Aktif yaralanmada önce rehabilitasyon; başlangıçta form > yük.',
+      safety: 'Aktif yaralanmada önce rehabilitasyon; başlangıçta form > yük.',
     ),
     items: [
       TemplateItem(name: 'Day A: Squat + Bench + Row + Curl', detail: '60 dk'),
-      TemplateItem(name: 'Day B: Deadlift + OHP + Pull-up + Dip', detail: '60 dk'),
-      TemplateItem(name: 'Day C: Front Squat + Incline + Cable Row', detail: '60 dk'),
+      TemplateItem(
+        name: 'Day B: Deadlift + OHP + Pull-up + Dip',
+        detail: '60 dk',
+      ),
+      TemplateItem(
+        name: 'Day C: Front Squat + Incline + Cable Row',
+        detail: '60 dk',
+      ),
     ],
   );
 
@@ -623,10 +812,22 @@ class WorkoutTemplates {
           'Vücut ağırlığında aşırı yüklenme, harekete zorluk ekleyerek (tek bacak, açı, tempo) sağlanır; yeterli çabaya (RIR 0-3) ulaşmak gerekir.',
     ),
     items: [
-      TemplateItem(name: 'Push-up Progression', detail: 'Diz → Klasik → Diamond'),
-      TemplateItem(name: 'Squat Progression', detail: 'Air → Bulgarian → Pistol'),
-      TemplateItem(name: 'Plank Progression', detail: '30 sn → 90 sn → Side plank'),
-      TemplateItem(name: 'Pull-up Progression', detail: 'Bant → Eccentric → Klasik'),
+      TemplateItem(
+        name: 'Push-up Progression',
+        detail: 'Diz → Klasik → Diamond',
+      ),
+      TemplateItem(
+        name: 'Squat Progression',
+        detail: 'Air → Bulgarian → Pistol',
+      ),
+      TemplateItem(
+        name: 'Plank Progression',
+        detail: '30 sn → 90 sn → Side plank',
+      ),
+      TemplateItem(
+        name: 'Pull-up Progression',
+        detail: 'Bant → Eccentric → Klasik',
+      ),
     ],
   );
 
@@ -744,7 +945,9 @@ class WorkoutTemplates {
     metadata: {'intensityPct': '60-70', 'weeklyMinutes': '180-240'},
     items: [
       TemplateItem(
-          name: 'Tempo', detail: 'Konuşma testi geçer — %60-70 maks. nabız'),
+        name: 'Tempo',
+        detail: 'Konuşma testi geçer — %60-70 maks. nabız',
+      ),
       TemplateItem(name: 'Süre', detail: 'Seans 45-90 dk'),
       TemplateItem(name: 'Sıklık', detail: 'Haftada 3-5 gün'),
     ],
@@ -842,9 +1045,13 @@ class WorkoutTemplates {
     },
     items: [
       TemplateItem(
-          name: 'Hedef', detail: '7.000+ (60- yaş: 8-10k · 60+ yaş: 6-8k)'),
+        name: 'Hedef',
+        detail: '7.000+ (60- yaş: 8-10k · 60+ yaş: 6-8k)',
+      ),
       TemplateItem(
-          name: 'Tempo bonusu', detail: '>100 adım/dk hızlı yürüyüş ek fayda'),
+        name: 'Tempo bonusu',
+        detail: '>100 adım/dk hızlı yürüyüş ek fayda',
+      ),
       TemplateItem(name: 'Ölçüm', detail: 'Telefon/saat adımsayar'),
     ],
     evidence: EvidenceCard(
@@ -895,14 +1102,18 @@ class WorkoutTemplates {
     metadata: {
       'intensity': '>=70% 1RM',
       'frequency': '2-3/week',
-      'population': 'perimenopause'
+      'population': 'perimenopause',
     },
     items: [
       TemplateItem(name: 'Yük', detail: '≥%70 1RM, kademeli artış'),
       TemplateItem(
-          name: 'Sıklık', detail: 'Haftada 2-3 gün · tüm büyük kas grupları'),
+        name: 'Sıklık',
+        detail: 'Haftada 2-3 gün · tüm büyük kas grupları',
+      ),
       TemplateItem(
-          name: 'Süre', detail: 'En az 48 hafta (kemik adaptasyonu yavaştır)'),
+        name: 'Süre',
+        detail: 'En az 48 hafta (kemik adaptasyonu yavaştır)',
+      ),
       TemplateItem(name: 'Destek', detail: 'Günlük 1.2-1.6 g/kg protein'),
     ],
     evidence: EvidenceCard(
@@ -945,8 +1156,9 @@ class WorkoutTemplates {
       TemplateItem(name: 'Döngünü takip et', detail: 'Faz farkındalığı'),
       TemplateItem(name: 'Yoğun kuvveti dene', detail: 'Yaklaşık gün 10-14'),
       TemplateItem(
-          name: 'Kendi verinle değerlendir',
-          detail: 'Sana işe yarıyor mu, gözlemle'),
+        name: 'Kendi verinle değerlendir',
+        detail: 'Sana işe yarıyor mu, gözlemle',
+      ),
     ],
     evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,

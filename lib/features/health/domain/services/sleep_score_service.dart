@@ -72,14 +72,14 @@ class SleepScoreService {
     // ── 1. Duration component (base weight 40 %) ──────────────────────────
     final durationScore = _scoreDuration(sleepDurationsHours);
     explain.add(
-        'Sure: ${_recentAvg(sleepDurationsHours).toStringAsFixed(1)}h ortalama');
+      'Sure: ${_recentAvg(sleepDurationsHours).toStringAsFixed(1)}h ortalama',
+    );
 
     // ── 2. Efficiency component (base weight 20 %) ────────────────────────
     double? efficiencyScore;
     if (sleepEfficiency != null) {
       efficiencyScore = _scoreEfficiency(sleepEfficiency);
-      explain.add(
-          'Verimlilik: ${(sleepEfficiency * 100).toStringAsFixed(0)}%');
+      explain.add('Verimlilik: ${(sleepEfficiency * 100).toStringAsFixed(0)}%');
     }
 
     // ── 3. Consistency component (base weight 20 %) ───────────────────────
@@ -110,7 +110,8 @@ class SleepScoreService {
       hasDepth: depthScore != null,
     );
 
-    double raw = durationScore * weights['duration']! +
+    double raw =
+        durationScore * weights['duration']! +
         (efficiencyScore ?? 0) * weights['efficiency']! +
         (consistencyScore ?? 0) * weights['consistency']! +
         (depthScore ?? 0) * weights['depth']!;
@@ -118,17 +119,20 @@ class SleepScoreService {
     // ── PSQI modifier ────────────────────────────────────────────────────
     if (psqiResult != null) {
       if (psqiResult.isGoodSleepQuality) {
-        final bonus =
-            ((5 - psqiResult.globalScore) / 5.0 * 5).clamp(0.0, 5.0);
+        final bonus = ((5 - psqiResult.globalScore) / 5.0 * 5).clamp(0.0, 5.0);
         raw = (raw + bonus).clamp(0, 100);
         explain.add(
-            'PSQI iyi kalite (${psqiResult.globalScore}/21): +${bonus.toStringAsFixed(1)}');
+          'PSQI iyi kalite (${psqiResult.globalScore}/21): +${bonus.toStringAsFixed(1)}',
+        );
       } else {
-        final penalty =
-            ((psqiResult.globalScore - 5) / 16.0 * 10).clamp(0.0, 10.0);
+        final penalty = ((psqiResult.globalScore - 5) / 16.0 * 10).clamp(
+          0.0,
+          10.0,
+        );
         raw = (raw - penalty).clamp(0, 100);
         explain.add(
-            'PSQI dusuk kalite (${psqiResult.globalScore}/21): -${penalty.toStringAsFixed(1)}');
+          'PSQI dusuk kalite (${psqiResult.globalScore}/21): -${penalty.toStringAsFixed(1)}',
+        );
       }
     }
 
@@ -137,13 +141,13 @@ class SleepScoreService {
       final sorted = [...recentHRVValues]..sort();
       final baseline = _median(sorted);
       final recent = recentHRVValues.last;
-      final deviationPct =
-          baseline > 0 ? (recent - baseline) / baseline * 100 : 0.0;
+      final deviationPct = baseline > 0
+          ? (recent - baseline) / baseline * 100
+          : 0.0;
       if (deviationPct < -15) {
         final penalty = (deviationPct.abs() / 30 * 10).clamp(0.0, 10.0);
         raw = (raw - penalty).clamp(0, 100);
-        explain.add(
-            'HRV bazal altinda: ${deviationPct.toStringAsFixed(0)}%');
+        explain.add('HRV bazal altinda: ${deviationPct.toStringAsFixed(0)}%');
       }
     }
 
@@ -152,13 +156,15 @@ class SleepScoreService {
       final sorted = [...recentRestingHR]..sort();
       final baseline = _median(sorted);
       final recent = recentRestingHR.last;
-      final deviationPct =
-          baseline > 0 ? (recent - baseline) / baseline * 100 : 0.0;
+      final deviationPct = baseline > 0
+          ? (recent - baseline) / baseline * 100
+          : 0.0;
       if (deviationPct > 10) {
         final penalty = (deviationPct / 20 * 5).clamp(0.0, 5.0);
         raw = (raw - penalty).clamp(0, 100);
         explain.add(
-            'Dinlenik nabiz yukseldi: +${deviationPct.toStringAsFixed(0)}%');
+          'Dinlenik nabiz yukseldi: +${deviationPct.toStringAsFixed(0)}%',
+        );
       }
     }
 
@@ -312,12 +318,7 @@ class SleepScoreService {
     final missing = 0.60 - used;
     dW += missing; // redistribute missing weight to duration
 
-    return {
-      'duration': dW,
-      'efficiency': eW,
-      'consistency': cW,
-      'depth': dpW,
-    };
+    return {'duration': dW, 'efficiency': eW, 'consistency': cW, 'depth': dpW};
   }
 
   // ─── Classification ─────────────────────────────────────────────────────────
@@ -368,19 +369,26 @@ class SleepScoreService {
       switch (entry.key) {
         case 'duration':
           if (entry.value < 50) {
-            tips.add('Uyku sureniz cok kisa. Her gece 7-9 saat uyumayi hedefleyin.');
+            tips.add(
+              'Uyku sureniz cok kisa. Her gece 7-9 saat uyumayi hedefleyin.',
+            );
           } else {
-            tips.add('Uyku surenizi biraz daha artirmayi deneyin (hedef: 7-9 saat).');
+            tips.add(
+              'Uyku surenizi biraz daha artirmayi deneyin (hedef: 7-9 saat).',
+            );
           }
         case 'efficiency':
           tips.add(
-              'Yatakta uyanik gecirilen sure fazla. Uyku hijyeninizi gozden gecirin.');
+            'Yatakta uyanik gecirilen sure fazla. Uyku hijyeninizi gozden gecirin.',
+          );
         case 'consistency':
           tips.add(
-              'Yatis ve kalkis saatleriniz tutarsiz. Sabit bir uyku programi olusturun.');
+            'Yatis ve kalkis saatleriniz tutarsiz. Sabit bir uyku programi olusturun.',
+          );
         case 'depth':
           tips.add(
-              'Derin uyku orani dusuk. Yatak odasini serin ve karanlik tutun.');
+            'Derin uyku orani dusuk. Yatak odasini serin ve karanlik tutun.',
+          );
       }
       if (tips.length >= 3) break;
     }
@@ -395,8 +403,9 @@ class SleepScoreService {
   // ─── Helpers ────────────────────────────────────────────────────────────────
 
   static double _recentAvg(List<double> values) {
-    final recent =
-        values.length > 7 ? values.sublist(values.length - 7) : values;
+    final recent = values.length > 7
+        ? values.sublist(values.length - 7)
+        : values;
     return recent.fold(0.0, (a, b) => a + b) / recent.length;
   }
 
@@ -408,7 +417,9 @@ class SleepScoreService {
     final sinSum = radians.fold(0.0, (a, r) => a + sin(r));
     final cosSum = radians.fold(0.0, (a, r) => a + cos(r));
     final n = radians.length.toDouble();
-    final meanR = sqrt((sinSum / n) * (sinSum / n) + (cosSum / n) * (cosSum / n));
+    final meanR = sqrt(
+      (sinSum / n) * (sinSum / n) + (cosSum / n) * (cosSum / n),
+    );
     // Circular SD in minutes
     final circSD = sqrt(-2 * log(meanR.clamp(0.001, 1.0))) / (2 * pi) * 1440;
     return circSD;

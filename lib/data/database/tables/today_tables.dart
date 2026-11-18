@@ -12,7 +12,7 @@ class TodayCardConfigs extends Table {
       text().withDefault(const Constant('free'))(); // free | premium | hidden
   TextColumn get payloadJson => text().withDefault(const Constant('{}'))();
   TextColumn get disableReason => text().nullable()();
-  
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();

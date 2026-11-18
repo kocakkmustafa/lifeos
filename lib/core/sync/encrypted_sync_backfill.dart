@@ -56,7 +56,9 @@ class BackfillReport {
   /// all passed. A batch can be RETRIED safely regardless (upsert-by-id),
   /// this just tells the caller whether it needs to.
   bool get succeeded =>
-      failedIds.isEmpty && countsMatch && (sampleAttemptedCount == 0 || sampleFullyVerified);
+      failedIds.isEmpty &&
+      countsMatch &&
+      (sampleAttemptedCount == 0 || sampleFullyVerified);
 
   @override
   String toString() =>
@@ -129,8 +131,10 @@ class SyncBackfillService {
     required SecretKey key,
     required String plaintextTable,
     required String recordType,
-    required (Map<String, dynamic>, String, int) Function(Map<String, dynamic> row)
-        toPayloadAndMeta,
+    required (Map<String, dynamic>, String, int) Function(
+      Map<String, dynamic> row,
+    )
+    toPayloadAndMeta,
     required int sampleVerifyCount,
   }) async {
     final plaintextRows = await _client

@@ -14,7 +14,8 @@ class AlignmentUpdatedEvent extends DomainEvent {
   @override
   final DateTime occurredAt;
 
-  AlignmentUpdatedEvent(this.date, {required Clock clock}) : occurredAt = clock.now();
+  AlignmentUpdatedEvent(this.date, {required Clock clock})
+    : occurredAt = clock.now();
 
   @override
   String toString() => 'AlignmentUpdatedEvent(date: $date)';
@@ -28,7 +29,12 @@ class AlignmentOrchestrator {
   late final StreamSubscription _sub;
   final Set<String> _processingDates = {};
 
-  AlignmentOrchestrator(this._eventBus, this._repository, this._calculator, this._clock) {
+  AlignmentOrchestrator(
+    this._eventBus,
+    this._repository,
+    this._calculator,
+    this._clock,
+  ) {
     _init();
   }
 
@@ -38,7 +44,8 @@ class AlignmentOrchestrator {
         .cast<LogChangedEvent>()
         .where((e) => _affectsAlignment(e))
         .bufferTime(
-            const Duration(seconds: 2)) // Debounce rapid checkbox clicks
+          const Duration(seconds: 2),
+        ) // Debounce rapid checkbox clicks
         .listen(_onBatchReceived);
   }
 
@@ -81,7 +88,8 @@ class AlignmentOrchestrator {
           _eventBus.broadcast(AlignmentUpdatedEvent(date, clock: _clock));
         } catch (e, stack) {
           debugPrint(
-              '[AlignmentOrchestrator] Failed to recompute day $date: $e\n$stack');
+            '[AlignmentOrchestrator] Failed to recompute day $date: $e\n$stack',
+          );
         }
       }
     } finally {

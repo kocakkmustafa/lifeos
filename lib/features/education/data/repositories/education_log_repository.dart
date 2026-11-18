@@ -31,21 +31,26 @@ class EducationLogRepository {
       final summary = box.getAt(i);
       if (summary == null) continue;
 
-      final d =
-          DateTime(summary.date.year, summary.date.month, summary.date.day);
+      final d = DateTime(
+        summary.date.year,
+        summary.date.month,
+        summary.date.day,
+      );
       if (d.isBefore(startDate) || d.isAfter(endDate)) continue;
 
       final educationData = summary.education;
 
       // Create a single aggregated log for the day's total focused time
       if (educationData.focusedMinutes > 0) {
-        logs.add(EducationLog(
-          id: '${summary.date.toIso8601String()}_generic',
-          date: d,
-          trackerId: 'generic_focus',
-          minutesStudied: educationData.focusedMinutes.toInt(),
-          tasksCompletedCount: educationData.completedTasks.length,
-        ));
+        logs.add(
+          EducationLog(
+            id: '${summary.date.toIso8601String()}_generic',
+            date: d,
+            trackerId: 'generic_focus',
+            minutesStudied: educationData.focusedMinutes.toInt(),
+            tasksCompletedCount: educationData.completedTasks.length,
+          ),
+        );
       }
     }
 
@@ -54,15 +59,22 @@ class EducationLogRepository {
 
   /// Get logs for a specific tracker in a date range.
   List<EducationLog> listByTracker(
-      String trackerId, DateTime start, DateTime end) {
-    return listByDateRange(start, end)
-        .where((l) => l.trackerId == trackerId)
-        .toList();
+    String trackerId,
+    DateTime start,
+    DateTime end,
+  ) {
+    return listByDateRange(
+      start,
+      end,
+    ).where((l) => l.trackerId == trackerId).toList();
   }
 
   /// Get total minutes studied for a specific tracker in a range.
   int totalMinutesForTracker(String trackerId, DateTime start, DateTime end) {
-    return listByTracker(trackerId, start, end)
-        .fold(0, (sum, log) => sum + log.minutesStudied);
+    return listByTracker(
+      trackerId,
+      start,
+      end,
+    ).fold(0, (sum, log) => sum + log.minutesStudied);
   }
 }

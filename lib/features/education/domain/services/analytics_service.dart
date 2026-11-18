@@ -11,7 +11,7 @@ class EducationDashboardMetrics {
   final int tasksCompletedInRange;
   final int currentStreakDays;
   final List<EducationTracker>
-      trackersWithStats; // Trackers populated with computed fields
+  trackersWithStats; // Trackers populated with computed fields
   final List<EducationTaskEntity> deadlineRadar; // Next 3 tasks
   final String momentumLabel; // "On Track", "Behind"
   final String formattedGoalCompletion; // "85% Goal"
@@ -35,19 +35,19 @@ class EducationDashboardMetrics {
   });
 
   factory EducationDashboardMetrics.empty() => const EducationDashboardMetrics(
-        totalMinutes: 0,
-        goalCompletionRate: 0,
-        tasksDueInRange: 0,
-        tasksCompletedInRange: 0,
-        currentStreakDays: 0,
-        trackersWithStats: [],
-        deadlineRadar: [],
-        momentumLabel: "-",
-        formattedGoalCompletion: "0% Goal",
-        formattedTasksRatio: "0/0 Tasks",
-        rangeSubtitle: "Current Range",
-        momentumColorValue: 0xFF9E9E9E, // grey
-      );
+    totalMinutes: 0,
+    goalCompletionRate: 0,
+    tasksDueInRange: 0,
+    tasksCompletedInRange: 0,
+    currentStreakDays: 0,
+    trackersWithStats: [],
+    deadlineRadar: [],
+    momentumLabel: "-",
+    formattedGoalCompletion: "0% Goal",
+    formattedTasksRatio: "0/0 Tasks",
+    rangeSubtitle: "Current Range",
+    momentumColorValue: 0xFF9E9E9E, // grey
+  );
 }
 
 class EducationAnalyticsService {
@@ -62,8 +62,10 @@ class EducationAnalyticsService {
     final allTasks = ref.read(educationTasksProvider).asData?.value ?? [];
 
     // 1. Total Minutes
-    final totalMinutes =
-        logs.fold<int>(0, (sum, log) => sum + log.minutesStudied);
+    final totalMinutes = logs.fold<int>(
+      0,
+      (sum, log) => sum + log.minutesStudied,
+    );
 
     // 2. Aggregate per tracker
     final Map<String, int> trackerMinutes = {};
@@ -94,8 +96,9 @@ class EducationAnalyticsService {
           break;
       }
 
-      final double completion =
-          target > 0 ? (actual / target).clamp(0.0, 1.5) : 0.0;
+      final double completion = target > 0
+          ? (actual / target).clamp(0.0, 1.5)
+          : 0.0;
       final int behind = target > actual ? target - actual : 0;
 
       // Accumulate for global
@@ -162,11 +165,14 @@ class EducationAnalyticsService {
     }).length;
 
     // 5. Radar (Next 3 pending)
-    final pendingTasks = allTasks
-        .where((t) =>
-            t.status != EducationTaskStatus.done && t.dueDateTime != null)
-        .toList()
-      ..sort((a, b) => a.dueDateTime!.compareTo(b.dueDateTime!));
+    final pendingTasks =
+        allTasks
+            .where(
+              (t) =>
+                  t.status != EducationTaskStatus.done && t.dueDateTime != null,
+            )
+            .toList()
+          ..sort((a, b) => a.dueDateTime!.compareTo(b.dueDateTime!));
     final radar = pendingTasks.take(3).toList();
 
     // 6. Streak
@@ -215,8 +221,10 @@ class EducationAnalyticsService {
     }
 
     int momentumColorValue = 0xFFA5D6A7; // Green Accent
-    if (momentumLabel == "Steady") momentumColorValue = 0xFFFFE082; // Amber Accent
-    if (momentumLabel == "Behind") momentumColorValue = 0xFFEF9A9A; // Red Accent
+    if (momentumLabel == "Steady")
+      momentumColorValue = 0xFFFFE082; // Amber Accent
+    if (momentumLabel == "Behind")
+      momentumColorValue = 0xFFEF9A9A; // Red Accent
 
     return EducationDashboardMetrics(
       totalMinutes: totalMinutes,

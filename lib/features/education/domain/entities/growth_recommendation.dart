@@ -17,7 +17,7 @@ abstract class GrowthRecommendation with _$GrowthRecommendation {
     required String sourceName,
     required String url,
     required String
-        reasonTag, // why recommended (e.g. "Aligns with ML Engineer goal")
+    reasonTag, // why recommended (e.g. "Aligns with ML Engineer goal")
     required String relatedSkill, // e.g. "System Design"
     @Default(10) int estimatedMinutes,
     @Default(RecommendationDifficulty.intermediate)

@@ -65,14 +65,21 @@ ImportParseReport parseGenericFinance(
     }
 
     final amountRaw = cells[mapping.amountCol].trim();
-    final parsedAmount =
-        _parseGenericNumber(amountRaw, mapping.decimalSeparator);
+    final parsedAmount = _parseGenericNumber(
+      amountRaw,
+      mapping.decimalSeparator,
+    );
     if (parsedAmount.ambiguous) {
       // mühür P1-3 — TEK ayraçlı + tam 3 hane sonrası: binlik mi ondalık mı
       // BELİRSİZ. Uydurma yorum YAPILMAZ, satır dürüstçe reddedilir; UI
       // kullanıcıya ondalık-ayracı seçtirip yeniden parse eder.
-      errors.add(ImportRowError(
-          line: row.line, reason: 'ambiguousNumber', detail: amountRaw));
+      errors.add(
+        ImportRowError(
+          line: row.line,
+          reason: 'ambiguousNumber',
+          detail: amountRaw,
+        ),
+      );
       continue;
     }
     if (parsedAmount.value == null) {

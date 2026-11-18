@@ -113,7 +113,11 @@ class NutritionInfo {
   );
 
   static const empty = NutritionInfo(
-    calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0,
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+    fiber: 0,
   );
 }
 
@@ -173,7 +177,7 @@ class MealEntry {
 
 enum MealType {
   breakfast, // Kahvaltı
-  lunch,     // Öğle Yemeği
-  dinner,    // Akşam Yemeği
-  snack,     // Atıştırmalık
+  lunch, // Öğle Yemeği
+  dinner, // Akşam Yemeği
+  snack, // Atıştırmalık
 }

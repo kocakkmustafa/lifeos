@@ -26,25 +26,25 @@ class SubScore {
   });
 
   Map<String, dynamic> toJson() => {
-        'dimension': dimension.name,
-        'value': value,
-        'confidence': confidence,
-        'explain': explain,
-        'sourcesUsed': sourcesUsed,
-        'guidelineRef': guidelineRef,
-      };
+    'dimension': dimension.name,
+    'value': value,
+    'confidence': confidence,
+    'explain': explain,
+    'sourcesUsed': sourcesUsed,
+    'guidelineRef': guidelineRef,
+  };
 
   factory SubScore.fromJson(Map<String, dynamic> json) => SubScore(
-        dimension: HealthDimension.values.firstWhere(
-          (d) => d.name == json['dimension'],
-          orElse: () => HealthDimension.fitness,
-        ),
-        value: (json['value'] as num).toDouble(),
-        confidence: (json['confidence'] as num).toDouble(),
-        explain: List<String>.from(json['explain'] ?? []),
-        sourcesUsed: List<String>.from(json['sourcesUsed'] ?? []),
-        guidelineRef: json['guidelineRef'] as String? ?? '',
-      );
+    dimension: HealthDimension.values.firstWhere(
+      (d) => d.name == json['dimension'],
+      orElse: () => HealthDimension.fitness,
+    ),
+    value: (json['value'] as num).toDouble(),
+    confidence: (json['confidence'] as num).toDouble(),
+    explain: List<String>.from(json['explain'] ?? []),
+    sourcesUsed: List<String>.from(json['sourcesUsed'] ?? []),
+    guidelineRef: json['guidelineRef'] as String? ?? '',
+  );
 }
 
 /// The composite Health Index result, combining all subscores
@@ -73,16 +73,16 @@ class ComputedHealthScore {
   });
 
   Map<String, dynamic> toJson() => {
-        'computedAt': computedAt.toIso8601String(),
-        'rangeStart': rangeStart.toIso8601String(),
-        'rangeEnd': rangeEnd.toIso8601String(),
-        'profile': profile.name,
-        'subScores': subScores.map((k, v) => MapEntry(k.name, v.toJson())),
-        'appliedWeights': appliedWeights.map((k, v) => MapEntry(k.name, v)),
-        'totalScore': totalScore,
-        'totalConfidence': totalConfidence,
-        'explain': explain,
-      };
+    'computedAt': computedAt.toIso8601String(),
+    'rangeStart': rangeStart.toIso8601String(),
+    'rangeEnd': rangeEnd.toIso8601String(),
+    'profile': profile.name,
+    'subScores': subScores.map((k, v) => MapEntry(k.name, v.toJson())),
+    'appliedWeights': appliedWeights.map((k, v) => MapEntry(k.name, v)),
+    'totalScore': totalScore,
+    'totalConfidence': totalConfidence,
+    'explain': explain,
+  };
 }
 
 /// Data-quality metadata per widget/metric.

@@ -23,8 +23,9 @@ class RoutineComputeService {
 
     // weekly_specific_days
     try {
-      final days =
-          (jsonDecode(specificDaysJson) as List).map((e) => e as int).toList();
+      final days = (jsonDecode(specificDaysJson) as List)
+          .map((e) => e as int)
+          .toList();
       return days.contains(date.weekday);
     } catch (_) {
       return true; // fallback: treat as daily
@@ -132,14 +133,13 @@ class RoutineComputeService {
     required String frequencyType,
     required String specificDaysJson,
     DateTime? today,
-  }) =>
-      computeRoutineStreak(
-        logs: logs,
-        streakType: streakType,
-        frequencyType: frequencyType,
-        specificDaysJson: specificDaysJson,
-        today: today,
-      ).current;
+  }) => computeRoutineStreak(
+    logs: logs,
+    streakType: streakType,
+    frequencyType: frequencyType,
+    specificDaysJson: specificDaysJson,
+    today: today,
+  ).current;
 
   /// Calculate the longest streak ever from logs.
   int getLongestStreak({
@@ -148,14 +148,13 @@ class RoutineComputeService {
     required String frequencyType,
     required String specificDaysJson,
     DateTime? today,
-  }) =>
-      computeRoutineStreak(
-        logs: logs,
-        streakType: streakType,
-        frequencyType: frequencyType,
-        specificDaysJson: specificDaysJson,
-        today: today,
-      ).longest;
+  }) => computeRoutineStreak(
+    logs: logs,
+    streakType: streakType,
+    frequencyType: frequencyType,
+    specificDaysJson: specificDaysJson,
+    today: today,
+  ).longest;
 
   /// Yerel takvim gününü gün-anahtarına çevirir (saat/DST etkisiz).
   static int _dayKey(DateTime d) =>

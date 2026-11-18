@@ -44,8 +44,7 @@ class ActiveHourEstimator {
     var bestWindow = -1;
     var bestCenterCount = -1;
     for (var h = 0; h < 24; h++) {
-      final window =
-          counts[(h + 23) % 24] + counts[h] + counts[(h + 1) % 24];
+      final window = counts[(h + 23) % 24] + counts[h] + counts[(h + 1) % 24];
       // Eşit pencerelerde MERKEZİN kendi yoğunluğu belirler. Bu olmadan,
       // tüm kayıtları saat 07'de olan kullanıcıya 06:00 öneriliyordu:
       // 06-07-08 ve 07-08-09 pencereleri eşit çıkıp ilki kazanıyordu

@@ -48,7 +48,10 @@ List<String> routinesToAutoComplete(
 /// PURE: extract a [HealthRoutineHint] from a routine's `metadataJson`, or null
 /// if the routine hasn't opted into health tracking. Checks the top-level bag
 /// first, then the `templateSource` namespace (where template metadata lands).
-HealthRoutineHint? healthHintForMetadata(String routineId, String metadataJson) {
+HealthRoutineHint? healthHintForMetadata(
+  String routineId,
+  String metadataJson,
+) {
   try {
     final decoded = jsonDecode(metadataJson);
     if (decoded is! Map<String, dynamic>) return null;
@@ -107,9 +110,9 @@ class RoutineHealthSync {
         ? await _health.fetchSteps(start, end)
         : 0;
     final sleepMinutes = hints.any((h) => h.source == 'sleep')
-        ? (await _health.fetchSleepStages(today))
-            .values
-            .fold<int>(0, (a, b) => a + b)
+        ? (await _health.fetchSleepStages(
+            today,
+          )).values.fold<int>(0, (a, b) => a + b)
         : 0;
     final didWorkout = hints.any((h) => h.source == 'workout')
         ? (await _health.fetchWorkouts(start, end)).isNotEmpty

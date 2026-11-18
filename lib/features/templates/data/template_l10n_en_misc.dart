@@ -6,14 +6,15 @@ const Map<String, String> _enContentMisc = {
   // ── service_generic ──
   'service_generic.description':
       'A standard maintenance schedule that follows the manufacturer\'s warranty '
-          'terms. Oil + filters at 10K, clutch/spark plugs at 40K, timing belt at '
-          '60-80K.',
+      'terms. Oil + filters at 10K, clutch/spark plugs at 40K, timing belt at '
+      '60-80K.',
   'service_generic.rationale':
       'Regular maintenance = engine life lasts 2× longer. Service history raises '
-          'vehicle value by 15-20%. A high acceptance rate for insurance claims.',
+      'vehicle value by 15-20%. A high acceptance rate for insurance claims.',
   'service_generic.item.0.name': '10,000 km / 1 year',
   'service_generic.item.0.detail': 'Oil + oil filter',
-  'service_generic.item.0.note': 'The most frequent service. Don\'t miss it regularly.',
+  'service_generic.item.0.note':
+      'The most frequent service. Don\'t miss it regularly.',
   'service_generic.item.1.name': '20,000 km / 2 years',
   'service_generic.item.1.detail': 'Oil + air filter + cabin filter',
   'service_generic.item.2.name': '40,000 km',
@@ -24,15 +25,16 @@ const Map<String, String> _enContentMisc = {
   'service_generic.item.4.name': '100,000 km',
   'service_generic.item.4.detail': 'Transmission oil + differential',
   'service_generic.item.5.name': 'Once a year',
-  'service_generic.item.5.detail': 'Battery test + brake pads + alignment/balance',
+  'service_generic.item.5.detail':
+      'Battery test + brake pads + alignment/balance',
 
   // ── service_gasoline ──
   'service_gasoline.description':
       'Specific maintenance for gasoline engines. Spark plugs at 30-40K, air filter '
-          'at 20K. The benefit of adding premium fuel is debated.',
+      'at 20K. The benefit of adding premium fuel is debated.',
   'service_gasoline.rationale':
       'Spark plug wear = an ignition problem = 15% drop in fuel efficiency. Air '
-          'filter cleanliness = directly linked to fuel consumption.',
+      'filter cleanliness = directly linked to fuel consumption.',
   'service_gasoline.item.0.name': '10K km',
   'service_gasoline.item.0.detail': 'Engine oil + oil filter',
   'service_gasoline.item.1.name': '20K km',
@@ -42,16 +44,17 @@ const Map<String, String> _enContentMisc = {
   'service_gasoline.item.3.name': '40K km',
   'service_gasoline.item.3.detail': 'Fuel filter',
   'service_gasoline.item.4.name': '60K km',
-  'service_gasoline.item.4.detail': 'Timing belt kit (depending on engine type)',
+  'service_gasoline.item.4.detail':
+      'Timing belt kit (depending on engine type)',
 
   // ── service_diesel ──
   'service_diesel.description':
       'Maintenance for diesel engines. DPF regeneration matters, EGR cleaning '
-          'regularly. Fuel filter at 20K. Heavy city use = high risk of problems.',
+      'regularly. Fuel filter at 20K. Heavy city use = high risk of problems.',
   'service_diesel.rationale':
       'Modern diesels come with a DPF (particulate filter). Frequent short trips = '
-          'the DPF clogs → a fault light. Regular highway driving is needed. EGR '
-          'cleaning at 80K prevents problems.',
+      'the DPF clogs → a fault light. Regular highway driving is needed. EGR '
+      'cleaning at 80K prevents problems.',
   'service_diesel.item.0.name': '10K km',
   'service_diesel.item.0.detail': 'Engine oil + oil filter',
   'service_diesel.item.1.name': '15-20K km',
@@ -67,11 +70,11 @@ const Map<String, String> _enContentMisc = {
   // ── service_ev ──
   'service_ev.description':
       'An EV/Hybrid needs less maintenance. No engine oil (pure EV). Battery cooling '
-          'fluid is critical. Brake life is 2× longer (regen).',
+      'fluid is critical. Brake life is 2× longer (regen).',
   'service_ev.rationale':
       'EV maintenance cost is 40% less than gasoline. But battery thermal management '
-          'is essential — hot/cold shortens vehicle life. An annual battery health '
-          'check.',
+      'is essential — hot/cold shortens vehicle life. An annual battery health '
+      'check.',
   'service_ev.item.0.name': '15K km',
   'service_ev.item.0.detail': 'Tire rotation + brake check',
   'service_ev.item.1.name': '30K km',
@@ -87,11 +90,11 @@ const Map<String, String> _enContentMisc = {
   // ── winter_prep ──
   'winter_prep.description':
       'Checks to do in late October / early November. Don\'t forget antifreeze, '
-          'battery, tires, wipers.',
+      'battery, tires, wipers.',
   'winter_prep.rationale':
       'Below 0°C, battery capacity drops 50%. If the antifreeze level is low the '
-          'engine freezes = a cracked block = a write-off. Winter tires grip 2× better '
-          'than summer tires below 7°C.',
+      'engine freezes = a cracked block = a write-off. Winter tires grip 2× better '
+      'than summer tires below 7°C.',
   'winter_prep.item.0.name': 'Winter tires',
   'winter_prep.item.0.detail': 'Mandatory below 7°C (December-March)',
   'winter_prep.item.1.name': 'Antifreeze',
@@ -108,11 +111,11 @@ const Map<String, String> _enContentMisc = {
   // ── summer_prep ──
   'summer_prep.description':
       'Checks at the start of summer and before a long trip. AC, tires, brakes — '
-          'heat and long distance are stressful.',
+      'heat and long distance are stressful.',
   'summer_prep.rationale':
       'Summer accidents are 30% more frequent — the driver is tired, tires wear '
-          'more, an AC failure increases fatigue. A comprehensive check before a '
-          'vacation = a safe trip.',
+      'more, an AC failure increases fatigue. A comprehensive check before a '
+      'vacation = a safe trip.',
   'summer_prep.item.0.name': 'Summer tires',
   'summer_prep.item.0.detail': 'Swap out the winter tires',
   'summer_prep.item.1.name': 'AC gas refill',
@@ -129,11 +132,11 @@ const Map<String, String> _enContentMisc = {
   // ── smart_goal ──
   'smart_goal.description':
       'Specific, Measurable, Achievable, Relevant, Time-bound. Run every goal '
-          'through the 5 criteria.',
+      'through the 5 criteria.',
   'smart_goal.rationale':
       'George Doran created it in 1981. The standard for business and personal goal '
-          'setting for 40 years. "I want to get better" → "Lose 10 kg by the end of '
-          'December" — the SMART difference.',
+      'setting for 40 years. "I want to get better" → "Lose 10 kg by the end of '
+      'December" — the SMART difference.',
   'smart_goal.item.0.name': 'S — Specific',
   'smart_goal.item.0.detail': 'What exactly will you achieve?',
   'smart_goal.item.1.name': 'M — Measurable',
@@ -158,11 +161,11 @@ const Map<String, String> _enContentMisc = {
   // ── okr ──
   'okr.description':
       '1 Objective (a visionary goal) + 3-5 Key Results (measurable outcomes). '
-          'Review once every 3 months. 70% completion is optimal.',
+      'Review once every 3 months. 70% completion is optimal.',
   'okr.rationale':
       'Andy Grove (Intel) created it, John Doerr brought it to Google. Now the '
-          'standard at tech companies. A balance of vision + measurement. It can be '
-          'applied to an individual\'s life too.',
+      'standard at tech companies. A balance of vision + measurement. It can be '
+      'applied to an individual\'s life too.',
   'okr.item.0.name': 'Objective',
   'okr.item.0.detail': 'What do I want? — visionary, inspiring',
   'okr.item.0.note': 'E.g.: "Move into the healthiest period of my life"',
@@ -192,11 +195,11 @@ const Map<String, String> _enContentMisc = {
   // ── bhag ──
   'bhag.description':
       'A Big Hairy Audacious Goal. 10-30 years ahead. It looks impossible to reach '
-          'from today. It channels all your energy.',
+      'from today. It channels all your energy.',
   'bhag.rationale':
       'Collins & Porras (Built to Last): visionary companies set a BHAG. Microsoft\'s '
-          '"a computer on every desk" — impossible in 1975, real in 2000. The vision '
-          'axis applied to an individual.',
+      '"a computer on every desk" — impossible in 1975, real in 2000. The vision '
+      'axis applied to an individual.',
   'bhag.item.0.name': '1. Mission statement',
   'bhag.item.0.detail': 'What is the purpose of my life?',
   'bhag.item.0.note': 'An answer to "Why am I here?"',
@@ -221,11 +224,11 @@ const Map<String, String> _enContentMisc = {
   // ── whole_life ──
   'whole_life.description':
       'Divide life into 8 areas: Health, Career, Finance, Relationship, Family, '
-          'Personal Growth, Fun, Spiritual. One goal in each.',
+      'Personal Growth, Fun, Spiritual. One goal in each.',
   'whole_life.rationale':
       'A shared framework of coaches like Tony Robbins, Brendon Burchard, Hal Elrod. '
-          'Success in one area + a gap in the others = unsustainable. Balance is '
-          'critical for happiness.',
+      'Success in one area + a gap in the others = unsustainable. Balance is '
+      'critical for happiness.',
   'whole_life.item.0.name': '1. Health',
   'whole_life.item.0.detail': 'Physical + mental',
   'whole_life.item.1.name': '2. Career',

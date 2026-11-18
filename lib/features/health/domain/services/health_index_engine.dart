@@ -71,9 +71,11 @@ class HealthIndexEngine {
         confidenceSum += weight * subscore.confidence;
         totalWeight += weight;
 
-        explain.add('${dim.name}: ${subscore.value.toStringAsFixed(0)}/100 '
-            '(weight: ${(weight * 100).toStringAsFixed(0)}%, '
-            'confidence: ${(subscore.confidence * 100).toStringAsFixed(0)}%)');
+        explain.add(
+          '${dim.name}: ${subscore.value.toStringAsFixed(0)}/100 '
+          '(weight: ${(weight * 100).toStringAsFixed(0)}%, '
+          'confidence: ${(subscore.confidence * 100).toStringAsFixed(0)}%)',
+        );
       }
     }
 
@@ -86,8 +88,10 @@ class HealthIndexEngine {
 
     // Add profile context
     explain.insert(0, 'Profile: ${profile.label}');
-    explain.add('Overall: ${totalScore.toStringAsFixed(0)}/100 '
-        '(confidence: ${(totalConfidence * 100).toStringAsFixed(0)}%)');
+    explain.add(
+      'Overall: ${totalScore.toStringAsFixed(0)}/100 '
+      '(confidence: ${(totalConfidence * 100).toStringAsFixed(0)}%)',
+    );
 
     return ComputedHealthScore(
       computedAt: DateTime.now(),

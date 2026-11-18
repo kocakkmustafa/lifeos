@@ -13,11 +13,7 @@ class StateView extends StatelessWidget {
     String title = 'Loading',
     String message = 'Please wait...',
   }) {
-    return StateView(
-      title: title,
-      message: message,
-      isLoading: true,
-    );
+    return StateView(title: title, message: message, isLoading: true);
   }
 
   factory StateView.empty({

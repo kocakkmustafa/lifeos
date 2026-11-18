@@ -32,27 +32,27 @@ class RiskTrendProjection {
   String get summary {
     final pctChange = currentValue > 0
         ? ((projection6Months - currentValue) / currentValue * 100)
-            .toStringAsFixed(1)
+              .toStringAsFixed(1)
         : '0';
     final dirLabel = direction == TrendDirection.improving
         ? 'improving'
         : direction == TrendDirection.worsening
-            ? 'worsening'
-            : 'stable';
+        ? 'worsening'
+        : 'stable';
     return 'Current trajectory: $metricType $dirLabel '
         '($pctChange% projected over 6 months). '
         'Confidence: ${(confidence * 100).toStringAsFixed(0)}%.';
   }
 
   Map<String, dynamic> toJson() => {
-        'metricType': metricType,
-        'slope': slope,
-        'direction': direction.name,
-        'projection6Months': projection6Months,
-        'currentValue': currentValue,
-        'confidence': confidence,
-        'dataPointCount': dataPointCount,
-      };
+    'metricType': metricType,
+    'slope': slope,
+    'direction': direction.name,
+    'projection6Months': projection6Months,
+    'currentValue': currentValue,
+    'confidence': confidence,
+    'dataPointCount': dataPointCount,
+  };
 }
 
 /// Service for computing risk trajectory projections.
@@ -149,11 +149,13 @@ class RiskTrajectoryService {
     if (monthlyChange.abs() < threshold) {
       direction = TrendDirection.stable;
     } else if (higherIsBetter) {
-      direction =
-          slope > 0 ? TrendDirection.improving : TrendDirection.worsening;
+      direction = slope > 0
+          ? TrendDirection.improving
+          : TrendDirection.worsening;
     } else {
-      direction =
-          slope < 0 ? TrendDirection.improving : TrendDirection.worsening;
+      direction = slope < 0
+          ? TrendDirection.improving
+          : TrendDirection.worsening;
     }
 
     // Confidence based on R², data count, and time span
@@ -161,8 +163,10 @@ class RiskTrajectoryService {
     final timeConfidence = (timeSpan / 90).clamp(0.0, 1.0);
     final countConfidence = (n / 10).clamp(0.0, 1.0);
     final confidence =
-        (rSquared * 0.5 + timeConfidence * 0.25 + countConfidence * 0.25)
-            .clamp(0.0, 1.0);
+        (rSquared * 0.5 + timeConfidence * 0.25 + countConfidence * 0.25).clamp(
+          0.0,
+          1.0,
+        );
 
     return RiskTrendProjection(
       metricType: metricType,
@@ -177,7 +181,8 @@ class RiskTrajectoryService {
 
   /// Helper to create data points from a list of (DateTime, double) pairs.
   static List<RiskDataPoint> toDataPoints(
-      List<MapEntry<DateTime, double>> raw) {
+    List<MapEntry<DateTime, double>> raw,
+  ) {
     if (raw.isEmpty) return [];
     raw.sort((a, b) => a.key.compareTo(b.key));
     final origin = raw.first.key;

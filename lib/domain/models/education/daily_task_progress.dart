@@ -26,15 +26,15 @@ class DailyTaskProgress {
   }) : id = id ?? _uuid.v4();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'taskId': taskId,
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'progressPercent': progressPercent,
-        'minutesWorked': minutesWorked,
-        'completed': completed,
-        'source': source,
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'taskId': taskId,
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'progressPercent': progressPercent,
+    'minutesWorked': minutesWorked,
+    'completed': completed,
+    'source': source,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory DailyTaskProgress.fromJson(Map<String, dynamic> json) {
     return DailyTaskProgress(
@@ -79,9 +79,9 @@ class DailyEducationCompletion {
   DailyEducationCompletion({required this.date, this.notified = false});
 
   Map<String, dynamic> toJson() => {
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'notified': notified,
-      };
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'notified': notified,
+  };
 
   factory DailyEducationCompletion.fromJson(Map<String, dynamic> json) {
     return DailyEducationCompletion(

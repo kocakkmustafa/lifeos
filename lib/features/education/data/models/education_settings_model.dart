@@ -28,10 +28,10 @@ EducationSettings settingsFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> settingsToJson(EducationSettings s) => {
-      'minimumDailyMinutesForStreak': s.minimumDailyMinutesForStreak,
-      'preferredStudyDays': s.preferredStudyDays,
-      'typicalSessionMinutes': s.typicalSessionMinutes,
-      'paywallTier': _tierStr(s.paywallTier),
-      'cloudSyncEnabled': s.cloudSyncEnabled,
-      'lastSyncAt': s.lastSyncAt?.toIso8601String(),
-    };
+  'minimumDailyMinutesForStreak': s.minimumDailyMinutesForStreak,
+  'preferredStudyDays': s.preferredStudyDays,
+  'typicalSessionMinutes': s.typicalSessionMinutes,
+  'paywallTier': _tierStr(s.paywallTier),
+  'cloudSyncEnabled': s.cloudSyncEnabled,
+  'lastSyncAt': s.lastSyncAt?.toIso8601String(),
+};

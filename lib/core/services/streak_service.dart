@@ -45,12 +45,12 @@ class StreakResult {
   });
 
   factory StreakResult.empty() => const StreakResult(
-        currentStreak: 0,
-        longestStreak: 0,
-        isActiveToday: false,
-        status: UserStatus.active,
-        recentDays: [],
-      );
+    currentStreak: 0,
+    longestStreak: 0,
+    isActiveToday: false,
+    status: UserStatus.active,
+    recentDays: [],
+  );
 
   /// Convenience: the number of active days in the recent window.
   int get recentActiveDays =>
@@ -58,10 +58,12 @@ class StreakResult {
 
   /// Convenience: the number of rest/recovery days in the recent window.
   int get recentRestDays => recentDays
-      .where((d) =>
-          d.type == StreakDayType.plannedRest ||
-          d.type == StreakDayType.sick ||
-          d.type == StreakDayType.injured)
+      .where(
+        (d) =>
+            d.type == StreakDayType.plannedRest ||
+            d.type == StreakDayType.sick ||
+            d.type == StreakDayType.injured,
+      )
       .length;
 }
 
@@ -109,23 +111,27 @@ class StreakService {
     // Classify each day going back maxDaysBack days
     final allDays = <StreakDay>[];
     for (int i = 0; i < maxDaysBack; i++) {
-      final date = DateTime(today.year, today.month, today.day)
-          .subtract(Duration(days: i));
+      final date = DateTime(
+        today.year,
+        today.month,
+        today.day,
+      ).subtract(Duration(days: i));
       final key = dateKeyFromDate(date);
       final hasActivity = activeDates.contains(key);
-      final declaredStatus =
-          key == todayKey ? currentStatus : dayStatuses[key];
+      final declaredStatus = key == todayKey ? currentStatus : dayStatuses[key];
 
       final dayType = _classifyDay(
         hasActivity: hasActivity,
         declaredStatus: declaredStatus,
       );
 
-      allDays.add(StreakDay(
-        date: date,
-        type: dayType,
-        countsForStreak: dayType != StreakDayType.missed,
-      ));
+      allDays.add(
+        StreakDay(
+          date: date,
+          type: dayType,
+          countsForStreak: dayType != StreakDayType.missed,
+        ),
+      );
     }
 
     // Calculate current streak (from today backwards)
@@ -332,11 +338,12 @@ class StreakService {
       final dt = today.subtract(Duration(days: i));
       final key = dateKeyFromDate(dt);
       final entries = HiveService.readCategoryEntries()
-          .where((e) =>
-              e['categoryId'] == categoryId && e['dateKey'] == key)
+          .where((e) => e['categoryId'] == categoryId && e['dateKey'] == key)
           .toList();
       if (entries.isEmpty) break;
-      final ok = entries.any((e) => (e['value'] as num?) != null && (e['value'] as num) > 0);
+      final ok = entries.any(
+        (e) => (e['value'] as num?) != null && (e['value'] as num) > 0,
+      );
       if (!ok) break;
 
       streak++;

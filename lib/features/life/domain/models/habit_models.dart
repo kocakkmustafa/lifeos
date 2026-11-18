@@ -42,8 +42,8 @@ class Habit {
     this.isActive = true,
     this.stackedAfter,
     DateTime? createdAt,
-  })  : id = id ?? _uuid.v4(),
-        createdAt = createdAt ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       createdAt = createdAt ?? DateTime.now();
 
   Habit copyWith({
     String? name,
@@ -70,17 +70,17 @@ class Habit {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'icon': icon,
-        'color': color,
-        'frequency': frequency.name,
-        'targetCount': targetCount,
-        'weeklyTarget': weeklyTarget,
-        'isActive': isActive,
-        'stackedAfter': stackedAfter,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'icon': icon,
+    'color': color,
+    'frequency': frequency.name,
+    'targetCount': targetCount,
+    'weeklyTarget': weeklyTarget,
+    'isActive': isActive,
+    'stackedAfter': stackedAfter,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Habit.fromJson(Map<String, dynamic> json) {
     return Habit(
@@ -122,11 +122,11 @@ class HabitLog {
   });
 
   Map<String, dynamic> toJson() => {
-        'habitId': habitId,
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'count': count,
-        'notes': notes,
-      };
+    'habitId': habitId,
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'count': count,
+    'notes': notes,
+  };
 
   factory HabitLog.fromJson(Map<String, dynamic> json) {
     return HabitLog(

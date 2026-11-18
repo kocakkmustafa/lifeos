@@ -6,12 +6,12 @@ const Map<String, String> _enContentWorkout = {
   // ── stronglifts_5x5 ──
   'stronglifts_5x5.description':
       'Mehdi Hadim\'s popular program. Just 5 compound movements: Squat, Bench '
-          'Press, Deadlift, Overhead Press, Barbell Row. Each session is 45 min. You '
-          'add 2.5 kg after every session.',
+      'Press, Deadlift, Overhead Press, Barbell Row. Each session is 45 min. You '
+      'add 2.5 kg after every session.',
   'stronglifts_5x5.rationale':
       'Optimal for beginners. Compound movements activate all muscles at once, make '
-          'the nervous system athletic, and linear progression provides motivation. '
-          'Squatting over 100 kg within 6 months is common.',
+      'the nervous system athletic, and linear progression provides motivation. '
+      'Squatting over 100 kg within 6 months is common.',
   'stronglifts_5x5.item.0.name': 'Workout A: Squat',
   'stronglifts_5x5.item.0.detail': '5×5',
   'stronglifts_5x5.item.1.name': 'Workout A: Bench Press',
@@ -36,12 +36,12 @@ const Map<String, String> _enContentWorkout = {
   // ── ppl_3day ──
   'ppl_3day.description':
       'The classic 3-way split. Push (chest/shoulder/triceps), Pull (back/biceps), '
-          'Legs (legs/abs). Each muscle group is trained once a week with full '
-          'recovery.',
+      'Legs (legs/abs). Each muscle group is trained once a week with full '
+      'recovery.',
   'ppl_3day.rationale':
       'High frequency + long recovery for each muscle group. Ideal for the '
-          'intermediate who has outgrown beginner and wants more volume. Exercise '
-          'variety keeps motivation high.',
+      'intermediate who has outgrown beginner and wants more volume. Exercise '
+      'variety keeps motivation high.',
   'ppl_3day.item.0.name': 'Push Day',
   'ppl_3day.item.0.detail': 'Chest · Shoulder · Triceps',
   'ppl_3day.item.1.name': 'Pull Day',
@@ -58,10 +58,10 @@ const Map<String, String> _enContentWorkout = {
   // ── ppl_6day ──
   'ppl_6day.description':
       'Push/Pull/Legs twice a week. Each muscle group at 2× frequency, high volume. '
-          '45-90 min sessions.',
+      '45-90 min sessions.',
   'ppl_6day.rationale':
       'In Schoenfeld et al.\'s research, 2×/week frequency + sufficient volume = the '
-          'fastest hypertrophy. Optimal for the advanced who manage recovery well.',
+      'fastest hypertrophy. Optimal for the advanced who manage recovery well.',
   'ppl_6day.item.0.name': 'Mon: Push (Bench-focused)',
   'ppl_6day.item.0.detail': 'Heavy compound',
   'ppl_6day.item.1.name': 'Tue: Pull (Deadlift-focused)',
@@ -86,10 +86,10 @@ const Map<String, String> _enContentWorkout = {
   // ── upper_lower ──
   'upper_lower.description':
       '4 days a week — Upper (upper body), Lower (lower body). Each group is trained '
-          '2×/week. For both strength and growth.',
+      '2×/week. For both strength and growth.',
   'upper_lower.rationale':
       'The golden balance for recovery and volume. Not as much fatigue as PPL, not '
-          'as low a frequency as full body. The sweet spot for most people.',
+      'as low a frequency as full body. The sweet spot for most people.',
   'upper_lower.item.0.name': 'Mon: Upper Heavy',
   'upper_lower.item.0.detail': '5-8 reps',
   'upper_lower.item.1.name': 'Tue: Lower Heavy',
@@ -108,10 +108,10 @@ const Map<String, String> _enContentWorkout = {
   // ── full_body_3x ──
   'full_body_3x.description':
       'Every session is the whole body. 1 compound + 1-2 accessories for each major '
-          'muscle group. 60 min. Mon-Wed-Fri.',
+      'muscle group. 60 min. Mon-Wed-Fri.',
   'full_body_3x.rationale':
       '3× a week frequency = enough for hypertrophy. Ideal for those short on time '
-          'who can\'t go 4+ days. Leaves a free day for cardio and mobility.',
+      'who can\'t go 4+ days. Leaves a free day for cardio and mobility.',
   'full_body_3x.item.0.name': 'Day A: Squat + Bench + Row + Curl',
   'full_body_3x.item.0.detail': '60 min',
   'full_body_3x.item.1.name': 'Day B: Deadlift + OHP + Pull-up + Dip',
@@ -128,10 +128,10 @@ const Map<String, String> _enContentWorkout = {
   // ── bodyweight_beginner ──
   'bodyweight_beginner.description':
       'Push-up, Squat, Lunge, Plank, Pull-up. Equipment: only a doorway bar '
-          '(optional). After 6 weeks you are ready to transition to the gym.',
+      '(optional). After 6 weeks you are ready to transition to the gym.',
   'bodyweight_beginner.rationale':
       'For gym anxiety / pandemic conditions. A bodyweight base builds strong '
-          'movement patterns. An ideal start for the transition to calisthenics.',
+      'movement patterns. An ideal start for the transition to calisthenics.',
   'bodyweight_beginner.item.0.name': 'Push-up Progression',
   'bodyweight_beginner.item.0.detail': 'Knee → Classic → Diamond',
   'bodyweight_beginner.item.1.name': 'Squat Progression',
@@ -148,11 +148,11 @@ const Map<String, String> _enContentWorkout = {
   // ── couch_to_5k ──
   'couch_to_5k.description':
       'From someone who has never run to a 5K. Week 1: run 1 min / walk 90 sec × 8. '
-          'Week 9: run 30 min nonstop. 3 days a week.',
+      'Week 9: run 30 min nonstop. 3 days a week.',
   'couch_to_5k.rationale':
       'Clinically validated by the UK National Health Service. >85% completion rate '
-          'in 9 weeks. Systematically develops aerobic capacity while minimizing injury '
-          'risk.',
+      'in 9 weeks. Systematically develops aerobic capacity while minimizing injury '
+      'risk.',
   'couch_to_5k.item.0.name': 'Weeks 1-2',
   'couch_to_5k.item.0.detail': 'Run 1 min / walk 90 sec × 8',
   'couch_to_5k.item.1.name': 'Weeks 3-4',
@@ -173,10 +173,10 @@ const Map<String, String> _enContentWorkout = {
   // ── interval_runner ──
   'interval_runner.description':
       'The 4×4 Norwegian protocol. 4 min fast (zone 4-5) / 3 min slow × 4 sets. 3 '
-          'days a week. A fat-burn + endurance combo.',
+      'days a week. A fat-burn + endurance combo.',
   'interval_runner.rationale':
       'Tabata + the Norwegian protocol. 2× more VO2max increase than continuous '
-          'cardio (Helgerud et al. 2007). The most time-efficient form of cardio.',
+      'cardio (Helgerud et al. 2007). The most time-efficient form of cardio.',
   'interval_runner.item.0.name': 'Warm-up',
   'interval_runner.item.0.detail': '5 min easy pace',
   'interval_runner.item.1.name': 'Set 1',
@@ -201,12 +201,12 @@ const Map<String, String> _enContentWorkout = {
   // ── zone2_cardio ──
   'zone2_cardio.description':
       '3-5 days a week, 45-90 min of brisk walking, cycling or light running at a '
-          'pace you can talk at (60-70% max heart rate). Aim for a weekly total of '
-          '180-240 min.',
+      'pace you can talk at (60-70% max heart rate). Aim for a weekly total of '
+      '180-240 min.',
   'zone2_cardio.rationale':
       'Low-to-moderate intensity aerobic exercise builds the foundation of '
-          'mitochondrial health and cardiovascular endurance; "a pace where you can '
-          'talk but not sing" is the practical guide.',
+      'mitochondrial health and cardiovascular endurance; "a pace where you can '
+      'talk but not sing" is the practical guide.',
   'zone2_cardio.item.0.name': 'Pace',
   'zone2_cardio.item.0.detail': 'Passes the talk test — 60-70% max heart rate',
   'zone2_cardio.item.1.name': 'Duration',
@@ -225,11 +225,11 @@ const Map<String, String> _enContentWorkout = {
   // ── mict_cardio ──
   'mict_cardio.description':
       '3-5 days a week, 30-60 min of continuous moderate-intensity (60-75% max heart '
-          'rate) brisk walking, swimming or cycling. Suitable for those who cannot '
-          'tolerate HIIT and for cardiac rehabilitation.',
+      'rate) brisk walking, swimming or cycling. Suitable for those who cannot '
+      'tolerate HIIT and for cardiac rehabilitation.',
   'mict_cardio.rationale':
       'Continuous moderate-intensity exercise provides a similar benefit to HIIT in '
-          'quality of life and mental health, with a high adherence rate.',
+      'quality of life and mental health, with a high adherence rate.',
   'mict_cardio.item.0.name': 'Pace',
   'mict_cardio.item.0.detail': '60-75% max heart rate, continuous',
   'mict_cardio.item.1.name': 'Duration',
@@ -248,10 +248,10 @@ const Map<String, String> _enContentWorkout = {
   // ── daily_steps ──
   'daily_steps.description':
       'Aim for at least 7,000 steps a day. 8,000-10,000 for under 60s, 6,000-8,000 '
-          'for over 60s is optimal. Your phone or watch step counter is enough.',
+      'for over 60s is optimal. Your phone or watch step counter is enough.',
   'daily_steps.rationale':
       'Step count is a low-threshold, easy-to-measure daily activity goal; the '
-          'mortality benefit plateaus at around 7-10 thousand steps.',
+      'mortality benefit plateaus at around 7-10 thousand steps.',
   'daily_steps.item.0.name': 'Target',
   'daily_steps.item.0.detail': '7,000+ (age <60: 8-10k · age 60+: 6-8k)',
   'daily_steps.item.1.name': 'Pace bonus',
@@ -270,19 +270,21 @@ const Map<String, String> _enContentWorkout = {
   // ── perimenopause_resistance ──
   'perimenopause_resistance.description':
       'To preserve muscle mass and bone density in perimenopause or after '
-          'menopause, do progressive resistance training 2-3 times a week, at loads '
-          '≥70% 1RM, targeting all major muscle groups. Sustain it for at least 48 '
-          'weeks; support it with 1.2-1.6 g/kg of protein daily.',
+      'menopause, do progressive resistance training 2-3 times a week, at loads '
+      '≥70% 1RM, targeting all major muscle groups. Sustain it for at least 48 '
+      'weeks; support it with 1.2-1.6 g/kg of protein daily.',
   'perimenopause_resistance.rationale':
       'The drop in estrogen accelerates bone loss; sufficiently challenging (≥70% '
-          '1RM) resistance training increases bone mineral density and slows muscle '
-          'loss.',
+      '1RM) resistance training increases bone mineral density and slows muscle '
+      'loss.',
   'perimenopause_resistance.item.0.name': 'Load',
   'perimenopause_resistance.item.0.detail': '≥70% 1RM, progressive increase',
   'perimenopause_resistance.item.1.name': 'Frequency',
-  'perimenopause_resistance.item.1.detail': '2-3 days a week · all major muscle groups',
+  'perimenopause_resistance.item.1.detail':
+      '2-3 days a week · all major muscle groups',
   'perimenopause_resistance.item.2.name': 'Duration',
-  'perimenopause_resistance.item.2.detail': 'At least 48 weeks (bone adaptation is slow)',
+  'perimenopause_resistance.item.2.detail':
+      'At least 48 weeks (bone adaptation is slow)',
   'perimenopause_resistance.item.3.name': 'Support',
   'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg of protein daily',
   'perimenopause_resistance.citation.0.finding':
@@ -295,12 +297,12 @@ const Map<String, String> _enContentWorkout = {
   // ── cycle_phase_strength ──
   'cycle_phase_strength.description':
       'If you track your cycle, you CAN TRY placing high-intensity strength workouts '
-          'in the late follicular and ovulation phase (approx. days 10-14). This is '
-          'not a mandatory protocol but a personal experiment.',
+      'in the late follicular and ovulation phase (approx. days 10-14). This is '
+      'not a mandatory protocol but a personal experiment.',
   'cycle_phase_strength.rationale':
       'Although some studies find a small-to-moderate advantage for strength in the '
-          'late follicular phase, most high-quality studies found no significant '
-          'difference — treat it as a personal experiment, not a rule.',
+      'late follicular phase, most high-quality studies found no significant '
+      'difference — treat it as a personal experiment, not a rule.',
   'cycle_phase_strength.item.0.name': 'Track your cycle',
   'cycle_phase_strength.item.0.detail': 'Phase awareness',
   'cycle_phase_strength.item.1.name': 'Try intense strength',
@@ -319,14 +321,14 @@ const Map<String, String> _enContentWorkout = {
   // ── pms_aerobic ──
   'pms_aerobic.description':
       '3-5 days a week, do 30 minutes of moderate-intensity aerobic exercise (brisk '
-          'walking, light running, swimming, cycling) and sustain it as a routine '
-          'requiring continuity throughout the cycle. On premenstrual (luteal) days, '
-          'log the mood/physical symptom score alongside the exercise.',
+      'walking, light running, swimming, cycling) and sustain it as a routine '
+      'requiring continuity throughout the cycle. On premenstrual (luteal) days, '
+      'log the mood/physical symptom score alongside the exercise.',
   'pms_aerobic.rationale':
       'Regular aerobic exercise reduces the overall PMS symptom burden '
-          '(psychological, physical, behavioral) versus control groups. HONEST note: '
-          'most studies are at high risk of bias and heterogeneous, so the effect may '
-          'be inflated — still a low-risk intervention beneficial to general health.',
+      '(psychological, physical, behavioral) versus control groups. HONEST note: '
+      'most studies are at high risk of bias and heterogeneous, so the effect may '
+      'be inflated — still a low-risk intervention beneficial to general health.',
   'pms_aerobic.item.0.name': '3-5 days a week',
   'pms_aerobic.item.0.detail': '30 min moderate intensity',
   'pms_aerobic.item.1.name': 'Throughout the cycle',

@@ -1,16 +1,8 @@
 /// Focus mode for plan generation (stored on plan).
-enum PlanFocusMode {
-  balanced,
-  deadlineFirst,
-  goalFirst,
-}
+enum PlanFocusMode { balanced, deadlineFirst, goalFirst }
 
 /// Status of a plan item.
-enum PlanItemStatus {
-  planned,
-  done,
-  skipped,
-}
+enum PlanItemStatus { planned, done, skipped }
 
 /// Single item in a day plan (tracker + optional task + planned minutes).
 class PlanItem {

@@ -11,11 +11,15 @@ class CoreWriteRepositoryImpl implements CoreWriteRepository {
 
   @override
   Future<void> insertUserProfile(UserProfile profile) async {
-    await db.into(db.userProfiles).insert(profile.toCompanion(), mode: InsertMode.replace);
+    await db
+        .into(db.userProfiles)
+        .insert(profile.toCompanion(), mode: InsertMode.replace);
   }
 
   @override
   Future<void> updateAppSettings(AppSetting settings) async {
-    await db.into(db.appSettings).insert(settings.toCompanion(), mode: InsertMode.replace);
+    await db
+        .into(db.appSettings)
+        .insert(settings.toCompanion(), mode: InsertMode.replace);
   }
 }

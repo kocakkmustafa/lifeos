@@ -15,7 +15,8 @@ class PresetTemplate {
   final TemplateDomain domain;
   final TemplateDifficulty difficulty;
   final String? duration; // "6 hafta", "30 dakika/gün", vb.
-  final List<TemplateItem> items; // İçindeki öğeler (egzersizler, yemekler, vb.)
+  final List<TemplateItem>
+  items; // İçindeki öğeler (egzersizler, yemekler, vb.)
   final Map<String, dynamic> metadata; // Domain-specific ek alanlar
 
   /// İsteğe bağlı bilimsel dayanak kartı — kanıt seviyesi, gerçek kaynaklar,
@@ -97,14 +98,23 @@ enum TemplateDifficulty {
 /// gösterilmez. UI rozet rengi de bu seviyeye göre belirlenir.
 enum EvidenceLevel {
   metaAnalysis(
-      'Meta-Analiz', 'En güçlü kanıt — çok sayıda çalışmanın istatistiksel sentezi'),
+    'Meta-Analiz',
+    'En güçlü kanıt — çok sayıda çalışmanın istatistiksel sentezi',
+  ),
   systematicReview(
-      'Sistematik Derleme', 'Güçlü kanıt — metodolojik literatür derlemesi'),
+    'Sistematik Derleme',
+    'Güçlü kanıt — metodolojik literatür derlemesi',
+  ),
   rct('RKÇ', 'Randomize kontrollü çalışma — nedensellik için güçlü'),
-  cohort('Gözlemsel', 'Kohort / korelasyonel — ilişki var, nedensellik sınırlı'),
+  cohort(
+    'Gözlemsel',
+    'Kohort / korelasyonel — ilişki var, nedensellik sınırlı',
+  ),
   expertConsensus('Uzman Konsensüsü', 'Kılavuz veya otorite görüşü'),
-  preliminary('Ön / Mekanistik',
-      'Sınırlı, dolaylı veya mekanistik kanıt — temkinli yaklaşın');
+  preliminary(
+    'Ön / Mekanistik',
+    'Sınırlı, dolaylı veya mekanistik kanıt — temkinli yaklaşın',
+  );
 
   final String label;
   final String description;

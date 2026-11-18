@@ -145,8 +145,12 @@ class RecoveryAnalyticsService {
       if (delta > 8) {
         readiness -= 15;
         fatigue += 12;
-        recs.add(RecoveryRecommendation(
-            RecoveryRecKey.restingHrElevated, delta.toDouble()));
+        recs.add(
+          RecoveryRecommendation(
+            RecoveryRecKey.restingHrElevated,
+            delta.toDouble(),
+          ),
+        );
       } else if (delta > 4) {
         readiness -= 7;
         fatigue += 5;
@@ -167,7 +171,8 @@ class RecoveryAnalyticsService {
         fatigue += 10;
         sleepQuality -= 15;
         recs.add(
-            RecoveryRecommendation(RecoveryRecKey.lowSleepLastNight, hours));
+          RecoveryRecommendation(RecoveryRecKey.lowSleepLastNight, hours),
+        );
       }
 
       if (lastNightSleep.deepPercent >= 20) {
@@ -185,8 +190,12 @@ class RecoveryAnalyticsService {
     if (sleepDebtHours > 5) {
       readiness -= 15;
       fatigue += 15;
-      recs.add(RecoveryRecommendation(
-          RecoveryRecKey.sleepDebtAccumulated, sleepDebtHours));
+      recs.add(
+        RecoveryRecommendation(
+          RecoveryRecKey.sleepDebtAccumulated,
+          sleepDebtHours,
+        ),
+      );
     } else if (sleepDebtHours > 2) {
       readiness -= 7;
       fatigue += 7;

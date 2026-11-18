@@ -62,7 +62,7 @@ class EducationComputeService {
     required double targetWeeklyHours,
     required List<String> availableDays,
     required List<Map<String, dynamic>>
-        courses, // expected: id, targetWeeklyMinutes (optional)
+    courses, // expected: id, targetWeeklyMinutes (optional)
   }) {
     if (availableDays.isEmpty || courses.isEmpty) return {};
 
@@ -92,8 +92,8 @@ class EducationComputeService {
         .toList();
     if (remainingCourses.isEmpty) return result;
 
-    final leftoverPerCourse =
-        (totalWeeklyTarget / remainingCourses.length).round();
+    final leftoverPerCourse = (totalWeeklyTarget / remainingCourses.length)
+        .round();
     final leftoverPerDay = (leftoverPerCourse / availableDays.length).round();
 
     for (var course in remainingCourses) {
@@ -127,7 +127,8 @@ class EducationComputeService {
               ? entry.progressPercent
               : existing.maxProgress,
           totalMinutes: existing.totalMinutes + entry.minutesWorked,
-          anyCompleted: existing.anyCompleted ||
+          anyCompleted:
+              existing.anyCompleted ||
               entry.completed ||
               entry.progressPercent >= 100,
         );

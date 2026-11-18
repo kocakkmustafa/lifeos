@@ -305,27 +305,19 @@ class HrvNormalizationService {
     if (rmssd <= norm.rmssd5th) return 5.0;
     if (rmssd <= norm.rmssd25th) {
       return 5.0 +
-          (rmssd - norm.rmssd5th) /
-              (norm.rmssd25th - norm.rmssd5th) *
-              20.0;
+          (rmssd - norm.rmssd5th) / (norm.rmssd25th - norm.rmssd5th) * 20.0;
     }
     if (rmssd <= norm.rmssd50th) {
       return 25.0 +
-          (rmssd - norm.rmssd25th) /
-              (norm.rmssd50th - norm.rmssd25th) *
-              25.0;
+          (rmssd - norm.rmssd25th) / (norm.rmssd50th - norm.rmssd25th) * 25.0;
     }
     if (rmssd <= norm.rmssd75th) {
       return 50.0 +
-          (rmssd - norm.rmssd50th) /
-              (norm.rmssd75th - norm.rmssd50th) *
-              25.0;
+          (rmssd - norm.rmssd50th) / (norm.rmssd75th - norm.rmssd50th) * 25.0;
     }
     if (rmssd <= norm.rmssd95th) {
       return 75.0 +
-          (rmssd - norm.rmssd75th) /
-              (norm.rmssd95th - norm.rmssd75th) *
-              20.0;
+          (rmssd - norm.rmssd75th) / (norm.rmssd95th - norm.rmssd75th) * 20.0;
     }
     return 95.0;
   }
@@ -335,11 +327,7 @@ class HrvNormalizationService {
   /// Returns a value between 0 and 100 representing the percentile rank
   /// of the given SDNN value relative to the population of the same
   /// age and gender.
-  static double? calculateSdnnPercentile(
-    double sdnn,
-    int age,
-    Gender gender,
-  ) {
+  static double? calculateSdnnPercentile(double sdnn, int age, Gender gender) {
     final norm = getNormGroup(age, gender);
     if (norm == null) return null;
 
@@ -347,27 +335,19 @@ class HrvNormalizationService {
     if (sdnn <= norm.sdnn5th) return 5.0;
     if (sdnn <= norm.sdnn25th) {
       return 5.0 +
-          (sdnn - norm.sdnn5th) /
-              (norm.sdnn25th - norm.sdnn5th) *
-              20.0;
+          (sdnn - norm.sdnn5th) / (norm.sdnn25th - norm.sdnn5th) * 20.0;
     }
     if (sdnn <= norm.sdnn50th) {
       return 25.0 +
-          (sdnn - norm.sdnn25th) /
-              (norm.sdnn50th - norm.sdnn25th) *
-              25.0;
+          (sdnn - norm.sdnn25th) / (norm.sdnn50th - norm.sdnn25th) * 25.0;
     }
     if (sdnn <= norm.sdnn75th) {
       return 50.0 +
-          (sdnn - norm.sdnn50th) /
-              (norm.sdnn75th - norm.sdnn50th) *
-              25.0;
+          (sdnn - norm.sdnn50th) / (norm.sdnn75th - norm.sdnn50th) * 25.0;
     }
     if (sdnn <= norm.sdnn95th) {
       return 75.0 +
-          (sdnn - norm.sdnn75th) /
-              (norm.sdnn95th - norm.sdnn75th) *
-              20.0;
+          (sdnn - norm.sdnn75th) / (norm.sdnn95th - norm.sdnn75th) * 20.0;
     }
     return 95.0;
   }
@@ -381,11 +361,7 @@ class HrvNormalizationService {
   /// - 75-100: Excellent (optimal recovery state)
   ///
   /// Returns null if normalization is not possible due to missing age/gender data.
-  static double? normalizeRmssdToScore(
-    double rmssd,
-    int age,
-    Gender gender,
-  ) {
+  static double? normalizeRmssdToScore(double rmssd, int age, Gender gender) {
     final percentile = calculateRmssdPercentile(rmssd, age, gender);
     return percentile;
   }
@@ -395,11 +371,7 @@ class HrvNormalizationService {
   /// Similar to normalizeRmssdToScore but uses SDNN metric instead.
   /// SDNN provides information about overall variability and is less
   /// sensitive to short-term vagal tone than RMSSD.
-  static double? normalizeSdnnToScore(
-    double sdnn,
-    int age,
-    Gender gender,
-  ) {
+  static double? normalizeSdnnToScore(double sdnn, int age, Gender gender) {
     final percentile = calculateSdnnPercentile(sdnn, age, gender);
     return percentile;
   }

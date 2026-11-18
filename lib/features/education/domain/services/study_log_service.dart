@@ -41,9 +41,9 @@ class StudyLogService {
     final name = courseName?.trim() ?? '';
     if (name.isEmpty) return null;
 
-    final courses = await (_db.select(_db.courses)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    final courses = await (_db.select(
+      _db.courses,
+    )..where((t) => t.deletedAt.isNull())).get();
     final lower = name.toLowerCase();
     for (final c in courses) {
       if (c.id == name) return c.id; // zaten ID verilmişse aynen kabul
@@ -53,7 +53,9 @@ class StudyLogService {
 
     final id = _uuid.v4();
     final now = DateTime.now().toUtc();
-    await _db.into(_db.courses).insert(
+    await _db
+        .into(_db.courses)
+        .insert(
           CoursesCompanion.insert(
             id: id,
             name: name,
@@ -83,18 +85,23 @@ class StudyLogService {
 
     var resolved = courseId;
     if (resolved != null) {
-      final exists = await (_db.select(_db.courses)
-            ..where((t) => t.id.equals(resolved!) & t.deletedAt.isNull())
-            ..limit(1))
-          .getSingleOrNull();
+      final exists =
+          await (_db.select(_db.courses)
+                ..where((t) => t.id.equals(resolved!) & t.deletedAt.isNull())
+                ..limit(1))
+              .getSingleOrNull();
       if (exists == null) resolved = null;
     }
-    resolved ??= await resolveCourseId(courseName,
-        createIfMissing: createCourseIfMissing);
+    resolved ??= await resolveCourseId(
+      courseName,
+      createIfMissing: createCourseIfMissing,
+    );
     if (resolved == null) return false;
 
     final now = DateTime.now();
-    await _db.into(_db.studyDailyLogs).insert(
+    await _db
+        .into(_db.studyDailyLogs)
+        .insert(
           StudyDailyLogsCompanion.insert(
             id: _uuid.v4(),
             date: dayKey(date ?? now),
@@ -110,7 +117,9 @@ class StudyLogService {
 
   /// [start]–[end] (dahil) aralığındaki çalışma logları, eski→yeni.
   Future<List<StudyDailyLogData>> logsBetween(
-      DateTime start, DateTime end) async {
+    DateTime start,
+    DateTime end,
+  ) async {
     final s = dayKey(start);
     final e = dayKey(end);
     return (_db.select(_db.studyDailyLogs)
@@ -134,9 +143,9 @@ class StudyLogService {
   /// Kurs → toplam dakika (analitiğin "konu dağılımı" bölümü).
   Future<Map<String, int>> minutesByCourse(DateTime start, DateTime end) async {
     final logs = await logsBetween(start, end);
-    final courses = await (_db.select(_db.courses)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    final courses = await (_db.select(
+      _db.courses,
+    )..where((t) => t.deletedAt.isNull())).get();
     final nameById = {for (final c in courses) c.id: c.name};
     final out = <String, int>{};
     for (final l in logs) {
@@ -153,8 +162,9 @@ final studyLogServiceProvider = Provider<StudyLogService>(
 
 /// Bugünün çalışma oturumları — Pomodoro ekranı bunu okur (oturumlar artık
 /// ekrandan çıkınca uçmaz).
-final todayStudyLogsProvider =
-    FutureProvider<List<StudyDailyLogData>>((ref) async {
+final todayStudyLogsProvider = FutureProvider<List<StudyDailyLogData>>((
+  ref,
+) async {
   final now = DateTime.now();
   return ref.watch(studyLogServiceProvider).logsBetween(now, now);
 });
@@ -195,12 +205,16 @@ class StudyRangeStats {
 /// çalışmış bir Pro kullanıcı Pazartesi sabahı boş ekran görüyordu.
 const kEducationStatsWindowDays = 30;
 
-final educationRangeStatsProvider =
-    FutureProvider<StudyRangeStats>((ref) async {
+final educationRangeStatsProvider = FutureProvider<StudyRangeStats>((
+  ref,
+) async {
   final svc = ref.watch(studyLogServiceProvider);
   final end = DateTime.now();
-  final start = DateTime(end.year, end.month, end.day)
-      .subtract(const Duration(days: kEducationStatsWindowDays - 1));
+  final start = DateTime(
+    end.year,
+    end.month,
+    end.day,
+  ).subtract(const Duration(days: kEducationStatsWindowDays - 1));
 
   final byDay = await svc.minutesByDay(start, end);
   final byCourseMap = await svc.minutesByCourse(start, end);
@@ -212,7 +226,9 @@ final educationRangeStatsProvider =
   // kavramı filtreye göre değişmesin.
   final today = DateTime.now();
   final wide = await svc.minutesByDay(
-      DateTime(today.year, today.month, today.day - 365), today);
+    DateTime(today.year, today.month, today.day - 365),
+    today,
+  );
   var streak = 0;
   // DST güvenliği: `Duration(days: 1)` saat-değişimi olan günde takvim
   // gününü atlayabilir/tekrarlayabilir → seri yanlış kopar. Takvim
@@ -226,11 +242,12 @@ final educationRangeStatsProvider =
     cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
   }
 
-  final byCourse = byCourseMap.entries
-      .map((e) => (name: e.key, minutes: e.value))
-      .where((e) => e.minutes > 0)
-      .toList()
-    ..sort((a, b) => b.minutes.compareTo(a.minutes));
+  final byCourse =
+      byCourseMap.entries
+          .map((e) => (name: e.key, minutes: e.value))
+          .where((e) => e.minutes > 0)
+          .toList()
+        ..sort((a, b) => b.minutes.compareTo(a.minutes));
 
   return StudyRangeStats(
     totalMinutes: total,

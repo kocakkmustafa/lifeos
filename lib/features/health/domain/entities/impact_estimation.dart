@@ -68,15 +68,15 @@ class ImpactEstimation {
   }
 
   Map<String, dynamic> toJson() => {
-        'actionType': actionType.name,
-        'actionTitle': actionTitle,
-        'targetChangeDescription': targetChangeDescription,
-        'expectedDeltaIndex': expectedDeltaIndex,
-        'confidence': confidence,
-        'reasoning': reasoning,
-        'timeframeDays': timeframeDays,
-        'affectedComponents': affectedComponents,
-      };
+    'actionType': actionType.name,
+    'actionTitle': actionTitle,
+    'targetChangeDescription': targetChangeDescription,
+    'expectedDeltaIndex': expectedDeltaIndex,
+    'confidence': confidence,
+    'reasoning': reasoning,
+    'timeframeDays': timeframeDays,
+    'affectedComponents': affectedComponents,
+  };
 
   factory ImpactEstimation.fromJson(Map<String, dynamic> json) =>
       ImpactEstimation(
@@ -119,22 +119,22 @@ class ImpactOutcomeRecord {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'plannedAction': plannedAction,
-        'estimatedDelta': estimatedDelta,
-        'actualDeltaAfterPeriod': actualDeltaAfterPeriod,
-        'errorMargin': errorMargin,
-        'createdAt': createdAt.toIso8601String(),
-        'timeframeDays': timeframeDays,
-      };
+    'id': id,
+    'plannedAction': plannedAction,
+    'estimatedDelta': estimatedDelta,
+    'actualDeltaAfterPeriod': actualDeltaAfterPeriod,
+    'errorMargin': errorMargin,
+    'createdAt': createdAt.toIso8601String(),
+    'timeframeDays': timeframeDays,
+  };
 
   factory ImpactOutcomeRecord.fromJson(Map<String, dynamic> json) =>
       ImpactOutcomeRecord(
         id: json['id'] as String,
         plannedAction: json['plannedAction'] as String,
         estimatedDelta: (json['estimatedDelta'] as num).toDouble(),
-        actualDeltaAfterPeriod:
-            (json['actualDeltaAfterPeriod'] as num?)?.toDouble(),
+        actualDeltaAfterPeriod: (json['actualDeltaAfterPeriod'] as num?)
+            ?.toDouble(),
         errorMargin: (json['errorMargin'] as num?)?.toDouble(),
         createdAt: DateTime.parse(json['createdAt'] as String),
         timeframeDays: (json['timeframeDays'] as num?)?.toInt() ?? 30,

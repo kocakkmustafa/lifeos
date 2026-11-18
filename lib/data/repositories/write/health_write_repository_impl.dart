@@ -57,7 +57,9 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    await db.into(db.hydrationTargets).insert(prepared, mode: InsertMode.replace);
+    await db
+        .into(db.hydrationTargets)
+        .insert(prepared, mode: InsertMode.replace);
   }
 
   @override
@@ -81,7 +83,9 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    await db.into(db.workoutPrograms).insert(prepared, mode: InsertMode.replace);
+    await db
+        .into(db.workoutPrograms)
+        .insert(prepared, mode: InsertMode.replace);
   }
 
   @override
@@ -120,29 +124,31 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
     // Since date is unique but id is PK, we handle stable ID for the same date.
     String? existingId;
     if (companion.date.present) {
-      final existing = await (db.select(db.healthDailyLogs)
-            ..where((t) => t.date.equals(companion.date.value)))
-          .getSingleOrNull();
+      final existing = await (db.select(
+        db.healthDailyLogs,
+      )..where((t) => t.date.equals(companion.date.value))).getSingleOrNull();
       existingId = existing?.id;
     }
 
     final prepared = companion.copyWith(
-      id: companion.id.present
-          ? companion.id
-          : Value(existingId ?? _uuid.v4()),
+      id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
 
-    await db.into(db.healthDailyLogs).insert(prepared, mode: InsertMode.replace);
+    await db
+        .into(db.healthDailyLogs)
+        .insert(prepared, mode: InsertMode.replace);
 
     if (companion.date.present && domainEventBus != null) {
-      domainEventBus!.broadcast(LogChangedEvent(
-        date: companion.date.value,
-        module: 'health',
-        entityType: 'daily_log',
-        change: ChangeType.created,
-      ));
+      domainEventBus!.broadcast(
+        LogChangedEvent(
+          date: companion.date.value,
+          module: 'health',
+          entityType: 'daily_log',
+          change: ChangeType.created,
+        ),
+      );
     }
   }
 
@@ -170,12 +176,14 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
           if (parsed != null) {
             final dateKey =
                 '${parsed.year.toString().padLeft(4, '0')}-${parsed.month.toString().padLeft(2, '0')}-${parsed.day.toString().padLeft(2, '0')}';
-            domainEventBus!.broadcast(LogChangedEvent(
-              date: dateKey,
-              module: 'health',
-              entityType: 'bloodwork',
-              change: ChangeType.created,
-            ));
+            domainEventBus!.broadcast(
+              LogChangedEvent(
+                date: dateKey,
+                module: 'health',
+                entityType: 'bloodwork',
+                change: ChangeType.created,
+              ),
+            );
           }
         }
       }

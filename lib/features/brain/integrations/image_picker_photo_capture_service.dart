@@ -26,7 +26,7 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 /// ```
 class ImagePickerPhotoCaptureService implements PhotoCaptureService {
   ImagePickerPhotoCaptureService({ImagePicker? picker})
-      : _picker = picker ?? ImagePicker();
+    : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
 

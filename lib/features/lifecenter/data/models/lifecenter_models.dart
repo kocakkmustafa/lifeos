@@ -17,16 +17,16 @@ class LifeCenterEntry {
     required this.text,
     this.category,
     DateTime? createdAt,
-  })  : id = id ?? _uuid.v4(),
-        createdAt = createdAt ?? DateTime.now();
+  }) : id = id ?? _uuid.v4(),
+       createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'text': text,
-        'category': category,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'text': text,
+    'category': category,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory LifeCenterEntry.fromJson(Map<String, dynamic> json) {
     return LifeCenterEntry(
@@ -44,13 +44,7 @@ class LifeCenterEntry {
 // ─── Life Center Categories ──────────────────────────────────────
 
 class LifeCenterCategories {
-  static const all = [
-    'health',
-    'finance',
-    'career',
-    'discipline',
-    'learning',
-  ];
+  static const all = ['health', 'finance', 'career', 'discipline', 'learning'];
 
   static String label(String cat) {
     switch (cat) {
@@ -79,9 +73,9 @@ class DailyAlignmentSnapshot {
   DailyAlignmentSnapshot({required this.date, required this.score});
 
   Map<String, dynamic> toJson() => {
-        'date': DateTime(date.year, date.month, date.day).toIso8601String(),
-        'score': score,
-      };
+    'date': DateTime(date.year, date.month, date.day).toIso8601String(),
+    'score': score,
+  };
 
   factory DailyAlignmentSnapshot.fromJson(Map<String, dynamic> json) {
     return DailyAlignmentSnapshot(

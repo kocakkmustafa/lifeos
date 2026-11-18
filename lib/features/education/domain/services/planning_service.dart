@@ -33,15 +33,17 @@ class EducationPlanningService {
           // real parsing logic needed:
           final duration = _durationFromTimes(b.startTime, b.endTime);
 
-          routineItems.add(PlanItem(
-            id: 'routine_${date.millisecondsSinceEpoch}_${b.startTime}',
-            trackerId: b.trackerId,
-            title: b.title,
-            plannedMinutes: duration,
-            timeBlockStart: _dateTimeFromHHMM(date, b.startTime),
-            timeBlockEnd: _dateTimeFromHHMM(date, b.endTime),
-            status: PlanItemStatus.planned,
-          ));
+          routineItems.add(
+            PlanItem(
+              id: 'routine_${date.millisecondsSinceEpoch}_${b.startTime}',
+              trackerId: b.trackerId,
+              title: b.title,
+              plannedMinutes: duration,
+              timeBlockStart: _dateTimeFromHHMM(date, b.startTime),
+              timeBlockEnd: _dateTimeFromHHMM(date, b.endTime),
+              status: PlanItemStatus.planned,
+            ),
+          );
         }
       }
     }
@@ -74,14 +76,24 @@ class EducationPlanningService {
 
   DateTime _dateTimeFromHHMM(DateTime date, String hhmm) {
     final parts = hhmm.split(':');
-    return DateTime(date.year, date.month, date.day, int.parse(parts[0]),
-        int.parse(parts[1]));
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+    );
   }
 
   DateTime _parseHM(String hhmm) {
     final now = DateTime.now();
     final parts = hhmm.split(':');
     return DateTime(
-        now.year, now.month, now.day, int.parse(parts[0]), int.parse(parts[1]));
+      now.year,
+      now.month,
+      now.day,
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+    );
   }
 }

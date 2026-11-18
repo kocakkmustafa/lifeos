@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,8 +74,9 @@ class SearchFiltersNotifier extends Notifier<SearchFilters> {
   }
 }
 
-final searchQueryProvider =
-    NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
+final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
+  SearchQueryNotifier.new,
+);
 
 class SearchQueryNotifier extends Notifier<String> {
   @override
@@ -89,7 +89,8 @@ class SearchQueryNotifier extends Notifier<String> {
 
 final searchFiltersProvider =
     NotifierProvider<SearchFiltersNotifier, SearchFilters>(
-        SearchFiltersNotifier.new);
+      SearchFiltersNotifier.new,
+    );
 
 class SearchEntryHit {
   final TrackerEntry entry;
@@ -109,10 +110,7 @@ class SearchData {
   final List<Tracker> categories;
   final List<SearchEntryHit> entries;
 
-  const SearchData({
-    required this.categories,
-    required this.entries,
-  });
+  const SearchData({required this.categories, required this.entries});
 }
 
 class SearchResults<T> {
@@ -141,12 +139,14 @@ final searchDataProvider = FutureProvider.autoDispose<SearchData>((ref) async {
       final value = _entryValueText(entry);
       final searchText =
           '${title.toLowerCase()} ${entry.dateKey} ${value.toLowerCase()} ${(entry.note ?? '').toLowerCase()}';
-      entries.add(SearchEntryHit(
-        entry: entry,
-        categoryTitle: title,
-        categoryArchived: archived,
-        searchText: searchText,
-      ));
+      entries.add(
+        SearchEntryHit(
+          entry: entry,
+          categoryTitle: title,
+          categoryArchived: archived,
+          searchText: searchText,
+        ),
+      );
     }
     return SearchData(categories: categories, entries: entries);
   } catch (error) {
@@ -161,51 +161,53 @@ final searchDataProvider = FutureProvider.autoDispose<SearchData>((ref) async {
   }
 });
 
-final filteredCategoriesProvider =
-    Provider.autoDispose<SearchResults<Tracker>>((ref) {
-  final data = ref.watch(searchDataProvider).asData?.value;
-  if (data == null) return const SearchResults(items: [], total: 0);
-  final query = ref.watch(searchQueryProvider).trim().toLowerCase();
-  final filters = ref.watch(searchFiltersProvider);
-  var items = data.categories.where((c) => !c.isDeleted);
-  if (!filters.includeArchived) {
-    items = items.where((c) => !c.isArchived);
-  }
-  if (query.isNotEmpty) {
-    items = items.where((c) => c.title.toLowerCase().contains(query));
-  } else {
-    return const SearchResults(items: [], total: 0);
-  }
-  final all = items.toList();
-  final limited = all.take(50).toList();
-  return SearchResults(items: limited, total: all.length);
-});
+final filteredCategoriesProvider = Provider.autoDispose<SearchResults<Tracker>>(
+  (ref) {
+    final data = ref.watch(searchDataProvider).asData?.value;
+    if (data == null) return const SearchResults(items: [], total: 0);
+    final query = ref.watch(searchQueryProvider).trim().toLowerCase();
+    final filters = ref.watch(searchFiltersProvider);
+    var items = data.categories.where((c) => !c.isDeleted);
+    if (!filters.includeArchived) {
+      items = items.where((c) => !c.isArchived);
+    }
+    if (query.isNotEmpty) {
+      items = items.where((c) => c.title.toLowerCase().contains(query));
+    } else {
+      return const SearchResults(items: [], total: 0);
+    }
+    final all = items.toList();
+    final limited = all.take(50).toList();
+    return SearchResults(items: limited, total: all.length);
+  },
+);
 
 final filteredEntriesProvider =
     Provider.autoDispose<SearchResults<SearchEntryHit>>((ref) {
-  final data = ref.watch(searchDataProvider).asData?.value;
-  if (data == null) return const SearchResults(items: [], total: 0);
-  final query = ref.watch(searchQueryProvider).trim().toLowerCase();
-  final filters = ref.watch(searchFiltersProvider);
-  if (query.isEmpty) return const SearchResults(items: [], total: 0);
-  final range = _resolveRange(filters);
-  var items = data.entries.where((e) => !e.entry.isDeleted);
-  if (!filters.includeArchived) {
-    items = items.where((e) => !e.categoryArchived);
-  }
-  if (filters.categoryId != null) {
-    items = items.where((e) => e.entry.trackerId == filters.categoryId);
-  }
-  if (range != null) {
-    items = items
-        .where((e) => _isInRange(e.entry.entryDate, range.start, range.end));
-  }
-  items = items.where((e) => e.searchText.contains(query));
-  final all = items.toList();
-  all.sort((a, b) => b.entry.occurredAt.compareTo(a.entry.occurredAt));
-  final limited = all.take(100).toList();
-  return SearchResults(items: limited, total: all.length);
-});
+      final data = ref.watch(searchDataProvider).asData?.value;
+      if (data == null) return const SearchResults(items: [], total: 0);
+      final query = ref.watch(searchQueryProvider).trim().toLowerCase();
+      final filters = ref.watch(searchFiltersProvider);
+      if (query.isEmpty) return const SearchResults(items: [], total: 0);
+      final range = _resolveRange(filters);
+      var items = data.entries.where((e) => !e.entry.isDeleted);
+      if (!filters.includeArchived) {
+        items = items.where((e) => !e.categoryArchived);
+      }
+      if (filters.categoryId != null) {
+        items = items.where((e) => e.entry.trackerId == filters.categoryId);
+      }
+      if (range != null) {
+        items = items.where(
+          (e) => _isInRange(e.entry.entryDate, range.start, range.end),
+        );
+      }
+      items = items.where((e) => e.searchText.contains(query));
+      final all = items.toList();
+      all.sort((a, b) => b.entry.occurredAt.compareTo(a.entry.occurredAt));
+      final limited = all.take(100).toList();
+      return SearchResults(items: limited, total: all.length);
+    });
 
 DateTimeRange? _resolveRange(SearchFilters filters) {
   final now = DateTime.now();
@@ -222,7 +224,9 @@ DateTimeRange? _resolveRange(SearchFilters filters) {
     case SearchDatePreset.custom:
       if (filters.customStart == null || filters.customEnd == null) return null;
       return DateTimeRange(
-          start: filters.customStart!, end: filters.customEnd!);
+        start: filters.customStart!,
+        end: filters.customEnd!,
+      );
   }
 }
 

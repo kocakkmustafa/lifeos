@@ -14,9 +14,9 @@ class ConfigIntegrityService {
   ConfigIntegrityService(this._db);
 
   Future<TodayIntegrityReport> normalize() async {
-    final configs = await (_db.select(_db.todayCardConfigs)
-          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
-        .get();
+    final configs = await (_db.select(
+      _db.todayCardConfigs,
+    )..orderBy([(t) => OrderingTerm.asc(t.position)])).get();
 
     final issues = <String>[];
     final routineIds = <String>{};
@@ -79,21 +79,27 @@ class ConfigIntegrityService {
   }
 
   Future<void> _softDisable(String id, String reason) async {
-    await (_db.update(_db.todayCardConfigs)..where((t) => t.id.equals(id)))
-        .write(TodayCardConfigsCompanion(
-      isEnabled: const Value(false),
-      disableReason: Value(reason),
-      updatedAt: Value(DateTime.now()),
-    ));
+    await (_db.update(
+      _db.todayCardConfigs,
+    )..where((t) => t.id.equals(id))).write(
+      TodayCardConfigsCompanion(
+        isEnabled: const Value(false),
+        disableReason: Value(reason),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   Future<void> _reEnable(String id) async {
-    await (_db.update(_db.todayCardConfigs)..where((t) => t.id.equals(id)))
-        .write(TodayCardConfigsCompanion(
-      isEnabled: const Value(true),
-      disableReason: const Value(null),
-      updatedAt: Value(DateTime.now()),
-    ));
+    await (_db.update(
+      _db.todayCardConfigs,
+    )..where((t) => t.id.equals(id))).write(
+      TodayCardConfigsCompanion(
+        isEnabled: const Value(true),
+        disableReason: const Value(null),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   Future<void> _fixPositions(List<TodayCardConfigRow> configs) async {

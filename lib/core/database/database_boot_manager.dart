@@ -14,6 +14,7 @@ enum DbBootStatus {
   failedCorruption,
   failedMigration,
   failedNativeError,
+
   /// v2 L-098: Hive/anahtar katmanı açılamadı (şifreleme anahtarı okunamadı,
   /// kutu kilidi çözülemedi vb.). Kullanıcı verisi diskte BOZULMAMIŞ olarak
   /// durur — uygulama bilerek açılmaz, kurtarma ekranı gösterilir.

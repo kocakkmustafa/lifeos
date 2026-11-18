@@ -64,15 +64,16 @@ class WeekdayLabels {
 
   /// [weekday] 1 = Pazartesi … 7 = Pazar (DateTime.weekday ile aynı).
   static String short(AppLocalizations l10n, int weekday) => switch (weekday) {
-        1 => l10n.todayWeekdayShortMon,
-        2 => l10n.todayWeekdayShortTue,
-        3 => l10n.todayWeekdayShortWed,
-        4 => l10n.todayWeekdayShortThu,
-        5 => l10n.todayWeekdayShortFri,
-        6 => l10n.todayWeekdayShortSat,
-        _ => l10n.todayWeekdayShortSun,
-      };
+    1 => l10n.todayWeekdayShortMon,
+    2 => l10n.todayWeekdayShortTue,
+    3 => l10n.todayWeekdayShortWed,
+    4 => l10n.todayWeekdayShortThu,
+    5 => l10n.todayWeekdayShortFri,
+    6 => l10n.todayWeekdayShortSat,
+    _ => l10n.todayWeekdayShortSun,
+  };
 
-  static List<String> all(AppLocalizations l10n) =>
-      [for (var d = 1; d <= 7; d++) short(l10n, d)];
+  static List<String> all(AppLocalizations l10n) => [
+    for (var d = 1; d <= 7; d++) short(l10n, d),
+  ];
 }

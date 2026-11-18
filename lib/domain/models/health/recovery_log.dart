@@ -22,12 +22,12 @@ class RecoveryLog {
   }
 
   Map<String, dynamic> toMap() => {
-        'sleepHours': sleepHours,
-        'sleepQuality': sleepQuality,
-        'deepSleepMin': deepSleepMin,
-        'remSleepMin': remSleepMin,
-        'sorenessMap': sorenessMap,
-        'readinessScore': readinessScore,
-        'category': 'recovery',
-      };
+    'sleepHours': sleepHours,
+    'sleepQuality': sleepQuality,
+    'deepSleepMin': deepSleepMin,
+    'remSleepMin': remSleepMin,
+    'sorenessMap': sorenessMap,
+    'readinessScore': readinessScore,
+    'category': 'recovery',
+  };
 }

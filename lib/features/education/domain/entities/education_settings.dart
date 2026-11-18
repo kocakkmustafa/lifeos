@@ -1,9 +1,5 @@
 /// Premium tier for feature gating.
-enum EducationPaywallTier {
-  free,
-  pro,
-  elite,
-}
+enum EducationPaywallTier { free, pro, elite }
 
 /// User preferences and premium state for Education module.
 class EducationSettings {

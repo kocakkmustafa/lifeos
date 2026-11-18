@@ -15,10 +15,9 @@ class TrainingManagementState {
     List<TrainingProgramModel>? programs,
     bool? isLoading,
     String? error,
-  }) =>
-      TrainingManagementState(
-        programs: programs ?? this.programs,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => TrainingManagementState(
+    programs: programs ?? this.programs,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }

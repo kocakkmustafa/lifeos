@@ -68,11 +68,7 @@ class HealthComputeService {
     double remainingKcal = targetCalories - (proteinKcal + fatsKcal);
     int carbsG = (remainingKcal > 0 ? remainingKcal / 4.0 : 0).round();
 
-    return {
-      'proteinG': proteinG,
-      'fatsG': fatsG,
-      'carbsG': carbsG,
-    };
+    return {'proteinG': proteinG, 'fatsG': fatsG, 'carbsG': carbsG};
   }
 
   /// Calculates a daily adherence score (0-100) based on health logs vs targets.
@@ -109,8 +105,10 @@ class HealthComputeService {
 
     double hydrationScore = 0.0;
     if (targetWaterMl != null && targetWaterMl > 0) {
-      hydrationScore =
-          ((waterMlConsumed ?? 0.0) / targetWaterMl).clamp(0.0, 1.0);
+      hydrationScore = ((waterMlConsumed ?? 0.0) / targetWaterMl).clamp(
+        0.0,
+        1.0,
+      );
     } else {
       hydrationScore = 1.0;
     }

@@ -1,6 +1,23 @@
 enum LifeosModule { health, education, finance, life }
-enum LifeosEntity { sleep, meal, water, stress, workout, cardio, meds, task, focus, expense, income, habit, reflection }
+
+enum LifeosEntity {
+  sleep,
+  meal,
+  water,
+  stress,
+  workout,
+  cardio,
+  meds,
+  task,
+  focus,
+  expense,
+  income,
+  habit,
+  reflection,
+}
+
 enum LifeosAction { set, add, update, delete, toggle, complete }
+
 enum ValueSource { manual, auto, ai }
 
 class DayEvent {

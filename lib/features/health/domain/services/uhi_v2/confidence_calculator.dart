@@ -29,7 +29,8 @@ class ConfidenceCalculator {
     required double measurementDensity,
     required double sourceQuality,
   }) {
-    final raw = wData * dataCompleteness.clamp(0, 1) +
+    final raw =
+        wData * dataCompleteness.clamp(0, 1) +
         wDensity * measurementDensity.clamp(0, 1) +
         wSource * sourceQuality.clamp(0, 1);
     return raw.clamp(0.0, 1.0);
@@ -80,8 +81,10 @@ class ConfidenceCalculator {
     const manualConsistentBonus = 0.10;
 
     final manualScore = manualBase + (isConsistent ? manualConsistentBonus : 0);
-    return (autoFraction * autoBase + (1 - autoFraction) * manualScore)
-        .clamp(0.0, 1.0);
+    return (autoFraction * autoBase + (1 - autoFraction) * manualScore).clamp(
+      0.0,
+      1.0,
+    );
   }
 
   /// Compute weighted mean confidence across active components.

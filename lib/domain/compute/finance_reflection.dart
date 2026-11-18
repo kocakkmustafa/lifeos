@@ -31,8 +31,12 @@ DateTime financeDueFireTime({
 }) {
   final at = DateTime(dueDate.year, dueDate.month, dueDate.day, hour);
   if (at.isAfter(now)) return at;
-  final tomorrow =
-      DateTime(now.year, now.month, now.day, hour).add(const Duration(days: 1));
+  final tomorrow = DateTime(
+    now.year,
+    now.month,
+    now.day,
+    hour,
+  ).add(const Duration(days: 1));
   return tomorrow;
 }
 

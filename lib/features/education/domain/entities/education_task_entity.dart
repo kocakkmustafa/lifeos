@@ -1,19 +1,10 @@
 import 'package:lifeos/features/education/domain/entities/education_tracker.dart';
 
 /// Task/assignment status.
-enum EducationTaskStatus {
-  todo,
-  done,
-  deferred,
-  rescheduled,
-}
+enum EducationTaskStatus { todo, done, deferred, rescheduled }
 
 /// Risk level for deadline display (computed from due date and status).
-enum TaskRiskLevel {
-  green,
-  yellow,
-  red,
-}
+enum TaskRiskLevel { green, yellow, red }
 
 /// Assignment or task linked optionally to a tracker.
 class EducationTaskEntity {

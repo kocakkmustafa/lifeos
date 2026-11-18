@@ -46,18 +46,19 @@ PlanItem planItemFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> planItemToJson(PlanItem i) => {
-      'id': i.id,
-      'trackerId': i.trackerId,
-      'taskId': i.taskId,
-      'title': i.title,
-      'plannedMinutes': i.plannedMinutes,
-      'timeBlockStart': i.timeBlockStart?.toIso8601String(),
-      'timeBlockEnd': i.timeBlockEnd?.toIso8601String(),
-      'status': _itemStatusStr(i.status),
-    };
+  'id': i.id,
+  'trackerId': i.trackerId,
+  'taskId': i.taskId,
+  'title': i.title,
+  'plannedMinutes': i.plannedMinutes,
+  'timeBlockStart': i.timeBlockStart?.toIso8601String(),
+  'timeBlockEnd': i.timeBlockEnd?.toIso8601String(),
+  'status': _itemStatusStr(i.status),
+};
 
 EducationPlan planFromJson(Map<String, dynamic> json) {
-  final items = (json['items'] as List<dynamic>?)
+  final items =
+      (json['items'] as List<dynamic>?)
           ?.map((e) => planItemFromJson(Map<String, dynamic>.from(e as Map)))
           .toList() ??
       [];
@@ -73,13 +74,13 @@ EducationPlan planFromJson(Map<String, dynamic> json) {
 }
 
 Map<String, dynamic> planToJson(EducationPlan p) => {
-      'id': p.id,
-      'date':
-          '${p.date.year}-${p.date.month.toString().padLeft(2, '0')}-${p.date.day.toString().padLeft(2, '0')}',
-      'items': p.items.map(planItemToJson).toList(),
-      if (p.focusMode != null) 'focusMode': _focusModeStr(p.focusMode!),
-      if (p.timeBudgetMinutes != null) 'timeBudgetMinutes': p.timeBudgetMinutes,
-    };
+  'id': p.id,
+  'date':
+      '${p.date.year}-${p.date.month.toString().padLeft(2, '0')}-${p.date.day.toString().padLeft(2, '0')}',
+  'items': p.items.map(planItemToJson).toList(),
+  if (p.focusMode != null) 'focusMode': _focusModeStr(p.focusMode!),
+  if (p.timeBudgetMinutes != null) 'timeBudgetMinutes': p.timeBudgetMinutes,
+};
 
 EducationPlan createPlan({
   String? id,

@@ -4,10 +4,10 @@ import 'package:lifeos/domain/summary/summary_recompute_runner.dart';
 /// Useful when a user rapidly toggles routines or spam-saves logs.
 class SummaryEventAggregator {
   final SummaryRecomputeRunner _runner;
-  
+
   // Storing only dates ensures idempotency per day.
   final Set<DateTime> _pendingDates = {};
-  
+
   SummaryEventAggregator(this._runner);
 
   /// Enqueue a date to be recomputed.

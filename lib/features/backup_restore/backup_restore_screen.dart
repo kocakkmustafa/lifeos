@@ -112,7 +112,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                           await ref
                               .read(backupRestoreControllerProvider.notifier)
                               .exportBackup();
-                          if (!mounted || revision != BackupLifecycle.revision) {
+                          if (!mounted ||
+                              revision != BackupLifecycle.revision) {
                             return;
                           }
                           final updated = ref
@@ -206,7 +207,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                           await ref
                               .read(backupRestoreControllerProvider.notifier)
                               .loadPreviewFromPath(_pathController.text.trim());
-                          if (!mounted || revision != BackupLifecycle.revision) {
+                          if (!mounted ||
+                              revision != BackupLifecycle.revision) {
                             return;
                           }
                           final updated = ref

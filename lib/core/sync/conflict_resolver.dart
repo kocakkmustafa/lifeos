@@ -110,8 +110,12 @@ class ConflictResolver {
     final isLocalDeleted = local.isDeleted;
     final isRemoteDeleted = remoteDeleted || remote.isDeleted;
     if (isLocalDeleted || isRemoteDeleted) {
-      final merged =
-          _deletedMerge(local, remote, localDeviceId, isLocalDeleted);
+      final merged = _deletedMerge(
+        local,
+        remote,
+        localDeviceId,
+        isLocalDeleted,
+      );
       final audit = ConflictAudit(
         entityId: local.id,
         detectedAtIso: resolvedAtIso,
@@ -329,36 +333,42 @@ class ConflictResolver {
   }) {
     if (localValue == remoteValue) return localValue;
     if (localValue.trim().isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: remoteValue,
+          resolvedBy: 'remote',
+        ),
+      );
       return remoteValue;
     }
     if (remoteValue.trim().isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: localValue,
+          resolvedBy: 'local',
+        ),
+      );
       return localValue;
     }
     final side = _resolveSide(localFresh, remoteFresh, choose);
     if (localFresh == remoteFresh) {
       conflict();
     }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
+    diffs.add(
+      FieldDiff(
+        field: field,
+        localValue: localValue,
+        remoteValue: remoteValue,
+        mergedValue: side == 'remote' ? remoteValue : localValue,
+        resolvedBy: side,
+      ),
+    );
     return side == 'remote' ? remoteValue : localValue;
   }
 
@@ -377,15 +387,17 @@ class ConflictResolver {
     if (localFresh == remoteFresh) {
       conflict();
     }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue.toIso8601String(),
-      remoteValue: remoteValue.toIso8601String(),
-      mergedValue: side == 'remote'
-          ? remoteValue.toIso8601String()
-          : localValue.toIso8601String(),
-      resolvedBy: side,
-    ));
+    diffs.add(
+      FieldDiff(
+        field: field,
+        localValue: localValue.toIso8601String(),
+        remoteValue: remoteValue.toIso8601String(),
+        mergedValue: side == 'remote'
+            ? remoteValue.toIso8601String()
+            : localValue.toIso8601String(),
+        resolvedBy: side,
+      ),
+    );
     return side == 'remote' ? remoteValue : localValue;
   }
 
@@ -401,36 +413,42 @@ class ConflictResolver {
   }) {
     if (localValue == remoteValue) return localValue;
     if (localValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: remoteValue,
+          resolvedBy: 'remote',
+        ),
+      );
       return remoteValue;
     }
     if (remoteValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: localValue,
+          resolvedBy: 'local',
+        ),
+      );
       return localValue;
     }
     final side = _resolveSide(localFresh, remoteFresh, choose);
     if (localFresh == remoteFresh) {
       conflict();
     }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
+    diffs.add(
+      FieldDiff(
+        field: field,
+        localValue: localValue,
+        remoteValue: remoteValue,
+        mergedValue: side == 'remote' ? remoteValue : localValue,
+        resolvedBy: side,
+      ),
+    );
     return side == 'remote' ? remoteValue : localValue;
   }
 
@@ -446,36 +464,42 @@ class ConflictResolver {
   }) {
     if (localValue == remoteValue) return localValue;
     if (localValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: remoteValue,
+          resolvedBy: 'remote',
+        ),
+      );
       return remoteValue;
     }
     if (remoteValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: localValue,
+          resolvedBy: 'local',
+        ),
+      );
       return localValue;
     }
     final side = _resolveSide(localFresh, remoteFresh, choose);
     if (localFresh == remoteFresh) {
       conflict();
     }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
+    diffs.add(
+      FieldDiff(
+        field: field,
+        localValue: localValue,
+        remoteValue: remoteValue,
+        mergedValue: side == 'remote' ? remoteValue : localValue,
+        resolvedBy: side,
+      ),
+    );
     return side == 'remote' ? remoteValue : localValue;
   }
 
@@ -493,56 +517,66 @@ class ConflictResolver {
     final localText = (localValue ?? '').trim();
     final remoteText = (remoteValue ?? '').trim();
     if (localText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: remoteValue,
+          resolvedBy: 'remote',
+        ),
+      );
       return remoteValue;
     }
     if (remoteText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: localValue,
+          resolvedBy: 'local',
+        ),
+      );
       return localValue;
     }
     if (localText.contains(remoteText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: localValue,
+          resolvedBy: 'local',
+        ),
+      );
       return localValue;
     }
     if (remoteText.contains(localText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: remoteValue,
+          resolvedBy: 'remote',
+        ),
+      );
       return remoteValue;
     }
     final side = _resolveSide(localFresh, remoteFresh, choose);
     if (localFresh == remoteFresh) {
       conflict();
     }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
+    diffs.add(
+      FieldDiff(
+        field: field,
+        localValue: localValue,
+        remoteValue: remoteValue,
+        mergedValue: side == 'remote' ? remoteValue : localValue,
+        resolvedBy: side,
+      ),
+    );
     return side == 'remote' ? remoteValue : localValue;
   }
 
@@ -560,56 +594,66 @@ class ConflictResolver {
     final localText = (localValue ?? '').trim();
     final remoteText = (remoteValue ?? '').trim();
     if (localText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: remoteValue,
+          resolvedBy: 'remote',
+        ),
+      );
       return remoteValue;
     }
     if (remoteText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: localValue,
+          resolvedBy: 'local',
+        ),
+      );
       return localValue;
     }
     if (localText.contains(remoteText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: localValue,
+          resolvedBy: 'local',
+        ),
+      );
       return localValue;
     }
     if (remoteText.contains(localText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: field,
+          localValue: localValue,
+          remoteValue: remoteValue,
+          mergedValue: remoteValue,
+          resolvedBy: 'remote',
+        ),
+      );
       return remoteValue;
     }
     final side = _resolveSide(localFresh, remoteFresh, choose);
     if (localFresh == remoteFresh) {
       conflict();
     }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
+    diffs.add(
+      FieldDiff(
+        field: field,
+        localValue: localValue,
+        remoteValue: remoteValue,
+        mergedValue: side == 'remote' ? remoteValue : localValue,
+        resolvedBy: side,
+      ),
+    );
     return side == 'remote' ? remoteValue : localValue;
   }
 
@@ -623,13 +667,15 @@ class ConflictResolver {
     if (localTags.isEmpty && remoteTags.isEmpty) return const [];
     final merged = {...localTags, ...remoteTags}.toList()..sort();
     if (localTags.toString() != remoteTags.toString()) {
-      diffs.add(FieldDiff(
-        field: 'tags',
-        localValue: localTags,
-        remoteValue: remoteTags,
-        mergedValue: merged,
-        resolvedBy: 'merged',
-      ));
+      diffs.add(
+        FieldDiff(
+          field: 'tags',
+          localValue: localTags,
+          remoteValue: remoteTags,
+          mergedValue: merged,
+          resolvedBy: 'merged',
+        ),
+      );
     }
     return merged;
   }

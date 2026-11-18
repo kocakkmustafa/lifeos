@@ -87,7 +87,9 @@ class TodayComputeService {
     }
 
     final targetMinutes = plan.totalTargetMinutes;
-    final progress = targetMinutes > 0 ? (totalLogged / targetMinutes).clamp(0.0, 1.0) : 0.0;
+    final progress = targetMinutes > 0
+        ? (totalLogged / targetMinutes).clamp(0.0, 1.0)
+        : 0.0;
 
     return CardioComputeResult(
       totalLogged: totalLogged,
@@ -114,7 +116,9 @@ class TodayComputeService {
     }
 
     final targetMinutes = plan.totalTargetMinutes;
-    final progress = targetMinutes > 0 ? (totalLogged / targetMinutes).clamp(0.0, 1.0) : 0.0;
+    final progress = targetMinutes > 0
+        ? (totalLogged / targetMinutes).clamp(0.0, 1.0)
+        : 0.0;
 
     return StretchComputeResult(
       totalLogged: totalLogged,
@@ -176,10 +180,9 @@ class TodayComputeService {
     int targetMl = 3000,
   }) {
     debugComputeCount++;
-    final waterEntries = entries
-        .where((e) => e.trackerType == TrackerTypes.hydrationMl)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final waterEntries =
+        entries.where((e) => e.trackerType == TrackerTypes.hydrationMl).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     final totalMl = waterEntries.fold(0.0, (sum, e) => sum + e.value).toInt();
     final progress = targetMl > 0 ? (totalMl / targetMl).clamp(0.0, 1.5) : 0.0;

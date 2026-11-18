@@ -53,16 +53,19 @@ class NutritionScoreService {
       if (deviation <= 0.10) {
         calScore = calMax; // within 10% band
         explain.add(
-            'Calories on target: ${caloriesActual.round()}/${caloriesTarget.round()} kcal');
+          'Calories on target: ${caloriesActual.round()}/${caloriesTarget.round()} kcal',
+        );
       } else if (deviation <= 0.25) {
         calScore = calMax * (1 - (deviation - 0.10) / 0.15);
         explain.add(
-            'Calories slightly off: ${caloriesActual.round()}/${caloriesTarget.round()} kcal');
+          'Calories slightly off: ${caloriesActual.round()}/${caloriesTarget.round()} kcal',
+        );
       } else {
         calScore =
             calMax * 0.2 * (1 - (deviation - 0.25).clamp(0, 0.75) / 0.75);
         explain.add(
-            'Calories significantly off: ${caloriesActual.round()}/${caloriesTarget.round()} kcal');
+          'Calories significantly off: ${caloriesActual.round()}/${caloriesTarget.round()} kcal',
+        );
       }
     } else {
       explain.add('No calorie target set');
@@ -73,21 +76,38 @@ class NutritionScoreService {
     final macroThird = macroMax / 3;
 
     macroScore += _macroCompliance(
-        proteinActual, proteinTarget, 'Protein', macroThird, explain);
+      proteinActual,
+      proteinTarget,
+      'Protein',
+      macroThird,
+      explain,
+    );
     macroScore += _macroCompliance(
-        carbsActual, carbsTarget, 'Carbs', macroThird, explain);
-    macroScore +=
-        _macroCompliance(fatsActual, fatsTarget, 'Fats', macroThird, explain);
+      carbsActual,
+      carbsTarget,
+      'Carbs',
+      macroThird,
+      explain,
+    );
+    macroScore += _macroCompliance(
+      fatsActual,
+      fatsTarget,
+      'Fats',
+      macroThird,
+      explain,
+    );
 
     // C) Micro nutrient compliance
     double microScore = 0;
     if (microComplianceRatio != null) {
       microScore = microMax * microComplianceRatio.clamp(0, 1);
       explain.add(
-          'Micronutrient compliance: ${(microComplianceRatio * 100).round()}% of RDA targets');
+        'Micronutrient compliance: ${(microComplianceRatio * 100).round()}% of RDA targets',
+      );
     } else if (loggedDays > 0) {
       explain.add(
-          'No micronutrient data logged; redistribution applied to cal/macro');
+        'No micronutrient data logged; redistribution applied to cal/macro',
+      );
     }
 
     double score = calScore + macroScore + microScore;
@@ -96,12 +116,15 @@ class NutritionScoreService {
     if (hydrationActualMl != null &&
         hydrationGoalMl != null &&
         hydrationGoalMl > 0) {
-      final hydrationRatio =
-          (hydrationActualMl / hydrationGoalMl).clamp(0.0, 1.0);
+      final hydrationRatio = (hydrationActualMl / hydrationGoalMl).clamp(
+        0.0,
+        1.0,
+      );
       final hydrationBonus = hydrationRatio * 5;
       score = (score + hydrationBonus).clamp(0, 100).toDouble();
       explain.add(
-          'Hydration: ${hydrationActualMl.round()}/${hydrationGoalMl.round()} ml (+${hydrationBonus.toStringAsFixed(1)})');
+        'Hydration: ${hydrationActualMl.round()}/${hydrationGoalMl.round()} ml (+${hydrationBonus.toStringAsFixed(1)})',
+      );
     }
 
     final confidence = (loggedDays / 7.0).clamp(0.0, 1.0);

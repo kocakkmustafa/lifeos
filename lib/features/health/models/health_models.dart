@@ -16,12 +16,7 @@ enum HealthMetricType {
   activeMinutes,
 }
 
-enum MetricSource {
-  manual,
-  wearable,
-  healthApi,
-  mock,
-}
+enum MetricSource { manual, wearable, healthApi, mock }
 
 class HealthScoreModel {
   final DateTime date;

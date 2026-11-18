@@ -91,14 +91,12 @@ class BiologicalAgeService {
     if (usableSignals.length < 2) return null;
 
     final cardioMedian = _vo2maxMedianFor(input.chronologicalAge, input.gender);
-    final cardioRaw =
-        (input.vo2max! - cardioMedian) * _vo2maxYearsPerUnit;
+    final cardioRaw = (input.vo2max! - cardioMedian) * _vo2maxYearsPerUnit;
     // Better VO2max → lower bio age → negative delta.
     final cardioDelta = (-cardioRaw).clamp(-_cardioCapYears, _cardioCapYears);
 
     final hrvMedian = _rmssdMedianFor(input.chronologicalAge);
-    final ansRaw =
-        (input.hrvRmssdMs! - hrvMedian) * _hrvYearsPerUnit;
+    final ansRaw = (input.hrvRmssdMs! - hrvMedian) * _hrvYearsPerUnit;
     final ansDelta = (-ansRaw).clamp(-_ansCapYears, _ansCapYears);
 
     final totalDelta = (cardioDelta + ansDelta).clamp(

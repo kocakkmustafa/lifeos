@@ -51,8 +51,9 @@ ImportParseReport parseDrivvo(String content) {
   for (var m = 0; m < markerIdx.length; m++) {
     final startIdx = markerIdx[m];
     final endIdx = m + 1 < markerIdx.length ? markerIdx[m + 1] : csvRows.length;
-    final markerMatch =
-        _sectionMarkerPattern.firstMatch(csvRows[startIdx].cells[0].trim())!;
+    final markerMatch = _sectionMarkerPattern.firstMatch(
+      csvRows[startIdx].cells[0].trim(),
+    )!;
     final section = _classifySectionName(markerMatch.group(1)!.trim());
 
     if (section == null) {
@@ -206,8 +207,9 @@ void _parseRefuellingSection({
     // edilemiyor VE fallback da üretilemiyorsa satırı sessizce amount=null
     // ile geçirme — dürüst badNumber hatası ver (sessiz eksik-değer yasak).
     if (totalRaw.isNotEmpty && totalVal == null && amount == null) {
-      errors.add(ImportRowError(
-          line: row.line, reason: 'badNumber', detail: totalRaw));
+      errors.add(
+        ImportRowError(line: row.line, reason: 'badNumber', detail: totalRaw),
+      );
       continue;
     }
 
@@ -350,8 +352,9 @@ _OdoParsed _parseOdometer(String raw, bool milesUnit) {
   return _OdoParsed(v, null);
 }
 
-final _drivvoDateTime =
-    RegExp(r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$');
+final _drivvoDateTime = RegExp(
+  r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$',
+);
 final _drivvoDateOnly = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
 /// `YYYY-MM-DD HH:MM:SS` (birincil) veya `YYYY-MM-DD` (fallback) — saat

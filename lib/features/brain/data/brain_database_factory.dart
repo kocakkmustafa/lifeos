@@ -48,8 +48,10 @@ Future<BrainOpenResult> openEncryptedBrainDatabase() async {
     return BrainOpenResult(db, BrainStorageMode.encrypted);
   } catch (e, s) {
     if (kDebugMode) {
-      debugPrint('[Brain DB] Encrypted open failed → in-memory fallback. '
-          'Error: $e');
+      debugPrint(
+        '[Brain DB] Encrypted open failed → in-memory fallback. '
+        'Error: $e',
+      );
       debugPrint(s.toString());
     }
     // Zarif düşüş: bellek-içi beyin (kalıcı değil, ama uygulama açılır).

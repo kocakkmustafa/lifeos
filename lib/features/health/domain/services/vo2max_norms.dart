@@ -57,13 +57,7 @@ class VO2maxNormGroup {
 }
 
 /// Classification categories for VO2max fitness levels.
-enum VO2maxClassification {
-  poor,
-  fair,
-  good,
-  excellent,
-  superior,
-}
+enum VO2maxClassification { poor, fair, good, excellent, superior }
 
 /// Service for VO2max normalization, percentile calculation, and classification.
 ///
@@ -340,9 +334,7 @@ class VO2maxNormalizationService {
     if (vo2max <= norm.vo2max5th) return 5.0;
     if (vo2max <= norm.vo2max25th) {
       return 5.0 +
-          (vo2max - norm.vo2max5th) /
-              (norm.vo2max25th - norm.vo2max5th) *
-              20.0;
+          (vo2max - norm.vo2max5th) / (norm.vo2max25th - norm.vo2max5th) * 20.0;
     }
     if (vo2max <= norm.vo2max50th) {
       return 25.0 +
@@ -375,11 +367,7 @@ class VO2maxNormalizationService {
   /// - 75-100: Excellent/Superior (top 25% of population)
   ///
   /// Returns null if normalization is not possible due to missing age/gender data.
-  static double? normalizeVO2maxToScore(
-    double vo2max,
-    int age,
-    Gender gender,
-  ) {
+  static double? normalizeVO2maxToScore(double vo2max, int age, Gender gender) {
     return calculateVO2maxPercentile(vo2max, age, gender);
   }
 
@@ -426,10 +414,7 @@ class VO2maxNormalizationService {
   ///
   /// Returns null only when the value is implausibly high — above the youngest
   /// bracket's 95th-percentile norm — i.e. effectively off the reference chart.
-  static int? estimateCardiorespiratoryAge(
-    double vo2max,
-    Gender gender,
-  ) {
+  static int? estimateCardiorespiratoryAge(double vo2max, Gender gender) {
     // Norm groups for this gender, sorted from youngest to oldest bracket.
     final groups = _normGroups.where((g) => g.gender == gender).toList()
       ..sort((a, b) => a.ageMin.compareTo(b.ageMin));

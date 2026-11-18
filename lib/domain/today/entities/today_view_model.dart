@@ -80,16 +80,16 @@ class TodayViewModel {
   });
 
   factory TodayViewModel.empty(String dateKey) => TodayViewModel(
-        cards: const [],
-        overallProgress: 0.0,
-        dayCompleted: false,
-        dateKey: dateKey,
-        requiredCount: 0,
-        completedCount: 0,
-        routineCards: const [],
-        hasAnyHealth: false,
-        hasEducation: false,
-        hasFinance: false,
-        hasLife: false,
-      );
+    cards: const [],
+    overallProgress: 0.0,
+    dayCompleted: false,
+    dateKey: dateKey,
+    requiredCount: 0,
+    completedCount: 0,
+    routineCards: const [],
+    hasAnyHealth: false,
+    hasEducation: false,
+    hasFinance: false,
+    hasLife: false,
+  );
 }

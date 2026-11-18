@@ -100,10 +100,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _entriesList(
-    String query,
-    SearchResults<SearchEntryHit> results,
-  ) {
+  Widget _entriesList(String query, SearchResults<SearchEntryHit> results) {
     final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -115,14 +112,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           )
         else if (results.total == 0)
           StateView.empty(
-              title: l10n.searchNoResultsTitle,
-              message: l10n.searchNoResultsMessage)
+            title: l10n.searchNoResultsTitle,
+            message: l10n.searchNoResultsMessage,
+          )
         else ...[
           if (results.total > results.items.length)
             Text(
               l10n.searchShowingLatest(results.items.length),
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           const SizedBox(height: 8),
           ListView.builder(
@@ -139,10 +138,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _categoriesList(
-    String query,
-    SearchResults results,
-  ) {
+  Widget _categoriesList(String query, SearchResults results) {
     final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -154,14 +150,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           )
         else if (results.total == 0)
           StateView.empty(
-              title: l10n.searchNoResultsTitle,
-              message: l10n.searchNoResultsMessage)
+            title: l10n.searchNoResultsTitle,
+            message: l10n.searchNoResultsMessage,
+          )
         else ...[
           if (results.total > results.items.length)
             Text(
               l10n.searchShowingLatest(results.items.length),
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           const SizedBox(height: 8),
           ListView.builder(
@@ -215,41 +213,47 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       runSpacing: 8,
       children: [
         _chip(
-            l10n.searchFilterAll,
-            filters.preset == SearchDatePreset.all,
-            () => ref
-                .read(searchFiltersProvider.notifier)
-                .setPreset(SearchDatePreset.all)),
+          l10n.searchFilterAll,
+          filters.preset == SearchDatePreset.all,
+          () => ref
+              .read(searchFiltersProvider.notifier)
+              .setPreset(SearchDatePreset.all),
+        ),
         _chip(
-            '7d',
-            filters.preset == SearchDatePreset.last7,
-            () => ref
-                .read(searchFiltersProvider.notifier)
-                .setPreset(SearchDatePreset.last7)),
+          '7d',
+          filters.preset == SearchDatePreset.last7,
+          () => ref
+              .read(searchFiltersProvider.notifier)
+              .setPreset(SearchDatePreset.last7),
+        ),
         _chip(
-            '30d',
-            filters.preset == SearchDatePreset.last30,
-            () => ref
+          '30d',
+          filters.preset == SearchDatePreset.last30,
+          () => ref
+              .read(searchFiltersProvider.notifier)
+              .setPreset(SearchDatePreset.last30),
+        ),
+        _chip(
+          l10n.searchFilterCustom,
+          filters.preset == SearchDatePreset.custom,
+          () async {
+            final picked = await showDateRangePicker(
+              context: context,
+              firstDate: DateTime.now().subtract(const Duration(days: 365 * 5)),
+              lastDate: DateTime.now(),
+              initialDateRange: DateTimeRange(
+                start:
+                    filters.customStart ??
+                    DateTime.now().subtract(const Duration(days: 6)),
+                end: filters.customEnd ?? DateTime.now(),
+              ),
+            );
+            if (picked == null) return;
+            ref
                 .read(searchFiltersProvider.notifier)
-                .setPreset(SearchDatePreset.last30)),
-        _chip(l10n.searchFilterCustom, filters.preset == SearchDatePreset.custom,
-            () async {
-          final picked = await showDateRangePicker(
-            context: context,
-            firstDate: DateTime.now().subtract(const Duration(days: 365 * 5)),
-            lastDate: DateTime.now(),
-            initialDateRange: DateTimeRange(
-              start: filters.customStart ??
-                  DateTime.now().subtract(const Duration(days: 6)),
-              end: filters.customEnd ?? DateTime.now(),
-            ),
-          );
-          if (picked == null) return;
-          ref.read(searchFiltersProvider.notifier).setCustomRange(
-                picked.start,
-                picked.end,
-              );
-        }),
+                .setCustomRange(picked.start, picked.end);
+          },
+        ),
         FilterChip(
           label: Text(l10n.searchIncludeArchived),
           selected: filters.includeArchived,
@@ -271,10 +275,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       decoration: InputDecoration(labelText: l10n.searchFieldCategory),
       items: [
         DropdownMenuItem(value: null, child: Text(l10n.searchAllCategories)),
-        ...categories.map((c) => DropdownMenuItem(
-              value: c.id,
-              child: Text(c.title),
-            )),
+        ...categories.map(
+          (c) => DropdownMenuItem(value: c.id, child: Text(c.title)),
+        ),
       ],
       onChanged: (value) =>
           ref.read(searchFiltersProvider.notifier).setCategoryId(value),
@@ -303,11 +306,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return Card(
       child: ListTile(
         title: Text(tracker.title),
-        subtitle: Text(tracker.isArchived
-            ? l10n.searchCategoryArchived
-            : l10n.searchCategoryActive),
-        trailing:
-            tracker.pinnedRank != null ? const Icon(Icons.push_pin) : null,
+        subtitle: Text(
+          tracker.isArchived
+              ? l10n.searchCategoryArchived
+              : l10n.searchCategoryActive,
+        ),
+        trailing: tracker.pinnedRank != null
+            ? const Icon(Icons.push_pin)
+            : null,
         onTap: () => context.push('/trackers/${tracker.id}'),
       ),
     );
@@ -336,10 +342,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
-            Text(
-              error.toString(),
-              textAlign: TextAlign.center,
-            ),
+            Text(error.toString(), textAlign: TextAlign.center),
           ],
         ),
       ),

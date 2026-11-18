@@ -127,9 +127,7 @@ class OnboardingState {
 
   /// Serialize moduleStatuses to JSON string.
   static String moduleStatusesToJson(Map<String, ModuleConfigStatus> map) {
-    return jsonEncode(
-      map.map((k, v) => MapEntry(k, v.toStorageString())),
-    );
+    return jsonEncode(map.map((k, v) => MapEntry(k, v.toStorageString())));
   }
 
   /// Deserialize moduleStatuses from JSON string.

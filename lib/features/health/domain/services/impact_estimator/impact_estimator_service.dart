@@ -11,7 +11,7 @@ class LeverAnalysis {
   final double correlation;
   final int dataPointCount;
   final Map<String, double>
-      componentSensitivities; // componentName -> sensitivity
+  componentSensitivities; // componentName -> sensitivity
   final double targetChangeMagnitude;
 
   const LeverAnalysis({
@@ -99,16 +99,18 @@ class ImpactEstimatorService {
         affectedComponents: affectedComponents,
       );
 
-      estimations.add(ImpactEstimation(
-        actionType: analysis.lever,
-        actionTitle: meta.title,
-        targetChangeDescription: meta.targetChange,
-        expectedDeltaIndex: totalDelta,
-        confidence: confidence,
-        reasoning: reasoning,
-        timeframeDays: input.timeframeDays,
-        affectedComponents: affectedComponents,
-      ));
+      estimations.add(
+        ImpactEstimation(
+          actionType: analysis.lever,
+          actionTitle: meta.title,
+          targetChangeDescription: meta.targetChange,
+          expectedDeltaIndex: totalDelta,
+          confidence: confidence,
+          reasoning: reasoning,
+          timeframeDays: input.timeframeDays,
+          affectedComponents: affectedComponents,
+        ),
+      );
     }
 
     return estimations;
@@ -131,7 +133,8 @@ class ImpactEstimatorService {
   }
 
   static ({String title, String targetChange}) _leverMeta(
-      ActionableLever lever) {
+    ActionableLever lever,
+  ) {
     return (
       title: _leverTitles[lever] ?? lever.name,
       targetChange:
@@ -158,8 +161,9 @@ class ImpactEstimatorService {
     required List<String> affectedComponents,
   }) {
     final parts = <String>[];
-    final primaryComponent =
-        affectedComponents.isNotEmpty ? affectedComponents.first : 'health';
+    final primaryComponent = affectedComponents.isNotEmpty
+        ? affectedComponents.first
+        : 'health';
     final primaryWeight = _getWeightForComponent(
       primaryComponent,
       weights,

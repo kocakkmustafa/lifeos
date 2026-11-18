@@ -25,10 +25,7 @@ class WorkoutPlanToday {
   final String programName;
   final List<PlanExercise> exercises;
 
-  const WorkoutPlanToday({
-    required this.programName,
-    required this.exercises,
-  });
+  const WorkoutPlanToday({required this.programName, required this.exercises});
 
   int get totalSets => exercises.fold(0, (sum, e) => sum + e.totalSetSlots);
 }
@@ -54,10 +51,7 @@ class CardioPlanToday {
   final String programName;
   final List<CardioSession> sessions;
 
-  const CardioPlanToday({
-    required this.programName,
-    required this.sessions,
-  });
+  const CardioPlanToday({required this.programName, required this.sessions});
 
   int get totalTargetMinutes =>
       sessions.fold(0, (sum, s) => sum + s.targetMinutes);
@@ -84,10 +78,7 @@ class StretchPlanToday {
   final String programName;
   final List<StretchMove> moves;
 
-  const StretchPlanToday({
-    required this.programName,
-    required this.moves,
-  });
+  const StretchPlanToday({required this.programName, required this.moves});
 
   int get totalTargetMinutes =>
       moves.fold(0, (sum, m) => sum + m.targetMinutes);

@@ -354,7 +354,7 @@ class SettingsScreen extends ConsumerWidget {
             sub: l10n.settingsRowYourDataSub,
             onTap: () => context.push('/settings/your-data'),
           ),
-const _AppLockRow(),
+          const _AppLockRow(),
           _Row(
             title: l10n.settingsRowPrivacyTitle,
             sub: l10n.settingsRowPrivacySub,

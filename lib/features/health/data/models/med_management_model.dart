@@ -32,20 +32,20 @@ class MedManagementModel {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'type': type,
-        'dose': dose,
-        'frequency': frequency,
-        'intakeTiming': intakeTiming,
-        'startDate': startDate?.toIso8601String(),
-        'endDate': endDate?.toIso8601String(),
-        'goal': goal,
-        'notes': notes,
-        'isActive': isActive,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'type': type,
+    'dose': dose,
+    'frequency': frequency,
+    'intakeTiming': intakeTiming,
+    'startDate': startDate?.toIso8601String(),
+    'endDate': endDate?.toIso8601String(),
+    'goal': goal,
+    'notes': notes,
+    'isActive': isActive,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory MedManagementModel.fromJson(Map<String, dynamic> json) =>
       MedManagementModel(
@@ -54,7 +54,8 @@ class MedManagementModel {
         type: json['type'] as String,
         dose: json['dose'] as String,
         frequency: json['frequency'] as String? ?? 'daily',
-        intakeTiming: (json['intakeTiming'] as List<dynamic>?)
+        intakeTiming:
+            (json['intakeTiming'] as List<dynamic>?)
                 ?.map((e) => e as String)
                 .toList() ??
             [],
@@ -85,20 +86,19 @@ class MedManagementModel {
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      MedManagementModel(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        type: type ?? this.type,
-        dose: dose ?? this.dose,
-        frequency: frequency ?? this.frequency,
-        intakeTiming: intakeTiming ?? this.intakeTiming,
-        startDate: startDate ?? this.startDate,
-        endDate: endDate ?? this.endDate,
-        goal: goal ?? this.goal,
-        notes: notes ?? this.notes,
-        isActive: isActive ?? this.isActive,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => MedManagementModel(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    dose: dose ?? this.dose,
+    frequency: frequency ?? this.frequency,
+    intakeTiming: intakeTiming ?? this.intakeTiming,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    goal: goal ?? this.goal,
+    notes: notes ?? this.notes,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 }

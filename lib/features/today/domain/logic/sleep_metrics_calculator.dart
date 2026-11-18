@@ -67,19 +67,23 @@ class SleepMetricsCalculator {
     buf.writeln('   = Wake Time − Bed Time');
     buf.writeln('   = ${_fmt(m.waketime)} − ${_fmt(m.bedtime)}');
     buf.writeln(
-        '   = ${m.tibMinutes.toStringAsFixed(0)} min  (${_h(m.tibMinutes)})');
+      '   = ${m.tibMinutes.toStringAsFixed(0)} min  (${_h(m.tibMinutes)})',
+    );
     buf.writeln('');
     buf.writeln('2) Total Sleep Time (TST)');
     buf.writeln('   = TIB − SOL − WASO');
     buf.writeln(
-        '   = ${m.tibMinutes.toStringAsFixed(0)} − ${m.solMinutes.toStringAsFixed(0)} − ${m.wasoMinutes.toStringAsFixed(0)}');
+      '   = ${m.tibMinutes.toStringAsFixed(0)} − ${m.solMinutes.toStringAsFixed(0)} − ${m.wasoMinutes.toStringAsFixed(0)}',
+    );
     buf.writeln(
-        '   = ${m.tstMinutes.toStringAsFixed(0)} min  (${_h(m.tstMinutes)})');
+      '   = ${m.tstMinutes.toStringAsFixed(0)} min  (${_h(m.tstMinutes)})',
+    );
     buf.writeln('');
     buf.writeln('3) Sleep Efficiency (SE%)');
     buf.writeln('   = (TST / TIB) × 100');
     buf.writeln(
-        '   = (${m.tstMinutes.toStringAsFixed(0)} / ${m.tibMinutes.toStringAsFixed(0)}) × 100');
+      '   = (${m.tstMinutes.toStringAsFixed(0)} / ${m.tibMinutes.toStringAsFixed(0)}) × 100',
+    );
     buf.writeln('   = ${m.sleepEfficiencyPct.toStringAsFixed(1)}%');
     buf.writeln('');
     buf.writeln('Definitions');

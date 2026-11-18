@@ -44,17 +44,21 @@ class BodyCompositionSnapshot {
 /// Belirli bir biyometrik anahtarın EN SON kaydı (yoksa `null`).
 final _latestBiometricProvider =
     FutureProvider.family<BiometricReading?, String>((ref, metricKey) async {
-  final repo = ref.watch(healthRepoV2Provider);
-  // Geniş pencere: "en son ölçüm" zaman filtresine takılıp kaybolmamalı.
-  final readings = await repo.getBiometrics(
-      metricKey, DateTime(2020), DateTime.now());
-  if (readings.isEmpty) return null;
-  readings.sort((a, b) => a.timestamp.compareTo(b.timestamp));
-  return readings.last;
-});
+      final repo = ref.watch(healthRepoV2Provider);
+      // Geniş pencere: "en son ölçüm" zaman filtresine takılıp kaybolmamalı.
+      final readings = await repo.getBiometrics(
+        metricKey,
+        DateTime(2020),
+        DateTime.now(),
+      );
+      if (readings.isEmpty) return null;
+      readings.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      return readings.last;
+    });
 
-final bodyCompositionSnapshotProvider =
-    FutureProvider<BodyCompositionSnapshot>((ref) async {
+final bodyCompositionSnapshotProvider = FutureProvider<BodyCompositionSnapshot>((
+  ref,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   final weight = await ref.watch(_latestBiometricProvider('weight').future);
   final fat = await ref.watch(_latestBiometricProvider('body_fat').future);
@@ -72,8 +76,10 @@ final bodyCompositionSnapshotProvider =
   //     için ayrı bir kayıt yazıyor. Yalnız EN SON kaydı almak, bir önceki
   //     ölçümü EKRANDAN SİLİYORDU: iki "kaydedildi" mesajı, sıfır satır.
   //     Alan alan en yeni dolu değer birleştirilir.
-  final measurements =
-      await repo.getBodyMeasurements(DateTime(2020), DateTime.now());
+  final measurements = await repo.getBodyMeasurements(
+    DateTime(2020),
+    DateTime.now(),
+  );
 
   BodyMeasurementRecord? merged;
   if (measurements.isNotEmpty) {
@@ -129,8 +135,9 @@ class TrainingEntry {
   final bool isCardio;
 }
 
-final trainingEntriesProvider =
-    FutureProvider<List<TrainingEntry>>((ref) async {
+final trainingEntriesProvider = FutureProvider<List<TrainingEntry>>((
+  ref,
+) async {
   final workouts = await ref.watch(workoutsProvider.future);
   final cardio = await ref.watch(cardioSessionsProvider.future);
 
@@ -171,13 +178,17 @@ const kVitalMetricKeys = <String>[
   'blood_glucose',
 ];
 
-final latestVitalsProvider =
-    FutureProvider<List<BiometricReading>>((ref) async {
+final latestVitalsProvider = FutureProvider<List<BiometricReading>>((
+  ref,
+) async {
   final repo = ref.watch(healthRepoV2Provider);
   final out = <BiometricReading>[];
   for (final key in kVitalMetricKeys) {
-    final readings =
-        await repo.getBiometrics(key, DateTime(2020), DateTime.now());
+    final readings = await repo.getBiometrics(
+      key,
+      DateTime(2020),
+      DateTime.now(),
+    );
     if (readings.isEmpty) continue;
     final sorted = [...readings]
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
@@ -204,6 +215,9 @@ final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
   final now = DateTime.now();
   final from = DateTime(now.year, now.month, now.day - 13);
   final entries = repo.listEntriesByDateRange(
-      from, now, TrackerTypes.sleepTstMin);
+    from,
+    now,
+    TrackerTypes.sleepTstMin,
+  );
   return [...entries]..sort((a, b) => b.date.compareTo(a.date));
 });

@@ -90,9 +90,12 @@ class HabitScienceService {
 
   /// Build a Tiny Habits pattern
   TinyHabitsPattern createTinyHabitsPattern({
-    required String anchorBehavior, // existing routine (e.g., "After I pour my coffee")
-    required String tinyBehavior, // the new habit (e.g., "I will do 2 push-ups")
-    required String celebration, // immediate reward (e.g., "I will celebrate with fist pump")
+    required String
+    anchorBehavior, // existing routine (e.g., "After I pour my coffee")
+    required String
+    tinyBehavior, // the new habit (e.g., "I will do 2 push-ups")
+    required String
+    celebration, // immediate reward (e.g., "I will celebrate with fist pump")
   }) {
     return TinyHabitsPattern(
       anchorBehavior: anchorBehavior,
@@ -105,7 +108,8 @@ class HabitScienceService {
   /// Get Tiny Habits recommendations in Turkish
   static const Map<String, String> tinyHabitsRecommendationsTr = {
     'anchor': 'Şimdiye kadardan sonra, [küçük davranış] yapacağım.',
-    'celebration': 'Kutlama davranışı: Duygusal bir tepki verin (gülümseme, yumruk sıkma, sevinç sesi)',
+    'celebration':
+        'Kutlama davranışı: Duygusal bir tepki verin (gülümseme, yumruk sıkma, sevinç sesi)',
     'progression':
         'Otomatikleşmeden sonra davranışı kademeli olarak artırabilirsiniz.',
   };
@@ -126,10 +130,7 @@ class HabitScienceService {
       'completedAt': DateTime.now().toIso8601String(),
     };
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'habitLogs': logs,
-    });
+    await HiveService.writeAppMeta({...meta, 'habitLogs': logs});
   }
 
   /// Check if habit was completed on a specific date
@@ -173,10 +174,15 @@ class HabitScienceService {
 
     // Calculate streaks (with grace period)
     for (int i = 0; i < 366; i++) {
-      final date = DateTime(now.year, now.month, now.day)
-          .subtract(Duration(days: i));
-      final isCompleted = allDates
-          .any((d) => d.year == date.year && d.month == date.month && d.day == date.day);
+      final date = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).subtract(Duration(days: i));
+      final isCompleted = allDates.any(
+        (d) =>
+            d.year == date.year && d.month == date.month && d.day == date.day,
+      );
 
       if (isCompleted) {
         tempStreak++;
@@ -299,10 +305,7 @@ class HabitScienceService {
       'createdAt': DateTime.now().toIso8601String(),
     };
 
-    await HiveService.writeAppMeta({
-      ...meta,
-      'habitStacks': stacks,
-    });
+    await HiveService.writeAppMeta({...meta, 'habitStacks': stacks});
   }
 
   /// Get child habits in stack
@@ -405,13 +408,19 @@ class HabitScienceService {
       recommendations.add('Çok iyi başladınız! İlk hafta en kritik.');
       recommendations.add('Küçük adımlar ile başlayın (Tiny Habits).');
     } else if (curve.currentDay < target * 0.3) {
-      recommendations.add('Motivasyonunuzu koruyun. Bu bölüm öğrenme aşamasıdır.');
+      recommendations.add(
+        'Motivasyonunuzu koruyun. Bu bölüm öğrenme aşamasıdır.',
+      );
       recommendations.add('Başarılarınızı kutlamaya devam edin.');
     } else if (curve.currentDay < target * 0.6) {
       recommendations.add('Harika ilerleme! Alışkanlık pekişmeye başladı.');
-      recommendations.add('Davranışı kademeli olarak zorluklandırmayı düşünün.');
+      recommendations.add(
+        'Davranışı kademeli olarak zorluklandırmayı düşünün.',
+      );
     } else if (curve.currentDay < target) {
-      recommendations.add('Neredeyse orada! ${target - curve.currentDay} gün kaldı.');
+      recommendations.add(
+        'Neredeyse orada! ${target - curve.currentDay} gün kaldı.',
+      );
       recommendations.add('Konsistansı devam ettirin.');
     } else {
       recommendations.add('Tebrikler! Alışkanlık otomatikleşti.');
@@ -434,16 +443,19 @@ class HabitScienceService {
   // ─── Helper Methods ────────────────────────────────────────────────
 
   String _getDateKey(DateTime date) {
-    return DateTime(date.year, date.month, date.day)
-        .toIso8601String()
-        .split('T')[0];
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).toIso8601String().split('T')[0];
   }
 
   Map<String, Map<String, dynamic>> _readLogs(Map<String, dynamic> meta) {
     try {
       final raw = meta['habitLogs'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
@@ -452,8 +464,9 @@ class HabitScienceService {
   Map<String, Map<String, dynamic>> _readStacks(Map<String, dynamic> meta) {
     try {
       final raw = meta['habitStacks'] as Map<dynamic, dynamic>? ?? {};
-      return raw.map((k, v) =>
-          MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+      return raw.map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+      );
     } catch (_) {
       return {};
     }
@@ -480,11 +493,11 @@ class TinyHabitsPattern {
   }
 
   Map<String, dynamic> toMap() => {
-        'anchorBehavior': anchorBehavior,
-        'tinyBehavior': tinyBehavior,
-        'celebration': celebration,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'anchorBehavior': anchorBehavior,
+    'tinyBehavior': tinyBehavior,
+    'celebration': celebration,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory TinyHabitsPattern.fromMap(Map<String, dynamic> map) =>
       TinyHabitsPattern(

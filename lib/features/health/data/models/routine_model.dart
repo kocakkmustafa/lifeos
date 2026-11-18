@@ -28,35 +28,34 @@ class RoutineModel {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'type': type,
-        'category': category,
-        'frequency': frequency,
-        'reminderEnabled': reminderEnabled,
-        'targetDays': targetDays,
-        'notes': notes,
-        'isActive': isActive,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'type': type,
+    'category': category,
+    'frequency': frequency,
+    'reminderEnabled': reminderEnabled,
+    'targetDays': targetDays,
+    'notes': notes,
+    'isActive': isActive,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory RoutineModel.fromJson(Map<String, dynamic> json) => RoutineModel(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        type: json['type'] as String,
-        category: json['category'] as String? ?? 'health',
-        frequency: json['frequency'] as int?,
-        reminderEnabled: json['reminderEnabled'] as bool? ?? false,
-        targetDays: (json['targetDays'] as List<dynamic>?)
-                ?.map((e) => e as int)
-                .toList() ??
-            [],
-        notes: json['notes'] as String? ?? '',
-        isActive: json['isActive'] as bool? ?? true,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        updatedAt: DateTime.parse(json['updatedAt'] as String),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    type: json['type'] as String,
+    category: json['category'] as String? ?? 'health',
+    frequency: json['frequency'] as int?,
+    reminderEnabled: json['reminderEnabled'] as bool? ?? false,
+    targetDays:
+        (json['targetDays'] as List<dynamic>?)?.map((e) => e as int).toList() ??
+        [],
+    notes: json['notes'] as String? ?? '',
+    isActive: json['isActive'] as bool? ?? true,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: DateTime.parse(json['updatedAt'] as String),
+  );
 
   RoutineModel copyWith({
     String? id,
@@ -70,18 +69,17 @@ class RoutineModel {
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      RoutineModel(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        type: type ?? this.type,
-        category: category ?? this.category,
-        frequency: frequency ?? this.frequency,
-        reminderEnabled: reminderEnabled ?? this.reminderEnabled,
-        targetDays: targetDays ?? this.targetDays,
-        notes: notes ?? this.notes,
-        isActive: isActive ?? this.isActive,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => RoutineModel(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    category: category ?? this.category,
+    frequency: frequency ?? this.frequency,
+    reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+    targetDays: targetDays ?? this.targetDays,
+    notes: notes ?? this.notes,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 }

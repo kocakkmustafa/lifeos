@@ -121,8 +121,9 @@ class WeeklySummaryCalculator {
     }
     metrics[kActiveMinutes] = activeMinutes;
     metrics[kWaterSum] = waterSum;
-    metrics[kSleepAvg] =
-        healthLogs.isEmpty ? 0.0 : _round2(sleepSum / healthLogs.length);
+    metrics[kSleepAvg] = healthLogs.isEmpty
+        ? 0.0
+        : _round2(sleepSum / healthLogs.length);
     metrics[kHealthLogCount] = healthLogs.length;
 
     // ── Çalışma (taslakta TAMAMEN düşüyordu) ──────────────────────────────
@@ -193,8 +194,7 @@ class WeeklySummaryCalculator {
   static String _fmt(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  static double _round2(double value) =>
-      double.parse(value.toStringAsFixed(2));
+  static double _round2(double value) => double.parse(value.toStringAsFixed(2));
 
   /// İÇERİĞE duyarlı hash. Eski sürüm yalnız liste uzunluklarını
   /// karıştırıyordu; bir logun değeri değişip sayısı değişmediğinde hash
@@ -211,18 +211,22 @@ class WeeklySummaryCalculator {
   }) {
     List<String> sorted(Iterable<String> parts) => parts.toList()..sort();
 
-    final h = sorted(healthLogs.map(
-        (l) => 'H|${l.date}|${l.waterMl}|${l.sleepHours}|${l.cardioMinutes}'));
-    final s = sorted(studyLogs
-        .map((l) => 'S|${l.date}|${l.minutesStudied}|${l.completed}'));
-    final r = sorted(routineLogs
-        .map((l) => 'R|${l.id}|${l.date}|${l.completed}'));
-    final d =
-        sorted(dailyEntries.map((e) => 'D|${e.date}|${e.hasLifeEntry}'));
-    final a =
-        sorted(alignmentDays.map((x) => 'A|${x.date}|${x.overallScore}'));
+    final h = sorted(
+      healthLogs.map(
+        (l) => 'H|${l.date}|${l.waterMl}|${l.sleepHours}|${l.cardioMinutes}',
+      ),
+    );
+    final s = sorted(
+      studyLogs.map((l) => 'S|${l.date}|${l.minutesStudied}|${l.completed}'),
+    );
+    final r = sorted(
+      routineLogs.map((l) => 'R|${l.id}|${l.date}|${l.completed}'),
+    );
+    final d = sorted(dailyEntries.map((e) => 'D|${e.date}|${e.hasLifeEntry}'));
+    final a = sorted(alignmentDays.map((x) => 'A|${x.date}|${x.overallScore}'));
     final hb = sorted(
-        habitLogs.map((l) => 'B|${l.habitId}|${l.date}|${l.count}'));
+      habitLogs.map((l) => 'B|${l.habitId}|${l.date}|${l.count}'),
+    );
 
     final buffer = StringBuffer()
       ..writeAll(h, ',')

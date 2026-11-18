@@ -22,56 +22,55 @@ class DailyEntry {
     this.meta,
     this.source = 'manual',
     DateTime? createdAt,
-  })  : id = id ?? const Uuid().v4(),
-        createdAt = createdAt ?? DateTime.now();
+  }) : id = id ?? const Uuid().v4(),
+       createdAt = createdAt ?? DateTime.now();
 
   DateTime get dateBucket => DateTime(date.year, date.month, date.day);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'date': dateBucket.toIso8601String(),
-        'module': module,
-        'trackerType': trackerType,
-        'value': value,
-        'unit': unit,
-        'meta': meta,
-        'source': source,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'date': dateBucket.toIso8601String(),
+    'module': module,
+    'trackerType': trackerType,
+    'value': value,
+    'unit': unit,
+    'meta': meta,
+    'source': source,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory DailyEntry.fromJson(Map<String, dynamic> json) => DailyEntry(
-        id: json['id'] as String,
-        date: DateTime.parse(json['date'] as String),
-        module: json['module'] as String? ?? 'health',
-        trackerType: json['trackerType'] as String,
-        value: (json['value'] as num).toDouble(),
-        unit: json['unit'] as String?,
-        meta: json['meta'] != null
-            ? Map<String, dynamic>.from(json['meta'] as Map)
-            : null,
-        source: json['source'] as String? ?? 'manual',
-        createdAt: json['createdAt'] != null
-            ? DateTime.parse(json['createdAt'] as String)
-            : DateTime.now(),
-      );
+    id: json['id'] as String,
+    date: DateTime.parse(json['date'] as String),
+    module: json['module'] as String? ?? 'health',
+    trackerType: json['trackerType'] as String,
+    value: (json['value'] as num).toDouble(),
+    unit: json['unit'] as String?,
+    meta: json['meta'] != null
+        ? Map<String, dynamic>.from(json['meta'] as Map)
+        : null,
+    source: json['source'] as String? ?? 'manual',
+    createdAt: json['createdAt'] != null
+        ? DateTime.parse(json['createdAt'] as String)
+        : DateTime.now(),
+  );
 
   DailyEntry copyWith({
     double? value,
     String? unit,
     Map<String, dynamic>? meta,
     String? source,
-  }) =>
-      DailyEntry(
-        id: id,
-        date: date,
-        module: module,
-        trackerType: trackerType,
-        value: value ?? this.value,
-        unit: unit ?? this.unit,
-        meta: meta ?? this.meta,
-        source: source ?? this.source,
-        createdAt: createdAt,
-      );
+  }) => DailyEntry(
+    id: id,
+    date: date,
+    module: module,
+    trackerType: trackerType,
+    value: value ?? this.value,
+    unit: unit ?? this.unit,
+    meta: meta ?? this.meta,
+    source: source ?? this.source,
+    createdAt: createdAt,
+  );
 }
 
 // ─── Common tracker type constants ────────────────────────────────

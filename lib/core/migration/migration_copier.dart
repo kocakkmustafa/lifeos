@@ -35,8 +35,10 @@ class MigrationCopier {
     final totalTables = sortedTables.length;
 
     if (kDebugMode) {
-      debugPrint('[Migration Copier] Copy order: '
-          '${sortedTables.map((t) => t.actualTableName).join(" → ")}');
+      debugPrint(
+        '[Migration Copier] Copy order: '
+        '${sortedTables.map((t) => t.actualTableName).join(" → ")}',
+      );
     }
 
     // Disable FK checks on target during copy
@@ -52,7 +54,8 @@ class MigrationCopier {
         if (journal.isTableCopied(tableName)) {
           if (kDebugMode) {
             debugPrint(
-                '[Migration Copier] Skipping $tableName (already copied)');
+              '[Migration Copier] Skipping $tableName (already copied)',
+            );
           }
           copiedCount++;
           continue;
@@ -72,8 +75,11 @@ class MigrationCopier {
             );
 
             await target.batch((b) {
-              b.insertAll(table, batch.cast<Insertable>(),
-                  mode: InsertMode.insertOrReplace);
+              b.insertAll(
+                table,
+                batch.cast<Insertable>(),
+                mode: InsertMode.insertOrReplace,
+              );
             });
           }
         }
@@ -96,9 +102,7 @@ class MigrationCopier {
         copiedCount++;
 
         if (kDebugMode) {
-          debugPrint(
-            '[Migration Copier] ✓ $tableName ($sourceCount rows)',
-          );
+          debugPrint('[Migration Copier] ✓ $tableName ($sourceCount rows)');
         }
       }
     } finally {

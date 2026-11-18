@@ -51,13 +51,15 @@ class ImpactEstimatorDataAdapter {
           sleepScores,
         );
         if (slope != null && slope > 0) {
-          analyses.add(LeverAnalysis(
-            lever: ActionableLever.increaseSleepDuration,
-            correlation: r.pearsonR,
-            dataPointCount: r.dataPointCount,
-            componentSensitivities: {'sleep': slope},
-            targetChangeMagnitude: 0.75, // +45 min = 0.75 hrs
-          ));
+          analyses.add(
+            LeverAnalysis(
+              lever: ActionableLever.increaseSleepDuration,
+              correlation: r.pearsonR,
+              dataPointCount: r.dataPointCount,
+              componentSensitivities: {'sleep': slope},
+              targetChangeMagnitude: 0.75, // +45 min = 0.75 hrs
+            ),
+          );
         }
       }
     }
@@ -79,13 +81,15 @@ class ImpactEstimatorDataAdapter {
           stressScores,
         );
         if (slope != null) {
-          analyses.add(LeverAnalysis(
-            lever: ActionableLever.reduceStressScore,
-            correlation: r.pearsonR,
-            dataPointCount: r.dataPointCount,
-            componentSensitivities: {'stress': -slope.abs()},
-            targetChangeMagnitude: 1.5, // -1.5 points
-          ));
+          analyses.add(
+            LeverAnalysis(
+              lever: ActionableLever.reduceStressScore,
+              correlation: r.pearsonR,
+              dataPointCount: r.dataPointCount,
+              componentSensitivities: {'stress': -slope.abs()},
+              targetChangeMagnitude: 1.5, // -1.5 points
+            ),
+          );
         }
       }
     }
@@ -107,13 +111,15 @@ class ImpactEstimatorDataAdapter {
           fitnessScores,
         );
         if (slope != null && slope > 0) {
-          analyses.add(LeverAnalysis(
-            lever: ActionableLever.increaseWeeklyActivityMinutes,
-            correlation: r.pearsonR,
-            dataPointCount: r.dataPointCount,
-            componentSensitivities: {'fitness': slope},
-            targetChangeMagnitude: 60, // +60 min
-          ));
+          analyses.add(
+            LeverAnalysis(
+              lever: ActionableLever.increaseWeeklyActivityMinutes,
+              correlation: r.pearsonR,
+              dataPointCount: r.dataPointCount,
+              componentSensitivities: {'fitness': slope},
+              targetChangeMagnitude: 60, // +60 min
+            ),
+          );
         }
       }
     }
@@ -135,13 +141,15 @@ class ImpactEstimatorDataAdapter {
           nutritionScores,
         );
         if (slope != null && slope > 0) {
-          analyses.add(LeverAnalysis(
-            lever: ActionableLever.increaseProteinIntake,
-            correlation: r.pearsonR,
-            dataPointCount: r.dataPointCount,
-            componentSensitivities: {'nutrition': slope},
-            targetChangeMagnitude: 20, // +20g
-          ));
+          analyses.add(
+            LeverAnalysis(
+              lever: ActionableLever.increaseProteinIntake,
+              correlation: r.pearsonR,
+              dataPointCount: r.dataPointCount,
+              componentSensitivities: {'nutrition': slope},
+              targetChangeMagnitude: 20, // +20g
+            ),
+          );
         }
       }
     }

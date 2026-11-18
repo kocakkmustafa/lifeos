@@ -26,8 +26,7 @@ DateTime? latestPeriodStart(List<DateTime> menstruationDays) {
 
   final List<DateTime> days = <DateTime>{
     for (final DateTime d in menstruationDays) DateTime(d.year, d.month, d.day),
-  }.toList()
-    ..sort();
+  }.toList()..sort();
 
   // Sondan geriye giderek son ardışık bloğun başlangıcını bul.
   //
@@ -40,7 +39,10 @@ DateTime? latestPeriodStart(List<DateTime> menstruationDays) {
   DateTime blockStart = days.last;
   for (int i = days.length - 2; i >= 0; i--) {
     final DateTime expectedPrevious = DateTime(
-        blockStart.year, blockStart.month, blockStart.day - 1);
+      blockStart.year,
+      blockStart.month,
+      blockStart.day - 1,
+    );
     if (days[i] == expectedPrevious) {
       blockStart = days[i];
     } else {

@@ -44,18 +44,21 @@ class FitnessScoreService {
     if (eqMin >= 300) {
       score = 100;
       explain.add(
-          'Exceeds WHO guideline: ${eqMin.round()} eq.min/week (target: 150+)');
+        'Exceeds WHO guideline: ${eqMin.round()} eq.min/week (target: 150+)',
+      );
     } else if (eqMin >= 150) {
       score = 80 + (eqMin - 150) / 150 * 19; // 80..99
       explain.add('Meets WHO guideline: ${eqMin.round()} eq.min/week');
     } else if (eqMin >= 75) {
       score = 50 + (eqMin - 75) / 75 * 29; // 50..79
-      explain
-          .add('Below WHO minimum: ${eqMin.round()} eq.min/week (need 150+)');
+      explain.add(
+        'Below WHO minimum: ${eqMin.round()} eq.min/week (need 150+)',
+      );
     } else {
       score = eqMin / 75 * 49; // 0..49
       explain.add(
-          'Well below WHO minimum: ${eqMin.round()} eq.min/week (need 150+)');
+        'Well below WHO minimum: ${eqMin.round()} eq.min/week (need 150+)',
+      );
     }
 
     // Optional steps bonus (up to +10, capped at 100 total)
@@ -64,7 +67,8 @@ class FitnessScoreService {
       final stepsBonus = stepsRatio * 10;
       score = (score + stepsBonus).clamp(0, 100).toDouble();
       explain.add(
-          'Steps: ${actualSteps.round()}/${stepsGoal.round()} (+${stepsBonus.toStringAsFixed(1)} bonus)');
+        'Steps: ${actualSteps.round()}/${stepsGoal.round()} (+${stepsBonus.toStringAsFixed(1)} bonus)',
+      );
     }
 
     // Confidence: based on how many days we have data for

@@ -100,11 +100,13 @@ ReconcileResult reconcileMetric(List<MetricObservation> input) {
   final sorted = [...input]..sort((a, b) => a.at.compareTo(b.at));
   final obs = <MetricObservation>[];
   for (final o in sorted) {
-    final isDup = obs.any((e) =>
-        e.value == o.value &&
-        e.kind == o.kind &&
-        e.provenance == o.provenance &&
-        o.at.difference(e.at).abs() < const Duration(seconds: 60));
+    final isDup = obs.any(
+      (e) =>
+          e.value == o.value &&
+          e.kind == o.kind &&
+          e.provenance == o.provenance &&
+          o.at.difference(e.at).abs() < const Duration(seconds: 60),
+    );
     if (isDup) {
       audit.add('Yinelenen gözlem elendi: ${o.value} (${o.kind.name}).');
       continue;
@@ -113,23 +115,18 @@ ReconcileResult reconcileMetric(List<MetricObservation> input) {
   }
 
   // 2) Toplam vs artımlı.
-  final totals =
-      obs.where((o) => o.kind == ObservationKind.total).toList();
-  final increments =
-      obs.where((o) => o.kind != ObservationKind.total).toList();
-  final runningSum =
-      increments.fold<double>(0, (s, o) => s + o.value);
+  final totals = obs.where((o) => o.kind == ObservationKind.total).toList();
+  final increments = obs.where((o) => o.kind != ObservationKind.total).toList();
+  final runningSum = increments.fold<double>(0, (s, o) => s + o.value);
   if (increments.isNotEmpty) {
-    audit.add(
-        'Artımlı toplam: $runningSum (${increments.length} giriş).');
+    audit.add('Artımlı toplam: $runningSum (${increments.length} giriş).');
   }
 
   if (totals.isEmpty) {
     return ReconcileResult(
       value: runningSum,
       needsConfirmation: false,
-      reasoning:
-          'Toplam beyanı yok; artımlı girişler toplandı = $runningSum.',
+      reasoning: 'Toplam beyanı yok; artımlı girişler toplandı = $runningSum.',
       audit: audit,
     );
   }
@@ -141,7 +138,8 @@ ReconcileResult reconcileMetric(List<MetricObservation> input) {
   });
   final authTotal = totals.first;
   audit.add(
-      'Yetkili toplam: ${authTotal.value} (${authTotal.provenance.name}).');
+    'Yetkili toplam: ${authTotal.value} (${authTotal.provenance.name}).',
+  );
 
   // 4) Çakışma: beyan edilen toplam, zaten kaydedilen artımlıdan küçükse şüpheli.
   if (authTotal.value + 1e-9 < runningSum) {
@@ -157,8 +155,9 @@ ReconcileResult reconcileMetric(List<MetricObservation> input) {
 
   final delta = authTotal.value - runningSum;
   audit.add(
-      'Toplama tamamlandı: artımlı $runningSum → toplam ${authTotal.value} '
-      '(+$delta).');
+    'Toplama tamamlandı: artımlı $runningSum → toplam ${authTotal.value} '
+    '(+$delta).',
+  );
   return ReconcileResult(
     value: authTotal.value,
     needsConfirmation: false,

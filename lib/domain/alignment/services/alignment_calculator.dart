@@ -85,17 +85,18 @@ class AlignmentCalculator {
         input.plannedDone + input.plannedPartial + input.plannedMissed;
     // In the hybrid spec, a rating is always expected. If missing, the denominator is still +1.
     final ratingCount = input.selfRatingRaw != null ? 1 : 0;
-    
-    final expectedTotal =
-        input.expectedRoutinesCount > 0 ? input.expectedRoutinesCount + 1 : 1;
+
+    final expectedTotal = input.expectedRoutinesCount > 0
+        ? input.expectedRoutinesCount + 1
+        : 1;
     final actualTotal = logsPresent + ratingCount;
 
     // If there were NO expected routines, completeness is basically just "did they rate it (1/1)" vs 0.0
     // But empty days usually get 1.0 free pass if nothing scheduled.
     final completenessRatio =
         input.expectedRoutinesCount == 0 && input.selfRatingRaw == null
-            ? 1.0
-            : (actualTotal / expectedTotal).clamp(0.0, 1.0);
+        ? 1.0
+        : (actualTotal / expectedTotal).clamp(0.0, 1.0);
 
     String confidence;
     if (completenessRatio >= 0.80) {
@@ -115,8 +116,10 @@ class AlignmentCalculator {
       adHocBonusCount: input.adHocDone,
       selfRatingRaw: input.selfRatingRaw,
       confidence: confidence,
-      topPositive:
-          input.completedNames.take(3).map((n) => 'Completed: $n').toList(),
+      topPositive: input.completedNames
+          .take(3)
+          .map((n) => 'Completed: $n')
+          .toList(),
       topNegative: input.missedNames.take(3).map((n) => 'Missed: $n').toList(),
       notes: input.selfRatingRaw == null
           ? 'Objective scoring used. Self-rating omitted.'

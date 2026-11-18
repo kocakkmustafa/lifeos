@@ -42,22 +42,19 @@ class OnboardingAnswers {
 
 /// PURE: anket cevaplarını beyin hücrelerine çevirir (deterministik). Üst katman
 /// bunları repo'ya upsert eder + (AI varsa) embed/indeksler.
-List<Cell> seedFromOnboarding(
-  OnboardingAnswers a, {
-  required DateTime now,
-}) {
+List<Cell> seedFromOnboarding(OnboardingAnswers a, {required DateTime now}) {
   final cells = <Cell>[];
 
   Cell entity(String kind, LifeDomain domain, String label, int i) => Cell(
-        id: 'onb:$kind:$i',
-        family: CellFamily.entity,
-        domain: domain,
-        kind: kind,
-        label: label,
-        occurredAt: now,
-        recordedAt: now,
-        provenance: Provenance.userStated,
-      );
+    id: 'onb:$kind:$i',
+    family: CellFamily.entity,
+    domain: domain,
+    kind: kind,
+    label: label,
+    occurredAt: now,
+    recordedAt: now,
+    provenance: Provenance.userStated,
+  );
 
   // Sağlık varlıkları: hastalık / alerji / ilaç / takviye.
   void addAll(List<String> items, String kind) {
@@ -76,28 +73,32 @@ List<Cell> seedFromOnboarding(
 
   // Kimlik kavramları: şu-anki-ben / hayalimdeki-ben.
   if (a.currentSelf != null && a.currentSelf!.trim().isNotEmpty) {
-    cells.add(Cell(
-      id: 'onb:current_self',
-      family: CellFamily.concept,
-      domain: LifeDomain.life,
-      kind: 'current_self',
-      label: a.currentSelf!.trim(),
-      occurredAt: now,
-      recordedAt: now,
-      provenance: Provenance.userStated,
-    ));
+    cells.add(
+      Cell(
+        id: 'onb:current_self',
+        family: CellFamily.concept,
+        domain: LifeDomain.life,
+        kind: 'current_self',
+        label: a.currentSelf!.trim(),
+        occurredAt: now,
+        recordedAt: now,
+        provenance: Provenance.userStated,
+      ),
+    );
   }
   if (a.dreamSelf != null && a.dreamSelf!.trim().isNotEmpty) {
-    cells.add(Cell(
-      id: 'onb:dream_self',
-      family: CellFamily.concept,
-      domain: LifeDomain.life,
-      kind: 'dream_self',
-      label: a.dreamSelf!.trim(),
-      occurredAt: now,
-      recordedAt: now,
-      provenance: Provenance.userStated,
-    ));
+    cells.add(
+      Cell(
+        id: 'onb:dream_self',
+        family: CellFamily.concept,
+        domain: LifeDomain.life,
+        kind: 'dream_self',
+        label: a.dreamSelf!.trim(),
+        occurredAt: now,
+        recordedAt: now,
+        provenance: Provenance.userStated,
+      ),
+    );
   }
 
   // Beyan edilen hedefler → goal hücreleri (somut/soyut ayrımı sonra AI'la).
@@ -105,16 +106,18 @@ List<Cell> seedFromOnboarding(
   for (final raw in a.goals) {
     final label = raw.trim();
     if (label.isEmpty) continue;
-    cells.add(Cell(
-      id: 'onb:goal:${gi++}',
-      family: CellFamily.goal,
-      domain: LifeDomain.life,
-      kind: 'stated_goal',
-      label: label,
-      occurredAt: now,
-      recordedAt: now,
-      provenance: Provenance.userStated,
-    ));
+    cells.add(
+      Cell(
+        id: 'onb:goal:${gi++}',
+        family: CellFamily.goal,
+        domain: LifeDomain.life,
+        kind: 'stated_goal',
+        label: label,
+        occurredAt: now,
+        recordedAt: now,
+        provenance: Provenance.userStated,
+      ),
+    );
   }
 
   return cells;

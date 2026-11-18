@@ -47,8 +47,10 @@ class GrowthRecommendationModel extends HiveObject {
   GrowthRecommendation toEntity() {
     return GrowthRecommendation(
       id: id,
-      type: RecommendationType.values.firstWhere((e) => e.name == type,
-          orElse: () => RecommendationType.article),
+      type: RecommendationType.values.firstWhere(
+        (e) => e.name == type,
+        orElse: () => RecommendationType.article,
+      ),
       title: title,
       description: description,
       sourceName: sourceName,
@@ -57,8 +59,9 @@ class GrowthRecommendationModel extends HiveObject {
       relatedSkill: relatedSkill,
       estimatedMinutes: estimatedMinutes,
       difficulty: RecommendationDifficulty.values.firstWhere(
-          (e) => e.name == difficulty,
-          orElse: () => RecommendationDifficulty.intermediate),
+        (e) => e.name == difficulty,
+        orElse: () => RecommendationDifficulty.intermediate,
+      ),
       createdAt: createdAt,
       isSaved: isSaved,
       isDone: isDone,
