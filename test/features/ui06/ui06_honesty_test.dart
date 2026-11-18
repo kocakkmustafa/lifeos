@@ -1,0 +1,194 @@
+// LIFE-UI-06: dürüstlük + tazeleme.
+//
+// Sohbet Eğitim'de YALNIZ çalışma kaydı (education_log → Drift
+// `study_daily_logs`/`courses`) yazar. Bu yüzden:
+//  - "Sohbette ekle/düzelt/yanıtla" Eğitim, Rutin, Program ekranlarında yok;
+//  - `studyChatAdd` yalnız o Drift deposunu OKUYAN ekranlarda;
+//  - sohbet/günlük education_log yazınca ekranlar bayat kalmaz;
+//  - bozuk (NaN/∞/negatif/0/aşırı) süre uygulanmaz.
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/validation/data_validator.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/education_invalidate.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+
+String _read(String p) => File(p).readAsStringSync();
+
+String _today() {
+  final n = DateTime.now();
+  return '${n.year.toString().padLeft(4, '0')}-'
+      '${n.month.toString().padLeft(2, '0')}-'
+      '${n.day.toString().padLeft(2, '0')}';
+}
+
+AiParseResult _study(Object? minutes, {String course = 'Matematik'}) =>
+    AiParseResult(
+      confidence: 0.9,
+      actions: [
+        AiAction(
+          type: 'education_log',
+          date: _today(),
+          data: {
+            'type': 'education_log',
+            'date': _today(),
+            'minutes_studied': minutes,
+            'course_name': course,
+          },
+        ),
+      ],
+    );
+
+void main() {
+  late AppDatabase db;
+  setUp(() async {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await db.customStatement('PRAGMA foreign_keys = ON');
+  });
+  tearDown(() => db.close());
+
+  test('sohbet çalışma kaydı yazınca Eğitim sağlayıcıları tazelenir', () async {
+    final c = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(c.dispose);
+    final subs = [
+      c.listen(educationRangeStatsProvider, (_, _) {}),
+      c.listen(todayStudyLogsProvider, (_, _) {}),
+      c.listen(studyHeatmapProvider, (_, _) {}),
+      c.listen(coursesListProvider, (_, _) {}),
+    ];
+    addTearDown(() {
+      for (final s in subs) {
+        s.close();
+      }
+    });
+
+    expect((await c.read(educationRangeStatsProvider.future)).totalMinutes, 0);
+    expect(await c.read(todayStudyLogsProvider.future), isEmpty);
+    expect(await c.read(coursesListProvider.future), isEmpty);
+
+    final applied = await AiEntryApplyService(db).apply(_study(50));
+    expect(applied, 1);
+
+    // Yardımcı çağrılmadan önce önbellek bayat (neden gerekli olduğu).
+    expect(
+      (await c.read(educationRangeStatsProvider.future)).totalMinutes,
+      0,
+      reason: 'invalidate yoksa ekran bayat kalır',
+    );
+
+    invalidateEducationProviders(c.invalidate);
+
+    expect((await c.read(educationRangeStatsProvider.future)).totalMinutes, 50);
+    final today = await c.read(todayStudyLogsProvider.future);
+    expect(today.single.minutesStudied, 50);
+    expect((await c.read(studyHeatmapProvider.future))[_today()], 50);
+    expect((await c.read(coursesListProvider.future)).single.name, 'Matematik');
+  });
+
+  group('bozuk süre uygulanmaz, çökmez', () {
+    for (final bad in <Object?>[
+      double.nan,
+      double.infinity,
+      -double.infinity,
+      -5,
+      0,
+      1441,
+      99999,
+      '25',
+      null,
+    ]) {
+      test('minutes_studied=$bad', () async {
+        // Doğrulama hatası yutulmaz (çağıran onay kartını başarısız gösterir);
+        // hiçbir şey yazılmaz.
+        await expectLater(
+          AiEntryApplyService(db).apply(_study(bad)),
+          throwsA(isA<ValidationException>()),
+        );
+        expect(await db.select(db.studyDailyLogs).get(), isEmpty);
+      });
+    }
+
+    test('25.0 (ondalıklı JSON) tam dakikaya çevrilir ve yazılır', () async {
+      final applied = await AiEntryApplyService(db).apply(_study(25.0));
+      expect(applied, 1);
+      expect(
+        (await db.select(db.studyDailyLogs).get()).single.minutesStudied,
+        25,
+      );
+    });
+
+    test('1440 dk (bir gün) sınırda kabul edilir', () async {
+      expect(await AiEntryApplyService(db).apply(_study(1440)), 1);
+    });
+  });
+
+  // education_log yazan her yol tek yardımcıyla tazeler.
+  const writePaths = [
+    'lib/features/chat/chat_page.dart',
+    'lib/features/today/presentation/screens/ai_journal_entry_screen.dart',
+  ];
+  for (final f in writePaths) {
+    test('$f yazım sonrası invalidateEducationProviders çağırır', () {
+      expect(_read(f), contains('invalidateEducationProviders('));
+    });
+  }
+
+  final uiFiles = [
+    ...Directory('lib/features/education').listSync(recursive: true),
+    ...Directory('lib/features/routines').listSync(recursive: true),
+    ...Directory('lib/features/programs').listSync(recursive: true),
+  ].whereType<File>().where((f) => f.path.endsWith('.dart'));
+
+  test('chatAdd/chatFix/chatReply Eğitim, Rutin, Program ekranlarında yok', () {
+    final bad = <String>[];
+    for (final f in uiFiles) {
+      if (RegExp(
+        r'\.(chatAdd|chatFix|chatReply)\b',
+      ).hasMatch(f.readAsStringSync())) {
+        bad.add(f.path);
+      }
+    }
+    expect(bad, isEmpty);
+  });
+
+  // "Sohbette çalışma kaydı ekle" yalnız çalışma kaydı deposunu okuyan
+  // ekranlarda: kaynak, Drift çalışma sağlayıcılarından birini okumalı.
+  const studyReaders = [
+    'educationRangeStatsProvider',
+    'todayStudyLogsProvider',
+    'studyHeatmapProvider',
+    'coursesListProvider',
+    'weeklyReviewStatsProvider',
+    'studyLogServiceProvider',
+  ];
+  test('studyChatAdd yalnız çalışma kaydı okuyan ekranlarda', () {
+    final bad = <String>[];
+    for (final f in uiFiles) {
+      final src = f.readAsStringSync();
+      if (!src.contains('.studyChatAdd')) continue;
+      if (!studyReaders.any(src.contains)) bad.add(f.path);
+    }
+    expect(bad, isEmpty);
+  });
+
+  test('Rutin ve Program ekranları studyChatAdd kullanmaz', () {
+    final bad = <String>[];
+    for (final f in uiFiles.where(
+      (f) =>
+          f.path.contains('lib/features/routines') ||
+          f.path.contains('lib/features/programs'),
+    )) {
+      if (f.readAsStringSync().contains('.studyChatAdd')) bad.add(f.path);
+    }
+    expect(bad, isEmpty);
+  });
+}

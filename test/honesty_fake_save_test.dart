@@ -33,7 +33,6 @@ final _healthWriteCall = RegExp(
 /// Doğrulanarak elenmiş meşru desenler: başarı/uyarı mesajı gösterir ama
 /// kalıcılık başka katmandadır (sonucu çağırana döndürme, controller, auth).
 const _allowlist = <String>{
-  'lib/features/routines/widgets/value_checkin_sheet.dart', // Navigator.pop ile sonuç döner
   'lib/features/archive_center/archive_center_screen.dart', // controller.notifier
   'lib/features/auth/reset_password_screen.dart', //          Supabase auth
   'lib/features/today/widgets/capture_bar.dart', //           onay sheet + provider

@@ -7,8 +7,8 @@
 //
 // Bu testler üç şeyi sabitler:
 //   1) görünüm gerçekten filtreler (kurslar kitap listesine sızmaz),
-//   2) boş durum kitap dilinde konuşur ve ÇALIŞAN bir CTA taşır,
-//   3) form türü ön-seçer, tanınmayan tür sessizce `online`'a düşer.
+//   2) boş durum kitap dilinde konuşur, ekleme vaat etmez (Sohbette sor),
+//   3) kalkan form rotaları salt okur listeye yönlenir.
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +18,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
-import 'package:lifeos/features/education/screens/course_form_screen.dart';
 import 'package:lifeos/features/education/screens/courses_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -33,14 +32,14 @@ void main() {
   tearDown(() async => db.close());
 
   Widget wrap(Widget home) => ProviderScope(
-        overrides: [coursesRepositoryProvider.overrideWithValue(repo)],
-        child: MaterialApp(
-          locale: const Locale('tr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: home,
-        ),
-      );
+    overrides: [coursesRepositoryProvider.overrideWithValue(repo)],
+    child: MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    ),
+  );
 
   Future<void> pump(WidgetTester tester, Widget home) async {
     tester.view.physicalSize = const Size(1170, 3200);
@@ -52,12 +51,19 @@ void main() {
 
   // ── 1) Filtre gerçekten filtreliyor mu ───────────────────────────────────
 
-  testWidgets('kitap görünümü yalnız type==book satırlarını gösterir',
-      (tester) async {
+  testWidgets('kitap görünümü yalnız type==book satırlarını gösterir', (
+    tester,
+  ) async {
     await repo.upsertCourse(
-        name: 'Savaş ve Barış', type: 'book', startDate: '2026-01-01');
+      name: 'Savaş ve Barış',
+      type: 'book',
+      startDate: '2026-01-01',
+    );
     await repo.upsertCourse(
-        name: 'Flutter Bootcamp', type: 'online', startDate: '2026-01-01');
+      name: 'Flutter Bootcamp',
+      type: 'online',
+      startDate: '2026-01-01',
+    );
 
     await pump(tester, const CoursesScreen(typeFilter: 'book'));
 
@@ -65,37 +71,50 @@ void main() {
     expect(find.text('Flutter Bootcamp'), findsNothing);
   });
 
-  testWidgets('filtresiz kurs listesi kitabı DA gösterir (hiçbir kayıt gizlenmez)',
-      (tester) async {
-    await repo.upsertCourse(
-        name: 'Savaş ve Barış', type: 'book', startDate: '2026-01-01');
-    await repo.upsertCourse(
-        name: 'Flutter Bootcamp', type: 'online', startDate: '2026-01-01');
+  testWidgets(
+    'filtresiz kurs listesi kitabı DA gösterir (hiçbir kayıt gizlenmez)',
+    (tester) async {
+      await repo.upsertCourse(
+        name: 'Savaş ve Barış',
+        type: 'book',
+        startDate: '2026-01-01',
+      );
+      await repo.upsertCourse(
+        name: 'Flutter Bootcamp',
+        type: 'online',
+        startDate: '2026-01-01',
+      );
 
-    await pump(tester, const CoursesScreen());
+      await pump(tester, const CoursesScreen());
 
-    expect(find.text('Savaş ve Barış'), findsOneWidget);
-    expect(find.text('Flutter Bootcamp'), findsOneWidget);
-  });
+      expect(find.text('Savaş ve Barış'), findsOneWidget);
+      expect(find.text('Flutter Bootcamp'), findsOneWidget);
+    },
+  );
 
   // ── 2) Boş durum kitap dilinde + CTA çalışıyor ───────────────────────────
 
-  testWidgets(
-      'yalnız kurs varken kitap görünümü KİTAP boş durumunu gösterir',
-      (tester) async {
+  testWidgets('yalnız kurs varken kitap görünümü KİTAP boş durumunu gösterir', (
+    tester,
+  ) async {
     await repo.upsertCourse(
-        name: 'Flutter Bootcamp', type: 'online', startDate: '2026-01-01');
+      name: 'Flutter Bootcamp',
+      type: 'online',
+      startDate: '2026-01-01',
+    );
 
     await pump(tester, const CoursesScreen(typeFilter: 'book'));
 
-    expect(find.text('Henüz kitap eklemedin.'), findsOneWidget);
+    expect(find.text('Henüz kayıtlı kitap yok.'), findsOneWidget);
     // Kurs boş-durum metni sızmamalı.
-    expect(find.textContaining('Henüz kurs eklemedin'), findsNothing);
-    expect(find.text('Kitap ekle'), findsWidgets);
+    expect(find.text('Henüz kayıtlı kurs yok.'), findsNothing);
+    expect(find.text('Sohbette sor'), findsOneWidget);
+    expect(find.text('Kitap ekle'), findsNothing);
   });
 
-  testWidgets('kitap görünümünde alt satır tür etiketini TEKRARLAMAZ',
-      (tester) async {
+  testWidgets('kitap görünümünde alt satır tür etiketini TEKRARLAMAZ', (
+    tester,
+  ) async {
     await repo.upsertCourse(
       name: 'Savaş ve Barış',
       type: 'book',
@@ -109,40 +128,7 @@ void main() {
     expect(find.text('Kitap · Can Yayınları'), findsNothing);
   });
 
-  // ── 3) Form türü ön-seçiyor ──────────────────────────────────────────────
-
-  testWidgets('form ?type=book ile Kitap türünü ön-seçer ve başlığı değişir',
-      (tester) async {
-    await pump(tester, const CourseFormScreen(initialType: 'book'));
-
-    expect(find.text('Kitap ekle'), findsWidgets);
-    expect(find.text('Kurs ekle'), findsNothing);
-
-    final chip =
-        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Kitap'));
-    expect(chip.selected, isTrue);
-  });
-
-  testWidgets('tanınmayan tür sessizce online\'a düşer, kitap dili açılmaz',
-      (tester) async {
-    await pump(tester, const CourseFormScreen(initialType: 'hayali-tur'));
-
-    expect(find.text('Kurs ekle'), findsWidgets);
-    expect(find.text('Kitap ekle'), findsNothing);
-
-    final online =
-        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Online'));
-    expect(online.selected, isTrue);
-  });
-
-  testWidgets('type verilmezse eski davranış korunur (online ön-seçili)',
-      (tester) async {
-    await pump(tester, const CourseFormScreen());
-
-    final online =
-        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Online'));
-    expect(online.selected, isTrue);
-  });
+  // ── 3) Kalkan form rotaları salt okur listeye yönleniyor ─────────────────
 
   // ── 4) Öksüz ikizler kanonik yüzeye yönleniyor ───────────────────────────
   //
@@ -182,22 +168,41 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('/education/habits kanonik alışkanlık ekranına yönlenir',
-      (tester) async {
+  testWidgets('/education/habits kanonik alışkanlık ekranına yönlenir', (
+    tester,
+  ) async {
     await pumpRouter(tester, '/education/habits');
     expect(find.text('HABITS_STUB'), findsOneWidget);
   });
 
-  testWidgets('/education/goals kanonik hedef ekranına yönlenir',
-      (tester) async {
+  testWidgets('/education/goals kanonik hedef ekranına yönlenir', (
+    tester,
+  ) async {
     await pumpRouter(tester, '/education/goals');
     expect(find.text('GOALS_STUB'), findsOneWidget);
   });
 
-  testWidgets('/education/books gerçek kitap görünümünü açar (boş durum)',
-      (tester) async {
+  testWidgets('/education/books gerçek kitap görünümünü açar (boş durum)', (
+    tester,
+  ) async {
     await pumpRouter(tester, '/education/books');
-    expect(find.text('Henüz kitap eklemedin.'), findsOneWidget);
-    expect(find.text('Kitap ekle'), findsWidgets);
+    expect(find.text('Henüz kayıtlı kitap yok.'), findsOneWidget);
+    expect(find.text('Sohbette sor'), findsOneWidget);
+  });
+
+  testWidgets('/education/courses/new?type=book kitap listesine yönlenir', (
+    tester,
+  ) async {
+    await pumpRouter(tester, '/education/courses/new?type=book');
+    expect(find.text('Henüz kayıtlı kitap yok.'), findsOneWidget);
+  });
+
+  testWidgets('/education/courses/new ve /:id/edit kurs listesine yönlenir', (
+    tester,
+  ) async {
+    await pumpRouter(tester, '/education/courses/new');
+    expect(find.text('Henüz kayıtlı kurs yok.'), findsOneWidget);
+    await pumpRouter(tester, '/education/courses/abc/edit');
+    expect(find.text('Henüz kayıtlı kurs yok.'), findsOneWidget);
   });
 }

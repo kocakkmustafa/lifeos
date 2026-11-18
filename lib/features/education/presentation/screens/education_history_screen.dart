@@ -1,224 +1,227 @@
+// LIFE-UI-06 — E8 Geçmiş (Gümüş Erik).
+// Okuduğu veri: studyHeatmapProvider (Drift study_daily_logs). Çalışma kaydı
+// sohbetten yazılabildiği için bağlantı "Sohbette çalışma kaydı ekle" der.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_egitim.dart';
+import 'package:lifeos/shared/design/life_strings_egitim_b.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
 
-/// `/education/history` — çalışma geçmişi (ısı haritası + son haftalar).
-///
-/// v2 L-028a — bu ekran TAMAMEN UYDURMAYDI: ısı haritasının yoğunluğu
-/// `(index % 7) / 6.0` ile üretiliyor, haftalık özetler '12s 30dk' gibi
-/// literal sabitlerdi; `ConsumerWidget` olmasına rağmen `build()` tek bir
-/// provider bile okumuyordu. Artık gerçek `StudyDailyLogs` kayıtlarından
-/// beslenir; kayıt yoksa dürüst boş durum gösterir (sahte grafik YOK).
 class EducationHistoryScreen extends ConsumerWidget {
   const EducationHistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final heatmapAsync = ref.watch(studyHeatmapProvider);
-
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: l10n.educationHistoryAppBar,
-        sync: SyncStatus.synced,
-      ),
+    final s = LifeStrings.of(context);
+    final async = ref.watch(studyHeatmapProvider);
+    return LifeScreenScaffold(
+      title: s.eduHistoryTitle,
+      showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          Text(
-            l10n.educationHistoryStudyHistory,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.educationHistorySubtitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
-          ),
-          const SizedBox(height: 16),
-          heatmapAsync.when(
+          async.when(
             skipLoadingOnRefresh: false,
             loading: () => const SizedBox(
               height: 120,
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             ),
-            error: (_, _) => EmptyState(
-              icon: Icons.error_outline,
-              message: l10n.genericError,
-              cta: l10n.retry,
-              onCta: () => ref.invalidate(studyHeatmapProvider),
+            error: (_, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.eduLoadError, style: LifeType.body(context)),
+                const SizedBox(height: 8),
+                LifeChip(
+                  label: s.eduRetry,
+                  onTap: () => ref.invalidate(studyHeatmapProvider),
+                ),
+              ],
             ),
             data: (byDay) {
               if (byDay.values.every((m) => m <= 0)) {
-                return EmptyState(
-                  icon: Icons.school_outlined,
-                  message: l10n.educationHistoryEmpty,
+                return LifeCard(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      s.eduHistoryEmpty,
+                      style: LifeType.body(context),
+                    ),
+                  ),
                 );
               }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _heatmap(context, byDay),
-                  const SizedBox(height: LifeTokens.space5),
-                  Text(
-                    l10n.educationHistoryRecentWeeks,
-                    style: LifeType.sectionLabel(context),
-                  ),
-                  const SizedBox(height: 10),
-                  ..._weeklyRows(context, byDay),
-                ],
-              );
+              return _content(context, s, byDay);
             },
           ),
+          const SizedBox(height: LifeTokens.space4),
+          LifeChatLink(label: s.studyChatAdd),
         ],
       ),
     );
   }
 
-  /// Son 90 günün ısı haritası — hücre yoğunluğu O GÜNÜN gerçek dakikasının
-  /// dönemdeki en yoğun güne oranıdır (uydurma değil, ölçüm).
-  Widget _heatmap(BuildContext context, Map<String, int> byDay) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _label(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Semantics(
+      header: true,
+      child: Text(
+        LifeType.upperOf(context, text),
+        style: LifeType.label(context),
+      ),
+    ),
+  );
+
+  Widget _content(BuildContext context, LifeStrings s, Map<String, int> byDay) {
+    final locale = Localizations.localeOf(context).toString();
     final today = DateTime.now();
     final days = <DateTime>[
-      // DST güvenliği: takvim aritmetiği (Duration(days:) saat-değişiminde
-      // günü atlayabilir).
+      // DST güvenliği: takvim aritmetiği.
       for (var i = 89; i >= 0; i--)
         DateTime(today.year, today.month, today.day - i),
     ];
-    final maxMinutes = byDay.values
-        .fold<int>(0, (m, v) => v > m ? v : m)
-        .clamp(1, 1 << 30);
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).bgInset,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: LifePalette.of(context).line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.educationHistoryConsistencyHeatmap,
-                  style: LifeType.body(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              Text(
-                l10n.educationHistoryLast90Days,
-                style: LifeType.numCaption(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final day in days)
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: LifePalette.of(context).success.withValues(
-                      alpha:
-                          0.08 +
-                          ((byDay[StudyLogService.dayKey(day)] ?? 0) /
-                                  maxMinutes) *
-                              0.92,
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
+    final minutesOf = {
+      for (final d in days) d: byDay[StudyLogService.dayKey(d)] ?? 0,
+    };
+    final maxMinutes = minutesOf.values.fold<int>(0, (m, v) => v > m ? v : m);
+    final activeDays = minutesOf.values.where((v) => v > 0).length;
+    final topDay = days.firstWhere((d) => minutesOf[d] == maxMinutes);
+    final summary = s.eduHistoryHeatSummary(
+      activeDays,
+      '${DateFormat('d MMM', locale).format(topDay)} · ${s.eduDuration(maxMinutes)}',
     );
-  }
 
-  /// Son 4 haftanın gerçek toplamları (bu hafta → 3 hafta önce). Hedef
-  /// karşılaştırması YOK: haftalık çalışma hedefi diye bir kullanıcı ayarı
-  /// yok, uydurma bir hedefe göre ✓/⚠ göstermek eski ekranın yalanıydı.
-  List<Widget> _weeklyRows(BuildContext context, Map<String, int> byDay) {
-    final l10n = AppLocalizations.of(context)!;
-    final labels = [
-      l10n.educationHistoryThisWeek,
-      l10n.educationHistoryLastWeek,
-      l10n.educationHistoryTwoWeeksAgo,
-      l10n.educationHistoryThreeWeeksAgo,
-    ];
-    final now = DateTime.now();
     final startOfThisWeek = DateTime(
-      now.year,
-      now.month,
-      now.day - (now.weekday - 1),
+      today.year,
+      today.month,
+      today.day - (today.weekday - 1),
     );
-
-    return [
-      for (var w = 0; w < labels.length; w++)
-        () {
-          final start = DateTime(
-            startOfThisWeek.year,
-            startOfThisWeek.month,
-            startOfThisWeek.day - 7 * w,
-          );
-          var total = 0;
-          for (var d = 0; d < 7; d++) {
-            final day = DateTime(start.year, start.month, start.day + d);
-            total += byDay[StudyLogService.dayKey(day)] ?? 0;
-          }
-          return _weekRow(context, labels[w], total);
-        }(),
+    final weekLabels = [
+      s.eduHistoryThisWeek,
+      s.eduHistoryLastWeek,
+      s.eduHistory2Weeks,
+      s.eduHistory3Weeks,
     ];
-  }
-
-  Widget _weekRow(BuildContext context, String label, int minutes) {
-    final l10n = AppLocalizations.of(context)!;
-    final h = minutes ~/ 60;
-    final m = minutes % 60;
-    final duration = h > 0
-        ? l10n.educationPomodoroDurationHoursMinutes(h, m)
-        : l10n.educationPomodoroDurationMinutes(m);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: LifePalette.of(context).bgInset,
-          borderRadius: BorderRadius.circular(8),
+    final weeks = <Widget>[];
+    for (var w = 0; w < weekLabels.length; w++) {
+      final start = DateTime(
+        startOfThisWeek.year,
+        startOfThisWeek.month,
+        startOfThisWeek.day - 7 * w,
+      );
+      var total = 0;
+      for (var d = 0; d < 7; d++) {
+        total +=
+            byDay[StudyLogService.dayKey(
+              DateTime(start.year, start.month, start.day + d),
+            )] ??
+            0;
+      }
+      weeks.add(
+        LifeRow(
+          title: weekLabels[w],
+          subtitle: MediaQuery.textScalerOf(context).scale(15) / 15 > 1.4
+              ? s.eduDuration(total)
+              : null,
+          value: MediaQuery.textScalerOf(context).scale(15) / 15 > 1.4
+              ? null
+              : s.eduDuration(total),
+          divider: w < weekLabels.length - 1,
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: LifeType.body(
-                      context,
-                    ).copyWith(fontWeight: FontWeight.w600),
+      );
+    }
+
+    final recent = [
+      for (final d in days.reversed)
+        if ((minutesOf[d] ?? 0) > 0) d,
+    ].take(10).toList();
+    final yesterday = DateTime(today.year, today.month, today.day - 1);
+    String dayName(DateTime d) {
+      if (d == DateTime(today.year, today.month, today.day)) {
+        return s.eduHistoryToday;
+      }
+      if (d == yesterday) return s.eduHistoryYesterday;
+      return DateFormat('d MMM', locale).format(d);
+    }
+
+    final p = LifePalette.of(context);
+    final large = MediaQuery.textScalerOf(context).scale(15) / 15 > 1.4;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label(context, s.eduHistoryHeatmap),
+        LifeCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(s.eduHistoryLast90, style: LifeType.caption(context)),
+              const SizedBox(height: 12),
+              Semantics(
+                container: true,
+                image: true,
+                label: summary,
+                child: ExcludeSemantics(
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (final d in days)
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: p.accent.withValues(
+                              alpha: (minutesOf[d] ?? 0) <= 0
+                                  ? .08
+                                  : .25 +
+                                        (minutesOf[d]! / maxMinutes).clamp(
+                                              0.0,
+                                              1.0,
+                                            ) *
+                                            .75,
+                            ),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(duration, style: LifeType.caption(context)),
-                ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              Text(summary, style: LifeType.caption(context)),
+            ],
+          ),
         ),
-      ),
+        const SizedBox(height: LifeTokens.space4),
+        _label(context, s.eduHistoryRecentWeeks),
+        LifeCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(children: weeks),
+        ),
+        const SizedBox(height: LifeTokens.space4),
+        _label(context, s.eduHistoryRecentDays),
+        LifeCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            children: [
+              for (var i = 0; i < recent.length; i++)
+                LifeRow(
+                  title: dayName(recent[i]),
+                  subtitle: large
+                      ? s.eduDuration(minutesOf[recent[i]] ?? 0)
+                      : null,
+                  value: large
+                      ? null
+                      : s.eduDuration(minutesOf[recent[i]] ?? 0),
+                  divider: i < recent.length - 1,
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

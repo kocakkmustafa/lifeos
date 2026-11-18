@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/programs_repository.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/programs/widgets/program_parts.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_program.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Seeds the sample programs on first read, then returns the list +
@@ -20,118 +22,94 @@ final _programsBundleProvider =
       return (programs: programs, enrollments: enrollments);
     });
 
-/// `/programs` — Fabulous Journeys-style multi-day program library.
+/// `/programs` — Gümüş Erik (tuval E7). Sürdürdüklerin + Keşfet.
 ///
-/// Faz 2 scaffold. Shows: active enrollments (current day + completion
-/// progress) on top, then every available program with an "Başla"
-/// button. Tap → enrolls and refreshes.
+/// Salt okur görünüm; başlatma yerel yürütme eylemidir. Sohbet program
+/// yazmadığı için yalnız "Sohbette sor" bağlantısı vardır.
 class ProgramsListScreen extends ConsumerWidget {
   const ProgramsListScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
     final async = ref.watch(_programsBundleProvider);
 
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.miscProgramsTopBarLabel),
+    return LifeScreenScaffold(
+      title: s.programsTitle,
+      showBack: true,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Text(
-              l10n.miscLoadFailed(e),
-              style: LifeType.body(
-                context,
-              ).copyWith(color: LifePalette.of(context).danger),
+              s.programLoadFailed,
+              style: LifeType.body(context).copyWith(color: p.danger),
               textAlign: TextAlign.center,
             ),
           ),
         ),
         data: (bundle) {
           final activeIds = bundle.enrollments.map((e) => e.programId).toSet();
+          final byId = {for (final pr in bundle.programs) pr.id: pr};
+          final discover = bundle.programs
+              .where((pr) => !activeIds.contains(pr.id))
+              .toList();
           return RefreshIndicator(
             onRefresh: () => ref.refresh(_programsBundleProvider.future),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
-                // Hero
-                Text(
-                  l10n.miscProgramsTopBarLabel,
-                  style: LifeType.h1(context).copyWith(fontSize: 26),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.miscProgramsHeroSubtitle,
-                  style: LifeType.caption(context),
-                ),
-                const SizedBox(height: LifeTokens.space5),
-
-                // Active enrollments block
-                if (bundle.enrollments.isNotEmpty) ...[
-                  Text(
-                    l10n.miscSectionActive,
-                    style: LifeType.sectionLabel(context),
-                  ),
-                  const SizedBox(height: 8),
-                  ...bundle.enrollments.map((enr) {
-                    final p = bundle.programs.firstWhere(
-                      (p) => p.id == enr.programId,
-                      orElse: () => Program(
-                        id: '',
-                        name: l10n.miscProgramUnknown,
-                        description: '',
-                        durationDays: 0,
-                      ),
-                    );
-                    final currentDay = enr.currentDayFor(p.durationDays);
-                    final progress =
-                        enr.completedDays.length /
-                        (p.durationDays == 0 ? 1 : p.durationDays);
-                    return InkWell(
-                      onTap: p.id.isEmpty
-                          ? null
-                          : () => context.push('/programs/${p.id}'),
-                      borderRadius: BorderRadius.circular(12),
-                      child: _ActiveEnrollmentCard(
-                        program: p,
-                        currentDay: currentDay,
-                        progress: progress.clamp(0.0, 1.0),
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: LifeTokens.space6),
-                ],
-
-                // Available programs
-                Text(
-                  l10n.miscProgramsSectionLibrary,
-                  style: LifeType.sectionLabel(context),
-                ),
-                const SizedBox(height: 8),
-                ...bundle.programs.map(
-                  (p) => InkWell(
-                    onTap: () => context.push('/programs/${p.id}'),
-                    borderRadius: BorderRadius.circular(12),
-                    child: _ProgramCard(
-                      program: p,
-                      enrolled: activeIds.contains(p.id),
-                      onEnroll: () async {
-                        await ref.read(programsRepositoryProvider).enroll(p.id);
-                        // ignore: unused_result
-                        ref.refresh(_programsBundleProvider);
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            behavior: SnackBarBehavior.floating,
-                            content: Text(l10n.miscProgramStartedSnack(p.name)),
-                          ),
-                        );
-                      },
+                if (bundle.programs.isEmpty) ...[
+                  LifeCard(
+                    title: s.programNoneTitle,
+                    child: Text(
+                      s.programNoneNote,
+                      style: LifeType.caption(context),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 12),
+                ],
+                if (bundle.enrollments.isNotEmpty) ...[
+                  _SectionLabel(s.programActiveSection),
+                  for (final enr in bundle.enrollments)
+                    if (byId[enr.programId] case final pr?) ...[
+                      _ActiveCard(
+                        program: pr,
+                        enrollment: enr,
+                        onTap: () => context.push('/programs/${pr.id}'),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                ],
+                if (discover.isNotEmpty) ...[
+                  _SectionLabel(s.programLibrarySection),
+                  LifeCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < discover.length; i++)
+                          LifeRow(
+                            title: discover[i].name,
+                            subtitle: s.programDuration(
+                              discover[i].durationDays,
+                            ),
+                            divider: i < discover.length - 1,
+                            onTap: () =>
+                                context.push('/programs/${discover[i].id}'),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                LifeChatLink(label: s.chatAsk),
+                const SizedBox(height: 8),
+                Text(s.programChatNote, style: LifeType.caption(context)),
               ],
             ),
           );
@@ -141,166 +119,77 @@ class ProgramsListScreen extends ConsumerWidget {
   }
 }
 
-class _ActiveEnrollmentCard extends StatelessWidget {
-  final Program program;
-  final int currentDay;
-  final double progress;
-
-  const _ActiveEnrollmentCard({
-    required this.program,
-    required this.currentDay,
-    required this.progress,
-  });
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: LifePalette.of(context).accent.withValues(alpha: 0.4),
-        ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+    child: Semantics(
+      header: true,
+      child: Text(
+        LifeType.upperOf(context, text),
+        style: LifeType.label(context),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  program.name,
-                  style: LifeType.body(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: LifePalette.of(context).accent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.miscProgramDayCounter(currentDay, program.durationDays),
-                  style: LifeType.caption(context).copyWith(
-                    color: LifePalette.of(context).bgPrimary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: progress,
-            backgroundColor: LifePalette.of(
-              context,
-            ).accentSoft.withValues(alpha: 0.45),
-            valueColor: AlwaysStoppedAnimation(LifePalette.of(context).accent),
-            minHeight: 4,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
 
-class _ProgramCard extends StatelessWidget {
+class _ActiveCard extends StatelessWidget {
   final Program program;
-  final bool enrolled;
-  final Future<void> Function() onEnroll;
-
-  const _ProgramCard({
+  final ProgramEnrollment enrollment;
+  final VoidCallback onTap;
+  const _ActiveCard({
     required this.program,
-    required this.enrolled,
-    required this.onEnroll,
+    required this.enrollment,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).accentSoft.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: LifePalette.of(context).accent.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(10),
+    final s = LifeStrings.of(context);
+    final total = program.durationDays;
+    final done = enrollment.completedDays.length;
+    final day = total > 0 ? enrollment.currentDayFor(total) : 0;
+    final frac = programFraction(done, total);
+    final pct = programPercent(done, total);
+    final paused = enrollment.status == 'paused';
+    return Semantics(
+      container: true,
+      label: '${program.name}, ${s.programDoneOf(done, total)}, %$pct',
+      child: LifeCard(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(program.name, style: LifeType.cardTitle(context)),
                 ),
-                child: Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.miscProgramDurationDays(program.durationDays),
-                  style: LifeType.caption(context).copyWith(
-                    color: LifePalette.of(context).accent,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              if (program.source != null)
+                const SizedBox(width: 8),
                 Text(
-                  program.source!,
-                  style: LifeType.caption(context).copyWith(fontSize: 11),
+                  '%$pct',
+                  style: LifeType.numInline(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            program.name,
-            style: LifeType.body(
-              context,
-            ).copyWith(fontWeight: FontWeight.w700, fontSize: 16),
-          ),
-          const SizedBox(height: 4),
-          Text(program.description, style: LifeType.caption(context)),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: enrolled ? null : onEnroll,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: enrolled
-                    ? LifePalette.of(context).accentSoft
-                    : LifePalette.of(context).accent,
-                foregroundColor: LifePalette.of(context).bgPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                enrolled
-                    ? AppLocalizations.of(context)!.miscProgramCtaActive
-                    : AppLocalizations.of(context)!.miscProgramStart,
-                style: LifeType.body(context).copyWith(
-                  color: enrolled
-                      ? LifePalette.of(context).inkSecondary
-                      : LifePalette.of(context).bgPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              [
+                s.programDayOf(day, total),
+                s.programDoneOf(done, total),
+                if (paused) s.programPausedTag,
+              ].join(' · '),
+              style: LifeType.caption(context),
+            ),
+            const SizedBox(height: 12),
+            LifeBar(value: frac),
+          ],
+        ),
       ),
     );
   }

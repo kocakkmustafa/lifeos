@@ -153,6 +153,12 @@ class AiEntryApplyService {
   Future<void> _applyEducationLog(AiAction action) async {
     final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
     final mins = action.minutesStudied ?? 0;
+    // Süre 0, negatif ya da bir günden uzun (1440 dk) çalışma kaydı olmaz.
+    if (mins <= 0 || mins > 1440) {
+      throw const ValidationException(
+        'minutesStudied must be between 1 and 1440',
+      );
+    }
 
     DataValidator.educationLog(date: dateStr, minutesStudied: mins);
 

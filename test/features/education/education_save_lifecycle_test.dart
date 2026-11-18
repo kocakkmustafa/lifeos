@@ -329,7 +329,10 @@ void main() {
     },
   );
 
-  for (final writer in ['pomodoro', 'plan', 'clear', 'journal']) {
+  // LIFE-UI-06: haftalık plan düzenleme (kaydırıcı + Kaydet) ekrandan kalktı;
+  // 'plan'/'clear' yazıcıları artık UI'dan sürülemez. Pomodoro ve günlük
+  // (sohbet yolu) kalır.
+  for (final writer in ['pomodoro', 'journal']) {
     testWidgets('$writer delayed real save refreshes same hub after pop', (
       tester,
     ) async {
@@ -339,9 +342,6 @@ void main() {
       addTearDown(() => fixture.close(tester));
       await fixture.mountHub(tester);
       final hub = tester.state(find.byType(EducationScreen));
-      final labels = AppLocalizations.of(
-        tester.element(find.byType(EducationScreen)),
-      )!;
       await fixture.start(tester, writer);
       fixture.router!.pop();
       await tester.pumpAndSettle();
@@ -375,10 +375,7 @@ void main() {
         );
       }
       if (expectedStudy > 0) {
-        expect(
-          find.text(labels.homeMetricMinutesToday(expectedStudy)),
-          findsOneWidget,
-        );
+        expect(find.text('Today total $expectedStudy min'), findsOneWidget);
       }
       await tester.pump(const Duration(seconds: 3));
       expect(

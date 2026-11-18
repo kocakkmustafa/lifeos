@@ -76,7 +76,15 @@ class AiAction {
 
   // Education getters
   String? get courseName => data['course_name'] as String?;
-  int? get minutesStudied => data['minutes_studied'] as int?;
+
+  /// Model çıktısı `25`, `25.0` ya da bozuk (`NaN`/sonsuz/metin) gelebilir;
+  /// yalnız sonlu sayı tam dakikaya çevrilir, gerisi `null` (uygulanmaz).
+  int? get minutesStudied {
+    final v = data['minutes_studied'];
+    if (v is int) return v;
+    if (v is double && v.isFinite) return v.round();
+    return null;
+  }
 
   // Finance getters
   String? get txType => data['tx_type'] as String?;

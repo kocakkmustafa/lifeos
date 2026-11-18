@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_format.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// Shared persisted course/book presentation; deletion stays in CoursesScreen.
+/// Kurs / kitap satırı (salt okur): ad, tür · kaynak, ilerleme çubuğu ve
+/// `%62` yüzdesi. Düzeltme ve silme sohbettedir; satır dokununca bir şey
+/// açmaz. Yüzde metindir (çubuk rengi tek başına anlam taşımaz).
 class CourseRow extends StatelessWidget {
   const CourseRow({
     super.key,
@@ -17,90 +20,86 @@ class CourseRow extends StatelessWidget {
   });
 
   final CourseData course;
+
+  /// Satırlar arasındaki ince çizgi: true ise üstte çizgi çizilir.
   final bool showTopBorder;
   final String? typeFilter;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
     final hasPlatform = course.platform != null && course.platform!.isNotEmpty;
     // Tek türe filtrelenmiş görünümde tür etiketi her satırda tekrarlanırdı
-    // ("Kitap · Yayınevi" × N) — filtre varken yalnız kaynak gösterilir.
+    // — filtre varken yalnız kaynak gösterilir.
     final subtitle = typeFilter != null
-        ? (hasPlatform ? course.platform! : _typeLabel(l10n, course.type))
+        ? (hasPlatform ? course.platform! : _typeLabel(s, course.type))
         : (hasPlatform
-              ? '${_typeLabel(l10n, course.type)} · ${course.platform}'
-              : _typeLabel(l10n, course.type));
-    final pct = course.progressPct.clamp(0.0, 100.0);
+              ? '${_typeLabel(s, course.type)} · ${course.platform}'
+              : _typeLabel(s, course.type));
+    final raw = course.progressPct;
+    final pct = raw.isFinite ? raw.clamp(0.0, 100.0) : 0.0;
+    final done = pct >= 100;
     final hasCertificate =
         course.certificateUrl != null && course.certificateUrl!.isNotEmpty;
 
-    return InkWell(
-      onTap: () => context.push('/education/courses/${course.id}/edit'),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          border: Border(
-            top: showTopBorder
-                ? BorderSide(color: LifePalette.of(context).line)
-                : BorderSide.none,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          course.name,
-                          style: LifeType.h2(context).copyWith(fontSize: 16),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: showTopBorder ? Border(top: BorderSide(color: p.line)) : null,
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: LifeRow.minHeight),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(course.name, style: LifeType.body(context)),
+                    Text(subtitle, style: LifeType.caption(context)),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: LifeBar(
+                            value: pct / 100.0,
+                            semanticLabel: course.name,
+                          ),
                         ),
-                      ),
-                      if (pct >= 100)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: hasCertificate
-                              ? InkWell(
-                                  onTap: () =>
-                                      _openCertificate(course.certificateUrl!),
-                                  child: Tooltip(
-                                    message: l10n.coursesCertificateOpen,
-                                    child: Icon(
-                                      Icons.workspace_premium,
-                                      size: 18,
-                                      color: LifePalette.of(context).accent,
-                                    ),
-                                  ),
-                                )
-                              : Icon(
-                                  Icons.workspace_premium,
-                                  size: 18,
-                                  color: LifePalette.of(context).accent,
-                                ),
+                        const SizedBox(width: 12),
+                        Text(
+                          done ? s.eduDoneBadge : lifePercent(pct),
+                          style: LifeType.numInline(context)
+                              .copyWith(fontWeight: FontWeight.w600),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: LifeType.caption(context).copyWith(fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  ProgressLine(
-                    label: '',
-                    progress: pct / 100.0,
-                    trailing: l10n.coursesProgressPct(pct.round()),
-                    width: 0,
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              if (done && hasCertificate)
+                Semantics(
+                  button: true,
+                  label: s.eduCertificateOpen,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: () => _openCertificate(course.certificateUrl!),
+                    child: SizedBox(
+                      width: kLifeTouchTarget,
+                      height: kLifeTouchTarget,
+                      child: Icon(
+                        Icons.workspace_premium_outlined,
+                        size: 22,
+                        color: p.accentText,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -117,14 +116,11 @@ class CourseRow extends StatelessWidget {
     }
   }
 
-  static String _typeLabel(AppLocalizations l10n, String type) =>
-      switch (type) {
-        'school' => l10n.courseTypeSchool,
-        'online' => l10n.courseTypeOnline,
-        'book' => l10n.courseTypeBook,
-        // AI/Pomodoro yoluyla açılan kurslar bu türle gelir; eskiden
-        // tanınmadığı için listede yanlışlıkla "Online kurs" yazıyordu.
-        'self_study' => l10n.courseTypeSelfStudy,
-        _ => l10n.courseTypeOnline,
-      };
+  static String _typeLabel(LifeStrings s, String type) => switch (type) {
+    'school' => s.eduTypeSchool,
+    'online' => s.eduTypeOnline,
+    'book' => s.eduTypeBook,
+    'self_study' => s.eduTypeSelfStudy,
+    _ => s.eduTypeOnline,
+  };
 }

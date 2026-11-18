@@ -47,7 +47,6 @@ import 'package:lifeos/app/routes/life_routes.dart';
 import 'package:lifeos/app/routes/nehir_routes.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
-import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
@@ -311,18 +310,12 @@ GoRouter buildAppRouter({
           redirect: (_, _) => '/templates/library',
         ),
 
-        // ── Smart Routine Builder (custom routine create) ─────────
-        GoRoute(
-          path: '/routines/new',
-          builder: (_, _) => const SmartRoutineBuilderScreen(),
-        ),
-
-        // ── Smart Routine Builder (edit) ──────────────────────────
+        // ── Rutin kurma/düzenleme formu ekrandan kalktı (LIFE-UI-06):
+        // eski bağlantılar listeye / ayrıntıya yönlenir.
+        GoRoute(path: '/routines/new', redirect: (_, _) => '/routines'),
         GoRoute(
           path: '/routines/:id/edit',
-          builder: (ctx, state) => SmartRoutineBuilderScreen(
-            editingRoutineId: state.pathParameters['id'],
-          ),
+          redirect: (_, state) => '/routines/${state.pathParameters['id']}',
         ),
 
         // ── Active routines list ──────────────────────────────────
