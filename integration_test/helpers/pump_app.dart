@@ -10,7 +10,7 @@ import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/home/home_screen.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 Directory? _tempDir;
 
@@ -54,14 +54,14 @@ Future<void> pumpFor(
   }
 }
 
-/// Taps one of the current four top-level tabs by stable id while still
+/// Taps one of the four dock tabs (LifeDock) by stable id while still
 /// exercising the rendered, localized tab label. This keeps the E2E suite
 /// independent from the host locale without bypassing the navigation UI.
 Future<void> tapMainTab(WidgetTester tester, String id) async {
-  final barFinder = find.byType(LifeBottomTabBar);
+  final barFinder = find.byType(LifeDock);
   expect(barFinder, findsOneWidget);
 
-  final bar = tester.widget<LifeBottomTabBar>(barFinder);
+  final bar = tester.widget<LifeDock>(barFinder);
   final label = bar.items.singleWhere((item) => item.id == id).label;
   final tabFinder = find.descendant(of: barFinder, matching: find.text(label));
   expect(tabFinder, findsOneWidget);

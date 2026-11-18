@@ -43,25 +43,32 @@ enum _Who { user, assistant }
 enum _CardState { idle, busy, done, dismissed }
 
 class _Msg {
-  _Msg.text(this.who, this.text) : image = null, card = null, pendingCount = 0;
+  _Msg.text(this.who, this.text, {this.deleteId})
+    : image = null,
+      card = null,
+      pendingCount = 0;
   _Msg.image(this.image)
     : who = _Who.user,
       text = null,
+      deleteId = null,
       card = null,
       pendingCount = 0;
   _Msg.card(this.card)
     : who = _Who.assistant,
+      deleteId = null,
       text = null,
       image = null,
       pendingCount = 0;
   _Msg.aiOff()
     : who = _Who.assistant,
+      deleteId = null,
       text = null,
       image = null,
       card = null,
       pendingCount = -1;
   _Msg.pendingPrompt(this.pendingCount)
     : who = _Who.assistant,
+      deleteId = null,
       text = null,
       image = null,
       card = null;
@@ -71,6 +78,10 @@ class _Msg {
   final String? image;
   final _Card? card;
   final int pendingCount;
+
+  /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
+  /// not silinmez.
+  final String? deleteId;
 }
 
 /// Sohbetteki kayıt adayı kartı: ya AI eylemleri ya da cihazda okunan aday.
@@ -208,10 +219,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           : await parse.parse(input);
       if (!mounted) return;
       if (result.actions.every((a) => a.type == 'unknown')) {
-        _add(_Msg.text(_Who.assistant, s.noRecords));
-        if (pendingId != null) {
-          await ref.read(chatPendingNotesProvider.notifier).remove(pendingId);
-        }
+        // Bekleyen not kullanıcıya sorulmadan silinmez ("Notu sil" ya da kalır).
+        _add(_Msg.text(_Who.assistant, s.noRecords, deleteId: pendingId));
         return;
       }
       _add(
@@ -315,20 +324,29 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return r.written;
   }
 
-  void _fix(_Card c) {
+  Future<void> _fix(_Card c) async {
     if (c.state != _CardState.idle) return;
+    final s = ChatStrings.of(context);
+    final id = c.pendingId;
+    // Önce metni kutuya geri yaz; yalnız yazılabildiyse bekleyen not silinir.
+    final canRestore = _ctrl.text.isEmpty;
     setState(() {
       c.state = _CardState.dismissed;
-      if (_ctrl.text.isEmpty) {
+      if (canRestore) {
         _ctrl.text = c.original;
         _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
       }
     });
-    final id = c.pendingId;
-    if (id != null) {
-      unawaited(ref.read(chatPendingNotesProvider.notifier).remove(id));
+    if (id != null && canRestore) {
+      await ref.read(chatPendingNotesProvider.notifier).remove(id);
     }
-    _add(_Msg.text(_Who.assistant, ChatStrings.of(context).fixHint));
+    if (!mounted) return;
+    _add(
+      _Msg.text(
+        _Who.assistant,
+        id != null && !canRestore ? s.fixKeptPending : s.fixHint,
+      ),
+    );
   }
 
   Future<void> _processPending() async {
@@ -680,7 +698,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return _bubble(
       context,
       m.who,
-      Text(m.text!, style: _msgStyle(context, color: user ? p.onAccent : null)),
+      m.deleteId == null
+          ? Text(
+              m.text!,
+              style: _msgStyle(context, color: user ? p.onAccent : null),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(m.text!, style: _msgStyle(context)),
+                const SizedBox(height: 8),
+                _pill(context, s.deleteNote, () async {
+                  await ref
+                      .read(chatPendingNotesProvider.notifier)
+                      .remove(m.deleteId!);
+                }, filled: false),
+              ],
+            ),
     );
   }
 

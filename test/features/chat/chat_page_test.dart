@@ -14,6 +14,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
 class _FakeParse implements AiParseService {
+  _FakeParse({this.unknownOnly = false});
+  final bool unknownOnly;
   int calls = 0;
   @override
   bool get requiresSharing => false;
@@ -25,6 +27,14 @@ class _FakeParse implements AiParseService {
   @override
   Future<AiParseResult> parse(AiInput input) async {
     calls++;
+    if (unknownOnly) {
+      return const AiParseResult(
+        confidence: .2,
+        actions: [
+          AiAction(type: 'unknown', date: '', data: {'type': 'unknown'}),
+        ],
+      );
+    }
     return const AiParseResult(
       confidence: .9,
       actions: [
@@ -190,6 +200,78 @@ void main() {
           .text,
       '500 ml su içtim',
     );
+  });
+
+  Future<_Mem> pendingMem() async {
+    final mem = _Mem();
+    await mem.store.save([
+      ChatPendingNote(
+        id: 'p1',
+        text: '500 ml su içtim',
+        createdAt: DateTime(2026, 11, 18),
+      ),
+    ]);
+    return mem;
+  }
+
+  testWidgets('AI "kayıt çıkmadı" derse bekleyen not sorulmadan silinmez', (
+    tester,
+  ) async {
+    final mem = await pendingMem();
+    await _pump(
+      tester,
+      ai: true,
+      mem: mem,
+      parse: _FakeParse(unknownOnly: true),
+      apply: _FakeApply(),
+    );
+    await tester.tap(find.text('Şimdi işle'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('kayda çeviremedim'), findsOneWidget);
+    expect(mem.store.load(), hasLength(1));
+    await tester.tap(find.text('Notu sil'));
+    await tester.pumpAndSettle();
+    expect(mem.store.load(), isEmpty);
+  });
+
+  testWidgets('Düzelt: kutu doluysa bekleyen not kalır, boşsa kutuya taşınır', (
+    tester,
+  ) async {
+    for (final composerText in ['yarım yazı', '']) {
+      await tester.pumpWidget(
+        const SizedBox(),
+      ); // önceki sayfa durumu sıfırlansın
+      final mem = await pendingMem();
+      await _pump(
+        tester,
+        ai: true,
+        mem: mem,
+        parse: _FakeParse(),
+        apply: _FakeApply(),
+      );
+      await tester.tap(find.text('Şimdi işle'));
+      await tester.pumpAndSettle();
+      if (composerText.isNotEmpty) {
+        await tester.enterText(
+          find.byKey(const ValueKey('chat-input')),
+          composerText,
+        );
+        await tester.pump();
+      }
+      await tester.tap(find.text('Düzelt'));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('chat-input')),
+      );
+      if (composerText.isNotEmpty) {
+        expect(mem.store.load(), hasLength(1)); // not kaybolmadı
+        expect(field.controller!.text, composerText);
+        expect(find.textContaining('silinmedi'), findsOneWidget);
+      } else {
+        expect(field.controller!.text, '500 ml su içtim');
+        expect(mem.store.load(), isEmpty); // kutuya taşındı
+      }
+    }
   });
 
   for (final dark in [false, true]) {

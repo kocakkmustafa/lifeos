@@ -81,6 +81,11 @@ class ChatStrings {
     'Mesajı düzeltip yeniden gönderebilirsin.',
     'Edit the message and send it again.',
   );
+  String get fixKeptPending => _s(
+    'Kutuda yazı var; bekleyen notun silinmedi, kalıyor.',
+    'The box has text; your pending note was kept.',
+  );
+  String get deleteNote => _s('Notu sil', 'Delete note');
   String get noRecords => _s(
     'Bunu kayda çeviremedim. Biraz daha ayrıntı yazar mısın?',
     'I could not turn that into a record. Could you add a bit more detail?',
