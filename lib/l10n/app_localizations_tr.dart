@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5414,7 +5415,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Çevrimiçi silme istenir; bu cihazdaki kapsam içi veriler temizlenir.';
+      'Çevrimiçi silme istenir; bu cihazdaki tüm veriler silinir.';
 
   @override
   String get settingsAppFooter =>
@@ -5431,7 +5432,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Çevrimiçi hesabının ve eşzamanlanan kayıtlarının silinmesi istenir; bu cihazdaki kapsam içi veriler temizlenir. Çevrimiçi silme doğrulanamazsa ayrı bir uyarı gösterilir.';
+      '• Çevrimiçi hesabının ve eşzamanlanan kayıtlarının silinmesi istenir; bu cihazdaki tüm veriler (misafir alanı ve diğer hesaplar dahil) silinir ve uygulama ilk kurulumdan başlar. Çevrimiçi silme doğrulanamazsa ayrı bir uyarı gösterilir.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

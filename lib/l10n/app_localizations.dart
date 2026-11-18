@@ -9984,7 +9984,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowDeleteAccountSub.
   ///
   /// In en, this message translates to:
-  /// **'Requests online deletion and clears in-scope data on this device.'**
+  /// **'Requests online deletion and erases all data on this device.'**
   String get settingsRowDeleteAccountSub;
 
   /// No description provided for @settingsAppFooter.
@@ -10014,7 +10014,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• The app requests deletion of your online account and synced records, and clears in-scope device data. If online deletion cannot be confirmed, you will see a separate warning.'**
+  /// **'• The app requests deletion of your online account and synced records, and erases all data on this device, including the guest area and other accounts. The app then restarts from setup. If online deletion cannot be confirmed, you will see a separate warning.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.

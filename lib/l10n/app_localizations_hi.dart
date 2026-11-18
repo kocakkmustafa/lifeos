@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5439,7 +5440,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'ऑनलाइन मिटाने का अनुरोध भेजता है और इस डिवाइस पर दायरे में आने वाला डेटा साफ़ करता है।';
+      'ऑनलाइन मिटाने का अनुरोध भेजता है और इस डिवाइस का सारा डेटा मिटा देता है।';
 
   @override
   String get settingsAppFooter =>
@@ -5456,7 +5457,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• ऐप आपके ऑनलाइन खाते और सिंक किए रिकॉर्ड मिटाने का अनुरोध भेजता है और दायरे में आने वाला डिवाइस डेटा साफ़ करता है। ऑनलाइन मिटाने की पुष्टि न होने पर आपको अलग चेतावनी दिखेगी।';
+      '• ऐप आपके ऑनलाइन खाते और सिंक किए रिकॉर्ड मिटाने का अनुरोध भेजता है और इस डिवाइस का सारा डेटा मिटा देता है, इसमें अतिथि क्षेत्र और अन्य खाते भी शामिल हैं। इसके बाद ऐप शुरुआती सेटअप से दोबारा शुरू होता है। ऑनलाइन मिटाने की पुष्टि न होने पर आपको अलग चेतावनी दिखेगी।';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

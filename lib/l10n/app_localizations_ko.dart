@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5294,8 +5295,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '내 계정 영구 삭제';
 
   @override
-  String get settingsRowDeleteAccountSub =>
-      '온라인 삭제를 요청하고 이 기기에서 해당 범위의 데이터를 지웁니다.';
+  String get settingsRowDeleteAccountSub => '온라인 삭제를 요청하고 이 기기의 모든 데이터를 지웁니다.';
 
   @override
   String get settingsAppFooter => 'LifeOS · 오프라인 우선 개인 생활 운영체제.';
@@ -5311,7 +5311,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 앱이 온라인 계정과 동기화된 기록의 삭제를 요청하고, 기기에서 해당 범위의 데이터를 지웁니다. 온라인 삭제가 확인되지 않으면 별도의 경고가 표시됩니다.';
+      '• 앱이 온라인 계정과 동기화된 기록의 삭제를 요청하고, 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지웁니다. 이후 앱은 초기 설정부터 다시 시작합니다. 온라인 삭제가 확인되지 않으면 별도의 경고가 표시됩니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5491,7 +5492,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Richiede l\'eliminazione online e cancella i dati previsti su questo dispositivo.';
+      'Richiede l\'eliminazione online e cancella tutti i dati su questo dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -5509,7 +5510,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L\'app richiede l\'eliminazione dell\'account online e dei dati sincronizzati e cancella i dati previsti sul dispositivo. Se l\'eliminazione online non può essere confermata, vedrai un avviso separato.';
+      '• L\'app richiede l\'eliminazione dell\'account online e dei dati sincronizzati e cancella tutti i dati su questo dispositivo, compresi l\'area ospite e gli altri account. Poi l\'app riparte dalla configurazione iniziale. Se l\'eliminazione online non può essere confermata, vedrai un avviso separato.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
