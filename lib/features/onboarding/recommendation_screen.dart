@@ -435,7 +435,7 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
           Text(
             trailing,
             style: LifeType.caption(context).copyWith(
-              fontSize: 10,
+              fontSize: 12,
               color: LifePalette.of(context).inkTertiary,
             ),
           ),

@@ -15,6 +15,10 @@ import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/sync_enabled_provider.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
+import 'package:lifeos/features/auth/auth_widgets.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/auth` — Claude Design V2.
@@ -200,7 +204,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: LifePalette.of(context).bgPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+        ),
         title: Text(
           AppLocalizations.of(ctx)!.authForgotPasswordTitle,
           style: LifeType.h2(ctx),
@@ -211,7 +217,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           children: [
             Text(
               AppLocalizations.of(ctx)!.authForgotPasswordBody,
-              style: LifeType.body(ctx).copyWith(fontSize: 14),
+              style: LifeType.body(ctx),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -298,6 +304,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
     final showValidation =
         _mode == AuthMode.signUp && _passwordController.text.isNotEmpty;
 
@@ -305,360 +313,237 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         _mode == AuthMode.signUp &&
         !PasswordPolicy.isValid(_passwordController.text);
 
+    // Gümüş Erik: soğuk zemin + ışıma, düz üst çubuk (yalnız geri varsa),
+    // veri formu ekranda KALIR (giriş ekranı istisnası), cam yok.
     return Scaffold(
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(32, 14, 32, 36),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: MediaQuery.of(context).size.height - 92,
-            ),
-            child: IntrinsicHeight(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (Navigator.of(context).canPop())
-                    InkWell(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      borderRadius: BorderRadius.circular(20),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 6,
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new,
-                          size: 16,
-                          color: LifePalette.of(context).inkPrimary,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 28),
-                  // Hero
-                  Text(
-                    AppLocalizations.of(context)!.authWelcomeTitle,
-                    style: LifeType.h1(context).copyWith(
-                      fontSize: 36,
-                      height: 1.08,
-                      letterSpacing: -0.02 * 36,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    AppLocalizations.of(context)!.authWelcomeSubtitle,
-                    style: LifeType.aiVoice(context).copyWith(
-                      fontSize: 16,
-                      color: LifePalette.of(context).inkSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 36),
-
-                  // Segment control
-                  _SegmentControl(
-                    mode: _mode,
-                    enabled: !_loading,
-                    onChanged: (m) => setState(() {
-                      _mode = m;
-                      _error = null;
-                      _notice = null;
-                    }),
-                  ),
-                  const SizedBox(height: 28),
-
-                  // Email field
-                  _Field(
-                    label: AppLocalizations.of(context)!.authEmailLabel,
-                    child: TextField(
-                      key: const Key('auth_email'),
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      style: LifeType.body(context).copyWith(fontSize: 15),
-                      decoration: _inputDecoration(
-                        AppLocalizations.of(context)!.authEmailSampleHint,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Password field
-                  _Field(
-                    label: AppLocalizations.of(context)!.authPasswordLabel,
-                    trailing: _mode == AuthMode.signIn
-                        ? GestureDetector(
-                            onTap: _loading
-                                ? null
-                                : () => _showForgotPasswordDialog(context),
-                            child: Text(
-                              AppLocalizations.of(
-                                context,
-                              )!.authForgotPasswordLink,
-                              style: LifeType.caption(context).copyWith(
-                                fontSize: 13,
-                                color: LifePalette.of(context).inkSecondary,
-                              ),
-                            ),
-                          )
-                        : null,
-                    child: TextField(
-                      key: const Key('auth_password'),
-                      controller: _passwordController,
-                      obscureText: true,
-                      style: LifeType.body(context).copyWith(fontSize: 15),
-                      decoration: _inputDecoration(
-                        _mode == AuthMode.signUp
-                            ? AppLocalizations.of(context)!.authPasswordMinHint
-                            : '••••••••',
-                        error: _error != null,
-                      ),
-                    ),
-                  ),
-
-                  if (showValidation) ...[
-                    const SizedBox(height: 12),
-                    _PasswordStrengthBar(strength: _passwordStrength),
-                    const SizedBox(height: 10),
-                    ...PasswordPolicy.rules.map((rule) {
-                      final passed = !_passwordFailures.any(
-                        (f) => f.id == rule.id,
-                      );
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Row(
+      backgroundColor: p.bgPrimary,
+      body: AuroraBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              if (Navigator.of(context).canPop())
+                LifeFlatTopBar(backLabel: l10n.backFabLabel),
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: passed
-                                    ? LifePalette.of(context).success
-                                    : LifePalette.of(context).inkTertiary,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              passwordRuleText(
-                                AppLocalizations.of(context)!,
-                                rule.id,
-                              ),
-                              style: LifeType.caption(context).copyWith(
-                                fontSize: 11.5,
-                                color: passed
-                                    ? LifePalette.of(context).inkSecondary
-                                    : LifePalette.of(context).inkTertiary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-                  ],
-
-                  if (_notice != null) ...[
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          left: BorderSide(
-                            color: LifePalette.of(context).accent,
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Icon(
-                              Icons.mark_email_unread_outlined,
-                              size: 16,
-                              color: LifePalette.of(context).accent,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _notice!,
-                              style: LifeType.aiVoice(context).copyWith(
-                                fontSize: 14,
-                                color: LifePalette.of(context).inkSecondary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-
-                  if (_error != null) ...[
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          left: BorderSide(
-                            color: LifePalette.of(context).danger,
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.authErrorLabel,
-                            style: LifeType.sectionLabel(context).copyWith(
-                              fontSize: 10,
-                              color: LifePalette.of(context).danger,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _error!,
-                            style: LifeType.aiVoice(context).copyWith(
-                              fontSize: 14,
-                              color: LifePalette.of(context).inkSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-
-                  const SizedBox(height: 18),
-
-                  // CTA
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: FilledButton(
-                      key: const Key('auth_submit'),
-                      onPressed: _loading || signUpBlocked ? null : _handleAuth,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: LifePalette.of(context).accent,
-                        disabledBackgroundColor: LifePalette.of(
-                          context,
-                        ).bgInset,
-                        foregroundColor: LifePalette.of(context).bgPrimary,
-                        disabledForegroundColor: LifePalette.of(
-                          context,
-                        ).inkTertiary,
-                        shape: const StadiumBorder(),
-                        textStyle: LifeType.body(
-                          context,
-                        ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
-                      ),
-                      child: Text(
-                        _loading
-                            ? '…'
-                            : (_mode == AuthMode.signUp
-                                  ? AppLocalizations.of(
+                            LifeEnter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const LifeBrandMark(),
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    l10n.authWelcomeTitle,
+                                    style: LifeType.h1(context),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    l10n.authWelcomeSubtitle,
+                                    style: LifeType.body(
                                       context,
-                                    )!.authCreateAccount
-                                  : AppLocalizations.of(context)!.authSignIn),
-                      ),
-                    ),
-                  ),
-
-                  const Spacer(),
-                  const SizedBox(height: 36),
-
-                  // Legal
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 280),
-                      child: Text.rich(
-                        TextSpan(
-                          style: LifeType.caption(context).copyWith(
-                            fontSize: 11,
-                            color: LifePalette.of(context).inkTertiary,
-                            height: 1.55,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: AppLocalizations.of(
-                                context,
-                              )!.authLegalPrefix,
-                            ),
-                            TextSpan(
-                              text: AppLocalizations.of(
-                                context,
-                              )!.authTermsOfUse,
-                              recognizer: _termsTap,
-                              style: TextStyle(
-                                color: LifePalette.of(context).inkSecondary,
-                                decoration: TextDecoration.underline,
+                                    ).copyWith(color: p.inkSecondary),
+                                  ),
+                                ],
                               ),
                             ),
-                            TextSpan(
-                              text: AppLocalizations.of(context)!.authLegalAnd,
-                            ),
-                            TextSpan(
-                              text: AppLocalizations.of(
-                                context,
-                              )!.authPrivacyPolicy,
-                              recognizer: _privacyTap,
-                              style: TextStyle(
-                                color: LifePalette.of(context).inkSecondary,
-                                decoration: TextDecoration.underline,
+                            const SizedBox(height: 28),
+                            LifeEnter(
+                              index: 1,
+                              child: _SegmentControl(
+                                mode: _mode,
+                                enabled: !_loading,
+                                onChanged: (m) => setState(() {
+                                  _mode = m;
+                                  _error = null;
+                                  _notice = null;
+                                }),
                               ),
                             ),
-                            TextSpan(
-                              text: AppLocalizations.of(
-                                context,
-                              )!.authLegalSuffix,
+                            const SizedBox(height: 24),
+                            LifeEnter(
+                              index: 2,
+                              child: _Field(
+                                label: l10n.authEmailLabel,
+                                child: TextField(
+                                  key: const Key('auth_email'),
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  style: LifeType.body(context),
+                                  decoration: _inputDecoration(
+                                    l10n.authEmailSampleHint,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            LifeEnter(
+                              index: 3,
+                              child: _Field(
+                                label: l10n.authPasswordLabel,
+                                trailing: _mode == AuthMode.signIn
+                                    ? _LinkButton(
+                                        label: l10n.authForgotPasswordLink,
+                                        onTap: _loading
+                                            ? null
+                                            : () => _showForgotPasswordDialog(
+                                                context,
+                                              ),
+                                      )
+                                    : null,
+                                child: TextField(
+                                  key: const Key('auth_password'),
+                                  controller: _passwordController,
+                                  obscureText: true,
+                                  style: LifeType.body(context),
+                                  decoration: _inputDecoration(
+                                    _mode == AuthMode.signUp
+                                        ? l10n.authPasswordMinHint
+                                        : '••••••••',
+                                    error: _error != null,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (showValidation) ...[
+                              const SizedBox(height: 12),
+                              _PasswordStrengthBar(strength: _passwordStrength),
+                              const SizedBox(height: 10),
+                              ...PasswordPolicy.rules.map((rule) {
+                                final passed = !_passwordFailures.any(
+                                  (f) => f.id == rule.id,
+                                );
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        passed
+                                            ? Icons.check
+                                            : Icons.circle_outlined,
+                                        size: 14,
+                                        color: passed
+                                            ? p.success
+                                            : p.inkSecondary,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          passwordRuleText(l10n, rule.id),
+                                          style: LifeType.caption(context),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ],
+                            if (_notice != null) ...[
+                              const SizedBox(height: 16),
+                              AuthBanner(
+                                icon: Icons.mark_email_unread_outlined,
+                                color: p.accentText,
+                                text: _notice!,
+                              ),
+                            ],
+                            if (_error != null) ...[
+                              const SizedBox(height: 16),
+                              AuthBanner(
+                                icon: Icons.error_outline,
+                                color: p.danger,
+                                label: l10n.authErrorLabel,
+                                text: _error!,
+                                tinted: true,
+                              ),
+                            ],
+                            const SizedBox(height: 20),
+                            SizedBox(
+                              width: double.infinity,
+                              height: kLifeTouchTarget + 4,
+                              child: LifePress(
+                                child: FilledButton(
+                                  key: const Key('auth_submit'),
+                                  onPressed: _loading || signUpBlocked
+                                      ? null
+                                      : _handleAuth,
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: p.accent,
+                                    foregroundColor: p.onAccent,
+                                    disabledBackgroundColor: p.accentSoft,
+                                    disabledForegroundColor: p.inkSecondary,
+                                    shape: const StadiumBorder(),
+                                    textStyle: LifeType.body(
+                                      context,
+                                    ).copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                  child: Text(
+                                    _loading
+                                        ? '…'
+                                        : (_mode == AuthMode.signUp
+                                              ? l10n.authCreateAccount
+                                              : l10n.authSignIn),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 320,
+                                ),
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: LifeType.caption(
+                                      context,
+                                    ).copyWith(height: 1.55),
+                                    children: [
+                                      TextSpan(text: l10n.authLegalPrefix),
+                                      TextSpan(
+                                        text: l10n.authTermsOfUse,
+                                        recognizer: _termsTap,
+                                        style: TextStyle(
+                                          color: p.accentText,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                      TextSpan(text: l10n.authLegalAnd),
+                                      TextSpan(
+                                        text: l10n.authPrivacyPolicy,
+                                        recognizer: _privacyTap,
+                                        style: TextStyle(
+                                          color: p.accentText,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                      TextSpan(text: l10n.authLegalSuffix),
+                                    ],
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        textAlign: TextAlign.center,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  InputDecoration _inputDecoration(String hint, {bool error = false}) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: LifePalette.of(context).inkTertiary),
-      filled: true,
-      fillColor: LifePalette.of(context).bgInset,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(
-          color: error
-              ? LifePalette.of(context).danger
-              : LifePalette.of(context).line,
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(
-          color: error
-              ? LifePalette.of(context).danger
-              : LifePalette.of(context).line,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(
-          color: error
-              ? LifePalette.of(context).danger
-              : LifePalette.of(context).inkPrimary,
-        ),
-      ),
-    );
-  }
+  InputDecoration _inputDecoration(String hint, {bool error = false}) =>
+      authInputDecoration(context, hint, error: error);
 }
 
 class _Field extends StatelessWidget {
@@ -673,17 +558,36 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
-        ),
+        Text(LifeType.upperOf(context, label), style: LifeType.label(context)),
         const SizedBox(height: 8),
         child,
-        if (trailing != null) ...[
-          const SizedBox(height: 8),
-          Align(alignment: Alignment.centerRight, child: trailing),
-        ],
+        if (trailing != null)
+          Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
       ],
+    );
+  }
+}
+
+/// Text link with a 48 dp target (forgot password).
+class _LinkButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  const _LinkButton({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+        foregroundColor: LifePalette.of(context).accentText,
+      ),
+      child: Text(
+        label,
+        style: LifeType.caption(
+          context,
+        ).copyWith(color: LifePalette.of(context).accentText),
+      ),
     );
   }
 }
@@ -700,34 +604,34 @@ class _SegmentControl extends StatelessWidget {
   });
 
   Widget _btn(BuildContext c, AuthMode m, String label) {
+    final p = LifePalette.of(c);
     final on = mode == m;
     return Expanded(
-      child: GestureDetector(
-        onTap: enabled ? () => onChanged(m) : null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? LifePalette.of(c).bgPrimary : Colors.transparent,
-            borderRadius: BorderRadius.circular(7),
-            boxShadow: on
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            style: LifeType.body(c).copyWith(
-              fontSize: 14,
-              color: on
-                  ? LifePalette.of(c).inkPrimary
-                  : LifePalette.of(c).inkSecondary,
+      child: Semantics(
+        button: true,
+        selected: on,
+        enabled: enabled,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: enabled ? () => onChanged(m) : null,
+          child: AnimatedContainer(
+            duration: LifeMotion.of(c, LifeMotion.tab),
+            constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? p.accent : Colors.transparent,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+            ),
+            child: ExcludeSemantics(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: LifeType.body(c).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: on ? p.onAccent : p.inkSecondary,
+                ),
+              ),
             ),
           ),
         ),
@@ -737,12 +641,13 @@ class _SegmentControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: LifePalette.of(context).bgElevated,
-        border: Border.all(color: LifePalette.of(context).line),
-        borderRadius: BorderRadius.circular(10),
+        color: p.glassCard,
+        border: Border.all(color: p.line),
+        borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
       ),
       child: Row(
         children: [
@@ -769,6 +674,7 @@ class _PasswordStrengthBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
     final fraction = switch (strength) {
       PasswordStrength.none => 0.0,
       PasswordStrength.weak => 0.33,
@@ -776,37 +682,21 @@ class _PasswordStrengthBar extends StatelessWidget {
       PasswordStrength.strong => 1.0,
     };
     final color = switch (strength) {
-      PasswordStrength.none => LifePalette.of(context).line,
-      PasswordStrength.weak => LifePalette.of(context).danger,
-      PasswordStrength.medium => LifePalette.of(context).warning,
-      PasswordStrength.strong => LifePalette.of(context).success,
+      PasswordStrength.none => p.line,
+      PasswordStrength.weak => p.danger,
+      PasswordStrength.medium => p.warning,
+      PasswordStrength.strong => p.success,
     };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: SizedBox(
-            height: 3,
-            child: Stack(
-              children: [
-                Container(color: LifePalette.of(context).bgInset),
-                FractionallySizedBox(
-                  widthFactor: fraction,
-                  child: Container(color: color),
-                ),
-              ],
-            ),
-          ),
-        ),
+        LifeBar(value: fraction, tone: color),
         if (strength != PasswordStrength.none) ...[
           const SizedBox(height: 6),
           Text(
             strength.label,
-            style: LifeType.sectionLabel(
-              context,
-            ).copyWith(fontSize: 10, color: color),
+            style: LifeType.label(context).copyWith(color: color),
           ),
         ],
       ],

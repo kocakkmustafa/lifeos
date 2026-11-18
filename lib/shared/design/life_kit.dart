@@ -111,7 +111,10 @@ class LifeHeroCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(LifeType.upperOf(context, label), style: LifeType.label(context)),
+            Text(
+              LifeType.upperOf(context, label),
+              style: LifeType.label(context),
+            ),
             const SizedBox(height: 8),
             Text(value, style: LifeType.hero(context)),
             if (caption != null) ...[
@@ -543,6 +546,101 @@ class _DockTab extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeFlatTopBar ──────────────────────────────────────────────────
+
+/// Flat top bar (LIFE-UI-02): plain ground color plus a hairline, never
+/// glass, never turns into glass on scroll. Back button is a 48 dp target;
+/// [trailing] sits on the right (PREMIUM / DENEME label, segmented picker).
+class LifeFlatTopBar extends StatelessWidget {
+  final String? title;
+  final bool showBack;
+  final VoidCallback? onBack;
+  final String? backLabel;
+  final Widget? trailing;
+  const LifeFlatTopBar({
+    super.key,
+    this.title,
+    this.showBack = true,
+    this.onBack,
+    this.backLabel,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.bgPrimary,
+        border: Border(bottom: BorderSide(color: p.line)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              if (showBack)
+                IconButton(
+                  tooltip:
+                      backLabel ??
+                      MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                  constraints: const BoxConstraints(
+                    minWidth: kLifeTouchTarget,
+                    minHeight: kLifeTouchTarget,
+                  ),
+                  icon: Icon(Icons.arrow_back, size: 20, color: p.inkPrimary),
+                )
+              else
+                const SizedBox(width: 12),
+              if (title != null)
+                Expanded(
+                  child: Text(
+                    title!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: LifeType.h2(context),
+                  ),
+                )
+              else
+                const Spacer(),
+              ?trailing,
+              const SizedBox(width: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeBrandMark ───────────────────────────────────────────────────
+
+/// Static brand mark for entry screens (login, welcome): the same plum disc
+/// as the dock's centre button, but not interactive and with no breathing.
+class LifeBrandMark extends StatelessWidget {
+  final double size;
+  const LifeBrandMark({super.key, this.size = kLifeLogoSize});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
+        child: Text(
+          'L',
+          style: LifeType.h2(context).copyWith(color: p.onAccent),
         ),
       ),
     );
