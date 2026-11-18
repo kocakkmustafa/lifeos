@@ -6,6 +6,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
+import 'package:lifeos/features/chat/local_life_intent.dart';
 
 class ChatStrings {
   const ChatStrings(this.tr);
@@ -181,6 +182,88 @@ class ChatStrings {
           '${parts.join('; ')}. Örnek: hemoglobin 13,5 g/dL',
       'A lab record needs a clear value and unit. Nothing was saved. '
           '${parts.join('; ')}. Example: hemoglobin 13.5 g/dL',
+    );
+  }
+
+  // LIFE-UI-08c: ilaç/takviye planı ve alışkanlık (tıbbi yorum yok).
+  String _timing(List<String> t) => t
+      .map(
+        (e) => switch (e) {
+          'morning' => _s('sabah', 'morning'),
+          'noon' => _s('öğle', 'noon'),
+          _ => _s('akşam', 'evening'),
+        },
+      )
+      .join(', ');
+  String medRow(MedPlanCandidate m) {
+    final kind = m.type == 'supplement'
+        ? _s('Takviye', 'Supplement')
+        : _s('İlaç', 'Medication');
+    final freq = m.frequency == 'weekly'
+        ? _s('haftalık', 'weekly')
+        : _s('günlük', 'daily');
+    final timing = m.timing.isEmpty ? '' : ' · ${_timing(m.timing)}';
+    return _s(
+      '$kind planı: ${m.name} · ${m.dose} · $freq$timing · başlangıç: bugün',
+      '$kind plan: ${m.name} · ${m.dose} · $freq$timing · start: today',
+    );
+  }
+
+  String medExists(String name) => _s(
+    '$name planında zaten var; yeniden eklenmedi.',
+    '$name is already in your plan; not added again.',
+  );
+  String habitAddRow(HabitAddCandidate h) {
+    final f = h.weeklyTarget == null
+        ? _s('her gün', 'daily')
+        : _s('haftada ${h.weeklyTarget} gün', '${h.weeklyTarget} days a week');
+    return _s('Yeni alışkanlık: ${h.name} · $f', 'New habit: ${h.name} · $f');
+  }
+
+  String habitExists(String name) => _s(
+    '$name alışkanlığı zaten var; yeniden eklenmedi.',
+    'The habit $name already exists; not added again.',
+  );
+  String habitDoneRow(HabitDoneCandidate d) => _s(
+    'Alışkanlık yapıldı: ${d.habitName} · tarih: bugün',
+    'Habit done: ${d.habitName} · date: today',
+  );
+  String habitAlreadyDone(String name) => _s(
+    '$name bugün zaten işaretli; bir şey yazmadım.',
+    '$name is already checked today; I wrote nothing.',
+  );
+  String askLife(List<LifeAsk> asks) {
+    final parts = [
+      for (final a in asks)
+        switch (a.reason) {
+          LifeAskReason.medNoDose => _s(
+            '${a.name.isEmpty ? 'İlaç' : a.name}: doz yazılmamış',
+            '${a.name.isEmpty ? 'Medication' : a.name}: no dose written',
+          ),
+          LifeAskReason.medNoName => _s('ilaç adı yazılmamış', 'no name'),
+          LifeAskReason.medNoFrequency => _s(
+            '${a.name}: sıklık yazılmamış (her gün / haftada)',
+            '${a.name}: no frequency written (daily / weekly)',
+          ),
+          LifeAskReason.habitNoName => _s(
+            'alışkanlık adı yazılmamış',
+            'no habit name written',
+          ),
+          LifeAskReason.habitNoWeeklyCount => _s(
+            '${a.name}: haftada kaç gün (1-7)?',
+            '${a.name}: how many days a week (1-7)?',
+          ),
+          LifeAskReason.habitNotFound => _s(
+            'bu adda bir alışkanlık bulamadım',
+            'I could not find a habit with that name',
+          ),
+        },
+    ];
+    return _s(
+      'Kayıt için eksik bilgi var. Hiçbir kayıt yazmadım. ${parts.join('; ')}. '
+          'Örnek: günde 1 kez 500 mg metformin ekle · alışkanlık ekle: yürüyüş',
+      'Some details are missing. Nothing was saved. ${parts.join('; ')}. '
+          'Example: add metformin 500 mg every day · add habit: walking',
     );
   }
 }
