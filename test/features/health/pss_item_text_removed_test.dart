@@ -30,7 +30,7 @@ const _removedKeyPrefixes = [
   'healthPss10AnsweredCount',
 ];
 
-// Item/option keys that exist only in the tr and en ARBs.
+// Item/option keys that exist in every shipped ARB.
 final _itemKeys = {
   for (var i = 1; i <= 10; i++) 'healthPss10Question$i',
   'healthPss10OptionNever',
@@ -75,7 +75,7 @@ void main() {
     expect(hits, isEmpty);
   });
 
-  test('item and option wording only in tr/en ARBs; removed keys nowhere', () {
+  test('item and option keys in every shipped ARB; removed keys nowhere', () {
     final arbs = Directory('lib/l10n')
         .listSync()
         .whereType<File>()
@@ -89,9 +89,9 @@ void main() {
       }
       final arb = jsonDecode(text) as Map<String, dynamic>;
       final itemKeys = arb.keys.where(_itemKeys.contains).toSet();
-      final isTrEn =
-          file.path.endsWith('app_tr.arb') || file.path.endsWith('app_en.arb');
-      expect(itemKeys, isTrEn ? _itemKeys : isEmpty, reason: file.path);
+      // Karar 2026-11-18: madde/seçenek metni ARB'de; parite testi (shipped
+      // locales) 17 dilin hepsinde anahtar ister, çeviriler 73efa628^'den.
+      expect(itemKeys, _itemKeys, reason: file.path);
     }
   });
 
