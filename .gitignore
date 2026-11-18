@@ -100,3 +100,6 @@ __pycache__/
 * 2.*
 * 3.*
 .synthetic-monitor.log.jsonl
+
+# golden karşılaştırma çıktıları (test koşusu üretir)
+test/goldens/failures/

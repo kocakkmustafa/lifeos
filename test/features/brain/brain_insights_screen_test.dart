@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
@@ -168,12 +169,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     // Hero + bölüm etiketleri render oldu (Cross-Domain Insights v2 tasarımı).
-    expect(find.text('Çapraz örüntüler.'), findsOneWidget);
+    expect(find.text('ÇAPRAZ ÖRÜNTÜLER.'), findsOneWidget);
     expect(find.text('KAYDEDİLEN VERİLER'), findsOneWidget);
     expect(find.text('SON 90 GÜN'), findsNothing);
-    // Default harness: provider not live → the AI ask section is hidden
-    // (owner rule 2026-10-23); deterministic insights stay.
+    // LIFE-UI-03: ekranda soru alanı yok; tek yol logolu sohbet satırı.
     expect(find.text('BEYNE SOR'), findsNothing);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    expect(find.text('Sohbette sor'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
 
     // sleep × mood güçlü örüntü satırı: tag (okunur kanonik etiket) + yön-cümle +
     // güç değeri (|r|≈1.00) + "Güçlü · N" filtre çipi.
@@ -185,165 +188,56 @@ void main() {
     expect(find.textContaining('teşhis/yatırım tavsiyesi'), findsOneWidget);
   });
 
-  // Since ae69541d the ask flow goes only through the AI gateway with an
-  // exact-text consent per request; the old on-device grounded path is not
-  // reachable from the UI. Only the reviewed question leaves the device.
-  testWidgets(
-    'beyne-sor akışı (onaylı): yalnız soru gönderilir, cevap + not görünür',
-    (tester) async {
-      _useTallView(tester);
-      final (repo, index) = await _populated();
-      final ai = _FakeAi();
-      final posts = <Map<String, dynamic>>[];
-      await tester.pumpWidget(
-        _harness(
-          repo: repo,
-          index: index,
-          ai: ai,
-          gateway: _gateway(enabled: true, posts: posts),
+  testWidgets('sohbet bağlantı satırı görünür ve /chat\'e gider', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    String? gidilen;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const BrainInsightsScreen(asTab: true),
         ),
-      );
-      // The live-provider check (metadata GET, no text) resolves first.
-      await settleAiGateway(tester);
-      expect(find.text('BEYNE SOR'), findsOneWidget);
-      expect(posts, isEmpty);
-
-      await tester.enterText(
-        find.byKey(const ValueKey('brain-ask-field')),
-        'nasıl uyuyorum?',
-      );
-      await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
-      await settleAiGateway(tester);
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(BrainInsightsScreen)),
-      )!;
-      expect(find.text(l10n.aiShareTitle), findsOneWidget);
-      expect(posts, isEmpty, reason: 'nothing is sent before consent');
-      await tester.tap(find.text(l10n.aiShareSend));
-      await settleAiGateway(tester);
-
-      expect(find.text('test cevabı'), findsOneWidget);
-      expect(find.text(l10n.aiAnswerQuestionOnly), findsOneWidget);
-      expect(find.textContaining('Dayandığı'), findsNothing);
-      expect(posts.single['text'], 'nasıl uyuyorum?');
-      expect(posts.single['task'], 'ask');
-      expect(ai.calls, 0, reason: 'no local cell retrieval or generation');
-    },
-  );
-
-  // Çok turlu mentör (kurucu kararı 2026-11-04): sohbet cihazda bellekte;
-  // her istekle yalnız sunucunun izin verdiği pencere gider, rıza her turda.
-  group('çok turlu sohbet', () {
-    Future<(List<Map<String, dynamic>>, AppLocalizations)> open(
-      WidgetTester tester, {
-      int? maxHistoryMessages = 8,
-    }) async {
-      _useTallView(tester);
-      final (repo, index) = await _populated();
-      final posts = <Map<String, dynamic>>[];
-      await tester.pumpWidget(
-        _harness(
-          repo: repo,
-          index: index,
-          ai: _FakeAi(),
-          gateway: _gateway(
-            enabled: true,
-            posts: posts,
-            maxHistoryMessages: maxHistoryMessages,
-            result: (b) => 'yanıt ${(b['history'] as List?)?.length ?? 0}',
-          ),
+        GoRoute(
+          path: '/chat',
+          builder: (_, _) {
+            gidilen = '/chat';
+            return const Scaffold(body: Text('sohbet sayfası'));
+          },
         ),
-      );
-      await settleAiGateway(tester);
-      return (
-        posts,
-        AppLocalizations.of(tester.element(find.byType(BrainInsightsScreen)))!,
-      );
-    }
-
-    Future<void> ask(
-      WidgetTester tester,
-      AppLocalizations l10n,
-      String q, {
-      bool consent = true,
-    }) async {
-      await tester.enterText(find.byKey(const ValueKey('brain-ask-field')), q);
-      await tester.tap(find.widgetWithText(LifeButton, 'Beyne sor'));
-      await settleAiGateway(tester);
-      if (consent) {
-        await tester.tap(find.text(l10n.aiShareSend));
-        await settleAiGateway(tester);
-      }
-    }
-
-    testWidgets('ikinci tur önceki çifti taşır; rıza bunu açıkça söyler', (
-      tester,
-    ) async {
-      final (posts, l10n) = await open(tester);
-      await ask(tester, l10n, 'dün nasıl uyudum?');
-      expect(posts.single.containsKey('history'), isFalse);
-      expect(find.text('yanıt 0'), findsOneWidget);
-      expect(find.text(l10n.aiAnswerQuestionOnly), findsOneWidget);
-      expect(find.text(l10n.brainChatDeviceOnly), findsOneWidget);
-
-      await ask(tester, l10n, 'peki neden?', consent: false);
-      // Consent dialog names the window before anything is sent.
-      expect(find.text(l10n.aiShareHistoryNote(2)), findsOneWidget);
-      expect(posts, hasLength(1));
-      await tester.tap(find.text(l10n.aiShareSend));
-      await settleAiGateway(tester);
-
-      expect(posts, hasLength(2));
-      expect(posts.last['text'], 'peki neden?');
-      expect(posts.last['history'], [
-        {'role': 'user', 'text': 'dün nasıl uyudum?'},
-        {'role': 'assistant', 'text': 'yanıt 0'},
-      ]);
-      expect(find.text('dün nasıl uyudum?'), findsOneWidget);
-      expect(find.text('yanıt 2'), findsOneWidget);
-      expect(find.text(l10n.aiAnswerConversationOnly), findsOneWidget);
-    });
-
-    testWidgets('kriz ifadesi sohbetin ortasında: gönderilmez, sohbet biter', (
-      tester,
-    ) async {
-      final (posts, l10n) = await open(tester);
-      await ask(tester, l10n, 'bugün ne yaptım?');
-      expect(find.text('yanıt 0'), findsOneWidget);
-
-      await ask(tester, l10n, 'artık yaşamak istemiyorum', consent: false);
-      expect(posts, hasLength(1), reason: 'crisis text never leaves');
-      expect(find.text(l10n.aiShareTitle), findsNothing);
-      expect(find.text(l10n.crisisTitle), findsOneWidget);
-      expect(find.text('yanıt 0'), findsNothing, reason: 'thread cleared');
-      expect(find.text('bugün ne yaptım?'), findsNothing);
-    });
-
-    testWidgets('yeni sohbet geçmişi siler; sonraki soru tek turdur', (
-      tester,
-    ) async {
-      final (posts, l10n) = await open(tester);
-      await ask(tester, l10n, 'ilk soru');
-      await tester.tap(find.byKey(const ValueKey('brain-chat-new')));
-      await tester.pump();
-      expect(find.text('yanıt 0'), findsNothing);
-      expect(find.byKey(const ValueKey('brain-chat-new')), findsNothing);
-
-      await ask(tester, l10n, 'ikinci soru');
-      expect(find.text(l10n.aiShareHistoryNote(2)), findsNothing);
-      expect(posts.last.containsKey('history'), isFalse);
-    });
-
-    testWidgets('eski gateway (maxHistoryMessages yok) tek turda kalır', (
-      tester,
-    ) async {
-      final (posts, l10n) = await open(tester, maxHistoryMessages: null);
-      await ask(tester, l10n, 'ilk soru');
-      await ask(tester, l10n, 'ikinci soru');
-      expect(posts, hasLength(2));
-      expect(posts.every((p) => !p.containsKey('history')), isTrue);
-      expect(find.text('ilk soru'), findsOneWidget, reason: 'still shown');
-    });
+        GoRoute(path: '/weekly', builder: (_, _) => const Scaffold()),
+        GoRoute(path: '/monthly', builder: (_, _) => const Scaffold()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          aiGatewayClientProvider.overrideWithValue(_gateway(enabled: true)),
+          brainRepositoryProvider.overrideWithValue(repo),
+          semanticIndexProvider.overrideWithValue(index),
+          localAiServiceProvider.overrideWithValue(_FakeAi()),
+          premiumServiceProvider.overrideWithValue(const _PremiumAll()),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settleAiGateway(tester);
+    // AI açık olsa da ekranda soru alanı/düğmesi yok.
+    expect(find.byType(TextField), findsNothing);
+    expect(find.widgetWithText(LifeButton, 'Beyne sor'), findsNothing);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('life-chat-link')));
+    await tester.pumpAndSettle();
+    expect(gidilen, '/chat');
+    expect(find.text('sohbet sayfası'), findsOneWidget);
   });
 
   testWidgets('boş repo → nazik boş-durum görünür, ekran patlamaz', (
@@ -371,21 +265,19 @@ void main() {
     expect(find.text('sleep ↔ mood'), findsNothing);
   });
 
-  testWidgets('AI kapalı: beyne-sor bölümü ve AI vaadi gizli', (tester) async {
+  testWidgets('AI kapalı: soru alanı yok, satır ve içgörü durur', (
+    tester,
+  ) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
     final ai = _FakeAi();
     await tester.pumpWidget(_harness(repo: repo, index: index, ai: ai));
     await settleAiGateway(tester);
 
-    // Owner rule 2026-10-23: no provider key → no ask field, button or
-    // label; nothing can reach a model and the local model is not used.
     expect(find.text('BEYNE SOR'), findsNothing);
-    expect(find.widgetWithText(LifeButton, 'Beyne sor'), findsNothing);
+    expect(find.text('KAYITLARINA SOR'), findsNothing);
     expect(find.byKey(const ValueKey('brain-ask-field')), findsNothing);
-    // FK2: kayda dayalı çevrimdışı soru AI değildir; AI kapalıyken de görünür.
-    expect(find.text('KAYITLARINA SOR'), findsOneWidget);
-    expect(find.text('sleep ↔ mood'), findsNothing);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
     expect(find.textContaining('Güçlü · 1'), findsOneWidget);
     expect(ai.calls, 0);
   });

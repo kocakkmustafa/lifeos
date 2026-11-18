@@ -19,7 +19,7 @@ import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
-import 'package:lifeos/features/today/today_screen.dart';
+import 'package:lifeos/features/today/widgets/memory_ask_section.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 import '../../support/in_memory_capture_candidate_store.dart';
@@ -107,11 +107,11 @@ Future<void> _pump(WidgetTester tester, CaptureCandidateStore store) async {
         captureCandidateStoreProvider.overrideWithValue(store),
         todayViewModelProvider.overrideWith((ref) => _vm),
       ],
-      child: const MaterialApp(
-        locale: Locale('tr'),
+      child: MaterialApp(
+        locale: const Locale('tr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: TodayScreen(),
+        home: Scaffold(body: ListView(children: const [MemoryAskEntry()])),
       ),
     ),
   );

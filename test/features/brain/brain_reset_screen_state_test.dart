@@ -193,8 +193,6 @@ void main() {
       'cycle',
       'cycle-sheet',
       'cycle-date',
-      'answer',
-      'late-answer',
       'z-report',
       'late-photo',
       'setup',

@@ -135,7 +135,7 @@ void main() {
     await _pump(tester, InMemoryCaptureCandidateStore());
     expect(find.byKey(const ValueKey('today-priority-section')), findsNothing);
     expect(find.text('Önce bunlar'), findsNothing);
-    expect(find.byKey(const ValueKey('today-capture')), findsOneWidget);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
     await _shot(tester, 'bos-durum');
   });
 

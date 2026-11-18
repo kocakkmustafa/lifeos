@@ -32,7 +32,9 @@ void main() {
   tearDown(() async => db.close());
 
   Future<void> seedHealth(String date, {int waterMl = 0, double sleep = 0}) {
-    return db.into(db.healthDailyLogs).insert(
+    return db
+        .into(db.healthDailyLogs)
+        .insert(
           HealthDailyLogsCompanion.insert(
             id: 'h-$date',
             date: date,
@@ -93,14 +95,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('sohbet bağlantı satırı görünür (elle girdi yok)', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    await moveCursor(tester);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    expect(find.text('Sohbette yanıtla'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
   // ── Boş hafta = dürüst boş durum, uydurma sıfır DEĞİL ────────────────────
 
   testWidgets('kayıt yokken dürüst boş durum gösterilir', (tester) async {
     await pumpScreen(tester);
     await moveCursor(tester);
 
-    expect(find.textContaining('Haftalık özetin için henüz yeterli veri yok'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Haftalık özetin için henüz yeterli veri yok'),
+      findsOneWidget,
+    );
     // Sıfır metrik satırı ÇİZİLMEZ — "0 sa" göstermek veri yokluğunu
     // bir değermiş gibi sunardı.
     expect(find.text('Uyku ortalaması'), findsNothing);
@@ -108,8 +122,7 @@ void main() {
 
   // ── Ham log → motor → gerçek sayı ────────────────────────────────────────
 
-  testWidgets('ham sağlık logu ekranda GERÇEK metriğe dönüşür',
-      (tester) async {
+  testWidgets('ham sağlık logu ekranda GERÇEK metriğe dönüşür', (tester) async {
     await seedHealth('2026-07-20', waterMl: 2000, sleep: 8.0);
     await seedHealth('2026-07-21', waterMl: 1000, sleep: 7.0);
 
@@ -123,23 +136,31 @@ void main() {
   });
 
   testWidgets('çalışma logu "Odak süresi" satırını doldurur', (tester) async {
-    await db.into(db.courses).insert(CoursesCompanion.insert(
-          id: 'c1',
-          name: 'Ders',
-          type: 'online',
-          startDate: '2026-07-20',
-          createdAt: DateTime(2026, 7, 20),
-          updatedAt: DateTime(2026, 7, 20),
-        ));
-    await db.into(db.studyDailyLogs).insert(StudyDailyLogsCompanion.insert(
-          id: 's1',
-          date: '2026-07-22',
-          courseId: 'c1',
-          minutesStudied: 140,
-          completed: true,
-          createdAt: DateTime(2026, 7, 22),
-          updatedAt: DateTime(2026, 7, 22),
-        ));
+    await db
+        .into(db.courses)
+        .insert(
+          CoursesCompanion.insert(
+            id: 'c1',
+            name: 'Ders',
+            type: 'online',
+            startDate: '2026-07-20',
+            createdAt: DateTime(2026, 7, 20),
+            updatedAt: DateTime(2026, 7, 20),
+          ),
+        );
+    await db
+        .into(db.studyDailyLogs)
+        .insert(
+          StudyDailyLogsCompanion.insert(
+            id: 's1',
+            date: '2026-07-22',
+            courseId: 'c1',
+            minutesStudied: 140,
+            completed: true,
+            createdAt: DateTime(2026, 7, 22),
+            updatedAt: DateTime(2026, 7, 22),
+          ),
+        );
 
     await pumpScreen(tester);
     await moveCursor(tester);
@@ -149,18 +170,22 @@ void main() {
   });
 
   testWidgets('hizalama günleri "Hizalama" satırını doldurur', (tester) async {
-    await db.into(db.alignmentDays).insert(AlignmentDaysCompanion.insert(
-          id: 'a1',
-          date: '2026-07-23',
-          overallScore: 72,
-          routineScore: 70,
-          selfScore: const Value(null),
-          completenessRatio: 1.0,
-          reasonsJson: '[]',
-          sourceHash: 'x',
-          createdAt: DateTime(2026, 7, 23),
-          updatedAt: DateTime(2026, 7, 23),
-        ));
+    await db
+        .into(db.alignmentDays)
+        .insert(
+          AlignmentDaysCompanion.insert(
+            id: 'a1',
+            date: '2026-07-23',
+            overallScore: 72,
+            routineScore: 70,
+            selfScore: const Value(null),
+            completenessRatio: 1.0,
+            reasonsJson: '[]',
+            sourceHash: 'x',
+            createdAt: DateTime(2026, 7, 23),
+            updatedAt: DateTime(2026, 7, 23),
+          ),
+        );
 
     await pumpScreen(tester);
     await moveCursor(tester);
@@ -171,8 +196,9 @@ void main() {
 
   // ── Sökülen vaat ─────────────────────────────────────────────────────────
 
-  testWidgets('tema bulutu bölümü SÖKÜLDÜ (üreteni olmayan vaat)',
-      (tester) async {
+  testWidgets('tema bulutu bölümü SÖKÜLDÜ (üreteni olmayan vaat)', (
+    tester,
+  ) async {
     await pumpScreen(tester);
     await moveCursor(tester);
 
@@ -182,15 +208,19 @@ void main() {
 
   // ── AI refleksiyonu: yalnız ÖRTÜŞEN kayıt, kendi aralığıyla ─────────────
 
-  testWidgets('örtüşen AI içgörüsü kendi tarih aralığıyla gösterilir',
-      (tester) async {
-    await pumpScreen(tester, insights: [
-      {
-        'startDate': '2026-07-18',
-        'endDate': '2026-07-24',
-        'weekly_summary': 'Bu blokta uyku düzeni toparlandı.',
-      },
-    ]);
+  testWidgets('örtüşen AI içgörüsü kendi tarih aralığıyla gösterilir', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      insights: [
+        {
+          'startDate': '2026-07-18',
+          'endDate': '2026-07-24',
+          'weekly_summary': 'Bu blokta uyku düzeni toparlandı.',
+        },
+      ],
+    );
     await moveCursor(tester);
 
     expect(find.text('Bu blokta uyku düzeni toparlandı.'), findsOneWidget);
@@ -200,13 +230,16 @@ void main() {
   });
 
   testWidgets('örtüşmeyen AI içgörüsü GÖSTERİLMEZ', (tester) async {
-    await pumpScreen(tester, insights: [
-      {
-        'startDate': '2026-05-01',
-        'endDate': '2026-05-07',
-        'weekly_summary': 'Başka bir haftanın metni.',
-      },
-    ]);
+    await pumpScreen(
+      tester,
+      insights: [
+        {
+          'startDate': '2026-05-01',
+          'endDate': '2026-05-07',
+          'weekly_summary': 'Başka bir haftanın metni.',
+        },
+      ],
+    );
     await moveCursor(tester);
 
     expect(find.text('Başka bir haftanın metni.'), findsNothing);
@@ -222,25 +255,33 @@ void main() {
   // `ENABLE_CLOUD_AI` olmadan koşar, yani mağaza build'inin tam koşulu.
 
   testWidgets(
-      'bulut AI kapalıyken ve içgörü yokken refleksiyon bölümü HİÇ ÇİZİLMEZ',
-      (tester) async {
-    await pumpScreen(tester);
-    await moveCursor(tester);
+    'bulut AI kapalıyken ve içgörü yokken refleksiyon bölümü HİÇ ÇİZİLMEZ',
+    (tester) async {
+      await pumpScreen(tester);
+      await moveCursor(tester);
 
-    expect(find.text('HAFTALIK REFLEKSİYON'), findsNothing,
-        reason: 'üreticisi koşamayan bölüm vaat üretmemeli');
-    expect(find.textContaining('Henüz refleksiyon yok'), findsNothing);
-  });
+      expect(
+        find.text('HAFTALIK REFLEKSİYON'),
+        findsNothing,
+        reason: 'üreticisi koşamayan bölüm vaat üretmemeli',
+      );
+      expect(find.textContaining('Henüz refleksiyon yok'), findsNothing);
+    },
+  );
 
-  testWidgets('eski bir build\'den kalan içgörü VARSA bölüm yine gösterilir',
-      (tester) async {
-    await pumpScreen(tester, insights: [
-      {
-        'startDate': '2026-07-18',
-        'endDate': '2026-07-24',
-        'weekly_summary': 'Eski build içgörüsü.',
-      },
-    ]);
+  testWidgets('eski bir build\'den kalan içgörü VARSA bölüm yine gösterilir', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      insights: [
+        {
+          'startDate': '2026-07-18',
+          'endDate': '2026-07-24',
+          'weekly_summary': 'Eski build içgörüsü.',
+        },
+      ],
+    );
     await moveCursor(tester);
 
     expect(find.text('HAFTALIK REFLEKSİYON'), findsOneWidget);
@@ -258,8 +299,11 @@ void main() {
     );
     final before = container.read(weekCursorProvider);
     container.read(weekCursorProvider.notifier).next();
-    expect(container.read(weekCursorProvider), before,
-        reason: 'gelecek haftanın özeti diye bir şey yok');
+    expect(
+      container.read(weekCursorProvider),
+      before,
+      reason: 'gelecek haftanın özeti diye bir şey yok',
+    );
 
     container.read(weekCursorProvider.notifier).prev();
     expect(container.read(weekCursorProvider).isBefore(before), isTrue);
@@ -281,44 +325,55 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final summary =
-        await container.read(weeklySummaryProvider(weekKey).future);
+    final summary = await container.read(weeklySummaryProvider(weekKey).future);
     expect(summary, isNull);
 
     final rows = await db.select(db.weeklySummaries).get();
-    expect(rows, isEmpty,
-        reason: 'sıfır-metrikli satırlar aylık ortalamayı aşağı çekerdi');
-  });
-
-  test('SONRADAN eklenen log bir sonraki görüntülemede sayıya YANSIR',
-      () async {
-    // Adversarial tur bulgusu: provider satır varsa olduğu gibi dönüyordu ve
-    // satırı tazeleyecek başka bir yol yoktu (olay veri yolu bağlı değil).
-    // Pazartesi "6,5 sa" gören kullanıcı hafta boyunca log girip Cuma yine
-    // "6,5 sa" görüyordu — KALICI BAYAT SAYI.
-    await seedHealth('2026-07-20', sleep: 6.0);
-
-    final container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    expect(
+      rows,
+      isEmpty,
+      reason: 'sıfır-metrikli satırlar aylık ortalamayı aşağı çekerdi',
     );
-    addTearDown(container.dispose);
-
-    final first = await container.read(weeklySummaryProvider(weekKey).future);
-    expect(first!.metrics['health_sleep_avg'], 6.0);
-
-    await seedHealth('2026-07-21', sleep: 8.0);
-    container.invalidate(weeklySummaryProvider(weekKey));
-
-    final second = await container.read(weeklySummaryProvider(weekKey).future);
-    expect(second!.metrics['health_sleep_avg'], 7.0,
-        reason: 'eskiden 6,0 kalıyordu — satır varsa yeniden hesaplanmıyordu');
   });
+
+  test(
+    'SONRADAN eklenen log bir sonraki görüntülemede sayıya YANSIR',
+    () async {
+      // Adversarial tur bulgusu: provider satır varsa olduğu gibi dönüyordu ve
+      // satırı tazeleyecek başka bir yol yoktu (olay veri yolu bağlı değil).
+      // Pazartesi "6,5 sa" gören kullanıcı hafta boyunca log girip Cuma yine
+      // "6,5 sa" görüyordu — KALICI BAYAT SAYI.
+      await seedHealth('2026-07-20', sleep: 6.0);
+
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+
+      final first = await container.read(weeklySummaryProvider(weekKey).future);
+      expect(first!.metrics['health_sleep_avg'], 6.0);
+
+      await seedHealth('2026-07-21', sleep: 8.0);
+      container.invalidate(weeklySummaryProvider(weekKey));
+
+      final second = await container.read(
+        weeklySummaryProvider(weekKey).future,
+      );
+      expect(
+        second!.metrics['health_sleep_avg'],
+        7.0,
+        reason: 'eskiden 6,0 kalıyordu — satır varsa yeniden hesaplanmıyordu',
+      );
+    },
+  );
 
   test('SOFT-SİLİNMİŞ log haftalık sayıya girmez', () async {
     // Bu uygulamada silme = soft-delete. Orkestratör `deletedAt` filtresi
     // uygulamıyordu: kullanıcının sildiği kayıt sayılmaya devam ediyordu.
     await seedHealth('2026-07-20', sleep: 8.0);
-    await db.into(db.healthDailyLogs).insert(
+    await db
+        .into(db.healthDailyLogs)
+        .insert(
           HealthDailyLogsCompanion.insert(
             id: 'h-silinmis',
             date: '2026-07-21',
@@ -343,10 +398,16 @@ void main() {
     addTearDown(container.dispose);
 
     final summary = await container.read(weeklySummaryProvider(weekKey).future);
-    expect(summary!.metrics['health_log_count'], 1,
-        reason: 'silinen kayıt sayılmamalı');
-    expect(summary.metrics['health_sleep_avg'], 8.0,
-        reason: 'silinen 2 saat ortalamayı düşürmemeli');
+    expect(
+      summary!.metrics['health_log_count'],
+      1,
+      reason: 'silinen kayıt sayılmamalı',
+    );
+    expect(
+      summary.metrics['health_sleep_avg'],
+      8.0,
+      reason: 'silinen 2 saat ortalamayı düşürmemeli',
+    );
   });
 
   test('veri olan haftaya bakmak satırı üretir ve kalıcılaştırır', () async {
@@ -357,8 +418,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final summary =
-        await container.read(weeklySummaryProvider(weekKey).future);
+    final summary = await container.read(weeklySummaryProvider(weekKey).future);
     expect(summary, isNotNull);
     expect(weeklySummaryHasData(summary), isTrue);
 
@@ -367,8 +427,7 @@ void main() {
     expect(rows.single.weekEndDate, '2026-07-26');
   });
 
-  test('alışkanlık okunamayınca metrik TAŞINIR, diğerleri TAZELENİR',
-      () async {
+  test('alışkanlık okunamayınca metrik TAŞINIR, diğerleri TAZELENİR', () async {
     // Adversarial tur R2 + kendi ilk düzeltmemin regresyonu:
     //   • bilinmeyeni 0 yazmak → ekrandaki alışkanlık satırı yok olur
     //   • o haftayı hiç yazmamak → özet TAMAMEN donar (uyku/su da güncellenmez)
@@ -388,7 +447,10 @@ void main() {
     container.invalidate(weeklySummaryProvider(weekKey));
 
     final second = await container.read(weeklySummaryProvider(weekKey).future);
-    expect(second!.metrics['health_sleep_avg'], 7.0,
-        reason: 'alışkanlık okunamasa da diğer metrikler tazelenmeli');
+    expect(
+      second!.metrics['health_sleep_avg'],
+      7.0,
+      reason: 'alışkanlık okunamasa da diğer metrikler tazelenmeli',
+    );
   });
 }

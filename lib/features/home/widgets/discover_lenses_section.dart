@@ -35,15 +35,15 @@ class DiscoverLensesSection extends StatelessWidget {
             _LensCard(
               key: ValueKey('discover-lens-${lens.id.name}'),
               lens: lens,
-              title: _title(l10n, lens.id),
-              question: _question(l10n, lens.id),
+              title: titleFor(l10n, lens.id),
+              question: questionFor(l10n, lens.id),
             ),
         ],
       ),
     );
   }
 
-  static String _title(AppLocalizations l, DiscoverLensId id) => switch (id) {
+  static String titleFor(AppLocalizations l, DiscoverLensId id) => switch (id) {
     DiscoverLensId.life => l.homeDomainLife,
     DiscoverLensId.finance => l.homeDomainFinance,
     DiscoverLensId.health => l.homeDomainHealth,
@@ -51,7 +51,7 @@ class DiscoverLensesSection extends StatelessWidget {
     DiscoverLensId.assets => l.homeDomainAssets,
   };
 
-  static String _question(AppLocalizations l, DiscoverLensId id) =>
+  static String questionFor(AppLocalizations l, DiscoverLensId id) =>
       switch (id) {
         DiscoverLensId.life => l.discoverLensLifeQuestion,
         DiscoverLensId.finance => l.discoverLensFinanceQuestion,
