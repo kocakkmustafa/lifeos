@@ -19,6 +19,15 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
+import 'package:lifeos/features/chat/local_chat_intent.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart'
+    show moodHistoryProvider, moodTodayProvider;
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
+    show brainCrossMetricInsightsProvider;
+import 'package:lifeos/features/health/providers/health_detail_providers.dart'
+    show sleepEntriesProvider;
+import 'package:lifeos/features/today/domain/today_priority_providers.dart'
+    show todayPriorityCardsProvider;
 import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -183,6 +192,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _handle(String text, {String? pendingId}) async {
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final dayFirst = Localizations.localeOf(context).languageCode != 'en';
     // GÜVENLİK (F4): kriz ifadesi AI kapalıyken de en başta yakalanır. Metin
     // ne baloncuğa, ne bekleyen notlara yazılır ne de AI'ya/ağa gider; yalnız
     // yerel destek kartı gösterilir.
@@ -196,6 +206,35 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     try {
       if (!await _aiOn()) {
         if (pendingId != null) return;
+        // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
+        // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
+        // eskisi gibi bekleyen nota gider.
+        final local = parseLocalChat(
+          text,
+          now: DateTime.now(),
+          dayFirst: dayFirst,
+        );
+        if (local.recognized) {
+          // Her aday kendi kartında: kısmi yazma hatasında diğer adayın
+          // yeniden onayı çift yazım üretmez.
+          for (final cand in local.ready) {
+            _add(
+              _Msg.card(
+                _Card(original: text, candidates: [cand], day: DateTime.now()),
+              ),
+            );
+          }
+          if (local.needAmount.isNotEmpty) {
+            _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
+          }
+          if (local.leftover.isNotEmpty) {
+            final ok = await ref
+                .read(chatPendingNotesProvider.notifier)
+                .add(local.leftover.join('; '));
+            if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
+          }
+          return;
+        }
         final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
         if (!mounted) return;
         if (ok) {
@@ -321,8 +360,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     final commit = ref.read(captureCommitProvider);
     final owner = currentCaptureOwnerRef();
+    // Onay kartına basıldı: aday açıkça onaylanır (canPersist şartı); eksik
+    // alan varsa confirm() fırlatır, hiçbir şey yazılmaz.
+    final at = DateTime.now();
+    final approved = [for (final x in list) x.canPersist ? x : x.confirm(at)];
     final r = await commit.commit(
-      list,
+      approved,
       day: c.day,
       ownerRef: owner,
       currencyCode: code,
@@ -330,7 +373,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (r.heldTwins.isNotEmpty && r.written == 0 && mounted) {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
     }
-    if (r.written > 0) invalidateFinanceProviders(container.invalidate);
+    if (r.written > 0) {
+      invalidateFinanceProviders(container.invalidate);
+      // Yazılan türün ekranı bayat kalmasın (Today mood kartı, Sağlık uyku
+      // özeti, korelasyon, öncelik kartları); capture_bar ile aynı küme.
+      container.invalidate(moodTodayProvider);
+      container.invalidate(moodHistoryProvider);
+      container.invalidate(sleepEntriesProvider);
+      container.invalidate(brainCrossMetricInsightsProvider);
+      container.invalidate(todayPriorityCardsProvider);
+    }
     return r.written;
   }
 
@@ -764,6 +816,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
+  static String _num(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
   List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = ref.watch(currencySymbolProvider).asData?.value ?? '';
@@ -784,8 +839,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             x.kind == CandidateKind.expense ||
                     x.kind == CandidateKind.receipt ||
                     x.kind == CandidateKind.income
-                ? '$symbol${x.amount}'
-                : '${x.amount}${x.unit == null ? '' : ' ${x.unit}'}',
+                ? '$symbol${_num(x.amount!)}'
+                : '${_num(x.amount!)}${x.unit == null ? '' : ' ${x.unit}'}',
         ].join(' · '),
     ];
   }

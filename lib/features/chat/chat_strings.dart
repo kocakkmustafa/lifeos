@@ -4,6 +4,7 @@
 // metinleriyle aynı desen). TR varsayılan, EN yedek. Tuval kaynağı: Kayit
 // (sohbet) ve Durum2 (yapay zekâ kapalı) panoları.
 import 'package:flutter/widgets.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
 
 class ChatStrings {
   const ChatStrings(this.tr);
@@ -102,4 +103,34 @@ class ChatStrings {
     'Kayıt işlenemedi. Hiçbir şey yazılmadı.',
     'Could not process it. Nothing was saved.',
   );
+
+  // Yerel ayrıştırıcı (LIFE-UI-08a): AI kapalıyken cihazda tanıma.
+  String _kind(CandidateKind k) => switch (k) {
+    CandidateKind.water => _s('su', 'water'),
+    CandidateKind.sleep => _s('uyku', 'sleep'),
+    CandidateKind.expense => _s('harcama', 'expense'),
+    CandidateKind.income => _s('gelir', 'income'),
+    CandidateKind.mood => _s('ruh hâli', 'mood'),
+    _ => _s('kayıt', 'record'),
+  };
+  String _example(CandidateKind k) => switch (k) {
+    CandidateKind.water => _s('500 ml su içtim', 'drank 500 ml water'),
+    CandidateKind.sleep => _s('7 saat uyudum', 'slept 7 hours'),
+    CandidateKind.expense => _s('120 TL market', '120 TL groceries'),
+    CandidateKind.income => _s('3000 TL maaş', '3000 TL salary'),
+    CandidateKind.mood => _s('ruh halim 4', 'mood 4'),
+    _ => '',
+  };
+
+  /// Miktar belirsizken sorulan kısa soru; varsayılan miktar uydurulmaz.
+  String askAmount(List<CandidateKind> kinds) {
+    final names = kinds.map(_kind).join(', ');
+    final ex = kinds.map(_example).where((e) => e.isNotEmpty).join(' / ');
+    return _s(
+      'Bunu kaydetmek için tam miktar lazım ($names). Hiçbir kayıt '
+          'yazmadım; miktarla yeniden yazar mısın? Örnek: $ex',
+      'I need the exact amount to record this ($names). No record was '
+          'saved; could you write it again with the amount? Example: $ex',
+    );
+  }
 }
