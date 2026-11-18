@@ -5,7 +5,7 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/today/priority/today_priority_card.dart';
 import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// LIFE-P0-04 — Bugün öncelik kartları. Sıra ve gerekçe domain'de
@@ -28,26 +28,26 @@ class TodayPrioritySection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
       key: const ValueKey('today-priority-section'),
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.todayPriorityTitle, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 10),
-          for (final card in cards) ...[
-            _PriorityCardTile(card: card),
-            const SizedBox(height: 8),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: LifeCard(
+        title: l10n.todayPriorityTitle,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < cards.length; i++)
+              _PriorityCardTile(card: cards[i], divider: i < cards.length - 1),
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
 class _PriorityCardTile extends StatelessWidget {
-  const _PriorityCardTile({required this.card});
+  const _PriorityCardTile({required this.card, required this.divider});
 
   final TodayPriorityCard card;
+  final bool divider;
 
   @override
   Widget build(BuildContext context) {
@@ -61,39 +61,18 @@ class _PriorityCardTile extends StatelessWidget {
       // excludeSemantics çocuk InkWell'in dokunma eylemini siler; aynı sheet'i
       // açan eylemi burada açıkça veriyoruz (TalkBack/VoiceOver etkinleştirebilsin).
       onTap: () => showTodayPrioritySource(context, card),
-      child: InkWell(
+      child: KeyedSubtree(
         key: ValueKey('today-priority-${card.sourceId}'),
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        onTap: () => showTodayPrioritySource(context, card),
-        child: LifeGlass(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Icon(_kindIcon(card.kind), size: 20, color: palette.accent),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      card.candidate.raw,
-                      style: LifeType.body(context).copyWith(fontSize: 14),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      reason,
-                      style: LifeType.caption(
-                        context,
-                      ).copyWith(fontSize: 12, color: palette.accent),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, size: 18, color: palette.inkTertiary),
-            ],
+        child: LifeRow(
+          title: card.candidate.raw,
+          subtitle: reason,
+          divider: divider,
+          trailing: Icon(
+            _kindIcon(card.kind),
+            size: 20,
+            color: palette.accentText,
           ),
+          onTap: () => showTodayPrioritySource(context, card),
         ),
       ),
     );

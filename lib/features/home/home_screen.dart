@@ -1,369 +1,215 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import 'package:lifeos/domain/compute/asset_reminders.dart';
+import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
-import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
-import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/home/widgets/discover_lenses_section.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/life/providers/habit_provider.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/shared/design/aurora_glass.dart';
-import 'package:lifeos/domain/compute/asset_reminders.dart';
 
-/// `/home` — five life-domain rows.
+/// `/home` — Keşfet (Gümüş Erik, LIFE-UI-03): the five life areas as one
+/// card of rows (monogram, name, one question line, one real metric).
 ///
-/// Rewritten 1:1 against `Main Flow.html` → screen-home (Claude Design V2).
-/// Each row is a thin notebook entry: small domain dot + label, an optional
-/// AI one-liner, and mono metrics. No cards, no shadows, no glass.
-///
-/// Every metric below is bound to a real provider. Elements without a real
-/// data source (fake sparklines, invented specifics, mock weekly series) are
-/// intentionally omitted rather than fabricated.
+/// Every metric is bound to a real provider; an area without data shows no
+/// value instead of an invented one. No entry buttons: data entry happens in
+/// the chat ("Sohbette ekle"). Row keys `area-row:<route>` are part of the
+/// navigation contract (integration helpers, tests).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final date = ref.watch(todayDateProvider);
-
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(
-          context,
-        )!.homeTopBarAreas(_formatDayMonth(context, date)),
-        sync: SyncStatus.synced,
-        trailing: [
-          Tooltip(
-            message: AppLocalizations.of(context)!.searchTitle,
-            child: InkWell(
-              onTap: () => context.push('/search'),
-              borderRadius: BorderRadius.circular(20),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Icon(
-                  Icons.search,
-                  size: 20,
-                  color: LifePalette.of(context).inkSecondary,
-                ),
-              ),
-            ),
-          ),
-          Tooltip(
-            message: AppLocalizations.of(
-              context,
-            )!.monthlyTitle(date.year, date.month.toString().padLeft(2, '0')),
-            child: InkWell(
-              onTap: () => context.push('/monthly'),
-              borderRadius: BorderRadius.circular(20),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Icon(
-                  Icons.calendar_month_outlined,
-                  size: 20,
-                  color: LifePalette.of(context).inkSecondary,
-                ),
-              ),
-            ),
-          ),
-          Tooltip(
-            message: AppLocalizations.of(context)!.miscWeeklyTopBarLabel,
-            child: InkWell(
-              onTap: () => context.push('/weekly'),
-              borderRadius: BorderRadius.circular(20),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Icon(
-                  Icons.auto_stories_outlined,
-                  size: 20,
-                  color: LifePalette.of(context).inkSecondary,
-                ),
-              ),
-            ),
-          ),
-        ],
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
+    final connected = ref.watch(healthSyncProvider).connected;
+    return LifeScreenScaffold(
+      title: s.discover,
+      trailing: IconButton(
+        tooltip: AppLocalizations.of(context)!.searchTitle,
+        onPressed: () => context.push('/search'),
+        constraints: const BoxConstraints(
+          minWidth: kLifeTouchTarget,
+          minHeight: kLifeTouchTarget,
+        ),
+        icon: Icon(Icons.search, size: 22, color: p.inkPrimary),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          // Apple Health / Health Connect primary-feature surface (Apple 2.5.1):
-          // visible on the landing screen until the user connects, then hides.
-          if (!ref.watch(healthSyncProvider).connected) ...[
+          Text(
+            LifeType.upperOf(context, s.areaCount(discoverLenses.length)),
+            style: LifeType.label(context),
+          ),
+          const SizedBox(height: 12),
+          // Apple Health / Health Connect primary-feature surface (Apple
+          // 2.5.1): visible until the user connects, then hides.
+          if (!connected) ...[
             const HealthConnectCard(compact: true),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
           ],
-          // LIFE-P0-07: Keşfet lenses — one-tap links to existing areas.
-          // Placed BELOW the Health Connect card so it stays visible first.
-          const DiscoverLensesSection(),
-          _buildHealthRow(context, ref, date),
-          _buildFinanceRow(context, ref),
-          _buildAssetsRow(context, ref),
-          _buildEducationRow(context, ref, date),
-          _buildLifeRow(context, ref, date),
+          LifeEnter(
+            child: LifeCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  for (var i = 0; i < discoverLenses.length; i++)
+                    _AreaRow(
+                      lens: discoverLenses[i],
+                      value: _value(context, ref, discoverLenses[i].id),
+                      divider: i < discoverLenses.length - 1,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          LifeChatLink(label: s.chatAsk),
+          const SizedBox(height: 12),
+          Text(
+            '${s.notMedical} ${s.notInvestment}',
+            style: LifeType.caption(context),
+          ),
         ],
       ),
     );
   }
 
-  // ── Health ─────────────────────────────────────────────────────────
-  Widget _buildHealthRow(BuildContext context, WidgetRef ref, DateTime date) {
-    final health = ref.watch(healthAggregatesProvider(date));
-
-    final metrics = <String>['${health.dietKcal} kcal'];
-    if (health.sleepTstMinutes > 0) {
-      metrics.add(
-        AppLocalizations.of(
-          context,
-        )!.homeMetricSleep(health.sleepHours.toStringAsFixed(1)),
-      );
-    }
-
-    return _DomainRow(
-      domain: LifeDomain.health,
-      label: AppLocalizations.of(context)!.homeDomainHealth,
-      metrics: metrics,
-      route: '/health',
-    );
-  }
-
-  // ── Finance ────────────────────────────────────────────────────────
-  Widget _buildFinanceRow(BuildContext context, WidgetRef ref) {
-    final vmAsync = ref.watch(financeDashboardVMProvider);
-
-    return vmAsync.when(
-      loading: () => _DomainRow(
-        domain: LifeDomain.finance,
-        label: AppLocalizations.of(context)!.homeDomainFinance,
-        metrics: const [],
-        route: '/finance',
-      ),
-      error: (_, _) => _DomainRow(
-        domain: LifeDomain.finance,
-        label: AppLocalizations.of(context)!.homeDomainFinance,
-        metrics: const [],
-        route: '/finance',
-      ),
-      data: (vm) {
-        // v2 L4 dürüstlük: eski satır hardcoded %0.0 "aylık değişim" ve hep
-        // boş bir sparkline basıyordu (uydurma metrik). Gerçek değişim için
-        // snapshot hattı yok — olmayan trend GÖSTERİLMEZ; net varlık yeter.
-        return _DomainRow(
-          domain: LifeDomain.finance,
-          label: AppLocalizations.of(context)!.homeDomainFinance,
-          metrics: [vm.formattedNetWorth],
-          route: '/finance',
-        );
-      },
-    );
-  }
-
-  // ── Assets (v2 L5) ─────────────────────────────────────────────────
-  Widget _buildAssetsRow(BuildContext context, WidgetRef ref) {
-    final assetsAsync = ref.watch(assetsListProvider);
-    final label = AppLocalizations.of(context)!.homeDomainAssets;
-
-    return assetsAsync.when(
-      loading: () => _DomainRow(
-        domain: LifeDomain.vehicle,
-        label: label,
-        metrics: const [],
-        route: '/assets',
-      ),
-      error: (_, _) => _DomainRow(
-        domain: LifeDomain.vehicle,
-        label: label,
-        metrics: const [],
-        route: '/assets',
-      ),
-      data: (assets) {
-        if (assets.isEmpty) {
-          // v2 L5 dürüstlük: varlık yoksa uydurma metrik gösterilmez.
-          return _DomainRow(
-            domain: LifeDomain.vehicle,
-            label: label,
-            metrics: const [],
-            route: '/assets',
-          );
+  /// One real metric per area, or null (no invented number).
+  String? _value(BuildContext context, WidgetRef ref, DiscoverLensId id) {
+    final l10n = AppLocalizations.of(context)!;
+    final date = ref.watch(todayDateProvider);
+    switch (id) {
+      case DiscoverLensId.health:
+        final h = ref.watch(healthAggregatesProvider(date));
+        if (h.sleepTstMinutes > 0) {
+          return l10n.homeMetricSleep(h.sleepHours.toStringAsFixed(1));
         }
-        final dueCount =
+        return h.dietKcal > 0 ? '${h.dietKcal} kcal' : null;
+      case DiscoverLensId.finance:
+        // v2 L4 honesty: no invented trend; net worth is the only number.
+        return ref.watch(financeDashboardVMProvider).value?.formattedNetWorth;
+      case DiscoverLensId.assets:
+        final assets = ref.watch(assetsListProvider).value;
+        if (assets == null || assets.isEmpty) return null;
+        final due =
             ref
                 .watch(assetDueItemsProvider)
                 .value
                 ?.where((item) => item.status == AssetDueStatus.due)
                 .length ??
             0;
-        final metrics = <String>[
-          AppLocalizations.of(context)!.assetsHomeCount(assets.length),
-        ];
-        if (dueCount > 0) {
-          metrics.add(AppLocalizations.of(context)!.assetsHomeDue(dueCount));
-        }
-        return _DomainRow(
-          domain: LifeDomain.vehicle,
-          label: label,
-          metrics: metrics,
-          route: '/assets',
-        );
-      },
-    );
-  }
-
-  // ── Education ──────────────────────────────────────────────────────
-  Widget _buildEducationRow(
-    BuildContext context,
-    WidgetRef ref,
-    DateTime date,
-  ) {
-    final summary = ref.watch(educationSummaryProvider(date));
-
-    final metrics = <String>[
-      AppLocalizations.of(
-        context,
-      )!.homeMetricMinutesToday(summary.totalMinutes),
-    ];
-    if (summary.totalTasks > 0) {
-      metrics.add(
-        AppLocalizations.of(
-          context,
-        )!.homeMetricTasks(summary.completedTasks, summary.totalTasks),
-      );
+        return due > 0
+            ? l10n.assetsHomeDue(due)
+            : l10n.assetsHomeCount(assets.length);
+      case DiscoverLensId.educationWork:
+        final summary = ref.watch(educationSummaryProvider(date));
+        return summary.totalMinutes > 0
+            ? l10n.homeMetricMinutesToday(summary.totalMinutes)
+            : null;
+      case DiscoverLensId.life:
+        final habits = ref.watch(habitProvider).habits.length;
+        return habits > 0 ? l10n.homeMetricHabits(habits) : null;
     }
-
-    return _DomainRow(
-      domain: LifeDomain.education,
-      label: AppLocalizations.of(context)!.homeDomainEducation,
-      metrics: metrics,
-      metricColors: [null, LifePalette.of(context).inkTertiary],
-      route: '/education',
-    );
-  }
-
-  // ── Life ───────────────────────────────────────────────────────────
-  Widget _buildLifeRow(BuildContext context, WidgetRef ref, DateTime date) {
-    final habitCount = ref.watch(habitProvider).habits.length;
-
-    final metrics = <String>[];
-    if (habitCount > 0) {
-      metrics.add(AppLocalizations.of(context)!.homeMetricHabits(habitCount));
-    }
-
-    return _DomainRow(
-      domain: LifeDomain.life,
-      label: AppLocalizations.of(context)!.homeDomainLife,
-
-      metrics: metrics,
-      route: '/life-dashboard',
-      isLast: true,
-    );
   }
 }
 
-// ── Locale-aware day · month formatter ────────────────────────────────
-//
-// e.g. DateTime(2025, 4, 29) → "29 Nis" (tr) / "Apr 29" (en) / "29 Apr" (de) …
-// Uses intl DateFormat.MMMd with the active locale so the month abbreviation
-// is rendered in the user's language instead of a hardcoded Turkish array.
-String _formatDayMonth(BuildContext context, DateTime d) {
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  return DateFormat.MMMd(locale).format(d);
-}
-
-class _DomainRow extends StatelessWidget {
-  final LifeDomain domain;
-  final String label;
-  final List<String> metrics;
-  final List<Color?>? metricColors;
-  final bool isLast;
-  final String route;
-
-  const _DomainRow({
-    required this.domain,
-    required this.label,
-    required this.metrics,
-    required this.route,
-    this.metricColors,
-    this.isLast = false,
+class _AreaRow extends StatelessWidget {
+  const _AreaRow({
+    required this.lens,
+    required this.value,
+    required this.divider,
   });
+  final DiscoverLens lens;
+  final String? value;
+  final bool divider;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      key: ValueKey('area-row:$route'),
-      padding: const EdgeInsets.only(bottom: 10),
-      child: LifeGlass(
-        onTap: () => context.push(route),
-        padding: const EdgeInsets.all(17),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                DomainDot(domain: domain, size: 7),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: LifeType.body(
-                      context,
-                    ).copyWith(fontWeight: FontWeight.w600),
+    final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
+    final title = DiscoverLensesSection.titleFor(l10n, lens.id);
+    final question = DiscoverLensesSection.questionFor(l10n, lens.id);
+    return Semantics(
+      button: true,
+      label: [title, question, ?value].join('. '),
+      excludeSemantics: true,
+      onTap: () => context.push(lens.route),
+      child: InkWell(
+        key: ValueKey('area-row:${lens.route}'),
+        onTap: () => context.push(lens.route),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: divider ? Border(bottom: BorderSide(color: p.line)) : null,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 72),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: p.accentSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      DiscoverLensesSection.iconFor(lens.id),
+                      size: 20,
+                      color: p.accentText,
+                    ),
                   ),
-                ),
-                Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: LifePalette.of(context).inkTertiary,
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: LifeType.body(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        Text(question, style: LifeType.caption(context)),
+                      ],
+                    ),
+                  ),
+                  if (value != null) ...[
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        value!,
+                        textAlign: TextAlign.end,
+                        style: LifeType.numInline(
+                          context,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: p.inkSecondary,
+                  ),
+                ],
+              ),
             ),
-            if (metrics.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _MetricsLine(metrics: metrics, colors: metricColors),
-            ],
-          ],
+          ),
         ),
       ),
     );
-  }
-}
-
-class _MetricsLine extends StatelessWidget {
-  final List<String> metrics;
-  final List<Color?>? colors;
-  const _MetricsLine({required this.metrics, this.colors});
-
-  @override
-  Widget build(BuildContext context) {
-    final spans = <InlineSpan>[];
-    for (var i = 0; i < metrics.length; i++) {
-      spans.add(
-        TextSpan(
-          text: metrics[i],
-          style: LifeType.numInline(context).copyWith(
-            fontSize: 13,
-            color: colors != null && i < colors!.length && colors![i] != null
-                ? colors![i]
-                : LifePalette.of(context).inkPrimary,
-          ),
-        ),
-      );
-      if (i < metrics.length - 1) {
-        spans.add(
-          TextSpan(
-            text: '  ·  ',
-            style: LifeType.caption(context).copyWith(
-              color: LifePalette.of(context).inkTertiary,
-              fontSize: 13,
-            ),
-          ),
-        );
-      }
-    }
-    return Text.rich(TextSpan(children: spans));
   }
 }

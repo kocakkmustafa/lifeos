@@ -6,6 +6,7 @@ import 'package:lifeos/features/education/domain/providers/education_today_provi
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// v2 L8.3 — Today > çapraz-özet kartı: "Bugün: N ders · M rutin · K
@@ -45,16 +46,13 @@ class DaySummaryCard extends ConsumerWidget {
 
     if (parts.isEmpty) return const SizedBox.shrink();
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: LifePalette.of(context).line),
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-      ),
-      child: Text(
-        '${l10n.daySummaryPrefix} ${parts.join(' · ')}',
-        style: LifeType.caption(context).copyWith(fontSize: 13),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: LifeCard(
+        child: Text(
+          '${l10n.daySummaryPrefix} ${parts.join(' · ')}',
+          style: LifeType.caption(context),
+        ),
       ),
     );
   }

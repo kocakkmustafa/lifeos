@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
-import 'package:lifeos/features/today/widgets/today_domain_panel.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+
+final _domainProvider = StateProvider<LifeDomain>((ref) => LifeDomain.health);
 
 void main() {
   testWidgets('capture draft survives recycling and domain switch', (
@@ -26,11 +28,10 @@ void main() {
           home: Scaffold(
             body: Consumer(
               builder: (context, ref, _) {
-                final selected = ref.watch(selectedTodayDomainProvider);
+                final selected = ref.watch(_domainProvider);
                 return ListView(
                   controller: scroll,
                   children: [
-                    TodayDomainHeader(onJournalFocus: () {}),
                     Column(
                       children: [
                         if (selected == LifeDomain.health)
@@ -54,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
     scroll.jumpTo(scroll.position.maxScrollExtent);
     await tester.pumpAndSettle();
-    container.read(selectedTodayDomainProvider.notifier).state =
+    container.read(_domainProvider.notifier).state =
         LifeDomain.finance;
     await tester.pumpAndSettle();
     scroll.jumpTo(0);

@@ -18,6 +18,10 @@ Future<GoRouter> _pumpHome(WidgetTester tester) async {
     initialLocation: '/home',
     routes: [
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: '/chat',
+        builder: (_, _) => const Scaffold(key: ValueKey('chat')),
+      ),
       for (final lens in discoverLenses)
         GoRoute(
           path: lens.route,
@@ -47,39 +51,48 @@ Future<GoRouter> _pumpHome(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('HomeScreen: 5 lens cards + 5 area rows, distinct keys', (
+  testWidgets('HomeScreen: 5 alan satırı, anahtarlar ayrı; elle girdi yok', (
     tester,
   ) async {
     await _pumpHome(tester);
     for (final lens in discoverLenses) {
-      expect(
-        find.byKey(ValueKey('discover-lens-${lens.id.name}')),
-        findsOneWidget,
-      );
       expect(find.byKey(ValueKey('area-row:${lens.route}')), findsOneWidget);
     }
-    // Same title text appears in both lens card and area row: key separates.
-    expect(find.text('Finans'), findsNWidgets(2));
+    expect(find.text('Finans'), findsOneWidget);
+    expect(find.text('5 ALAN'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('HealthConnectCard stays above the lens section', (tester) async {
+  testWidgets('HealthConnectCard alan listesinin üstünde kalır', (
+    tester,
+  ) async {
     await _pumpHome(tester);
     final card = find.byType(HealthConnectCard);
     expect(card, findsOneWidget);
     final cardY = tester.getTopLeft(card).dy;
-    final lensY = tester
-        .getTopLeft(find.byKey(const ValueKey('discover-lens-life')))
+    final rowY = tester
+        .getTopLeft(find.byKey(const ValueKey('area-row:/life-dashboard')))
         .dy;
-    expect(cardY, lessThan(lensY));
+    expect(cardY, lessThan(rowY));
   });
 
-  testWidgets('tapping a lens pushes its route; existing row still works', (
+  testWidgets('sohbet bağlantı satırı görünür ve /chat\'e gider', (
     tester,
   ) async {
     final router = await _pumpHome(tester);
     String loc() =>
         router.routerDelegate.currentConfiguration.last.matchedLocation;
-    await tester.tap(find.byKey(const ValueKey('discover-lens-finance')));
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('life-chat-link')));
+    await tester.pumpAndSettle();
+    expect(loc(), '/chat');
+  });
+
+  testWidgets('alan satırı rotasına gider', (tester) async {
+    final router = await _pumpHome(tester);
+    String loc() =>
+        router.routerDelegate.currentConfiguration.last.matchedLocation;
+    await tester.tap(find.byKey(const ValueKey('area-row:/finance')));
     await tester.pumpAndSettle();
     expect(loc(), '/finance');
     router.pop();

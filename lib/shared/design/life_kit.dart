@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -17,6 +18,9 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///  * [LifeRow]        >= 56 dp list row with hairline divider
 ///  * [LifeDock]       64 dp bottom dock (Bugün · Keşfet · logo · İçgörü · Ben)
 ///  * [LifeLogoButton] 48 dp centre button of the dock
+///  * [LifeChatLink]   logo row "Sohbette ekle / değiştir / ..." -> /chat
+///  * [LifeInsightCard] plum-soft insight card with label
+///  * [LifeColumnChart] column chart, copper highlight, dashed target
 
 /// Minimum touch target in dp (A11Y-03b).
 const double kLifeTouchTarget = 48;
@@ -136,8 +140,9 @@ class LifeHeroCard extends StatelessWidget {
                         children: [
                           Text(
                             s.value,
-                            style: LifeType.numInline(context)
-                                .copyWith(fontWeight: FontWeight.w600),
+                            style: LifeType.numInline(
+                              context,
+                            ).copyWith(fontWeight: FontWeight.w600),
                           ),
                           Text(s.label, style: LifeType.caption(context)),
                         ],
@@ -336,8 +341,9 @@ class LifeRow extends StatelessWidget {
         (value != null
             ? Text(
                 value!,
-                style: LifeType.numInline(context)
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: LifeType.numInline(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               )
             : (onTap != null
                   ? Icon(
@@ -641,6 +647,304 @@ class LifeBrandMark extends StatelessWidget {
         child: Text(
           'L',
           style: LifeType.h2(context).copyWith(color: p.onAccent),
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeChatLink ────────────────────────────────────────────────────
+
+/// "Ekranlar gösterir, sohbet yazar" (LIFE-UI-03): every screen that used to
+/// have a manual input shows this one uniform row instead. Logo, a verb
+/// phrase ("Sohbette ekle", "Sohbette değiştir", "Sohbette yanıtla",
+/// "Sohbette düzelt") and a chevron; taps open the full page chat (`/chat`).
+/// A 56 dp row, so the touch target is well above 48 dp.
+class LifeChatLink extends StatelessWidget {
+  final String label;
+
+  /// Test / special routes; defaults to `context.push('/chat')`.
+  final VoidCallback? onTap;
+  const LifeChatLink({super.key, required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap ?? () => context.push('/chat'),
+      child: LifeCard(
+        key: const ValueKey('life-chat-link'),
+        padding: EdgeInsets.zero,
+        onTap: onTap ?? () => context.push('/chat'),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: LifeRow.minHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                const LifeBrandMark(size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: LifeType.body(context).copyWith(
+                      color: p.accentText,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: p.accentText,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── LifeInsightCard ─────────────────────────────────────────────────
+
+/// Insight card: plum-soft ground, bulb icon, 12 pt uppercase tag
+/// (İÇGÖRÜ / ÖNERİ / BAĞLANTI / BU DEĞER) and 15 pt text. Optional footer
+/// widgets (confidence, day count, actions) go in [footer].
+class LifeInsightCard extends StatelessWidget {
+  final String tag;
+  final String text;
+  final Widget? footer;
+  const LifeInsightCard({
+    super.key,
+    required this.tag,
+    required this.text,
+    this.footer,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: p.accentSoft,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.lightbulb_outline_rounded,
+                size: 18,
+                color: p.accentText,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  LifeType.upperOf(context, tag),
+                  style: LifeType.label(context).copyWith(color: p.accentText),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(text, style: LifeType.body(context)),
+          if (footer != null) ...[const SizedBox(height: 10), footer!],
+        ],
+      ),
+    );
+  }
+}
+
+// ── LifeColumnChart ─────────────────────────────────────────────────
+
+/// Column chart: 8 px rounded columns, the highlighted one in copper, an
+/// optional dashed target line, one label per column. When the values sit in
+/// a narrow band the baseline is shifted so the difference is visible. The
+/// last 7 days end with today: pass labels oldest -> newest and
+/// `highlight: values.length - 1`. Exposes a text description to semantics
+/// (role image); the color is never the only signal because every column has
+/// a label and a value line.
+class LifeColumnChart extends StatelessWidget {
+  final List<double> values;
+  final List<String> labels;
+
+  /// Index drawn in copper (default: last = today).
+  final int? highlight;
+
+  /// Dashed target line value, same unit as [values].
+  final double? target;
+  final double height;
+
+  /// Screen-reader description (required: charts are images).
+  final String semanticLabel;
+  const LifeColumnChart({
+    super.key,
+    required this.values,
+    required this.labels,
+    required this.semanticLabel,
+    this.highlight,
+    this.target,
+    this.height = 120,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    assert(values.length == labels.length);
+    final p = LifePalette.of(context);
+    final hi = highlight ?? values.length - 1;
+    final all = [...values, ?target];
+    final maxV = all.isEmpty ? 1.0 : all.reduce((a, b) => a > b ? a : b);
+    final minV = all.isEmpty ? 0.0 : all.reduce((a, b) => a < b ? a : b);
+    // Narrow band: lift the baseline to 60 % of the minimum so differences
+    // show; wide band keeps a zero baseline.
+    final lift = maxV > 0 && minV > 0 && (maxV - minV) / maxV < .35;
+    final base = lift ? minV * .6 : 0.0;
+    final span = (maxV - base) <= 0 ? 1.0 : (maxV - base);
+    final dur = LifeMotion.of(context, LifeMotion.columns);
+    Widget bars(double grow) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < values.length; i++)
+          Expanded(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(
+                heightFactor:
+                    ((values[i] - base) / span).clamp(.02, 1.0) * grow,
+                child: Container(
+                  width: 16,
+                  decoration: BoxDecoration(
+                    color: i == hi ? p.copper : p.accent.withValues(alpha: .45),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    final area = dur > Duration.zero
+        ? TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: dur,
+            curve: LifeMotion.curve,
+            builder: (_, g, _) => bars(g),
+          )
+        : bars(1);
+    return Semantics(
+      container: true,
+      image: true,
+      label: semanticLabel,
+      child: ExcludeSemantics(
+        child: Column(
+          children: [
+            SizedBox(
+              height: height,
+              child: Stack(
+                children: [
+                  Positioned.fill(child: area),
+                  if (target != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom:
+                          height * ((target! - base) / span).clamp(0.0, 1.0),
+                      child: CustomPaint(
+                        size: const Size(double.infinity, 1),
+                        painter: _DashPainter(
+                          p.inkSecondary.withValues(alpha: .7),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (var i = 0; i < labels.length; i++)
+                  Expanded(
+                    child: Text(
+                      labels[i],
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      style: LifeType.numCaption(context).copyWith(
+                        color: i == hi ? p.copperText : p.inkSecondary,
+                        fontWeight: i == hi ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DashPainter extends CustomPainter {
+  final Color color;
+  const _DashPainter(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 8) {
+      canvas.drawLine(Offset(x, 0), Offset(x + 4, 0), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
+}
+
+// ── LifeScreenScaffold ──────────────────────────────────────────────
+
+/// Gümüş Erik screen shell (LIFE-UI-03): aurora ground, safe area, the flat
+/// top bar ([LifeFlatTopBar]) and the body. Dock-section screens pass
+/// `showBack: false`. Bottom safe-area includes the dock (AppShell injects it
+/// into `MediaQuery.padding`).
+class LifeScreenScaffold extends StatelessWidget {
+  final String title;
+  final bool showBack;
+  final Widget? trailing;
+  final Widget child;
+  const LifeScreenScaffold({
+    super.key,
+    required this.title,
+    required this.child,
+    this.showBack = false,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: LifePalette.of(context).bgPrimary,
+      body: AuroraBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              LifeFlatTopBar(
+                title: title,
+                showBack: showBack && Navigator.of(context).canPop(),
+                trailing: trailing,
+              ),
+              Expanded(child: child),
+            ],
+          ),
         ),
       ),
     );
