@@ -108,6 +108,13 @@ List<Override> finansAOverrides({
   String symbol = '₺',
 }) {
   final t = txs ?? sampleTxs;
+  // "Bugün": örnek veri 2026-11-18'e sabit; testlerin kendi ürettiği kayıtlar
+  // gerçek yerel bugünü kullanır (gece 00–03 TRT'de UTC tarihinden ileri).
+  final n = DateTime.now();
+  final localToday =
+      '${n.year.toString().padLeft(4, '0')}-'
+      '${n.month.toString().padLeft(2, '0')}-'
+      '${n.day.toString().padLeft(2, '0')}';
   return [
     currencySymbolProvider.overrideWith((_) async => symbol),
     cashflowForecastEnabledProvider.overrideWithValue(forecast),
@@ -126,7 +133,7 @@ List<Override> finansAOverrides({
     todayTransactionsProvider.overrideWith(
       (_) async => [
         for (final x in t)
-          if (x.date == '2026-11-18') x,
+          if (x.date == '2026-11-18' || x.date == localToday) x,
       ],
     ),
     financeMonthTransactionsProvider.overrideWith((ref, month) async => t),
