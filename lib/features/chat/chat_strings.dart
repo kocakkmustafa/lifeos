@@ -5,6 +5,8 @@
 // (sohbet) ve Durum2 (yapay zekâ kapalı) panoları.
 import 'package:flutter/widgets.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/features/chat/chat_session_writes.dart';
+import 'package:lifeos/features/chat/local_edit_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
 
@@ -346,4 +348,147 @@ class ChatStrings {
           'Example: add metformin 500 mg every day · add habit: walking',
     );
   }
+
+  // LIFE-UI-08e: düzelt / sil (yalnız bu oturumda sohbetle yazılanlar).
+  String kindName(EditKind k) => switch (k) {
+    EditKind.med => _s('ilaç/takviye planı', 'medication/supplement plan'),
+    EditKind.habit => _s('alışkanlık', 'habit'),
+    EditKind.goal => _s('hedef', 'goal'),
+    EditKind.gratitude => _s('şükran satırı', 'gratitude line'),
+    EditKind.water => _s('su kaydı', 'water record'),
+    EditKind.sleep => _s('uyku kaydı', 'sleep record'),
+    EditKind.expense => _s('harcama kaydı', 'expense record'),
+    EditKind.income => _s('gelir kaydı', 'income record'),
+    EditKind.mood => _s('ruh hâli kaydı', 'mood record'),
+    EditKind.lab => _s('tahlil kaydı', 'lab record'),
+    EditKind.plan => _s('çeyrek planı', 'quarterly plan'),
+    _ => _s('kayıt', 'record'),
+  };
+  String get editBulk => _s(
+    'Toplu silme yapmam. Tek tek söyle (ör. «son ilacı sil») ya da tüm '
+        'veriyi Ayarlar\'dan sil. Hiçbir şeyi silmedim.',
+    'I do not bulk-delete. Name one record (e.g. “delete the last '
+        'medication”) or erase all data in Settings. I deleted nothing.',
+  );
+  String get editLastUntracked => _s(
+    'En son yazdığım kayıt sohbetten silinemeyen bir türde (su, uyku, '
+        'harcama, ruh hâli, tahlil…); başka bir kaydı silmedim. İlgili '
+        'ekrandan sil. Hiçbir şeyi değiştirmedim.',
+    'The last record I wrote is of a kind I cannot delete from chat (water, '
+        'sleep, expense, mood, labs…); I deleted nothing else. Please delete '
+        'it on its screen. I changed nothing.',
+  );
+  String get editMulti => _s(
+    'Birden çok tür yazdın; hangisini? Tek türü adıyla söyle. Hiçbir şeyi '
+        'değiştirmedim.',
+    'You named more than one kind; which one? Say a single kind. I changed '
+        'nothing.',
+  );
+  String get editNeedKind => _s(
+    'Neyi düzelteyim? Türünü yaz (ör. «hedefi 12 yap», «ilacı 10 mg yap»). '
+        'Hiçbir şeyi değiştirmedim.',
+    'What should I fix? Name the kind (e.g. “make the goal 12”, “make the '
+        'dose 10 mg”). I changed nothing.',
+  );
+  String editUnsupported(EditKind k, EditOp op) => _s(
+    'Sohbetten ${kindName(k)} ${op == EditOp.delete ? 'silemiyorum' : 'düzeltemiyorum'}: '
+        'bu kayıt birden çok yere yazıldığı için güvenle geri alınamıyor. '
+        'İlgili ekrandan kendin ${op == EditOp.delete ? 'sil' : 'düzelt'}. '
+        'Hiçbir şeyi değiştirmedim.',
+    'I cannot ${op == EditOp.delete ? 'delete' : 'fix'} a ${kindName(k)} from '
+        'chat: it is written to several places and cannot be reversed '
+        'safely. Please ${op == EditOp.delete ? 'delete' : 'fix'} it on its '
+        'screen. I changed nothing.',
+  );
+  String editNone(EditKind k) => _s(
+    'Bu oturumda sohbetle yazdığım ${k == EditKind.any ? 'silinebilir bir kayıt' : kindName(k)} '
+        'bulamadım. Hiçbir şeyi değiştirmedim.',
+    'I found no ${k == EditKind.any ? 'editable record' : kindName(k)} that I '
+        'wrote from chat in this session. I changed nothing.',
+  );
+  String editWrite(ChatWrite w) {
+    final d = w.kind == EditKind.med && w.dose.isNotEmpty ? ' · ${w.dose}' : '';
+    final t = w.kind == EditKind.goal && w.target != null
+        ? ' · ${_n(w.target!)}${w.unit.isEmpty ? '' : ' ${w.unit}'}'
+        : '';
+    return '${kindName(w.kind)}: ${w.label}$d$t';
+  }
+
+  static String _n(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  String editChoose(List<ChatWrite> list, EditOp op) => _s(
+    'Birden çok kayıt var; hangisini ${op == EditOp.delete ? 'silmemi' : 'düzeltmemi'} '
+        'istersin? Numara ya da ad yaz (vazgeçmek için «iptal»):\n'
+        '${[for (var i = 0; i < list.length; i++) '${i + 1}) ${editWrite(list[i])}'].join('\n')}',
+    'There is more than one record; which should I '
+        '${op == EditOp.delete ? 'delete' : 'fix'}? Reply with a number or '
+        'name (or “cancel”):\n'
+        '${[for (var i = 0; i < list.length; i++) '${i + 1}) ${editWrite(list[i])}'].join('\n')}',
+  );
+  String get editChoiceDropped => _s(
+    'Seçim anlaşılmadı; hiçbir şeyi değiştirmedim. İstersen yeniden söyle.',
+    'I did not understand the choice; I changed nothing. Say it again if '
+        'you like.',
+  );
+  String get editCancelled => _s(
+    'Tamam, vazgeçildi; hiçbir şeyi değiştirmedim.',
+    'Okay, cancelled; I changed nothing.',
+  );
+  String get editChanged => _s(
+    'Bu kayıt artık yok ya da sonradan değişmiş; dokunmadım.',
+    'That record is gone or changed since; I did not touch it.',
+  );
+  String get editHabitHasLogs => _s(
+    'Bu alışkanlığın işaretlenmiş günleri var; silmek onları da yok eder ve '
+        'geri alınamaz. Alışkanlıklar ekranından sil. Dokunmadım.',
+    'This habit has checked days; deleting would erase them irreversibly. '
+        'Delete it from the Habits screen. I did not touch it.',
+  );
+  String get editGoalProgress => _s(
+    'Bu hedefte ilerleme var; silmek onu da yok eder. Hedefler ekranından '
+        'sil. Dokunmadım.',
+    'This goal has progress; deleting would erase it. Delete it from the '
+        'Goals screen. I did not touch it.',
+  );
+  String get editNeedDose => _s(
+    'Yeni doz ve birimi yaz (ör. «ilacı 10 mg yap»). Hiçbir şeyi '
+        'değiştirmedim.',
+    'Write the new dose with a unit (e.g. “make the dose 10 mg”). I changed '
+        'nothing.',
+  );
+  String get editNeedNumber => _s(
+    'Yeni değeri tek bir sayı olarak yaz (ör. «hedefi 12 yap»). Hiçbir şeyi '
+        'değiştirmedim.',
+    'Write the new value as a single number (e.g. “make the goal 12”). I '
+        'changed nothing.',
+  );
+  String get editDeleteTitle => _s(
+    'Şu kaydı silmemi onaylıyor musun? Geri alınamaz:',
+    'Do you confirm deleting this record? It cannot be undone:',
+  );
+  String get editFixTitle => _s(
+    'Şu değişikliği yapmamı onaylıyor musun?',
+    'Do you confirm this change?',
+  );
+  String get confirmDelete => _s('Sil', 'Delete');
+  String get confirmFix => _s('Değiştir', 'Change');
+  String get cancelEdit => _s('Vazgeç', 'Cancel');
+  String get deletedOk => _s('Silindi.', 'Deleted.');
+  String get fixedOk => _s('Değiştirildi.', 'Changed.');
+  String get editNotDone => _s(
+    'Değişiklik yapılmadı: kayıt artık yok ya da sonradan değişmiş.',
+    'Nothing changed: the record is gone or changed since.',
+  );
+  String delRow(ChatWrite w) =>
+      _s('Silinecek: ${editWrite(w)}', 'To delete: ${editWrite(w)}');
+  String get healthDeleteNote => _s(
+    'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri '
+        'değildir; ilacı bırakmak için hekimine danış.',
+    'Health data: removed permanently from your medication plan. This is not '
+        'medical advice; talk to your doctor before stopping a medication.',
+  );
+  String fixRow(ChatWrite w, String to) => _s(
+    'Değişecek: ${editWrite(w)} → $to',
+    'Will change: ${editWrite(w)} → $to',
+  );
 }

@@ -778,3 +778,8 @@ LocalLifeParse? _parseGratitude(String text, String f) {
     gratitudes: [GratitudeCandidate(text: bd, raw: text.trim())],
   );
 }
+
+/// LIFE-UI-08e: düzelt/sil niyeti aynı olumsuz/başkasına-ait süzgeçlerini
+/// paylaşır (katlanmış metin [f] beklenir).
+bool lifeTextNegated(String f) => _negLife.hasMatch(f);
+bool lifeTextOther(String f) => _other.hasMatch(f);
