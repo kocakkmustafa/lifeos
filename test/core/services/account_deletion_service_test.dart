@@ -362,10 +362,12 @@ void main() {
     await categories.put('guest::row-1', {'v': 'g1'});
     await categories.put('user-b::row-1', {'v': 'b1'});
     await categories.put('legacy-unclaimed', {'v': 'unknown-owner'});
-    await Hive.box<Map>('lifeos_category_entries')
-        .put('user-a::e-1', {'v': 'a-entry'});
-    await (await Hive.openBox<Map>('legacy_private_unknown'))
-        .put('unclaimed', {'v': 'legacy-private'});
+    await Hive.box<Map>(
+      'lifeos_category_entries',
+    ).put('user-a::e-1', {'v': 'a-entry'});
+    await (await Hive.openBox<Map>(
+      'legacy_private_unknown',
+    )).put('unclaimed', {'v': 'legacy-private'});
     await Hive.box<Map>('app_meta').put('legacy-profile', {'v': 'unclaimed'});
     await Hive.box<Map>('onboarding_flags').put('completed', {'v': true});
     await SyncKeyService.getOrCreateActiveKey('user-b');
@@ -403,6 +405,7 @@ void main() {
     bool seedRollbackPoint = false,
     int? userVersion,
     Future<int?> Function()? readUserVersion,
+    Future<void> Function(String state)? setWipeMarker,
   }) async {
     final fixtureAuth =
         auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
@@ -448,6 +451,7 @@ void main() {
               return completeProviderReceipts();
             },
             readUserVersion: readUserVersion,
+            setWipeMarker: setWipeMarker,
             // Former device-global seams: must never be invoked.
             closeDatabase: () async => callbacks.add('close-database'),
             deleteDatabaseFiles: (_) async {
@@ -944,6 +948,8 @@ void main() {
       );
       expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
       expectUntouched(run);
+      // LIFE-DEL-04: no target, no marker.
+      expect(await FailureJournal.getWipeState(), isNull);
     });
   }
 
@@ -1001,11 +1007,67 @@ void main() {
       );
       expect(run.outcome, isA<AccountRemoteDeletionFailed>());
       expect(markerAtRemoteCall, 'started');
-      expect(await FailureJournal.getWipeState(), isNot('started'));
+      expect(await FailureJournal.getWipeState(), 'aborted');
       expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
       expect(run.after.hive, run.before.hive);
     },
   );
+
+  test('a marker that cannot be written blocks the remote call and is '
+      'withdrawn (the write may have reached the disk)', () async {
+    final writes = <String>[];
+    final run = await runAccountOperation(
+      setWipeMarker: (state) async {
+        writes.add(state);
+        if (state == 'started') throw StateError('synthetic-readback-failure');
+        await FailureJournal.setWipeState(state);
+      },
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+    expect(run.auth.deleteCalls, 0);
+    expect(writes, ['started', 'aborted']);
+    expect(await FailureJournal.getWipeState(), 'aborted');
+    expect(run.after.hive, run.before.hive);
+  });
+
+  test('a marker that cannot be withdrawn after a remote failure is retried '
+      'once and the real failure is still reported', () async {
+    final writes = <String>[];
+    var abortAttempts = 0;
+    final run = await runAccountOperation(
+      auth: FakeDeletableAuthService(
+        currentUserId: 'user-a',
+        throwOnDelete: Exception('synthetic-private-network-error'),
+      ),
+      setWipeMarker: (state) async {
+        writes.add(state);
+        if (state == 'aborted' && ++abortAttempts == 1) {
+          throw StateError('synthetic-write-failure');
+        }
+        await FailureJournal.setWipeState(state);
+      },
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+    expect(writes, ['started', 'aborted', 'aborted']);
+    expect(await FailureJournal.getWipeState(), 'aborted');
+  });
+
+  test('the target is re-checked after the marker write, before the remote '
+      'call; a changed target withdraws the marker', () async {
+    final run = await runAccountOperation(
+      setWipeMarker: (state) async {
+        await FailureJournal.setWipeState(state);
+        // The session changes while the marker write is in flight.
+        if (state == 'started') ScopeService.setCurrentUserId('user-b');
+      },
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+    expect(run.auth.deleteCalls, 0);
+    expect(await FailureJournal.getWipeState(), 'aborted');
+  });
 
   for (final mode in ['throws', 'incomplete']) {
     test('provider credential removal $mode blocks before remote', () async {
@@ -1060,6 +1122,9 @@ void main() {
     final state = AccountErasureUi.state.value;
     expect(state.failed, isTrue);
     expect(state.retry, isNotNull);
+    // LIFE-DEL-04: the account is gone remotely and the local wipe failed, so
+    // the marker stays 'started' and the next boot finishes the wipe.
+    expect(await FailureJournal.getWipeState(), 'started');
     // Hive stage never ran: nothing half-reported as deleted.
     expect(Hive.isBoxOpen('lifeos_categories'), isTrue);
     Directory('${dbDir.path}/brain.sqlite').deleteSync(recursive: true);
