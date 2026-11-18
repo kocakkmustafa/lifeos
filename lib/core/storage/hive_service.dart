@@ -118,6 +118,15 @@ class HiveService {
   /// and other low-volume but potentially sensitive flags.
   static const String _secureSettingsBoxName = 'secure_settings';
 
+  /// Unscoped (pre-UI-09a) key of the chat's pending notes; also the prefix of
+  /// the scoped key. Owned here so account erasure can reach it without
+  /// importing the chat feature.
+  static const String chatPendingNotesBaseKey = 'chat_pending_notes_v1';
+
+  /// The chat's pending-notes key for [scope] (`<base>::<scope>`).
+  static String chatPendingNotesKeyFor(String scope) =>
+      '$chatPendingNotesBaseKey::$scope';
+
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
 
@@ -2416,6 +2425,26 @@ class HiveService {
       await writeAppMeta({...meta, 'scopes': scopes});
       deleted++;
     });
+    // LIFE-DEL-01: `secure_settings` is device-global (not in
+    // [_scopedBoxNames]) but holds ONE scope-keyed user-data key: the chat's
+    // pending notes (plain text the user typed). Only this scope's key and the
+    // pre-UI-09a unscoped legacy key are removed; every other key in the box
+    // (persona, integrity journal, on-device-LLM opt-in, health-connect flag)
+    // is a device/installation setting and stays.
+    await progress.attempt(() async {
+      if (!Hive.isBoxOpen(_secureSettingsBoxName)) return;
+      final box = _secureSettingsBox;
+      final keys = [chatPendingNotesKeyFor(scope), chatPendingNotesBaseKey];
+      var removed = 0;
+      for (final key in keys) {
+        if (!box.containsKey(key)) continue;
+        await box.delete(key);
+        removed++;
+      }
+      if (keys.any(box.containsKey)) throw const HiveWipeIncomplete(1);
+      if (removed > 0) await _compactSafely(box, progress);
+      deleted += removed;
+    });
     await progress.attempt(() async {
       if (!Hive.isBoxOpen(restoreIntentBoxName)) return;
       final box = Hive.box<Map>(restoreIntentBoxName);
@@ -2818,9 +2847,8 @@ class HiveService {
         parts.where((part) => part == 'lifeos_backups').length != 1 ||
         parts[parts.length - 3] != 'lifeos_backups' ||
         !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
-        !RegExp(
-          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
-        ).hasMatch(parts.last)) {
+        !RegExp(r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$')
+            .hasMatch(parts.last)) {
       return null;
     }
     return p.posix.joinAll(parts.sublist(parts.length - 3));
