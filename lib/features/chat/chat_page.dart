@@ -430,7 +430,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   createdAt: now,
                   updatedAt: now,
                 );
-                await medsRepo.saveAll([...medsRepo.load(), item]);
+                final cur = medsRepo.load();
+                if (cur.any(
+                  (e) =>
+                      e.isActive &&
+                      foldTr(e.name) == foldTr(m.name) &&
+                      foldTr(e.dose) == foldTr(m.dose),
+                )) {
+                  return false;
+                }
+                await medsRepo.saveAll([...cur, item]);
                 container.invalidate(medsManagementProvider);
                 return true;
               },
@@ -458,6 +467,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 if (h.hedged) s.hedgeNote,
               ],
               write: () async {
+                if ((await habitRepo.getHabits()).any(
+                  (e) => foldTr(e.name) == foldTr(h.name),
+                )) {
+                  return false;
+                }
                 await habitRepo.addHabit(
                   Habit(
                     name: h.name,

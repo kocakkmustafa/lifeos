@@ -111,7 +111,10 @@ final _other = RegExp(
   r'\b(?:anne\w*|baba\w*|esim\w*|kardes\w*|cocuk\w*|cocug\w*|arkadas\w*|'
   r'abla\w*|abim\w*|kizim\w*|oglum\w*|dede\w*|nine\w*|sevgilim\w*|hasta\w*)|'
   r'\bmy (?:mother|father|mom|dad|wife|husband|son|daughter|friend|sister|'
-  r'brother|kid|child|partner|grandma|grandpa|patient|boyfriend|girlfriend)\b|'
+  r'brother|kid|child|partner|grandma|grandpa|grandmother|grandfather|'
+  r'patient|boyfriend|girlfriend|cat|dog|aunt|uncle)\b|'
+  r'\bfor (?:mom|dad|mother|father)\b|'
+  r'\b(?:kedi\w*|koca\w*|karim\w*|teyze\w*|amca\w*|dayi\w*|yegen\w*|kopegim\w*)|'
   r'\b(?:his|their) ',
 );
 
@@ -123,6 +126,21 @@ final _medWord = RegExp(
 final _planVerb = RegExp(
   r'\b(?:ekle\w*|kaydet\w*|kullan(?:iyorum|maya|mak)\w*|alıyorum|aliyorum|'
   r'iciyorum|basladim|basliyorum|add|taking|take|started|start)\b',
+);
+// İlaca özgü birimler: "ml/g/adet/tane" tek başına ilaç göstermez.
+final _medUnit = RegExp(
+  r'^(?:mg|mcg|ug|iu|ui|tablet\w*|kapsul\w*|damla\w*|capsules?|pills?|'
+  r'drops?|sasel\w*|ampul\w*)$',
+);
+final _negateMed = RegExp(
+  r"\b(?:don'?t|do not|doesn'?t|stopped|stop|quit|never|biraktim|birakti\w*|"
+  r'birak\w*|icmiyorum|almiyorum|kullanmiyorum|kullanmadim|kullanmiyor)\b',
+);
+// Günde/haftada birden çok kez: model yalnız daily|weekly tutar → sor.
+final _multiFreq = RegExp(
+  r'haftada\s*(?:[2-9]|1\d)|gunde\s*(?:[2-9]|1\d)|\b(?:[2-9]|1\d)\s*'
+  r'(?:kez|defa|kere|times?)|\btwice\b|\bthrice\b|iki kez|uc kez|'
+  r'iki defa|uc defa',
 );
 final _pastTake = RegExp(r'\b(?:aldim|ictim|took|taken)\b');
 final _dailyWord = RegExp(
@@ -194,6 +212,7 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
   if (RegExp(r'aliskanl|habit').hasMatch(f)) {
     return const LocalLifeParse();
   }
+  if (_negateMed.hasMatch(f)) return const LocalLifeParse();
   final hasPlanVerb =
       _planVerb.hasMatch(f) || RegExp('alıyorum').hasMatch(text);
   final addVerb = RegExp(r'\bekle\w*|\badd\b').hasMatch(f);
@@ -202,9 +221,13 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
   // Açık plan ifadesi şart: ekleme fiili + ilaç sözcüğü, ya da doz + sıklık +
   // kullanım fiili.
   final recurring = _dailyWord.hasMatch(f) || _weeklyWord.hasMatch(f);
+  final medDose = hasDose != null && _medUnit.hasMatch(hasDose.group(2)!);
   final explicit =
-      (addVerb && (hasMedWord || hasDose != null)) ||
-      (hasPlanVerb && (recurring || hasMedWord) && (hasDose != null));
+      (addVerb && (hasMedWord || medDose)) ||
+      (hasPlanVerb &&
+          (recurring || hasMedWord) &&
+          (hasMedWord || medDose) &&
+          hasDose != null);
   if (!explicit) return const LocalLifeParse();
 
   var name = f;
@@ -227,7 +250,7 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
   }
   final weekly = _weeklyWord.hasMatch(f);
   final daily = _dailyWord.hasMatch(f);
-  if (!weekly && !daily) {
+  if ((!weekly && !daily) || _multiFreq.hasMatch(f)) {
     asks.add(LifeAsk(LifeAskReason.medNoFrequency, name: origName));
   }
   if (asks.isNotEmpty) return LocalLifeParse(asks: asks);
@@ -240,9 +263,14 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
     }
   }
   // Birim yazıldığı gibi korunur ("1000 IU").
-  final orig = RegExp(_doseRe.pattern, caseSensitive: false).firstMatch(text);
-  final unit = orig?.group(2) ?? hasDose!.group(2)!;
-  final dose = '${hasDose!.group(1)!.replaceAll(',', '.')} $unit';
+  // Doz ve birim AYNI eşleşmeden gelir (katlanmış metin ↔ özgün aynı uzunlukta).
+  final unit = text.length == f.length
+      ? text.substring(
+          hasDose!.start + hasDose.group(0)!.indexOf(hasDose.group(2)!),
+          hasDose.end,
+        )
+      : hasDose!.group(2)!;
+  final dose = '${hasDose.group(1)!.replaceAll(',', '.')} $unit';
   return LocalLifeParse(
     meds: [
       MedPlanCandidate(
@@ -294,7 +322,7 @@ LocalLifeParse _parseHabit(
     int? weekly;
     var askWeekly = false;
     final wm = RegExp(
-      r'haftada\s*(\d+)\s*(?:gun)?|(\d+)\s*(?:gun|x)?\s*(?:haftada|a week|per week)|'
+      r'haftada\s*(\d+)\s*(?:gun|kez|defa|kere)?|(\d+)\s*(?:gun|x)?\s*(?:haftada|a week|per week)|'
       r'(\d+)\s*days? (?:a|per) week|(\d+)\s*times? (?:a|per) week',
     ).firstMatch(rest);
     if (wm != null) {
@@ -342,13 +370,20 @@ LocalLifeParse _parseHabit(
   }
 
   if (!_doneVerb.hasMatch(f)) return const LocalLifeParse();
+  // Geçmiş gün ("dün spor yaptım") bugünü işaretlemez.
+  if (RegExp(r'\bdun\b|gecen|yesterday|\blast\b').hasMatch(f)) {
+    return const LocalLifeParse();
+  }
   // Yalnız MEVCUT bir alışkanlığın adı geçerse; en uzun ad önce.
   final sorted = [...habits]
     ..sort((a, b) => b.name.length.compareTo(a.name.length));
   for (final h in sorted) {
     final n = foldTr(h.name).trim();
     if (n.length < 3) continue;
-    if (RegExp('(?<![a-z0-9])${RegExp.escape(n)}').hasMatch(f)) {
+    if (RegExp(
+      '(?<![a-z0-9])${RegExp.escape(n)}'
+      r'(?:y?[iu]|ni|nu|lari|leri)?(?![a-z0-9])',
+    ).hasMatch(f)) {
       return LocalLifeParse(
         habitDones: [
           HabitDoneCandidate(

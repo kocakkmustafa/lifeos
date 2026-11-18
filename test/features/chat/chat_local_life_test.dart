@@ -290,4 +290,65 @@ void main() {
       expect(e.mem.store.load(), isEmpty);
     });
   });
+
+  group('inceleme düzeltmeleri (PR #323)', () {
+    LocalLifeParse p(String t, {List<HabitInfo> h = const []}) =>
+        parseLocalLife(t, habits: h);
+    test('su/adet/ml ilaç sayılmaz (08a su yolu korunur)', () {
+      for (final t in [
+        '500 ml su ekle',
+        'bugün 500 ml su ekle',
+        'Sabah 500 ml su ekle',
+        'Takvime 2 adet toplantı ekle',
+        'her gün 2 tane görev ekle',
+        'Her sabah 2 adet yumurta yemeye başladım',
+        'her gün 20 g protein kullanıyorum',
+      ]) {
+        expect(p(t).recognized, isFalse, reason: t);
+      }
+    });
+    test('birim doza ait: 1 kapsül Aspirin 100 mg', () {
+      final r = p('Her gün 1 kapsül Aspirin 100 mg ekle');
+      expect(r.meds.single.dose, '1 kapsül');
+    });
+    test('günde/haftada birden çok kez → sıklığı sor', () {
+      for (final t in [
+        'Haftada 2 kez 500 mg metformin kullanıyorum',
+        'Günde 3 kez 500 mg metformin ekle',
+      ]) {
+        final r = p(t);
+        expect(r.meds, isEmpty, reason: t);
+        expect(r.asks.single.reason, LifeAskReason.medNoFrequency, reason: t);
+      }
+    });
+    test('olumsuz/bırakma cümlesi kart üretmez', () {
+      for (final t in [
+        "I don't take 500 mg medication daily",
+        'I stopped taking 500 mg vitamin C daily',
+        'Her gün 500 mg vitamin C kullanmıyorum',
+      ]) {
+        expect(p(t).recognized, isFalse, reason: t);
+      }
+    });
+    test('başkasına ait: kedi/koca/for mom', () {
+      for (final t in [
+        'Kedimin ilacını ekle: her gün 5 mg',
+        'Kocam her gün 500 mg vitamin C kullanıyor',
+        'add 500 mg vitamin C daily for mom',
+      ]) {
+        expect(p(t).recognized, isFalse, reason: t);
+      }
+    });
+    test('alışkanlık adı "kez" kalıntısı taşımaz', () {
+      final r = p('Alışkanlık ekle: haftada 3 kez yürüyüş');
+      expect(r.habitAdds.single.name, 'yürüyüş');
+      expect(r.habitAdds.single.weeklyTarget, 3);
+    });
+    test('habit-done: önek eşleşmesi ve geçmiş gün', () {
+      const h = [HabitInfo('1', 'Kitap')];
+      expect(p('kitaplığı topladım, ödevi yaptım', h: h).recognized, isFalse);
+      expect(p('Dün kitap yaptım', h: h).recognized, isFalse);
+      expect(p('kitap yaptım', h: h).habitDones, hasLength(1));
+    });
+  });
 }
