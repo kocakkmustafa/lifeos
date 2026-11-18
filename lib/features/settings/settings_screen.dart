@@ -18,7 +18,6 @@ import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -53,7 +52,6 @@ class SettingsScreen extends ConsumerWidget {
         leftLabel: l10n.settingsTopBarTitle,
         sync: SyncStatus.synced,
       ),
-      bottomBar: const LifeMainTabs(activeId: 'me'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [

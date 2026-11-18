@@ -15,17 +15,10 @@ import 'package:lifeos/features/education/presentation/screens/routine_template_
 import 'package:lifeos/features/education/presentation/screens/education_history_screen.dart';
 
 final List<RouteBase> educationRoutes = [
-  GoRoute(
-    path: '/education',
-    builder: (_, _) => const EducationScreen(),
-  ),
-  GoRoute(
-      path: '/education-dashboard', redirect: (_, _) => '/education'),
+  GoRoute(path: '/education', builder: (_, _) => const EducationScreen()),
+  GoRoute(path: '/education-dashboard', redirect: (_, _) => '/education'),
   // ── Courses (v2 L8.2 — gerçek kurs/sertifika CRUD) ─────
-  GoRoute(
-    path: '/education/courses',
-    builder: (_, _) => const CoursesScreen(),
-  ),
+  GoRoute(path: '/education/courses', builder: (_, _) => const CoursesScreen()),
   GoRoute(
     path: '/education/courses/new',
     // `?type=book` → kitap akışı (v2 L-045). Tanınmayan değer formda
@@ -60,35 +53,43 @@ final List<RouteBase> educationRoutes = [
 
   // ── Pomodoro Timer (10 study techniques) ───────────────
   GoRoute(
-      path: '/education/pomodoro',
-      builder: (_, _) => const PomodoroScreen()),
+    path: '/education/pomodoro',
+    builder: (_, _) => const PomodoroScreen(),
+  ),
 
   // ── Education Analytics (ROI + Flow State) ─────────────
   GoRoute(
-      path: '/education/analytics',
-      builder: (context, _) => PremiumFeatureGate(
-          feature: PremiumFeature.advancedAnalytics,
-          label: AppLocalizations.of(context)!.paywallLabelEducationAnalytics,
-          child: const EducationAnalyticsScreen())),
+    path: '/education/analytics',
+    builder: (context, _) => PremiumFeatureGate(
+      feature: PremiumFeature.advancedAnalytics,
+      label: AppLocalizations.of(context)!.paywallLabelEducationAnalytics,
+      child: const EducationAnalyticsScreen(),
+    ),
+  ),
 
   // ── Deep education tools ──────────────────────────────
   GoRoute(
-      path: '/education/weekly-plan',
-      builder: (_, _) => const WeeklyPlanningScreen()),
+    path: '/education/weekly-plan',
+    builder: (_, _) => const WeeklyPlanningScreen(),
+  ),
   GoRoute(
-      path: '/education/weekly-review',
-      builder: (_, _) => const WeeklyReviewScreen()),
+    path: '/education/weekly-review',
+    builder: (_, _) => const WeeklyReviewScreen(),
+  ),
   GoRoute(
-      path: '/education/routines',
-      builder: (_, _) => const RoutineTemplateEditorScreen()),
+    path: '/education/routines',
+    builder: (_, _) => const RoutineTemplateEditorScreen(),
+  ),
   GoRoute(
-      path: '/education/history',
-      builder: (_, _) => const EducationHistoryScreen()),
+    path: '/education/history',
+    builder: (_, _) => const EducationHistoryScreen(),
+  ),
 
   // ── Quarterly Plan (redirect to life feature) ──────────
   GoRoute(
-      path: '/education/quarterly-plan',
-      redirect: (_, _) => '/life/quarterly-plan'),
+    path: '/education/quarterly-plan',
+    redirect: (_, _) => '/life/quarterly-plan',
+  ),
 
   // ── Today > Education front screens ────────────────────
   GoRoute(
@@ -97,9 +98,10 @@ final List<RouteBase> educationRoutes = [
       final id = state.pathParameters['id'];
       if (id == null || id.isEmpty) {
         return Scaffold(
-            body: Center(
-                child: Text(
-                    AppLocalizations.of(context)!.routerMissingTaskId)));
+          body: Center(
+            child: Text(AppLocalizations.of(context)!.routerMissingTaskId),
+          ),
+        );
       }
       return TaskDetailScreen(taskId: id);
     },

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -25,7 +24,6 @@ class LegalScreen extends StatelessWidget {
         : _termsDoc(l10n);
     return LifePageScaffold(
       topBar: LifeTopBar(leftLabel: doc.title),
-      bottomBar: const LifeMainTabs(activeId: 'me'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [

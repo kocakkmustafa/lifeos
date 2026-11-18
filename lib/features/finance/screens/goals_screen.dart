@@ -6,7 +6,6 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/finance_input.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -55,7 +54,6 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           ),
         ],
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [

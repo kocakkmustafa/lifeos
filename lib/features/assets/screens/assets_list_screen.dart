@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -44,7 +43,6 @@ class AssetsListScreen extends ConsumerWidget {
           ),
         ],
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: assetsAsync.when(
         loading: () => Center(
           child: CircularProgressIndicator(

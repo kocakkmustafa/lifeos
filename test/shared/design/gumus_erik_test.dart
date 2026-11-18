@@ -168,8 +168,9 @@ void main() {
       }
     });
     test('Türkçe büyük harf', () {
-      expect(LifeType.upper('bugün işlem'), 'BUGÜN İŞLEM');
-      expect(LifeType.upper('ılık'), 'ILIK');
+      expect(LifeType.upper('bugün işlem', const Locale('tr')), 'BUGÜN İŞLEM');
+      expect(LifeType.upper('ılık', const Locale('tr')), 'ILIK');
+      expect(LifeType.upper('title', const Locale('en')), 'TITLE');
     });
   });
 

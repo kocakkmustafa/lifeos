@@ -111,7 +111,7 @@ class LifeHeroCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(LifeType.upper(label), style: LifeType.label(context)),
+            Text(LifeType.upperOf(context, label), style: LifeType.label(context)),
             const SizedBox(height: 8),
             Text(value, style: LifeType.hero(context)),
             if (caption != null) ...[

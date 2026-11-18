@@ -8,7 +8,6 @@ import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/today/widgets/memory_ask_section.dart';
 import 'package:lifeos/features/today/widgets/today_priority_section.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
@@ -56,7 +55,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         leftLabel: _turkishDate(context, date),
         sync: SyncStatus.synced,
       ),
-      bottomBar: const LifeMainTabs(activeId: 'today'),
       child: ListView(
         controller: _scrollCtrl,
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),

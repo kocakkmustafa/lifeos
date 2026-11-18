@@ -1,0 +1,918 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/compute/receipt_parser.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/chat/chat_strings.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/features/today/domain/ai_parse_service.dart';
+import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
+    show todayDateProvider;
+import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/motion.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
+
+enum _Who { user, assistant }
+
+enum _CardState { idle, busy, done, dismissed }
+
+class _Msg {
+  _Msg.text(this.who, this.text, {this.deleteId})
+    : image = null,
+      card = null,
+      pendingCount = 0;
+  _Msg.image(this.image)
+    : who = _Who.user,
+      text = null,
+      deleteId = null,
+      card = null,
+      pendingCount = 0;
+  _Msg.card(this.card)
+    : who = _Who.assistant,
+      deleteId = null,
+      text = null,
+      image = null,
+      pendingCount = 0;
+  _Msg.aiOff()
+    : who = _Who.assistant,
+      deleteId = null,
+      text = null,
+      image = null,
+      card = null,
+      pendingCount = -1;
+  _Msg.pendingPrompt(this.pendingCount)
+    : who = _Who.assistant,
+      deleteId = null,
+      text = null,
+      image = null,
+      card = null;
+
+  final _Who who;
+  final String? text;
+  final String? image;
+  final _Card? card;
+  final int pendingCount;
+
+  /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
+  /// not silinmez.
+  final String? deleteId;
+}
+
+/// Sohbetteki kayıt adayı kartı: ya AI eylemleri ya da cihazda okunan aday.
+class _Card {
+  _Card({
+    required this.original,
+    this.ai,
+    this.input,
+    this.grant,
+    this.candidates,
+    this.pendingId,
+    required this.day,
+  });
+  final String original;
+  final AiParseResult? ai;
+  final AiInput? input;
+  final AiTextGrant? grant;
+  final List<CaptureCandidate>? candidates;
+  final String? pendingId;
+  final DateTime day;
+  _CardState state = _CardState.idle;
+  String? result;
+
+  int get count => ai != null
+      ? ai!.actions.where((a) => a.type != 'unknown').length
+      : candidates!.length;
+}
+
+/// LifeOS sohbeti — TAM sayfa (LIFE-UI-01). Mevcut AI hattı aynen kullanılır:
+/// AiParseService + metin paylaşım onayı + AiEntryApplyService; ağ, istek biçimi
+/// ve gizlilik kapıları değişmedi. Yapay zekâ kapalıyken yazılan not yalnız
+/// yerelde saklanır (ChatPendingStore), ağ çağrısı yapılmaz.
+class ChatPage extends ConsumerStatefulWidget {
+  const ChatPage({super.key, this.createVoiceService});
+
+  final VoiceRecordingService Function()? createVoiceService;
+
+  @override
+  ConsumerState<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends ConsumerState<ChatPage> {
+  final _ctrl = TextEditingController();
+  final _scroll = ScrollController();
+  final _msgs = <_Msg>[];
+  VoiceRecordingService? _voice;
+  bool _listening = false;
+  bool _voiceStarting = false;
+  bool _busy = false;
+  bool _promptShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    final v = _voice;
+    if (v != null) unawaited(v.dispose());
+    _ctrl.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _add(_Msg m) {
+    if (!mounted) return;
+    setState(() => _msgs.add(m));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: LifeMotion.of(context, LifeMotion.tab),
+          curve: LifeMotion.curve,
+        );
+      }
+    });
+  }
+
+  Future<bool> _aiOn() async {
+    try {
+      return await ref.read(aiAvailableProvider.future);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ── Gönder ────────────────────────────────────────────────────────
+  Future<void> _send() async {
+    final text = _ctrl.text.trim();
+    if (text.isEmpty || _busy) return;
+    _ctrl.clear();
+    await _handle(text);
+  }
+
+  Future<void> _handle(String text, {String? pendingId}) async {
+    final s = ChatStrings.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    if (pendingId == null) _add(_Msg.text(_Who.user, text));
+    setState(() => _busy = true);
+    try {
+      if (!await _aiOn()) {
+        if (pendingId != null) return;
+        final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+        if (!mounted) return;
+        if (ok) {
+          _add(_Msg.aiOff());
+        } else {
+          _ctrl.text = text;
+          _add(_Msg.text(_Who.assistant, s.saveFailed));
+        }
+        return;
+      }
+      if (!mounted) return;
+      final input = AiInput(
+        sourceType: 'text',
+        rawText: text,
+        createdAt: DateTime.now(),
+        localId: const Uuid().v4(),
+      );
+      final parse = ref.read(aiParseServiceProvider);
+      final grant = parse.requiresSharing
+          ? await requestAiTextSharing(
+              context,
+              ref,
+              AiTextTask.journalExtract,
+              input.gatewayText,
+            )
+          : null;
+      if (!mounted) return;
+      if (parse.requiresSharing && grant == null) return;
+      final result = grant != null
+          ? await parse.parseApproved(input, grant)
+          : await parse.parse(input);
+      if (!mounted) return;
+      if (result.actions.every((a) => a.type == 'unknown')) {
+        // Bekleyen not kullanıcıya sorulmadan silinmez ("Notu sil" ya da kalır).
+        _add(_Msg.text(_Who.assistant, s.noRecords, deleteId: pendingId));
+        return;
+      }
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            ai: result,
+            input: input,
+            grant: grant,
+            pendingId: pendingId,
+            day: DateTime.now(),
+          ),
+        ),
+      );
+    } on AiGatewayException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'entitlement_required') {
+        await showPaywall(context, contextLabel: l10n.paywallLabelAiJournal);
+      } else {
+        _add(_Msg.text(_Who.assistant, aiGatewayMessage(l10n, e.code)));
+      }
+    } on AiParseException catch (e) {
+      _add(
+        _Msg.text(
+          _Who.assistant,
+          e.isCloudDisabled ? l10n.aiJournalCloudDisabled : e.message,
+        ),
+      );
+    } catch (_) {
+      _add(_Msg.text(_Who.assistant, s.failedBeforeWrite));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  // ── Onay kartı ────────────────────────────────────────────────────
+  Future<void> _approve(_Card c) async {
+    if (c.state != _CardState.idle) return;
+    final s = ChatStrings.of(context);
+    setState(() => c.state = _CardState.busy);
+    try {
+      final n = c.ai != null ? await _applyAi(c) : await _applyCandidates(c);
+      if (!mounted) return;
+      if (n > 0 && c.pendingId != null) {
+        await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
+      }
+      setState(() {
+        c.state = n > 0 ? _CardState.done : _CardState.idle;
+        c.result = n > 0 ? s.applied(n) : s.nothingApplied;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        c.state = _CardState.idle;
+        c.result = s.failedBeforeWrite;
+      });
+    }
+  }
+
+  Future<int> _applyAi(_Card c) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final parse = ref.read(aiParseServiceProvider);
+    final apply = ref.read(aiEntryApplyServiceProvider);
+    final grant = c.grant;
+    final input = c.input!;
+    final count = await apply.apply(
+      c.ai!,
+      checkCurrent: () {
+        if (grant != null) parse.checkApproved(input, grant);
+      },
+    );
+    if (count > 0) {
+      container.invalidate(educationRangeStatsProvider);
+      container.invalidate(todayStudyLogsProvider);
+      container.invalidate(studyHeatmapProvider);
+      container.invalidate(coursesListProvider);
+      container.invalidate(weeklyReviewStatsProvider);
+    }
+    return count;
+  }
+
+  Future<int> _applyCandidates(_Card c) async {
+    if (BackupLifecycle.isWiping) return 0;
+    final list = c.candidates!;
+    final needs = list.any(captureCandidateNeedsCurrencyContext);
+    final code = needs ? await ref.refresh(currencyCodeProvider.future) : null;
+    if (list.any((x) => !captureCandidateCurrencyMatches(x, code))) {
+      throw CaptureCurrencyChanged();
+    }
+    final commit = ref.read(captureCommitProvider);
+    final owner = currentCaptureOwnerRef();
+    final r = await commit.commit(
+      list,
+      day: c.day,
+      ownerRef: owner,
+      currencyCode: code,
+    );
+    if (r.heldTwins.isNotEmpty && r.written == 0 && mounted) {
+      _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
+    }
+    return r.written;
+  }
+
+  Future<void> _fix(_Card c) async {
+    if (c.state != _CardState.idle) return;
+    final s = ChatStrings.of(context);
+    final id = c.pendingId;
+    // Önce metni kutuya geri yaz; yalnız yazılabildiyse bekleyen not silinir.
+    final canRestore = _ctrl.text.isEmpty;
+    setState(() {
+      c.state = _CardState.dismissed;
+      if (canRestore) {
+        _ctrl.text = c.original;
+        _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
+      }
+    });
+    if (id != null && canRestore) {
+      await ref.read(chatPendingNotesProvider.notifier).remove(id);
+    }
+    if (!mounted) return;
+    _add(
+      _Msg.text(
+        _Who.assistant,
+        id != null && !canRestore ? s.fixKeptPending : s.fixHint,
+      ),
+    );
+  }
+
+  Future<void> _processPending() async {
+    final notes = ref.read(chatPendingNotesProvider);
+    if (notes.isEmpty || _busy) return;
+    await _handle(notes.first.text, pendingId: notes.first.id);
+  }
+
+  // ── Ekle (+) ──────────────────────────────────────────────────────
+  Future<void> _plus() async {
+    final s = ChatStrings.of(context);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: LifeGlass(
+            level: GlassLevel.sheet,
+            borderRadius: BorderRadius.circular(LifeTokens.radiusSheetTop),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (id, label, icon) in [
+                  ('photo', s.photo, Icons.photo_camera_outlined),
+                  ('receipt', s.receipt, Icons.receipt_long_outlined),
+                  ('gallery', s.gallery, Icons.photo_library_outlined),
+                ])
+                  ListTile(
+                    minTileHeight: kLifeTouchTarget,
+                    leading: Icon(icon, color: LifePalette.of(ctx).accent),
+                    title: Text(label, style: LifeType.body(ctx)),
+                    onTap: () => Navigator.of(ctx).pop(id),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    switch (choice) {
+      case 'photo':
+        await _pickPhoto(gallery: false);
+      case 'gallery':
+        await _pickPhoto(gallery: true);
+      case 'receipt':
+        await _scanReceipt();
+    }
+  }
+
+  Future<void> _pickPhoto({required bool gallery}) async {
+    final svc = ref.read(photoCaptureServiceProvider);
+    final path = gallery ? await svc.pickFromGallery() : await svc.takePhoto();
+    if (path == null || !mounted) return;
+    _add(_Msg.image(path));
+    _add(_Msg.text(_Who.assistant, ChatStrings.of(context).photoReceived));
+  }
+
+  Future<void> _scanReceipt() async {
+    if (_busy || BackupLifecycle.isWiping) return;
+    final l10n = AppLocalizations.of(context)!;
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    if (prefs.getBool(kReceiptScanRationaleSeenKey) != true) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: Text(l10n.receiptScanRationaleTitle),
+          content: Text(l10n.receiptScanRationaleBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(d).pop(false),
+              child: Text(l10n.receiptScanCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(d).pop(true),
+              child: Text(l10n.receiptScanContinue),
+            ),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+      await prefs.setBool(kReceiptScanRationaleSeenKey, true);
+      if (!mounted) return;
+    }
+    final revision = BackupLifecycle.revision;
+    setState(() => _busy = true);
+    final ReceiptScanOutcome out;
+    try {
+      out = await ref
+          .read(receiptScanServiceProvider)
+          .scan(today: DateTime.now());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (!mounted || revision != BackupLifecycle.revision) return;
+    final reading = out.reading;
+    String? msg;
+    switch (out.status) {
+      case ReceiptScanStatus.cancelled:
+        return;
+      case ReceiptScanStatus.unavailable:
+        msg = l10n.receiptScanUnavailable;
+      case ReceiptScanStatus.noTotal:
+        msg = l10n.receiptScanNoTotal;
+      case ReceiptScanStatus.found:
+        break;
+    }
+    final entry = reading == null
+        ? null
+        : receiptCaptureEntry(
+            reading,
+            fallbackLabel: l10n.receiptScanFallbackLabel,
+          );
+    if (msg != null || entry == null) {
+      _add(_Msg.text(_Who.assistant, msg ?? l10n.receiptScanNoTotal));
+      return;
+    }
+    final DateTime date = reading!.date ?? ref.read(todayDateProvider);
+    _add(
+      _Msg.card(
+        _Card(
+          original: '',
+          day: date,
+          candidates: [
+            CaptureCandidate.fromCapturedEntry(
+              entry,
+              createdAt: DateTime.now(),
+              source: CaptureSource.photoOcr,
+              date: date,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Ses ───────────────────────────────────────────────────────────
+  Future<void> _toggleVoice() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    if (_listening) {
+      final t = (await _voice?.stopListening() ?? '').trim();
+      if (!mounted) return;
+      setState(() => _listening = false);
+      if (t.isNotEmpty) {
+        final cur = _ctrl.text.trim();
+        _ctrl.text = cur.isEmpty ? t : '$cur $t';
+        _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
+      }
+      return;
+    }
+    if (_voiceStarting || _busy) return;
+    setState(() => _voiceStarting = true);
+    try {
+      final v = _voice ??=
+          (widget.createVoiceService ?? VoiceRecordingService.new)();
+      final tag = Localizations.localeOf(context).toLanguageTag();
+      final ok =
+          await v.initialize() &&
+          await v.startListening(localeId: tag) == SpeechListenResult.requested;
+      if (!mounted) return;
+      if (ok) {
+        setState(() => _listening = true);
+      } else {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.todayCaptureVoiceUnavailable)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _voiceStarting = false);
+    }
+  }
+
+  // ── Görünüm ───────────────────────────────────────────────────────
+  @override
+  Widget build(BuildContext context) {
+    final p = LifePalette.of(context);
+    final s = ChatStrings.of(context);
+    final pending = ref.watch(chatPendingNotesProvider);
+    final aiAsync = ref.watch(aiAvailableProvider);
+    final aiOn = aiAsync.asData?.value ?? false;
+    if (aiOn && pending.isNotEmpty && !_promptShown) {
+      _promptShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _add(_Msg.pendingPrompt(pending.length));
+      });
+    }
+    final aiOff = aiAsync.hasValue && !aiOn;
+    return Scaffold(
+      backgroundColor: p.bgPrimary,
+      resizeToAvoidBottomInset: true,
+      body: AuroraBackdrop(
+        child: LifeGlass(
+          level: GlassLevel.sheet,
+          borderRadius: BorderRadius.zero,
+          padding: EdgeInsets.zero,
+          child: SafeArea(
+            child: Column(
+              children: [
+                _header(context, s, aiOff ? pending.length : 0),
+                Expanded(
+                  child: _msgs.isEmpty
+                      ? _guide(context, s)
+                      : ListView.builder(
+                          controller: _scroll,
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                          itemCount: _msgs.length + (_busy ? 1 : 0),
+                          itemBuilder: (ctx, i) => i == _msgs.length
+                              ? _bubble(
+                                  ctx,
+                                  _Who.assistant,
+                                  Text(
+                                    s.thinking,
+                                    style: LifeType.caption(ctx),
+                                  ),
+                                )
+                              : _msgView(ctx, _msgs[i], s),
+                        ),
+                ),
+                _composer(context, s, aiOff),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, ChatStrings s, int pending) {
+    final p = LifePalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
+      child: Row(
+        children: [
+          IconButton(
+            key: const ValueKey('chat-close'),
+            tooltip: s.close,
+            constraints: const BoxConstraints(
+              minWidth: kLifeTouchTarget,
+              minHeight: kLifeTouchTarget,
+            ),
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(Icons.keyboard_arrow_down_rounded, color: p.inkPrimary),
+          ),
+          Expanded(child: Text(s.title, style: LifeType.h2(context))),
+          if (pending > 0)
+            LifeChip(label: s.pending(pending), selected: false, onTap: null),
+        ],
+      ),
+    );
+  }
+
+  Widget _guide(BuildContext context, ChatStrings s) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: LifeEnter(
+          index: 4,
+          child: Text(
+            s.guide,
+            key: const ValueKey('chat-guide'),
+            textAlign: TextAlign.center,
+            style: LifeType.body(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkSecondary),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bubble(BuildContext context, _Who who, Widget child) {
+    final p = LifePalette.of(context);
+    final user = who == _Who.user;
+    return Align(
+      alignment: user ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * .82,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: user ? p.accent : p.glassCard,
+          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
+          border: user ? null : Border.all(color: p.line),
+        ),
+        child: child,
+      ),
+    );
+  }
+
+  TextStyle _msgStyle(BuildContext context, {Color? color}) =>
+      LifeType.body(context).copyWith(fontSize: 17, color: color);
+
+  Widget _msgView(BuildContext context, _Msg m, ChatStrings s) {
+    final p = LifePalette.of(context);
+    if (m.image != null) {
+      return _bubble(
+        context,
+        _Who.user,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(
+            File(m.image!),
+            width: 180,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) =>
+                Icon(Icons.image_outlined, color: p.onAccent),
+          ),
+        ),
+      );
+    }
+    if (m.card != null) return _cardView(context, m.card!, s);
+    if (m.pendingCount == -1) {
+      return _bubble(
+        context,
+        _Who.assistant,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.aiOffTitle,
+              style: _msgStyle(context).copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Text(s.aiOffBody, style: _msgStyle(context)),
+          ],
+        ),
+      );
+    }
+    if (m.pendingCount > 0) {
+      return _bubble(
+        context,
+        _Who.assistant,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.pendingReady(m.pendingCount), style: _msgStyle(context)),
+            const SizedBox(height: 8),
+            _pill(context, s.processNow, _processPending, filled: true),
+          ],
+        ),
+      );
+    }
+    final user = m.who == _Who.user;
+    return _bubble(
+      context,
+      m.who,
+      m.deleteId == null
+          ? Text(
+              m.text!,
+              style: _msgStyle(context, color: user ? p.onAccent : null),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(m.text!, style: _msgStyle(context)),
+                const SizedBox(height: 8),
+                _pill(context, s.deleteNote, () async {
+                  await ref
+                      .read(chatPendingNotesProvider.notifier)
+                      .remove(m.deleteId!);
+                }, filled: false),
+              ],
+            ),
+    );
+  }
+
+  Widget _pill(
+    BuildContext context,
+    String label,
+    VoidCallback? onTap, {
+    required bool filled,
+  }) {
+    final p = LifePalette.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: kLifeTouchTarget,
+        minWidth: kLifeTouchTarget,
+      ),
+      child: Material(
+        color: filled ? p.accent : p.bgInset,
+        borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: LifeType.body(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: filled ? p.onAccent : p.inkPrimary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
+    final l10n = AppLocalizations.of(context)!;
+    final symbol = ref.watch(currencySymbolProvider).asData?.value ?? '';
+    if (c.ai != null) {
+      return [
+        for (final a in c.ai!.actions)
+          if (a.type == 'unknown')
+            '${s.unknownRow}: ${a.reason ?? '—'}'
+          else
+            aiActionSummary(l10n, a, currencySymbol: symbol),
+      ];
+    }
+    return [
+      for (final x in c.candidates!)
+        [
+          x.raw,
+          if (x.amount != null)
+            x.kind == CandidateKind.expense ||
+                    x.kind == CandidateKind.receipt ||
+                    x.kind == CandidateKind.income
+                ? '$symbol${x.amount}'
+                : '${x.amount}${x.unit == null ? '' : ' ${x.unit}'}',
+        ].join(' · '),
+    ];
+  }
+
+  Widget _cardView(BuildContext context, _Card c, ChatStrings s) {
+    final p = LifePalette.of(context);
+    final rows = _rows(context, c, s);
+    final done = c.state == _CardState.done;
+    final dismissed = c.state == _CardState.dismissed;
+    return _bubble(
+      context,
+      _Who.assistant,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s.candidates(c.count), style: _msgStyle(context)),
+          const SizedBox(height: 8),
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(r, style: LifeType.body(context)),
+            ),
+          if (c.result != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              c.result!,
+              style: LifeType.caption(context).copyWith(
+                color: done ? p.success : p.danger,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (!done && !dismissed) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _pill(
+                  context,
+                  s.approve,
+                  c.state == _CardState.busy || c.count == 0
+                      ? null
+                      : () => _approve(c),
+                  filled: true,
+                ),
+                _pill(
+                  context,
+                  s.fix,
+                  c.state == _CardState.busy ? null : () => _fix(c),
+                  filled: false,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _composer(BuildContext context, ChatStrings s, bool aiOff) {
+    final p = LifePalette.of(context);
+    final hasText = _ctrl.text.trim().isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          IconButton(
+            key: const ValueKey('chat-plus'),
+            tooltip: s.add,
+            constraints: const BoxConstraints(
+              minWidth: kLifeTouchTarget,
+              minHeight: kLifeTouchTarget,
+            ),
+            onPressed: _busy || _listening ? null : _plus,
+            icon: Icon(Icons.add_rounded, color: p.accent),
+          ),
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.bgInset,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: p.line),
+              ),
+              child: TextField(
+                key: const ValueKey('chat-input'),
+                controller: _ctrl,
+                minLines: 1,
+                maxLines: 5,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _send(),
+                style: LifeType.body(context).copyWith(fontSize: 17),
+                decoration: InputDecoration(
+                  hintText: aiOff ? s.hintAiOff : s.hint,
+                  hintStyle: LifeType.body(
+                    context,
+                  ).copyWith(fontSize: 17, color: p.inkSecondary),
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (hasText && !_listening)
+            IconButton(
+              key: const ValueKey('chat-send'),
+              tooltip: s.send,
+              constraints: const BoxConstraints(
+                minWidth: kLifeTouchTarget,
+                minHeight: kLifeTouchTarget,
+              ),
+              onPressed: _busy ? null : _send,
+              icon: Icon(Icons.arrow_upward_rounded, color: p.accent),
+            )
+          else
+            IconButton(
+              key: const ValueKey('chat-voice'),
+              tooltip: _listening ? s.voiceStop : s.voiceStart,
+              constraints: const BoxConstraints(
+                minWidth: kLifeTouchTarget,
+                minHeight: kLifeTouchTarget,
+              ),
+              onPressed: _busy || _voiceStarting ? null : _toggleVoice,
+              icon: Icon(
+                _listening
+                    ? Icons.stop_circle_outlined
+                    : Icons.mic_none_rounded,
+                color: p.accent,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

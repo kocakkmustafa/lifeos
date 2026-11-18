@@ -56,6 +56,8 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/features/chat/chat_page.dart';
+import 'package:lifeos/shared/design/motion.dart';
 
 final router = buildAppRouter();
 
@@ -127,9 +129,41 @@ GoRouter buildAppRouter({
     // çubuk olmaz); yalnız bayrak açıkken vardır.
     if (nehirEnabled) ...nehirRoutes,
 
+    // LIFE-UI-01: LifeOS sohbeti TAM sayfa, kabuğun (dok) dışında; açıkken dok
+    // yoktur. 500 ms yaylı yükseliş; hareketi azalt: 150 ms solma.
+    GoRoute(
+      path: '/chat',
+      pageBuilder: (context, state) {
+        final still = LifeMotion.reduced(context);
+        return CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: const ChatPage(),
+          transitionDuration: still ? LifeMotion.tab : LifeMotion.sheet,
+          reverseTransitionDuration: still ? LifeMotion.tab : LifeMotion.sheet,
+          transitionsBuilder: (context, animation, _, child) {
+            if (still) {
+              return FadeTransition(opacity: animation, child: child);
+            }
+            return SlideTransition(
+              position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                  .animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: const Cubic(.34, 1.2, .64, 1),
+                      reverseCurve: Curves.easeInCubic,
+                    ),
+                  ),
+              child: child,
+            );
+          },
+        );
+      },
+    ),
+
     // ── Shell Route: persistent bottom bar on all screens ──────
     ShellRoute(
-      builder: (context, state, child) => AppShell(child: child),
+      builder: (context, state, child) =>
+          AppShell(location: state.uri.path, child: child),
       routes: [
         // ── Main tabs ──────────────────────────────────────────
         GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
@@ -396,8 +430,9 @@ class _RouteNotFoundScreen extends StatelessWidget {
               const SizedBox(height: LifeTokens.space2),
               Text(
                 AppLocalizations.of(context)!.routerNotFoundMessage(location),
-                style: LifeType.body(context)
-                    .copyWith(color: LifePalette.of(context).inkSecondary),
+                style: LifeType.body(
+                  context,
+                ).copyWith(color: LifePalette.of(context).inkSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: LifeTokens.space6),

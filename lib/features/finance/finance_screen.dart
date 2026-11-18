@@ -13,7 +13,6 @@ import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -48,7 +47,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         leftLabel: l10n.financeTopBarHome,
         sync: SyncStatus.synced,
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

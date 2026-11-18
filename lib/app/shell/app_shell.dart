@@ -7,18 +7,27 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/app/shell/dock_sections.dart';
+import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// Persistent app shell — Claude Design V2.
+/// Persistent app shell — Gümüş Erik (LIFE-UI-01).
 ///
-/// Used to host a dark glassmorphism bottom nav, but the Claude Design
-/// migration moved navigation into each screen via `LifePageScaffold` +
-/// `LifeMainTabs`. This shell just enforces the auth gate and triggers
-/// the weekly-summary check on first frame.
+/// Enforces the auth gate, triggers the weekly-summary listener and hosts the
+/// ONE dock (Bugün · Keşfet · logo · İçgörü · Ben). The dock floats over the
+/// screen; its height is injected into `MediaQuery.padding.bottom`, so every
+/// `SafeArea` screen ends above it. [location] is the current route path; the
+/// dock shows only for paths in `dock_sections.dart` and hides while the
+/// keyboard is open. `/chat` is a root-level full-page route outside the
+/// shell, so the dock is hidden while the chat is open by construction.
 class AppShell extends ConsumerStatefulWidget {
   final Widget child;
 
-  const AppShell({super.key, required this.child});
+  /// Current route path (null → no dock; used by plain tests).
+  final String? location;
+
+  const AppShell({super.key, required this.child, this.location});
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -52,10 +61,32 @@ class _AppShellState extends ConsumerState<AppShell> {
       return const AuthScreen(popOnSuccess: false);
     }
 
+    final section = widget.location == null
+        ? null
+        : dockSectionForPath(widget.location!);
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final showDock = section != null && !keyboardOpen;
+    final media = MediaQuery.of(context);
+    final dockExtent = LifeMainTabs.extentOf(context);
+
     // Global offline banner — sayfa içeriği üstünde ince şerit.
     return Stack(
       children: [
-        widget.child,
+        MediaQuery(
+          data: showDock
+              ? media.copyWith(
+                  padding: media.padding.copyWith(bottom: dockExtent),
+                )
+              : media,
+          child: widget.child,
+        ),
+        if (showDock)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: LifeGlassGroup(child: LifeMainTabs(activeId: section)),
+          ),
         if (connectivity == ConnectivityState.offline)
           Positioned(
             top: 0,
@@ -83,7 +114,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                         AppLocalizations.of(context)!.appShellOfflineBanner,
                         style: TextStyle(
                           color: LifePalette.of(context).onAccent,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
