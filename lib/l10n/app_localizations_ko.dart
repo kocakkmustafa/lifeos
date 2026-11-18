@@ -2797,9 +2797,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '검사 결과 PDF를 끌어다 놓거나 사진을 찍으세요. AI가 지표를 자동으로 추출합니다. 참고 범위는 검사실별로 정규화됩니다.';
 
   @override
-  String get healthBloodworkEntryTitle => '새 기록';
-
-  @override
   String get healthMarkerLabel => '지표';
 
   @override

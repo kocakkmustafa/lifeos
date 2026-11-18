@@ -1225,7 +1225,6 @@
   "healthDownloadPdf": "تنزيل بصيغة PDF",
   "healthShareWithDoctor": "المشاركة مع الطبيب",
   "healthBloodworkFooterHelp": "اسحب ملفات تحاليل PDF وأفلتها أو التقط صورة — يستخرج الذكاء الاصطناعي المؤشرات تلقائيًا. تُوحَّد النطاقات المرجعية بحسب المختبر.",
-  "healthBloodworkEntryTitle": "سجل جديد",
   "healthMarkerLabel": "المؤشر",
   "healthNoteOptionalHint": "ملاحظة (اختياري)",
   "healthMarkerSavedSnack": "تم حفظ {marker}",

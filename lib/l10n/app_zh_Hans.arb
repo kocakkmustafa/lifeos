@@ -2910,7 +2910,6 @@
   "healthDownloadPdf": "下载为 PDF",
   "healthShareWithDoctor": "与医生分享",
   "healthBloodworkFooterHelp": "拖放检查报告 PDF 或拍照，AI 会自动提取指标。参考范围会按各实验室进行标准化。",
-  "healthBloodworkEntryTitle": "新记录",
   "healthMarkerLabel": "指标",
   "healthNoteOptionalHint": "备注（可选）",
   "healthMarkerSavedSnack": "已保存 {marker}",

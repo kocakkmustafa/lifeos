@@ -2760,9 +2760,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '拖放检查报告 PDF 或拍照，AI 会自动提取指标。参考范围会按各实验室进行标准化。';
 
   @override
-  String get healthBloodworkEntryTitle => '新记录';
-
-  @override
   String get healthMarkerLabel => '指标';
 
   @override
@@ -15929,9 +15926,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get healthBloodworkFooterHelp =>
       '拖放检查报告 PDF 或拍照，AI 会自动提取指标。参考范围会按各实验室进行标准化。';
-
-  @override
-  String get healthBloodworkEntryTitle => '新记录';
 
   @override
   String get healthMarkerLabel => '指标';

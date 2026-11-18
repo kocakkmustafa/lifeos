@@ -2793,9 +2793,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '検査結果のPDFをドラッグ＆ドロップするか、写真を撮影してください。AIが検査項目を自動抽出します。基準範囲は検査機関ごとに正規化されます。';
 
   @override
-  String get healthBloodworkEntryTitle => '新しい記録';
-
-  @override
   String get healthMarkerLabel => '検査項目';
 
   @override

@@ -1279,7 +1279,6 @@
   "healthDownloadPdf": "Download as PDF",
   "healthShareWithDoctor": "Share with doctor",
   "healthBloodworkFooterHelp": "Drag and drop panel PDFs or take a photo — AI extracts the markers automatically. Reference ranges are normalized per lab.",
-  "healthBloodworkEntryTitle": "New entry",
   "healthMarkerLabel": "Marker",
   "healthNoteOptionalHint": "Note (optional)",
   "healthMarkerSavedSnack": "{marker} saved",

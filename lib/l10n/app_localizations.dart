@@ -5237,12 +5237,6 @@ abstract class AppLocalizations {
   /// **'Drag and drop panel PDFs or take a photo — AI extracts the markers automatically. Reference ranges are normalized per lab.'**
   String get healthBloodworkFooterHelp;
 
-  /// No description provided for @healthBloodworkEntryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New entry'**
-  String get healthBloodworkEntryTitle;
-
   /// No description provided for @healthMarkerLabel.
   ///
   /// In en, this message translates to:

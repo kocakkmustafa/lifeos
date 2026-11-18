@@ -2859,9 +2859,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Panel PDF\'lerini sürükle bırak ya da fotoğraf çek — AI marker\'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Yeni kayıt';
-
-  @override
   String get healthMarkerLabel => 'Marker';
 
   @override

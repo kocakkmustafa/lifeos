@@ -2894,9 +2894,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déposez vos bilans PDF ou prenez une photo : l’IA extrait automatiquement les marqueurs. Les intervalles de référence sont normalisés par laboratoire.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Nouvelle entrée';
-
-  @override
   String get healthMarkerLabel => 'Marqueur';
 
   @override

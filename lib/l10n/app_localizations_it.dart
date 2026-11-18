@@ -2898,9 +2898,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Trascina i PDF degli esami o scatta una foto: l\'IA estrae automaticamente i parametri. Gli intervalli di riferimento vengono normalizzati per laboratorio.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Nuova registrazione';
-
-  @override
   String get healthMarkerLabel => 'Parametro';
 
   @override

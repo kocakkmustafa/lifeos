@@ -2861,9 +2861,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag and drop panel PDFs or take a photo — AI extracts the markers automatically. Reference ranges are normalized per lab.';
 
   @override
-  String get healthBloodworkEntryTitle => 'New entry';
-
-  @override
   String get healthMarkerLabel => 'Marker';
 
   @override

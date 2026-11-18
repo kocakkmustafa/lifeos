@@ -1225,7 +1225,6 @@
   "healthDownloadPdf": "Als PDF herunterladen",
   "healthShareWithDoctor": "Mit ärztlicher Fachperson teilen",
   "healthBloodworkFooterHelp": "Ziehe Befund-PDFs hierher oder mache ein Foto — die KI liest die Marker automatisch aus. Referenzbereiche werden je Labor vereinheitlicht.",
-  "healthBloodworkEntryTitle": "Neuer Eintrag",
   "healthMarkerLabel": "Marker",
   "healthNoteOptionalHint": "Notiz (optional)",
   "healthMarkerSavedSnack": "{marker} gespeichert",

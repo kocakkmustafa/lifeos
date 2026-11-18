@@ -1218,7 +1218,6 @@
   "healthDownloadPdf": "PDF olarak indir",
   "healthShareWithDoctor": "Doktora paylaş",
   "healthBloodworkFooterHelp": "Panel PDF'lerini sürükle bırak ya da fotoğraf çek — AI marker'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.",
-  "healthBloodworkEntryTitle": "Yeni kayıt",
   "healthMarkerLabel": "Marker",
   "healthNoteOptionalHint": "Not (opsiyonel)",
   "healthMarkerSavedSnack": "{marker} kaydedildi",

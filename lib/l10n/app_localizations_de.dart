@@ -2887,9 +2887,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ziehe Befund-PDFs hierher oder mache ein Foto — die KI liest die Marker automatisch aus. Referenzbereiche werden je Labor vereinheitlicht.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Neuer Eintrag';
-
-  @override
   String get healthMarkerLabel => 'Marker';
 
   @override

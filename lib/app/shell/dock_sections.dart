@@ -8,7 +8,7 @@
 /// EŞLEME (eski sekme → dok bölümü; hiçbir ekran erişilemez hâle gelmez):
 ///  * Bugün   : /today · /today/lifecenter (Yaşam merkezi) · /search (Arama)
 ///  * Keşfet  : /home (alan merkezi) · /health (Sağlık) · /finance, /finance/
-///              budget|goals|portfolio (Finans) · /education (Eğitim) ·
+///              budget|goals|portfolio|subscriptions|forecast|quick-entry (Finans) · /education (Eğitim) ·
 ///              /life-dashboard (Yaşam) · /assets (Varlıklar)
 ///  * İçgörü  : /insights/cross-domain (alanlar arası) · /brain/insights
 ///              (Beyin) · /weekly · /monthly
@@ -30,6 +30,9 @@ const Map<String, String> kDockSectionByPath = {
   '/finance/budget': 'home',
   '/finance/goals': 'home',
   '/finance/portfolio': 'home',
+  '/finance/subscriptions': 'home',
+  '/finance/forecast': 'home',
+  '/finance/quick-entry': 'home',
   '/education': 'home',
   '/life-dashboard': 'home',
   '/assets': 'home',

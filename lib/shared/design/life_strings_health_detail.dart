@@ -27,14 +27,6 @@ extension LifeStringsHealthDetail on LifeStrings {
       _t('referans $low–$high $unit', 'reference $low–$high $unit');
   String get thisValue => _t('Bu değer', 'This value');
   String get consultTag => _t('Doktora danış', 'Talk to a doctor');
-  String get bloodEntryBody => _t(
-    'Tahlil değeri girişi ekrandan kalktı; sohbetle ekleme yakında. '
-        'Kayıtlı değerler kan tahlili ekranında listelenir.',
-    'Blood test entry has left the screen; adding by chat is coming soon. '
-        'Saved values are listed on the bloodwork screen.',
-  );
-  String bloodEntryMarker(String name) =>
-      _t('Seçili değer: $name', 'Selected value: $name');
 
   // Toparlanma
   String get recoveryToday => _t('Toparlanma · bugün', 'Recovery · today');

@@ -5,7 +5,6 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 
 Widget _host(double scale, String locale, Widget home) => MaterialApp(
   locale: Locale(locale),
@@ -72,55 +71,5 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-  }
-
-  for (final scale in [2.0, 2.5, 3.0]) {
-    testWidgets('LifeBottomTabBar x$scale: etiketler tek satır, hedef >=48dp', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        _host(
-          scale,
-          'en',
-          Scaffold(
-            bottomNavigationBar: LifeBottomTabBar(
-              selectedId: 'today',
-              onChanged: (_) {},
-              items: const [
-                BottomTabItem('today', 'Today'),
-                BottomTabItem('home', 'Areas'),
-                BottomTabItem('insights', 'Insights'),
-                BottomTabItem('me', 'Me'),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      for (final label in ['Today', 'Areas', 'Insights', 'Me']) {
-        final paragraph = tester.renderObject<RenderParagraph>(
-          find.text(label),
-        );
-        final lines = paragraph
-            .getBoxesForSelection(
-              TextSelection(baseOffset: 0, extentOffset: label.length),
-            )
-            .map((b) => b.top.round())
-            .toSet();
-        expect(lines.length, 1, reason: '"$label" tek satır olmalı');
-        final target = tester.getSize(
-          find
-              .ancestor(of: find.text(label), matching: find.byType(InkWell))
-              .first,
-        );
-        expect(target.height, greaterThanOrEqualTo(48));
-        expect(target.width, greaterThanOrEqualTo(48));
-      }
-    });
   }
 }

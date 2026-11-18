@@ -9,6 +9,14 @@ import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_b.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
+/// Avatar initials: first letters of up to two words, upper-cased with the
+/// locale's rule (i -> İ for tr/az only; see [LifeType.upper]).
+@visibleForTesting
+String profileInitials(String name, Locale? locale) => LifeType.upper(
+  name.trim().split(' ').map((w) => w.isNotEmpty ? w[0] : '').take(2).join(),
+  locale,
+);
+
 /// Comprehensive user profile screen for personalization.
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key});
@@ -178,15 +186,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                             color: p.onAccent,
                           )
                         : Text(
-                            _nameController.text
-                                .trim()
-                                .split(' ')
-                                .map((w) => w.isNotEmpty ? w[0] : '')
-                                .take(2)
-                                .join()
-                                .toUpperCase(),
-                            style: LifeType.h1(context)
-                                .copyWith(color: p.onAccent),
+                            profileInitials(
+                              _nameController.text,
+                              Localizations.maybeLocaleOf(context),
+                            ),
+                            style: LifeType.h1(
+                              context,
+                            ).copyWith(color: p.onAccent),
                           ),
                   ),
                   const SizedBox(height: 8),
@@ -653,8 +659,9 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
             controller: controller,
             keyboardType: TextInputType.number,
             textAlign: TextAlign.center,
-            style: LifeType.numInline(context)
-                .copyWith(fontWeight: FontWeight.w600),
+            style: LifeType.numInline(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
               contentPadding: const EdgeInsets.symmetric(

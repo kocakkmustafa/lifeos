@@ -2894,9 +2894,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Arrastra los PDF de tus análisis o toma una foto: la IA extrae los marcadores automáticamente. Los rangos de referencia se normalizan por laboratorio.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Nuevo registro';
-
-  @override
   String get healthMarkerLabel => 'Marcador';
 
   @override
@@ -16709,9 +16706,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get healthBloodworkFooterHelp =>
       'Arrastra los PDF de tus análisis o toma una foto: la IA extrae los marcadores automáticamente. Los rangos de referencia se normalizan por laboratorio.';
-
-  @override
-  String get healthBloodworkEntryTitle => 'Nuevo registro';
 
   @override
   String get healthMarkerLabel => 'Marcador';
