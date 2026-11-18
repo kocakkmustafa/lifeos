@@ -39,7 +39,6 @@ import 'package:lifeos/shared/design/atoms.dart';
 // tokens.dart kendi LifeDomain enum'unu tanımlar; biz beynin LifeDomain'ini
 // (cell.dart) kullanıyoruz → çakışmayı önlemek için tokens'ınkini gizle.
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 
 /// Beynin alanlar-arası içgörü taramasında izlediği temel ölçüm metrikleri.
 /// Beyinde gerçekten bulunan tüm `measurement` kind'leriyle birleşir (dinamik).
@@ -528,7 +527,6 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
       topBar: LifeTopBar(
         leftLabel: AppLocalizations.of(context)!.brainTopBarLabel,
       ),
-      bottomBar: widget.asTab ? const LifeMainTabs(activeId: 'insights') : null,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
         children: [

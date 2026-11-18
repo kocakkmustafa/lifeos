@@ -6,7 +6,6 @@ import 'package:lifeos/features/education/domain/services/study_plan_service.dar
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/features/education/widgets/course_row.dart';
 
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
@@ -94,7 +93,6 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         leftLabel: AppLocalizations.of(context)!.educationAreaTitle,
         sync: SyncStatus.synced,
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

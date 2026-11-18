@@ -8,7 +8,6 @@ import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/domain/services/budget_engine.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -57,7 +56,6 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           ),
         ],
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [

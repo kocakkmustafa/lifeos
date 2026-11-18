@@ -1,3 +1,4 @@
+import 'dart:ui' show PlatformDispatcher;
 import 'package:lifeos/shared/design/semantic_colors.dart';
 export 'package:lifeos/shared/design/semantic_colors.dart';
 import 'package:flutter/material.dart';
@@ -149,9 +150,20 @@ class LifeType {
 
   static const _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
-  /// Upper-cases [s] for [label] using Turkish rules (i -> İ, ı -> I).
-  static String upper(String s) =>
-      s.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+  /// Upper-cases [s] for [label]. Turkish rules (i -> İ, ı -> I) apply only
+  /// for Turkish/Azerbaijani [locale]; other languages use plain upper case.
+  /// Without [locale] the device locale is used.
+  static String upper(String s, [Locale? locale]) {
+    final lang = (locale ?? PlatformDispatcher.instance.locale).languageCode;
+    if (lang == 'tr' || lang == 'az') {
+      return s.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+    }
+    return s.toUpperCase();
+  }
+
+  /// [upper] with the app's current locale.
+  static String upperOf(BuildContext context, String s) =>
+      upper(s, Localizations.maybeLocaleOf(context));
 
   /// 32/600 setup (onboarding) title.
   static TextStyle h1(BuildContext context) => _bold(

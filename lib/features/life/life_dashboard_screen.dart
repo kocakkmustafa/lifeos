@@ -12,7 +12,6 @@ import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/hub_sheet.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -61,7 +60,6 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
         leftLabel: AppLocalizations.of(context)!.lifeTopBarHome,
         sync: SyncStatus.synced,
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

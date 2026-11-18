@@ -6,7 +6,6 @@ import 'package:lifeos/application/compute/day_closure_service.dart';
 
 /// Composition root: routine compute (pure) and day closure (DB). Domain does not import DB.
 
-
 final dayClosureServiceProvider = Provider<DayClosureService>((ref) {
   final db = ref.watch(appDatabaseProvider);
   final compute = ref.watch(routineComputeProvider);

@@ -52,9 +52,11 @@ final summaryOrchestratorProvider = Provider<SummaryRecomputeRunner>((ref) {
       }
       if (!habits.isReady) return null;
       final out = <dynamic>[];
-      for (var d = DateTime(from.year, from.month, from.day);
-          !d.isAfter(to);
-          d = DateTime(d.year, d.month, d.day + 1)) {
+      for (
+        var d = DateTime(from.year, from.month, from.day);
+        !d.isAfter(to);
+        d = DateTime(d.year, d.month, d.day + 1)
+      ) {
         out.addAll(habits.getLogsForDate(d));
       }
       return out;
@@ -73,6 +75,6 @@ final summaryEventListenerProvider = Provider<SummaryEventListener>((ref) {
 
 final currentWeeklySummaryProvider =
     FutureProvider.family<domain.WeeklySummary?, String>((ref, startDate) {
-  final repo = ref.watch(summaryRepositoryProvider);
-  return repo.getWeeklySummary(startDate);
-});
+      final repo = ref.watch(summaryRepositoryProvider);
+      return repo.getWeeklySummary(startDate);
+    });

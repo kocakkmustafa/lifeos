@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/weekly/weekly_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -51,7 +50,6 @@ class WeeklyScreen extends ConsumerWidget {
         leftLabel: l10n.miscWeeklyTopBarLabel,
         sync: SyncStatus.synced,
       ),
-      bottomBar: const LifeMainTabs(activeId: 'insights'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [

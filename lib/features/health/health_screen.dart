@@ -11,7 +11,6 @@ import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/health/widgets/health_hero.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/hub_sheet.dart';
@@ -103,7 +102,6 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         leftLabel: AppLocalizations.of(context)!.healthTopBarLabel,
         sync: SyncStatus.synced,
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

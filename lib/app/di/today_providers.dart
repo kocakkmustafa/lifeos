@@ -44,8 +44,9 @@ final todayViewModelProvider = FutureProvider<TodayViewModel>((ref) async {
   return vm;
 });
 
-final todayIntegrityReportProvider =
-    FutureProvider<TodayIntegrityReport>((ref) async {
+final todayIntegrityReportProvider = FutureProvider<TodayIntegrityReport>((
+  ref,
+) async {
   final service = ref.watch(configIntegrityServiceProvider);
   return service.normalize();
 });
