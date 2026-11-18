@@ -21,6 +21,13 @@ import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
+import 'package:lifeos/features/chat/local_life_intent.dart';
+import 'package:lifeos/features/health/data/models/med_management_model.dart';
+import 'package:lifeos/features/health/providers/health_management_providers.dart'
+    show medsManagementProvider, medsManagementRepoProvider;
+import 'package:lifeos/features/life/domain/models/habit_models.dart';
+import 'package:lifeos/features/life/providers/habit_provider.dart'
+    show habitProvider, habitRepositoryProvider;
 import 'package:lifeos/app/di/repository_providers.dart'
     show healthWriteRepositoryProvider;
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart'
@@ -229,6 +236,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
         // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
         // eskisi gibi bekleyen nota gider.
+        if (await _handleLocalLife(text, s)) return;
+        if (!mounted) return;
         final rest = _handleLocalHealth(text, s);
         if (rest == null) {
           await _localCapture(text, s, dayFirst);
@@ -368,6 +377,140 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _ctrl.text = text;
       _add(_Msg.text(_Who.assistant, s.saveFailed));
     }
+  }
+
+  /// LIFE-UI-08c: ilaç/takviye planı + alışkanlık. true = tanındı (kart ve/veya
+  /// soru eklendi); yazma YALNIZ onayda.
+  Future<bool> _handleLocalLife(String text, ChatStrings s) async {
+    final habitRepo = ref.read(habitRepositoryProvider);
+    var habits = <Habit>[];
+    if (mayNeedHabitList(text)) {
+      try {
+        await habitRepo.ensureBoxOpen();
+        habits = await habitRepo.getHabits();
+      } catch (_) {}
+    }
+    if (!mounted) return false;
+    final parsed = parseLocalLife(
+      text,
+      habits: [for (final h in habits) HabitInfo(h.id, h.name)],
+    );
+    if (!parsed.recognized) return false;
+    final container = ProviderScope.containerOf(context, listen: false);
+
+    for (final m in parsed.meds) {
+      final medsRepo = ref.read(medsManagementRepoProvider);
+      final dupe = medsRepo.load().any(
+        (e) =>
+            e.isActive &&
+            foldTr(e.name) == foldTr(m.name) &&
+            foldTr(e.dose) == foldTr(m.dose),
+      );
+      if (dupe) {
+        _add(_Msg.text(_Who.assistant, s.medExists(m.name)));
+        continue;
+      }
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              rows: [s.medRow(m), s.rawLine(m.raw), if (m.hedged) s.hedgeNote],
+              write: () async {
+                final now = DateTime.now();
+                final item = MedManagementModel(
+                  id: const Uuid().v4(),
+                  name: m.name,
+                  type: m.type,
+                  dose: m.dose,
+                  frequency: m.frequency,
+                  intakeTiming: m.timing,
+                  startDate: DateTime(now.year, now.month, now.day),
+                  createdAt: now,
+                  updatedAt: now,
+                );
+                await medsRepo.saveAll([...medsRepo.load(), item]);
+                container.invalidate(medsManagementProvider);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final h in parsed.habitAdds) {
+      final dupe = habits.any((e) => foldTr(e.name) == foldTr(h.name));
+      if (dupe) {
+        _add(_Msg.text(_Who.assistant, s.habitExists(h.name)));
+        continue;
+      }
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              rows: [
+                s.habitAddRow(h),
+                s.rawLine(h.raw),
+                if (h.hedged) s.hedgeNote,
+              ],
+              write: () async {
+                await habitRepo.addHabit(
+                  Habit(
+                    name: h.name,
+                    frequency: h.weeklyTarget == null
+                        ? HabitFrequency.daily
+                        : HabitFrequency.flexible,
+                    weeklyTarget: h.weeklyTarget ?? 4,
+                  ),
+                );
+                container.invalidate(habitProvider);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final d in parsed.habitDones) {
+      // toggleHabit işaretliyi KALDIRIR: bugün zaten işaretliyse kart yok.
+      if (habitRepo.isHabitDone(d.habitId, DateTime.now())) {
+        _add(_Msg.text(_Who.assistant, s.habitAlreadyDone(d.habitName)));
+        continue;
+      }
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              rows: [
+                s.habitDoneRow(d),
+                s.rawLine(d.raw),
+                if (d.hedged) s.hedgeNote,
+              ],
+              write: () async {
+                if (habitRepo.isHabitDone(d.habitId, DateTime.now())) {
+                  return false;
+                }
+                await habitRepo.toggleHabit(d.habitId, DateTime.now());
+                container.invalidate(habitProvider);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (parsed.asks.isNotEmpty) {
+      _add(_Msg.text(_Who.assistant, s.askLife(parsed.asks)));
+    }
+    return true;
   }
 
   /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
