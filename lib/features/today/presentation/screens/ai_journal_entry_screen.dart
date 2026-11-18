@@ -1,3 +1,5 @@
+import 'package:lifeos/features/health/providers/health_detail_providers.dart'
+    show sleepEntriesProvider;
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -145,6 +147,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         // eğitim analitiği (30 günlük istatistik) tazelenir (denetim 2026-07-29).
         invalidateEducationProviders(container.invalidate);
         container.invalidate(aiSleepMinutesProvider);
+        container.invalidate(sleepEntriesProvider);
         invalidateFinanceProviders(container.invalidate);
       }
       if (!mounted) return;
