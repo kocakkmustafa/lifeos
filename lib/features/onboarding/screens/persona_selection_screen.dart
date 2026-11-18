@@ -436,7 +436,7 @@ class _PersonaCard extends StatelessWidget {
                                 d,
                                 style: TextStyle(
                                   color: persona.color,
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),

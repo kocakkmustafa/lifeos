@@ -10,6 +10,10 @@ import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/auth/auth_widgets.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/reset-password` — minimal "set a new password" screen.
@@ -193,129 +197,108 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final error = _failure == null
         ? _error
         : authFailureMessage(loc, _failure!);
+    final p = LifePalette.of(context);
     return Scaffold(
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(32, 14, 32, 36),
+      backgroundColor: p.bgPrimary,
+      body: AuroraBackdrop(
+        child: SafeArea(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
+              LifeFlatTopBar(
+                showBack: false,
+                trailing: IconButton(
                   key: const Key('reset_password_close'),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: _loading ? null : () => context.go('/home'),
-                  icon: Icon(
-                    Icons.close,
-                    size: 20,
-                    color: LifePalette.of(context).inkSecondary,
+                  constraints: const BoxConstraints(
+                    minWidth: kLifeTouchTarget,
+                    minHeight: kLifeTouchTarget,
                   ),
+                  icon: Icon(Icons.close, size: 20, color: p.inkPrimary),
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                loc.resetPasswordTitle,
-                style: LifeType.h1(context).copyWith(fontSize: 30, height: 1.1),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                loc.resetPasswordBody,
-                style: LifeType.aiVoice(context).copyWith(
-                  fontSize: 15,
-                  color: LifePalette.of(context).inkSecondary,
-                ),
-              ),
-              const SizedBox(height: 32),
-              Text(
-                loc.authPasswordLabel,
-                style: LifeType.sectionLabel(context).copyWith(fontSize: 11),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const Key('reset_password_field'),
-                controller: _passwordController,
-                obscureText: true,
-                autofocus: true,
-                style: LifeType.body(context).copyWith(fontSize: 15),
-                decoration: InputDecoration(
-                  hintText: loc.authPasswordMinHint,
-                  hintStyle: TextStyle(
-                    color: LifePalette.of(context).inkTertiary,
-                  ),
-                  filled: true,
-                  fillColor: LifePalette.of(context).bgInset,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(
-                      color: error != null
-                          ? LifePalette.of(context).danger
-                          : LifePalette.of(context).line,
-                    ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(
-                      color: error != null
-                          ? LifePalette.of(context).danger
-                          : LifePalette.of(context).line,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(
-                      color: error != null
-                          ? LifePalette.of(context).danger
-                          : LifePalette.of(context).inkPrimary,
-                    ),
-                  ),
-                ),
-              ),
-              if (error != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      left: BorderSide(
-                        color: LifePalette.of(context).danger,
-                        width: 2,
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LifeEnter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              loc.resetPasswordTitle,
+                              style: LifeType.h1(context),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              loc.resetPasswordBody,
+                              style: LifeType.body(
+                                context,
+                              ).copyWith(color: p.inkSecondary),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 28),
+                      LifeEnter(
+                        index: 1,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              LifeType.upperOf(context, loc.authPasswordLabel),
+                              style: LifeType.label(context),
+                            ),
+                            const SizedBox(height: 8),
+                            TextField(
+                              key: const Key('reset_password_field'),
+                              controller: _passwordController,
+                              obscureText: true,
+                              autofocus: true,
+                              style: LifeType.body(context),
+                              decoration: authInputDecoration(
+                                context,
+                                loc.authPasswordMinHint,
+                                error: error != null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (error != null) ...[
+                        const SizedBox(height: 16),
+                        AuthBanner(
+                          icon: Icons.error_outline,
+                          color: p.danger,
+                          label: loc.authErrorLabel,
+                          text: error,
+                          tinted: true,
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        height: kLifeTouchTarget + 4,
+                        child: FilledButton(
+                          key: const Key('reset_password_submit'),
+                          onPressed: _loading || _retired ? null : _submit,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: p.accent,
+                            foregroundColor: p.onAccent,
+                            disabledBackgroundColor: p.accentSoft,
+                            disabledForegroundColor: p.inkSecondary,
+                            shape: const StadiumBorder(),
+                            textStyle: LifeType.body(
+                              context,
+                            ).copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          child: Text(_loading ? '…' : loc.resetPasswordSubmit),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    error,
-                    style: LifeType.aiVoice(context).copyWith(
-                      fontSize: 14,
-                      color: LifePalette.of(context).inkSecondary,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton(
-                  key: const Key('reset_password_submit'),
-                  onPressed: _loading || _retired ? null : _submit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LifePalette.of(context).accent,
-                    disabledBackgroundColor: LifePalette.of(context).bgInset,
-                    foregroundColor: LifePalette.of(context).bgPrimary,
-                    disabledForegroundColor: LifePalette.of(
-                      context,
-                    ).inkTertiary,
-                    shape: const StadiumBorder(),
-                    textStyle: LifeType.body(
-                      context,
-                    ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
-                  ),
-                  child: Text(_loading ? '…' : loc.resetPasswordSubmit),
                 ),
               ),
             ],

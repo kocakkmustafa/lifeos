@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Hangi hukuki belge gösteriliyor.
@@ -22,12 +24,27 @@ class LegalScreen extends StatelessWidget {
     final doc = docType == LegalDocType.privacy
         ? privacyDocument(l10n)
         : _termsDoc(l10n);
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: doc.title),
+    return Scaffold(
+      backgroundColor: LifePalette.of(context).bgPrimary,
+      body: AuroraBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              LifeFlatTopBar(backLabel: l10n.backFabLabel),
+              Expanded(child: _body(context, l10n, doc)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, AppLocalizations l10n, LegalDoc doc) {
+    return LifeEnter(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text(doc.title, style: LifeType.h1(context).copyWith(fontSize: 26)),
+          Text(doc.title, style: LifeType.h1(context)),
           const SizedBox(height: 4),
           Text(
             l10n.legalLastUpdated(doc.lastUpdated),
@@ -48,16 +65,13 @@ class LegalScreen extends StatelessWidget {
           ],
           const SizedBox(height: LifeTokens.space5),
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: LifePalette.of(context).bgInset,
-              borderRadius: BorderRadius.circular(8),
+              color: LifePalette.of(context).glassCard,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
               border: Border.all(color: LifePalette.of(context).line),
             ),
-            child: Text(
-              doc.contactNote,
-              style: LifeType.caption(context).copyWith(fontSize: 12),
-            ),
+            child: Text(doc.contactNote, style: LifeType.caption(context)),
           ),
         ],
       ),
