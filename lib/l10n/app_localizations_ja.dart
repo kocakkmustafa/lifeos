@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8450,12 +8449,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupModeReplace => '置き換え';
 
   @override
-  String get backupModeMerge => '統合';
-
-  @override
-  String get backupMergeComingSoon => '統合は近日対応予定です。';
-
-  @override
   String get backupFilePickerUnsupported => 'ファイル選択はまだ対応していません';
 
   @override
@@ -9150,13 +9143,56 @@ class AppLocalizationsJa extends AppLocalizations {
       '参考文献：Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthTimelineMilestonesHeading => '健康の節目';
+  String get healthPss10OptionNever => 'まったくない';
 
   @override
-  String get healthTimelineEmpty => '節目の記録はまだありません。記録を続けて、健康のタイムラインを作りましょう。';
+  String get healthPss10OptionAlmostNever => 'ほとんどない';
 
   @override
-  String get healthTimelineLoadError => 'タイムラインの読み込みエラー';
+  String get healthPss10OptionSometimes => 'ときどきある';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'よくある';
+
+  @override
+  String get healthPss10OptionVeryOften => '非常によくある';
+
+  @override
+  String get healthPss10Question1 => '過去一か月に、予期せぬ出来事で動揺したことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question2 =>
+      '過去一か月に、人生で大切なことを自分でコントロールできないと感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question3 =>
+      '過去一か月に、神経質になったり、ストレスを感じたりしたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question4 =>
+      '過去一か月に、自分の問題に対処する力に自信を持てたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question5 =>
+      '過去一か月に、物事が思いどおりに進んでいると感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question6 =>
+      '過去一か月に、やるべきことすべてに対処できないと感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question7 => '過去一か月に、日々のいら立ちを抑えられたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question8 => '過去一か月に、物事をうまく扱えていると感じたことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question9 =>
+      '過去一か月に、自分ではコントロールできないことに腹が立ったことは、どのくらいありましたか？';
+
+  @override
+  String get healthPss10Question10 =>
+      '過去一か月に、困難が積み重なりすぎて乗り越えられないと感じたことは、どのくらいありましたか？';
 
   @override
   String get healthTimelinePreventiveTitle => '予防的な検診';
@@ -13301,4 +13337,528 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get financeForecastRangeNote =>
       '過去90日間の日々の支出をもとにした幅です。あくまで見込みなので、実際とは異なることがあります。';
+
+  @override
+  String get chatClose => 'チャットを閉じる';
+
+  @override
+  String get chatGuide =>
+      '今日したことを書く、話す、または写真で伝えると、LifeOS が記録します。記録について質問することもできます。';
+
+  @override
+  String get chatHint => 'メッセージ';
+
+  @override
+  String get chatHintAiOff => '今書く、あとで処理';
+
+  @override
+  String get chatAiOffTitle => '現在 AI はオフです';
+
+  @override
+  String get chatAiOffBody => '書いた内容をメモとして保存しました。AI がオンになったら記録に変換し、承認をお願いします。';
+
+  @override
+  String chatPending(int n) {
+    return '保留中のメモ $n 件';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'AI がオンです。保留中のメモ $n 件を記録に変換しますか？';
+  }
+
+  @override
+  String get chatProcessNow => '今すぐ処理';
+
+  @override
+  String get chatAdd => '追加';
+
+  @override
+  String get chatPhoto => '写真';
+
+  @override
+  String get chatReceipt => 'レシート';
+
+  @override
+  String get chatGallery => 'ギャラリー';
+
+  @override
+  String get chatPhotoReceived =>
+      '写真を受け取りました。画像からの記録の読み取りはまだ接続されていません。内容を書いてくれれば記録します。';
+
+  @override
+  String get chatVoiceStart => '音声入力';
+
+  @override
+  String get chatVoiceStop => '聞き取りを停止';
+
+  @override
+  String get chatSend => '送信';
+
+  @override
+  String chatCandidates(int n) {
+    return '$n 件の記録が見つかりました。承認いただければ保存します：';
+  }
+
+  @override
+  String get chatApprove => '承認';
+
+  @override
+  String get chatFix => '修正';
+
+  @override
+  String chatApplied(int n) {
+    return '$n 件の記録を保存しました。';
+  }
+
+  @override
+  String get chatNothingApplied => '何も保存できませんでした。テキストは残してあります。もう一度お試しください。';
+
+  @override
+  String get chatFixHint => 'メッセージを修正してもう一度送信してください。';
+
+  @override
+  String get chatFixKeptPending => '入力欄にテキストがあります。保留中のメモはそのまま残しました。';
+
+  @override
+  String get chatDeleteNote => 'メモを削除';
+
+  @override
+  String get chatNoRecords => '記録に変換できませんでした。もう少し詳しく書いてもらえますか？';
+
+  @override
+  String get chatThinking => '考え中…';
+
+  @override
+  String get chatUnknownRow => '理解できませんでした';
+
+  @override
+  String get chatSaveFailed => 'メモを保存できませんでした。テキストは残してあります。もう一度お試しください。';
+
+  @override
+  String get chatTwinSkipped => '似た記録がすでにあります。再追加はしませんでした。';
+
+  @override
+  String get chatFailedBeforeWrite => '処理できませんでした。何も保存されていません。';
+
+  @override
+  String get chatKindWater => '水分';
+
+  @override
+  String get chatKindSleep => '睡眠';
+
+  @override
+  String get chatKindExpense => '支出';
+
+  @override
+  String get chatKindIncome => '収入';
+
+  @override
+  String get chatKindMood => '気分';
+
+  @override
+  String get chatKindRecord => '記録';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return '記録するには正確な数量が必要です（$names）。何も保存していません。数量を付けて書き直してもらえますか？ 例：$example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return '入力内容：「$raw」';
+  }
+
+  @override
+  String get chatHedgeNote =>
+      '表現があいまいです（否定・過去・未来の可能性）。元のテキストを確認し、正しい場合のみ承認してください。';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return '（単位の記載なし。$unit として保存）';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return '検査値：$marker = $value $unit$unitNote · 日付：今日';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker：値の記載なし';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker：数値が不明確です（小数点の区切り？）';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker：単位が $unit ではありません。単位の換算はしません';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return '検査記録には明確な値と単位が必要です。何も保存していません。$parts。例：hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => '朝';
+
+  @override
+  String get chatTimingNoon => '昼';
+
+  @override
+  String get chatTimingEvening => '夜';
+
+  @override
+  String get chatMedKindSupplement => 'サプリメント';
+
+  @override
+  String get chatMedKindMedication => '薬';
+
+  @override
+  String get chatFreqWeekly => '毎週';
+
+  @override
+  String get chatFreqDaily => '毎日';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return '$kindプラン：$name · $dose · $freq$timing · 開始：今日';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name はすでにプランにあります。再追加はしませんでした。';
+  }
+
+  @override
+  String get chatHabitFreqDaily => '毎日';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '週$n日';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return '新しい習慣：$name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return '習慣「$name」はすでにあります。再追加はしませんでした。';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return '習慣を達成：$name · 日付：今日';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name は今日すでにチェック済みです。何も書き込んでいません。';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return '新しい目標：$title · 目標値：$target · 分野：生活';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return '目標「$title」はすでにプランにあります。再追加はしませんでした。';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      '有効な四半期プランがありません。先に作成してください（例：create 2026 Q4 plan）。何も書き込んでいません。';
+
+  @override
+  String get chatGoalPlanFull => '有効なプランにはすでに目標が4件あります。追加はしませんでした。';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return '四半期プラン：$title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return '$year年1〜3月';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return '$year年4〜6月';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return '$year年7〜9月';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return '$year年10〜12月';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return '$title のプラン（または重なるプラン）はすでにあります。再追加はしませんでした。';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return '感謝日記（今日、$line行目）：$text';
+  }
+
+  @override
+  String get chatGratitudeFull => '今日の感謝日記にはすでに3行あります。上書きはしませんでした。';
+
+  @override
+  String get chatGratitudeExists => 'その行は今日の感謝日記にすでにあります。再追加はしませんでした。';
+
+  @override
+  String chatMixedLife(String parts) {
+    return '1つのメッセージに複数の項目があります。どれも書き込んでいません。次を別々に送ってください：$parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name：用量の記載なし';
+  }
+
+  @override
+  String get chatAskMedNoName => '名前の記載なし';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name：頻度の記載なし（毎日／毎週）';
+  }
+
+  @override
+  String get chatAskHabitNoName => '習慣名の記載なし';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name：週に何日ですか（1〜7）？';
+  }
+
+  @override
+  String get chatAskHabitNotFound => 'その名前の習慣が見つかりませんでした';
+
+  @override
+  String get chatAskGoalNoName => '目標名の記載なし';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name：目標値が1つの数値になっていません（例：12冊）';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter => 'どの四半期ですか？（例：create 2026 Q4 plan）';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      '感謝の文が書かれていません（例：gratitude: my family is well）';
+
+  @override
+  String chatAskLife(String parts) {
+    return '情報が不足しています。何も保存していません。$parts。例：add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10：この1か月を思い出してください。10個の質問をします。それぞれ0〜4の数字か言葉で答えてください（$scale）。中止するには \"cancel\" と書いてください。これは診断や医学的な解釈ではありません。';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return '質問 $n/10：$text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      '回答として読み取れませんでした。何も保存していません。0〜4の数字か選択肢のいずれかを書いてください。同じ質問をもう一度します。';
+
+  @override
+  String get chatPssCancelled => 'PSS-10 を中止しました。何も保存されていません。';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 が完了しました。合計：$total/40。承認いただければ保存します：';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return '項目 $n：$answer（$label）';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return '合計：$total/40（項目4、5、7、8は逆転採点）';
+  }
+
+  @override
+  String get chatEditKindMed => '薬・サプリメントのプラン';
+
+  @override
+  String get chatEditKindHabit => '習慣';
+
+  @override
+  String get chatEditKindGoal => '目標';
+
+  @override
+  String get chatEditKindGratitude => '感謝の行';
+
+  @override
+  String get chatEditKindWater => '水分の記録';
+
+  @override
+  String get chatEditKindSleep => '睡眠の記録';
+
+  @override
+  String get chatEditKindExpense => '支出の記録';
+
+  @override
+  String get chatEditKindIncome => '収入の記録';
+
+  @override
+  String get chatEditKindMood => '気分の記録';
+
+  @override
+  String get chatEditKindLab => '検査の記録';
+
+  @override
+  String get chatEditKindPlan => '四半期プラン';
+
+  @override
+  String get chatEditAnyKind => '編集できる記録';
+
+  @override
+  String get chatEditBulk =>
+      '一括削除はしません。記録を1件ずつ指定するか（例：“delete the last medication”）、設定からすべてのデータを消去してください。何も削除していません。';
+
+  @override
+  String get chatEditLastUntracked =>
+      '最後に書き込んだ記録は、チャットから削除できない種類です（水分、睡眠、支出、気分、検査など）。他の記録は削除していません。該当の画面から削除してください。何も変更していません。';
+
+  @override
+  String get chatEditMulti => '複数の種類が指定されました。どれですか？ 1つだけ指定してください。何も変更していません。';
+
+  @override
+  String get chatEditNeedKind =>
+      '何を修正しますか？ 種類を書いてください（例：“make the goal 12”、“make the dose 10 mg”）。何も変更していません。';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return 'チャットから$kindは削除できません。複数の場所に書き込まれており、安全に元に戻せないためです。該当の画面から削除してください。何も変更していません。';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return 'チャットから$kindは修正できません。複数の場所に書き込まれており、安全に元に戻せないためです。該当の画面から修正してください。何も変更していません。';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return 'このセッションでチャットから書き込んだ$kindは見つかりませんでした。何も変更していません。';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return '記録が複数あります。どれを削除しますか？ 番号か名前で答えてください（やめるには “cancel”）：\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return '記録が複数あります。どれを修正しますか？ 番号か名前で答えてください（やめるには “cancel”）：\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped =>
+      '選択を理解できませんでした。何も変更していません。よければもう一度お願いします。';
+
+  @override
+  String get chatEditCancelled => 'わかりました、中止しました。何も変更していません。';
+
+  @override
+  String get chatEditChanged => 'その記録はすでにないか、その後変更されています。手は加えていません。';
+
+  @override
+  String get chatEditHabitHasLogs =>
+      'この習慣にはチェック済みの日があり、削除すると元に戻せずそれらも消えます。習慣の画面から削除してください。手は加えていません。';
+
+  @override
+  String get chatEditGoalProgress =>
+      'この目標には進捗があり、削除するとそれも消えます。目標の画面から削除してください。手は加えていません。';
+
+  @override
+  String get chatEditNeedDose =>
+      '新しい用量を単位付きで書いてください（例：“make the dose 10 mg”）。何も変更していません。';
+
+  @override
+  String get chatEditNeedNumber =>
+      '新しい値を1つの数字で書いてください（例：“make the goal 12”）。何も変更していません。';
+
+  @override
+  String get chatEditDeleteTitle => 'この記録の削除を確定しますか？ 元に戻せません：';
+
+  @override
+  String get chatEditFixTitle => 'この変更を確定しますか？';
+
+  @override
+  String get chatConfirmDelete => '削除';
+
+  @override
+  String get chatConfirmFix => '変更';
+
+  @override
+  String get chatCancelEdit => 'キャンセル';
+
+  @override
+  String get chatDeletedOk => '削除しました。';
+
+  @override
+  String get chatFixedOk => '変更しました。';
+
+  @override
+  String get chatEditNotDone => '変更はありません。記録はすでにないか、その後変更されています。';
+
+  @override
+  String chatDelRow(String item) {
+    return '削除対象：$item';
+  }
+
+  @override
+  String get chatHealthDeleteNote =>
+      '健康データ：服薬プランから完全に削除されます。これは医学的な助言ではありません。薬をやめる前に医師に相談してください。';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return '変更内容：$item → $to';
+  }
 }

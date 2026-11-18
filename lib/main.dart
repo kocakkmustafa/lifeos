@@ -13,6 +13,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/router.dart' show router;
+import 'package:lifeos/features/chat/chat_launch.dart';
 import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
@@ -302,18 +303,21 @@ Future<void> main() async {
 /// [DatabaseBootManager] to report [DbBootStatus.success] before touching
 /// the routines table, bounded so a stuck/failed boot (RecoveryScreen)
 /// can't poll forever in the background.
-/// FK7 — widget / kısayol / hızlı ayar "anlat" bağlantısı
-/// (`lifeos://capture?voice=1`): Bugün ekranı açılır, kayıt çubuğu görünür
-/// olunca mikrofon başlar. Hiçbir şey kendiliğinden kaydedilmez.
-/// LIFE-P1-04a — Android paylaşım menüsünden gelen metin/URL kayıt çubuğuna
-/// taslak olarak düşer (yerel; ağ yok). Onaysız kayıt oluşmaz.
+/// LIFE-UI-09c: paylaşım / "anlat" girişleri sohbeti açar (zaten açıksa
+/// yeniden itmez; sohbet sayfası sağlayıcıları kendisi tüketir).
+void _openChat() {
+  openChatForLaunch(router);
+}
+
+/// LIFE-P1-04a — Android paylaşım menüsünden gelen metin/URL sohbet giriş
+/// alanına taslak olarak düşer (yerel; ağ yok). Onaysız kayıt oluşmaz.
 void _listenSharedCapture(ProviderContainer container) {
   try {
     unawaited(
       attachSharedCapture(
         MethodChannelSharedCaptureBridge(),
         container.read(sharedCaptureInboxProvider.notifier),
-        onReceived: () => router.go('/today'),
+        onReceived: _openChat,
       ),
     );
   } catch (_) {
@@ -321,11 +325,14 @@ void _listenSharedCapture(ProviderContainer container) {
   }
 }
 
+/// FK7 — widget / kısayol / hızlı ayar "anlat" bağlantısı
+/// (`lifeos://capture?voice=1`): sohbet açılır, mikrofon başlar; kendiliğinden
+/// kayıt yok.
 void _listenQuickCapture(ProviderContainer container) {
   void handle(Uri? uri) {
     if (!isVoiceCaptureUri(uri)) return;
     container.read(voiceCaptureRequestProvider.notifier).request();
-    router.go('/today');
+    _openChat();
   }
 
   try {

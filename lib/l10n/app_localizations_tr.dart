@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8652,12 +8651,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupModeReplace => 'Değiştir';
 
   @override
-  String get backupModeMerge => 'Birleştir';
-
-  @override
-  String get backupMergeComingSoon => 'Birleştirme yakında geliyor.';
-
-  @override
   String get backupFilePickerUnsupported => 'Dosya seçici henüz desteklenmiyor';
 
   @override
@@ -9375,14 +9368,59 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaynak: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Sağlık Kilometre Taşları';
+  String get healthPss10OptionNever => 'Hiçbir zaman';
 
   @override
-  String get healthTimelineEmpty =>
-      'Henüz kilometre taşı yok. Sağlık zaman çizelgeni oluşturmak için takibe devam et.';
+  String get healthPss10OptionAlmostNever => 'Neredeyse hiç';
 
   @override
-  String get healthTimelineLoadError => 'Zaman çizelgesi yüklenemedi';
+  String get healthPss10OptionSometimes => 'Bazen';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Oldukça sık';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Çok sık';
+
+  @override
+  String get healthPss10Question1 =>
+      'Son bir ayda, beklenmedik bir olay yüzünden ne sıklıkla üzüldün?';
+
+  @override
+  String get healthPss10Question2 =>
+      'Son bir ayda, hayatındaki önemli şeyleri kontrol edemediğini ne sıklıkla hissettin?';
+
+  @override
+  String get healthPss10Question3 =>
+      'Son bir ayda, ne sıklıkla gergin ve stresli hissettin?';
+
+  @override
+  String get healthPss10Question4 =>
+      'Son bir ayda, kişisel sorunlarınla başa çıkma yeteneğine ne sıklıkla güvendin?';
+
+  @override
+  String get healthPss10Question5 =>
+      'Son bir ayda, işlerin yolunda gittiğini ne sıklıkla hissettin?';
+
+  @override
+  String get healthPss10Question6 =>
+      'Son bir ayda, yapman gereken her şeyle başa çıkamadığını ne sıklıkla fark ettin?';
+
+  @override
+  String get healthPss10Question7 =>
+      'Son bir ayda, hayatındaki sinirlilikleri ne sıklıkla kontrol edebildin?';
+
+  @override
+  String get healthPss10Question8 =>
+      'Son bir ayda, işlerin üstesinden geldiğini ne sıklıkla hissettin?';
+
+  @override
+  String get healthPss10Question9 =>
+      'Son bir ayda, kontrolün dışındaki şeyler yüzünden ne sıklıkla öfkelendin?';
+
+  @override
+  String get healthPss10Question10 =>
+      'Son bir ayda, zorlukların üstesinden gelemeyeceğin kadar biriktiğini ne sıklıkla hissettin?';
 
   @override
   String get healthTimelinePreventiveTitle => 'Önleyici Taramalar';
@@ -13635,4 +13673,543 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get financeForecastRangeNote =>
       'Son 90 günlük günlük harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir.';
+
+  @override
+  String get chatClose => 'Sohbeti kapat';
+
+  @override
+  String get chatGuide =>
+      'Gün içinde ne yaptığını yaz, söyle ya da fotoğrafını ekle; LifeOS kaydeder. Kayıtların hakkında soru sormak için de buraya yazabilirsin.';
+
+  @override
+  String get chatHint => 'Mesaj';
+
+  @override
+  String get chatHintAiOff => 'Yaz; sonra işlenir';
+
+  @override
+  String get chatAiOffTitle => 'Şu an yapay zekâ kapalı';
+
+  @override
+  String get chatAiOffBody =>
+      'Yazdığını not olarak sakladım. Yapay zekâ açılınca kayda çevirip onayına sunacağım.';
+
+  @override
+  String chatPending(int n) {
+    return 'Bekleyen $n not';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'Yapay zekâ açık. Bekleyen $n notunu kayda çevireyim mi?';
+  }
+
+  @override
+  String get chatProcessNow => 'Şimdi işle';
+
+  @override
+  String get chatAdd => 'Ekle';
+
+  @override
+  String get chatPhoto => 'Fotoğraf';
+
+  @override
+  String get chatReceipt => 'Fiş';
+
+  @override
+  String get chatGallery => 'Galeri';
+
+  @override
+  String get chatPhotoReceived =>
+      'Fotoğrafı aldım. Görselden kayıt çıkarma henüz bağlı değil; ne olduğunu yazarsan kaydederim.';
+
+  @override
+  String get chatVoiceStart => 'Sesle yaz';
+
+  @override
+  String get chatVoiceStop => 'Dinlemeyi durdur';
+
+  @override
+  String get chatSend => 'Gönder';
+
+  @override
+  String chatCandidates(int n) {
+    return '$n kayıt çıkardım. Onaylarsan işliyorum:';
+  }
+
+  @override
+  String get chatApprove => 'Onayla';
+
+  @override
+  String get chatFix => 'Düzelt';
+
+  @override
+  String chatApplied(int n) {
+    return '$n kayıt işlendi.';
+  }
+
+  @override
+  String get chatNothingApplied =>
+      'Kayıt yazılamadı. Metin duruyor; tekrar deneyebilirsin.';
+
+  @override
+  String get chatFixHint => 'Mesajı düzeltip yeniden gönderebilirsin.';
+
+  @override
+  String get chatFixKeptPending =>
+      'Kutuda yazı var; bekleyen notun silinmedi, kalıyor.';
+
+  @override
+  String get chatDeleteNote => 'Notu sil';
+
+  @override
+  String get chatNoRecords =>
+      'Bunu kayda çeviremedim. Biraz daha ayrıntı yazar mısın?';
+
+  @override
+  String get chatThinking => 'Düşünüyorum…';
+
+  @override
+  String get chatUnknownRow => 'Anlaşılamadı';
+
+  @override
+  String get chatSaveFailed =>
+      'Notu saklayamadım. Metin duruyor; tekrar deneyebilirsin.';
+
+  @override
+  String get chatTwinSkipped => 'Benzer bir kayıt var; yeniden eklenmedi.';
+
+  @override
+  String get chatFailedBeforeWrite => 'Kayıt işlenemedi. Hiçbir şey yazılmadı.';
+
+  @override
+  String get chatKindWater => 'su';
+
+  @override
+  String get chatKindSleep => 'uyku';
+
+  @override
+  String get chatKindExpense => 'harcama';
+
+  @override
+  String get chatKindIncome => 'gelir';
+
+  @override
+  String get chatKindMood => 'ruh hâli';
+
+  @override
+  String get chatKindRecord => 'kayıt';
+
+  @override
+  String get chatExampleWater => '500 ml su içtim';
+
+  @override
+  String get chatExampleSleep => '7 saat uyudum';
+
+  @override
+  String get chatExampleExpense => '120 TL market';
+
+  @override
+  String get chatExampleIncome => '3000 TL maaş';
+
+  @override
+  String get chatExampleMood => 'ruh halim 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return 'Bunu kaydetmek için tam miktar lazım ($names). Hiçbir kayıt yazmadım; miktarla yeniden yazar mısın? Örnek: $example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return 'Yazdığın: “$raw”';
+  }
+
+  @override
+  String get chatHedgeNote =>
+      'İfade belirsiz görünüyor (olumsuz, geçmiş ya da gelecek olabilir). Ham metne bakıp yalnız doğruysa onayla.';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return ' (birim yazılmadı; $unit olarak kaydedilir)';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return 'Tahlil: $marker = $value $unit$unitNote · tarih: bugün';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker: değer yazılmamış';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker: sayı net değil (ondalık ayracı?)';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker: birim $unit değil; birim çevirmiyorum';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return 'Tahlil kaydı için değer ve birim net olmalı. Hiçbir kayıt yazmadım. $parts. Örnek: hemoglobin 13,5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => 'sabah';
+
+  @override
+  String get chatTimingNoon => 'öğle';
+
+  @override
+  String get chatTimingEvening => 'akşam';
+
+  @override
+  String get chatMedKindSupplement => 'Takviye';
+
+  @override
+  String get chatMedKindMedication => 'İlaç';
+
+  @override
+  String get chatFreqWeekly => 'haftalık';
+
+  @override
+  String get chatFreqDaily => 'günlük';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return '$kind planı: $name · $dose · $freq$timing · başlangıç: bugün';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name planında zaten var; yeniden eklenmedi.';
+  }
+
+  @override
+  String get chatHabitFreqDaily => 'her gün';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return 'haftada $n gün';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return 'Yeni alışkanlık: $name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return '$name alışkanlığı zaten var; yeniden eklenmedi.';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return 'Alışkanlık yapıldı: $name · tarih: bugün';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name bugün zaten işaretli; bir şey yazmadım.';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return 'Yeni hedef: $title · hedef değer: $target · alan: yaşam';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return '$title hedefi planda zaten var; yeniden eklenmedi.';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      'Aktif bir çeyrek planı yok; hedef için önce plan oluştur (ör. 2026 Q4 planı oluştur). Bir şey yazmadım.';
+
+  @override
+  String get chatGoalPlanFull =>
+      'Aktif planda 4 hedef dolu; yenisini eklemedim.';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return 'Çeyrek planı: $title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return 'Oca–Mar $year';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return 'Nis–Haz $year';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return 'Tem–Eyl $year';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return 'Eki–Ara $year';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return '$title için plan (ya da çakışan bir plan) zaten var; yeniden eklenmedi.';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return 'Şükran günlüğü (bugün, $line. satır): $text';
+  }
+
+  @override
+  String get chatGratitudeFull =>
+      'Bugünün şükran günlüğünde 3 satır dolu; üzerine yazmadım.';
+
+  @override
+  String get chatGratitudeExists =>
+      'Bu satır bugünün şükran günlüğünde zaten var; yeniden eklenmedi.';
+
+  @override
+  String chatMixedLife(String parts) {
+    return 'Tek mesajda birden çok kayıt var; hiçbirini yazmadım. Şunları ayrı ayrı yazar mısın: $parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name: doz yazılmamış';
+  }
+
+  @override
+  String get chatAskMedNoName => 'ilaç adı yazılmamış';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name: sıklık yazılmamış (her gün / haftada)';
+  }
+
+  @override
+  String get chatAskHabitNoName => 'alışkanlık adı yazılmamış';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name: haftada kaç gün (1-7)?';
+  }
+
+  @override
+  String get chatAskHabitNotFound => 'bu adda bir alışkanlık bulamadım';
+
+  @override
+  String get chatAskGoalNoName => 'hedef adı yazılmamış';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name: hedef değeri tek bir sayı olarak yazılmamış (ör. 12 kitap)';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter =>
+      'hangi çeyrek? (ör. 2026 Q4 planı oluştur)';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      'şükran metni yazılmamış (ör. şükran: ailem sağlıklı)';
+
+  @override
+  String chatAskLife(String parts) {
+    return 'Kayıt için eksik bilgi var. Hiçbir kayıt yazmadım. $parts. Örnek: günde 1 kez 500 mg metformin ekle · alışkanlık ekle: yürüyüş';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10: son bir ayı düşün. 10 soru soracağım; her birine 0–4 arası bir sayıyla ya da kelimeyle yanıt ver ($scale). Bırakmak için \"iptal\" yaz. Bu bir tanı ya da tıbbi yorum değildir.';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return 'Soru $n/10: $text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      'Bunu yanıt olarak anlayamadım; bir şey kaydetmedim. 0–4 arası bir sayı ya da seçenek yaz. Aynı soruyu yeniden soruyorum.';
+
+  @override
+  String get chatPssCancelled =>
+      'PSS-10 iptal edildi. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 tamamlandı. Toplam: $total/40. Onaylarsan kaydediyorum:';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return 'Madde $n: $answer ($label)';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return 'Toplam: $total/40 (4., 5., 7. ve 8. madde ters puanlanır)';
+  }
+
+  @override
+  String get chatEditKindMed => 'ilaç/takviye planı';
+
+  @override
+  String get chatEditKindHabit => 'alışkanlık';
+
+  @override
+  String get chatEditKindGoal => 'hedef';
+
+  @override
+  String get chatEditKindGratitude => 'şükran satırı';
+
+  @override
+  String get chatEditKindWater => 'su kaydı';
+
+  @override
+  String get chatEditKindSleep => 'uyku kaydı';
+
+  @override
+  String get chatEditKindExpense => 'harcama kaydı';
+
+  @override
+  String get chatEditKindIncome => 'gelir kaydı';
+
+  @override
+  String get chatEditKindMood => 'ruh hâli kaydı';
+
+  @override
+  String get chatEditKindLab => 'tahlil kaydı';
+
+  @override
+  String get chatEditKindPlan => 'çeyrek planı';
+
+  @override
+  String get chatEditAnyKind => 'silinebilir bir kayıt';
+
+  @override
+  String get chatEditBulk =>
+      'Toplu silme yapmam. Tek tek söyle (ör. «son ilacı sil») ya da tüm veriyi Ayarlar\'dan sil. Hiçbir şeyi silmedim.';
+
+  @override
+  String get chatEditLastUntracked =>
+      'En son yazdığım kayıt sohbetten silinemeyen bir türde (su, uyku, harcama, ruh hâli, tahlil…); başka bir kaydı silmedim. İlgili ekrandan sil. Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get chatEditMulti =>
+      'Birden çok tür yazdın; hangisini? Tek türü adıyla söyle. Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get chatEditNeedKind =>
+      'Neyi düzelteyim? Türünü yaz (ör. «hedefi 12 yap», «ilacı 10 mg yap»). Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return 'Sohbetten $kind silemiyorum: bu kayıt birden çok yere yazıldığı için güvenle geri alınamıyor. İlgili ekrandan kendin sil. Hiçbir şeyi değiştirmedim.';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return 'Sohbetten $kind düzeltemiyorum: bu kayıt birden çok yere yazıldığı için güvenle geri alınamıyor. İlgili ekrandan kendin düzelt. Hiçbir şeyi değiştirmedim.';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return 'Bu oturumda sohbetle yazdığım $kind bulamadım. Hiçbir şeyi değiştirmedim.';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return 'Birden çok kayıt var; hangisini silmemi istersin? Numara ya da ad yaz (vazgeçmek için «iptal»):\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return 'Birden çok kayıt var; hangisini düzeltmemi istersin? Numara ya da ad yaz (vazgeçmek için «iptal»):\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped =>
+      'Seçim anlaşılmadı; hiçbir şeyi değiştirmedim. İstersen yeniden söyle.';
+
+  @override
+  String get chatEditCancelled =>
+      'Tamam, vazgeçildi; hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get chatEditChanged =>
+      'Bu kayıt artık yok ya da sonradan değişmiş; dokunmadım.';
+
+  @override
+  String get chatEditHabitHasLogs =>
+      'Bu alışkanlığın işaretlenmiş günleri var; silmek onları da yok eder ve geri alınamaz. Alışkanlıklar ekranından sil. Dokunmadım.';
+
+  @override
+  String get chatEditGoalProgress =>
+      'Bu hedefte ilerleme var; silmek onu da yok eder. Hedefler ekranından sil. Dokunmadım.';
+
+  @override
+  String get chatEditNeedDose =>
+      'Yeni doz ve birimi yaz (ör. «ilacı 10 mg yap»). Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get chatEditNeedNumber =>
+      'Yeni değeri tek bir sayı olarak yaz (ör. «hedefi 12 yap»). Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get chatEditDeleteTitle =>
+      'Şu kaydı silmemi onaylıyor musun? Geri alınamaz:';
+
+  @override
+  String get chatEditFixTitle => 'Şu değişikliği yapmamı onaylıyor musun?';
+
+  @override
+  String get chatConfirmDelete => 'Sil';
+
+  @override
+  String get chatConfirmFix => 'Değiştir';
+
+  @override
+  String get chatCancelEdit => 'Vazgeç';
+
+  @override
+  String get chatDeletedOk => 'Silindi.';
+
+  @override
+  String get chatFixedOk => 'Değiştirildi.';
+
+  @override
+  String get chatEditNotDone =>
+      'Değişiklik yapılmadı: kayıt artık yok ya da sonradan değişmiş.';
+
+  @override
+  String chatDelRow(String item) {
+    return 'Silinecek: $item';
+  }
+
+  @override
+  String get chatHealthDeleteNote =>
+      'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return 'Değişecek: $item → $to';
+  }
 }

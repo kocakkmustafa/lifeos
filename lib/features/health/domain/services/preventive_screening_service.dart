@@ -58,38 +58,6 @@ class PreventiveReminder {
       };
 }
 
-/// Health milestone event for the lifetime timeline.
-class HealthMilestoneEvent {
-  final HealthMilestoneType type;
-  final DateTime date;
-  final String description;
-  final String? details;
-
-  const HealthMilestoneEvent({
-    required this.type,
-    required this.date,
-    required this.description,
-    this.details,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'type': type.name,
-        'date': date.toIso8601String(),
-        'description': description,
-        'details': details,
-      };
-}
-
-/// Types of health milestones for the timeline.
-enum HealthMilestoneType {
-  labChange,
-  fitnessMilestone,
-  injury,
-  weightMilestone,
-  riskShift,
-  screeningCompleted,
-}
-
 /// Service for preventive screening reminders.
 class PreventiveScreeningService {
   PreventiveScreeningService._();

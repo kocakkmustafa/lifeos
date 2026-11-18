@@ -70,7 +70,7 @@ class OnboardingRecommendation {
 /// Rule-based starter recommender. Intentionally transparent (not AI) so the
 /// mapping is auditable and the cited rationale always matches the library's
 /// evidence cards. A future Gemini-backed variant can implement the same
-/// shape behind a provider, exactly like [AiRoutineSuggester].
+/// shape behind a provider.
 class OnboardingRecommender {
   const OnboardingRecommender();
 

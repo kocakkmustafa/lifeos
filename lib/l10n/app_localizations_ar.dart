@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8669,12 +8668,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupModeReplace => 'استبدال';
 
   @override
-  String get backupModeMerge => 'دمج';
-
-  @override
-  String get backupMergeComingSoon => 'الدمج قريبًا.';
-
-  @override
   String get backupFilePickerUnsupported => 'منتقي الملفات غير مدعوم بعد';
 
   @override
@@ -9390,14 +9383,59 @@ class AppLocalizationsAr extends AppLocalizations {
       'المرجع: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthTimelineMilestonesHeading => 'المحطات الصحية';
+  String get healthPss10OptionNever => 'أبدًا';
 
   @override
-  String get healthTimelineEmpty =>
-      'لا توجد محطات بعد. واصل التتبّع لبناء خطك الزمني الصحي.';
+  String get healthPss10OptionAlmostNever => 'نادرًا جدًا';
 
   @override
-  String get healthTimelineLoadError => 'خطأ في تحميل الخط الزمني';
+  String get healthPss10OptionSometimes => 'أحيانًا';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'كثيرًا نسبيًا';
+
+  @override
+  String get healthPss10OptionVeryOften => 'كثيرًا جدًا';
+
+  @override
+  String get healthPss10Question1 =>
+      'خلال الشهر الماضي، كم مرة انزعجت بسبب أمر حدث بصورة غير متوقعة؟';
+
+  @override
+  String get healthPss10Question2 =>
+      'خلال الشهر الماضي، كم مرة شعرت أنك غير قادر على التحكّم في الأمور المهمة في حياتك؟';
+
+  @override
+  String get healthPss10Question3 =>
+      'خلال الشهر الماضي، كم مرة شعرت بالعصبية والتوتر؟';
+
+  @override
+  String get healthPss10Question4 =>
+      'خلال الشهر الماضي، كم مرة شعرت بالثقة في قدرتك على التعامل مع مشكلاتك الشخصية؟';
+
+  @override
+  String get healthPss10Question5 =>
+      'خلال الشهر الماضي، كم مرة شعرت أن الأمور تسير كما تريد؟';
+
+  @override
+  String get healthPss10Question6 =>
+      'خلال الشهر الماضي، كم مرة وجدت أنك لا تستطيع التعامل مع جميع الأمور التي ينبغي عليك القيام بها؟';
+
+  @override
+  String get healthPss10Question7 =>
+      'خلال الشهر الماضي، كم مرة استطعت السيطرة على ما يثير انزعاجك في حياتك؟';
+
+  @override
+  String get healthPss10Question8 =>
+      'خلال الشهر الماضي، كم مرة شعرت أنك مسيطر على الأمور؟';
+
+  @override
+  String get healthPss10Question9 =>
+      'خلال الشهر الماضي، كم مرة غضبت بسبب أمور خارجة عن سيطرتك؟';
+
+  @override
+  String get healthPss10Question10 =>
+      'خلال الشهر الماضي، كم مرة شعرت أن الصعوبات تتراكم إلى حد لا تستطيع التغلب عليها؟';
 
   @override
   String get healthTimelinePreventiveTitle => 'الفحوص الوقائية';
@@ -13719,4 +13757,539 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get financeForecastRangeNote =>
       'نطاق مبني على إنفاقك اليومي خلال آخر 90 يومًا. هذا تقدير، وقد يختلف الواقع.';
+
+  @override
+  String get chatClose => 'إغلاق المحادثة';
+
+  @override
+  String get chatGuide =>
+      'اكتب ما فعلته اليوم أو قله أو صوّره؛ يسجّله LifeOS. يمكنك أيضًا السؤال عن سجلاتك هنا.';
+
+  @override
+  String get chatHint => 'رسالة';
+
+  @override
+  String get chatHintAiOff => 'اكتب الآن؛ وتتم المعالجة لاحقًا';
+
+  @override
+  String get chatAiOffTitle => 'الذكاء الاصطناعي متوقف حاليًا';
+
+  @override
+  String get chatAiOffBody =>
+      'حفظتُ ما كتبته كملاحظة. عند تشغيل الذكاء الاصطناعي سأحوّلها إلى سجل وأطلب موافقتك.';
+
+  @override
+  String chatPending(int n) {
+    return '$n ملاحظة معلّقة';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'الذكاء الاصطناعي يعمل. هل أحوّل ملاحظاتك المعلّقة ($n) إلى سجلات؟';
+  }
+
+  @override
+  String get chatProcessNow => 'عالج الآن';
+
+  @override
+  String get chatAdd => 'إضافة';
+
+  @override
+  String get chatPhoto => 'صورة';
+
+  @override
+  String get chatReceipt => 'إيصال';
+
+  @override
+  String get chatGallery => 'المعرض';
+
+  @override
+  String get chatPhotoReceived =>
+      'استلمتُ صورتك. قراءة السجلات من الصور غير متاحة بعد؛ اكتب ما تُظهره وسأسجّله.';
+
+  @override
+  String get chatVoiceStart => 'إملاء صوتي';
+
+  @override
+  String get chatVoiceStop => 'إيقاف الاستماع';
+
+  @override
+  String get chatSend => 'إرسال';
+
+  @override
+  String chatCandidates(int n) {
+    return 'وجدتُ $n سجل(ات). سأحفظها عند موافقتك:';
+  }
+
+  @override
+  String get chatApprove => 'موافقة';
+
+  @override
+  String get chatFix => 'تعديل';
+
+  @override
+  String chatApplied(int n) {
+    return 'تم حفظ $n سجل(ات).';
+  }
+
+  @override
+  String get chatNothingApplied =>
+      'تعذّر حفظ أي شيء. نصّك محفوظ؛ يمكنك المحاولة مجددًا.';
+
+  @override
+  String get chatFixHint => 'عدّل الرسالة وأرسلها مرة أخرى.';
+
+  @override
+  String get chatFixKeptPending => 'في الحقل نص؛ ملاحظتك المعلّقة لم تُحذف.';
+
+  @override
+  String get chatDeleteNote => 'حذف الملاحظة';
+
+  @override
+  String get chatNoRecords =>
+      'لم أستطع تحويل ذلك إلى سجل. هل يمكنك إضافة بعض التفاصيل؟';
+
+  @override
+  String get chatThinking => 'أفكّر…';
+
+  @override
+  String get chatUnknownRow => 'لم يُفهم';
+
+  @override
+  String get chatSaveFailed =>
+      'لم أستطع حفظ الملاحظة. نصّك محفوظ؛ حاول مرة أخرى.';
+
+  @override
+  String get chatTwinSkipped => 'يوجد سجل مشابه؛ لم تتم إضافته مرة أخرى.';
+
+  @override
+  String get chatFailedBeforeWrite => 'تعذّرت المعالجة. لم يُحفظ شيء.';
+
+  @override
+  String get chatKindWater => 'ماء';
+
+  @override
+  String get chatKindSleep => 'نوم';
+
+  @override
+  String get chatKindExpense => 'مصروف';
+
+  @override
+  String get chatKindIncome => 'دخل';
+
+  @override
+  String get chatKindMood => 'مزاج';
+
+  @override
+  String get chatKindRecord => 'سجل';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return 'أحتاج إلى الكمية الدقيقة لتسجيل ذلك ($names). لم أحفظ أي سجل؛ هل يمكنك كتابته مجددًا مع الكمية؟ مثال: $example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return 'ما كتبته: “$raw”';
+  }
+
+  @override
+  String get chatHedgeNote =>
+      'الصياغة تبدو غير مؤكدة (نفي أم ماضٍ أم مستقبل؟). راجع النص الأصلي ووافق فقط إن كان صحيحًا.';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return ' (لم تُكتب وحدة؛ ستُحفظ بوحدة $unit)';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return 'قيمة تحليل: $marker = $value $unit$unitNote · التاريخ: اليوم';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker: لم تُكتب قيمة';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker: الرقم غير واضح (الفاصلة العشرية؟)';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker: الوحدة ليست $unit؛ لا أحوّل الوحدات';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return 'يحتاج سجل التحليل إلى قيمة ووحدة واضحتين. لم يُحفظ شيء. $parts. مثال: hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => 'صباحًا';
+
+  @override
+  String get chatTimingNoon => 'ظهرًا';
+
+  @override
+  String get chatTimingEvening => 'مساءً';
+
+  @override
+  String get chatMedKindSupplement => 'مكمّل';
+
+  @override
+  String get chatMedKindMedication => 'دواء';
+
+  @override
+  String get chatFreqWeekly => 'أسبوعيًا';
+
+  @override
+  String get chatFreqDaily => 'يوميًا';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return 'خطة $kind: $name · $dose · $freq$timing · البدء: اليوم';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name موجود بالفعل في خطتك؛ لم يُضف مرة أخرى.';
+  }
+
+  @override
+  String get chatHabitFreqDaily => 'كل يوم';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '$n أيام في الأسبوع';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return 'عادة جديدة: $name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return 'العادة $name موجودة بالفعل؛ لم تُضف مرة أخرى.';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return 'تمت العادة: $name · التاريخ: اليوم';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name مُعلَّمة بالفعل اليوم؛ لم أكتب شيئًا.';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return 'هدف جديد: $title · القيمة المستهدفة: $target · المجال: الحياة';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return 'الهدف $title موجود بالفعل في الخطة؛ لم يُضف مرة أخرى.';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      'لا توجد خطة ربع سنوية نشطة؛ أنشئ واحدة أولًا (مثل: create 2026 Q4 plan). لم أكتب شيئًا.';
+
+  @override
+  String get chatGoalPlanFull =>
+      'الخطة النشطة تحتوي بالفعل على 4 أهداف؛ لم أضف هدفًا آخر.';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return 'خطة ربع سنوية: $title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return 'يناير–مارس $year';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return 'أبريل–يونيو $year';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return 'يوليو–سبتمبر $year';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return 'أكتوبر–ديسمبر $year';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return 'توجد بالفعل خطة لـ $title (أو خطة متداخلة)؛ لم تُضف مرة أخرى.';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return 'يوميات الامتنان (اليوم، السطر $line): $text';
+  }
+
+  @override
+  String get chatGratitudeFull =>
+      'يوميات الامتنان لهذا اليوم تحتوي بالفعل على 3 أسطر؛ لم أكتب فوقها.';
+
+  @override
+  String get chatGratitudeExists =>
+      'هذا السطر موجود بالفعل في يوميات الامتنان لهذا اليوم؛ لم يُضف مرة أخرى.';
+
+  @override
+  String chatMixedLife(String parts) {
+    return 'هناك أكثر من إدخال واحد في رسالة واحدة؛ لم أكتب أيًّا منها. أرسل هذه كلًّا على حدة: $parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name: لم تُكتب الجرعة';
+  }
+
+  @override
+  String get chatAskMedNoName => 'لم يُكتب اسم الدواء';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name: لم يُكتب التكرار (يوميًا / أسبوعيًا)';
+  }
+
+  @override
+  String get chatAskHabitNoName => 'لم يُكتب اسم العادة';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name: كم يومًا في الأسبوع (1-7)؟';
+  }
+
+  @override
+  String get chatAskHabitNotFound => 'لم أجد عادة بهذا الاسم';
+
+  @override
+  String get chatAskGoalNoName => 'لم يُكتب اسم الهدف';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name: لم تُكتب القيمة المستهدفة كرقم واحد (مثل 12 كتابًا)';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter => 'أي ربع سنة؟ (مثل: create 2026 Q4 plan)';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      'لم يُكتب نص الامتنان (مثل: gratitude: my family is well)';
+
+  @override
+  String chatAskLife(String parts) {
+    return 'هناك معلومات ناقصة. لم يُحفظ شيء. $parts. مثال: add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10: فكّر في الشهر الأخير. سأطرح 10 أسئلة؛ أجب عن كل سؤال برقم من 0 إلى 4 أو بالكلمات ($scale). اكتب \"cancel\" للتوقف. هذا ليس تشخيصًا ولا تفسيرًا طبيًا.';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return 'السؤال $n/10: $text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      'لم أستطع فهم ذلك كإجابة؛ لم يُحفظ شيء. اكتب رقمًا من 0 إلى 4 أو أحد الخيارات. سأطرح السؤال نفسه مرة أخرى.';
+
+  @override
+  String get chatPssCancelled => 'تم إلغاء PSS-10. لم يُحفظ شيء.';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'اكتمل PSS-10. المجموع: $total/40. سأحفظه عند موافقتك:';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return 'البند $n: $answer ($label)';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return 'المجموع: $total/40 (تُحتسب البنود 4 و5 و7 و8 بتسجيل معكوس)';
+  }
+
+  @override
+  String get chatEditKindMed => 'خطة دواء/مكمّل';
+
+  @override
+  String get chatEditKindHabit => 'عادة';
+
+  @override
+  String get chatEditKindGoal => 'هدف';
+
+  @override
+  String get chatEditKindGratitude => 'سطر امتنان';
+
+  @override
+  String get chatEditKindWater => 'سجل الماء';
+
+  @override
+  String get chatEditKindSleep => 'سجل النوم';
+
+  @override
+  String get chatEditKindExpense => 'سجل مصروف';
+
+  @override
+  String get chatEditKindIncome => 'سجل دخل';
+
+  @override
+  String get chatEditKindMood => 'سجل المزاج';
+
+  @override
+  String get chatEditKindLab => 'سجل تحليل';
+
+  @override
+  String get chatEditKindPlan => 'خطة ربع سنوية';
+
+  @override
+  String get chatEditAnyKind => 'سجل قابل للتعديل';
+
+  @override
+  String get chatEditBulk =>
+      'لا أحذف بشكل جماعي. اذكر سجلًا واحدًا (مثل “delete the last medication”) أو امسح كل البيانات من الإعدادات. لم أحذف شيئًا.';
+
+  @override
+  String get chatEditLastUntracked =>
+      'آخر سجل كتبته من نوع لا يمكن حذفه من المحادثة (ماء، نوم، مصروف، مزاج، تحاليل…)؛ ولم أحذف أي سجل آخر. احذفه من شاشته. لم أغيّر شيئًا.';
+
+  @override
+  String get chatEditMulti =>
+      'ذكرتَ أكثر من نوع؛ أيّها؟ اذكر نوعًا واحدًا. لم أغيّر شيئًا.';
+
+  @override
+  String get chatEditNeedKind =>
+      'ماذا أصحّح؟ اذكر النوع (مثل “make the goal 12”، “make the dose 10 mg”). لم أغيّر شيئًا.';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return 'لا يمكنني حذف $kind من المحادثة: فهو يُكتب في عدة أماكن ولا يمكن التراجع عنه بأمان. احذفه من شاشته. لم أغيّر شيئًا.';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return 'لا يمكنني تصحيح $kind من المحادثة: فهو يُكتب في عدة أماكن ولا يمكن التراجع عنه بأمان. صحّحه من شاشته. لم أغيّر شيئًا.';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return 'لم أجد $kind كتبته من المحادثة في هذه الجلسة. لم أغيّر شيئًا.';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return 'هناك أكثر من سجل؛ أيّها أحذف؟ أجب برقم أو اسم (أو “cancel”):\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return 'هناك أكثر من سجل؛ أيّها أصحّح؟ أجب برقم أو اسم (أو “cancel”):\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped =>
+      'لم أفهم الاختيار؛ لم أغيّر شيئًا. قله مرة أخرى إن شئت.';
+
+  @override
+  String get chatEditCancelled => 'حسنًا، تم الإلغاء؛ لم أغيّر شيئًا.';
+
+  @override
+  String get chatEditChanged =>
+      'هذا السجل لم يعد موجودًا أو تغيّر منذ ذلك الحين؛ لم ألمسه.';
+
+  @override
+  String get chatEditHabitHasLogs =>
+      'لهذه العادة أيام مُعلَّمة؛ الحذف سيمحوها نهائيًا. احذفها من شاشة العادات. لم ألمسها.';
+
+  @override
+  String get chatEditGoalProgress =>
+      'لهذا الهدف تقدّم مسجَّل؛ الحذف سيمحوه. احذفه من شاشة الأهداف. لم ألمسه.';
+
+  @override
+  String get chatEditNeedDose =>
+      'اكتب الجرعة الجديدة مع الوحدة (مثل “make the dose 10 mg”). لم أغيّر شيئًا.';
+
+  @override
+  String get chatEditNeedNumber =>
+      'اكتب القيمة الجديدة كرقم واحد (مثل “make the goal 12”). لم أغيّر شيئًا.';
+
+  @override
+  String get chatEditDeleteTitle =>
+      'هل تؤكد حذف هذا السجل؟ لا يمكن التراجع عن ذلك:';
+
+  @override
+  String get chatEditFixTitle => 'هل تؤكد هذا التغيير؟';
+
+  @override
+  String get chatConfirmDelete => 'حذف';
+
+  @override
+  String get chatConfirmFix => 'تغيير';
+
+  @override
+  String get chatCancelEdit => 'إلغاء';
+
+  @override
+  String get chatDeletedOk => 'تم الحذف.';
+
+  @override
+  String get chatFixedOk => 'تم التغيير.';
+
+  @override
+  String get chatEditNotDone =>
+      'لم يتغير شيء: السجل لم يعد موجودًا أو تغيّر منذ ذلك الحين.';
+
+  @override
+  String chatDelRow(String item) {
+    return 'سيُحذف: $item';
+  }
+
+  @override
+  String get chatHealthDeleteNote =>
+      'بيانات صحية: تُحذف نهائيًا من خطة أدويتك. هذه ليست نصيحة طبية؛ استشر طبيبك قبل إيقاف أي دواء.';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return 'سيتغيّر: $item ← $to';
+  }
 }

@@ -38,6 +38,12 @@ import 'package:lifeos/shared/design/aurora_glass.dart';
 /// "kahve 45, su 500, 8 saat uyudum" → deterministik parse → ZORUNLU
 /// onay-önizleme → gerçek log'lar. Model gerekmez; her cihazda çalışır.
 /// Onaysız hiçbir şey yazılmaz; sonuç snack'i yazılan gerçek sayıyı söyler.
+///
+/// LIFE-UI-09b: UI'da ÇİZİLMEZ (sohbet yolu aynı işi yapar). LIFE-UI-09c:
+/// paylaşım gelen kutusu ve "anlat" isteği artık sohbet sayfasında tüketilir;
+/// bu sınıf bu sağlayıcıları tüketmesi gereken tek yer DEĞİLDİR. Silinmedi:
+/// yarım taslak koruma, fiş tarama, kur kalıcılığı ve onay/hesap-ömrü
+/// testleri hâlâ buna bağlı; sohbet yolunda eşdeğer test yok.
 class CaptureBar extends ConsumerStatefulWidget {
   const CaptureBar({super.key, this.createVoiceService});
 

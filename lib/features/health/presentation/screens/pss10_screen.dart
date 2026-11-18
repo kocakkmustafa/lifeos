@@ -9,9 +9,9 @@ import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_health.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/health/pss10` — PSS-10 (Gümüş Erik, UI-04). Anket ekrandan kalktı: rota
-/// eski bağlantılar için durur; ekran kısa bilgi, varsa önceki sonuç ve
-/// "Sohbette yanıtla" satırı gösterir. Maddelerin sözü uygulamada yer almaz.
+/// `/health/pss10` — PSS-10 (Gümüş Erik, UI-04; UI-08d). Anket ekranda değil
+/// sohbette sorulur: ekran kısa bilgi, depodaki son sonuç ve sohbet bağlantısı
+/// gösterir. Sonuç tek kaynaktan (Hive deposu) okunur.
 ///
 /// Güvenlik: serbest metin/risk akışı sohbettedir; `ChatPage._handle` başında
 /// `looksLikeCrisis` çalışır. Ekran ayrıca destek notunu açıkça yazar.
@@ -34,14 +34,7 @@ class PSS10Screen extends ConsumerWidget {
           LifeCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.pssBody, style: LifeType.body(context)),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.healthPss10CollectionPaused,
-                  style: LifeType.caption(context),
-                ),
-              ],
+              children: [Text(s.pssBody, style: LifeType.body(context))],
             ),
           ),
           if (previous != null) ...[

@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:uuid/uuid.dart';
@@ -17,7 +19,30 @@ import 'package:uuid/uuid.dart';
 class AiEntryApplyService {
   final AppDatabase _db;
 
-  AiEntryApplyService(this._db);
+  /// LIFE-UI-08f köprü: ekranlar su/uyku için Today-Hive deposunu
+  /// (`DailyEntry`) okur; AI günlüğü ise `healthDailyLogs`'a yazar. Drift
+  /// işlemi kesinleştikten SONRA, yalnız eylemin kendi taşıdığı su/uyku
+  /// değeri bu geri çağrıyla ekranın okuduğu depoya da yazılır (tek kez; ekran
+  /// yalnız Hive'ı okur, Drift'ten toplanmaz: çift sayım yok).
+  final Future<void> Function(
+    String trackerType,
+    double value,
+    String? unit,
+    DateTime date,
+  )?
+  _mirrorToScreens;
+
+  AiEntryApplyService(
+    this._db, {
+    Future<void> Function(
+      String trackerType,
+      double value,
+      String? unit,
+      DateTime date,
+    )?
+    mirrorToScreens,
+    // ignore: prefer_initializing_formals
+  }) : _mirrorToScreens = mirrorToScreens;
 
   /// Apply all actions from a parse result inside a transaction.
   /// Returns the count of successfully applied actions.
@@ -38,7 +63,8 @@ class AiEntryApplyService {
       }
 
       check();
-      return _db.transaction(() async {
+      final committed = <AiAction>[];
+      final count = await _db.transaction(() async {
         check();
         int applied = 0;
         final appliedActions = <AiAction>[];
@@ -87,9 +113,42 @@ class AiEntryApplyService {
         }
 
         check();
+        committed.addAll(appliedActions);
         return applied;
       });
+      await _mirrorHealth(committed, operation.checkCurrent);
+      return count;
     });
+  }
+
+  Future<void> _mirrorHealth(
+    List<AiAction> actions,
+    void Function() check,
+  ) async {
+    final mirror = _mirrorToScreens;
+    if (mirror == null) return;
+    for (final a in actions) {
+      if (a.type != 'health_log') continue;
+      final parsed = DateTime.tryParse(a.date);
+      final now = DateTime.now();
+      final d = parsed ?? now;
+      final day = DateTime(d.year, d.month, d.day);
+      final water = a.waterMl;
+      final sleep = a.sleepHours;
+      try {
+        if (water != null && water > 0) {
+          check();
+          await mirror(TrackerTypes.hydrationMl, water.toDouble(), 'ml', day);
+        }
+        if (sleep != null && sleep > 0) {
+          check();
+          await mirror(TrackerTypes.sleepTstMin, sleep * 60, 'dk', day);
+        }
+      } on Object catch (e) {
+        if (e is BackupOperationCancelled) rethrow;
+        debugPrint('AiEntryApplyService: ekran köprüsü yazılamadı: $e');
+      }
+    }
   }
 
   Future<void> _applyHealthLog(AiAction action) async {

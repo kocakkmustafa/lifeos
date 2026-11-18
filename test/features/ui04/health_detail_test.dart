@@ -132,14 +132,10 @@ void main() {
     _expectCommon(t);
   });
 
-  testWidgets('zaman çizelgesi: boş durum + sohbet satırı', (t) async {
-    await _pump(
-      t,
-      const HealthTimelineScreen(),
-      overrides: [
-        healthMilestonesProvider.overrideWith((ref) async => const []),
-      ],
-    );
+  testWidgets('zaman çizelgesi: tarama hatırlatmaları + sohbet satırı', (
+    t,
+  ) async {
+    await _pump(t, const HealthTimelineScreen());
     _expectCommon(t);
   });
 
