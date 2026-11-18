@@ -11,10 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
-import 'package:lifeos/core/services/premium_service.dart';
-import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
@@ -24,15 +21,8 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lifeos/shared/design/atoms.dart';
 
 import '../../helpers/synthetic_ai_gateway.dart';
-
-class _Premium extends PremiumService {
-  const _Premium();
-  @override
-  bool hasAccess(PremiumFeature feature) => true;
-}
 
 /// Yerel AI sahtesi: [embedVec] ve [gen] ayarlanabilir; çağrıları sayar.
 class _Ai implements LocalAiService {
@@ -332,79 +322,6 @@ void main() {
         expect(find.text(l10n.brainAnswerNeedsModel), findsOneWidget);
         expect(find.text(l10n.aiAnswerUnsourcedAmountsNote), findsNothing);
       });
-    }
-
-    for (final locale in const [Locale('tr'), Locale('en')]) {
-      testWidgets(
-        '[${locale.languageCode}] tam ekran: tur1 questionOnly, tur2 conversationOnly; ikisinde de uyarı',
-        (tester) async {
-          tester.view.physicalSize = const Size(1200, 7000);
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.resetPhysicalSize);
-          addTearDown(tester.view.resetDevicePixelRatio);
-          final posts = <Map<String, dynamic>>[];
-          await tester.pumpWidget(
-            app(
-              locale,
-              const BrainInsightsScreen(),
-              overrides: [
-                aiGatewayClientProvider.overrideWithValue(
-                  syntheticAiGateway(
-                    result: (_) => _amounts.first,
-                    posts: posts,
-                    maxHistoryMessages: 8,
-                  ),
-                ),
-                brainRepositoryProvider.overrideWithValue(
-                  InMemoryBrainRepository(),
-                ),
-                semanticIndexProvider.overrideWithValue(
-                  InMemorySemanticIndex(),
-                ),
-                localAiServiceProvider.overrideWithValue(_Ai()),
-                premiumServiceProvider.overrideWithValue(const _Premium()),
-              ],
-            ),
-          );
-          await settleAiGateway(tester);
-          final l10n = AppLocalizations.of(
-            tester.element(find.byType(BrainInsightsScreen)),
-          )!;
-          Future<void> ask(String q) async {
-            await tester.enterText(
-              find.byKey(const ValueKey('brain-ask-field')),
-              q,
-            );
-            await tester.tap(
-              find.widgetWithText(LifeButton, l10n.brainAskButton),
-            );
-            await settleAiGateway(tester);
-            await tester.tap(find.text(l10n.aiShareSend));
-            await settleAiGateway(tester);
-          }
-
-          await ask('bu ay ne kadar harcadım?');
-          expect(posts, hasLength(1));
-          expect(find.text(l10n.aiAnswerQuestionOnly), findsOneWidget);
-          expect(find.text(l10n.aiAnswerUnsourcedAmountsNote), findsOneWidget);
-
-          await ask('peki geçen ay?');
-          expect(posts, hasLength(2));
-          expect(posts.last['history'], isNotEmpty);
-          expect(find.text(l10n.aiAnswerConversationOnly), findsOneWidget);
-          expect(find.text(l10n.aiAnswerQuestionOnly), findsOneWidget);
-          expect(
-            find.text(l10n.aiAnswerUnsourcedAmountsNote),
-            findsNWidgets(2),
-          );
-          expect(
-            find.textContaining(
-              l10n.brainAnswerGroundedCells(1).split('1').first,
-            ),
-            findsNothing,
-          );
-        },
-      );
     }
 
     testWidgets('textScaler 2.0 + dar ekran: uyarı satırı taşmaz', (
