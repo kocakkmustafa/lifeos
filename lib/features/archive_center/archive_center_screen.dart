@@ -11,6 +11,9 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/archive_center/presentation/archive_center_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_ben_d.dart';
 
 class ArchiveCenterScreen extends ConsumerStatefulWidget {
   const ArchiveCenterScreen({super.key});
@@ -38,142 +41,160 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
     final selectionState = ref.watch(archiveCenterControllerProvider);
     final controller = ref.read(archiveCenterControllerProvider.notifier);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.archiveTitle),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-        actions: [
-          TextButton(
-            onPressed: () => controller.toggleSelectionMode(),
-            child: Text(
-              selectionState.selecting
-                  ? l10n.archiveActionCancel
-                  : l10n.archiveActionSelect,
-            ),
-          ),
-        ],
+    final p = LifePalette.of(context);
+    return LifeScreenScaffold(
+      title: l10n.archiveTitle,
+      showBack: true,
+      trailing: TextButton(
+        style: TextButton.styleFrom(
+          foregroundColor: p.accentText,
+          minimumSize: const Size(48, 48),
+        ),
+        onPressed: () => controller.toggleSelectionMode(),
+        child: Text(
+          selectionState.selecting
+              ? l10n.archiveActionCancel
+              : l10n.archiveActionSelect,
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      child: Column(
         children: [
-          if (TrackerErasureService.isPending)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.archiveRemotePending),
-                    TextButton(
-                      onPressed: _erasing ? null : _retryErasure,
-                      child: Text(l10n.retry),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (_erasing) const LinearProgressIndicator(),
-          TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              labelText: l10n.archiveSearchLabel,
-              prefixIcon: const Icon(Icons.search),
-            ),
-            onChanged: (v) =>
-                ref.read(archiveCenterQueryProvider.notifier).setQuery(v),
-          ),
-          const SizedBox(height: 12),
-          if (archived.isEmpty)
-            StateView.empty(
-              title: l10n.archiveEmptyTitle,
-              message: l10n.archiveEmptyMessage,
-            )
-          else
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: archived.length,
-              itemBuilder: (context, index) {
-                final category = archived[index];
-                final selected = selectionState.selectedIds.contains(
-                  category.id,
-                );
-                final archiveDate = DateTime.fromMillisecondsSinceEpoch(
-                  category.updatedAtEpochMs,
-                );
-                final dateStr = _formatArchiveDate(l10n, archiveDate);
-
-                return Card(
-                  child: ListTile(
-                    leading: selectionState.selecting
-                        ? Checkbox(
-                            value: selected,
-                            onChanged: (_) =>
-                                controller.toggleSelection(category.id),
-                          )
-                        : null,
-                    title: Text(category.title),
-                    subtitle: Text(l10n.archiveArchivedOn(dateStr)),
-                    trailing: selectionState.selecting
-                        ? null
-                        : PopupMenuButton<_ArchiveAction>(
-                            onSelected: (action) {
-                              if (action == _ArchiveAction.unarchive) {
-                                _confirmUnarchive(category.id);
-                              } else if (action == _ArchiveAction.delete) {
-                                _confirmDelete(category);
-                              }
-                            },
-                            itemBuilder: (context) => [
-                              PopupMenuItem(
-                                value: _ArchiveAction.unarchive,
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.unarchive, size: 20),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(l10n.archiveMenuUnarchive),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value: _ArchiveAction.delete,
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.delete_forever,
-                                      size: 20,
-                                      color: LifePalette.of(context).danger,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        l10n.archiveMenuDeletePermanently,
-                                        style: TextStyle(
-                                          color: LifePalette.of(context).danger,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              children: [
+                if (TrackerErasureService.isPending) ...[
+                  LifeCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.archiveRemotePending,
+                          style: LifeType.body(context),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: p.accentText,
+                            minimumSize: const Size(48, 48),
                           ),
-                    onTap: selectionState.selecting
-                        ? () => controller.toggleSelection(category.id)
-                        : null,
+                          onPressed: _erasing ? null : _retryErasure,
+                          child: Text(l10n.retry),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
+                  const SizedBox(height: 12),
+                ],
+                if (_erasing) const LinearProgressIndicator(),
+                TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    labelText: l10n.archiveSearchLabel,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                  onChanged: (v) =>
+                      ref.read(archiveCenterQueryProvider.notifier).setQuery(v),
+                ),
+                const SizedBox(height: 16),
+                if (archived.isEmpty)
+                  StateView.empty(
+                    title: l10n.archiveEmptyTitle,
+                    message: l10n.archiveEmptyMessage,
+                  )
+                else ...[
+                  BenDSectionLabel(LifeStrings.of(context).dArchivedSection),
+                  LifeCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < archived.length; i++)
+                          _archiveRow(
+                            context,
+                            l10n,
+                            archived[i],
+                            selectionState,
+                            controller,
+                            divider: i < archived.length - 1,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
+          ),
+          if (selectionState.selecting)
+            _bulkBar(context, archived, selectionState),
         ],
       ),
-      bottomNavigationBar: selectionState.selecting
-          ? _bulkBar(context, archived, selectionState)
+    );
+  }
+
+  Widget _archiveRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    Tracker category,
+    ArchiveCenterState selectionState,
+    ArchiveCenterController controller, {
+    required bool divider,
+  }) {
+    final selected = selectionState.selectedIds.contains(category.id);
+    final archiveDate = DateTime.fromMillisecondsSinceEpoch(
+      category.updatedAtEpochMs,
+    );
+    final dateStr = _formatArchiveDate(l10n, archiveDate);
+    final danger = LifePalette.of(context).danger;
+    return LifeRow(
+      title: category.title,
+      subtitle: l10n.archiveArchivedOn(dateStr),
+      divider: divider,
+      onTap: selectionState.selecting
+          ? () => controller.toggleSelection(category.id)
           : null,
+      trailing: selectionState.selecting
+          ? Checkbox(
+              value: selected,
+              onChanged: (_) => controller.toggleSelection(category.id),
+            )
+          : PopupMenuButton<_ArchiveAction>(
+              onSelected: (action) {
+                if (action == _ArchiveAction.unarchive) {
+                  _confirmUnarchive(category.id);
+                } else if (action == _ArchiveAction.delete) {
+                  _confirmDelete(category);
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: _ArchiveAction.unarchive,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.unarchive, size: 20),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(l10n.archiveMenuUnarchive)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _ArchiveAction.delete,
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_forever, size: 20, color: danger),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          l10n.archiveMenuDeletePermanently,
+                          style: TextStyle(color: danger),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 
@@ -187,7 +208,10 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
         .where((c) => selectionState.selectedIds.contains(c.id))
         .toList();
     return SafeArea(
+      top: false,
       child: Container(
+        width: double.infinity,
+        color: LifePalette.of(context).bgPrimary,
         padding: const EdgeInsets.all(12),
         child: Wrap(
           alignment: WrapAlignment.end,
@@ -195,18 +219,20 @@ class _ArchiveCenterScreenState extends ConsumerState<ArchiveCenterScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            Text(l10n.archiveSelectedCount(selected.length)),
+            Text(
+              l10n.archiveSelectedCount(selected.length),
+              style: LifeType.body(context),
+            ),
             OutlinedButton.icon(
               onPressed: selected.isEmpty
                   ? null
                   : () => _confirmDeleteMany(selected),
               icon: const Icon(Icons.delete_forever, size: 18),
               label: Text(l10n.archiveBulkDelete),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: LifePalette.of(context).danger,
-              ),
+              style: benDQuietStyle(context, danger: true),
             ),
             FilledButton.icon(
+              style: benDPrimaryStyle(context),
               onPressed: selected.isEmpty
                   ? null
                   : () => _confirmUnarchiveMany(selected),

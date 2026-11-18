@@ -5,6 +5,7 @@ import 'package:lifeos/domain/today/priority/today_focus.dart';
 import 'package:lifeos/features/today/domain/today_focus_providers.dart';
 import 'package:lifeos/features/today/widgets/today_focus_picker.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/settings/today-focus` — Bugün odak alanlarını değiştirir (LIFE-P0-04b).
@@ -40,39 +41,39 @@ class _TodayFocusScreenState extends ConsumerState<TodayFocusScreen> {
     final stored = ref.watch(todayFocusAreasProvider);
     final loaded = stored.hasValue;
     final selected = _draft ?? stored.value ?? const <TodayFocusArea>{};
-    return Scaffold(
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      appBar: AppBar(title: Text(l10n.todayFocusTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(l10n.todayFocusIntro, style: LifeType.caption(context)),
-            const SizedBox(height: 16),
-            TodayFocusPicker(
+    return LifeScreenScaffold(
+      title: l10n.todayFocusTitle,
+      showBack: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          Text(l10n.todayFocusIntro, style: LifeType.caption(context)),
+          const SizedBox(height: 16),
+          LifeCard(
+            child: TodayFocusPicker(
               selected: selected,
               enabled: loaded,
               onChanged: (next) => setState(() => _draft = next),
             ),
-            if (loaded && selected.isEmpty) ...[
-              const SizedBox(height: 14),
-              Text(
-                l10n.todayFocusGeneralHint,
-                key: const ValueKey('today-focus-general-hint'),
-                style: LifeType.caption(context),
-              ),
-            ],
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 48,
-              child: FilledButton(
-                key: const ValueKey('today-focus-save'),
-                onPressed: (!loaded || _saving) ? null : () => _save(selected),
-                child: Text(l10n.todayFocusSave),
-              ),
+          ),
+          if (loaded && selected.isEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              l10n.todayFocusGeneralHint,
+              key: const ValueKey('today-focus-general-hint'),
+              style: LifeType.caption(context),
             ),
           ],
-        ),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 48,
+            child: FilledButton(
+              key: const ValueKey('today-focus-save'),
+              onPressed: (!loaded || _saving) ? null : () => _save(selected),
+              child: Text(l10n.todayFocusSave),
+            ),
+          ),
+        ],
       ),
     );
   }

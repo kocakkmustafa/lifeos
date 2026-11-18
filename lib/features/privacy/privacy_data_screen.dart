@@ -5,7 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/diagnostics_settings_provider.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
+/// Gizlilik ve veri ekranı. Gümüş Erik giyimi (LIFE-UI-07): yalnız görsel;
+/// metinler mevcut ARB'den, servis çağrıları aynen.
 class PrivacyDataScreen extends ConsumerWidget {
   const PrivacyDataScreen({super.key});
 
@@ -13,17 +17,15 @@ class PrivacyDataScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final verbosity = ref.watch(diagnosticsVerbosityProvider);
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.privacyTitle),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    final p = LifePalette.of(context);
+    return LifeScreenScaffold(
+      title: l10n.privacyTitle,
+      showBack: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           _section(
+            context,
             title: l10n.privacyYourDataTitle,
             body: [
               l10n.privacyYourDataBody1,
@@ -32,6 +34,7 @@ class PrivacyDataScreen extends ConsumerWidget {
             ],
           ),
           _section(
+            context,
             title: l10n.privacySyncTitle,
             body: [
               l10n.privacySyncBody1,
@@ -40,6 +43,7 @@ class PrivacyDataScreen extends ConsumerWidget {
             ],
           ),
           _section(
+            context,
             title: l10n.privacyBackupTitle,
             body: [
               l10n.privacyBackupBody1,
@@ -47,31 +51,29 @@ class PrivacyDataScreen extends ConsumerWidget {
               l10n.privacyBackupBody3,
             ],
           ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
+          _gap(
+            LifeCard(
+              title: l10n.privacyLogsTitle,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.privacyLogsTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.privacyLogsBody1,
-                  ),
+                  Text(l10n.privacyLogsBody1, style: LifeType.body(context)),
                   const SizedBox(height: 4),
-                  Text(
-                    l10n.privacyLogsBody2,
-                  ),
-                  const SizedBox(height: 8),
+                  Text(l10n.privacyLogsBody2, style: LifeType.body(context)),
+                  const SizedBox(height: 12),
                   Text(
                     l10n.privacyDiagnosticsLogsLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: LifeType.cardTitle(context),
                   ),
                   const SizedBox(height: 8),
                   SegmentedButton<LogVerbosity>(
+                    style: SegmentedButton.styleFrom(
+                      minimumSize: const Size(0, kLifeTouchTarget),
+                      foregroundColor: p.inkSecondary,
+                      selectedForegroundColor: p.accentText,
+                      selectedBackgroundColor: p.accentSoft,
+                      textStyle: LifeType.caption(context),
+                    ),
                     segments: [
                       ButtonSegment(
                         value: LogVerbosity.quiet,
@@ -96,27 +98,31 @@ class PrivacyDataScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     l10n.privacyVerbosityHelp,
+                    style: LifeType.caption(context),
                   ),
                 ],
               ),
             ),
           ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
+          _gap(
+            LifeCard(
+              title: l10n.privacyCrashReportsTitle,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.privacyCrashReportsTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    l10n.privacyCrashReportsBody,
+                    style: LifeType.body(context),
                   ),
-                  const SizedBox(height: 8),
-                  Text(l10n.privacyCrashReportsBody),
                   const SizedBox(height: 4),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.privacyCrashReportsToggle),
+                    title: Text(
+                      l10n.privacyCrashReportsToggle,
+                      style: LifeType.body(context),
+                    ),
+                    activeThumbColor: p.onAccent,
+                    activeTrackColor: p.accent,
                     value: ref.watch(crashReportingEnabledProvider),
                     onChanged: (v) => ref
                         .read(crashReportingEnabledProvider.notifier)
@@ -127,6 +133,7 @@ class PrivacyDataScreen extends ConsumerWidget {
             ),
           ),
           _section(
+            context,
             title: l10n.privacyControlTitle,
             body: [
               l10n.privacyControlBody1,
@@ -136,23 +143,18 @@ class PrivacyDataScreen extends ConsumerWidget {
             ],
             bullets: true,
           ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.privacyPolicyTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    onPressed: () => context.push('/legal/privacy'),
-                    child: Text(l10n.privacyPolicyButton),
-                  ),
-                ],
+          LifeCard(
+            title: l10n.privacyPolicyTitle,
+            child: FilledButton(
+              onPressed: () => context.push('/legal/privacy'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 56),
+                backgroundColor: p.accent,
+                foregroundColor: p.onAccent,
+                textStyle: LifeType.body(context)
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
+              child: Text(l10n.privacyPolicyButton),
             ),
           ),
         ],
@@ -160,28 +162,31 @@ class PrivacyDataScreen extends ConsumerWidget {
     );
   }
 
-  Widget _section({
+  Widget _gap(Widget child) => Padding(
+    padding: const EdgeInsets.only(bottom: LifeTokens.space4),
+    child: child,
+  );
+
+  Widget _section(
+    BuildContext context, {
     required String title,
     required List<String> body,
     bool bullets = false,
   }) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+    return _gap(
+      LifeCard(
+        title: title,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            ...body.map(
-              (line) => Padding(
+            for (final line in body)
+              Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text(bullets ? '• $line' : line),
+                child: Text(
+                  bullets ? '• $line' : line,
+                  style: LifeType.body(context),
+                ),
               ),
-            ),
           ],
         ),
       ),

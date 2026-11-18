@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/health_logs/presentation/health_logs_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_ben_d.dart';
 
 class HealthLogsScreen extends ConsumerWidget {
   const HealthLogsScreen({super.key});
@@ -18,14 +21,10 @@ class HealthLogsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final logsAsync = ref.watch(healthLogsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.healthLogsTitle),
-        leading: Navigator.of(context).canPop()
-            ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-            : null,
-      ),
-      body: logsAsync.when(
+    return LifeScreenScaffold(
+      title: l10n.healthLogsTitle,
+      showBack: true,
+      child: logsAsync.when(
         loading: () => StateView.loading(
           title: l10n.healthLogsLoadingTitle,
           message: l10n.healthLogsLoadingMessage,
@@ -38,28 +37,25 @@ class HealthLogsScreen extends ConsumerWidget {
 
   Widget _errorView(BuildContext context, WidgetRef ref, Object error) {
     final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 32),
+            Icon(Icons.error_outline, size: 32, color: p.danger),
             const SizedBox(height: 8),
-            Text(
-              l10n.healthLogsErrorTitle,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+            Text(l10n.healthLogsErrorTitle, style: LifeType.cardTitle(context)),
             const SizedBox(height: 6),
             Text(
               error.toString(),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              style: LifeType.caption(context),
             ),
             const SizedBox(height: 12),
             FilledButton(
+              style: benDPrimaryStyle(context),
               onPressed: () => ref.read(healthLogsProvider.notifier).reload(),
               child: Text(l10n.healthLogsRetry),
             ),
@@ -74,9 +70,11 @@ class HealthLogsScreen extends ConsumerWidget {
     final filtered = _applyFilter(state.items, state.filter);
     final hasAny = state.items.isNotEmpty;
 
+    final s = LifeStrings.of(context);
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
+        BenDSectionLabel(s.dLogsLevelSection),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -107,12 +105,14 @@ class HealthLogsScreen extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        BenDSectionLabel(s.dLogsActionsSection),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             OutlinedButton.icon(
+              style: benDQuietStyle(context),
               onPressed: filtered.isEmpty
                   ? null
                   : () => _copyLogs(context, filtered),
@@ -123,6 +123,7 @@ class HealthLogsScreen extends ConsumerWidget {
             // hide the control on mobile so it isn't a dead button there.
             if (Platform.isMacOS)
               OutlinedButton.icon(
+                style: benDQuietStyle(context),
                 onPressed: filtered.isEmpty
                     ? null
                     : () => _exportLogs(context, filtered),
@@ -130,18 +131,21 @@ class HealthLogsScreen extends ConsumerWidget {
                 label: Text(l10n.healthLogsExport),
               ),
             OutlinedButton.icon(
+              style: benDQuietStyle(context, danger: true),
               onPressed: hasAny ? () => _confirmClear(context, ref) : null,
               icon: const Icon(Icons.delete_outline),
               label: Text(l10n.healthLogsClear),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        BenDSectionLabel(s.dLogsEntriesSection),
         if (state.items.length >= state.limit)
-          Text(
-            l10n.healthLogsShowingLatest(state.limit),
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              l10n.healthLogsShowingLatest(state.limit),
+              style: LifeType.caption(context),
             ),
           ),
         if (filtered.isEmpty) ...[
@@ -155,11 +159,11 @@ class HealthLogsScreen extends ConsumerWidget {
                 : l10n.healthLogsEmptyMessage,
           ),
         ] else ...[
-          const SizedBox(height: 8),
-          ListView.builder(
+          ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: filtered.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final item = filtered[index];
               return _logTile(context, item);
@@ -176,88 +180,89 @@ class HealthLogsScreen extends ConsumerWidget {
     HealthLogFilter value,
     String label,
   ) {
-    return ChoiceChip(
-      label: Text(label),
+    return LifeChip(
+      label: label,
       selected: current == value,
-      onSelected: (_) => ref.read(healthLogsProvider.notifier).setFilter(value),
+      onTap: () => ref.read(healthLogsProvider.notifier).setFilter(value),
     );
   }
 
   Widget _logTile(BuildContext context, HealthLogItem item) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      child: ExpansionTile(
-        leading: _levelBadge(context, item.level),
-        title: Row(
+    final p = LifePalette.of(context);
+    return LifeCard(
+      padding: EdgeInsets.zero,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          minTileHeight: LifeRow.minHeight,
+          leading: _levelBadge(context, item.level),
+          title: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _formatTimestamp(item.timestamp),
+                  style: LifeType.body(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (item.tag.isNotEmpty)
+                Text(item.tag, style: LifeType.caption(context)),
+            ],
+          ),
+          subtitle: Text(
+            item.message,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: LifeType.caption(context),
+          ),
           children: [
-            Expanded(
-              child: Text(
-                _formatTimestamp(item.timestamp),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+            if (item.details != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Text(
+                  _formatDetails(item.details),
+                  style: LifeType.numCaption(context),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SelectableText(
+                item.raw,
+                style: LifeType.numCaption(
+                  context,
+                ).copyWith(color: p.inkSecondary),
               ),
             ),
-            if (item.tag.isNotEmpty)
-              Text(item.tag, style: TextStyle(color: scheme.onSurfaceVariant)),
           ],
         ),
-        subtitle: Text(
-          item.message,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
-        children: [
-          if (item.details != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Text(
-                _formatDetails(item.details),
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: SelectableText(
-              item.raw,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-          ),
-        ],
       ),
     );
   }
 
   Widget _levelBadge(BuildContext context, HealthLogLevel level) {
-    Color color;
-    String label;
-    switch (level) {
-      case HealthLogLevel.error:
-        color = LifePalette.of(context).danger;
-        label = 'ERROR';
-        break;
-      case HealthLogLevel.warn:
-        color = LifePalette.of(context).accent;
-        label = 'WARN';
-        break;
-      case HealthLogLevel.info:
-        color = LifePalette.of(context).domainEducation;
-        label = 'INFO';
-        break;
-    }
+    final p = LifePalette.of(context);
+    final (Color color, String label) = switch (level) {
+      HealthLogLevel.error => (p.danger, 'ERROR'),
+      HealthLogLevel.warn => (p.warning, 'WARN'),
+      HealthLogLevel.info => (p.domainEducation, 'INFO'),
+    };
     // ERROR / WARN / INFO are universal severity tokens kept as-is across
     // locales, matching how log levels appear in copied/exported output.
+    // Anlam yalnız renkle verilmez: metin etiketi + renkli çerçeve; metin
+    // rengi her zaman ana mürekkep (kontrast).
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
+        style: LifeType.caption(
+          context,
+        ).copyWith(color: p.inkPrimary, fontWeight: FontWeight.w700),
       ),
     );
   }
