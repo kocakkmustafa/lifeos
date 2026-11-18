@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5453,7 +5454,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Zleca usunięcie online i czyści dane objęte zakresem na tym urządzeniu.';
+      'Zleca usunięcie online i usuwa wszystkie dane na tym urządzeniu.';
 
   @override
   String get settingsAppFooter =>
@@ -5470,7 +5471,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikacja zleca usunięcie Twojego konta online i zsynchronizowanych zapisów oraz czyści dane objęte zakresem na urządzeniu. Jeśli usunięcia online nie da się potwierdzić, pojawi się osobne ostrzeżenie.';
+      '• Aplikacja zleca usunięcie Twojego konta online i zsynchronizowanych zapisów oraz usuwa wszystkie dane na tym urządzeniu, w tym obszar gościa i inne konta. Następnie aplikacja startuje od konfiguracji początkowej. Jeśli usunięcia online nie da się potwierdzić, pojawi się osobne ostrzeżenie.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

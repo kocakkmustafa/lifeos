@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5287,7 +5288,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'オンラインでの削除をリクエストし、この端末の対象データを消去します。';
+      'オンラインでの削除をリクエストし、この端末のすべてのデータを消去します。';
 
   @override
   String get settingsAppFooter => 'LifeOS · オフラインを基本とする、個人の暮らしのためのOS。';
@@ -5303,7 +5304,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• オンラインのアカウントと同期済み記録の削除をリクエストし、端末内の対象データを消去します。オンラインでの削除を確認できない場合は、別途警告が表示されます。';
+      '• オンラインのアカウントと同期済み記録の削除をリクエストし、ゲスト領域や他のアカウントを含む、この端末のすべてのデータを消去します。その後、アプリは初期設定から再開します。オンラインでの削除を確認できない場合は、別途警告が表示されます。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

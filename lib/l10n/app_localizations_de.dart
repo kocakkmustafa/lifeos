@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5469,7 +5470,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Fordert die Online-Löschung an und entfernt die betroffenen Daten auf diesem Gerät.';
+      'Fordert die Online-Löschung an und löscht alle Daten auf diesem Gerät.';
 
   @override
   String get settingsAppFooter =>
@@ -5487,7 +5488,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Die App fordert die Löschung deines Online-Kontos und synchronisierter Aufzeichnungen an und entfernt die betroffenen Gerätedaten. Kann die Online-Löschung nicht bestätigt werden, siehst du eine gesonderte Warnung.';
+      '• Die App fordert die Löschung deines Online-Kontos und synchronisierter Aufzeichnungen an und löscht alle Daten auf diesem Gerät, einschließlich Gastbereich und weiterer Konten. Danach startet die App neu mit der Einrichtung. Kann die Online-Löschung nicht bestätigt werden, siehst du eine gesonderte Warnung.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -11323,8 +11324,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5410,7 +5411,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'يطلب الحذف عبر الإنترنت ويمسح البيانات المشمولة على هذا الجهاز.';
+      'يطلب الحذف عبر الإنترنت ويمسح جميع البيانات على هذا الجهاز.';
 
   @override
   String get settingsAppFooter =>
@@ -5427,7 +5428,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• يطلب التطبيق حذف حسابك عبر الإنترنت وسجلاتك المتزامنة، ويمسح بيانات الجهاز المشمولة. إذا تعذّر تأكيد الحذف عبر الإنترنت، سترى تحذيرًا منفصلًا.';
+      '• يطلب التطبيق حذف حسابك عبر الإنترنت وسجلاتك المتزامنة، ويمسح جميع البيانات على هذا الجهاز، بما فيها منطقة الضيف والحسابات الأخرى. بعد ذلك يبدأ التطبيق من الإعداد الأولي. إذا تعذّر تأكيد الحذف عبر الإنترنت، سترى تحذيرًا منفصلًا.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5467,7 +5468,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita a exclusão online e limpa os dados abrangidos neste dispositivo.';
+      'Solicita a exclusão online e apaga todos os dados deste dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -5485,7 +5486,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app solicita a exclusão da sua conta online e dos registros sincronizados, e limpa os dados abrangidos no dispositivo. Se não for possível confirmar a exclusão online, você verá um aviso separado.';
+      '• O app solicita a exclusão da sua conta online e dos registros sincronizados, e apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas. Depois, o app recomeça da configuração inicial. Se não for possível confirmar a exclusão online, você verá um aviso separado.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -19262,7 +19263,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita a exclusão online e limpa os dados abrangidos neste dispositivo.';
+      'Solicita a exclusão online e apaga todos os dados deste dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -19280,7 +19281,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app solicita a exclusão da sua conta online e dos registros sincronizados, e limpa os dados abrangidos no dispositivo. Se não for possível confirmar a exclusão online, você verá um aviso separado.';
+      '• O app solicita a exclusão da sua conta online e dos registros sincronizados, e apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas. Depois, o app recomeça da configuração inicial. Se não for possível confirmar a exclusão online, você verá um aviso separado.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
