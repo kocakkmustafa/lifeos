@@ -1225,7 +1225,6 @@
   "healthDownloadPdf": "Unduh sebagai PDF",
   "healthShareWithDoctor": "Bagikan dengan dokter",
   "healthBloodworkFooterHelp": "Seret dan lepas PDF panel atau ambil foto — AI mengekstrak penanda secara otomatis. Rentang rujukan dinormalisasi per laboratorium.",
-  "healthBloodworkEntryTitle": "Entri baru",
   "healthMarkerLabel": "Penanda",
   "healthNoteOptionalHint": "Catatan (opsional)",
   "healthMarkerSavedSnack": "{marker} disimpan",

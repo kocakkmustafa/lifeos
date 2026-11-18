@@ -1225,7 +1225,6 @@
   "healthDownloadPdf": "Scarica come PDF",
   "healthShareWithDoctor": "Condividi con il medico",
   "healthBloodworkFooterHelp": "Trascina i PDF degli esami o scatta una foto: l'IA estrae automaticamente i parametri. Gli intervalli di riferimento vengono normalizzati per laboratorio.",
-  "healthBloodworkEntryTitle": "Nuova registrazione",
   "healthMarkerLabel": "Parametro",
   "healthNoteOptionalHint": "Nota (facoltativa)",
   "healthMarkerSavedSnack": "{marker} salvato",

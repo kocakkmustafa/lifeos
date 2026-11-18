@@ -2878,9 +2878,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Przeciągnij pliki PDF z wynikami panelu lub zrób zdjęcie — AI automatycznie wyodrębni wskaźniki. Zakresy referencyjne są normalizowane dla danego laboratorium.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Nowy wpis';
-
-  @override
   String get healthMarkerLabel => 'Wskaźnik';
 
   @override

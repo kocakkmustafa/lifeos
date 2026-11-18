@@ -2888,9 +2888,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Arraste e solte PDFs de exames ou tire uma foto — a IA extrai os marcadores automaticamente. Os intervalos de referência são normalizados por laboratório.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Novo registro';
-
-  @override
   String get healthMarkerLabel => 'Marcador';
 
   @override
@@ -16684,9 +16681,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get healthBloodworkFooterHelp =>
       'Arraste e solte PDFs de exames ou tire uma foto — a IA extrai os marcadores automaticamente. Os intervalos de referência são normalizados por laboratório.';
-
-  @override
-  String get healthBloodworkEntryTitle => 'Novo registro';
 
   @override
   String get healthMarkerLabel => 'Marcador';

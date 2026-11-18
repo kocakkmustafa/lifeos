@@ -20,7 +20,6 @@ import 'package:lifeos/features/today/presentation/screens/stress_front_screen.d
 import 'package:lifeos/features/today/presentation/screens/meds_front_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
-import 'package:lifeos/features/health/screens/bloodwork/bloodwork_entry_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/health_analytics_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/training_management_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/meds_management_screen.dart';
@@ -80,11 +79,6 @@ final List<RouteBase> healthRoutes = [
     path: '/health/bloodwork/marker/:id',
     builder: (ctx, state) =>
         MarkerDetailScreen(markerId: state.pathParameters['id'] ?? ''),
-  ),
-  GoRoute(
-    path: '/health/bloodwork/entry',
-    builder: (ctx, state) =>
-        BloodworkEntryScreen(markerId: state.uri.queryParameters['marker']),
   ),
 
   // ── Health Analytics ───────────────────────────────

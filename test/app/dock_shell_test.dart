@@ -61,6 +61,9 @@ void main() {
       '/finance/budget',
       '/finance/goals',
       '/finance/portfolio',
+      '/finance/subscriptions',
+      '/finance/forecast',
+      '/finance/quick-entry',
       '/education',
       '/life-dashboard',
       '/assets',
@@ -75,7 +78,12 @@ void main() {
     ]) {
       expect(dockSectionForPath(p), 'insights', reason: p);
     }
-    for (final p in ['/settings', '/legal/privacy', '/categories']) {
+    for (final p in [
+      '/settings',
+      '/settings/finance-rules',
+      '/legal/privacy',
+      '/categories',
+    ]) {
       expect(dockSectionForPath(p), 'me', reason: p);
     }
     expect(dockSectionForPath('/settings/'), 'me');

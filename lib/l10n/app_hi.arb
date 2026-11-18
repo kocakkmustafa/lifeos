@@ -1225,7 +1225,6 @@
   "healthDownloadPdf": "PDF के रूप में डाउनलोड करें",
   "healthShareWithDoctor": "डॉक्टर के साथ साझा करें",
   "healthBloodworkFooterHelp": "पैनल की PDF खींचकर छोड़ें या तस्वीर लें — AI संकेतक अपने आप निकालता है। संदर्भ सीमाएँ हर प्रयोगशाला के अनुसार सामान्यीकृत होती हैं।",
-  "healthBloodworkEntryTitle": "नई प्रविष्टि",
   "healthMarkerLabel": "संकेतक",
   "healthNoteOptionalHint": "नोट (वैकल्पिक)",
   "healthMarkerSavedSnack": "{marker} सहेजा गया",

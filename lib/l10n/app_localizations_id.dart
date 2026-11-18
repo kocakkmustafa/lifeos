@@ -2874,9 +2874,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Seret dan lepas PDF panel atau ambil foto — AI mengekstrak penanda secara otomatis. Rentang rujukan dinormalisasi per laboratorium.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Entri baru';
-
-  @override
   String get healthMarkerLabel => 'Penanda';
 
   @override

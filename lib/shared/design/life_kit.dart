@@ -131,31 +131,44 @@ class LifeHeroCard extends StatelessWidget {
             ],
             if (stats.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  for (final s in stats)
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.value,
-                            style: LifeType.numInline(
-                              context,
-                            ).copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          Text(s.label, style: LifeType.caption(context)),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+              // Large text: stats stack vertically instead of three squeezed
+              // columns.
+              if (MediaQuery.textScalerOf(context).scale(16) / 16 >= 1.5)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < stats.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 10),
+                      _statCell(context, stats[i]),
+                    ],
+                  ],
+                )
+              else
+                Row(
+                  children: [
+                    for (final s in stats)
+                      Expanded(child: _statCell(context, s)),
+                  ],
+                ),
             ],
           ],
         ),
       ),
     );
   }
+
+  Widget _statCell(BuildContext context, LifeHeroStat s) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        s.value,
+        style: LifeType.numInline(
+          context,
+        ).copyWith(fontWeight: FontWeight.w600),
+      ),
+      Text(s.label, style: LifeType.caption(context)),
+    ],
+  );
 }
 
 // ── LifeBar ─────────────────────────────────────────────────────────
@@ -333,6 +346,32 @@ class LifeRow extends StatelessWidget {
 
   static const double minHeight = 56;
 
+  /// From this text scale the value may drop under the title.
+  static const double _stackScale = 1.3;
+
+  bool _valueWrapsBelow(BuildContext context, double maxWidth) {
+    final scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(16) / 16 < _stackScale) return false;
+    double width(String s, TextStyle style) {
+      final tp = TextPainter(
+        text: TextSpan(text: s, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = tp.width;
+      tp.dispose();
+      return w;
+    }
+
+    final titleW = width(title, LifeType.body(context));
+    final valueW = width(
+      value!,
+      LifeType.numInline(context).copyWith(fontWeight: FontWeight.w600),
+    );
+    return titleW + 12 + valueW > maxWidth;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = LifePalette.of(context);
@@ -362,21 +401,35 @@ class LifeRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final titleBlock = Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: LifeType.body(context)),
+                    if (subtitle != null)
+                      Text(subtitle!, style: LifeType.caption(context)),
+                  ],
+                );
+                if (trailing == null &&
+                    value != null &&
+                    _valueWrapsBelow(context, box.maxWidth)) {
+                  // Large text: title and value do not fit side by side;
+                  // the value drops under the title instead of squeezing it.
+                  return Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: LifeType.body(context)),
-                      if (subtitle != null)
-                        Text(subtitle!, style: LifeType.caption(context)),
-                    ],
-                  ),
-                ),
-                if (end != null) ...[const SizedBox(width: 12), end],
-              ],
+                    children: [titleBlock, const SizedBox(height: 4), end!],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: titleBlock),
+                    if (end != null) ...[const SizedBox(width: 12), end],
+                  ],
+                );
+              },
             ),
           ),
         ),

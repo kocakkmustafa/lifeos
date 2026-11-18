@@ -2851,9 +2851,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسحب ملفات تحاليل PDF وأفلتها أو التقط صورة — يستخرج الذكاء الاصطناعي المؤشرات تلقائيًا. تُوحَّد النطاقات المرجعية بحسب المختبر.';
 
   @override
-  String get healthBloodworkEntryTitle => 'سجل جديد';
-
-  @override
   String get healthMarkerLabel => 'المؤشر';
 
   @override

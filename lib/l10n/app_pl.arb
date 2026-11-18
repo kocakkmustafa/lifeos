@@ -2910,7 +2910,6 @@
   "healthDownloadPdf": "Pobierz jako PDF",
   "healthShareWithDoctor": "Udostępnij lekarzowi",
   "healthBloodworkFooterHelp": "Przeciągnij pliki PDF z wynikami panelu lub zrób zdjęcie — AI automatycznie wyodrębni wskaźniki. Zakresy referencyjne są normalizowane dla danego laboratorium.",
-  "healthBloodworkEntryTitle": "Nowy wpis",
   "healthMarkerLabel": "Wskaźnik",
   "healthNoteOptionalHint": "Notatka (opcjonalnie)",
   "healthMarkerSavedSnack": "Zapisano {marker}",

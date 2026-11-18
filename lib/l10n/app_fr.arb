@@ -1225,7 +1225,6 @@
   "healthDownloadPdf": "Télécharger en PDF",
   "healthShareWithDoctor": "Partager avec le médecin",
   "healthBloodworkFooterHelp": "Déposez vos bilans PDF ou prenez une photo : l’IA extrait automatiquement les marqueurs. Les intervalles de référence sont normalisés par laboratoire.",
-  "healthBloodworkEntryTitle": "Nouvelle entrée",
   "healthMarkerLabel": "Marqueur",
   "healthNoteOptionalHint": "Note (facultatif)",
   "healthMarkerSavedSnack": "{marker} enregistré",

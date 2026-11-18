@@ -2,11 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// Yapay zekâ kapalıyken yazılan not (tuval D2). Yalnız cihazda, MEVCUT şifreli
 /// Hive `secure_settings` kutusunda saklanır; ağ çağrısı yoktur, yeni şema ya
-/// da Drift tablosu yoktur. Kutu hesap silme/silme akışında bütün olarak
+/// da Drift tablosu yoktur. Kutu hesap bağımsız olduğundan anahtar hesap
+/// kapsamına bağlıdır (`chat_pending_notes_v1::<scope>`): başka hesap ya da
+/// misafir bu notları görmez. Kutu hesap silme/silme akışında bütün olarak
 /// silinir (hive_service wipe), notlar da onunla gider.
 class ChatPendingNote {
   const ChatPendingNote({
@@ -41,14 +44,20 @@ class ChatPendingStore {
   ChatPendingStore({
     Object? Function(String key)? read,
     Future<void> Function(String key, Object? value)? write,
+    String Function()? scope,
   }) : _read = read ?? HiveService.readSecureSetting,
-       _write = write ?? HiveService.writeSecureSetting;
+       _write = write ?? HiveService.writeSecureSetting,
+       _scope = scope ?? ScopeService.currentScope;
 
-  static const key = 'chat_pending_notes_v1';
+  static const baseKey = 'chat_pending_notes_v1';
+
+  /// Geçerli hesabın anahtarı (okuma/yazma anında hesaplanır).
+  String get key => '$baseKey::${_scope()}';
   static const maxNotes = 100;
 
   final Object? Function(String key) _read;
   final Future<void> Function(String key, Object? value) _write;
+  final String Function() _scope;
 
   List<ChatPendingNote> load() {
     final raw = _read(key);
@@ -68,8 +77,9 @@ class ChatPendingStore {
     final value = notes.isEmpty
         ? null
         : jsonEncode([for (final n in notes) n.toJson()]);
-    await _write(key, value);
-    final back = _read(key);
+    final k = key;
+    await _write(k, value);
+    final back = _read(k);
     return value == null ? back == null : back == value;
   }
 }

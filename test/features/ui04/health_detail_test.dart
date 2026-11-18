@@ -18,7 +18,6 @@ import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.d
 import 'package:lifeos/features/health/presentation/screens/training_management_screen.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
-import 'package:lifeos/features/health/screens/bloodwork/bloodwork_entry_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -105,20 +104,6 @@ void main() {
     );
     expect(find.text('2 değer'), findsOneWidget);
     _expectCommon(t);
-  });
-
-  testWidgets('kan tahlili giriş rotası: form yok, sohbete yönlendirir', (
-    t,
-  ) async {
-    final router = await _pump(t, const BloodworkEntryScreen(markerId: 'hct'));
-    _expectCommon(t);
-    expect(find.text('Sohbette sor'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('life-chat-link')));
-    await t.pumpAndSettle();
-    expect(
-      router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/chat',
-    );
   });
 
   testWidgets('değer ayrıntısı: sohbet satırı, giriş düğmesi yok (koyu)', (

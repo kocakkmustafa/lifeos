@@ -1225,7 +1225,6 @@
   "healthDownloadPdf": "PDFでダウンロード",
   "healthShareWithDoctor": "医師と共有",
   "healthBloodworkFooterHelp": "検査結果のPDFをドラッグ＆ドロップするか、写真を撮影してください。AIが検査項目を自動抽出します。基準範囲は検査機関ごとに正規化されます。",
-  "healthBloodworkEntryTitle": "新しい記録",
   "healthMarkerLabel": "検査項目",
   "healthNoteOptionalHint": "メモ（任意）",
   "healthMarkerSavedSnack": "{marker}を保存しました",

@@ -2875,9 +2875,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'पैनल की PDF खींचकर छोड़ें या तस्वीर लें — AI संकेतक अपने आप निकालता है। संदर्भ सीमाएँ हर प्रयोगशाला के अनुसार सामान्यीकृत होती हैं।';
 
   @override
-  String get healthBloodworkEntryTitle => 'नई प्रविष्टि';
-
-  @override
   String get healthMarkerLabel => 'संकेतक';
 
   @override
