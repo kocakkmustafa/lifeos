@@ -232,6 +232,68 @@ class ChatStrings {
     '$name bugün zaten işaretli; bir şey yazmadım.',
     '$name is already checked today; I wrote nothing.',
   );
+  String goalRow(GoalCandidate g) {
+    final u = g.unit.isEmpty ? '' : ' ${g.unit}';
+    final t = g.target == g.target.roundToDouble()
+        ? g.target.toInt().toString()
+        : g.target.toString();
+    return _s(
+      'Yeni hedef: ${g.title} · hedef değer: $t$u · alan: yaşam',
+      'New goal: ${g.title} · target: $t$u · area: life',
+    );
+  }
+
+  String goalExists(String t) => _s(
+    '$t hedefi planda zaten var; yeniden eklenmedi.',
+    'The goal $t is already in the plan; not added again.',
+  );
+  String get goalNoPlan => _s(
+    'Aktif bir çeyrek planı yok; hedef için önce plan oluştur '
+        '(ör. 2026 Q4 planı oluştur). Bir şey yazmadım.',
+    'There is no active quarterly plan; create one first '
+        '(e.g. create 2026 Q4 plan). I wrote nothing.',
+  );
+  String get goalPlanFull => _s(
+    'Aktif planda 4 hedef dolu; yenisini eklemedim.',
+    'The active plan already has 4 goals; I did not add another.',
+  );
+  String planRow(QuarterPlanCandidate p) => _s(
+    'Çeyrek planı: ${p.title} · ${_qRange(p)}',
+    'Quarterly plan: ${p.title} · ${_qRange(p)}',
+  );
+  String _qRange(QuarterPlanCandidate p) {
+    const m = [
+      ['Oca', 'Mar', 'Jan', 'Mar'],
+      ['Nis', 'Haz', 'Apr', 'Jun'],
+      ['Tem', 'Eyl', 'Jul', 'Sep'],
+      ['Eki', 'Ara', 'Oct', 'Dec'],
+    ];
+    final r = m[p.quarter - 1];
+    return _s('${r[0]}–${r[1]} ${p.year}', '${r[2]}–${r[3]} ${p.year}');
+  }
+
+  String planExists(String t) => _s(
+    '$t için plan (ya da çakışan bir plan) zaten var; yeniden eklenmedi.',
+    'A plan for $t (or an overlapping one) already exists; not added again.',
+  );
+  String gratitudeRow(GratitudeCandidate g, int line) => _s(
+    'Şükran günlüğü (bugün, $line. satır): ${g.text}',
+    'Gratitude journal (today, line $line): ${g.text}',
+  );
+  String get gratitudeFull => _s(
+    'Bugünün şükran günlüğünde 3 satır dolu; üzerine yazmadım.',
+    'Today’s gratitude journal already has 3 lines; I did not overwrite.',
+  );
+  String get gratitudeExists => _s(
+    'Bu satır bugünün şükran günlüğünde zaten var; yeniden eklenmedi.',
+    'That line is already in today’s gratitude journal; not added again.',
+  );
+  String mixedLife(List<String> parts) => _s(
+    'Tek mesajda birden çok kayıt var; hiçbirini yazmadım. Şunları ayrı '
+        'ayrı yazar mısın: ${parts.map((e) => '«$e»').join(' · ')}',
+    'There is more than one entry in one message; I wrote none. Please send '
+        'these separately: ${parts.map((e) => '«$e»').join(' · ')}',
+  );
   String askLife(List<LifeAsk> asks) {
     final parts = [
       for (final a in asks)
@@ -256,6 +318,24 @@ class ChatStrings {
           LifeAskReason.habitNotFound => _s(
             'bu adda bir alışkanlık bulamadım',
             'I could not find a habit with that name',
+          ),
+          LifeAskReason.goalNoName => _s(
+            'hedef adı yazılmamış',
+            'no goal name written',
+          ),
+          LifeAskReason.goalNoTarget => _s(
+            '${a.name}: hedef değeri tek bir sayı olarak yazılmamış '
+                '(ör. 12 kitap)',
+            '${a.name}: the target is not written as a single number '
+                '(e.g. 12 books)',
+          ),
+          LifeAskReason.planNoQuarter => _s(
+            'hangi çeyrek? (ör. 2026 Q4 planı oluştur)',
+            'which quarter? (e.g. create 2026 Q4 plan)',
+          ),
+          LifeAskReason.gratitudeNoText => _s(
+            'şükran metni yazılmamış (ör. şükran: ailem sağlıklı)',
+            'no gratitude text written (e.g. gratitude: my family is well)',
           ),
         },
     ];
