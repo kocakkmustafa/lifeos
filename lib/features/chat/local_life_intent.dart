@@ -4,6 +4,9 @@
 // Kurallar: doz/sıklık/ad UYDURULMAZ (eksikse sorulur, varsayılan yok);
 // ilaç kaydı sağlık verisidir: onay kartı şart, tıbbi yorum yok; "aldım"
 // (tek seferlik alım) plan DEĞİLDİR ve burada tanınmaz (alım yazıcısı yok).
+import 'package:lifeos/domain/capture/capture_candidate.dart'
+    show CandidateKind, CaptureSource;
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
 
 enum LifeAskReason {
@@ -255,7 +258,28 @@ LocalLifeParse parseLocalLife(
   if (_other.hasMatch(f)) return const LocalLifeParse();
   final hedged = _hedge.hasMatch(f);
 
-  final habit = _parseHabit(text, f, habits, hedged);
+  var habitText = text;
+  var habitF = f;
+  if (_habitAddRe.hasMatch(f)) {
+    final clauses = text
+        .split(_clauseSplit)
+        .where((c) => c.trim().isNotEmpty)
+        .toList();
+    if (clauses.length > 1) {
+      final own = clauses.firstWhere(
+        (c) => _habitAddRe.hasMatch(foldTr(c)),
+        orElse: () => '',
+      );
+      if (own.isNotEmpty) {
+        if (clauses.where((c) => c != own).any(_carriesPattern)) {
+          return _mixed(clauses);
+        }
+        habitText = own;
+        habitF = foldTr(own);
+      }
+    }
+  }
+  final habit = _parseHabit(habitText, habitF, habits, hedged);
   if (habit.recognized) return habit;
   if (!hedged && !_negLife.hasMatch(f)) {
     final gp = _parseGoalOrPlan(text);
@@ -478,23 +502,42 @@ final _negLife = RegExp(
 /// Yıl yalnız 2020–2100 ve "yıl/year/Q#" bağlamında; "2000 TL" yıl değildir.
 final _yearCtx = RegExp(
   r"\b(20[2-9]\d|2100)(?:\s*['’]?\s*(?:yil\w*|year\w*)|\s*q\s?[1-4]\b)|"
-  r"(?:\b(?:yil|year)\s*|\bq\s?[1-4]\s*)(20[2-9]\d|2100)\b",
+  r"(?:\b(?:yil|year)\s*|\bq\s?[1-4]\s*)(20[2-9]\d|2100)\b|"
+  r'\b(20[2-9]\d|2100)\s+(?:icin|for|in)\b',
 );
 
 /// Binlik ayırıcı: "10.000" / "10 000" → 10000 (3 haneli grup); "1.5" kalır.
 String _joinThousands(String s) => s.replaceAllMapped(
-  RegExp(r'(?<![\d.,])\d{1,3}(?:[. ]\d{3})+(?![\d])'),
-  (m) => m.group(0)!.replaceAll(RegExp(r'[. ]'), ''),
+  RegExp(r'(?<![\d.,])\d{1,3}(?:[. ,]\d{3})+(?!\d|[.,]\d)'),
+  // Baştaki sıfır ondalıktır: "0.750 litre" → 0.75.
+  (m) => m.group(0)!.startsWith('0')
+      ? m.group(0)!.replaceAll(',', '.')
+      : m.group(0)!.replaceAll(RegExp(r'[. ,]'), ''),
 );
 
-final _fillerOnly = RegExp(
-  r'\b(?:bugun|simdi|ayrica|ve|ama|lutfen|today|now|and|please|also|ok|tamam)\b',
-);
-
-bool _isResidue(String clause) => RegExp(
-  r'\p{L}|\d',
-  unicode: true,
-).hasMatch(foldTr(clause).replaceAll(_fillerOnly, ' '));
+/// Parça BAŞKA bir türün açık kalıbını taşıyor mu (su/uyku/harcama/ilaç/
+/// alışkanlık/hedef/plan/şükran)? Düz artık metin kalıp sayılmaz.
+bool _carriesPattern(String clause) {
+  final cf = foldTr(clause);
+  if (cf.trim().isEmpty) return false;
+  if (_goalRe.hasMatch(cf) ||
+      _habitAddRe.hasMatch(cf) ||
+      _gratPrefix.hasMatch(cf) ||
+      _gratSuffix.hasMatch(cf)) {
+    return true;
+  }
+  if (_parsePlanClause(clause, cf) != null) return true;
+  if (_parseMed(clause, cf, false).recognized) return true;
+  try {
+    return parseCaptureCandidates(
+      clause,
+      now: DateTime.now(),
+      source: CaptureSource.userManual,
+    ).any((c) => c.kind != CandidateKind.unknown);
+  } catch (_) {
+    return false;
+  }
+}
 
 LocalLifeParse _mixed(List<String> parts) => LocalLifeParse(
   mixed: [
@@ -602,7 +645,7 @@ LocalLifeParse? _parsePlanClause(String text, String f) {
     return const LocalLifeParse(asks: [LifeAsk(LifeAskReason.planNoQuarter)]);
   }
   final ym = _yearCtx.firstMatch(f);
-  final yv = ym?.group(1) ?? ym?.group(2);
+  final yv = ym?.group(1) ?? ym?.group(2) ?? ym?.group(3);
   return LocalLifeParse(
     plans: [
       QuarterPlanCandidate(
@@ -614,7 +657,11 @@ LocalLifeParse? _parsePlanClause(String text, String f) {
   );
 }
 
-final _clauseSplit = RegExp(r'(?:[;!\n]+|(?<!\d)\.(?=\s|$)|,(?=\s))\s*');
+/// Virgülle BÖLÜNMEZ ("Hedef: kilo ver, 5 kg" tek cümle).
+final _clauseSplit = RegExp(
+  r'(?:[;!\n]+|(?<!\d)\.(?=\s|$))\s*|\s+ayr[iıİI]ca\s+',
+  caseSensitive: false,
+);
 
 /// Hedef/plan: tetikleyen cümle tek başına ayrıştırılır; başka cümle de varsa
 /// HİÇBİRİ yazılmaz (sessiz veri kaybı yok), parçalar ayrı yazılmalı.
@@ -627,7 +674,18 @@ LocalLifeParse? _parseGoalOrPlan(String text) {
     final cf = foldTr(c);
     final r = _parseGoalClause(c, cf) ?? _parsePlanClause(c, cf);
     if (r == null) continue;
-    if (clauses.length > 1 && clauses.where((o) => o != c).any(_isResidue)) {
+    // Tetikleyen cümlenin virgül parçalarından, tetik taşımayan ama başka
+    // kalıp taşıyanlar da ayrı kayıttır ("500 ml su içtim, 2026 Q4 planı ...").
+    final inner = c
+        .split(RegExp(r',\s'))
+        .where(
+          (p) =>
+              !_goalRe.hasMatch(foldTr(p)) &&
+              !RegExp(r'plan|ceyrek|quarter|\bq[1-4]\b').hasMatch(foldTr(p)) &&
+              _carriesPattern(p),
+        )
+        .toList();
+    if (inner.isNotEmpty || clauses.where((o) => o != c).any(_carriesPattern)) {
       return _mixed(clauses);
     }
     return r;
@@ -653,11 +711,6 @@ final _gratBare = RegExp(
   r'^(?:sukran\s+gunlug\w*\s*(?:ekle\w*|yaz\w*)?|sukran\s*(?:ekle\w*|yaz\w*)|'
   r'sukrediyorum|add (?:to )?(?:my )?gratitude(?: journal)?)\s*[.!]?$',
 );
-final _gratUnit = RegExp(
-  r'\b\d+(?:[.,]\d+)?\s*(?:ml|saat|tl|lira|kg|km|adim|dk|dakika|hours?|'
-  r'steps?|usd|eur|mg|kalori)\b',
-);
-
 String _slice(String text, String f, int a, int b) => text.length == f.length
     ? text.substring(a, b).trim()
     : f.substring(a, b).trim();
@@ -691,33 +744,37 @@ LocalLifeParse? _parseGratitude(String text, String f) {
     return const LocalLifeParse();
   }
   // Gövde yalnız kalıp cümlesi: sonraki cümle/öbek ve önek kaybolmaz.
+  var bd = body;
   final parts = <String>[];
-  if (prefixRaw.isNotEmpty && _isResidue(prefixRaw)) parts.add(prefixRaw);
-  final cut = RegExp(r'(?:[;!\n]+|\.(?=\s|$))\s*').firstMatch(body);
+  if (prefixRaw.isNotEmpty && _carriesPattern(prefixRaw)) {
+    parts.add(prefixRaw);
+  }
+  final cut = RegExp(r'(?:[;!\n]+|\.(?=\s|$))\s*').firstMatch(bd);
   var restBody = '';
   if (cut != null) {
-    restBody = body.substring(cut.end).trim();
-    body = body.substring(0, cut.start);
+    restBody = bd.substring(cut.end).trim();
+    bd = bd.substring(0, cut.start);
   }
-  final unitAt = _gratUnit.firstMatch(foldTr(body));
-  if (unitAt != null) {
-    // "şükran: ailem, 500 ml su içtim": virgül sonrası ölçü → ayrı kayıt.
-    final comma = body.lastIndexOf(',', unitAt.start);
-    if (comma >= 0) {
-      restBody = '${body.substring(comma + 1).trim()} $restBody'.trim();
-      body = body.substring(0, comma);
+  // "şükran: ailem, 500 ml su içtim": virgülden sonraki parça başka bir kalıp
+  // taşıyorsa ayrı kayıttır; düz virgül gövdede kalır.
+  for (var k = bd.indexOf(','); k >= 0; k = bd.indexOf(',', k + 1)) {
+    final tail = bd.substring(k + 1).trim();
+    if (_carriesPattern(tail)) {
+      restBody = '$tail $restBody'.trim();
+      bd = bd.substring(0, k);
+      break;
     }
   }
-  body = body.replaceAll(RegExp(r'^[\s:\-,.]+|[\s,.]+$'), '');
-  if (restBody.isNotEmpty && _isResidue(restBody)) parts.add(restBody);
+  bd = bd.replaceAll(RegExp(r'^[\s:\-,.]+|[\s,.]+$'), '');
+  if (restBody.isNotEmpty && _carriesPattern(restBody)) parts.add(restBody);
   if (parts.isNotEmpty) {
     return _mixed([
       ...parts,
-      if (RegExp(r'\p{L}', unicode: true).hasMatch(body)) body,
+      if (RegExp(r'\p{L}', unicode: true).hasMatch(bd)) bd,
     ]);
   }
-  if (!RegExp(r'\p{L}', unicode: true).hasMatch(body)) return noText;
+  if (!RegExp(r'\p{L}', unicode: true).hasMatch(bd)) return noText;
   return LocalLifeParse(
-    gratitudes: [GratitudeCandidate(text: body, raw: text.trim())],
+    gratitudes: [GratitudeCandidate(text: bd, raw: text.trim())],
   );
 }

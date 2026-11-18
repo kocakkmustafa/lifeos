@@ -357,6 +357,48 @@ void main() {
       expect(parseLocalLife('yeni hedef: 4 kitap').goals, hasLength(1));
     });
 
+    test('2. tur 1: virgül bölmez; yalnız başka KALIP mixed', () {
+      var r = parseLocalLife('Hedef: günde 8 bardak su iç, her gün');
+      expect(r.mixed, isEmpty);
+      expect(r.goals.single.target, 8);
+      r = parseLocalLife('Hedef: kilo ver, 5 kg');
+      expect(r.mixed, isEmpty);
+      expect(r.goals.single.target, 5);
+      expect(r.goals.single.unit, 'kg');
+      r = parseLocalLife('Çeyrek planı oluştur, Q4');
+      expect(r.mixed, isEmpty);
+      expect(r.plans.single.quarter, 4);
+      r = parseLocalLife('hedef: 5 kitap. Hava çok güzel');
+      expect(r.mixed, isEmpty);
+      expect(r.goals, hasLength(1));
+      r = parseLocalLife('hedef: 5 kitap ayrıca 500 ml su içtim');
+      expect(r.mixed, isNotEmpty);
+      expect(r.goals, isEmpty);
+    });
+
+    test('2. tur 2/3: baştaki sıfır ondalık; virgüllü binlik', () {
+      expect(parseLocalLife('hedef: 0.750 litre su').goals.single.target, 0.75);
+      expect(parseLocalLife('goal: save 1,500 TL').goals.single.target, 1500);
+      expect(parseLocalLife('goal: read 2,5 books').goals.single.target, 2.5);
+    });
+
+    test('2. tur 4: "2027 için Q1 planı" yılı 2027', () {
+      final r = parseLocalLife('2027 için Q1 planı oluştur');
+      expect(r.plans.single.title, '2027 Q1');
+    });
+
+    test('2. tur 5: alışkanlık yolunda karışık mesaj', () {
+      var r = parseLocalLife(
+        'bugün 3 saat uyudum. Alışkanlık ekle: meditasyon',
+      );
+      expect(r.mixed, isNotEmpty);
+      expect(r.habitAdds, isEmpty);
+      r = parseLocalLife('Merhaba. Alışkanlık ekle: meditasyon');
+      expect(r.habitAdds.single.name, 'meditasyon');
+      r = parseLocalLife('Alışkanlık ekle: meditasyon. 500 ml su içtim');
+      expect(r.mixed, isNotEmpty);
+    });
+
     test('önceki yollar bozulmadı (su/harcama/ilaç/alışkanlık)', () {
       for (final t in [
         '500 ml su ekle',
