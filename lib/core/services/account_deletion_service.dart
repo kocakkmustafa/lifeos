@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -28,8 +29,9 @@ import 'package:lifeos/app/di/provider_credential_providers.dart';
 
 typedef DeleteProviderCredentials =
     Future<List<ProviderDeletionReceipt>> Function();
-typedef DeleteProviderCredential =
-    Future<ProviderDeletionReceipt> Function(ProviderId provider);
+typedef DeleteProviderCredential = Future<ProviderDeletionReceipt> Function(
+  ProviderId provider,
+);
 typedef CloseDatabase = Future<void> Function();
 typedef DeleteDatabaseFiles = Future<int> Function(Directory? documentsDir);
 typedef ResetEncryptionKeys = Future<void> Function();
@@ -211,6 +213,11 @@ final class AccountOwnerPurgeUnavailable implements Exception {
 /// authorized target and returns how many records it removed.
 typedef PurgeFinanceOwner = Future<int> Function(String ownerRef);
 typedef PurgeScopeData = Future<int> Function(String scope);
+
+/// Wipe-recovery marker values (FailureJournal). Only 'started' makes the next
+/// boot resume a wipe; SecureWipeService writes 'completed' when it finishes.
+const _wipeMarkerStarted = 'started';
+const _wipeMarkerAborted = 'aborted';
 
 /// Remote deletion could not be confirmed. Nothing local was erased; the
 /// account and every on-device record are unchanged and the user can retry.
@@ -535,10 +542,25 @@ class AccountDeletionService {
     final providerCredentials = await _requireProviderCredentialsRemoved();
     plan.checkBeforeIrreversible();
     final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();
+    // LIFE-DEL-04: the durable recovery marker is written BEFORE the remote
+    // deletion. If the app dies after the server deleted the account but
+    // before the local wipe ran, the next boot (SecureWipeService
+    // .checkAndResumeWipe) finishes the wipe instead of leaving the data of a
+    // deleted account on the device. Fail closed: no marker, no remote call.
+    try {
+      await FailureJournal.setWipeState(_wipeMarkerStarted);
+    } catch (_) {
+      throw const AccountRemoteDeletionFailed();
+    }
     try {
       await auth.deleteAccount(idempotencyKey: idempotencyKey);
     } catch (_) {
-      // Nothing local was erased; the account may still exist remotely.
+      // Nothing local was erased; the account may still exist remotely, so
+      // the marker is withdrawn (a stale 'started' would wipe a live account's
+      // data at the next boot). Best effort and content-free.
+      try {
+        await FailureJournal.setWipeState(_wipeMarkerAborted);
+      } catch (_) {}
       throw const AccountRemoteDeletionFailed();
     }
 

@@ -22,6 +22,8 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
@@ -74,10 +76,15 @@ class FakeDeletableAuthService implements AuthService {
     this.currentUserId,
     this.throwOnDelete,
     this.signOutFailuresRemaining = 0,
+    this.onDelete,
   });
 
   final String? currentUserId;
   final Object? throwOnDelete;
+
+  /// Runs inside deleteAccount (before it throws/returns): lets a test observe
+  /// device state at the moment the remote call happens.
+  final Future<void> Function()? onDelete;
 
   String? capturedIdempotencyKey;
   bool signOutCalled = false;
@@ -132,6 +139,7 @@ class FakeDeletableAuthService implements AuthService {
   Future<void> deleteAccount({String? idempotencyKey}) async {
     deleteCalls++;
     capturedIdempotencyKey = idempotencyKey;
+    await onDelete?.call();
     if (throwOnDelete != null) throw throwOnDelete!;
   }
 }
@@ -354,12 +362,10 @@ void main() {
     await categories.put('guest::row-1', {'v': 'g1'});
     await categories.put('user-b::row-1', {'v': 'b1'});
     await categories.put('legacy-unclaimed', {'v': 'unknown-owner'});
-    await Hive.box<Map>(
-      'lifeos_category_entries',
-    ).put('user-a::e-1', {'v': 'a-entry'});
-    await (await Hive.openBox<Map>(
-      'legacy_private_unknown',
-    )).put('unclaimed', {'v': 'legacy-private'});
+    await Hive.box<Map>('lifeos_category_entries')
+        .put('user-a::e-1', {'v': 'a-entry'});
+    await (await Hive.openBox<Map>('legacy_private_unknown'))
+        .put('unclaimed', {'v': 'legacy-private'});
     await Hive.box<Map>('app_meta').put('legacy-profile', {'v': 'unclaimed'});
     await Hive.box<Map>('onboarding_flags').put('completed', {'v': true});
     await SyncKeyService.getOrCreateActiveKey('user-b');
@@ -960,6 +966,46 @@ void main() {
     expect(run.after.dbKeys, run.before.dbKeys);
     expect(run.erasureRevisionChanged, isFalse);
   });
+
+  // LIFE-DEL-04: the recovery marker is durable BEFORE the remote deletion, so
+  // a kill between "server deleted" and "local wipe" resumes at next boot.
+  test('the wipe marker is written before the remote deletion', () async {
+    String? markerAtRemoteCall;
+    final run = await runAccountOperation(
+      auth: FakeDeletableAuthService(
+        currentUserId: 'user-a',
+        onDelete: () async =>
+            markerAtRemoteCall = await FailureJournal.getWipeState(),
+      ),
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountDeletionReceipt>());
+    expect(markerAtRemoteCall, 'started');
+    // The wipe itself finishes the marker.
+    expect(await FailureJournal.getWipeState(), 'completed');
+  });
+
+  test(
+    'a failed remote deletion withdraws the marker (no boot wipe)',
+    () async {
+      String? markerAtRemoteCall;
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          throwOnDelete: Exception('synthetic-private-network-error'),
+          onDelete: () async =>
+              markerAtRemoteCall = await FailureJournal.getWipeState(),
+        ),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+      expect(markerAtRemoteCall, 'started');
+      expect(await FailureJournal.getWipeState(), isNot('started'));
+      expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+      expect(run.after.hive, run.before.hive);
+    },
+  );
 
   for (final mode in ['throws', 'incomplete']) {
     test('provider credential removal $mode blocks before remote', () async {
