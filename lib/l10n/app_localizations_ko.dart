@@ -13384,4 +13384,531 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get financeForecastRangeNote =>
       '지난 90일간의 일상 지출을 바탕으로 한 범위예요. 예상치이므로 실제와 다를 수 있어요.';
+
+  @override
+  String get chatClose => '채팅 닫기';
+
+  @override
+  String get chatGuide =>
+      '오늘 한 일을 쓰거나 말하거나 사진으로 남기면 LifeOS가 기록합니다. 기록에 대해 질문할 수도 있습니다.';
+
+  @override
+  String get chatHint => '메시지';
+
+  @override
+  String get chatHintAiOff => '지금 쓰기, 나중에 처리';
+
+  @override
+  String get chatAiOffTitle => '지금은 AI가 꺼져 있습니다';
+
+  @override
+  String get chatAiOffBody =>
+      '작성한 내용을 메모로 저장했습니다. AI가 켜지면 기록으로 바꿔 승인을 요청하겠습니다.';
+
+  @override
+  String chatPending(int n) {
+    return '대기 중인 메모 $n개';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'AI가 켜졌습니다. 대기 중인 메모 $n개를 기록으로 바꿀까요?';
+  }
+
+  @override
+  String get chatProcessNow => '지금 처리';
+
+  @override
+  String get chatAdd => '추가';
+
+  @override
+  String get chatPhoto => '사진';
+
+  @override
+  String get chatReceipt => '영수증';
+
+  @override
+  String get chatGallery => '갤러리';
+
+  @override
+  String get chatPhotoReceived =>
+      '사진을 받았습니다. 이미지에서 기록을 읽는 기능은 아직 연결되지 않았습니다. 무엇인지 알려 주시면 기록하겠습니다.';
+
+  @override
+  String get chatVoiceStart => '음성 입력';
+
+  @override
+  String get chatVoiceStop => '듣기 중지';
+
+  @override
+  String get chatSend => '보내기';
+
+  @override
+  String chatCandidates(int n) {
+    return '기록 $n개를 찾았습니다. 승인하시면 저장하겠습니다:';
+  }
+
+  @override
+  String get chatApprove => '승인';
+
+  @override
+  String get chatFix => '수정';
+
+  @override
+  String chatApplied(int n) {
+    return '기록 $n개를 저장했습니다.';
+  }
+
+  @override
+  String get chatNothingApplied =>
+      '아무것도 저장하지 못했습니다. 입력한 글은 그대로 있으니 다시 시도해 보세요.';
+
+  @override
+  String get chatFixHint => '메시지를 수정해서 다시 보내세요.';
+
+  @override
+  String get chatFixKeptPending => '입력란에 글이 있습니다. 대기 중인 메모는 그대로 유지했습니다.';
+
+  @override
+  String get chatDeleteNote => '메모 삭제';
+
+  @override
+  String get chatNoRecords => '기록으로 바꾸지 못했습니다. 조금 더 자세히 적어 주시겠어요?';
+
+  @override
+  String get chatThinking => '생각 중…';
+
+  @override
+  String get chatUnknownRow => '이해하지 못했습니다';
+
+  @override
+  String get chatSaveFailed => '메모를 저장하지 못했습니다. 입력한 글은 그대로 있으니 다시 시도해 보세요.';
+
+  @override
+  String get chatTwinSkipped => '비슷한 기록이 이미 있어 다시 추가하지 않았습니다.';
+
+  @override
+  String get chatFailedBeforeWrite => '처리하지 못했습니다. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String get chatKindWater => '물';
+
+  @override
+  String get chatKindSleep => '수면';
+
+  @override
+  String get chatKindExpense => '지출';
+
+  @override
+  String get chatKindIncome => '수입';
+
+  @override
+  String get chatKindMood => '기분';
+
+  @override
+  String get chatKindRecord => '기록';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return '기록하려면 정확한 양이 필요합니다($names). 아무것도 저장하지 않았습니다. 양을 포함해 다시 써 주시겠어요? 예: $example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return '입력한 내용: “$raw”';
+  }
+
+  @override
+  String get chatHedgeNote =>
+      '표현이 불확실해 보입니다(부정, 과거 또는 미래일 수 있음). 원문을 확인하고 맞을 때만 승인하세요.';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return ' (단위 미입력, $unit(으)로 저장)';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return '검사 수치: $marker = $value $unit$unitNote · 날짜: 오늘';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker: 값이 입력되지 않음';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker: 숫자가 명확하지 않음(소수점 구분?)';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker: 단위가 $unit이(가) 아님, 단위는 변환하지 않음';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return '검사 기록에는 명확한 값과 단위가 필요합니다. 아무것도 저장하지 않았습니다. $parts. 예: hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => '아침';
+
+  @override
+  String get chatTimingNoon => '점심';
+
+  @override
+  String get chatTimingEvening => '저녁';
+
+  @override
+  String get chatMedKindSupplement => '보충제';
+
+  @override
+  String get chatMedKindMedication => '약';
+
+  @override
+  String get chatFreqWeekly => '매주';
+
+  @override
+  String get chatFreqDaily => '매일';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return '$kind 계획: $name · $dose · $freq$timing · 시작: 오늘';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name은(는) 이미 계획에 있어 다시 추가하지 않았습니다.';
+  }
+
+  @override
+  String get chatHabitFreqDaily => '매일';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '주 $n일';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return '새 습관: $name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return '습관 $name은(는) 이미 있어 다시 추가하지 않았습니다.';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return '습관 완료: $name · 날짜: 오늘';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name은(는) 오늘 이미 체크되어 있어 아무것도 쓰지 않았습니다.';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return '새 목표: $title · 목표 값: $target · 영역: 생활';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return '목표 $title은(는) 이미 계획에 있어 다시 추가하지 않았습니다.';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      '활성 분기 계획이 없습니다. 먼저 만들어 주세요(예: create 2026 Q4 plan). 아무것도 쓰지 않았습니다.';
+
+  @override
+  String get chatGoalPlanFull => '활성 계획에 이미 목표가 4개 있어 추가하지 않았습니다.';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return '분기 계획: $title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return '$year년 1–3월';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return '$year년 4–6월';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return '$year년 7–9월';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return '$year년 10–12월';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return '$title 계획(또는 겹치는 계획)이 이미 있어 다시 추가하지 않았습니다.';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return '감사 일기(오늘, $line번째 줄): $text';
+  }
+
+  @override
+  String get chatGratitudeFull => '오늘의 감사 일기에 이미 3줄이 있어 덮어쓰지 않았습니다.';
+
+  @override
+  String get chatGratitudeExists => '그 줄은 오늘의 감사 일기에 이미 있어 다시 추가하지 않았습니다.';
+
+  @override
+  String chatMixedLife(String parts) {
+    return '한 메시지에 항목이 여러 개 있어 아무것도 쓰지 않았습니다. 다음을 따로 보내 주세요: $parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name: 용량이 입력되지 않음';
+  }
+
+  @override
+  String get chatAskMedNoName => '이름이 입력되지 않음';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name: 빈도가 입력되지 않음(매일 / 매주)';
+  }
+
+  @override
+  String get chatAskHabitNoName => '습관 이름이 입력되지 않음';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name: 주 몇 일인가요(1-7)?';
+  }
+
+  @override
+  String get chatAskHabitNotFound => '그 이름의 습관을 찾지 못했습니다';
+
+  @override
+  String get chatAskGoalNoName => '목표 이름이 입력되지 않음';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name: 목표 값이 하나의 숫자로 적혀 있지 않음(예: 책 12권)';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter => '어느 분기인가요? (예: create 2026 Q4 plan)';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      '감사 문구가 입력되지 않음(예: gratitude: my family is well)';
+
+  @override
+  String chatAskLife(String parts) {
+    return '필요한 정보가 부족합니다. 아무것도 저장하지 않았습니다. $parts. 예: add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10: 지난 한 달을 떠올려 보세요. 질문 10개를 드립니다. 각각 0–4 숫자나 말로 답해 주세요($scale). 그만하려면 \"cancel\"을 입력하세요. 이는 진단이나 의학적 해석이 아닙니다.';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return '질문 $n/10: $text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      '답변으로 이해하지 못했습니다. 아무것도 저장하지 않았습니다. 0–4 숫자나 보기 중 하나를 입력해 주세요. 같은 질문을 다시 드립니다.';
+
+  @override
+  String get chatPssCancelled => 'PSS-10을 취소했습니다. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10을 완료했습니다. 합계: $total/40. 승인하시면 저장하겠습니다:';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return '문항 $n: $answer($label)';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return '합계: $total/40(4, 5, 7, 8번 문항은 역채점)';
+  }
+
+  @override
+  String get chatEditKindMed => '약/보충제 계획';
+
+  @override
+  String get chatEditKindHabit => '습관';
+
+  @override
+  String get chatEditKindGoal => '목표';
+
+  @override
+  String get chatEditKindGratitude => '감사 문구';
+
+  @override
+  String get chatEditKindWater => '물 기록';
+
+  @override
+  String get chatEditKindSleep => '수면 기록';
+
+  @override
+  String get chatEditKindExpense => '지출 기록';
+
+  @override
+  String get chatEditKindIncome => '수입 기록';
+
+  @override
+  String get chatEditKindMood => '기분 기록';
+
+  @override
+  String get chatEditKindLab => '검사 기록';
+
+  @override
+  String get chatEditKindPlan => '분기 계획';
+
+  @override
+  String get chatEditAnyKind => '수정할 수 있는 기록';
+
+  @override
+  String get chatEditBulk =>
+      '일괄 삭제는 하지 않습니다. 기록을 하나씩 지정하거나(예: “delete the last medication”) 설정에서 모든 데이터를 지워 주세요. 아무것도 삭제하지 않았습니다.';
+
+  @override
+  String get chatEditLastUntracked =>
+      '마지막으로 쓴 기록은 채팅에서 삭제할 수 없는 종류입니다(물, 수면, 지출, 기분, 검사 등). 다른 기록은 삭제하지 않았습니다. 해당 화면에서 삭제해 주세요. 아무것도 변경하지 않았습니다.';
+
+  @override
+  String get chatEditMulti =>
+      '종류를 둘 이상 말씀하셨습니다. 어느 것인가요? 하나만 말해 주세요. 아무것도 변경하지 않았습니다.';
+
+  @override
+  String get chatEditNeedKind =>
+      '무엇을 고칠까요? 종류를 적어 주세요(예: “make the goal 12”, “make the dose 10 mg”). 아무것도 변경하지 않았습니다.';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return '채팅에서 $kind을(를) 삭제할 수 없습니다. 여러 곳에 기록되어 안전하게 되돌릴 수 없기 때문입니다. 해당 화면에서 삭제해 주세요. 아무것도 변경하지 않았습니다.';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return '채팅에서 $kind을(를) 수정할 수 없습니다. 여러 곳에 기록되어 안전하게 되돌릴 수 없기 때문입니다. 해당 화면에서 수정해 주세요. 아무것도 변경하지 않았습니다.';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return '이번 세션에서 채팅으로 쓴 $kind을(를) 찾지 못했습니다. 아무것도 변경하지 않았습니다.';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return '기록이 여러 개 있습니다. 어느 것을 삭제할까요? 번호나 이름으로 답해 주세요(취소하려면 “cancel”):\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return '기록이 여러 개 있습니다. 어느 것을 고칠까요? 번호나 이름으로 답해 주세요(취소하려면 “cancel”):\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped =>
+      '선택을 이해하지 못했습니다. 아무것도 변경하지 않았습니다. 원하시면 다시 말씀해 주세요.';
+
+  @override
+  String get chatEditCancelled => '알겠습니다. 취소했습니다. 아무것도 변경하지 않았습니다.';
+
+  @override
+  String get chatEditChanged => '그 기록은 이미 없거나 그 사이에 바뀌었습니다. 건드리지 않았습니다.';
+
+  @override
+  String get chatEditHabitHasLogs =>
+      '이 습관에는 체크한 날이 있어, 삭제하면 되돌릴 수 없이 함께 사라집니다. 습관 화면에서 삭제해 주세요. 건드리지 않았습니다.';
+
+  @override
+  String get chatEditGoalProgress =>
+      '이 목표에는 진행 기록이 있어, 삭제하면 함께 사라집니다. 목표 화면에서 삭제해 주세요. 건드리지 않았습니다.';
+
+  @override
+  String get chatEditNeedDose =>
+      '새 용량을 단위와 함께 적어 주세요(예: “make the dose 10 mg”). 아무것도 변경하지 않았습니다.';
+
+  @override
+  String get chatEditNeedNumber =>
+      '새 값을 하나의 숫자로 적어 주세요(예: “make the goal 12”). 아무것도 변경하지 않았습니다.';
+
+  @override
+  String get chatEditDeleteTitle => '이 기록을 삭제할까요? 되돌릴 수 없습니다:';
+
+  @override
+  String get chatEditFixTitle => '이 변경을 확정할까요?';
+
+  @override
+  String get chatConfirmDelete => '삭제';
+
+  @override
+  String get chatConfirmFix => '변경';
+
+  @override
+  String get chatCancelEdit => '취소';
+
+  @override
+  String get chatDeletedOk => '삭제했습니다.';
+
+  @override
+  String get chatFixedOk => '변경했습니다.';
+
+  @override
+  String get chatEditNotDone => '변경된 것이 없습니다. 기록이 이미 없거나 그 사이에 바뀌었습니다.';
+
+  @override
+  String chatDelRow(String item) {
+    return '삭제 대상: $item';
+  }
+
+  @override
+  String get chatHealthDeleteNote =>
+      '건강 데이터: 복약 계획에서 영구적으로 삭제됩니다. 이는 의학적 조언이 아닙니다. 약을 중단하기 전에 의사와 상담하세요.';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return '변경 예정: $item → $to';
+  }
 }

@@ -13200,6 +13200,523 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get financeForecastRangeNote => '根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。';
+
+  @override
+  String get chatClose => '关闭聊天';
+
+  @override
+  String get chatGuide => '写下、说出或拍下你今天做的事，LifeOS 会为你记录。你也可以在这里询问自己的记录。';
+
+  @override
+  String get chatHint => '消息';
+
+  @override
+  String get chatHintAiOff => '先写下，稍后处理';
+
+  @override
+  String get chatAiOffTitle => 'AI 目前已关闭';
+
+  @override
+  String get chatAiOffBody => '我已把你写的内容保存为笔记。AI 开启后，我会把它转成记录并请你确认。';
+
+  @override
+  String chatPending(int n) {
+    return '待处理笔记 $n 条';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'AI 已开启。要把你的 $n 条待处理笔记转成记录吗？';
+  }
+
+  @override
+  String get chatProcessNow => '立即处理';
+
+  @override
+  String get chatAdd => '添加';
+
+  @override
+  String get chatPhoto => '照片';
+
+  @override
+  String get chatReceipt => '收据';
+
+  @override
+  String get chatGallery => '相册';
+
+  @override
+  String get chatPhotoReceived => '已收到你的照片。目前还不能从图片中读取记录；告诉我图片内容，我来记录。';
+
+  @override
+  String get chatVoiceStart => '语音输入';
+
+  @override
+  String get chatVoiceStop => '停止聆听';
+
+  @override
+  String get chatSend => '发送';
+
+  @override
+  String chatCandidates(int n) {
+    return '我找到了 $n 条记录。你确认后我就保存：';
+  }
+
+  @override
+  String get chatApprove => '确认';
+
+  @override
+  String get chatFix => '修改';
+
+  @override
+  String chatApplied(int n) {
+    return '已保存 $n 条记录。';
+  }
+
+  @override
+  String get chatNothingApplied => '没有保存成功。你的文字仍保留，可以再试一次。';
+
+  @override
+  String get chatFixHint => '修改消息后再发送一次。';
+
+  @override
+  String get chatFixKeptPending => '输入框里已有文字；你的待处理笔记已保留。';
+
+  @override
+  String get chatDeleteNote => '删除笔记';
+
+  @override
+  String get chatNoRecords => '我没能把它转成记录。可以再补充一点细节吗？';
+
+  @override
+  String get chatThinking => '思考中…';
+
+  @override
+  String get chatUnknownRow => '未能理解';
+
+  @override
+  String get chatSaveFailed => '没能保存笔记。你的文字仍保留，请再试一次。';
+
+  @override
+  String get chatTwinSkipped => '已有类似记录，未重复添加。';
+
+  @override
+  String get chatFailedBeforeWrite => '无法处理。没有保存任何内容。';
+
+  @override
+  String get chatKindWater => '饮水';
+
+  @override
+  String get chatKindSleep => '睡眠';
+
+  @override
+  String get chatKindExpense => '支出';
+
+  @override
+  String get chatKindIncome => '收入';
+
+  @override
+  String get chatKindMood => '心情';
+
+  @override
+  String get chatKindRecord => '记录';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return '记录这个需要确切的数量（$names）。我没有保存任何记录；请带上数量重新写一次。例如：$example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return '你写的是：“$raw”';
+  }
+
+  @override
+  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，确认无误再批准。';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return '（未写单位，将按 $unit 保存）';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker：未写数值';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker：数字不清楚（小数点分隔符？）';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker：单位不是 $unit；我不做单位换算';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return '化验记录需要明确的数值和单位。没有保存任何内容。$parts。例如：hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => '早上';
+
+  @override
+  String get chatTimingNoon => '中午';
+
+  @override
+  String get chatTimingEvening => '晚上';
+
+  @override
+  String get chatMedKindSupplement => '补充剂';
+
+  @override
+  String get chatMedKindMedication => '药物';
+
+  @override
+  String get chatFreqWeekly => '每周';
+
+  @override
+  String get chatFreqDaily => '每天';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return '$kind计划：$name · $dose · $freq$timing · 开始：今天';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name 已在你的计划中，未重复添加。';
+  }
+
+  @override
+  String get chatHabitFreqDaily => '每天';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '每周 $n 天';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return '新习惯：$name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return '习惯“$name”已存在，未重复添加。';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return '习惯已完成：$name · 日期：今天';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name 今天已打卡；我没有写入任何内容。';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return '新目标：$title · 目标值：$target · 领域：生活';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return '目标“$title”已在计划中，未重复添加。';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      '没有有效的季度计划；请先创建一个（例如：create 2026 Q4 plan）。我没有写入任何内容。';
+
+  @override
+  String get chatGoalPlanFull => '当前计划已有 4 个目标；我没有再添加。';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return '季度计划：$title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return '$year年1–3月';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return '$year年4–6月';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return '$year年7–9月';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return '$year年10–12月';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return '已存在 $title 的计划（或时间重叠的计划），未重复添加。';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return '感恩日记（今天，第 $line 行）：$text';
+  }
+
+  @override
+  String get chatGratitudeFull => '今天的感恩日记已有 3 行；我没有覆盖。';
+
+  @override
+  String get chatGratitudeExists => '这一行已在今天的感恩日记中，未重复添加。';
+
+  @override
+  String chatMixedLife(String parts) {
+    return '一条消息里有多个条目；我一个都没有写入。请分开发送：$parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name：未写剂量';
+  }
+
+  @override
+  String get chatAskMedNoName => '未写名称';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name：未写频率（每天／每周）';
+  }
+
+  @override
+  String get chatAskHabitNoName => '未写习惯名称';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name：每周几天（1-7）？';
+  }
+
+  @override
+  String get chatAskHabitNotFound => '没有找到这个名称的习惯';
+
+  @override
+  String get chatAskGoalNoName => '未写目标名称';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name：目标值不是单个数字（例如 12 本书）';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter => '哪个季度？（例如：create 2026 Q4 plan）';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      '未写感恩内容（例如：gratitude: my family is well）';
+
+  @override
+  String chatAskLife(String parts) {
+    return '缺少一些信息。没有保存任何内容。$parts。例如：add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10：回想过去一个月。我会问 10 个问题；请用 0–4 的数字或文字回答（$scale）。输入 \"cancel\" 可停止。这不是诊断，也不是医学解读。';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return '问题 $n/10：$text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      '我无法把这当作回答；没有保存任何内容。请输入 0–4 的数字或其中一个选项。我再问一次同一个问题。';
+
+  @override
+  String get chatPssCancelled => '已取消 PSS-10。没有保存任何内容。';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 已完成。总分：$total/40。你确认后我就保存：';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return '第 $n 项：$answer（$label）';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return '总分：$total/40（第 4、5、7、8 项反向计分）';
+  }
+
+  @override
+  String get chatEditKindMed => '药物/补充剂计划';
+
+  @override
+  String get chatEditKindHabit => '习惯';
+
+  @override
+  String get chatEditKindGoal => '目标';
+
+  @override
+  String get chatEditKindGratitude => '感恩行';
+
+  @override
+  String get chatEditKindWater => '饮水记录';
+
+  @override
+  String get chatEditKindSleep => '睡眠记录';
+
+  @override
+  String get chatEditKindExpense => '支出记录';
+
+  @override
+  String get chatEditKindIncome => '收入记录';
+
+  @override
+  String get chatEditKindMood => '心情记录';
+
+  @override
+  String get chatEditKindLab => '化验记录';
+
+  @override
+  String get chatEditKindPlan => '季度计划';
+
+  @override
+  String get chatEditAnyKind => '可修改的记录';
+
+  @override
+  String get chatEditBulk =>
+      '我不会批量删除。请指定单条记录（例如 “delete the last medication”），或在设置中清除全部数据。我没有删除任何内容。';
+
+  @override
+  String get chatEditLastUntracked =>
+      '我写入的最近一条记录属于无法在聊天中删除的类型（饮水、睡眠、支出、心情、化验等）；我没有删除其他记录。请在对应页面中删除。我没有改动任何内容。';
+
+  @override
+  String get chatEditMulti => '你提到了不止一种类型；是哪一种？请只说一种。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedKind =>
+      '要修改什么？请写明类型（例如 “make the goal 12”、“make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return '我无法在聊天中删除$kind：它会写入多个位置，无法安全撤销。请在对应页面中删除。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return '我无法在聊天中修改$kind：它会写入多个位置，无法安全撤销。请在对应页面中修改。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return '在本次会话中，我没有找到通过聊天写入的$kind。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return '有多条记录；要删除哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return '有多条记录；要修改哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped => '我没听懂你的选择；没有改动任何内容。需要的话请再说一次。';
+
+  @override
+  String get chatEditCancelled => '好的，已取消；我没有改动任何内容。';
+
+  @override
+  String get chatEditChanged => '该记录已不存在或之后有变动；我没有动它。';
+
+  @override
+  String get chatEditHabitHasLogs => '这个习惯有已打卡的日期；删除会永久清除它们。请在“习惯”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditGoalProgress => '这个目标有进度；删除会一并清除。请在“目标”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditNeedDose =>
+      '请写出带单位的新剂量（例如 “make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedNumber =>
+      '请把新数值写成单个数字（例如 “make the goal 12”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditDeleteTitle => '确认删除这条记录吗？此操作无法撤销：';
+
+  @override
+  String get chatEditFixTitle => '确认这项修改吗？';
+
+  @override
+  String get chatConfirmDelete => '删除';
+
+  @override
+  String get chatConfirmFix => '更改';
+
+  @override
+  String get chatCancelEdit => '取消';
+
+  @override
+  String get chatDeletedOk => '已删除。';
+
+  @override
+  String get chatFixedOk => '已更改。';
+
+  @override
+  String get chatEditNotDone => '没有任何更改：该记录已不存在或之后有变动。';
+
+  @override
+  String chatDelRow(String item) {
+    return '将删除：$item';
+  }
+
+  @override
+  String get chatHealthDeleteNote => '健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return '将更改：$item → $to';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -26398,4 +26915,521 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get financeForecastRangeNote => '根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。';
+
+  @override
+  String get chatClose => '关闭聊天';
+
+  @override
+  String get chatGuide => '写下、说出或拍下你今天做的事，LifeOS 会为你记录。你也可以在这里询问自己的记录。';
+
+  @override
+  String get chatHint => '消息';
+
+  @override
+  String get chatHintAiOff => '先写下，稍后处理';
+
+  @override
+  String get chatAiOffTitle => 'AI 目前已关闭';
+
+  @override
+  String get chatAiOffBody => '我已把你写的内容保存为笔记。AI 开启后，我会把它转成记录并请你确认。';
+
+  @override
+  String chatPending(int n) {
+    return '待处理笔记 $n 条';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'AI 已开启。要把你的 $n 条待处理笔记转成记录吗？';
+  }
+
+  @override
+  String get chatProcessNow => '立即处理';
+
+  @override
+  String get chatAdd => '添加';
+
+  @override
+  String get chatPhoto => '照片';
+
+  @override
+  String get chatReceipt => '收据';
+
+  @override
+  String get chatGallery => '相册';
+
+  @override
+  String get chatPhotoReceived => '已收到你的照片。目前还不能从图片中读取记录；告诉我图片内容，我来记录。';
+
+  @override
+  String get chatVoiceStart => '语音输入';
+
+  @override
+  String get chatVoiceStop => '停止聆听';
+
+  @override
+  String get chatSend => '发送';
+
+  @override
+  String chatCandidates(int n) {
+    return '我找到了 $n 条记录。你确认后我就保存：';
+  }
+
+  @override
+  String get chatApprove => '确认';
+
+  @override
+  String get chatFix => '修改';
+
+  @override
+  String chatApplied(int n) {
+    return '已保存 $n 条记录。';
+  }
+
+  @override
+  String get chatNothingApplied => '没有保存成功。你的文字仍保留，可以再试一次。';
+
+  @override
+  String get chatFixHint => '修改消息后再发送一次。';
+
+  @override
+  String get chatFixKeptPending => '输入框里已有文字；你的待处理笔记已保留。';
+
+  @override
+  String get chatDeleteNote => '删除笔记';
+
+  @override
+  String get chatNoRecords => '我没能把它转成记录。可以再补充一点细节吗？';
+
+  @override
+  String get chatThinking => '思考中…';
+
+  @override
+  String get chatUnknownRow => '未能理解';
+
+  @override
+  String get chatSaveFailed => '没能保存笔记。你的文字仍保留，请再试一次。';
+
+  @override
+  String get chatTwinSkipped => '已有类似记录，未重复添加。';
+
+  @override
+  String get chatFailedBeforeWrite => '无法处理。没有保存任何内容。';
+
+  @override
+  String get chatKindWater => '饮水';
+
+  @override
+  String get chatKindSleep => '睡眠';
+
+  @override
+  String get chatKindExpense => '支出';
+
+  @override
+  String get chatKindIncome => '收入';
+
+  @override
+  String get chatKindMood => '心情';
+
+  @override
+  String get chatKindRecord => '记录';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return '记录这个需要确切的数量（$names）。我没有保存任何记录；请带上数量重新写一次。例如：$example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return '你写的是：“$raw”';
+  }
+
+  @override
+  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，确认无误再批准。';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return '（未写单位，将按 $unit 保存）';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker：未写数值';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker：数字不清楚（小数点分隔符？）';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker：单位不是 $unit；我不做单位换算';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return '化验记录需要明确的数值和单位。没有保存任何内容。$parts。例如：hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => '早上';
+
+  @override
+  String get chatTimingNoon => '中午';
+
+  @override
+  String get chatTimingEvening => '晚上';
+
+  @override
+  String get chatMedKindSupplement => '补充剂';
+
+  @override
+  String get chatMedKindMedication => '药物';
+
+  @override
+  String get chatFreqWeekly => '每周';
+
+  @override
+  String get chatFreqDaily => '每天';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return '$kind计划：$name · $dose · $freq$timing · 开始：今天';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name 已在你的计划中，未重复添加。';
+  }
+
+  @override
+  String get chatHabitFreqDaily => '每天';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '每周 $n 天';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return '新习惯：$name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return '习惯“$name”已存在，未重复添加。';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return '习惯已完成：$name · 日期：今天';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name 今天已打卡；我没有写入任何内容。';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return '新目标：$title · 目标值：$target · 领域：生活';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return '目标“$title”已在计划中，未重复添加。';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      '没有有效的季度计划；请先创建一个（例如：create 2026 Q4 plan）。我没有写入任何内容。';
+
+  @override
+  String get chatGoalPlanFull => '当前计划已有 4 个目标；我没有再添加。';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return '季度计划：$title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return '$year年1–3月';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return '$year年4–6月';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return '$year年7–9月';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return '$year年10–12月';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return '已存在 $title 的计划（或时间重叠的计划），未重复添加。';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return '感恩日记（今天，第 $line 行）：$text';
+  }
+
+  @override
+  String get chatGratitudeFull => '今天的感恩日记已有 3 行；我没有覆盖。';
+
+  @override
+  String get chatGratitudeExists => '这一行已在今天的感恩日记中，未重复添加。';
+
+  @override
+  String chatMixedLife(String parts) {
+    return '一条消息里有多个条目；我一个都没有写入。请分开发送：$parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name：未写剂量';
+  }
+
+  @override
+  String get chatAskMedNoName => '未写名称';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name：未写频率（每天／每周）';
+  }
+
+  @override
+  String get chatAskHabitNoName => '未写习惯名称';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name：每周几天（1-7）？';
+  }
+
+  @override
+  String get chatAskHabitNotFound => '没有找到这个名称的习惯';
+
+  @override
+  String get chatAskGoalNoName => '未写目标名称';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name：目标值不是单个数字（例如 12 本书）';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter => '哪个季度？（例如：create 2026 Q4 plan）';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      '未写感恩内容（例如：gratitude: my family is well）';
+
+  @override
+  String chatAskLife(String parts) {
+    return '缺少一些信息。没有保存任何内容。$parts。例如：add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10：回想过去一个月。我会问 10 个问题；请用 0–4 的数字或文字回答（$scale）。输入 \"cancel\" 可停止。这不是诊断，也不是医学解读。';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return '问题 $n/10：$text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      '我无法把这当作回答；没有保存任何内容。请输入 0–4 的数字或其中一个选项。我再问一次同一个问题。';
+
+  @override
+  String get chatPssCancelled => '已取消 PSS-10。没有保存任何内容。';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 已完成。总分：$total/40。你确认后我就保存：';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return '第 $n 项：$answer（$label）';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return '总分：$total/40（第 4、5、7、8 项反向计分）';
+  }
+
+  @override
+  String get chatEditKindMed => '药物/补充剂计划';
+
+  @override
+  String get chatEditKindHabit => '习惯';
+
+  @override
+  String get chatEditKindGoal => '目标';
+
+  @override
+  String get chatEditKindGratitude => '感恩行';
+
+  @override
+  String get chatEditKindWater => '饮水记录';
+
+  @override
+  String get chatEditKindSleep => '睡眠记录';
+
+  @override
+  String get chatEditKindExpense => '支出记录';
+
+  @override
+  String get chatEditKindIncome => '收入记录';
+
+  @override
+  String get chatEditKindMood => '心情记录';
+
+  @override
+  String get chatEditKindLab => '化验记录';
+
+  @override
+  String get chatEditKindPlan => '季度计划';
+
+  @override
+  String get chatEditAnyKind => '可修改的记录';
+
+  @override
+  String get chatEditBulk =>
+      '我不会批量删除。请指定单条记录（例如 “delete the last medication”），或在设置中清除全部数据。我没有删除任何内容。';
+
+  @override
+  String get chatEditLastUntracked =>
+      '我写入的最近一条记录属于无法在聊天中删除的类型（饮水、睡眠、支出、心情、化验等）；我没有删除其他记录。请在对应页面中删除。我没有改动任何内容。';
+
+  @override
+  String get chatEditMulti => '你提到了不止一种类型；是哪一种？请只说一种。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedKind =>
+      '要修改什么？请写明类型（例如 “make the goal 12”、“make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return '我无法在聊天中删除$kind：它会写入多个位置，无法安全撤销。请在对应页面中删除。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return '我无法在聊天中修改$kind：它会写入多个位置，无法安全撤销。请在对应页面中修改。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return '在本次会话中，我没有找到通过聊天写入的$kind。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return '有多条记录；要删除哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return '有多条记录；要修改哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped => '我没听懂你的选择；没有改动任何内容。需要的话请再说一次。';
+
+  @override
+  String get chatEditCancelled => '好的，已取消；我没有改动任何内容。';
+
+  @override
+  String get chatEditChanged => '该记录已不存在或之后有变动；我没有动它。';
+
+  @override
+  String get chatEditHabitHasLogs => '这个习惯有已打卡的日期；删除会永久清除它们。请在“习惯”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditGoalProgress => '这个目标有进度；删除会一并清除。请在“目标”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditNeedDose =>
+      '请写出带单位的新剂量（例如 “make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedNumber =>
+      '请把新数值写成单个数字（例如 “make the goal 12”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditDeleteTitle => '确认删除这条记录吗？此操作无法撤销：';
+
+  @override
+  String get chatEditFixTitle => '确认这项修改吗？';
+
+  @override
+  String get chatConfirmDelete => '删除';
+
+  @override
+  String get chatConfirmFix => '更改';
+
+  @override
+  String get chatCancelEdit => '取消';
+
+  @override
+  String get chatDeletedOk => '已删除。';
+
+  @override
+  String get chatFixedOk => '已更改。';
+
+  @override
+  String get chatEditNotDone => '没有任何更改：该记录已不存在或之后有变动。';
+
+  @override
+  String chatDelRow(String item) {
+    return '将删除：$item';
+  }
+
+  @override
+  String get chatHealthDeleteNote => '健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return '将更改：$item → $to';
+  }
 }

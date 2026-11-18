@@ -13854,6 +13854,544 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get financeForecastRangeNote =>
       'Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar.';
+
+  @override
+  String get chatClose => 'Cerrar chat';
+
+  @override
+  String get chatGuide =>
+      'Escribe, di o fotografía lo que hiciste hoy; LifeOS lo registra. Aquí también puedes preguntar sobre tus registros.';
+
+  @override
+  String get chatHint => 'Mensaje';
+
+  @override
+  String get chatHintAiOff => 'Escribe ahora; se procesa después';
+
+  @override
+  String get chatAiOffTitle => 'La IA está desactivada ahora';
+
+  @override
+  String get chatAiOffBody =>
+      'Guardé lo que escribiste como nota. Cuando la IA esté activada, la convertiré en un registro y te pediré tu aprobación.';
+
+  @override
+  String chatPending(int n) {
+    return '$n nota(s) pendiente(s)';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'La IA está activada. ¿Convierto tus $n nota(s) pendiente(s) en registros?';
+  }
+
+  @override
+  String get chatProcessNow => 'Procesar ahora';
+
+  @override
+  String get chatAdd => 'Añadir';
+
+  @override
+  String get chatPhoto => 'Foto';
+
+  @override
+  String get chatReceipt => 'Recibo';
+
+  @override
+  String get chatGallery => 'Galería';
+
+  @override
+  String get chatPhotoReceived =>
+      'Recibí tu foto. Leer registros desde imágenes aún no está conectado; dime qué muestra y lo registro.';
+
+  @override
+  String get chatVoiceStart => 'Dictar';
+
+  @override
+  String get chatVoiceStop => 'Dejar de escuchar';
+
+  @override
+  String get chatSend => 'Enviar';
+
+  @override
+  String chatCandidates(int n) {
+    return 'Encontré $n registro(s). Los guardaré cuando lo apruebes:';
+  }
+
+  @override
+  String get chatApprove => 'Aprobar';
+
+  @override
+  String get chatFix => 'Editar';
+
+  @override
+  String chatApplied(int n) {
+    return '$n registro(s) guardado(s).';
+  }
+
+  @override
+  String get chatNothingApplied =>
+      'No se pudo guardar nada. Tu texto sigue ahí; puedes intentarlo de nuevo.';
+
+  @override
+  String get chatFixHint => 'Edita el mensaje y envíalo de nuevo.';
+
+  @override
+  String get chatFixKeptPending =>
+      'El cuadro tiene texto; tu nota pendiente se conservó.';
+
+  @override
+  String get chatDeleteNote => 'Eliminar nota';
+
+  @override
+  String get chatNoRecords =>
+      'No pude convertirlo en un registro. ¿Puedes añadir un poco más de detalle?';
+
+  @override
+  String get chatThinking => 'Pensando…';
+
+  @override
+  String get chatUnknownRow => 'No se entendió';
+
+  @override
+  String get chatSaveFailed =>
+      'No pude guardar la nota. Tu texto sigue ahí; inténtalo de nuevo.';
+
+  @override
+  String get chatTwinSkipped =>
+      'Ya existe un registro similar; no se añadió de nuevo.';
+
+  @override
+  String get chatFailedBeforeWrite => 'No se pudo procesar. No se guardó nada.';
+
+  @override
+  String get chatKindWater => 'agua';
+
+  @override
+  String get chatKindSleep => 'sueño';
+
+  @override
+  String get chatKindExpense => 'gasto';
+
+  @override
+  String get chatKindIncome => 'ingreso';
+
+  @override
+  String get chatKindMood => 'ánimo';
+
+  @override
+  String get chatKindRecord => 'registro';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return 'Necesito la cantidad exacta para registrarlo ($names). No se guardó ningún registro; ¿puedes escribirlo de nuevo con la cantidad? Ejemplo: $example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return 'Escribiste: “$raw”';
+  }
+
+  @override
+  String get chatHedgeNote =>
+      'La redacción parece incierta (¿negada, pasada o futura?). Revisa el texto original y aprueba solo si es correcto.';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return ' (no se escribió unidad; se guarda como $unit)';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return 'Valor de laboratorio: $marker = $value $unit$unitNote · fecha: hoy';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker: no se escribió valor';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker: el número no es claro (¿separador decimal?)';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker: la unidad no es $unit; no convierto unidades';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return 'Un registro de laboratorio necesita un valor y una unidad claros. No se guardó nada. $parts. Ejemplo: hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => 'mañana';
+
+  @override
+  String get chatTimingNoon => 'mediodía';
+
+  @override
+  String get chatTimingEvening => 'noche';
+
+  @override
+  String get chatMedKindSupplement => 'Suplemento';
+
+  @override
+  String get chatMedKindMedication => 'Medicamento';
+
+  @override
+  String get chatFreqWeekly => 'semanal';
+
+  @override
+  String get chatFreqDaily => 'diario';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return 'Plan de $kind: $name · $dose · $freq$timing · inicio: hoy';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name ya está en tu plan; no se añadió de nuevo.';
+  }
+
+  @override
+  String get chatHabitFreqDaily => 'a diario';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '$n días a la semana';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return 'Nuevo hábito: $name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return 'El hábito $name ya existe; no se añadió de nuevo.';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return 'Hábito cumplido: $name · fecha: hoy';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name ya está marcado hoy; no escribí nada.';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return 'Nueva meta: $title · valor objetivo: $target · área: vida';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return 'La meta $title ya está en el plan; no se añadió de nuevo.';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      'No hay un plan trimestral activo; crea uno primero (p. ej., create 2026 Q4 plan). No escribí nada.';
+
+  @override
+  String get chatGoalPlanFull =>
+      'El plan activo ya tiene 4 metas; no añadí otra.';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return 'Plan trimestral: $title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return 'ene–mar $year';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return 'abr–jun $year';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return 'jul–sep $year';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return 'oct–dic $year';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return 'Ya existe un plan para $title (o uno que se solapa); no se añadió de nuevo.';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return 'Diario de gratitud (hoy, línea $line): $text';
+  }
+
+  @override
+  String get chatGratitudeFull =>
+      'El diario de gratitud de hoy ya tiene 3 líneas; no sobrescribí.';
+
+  @override
+  String get chatGratitudeExists =>
+      'Esa línea ya está en el diario de gratitud de hoy; no se añadió de nuevo.';
+
+  @override
+  String chatMixedLife(String parts) {
+    return 'Hay más de una entrada en un solo mensaje; no escribí ninguna. Envíalas por separado: $parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name: no se escribió la dosis';
+  }
+
+  @override
+  String get chatAskMedNoName => 'no se escribió el nombre';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name: no se escribió la frecuencia (a diario / semanal)';
+  }
+
+  @override
+  String get chatAskHabitNoName => 'no se escribió el nombre del hábito';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name: ¿cuántos días a la semana (1-7)?';
+  }
+
+  @override
+  String get chatAskHabitNotFound => 'no encontré un hábito con ese nombre';
+
+  @override
+  String get chatAskGoalNoName => 'no se escribió el nombre de la meta';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name: el valor objetivo no está escrito como un solo número (p. ej., 12 libros)';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter =>
+      '¿qué trimestre? (p. ej., create 2026 Q4 plan)';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      'no se escribió el texto de gratitud (p. ej., gratitude: my family is well)';
+
+  @override
+  String chatAskLife(String parts) {
+    return 'Faltan algunos datos. No se guardó nada. $parts. Ejemplo: add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10: piensa en el último mes. Haré 10 preguntas; responde a cada una con un número del 0 al 4 o con las palabras ($scale). Escribe \"cancel\" para parar. Esto no es un diagnóstico ni una interpretación médica.';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return 'Pregunta $n/10: $text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      'No pude leer eso como una respuesta; no se guardó nada. Escribe un número del 0 al 4 o una de las opciones. Repito la misma pregunta.';
+
+  @override
+  String get chatPssCancelled => 'PSS-10 cancelado. No se guardó nada.';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 completado. Total: $total/40. Lo guardaré cuando lo apruebes:';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return 'Ítem $n: $answer ($label)';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return 'Total: $total/40 (los ítems 4, 5, 7 y 8 se puntúan al revés)';
+  }
+
+  @override
+  String get chatEditKindMed => 'plan de medicamento/suplemento';
+
+  @override
+  String get chatEditKindHabit => 'hábito';
+
+  @override
+  String get chatEditKindGoal => 'meta';
+
+  @override
+  String get chatEditKindGratitude => 'línea de gratitud';
+
+  @override
+  String get chatEditKindWater => 'registro de agua';
+
+  @override
+  String get chatEditKindSleep => 'registro de sueño';
+
+  @override
+  String get chatEditKindExpense => 'registro de gasto';
+
+  @override
+  String get chatEditKindIncome => 'registro de ingreso';
+
+  @override
+  String get chatEditKindMood => 'registro de ánimo';
+
+  @override
+  String get chatEditKindLab => 'registro de laboratorio';
+
+  @override
+  String get chatEditKindPlan => 'plan trimestral';
+
+  @override
+  String get chatEditAnyKind => 'registro editable';
+
+  @override
+  String get chatEditBulk =>
+      'No elimino en bloque. Nombra un registro (p. ej., “delete the last medication”) o borra todos los datos en Ajustes. No eliminé nada.';
+
+  @override
+  String get chatEditLastUntracked =>
+      'El último registro que escribí es de un tipo que no puedo eliminar desde el chat (agua, sueño, gasto, ánimo, laboratorio…); no eliminé ningún otro. Elimínalo en su pantalla. No cambié nada.';
+
+  @override
+  String get chatEditMulti =>
+      'Mencionaste más de un tipo; ¿cuál? Indica un solo tipo. No cambié nada.';
+
+  @override
+  String get chatEditNeedKind =>
+      '¿Qué debo corregir? Indica el tipo (p. ej., “make the goal 12”, “make the dose 10 mg”). No cambié nada.';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return 'No puedo eliminar $kind desde el chat: se escribe en varios lugares y no se puede revertir con seguridad. Elimínalo en su pantalla. No cambié nada.';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return 'No puedo corregir $kind desde el chat: se escribe en varios lugares y no se puede revertir con seguridad. Corrígelo en su pantalla. No cambié nada.';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return 'No encontré ningún elemento ($kind) que haya escrito desde el chat en esta sesión. No cambié nada.';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return 'Hay más de un registro; ¿cuál elimino? Responde con un número o nombre (o “cancel”):\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return 'Hay más de un registro; ¿cuál corrijo? Responde con un número o nombre (o “cancel”):\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped =>
+      'No entendí la elección; no cambié nada. Dímelo de nuevo si quieres.';
+
+  @override
+  String get chatEditCancelled => 'De acuerdo, cancelado; no cambié nada.';
+
+  @override
+  String get chatEditChanged =>
+      'Ese registro ya no existe o cambió desde entonces; no lo toqué.';
+
+  @override
+  String get chatEditHabitHasLogs =>
+      'Este hábito tiene días marcados; eliminarlo los borraría de forma irreversible. Elimínalo desde la pantalla de Hábitos. No lo toqué.';
+
+  @override
+  String get chatEditGoalProgress =>
+      'Esta meta tiene progreso; eliminarla lo borraría. Elimínala desde la pantalla de Metas. No la toqué.';
+
+  @override
+  String get chatEditNeedDose =>
+      'Escribe la nueva dosis con su unidad (p. ej., “make the dose 10 mg”). No cambié nada.';
+
+  @override
+  String get chatEditNeedNumber =>
+      'Escribe el nuevo valor como un solo número (p. ej., “make the goal 12”). No cambié nada.';
+
+  @override
+  String get chatEditDeleteTitle =>
+      '¿Confirmas que elimine este registro? No se puede deshacer:';
+
+  @override
+  String get chatEditFixTitle => '¿Confirmas este cambio?';
+
+  @override
+  String get chatConfirmDelete => 'Eliminar';
+
+  @override
+  String get chatConfirmFix => 'Cambiar';
+
+  @override
+  String get chatCancelEdit => 'Cancelar';
+
+  @override
+  String get chatDeletedOk => 'Eliminado.';
+
+  @override
+  String get chatFixedOk => 'Cambiado.';
+
+  @override
+  String get chatEditNotDone =>
+      'No cambió nada: el registro ya no existe o cambió desde entonces.';
+
+  @override
+  String chatDelRow(String item) {
+    return 'Se eliminará: $item';
+  }
+
+  @override
+  String get chatHealthDeleteNote =>
+      'Datos de salud: se eliminan de forma permanente de tu plan de medicación. Esto no es consejo médico; habla con tu médico antes de dejar un medicamento.';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return 'Cambiará: $item → $to';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -27706,4 +28244,542 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get financeForecastRangeNote =>
       'Un rango basado en tus gastos cotidianos de los últimos 90 días. Es una estimación, la realidad puede variar.';
+
+  @override
+  String get chatClose => 'Cerrar chat';
+
+  @override
+  String get chatGuide =>
+      'Escribe, di o fotografía lo que hiciste hoy; LifeOS lo registra. Aquí también puedes preguntar sobre tus registros.';
+
+  @override
+  String get chatHint => 'Mensaje';
+
+  @override
+  String get chatHintAiOff => 'Escribe ahora; se procesa después';
+
+  @override
+  String get chatAiOffTitle => 'La IA está desactivada ahora';
+
+  @override
+  String get chatAiOffBody =>
+      'Guardé lo que escribiste como nota. Cuando la IA esté activada, la convertiré en un registro y te pediré tu aprobación.';
+
+  @override
+  String chatPending(int n) {
+    return '$n nota(s) pendiente(s)';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'La IA está activada. ¿Convierto tus $n nota(s) pendiente(s) en registros?';
+  }
+
+  @override
+  String get chatProcessNow => 'Procesar ahora';
+
+  @override
+  String get chatAdd => 'Añadir';
+
+  @override
+  String get chatPhoto => 'Foto';
+
+  @override
+  String get chatReceipt => 'Recibo';
+
+  @override
+  String get chatGallery => 'Galería';
+
+  @override
+  String get chatPhotoReceived =>
+      'Recibí tu foto. Leer registros desde imágenes aún no está conectado; dime qué muestra y lo registro.';
+
+  @override
+  String get chatVoiceStart => 'Dictar';
+
+  @override
+  String get chatVoiceStop => 'Dejar de escuchar';
+
+  @override
+  String get chatSend => 'Enviar';
+
+  @override
+  String chatCandidates(int n) {
+    return 'Encontré $n registro(s). Los guardaré cuando lo apruebes:';
+  }
+
+  @override
+  String get chatApprove => 'Aprobar';
+
+  @override
+  String get chatFix => 'Editar';
+
+  @override
+  String chatApplied(int n) {
+    return '$n registro(s) guardado(s).';
+  }
+
+  @override
+  String get chatNothingApplied =>
+      'No se pudo guardar nada. Tu texto sigue ahí; puedes intentarlo de nuevo.';
+
+  @override
+  String get chatFixHint => 'Edita el mensaje y envíalo de nuevo.';
+
+  @override
+  String get chatFixKeptPending =>
+      'El cuadro tiene texto; tu nota pendiente se conservó.';
+
+  @override
+  String get chatDeleteNote => 'Eliminar nota';
+
+  @override
+  String get chatNoRecords =>
+      'No pude convertirlo en un registro. ¿Puedes añadir un poco más de detalle?';
+
+  @override
+  String get chatThinking => 'Pensando…';
+
+  @override
+  String get chatUnknownRow => 'No se entendió';
+
+  @override
+  String get chatSaveFailed =>
+      'No pude guardar la nota. Tu texto sigue ahí; inténtalo de nuevo.';
+
+  @override
+  String get chatTwinSkipped =>
+      'Ya existe un registro similar; no se añadió de nuevo.';
+
+  @override
+  String get chatFailedBeforeWrite => 'No se pudo procesar. No se guardó nada.';
+
+  @override
+  String get chatKindWater => 'agua';
+
+  @override
+  String get chatKindSleep => 'sueño';
+
+  @override
+  String get chatKindExpense => 'gasto';
+
+  @override
+  String get chatKindIncome => 'ingreso';
+
+  @override
+  String get chatKindMood => 'ánimo';
+
+  @override
+  String get chatKindRecord => 'registro';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return 'Necesito la cantidad exacta para registrarlo ($names). No se guardó ningún registro; ¿puedes escribirlo de nuevo con la cantidad? Ejemplo: $example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return 'Escribiste: “$raw”';
+  }
+
+  @override
+  String get chatHedgeNote =>
+      'La redacción parece incierta (¿negada, pasada o futura?). Revisa el texto original y aprueba solo si es correcto.';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return ' (no se escribió unidad; se guarda como $unit)';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return 'Valor de laboratorio: $marker = $value $unit$unitNote · fecha: hoy';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker: no se escribió valor';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker: el número no es claro (¿separador decimal?)';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker: la unidad no es $unit; no convierto unidades';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return 'Un registro de laboratorio necesita un valor y una unidad claros. No se guardó nada. $parts. Ejemplo: hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => 'mañana';
+
+  @override
+  String get chatTimingNoon => 'mediodía';
+
+  @override
+  String get chatTimingEvening => 'noche';
+
+  @override
+  String get chatMedKindSupplement => 'Suplemento';
+
+  @override
+  String get chatMedKindMedication => 'Medicamento';
+
+  @override
+  String get chatFreqWeekly => 'semanal';
+
+  @override
+  String get chatFreqDaily => 'diario';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return 'Plan de $kind: $name · $dose · $freq$timing · inicio: hoy';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name ya está en tu plan; no se añadió de nuevo.';
+  }
+
+  @override
+  String get chatHabitFreqDaily => 'a diario';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '$n días a la semana';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return 'Nuevo hábito: $name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return 'El hábito $name ya existe; no se añadió de nuevo.';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return 'Hábito cumplido: $name · fecha: hoy';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name ya está marcado hoy; no escribí nada.';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return 'Nueva meta: $title · valor objetivo: $target · área: vida';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return 'La meta $title ya está en el plan; no se añadió de nuevo.';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      'No hay un plan trimestral activo; crea uno primero (p. ej., create 2026 Q4 plan). No escribí nada.';
+
+  @override
+  String get chatGoalPlanFull =>
+      'El plan activo ya tiene 4 metas; no añadí otra.';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return 'Plan trimestral: $title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return 'ene–mar $year';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return 'abr–jun $year';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return 'jul–sep $year';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return 'oct–dic $year';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return 'Ya existe un plan para $title (o uno que se solapa); no se añadió de nuevo.';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return 'Diario de gratitud (hoy, línea $line): $text';
+  }
+
+  @override
+  String get chatGratitudeFull =>
+      'El diario de gratitud de hoy ya tiene 3 líneas; no sobrescribí.';
+
+  @override
+  String get chatGratitudeExists =>
+      'Esa línea ya está en el diario de gratitud de hoy; no se añadió de nuevo.';
+
+  @override
+  String chatMixedLife(String parts) {
+    return 'Hay más de una entrada en un solo mensaje; no escribí ninguna. Envíalas por separado: $parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name: no se escribió la dosis';
+  }
+
+  @override
+  String get chatAskMedNoName => 'no se escribió el nombre';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name: no se escribió la frecuencia (a diario / semanal)';
+  }
+
+  @override
+  String get chatAskHabitNoName => 'no se escribió el nombre del hábito';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name: ¿cuántos días a la semana (1-7)?';
+  }
+
+  @override
+  String get chatAskHabitNotFound => 'no encontré un hábito con ese nombre';
+
+  @override
+  String get chatAskGoalNoName => 'no se escribió el nombre de la meta';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name: el valor objetivo no está escrito como un solo número (p. ej., 12 libros)';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter =>
+      '¿qué trimestre? (p. ej., create 2026 Q4 plan)';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      'no se escribió el texto de gratitud (p. ej., gratitude: my family is well)';
+
+  @override
+  String chatAskLife(String parts) {
+    return 'Faltan algunos datos. No se guardó nada. $parts. Ejemplo: add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10: piensa en el último mes. Haré 10 preguntas; responde a cada una con un número del 0 al 4 o con las palabras ($scale). Escribe \"cancel\" para parar. Esto no es un diagnóstico ni una interpretación médica.';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return 'Pregunta $n/10: $text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      'No pude leer eso como una respuesta; no se guardó nada. Escribe un número del 0 al 4 o una de las opciones. Repito la misma pregunta.';
+
+  @override
+  String get chatPssCancelled => 'PSS-10 cancelado. No se guardó nada.';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 completado. Total: $total/40. Lo guardaré cuando lo apruebes:';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return 'Ítem $n: $answer ($label)';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return 'Total: $total/40 (los ítems 4, 5, 7 y 8 se puntúan al revés)';
+  }
+
+  @override
+  String get chatEditKindMed => 'plan de medicamento/suplemento';
+
+  @override
+  String get chatEditKindHabit => 'hábito';
+
+  @override
+  String get chatEditKindGoal => 'meta';
+
+  @override
+  String get chatEditKindGratitude => 'línea de gratitud';
+
+  @override
+  String get chatEditKindWater => 'registro de agua';
+
+  @override
+  String get chatEditKindSleep => 'registro de sueño';
+
+  @override
+  String get chatEditKindExpense => 'registro de gasto';
+
+  @override
+  String get chatEditKindIncome => 'registro de ingreso';
+
+  @override
+  String get chatEditKindMood => 'registro de ánimo';
+
+  @override
+  String get chatEditKindLab => 'registro de laboratorio';
+
+  @override
+  String get chatEditKindPlan => 'plan trimestral';
+
+  @override
+  String get chatEditAnyKind => 'registro editable';
+
+  @override
+  String get chatEditBulk =>
+      'No elimino en bloque. Nombra un registro (p. ej., “delete the last medication”) o borra todos los datos en Ajustes. No eliminé nada.';
+
+  @override
+  String get chatEditLastUntracked =>
+      'El último registro que escribí es de un tipo que no puedo eliminar desde el chat (agua, sueño, gasto, ánimo, laboratorio…); no eliminé ningún otro. Elimínalo en su pantalla. No cambié nada.';
+
+  @override
+  String get chatEditMulti =>
+      'Mencionaste más de un tipo; ¿cuál? Indica un solo tipo. No cambié nada.';
+
+  @override
+  String get chatEditNeedKind =>
+      '¿Qué debo corregir? Indica el tipo (p. ej., “make the goal 12”, “make the dose 10 mg”). No cambié nada.';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return 'No puedo eliminar $kind desde el chat: se escribe en varios lugares y no se puede revertir con seguridad. Elimínalo en su pantalla. No cambié nada.';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return 'No puedo corregir $kind desde el chat: se escribe en varios lugares y no se puede revertir con seguridad. Corrígelo en su pantalla. No cambié nada.';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return 'No encontré ningún elemento ($kind) que haya escrito desde el chat en esta sesión. No cambié nada.';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return 'Hay más de un registro; ¿cuál elimino? Responde con un número o nombre (o “cancel”):\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return 'Hay más de un registro; ¿cuál corrijo? Responde con un número o nombre (o “cancel”):\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped =>
+      'No entendí la elección; no cambié nada. Dímelo de nuevo si quieres.';
+
+  @override
+  String get chatEditCancelled => 'De acuerdo, cancelado; no cambié nada.';
+
+  @override
+  String get chatEditChanged =>
+      'Ese registro ya no existe o cambió desde entonces; no lo toqué.';
+
+  @override
+  String get chatEditHabitHasLogs =>
+      'Este hábito tiene días marcados; eliminarlo los borraría de forma irreversible. Elimínalo desde la pantalla de Hábitos. No lo toqué.';
+
+  @override
+  String get chatEditGoalProgress =>
+      'Esta meta tiene progreso; eliminarla lo borraría. Elimínala desde la pantalla de Metas. No la toqué.';
+
+  @override
+  String get chatEditNeedDose =>
+      'Escribe la nueva dosis con su unidad (p. ej., “make the dose 10 mg”). No cambié nada.';
+
+  @override
+  String get chatEditNeedNumber =>
+      'Escribe el nuevo valor como un solo número (p. ej., “make the goal 12”). No cambié nada.';
+
+  @override
+  String get chatEditDeleteTitle =>
+      '¿Confirmas que elimine este registro? No se puede deshacer:';
+
+  @override
+  String get chatEditFixTitle => '¿Confirmas este cambio?';
+
+  @override
+  String get chatConfirmDelete => 'Eliminar';
+
+  @override
+  String get chatConfirmFix => 'Cambiar';
+
+  @override
+  String get chatCancelEdit => 'Cancelar';
+
+  @override
+  String get chatDeletedOk => 'Eliminado.';
+
+  @override
+  String get chatFixedOk => 'Cambiado.';
+
+  @override
+  String get chatEditNotDone =>
+      'No cambió nada: el registro ya no existe o cambió desde entonces.';
+
+  @override
+  String chatDelRow(String item) {
+    return 'Se eliminará: $item';
+  }
+
+  @override
+  String get chatHealthDeleteNote =>
+      'Datos de salud: se eliminan de forma permanente de tu plan de medicación. Esto no es consejo médico; habla con tu médico antes de dejar un medicamento.';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return 'Cambiará: $item → $to';
+  }
 }
