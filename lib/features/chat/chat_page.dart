@@ -13,7 +13,9 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/receipt_parser.dart';
+import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
@@ -181,6 +183,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _handle(String text, {String? pendingId}) async {
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
+    // GÜVENLİK (F4): kriz ifadesi AI kapalıyken de en başta yakalanır. Metin
+    // ne baloncuğa, ne bekleyen notlara yazılır ne de AI'ya/ağa gider; yalnız
+    // yerel destek kartı gösterilir.
+    if (looksLikeCrisis(text)) {
+      FocusScope.of(context).unfocus();
+      await showCrisisSupport(context);
+      return;
+    }
     if (pendingId == null) _add(_Msg.text(_Who.user, text));
     setState(() => _busy = true);
     try {

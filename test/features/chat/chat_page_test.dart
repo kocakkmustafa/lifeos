@@ -131,6 +131,33 @@ void main() {
     expect(field.style!.fontSize, 17);
   });
 
+  for (final ai in [false, true]) {
+    testWidgets('kriz ifadesi (AI ${ai ? 'açık' : 'kapalı'}): destek kartı, '
+        'not yazılmaz, AI/ağa gitmez', (tester) async {
+      final mem = _Mem();
+      final parse = _FakeParse();
+      final c = await _pump(tester, ai: ai, mem: mem, parse: parse);
+      await tester.enterText(
+        find.byKey(const ValueKey('chat-input')),
+        'artık yaşamak istemiyorum, intihar etmek istiyorum',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('chat-send')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('crisis-support')), findsOneWidget);
+      expect(mem.store.load(), isEmpty, reason: 'bekleyen not yazılmaz');
+      expect(c.read(chatPendingNotesProvider), isEmpty);
+      expect(parse.calls, 0, reason: 'AI çağrılmaz');
+      expect(find.text('Şu an yapay zekâ kapalı'), findsNothing);
+      expect(
+        find.textContaining('intihar'),
+        findsNothing,
+        reason: 'metin baloncuğa da yazılmaz',
+      );
+      // ağ istemcisi okunmadı: _pump'ın tearDown denetimi (AI kapalıyken).
+    });
+  }
+
   testWidgets('D2: AI kapalıyken not yerelde saklanır, ağ yok', (tester) async {
     final mem = _Mem();
     final c = await _pump(tester, ai: false, mem: mem);
