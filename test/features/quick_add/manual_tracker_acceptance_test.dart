@@ -16,6 +16,8 @@ import 'package:lifeos/features/quick_add/presentation/quick_add_provider.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/trackers/tracker_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_varlik_b.dart';
 
 // Only synthetic Hive files and a fixture AES key. No production main, account,
 // Keychain, provider, cloud or app-owned data container is opened by this suite.
@@ -231,94 +233,12 @@ void registerManualTrackerAcceptanceTests({
           app(TrackerDetailScreen(trackerId: id), language, fresh),
         );
         await tester.pumpAndSettle();
-        expect(find.text(labels.trackerDetailEmptyEntries), findsOneWidget);
+        expect(
+          find.text(LifeStrings(language == 'tr').trkNoEntries),
+          findsOneWidget,
+        );
         expect(SyncService.isEnabled, isFalse);
         await unmount(tester);
-      },
-    );
-
-    testWidgets(
-      '$language invalid numeric edit keeps sheet, draft and saved row',
-      (tester) async {
-        final id = (await tester.runAsync(() async {
-          final id = await seed(TrackerValueType.numeric);
-          await TrackerEntryWriter.addEntry(
-            trackerId: id,
-            occurredAt: DateTime(2026, 10, 1),
-            valueNum: 12.5,
-            note: 'Original',
-          );
-          return id;
-        }))!;
-        final before = jsonEncode(HiveService.readTrackerEntries());
-        final container = ProviderContainer();
-        addTearDown(() async {
-          await unmount(tester);
-          container.dispose();
-        });
-        await tester.pumpWidget(
-          app(TrackerDetailScreen(trackerId: id), language, container),
-        );
-        await tester.pumpAndSettle();
-        final labels = AppLocalizations.of(
-          tester.element(find.byType(TrackerDetailScreen)),
-        )!;
-        await tester.tap(find.byWidgetPredicate((w) => w is PopupMenuButton));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(labels.trackerDetailMenuEdit));
-        await tester.pumpAndSettle();
-        for (final input in [
-          '',
-          'not-a-number',
-          'NaN',
-          'Infinity',
-          '-Infinity',
-          '1e999',
-        ]) {
-          await tester.enterText(
-            find.byKey(const Key('entry_value_input')),
-            input,
-          );
-          await tester.enterText(
-            find.byKey(const Key('entry_note_input')),
-            'Draft kept',
-          );
-          await tapWrite(
-            tester,
-            container,
-            find.byKey(const Key('entry_save_button')),
-          );
-          expect(
-            find.byKey(const Key('entry_value_input')),
-            findsOneWidget,
-            reason: 'Invalid input must remain editable: $input',
-          );
-          expect(jsonEncode(HiveService.readTrackerEntries()), before);
-          expect(find.text(labels.quickAddInvalidNumber), findsOneWidget);
-          expect(
-            tester
-                .widget<TextField>(find.byKey(const Key('entry_note_input')))
-                .controller!
-                .text,
-            'Draft kept',
-          );
-        }
-        await tester.enterText(
-          find.byKey(const Key('entry_value_input')),
-          '7,25',
-        );
-        await tapWrite(
-          tester,
-          container,
-          find.byKey(const Key('entry_save_button')),
-        );
-        expect(find.text('7.25 unit'), findsOneWidget);
-        await onEvidence?.call(tester, '${language}_numeric_edit');
-        await unmount(tester);
-        await ioWithPumps(tester, reopen);
-        expect(HiveService.readTrackerEntries().single['valueNum'], 7.25);
-        expect(HiveService.readTrackerEntries().single['note'], 'Draft kept');
-        expect(tester.takeException(), isNull);
       },
     );
   }

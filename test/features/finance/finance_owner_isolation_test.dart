@@ -9,6 +9,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -704,6 +705,36 @@ void main() {
     );
     expect(next.map((s) => s.id), ['a-1']);
   });
+
+  for (final bad in <Object?>[null, 0.0, -5.0, double.nan, double.infinity]) {
+    test('AI finance_tx tutarı $bad geçersiz: yazılmaz', () async {
+      await device.open();
+      ScopeService.setCurrentUserId('synthetic-a');
+      await expectLater(
+        AiEntryApplyService(device.db).apply(
+          AiParseResult(
+            confidence: 1,
+            actions: [
+              AiAction(
+                type: 'finance_tx',
+                date: _day,
+                data: {
+                  'amount': ?bad,
+                  'tx_type': 'expense',
+                  'category': 'food',
+                },
+              ),
+            ],
+          ),
+        ),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(
+        await device.db.select(device.db.financeTransactions).get(),
+        isEmpty,
+      );
+    });
+  }
 
   test(
     'AI-applied finance is minted, owner-stamped and owner-visible only',

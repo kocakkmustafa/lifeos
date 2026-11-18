@@ -170,6 +170,12 @@ class AiEntryApplyService {
   Future<void> _applyFinanceTx(AiAction action, FinanceOwner owner) async {
     final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
     final amt = action.amount ?? 0;
+    // Tutarsız/sonsuz/sıfır tutar finans kaydı olmaz (onay kartı da reddeder).
+    if (!amt.isFinite || amt <= 0) {
+      throw const ValidationException(
+        'amount must be a positive finite number',
+      );
+    }
     // Kanonik type normalizasyonu (L4.0): AI şeması 'saving'/'invest' tekil
     // üretebiliyor; depoya Hive sabitleriyle aynı kanonik set yazılır.
     final type = switch (action.txType ?? 'expense') {

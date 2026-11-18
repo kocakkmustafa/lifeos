@@ -15,7 +15,6 @@ import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/features/finance/finance_screen.dart';
-import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/home/home_screen.dart';
@@ -25,6 +24,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
 import '../features/nehir/nehir_test_harness.dart';
+import '../features/ui05/finans_a_harness.dart' show finansAOverrides;
 import '../helpers/degisim_harness.dart';
 import '../helpers/provider_credential_test_fakes.dart';
 
@@ -126,11 +126,7 @@ final _ekranlar = <String, _Pompa>{
   'Finans': (t, olcek) async {
     _yuzey(t);
     await t.pumpWidget(
-      _uygulama(const FinanceScreen(), [
-        currencySymbolProvider.overrideWith((_) async => '₺'),
-        netWorthProvider.overrideWith((_) async => 1234.56),
-        dueSubscriptionsProvider.overrideWith((_) async => []),
-      ], olcek),
+      _uygulama(const FinanceScreen(), finansAOverrides(), olcek),
     );
     await _bekle(t);
   },

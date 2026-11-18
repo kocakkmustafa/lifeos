@@ -1,3 +1,4 @@
+import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -92,8 +93,9 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
     if (text.isEmpty || _busy || BackupLifecycle.isWiping) return;
     final l10n = AppLocalizations.of(context)!;
     if (_uncertainDrafts.contains(text)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.todayCaptureUncertain)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.todayCaptureUncertain)));
       return;
     }
 
@@ -242,7 +244,7 @@ class _CaptureBarState extends ConsumerState<CaptureBar>
         // import akışıyla AYNI boşluktu (paylaşılan sink mimarisi).
         ref.invalidate(moodTodayProvider);
         ref.invalidate(moodHistoryProvider);
-        ref.invalidate(todayTransactionsProvider);
+        invalidateFinanceProviders(ref.invalidate);
         // Yeni onaylı fatura/randevu/garanti öncelik kartlarına yansısın.
         ref.invalidate(todayPriorityCardsProvider);
         final messenger = ScaffoldMessenger.of(context);

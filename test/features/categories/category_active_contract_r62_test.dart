@@ -191,10 +191,8 @@ class _DetailFixture {
   AppLocalizations labels(WidgetTester tester) =>
       AppLocalizations.of(tester.element(_detail))!;
 
-  Finder activeSwitch(WidgetTester tester) => find.ancestor(
-    of: find.text(labels(tester).categoriesActive),
-    matching: find.byType(SwitchListTile),
-  );
+  Finder activeSwitch(WidgetTester tester) =>
+      find.descendant(of: _detail, matching: find.byType(Switch));
 
   Future<void> open(WidgetTester tester) async {
     await tester.tap(find.text('Open stored category'));
@@ -204,7 +202,7 @@ class _DetailFixture {
   }
 
   Future<void> reopen(WidgetTester tester) async {
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     expect(_detail, findsNothing);
     await open(tester);
@@ -221,25 +219,14 @@ class _DetailFixture {
       scrollable: _bodyScrollable,
       maxScrolls: 20,
     );
-    expect(tester.widget<SwitchListTile>(tile).value, !active);
+    expect(tester.widget<Switch>(tile).value, !active);
     expect(tile.hitTestable(), findsOneWidget);
-    await tester.tap(tile);
-    await tester.pumpAndSettle();
-    expect(tester.widget<SwitchListTile>(tile).value, active);
-    final save = find.text(labels(tester).categoriesSave);
-    await tester.scrollUntilVisible(
-      save,
-      160,
-      scrollable: _bodyScrollable,
-      maxScrolls: 20,
-    );
-    expect(save.hitTestable(), findsOneWidget);
     final beforeRefresh = container.read(appRefreshProvider);
     // Begin the actual public callback in the real IO zone: Hive file writes
     // must finish before teardown. The production refresh is the completion
     // signal, not a test-side invalidation or the desired archive value.
     await tester.runAsync(() async {
-      await tester.tap(save);
+      await tester.tap(tile);
       for (var attempt = 0; attempt < 100; attempt++) {
         if (container.read(appRefreshProvider) > beforeRefresh) break;
         await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -347,10 +334,7 @@ void main() {
       tester,
     ) async {
       final fixture = await _DetailFixture.mount(tester, language);
-      expect(
-        tester.widget<SwitchListTile>(fixture.activeSwitch(tester)).value,
-        isTrue,
-      );
+      expect(tester.widget<Switch>(fixture.activeSwitch(tester)).value, isTrue);
       await fixture.toggleAndSave(tester, active: false);
       fixture.stored.expectStored(archived: true);
       expect(
@@ -361,7 +345,7 @@ void main() {
       );
       await fixture.reopen(tester);
       expect(
-        tester.widget<SwitchListTile>(fixture.activeSwitch(tester)).value,
+        tester.widget<Switch>(fixture.activeSwitch(tester)).value,
         isFalse,
       );
       await fixture.toggleAndSave(tester, active: true);
@@ -373,10 +357,7 @@ void main() {
         isTrue,
       );
       await fixture.reopen(tester);
-      expect(
-        tester.widget<SwitchListTile>(fixture.activeSwitch(tester)).value,
-        isTrue,
-      );
+      expect(tester.widget<Switch>(fixture.activeSwitch(tester)).value, isTrue);
       fixture.stored.expectStored(archived: false);
       fixture.stored.expectFreshProviders(archived: false);
     });

@@ -54,13 +54,17 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final op = field == FinanceRuleField.amount ? '>' : 'contains';
+        final op = field == FinanceRuleField.amount
+            ? '>'
+            : (locale == 'en' ? 'contains' : 'içeriyorsa');
         final value = field == FinanceRuleField.amount ? '20' : 'User value';
         expect(
           find.text('${labels[field.index]} $op "$value"'),
           findsOneWidget,
         );
-        expect(find.text('User category'), findsOneWidget);
+        // LIFE-UI-05: hedef kategori satır altında "→ kategori · öncelik N".
+        expect(find.textContaining('User category'), findsOneWidget);
+        expect(find.textContaining('→'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
