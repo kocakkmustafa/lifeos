@@ -416,7 +416,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _add(_Msg.text(_Who.assistant, s.pssCancelled));
       return;
     }
-    final a = parsePss10Answer(text);
+    final a = parsePss10Answer(
+      text,
+      localizedLabels: [for (var i = 0; i < 5; i++) _pssOption(l10n, i)],
+    );
     if (a == null) {
       // Uydurma/varsayılan yok: aynı madde yeniden sorulur.
       _add(_Msg.text(_Who.assistant, s.pssInvalid));

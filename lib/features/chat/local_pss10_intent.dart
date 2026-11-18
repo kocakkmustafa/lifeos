@@ -58,10 +58,18 @@ const _words = <String, int>{
 };
 
 /// 0–4 ya da seçenek etiketi; aksi hâlde null (geçersiz → yeniden sor).
-int? parsePss10Answer(String text) {
+///
+/// [localizedLabels]: ekranda gösterilen yerelleştirilmiş seçenek etiketleri
+/// (0..4 sırasıyla); kullanıcı kendi dilindeki etiketi aynen yazabilir.
+int? parsePss10Answer(String text, {List<String> localizedLabels = const []}) {
   final n = _norm(text);
   if (RegExp(r'^[0-4]$').hasMatch(n)) return int.parse(n);
-  return _words[n];
+  final w = _words[n];
+  if (w != null) return w;
+  for (var i = 0; i < localizedLabels.length && i < 5; i++) {
+    if (_norm(localizedLabels[i]) == n) return i;
+  }
+  return null;
 }
 
 /// Standart PSS-10: 4., 5., 7., 8. madde ters puanlanır (0 tabanlı 3,4,6,7).

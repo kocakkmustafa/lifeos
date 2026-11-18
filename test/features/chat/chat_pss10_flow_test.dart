@@ -145,6 +145,11 @@ void main() {
       expect(parsePss10Answer('bazen'), 2);
       expect(parsePss10Answer('Oldukça sık'), 3);
       expect(parsePss10Answer('çok sık.'), 4);
+      // Yerelleştirilmiş etiket (örn. Almanca) kabul edilir; bilinmeyen reddedilir.
+      const de = ['Nie', 'Fast nie', 'Manchmal', 'Ziemlich oft', 'Sehr oft'];
+      expect(parsePss10Answer('Manchmal', localizedLabels: de), 2);
+      expect(parsePss10Answer('sehr oft.', localizedLabels: de), 4);
+      expect(parsePss10Answer('Vielleicht', localizedLabels: de), isNull);
       expect(parsePss10Answer('Never'), 0);
       expect(parsePss10Answer('almost never'), 1);
       expect(parsePss10Answer('Sometimes'), 2);
