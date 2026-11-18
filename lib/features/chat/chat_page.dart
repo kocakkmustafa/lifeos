@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
@@ -308,6 +309,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       container.invalidate(studyHeatmapProvider);
       container.invalidate(coursesListProvider);
       container.invalidate(weeklyReviewStatsProvider);
+      container.invalidate(aiSleepMinutesProvider);
     }
     return count;
   }

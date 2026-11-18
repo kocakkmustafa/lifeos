@@ -74,8 +74,6 @@ extension LifeStringsHealthDetail on LifeStrings {
   String get programNutritionTab => _t('Beslenme', 'Nutrition');
   String get programMedsTab => _t('İlaç', 'Meds');
   String get programRoutineTab => _t('Rutin', 'Routine');
-  String get programChange =>
-      _t('Programı sohbette değiştir', 'Change the program in chat');
   String get programReadOnlyNote => _t(
     'Bu ekran kayıtlı programını gösterir. Program değişikliğini sohbetle yapma yakında.',
     'This screen shows your saved program. Changing it by chat is coming soon.',

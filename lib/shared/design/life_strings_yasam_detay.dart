@@ -55,8 +55,6 @@ extension LifeStringsYasamDetay on LifeStrings {
   String get areaContribution => _y('Katkı', 'Contribution');
   String get areaLifestyle => _y('Yaşam tarzı', 'Lifestyle');
   String get projectScreenTitle => _y('Proje', 'Project');
-  String get projectChatUpdate =>
-      _y('Projeyi sohbetle güncelleme yakında', 'Updating the project by chat is coming soon');
   String get projectNoSteps => _y('Henüz adım yok.', 'No steps yet.');
   String get projectSteps => _y('Adımlar', 'Steps');
   String get freedomScreenTitle => _y('Özgürlük hesabı', 'Freedom calculator');

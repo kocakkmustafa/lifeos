@@ -22,7 +22,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// "Ekranlar gösterir, sohbet yazar": hedef ilerlemeleri, rutinler ve günün
 /// görevleri yalnız GÖSTERİLİR. Elle kayıt (su +250, hızlı kayıt çubuğu, ruh
 /// hâli, günlük kutusu) ekrandan kalktı; tek giriş yolu logolu
-/// "Sohbette ekle / değiştir" satırıdır (`/chat`). Veri yolları (sağlayıcılar,
+/// "Sohbette ekle" satırıdır (`/chat`). Veri yolları (sağlayıcılar,
 /// Drift/Hive, servisler) değişmedi; bu ekran yalnız okur.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -58,7 +58,7 @@ class TodayScreen extends ConsumerWidget {
           const TodayPrioritySection(),
           const DaySummaryCard(),
           const SizedBox(height: 14),
-          LifeChatLink(label: s.chatAddOrChange),
+          LifeChatLink(label: s.chatAdd),
           const SizedBox(height: 12),
           Text(s.notMedical, style: LifeType.caption(context)),
         ],

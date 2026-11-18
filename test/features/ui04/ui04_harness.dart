@@ -3,11 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -56,7 +56,7 @@ Future<List<String>> pumpUi04(
   double width = 390,
   double scale = 1,
   Brightness brightness = Brightness.light,
-  List<Override> overrides = const [],
+  Map<DateTime, double> aiSleep = const {},
 }) async {
   tester.view.physicalSize = Size(width, 1800);
   tester.view.devicePixelRatio = 1;
@@ -81,7 +81,8 @@ Future<List<String>> pumpUi04(
         dailyEntryRepositoryProvider.overrideWithValue(repo),
         todayDateProvider.overrideWith((ref) => ui04Today),
         hydrationGoalMlProvider.overrideWith((ref) => 2500),
-        ...overrides,
+        // Gercek AppDatabase acilmasin: sohbet uykusu parametreyle verilir.
+        aiSleepMinutesProvider.overrideWith((ref) async => aiSleep),
       ],
       child: MaterialApp.router(
         routerConfig: router,

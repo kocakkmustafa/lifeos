@@ -62,11 +62,7 @@ void main() {
       tester,
       const SleepFrontScreen(),
       repo: MemoryEntries(),
-      overrides: [
-        aiSleepMinutesProvider.overrideWith(
-          (ref) async => {DateTime(2026, 11, 17): 450.0},
-        ),
-      ],
+      aiSleep: {DateTime(2026, 11, 17): 450.0},
     );
     expect(find.textContaining('Henüz uyku kaydı yok'), findsNothing);
     expect(find.byType(LifeHeroCard), findsOneWidget);
@@ -80,11 +76,7 @@ void main() {
       tester,
       const SleepFrontScreen(),
       repo: MemoryEntries(),
-      overrides: [
-        aiSleepMinutesProvider.overrideWith(
-          (ref) async => {DateTime(2026, 11, 12): 420.0},
-        ),
-      ],
+      aiSleep: {DateTime(2026, 11, 12): 420.0},
     );
     expect(find.text('Dün gece'), findsNothing);
     expect(find.text('Son kayıt · 12.11'), findsOneWidget);

@@ -62,10 +62,8 @@ extension LifeStringsSaglik on LifeStrings {
     'Bugün için ilaç ya da takviye planı yok.',
     'No medication or supplement plan for today.',
   );
-  String get mealsEmpty => _h(
-    'Bugün için öğün planı yok. Sohbette ekleyebilirsin.',
-    'No meal plan for today. You can add one in chat.',
-  );
+  String get mealsEmpty =>
+      _h('Bugün için öğün planı yok.', 'No meal plan for today.');
   String get kcalUnit => 'kcal';
   String get waterToday => _h('Su · bugün', 'Water · today');
   String get waterEmpty =>

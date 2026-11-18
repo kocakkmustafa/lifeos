@@ -56,15 +56,10 @@ extension LifeStringsHealth on LifeStrings {
 
   // Antrenman
   String get trainingSessions => _h('Son seanslar', 'Recent sessions');
-  String get trainingEmpty => _h(
-    'Henüz antrenman kaydı yok. Sohbette ekleyebilirsin.',
-    'No training yet. You can add one in chat.',
-  );
+  String get trainingEmpty =>
+      _h('Henüz antrenman kaydı yok.', 'No training yet.');
   String get bodyComposition => _h('Vücut kompozisyonu', 'Body composition');
-  String get bodyEmpty => _h(
-    'Henüz vücut verisi yok.',
-    'No body data yet.',
-  );
+  String get bodyEmpty => _h('Henüz vücut verisi yok.', 'No body data yet.');
 
   // Beslenme
   String get nutritionToday => _h('Bugünün dengesi', "Today's balance");
@@ -82,17 +77,11 @@ extension LifeStringsHealth on LifeStrings {
 
   // Biyoloji
   String get vitals => _h('Vitaller', 'Vitals');
-  String get vitalsEmpty => _h(
-    'Henüz vital kaydı yok.',
-    'No vitals yet.',
-  );
+  String get vitalsEmpty => _h('Henüz vital kaydı yok.', 'No vitals yet.');
 
   // İlaç
   String get medsToday => _h('Bugünün programı', "Today's schedule");
-  String get medsEmpty => _h(
-    'Bugün için ilaç yok.',
-    'No medications today.',
-  );
+  String get medsEmpty => _h('Bugün için ilaç yok.', 'No medications today.');
   String get taken => _h('Alındı', 'Taken');
   String get pending => _h('Bekliyor', 'Pending');
   String get supplementStack => _h('Takviye listesi', 'Supplement stack');
@@ -107,10 +96,7 @@ extension LifeStringsHealth on LifeStrings {
   // Vücut ölçüleri
   String get bodyTitle => _h('Vücut ölçüleri', 'Body measurements');
   String get bodyRecords => _h('Kayıtlar', 'Records');
-  String get bodyNone => _h(
-    'Henüz ölçüm yok.',
-    'No measurements yet.',
-  );
+  String get bodyNone => _h('Henüz ölçüm yok.', 'No measurements yet.');
 
   // Skor ayrıntısı
   String get scoreTitle => _h('Sağlık skoru', 'Health score');

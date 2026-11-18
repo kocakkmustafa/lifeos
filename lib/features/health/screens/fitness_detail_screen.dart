@@ -131,7 +131,7 @@ class FitnessDetailScreen extends ConsumerWidget {
             loading: () => healthLoading(context),
             error: (_, _) => HealthNote(s.loadError),
           ),
-          HealthFooter(chatLabel: s.chatAdd),
+          HealthFooter(chatLabel: s.chatAsk),
         ],
       ),
     );
