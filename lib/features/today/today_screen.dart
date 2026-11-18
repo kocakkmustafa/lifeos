@@ -202,7 +202,7 @@ class _GoalRow extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Expanded(
+              Flexible(
                 child: Text(
                   name,
                   style: LifeType.body(
@@ -211,7 +211,7 @@ class _GoalRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Flexible(
+              Expanded(
                 child: Text(
                   value,
                   textAlign: TextAlign.end,
