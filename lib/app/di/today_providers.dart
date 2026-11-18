@@ -5,7 +5,9 @@ import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/data/repositories/today_config_repository.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/application/today/today_builder_service_v2.dart';
 import 'package:lifeos/application/today/config_integrity_service.dart';
 import 'package:lifeos/app/di/onboarding_providers.dart';
@@ -53,5 +55,20 @@ final todayIntegrityReportProvider = FutureProvider<TodayIntegrityReport>((
 
 final aiEntryApplyServiceProvider = Provider<AiEntryApplyService>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return AiEntryApplyService(db);
+  return AiEntryApplyService(
+    db,
+    mirrorToScreens: (type, value, unit, date) async {
+      await ref
+          .read(healthEntriesProvider(date).notifier)
+          .addEntry(
+            DailyEntry(
+              date: date,
+              trackerType: type,
+              value: value,
+              unit: unit,
+              source: 'ai_chat',
+            ),
+          );
+    },
+  );
 });
