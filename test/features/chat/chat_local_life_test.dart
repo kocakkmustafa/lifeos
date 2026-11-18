@@ -339,6 +339,23 @@ void main() {
         expect(p(t).recognized, isFalse, reason: t);
       }
     });
+    test('2. tur: sayı doz ise sıklık değil; haftalık öncelik; ’ ; para', () {
+      expect(p('Günde 500 mg metformin kullanıyorum').meds, hasLength(1));
+      expect(p('Günde 1000 IU D3 ekle').meds, hasLength(1));
+      expect(
+        p(
+          'Haftada bir sabah 70 mg alendronat kullanıyorum',
+        ).meds.single.frequency,
+        'weekly',
+      );
+      expect(p('I don’t take 500 mg medication daily').recognized, isFalse);
+      expect(p('İlaç için 150 TL harcama ekle').recognized, isFalse);
+      expect(p('vitamin için 200 TL ekle').recognized, isFalse);
+      expect(
+        p('1 kapsül Aspirin 100 mg ekle her gün').meds.single.name,
+        'Aspirin',
+      );
+    });
     test('alışkanlık adı "kez" kalıntısı taşımaz', () {
       final r = p('Alışkanlık ekle: haftada 3 kez yürüyüş');
       expect(r.habitAdds.single.name, 'yürüyüş');

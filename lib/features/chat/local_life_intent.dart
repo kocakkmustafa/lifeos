@@ -132,13 +132,14 @@ final _medUnit = RegExp(
   r'^(?:mg|mcg|ug|iu|ui|tablet\w*|kapsul\w*|damla\w*|capsules?|pills?|'
   r'drops?|sasel\w*|ampul\w*)$',
 );
+final _money = RegExp(r'\btl\b|₺|lira|\busd\b|\beur\b|dolar|euro|\$|€');
 final _negateMed = RegExp(
   r"\b(?:don'?t|do not|doesn'?t|stopped|stop|quit|never|biraktim|birakti\w*|"
   r'birak\w*|icmiyorum|almiyorum|kullanmiyorum|kullanmadim|kullanmiyor)\b',
 );
 // Günde/haftada birden çok kez: model yalnız daily|weekly tutar → sor.
 final _multiFreq = RegExp(
-  r'haftada\s*(?:[2-9]|1\d)|gunde\s*(?:[2-9]|1\d)|\b(?:[2-9]|1\d)\s*'
+  r'haftada\s*(?:[2-9]|1\d)\s*(?:kez|defa|kere)|gunde\s*(?:[2-9]|1\d)\s*(?:kez|defa|kere)|\b(?:[2-9]|1\d)\s*'
   r'(?:kez|defa|kere|times?)|\btwice\b|\bthrice\b|iki kez|uc kez|'
   r'iki defa|uc defa',
 );
@@ -229,9 +230,11 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
           (hasMedWord || medDose) &&
           hasDose != null);
   if (!explicit) return const LocalLifeParse();
+  // Para tutarı + ilaç sözcüğü ("ilaç için 150 TL harcama ekle"): harcama yolu.
+  if (hasDose == null && _money.hasMatch(f)) return const LocalLifeParse();
 
   var name = f;
-  if (hasDose != null) name = name.replaceFirst(_doseRe, ' ');
+  if (hasDose != null) name = name.replaceAll(_doseRe, ' ');
   name = name
       .replaceAll(_nameNoise, ' ')
       .replaceAll(RegExp(r'\b\d+\b'), ' ')
@@ -277,7 +280,7 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
         name: origName,
         dose: dose,
         type: _isSupplement(f) ? 'supplement' : 'med',
-        frequency: weekly && !daily ? 'weekly' : 'daily',
+        frequency: weekly ? 'weekly' : 'daily',
         timing: timing,
         raw: text.trim(),
         hedged: hedged,
