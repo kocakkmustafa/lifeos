@@ -6,6 +6,12 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standardına day
 ve sürümleme [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kurallarını
 takip eder.
 
+## [1.7.0] — 2026-11-18 — Gümüş Erik arayüzü · tam cihaz verisi silme
+
+- **Yeni arayüz (Gümüş Erik):** tema temeli, yeni gezinme dokusu ve tam sayfa sohbet, giriş, Bugün/Keşfet/İçgörü, Sağlık+Uyku+Yaşam, Finans+Varlık, Eğitim, Ben/ayarlar ekranları (LIFE-UI-00…07, UI-09a).
+- **Hesap silme:** hesap silme artık cihazdaki tüm yerel veriyi siler (Drift dosyası, tüm Hive kutuları, güvenli depolama, bildirim ve widget); işaret uzak silmeden önce yazılır, yarıda kesilen silme sonraki açılışta tamamlanır; silme diyaloğu 17 dilde "tüm cihaz verisi" der (LIFE-DEL-01…04).
+- Bağımlılık güncellemeleri ve yerel test kanıtıyla birleşen düzeltmeler (#256, #258–#306).
+
 ## [1.5.0] — 2026-05-13 — Deploy-ready · Claude Design V2 complete
 
 ### Final sweep — 0 Material color, 0 glass blur remaining
