@@ -9,8 +9,9 @@ import 'package:lifeos/core/storage/hive_service.dart';
 /// Hive `secure_settings` kutusunda saklanır; ağ çağrısı yoktur, yeni şema ya
 /// da Drift tablosu yoktur. Kutu hesap bağımsız olduğundan anahtar hesap
 /// kapsamına bağlıdır (`chat_pending_notes_v1::<scope>`): başka hesap ya da
-/// misafir bu notları görmez. Kutu hesap silme/silme akışında bütün olarak
-/// silinir (hive_service wipe), notlar da onunla gider.
+/// misafir bu notları görmez. Kutu hesap silmede BÜTÜN OLARAK silinmez (cihaz
+/// ayarları kalır); `HiveService.clearScopeData` yalnız silinen kapsamın
+/// anahtarını ve eski kapsamsız `chat_pending_notes_v1` anahtarını siler.
 class ChatPendingNote {
   const ChatPendingNote({
     required this.id,
@@ -49,7 +50,7 @@ class ChatPendingStore {
        _write = write ?? HiveService.writeSecureSetting,
        _scope = scope ?? ScopeService.currentScope;
 
-  static const baseKey = 'chat_pending_notes_v1';
+  static const baseKey = HiveService.chatPendingNotesBaseKey;
 
   /// Geçerli hesabın anahtarı (okuma/yazma anında hesaplanır).
   String get key => '$baseKey::${_scope()}';

@@ -66,6 +66,27 @@ void main() {
     expect(await HiveService.clearScopeData('scope-a'), 0);
   });
 
+  // LIFE-DEL-01: secure_settings closed is safe only when no file is on disk.
+  test('closed secure_settings with a file on disk fails closed', () async {
+    await HiveService.writeSecureSetting(
+      HiveService.chatPendingNotesKeyFor('scope-a'),
+      'synthetic-note',
+    );
+    await Hive.box<dynamic>('secure_settings').close();
+    expect(File('${root.path}/secure_settings.hive').existsSync(), isTrue);
+    await expectLater(
+      HiveService.clearScopeData('scope-a'),
+      throwsA(isA<HiveWipeIncomplete>()),
+    );
+  });
+
+  test('closed secure_settings with no file on disk is skipped', () async {
+    await Hive.box<dynamic>('secure_settings').deleteFromDisk();
+    expect(File('${root.path}/secure_settings.hive').existsSync(), isFalse);
+    expect(Hive.isBoxOpen('secure_settings'), isFalse);
+    expect(await HiveService.clearScopeData('scope-a'), 2);
+  });
+
   // LIFE-P0-06: production account erasure = FinanceOwnerPurge (candidates) +
   // clearScopeData (Hive slice), in that order (AccountDeletionService
   // ._purgeLocal). clearAllUserData is not on this path.

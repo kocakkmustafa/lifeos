@@ -118,6 +118,15 @@ class HiveService {
   /// and other low-volume but potentially sensitive flags.
   static const String _secureSettingsBoxName = 'secure_settings';
 
+  /// Unscoped (pre-UI-09a) key of the chat's pending notes; also the prefix of
+  /// the scoped key. Owned here so account erasure can reach it without
+  /// importing the chat feature.
+  static const String chatPendingNotesBaseKey = 'chat_pending_notes_v1';
+
+  /// The chat's pending-notes key for [scope] (`<base>::<scope>`).
+  static String chatPendingNotesKeyFor(String scope) =>
+      '$chatPendingNotesBaseKey::$scope';
+
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
 
@@ -2415,6 +2424,35 @@ class HiveService {
       final scopes = Map<String, dynamic>.from(rawScopes)..remove(scope);
       await writeAppMeta({...meta, 'scopes': scopes});
       deleted++;
+    });
+    // LIFE-DEL-01: `secure_settings` is device-global (not in
+    // [_scopedBoxNames]) but holds ONE scope-keyed user-data key: the chat's
+    // pending notes (plain text the user typed). Only this scope's key and the
+    // pre-UI-09a unscoped legacy key are removed; every other key in the box
+    // (persona, integrity journal, on-device-LLM opt-in, health-connect flag)
+    // is a device/installation setting and stays.
+    await progress.attempt(() async {
+      if (!Hive.isBoxOpen(_secureSettingsBoxName)) {
+        // Closed is only safe when nothing is on disk: an unreadable box
+        // (corruption, cipher mismatch) may still hold the notes.
+        final dir = _hiveDirPath;
+        if (dir != null &&
+            File('$dir/$_secureSettingsBoxName.hive').existsSync()) {
+          throw const HiveWipeIncomplete(1);
+        }
+        return;
+      }
+      final box = _secureSettingsBox;
+      final keys = [chatPendingNotesKeyFor(scope), chatPendingNotesBaseKey];
+      var removed = 0;
+      for (final key in keys) {
+        if (!box.containsKey(key)) continue;
+        await box.delete(key);
+        removed++;
+      }
+      if (keys.any(box.containsKey)) throw const HiveWipeIncomplete(1);
+      if (removed > 0) await _compactSafely(box, progress);
+      deleted += removed;
     });
     await progress.attempt(() async {
       if (!Hive.isBoxOpen(restoreIntentBoxName)) return;

@@ -21,6 +21,7 @@ import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
@@ -335,6 +336,18 @@ void main() {
     }
     await financePrefs.put('budget_methodology', 'flat');
 
+    // LIFE-DEL-01: secure_settings is device-global but holds the chat's
+    // scope-keyed pending notes (plain text) plus device settings.
+    final secureSettings = await Hive.openBox<dynamic>('secure_settings');
+    for (final scope in ['user-a', 'user-b', 'guest']) {
+      await secureSettings.put(
+        HiveService.chatPendingNotesKeyFor(scope),
+        '[{"id":"n-$scope","text":"synthetic-note-$scope","at":"2026-01-01"}]',
+      );
+    }
+    await secureSettings.put(HiveService.chatPendingNotesBaseKey, 'legacy');
+    await secureSettings.put('mentor_persona_test', 'device-setting');
+
     final categories = Hive.box<Map>('lifeos_categories');
     await categories.put('user-a::row-1', {'v': 'a1'});
     // All account/guest/foreign/unknown rows must survive blocked deletion.
@@ -501,6 +514,28 @@ void main() {
               category: 'food',
               createdAt: DateTime(2026),
               updatedAt: DateTime(2026),
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+    }
+    for (final day in ['2026-10-20', '2026-10-21']) {
+      await database
+          .into(database.healthDailyLogs)
+          .insert(
+            HealthDailyLogsCompanion.insert(
+              id: 'health-$day',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+              date: day,
+              caloriesConsumed: 100,
+              protein: 1,
+              carbs: 1,
+              fats: 1,
+              waterMl: 1,
+              sleepHours: 7,
+              workoutCompleted: false,
+              cardioMinutes: 0,
+              stretchCompleted: false,
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -958,6 +993,192 @@ void main() {
       release.complete();
       await wiping;
     }
+  });
+
+  group('LIFE-DEL-01 local data zero after erasure', () {
+    // Every Drift table must be listed in exactly one set below. A table added
+    // later fails the coverage test until someone decides which set it is in:
+    // there is no silent skip.
+    const ownerPurged = {...financeRollbackTables, 'capture_candidates'};
+    // No owner column and the schema may not change, so erasure empties the
+    // whole table (the local database belongs to the device's single user).
+    const wholePurged = {'health_daily_logs'};
+    // OPEN GAP (ticket LIFE-DEL-02): personal-data tables with NO owner
+    // column (so no per-owner purge) that account erasure does NOT clear
+    // today. Purging them is a product decision that is still pending, outside
+    // LIFE-DEL-01; the existing tests also assert user_profiles is left
+    // intact. Listed so the gap stays visible and LIFE-DEL-02 moves each table
+    // into wholePurged.
+    const openGapUnpurged = {
+      'education_profiles',
+      'courses',
+      'study_programs',
+      'study_daily_logs',
+      'today_card_configs',
+      'alignment_days',
+      'life_profiles',
+      'long_term_goals',
+      'goal_progress_logs',
+      'daily_alignment_logs',
+      'physical_assets',
+      'asset_maintenance_records',
+      'asset_reminders',
+      'routines',
+      'routine_logs',
+      'programs',
+      'program_days',
+      'program_enrollments',
+      'daily_entries',
+      'legacy_weekly_summaries',
+      'legacy_monthly_summaries',
+      'daily_status',
+      'health_profiles',
+      'workout_programs',
+      'workout_exercises',
+      'diet_targets',
+      'hydration_targets',
+      'sleep_targets',
+      'supplement_lists',
+      'weekly_summaries',
+      'monthly_summaries',
+      'user_profiles',
+      'app_settings',
+      'onboarding_states',
+    };
+
+    test('every Drift table is classified exactly once', () async {
+      final run = await runAccountOperation(
+        operation: (service) => service.deleteAccountAndWipe(),
+      );
+      final all = {for (final t in run.database.allTables) t.actualTableName};
+      final classified = [...ownerPurged, ...wholePurged, ...openGapUnpurged];
+      expect(classified.toSet().length, classified.length, reason: 'dup');
+      expect(
+        all.difference(classified.toSet()),
+        isEmpty,
+        reason: 'unclassified table: decide purge vs exception',
+      );
+      expect(classified.toSet().difference(all), isEmpty);
+    });
+
+    test('account erasure leaves no account data (except openGapUnpurged)',
+        () async {
+      final run = await runAccountOperation(
+        operation: (service) => service.deleteAccountAndWipe(),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      final db = run.database;
+      // Owner-keyed tables: nothing of acct:user-a; other owners remain.
+      for (final table in ownerPurged) {
+        final left = await db
+            .customSelect(
+              'SELECT COUNT(*) AS n FROM "$table" WHERE owner_ref = ?',
+              variables: [Variable.withString('acct:user-a')],
+            )
+            .getSingle();
+        expect(left.read<int>('n'), 0, reason: table);
+      }
+      expect(
+        run.after.sql.keys,
+        containsAll(['finance_transactions:tx-acct:user-b']),
+      );
+      // Ownerless table: emptied wholesale (all rows, any date).
+      for (final table in wholePurged) {
+        final left = await db
+            .customSelect('SELECT COUNT(*) AS n FROM "$table"')
+            .getSingle();
+        expect(left.read<int>('n'), 0, reason: table);
+      }
+      // Hive: scan EVERY box file in the fixture directory.
+      final names = {
+        for (final f in tempDir.listSync().whereType<File>())
+          if (f.path.endsWith('.hive'))
+            f.uri.pathSegments.last.replaceFirst(RegExp(r'\.hive$'), ''),
+      };
+      expect(names, contains('secure_settings'));
+      expect(names, contains('lifeos_categories'));
+      const guestOrOtherSurvives = {
+        'user-b::row-1',
+        'guest::row-1',
+        'chat_pending_notes_v1::user-b',
+        'chat_pending_notes_v1::guest',
+        'mentor_persona_test',
+      };
+      final surviving = <String>{};
+      // Boxes were opened with assorted generic types; reopen untyped to scan.
+      await Hive.close();
+      for (final name in names) {
+        final box = await Hive.openBox<dynamic>(name);
+        for (final key in box.keys) {
+          final k = key.toString();
+          final value = box.get(key);
+          expect(k.startsWith('user-a::'), isFalse, reason: '$name/$k');
+          expect(k.startsWith('chat_pending_notes_v1::user-a'), isFalse);
+          expect(k == HiveService.chatPendingNotesBaseKey, isFalse);
+          expect(
+            k.startsWith(FinanceOwnerEnvelope.qualifiedKey('acct:user-a', '')),
+            isFalse,
+            reason: '$name/$k',
+          );
+          if (value is Map) {
+            expect(
+              value[FinanceOwnerEnvelope.key],
+              isNot('acct:user-a'),
+              reason: '$name/$k',
+            );
+          }
+          expect(
+            value.toString().contains('synthetic-note-user-a'),
+            isFalse,
+            reason: 'note text survived under $name/$k',
+          );
+          surviving.add(k);
+        }
+      }
+      // Hive exceptions (kept on purpose, no account data): app_meta and
+      // onboarding_flags (installation/onboarding state), the unclaimed
+      // legacy archive ('legacy_private_unknown', no owner to erase it for)
+      // and device settings in secure_settings. Other scopes are untouched.
+      expect(surviving, containsAll(guestOrOtherSurvives));
+    });
+
+    test('guest erasure removes only the guest scope key', () async {
+      final run = await runAccountOperation(
+        operation: (service) async {
+          ScopeService.setCurrentUserId(null);
+          return service.wipeLocalDevice(userId: null);
+        },
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      final box = Hive.box<dynamic>('secure_settings');
+      expect(box.containsKey('chat_pending_notes_v1::guest'), isFalse);
+      expect(box.containsKey(HiveService.chatPendingNotesBaseKey), isFalse);
+      expect(box.containsKey('chat_pending_notes_v1::user-a'), isTrue);
+      expect(box.containsKey('chat_pending_notes_v1::user-b'), isTrue);
+      expect(box.containsKey('mentor_persona_test'), isTrue);
+      expect(
+        await run.database.select(run.database.healthDailyLogs).get(),
+        isEmpty,
+      );
+    });
+
+    test(
+      'A erasure keeps B and guest chat notes; health logs go for all',
+      () async {
+        final run = await runAccountOperation(
+          operation: (service) => service.deleteAccountAndWipe(),
+        );
+        expect(run.outcome, isA<AccountDeletionReceipt>());
+        final box = Hive.box<dynamic>('secure_settings');
+        expect(box.containsKey('chat_pending_notes_v1::user-a'), isFalse);
+        expect(box.containsKey('chat_pending_notes_v1::user-b'), isTrue);
+        expect(box.containsKey('chat_pending_notes_v1::guest'), isTrue);
+        expect(
+          await run.database.select(run.database.healthDailyLogs).get(),
+          isEmpty,
+        );
+      },
+    );
   });
 }
 
