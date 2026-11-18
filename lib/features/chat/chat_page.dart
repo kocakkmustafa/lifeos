@@ -215,14 +215,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           dayFirst: dayFirst,
         );
         if (local.recognized) {
-          if (local.ready.isNotEmpty) {
+          // Her aday kendi kartında: kısmi yazma hatasında diğer adayın
+          // yeniden onayı çift yazım üretmez.
+          for (final cand in local.ready) {
             _add(
               _Msg.card(
-                _Card(
-                  original: text,
-                  candidates: local.ready,
-                  day: DateTime.now(),
-                ),
+                _Card(original: text, candidates: [cand], day: DateTime.now()),
               ),
             );
           }

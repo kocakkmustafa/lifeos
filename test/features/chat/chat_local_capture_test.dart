@@ -195,6 +195,72 @@ void main() {
     });
   }
 
+  // Düşük güven: sözcükten sayı TÜRETİLMEZ (reviewer ENGEL 1). Kart yok,
+  // yazım yok, soru var; anlamlı ham metin bekleyen notta kalır.
+  for (final (lang, text) in [
+    ('tr', 'ruh halim iyi değil'),
+    ('tr', 'ruh halim çok iyi değil'),
+    ('tr', 'kahve 45'),
+    ('en', 'mood good'),
+  ]) {
+    testWidgets(
+      '[$lang] düşük güven "$text": kart yok, sayı türetilmez, soru',
+      (tester) async {
+        final e = await _pump(tester, lang: lang);
+        await _send(tester, text);
+        expect(find.text(lang == 'tr' ? 'Onayla' : 'Approve'), findsNothing);
+        expect(e.sinks.calls, isEmpty);
+        expect(
+          find.textContaining(
+            lang == 'tr' ? 'tam miktar lazım' : 'exact amount',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
+  testWidgets('karışık metin: her aday KENDİ kartında (çift yazım yok)', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    await _send(tester, '500 ml su içtim, 120 TL market');
+    expect(find.text('Onayla'), findsNWidgets(2));
+    expect(e.sinks.calls, isEmpty);
+    await tester.tap(find.text('Onayla').first);
+    await tester.pumpAndSettle();
+    expect(e.sinks.calls, hasLength(1), reason: 'yalnız onaylanan kart yazar');
+    expect(find.text('Onayla'), findsOneWidget);
+  });
+
+  testWidgets('uzun serbest günlük cümlesi: soru + ham metin bekleyen notta', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    const diary =
+        'Bugün sabah erken kalktım, kahvaltı yaptım ve gün boyu uyku '
+        'düzenimi düşündüm, işe gitmek istemedim';
+    await _send(tester, diary);
+    expect(e.sinks.calls, isEmpty);
+    expect(e.mem.store.load().single.text, contains('uyku düzenimi'));
+  });
+
+  // Kapsam dışı türler yerel yola GİRMEZ → bekleyen not (eskisi gibi).
+  for (final text in [
+    '2 kahve içtim',
+    '30 dk koşu yaptım',
+    '8000 adım attım',
+    'elektrik faturası 450 TL',
+  ]) {
+    testWidgets('kapsam dışı "$text": kart yok, bekleyen not', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, text);
+      expect(find.text('Onayla'), findsNothing);
+      expect(e.sinks.calls, isEmpty);
+      expect(e.mem.store.load(), isNotEmpty);
+    });
+  }
+
   testWidgets('tanınmayan metin → bekleyen not (eskisi gibi)', (tester) async {
     final e = await _pump(tester);
     await _send(tester, 'Öğlen salata yedim');

@@ -60,6 +60,8 @@ final _mood = RegExp(
   caseSensitive: false,
 );
 
+const _kLongFreeText = 60;
+
 CandidateKind? _ambiguousKind(String raw) {
   if (_sleep.hasMatch(raw)) return CandidateKind.sleep;
   if (_mood.hasMatch(raw)) return CandidateKind.mood;
@@ -79,15 +81,23 @@ LocalChatParse parseLocalChat(
   final left = <String>[];
   for (final c in parseCaptureCandidates(text, now: now, dayFirst: dayFirst)) {
     if (kLocalChatKinds.contains(c.kind)) {
-      if (c.missingFields.isEmpty) {
+      if (c.missingFields.isEmpty &&
+          c.provenance.confidence >= CaptureCandidate.reviewThreshold) {
         ready.add(c);
-      } else if (!ask.contains(c.kind)) {
-        ask.add(c.kind);
+      } else {
+        // Eksik miktar ya da düşük güven (ör. "ruh halim iyi değil", birimsiz
+        // "kahve 45"): sözcükten sayı TÜRETİLMEZ, kullanıcıya sorulur. Düşük
+        // güvenli parça serbest metin olabilir: ham metin bekleyen nota da gider.
+        if (c.missingFields.isEmpty) left.add(c.raw);
+        if (!ask.contains(c.kind)) ask.add(c.kind);
       }
       continue;
     }
     final k = c.kind == CandidateKind.unknown ? _ambiguousKind(c.raw) : null;
     if (k != null) {
+      // Uzun serbest metin (günlük cümlesi) kaybolmasın: soru + ham metin
+      // bekleyen notta. Kısa komutlar ("ruh halimi kaydet") not üretmez.
+      if (text.trim().length > _kLongFreeText) left.add(c.raw);
       if (!ask.contains(k)) ask.add(k);
     } else {
       left.add(c.raw);

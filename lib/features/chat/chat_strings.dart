@@ -127,9 +127,9 @@ class ChatStrings {
     final names = kinds.map(_kind).join(', ');
     final ex = kinds.map(_example).where((e) => e.isNotEmpty).join(' / ');
     return _s(
-      'Bunu kaydetmek için tam miktar lazım ($names). Hiçbir şey '
+      'Bunu kaydetmek için tam miktar lazım ($names). Hiçbir kayıt '
           'yazmadım; miktarla yeniden yazar mısın? Örnek: $ex',
-      'I need the exact amount to record this ($names). Nothing was '
+      'I need the exact amount to record this ($names). No record was '
           'saved; could you write it again with the amount? Example: $ex',
     );
   }
