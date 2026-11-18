@@ -189,7 +189,12 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
     final date = DateTime.tryParse(tx.date);
     final budgets = ref.watch(budgetsProvider).value ?? const <BudgetRow>[];
     BudgetRow? budget;
-    if (tx.type == 'expense') {
+    final now = DateTime.now();
+    // budgetsProvider yalnız içinde bulunulan ayı hesaplar: başka ayın
+    // hareketinde "Bütçeye etkisi" gösterilmez.
+    final sameMonth =
+        date != null && date.year == now.year && date.month == now.month;
+    if (tx.type == 'expense' && sameMonth) {
       for (final b in budgets) {
         if (b.category == tx.category) budget = b;
       }

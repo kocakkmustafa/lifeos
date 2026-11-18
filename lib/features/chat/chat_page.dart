@@ -22,8 +22,7 @@ import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
-import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
-import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
+import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
@@ -312,21 +311,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       container.invalidate(coursesListProvider);
       container.invalidate(weeklyReviewStatsProvider);
       container.invalidate(aiSleepMinutesProvider);
-      // Sohbet finans işlemi (gider/gelir) yazabilir: finans ekranları bayat kalmaz.
-      container.invalidate(todayTransactionsProvider);
-      container.invalidate(budgetsProvider);
-      container.invalidate(weeklyReflectionProvider);
-      container.invalidate(monthlyIncomeProvider);
-      container.invalidate(cashflowScenario30Provider);
-      container.invalidate(cashflowScenario90Provider);
-      container.invalidate(financeMonthSummaryProvider);
-      container.invalidate(financeMonthTransactionsProvider);
+      invalidateFinanceProviders(container.invalidate);
     }
     return count;
   }
 
   Future<int> _applyCandidates(_Card c) async {
     if (BackupLifecycle.isWiping) return 0;
+    final container = ProviderScope.containerOf(context, listen: false);
     final list = c.candidates!;
     final needs = list.any(captureCandidateNeedsCurrencyContext);
     final code = needs ? await ref.refresh(currencyCodeProvider.future) : null;
@@ -344,6 +336,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (r.heldTwins.isNotEmpty && r.written == 0 && mounted) {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
     }
+    if (r.written > 0) invalidateFinanceProviders(container.invalidate);
     return r.written;
   }
 

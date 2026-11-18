@@ -22,6 +22,7 @@ String formatFinanceMoney(
   required String symbol,
   bool signed = false,
 }) {
+  if (!amount.isFinite) return '—';
   final cents = (amount.abs() * 100).round();
   if (cents % 100 == 0) {
     return lifeMoney(amount, symbol: symbol, signed: signed);

@@ -1,3 +1,4 @@
+import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +10,6 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
-import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/presentation/widgets/health_front_page.dart'
     show HealthKvRow;
@@ -194,7 +194,7 @@ class _FinanceQuickEntryScreenState
   void _showRecordedFeedback() {
     if (!mounted) return;
     // Hub yığında canlı kaldığı için "bugün" listesi kendiliğinden tazelenmez.
-    ref.invalidate(todayTransactionsProvider);
+    invalidateFinanceProviders(ref.invalidate);
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(
       context,

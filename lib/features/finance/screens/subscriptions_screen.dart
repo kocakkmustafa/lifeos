@@ -64,6 +64,7 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = LifeStrings.of(context);
     final symbol = CurrencyService.symbol(subs.first.currency);
+    final same = subs.every((x) => x.currency == subs.first.currency);
     final p = LifePalette.of(context);
     final paying = [
       for (final x in subs)
@@ -75,17 +76,29 @@ class _Content extends StatelessWidget {
       children: [
         LifeHeroCard(
           label: s.finMonthlyTotal,
-          value: '≈ ${formatFinanceMoney(monthly, symbol: symbol)}',
-          caption: s.finSubsSummary(
-            paying.length,
-            formatFinanceMoney(monthly * 12, symbol: symbol),
-          ),
+          // Farklı para birimleri tek sembolle toplanmaz.
+          value: same
+              ? '≈ ${formatFinanceMoney(monthly, symbol: symbol)}'
+              : '${paying.length}',
+          caption: same
+              ? s.finSubsSummary(
+                  paying.length,
+                  formatFinanceMoney(monthly * 12, symbol: symbol),
+                )
+              : s.finSubsList,
         ),
         FinSection(s.finSubsList),
         FinRows(
           rows: [
             for (var i = 0; i < subs.length; i++)
-              _row(context, s, subs[i], symbol, p, last: i == subs.length - 1),
+              _row(
+                context,
+                s,
+                subs[i],
+                CurrencyService.symbol(subs[i].currency),
+                p,
+                last: i == subs.length - 1,
+              ),
           ],
         ),
         FinSection(s.finUpcomingTitle),

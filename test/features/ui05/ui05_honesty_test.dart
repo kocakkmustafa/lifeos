@@ -8,23 +8,18 @@ import 'package:flutter_test/flutter_test.dart';
 String _read(String p) => File(p).readAsStringSync();
 
 void main() {
-  const writeGuards = [
+  // Gider/gelir yazan her yol tek yardımcıyla tazeler.
+  const writePaths = [
     'lib/features/chat/chat_page.dart',
     'lib/features/today/presentation/screens/ai_journal_entry_screen.dart',
+    'lib/features/today/widgets/capture_bar.dart',
+    'lib/features/nehir/nehir_anlat_sor.dart',
+    'lib/features/finance/screens/finance_quick_entry_screen.dart',
   ];
-  for (final f in writeGuards) {
-    for (final p in [
-      'todayTransactionsProvider',
-      'budgetsProvider',
-      'weeklyReflectionProvider',
-      'monthlyIncomeProvider',
-      'financeMonthSummaryProvider',
-      'financeMonthTransactionsProvider',
-    ]) {
-      test('$f yazım sonrası $p invalidate eder', () {
-        expect(_read(f), contains('container.invalidate($p)'));
-      });
-    }
+  for (final f in writePaths) {
+    test('$f yazım sonrası invalidateFinanceProviders çağırır', () {
+      expect(_read(f), contains('invalidateFinanceProviders('));
+    });
   }
 
   // "chatAdd" yalnız gider/gelir işlem listelerini gösteren ekranlarda.

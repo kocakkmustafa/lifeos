@@ -1,6 +1,7 @@
 // LIFE-UX-04 adım B — Anlat/Sor katmanı (yalnız metin; ses v1 dışı).
 // Girdi niyete göre ayrılır: soru → hafızadan kaynaklı yanıt (kayıt AÇILMAZ);
 // kayıt → "Anladığım" onay kartı; onaysız kalıcı yazım YOK (ADR-0001 canPersist).
+import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -484,7 +485,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     ref.invalidate(brainCrossMetricInsightsProvider);
     ref.invalidate(moodTodayProvider);
     ref.invalidate(moodHistoryProvider);
-    ref.invalidate(todayTransactionsProvider);
+    invalidateFinanceProviders(ref.invalidate);
     ref.invalidate(todayPriorityCardsProvider);
   }
 

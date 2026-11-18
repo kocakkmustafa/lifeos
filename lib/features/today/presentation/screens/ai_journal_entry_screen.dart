@@ -1,6 +1,5 @@
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
-import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
-import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
+import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
@@ -152,14 +151,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         container.invalidate(coursesListProvider);
         container.invalidate(weeklyReviewStatsProvider);
         container.invalidate(aiSleepMinutesProvider);
-        container.invalidate(todayTransactionsProvider);
-        container.invalidate(budgetsProvider);
-        container.invalidate(weeklyReflectionProvider);
-        container.invalidate(monthlyIncomeProvider);
-        container.invalidate(cashflowScenario30Provider);
-        container.invalidate(cashflowScenario90Provider);
-        container.invalidate(financeMonthSummaryProvider);
-        container.invalidate(financeMonthTransactionsProvider);
+        invalidateFinanceProviders(container.invalidate);
       }
       if (!mounted) return;
 
