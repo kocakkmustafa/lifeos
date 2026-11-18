@@ -2432,7 +2432,16 @@ class HiveService {
     // (persona, integrity journal, on-device-LLM opt-in, health-connect flag)
     // is a device/installation setting and stays.
     await progress.attempt(() async {
-      if (!Hive.isBoxOpen(_secureSettingsBoxName)) return;
+      if (!Hive.isBoxOpen(_secureSettingsBoxName)) {
+        // Closed is only safe when nothing is on disk: an unreadable box
+        // (corruption, cipher mismatch) may still hold the notes.
+        final dir = _hiveDirPath;
+        if (dir != null &&
+            File('$dir/$_secureSettingsBoxName.hive').existsSync()) {
+          throw const HiveWipeIncomplete(1);
+        }
+        return;
+      }
       final box = _secureSettingsBox;
       final keys = [chatPendingNotesKeyFor(scope), chatPendingNotesBaseKey];
       var removed = 0;
@@ -2847,8 +2856,9 @@ class HiveService {
         parts.where((part) => part == 'lifeos_backups').length != 1 ||
         parts[parts.length - 3] != 'lifeos_backups' ||
         !RegExp(r'^export_[A-Za-z0-9_-]+$').hasMatch(parts[parts.length - 2]) ||
-        !RegExp(r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$')
-            .hasMatch(parts.last)) {
+        !RegExp(
+          r'^lifeos_backup_[0-9]{8}_[0-9]{6}\.json$',
+        ).hasMatch(parts.last)) {
       return null;
     }
     return p.posix.joinAll(parts.sublist(parts.length - 3));

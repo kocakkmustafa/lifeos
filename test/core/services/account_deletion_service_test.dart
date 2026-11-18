@@ -1003,11 +1003,12 @@ void main() {
     // No owner column and the schema may not change, so erasure empties the
     // whole table (the local database belongs to the device's single user).
     const wholePurged = {'health_daily_logs'};
-    // OPEN GAP, reported to Project Orchestration: personal-data tables with
-    // NO owner column that account erasure does NOT clear today. Purging them
-    // is a product decision outside LIFE-DEL-01 (the existing tests also
-    // assert user_profiles is left intact). Listed so the gap is visible and a
-    // follow-up ticket flips each one into wholePurged.
+    // OPEN GAP (ticket LIFE-DEL-02): personal-data tables with NO owner
+    // column (so no per-owner purge) that account erasure does NOT clear
+    // today. Purging them is a product decision that is still pending, outside
+    // LIFE-DEL-01; the existing tests also assert user_profiles is left
+    // intact. Listed so the gap stays visible and LIFE-DEL-02 moves each table
+    // into wholePurged.
     const openGapUnpurged = {
       'education_profiles',
       'courses',
@@ -1060,7 +1061,8 @@ void main() {
       expect(classified.toSet().difference(all), isEmpty);
     });
 
-    test('account erasure leaves no account data in Drift or Hive', () async {
+    test('account erasure leaves no account data (except openGapUnpurged)',
+        () async {
       final run = await runAccountOperation(
         operation: (service) => service.deleteAccountAndWipe(),
       );
@@ -1125,6 +1127,11 @@ void main() {
               reason: '$name/$k',
             );
           }
+          expect(
+            value.toString().contains('synthetic-note-user-a'),
+            isFalse,
+            reason: 'note text survived under $name/$k',
+          );
           surviving.add(k);
         }
       }
@@ -1149,6 +1156,10 @@ void main() {
       expect(box.containsKey('chat_pending_notes_v1::user-a'), isTrue);
       expect(box.containsKey('chat_pending_notes_v1::user-b'), isTrue);
       expect(box.containsKey('mentor_persona_test'), isTrue);
+      expect(
+        await run.database.select(run.database.healthDailyLogs).get(),
+        isEmpty,
+      );
     });
 
     test(

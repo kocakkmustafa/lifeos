@@ -25,9 +25,8 @@ import 'package:lifeos/app/di/provider_credential_providers.dart';
 
 typedef DeleteProviderCredentials =
     Future<List<ProviderDeletionReceipt>> Function();
-typedef DeleteProviderCredential = Future<ProviderDeletionReceipt> Function(
-  ProviderId provider,
-);
+typedef DeleteProviderCredential =
+    Future<ProviderDeletionReceipt> Function(ProviderId provider);
 typedef CloseDatabase = Future<void> Function();
 typedef DeleteDatabaseFiles = Future<int> Function(Directory? documentsDir);
 typedef ResetEncryptionKeys = Future<void> Function();
