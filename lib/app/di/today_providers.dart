@@ -5,6 +5,7 @@ import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/data/repositories/today_config_repository.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -69,6 +70,10 @@ final aiEntryApplyServiceProvider = Provider<AiEntryApplyService>((ref) {
               source: 'ai_chat',
             ),
           );
+      // Uyku özeti (Sağlık pill) Hive'ı salt okur; yazım yolu kendini yeniler.
+      if (type == TrackerTypes.sleepTstMin) {
+        ref.invalidate(sleepEntriesProvider);
+      }
     },
   );
 });

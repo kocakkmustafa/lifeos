@@ -67,7 +67,6 @@ void main() {
         .read(aiEntryApplyServiceProvider)
         .apply(log({'sleep_hours': 7.5}));
     expect(n, 1);
-    container.invalidate(sleepEntriesProvider);
     final e = container.read(sleepEntriesProvider);
     expect(e, hasLength(1));
     expect(e.single.value, 450);

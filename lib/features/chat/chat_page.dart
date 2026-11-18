@@ -1254,6 +1254,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _lastWriteKind = EditKind.multi;
       invalidateEducationProviders(container.invalidate);
       container.invalidate(aiSleepMinutesProvider);
+      container.invalidate(sleepEntriesProvider);
       invalidateFinanceProviders(container.invalidate);
     }
     return count;
