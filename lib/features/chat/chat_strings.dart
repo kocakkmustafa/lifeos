@@ -5,6 +5,7 @@
 // (sohbet) ve Durum2 (yapay zekâ kapalı) panoları.
 import 'package:flutter/widgets.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/features/chat/local_health_intent.dart';
 
 class ChatStrings {
   const ChatStrings(this.tr);
@@ -133,4 +134,72 @@ class ChatStrings {
           'saved; could you write it again with the amount? Example: $ex',
     );
   }
+
+  // LIFE-UI-08b: tahlil değeri ve ilaç alındı (sağlık verisi; tıbbi yorum yok).
+  String rawLine(String raw) => _s('Yazdığın: “$raw”', 'You wrote: “$raw”');
+  String get hedgeNote => _s(
+    'İfade belirsiz görünüyor (olumsuz, geçmiş ya da gelecek olabilir). '
+        'Ham metne bakıp yalnız doğruysa onayla.',
+    'The wording looks uncertain (negated, past or future?). Check the raw '
+        'text and approve only if it is right.',
+  );
+  String labRow(LabCandidate c, String value) {
+    final unitNote = c.unitFromText
+        ? ''
+        : _s(
+            ' (birim yazılmadı; ${c.unit} olarak kaydedilir)',
+            ' (no unit written; saved as ${c.unit})',
+          );
+    return _s(
+      'Tahlil: ${c.markerName} = $value ${c.unit}$unitNote · tarih: bugün',
+      'Lab value: ${c.markerName} = $value ${c.unit}$unitNote · date: today',
+    );
+  }
+
+  String askLab(List<LabAsk> asks) {
+    final parts = [
+      for (final a in asks)
+        switch (a.reason) {
+          LabAskReason.noValue => _s(
+            '${a.markerName}: değer yazılmamış',
+            '${a.markerName}: no value written',
+          ),
+          LabAskReason.ambiguousNumber => _s(
+            '${a.markerName}: sayı net değil (ondalık ayracı?)',
+            '${a.markerName}: the number is unclear (decimal separator?)',
+          ),
+          LabAskReason.unitMismatch => _s(
+            '${a.markerName}: birim ${a.canonicalUnit} değil; birim '
+                'çevirmiyorum',
+            '${a.markerName}: the unit is not ${a.canonicalUnit}; I do not '
+                'convert units',
+          ),
+        },
+    ];
+    return _s(
+      'Tahlil kaydı için değer ve birim net olmalı. Hiçbir kayıt yazmadım. '
+          '${parts.join('; ')}. Örnek: hemoglobin 13,5 g/dL',
+      'A lab record needs a clear value and unit. Nothing was saved. '
+          '${parts.join('; ')}. Example: hemoglobin 13.5 g/dL',
+    );
+  }
+
+  String medRow(String name) =>
+      _s('İlaç alındı: $name · bugün', 'Medication taken: $name · today');
+  String get medNotFound => _s(
+    'Kayıtlı ilacın bulunamadı; hiçbir kayıt yazmadım. İlaç adını, bugünün '
+        'programındaki adıyla yazar mısın?',
+    'I could not find that medication in today\'s schedule; nothing was '
+        'saved. Could you write its name as in your schedule?',
+  );
+  String medAmbiguous(List<String> names) => _s(
+    'Birden fazla ilaç eşleşti (${names.join(', ')}); hangisi? Hiçbir kayıt '
+        'yazmadım.',
+    'More than one medication matched (${names.join(', ')}); which one? '
+        'Nothing was saved.',
+  );
+  String medAlready(String name) => _s(
+    '$name bugün zaten alındı olarak işaretli; yeniden yazmadım.',
+    '$name is already marked as taken today; I did not write it again.',
+  );
 }
