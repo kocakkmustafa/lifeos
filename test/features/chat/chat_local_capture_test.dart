@@ -81,6 +81,8 @@ Future<_Env> _pump(
   bool ai = false,
   String lang = 'tr',
   AiParseService? parse,
+  String symbol = '₺',
+  String code = 'TRY',
 }) async {
   final sinks = _Sinks();
   final mem = _Mem();
@@ -89,8 +91,8 @@ Future<_Env> _pump(
     overrides: [
       aiAvailableProvider.overrideWith((ref) async => ai),
       chatPendingStoreProvider.overrideWithValue(mem.store),
-      currencySymbolProvider.overrideWith((ref) async => '₺'),
-      currencyCodeProvider.overrideWith((ref) async => 'TRY'),
+      currencySymbolProvider.overrideWith((ref) async => symbol),
+      currencyCodeProvider.overrideWith((ref) async => code),
       captureCommitProvider.overrideWithValue(
         CaptureCommitService(
           store: InMemoryCaptureCandidateStore(),
@@ -161,6 +163,86 @@ void main() {
       expect(e.mem.store.load(), isEmpty);
     });
   }
+
+  // Sim kusuru: hesap USD iken "50 TL market harcadım" kartta "$50" gösterip
+  // Onayla'da belirsiz "Hiçbir şey yazılmadı" veriyordu. Artık kart metindeki
+  // para birimini gösterir, uyuşmazlığı açıkça söyler; yazılmaz, dönüştürülmez.
+  testWidgets('USD profil + "50 TL market": kart ₺50 + uyuşmazlık notu; '
+      'Onayla açıklayıcı mesaj, kayıt YOK', (tester) async {
+    final e = await _pump(tester, symbol: r'$', code: 'USD');
+    await _send(tester, '50 TL market harcadım');
+    expect(find.textContaining('₺50'), findsOneWidget);
+    expect(find.textContaining(r'$50'), findsNothing);
+    expect(find.textContaining('TRY'), findsOneWidget);
+    expect(find.textContaining('USD'), findsOneWidget);
+    await tester.tap(find.text('Onayla'));
+    await tester.pumpAndSettle();
+    expect(e.sinks.calls, isEmpty);
+    expect(find.textContaining('Hiçbir şey yazılmadı'), findsNothing);
+    expect(find.textContaining('birimi değiştirmeden'), findsWidgets);
+  });
+
+  testWidgets('USD profil + "50 dolar market": kart \$50, Onayla → yazılır', (
+    tester,
+  ) async {
+    final e = await _pump(tester, symbol: r'$', code: 'USD');
+    await _send(tester, '50 dolar market');
+    expect(find.textContaining(r'$50'), findsOneWidget);
+    await tester.tap(find.text('Onayla'));
+    await tester.pumpAndSettle();
+    expect(e.sinks.calls, ['expense:50']);
+  });
+
+  testWidgets('TRY profil + "50 dolar market": ₺ UYDURULMAZ; \$50 + uyarı, '
+      'yazılmaz', (tester) async {
+    final e = await _pump(tester);
+    await _send(tester, '50 dolar market');
+    expect(find.textContaining(r'$50'), findsOneWidget);
+    expect(find.textContaining('₺50'), findsNothing);
+    await tester.tap(find.text('Onayla'));
+    await tester.pumpAndSettle();
+    expect(e.sinks.calls, isEmpty);
+  });
+
+  testWidgets(
+    'TRY profil + "maaşım 3000 dolardı": USD açık, uyuşmazlık, yazım yok',
+    (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'maaşım 3000 dolardı');
+      expect(find.textContaining('USD'), findsWidgets);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, isEmpty);
+      expect(find.textContaining('birimi değiştirmeden'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    '"50 GBP market": desteklenmeyen birim: profil simgesi uydurulmaz, kart/yazım yok',
+    (tester) async {
+      final e = await _pump(tester, symbol: r'$', code: 'USD');
+      await _send(tester, '50 GBP market');
+      expect(find.textContaining(r'$50'), findsNothing);
+      expect(find.text('Onayla'), findsNothing);
+      expect(e.sinks.calls, isEmpty);
+    },
+  );
+
+  testWidgets('"Euro 2024 izledim" ve "dolar kuru 50": yazım yok', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    await _send(tester, 'Euro 2024 izledim');
+    await _send(tester, 'dolar kuru 50');
+    expect(e.sinks.calls, isEmpty);
+  });
+
+  testWidgets('"50 market" (birim ve tür yok): kart/yazım yok', (tester) async {
+    final e = await _pump(tester, symbol: r'$', code: 'USD');
+    await _send(tester, '50 market');
+    expect(find.text('Onayla'), findsNothing);
+    expect(e.sinks.calls, isEmpty);
+  });
 
   testWidgets('vazgeç (Düzelt): kayıt YOK', (tester) async {
     final e = await _pump(tester);

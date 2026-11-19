@@ -91,6 +91,13 @@ class NehirB {
     'The currency does not match your profile; nothing was saved.',
   );
 
+  String get currencyUnclear => _s(
+    'Para birimi anlaşılamadı (desteklenen: TRY, USD, EUR); kayıt yazılmaz. '
+        'Düzelt ile metni değiştir.',
+    'Currency not understood (supported: TRY, USD, EUR); it will not be '
+        'saved. Use Fix to change the text.',
+  );
+
   /// [metinKodu]: kullanıcı metnindeki birim (TRY/USD/EUR); [profilKodu]:
   /// profilin para birimi. Tutar dönüştürülmez; eyleme dönük metin.
   String currencyMismatchDetail(String metinKodu, String profilKodu) => _s(
