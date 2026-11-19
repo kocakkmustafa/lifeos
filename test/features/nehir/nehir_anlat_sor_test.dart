@@ -954,6 +954,27 @@ void main() {
       },
     );
 
+    testWidgets('profil TRY + "50 dolar market": mesaj USD/TRY, yazım yok', (
+      t,
+    ) async {
+      final o = bellekOrtami();
+      await pumpNehir(
+        t,
+        o,
+        gercekDepo: true,
+        paraBirimi: 'TRY',
+        boyut: const Size(360, 740),
+      );
+      await _yaz(t, 'bugün market fişi 50 dolar');
+      await _dokun(t, find.byKey(const ValueKey('nehir-onayla-1')));
+      await settleAsync(t);
+      expect(
+        find.text(_b.currencyMismatchDetail('USD', 'TRY')),
+        findsOneWidget,
+      );
+      expect(await _depo(t, o), isEmpty);
+    });
+
     for (final olcek in [1.0, 1.5]) {
       testWidgets('hata satırı sonrası kart kesilmez, düğmeler görünür '
           '(ölçek $olcek)', (t) async {

@@ -9,6 +9,8 @@ import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/memory/memory_query_service.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureExplicitCurrencyCode;
 import 'package:lifeos/domain/memory/memory_query.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
@@ -463,7 +465,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
         case NehirYazimSonucu.reddedildi:
           bekleyen.mesaj(t.id, b.rejectedWrite);
         case NehirYazimSonucu.paraBirimi:
-          final metinKodu = NehirB.unitCode(t.aday.unit);
+          final metinKodu = captureExplicitCurrencyCode(t.aday.raw);
           bekleyen.mesaj(
             t.id,
             metinKodu == null || profilKodu == null
