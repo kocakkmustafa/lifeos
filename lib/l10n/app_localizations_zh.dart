@@ -5878,6 +5878,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayTabAreas => '发现';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count 个领域';
+  }
+
+  @override
+  String get discoverAskInChat => '在聊天中提问';
+
+  @override
+  String get discoverNotMedical => '这不是医疗建议。';
+
+  @override
+  String get discoverNotInvestment => '这不是投资建议。';
+
+  @override
   String get discoverLensesTitle => '发现视角';
 
   @override
@@ -19591,6 +19605,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get todayTabAreas => '发现';
+
+  @override
+  String discoverAreaCount(Object count) {
+    return '$count 个领域';
+  }
+
+  @override
+  String get discoverAskInChat => '在聊天中提问';
+
+  @override
+  String get discoverNotMedical => '这不是医疗建议。';
+
+  @override
+  String get discoverNotInvestment => '这不是投资建议。';
 
   @override
   String get discoverLensesTitle => '发现视角';

@@ -11147,6 +11147,30 @@ abstract class AppLocalizations {
   /// **'Discover'**
   String get todayTabAreas;
 
+  /// No description provided for @discoverAreaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} areas'**
+  String discoverAreaCount(Object count);
+
+  /// No description provided for @discoverAskInChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in chat'**
+  String get discoverAskInChat;
+
+  /// No description provided for @discoverNotMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not medical advice.'**
+  String get discoverNotMedical;
+
+  /// No description provided for @discoverNotInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Not investment advice.'**
+  String get discoverNotInvestment;
+
   /// No description provided for @discoverLensesTitle.
   ///
   /// In en, this message translates to:

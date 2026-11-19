@@ -5940,6 +5940,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayTabAreas => '見つける';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count件の領域';
+  }
+
+  @override
+  String get discoverAskInChat => 'チャットで質問';
+
+  @override
+  String get discoverNotMedical => 'これは医療上のアドバイスではありません。';
+
+  @override
+  String get discoverNotInvestment => '投資アドバイスではありません。';
+
+  @override
   String get discoverLensesTitle => '見つけるレンズ';
 
   @override

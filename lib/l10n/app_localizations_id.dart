@@ -6117,6 +6117,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayTabAreas => 'Jelajahi';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count area';
+  }
+
+  @override
+  String get discoverAskInChat => 'Tanya di obrolan';
+
+  @override
+  String get discoverNotMedical => 'Ini bukan saran medis.';
+
+  @override
+  String get discoverNotInvestment => 'Bukan saran investasi.';
+
+  @override
   String get discoverLensesTitle => 'Lensa Jelajahi';
 
   @override

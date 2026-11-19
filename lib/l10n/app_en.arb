@@ -2618,6 +2618,15 @@
   "todayWeekdayShortSun": "Sun",
   "todayTabToday": "Today",
   "todayTabAreas": "Discover",
+  "discoverAreaCount": "{count} areas",
+  "@discoverAreaCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "discoverAskInChat": "Ask in chat",
+  "discoverNotMedical": "This is not medical advice.",
+  "discoverNotInvestment": "Not investment advice.",
   "discoverLensesTitle": "Discover lenses",
   "discoverLensEducationWorkTitle": "Education & Work",
   "discoverLensLifeQuestion": "Goals, routines, important dates",

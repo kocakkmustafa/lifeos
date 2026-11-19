@@ -5950,6 +5950,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayTabAreas => '탐색';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '영역 $count개';
+  }
+
+  @override
+  String get discoverAskInChat => '채팅에서 질문';
+
+  @override
+  String get discoverNotMedical => '의학적 조언이 아닙니다.';
+
+  @override
+  String get discoverNotInvestment => '투자 조언이 아닙니다.';
+
+  @override
   String get discoverLensesTitle => '탐색 렌즈';
 
   @override
