@@ -6109,6 +6109,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get todayTabAreas => 'खोजें';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count क्षेत्र';
+  }
+
+  @override
+  String get discoverAskInChat => 'चैट में पूछें';
+
+  @override
+  String get discoverNotMedical => 'यह चिकित्सीय सलाह नहीं है।';
+
+  @override
+  String get discoverNotInvestment => 'यह निवेश सलाह नहीं है।';
+
+  @override
   String get discoverLensesTitle => 'खोज के नज़रिए';
 
   @override

@@ -6137,6 +6137,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get todayTabAreas => 'Explorar';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count áreas';
+  }
+
+  @override
+  String get discoverAskInChat => 'Perguntar no chat';
+
+  @override
+  String get discoverNotMedical => 'Isto não é orientação médica.';
+
+  @override
+  String get discoverNotInvestment => 'Não é recomendação de investimento.';
+
+  @override
   String get discoverLensesTitle => 'Perspectivas para explorar';
 
   @override
@@ -20508,6 +20522,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get todayTabAreas => 'Explorar';
+
+  @override
+  String discoverAreaCount(Object count) {
+    return '$count áreas';
+  }
+
+  @override
+  String get discoverAskInChat => 'Perguntar no chat';
+
+  @override
+  String get discoverNotMedical => 'Isto não é orientação médica.';
+
+  @override
+  String get discoverNotInvestment => 'Não é recomendação de investimento.';
 
   @override
   String get discoverLensesTitle => 'Perspectivas para explorar';

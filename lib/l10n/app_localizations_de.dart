@@ -6143,6 +6143,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get todayTabAreas => 'Entdecken';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count Bereiche';
+  }
+
+  @override
+  String get discoverAskInChat => 'Im Chat fragen';
+
+  @override
+  String get discoverNotMedical => 'Das ist keine medizinische Beratung.';
+
+  @override
+  String get discoverNotInvestment => 'Keine Anlageberatung.';
+
+  @override
   String get discoverLensesTitle => 'Blickwinkel entdecken';
 
   @override

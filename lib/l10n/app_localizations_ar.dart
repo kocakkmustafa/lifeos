@@ -6075,6 +6075,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayTabAreas => 'اكتشف';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count مجالات';
+  }
+
+  @override
+  String get discoverAskInChat => 'اسأل في المحادثة';
+
+  @override
+  String get discoverNotMedical => 'هذه ليست نصيحة طبية.';
+
+  @override
+  String get discoverNotInvestment => 'هذه ليست نصيحة استثمارية.';
+
+  @override
   String get discoverLensesTitle => 'عدسات الاكتشاف';
 
   @override
