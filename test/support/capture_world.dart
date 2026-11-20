@@ -144,6 +144,9 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
   }
 
   @override
+  Future<bool> journalHas(String id) async => journal.contains(id);
+
+  @override
   String spendingCellId(DateTime day) =>
       'spending:${FinanceOwner.capture().ref}:${_key(day)}';
   @override

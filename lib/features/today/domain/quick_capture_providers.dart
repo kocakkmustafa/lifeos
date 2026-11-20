@@ -121,6 +121,13 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   }
 
   @override
+  Future<bool> journalHas(String id) async {
+    final row = await FinanceBridgeJournal().row(id);
+    return row != null &&
+        FinanceOwnerEnvelope.owns(row, FinanceOwner.capture().ref);
+  }
+
+  @override
   String spendingCellId(DateTime day) {
     final k =
         '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';

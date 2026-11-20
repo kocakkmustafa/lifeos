@@ -431,15 +431,19 @@ void main() {
       expect(await e.world.brainCount, 1);
     });
 
-    testWidgets('onaydan önce kayıt silinmişse dokunmaz', (tester) async {
+    testWidgets('onaydan önce kayıt silinmişse yetim iz temizlenir', (
+      tester,
+    ) async {
       final e = await _pump(tester);
       await _send(tester, '250 ml su içtim');
       await _approve(tester, 'Onayla');
       await _send(tester, 'son su kaydını sil');
       e.world.health.clear();
       await _approve(tester, 'Sil');
-      expect(e.world.candidates.length, 1);
-      expect(await e.world.brainCount, 1);
+      // Kayıt yok: kullanıcı verisine dokunulmaz, yetim aday/türev temizlenir.
+      expect(find.textContaining('artık yok'), findsWidgets);
+      expect(e.world.candidates.length, 0);
+      expect(await e.world.brainCount, 0);
     });
   });
 

@@ -3,6 +3,7 @@
 // ile yapılır; sink'ler üretimdeki biçimi (Hive girişi, Drift işlemi, AD-06
 // günlüğü, beyin hücreleri) aynı bellek dünyasına yazar.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 
@@ -123,12 +124,138 @@ void main() {
     await eraseAndProve(spec);
   });
 
-  test('kayıt yoksa (başka yerden silinmiş) hiçbir şeye dokunmaz', () async {
+  test('kayıt yoksa: türev gerçeğe göre düzelir, yetim aday silinir', () async {
     final s = await w.write('250 ml su içtim');
     w.health.clear();
     expect(await eraser.erase(s.single), CaptureEraseOutcome.notFound);
+    expect(w.candidates.length, 0);
+    expect(await w.brainCount, 0); // girişsiz kalmış gün hücresi
+  });
+
+  test('su: yeniden deneme çift düşme üretmez (yeniden hesap)', () async {
+    final a = await w.write('250 ml su içtim');
+    await w.write('500 ml su içtim');
+    // Çökme: ana giriş silindi, beyin düşümü yapılmadı (toplam hâlâ 750).
+    w.health.removeWhere((e) => e.value == 250);
+    expect(
+      (await w.brain.cellById('water:$captureDayKey'))!.data['value'],
+      750,
+    );
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.notFound);
+    expect(
+      (await w.brain.cellById('water:$captureDayKey'))!.data['value'],
+      500,
+    );
+    // Aynı silmenin tekrarı toplamı daha da düşürmez.
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.notFound);
+    expect(
+      (await w.brain.cellById('water:$captureDayKey'))!.data['value'],
+      500,
+    );
     expect(w.candidates.length, 1);
-    expect(await w.brainCount, 1);
+  });
+
+  test('ruh hâli: mood_checkin kullanıcı kaydı silinmez', () async {
+    final s = await w.write('ruh halim 4');
+    final cell = (await w.brain.cellById('mood:$captureDayKey'))!;
+    await w.brain.upsertCell(
+      cell.copyWith(data: {...cell.data, 'source': 'mood_checkin'}),
+    );
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.notFound);
+    expect(await w.brain.cellById('mood:$captureDayKey'), isNotNull);
+    expect(w.candidates.length, 0); // yetim aday temizlendi
+  });
+
+  test('uyku: eşdeğer ikinci giriş kalıyorsa hücre silinmez', () async {
+    final a = await w.write('7 saat uyudum');
+    await w.write('7 saat uyudum');
+    expect(await eraser.erase(a.single), CaptureEraseOutcome.erased);
+    expect(w.health, hasLength(1));
+    expect((await w.brain.cellById('sleep:$captureDayKey'))!.data['value'], 7);
+  });
+
+  test('uyku: son beyan silinince hücre önceki beyana döner', () async {
+    await w.write('7 saat uyudum');
+    final b = await w.write('8 saat uyudum');
+    expect((await w.brain.cellById('sleep:$captureDayKey'))!.data['value'], 8);
+    expect(await eraser.erase(b.single), CaptureEraseOutcome.erased);
+    expect((await w.brain.cellById('sleep:$captureDayKey'))!.data['value'], 7);
+  });
+
+  test('harcama: elle girilmiş aynı tutar/not kaydı seçilmez', () async {
+    w.finance.add(
+      DailyFinanceEntry(
+        id: 'manual',
+        date: captureDay,
+        type: 'expense',
+        amount: 450,
+        note: 'market 450 ₺ harcadım',
+      ),
+    );
+    w.drift.add('manual');
+    final s = await w.write('market 450 ₺ harcadım');
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
+    expect(w.finance.single.id, 'manual');
+    expect(w.drift, {'manual'});
+  });
+
+  test(
+    'gelir: kategorisiz sohbet girişi seçilir, kategorili elle kayıt kalır',
+    () async {
+      w.finance.add(
+        DailyFinanceEntry(
+          id: 'manual',
+          date: captureDay,
+          type: 'income',
+          amount: 30000,
+          category: 'salary',
+          note: 'maaş 30000 ₺ yattı',
+        ),
+      );
+      final s = await w.write('maaş 30000 ₺ yattı');
+      expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
+      expect(w.finance.single.id, 'manual');
+    },
+  );
+
+  test(
+    'gelir: yalnız birden çok kategorili eşleşme varsa belirsiz, dokunulmaz',
+    () async {
+      for (final id in ['m1', 'm2']) {
+        w.finance.add(
+          DailyFinanceEntry(
+            id: id,
+            date: captureDay,
+            type: 'income',
+            amount: 30000,
+            category: 'salary',
+            note: 'maaş 30000 ₺ yattı',
+          ),
+        );
+      }
+      final spec = CaptureRecordSpec(
+        kind: EraseKind.income,
+        day: captureDay,
+        amount: 30000,
+        raw: 'maaş 30000 ₺ yattı',
+        ownerRef: 'guest',
+      );
+      expect(await eraser.erase(spec), CaptureEraseOutcome.blocked);
+      expect(w.finance, hasLength(2));
+    },
+  );
+
+  test('sahip kimliği boşsa aday satırına dokunulmaz', () async {
+    final s = (await w.write('250 ml su içtim')).single;
+    final noOwner = CaptureRecordSpec(
+      kind: s.kind,
+      day: s.day,
+      amount: s.amount,
+      raw: s.raw,
+      candidateId: s.candidateId,
+    );
+    expect(await eraser.erase(noOwner), CaptureEraseOutcome.erased);
+    expect(w.candidates.length, 1);
   });
 
   test('başka kaynaktan (elle) girilen aynı değer silinmez', () async {
