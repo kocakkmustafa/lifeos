@@ -6091,6 +6091,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayTabAreas => 'Discover';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count areas';
+  }
+
+  @override
+  String get discoverAskInChat => 'Ask in chat';
+
+  @override
+  String get discoverNotMedical => 'This is not medical advice.';
+
+  @override
+  String get discoverNotInvestment => 'Not investment advice.';
+
+  @override
   String get discoverLensesTitle => 'Discover lenses';
 
   @override
@@ -14258,7 +14272,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.';
 
   @override
+  String get chatDelTracesRow =>
+      'Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.';
+
+  @override
+  String get chatEditBlocked =>
+      'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Will change: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Movie / show';
+
+  @override
+  String get chatLifestyleCatRead => 'Book';
+
+  @override
+  String get chatLifestyleCatPlay => 'Game';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobby';
+
+  @override
+  String get chatLifestyleStatusDone => 'done';
+
+  @override
+  String get chatLifestyleStatusProgress => 'in progress';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Lifestyle list: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” is already in your lifestyle list; not added again.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'I couldn\'t tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess';
+
+  @override
+  String get chatEditKindLifestyle => 'lifestyle entry';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
 }

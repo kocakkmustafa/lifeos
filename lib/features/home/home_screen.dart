@@ -14,7 +14,6 @@ import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
-import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -30,13 +29,13 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = LifeStrings.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final p = LifePalette.of(context);
     final connected = ref.watch(healthSyncProvider).connected;
     return LifeScreenScaffold(
-      title: s.discover,
+      title: l10n.todayTabAreas,
       trailing: IconButton(
-        tooltip: AppLocalizations.of(context)!.searchTitle,
+        tooltip: l10n.searchTitle,
         onPressed: () => context.push('/search'),
         constraints: const BoxConstraints(
           minWidth: kLifeTouchTarget,
@@ -44,43 +43,52 @@ class HomeScreen extends ConsumerWidget {
         ),
         icon: Icon(Icons.search, size: 22, color: p.inkPrimary),
       ),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        children: [
-          Text(
-            LifeType.upperOf(context, s.areaCount(discoverLenses.length)),
-            style: LifeType.label(context),
-          ),
-          const SizedBox(height: 12),
-          // Apple Health / Health Connect primary-feature surface (Apple
-          // 2.5.1): visible until the user connects, then hides.
-          if (!connected) ...[
-            const HealthConnectCard(compact: true),
-            const SizedBox(height: 14),
-          ],
-          LifeEnter(
-            child: LifeCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  for (var i = 0; i < discoverLenses.length; i++)
-                    _AreaRow(
-                      lens: discoverLenses[i],
-                      value: _value(context, ref, discoverLenses[i].id),
-                      divider: i < discoverLenses.length - 1,
-                    ),
-                ],
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+            children: [
+              Text(
+                LifeType.upperOf(
+                  context,
+                  l10n.discoverAreaCount(discoverLenses.length),
+                ),
+                style: LifeType.label(context),
               ),
-            ),
+              const SizedBox(height: 12),
+              // Apple Health / Health Connect primary-feature surface (Apple
+              // 2.5.1): visible until the user connects, then hides.
+              if (!connected) ...[
+                const HealthConnectCard(compact: true),
+                const SizedBox(height: 14),
+              ],
+              LifeEnter(
+                child: LifeCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < discoverLenses.length; i++)
+                        _AreaRow(
+                          lens: discoverLenses[i],
+                          value: _value(context, ref, discoverLenses[i].id),
+                          divider: i < discoverLenses.length - 1,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              LifeChatLink(label: l10n.discoverAskInChat),
+              const SizedBox(height: 12),
+              Text(
+                '${l10n.discoverNotMedical} ${l10n.discoverNotInvestment}',
+                style: LifeType.caption(context),
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
-          LifeChatLink(label: s.chatAsk),
-          const SizedBox(height: 12),
-          Text(
-            '${s.notMedical} ${s.notInvestment}',
-            style: LifeType.caption(context),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -98,7 +106,11 @@ class HomeScreen extends ConsumerWidget {
         return h.dietKcal > 0 ? '${h.dietKcal} kcal' : null;
       case DiscoverLensId.finance:
         // v2 L4 honesty: no invented trend; net worth is the only number.
-        return ref.watch(financeDashboardVMProvider).value?.formattedNetWorth;
+        // No assets yet -> no number: the no-profile USD fallback would show
+        // a foreign "$0" that the user never entered (LIFE-UI-14).
+        final vm = ref.watch(financeDashboardVMProvider).value;
+        if (vm == null || vm.totalAssets == 0) return null;
+        return vm.formattedNetWorth;
       case DiscoverLensId.assets:
         final assets = ref.watch(assetsListProvider).value;
         if (assets == null || assets.isEmpty) return null;

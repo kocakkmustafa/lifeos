@@ -70,6 +70,16 @@ class FinanceBridgeJournal {
     ]..sort((a, b) => '${a['day']}'.compareTo('${b['day']}'));
   }
 
+  /// LIFE-UI-11: removes this owner's row (record erased with all its traces).
+  Future<void> remove(String mutationId, FinanceOwner owner) async {
+    final box = await _box();
+    final row = box.get(mutationId);
+    if (row == null || !FinanceOwnerEnvelope.owns(row, owner.ref)) return;
+    owner.check();
+    await box.delete(mutationId);
+    await box.flush();
+  }
+
   Future<Map<dynamic, dynamic>?> row(String mutationId) async =>
       (await _box()).get(mutationId);
 }

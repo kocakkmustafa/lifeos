@@ -6109,6 +6109,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get todayTabAreas => 'खोजें';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count क्षेत्र';
+  }
+
+  @override
+  String get discoverAskInChat => 'चैट में पूछें';
+
+  @override
+  String get discoverNotMedical => 'यह चिकित्सीय सलाह नहीं है।';
+
+  @override
+  String get discoverNotInvestment => 'यह निवेश सलाह नहीं है।';
+
+  @override
   String get discoverLensesTitle => 'खोज के नज़रिए';
 
   @override
@@ -14299,7 +14313,54 @@ class AppLocalizationsHi extends AppLocalizations {
       'स्वास्थ्य डेटा: आपकी दवा योजना से हमेशा के लिए हटा दिया जाएगा। यह चिकित्सकीय सलाह नहीं है; कोई दवा बंद करने से पहले अपने डॉक्टर से बात करें।';
 
   @override
+  String get chatDelTracesRow =>
+      'इससे बना सब कुछ (दिन के कुल, जुड़ी प्रविष्टियाँ) साथ में हटा दिया जाएगा। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String get chatEditBlocked =>
+      'मैंने कुछ नहीं हटाया: उसी प्रविष्टि पर आपका अपना नोट या कारक हैं। कृपया उसकी स्क्रीन से हटाएँ।';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'बदलेगा: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'फ़िल्म / सीरीज़';
+
+  @override
+  String get chatLifestyleCatRead => 'किताब';
+
+  @override
+  String get chatLifestyleCatPlay => 'गेम';
+
+  @override
+  String get chatLifestyleCatHobby => 'शौक';
+
+  @override
+  String get chatLifestyleStatusDone => 'पूरा';
+
+  @override
+  String get chatLifestyleStatusProgress => 'जारी';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'जीवनशैली सूची: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” तुम्हारी जीवनशैली सूची में पहले से है; दोबारा नहीं जोड़ा।';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'मैं नाम समझ नहीं पाया, इसलिए कुछ सहेजा नहीं। उदाहरण: मैंने Severance देखी · मैंने Dune पढ़ना शुरू किया · शौक: शतरंज';
+
+  @override
+  String get chatEditKindLifestyle => 'जीवनशैली प्रविष्टि';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
 }

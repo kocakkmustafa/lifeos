@@ -35,7 +35,6 @@ final _healthWriteCall = RegExp(
 const _allowlist = <String>{
   'lib/features/archive_center/archive_center_screen.dart', // controller.notifier
   'lib/features/auth/reset_password_screen.dart', //          Supabase auth
-  'lib/features/today/widgets/capture_bar.dart', //           onay sheet + provider
   'lib/features/life/screens/gratitude_journal_screen.dart', // secure storage
 };
 

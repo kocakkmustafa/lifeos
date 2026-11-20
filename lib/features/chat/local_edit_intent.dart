@@ -22,6 +22,9 @@ enum EditKind {
   goal,
   plan,
   gratitude,
+
+  /// LIFE-UI-10: yaşam tarzı kaydı (film/dizi/kitap/oyun/hobi).
+  lifestyle,
 }
 
 /// Sohbetten güvenle silinen/düzeltilen türler (depo bazlı, tek kaynak).
@@ -30,6 +33,25 @@ const kEditableKinds = <EditKind>{
   EditKind.habit,
   EditKind.goal,
   EditKind.gratitude,
+};
+
+/// LIFE-UI-11: kayıt türleri (ölçüm/finans/tahlil); yalnız SİLİNİR, düzeltilmez.
+const kRecordKinds = <EditKind>{
+  EditKind.water,
+  EditKind.sleep,
+  EditKind.expense,
+  EditKind.income,
+  EditKind.mood,
+  EditKind.lab,
+};
+
+/// Sohbetten silinebilen türler (çeyrek planı bilerek dışarıda: sohbet plan
+/// yazmaz, yalnız plana hedef ekler; planı silmek kullanıcının başka
+/// hedeflerini de götürür).
+const kDeletableKinds = <EditKind>{
+  ...kEditableKinds,
+  ...kRecordKinds,
+  EditKind.lifestyle,
 };
 
 class LocalEditIntent {
@@ -123,6 +145,14 @@ Set<EditKind> _kinds(String f, String raw) {
   if (_has(f, r'\btahlil\w*|\bhemoglobin\w*|\bkolesterol\w*|\blab\b')) {
     k.add(EditKind.lab);
   }
+  // LIFE-UI-10: yaşam tarzı sözcüğü yalnız kayıt sözcüğü/ad ile silmeyi gösterir.
+  if (_has(
+    f,
+    r'\bfilm\w*|\bdizi\w*|\bkitap\w*|\bkitab\w*|\boyun\w*|\bhobi\w*|\bmovie\w*|'
+    r'\bshow\b|\bbook\w*|\bgame\w*|\bhobb\w*',
+  )) {
+    k.add(EditKind.lifestyle);
+  }
   if (_has(f, r'\baliskanl\w*|\bhabit\w*')) k.add(EditKind.habit);
   if (_has(f, r'\bhedef\w*|\bgoal\w*')) k.add(EditKind.goal);
   if (_has(f, r'\bceyrek\w*|\bquarter\w*|\bq[1-4]\b')) k.add(EditKind.plan);
@@ -164,7 +194,7 @@ LocalEditIntent? parseLocalEdit(
   if (_hardBlock.hasMatch(f) || lifeTextOther(f) || _notDelete.hasMatch(f)) {
     return null;
   }
-  final kinds = _kinds(f, text);
+  var kinds = _kinds(f, text);
   final isFix = _fixMark.hasMatch(f.replaceAll(RegExp(r'[.!\s]+$'), ''));
   // kaldır/remove yalnız ekleme KOMUTU yokken silme fiilidir.
   final isDel =
@@ -198,7 +228,8 @@ LocalEditIntent? parseLocalEdit(
       );
     }
     if (kinds.isEmpty && !hasRecord) return null;
-    if (kinds.isNotEmpty && !hasRecord && !editable) {
+    final lifestyleNamed = nameHit && kinds.contains(EditKind.lifestyle);
+    if (kinds.isNotEmpty && !hasRecord && !editable && !lifestyleNamed) {
       // Su/uyku/harcama… sözcüğü tek başına yetmez ("su faturası hatırlatıcısı").
       return null;
     }
@@ -211,6 +242,12 @@ LocalEditIntent? parseLocalEdit(
   }
 
   if (isFix && !isDel) {
+    // LIFE-UI-10: yaşam tarzı sözcüğü ('kitap', 'film') yalnız oturumda yazılmış
+    // bir kaydın ADI geçiyorsa düzeltme niyetidir; eski türsüz cümleler
+    // ("yanlış yazdım, 3 kitap okudum") aynı kalır.
+    if (!nameHit && kinds.contains(EditKind.lifestyle)) {
+      kinds = {...kinds}..remove(EditKind.lifestyle);
+    }
     final nums = _num.allMatches(f).toList();
     if (nums.isEmpty) return null;
     // "yap/düzelt" salt bir komut değilse (ör. "ödev yap") tür ya da "yanlış"

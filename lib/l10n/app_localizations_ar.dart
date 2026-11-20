@@ -6075,6 +6075,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayTabAreas => 'اكتشف';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count مجالات';
+  }
+
+  @override
+  String get discoverAskInChat => 'اسأل في المحادثة';
+
+  @override
+  String get discoverNotMedical => 'هذه ليست نصيحة طبية.';
+
+  @override
+  String get discoverNotInvestment => 'هذه ليست نصيحة استثمارية.';
+
+  @override
   String get discoverLensesTitle => 'عدسات الاكتشاف';
 
   @override
@@ -14289,7 +14303,54 @@ class AppLocalizationsAr extends AppLocalizations {
       'بيانات صحية: تُحذف نهائيًا من خطة أدويتك. هذه ليست نصيحة طبية؛ استشر طبيبك قبل إيقاف أي دواء.';
 
   @override
+  String get chatDelTracesRow =>
+      'يُحذف معه كل ما اشتُقّ منه (إجماليات اليوم والسجلات المرتبطة). لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get chatEditBlocked =>
+      'لم أحذف شيئًا: توجد ملاحظتك أو عوامل خاصة بك على السجل نفسه. احذفه من شاشته.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'سيتغيّر: $item ← $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'فيلم / مسلسل';
+
+  @override
+  String get chatLifestyleCatRead => 'كتاب';
+
+  @override
+  String get chatLifestyleCatPlay => 'لعبة';
+
+  @override
+  String get chatLifestyleCatHobby => 'هواية';
+
+  @override
+  String get chatLifestyleStatusDone => 'منتهٍ';
+
+  @override
+  String get chatLifestyleStatusProgress => 'جارٍ';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'قائمة نمط الحياة: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '«$title» موجود بالفعل في قائمة نمط حياتك؛ لم أضفه مرة أخرى.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'لم أفهم العنوان، لذلك لم أحفظ شيئًا. مثال: شاهدت Severance · بدأت قراءة Dune · هواية: الشطرنج';
+
+  @override
+  String get chatEditKindLifestyle => 'سجل نمط الحياة';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
 }

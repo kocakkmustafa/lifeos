@@ -6124,6 +6124,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get todayTabAreas => 'Odkrywaj';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count obszarów';
+  }
+
+  @override
+  String get discoverAskInChat => 'Zapytaj w czacie';
+
+  @override
+  String get discoverNotMedical => 'To nie jest porada medyczna.';
+
+  @override
+  String get discoverNotInvestment => 'To nie jest porada inwestycyjna.';
+
+  @override
   String get discoverLensesTitle => 'Soczewki odkrywania';
 
   @override
@@ -14384,7 +14398,54 @@ class AppLocalizationsPl extends AppLocalizations {
       'Dane o zdrowiu: zostaną trwale usunięte z Twojego planu leków. To nie jest porada medyczna; przed odstawieniem leku porozmawiaj z lekarzem.';
 
   @override
+  String get chatDelTracesRow =>
+      'Wszystko, co z niego wynika (sumy dnia, powiązane wpisy), zostanie usunięte razem. Nie można tego cofnąć.';
+
+  @override
+  String get chatEditBlocked =>
+      'Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Zmieni się: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / serial';
+
+  @override
+  String get chatLifestyleCatRead => 'Książka';
+
+  @override
+  String get chatLifestyleCatPlay => 'Gra';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobby';
+
+  @override
+  String get chatLifestyleStatusDone => 'zakończone';
+
+  @override
+  String get chatLifestyleStatusProgress => 'w toku';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Lista stylu życia: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '„$title” jest już na Twojej liście stylu życia; nie dodałem ponownie.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Nie zrozumiałem tytułu, więc nic nie zapisałem. Przykład: obejrzałem Severance · zacząłem czytać Dune · hobby: szachy';
+
+  @override
+  String get chatEditKindLifestyle => 'wpis stylu życia';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem.';
 }

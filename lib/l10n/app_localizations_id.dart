@@ -6117,6 +6117,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayTabAreas => 'Jelajahi';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count area';
+  }
+
+  @override
+  String get discoverAskInChat => 'Tanya di obrolan';
+
+  @override
+  String get discoverNotMedical => 'Ini bukan saran medis.';
+
+  @override
+  String get discoverNotInvestment => 'Bukan saran investasi.';
+
+  @override
   String get discoverLensesTitle => 'Lensa Jelajahi';
 
   @override
@@ -14324,7 +14338,54 @@ class AppLocalizationsId extends AppLocalizations {
       'Data kesehatan: dihapus permanen dari rencana obatmu. Ini bukan saran medis; bicarakan dengan dokter sebelum menghentikan obat.';
 
   @override
+  String get chatDelTracesRow =>
+      'Semua turunannya (total harian, catatan terkait) dihapus bersamaan. Tidak bisa dibatalkan.';
+
+  @override
+  String get chatEditBlocked =>
+      'Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Akan diubah: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / serial';
+
+  @override
+  String get chatLifestyleCatRead => 'Buku';
+
+  @override
+  String get chatLifestyleCatPlay => 'Game';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobi';
+
+  @override
+  String get chatLifestyleStatusDone => 'selesai';
+
+  @override
+  String get chatLifestyleStatusProgress => 'berjalan';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Daftar gaya hidup: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” sudah ada di daftar gaya hidupmu; tidak ditambahkan lagi.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Aku tidak menangkap judulnya, jadi tidak ada yang disimpan. Contoh: aku menonton Severance · aku mulai membaca Dune · hobi: catur';
+
+  @override
+  String get chatEditKindLifestyle => 'catatan gaya hidup';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
 }

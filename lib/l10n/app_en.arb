@@ -2618,6 +2618,15 @@
   "todayWeekdayShortSun": "Sun",
   "todayTabToday": "Today",
   "todayTabAreas": "Discover",
+  "discoverAreaCount": "{count} areas",
+  "@discoverAreaCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "discoverAskInChat": "Ask in chat",
+  "discoverNotMedical": "This is not medical advice.",
+  "discoverNotInvestment": "Not investment advice.",
   "discoverLensesTitle": "Discover lenses",
   "discoverLensEducationWorkTitle": "Education & Work",
   "discoverLensLifeQuestion": "Goals, routines, important dates",
@@ -7190,6 +7199,8 @@
     }
   },
   "chatHealthDeleteNote": "Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.",
+  "chatDelTracesRow": "Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.",
+  "chatEditBlocked": "I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.",
   "chatFixRow": "Will change: {item} → {to}",
   "@chatFixRow": {
     "placeholders": {
@@ -7200,5 +7211,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatLifestyleCatWatch": "Movie / show",
+  "chatLifestyleCatRead": "Book",
+  "chatLifestyleCatPlay": "Game",
+  "chatLifestyleCatHobby": "Hobby",
+  "chatLifestyleStatusDone": "done",
+  "chatLifestyleStatusProgress": "in progress",
+  "chatLifestyleRow": "Lifestyle list: {category} · {title} · {status}",
+  "@chatLifestyleRow": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLifestyleExists": "“{title}” is already in your lifestyle list; not added again.",
+  "@chatLifestyleExists": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskLifestyleTitle": "I couldn't tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess",
+  "chatEditKindLifestyle": "lifestyle entry",
+  "chatEditFixLifestyleUnsupported": "I can't edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing."
 }

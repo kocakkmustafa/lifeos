@@ -6,8 +6,8 @@
 // → sink'lere tarih olarak iletir (`capture_commit_service.dart:97-101`,
 // `quick_capture_apply_service.dart:100-140`); sink'ler tarihi kullanır
 // (`quick_capture_providers.dart:35-75`). Yani ölçüm/finans SEÇİLEN güne
-// yazılabilir. CaptureBar'ın bugüne yazması `todayDateProvider`'ı okumasından
-// gelir (`capture_bar.dart:113`), serviste kısıt değildir. Burada gün açıkça
+// yazılabilir. Eski giriş çubuğunun bugüne yazması `todayDateProvider`'ı okumasından
+// gelirdi; serviste kısıt değildir. Burada gün açıkça
 // kartın gösterdiği gündür; `todayDateProvider`'a dokunulmaz.
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';

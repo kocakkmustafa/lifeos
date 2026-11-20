@@ -2,13 +2,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
-import 'package:lifeos/features/today/widgets/capture_bar.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
 
 class _FakeBridge implements SharedCaptureBridge {
   _FakeBridge(this.initial);
@@ -27,22 +24,6 @@ class _FakeBridge implements SharedCaptureBridge {
   @override
   Stream<String> get onShared => controller.stream;
 }
-
-Widget _harness(ProviderContainer c, {bool tickers = true}) =>
-    UncontrolledProviderScope(
-      container: c,
-      child: MaterialApp(
-        locale: const Locale('tr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: TickerMode(enabled: tickers, child: const CaptureBar()),
-        ),
-      ),
-    );
-
-String _field(WidgetTester t) =>
-    t.widget<TextField>(find.byType(TextField)).controller!.text;
 
 void main() {
   group('ayrıştırma', () {
@@ -103,54 +84,6 @@ void main() {
       ]);
       expect(received, 2);
       detach();
-    });
-  });
-
-  group('kayıt çubuğu', () {
-    testWidgets('paylaşım taslak olur; onay sayfası kendiliğinden açılmaz', (
-      tester,
-    ) async {
-      final c = ProviderContainer();
-      addTearDown(c.dispose);
-      await tester.pumpWidget(_harness(c));
-      c
-          .read(sharedCaptureInboxProvider.notifier)
-          .receive('kahve 45 tl\nsu 500');
-      await tester.pump();
-      await tester.pump();
-      expect(_field(tester), 'kahve 45 tl su 500');
-      expect(c.read(sharedCaptureInboxProvider), isEmpty);
-      expect(find.byType(BottomSheet), findsNothing);
-    });
-
-    testWidgets('mevcut taslak korunur, paylaşım eklenir', (tester) async {
-      final c = ProviderContainer();
-      addTearDown(c.dispose);
-      await tester.pumpWidget(_harness(c));
-      await tester.enterText(find.byType(TextField), 'su 250');
-      c
-          .read(sharedCaptureInboxProvider.notifier)
-          .receive('https://example.com');
-      await tester.pump();
-      await tester.pump();
-      expect(_field(tester), 'su 250, https://example.com');
-    });
-
-    testWidgets('kilitliyken tüketilmez, açılınca tüketilir', (tester) async {
-      final c = ProviderContainer();
-      addTearDown(c.dispose);
-      c.read(sharedCaptureInboxProvider.notifier).receive('kilit arkası');
-      await tester.pumpWidget(_harness(c, tickers: false));
-      await tester.pump();
-      await tester.pump();
-      expect(_field(tester), isEmpty);
-      expect(c.read(sharedCaptureInboxProvider), ['kilit arkası']);
-
-      await tester.pumpWidget(_harness(c));
-      await tester.pump();
-      await tester.pump();
-      expect(_field(tester), 'kilit arkası');
-      expect(c.read(sharedCaptureInboxProvider), isEmpty);
     });
   });
 

@@ -6082,6 +6082,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayTabAreas => 'Keşfet';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count alan';
+  }
+
+  @override
+  String get discoverAskInChat => 'Sohbette sor';
+
+  @override
+  String get discoverNotMedical => 'Bu bir tıbbi tavsiye değildir.';
+
+  @override
+  String get discoverNotInvestment => 'Yatırım tavsiyesi değildir.';
+
+  @override
   String get discoverLensesTitle => 'Keşfet lensleri';
 
   @override
@@ -14209,7 +14223,54 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.';
 
   @override
+  String get chatDelTracesRow =>
+      'Ondan türeyen her şey (gün toplamları, bağlı kayıtlar) birlikte silinir. Geri alınamaz.';
+
+  @override
+  String get chatEditBlocked =>
+      'Hiçbir şeyi silmedim: aynı kayıtta senin kendi notun ya da faktörlerin var. İlgili ekrandan kendin sil.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Değişecek: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / dizi';
+
+  @override
+  String get chatLifestyleCatRead => 'Kitap';
+
+  @override
+  String get chatLifestyleCatPlay => 'Oyun';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobi';
+
+  @override
+  String get chatLifestyleStatusDone => 'bitti';
+
+  @override
+  String get chatLifestyleStatusProgress => 'sürüyor';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Yaşam tarzı listesi: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” yaşam tarzı listende zaten var; yeniden eklemedim.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Adı anlayamadım, hiçbir şey kaydetmedim. Örnek: Severance izledim · Dune\'u okumaya başladım · hobi: satranç';
+
+  @override
+  String get chatEditKindLifestyle => 'yaşam tarzı kaydı';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
 }

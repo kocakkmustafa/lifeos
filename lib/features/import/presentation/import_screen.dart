@@ -743,7 +743,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       ref.invalidate(moodTodayProvider);
       ref.invalidate(moodHistoryProvider);
       ref.invalidate(daySummaryRoutinesProvider);
-      // Yeni ölçümler korelasyon taramasına anında yansısın (capture_bar emsali).
+      // Yeni ölçümler korelasyon taramasına anında yansısın (sohbet yazımı emsali).
       ref.invalidate(brainCrossMetricInsightsProvider);
       // v2 kapı-3: addFinance ile yazılan satırlar finans hub'ın "bugün"
       // listesine anında yansısın (denetim 2026-07-29).

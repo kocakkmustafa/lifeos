@@ -12,6 +12,10 @@ class ChatWrite {
     this.target,
     this.unit = '',
     this.day = '',
+    this.amount,
+    this.raw = '',
+    this.candidateId,
+    this.ownerRef = '',
   });
 
   /// med | habit | goal | gratitude
@@ -29,6 +33,13 @@ class ChatWrite {
 
   /// Şükran günü (yyyy-MM-dd).
   final String day;
+
+  /// LIFE-UI-11 (su/uyku/harcama/gelir/ruh hâli/tahlil): silmek için kaydın
+  /// yazılırken bilinen değerleri. `id` tahlilde tahlil satır kimliğidir.
+  final double? amount;
+  final String raw;
+  final String? candidateId;
+  final String ownerRef;
 }
 
 List<ChatWrite> _pool(List<ChatWrite> writes, EditKind kind) => [

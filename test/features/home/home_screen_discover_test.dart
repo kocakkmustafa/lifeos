@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
+import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
@@ -10,7 +12,10 @@ import 'package:lifeos/features/home/home_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
-Future<GoRouter> _pumpHome(WidgetTester tester) async {
+Future<GoRouter> _pumpHome(
+  WidgetTester tester, {
+  List<Override> extra = const [],
+}) async {
   tester.view.physicalSize = const Size(900, 3200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -36,6 +41,7 @@ Future<GoRouter> _pumpHome(WidgetTester tester) async {
         healthPlatformServiceProvider.overrideWithValue(
           HealthPlatformServiceStub(),
         ),
+        ...extra,
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -101,5 +107,37 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('area-row:/assets')));
     await tester.pumpAndSettle();
     expect(loc(), '/assets');
+  });
+
+  FinanceDashboardVM vm(double assets) => FinanceDashboardVM(
+    formattedNetWorth:
+        r'$'
+        '${assets.toInt()}',
+    formattedAssets:
+        r'$'
+        '${assets.toInt()}',
+    formattedLiabilities: r'$0',
+    netWorth: assets,
+    totalAssets: assets,
+    totalLiabilities: 0,
+    allocation: const {},
+  );
+
+  testWidgets('LIFE-UI-14: varlık yokken Finans satırında sahte \$0 yok', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      extra: [financeDashboardVMProvider.overrideWith((ref) async => vm(0))],
+    );
+    expect(find.text(r'$0'), findsNothing);
+  });
+
+  testWidgets('LIFE-UI-14: varlık varsa net değer gösterilir', (tester) async {
+    await _pumpHome(
+      tester,
+      extra: [financeDashboardVMProvider.overrideWith((ref) async => vm(1500))],
+    );
+    expect(find.text(r'$1500'), findsOneWidget);
   });
 }

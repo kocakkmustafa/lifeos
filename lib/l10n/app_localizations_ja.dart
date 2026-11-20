@@ -5940,6 +5940,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayTabAreas => '見つける';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count件の領域';
+  }
+
+  @override
+  String get discoverAskInChat => 'チャットで質問';
+
+  @override
+  String get discoverNotMedical => 'これは医療上のアドバイスではありません。';
+
+  @override
+  String get discoverNotInvestment => '投資アドバイスではありません。';
+
+  @override
   String get discoverLensesTitle => '見つけるレンズ';
 
   @override
@@ -13858,7 +13872,53 @@ class AppLocalizationsJa extends AppLocalizations {
       '健康データ：服薬プランから完全に削除されます。これは医学的な助言ではありません。薬をやめる前に医師に相談してください。';
 
   @override
+  String get chatDelTracesRow => 'そこから派生したすべて（日の合計、関連する記録）が一緒に削除されます。元に戻せません。';
+
+  @override
+  String get chatEditBlocked =>
+      '何も削除していません。同じ記録にあなた自身のメモや要因があります。その画面から削除してください。';
+
+  @override
   String chatFixRow(String item, String to) {
     return '変更内容：$item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => '映画・ドラマ';
+
+  @override
+  String get chatLifestyleCatRead => '本';
+
+  @override
+  String get chatLifestyleCatPlay => 'ゲーム';
+
+  @override
+  String get chatLifestyleCatHobby => '趣味';
+
+  @override
+  String get chatLifestyleStatusDone => '完了';
+
+  @override
+  String get chatLifestyleStatusProgress => '進行中';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'ライフスタイル一覧：$category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '「$title」はすでにライフスタイル一覧にあります。重ねて追加していません。';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'タイトルを読み取れなかったので、何も保存していません。例：Severanceを観た · Duneを読み始めた · 趣味：チェス';
+
+  @override
+  String get chatEditKindLifestyle => 'ライフスタイルの記録';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
 }

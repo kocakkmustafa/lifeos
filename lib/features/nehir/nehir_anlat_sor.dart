@@ -481,7 +481,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
   }
 
   /// Yazdıktan sonra okuma indeksi ve Bugün'ün bağlı sağlayıcıları tazelenir
-  /// (CaptureBar ile aynı; `todayDateProvider`'a DOKUNULMAZ).
+  /// (eski giriş çubuğuyla aynı; `todayDateProvider`'a DOKUNULMAZ).
   void _tazele(ProviderContainer ref) {
     ref.invalidate(nehirIndeksProvider);
     ref.invalidate(brainCrossMetricInsightsProvider);

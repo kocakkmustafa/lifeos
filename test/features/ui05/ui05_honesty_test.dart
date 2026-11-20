@@ -12,7 +12,6 @@ void main() {
   const writePaths = [
     'lib/features/chat/chat_page.dart',
     'lib/features/today/presentation/screens/ai_journal_entry_screen.dart',
-    'lib/features/today/widgets/capture_bar.dart',
     'lib/features/nehir/nehir_anlat_sor.dart',
     'lib/features/finance/screens/finance_quick_entry_screen.dart',
   ];

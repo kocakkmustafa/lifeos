@@ -6151,6 +6151,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get todayTabAreas => 'Explorar';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count áreas';
+  }
+
+  @override
+  String get discoverAskInChat => 'Preguntar en el chat';
+
+  @override
+  String get discoverNotMedical => 'Esto no es consejo médico.';
+
+  @override
+  String get discoverNotInvestment => 'No es asesoría de inversión.';
+
+  @override
   String get discoverLensesTitle => 'Perspectivas para explorar';
 
   @override
@@ -14389,9 +14403,56 @@ class AppLocalizationsEs extends AppLocalizations {
       'Datos de salud: se eliminan de forma permanente de tu plan de medicación. Esto no es consejo médico; habla con tu médico antes de dejar un medicamento.';
 
   @override
+  String get chatDelTracesRow =>
+      'Todo lo derivado de él (totales del día, registros vinculados) se elimina junto. No se puede deshacer.';
+
+  @override
+  String get chatEditBlocked =>
+      'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Cambiará: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Película / serie';
+
+  @override
+  String get chatLifestyleCatRead => 'Libro';
+
+  @override
+  String get chatLifestyleCatPlay => 'Juego';
+
+  @override
+  String get chatLifestyleCatHobby => 'Pasatiempo';
+
+  @override
+  String get chatLifestyleStatusDone => 'terminado';
+
+  @override
+  String get chatLifestyleStatusProgress => 'en curso';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Lista de estilo de vida: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '«$title» ya está en tu lista de estilo de vida; no la añadí de nuevo.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'No entendí el título, así que no guardé nada. Ejemplo: vi Severance · empecé a leer Dune · pasatiempo: ajedrez';
+
+  @override
+  String get chatEditKindLifestyle => 'registro de estilo de vida';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -20541,6 +20602,20 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get todayTabAreas => 'Explorar';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count áreas';
+  }
+
+  @override
+  String get discoverAskInChat => 'Preguntar en el chat';
+
+  @override
+  String get discoverNotMedical => 'Esto no es consejo médico.';
+
+  @override
+  String get discoverNotInvestment => 'No es asesoría de inversión.';
+
+  @override
   String get discoverLensesTitle => 'Perspectivas para explorar';
 
   @override
@@ -28779,7 +28854,54 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Datos de salud: se eliminan de forma permanente de tu plan de medicación. Esto no es consejo médico; habla con tu médico antes de dejar un medicamento.';
 
   @override
+  String get chatDelTracesRow =>
+      'Todo lo derivado de él (totales del día, registros vinculados) se elimina junto. No se puede deshacer.';
+
+  @override
+  String get chatEditBlocked =>
+      'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Cambiará: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Película / serie';
+
+  @override
+  String get chatLifestyleCatRead => 'Libro';
+
+  @override
+  String get chatLifestyleCatPlay => 'Juego';
+
+  @override
+  String get chatLifestyleCatHobby => 'Pasatiempo';
+
+  @override
+  String get chatLifestyleStatusDone => 'terminado';
+
+  @override
+  String get chatLifestyleStatusProgress => 'en curso';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Lista de estilo de vida: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '«$title» ya está en tu lista de estilo de vida; no la añadí de nuevo.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'No entendí el título, así que no guardé nada. Ejemplo: vi Severance · empecé a leer Dune · pasatiempo: ajedrez';
+
+  @override
+  String get chatEditKindLifestyle => 'registro de estilo de vida';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'No puedo editar un registro de estilo de vida desde el chat. Elimínalo y vuelve a añadirlo con los datos correctos. No cambié nada.';
 }

@@ -11147,6 +11147,30 @@ abstract class AppLocalizations {
   /// **'Discover'**
   String get todayTabAreas;
 
+  /// No description provided for @discoverAreaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} areas'**
+  String discoverAreaCount(Object count);
+
+  /// No description provided for @discoverAskInChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in chat'**
+  String get discoverAskInChat;
+
+  /// No description provided for @discoverNotMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not medical advice.'**
+  String get discoverNotMedical;
+
+  /// No description provided for @discoverNotInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Not investment advice.'**
+  String get discoverNotInvestment;
+
   /// No description provided for @discoverLensesTitle.
   ///
   /// In en, this message translates to:
@@ -25105,11 +25129,89 @@ abstract class AppLocalizations {
   /// **'Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.'**
   String get chatHealthDeleteNote;
 
+  /// No description provided for @chatDelTracesRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.'**
+  String get chatDelTracesRow;
+
+  /// No description provided for @chatEditBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.'**
+  String get chatEditBlocked;
+
   /// No description provided for @chatFixRow.
   ///
   /// In en, this message translates to:
   /// **'Will change: {item} → {to}'**
   String chatFixRow(String item, String to);
+
+  /// No description provided for @chatLifestyleCatWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie / show'**
+  String get chatLifestyleCatWatch;
+
+  /// No description provided for @chatLifestyleCatRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get chatLifestyleCatRead;
+
+  /// No description provided for @chatLifestyleCatPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get chatLifestyleCatPlay;
+
+  /// No description provided for @chatLifestyleCatHobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Hobby'**
+  String get chatLifestyleCatHobby;
+
+  /// No description provided for @chatLifestyleStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get chatLifestyleStatusDone;
+
+  /// No description provided for @chatLifestyleStatusProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'in progress'**
+  String get chatLifestyleStatusProgress;
+
+  /// No description provided for @chatLifestyleRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle list: {category} · {title} · {status}'**
+  String chatLifestyleRow(String category, String title, String status);
+
+  /// No description provided for @chatLifestyleExists.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is already in your lifestyle list; not added again.'**
+  String chatLifestyleExists(String title);
+
+  /// No description provided for @chatAskLifestyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess'**
+  String get chatAskLifestyleTitle;
+
+  /// No description provided for @chatEditKindLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'lifestyle entry'**
+  String get chatEditKindLifestyle;
+
+  /// No description provided for @chatEditFixLifestyleUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.'**
+  String get chatEditFixLifestyleUnsupported;
 }
 
 class _AppLocalizationsDelegate

@@ -6167,6 +6167,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get todayTabAreas => 'Découvrir';
 
   @override
+  String discoverAreaCount(Object count) {
+    return '$count domaines';
+  }
+
+  @override
+  String get discoverAskInChat => 'Demander dans le chat';
+
+  @override
+  String get discoverNotMedical => 'Ceci n\'est pas un avis médical.';
+
+  @override
+  String get discoverNotInvestment =>
+      'Ceci n\'est pas un conseil en investissement.';
+
+  @override
   String get discoverLensesTitle => 'Angles de découverte';
 
   @override
@@ -14440,7 +14455,54 @@ class AppLocalizationsFr extends AppLocalizations {
       'Données de santé : supprimées définitivement de ton plan de médicaments. Ce n’est pas un avis médical ; parles-en à ton médecin avant d’arrêter un médicament.';
 
   @override
+  String get chatDelTracesRow =>
+      'Tout ce qui en découle (totaux du jour, entrées liées) est supprimé en même temps. Action irréversible.';
+
+  @override
+  String get chatEditBlocked =>
+      'Je n\'ai rien supprimé : ta propre note ou tes facteurs figurent sur la même entrée. Supprime-la depuis son écran.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Sera modifié : $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / série';
+
+  @override
+  String get chatLifestyleCatRead => 'Livre';
+
+  @override
+  String get chatLifestyleCatPlay => 'Jeu';
+
+  @override
+  String get chatLifestyleCatHobby => 'Loisir';
+
+  @override
+  String get chatLifestyleStatusDone => 'terminé';
+
+  @override
+  String get chatLifestyleStatusProgress => 'en cours';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Liste mode de vie : $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '« $title » figure déjà dans ta liste mode de vie ; je ne l\'ai pas rajouté.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Je n\'ai pas compris le titre, rien n\'a été enregistré. Exemple : j\'ai regardé Severance · j\'ai commencé à lire Dune · loisir : échecs';
+
+  @override
+  String get chatEditKindLifestyle => 'entrée mode de vie';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprime-la et ajoute-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
 }
