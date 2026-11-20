@@ -3,12 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
-import '../../support/in_memory_capture_candidate_store.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import '../../support/capture_world.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
@@ -67,24 +67,6 @@ class _MemGratitude implements GratitudeJournalStore {
   Future<void> deleteAll() async => days.clear();
 }
 
-class _NoSinks implements QuickCaptureSinks {
-  @override
-  Future<void> addExpense(double a, String? n, DateTime d) async {}
-  @override
-  Future<void> addFinance(String t, double a, String? n, DateTime d) async {}
-  @override
-  Future<void> addHealthEntry(
-    String t,
-    double v,
-    String? u,
-    DateTime d,
-  ) async {}
-  @override
-  Future<void> setMood(int m, DateTime d) async {}
-  @override
-  Future<void> brainIngest(CaptureType t, double a, DateTime d) async {}
-}
-
 class _MemMeds extends MedsManagementRepository {
   final items = <MedManagementModel>[];
   @override
@@ -134,7 +116,8 @@ class _Mem {
 }
 
 class _Env {
-  _Env(this.plans, this.grat, this.meds, this.habits, this.mem);
+  _Env(this.plans, this.grat, this.meds, this.habits, this.mem, this.world);
+  final CaptureWorld world;
   final _MemPlans plans;
   final _MemGratitude grat;
   final _MemMeds meds;
@@ -168,6 +151,7 @@ Future<_Env> _pump(
   final meds = _MemMeds();
   final habits = _MemHabits();
   final mem = _Mem();
+  final world = CaptureWorld();
   var network = false;
   final container = ProviderContainer(
     overrides: [
@@ -176,10 +160,11 @@ Future<_Env> _pump(
       currencyCodeProvider.overrideWith((ref) async => 'TRY'),
       captureCommitProvider.overrideWithValue(
         CaptureCommitService(
-          store: InMemoryCaptureCandidateStore(),
-          legacy: QuickCaptureApplyService(_NoSinks()),
+          store: world.candidates,
+          legacy: QuickCaptureApplyService(world),
         ),
       ),
+      captureRecordEraserProvider.overrideWithValue(CaptureRecordEraser(world)),
       chatPendingStoreProvider.overrideWithValue(mem.store),
       medsManagementRepoProvider.overrideWithValue(meds),
       habitRepositoryProvider.overrideWithValue(habits),
@@ -206,7 +191,7 @@ Future<_Env> _pump(
     ),
   );
   await tester.pumpAndSettle();
-  return _Env(plans, grat, meds, habits, mem);
+  return _Env(plans, grat, meds, habits, mem, world);
 }
 
 Future<void> _send(WidgetTester tester, String text) async {
@@ -387,6 +372,77 @@ void main() {
     });
   });
 
+  group('LIFE-UI-11 kayıt türlerini sohbetten sil', () {
+    Future<void> deleteFlow(
+      WidgetTester tester,
+      String write,
+      String del,
+      void Function(CaptureWorld w) before,
+    ) async {
+      final e = await _pump(tester);
+      await _send(tester, write);
+      await _approve(tester, 'Onayla');
+      before(e.world);
+      await _send(tester, del);
+      expect(find.text('Sil'), findsOneWidget); // kart: onaysız silinmez
+      expect(find.textContaining('birlikte silinir'), findsOneWidget);
+      await _approve(tester, 'Sil');
+      expect(await e.world.empty, isTrue);
+      // Aynı kayıt ikinci kez aday değil.
+      await _send(tester, del);
+      expect(find.textContaining('bulamadım'), findsWidgets);
+    }
+
+    testWidgets('su', (t) async {
+      await deleteFlow(t, '250 ml su içtim', 'son su kaydını sil', (w) {
+        expect(w.health, hasLength(1));
+      });
+    });
+    testWidgets('uyku', (t) async {
+      await deleteFlow(t, '7 saat uyudum', 'son uyku kaydını sil', (w) {
+        expect(w.health, hasLength(1));
+      });
+    });
+    testWidgets('harcama', (t) async {
+      await deleteFlow(t, 'market 450 ₺ harcadım', 'son harcamayı sil', (w) {
+        expect(w.drift, hasLength(1));
+      });
+    });
+    testWidgets('gelir', (t) async {
+      await deleteFlow(t, 'maaş 30000 ₺ yattı', 'son geliri sil', (w) {
+        expect(w.drift, hasLength(1));
+      });
+    });
+    testWidgets('ruh hâli', (t) async {
+      await deleteFlow(t, 'ruh halim 4', 'son ruh hâli kaydını sil', (w) {});
+    });
+
+    testWidgets('iptal: hiçbir depoya dokunulmaz', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'market 450 ₺ harcadım');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'son harcamayı sil');
+      await _send(tester, 'vazgeç');
+      expect(find.text('Sil'), findsNothing);
+      expect(e.world.finance, hasLength(1));
+      expect(e.world.drift, hasLength(1));
+      expect(e.world.journal, hasLength(1));
+      expect(e.world.candidates.length, 1);
+      expect(await e.world.brainCount, 1);
+    });
+
+    testWidgets('onaydan önce kayıt silinmişse dokunmaz', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, '250 ml su içtim');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'son su kaydını sil');
+      e.world.health.clear();
+      await _approve(tester, 'Sil');
+      expect(e.world.candidates.length, 1);
+      expect(await e.world.brainCount, 1);
+    });
+  });
+
   group('sohbette düzelt/sil', () {
     testWidgets('ilaç sil: kart, onay, depodan gider; yeniden silinemez', (
       tester,
@@ -537,15 +593,24 @@ void main() {
     ) async {
       final e = await _pump(tester);
       for (final t in [
-        'son su kaydını sil',
         'yanlış yazdım, 3 değil 2 bardak',
         'uykuyu 7 saat yap',
-        'son harcamayı sil',
-        'tahlil kaydını sil',
       ]) {
         await _send(tester, t);
         expect(find.textContaining('güvenle geri alınamıyor'), findsWidgets);
       }
+      // Silme tanınır ama bu oturumda yazılmış kayıt yoksa aday yoktur.
+      for (final t in [
+        'son su kaydını sil',
+        'son harcamayı sil',
+        'tahlil kaydını sil',
+      ]) {
+        await _send(tester, t);
+        expect(find.textContaining('bulamadım'), findsWidgets);
+      }
+      // Çeyrek planı bilerek kapsam dışı: silinemez.
+      await _send(tester, 'çeyrek plan kaydını sil');
+      expect(find.textContaining('güvenle geri alınamıyor'), findsWidgets);
       expect(find.text('Sil'), findsNothing);
       expect(e.mem.value, isNull); // bekleyen not üretilmedi
     });
@@ -611,9 +676,12 @@ void main() {
       await _send(tester, '500 ml su içtim');
       await _approve(tester, 'Onayla');
       await _send(tester, 'az önceki kaydı sil');
-      expect(find.textContaining('silinemeyen bir türde'), findsOneWidget);
-      expect(find.text('Sil'), findsNothing);
+      // Son yazım su: aday su kaydıdır, ilaç değil.
+      expect(find.textContaining('500 ml'), findsWidgets);
+      expect(find.text('Sil'), findsOneWidget);
       expect(e.meds.items, hasLength(1));
+      await _send(tester, 'iptal');
+      expect(e.world.health, hasLength(1));
       // Tür açıkça söylenirse ilaç hâlâ silinebilir.
       await _send(tester, 'ilacı sil');
       expect(find.text('Sil'), findsOneWidget);

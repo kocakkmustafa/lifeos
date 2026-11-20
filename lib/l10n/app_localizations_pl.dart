@@ -14398,6 +14398,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Dane o zdrowiu: zostaną trwale usunięte z Twojego planu leków. To nie jest porada medyczna; przed odstawieniem leku porozmawiaj z lekarzem.';
 
   @override
+  String get chatDelTracesRow =>
+      'Wszystko, co z niego wynika (sumy dnia, powiązane wpisy), zostanie usunięte razem. Nie można tego cofnąć.';
+
+  @override
+  String get chatEditBlocked =>
+      'Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Zmieni się: $item → $to';
   }

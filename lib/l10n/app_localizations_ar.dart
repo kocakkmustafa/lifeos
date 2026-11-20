@@ -14303,6 +14303,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'بيانات صحية: تُحذف نهائيًا من خطة أدويتك. هذه ليست نصيحة طبية؛ استشر طبيبك قبل إيقاف أي دواء.';
 
   @override
+  String get chatDelTracesRow =>
+      'يُحذف معه كل ما اشتُقّ منه (إجماليات اليوم والسجلات المرتبطة). لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get chatEditBlocked =>
+      'لم أحذف شيئًا: توجد ملاحظتك أو عوامل خاصة بك على السجل نفسه. احذفه من شاشته.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'سيتغيّر: $item ← $to';
   }

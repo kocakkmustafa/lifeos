@@ -6177,5 +6177,7 @@
   "chatEditNotDone": "Değişiklik yapılmadı: kayıt artık yok ya da sonradan değişmiş.",
   "chatDelRow": "Silinecek: {item}",
   "chatHealthDeleteNote": "Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.",
+  "chatDelTracesRow": "Ondan türeyen her şey (gün toplamları, bağlı kayıtlar) birlikte silinir. Geri alınamaz.",
+  "chatEditBlocked": "Hiçbir şeyi silmedim: aynı kayıtta senin kendi notun ya da faktörlerin var. İlgili ekrandan kendin sil.",
   "chatFixRow": "Değişecek: {item} → {to}"
 }

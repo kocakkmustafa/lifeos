@@ -14313,6 +14313,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'स्वास्थ्य डेटा: आपकी दवा योजना से हमेशा के लिए हटा दिया जाएगा। यह चिकित्सकीय सलाह नहीं है; कोई दवा बंद करने से पहले अपने डॉक्टर से बात करें।';
 
   @override
+  String get chatDelTracesRow =>
+      'इससे बना सब कुछ (दिन के कुल, जुड़ी प्रविष्टियाँ) साथ में हटा दिया जाएगा। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String get chatEditBlocked =>
+      'मैंने कुछ नहीं हटाया: उसी प्रविष्टि पर आपका अपना नोट या कारक हैं। कृपया उसकी स्क्रीन से हटाएँ।';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'बदलेगा: $item → $to';
   }

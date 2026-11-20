@@ -14455,6 +14455,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Données de santé : supprimées définitivement de ton plan de médicaments. Ce n’est pas un avis médical ; parles-en à ton médecin avant d’arrêter un médicament.';
 
   @override
+  String get chatDelTracesRow =>
+      'Tout ce qui en découle (totaux du jour, entrées liées) est supprimé en même temps. Action irréversible.';
+
+  @override
+  String get chatEditBlocked =>
+      'Je n\'ai rien supprimé : ta propre note ou tes facteurs figurent sur la même entrée. Supprime-la depuis son écran.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Sera modifié : $item → $to';
   }

@@ -6309,5 +6309,7 @@
   "chatEditNotDone": "Tidak ada yang berubah: catatan sudah tidak ada atau berubah sejak itu.",
   "chatDelRow": "Akan dihapus: {item}",
   "chatHealthDeleteNote": "Data kesehatan: dihapus permanen dari rencana obatmu. Ini bukan saran medis; bicarakan dengan dokter sebelum menghentikan obat.",
+  "chatDelTracesRow": "Semua turunannya (total harian, catatan terkait) dihapus bersamaan. Tidak bisa dibatalkan.",
+  "chatEditBlocked": "Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.",
   "chatFixRow": "Akan diubah: {item} → {to}"
 }

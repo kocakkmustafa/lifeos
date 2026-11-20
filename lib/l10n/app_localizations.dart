@@ -25129,6 +25129,18 @@ abstract class AppLocalizations {
   /// **'Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.'**
   String get chatHealthDeleteNote;
 
+  /// No description provided for @chatDelTracesRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.'**
+  String get chatDelTracesRow;
+
+  /// No description provided for @chatEditBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.'**
+  String get chatEditBlocked;
+
   /// No description provided for @chatFixRow.
   ///
   /// In en, this message translates to:

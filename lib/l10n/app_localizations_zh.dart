@@ -13728,6 +13728,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatHealthDeleteNote => '健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。';
 
   @override
+  String get chatDelTracesRow => '由它衍生的一切（当日合计、关联记录）会一并删除，无法撤销。';
+
+  @override
+  String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
   String chatFixRow(String item, String to) {
     return '将更改：$item → $to';
   }
@@ -27455,6 +27461,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatHealthDeleteNote => '健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。';
+
+  @override
+  String get chatDelTracesRow => '由它衍生的一切（当日合计、关联记录）会一并删除，无法撤销。';
+
+  @override
+  String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
 
   @override
   String chatFixRow(String item, String to) {

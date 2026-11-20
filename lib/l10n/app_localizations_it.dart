@@ -14426,6 +14426,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dati sulla salute: rimossi in modo permanente dal tuo piano farmaci. Non è un consiglio medico; parla con il medico prima di interrompere un farmaco.';
 
   @override
+  String get chatDelTracesRow =>
+      'Tutto ciò che ne deriva (totali del giorno, voci collegate) viene eliminato insieme. Non si può annullare.';
+
+  @override
+  String get chatEditBlocked =>
+      'Non ho eliminato nulla: sulla stessa voce ci sono una tua nota o dei fattori. Eliminala dalla sua schermata.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Cambierà: $item → $to';
   }

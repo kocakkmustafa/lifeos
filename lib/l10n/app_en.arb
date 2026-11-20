@@ -7199,6 +7199,8 @@
     }
   },
   "chatHealthDeleteNote": "Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.",
+  "chatDelTracesRow": "Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.",
+  "chatEditBlocked": "I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.",
   "chatFixRow": "Will change: {item} → {to}",
   "@chatFixRow": {
     "placeholders": {

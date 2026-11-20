@@ -6309,5 +6309,7 @@
   "chatEditNotDone": "Nic się nie zmieniło: zapis już nie istnieje lub został zmieniony.",
   "chatDelRow": "Do usunięcia: {item}",
   "chatHealthDeleteNote": "Dane o zdrowiu: zostaną trwale usunięte z Twojego planu leków. To nie jest porada medyczna; przed odstawieniem leku porozmawiaj z lekarzem.",
+  "chatDelTracesRow": "Wszystko, co z niego wynika (sumy dnia, powiązane wpisy), zostanie usunięte razem. Nie można tego cofnąć.",
+  "chatEditBlocked": "Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.",
   "chatFixRow": "Zmieni się: {item} → {to}"
 }

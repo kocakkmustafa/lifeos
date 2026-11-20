@@ -6309,5 +6309,7 @@
   "chatEditNotDone": "Nichts geändert: Der Eintrag existiert nicht mehr oder wurde inzwischen geändert.",
   "chatDelRow": "Wird gelöscht: {item}",
   "chatHealthDeleteNote": "Gesundheitsdaten: werden dauerhaft aus deinem Medikamentenplan entfernt. Das ist keine medizinische Beratung; sprich mit deiner Ärztin oder deinem Arzt, bevor du ein Medikament absetzt.",
+  "chatDelTracesRow": "Alles, was daraus abgeleitet wurde (Tagessummen, verknüpfte Einträge), wird zusammen gelöscht. Das lässt sich nicht rückgängig machen.",
+  "chatEditBlocked": "Ich habe nichts gelöscht: Auf demselben Eintrag liegen deine eigene Notiz oder Faktoren. Bitte lösche ihn auf seinem Bildschirm.",
   "chatFixRow": "Wird geändert: {item} → {to}"
 }

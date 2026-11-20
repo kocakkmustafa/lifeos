@@ -14272,6 +14272,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.';
 
   @override
+  String get chatDelTracesRow =>
+      'Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.';
+
+  @override
+  String get chatEditBlocked =>
+      'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Will change: $item → $to';
   }

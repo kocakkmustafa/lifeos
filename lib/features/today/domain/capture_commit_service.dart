@@ -8,8 +8,16 @@ import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 /// Onaylanan toplu girdinin sonucu. [outcomes] girişle aynı sırada; atlanan
 /// (onaysız/eksik/yazılamayan) adayda null.
 class CaptureCommitResult {
-  const CaptureCommitResult({required this.outcomes, required this.written});
+  const CaptureCommitResult({
+    required this.outcomes,
+    required this.written,
+    this.ids = const [],
+  });
   final List<CandidateWriteOutcome?> outcomes;
+
+  /// Girişle aynı sırada aday deposu satır kimliği (yazılmayanda null);
+  /// LIFE-UI-11 silme API'si bu kimlikle aday izini bulur.
+  final List<String?> ids;
 
   /// Kalıcı kayda ve (ölçüm/finans türlerinde) mevcut yüzeye yazılan aday sayısı.
   final int written;
@@ -71,6 +79,7 @@ class CaptureCommitService {
       candidates.length,
       null,
     );
+    final ids = List<String?>.filled(candidates.length, null);
     var written = 0;
     for (var i = 0; i < candidates.length; i++) {
       final c = candidates[i];
@@ -88,6 +97,7 @@ class CaptureCommitService {
       checkOwner();
       outcomes[i] = result.outcome;
       if (!result.written) continue;
+      ids[i] = result.id;
 
       final legacy = legacyEntryOf(c);
       if (legacy == null) {
@@ -104,6 +114,7 @@ class CaptureCommitService {
           // Mevcut yüzey reddetti (geçersiz değer): kalıcı satır da kalmaz.
           await _store.remove(result.id!, ownerRef: ownerRef);
           outcomes[i] = CandidateWriteOutcome.notPersistable;
+          ids[i] = null;
         } else {
           written++;
         }
@@ -112,7 +123,7 @@ class CaptureCommitService {
         rethrow;
       }
     }
-    return CaptureCommitResult(outcomes: outcomes, written: written);
+    return CaptureCommitResult(outcomes: outcomes, written: written, ids: ids);
   }
 }
 
