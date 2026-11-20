@@ -106,7 +106,11 @@ class HomeScreen extends ConsumerWidget {
         return h.dietKcal > 0 ? '${h.dietKcal} kcal' : null;
       case DiscoverLensId.finance:
         // v2 L4 honesty: no invented trend; net worth is the only number.
-        return ref.watch(financeDashboardVMProvider).value?.formattedNetWorth;
+        // No assets yet -> no number: the no-profile USD fallback would show
+        // a foreign "$0" that the user never entered (LIFE-UI-14).
+        final vm = ref.watch(financeDashboardVMProvider).value;
+        if (vm == null || vm.totalAssets == 0) return null;
+        return vm.formattedNetWorth;
       case DiscoverLensId.assets:
         final assets = ref.watch(assetsListProvider).value;
         if (assets == null || assets.isEmpty) return null;
