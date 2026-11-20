@@ -270,6 +270,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final revision = BackupLifecycle.revision;
     if (!mounted || revision == _ownerRevision) return;
     _ownerRevision = revision;
+    _epoch++;
+    _busy = false;
     _ctrl.clear();
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
     // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
@@ -345,8 +347,26 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     super.dispose();
   }
 
+  /// Hesap/kapsam sürümü; her değişimde artar. Uçuştaki akışlar başladıkları
+  /// sürümü ve owner'ı zone değeri olarak taşır; uyuşmazsa sonuçları atılır.
+  int _epoch = 0;
+
+  Future<T> _runFlow<T>(Future<T> Function() body) => runZoned(
+    body,
+    zoneValues: {#chatEpoch: _epoch, #chatOwner: currentCaptureOwnerRef()},
+  );
+
+  /// Çalışan akış, başladığı hesaptan farklı bir hesapta mı (ya da silme)?
+  bool get _flowStale {
+    final e = Zone.current[#chatEpoch];
+    if (e is! int) return false;
+    return e != _epoch ||
+        BackupLifecycle.isWiping ||
+        Zone.current[#chatOwner] != currentCaptureOwnerRef();
+  }
+
   void _add(_Msg m) {
-    if (!mounted) return;
+    if (!mounted || _flowStale) return;
     setState(() => _msgs.add(m));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
@@ -375,7 +395,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     await _handle(text);
   }
 
-  Future<void> _handle(String text, {String? pendingId}) async {
+  Future<void> _handle(String text, {String? pendingId}) =>
+      _runFlow(() => _handleImpl(text, pendingId: pendingId));
+
+  Future<void> _handleImpl(String text, {String? pendingId}) async {
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
     final dayFirst = Localizations.localeOf(context).languageCode != 'en';
@@ -588,14 +611,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     bool stale() =>
         !mounted ||
         BackupLifecycle.isWiping ||
-        startRevision != BackupLifecycle.revision;
+        startRevision != BackupLifecycle.revision ||
+        startOwner != currentCaptureOwnerRef();
     setState(() => c.state = _CardState.busy);
     try {
-      final n = c.health != null
-          ? await _applyHealth(c)
-          : c.ai != null
-          ? await _applyAi(c)
-          : await _applyCandidates(c, startOwner, startRevision);
+      final n = await _runFlow(
+        () => c.health != null
+            ? _applyHealth(c)
+            : c.ai != null
+            ? _applyAi(c)
+            : _applyCandidates(c, startOwner, startRevision),
+      );
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
       if (n > 0 && c.pendingId != null) {
@@ -645,8 +671,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (ok) {
       container.invalidate(bloodworkEntriesProvider);
       final t = c.health!.track;
-      if (t != null) _writes.add(t);
-      if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
+      if (mounted && !_flowStale) {
+        if (t != null) _writes.add(t);
+        if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
+      }
     }
     return ok ? 1 : 0;
   }
@@ -1545,7 +1573,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       },
     );
     if (count > 0) {
-      _lastWriteKind = EditKind.multi;
+      if (mounted && !_flowStale) _lastWriteKind = EditKind.multi;
       invalidateEducationProviders(container.invalidate);
       container.invalidate(aiSleepMinutesProvider);
       container.invalidate(sleepEntriesProvider);
@@ -1564,6 +1592,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!mounted ||
         BackupLifecycle.isWiping ||
         revision != BackupLifecycle.revision ||
+        _flowStale ||
         owner != currentCaptureOwnerRef()) {
       return 0;
     }
@@ -1586,8 +1615,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
     }
     if (r.written > 0) {
-      final tracked = _trackCommitted(approved, r, c.day, owner);
-      _lastWriteKind = tracked.length == 1 ? tracked.single : EditKind.multi;
+      if (mounted && !_flowStale) {
+        final tracked = _trackCommitted(approved, r, c.day, owner);
+        _lastWriteKind = tracked.length == 1 ? tracked.single : EditKind.multi;
+      }
       invalidateFinanceProviders(container.invalidate);
       // Yazılan türün ekranı bayat kalmasın (Today mood kartı, Sağlık uyku
       // özeti, korelasyon, öncelik kartları); eski giriş çubuğuyla aynı küme.

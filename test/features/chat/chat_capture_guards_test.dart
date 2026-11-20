@@ -123,7 +123,14 @@ ProviderContainer _container(_Sinks sinks, _Source source, List<String> lines) {
   Object? mem;
   final c = ProviderContainer(
     overrides: [
-      aiAvailableProvider.overrideWith((ref) async => false),
+      aiAvailableProvider.overrideWith((ref) async {
+        final g = _aiGate;
+        if (g != null) {
+          _aiGateEntered.complete();
+          return g.future;
+        }
+        return false;
+      }),
       chatPendingStoreProvider.overrideWithValue(
         ChatPendingStore(read: (_) => mem, write: (_, v) async => mem = v),
       ),
@@ -182,6 +189,8 @@ GoRouter _router() {
 }
 
 String _profileCode = 'TRY';
+Completer<bool>? _aiGate;
+var _aiGateEntered = Completer<void>();
 Completer<void>? _currencyGate;
 var _currencyEntered = Completer<void>();
 final _input = find.byKey(const ValueKey('chat-input'));
@@ -205,6 +214,7 @@ void main() {
   setUp(() {
     _profileCode = 'TRY';
     _currencyGate = null;
+    _aiGate = null;
     _currencyEntered = Completer<void>();
     SharedPreferences.setMockInitialValues({});
   });
@@ -544,6 +554,59 @@ void main() {
       await tester.tap(find.text('Onayla'));
       await tester.pumpAndSettle();
       expect(e.sinks.calls, ['health:hydration_ml:500']);
+    });
+  });
+
+  group('uçuştaki akışlar hesap değişiminden sonra atılır', () {
+    testWidgets('yazım sürerken hesap değişirse A kaydı B silme akışında '
+        'aday olmaz', (tester) async {
+      ScopeService.setCurrentUserId('chat-user-a');
+      final e = await _pump(tester);
+      e.sinks.gate = Completer<void>();
+      await _send(tester, '250 ml su içtim');
+      await tester.runAsync(() => tester.tap(find.text('Onayla')));
+      await tester.runAsync(
+        () => e.sinks.entered.future.timeout(const Duration(seconds: 5)),
+      );
+      ScopeService.setCurrentUserId('chat-user-b');
+      e.sinks.gate!.complete();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+      await _send(tester, 'son su kaydını sil');
+      expect(find.text('Sil'), findsNothing);
+      expect(find.textContaining('bulamadım'), findsWidgets);
+    });
+
+    testWidgets('gönderim beklerken hesap değişirse geç gelen kart B '
+        'konuşmasına eklenmez', (tester) async {
+      ScopeService.setCurrentUserId('chat-user-a');
+      await _pump(tester);
+      final gate = Completer<bool>();
+      // AI kullanılabilirliği bekletilir: _handle uçuşta kalır.
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(ChatPage)),
+      );
+      _aiGate = gate;
+      _aiGateEntered = Completer<void>();
+      c.invalidate(aiAvailableProvider);
+      await tester.pump();
+      await tester.enterText(_input, '500 ml su içtim');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('chat-send')));
+      await tester.pump();
+      await tester.runAsync(
+        () => _aiGateEntered.future.timeout(const Duration(seconds: 5)),
+      );
+      ScopeService.setCurrentUserId('chat-user-b');
+      gate.complete(false);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Onayla'), findsNothing);
+      expect(find.textContaining('500 ml'), findsNothing);
     });
   });
 }
