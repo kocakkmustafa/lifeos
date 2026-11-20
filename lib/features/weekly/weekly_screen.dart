@@ -5,10 +5,11 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/weekly/weekly_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/weekly` — Refleksiyon / Z-Raporu.
@@ -46,20 +47,12 @@ class WeeklyScreen extends ConsumerWidget {
     final insightAsync = ref.watch(weeklyInsightProvider(weekStart));
     final atCurrentWeek = ref.watch(weekCursorAtCurrentProvider);
 
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: l10n.miscWeeklyTopBarLabel,
-        sync: SyncStatus.synced,
-      ),
-      bottomBar: const LifeMainTabs(activeId: 'insights'),
+    return LifeScreenScaffold(
+      title: l10n.miscWeeklyTitle,
+      showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          Text(
-            l10n.miscWeeklyTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
-          ),
-          const SizedBox(height: LifeTokens.space3),
           _WeekNavigator(
             label: l10n.weeklyRangeLabel(
               _fmtShort(cursor, locale),
@@ -136,6 +129,13 @@ class WeeklyScreen extends ConsumerWidget {
               ];
             },
           ),
+          const SizedBox(height: LifeTokens.space5),
+          LifeChatLink(label: LifeStrings.of(context).chatReply),
+          const SizedBox(height: LifeTokens.space3),
+          Text(
+            LifeStrings.of(context).notMedical,
+            style: LifeType.caption(context),
+          ),
         ],
       ),
     );
@@ -178,7 +178,7 @@ class _WeekNavigator extends StatelessWidget {
             onTap: onPrev,
             borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(13),
               child: Icon(
                 Icons.chevron_left,
                 size: 22,
@@ -199,7 +199,7 @@ class _WeekNavigator extends StatelessWidget {
             onTap: onNext,
             borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(13),
               child: Icon(
                 Icons.chevron_right,
                 size: 22,
@@ -297,12 +297,19 @@ class _EssenceMetrics extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (int i = 0; i < rows.length; i++)
-          MetricRow(
-            label: rows[i].$1,
-            value: rows[i].$2,
-            showTopBorder: i == 0,
+        LifeCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            children: [
+              for (int i = 0; i < rows.length; i++)
+                LifeRow(
+                  title: rows[i].$1,
+                  value: rows[i].$2,
+                  divider: i < rows.length - 1,
+                ),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -331,7 +338,7 @@ class _ReflectionCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AiCard(body: body, roleTag: l10n.miscWeeklyAiRoleTag),
+        LifeInsightCard(tag: l10n.miscWeeklyAiRoleTag, text: body),
         if (start != null && end != null) ...[
           const SizedBox(height: LifeTokens.space2),
           // İçgörü 7 günlük NOT bloğuna göre tarihlenir; takvim haftasıyla

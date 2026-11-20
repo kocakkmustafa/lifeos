@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_ben_c.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
@@ -58,7 +60,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   // and Privacy Policy links — underlined-but-dead text gets rejected.
   //
   // URL'ler `core/config/legal_urls.dart`'tan gelir; LifeOS gizlilik
-  // politikası YULA Lab sitesinde ayrı ve canlı bir sayfadır.
+  // politikası Yula Lab sitesinde ayrı ve canlı bir sayfadır.
   late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
     ..onTap = () => _openLegal(LegalUrls.terms);
   late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
@@ -108,7 +110,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     ),
                     icon: Icon(
                       Icons.close,
-                      size: 18,
+                      size: 22,
                       color: LifePalette.of(context).inkTertiary,
                     ),
                   ),
@@ -119,10 +121,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       child: TextButton(
                         onPressed: _isPurchasing ? null : _restorePurchases,
                         style: TextButton.styleFrom(
-                          foregroundColor: LifePalette.of(context).inkSecondary,
+                          foregroundColor: LifePalette.of(context).accentText,
+                          minimumSize: const Size(48, 48),
                           textStyle: LifeType.body(
                             context,
-                          ).copyWith(fontSize: 13),
+                          ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
                         ),
                         child: Text(
                           l10n.restorePurchases,
@@ -187,7 +190,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       l10n.privacyHook5,
                       textAlign: TextAlign.center,
                       style: LifeType.caption(context).copyWith(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: LifePalette.of(context).inkTertiary,
                       ),
                     ),
@@ -198,7 +201,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       l10n.paywallFreeTierPromise,
                       textAlign: TextAlign.center,
                       style: LifeType.caption(context).copyWith(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: LifePalette.of(context).inkTertiary,
                       ),
                     ),
@@ -224,7 +227,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         Text.rich(
                           TextSpan(
                             style: LifeType.caption(context).copyWith(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               height: 1.6,
                               color: LifePalette.of(context).inkTertiary,
                             ),
@@ -365,7 +368,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           style: FilledButton.styleFrom(
             backgroundColor: LifePalette.of(context).accent,
             foregroundColor: LifePalette.of(context).bgPrimary,
-            disabledBackgroundColor: LifePalette.of(context).accentSoft,
+            // accentSoft yarı saydamdır (rgba .08); opak yüzey için bgPrimary
+            // üzerine karıştırılır, metin inkSecondary (≥4.5:1).
+            disabledBackgroundColor: Color.alphaBlend(
+              LifePalette.of(context).accentSoft,
+              LifePalette.of(context).bgPrimary,
+            ),
+            disabledForegroundColor: LifePalette.of(context).inkSecondary,
             shape: const StadiumBorder(),
             textStyle: LifeType.body(
               context,
@@ -384,10 +393,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               : (selected.period == SubscriptionPeriod.yearly
                     ? l10n.pw2PriceCaptionYearly(selected.price)
                     : l10n.pw2PriceCaption(selected.price)),
-          style: LifeType.caption(context).copyWith(
-            fontSize: 11.5,
-            color: LifePalette.of(context).inkTertiary,
-          ),
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 12, color: LifePalette.of(context).inkTertiary),
         ),
       ),
       const SizedBox(height: 12),
@@ -414,7 +422,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             l10n.pw2FreeWorks,
             textAlign: TextAlign.center,
             style: LifeType.caption(context).copyWith(
-              fontSize: 11,
+              fontSize: 12,
               color: LifePalette.of(context).inkTertiary,
             ),
           ),
@@ -645,7 +653,7 @@ class _ComparisonTable extends StatelessWidget {
                     child: Text(
                       rows[i].$1,
                       style: LifeType.body(context).copyWith(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         color: LifePalette.of(context).inkSecondary,
                       ),
                     ),
@@ -702,7 +710,7 @@ class _ComparisonTable extends StatelessWidget {
                 price,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: LifeType.caption(context).copyWith(fontSize: 10),
+                style: LifeType.caption(context).copyWith(fontSize: 12),
               ),
             ],
           ),
@@ -752,47 +760,86 @@ class _PeriodSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget option(SubscriptionPeriod period, String label, {String? badge}) {
       final active = selected == period;
+      final p = LifePalette.of(context);
+      final ls = LifeStrings.of(context);
       return Expanded(
-        child: GestureDetector(
-          onTap: () => onSelect(period),
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              color: active
-                  ? LifePalette.of(context).bgElevated
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(
-                color: active
-                    ? LifePalette.of(context).accent
-                    : Colors.transparent,
-              ),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  label,
-                  style: LifeType.body(context).copyWith(
-                    fontSize: 13.5,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active
-                        ? LifePalette.of(context).inkPrimary
-                        : LifePalette.of(context).inkSecondary,
-                  ),
+        child: Semantics(
+          button: true,
+          selected: active,
+          // Renk tek başına anlam taşımaz: durum metni de okunur.
+          value: active ? ls.cPlanSelected : ls.cPlanNotSelected,
+          excludeSemantics: false,
+          child: GestureDetector(
+            onTap: () => onSelect(period),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+              decoration: BoxDecoration(
+                color: active ? p.bgElevated : Colors.transparent,
+                borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
+                border: Border.all(
+                  color: active ? p.accent : Colors.transparent,
+                  width: active ? 1.5 : 1,
                 ),
-                if (badge != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    badge,
-                    style: LifeType.caption(context).copyWith(
-                      fontSize: 10.5,
-                      color: LifePalette.of(context).success,
-                      fontWeight: FontWeight.w600,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Seçim halkası 22px
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: active ? p.accent : p.inkSecondary,
+                        width: 2,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: active
+                        ? Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: p.accent,
+                            ),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label,
+                          style: LifeType.body(context).copyWith(
+                            fontSize: 14,
+                            fontWeight: active
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: active ? p.inkPrimary : p.inkSecondary,
+                          ),
+                        ),
+                        if (badge != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            badge,
+                            style: LifeType.caption(context).copyWith(
+                              fontSize: 12,
+                              color: p.success,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
           ),
         ),

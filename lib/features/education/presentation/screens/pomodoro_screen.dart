@@ -3,12 +3,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_egitim.dart';
+import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -152,7 +154,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         : l10n.educationPomodoroBreakLabel;
     final modeStyle = LifeType.sectionLabel(
       context,
-    ).copyWith(fontSize: 11, letterSpacing: 0.12 * 11);
+    ).copyWith(fontSize: 12, letterSpacing: 0.06 * 12);
     final clockStyle = LifeType.numLarge(
       context,
     ).copyWith(fontSize: 48, height: 1);
@@ -187,7 +189,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final textDirection = Directionality.of(context);
     final locale = Localizations.maybeLocaleOf(context);
     final heightBehavior =
-        defaults.textHeightBehavior ?? DefaultTextHeightBehavior.maybeOf(context);
+        defaults.textHeightBehavior ??
+        DefaultTextHeightBehavior.maybeOf(context);
 
     ({double height, bool withinWidth, int lines}) measure(
       String text,
@@ -195,7 +198,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     ) {
       var effective = style.inherit ? defaults.style.merge(style) : style;
       if (MediaQuery.boldTextOf(context)) {
-        effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+        effective = effective.merge(
+          const TextStyle(fontWeight: FontWeight.bold),
+        );
       }
       final painter = TextPainter(
         text: TextSpan(text: text, style: effective),
@@ -264,154 +269,136 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
     final dur = _mode == PomodoroMode.focus
         ? _focusDurSec
         : _mode == PomodoroMode.shortBreak
         ? _shortBreakSec
         : _longBreakSec;
-    final progress = 1.0 - (_secondsLeft / dur);
+    final progress = (1.0 - (_secondsLeft / dur)).clamp(0.0, 1.0);
+    final p = LifePalette.of(context);
 
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.educationPomodoroAppBar,
-        sync: SyncStatus.synced,
-      ),
+    return LifeScreenScaffold(
+      title: s.eduFocusTitle,
+      showBack: true,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           Text(
-            AppLocalizations.of(context)!.educationPomodoroSessionHeadline(
+            l10n.educationPomodoroSessionHeadline(
               _completedSessions + 1,
               _secondsLeft ~/ 60,
             ),
-            style: LifeType.h1(context).copyWith(fontSize: 24),
+            style: LifeType.h2(context),
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.only(left: 14),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: LifePalette.of(context).accent,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.educationPomodoroFocusTip,
-              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-            ),
+          LifeInsightCard(
+            tag: l10n.educationPomodoroFocusLabel,
+            text: l10n.educationPomodoroFocusTip,
           ),
           const SizedBox(height: 20),
           _courseSelector(context),
           const SizedBox(height: 20),
           _timerDisplay(context, progress),
           const SizedBox(height: 20),
-          Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < _totalSessions; i++) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i < _completedSessions
-                          ? LifePalette.of(context).inkPrimary
-                          : (i == _completedSessions
-                                ? LifePalette.of(context).accent
-                                : LifePalette.of(context).bgInset),
+          Semantics(
+            label: s.eduFocusSessionDots(_completedSessions, _totalSessions),
+            excludeSemantics: true,
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < _totalSessions; i++) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i < _completedSessions
+                            ? p.inkPrimary
+                            : (i == _completedSessions ? p.accent : p.bgInset),
+                        border: Border.all(color: p.line),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const SizedBox(height: LifeTokens.space5),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => setState(() => _running = !_running),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LifePalette.of(context).accent,
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: Text(
-                    _running
-                        ? AppLocalizations.of(context)!.educationPomodoroPause
-                        : AppLocalizations.of(context)!.educationPomodoroResume,
-                  ),
+              FilledButton(
+                onPressed: () => setState(() => _running = !_running),
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.accent,
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+                ),
+                child: Text(
+                  _running
+                      ? l10n.educationPomodoroPause
+                      : l10n.educationPomodoroResume,
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => setState(() {
-                    _mode = PomodoroMode.shortBreak;
-                    _secondsLeft = _shortBreakSec;
-                  }),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: LifePalette.of(context).line),
-                    foregroundColor: LifePalette.of(context).inkPrimary,
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context)!.educationPomodoroBreak,
-                  ),
+              OutlinedButton(
+                onPressed: () => setState(() {
+                  _mode = PomodoroMode.shortBreak;
+                  _secondsLeft = _shortBreakSec;
+                }),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: p.line),
+                  foregroundColor: p.inkPrimary,
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
                 ),
+                child: Text(l10n.educationPomodoroBreak),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => setState(() {
-                    _mode = PomodoroMode.focus;
-                    _secondsLeft = _focusDurSec;
-                    _completedSessions = 0;
-                  }),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: LifePalette.of(context).line),
-                    foregroundColor: LifePalette.of(context).inkPrimary,
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context)!.educationPomodoroReset,
-                  ),
+              OutlinedButton(
+                onPressed: () => setState(() {
+                  _mode = PomodoroMode.focus;
+                  _secondsLeft = _focusDurSec;
+                  _completedSessions = 0;
+                }),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: p.line),
+                  foregroundColor: p.inkPrimary,
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
                 ),
+                child: Text(l10n.educationPomodoroReset),
               ),
             ],
           ),
           const SizedBox(height: LifeTokens.space5),
           Text(
-            AppLocalizations.of(context)!.educationPomodoroTodaySessions,
-            style: LifeType.sectionLabel(context),
+            LifeType.upperOf(context, l10n.educationPomodoroTodaySessions),
+            style: LifeType.label(context),
           ),
           const SizedBox(height: LifeTokens.space2),
           if (_unsavedBlocks > 0) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: LifePalette.of(context).bgInset,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: LifePalette.of(context).warning),
-              ),
-              child: Text(
-                AppLocalizations.of(
-                  context,
-                )!.educationPomodoroUnsavedBlocks(_unsavedBlocks),
-                style: LifeType.caption(context),
+            LifeCard(
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  l10n.educationPomodoroUnsavedBlocks(_unsavedBlocks),
+                  style: LifeType.caption(context),
+                ),
               ),
             ),
             const SizedBox(height: LifeTokens.space2),
           ],
-          // v2 L-028c — liste artık KALICI kayıtlardan gelir; ekrandan çıkıp
-          // dönünce de durur (eskiden yalnız widget state'indeydi).
+          // v2 L-028c — liste KALICI kayıtlardan gelir (todayStudyLogs).
           _todaySessions(context),
+          const SizedBox(height: LifeTokens.space4),
+          // Bu ekran todayStudyLogs/coursesList (Drift) okur; sohbet aynı
+          // tabloya çalışma kaydı yazar.
+          LifeChatLink(label: s.studyChatAdd),
         ],
       ),
     );
@@ -420,6 +407,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   /// Bugün KALICI yazılmış çalışma logları (konu + dakika) + gün toplamı.
   Widget _todaySessions(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
     final logsAsync = ref.watch(todayStudyLogsProvider);
     final coursesAsync = ref.watch(coursesListProvider);
     if (logsAsync.isLoading) return _readLoading(60);
@@ -428,73 +416,47 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     }
     final logs = logsAsync.requireValue;
     if (logs.isEmpty) {
-      return EmptyState(
-        icon: Icons.timer_outlined,
-        message: l10n.educationPomodoroSessionsEmpty,
+      return LifeCard(
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            l10n.educationPomodoroSessionsEmpty,
+            style: LifeType.caption(context),
+          ),
+        ),
       );
     }
     if (coursesAsync.isLoading) return _readLoading(60);
     if (coursesAsync.hasError) {
       return _readError(context, () => ref.invalidate(coursesListProvider));
     }
-    final courses = coursesAsync.requireValue;
-    final nameById = {for (final c in courses) c.id: c.name};
-    final total = logs.fold<int>(0, (sum, log) => sum + log.minutesStudied);
-    return Column(
-      children: [
-        for (final log in logs)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: LifePalette.of(context).line),
+    final nameById = {for (final c in coursesAsync.requireValue) c.id: c.name};
+    final total = logs.fold<int>(
+      0,
+      (sum, log) => log.minutesStudied > 0 ? sum + log.minutesStudied : sum,
+    );
+    return LifeCard(
+      child: Column(
+        children: [
+          for (var i = 0; i < logs.length; i++)
+            LifeRow(
+              title: nameById[logs[i].courseId] ?? logs[i].courseId,
+              trailing: _eduValue(
+                context,
+                s.eduDuration(logs[i].minutesStudied),
               ),
+              divider: i < logs.length - 1,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    nameById[log.courseId] ?? log.courseId,
-                    style: LifeType.h2(context).copyWith(fontSize: 14),
-                  ),
-                ),
-                Text(
-                  l10n.educationPomodoroDurationMinutes(log.minutesStudied),
-                  style: LifeType.numInline(context).copyWith(fontSize: 13),
-                ),
-              ],
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              '${l10n.educationPomodoroTodayTotalFocus}: ${s.eduDuration(total)}',
+              style: LifeType.caption(context),
             ),
           ),
-        const SizedBox(height: 18),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.only(top: 14),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: LifePalette.of(context).line),
-            ),
-          ),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 6,
-            children: [
-              Text(
-                l10n.educationPomodoroTodayTotalFocus,
-                style: LifeType.body(context).copyWith(
-                  fontSize: 13,
-                  color: LifePalette.of(context).inkSecondary,
-                ),
-              ),
-              Text(
-                _durationLabel(context, total),
-                style: LifeType.numInline(context).copyWith(fontSize: 14),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -504,30 +466,28 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   );
 
   Widget _readError(BuildContext context, VoidCallback onRetry) {
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.genericError, style: LifeType.body(context)),
-        const SizedBox(height: 8),
-        LifeButton.ghost(label: l10n.retry, onPressed: onRetry),
-      ],
+    final s = LifeStrings.of(context);
+    return LifeCard(
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.eduLoadError, style: LifeType.caption(context)),
+            const SizedBox(height: 8),
+            LifeChip(label: s.eduRetry, onTap: onRetry),
+          ],
+        ),
+      ),
     );
   }
 
-  String _durationLabel(BuildContext context, int totalMinutes) {
-    final h = totalMinutes ~/ 60;
-    final m = totalMinutes % 60;
-    final l10n = AppLocalizations.of(context)!;
-    return h > 0
-        ? l10n.educationPomodoroDurationHoursMinutes(h, m)
-        : l10n.educationPomodoroDurationMinutes(m);
-  }
-
-  /// Konu seçici — çalışma süresinin hangi konuya yazılacağını belirler.
-  /// Hiç konu yoksa dürüst yönlendirme gösterir (sessizce kaybetmek yerine).
+  /// Konu seçici — çalışma süresinin hangi konuya yazılacağını belirler
+  /// (sayaç ayarı; veri girişi değil). Hiç konu yoksa dürüst yönlendirme.
   Widget _courseSelector(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
     final coursesAsync = ref.watch(coursesListProvider);
 
     return coursesAsync.when(
@@ -539,31 +499,13 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
           _readError(context, () => ref.invalidate(coursesListProvider)),
       data: (courses) {
         if (courses.isEmpty) {
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: LifePalette.of(context).bgInset,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: LifePalette.of(context).warning),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.educationPomodoroNoCourses,
-                  style: LifeType.body(context).copyWith(fontSize: 13),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton(
-                  onPressed: () => context.push('/education/courses/new'),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: LifePalette.of(context).line),
-                    foregroundColor: LifePalette.of(context).inkPrimary,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(l10n.educationPomodoroAddCourse),
-                ),
-              ],
+          return LifeCard(
+            child: SizedBox(
+              width: double.infinity,
+              child: Text(
+                s.eduFocusNoCourses,
+                style: LifeType.caption(context),
+              ),
             ),
           );
         }
@@ -577,20 +519,21 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.educationPomodoroCourseLabel,
-              style: LifeType.sectionLabel(context),
+              LifeType.upperOf(context, l10n.educationPomodoroCourseLabel),
+              style: LifeType.label(context),
             ),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               initialValue: selectedCourseId,
               isExpanded: true,
+              style: LifeType.body(context),
               decoration: InputDecoration(
-                isDense: true,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: LifePalette.of(context).line),
+                  borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+                  borderSide: BorderSide(color: p.line),
                 ),
                 hintText: l10n.educationPomodoroCoursePick,
+                hintStyle: LifeType.body(context),
               ),
               items: [
                 for (final c in courses)
@@ -604,6 +547,15 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     );
   }
 }
+
+/// Sağ değer: büyük yazıda sarılır (LifeRow'un `value`'su esnek değildir).
+Widget _eduValue(BuildContext context, String value) => Flexible(
+  child: Text(
+    value,
+    textAlign: TextAlign.end,
+    style: LifeType.numInline(context).copyWith(fontWeight: FontWeight.w600),
+  ),
+);
 
 class _PomRingPainter extends CustomPainter {
   final double progress;

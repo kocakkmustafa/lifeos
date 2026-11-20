@@ -8,7 +8,14 @@ import 'package:lifeos/core/services/app_refresh.dart';
 final lifestyleActivitiesProvider = Provider<List<LifestyleActivity>>((ref) {
   ref.watch(appRefreshProvider);
   final raw = HiveService.readLifestyleActivities();
-  final items = raw.map(LifestyleActivity.fromMap).toList();
+  final items = <LifestyleActivity>[];
+  for (final map in raw) {
+    // Aynı kutuda başka biçimli satırlar (yaşam faktörleri `lf_…`) olabilir;
+    // okunamayan satır atlanır, ekran hata göstermez.
+    try {
+      items.add(LifestyleActivity.fromMap(map));
+    } catch (_) {}
+  }
   items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return items;
 });

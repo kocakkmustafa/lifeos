@@ -10,8 +10,8 @@
   ],
   "version": "1.6.0",
   "localReleaseTarget": {
-    "version": "1.6.1",
-    "buildNumber": "30"
+    "version": "1.7.0",
+    "buildNumber": "32"
   },
   "bundleId": "com.mustafakaankocak.lifeos",
   "ascAppId": "6771527233",
@@ -93,7 +93,7 @@
     "distributed. A saved draft is not a published metadata correction."
   ],
   "_draftBuildReadback20261017": {
-    "evidence": "/Users/mustafakaankocak/Documents/Codex/2026-10-17/task-6/read-only-inventory.json",
+    "evidence": "Codex task-6 read-only-inventory.json (2026-10-17); repo disinda, mutlak yol tutulmaz",
     "observedOnUtcDate": "2026-10-17",
     "ascVersion": "1.6.1",
     "state": "Prepare for Submission",

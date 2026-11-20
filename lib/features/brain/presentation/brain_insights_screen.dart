@@ -1,11 +1,6 @@
 import 'dart:async';
 
 import 'package:lifeos/features/brain/presentation/on_this_day_card.dart';
-import 'package:lifeos/features/brain/domain/crisis_signal.dart';
-import 'package:lifeos/shared/widgets/ai_safety.dart';
-import 'package:lifeos/app/di/ai_gateway_providers.dart';
-import 'package:lifeos/core/services/ai_gateway.dart';
-import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
@@ -13,8 +8,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/domain/ai/amount_like_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
@@ -23,20 +18,21 @@ import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
-import 'package:lifeos/features/brain/domain/mentor_answer.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
-import 'package:lifeos/features/brain/presentation/mentor_answer_card.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
+import 'package:lifeos/features/nehir/nehir_degisimler.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
 // tokens.dart kendi LifeDomain enum'unu tanımlar; biz beynin LifeDomain'ini
 // (cell.dart) kullanıyoruz → çakışmayı önlemek için tokens'ınkini gizle.
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 
 /// Beynin alanlar-arası içgörü taramasında izlediği temel ölçüm metrikleri.
 /// Beyinde gerçekten bulunan tüm `measurement` kind'leriyle birleşir (dinamik).
@@ -298,16 +294,40 @@ class BrainInsightsScreen extends StatelessWidget {
   /// Tab modu (İçgörü sekmesi): alt 4-tab bar gösterilir, geri butonu yok.
   /// Pushed mod (Ayarlar → Beyin içgörüleri): tab-bar yok, geri otomatik.
   final bool asTab;
-  const BrainInsightsScreen({super.key, this.asTab = false});
+
+  /// LIFE-UX-05f: Değişimler çerçevesi (zaman bandı + kaynak/güven çipleri).
+  /// Varsayılan `ENABLE_NEHIR` bayrağıdır; kapalıyken ekran eskisiyle aynıdır.
+  final bool degisimler;
+
+  /// Yalnız test: Değişimler aralık hesabı için sabit saat.
+  @visibleForTesting
+  final DateTime? degisimSimdi;
+  const BrainInsightsScreen({
+    super.key,
+    this.asTab = false,
+    this.degisimler = kNehirPrototype,
+    this.degisimSimdi,
+  });
 
   @override
-  Widget build(BuildContext context) =>
-      BrainPrivacyBoundary(child: _BrainInsightsBody(asTab: asTab));
+  Widget build(BuildContext context) => BrainPrivacyBoundary(
+    child: _BrainInsightsBody(
+      asTab: asTab,
+      degisimler: degisimler,
+      degisimSimdi: degisimSimdi,
+    ),
+  );
 }
 
 class _BrainInsightsBody extends ConsumerStatefulWidget {
-  const _BrainInsightsBody({required this.asTab});
+  const _BrainInsightsBody({
+    required this.asTab,
+    required this.degisimler,
+    this.degisimSimdi,
+  });
+  final DateTime? degisimSimdi;
   final bool asTab;
+  final bool degisimler;
 
   @override
   ConsumerState<_BrainInsightsBody> createState() =>
@@ -316,24 +336,6 @@ class _BrainInsightsBody extends ConsumerStatefulWidget {
 
 class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
     with BrainPrivateState {
-  final TextEditingController _askCtrl = TextEditingController();
-  final TextEditingController _recordsCtrl = TextEditingController();
-  MentorAnswer? _recordsAnswer;
-
-  bool _asking = false;
-
-  /// Çok turlu mentör sohbeti (2026-11-04): yalnız bellekte, bu ekran
-  /// açıkken. Diske, senkrona ya da sunucuya yazılmaz; ekrandan çıkınca,
-  /// "Yeni sohbet"te, kriz ifadesinde ve beyin sıfırlamasında silinir.
-  final List<_ChatEntry> _chat = [];
-
-  /// Gateway'e bağlam olarak gidebilecek tamamlanmış çiftler (eskiden yeniye).
-  List<AiChatExchange> get _conversation => [
-    for (final c in _chat)
-      if (c.answer.text.trim().isNotEmpty)
-        AiChatExchange(c.question, c.answer.text),
-  ];
-
   /// "Güçlü" filtresi (motor hükmü: CorrelationVerdict.strong).
   bool _strongOnly = false;
 
@@ -369,124 +371,6 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   }
 
   @override
-  void dispose() {
-    _askCtrl.dispose();
-    _recordsCtrl.dispose();
-    super.dispose();
-  }
-
-  /// FK2: çevrimdışı, kayda dayalı yanıt. Ağ ve AI kullanmaz; sayıyı motor
-  /// üretir, kaynak gün sayısı yanıtın altında yazar.
-  void _askRecords(BrainInsightsView view) {
-    final query = _recordsCtrl.text.trim();
-    if (query.isEmpty) return;
-    if (looksLikeCrisis(query)) {
-      FocusScope.of(context).unfocus();
-      setState(() => _recordsAnswer = null);
-      showCrisisSupport(context);
-      return;
-    }
-    final l10n = AppLocalizations.of(context)!;
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _recordsAnswer = answerFromRecords(
-        query,
-        byKindDay: view.byKindDay,
-        termsFor: {
-          for (final kind in view.byKindDay.keys)
-            kind: [
-              insightLabelFor(l10n, kind),
-              if (view.labels[kind] != null) view.labels[kind]!,
-            ],
-        },
-        insights: view.insights,
-        today: DateTime.now(),
-      );
-    });
-  }
-
-  Future<void> _ask() async {
-    final query = _askCtrl.text.trim();
-    if (query.isEmpty || _asking || !brainIsCurrent) return;
-    // F4 + çok turlu sohbet: kriz ifadesi her turda kontrol edilir. Metin
-    // gönderilmez, sohbet sürdürülmez (bellekteki geçmiş silinir) ve
-    // yardım kaynağı gösterilir.
-    if (looksLikeCrisis(query)) {
-      FocusScope.of(context).unfocus();
-      setState(_chat.clear);
-      await showCrisisSupport(context);
-      return;
-    }
-    // Owner rule 2026-10-23: AI is offered only while the provider is live
-    // (entry points are hidden otherwise); the server then decides the
-    // trial/subscription and entitlement_required opens the paywall below.
-    final aiAvailable = await ref.read(aiAvailableProvider.future);
-    if (!mounted) return;
-    if (!aiAvailable) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
-          ),
-        ),
-      );
-      return;
-    }
-    FocusScope.of(context).unfocus();
-    setState(() => _asking = true);
-    BrainAnswer? result;
-    var contextMessages = 0;
-    try {
-      final service = ref.read(brainServiceProvider);
-      if (service.gateway != null) {
-        final sharing = await requestAiTextSharing(
-          context,
-          ref,
-          AiTextTask.ask,
-          query,
-          conversation: _conversation,
-        );
-        if (!brainIsCurrent) return;
-        if (sharing == null) {
-          setState(() => _asking = false);
-          return;
-        }
-        contextMessages = sharing.history.length;
-        result = await service.answerApproved(query, sharing);
-      } else {
-        result = await service.answer(query);
-      }
-    } on AiGatewayException catch (e) {
-      if (!mounted || !brainIsCurrent) return;
-      setState(() => _asking = false);
-      if (e.code == 'entitlement_required') {
-        await showPaywall(
-          context,
-          contextLabel: AppLocalizations.of(context)!.paywallLabelCrossDomain,
-        );
-        return;
-      }
-      // Soru alanda kalır; yanıtsız tur sohbete eklenmez.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            aiGatewayMessage(AppLocalizations.of(context)!, e.code),
-          ),
-        ),
-      );
-      return;
-    } catch (_) {
-      result = const BrainAnswer(text: '', usedCells: [], grounded: false);
-    }
-    if (!brainIsCurrent) return;
-    setState(() {
-      _asking = false;
-      _chat.add(_ChatEntry(query, result!, contextMessages));
-      _askCtrl.clear();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final insightsAsync = ref.watch(brainCrossMetricInsightsProvider);
     // Motorun kendi "strong" hükmü (|r|≥0.85) varsa twin "yeni içgörü" nabzı
@@ -497,16 +381,16 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
         ) ??
         false;
 
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.brainTopBarLabel,
-      ),
-      bottomBar: widget.asTab ? const LifeMainTabs(activeId: 'insights') : null,
+    final l10n = AppLocalizations.of(context)!;
+    final ls = LifeStrings.of(context);
+    return LifeScreenScaffold(
+      title: widget.asTab ? ls.insights : l10n.brainTopBarLabel,
+      showBack: !widget.asTab,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           // Keep the dedicated Brain identity; the main Insights tab is data-first.
-          if (!widget.asTab)
+          if (!widget.asTab) ...[
             Center(
               child: Column(
                 children: [
@@ -520,11 +404,11 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                       TwinState.rich => 4,
                     },
                     insightPulse: hasStrongInsight,
-                    semanticLabel: AppLocalizations.of(context)!.twinLabel,
+                    semanticLabel: l10n.twinLabel,
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '"${twinMicrocopy(AppLocalizations.of(context)!, ref.watch(twinStateProvider))}"',
+                    '"${twinMicrocopy(l10n, ref.watch(twinStateProvider))}"',
                     textAlign: TextAlign.center,
                     style: LifeType.aiVoice(context).copyWith(
                       fontSize: 13,
@@ -534,14 +418,13 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                 ],
               ),
             ),
-          const SizedBox(height: LifeTokens.space5),
-          // ── Hero ──────────────────────────────────────────────────
+            const SizedBox(height: LifeTokens.space4),
+          ],
           Text(
-            AppLocalizations.of(context)!.brainCrossPatternsHero,
-            style: LifeType.h1(context).copyWith(fontSize: 28),
+            LifeType.upperOf(context, l10n.brainCrossPatternsHero),
+            style: LifeType.label(context),
           ),
-          const SizedBox(height: LifeTokens.space2),
-
+          const SizedBox(height: LifeTokens.space3),
           insightsAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: 28),
@@ -550,7 +433,7 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
             error: (e, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                AppLocalizations.of(context)!.brainInsightsLoadError('$e'),
+                l10n.brainInsightsLoadError('$e'),
                 style: LifeType.caption(context),
               ),
             ),
@@ -561,7 +444,13 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                   OnThisDayCard(memory: memory, view: view),
                 for (final f in ref.watch(recentlyDerivedFactsProvider))
                   _MemoryAddedLine(fact: f),
+                if (widget.degisimler && widget.asTab)
+                  NehirDegisimlerBlogu(
+                    byKindDay: view.byKindDay,
+                    simdi: widget.degisimSimdi,
+                  ),
                 _InsightsSection(
+                  degisimler: widget.degisimler && widget.asTab,
                   view: view,
                   strongOnly: _strongOnly,
                   hidden: _hidden,
@@ -572,110 +461,37 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
               ],
             ),
           ),
-
-          // ── Kayıtlarına sor (FK2, çevrimdışı) ─────────────────────
-          if (insightsAsync.asData?.value case final view?) ...[
-            const SizedBox(height: LifeTokens.space6),
-            Text(
-              AppLocalizations.of(context)!.mentorAskSectionLabel,
-              style: LifeType.sectionLabel(context),
-            ),
-            const SizedBox(height: LifeTokens.space3),
-            Text(
-              AppLocalizations.of(context)!.mentorAskHelper,
-              style: LifeType.caption(context),
-            ),
-            const SizedBox(height: LifeTokens.space3),
-            TextField(
-              controller: _recordsCtrl,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _askRecords(view),
-              decoration: InputDecoration(
-                hintText: AppLocalizations.of(context)!.mentorAskHint,
-                suffixIcon: IconButton(
-                  tooltip: AppLocalizations.of(context)!.mentorAskButton,
-                  icon: const Icon(Icons.arrow_upward_rounded),
-                  onPressed: () => _askRecords(view),
-                ),
+          if (widget.asTab) ...[
+            const SizedBox(height: LifeTokens.space4),
+            LifeCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  LifeRow(
+                    key: const ValueKey('insights-link-weekly'),
+                    title: l10n.miscWeeklyTopBarLabel,
+                    onTap: () => context.push('/weekly'),
+                  ),
+                  LifeRow(
+                    key: const ValueKey('insights-link-monthly'),
+                    title: l10n.monthlyTitle(
+                      DateTime.now().year,
+                      DateTime.now().month.toString().padLeft(2, '0'),
+                    ),
+                    divider: false,
+                    onTap: () => context.push('/monthly'),
+                  ),
+                ],
               ),
             ),
-            if (_recordsAnswer != null) ...[
-              const SizedBox(height: LifeTokens.space4),
-              MentorAnswerCard(answer: _recordsAnswer!, view: view),
-            ],
           ],
-
-          // ── Beyne sor ─────────────────────────────────────────────
-          // Online AI only: hidden until the provider is live (2026-10-23).
-          if (watchAiAvailable(ref)) ...[
-            const SizedBox(height: LifeTokens.space6),
-            Text(
-              AppLocalizations.of(context)!.brainAskSectionLabel,
-              style: LifeType.sectionLabel(context),
-            ),
-            const SizedBox(height: LifeTokens.space3),
-            Text(
-              AppLocalizations.of(context)!.brainAskHelper,
-              style: LifeType.caption(context),
-            ),
-            const SizedBox(height: LifeTokens.space3),
-            Text(
-              AppLocalizations.of(context)!.brainChatDeviceOnly,
-              style: LifeType.caption(context).copyWith(fontSize: 11),
-            ),
-            for (final (i, entry) in _chat.indexed) ...[
-              const SizedBox(height: LifeTokens.space4),
-              _QuestionBubble(
-                key: ValueKey('brain-chat-question-$i'),
-                text: entry.question,
-              ),
-              const SizedBox(height: LifeTokens.space3),
-              _AnswerView(
-                answer: entry.answer,
-                contextMessages: entry.contextMessages,
-              ),
-            ],
-            if (_asking) ...[
-              const SizedBox(height: LifeTokens.space4),
-              const Center(child: CircularProgressIndicator()),
-            ],
-            const SizedBox(height: LifeTokens.space3),
-            _AskField(controller: _askCtrl, enabled: !_asking, onSubmit: _ask),
-            const SizedBox(height: LifeTokens.space3),
-            SizedBox(
-              width: double.infinity,
-              child: LifeButton.accent(
-                label: _asking
-                    ? AppLocalizations.of(context)!.brainAskThinking
-                    : AppLocalizations.of(context)!.brainAskButton,
-                icon: Icons.auto_awesome,
-                onPressed: _asking ? null : _ask,
-              ),
-            ),
-            if (_chat.isNotEmpty && !_asking)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  key: const ValueKey('brain-chat-new'),
-                  onPressed: () => setState(_chat.clear),
-                  icon: const Icon(Icons.add_comment_outlined, size: 16),
-                  label: Text(AppLocalizations.of(context)!.brainChatNew),
-                ),
-              ),
-          ],
-
-          const SizedBox(height: LifeTokens.space7),
-          Container(
-            padding: const EdgeInsets.only(top: 16),
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: LifePalette.of(context).line),
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.brainDisclaimerShort,
-              style: LifeType.caption(context).copyWith(fontSize: 11),
-            ),
+          const SizedBox(height: LifeTokens.space4),
+          // Sorular ve düzeltmeler artık sohbette ("ekranlar gösterir").
+          LifeChatLink(label: ls.chatAsk),
+          const SizedBox(height: LifeTokens.space3),
+          Text(
+            '${l10n.brainDisclaimerShort} ${ls.notMedical}',
+            style: LifeType.caption(context),
           ),
         ],
       ),
@@ -732,6 +548,7 @@ class _MemoryAddedLine extends ConsumerWidget {
 
 class _InsightsSection extends StatelessWidget {
   const _InsightsSection({
+    this.degisimler = false,
     required this.view,
     required this.strongOnly,
     required this.hidden,
@@ -739,6 +556,7 @@ class _InsightsSection extends StatelessWidget {
     required this.onHide,
   });
 
+  final bool degisimler;
   final BrainInsightsView view;
   final bool strongOnly;
   final Set<String> hidden;
@@ -798,26 +616,11 @@ class _InsightsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // AI özet satırı (italic, accent kenar).
-        Container(
-          padding: const EdgeInsets.only(left: 12),
-          decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(color: LifePalette.of(context).accent, width: 2),
-            ),
-          ),
-          child: Text(
-            AppLocalizations.of(
-              context,
-            )!.brainInsightsSummary(all.length, strongN),
-            style: LifeType.h2(context).copyWith(
-              fontSize: 15,
-              fontStyle: FontStyle.italic,
-              fontWeight: FontWeight.w400,
-              color: LifePalette.of(context).inkSecondary,
-              height: 1.5,
-            ),
-          ),
+        LifeInsightCard(
+          tag: LifeStrings.of(context).insightTag,
+          text: AppLocalizations.of(
+            context,
+          )!.brainInsightsSummary(all.length, strongN),
         ),
         const SizedBox(height: LifeTokens.space4),
 
@@ -826,14 +629,14 @@ class _InsightsSection extends StatelessWidget {
           spacing: 6,
           runSpacing: 6,
           children: [
-            _FilterChip(
+            LifeChip(
               label: AppLocalizations.of(context)!.brainFilterAll(all.length),
-              on: !strongOnly,
+              selected: !strongOnly,
               onTap: strongOnly ? onToggleStrong : () {},
             ),
-            _FilterChip(
+            LifeChip(
               label: AppLocalizations.of(context)!.brainFilterStrong(strongN),
-              on: strongOnly,
+              selected: strongOnly,
               onTap: onToggleStrong,
             ),
           ],
@@ -857,6 +660,7 @@ class _InsightsSection extends StatelessWidget {
         else
           for (final ins in shown)
             _InsightRow(
+              degisimler: degisimler,
               insight: ins,
               labelA: _metricLabel(context, view.labels, ins.metricA),
               labelB: _metricLabel(context, view.labels, ins.metricB),
@@ -882,7 +686,7 @@ class _InsightsSection extends StatelessWidget {
           child: Text(
             AppLocalizations.of(context)!.brainCorrelationFootnote,
             style: LifeType.caption(context).copyWith(
-              fontSize: 11,
+              fontSize: 12,
               color: LifePalette.of(context).inkTertiary,
             ),
           ),
@@ -896,6 +700,7 @@ class _InsightsSection extends StatelessWidget {
 /// genişle (açıklama + 2 sparkline + gizle).
 class _InsightRow extends StatefulWidget {
   const _InsightRow({
+    this.degisimler = false,
     required this.insight,
     required this.labelA,
     required this.labelB,
@@ -906,6 +711,7 @@ class _InsightRow extends StatefulWidget {
     required this.onHide,
   });
 
+  final bool degisimler;
   final CrossMetricInsight insight;
   final String labelA;
   final String labelB;
@@ -932,22 +738,18 @@ class _InsightRowState extends State<_InsightRow> {
       onTap: () => setState(() => _expanded = !_expanded),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        margin: EdgeInsets.symmetric(vertical: _expanded ? 8 : 0),
-        padding: EdgeInsets.all(_expanded ? 14 : 0),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: _expanded ? LifePalette.of(context).bgElevated : null,
+          color: LifePalette.of(context).glassCard,
           borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border(
-            top: _expanded
-                ? BorderSide.none
-                : BorderSide(color: LifePalette.of(context).line),
-          ),
+          border: Border.all(color: LifePalette.of(context).line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(vertical: _expanded ? 0 : 14),
+              padding: EdgeInsets.zero,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -961,7 +763,7 @@ class _InsightRowState extends State<_InsightRow> {
                           '${widget.labelA} × ${widget.labelB}'.toUpperCase(),
                           style: LifeType.sectionLabel(
                             context,
-                          ).copyWith(fontSize: 10),
+                          ).copyWith(fontSize: 12),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -978,6 +780,47 @@ class _InsightRowState extends State<_InsightRow> {
                             height: 1.45,
                           ),
                         ),
+                        if (widget.degisimler) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.nehirChangesRelationLabel,
+                            style: LifeType.sectionLabel(
+                              context,
+                            ).copyWith(fontSize: 12),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              DegisimCipi(
+                                key: const ValueKey('degisim-kaynak'),
+                                simge: Icons.source_outlined,
+                                metin: AppLocalizations.of(
+                                  context,
+                                )!.nehirChangesSourcePairDays(ins.n),
+                              ),
+                              // Aynı güveni sağdaki verdict etiketi zaten okutur;
+                              // çip görsel kalır, ekran okuyucuda tek okuma.
+                              ExcludeSemantics(
+                                child: DegisimCipi(
+                                  key: const ValueKey('degisim-guven'),
+                                  simge: Icons.verified_outlined,
+                                  metin:
+                                      ins.verdict == CorrelationVerdict.strong
+                                      ? AppLocalizations.of(
+                                          context,
+                                        )!.nehirChangesConfStrong
+                                      : AppLocalizations.of(
+                                          context,
+                                        )!.nehirChangesConfCandidate,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -996,7 +839,7 @@ class _InsightRowState extends State<_InsightRow> {
                               )!.brainVerdictCandidate,
                         style: LifeType.sectionLabel(
                           context,
-                        ).copyWith(fontSize: 9),
+                        ).copyWith(fontSize: 12),
                       ),
                     ],
                   ),
@@ -1004,26 +847,6 @@ class _InsightRowState extends State<_InsightRow> {
               ),
             ),
             if (_expanded) _detail(context, ins),
-            if (_expanded)
-              // Faz 2.5 (Exist dersi): korelasyon ham madde, ürün eylemdir —
-              // içgörüden tek dokunuşla rutin kurulumuna geçilir.
-              Padding(
-                padding: const EdgeInsets.only(left: 24, top: 4),
-                child: TextButton.icon(
-                  onPressed: () => context.push('/routines/new'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: LifePalette.of(context).accent,
-                    padding: EdgeInsets.zero,
-                    textStyle: LifeType.body(
-                      context,
-                    ).copyWith(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  icon: const Icon(Icons.add_task, size: 16),
-                  label: Text(
-                    AppLocalizations.of(context)!.brainInsightActionCta,
-                  ),
-                ),
-              ),
           ],
         ),
       ),
@@ -1059,7 +882,7 @@ class _InsightRowState extends State<_InsightRow> {
             '${l10n.brainInsightDetailStats(ins.n, ins.r.toStringAsFixed(2))}'
             '$range$interval$split\n${l10n.brainInsightNotCausation}',
             style: LifeType.caption(context).copyWith(
-              fontSize: 12.5,
+              fontSize: 13,
               color: LifePalette.of(context).inkSecondary,
               height: 1.55,
             ),
@@ -1156,7 +979,7 @@ class _MiniChart extends StatelessWidget {
         children: [
           Text(
             label.toUpperCase(),
-            style: LifeType.sectionLabel(context).copyWith(fontSize: 9),
+            style: LifeType.sectionLabel(context).copyWith(fontSize: 12),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1170,7 +993,7 @@ class _MiniChart extends StatelessWidget {
                     child: Text(
                       AppLocalizations.of(context)!.brainMiniChartInsufficient,
                       style: LifeType.caption(context).copyWith(
-                        fontSize: 10,
+                        fontSize: 12,
                         color: LifePalette.of(context).inkTertiary,
                       ),
                     ),
@@ -1219,131 +1042,10 @@ class _SparkPainter extends CustomPainter {
       old.data != data || old.color != color;
 }
 
-/// Yatay scroll edilebilir filtre çipi (pill).
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.on,
-    required this.onTap,
-  });
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: on ? LifePalette.of(context).inkPrimary : Colors.transparent,
-          borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-          border: Border.all(
-            color: on
-                ? LifePalette.of(context).inkPrimary
-                : LifePalette.of(context).line,
-          ),
-        ),
-        child: Text(
-          label,
-          style: LifeType.body(context).copyWith(
-            fontSize: 12,
-            color: on
-                ? LifePalette.of(context).bgPrimary
-                : LifePalette.of(context).inkSecondary,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "Beyne sor" giriş alanı.
-class _AskField extends StatelessWidget {
-  const _AskField({
-    required this.controller,
-    required this.enabled,
-    required this.onSubmit,
-  });
-
-  final TextEditingController controller;
-  final bool enabled;
-  final VoidCallback onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      key: const ValueKey('brain-ask-field'),
-      controller: controller,
-      enabled: enabled,
-      minLines: 1,
-      maxLines: 4,
-      textInputAction: TextInputAction.send,
-      onSubmitted: (_) => onSubmit(),
-      style: LifeType.body(context).copyWith(fontSize: 15),
-      decoration: InputDecoration(
-        hintText: AppLocalizations.of(context)!.brainAskFieldHint,
-        hintStyle: LifeType.body(
-          context,
-        ).copyWith(fontSize: 15, color: LifePalette.of(context).inkTertiary),
-        filled: true,
-        fillColor: LifePalette.of(context).bgInset,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: BorderSide(color: LifePalette.of(context).line),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: BorderSide(color: LifePalette.of(context).line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(LifeTokens.radiusInput),
-          borderSide: BorderSide(color: LifePalette.of(context).accent),
-        ),
-      ),
-    );
-  }
-}
-
-/// Beynin cevabı (grounded → AiCard; değilse dürüst fallback).
-/// Sohbetin bir turu: soru, yanıt ve yanıtla birlikte gönderilen önceki
-/// mesaj sayısı (0 = tek tur).
-class _ChatEntry {
-  const _ChatEntry(this.question, this.answer, this.contextMessages);
-  final String question;
-  final BrainAnswer answer;
-  final int contextMessages;
-}
-
-class _QuestionBubble extends StatelessWidget {
-  const _QuestionBubble({super.key, required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 320),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: LifePalette.of(context).bgInset,
-          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifePalette.of(context).line),
-        ),
-        child: Text(text, style: LifeType.body(context).copyWith(fontSize: 15)),
-      ),
-    );
-  }
-}
-
-class _AnswerView extends StatelessWidget {
-  const _AnswerView({required this.answer, this.contextMessages = 0});
+/// Cevap gövdesi; yalnız etiket/uyarı davranışını doğrudan sınamak için açık.
+@visibleForTesting
+class BrainAnswerView extends StatelessWidget {
+  const BrainAnswerView({required this.answer, this.contextMessages = 0});
   final BrainAnswer answer;
   final int contextMessages;
 
@@ -1413,6 +1115,33 @@ class _AnswerView extends StatelessWidget {
               : AppLocalizations.of(context)!.aiAnswerQuestionOnly,
           style: LifeType.numCaption(context),
         ),
+        // SEC-LIFE-03: kayda dayanmayan cevapta tutar-benzeri metin varsa
+        // metin filtrelenmez, ama kaynaksız olduğu açıkça söylenir.
+        if (!answer.grounded && containsAmountLikeText(answer.text)) ...[
+          const SizedBox(height: 6),
+          Row(
+            key: const ValueKey('ai-answer-unsourced-amounts'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  size: 15,
+                  color: LifePalette.of(context).inkSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.aiAnswerUnsourcedAmountsNote,
+                  style: LifeType.numCaption(
+                    context,
+                  ).copyWith(color: LifePalette.of(context).inkSecondary),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

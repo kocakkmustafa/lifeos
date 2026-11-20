@@ -4,9 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/categories/varlik_b_parts.dart';
 import 'package:lifeos/features/trackers/tracker_entry_display.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_varlik_b.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
+/// Silinmiş izleyici kayıtları — Gümüş Erik (LIFE-UI-05, tuval Varlik4).
+/// Yalnız "Geri al" kalır.
 class DeletedTrackerEntriesScreen extends ConsumerStatefulWidget {
   const DeletedTrackerEntriesScreen({super.key, required this.trackerId});
   final String trackerId;
@@ -46,62 +53,85 @@ class _DeletedTrackerEntriesScreenState
 
   @override
   Widget build(BuildContext context) {
+    final s = LifeStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
     final tracker = ref.watch(trackerByIdProvider(widget.trackerId));
     final deleted = ref.watch(deletedTrackerEntriesProvider(widget.trackerId));
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.trackerDetailDeletedEntriesTitle)),
-      body: tracker == null || tracker.isArchived
-          ? Center(child: Text(l10n.trackerDetailNotFound))
-          : deleted.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(child: Text(l10n.categoriesActionFailed)),
-              data: (entries) => ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text(l10n.trackerDetailRestoreExplanation),
-                  const SizedBox(height: 12),
-                  if (entries.isEmpty)
-                    Text(l10n.trackerDetailDeletedEntriesEmpty),
-                  for (final entry in entries)
-                    Card(
-                      key: Key('deleted_entry_${entry.id}'),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              formatTrackerEntryValue(l10n, tracker, entry),
-                              style: Theme.of(context).textTheme.titleMedium,
+    Widget body;
+    if (tracker == null || tracker.isArchived) {
+      body = ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [VarlikBNote(s.trkNotFound)],
+      );
+    } else {
+      body = deleted.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          children: [VarlikBNote(s.trkLoadFailed)],
+        ),
+        data: (entries) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          children: [
+            Text(
+              l10n.trackerDetailRestoreExplanation,
+              style: LifeType.caption(context),
+            ),
+            const SizedBox(height: 12),
+            if (entries.isEmpty)
+              VarlikBNote(s.trkDeletedEmpty)
+            else
+              LifeCard(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < entries.length; i++)
+                      VarlikBRow(
+                        key: Key('deleted_entry_${entries[i].id}'),
+                        title: formatTrackerEntryValue(
+                          l10n,
+                          tracker,
+                          entries[i],
+                        ),
+                        subtitle: [
+                          formatTrackerEntryDateTime(entries[i].occurredAt),
+                          if (entries[i].note?.isNotEmpty == true)
+                            entries[i].note!,
+                          if (_failedId == entries[i].id)
+                            l10n.categoriesActionFailed,
+                        ].join(' · '),
+                        divider: i != entries.length - 1,
+                        trailing: TextButton(
+                          key: Key('restore_entry_${entries[i].id}'),
+                          onPressed: _pending.contains(entries[i].id)
+                              ? null
+                              : () => _restore(entries[i].id),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(
+                              kLifeTouchTarget,
+                              kLifeTouchTarget,
                             ),
-                            Text(formatTrackerEntryDateTime(entry.occurredAt)),
-                            if (entry.note?.isNotEmpty == true)
-                              Text(entry.note!),
-                            if (_failedId == entry.id)
-                              Text(
-                                l10n.categoriesActionFailed,
-                                key: Key('restore_error_${entry.id}'),
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                            const SizedBox(height: 8),
-                            FilledButton.icon(
-                              key: Key('restore_entry_${entry.id}'),
-                              icon: const Icon(Icons.restore),
-                              label: Text(l10n.trackerDetailRestoreEntry),
-                              onPressed: _pending.contains(entry.id)
-                                  ? null
-                                  : () => _restore(entry.id),
-                            ),
-                          ],
+                            foregroundColor: p.accentText,
+                          ),
+                          child: Text(
+                            s.undo,
+                            style: LifeType.body(context)
+                                .copyWith(fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
+          ],
+        ),
+      );
+    }
+    return LifeScreenScaffold(
+      title: s.trkDeletedTitle,
+      showBack: true,
+      child: body,
     );
   }
 }

@@ -78,7 +78,9 @@ class _EntitlementRepairBannerState
       margin: const EdgeInsets.only(bottom: LifeTokens.space4),
       padding: const EdgeInsets.all(LifeTokens.space4),
       decoration: BoxDecoration(
-        color: LifePalette.of(context).warning.withValues(alpha: 0.12),
+        color: LifePalette.of(
+          context,
+        ).solidOf(LifePalette.of(context).warning.withValues(alpha: 0.12)),
         borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
       ),
       child: Column(
@@ -89,8 +91,12 @@ class _EntitlementRepairBannerState
           Text(l10n.entitlementRepairBody, style: LifeType.body(context)),
           const SizedBox(height: LifeTokens.space3),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: LifePalette.of(context).accentText,
+                minimumSize: const Size(48, 48),
+              ),
               onPressed: _busy ? null : _repair,
               child: Text(
                 _busy

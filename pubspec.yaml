@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.6.1+30
+version: 1.7.0+32
 
 environment:
   # flutter_gemma's modular 1.x packages require Dart >=3.12 / Flutter >=3.44.
@@ -37,8 +37,8 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.9
-  flutter_riverpod: ^3.4.3
-  go_router: ^17.3.0
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.3
   freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
   hive_ce: ^2.22.0
@@ -48,9 +48,9 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   connectivity_plus: ^7.1.1
   http: ^1.2.0
-  shared_preferences: ^2.5.4
-  speech_to_text: ^7.3.0
-  permission_handler: ^12.0.1
+  shared_preferences: ^2.5.6
+  speech_to_text: ^7.5.0
+  permission_handler: ^13.0.2
   awesome_notifications: ^0.12.1
   path_provider: ^2.1.5
   image_picker: ^1.2.2
@@ -58,9 +58,9 @@ dependencies:
   # audio (Z-report voice) = record, location/geofence = geolocator.
   # image_picker (above) already covers food-photo capture. Each real impl is a
   # SEPARATE file that the DI layer can override onto the safe stub providers.
-  # record 7.x needs Dart >=3.12; this toolchain is 3.11, so pinned to the 6.x
-  # line (last supporting Dart 3.11). Bump to ^7 once the SDK floor rises.
-  record: ^6.2.1
+  # record 7.x needs Dart >=3.12; the SDK floor is already >=3.12 (toolchain
+  # 3.13), so the 7.x line is in use.
+  record: ^7.1.2
   # v2 L-047: `geolocator` KALDIRILDI — Dart tarafında 0 çağrısı vardı ve
   # `NSLocation*` purpose string'i yoktu. Ayrıca Android'de yalnız bu paket
   # `foregroundServiceType="location"` bir servis merge ediyordu; o da gitti.
@@ -83,8 +83,8 @@ dependencies:
   # see the `hooks:` block at the bottom of this file). PRAGMA cipher='sqlcipher'
   # + PRAGMA legacy=4 in db_factory.dart open existing stock-v4 SQLCipher DBs
   # transparently (no custom kdf_iter/page_size in LifeOS).
-  drift: ^2.34.3
-  sqlite3: ^3.3.1
+  drift: ^2.35.2
+  sqlite3: ^3.8.0
   path: ^1.9.1
   crypto: ^3.0.7
   rxdart: ^0.28.0
@@ -97,10 +97,10 @@ dependencies:
   equatable: ^3.0.0
   url_launcher: ^6.3.2
   health: ^13.3.1
-  google_fonts: ^8.1.0
+  google_fonts: ^9.0.0
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
-  in_app_purchase: ^3.3.0
+  in_app_purchase: ^3.3.1
   in_app_purchase_storekit: ^0.4.0
   in_app_purchase_android: ^0.5.0
   # Positive-moment store review prompts (SKStoreReviewController / Play
@@ -114,7 +114,7 @@ dependencies:
   # Crash reporting & error monitoring (initialized in main.dart with DSN
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
-  sentry_flutter: ^9.6.0
+  sentry_flutter: ^10.3.0
   # Brain v2 / on-device AI: modular core + the single LiteRT-LM engine used
   # by all LifeOS model profiles and EmbeddingGemma. LifeOS owns GraphRAG in
   # Drift, so no flutter_gemma RAG/vector-store module is linked.
@@ -131,13 +131,18 @@ dependencies:
   # v2 L9.2 — Android ana ekran widget'ı (bugün X/Y rutin özeti). Flutter ↔
   # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
   # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).
-  home_widget: ^0.7.0
+  home_widget: ^0.10.0
   cryptography: ^2.9.0
   local_auth: ^3.0.2
+  # LIFE-P1-01e — PDF metin çıkarma (import hattı): saf Dart, Apache-2.0,
+  # ağ/yerel ikili yok, OCR yok. Gerekçe: DECISIONS.md ADR-0010.
+  pdf_graphics: ^15.0.0
+  pdf_document: ^15.0.0
+  pdf_cos: ^15.0.0
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.
-  background_downloader: 9.5.9
+  background_downloader: 9.6.6
   flutter_test:
     sdk: flutter
   integration_test:
@@ -151,12 +156,12 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  build_runner: ^2.15.1
-  freezed: ^3.2.5
-  json_serializable: ^6.8.0
-  hive_ce_generator: ^1.8.1
+  build_runner: ^2.15.2
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+  hive_ce_generator: ^1.12.1
   flutter_launcher_icons: ^0.14.4
-  drift_dev: ^2.33.0
+  drift_dev: ^2.35.2
 
 # Native-asset hook: build the `sqlite3` package against SQLite3MultipleCiphers
 # (sqlite3mc) instead of vanilla SQLite. This bundles an encryption-capable
@@ -174,6 +179,12 @@ hooks:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # LIFE-IOS-01: iOS bağımlılıkları SwiftPM ile çözülür (CocoaPods trunk
+  # 2026-12-02'de salt-okur; sentry_flutter 10+ yalnız SwiftPM ister).
+  # Proje düzeyinde ayar: makinenin global `flutter config` değerinden bağımsız.
+  config:
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

@@ -21,6 +21,9 @@ import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
@@ -73,10 +76,15 @@ class FakeDeletableAuthService implements AuthService {
     this.currentUserId,
     this.throwOnDelete,
     this.signOutFailuresRemaining = 0,
+    this.onDelete,
   });
 
   final String? currentUserId;
   final Object? throwOnDelete;
+
+  /// Runs inside deleteAccount (before it throws/returns): lets a test observe
+  /// device state at the moment the remote call happens.
+  final Future<void> Function()? onDelete;
 
   String? capturedIdempotencyKey;
   bool signOutCalled = false;
@@ -131,6 +139,7 @@ class FakeDeletableAuthService implements AuthService {
   Future<void> deleteAccount({String? idempotencyKey}) async {
     deleteCalls++;
     capturedIdempotencyKey = idempotencyKey;
+    await onDelete?.call();
     if (throwOnDelete != null) throw throwOnDelete!;
   }
 }
@@ -335,6 +344,18 @@ void main() {
     }
     await financePrefs.put('budget_methodology', 'flat');
 
+    // LIFE-DEL-01: secure_settings is device-global but holds the chat's
+    // scope-keyed pending notes (plain text) plus device settings.
+    final secureSettings = await Hive.openBox<dynamic>('secure_settings');
+    for (final scope in ['user-a', 'user-b', 'guest']) {
+      await secureSettings.put(
+        HiveService.chatPendingNotesKeyFor(scope),
+        '[{"id":"n-$scope","text":"synthetic-note-$scope","at":"2026-01-01"}]',
+      );
+    }
+    await secureSettings.put(HiveService.chatPendingNotesBaseKey, 'legacy');
+    await secureSettings.put('mentor_persona_test', 'device-setting');
+
     final categories = Hive.box<Map>('lifeos_categories');
     await categories.put('user-a::row-1', {'v': 'a1'});
     // All account/guest/foreign/unknown rows must survive blocked deletion.
@@ -379,8 +400,12 @@ void main() {
     FakeDeletableAuthService? auth,
     bool closedHive = false,
     String providerMode = 'complete',
-    int failScopePurges = 0,
+    bool failDeviceWipe = false,
     void Function()? duringProviderRemoval,
+    bool seedRollbackPoint = false,
+    int? userVersion,
+    Future<int?> Function()? readUserVersion,
+    Future<void> Function(String state)? setWipeMarker,
   }) async {
     final fixtureAuth =
         auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
@@ -394,14 +419,9 @@ void main() {
           });
     }
     final dbFile = File('${dbDir.path}/lifeos_encrypted.sqlite');
-    var scopeFailuresLeft = failScopePurges;
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(fixtureAuth),
-        privateDataErasureProvider.overrideWith((ref) {
-          callbacks.add('private-resource-access');
-          throw StateError('Account-only erasure must not close resources');
-        }),
         appDatabaseProvider.overrideWith((ref) {
           final db = AppDatabase.forTesting(NativeDatabase(dbFile));
           ref.onDispose(db.close);
@@ -430,6 +450,8 @@ void main() {
               }
               return completeProviderReceipts();
             },
+            readUserVersion: readUserVersion,
+            setWipeMarker: setWipeMarker,
             // Former device-global seams: must never be invoked.
             closeDatabase: () async => callbacks.add('close-database'),
             deleteDatabaseFiles: (_) async {
@@ -441,21 +463,39 @@ void main() {
             cancelNotifications: () async =>
                 callbacks.add('cancel-notifications'),
             wipeHiveScope: (userId) async => callbacks.add('hive-scope'),
-            // Real owner-targeted purges, with an optional injected failure.
+            // Real owner-targeted purge (wipeLocalDevice path only; account
+            // deletion wipes the whole device instead).
             purgeScopeData: (scope) async {
               callbacks.add('scope-purge:$scope');
-              if (scopeFailuresLeft > 0) {
-                scopeFailuresLeft--;
-                throw StateError('synthetic-private-scope-purge-error');
-              }
               return HiveService.clearScopeData(scope);
             },
+            supportDir: tempDir,
+            tempDir: Directory('${tempDir.path}/wipe_cache'),
           ),
         ),
       ],
     );
     addTearDown(container.dispose);
+    // The real composition-root resource: closes/reopens databases and
+    // invalidates every provider around the device wipe.
+    container.read(privateDataErasureProvider);
     final database = container.read(appDatabaseProvider);
+    if (failDeviceWipe) {
+      // A directory squatting on a database file name cannot be deleted.
+      Directory('${dbDir.path}/brain.sqlite').createSync();
+      File('${dbDir.path}/brain.sqlite/x').writeAsBytesSync([1]);
+    }
+    if (userVersion != null) {
+      await database.customStatement('PRAGMA user_version = $userVersion');
+    }
+    if (seedRollbackPoint) {
+      for (final name in [
+        'lifeos_encrypted.pre-v22.sqlite',
+        'lifeos_encrypted.pre-v22.sqlite.tmp',
+      ]) {
+        File('${dbDir.path}/$name').writeAsBytesSync([1, 2, 3]);
+      }
+    }
     for (final id in ['user-a', 'user-b', 'legacy-unclaimed']) {
       await database
           .into(database.userProfiles)
@@ -490,6 +530,28 @@ void main() {
             mode: InsertMode.insertOrIgnore,
           );
     }
+    for (final day in ['2026-10-20', '2026-10-21']) {
+      await database
+          .into(database.healthDailyLogs)
+          .insert(
+            HealthDailyLogsCompanion.insert(
+              id: 'health-$day',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+              date: day,
+              caloriesConsumed: 100,
+              protein: 1,
+              carbs: 1,
+              fats: 1,
+              waterMl: 1,
+              sleepHours: 7,
+              workoutCompleted: false,
+              cardioMinutes: 0,
+              stretchCompleted: false,
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user.persona', 'synthetic-owner-persona');
     await prefs.setString('old-private-extension', 'synthetic-unknown-owner');
@@ -503,12 +565,18 @@ void main() {
       FinanceRepository.snapshotsBoxName,
       'finance_rules',
     ];
+    // A device wipe closes Hive: a closed box reads as empty here, the
+    // on-disk state is asserted separately where it matters.
     Map<String, Object?> hiveState() => {
       for (final name in hiveNames)
-        name: jsonDecode(jsonEncode(Hive.box<Map>(name).toMap())),
-      financePrefsBoxName: jsonDecode(
-        jsonEncode(Hive.box<dynamic>(financePrefsBoxName).toMap()),
-      ),
+        name: Hive.isBoxOpen(name)
+            ? jsonDecode(jsonEncode(Hive.box<Map>(name).toMap()))
+            : <String, Object?>{},
+      financePrefsBoxName: Hive.isBoxOpen(financePrefsBoxName)
+          ? jsonDecode(
+              jsonEncode(Hive.box<dynamic>(financePrefsBoxName).toMap()),
+            )
+          : <String, Object?>{},
     };
     if (closedHive) await Hive.close();
     final before = _Snapshot(
@@ -534,8 +602,19 @@ void main() {
       await Hive.openBox<dynamic>(financePrefsBoxName);
     }
     await prefs.reload();
+    final dbFileExistsAfter = dbFile.existsSync();
+    // A device wipe closes (and invalidates) the container's database and
+    // deletes its file: read the post-state through a fresh handle (opening a
+    // deleted file recreates an empty schema, which is what the app sees).
+    AppDatabase observed = database;
+    try {
+      await database.customSelect('SELECT 1').get();
+    } catch (_) {
+      observed = AppDatabase.forTesting(NativeDatabase(dbFile));
+      addTearDown(observed.close);
+    }
     return _Observation(
-      database: database,
+      database: observed,
       outcome: outcome,
       service: service,
       auth: fixtureAuth,
@@ -543,12 +622,12 @@ void main() {
       platformCalls: platformCalls,
       before: before,
       after: _Snapshot(
-        sql: await _sqlRows(database),
+        sql: await _sqlRows(observed),
         hive: hiveState(),
         dbKeys: Map<String, String>.from(dbStorage.data),
         syncKeys: Map<String, String>.from(syncStorage.data),
         prefs: {for (final key in prefs.getKeys()) key: prefs.get(key)},
-        dbFileExists: dbFile.existsSync(),
+        dbFileExists: dbFileExistsAfter,
       ),
       erasureRevisionChanged:
           BackupLifecycle.erasureRevision != lifecycleBefore,
@@ -588,7 +667,6 @@ void main() {
       'clear-widget',
       'cancel-notifications',
       'hive-scope',
-      'private-resource-access',
     ]) {
       expect(run.callbacks, isNot(contains(legacy)));
     }
@@ -622,31 +700,197 @@ void main() {
     expect(run.after.prefs, run.before.prefs);
   }
 
+  /// LIFE-DEL-02: nothing of the device's local data is left — every Drift
+  /// table empty (or file gone), no Hive box file on disk, secure storage and
+  /// preferences empty, the database file deleted.
+  Future<void> expectDeviceWiped(_Observation run) async {
+    expect(run.after.dbFileExists, isFalse, reason: 'database file deleted');
+    expect(run.after.sql, isEmpty);
+    for (final table in run.database.allTables) {
+      final n = await run.database
+          .customSelect('SELECT COUNT(*) AS n FROM "${table.actualTableName}"')
+          .getSingle();
+      expect(n.read<int>('n'), 0, reason: table.actualTableName);
+    }
+    final hiveFiles = [
+      for (final f in tempDir.listSync().whereType<File>())
+        if (RegExp(r'\.(hive|hivec|lock)$').hasMatch(f.path)) f.path,
+    ];
+    expect(hiveFiles, isEmpty, reason: 'every Hive box file removed');
+    expect(await const FlutterSecureStorage().readAll(), isEmpty);
+    expect(
+      run.after.prefs.keys.where((k) => !k.startsWith('integrity_')),
+      isEmpty,
+    );
+    expect(run.after.syncKeys.keys.where((k) => k.contains('user-a')), isEmpty);
+    expect(run.callbacks, isNot(contains('scope-purge:user-a')));
+    expect(AccountErasureUi.state.value.failed, isFalse);
+    expect(AccountErasureUi.state.value.busy, isFalse);
+  }
+
   test(
-    'account deletion erases only the signed-in account on this device',
+    'account deletion wipes ALL local data of the device (A, B and guest)',
     () async {
+      final cache = Directory('${tempDir.path}/wipe_cache')..createSync();
+      File('${cache.path}/stale.bin').writeAsBytesSync([1]);
       final run = await runAccountOperation(
         operation: (service) => service.deleteAccountAndWipe(
           idempotencyKeyOverride: 'synthetic-idempotency-key',
+          documentsDir: dbDir,
         ),
       );
       expect(run.outcome, isA<AccountDeletionReceipt>());
       final receipt = run.outcome! as AccountDeletionReceipt;
       expect(receipt.remoteSucceeded, isTrue);
       expect(receipt.idempotencyKey, 'synthetic-idempotency-key');
-      expect(receipt.localWipe.databaseFilesDeleted, 0);
-      expect(receipt.localWipe.secureKeysCleared, isFalse);
-      expect(receipt.localWipe.ownerRecordsDeleted, greaterThan(0));
+      expect(receipt.localWipe.databaseFilesDeleted, greaterThan(0));
+      expect(receipt.localWipe.secureKeysCleared, isTrue);
+      expect(receipt.localWipe.hiveWipeFailed, isFalse);
       expect(run.auth.deleteCalls, 1);
       expect(run.auth.capturedIdempotencyKey, 'synthetic-idempotency-key');
       expect(run.auth.signOutCalls, 1);
-      expect(run.callbacks, ['provider-credentials', 'scope-purge:user-a']);
-      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
-      expect(AccountErasureUi.state.value.failed, isFalse);
-      expect(AccountErasureUi.state.value.busy, isFalse);
+      // Order: remote deletion confirmed -> notifications + widget -> wipe.
+      expect(run.callbacks, [
+        'provider-credentials',
+        'cancel-notifications',
+        'clear-widget',
+      ]);
+      // Fixture sanity: B, guest and the archive existed before.
+      expect(
+        run.before.sql.keys,
+        contains('finance_transactions:tx-acct:user-b'),
+      );
+      expect(run.before.sql.keys, contains('finance_transactions:tx-guest'));
+      expect(run.before.sql.keys, contains('user_profiles:user-b'));
+      expect(run.before.hive['lifeos_categories'], contains('user-b::row-1'));
+      await expectDeviceWiped(run);
+      // Cache is emptied but recreated for the still-running app.
+      expect(cache.existsSync(), isTrue);
+      expect(cache.listSync(), isEmpty);
       expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
     },
   );
+
+  test(
+    'after the wipe the app boots first-run: onboarding flags reset',
+    () async {
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      // The next boot re-initialises Hive (BootScreen); fresh boxes are empty.
+      await HiveService.initForTesting(tempDir.path);
+      expect(HiveService.readOnboardingCompleted(), isFalse);
+      expect(HiveService.readMedicalDisclaimerAccepted(), isFalse);
+      expect(HiveService.readOnboardingExitMode(), isNot('finish_later'));
+      expect(ScopeService.currentUserId(), isNull);
+      // Leave the static HiveService flag as other tests expect it.
+      await HiveService.wipeAllDeviceBoxes(supportDir: tempDir);
+    },
+  );
+
+  group('LIFE-P0-06d pre-v22 rollback point', () {
+    File pointFile(String suffix) =>
+        File('${dbDir.path}/lifeos_encrypted.pre-v22.sqlite$suffix');
+
+    test('account-only erasure deletes the stale pre-v22 copy', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(
+        (run.outcome! as LocalWipeReceipt).rollbackPointDeleteFailed,
+        isFalse,
+      );
+      expect(pointFile('').existsSync(), isFalse);
+      expect(pointFile('.tmp').existsSync(), isFalse);
+      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+      final rows = run.after.sql.keys.toList();
+      expect(rows, isNot(contains('finance_transactions:tx-acct:user-a')));
+      expect(rows, contains('finance_transactions:tx-acct:user-b'));
+    });
+
+    test('a database below v22 keeps the copy (rollback net)', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        userVersion: 21,
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(pointFile('').existsSync(), isTrue);
+      expect(pointFile('.tmp').existsSync(), isTrue);
+    });
+
+    test('an unreadable user_version keeps the copy', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        readUserVersion: () async => throw StateError('synthetic'),
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(
+        (run.outcome! as LocalWipeReceipt).rollbackPointDeleteFailed,
+        isFalse,
+      );
+      expect(pointFile('').existsSync(), isTrue);
+      expect(pointFile('.tmp').existsSync(), isTrue);
+    });
+
+    test('user_version 0 keeps the copy', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        userVersion: 0,
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(pointFile('').existsSync(), isTrue);
+      expect(pointFile('.tmp').existsSync(), isTrue);
+    });
+
+    test(
+      'deleteAccountAndWipe never reports success when a database-side file '
+      'cannot be deleted (LIFE-DEL-02: was a flag, is now a failure)',
+      () async {
+        final run = await runAccountOperation(
+          seedRollbackPoint: true,
+          operation: (service) async {
+            pointFile('').deleteSync();
+            Directory(pointFile('').path).createSync();
+            File('${pointFile('').path}/x').writeAsBytesSync([1]);
+            return service.deleteAccountAndWipe(documentsDir: dbDir);
+          },
+        );
+        expect(run.outcome, isA<FileSystemException>());
+        expect(run.auth.signOutCalls, 0);
+        expect(AccountErasureUi.state.value.failed, isTrue);
+        expect(AccountErasureUi.state.value.retry, isNotNull);
+      },
+    );
+
+    test('a delete failure is reported, never fails the erasure', () async {
+      final run = await runAccountOperation(
+        seedRollbackPoint: true,
+        operation: (service) async {
+          // A directory squatting on the copy path cannot be file-deleted.
+          pointFile('').deleteSync();
+          Directory(pointFile('').path).createSync();
+          File('${pointFile('').path}/x').writeAsBytesSync([1]);
+          return service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir);
+        },
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(
+        (run.outcome! as LocalWipeReceipt).rollbackPointDeleteFailed,
+        isTrue,
+      );
+    });
+  });
 
   test('local-only purge of the current account erases only it', () async {
     final run = await runAccountOperation(
@@ -699,10 +943,13 @@ void main() {
     test('account deletion rejects ${auth.$1} before any work', () async {
       final run = await runAccountOperation(
         auth: FakeDeletableAuthService(currentUserId: auth.$2),
-        operation: (service) => service.deleteAccountAndWipe(),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
       );
       expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
       expectUntouched(run);
+      // LIFE-DEL-04: no target, no marker.
+      expect(await FailureJournal.getWipeState(), isNull);
     });
   }
 
@@ -712,7 +959,7 @@ void main() {
         currentUserId: 'user-a',
         throwOnDelete: Exception('synthetic-private-network-error'),
       ),
-      operation: (service) => service.deleteAccountAndWipe(),
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
     );
     expect(run.outcome, isA<AccountRemoteDeletionFailed>());
     expect(run.outcome.toString(), isNot(contains('synthetic-private')));
@@ -726,11 +973,108 @@ void main() {
     expect(run.erasureRevisionChanged, isFalse);
   });
 
+  // LIFE-DEL-04: the recovery marker is durable BEFORE the remote deletion, so
+  // a kill between "server deleted" and "local wipe" resumes at next boot.
+  test('the wipe marker is written before the remote deletion', () async {
+    String? markerAtRemoteCall;
+    final run = await runAccountOperation(
+      auth: FakeDeletableAuthService(
+        currentUserId: 'user-a',
+        onDelete: () async =>
+            markerAtRemoteCall = await FailureJournal.getWipeState(),
+      ),
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountDeletionReceipt>());
+    expect(markerAtRemoteCall, 'started');
+    // The wipe itself finishes the marker.
+    expect(await FailureJournal.getWipeState(), 'completed');
+  });
+
+  test(
+    'a failed remote deletion withdraws the marker (no boot wipe)',
+    () async {
+      String? markerAtRemoteCall;
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          throwOnDelete: Exception('synthetic-private-network-error'),
+          onDelete: () async =>
+              markerAtRemoteCall = await FailureJournal.getWipeState(),
+        ),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+      expect(markerAtRemoteCall, 'started');
+      expect(await FailureJournal.getWipeState(), 'aborted');
+      expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+      expect(run.after.hive, run.before.hive);
+    },
+  );
+
+  test('a marker that cannot be written blocks the remote call and is '
+      'withdrawn (the write may have reached the disk)', () async {
+    final writes = <String>[];
+    final run = await runAccountOperation(
+      setWipeMarker: (state) async {
+        writes.add(state);
+        if (state == 'started') throw StateError('synthetic-readback-failure');
+        await FailureJournal.setWipeState(state);
+      },
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+    expect(run.auth.deleteCalls, 0);
+    expect(writes, ['started', 'aborted']);
+    expect(await FailureJournal.getWipeState(), 'aborted');
+    expect(run.after.hive, run.before.hive);
+  });
+
+  test('a marker that cannot be withdrawn after a remote failure is retried '
+      'once and the real failure is still reported', () async {
+    final writes = <String>[];
+    var abortAttempts = 0;
+    final run = await runAccountOperation(
+      auth: FakeDeletableAuthService(
+        currentUserId: 'user-a',
+        throwOnDelete: Exception('synthetic-private-network-error'),
+      ),
+      setWipeMarker: (state) async {
+        writes.add(state);
+        if (state == 'aborted' && ++abortAttempts == 1) {
+          throw StateError('synthetic-write-failure');
+        }
+        await FailureJournal.setWipeState(state);
+      },
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+    expect(writes, ['started', 'aborted', 'aborted']);
+    expect(await FailureJournal.getWipeState(), 'aborted');
+  });
+
+  test('the target is re-checked after the marker write, before the remote '
+      'call; a changed target withdraws the marker', () async {
+    final run = await runAccountOperation(
+      setWipeMarker: (state) async {
+        await FailureJournal.setWipeState(state);
+        // The session changes while the marker write is in flight.
+        if (state == 'started') ScopeService.setCurrentUserId('user-b');
+      },
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+    expect(run.auth.deleteCalls, 0);
+    expect(await FailureJournal.getWipeState(), 'aborted');
+  });
+
   for (final mode in ['throws', 'incomplete']) {
     test('provider credential removal $mode blocks before remote', () async {
       final run = await runAccountOperation(
         providerMode: mode,
-        operation: (service) => service.deleteAccountAndWipe(),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
       );
       expect(
         run.outcome,
@@ -748,63 +1092,54 @@ void main() {
           currentUserId: 'user-a',
           signOutFailuresRemaining: 1,
         ),
-        operation: (service) => service.deleteAccountAndWipe(),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
       );
       expect(run.outcome, isA<StateError>());
       expect(run.auth.deleteCalls, 1);
-      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+      // The device wipe already completed; only the sign-out is pending.
+      expect(run.after.dbFileExists, isFalse);
       final state = AccountErasureUi.state.value;
       expect(state.failed, isTrue);
       expect(state.retry, isNotNull);
       await state.retry!();
       expect(run.auth.deleteCalls, 1, reason: 'remote is never repeated');
       expect(run.auth.signOutCalls, 2);
-      expect(run.callbacks.where((c) => c.startsWith('scope-purge')), [
-        'scope-purge:user-a',
-      ]);
       expect(AccountErasureUi.state.value.failed, isFalse);
       expect(AccountErasureUi.state.value.retry, isNull);
     },
   );
 
-  test(
-    'a failed local purge after remote success retries the SAME target',
-    () async {
-      final run = await runAccountOperation(
-        failScopePurges: 1,
-        operation: (service) => service.deleteAccountAndWipe(),
-      );
-      expect(run.outcome, isA<StateError>());
-      expect(run.auth.deleteCalls, 1);
-      expect(run.auth.signOutCalls, 0);
-      final state = AccountErasureUi.state.value;
-      expect(state.failed, isTrue);
-      // Another account signs in before the retry: the retry still erases
-      // only user-a (explicit target), never the new current scope.
-      ScopeService.setCurrentUserId('user-b');
-      await state.retry!();
-      expect(run.auth.deleteCalls, 1);
-      expect(run.auth.signOutCalls, 1);
-      expect(run.callbacks.where((c) => c.startsWith('scope-purge')), [
-        'scope-purge:user-a',
-        'scope-purge:user-a',
-      ]);
-      final after = await _sqlRows(run.database);
-      expect(
-        after.keys,
-        isNot(contains('finance_transactions:tx-acct:user-a')),
-      );
-      expect(after.keys, contains('finance_transactions:tx-acct:user-b'));
-      expect(
-        Hive.box<Map>('lifeos_categories').containsKey('user-b::row-1'),
-        isTrue,
-      );
-      expect(
-        Hive.box<Map>('lifeos_categories').containsKey('user-a::row-1'),
-        isFalse,
-      );
-    },
-  );
+  test('a failed device wipe after remote success is never reported as done; '
+      'the retry completes it without a second remote call', () async {
+    final run = await runAccountOperation(
+      failDeviceWipe: true,
+      operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<FileSystemException>());
+    expect(run.auth.deleteCalls, 1);
+    expect(run.auth.signOutCalls, 0);
+    final state = AccountErasureUi.state.value;
+    expect(state.failed, isTrue);
+    expect(state.retry, isNotNull);
+    // LIFE-DEL-04: the account is gone remotely and the local wipe failed, so
+    // the marker stays 'started' and the next boot finishes the wipe.
+    expect(await FailureJournal.getWipeState(), 'started');
+    // Hive stage never ran: nothing half-reported as deleted.
+    expect(Hive.isBoxOpen('lifeos_categories'), isTrue);
+    Directory('${dbDir.path}/brain.sqlite').deleteSync(recursive: true);
+    await state.retry!();
+    expect(run.auth.deleteCalls, 1);
+    expect(run.auth.signOutCalls, 1);
+    expect(AccountErasureUi.state.value.failed, isFalse);
+    expect(File('${dbDir.path}/lifeos_encrypted.sqlite').existsSync(), isFalse);
+    expect(
+      tempDir.listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.hive'),
+      ),
+      isEmpty,
+    );
+  });
 
   for (final transition in ['A-B', 'A-guest', 'A-B-A']) {
     test('$transition before the remote call cannot retarget it', () async {
@@ -815,7 +1150,8 @@ void main() {
           );
           if (transition == 'A-B-A') ScopeService.setCurrentUserId('user-a');
         },
-        operation: (service) => service.deleteAccountAndWipe(),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
       );
       expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
       expect(run.auth.deleteCalls, 0);
@@ -830,7 +1166,8 @@ void main() {
     final wiping = BackupLifecycle.wipe(() => release.future);
     try {
       final run = await runAccountOperation(
-        operation: (service) => service.deleteAccountAndWipe(),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
       );
       expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
       final local = await runAccountOperation(
@@ -842,6 +1179,135 @@ void main() {
       release.complete();
       await wiping;
     }
+  });
+
+  group('LIFE-DEL-01 local data zero after erasure', () {
+    // Every Drift table must be listed in exactly one set below. A table added
+    // later fails the coverage test until someone decides which set it is in:
+    // there is no silent skip.
+    const ownerPurged = {...financeRollbackTables, 'capture_candidates'};
+    // No owner column and the schema may not change, so erasure empties the
+    // whole table (the local database belongs to the device's single user).
+    //
+    // LIFE-DEL-02 (founder: "Tümünü sil"): the formerly open-gap tables
+    // (personal data, no owner column) are now wiped too, together with the
+    // database file itself. openGapUnpurged is empty and removed; a new table
+    // must still be classified here or the coverage test fails.
+    const wholePurged = {
+      'health_daily_logs',
+      'education_profiles',
+      'courses',
+      'study_programs',
+      'study_daily_logs',
+      'today_card_configs',
+      'alignment_days',
+      'life_profiles',
+      'long_term_goals',
+      'goal_progress_logs',
+      'daily_alignment_logs',
+      'physical_assets',
+      'asset_maintenance_records',
+      'asset_reminders',
+      'routines',
+      'routine_logs',
+      'programs',
+      'program_days',
+      'program_enrollments',
+      'daily_entries',
+      'legacy_weekly_summaries',
+      'legacy_monthly_summaries',
+      'daily_status',
+      'health_profiles',
+      'workout_programs',
+      'workout_exercises',
+      'diet_targets',
+      'hydration_targets',
+      'sleep_targets',
+      'supplement_lists',
+      'weekly_summaries',
+      'monthly_summaries',
+      'user_profiles',
+      'app_settings',
+      'onboarding_states',
+    };
+
+    test('every Drift table is classified exactly once', () async {
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      final all = {for (final t in run.database.allTables) t.actualTableName};
+      final classified = [...ownerPurged, ...wholePurged];
+      expect(classified.toSet().length, classified.length, reason: 'dup');
+      expect(
+        all.difference(classified.toSet()),
+        isEmpty,
+        reason: 'unclassified table: decide purge vs exception',
+      );
+      expect(classified.toSet().difference(all), isEmpty);
+    });
+
+    test('account deletion leaves no local data at all', () async {
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      // Every Drift table (all 34 ownerless ones included) has 0 rows and the
+      // file is gone; every Hive box file is gone from disk.
+      await expectDeviceWiped(run);
+      final all = {for (final t in run.database.allTables) t.actualTableName};
+      expect(all.length, greaterThan(34));
+    });
+
+    test('guest erasure removes only the guest scope key', () async {
+      final run = await runAccountOperation(
+        operation: (service) async {
+          ScopeService.setCurrentUserId(null);
+          return service.wipeLocalDevice(userId: null);
+        },
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      final box = Hive.box<dynamic>('secure_settings');
+      expect(box.containsKey('chat_pending_notes_v1::guest'), isFalse);
+      expect(box.containsKey(HiveService.chatPendingNotesBaseKey), isFalse);
+      expect(box.containsKey('chat_pending_notes_v1::user-a'), isTrue);
+      expect(box.containsKey('chat_pending_notes_v1::user-b'), isTrue);
+      expect(box.containsKey('mentor_persona_test'), isTrue);
+      expect(
+        await run.database.select(run.database.healthDailyLogs).get(),
+        isEmpty,
+      );
+    });
+
+    test(
+      'account deletion also removes B and guest data (single-user device)',
+      () async {
+        final run = await runAccountOperation(
+          operation: (service) =>
+              service.deleteAccountAndWipe(documentsDir: dbDir),
+        );
+        expect(run.outcome, isA<AccountDeletionReceipt>());
+        for (final key in [
+          'finance_transactions:tx-acct:user-b',
+          'finance_transactions:tx-guest',
+          'finance_transactions:tx-archive',
+          'user_profiles:user-b',
+        ]) {
+          expect(run.before.sql.keys, contains(key));
+          expect(run.after.sql.keys, isNot(contains(key)));
+        }
+        // Chat notes of B and guest lived in secure_settings: file removed.
+        expect(
+          File('${tempDir.path}/secure_settings.hive').existsSync(),
+          isFalse,
+        );
+        expect(
+          await run.database.select(run.database.healthDailyLogs).get(),
+          isEmpty,
+        );
+      },
+    );
   });
 }
 

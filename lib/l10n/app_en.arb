@@ -332,6 +332,20 @@
   "captureTypeWorkout": "Exercise",
   "captureTypeSteps": "Steps",
   "captureTypeMood": "Mood",
+  "captureTypeBill": "Bill",
+  "captureTypeAppointment": "Appointment",
+  "captureTypeWarranty": "Warranty",
+  "captureTypeReceipt": "Receipt",
+  "captureSheetDateNeeded": "date needed",
+  "captureTwinTitle": "Looks like a duplicate",
+  "captureTwinBody": "You already saved something very similar. Add it again anyway?",
+  "captureTwinAdd": "Add anyway",
+  "todayCaptureDuplicatesSkipped": "{count} already saved — skipped",
+  "@todayCaptureDuplicatesSkipped": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "financeDueTitle": "DUE NOW",
   "financeDueConfirm": "Log it",
   "financeDueSkip": "Skip",
@@ -523,6 +537,8 @@
   "brainSetupDisclaimer": "The information you provide stays on your device. Suggestions are for information only; not diagnostic or investment advice.",
   "brainSetupAddButton": "Add",
   "brainZReportMicFailed": "The microphone couldn't be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.",
+  "brainZReportMicDenied": "Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app's permissions and turn on Microphone — or just type your day below.",
+  "brainZReportMicOpenSettings": "Open settings",
   "brainZReportPhotoPrompt": "Describe what food and drink you see in this photo, with rough portion sizes. Answer in one short sentence. If you are not sure, say so instead of guessing.",
   "brainZReportPhotosPartlyAnalyzed": "Some photos could not be analysed and were left out. Check the text above before processing.",
   "brainZReportPhotosNotAnalyzed": "Your photos could not be analysed: the on-device AI isn't ready (or this model can't read images). They were not added to today's report.",
@@ -1263,7 +1279,6 @@
   "healthDownloadPdf": "Download as PDF",
   "healthShareWithDoctor": "Share with doctor",
   "healthBloodworkFooterHelp": "Drag and drop panel PDFs or take a photo — AI extracts the markers automatically. Reference ranges are normalized per lab.",
-  "healthBloodworkEntryTitle": "New entry",
   "healthMarkerLabel": "Marker",
   "healthNoteOptionalHint": "Note (optional)",
   "healthMarkerSavedSnack": "{marker} saved",
@@ -1863,7 +1878,7 @@
   "onboardingConsentPrivacyLink": "Read the privacy policy",
   "onboardingConsentTermsTitle": "I accept the terms of use",
   "onboardingConsentTermsLink": "Read the terms",
-  "onboardingConsentAiTitle": "Enable AI features (queries are sent to Google Gemini)",
+  "onboardingConsentAiTitle": "Enable AI features (your queries are processed by an AI service)",
   "onboardingConsentAiHint": "Your past data is NOT used to train AI. You can turn this off later from Me → Privacy.",
   "onboardingConsentSyncTitle": "Cloud sync (optional)",
   "onboardingConsentSyncHint": "For syncing across devices. Leave it off if you prefer.",
@@ -2242,12 +2257,12 @@
   "settingsRowTermsSub": "Terms of service, subscription rules",
   "settingsSectionAccountActions": "ACCOUNT ACTIONS",
   "settingsRowDeleteAccountTitle": "Permanently delete my account",
-  "settingsRowDeleteAccountSub": "Requests online deletion and clears in-scope data on this device.",
+  "settingsRowDeleteAccountSub": "Requests online deletion and erases all data on this device.",
   "settingsAppFooter": "LifeOS · Offline-first personal life operating system.",
   "settingsDeleteDialogTitle": "Delete account",
   "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "If you delete your account, this happens:",
-  "settingsDeleteDialogBulletData": "• The app requests deletion of your online account and synced records, and clears in-scope device data. If online deletion cannot be confirmed, you will see a separate warning.",
+  "settingsDeleteDialogBulletData": "• The app requests deletion of your online account and synced records, and erases all data on this device, including the guest area and other accounts. The app then restarts from setup. If online deletion cannot be confirmed, you will see a separate warning.",
   "settingsDeleteDialogBulletSubscription": "• If you have an active subscription, you must also cancel it separately in the App Store/Play.",
   "settingsDeleteDialogBulletIrreversible": "• This action cannot be undone.",
   "settingsDeleteConfirmPrompt": "To confirm, type \"DELETE\" below:",
@@ -2602,7 +2617,23 @@
   "todayWeekdayShortSat": "Sat",
   "todayWeekdayShortSun": "Sun",
   "todayTabToday": "Today",
-  "todayTabAreas": "Areas",
+  "todayTabAreas": "Discover",
+  "discoverAreaCount": "{count} areas",
+  "@discoverAreaCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "discoverAskInChat": "Ask in chat",
+  "discoverNotMedical": "This is not medical advice.",
+  "discoverNotInvestment": "Not investment advice.",
+  "discoverLensesTitle": "Discover lenses",
+  "discoverLensEducationWorkTitle": "Education & Work",
+  "discoverLensLifeQuestion": "Goals, routines, important dates",
+  "discoverLensFinanceQuestion": "Where is your money going over the next 30 days?",
+  "discoverLensHealthQuestion": "Only the health signals you turn on",
+  "discoverLensEducationWorkQuestion": "Your focus and learning plan",
+  "discoverLensAssetsQuestion": "Warranties, policies and maintenance",
   "todayTabInsights": "Insights",
   "todayTabMe": "Me",
   "todayHowComputedHeader": "HOW IT'S CALCULATED",
@@ -3076,6 +3107,12 @@
   "authPasswordLabel": "PASSWORD",
   "authForgotPasswordLink": "Forgot my password",
   "authPasswordMinHint": "at least 8 characters",
+  "authPasswordRuleMinLength": "At least 8 characters",
+  "authPasswordRuleUppercase": "At least 1 uppercase letter",
+  "authPasswordRuleLowercase": "At least 1 lowercase letter",
+  "authPasswordRuleDigit": "At least 1 digit",
+  "authPasswordRuleSpecial": "At least 1 special character (!@#$%^&*...)",
+  "authErrorEmailAlreadyRegistered": "An account may already exist for this email. Try signing in or resetting your password.",
   "authErrorLabel": "ERROR",
   "authCreateAccount": "Create account",
   "authSignIn": "Sign in",
@@ -3916,8 +3953,6 @@
   "backupSectionRestore": "Restore",
   "backupRestoreMode": "Restore mode",
   "backupModeReplace": "Replace",
-  "backupModeMerge": "Merge",
-  "backupMergeComingSoon": "Merge is coming soon.",
   "backupFilePickerUnsupported": "File picker not supported yet",
   "backupChooseFile": "Choose backup file",
   "backupPasteFilePath": "Paste file path",
@@ -4291,9 +4326,21 @@
   "healthStressCorrelationNote": "Correlation does not imply causation. These are observational patterns only.",
   "healthPss10ResultDisclaimer": "This score reflects your perceived stress over the past month. It is not a clinical diagnosis. If you are experiencing significant stress, consider speaking with a healthcare professional.",
   "healthPss10Reference": "Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.",
-  "healthTimelineMilestonesHeading": "Health Milestones",
-  "healthTimelineEmpty": "No milestones yet. Continue tracking to build your health timeline.",
-  "healthTimelineLoadError": "Error loading timeline",
+  "healthPss10OptionNever": "Never",
+  "healthPss10OptionAlmostNever": "Almost Never",
+  "healthPss10OptionSometimes": "Sometimes",
+  "healthPss10OptionFairlyOften": "Fairly Often",
+  "healthPss10OptionVeryOften": "Very Often",
+  "healthPss10Question1": "In the last month, how often have you been upset because of something that happened unexpectedly?",
+  "healthPss10Question2": "In the last month, how often have you felt that you were unable to control the important things in your life?",
+  "healthPss10Question3": "In the last month, how often have you felt nervous and stressed?",
+  "healthPss10Question4": "In the last month, how often have you felt confident about your ability to handle your personal problems?",
+  "healthPss10Question5": "In the last month, how often have you felt that things were going your way?",
+  "healthPss10Question6": "In the last month, how often have you found that you could not cope with all the things that you had to do?",
+  "healthPss10Question7": "In the last month, how often have you been able to control irritations in your life?",
+  "healthPss10Question8": "In the last month, how often have you felt that you were on top of things?",
+  "healthPss10Question9": "In the last month, how often have you been angered because of things that were outside of your control?",
+  "healthPss10Question10": "In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?",
   "healthTimelinePreventiveTitle": "Preventive Screenings",
   "healthTimelineDueOverdue": "Due / Overdue",
   "healthTimelineUpcoming": "Upcoming",
@@ -5948,6 +5995,7 @@
   "aiSharePrivacyLink": "Privacy policy",
   "aiShareProviderAnthropic": "Anthropic, PBC (USA)",
   "aiAnswerQuestionOnly": "Based only on your question. Your saved history was not shared.",
+  "aiAnswerUnsourcedAmountsNote": "The amounts in this answer don't come from your records and may be wrong. Use “Ask my records” for your own data.",
   "@aiShareBody": {
     "placeholders": {
       "provider": {
@@ -6322,5 +6370,877 @@
         "type": "int"
       }
     }
-  }
+  },
+  "todayPriorityTitle": "Needs attention",
+  "todayPriorityWhyNow": "Why now",
+  "todayPriorityReasonOverdue": "{kind}: overdue by {days, plural, one{1 day} other{{days} days}}",
+  "todayPriorityReasonToday": "{kind}: today",
+  "todayPriorityReasonTomorrow": "{kind}: tomorrow",
+  "todayPriorityReasonInDays": "{kind}: in {days, plural, one{1 day} other{{days} days}}",
+  "todayPriorityWarrantyToday": "Warranty ends today",
+  "todayPriorityWarrantyTomorrow": "Warranty ends tomorrow",
+  "todayPriorityWarrantyInDays": "Warranty ends in {days, plural, one{1 day} other{{days} days}}",
+  "todayPrioritySheetRaw": "What you wrote",
+  "todayPrioritySheetType": "Type",
+  "todayPrioritySheetDate": "Date",
+  "todayPrioritySheetSource": "Source",
+  "todayPrioritySheetConfirmed": "Confirmed on",
+  "todayPrioritySourceUserManual": "Typed by you",
+  "todayPrioritySourceImportCsv": "CSV import",
+  "todayPrioritySourceHealthkit": "Health data",
+  "todayPrioritySourceCalendar": "Calendar",
+  "todayPrioritySourcePhotoOcr": "Photo scan",
+  "todayPrioritySourceParsedAi": "Read from your text",
+  "@todayPriorityReasonOverdue": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayPriorityReasonToday": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@todayPriorityReasonTomorrow": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@todayPriorityReasonInDays": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayPriorityWarrantyInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryAskEntry": "Ask my records",
+  "memoryAskHint": "e.g. Which bills were due last month?",
+  "memoryAskSend": "Ask",
+  "memoryNotUnderstood": "I couldn't understand that. You can ask things like:",
+  "memoryExampleBill": "Which bills were due last month?",
+  "memoryExampleWarranty": "Do I have a warranty ending soon?",
+  "memoryExampleAppointment": "Any appointments this week?",
+  "memoryUnreadable": "I couldn't read your records right now, so I can't answer. Try again later.",
+  "memoryUnsupported": "I can't answer that from your records yet. Spending, income, totals and health records aren't included.",
+  "memoryTopicBill": "bill",
+  "memoryTopicAppointment": "appointment",
+  "memoryTopicWarranty": "warranty",
+  "memoryPeriodAll": "All dates",
+  "memoryPeriodToday": "Today",
+  "memoryPeriodTomorrow": "Tomorrow",
+  "memoryPeriodThisWeek": "This week",
+  "memoryPeriodLastWeek": "Last week",
+  "memoryPeriodThisMonth": "This month",
+  "memoryPeriodLastMonth": "Last month",
+  "memoryPeriodUpcoming": "Upcoming (today through 30 days ahead)",
+  "memoryPeriodNextDays": "Next {days, plural, one{1 day} other{{days} days}}",
+  "memoryPeriodLastDays": "Last {days, plural, one{1 day} other{{days} days}}",
+  "memoryPeriodLine": "Period: {period}",
+  "memoryHeadlineFound": "{n, plural, one{1 {topic} record} other{{n} {topic} records}}",
+  "memoryAnswerYes": "Yes",
+  "memoryNoneInRange": "You have no confirmed {topic} records in this period.",
+  "memoryNoRecords": "You haven't confirmed any {topic} records yet, so I don't know.",
+  "memoryLimitsTitle": "Limits",
+  "memoryLimitOnlyConfirmed": "Only records you confirmed are counted.",
+  "memoryLimitBillNoPayment": "Bills don't store payment status, so I can't tell which ones were paid.",
+  "memoryLimitWarrantyEnd": "A warranty's saved date is treated as its end date.",
+  "memorySourcesTitle": "Source records",
+  "memoryItemAmount": "Amount",
+  "@memoryPeriodNextDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPeriodLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPeriodLine": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryHeadlineFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryNoneInRange": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryNoRecords": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFocusTitle": "Today focus areas",
+  "todayFocusSub": "Choose what Today puts first",
+  "todayFocusIntro": "Pick what you want Today to put first. Leave it empty and Today keeps its general order.",
+  "todayFocusAreaBills": "Bills",
+  "todayFocusAreaAppointments": "Appointments",
+  "todayFocusAreaWarranties": "Warranties",
+  "todayFocusGeneralHint": "Nothing selected: Today uses the general order.",
+  "todayFocusSave": "Save",
+  "todayFocusSaved": "Focus areas saved",
+  "todayFocusOnbTitle": "What should Today put first? (optional)",
+  "nehirAxisPast": "Past",
+  "nehirAxisNow": "Now",
+  "nehirAxisFuture": "Upcoming",
+  "nehirAxisDayEnd": "End of day",
+  "nehirAxisTimed": "Timed",
+  "nehirTomorrowRows": "Tomorrow · {n} items",
+  "@nehirTomorrowRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirTomorrowNone": "Tomorrow · nothing planned",
+  "nehirEmptyPlan": "Nothing planned today.",
+  "nehirSaySomething": "You can say:",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample3": "Any device with a warranty ending soon?",
+  "nehirMood": "Mood",
+  "nehirJournalHint": "Journal… what is on your mind?",
+  "nehirJournalSave": "Save",
+  "nehirJournalSaved": "Journal saved",
+  "nehirJournalReadOnly": "Journal can only be written today; this day is view-only.",
+  "nehirJournalNone": "No journal for this day.",
+  "nehirMore": "More",
+  "nehirArchive": "Archive — past days",
+  "nehirPrograms": "Programs",
+  "nehirAiJournal": "AI journal",
+  "nehirZReport": "Z-report",
+  "nehirQuickTooltip": "Quick entry",
+  "nehirQuickTitle": "Quick entry",
+  "nehirQuickNote": "Manual entry. Main way: Tell or ask.",
+  "nehirSummaryTitle": "Day summary",
+  "nehirSummaryNone": "Nothing recorded for this day.",
+  "nehirSummaryRoutines": "Routines: {done} of {total} done",
+  "@nehirSummaryRoutines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryRecords": "Confirmed records: {n}",
+  "@nehirSummaryRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirSummaryWater": "Water: {ml} ml",
+  "@nehirSummaryWater": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirWaterTitle": "Water",
+  "nehirWaterAdd250": "+250 ml",
+  "nehirWaterAdd500": "+500 ml",
+  "nehirWaterTodayOnly": "Water can only be added today.",
+  "nehirJumpTomorrow": "Tomorrow",
+  "nehirJumpNextWeek": "Next week",
+  "nehirJumpNextMonth": "Next month",
+  "nehirJumpClose": "Close",
+  "nehirPrevMonth": "Previous month",
+  "nehirNextMonth": "Next month",
+  "nehirPrevWeek": "Previous week",
+  "nehirNextWeek": "Next week",
+  "nehirWeeklySummary": "Weekly summary",
+  "nehirMonthlyDigest": "Monthly digest",
+  "nehirCellToday": "today",
+  "nehirAmendKeepsOld": "The old value stays in the edit history.",
+  "nehirAmendSaved": "Correction saved; the old value is in the history.",
+  "nehirAmendFailed": "Could not save the correction; the record is unchanged.",
+  "nehirAmendNotForKind": "Measurement and finance records are also written to other screens, so they can't be corrected here; edit them on the matching screen.",
+  "nehirAmendFuture": "A completed record (receipt) can't be moved to a future date.",
+  "nehirAreaFinanceToday": "{count, plural, =1{1 transaction today} other{{count} transactions today}}",
+  "@nehirAreaFinanceToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaHealthToday": "{count, plural, =1{1 health record today} other{{count} health records today}}",
+  "@nehirAreaHealthToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreaLifeRoutines": "{count, plural, =1{1 active routine} other{{count} active routines}}",
+  "@nehirAreaLifeRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirAreasNote": "Opens the existing area screen; your records stay where they are.",
+  "importPdfFormatNote": "PDF statements with selectable text are read on your device too; scanned PDFs are not supported.",
+  "importPdfNoText": "No text found in this PDF. It may be a scan, and LifeOS does not do OCR.",
+  "importPdfNoRows": "No lines with a date and an amount were found in this PDF.",
+  "importPdfEncrypted": "This PDF is password-protected or encrypted; remove the protection and try again.",
+  "importPdfUnreadable": "This PDF could not be read; the file may be damaged.",
+  "importPdfTooManyPages": "This PDF has more than {max} pages; split it and try again.",
+  "@importPdfTooManyPages": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesTitle": "Changes",
+  "nehirChangesPeriodLabel": "Time range",
+  "nehirChangesPeriodWeek": "Last week",
+  "nehirChangesPeriodMonth": "This month",
+  "nehirChangesRecordDays": "{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}",
+  "@nehirChangesRecordDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesSourceRecords": "Source: measurement records",
+  "nehirChangesSourcePairDays": "{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}",
+  "@nehirChangesSourcePairDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nehirChangesConfCounted": "Confidence: counted from records",
+  "nehirChangesConfStrong": "Confidence: high",
+  "nehirChangesConfCandidate": "Confidence: candidate",
+  "nehirChangesRelationLabel": "Possible relation (not causal)",
+  "nehirChangesNoDiff": "Comparison with the previous range is not available yet; only what can be counted from records is shown here.",
+  "nehirChangesEmpty": "No records to show in this range. They appear here as you add records.",
+  "nehirChangesMismatchLabel": "Inconsistency",
+  "financeForecastTitle": "Next 30/90 days",
+  "financeForecastRowSub": "Estimate from your records",
+  "financeForecastRange30": "30 days",
+  "financeForecastRange90": "90 days",
+  "financeForecastLoad": "Subscriptions and bills",
+  "financeForecastIncome": "Expected income",
+  "financeForecastVar": "Estimated everyday spending",
+  "financeForecastNet": "Net",
+  "financeForecastSkipped": "Left out of the estimate: {count} (no usable date or period)",
+  "@financeForecastSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "financeForecastEmptyTitle": "Nothing to estimate yet",
+  "financeForecastEmptyBody": "Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.",
+  "financeForecastDisclaimer": "This is an estimate, not a certainty. It is based on your saved records and past spending.",
+  "financeForecastError": "The estimate could not be loaded.",
+  "financeForecastRangeLine": "Likely range: {low} to {high}",
+  "@financeForecastRangeLine": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "financeForecastRangeNote": "A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.",
+  "chatClose": "Close chat",
+  "chatGuide": "Write, say or photograph what you did today; LifeOS records it. You can also ask about your records here.",
+  "chatHint": "Message",
+  "chatHintAiOff": "Write now; processed later",
+  "chatAiOffTitle": "AI is off right now",
+  "chatAiOffBody": "I saved what you wrote as a note. When AI is on, I will turn it into a record and ask for your approval.",
+  "chatPending": "{n} pending note(s)",
+  "@chatPending": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatPendingReady": "AI is on. Shall I turn your {n} pending note(s) into records?",
+  "@chatPendingReady": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatProcessNow": "Process now",
+  "chatAdd": "Add",
+  "chatPhoto": "Photo",
+  "chatReceipt": "Receipt",
+  "chatGallery": "Gallery",
+  "chatPhotoReceived": "Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.",
+  "chatVoiceStart": "Dictate",
+  "chatVoiceStop": "Stop listening",
+  "chatSend": "Send",
+  "chatCandidates": "I found {n} record(s). I will save them once you approve:",
+  "@chatCandidates": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatApprove": "Approve",
+  "chatFix": "Edit",
+  "chatApplied": "{n} record(s) saved.",
+  "@chatApplied": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatNothingApplied": "Nothing could be saved. Your text is kept; you can try again.",
+  "chatFixHint": "Edit the message and send it again.",
+  "chatFixKeptPending": "The box has text; your pending note was kept.",
+  "chatDeleteNote": "Delete note",
+  "chatNoRecords": "I could not turn that into a record. Could you add a bit more detail?",
+  "chatThinking": "Thinking…",
+  "chatUnknownRow": "Not understood",
+  "chatSaveFailed": "I could not save the note. Your text is kept; try again.",
+  "chatTwinSkipped": "A similar record exists; not added again.",
+  "chatFailedBeforeWrite": "Could not process it. Nothing was saved.",
+  "chatKindWater": "water",
+  "chatKindSleep": "sleep",
+  "chatKindExpense": "expense",
+  "chatKindIncome": "income",
+  "chatKindMood": "mood",
+  "chatKindRecord": "record",
+  "chatExampleWater": "drank 500 ml water",
+  "chatExampleSleep": "slept 7 hours",
+  "chatExampleExpense": "120 TL groceries",
+  "chatExampleIncome": "3000 TL salary",
+  "chatExampleMood": "mood 4",
+  "chatAskAmount": "I need the exact amount to record this ({names}). No record was saved; could you write it again with the amount? Example: {example}",
+  "@chatAskAmount": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRawLine": "You wrote: “{raw}”",
+  "@chatRawLine": {
+    "placeholders": {
+      "raw": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHedgeNote": "The wording looks uncertain (negated, past or future?). Check the raw text and approve only if it is right.",
+  "chatLabUnitNote": " (no unit written; saved as {unit})",
+  "@chatLabUnitNote": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLabRow": "Lab value: {marker} = {value} {unit}{unitNote} · date: today",
+  "@chatLabRow": {
+    "placeholders": {
+      "marker": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "unitNote": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLabAskNoValue": "{marker}: no value written",
+  "@chatLabAskNoValue": {
+    "placeholders": {
+      "marker": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLabAskAmbiguous": "{marker}: the number is unclear (decimal separator?)",
+  "@chatLabAskAmbiguous": {
+    "placeholders": {
+      "marker": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLabAskUnit": "{marker}: the unit is not {unit}; I do not convert units",
+  "@chatLabAskUnit": {
+    "placeholders": {
+      "marker": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskLab": "A lab record needs a clear value and unit. Nothing was saved. {parts}. Example: hemoglobin 13.5 g/dL",
+  "@chatAskLab": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTimingMorning": "morning",
+  "chatTimingNoon": "noon",
+  "chatTimingEvening": "evening",
+  "chatMedKindSupplement": "Supplement",
+  "chatMedKindMedication": "Medication",
+  "chatFreqWeekly": "weekly",
+  "chatFreqDaily": "daily",
+  "chatMedRow": "{kind} plan: {name} · {dose} · {freq}{timing} · start: today",
+  "@chatMedRow": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      },
+      "timing": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMedExists": "{name} is already in your plan; not added again.",
+  "@chatMedExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHabitFreqDaily": "daily",
+  "chatHabitFreqWeekly": "{n} days a week",
+  "@chatHabitFreqWeekly": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatHabitAddRow": "New habit: {name} · {freq}",
+  "@chatHabitAddRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHabitExists": "The habit {name} already exists; not added again.",
+  "@chatHabitExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHabitDoneRow": "Habit done: {name} · date: today",
+  "@chatHabitDoneRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHabitAlreadyDone": "{name} is already checked today; I wrote nothing.",
+  "@chatHabitAlreadyDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGoalRow": "New goal: {title} · target: {target} · area: life",
+  "@chatGoalRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGoalExists": "The goal {title} is already in the plan; not added again.",
+  "@chatGoalExists": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGoalNoPlan": "There is no active quarterly plan; create one first (e.g. create 2026 Q4 plan). I wrote nothing.",
+  "chatGoalPlanFull": "The active plan already has 4 goals; I did not add another.",
+  "chatPlanRow": "Quarterly plan: {title} · {range}",
+  "@chatPlanRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "chatQuarterRange1": "Jan–Mar {year}",
+  "@chatQuarterRange1": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "chatQuarterRange2": "Apr–Jun {year}",
+  "@chatQuarterRange2": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "chatQuarterRange3": "Jul–Sep {year}",
+  "@chatQuarterRange3": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "chatQuarterRange4": "Oct–Dec {year}",
+  "@chatQuarterRange4": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "chatPlanExists": "A plan for {title} (or an overlapping one) already exists; not added again.",
+  "@chatPlanExists": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGratitudeRow": "Gratitude journal (today, line {line}): {text}",
+  "@chatGratitudeRow": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGratitudeFull": "Today’s gratitude journal already has 3 lines; I did not overwrite.",
+  "chatGratitudeExists": "That line is already in today’s gratitude journal; not added again.",
+  "chatMixedLife": "There is more than one entry in one message; I wrote none. Please send these separately: {parts}",
+  "@chatMixedLife": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskMedNoDose": "{name}: no dose written",
+  "@chatAskMedNoDose": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskMedNoName": "no name",
+  "chatAskMedNoFrequency": "{name}: no frequency written (daily / weekly)",
+  "@chatAskMedNoFrequency": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskHabitNoName": "no habit name written",
+  "chatAskHabitNoWeeklyCount": "{name}: how many days a week (1-7)?",
+  "@chatAskHabitNoWeeklyCount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskHabitNotFound": "I could not find a habit with that name",
+  "chatAskGoalNoName": "no goal name written",
+  "chatAskGoalNoTarget": "{name}: the target is not written as a single number (e.g. 12 books)",
+  "@chatAskGoalNoTarget": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskPlanNoQuarter": "which quarter? (e.g. create 2026 Q4 plan)",
+  "chatAskGratitudeNoText": "no gratitude text written (e.g. gratitude: my family is well)",
+  "chatAskLife": "Some details are missing. Nothing was saved. {parts}. Example: add metformin 500 mg every day · add habit: walking",
+  "@chatAskLife": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "chatPssIntro": "PSS-10: think about the last month. I will ask 10 questions; answer each with a number 0–4 or with the words ({scale}). Write \"cancel\" to stop. This is not a diagnosis or medical interpretation.",
+  "@chatPssIntro": {
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
+  "chatPssQuestion": "Question {n}/10: {text}",
+  "@chatPssQuestion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatPssInvalid": "I could not read that as an answer; nothing was saved. Write a number 0–4 or one of the options. Asking the same question again.",
+  "chatPssCancelled": "PSS-10 cancelled. Nothing was saved.",
+  "chatPssCardTitle": "PSS-10 complete. Total: {total}/40. I will save it once you approve:",
+  "@chatPssCardTitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chatPssRow": "Item {n}: {answer} ({label})",
+  "@chatPssRow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "answer": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "chatPssTotalRow": "Total: {total}/40 (items 4, 5, 7 and 8 are reverse-scored)",
+  "@chatPssTotalRow": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chatEditKindMed": "medication/supplement plan",
+  "chatEditKindHabit": "habit",
+  "chatEditKindGoal": "goal",
+  "chatEditKindGratitude": "gratitude line",
+  "chatEditKindWater": "water record",
+  "chatEditKindSleep": "sleep record",
+  "chatEditKindExpense": "expense record",
+  "chatEditKindIncome": "income record",
+  "chatEditKindMood": "mood record",
+  "chatEditKindLab": "lab record",
+  "chatEditKindPlan": "quarterly plan",
+  "chatEditAnyKind": "editable record",
+  "chatEditBulk": "I do not bulk-delete. Name one record (e.g. “delete the last medication”) or erase all data in Settings. I deleted nothing.",
+  "chatEditLastUntracked": "The last record I wrote is of a kind I cannot delete from chat (water, sleep, expense, mood, labs…); I deleted nothing else. Please delete it on its screen. I changed nothing.",
+  "chatEditMulti": "You named more than one kind; which one? Say a single kind. I changed nothing.",
+  "chatEditNeedKind": "What should I fix? Name the kind (e.g. “make the goal 12”, “make the dose 10 mg”). I changed nothing.",
+  "chatEditUnsupportedDelete": "I cannot delete a {kind} from chat: it is written to several places and cannot be reversed safely. Please delete it on its screen. I changed nothing.",
+  "@chatEditUnsupportedDelete": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEditUnsupportedFix": "I cannot fix a {kind} from chat: it is written to several places and cannot be reversed safely. Please fix it on its screen. I changed nothing.",
+  "@chatEditUnsupportedFix": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEditNone": "I found no {kind} that I wrote from chat in this session. I changed nothing.",
+  "@chatEditNone": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEditChooseDelete": "There is more than one record; which should I delete? Reply with a number or name (or “cancel”):\n{list}",
+  "@chatEditChooseDelete": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEditChooseFix": "There is more than one record; which should I fix? Reply with a number or name (or “cancel”):\n{list}",
+  "@chatEditChooseFix": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEditChoiceDropped": "I did not understand the choice; I changed nothing. Say it again if you like.",
+  "chatEditCancelled": "Okay, cancelled; I changed nothing.",
+  "chatEditChanged": "That record is gone or changed since; I did not touch it.",
+  "chatEditHabitHasLogs": "This habit has checked days; deleting would erase them irreversibly. Delete it from the Habits screen. I did not touch it.",
+  "chatEditGoalProgress": "This goal has progress; deleting would erase it. Delete it from the Goals screen. I did not touch it.",
+  "chatEditNeedDose": "Write the new dose with a unit (e.g. “make the dose 10 mg”). I changed nothing.",
+  "chatEditNeedNumber": "Write the new value as a single number (e.g. “make the goal 12”). I changed nothing.",
+  "chatEditDeleteTitle": "Do you confirm deleting this record? It cannot be undone:",
+  "chatEditFixTitle": "Do you confirm this change?",
+  "chatConfirmDelete": "Delete",
+  "chatConfirmFix": "Change",
+  "chatCancelEdit": "Cancel",
+  "chatDeletedOk": "Deleted.",
+  "chatFixedOk": "Changed.",
+  "chatEditNotDone": "Nothing changed: the record is gone or changed since.",
+  "chatDelRow": "To delete: {item}",
+  "@chatDelRow": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHealthDeleteNote": "Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.",
+  "chatDelTracesRow": "Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.",
+  "chatEditBlocked": "I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.",
+  "chatFixRow": "Will change: {item} → {to}",
+  "@chatFixRow": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLifestyleCatWatch": "Movie / show",
+  "chatLifestyleCatRead": "Book",
+  "chatLifestyleCatPlay": "Game",
+  "chatLifestyleCatHobby": "Hobby",
+  "chatLifestyleStatusDone": "done",
+  "chatLifestyleStatusProgress": "in progress",
+  "chatLifestyleRow": "Lifestyle list: {category} · {title} · {status}",
+  "@chatLifestyleRow": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLifestyleExists": "“{title}” is already in your lifestyle list; not added again.",
+  "@chatLifestyleExists": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskLifestyleTitle": "I couldn't tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess",
+  "chatEditKindLifestyle": "lifestyle entry",
+  "chatEditFixLifestyleUnsupported": "I can't edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing."
 }

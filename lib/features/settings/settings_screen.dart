@@ -18,28 +18,31 @@ import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_ben_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/app_lock_providers.dart';
 import 'package:lifeos/core/security/app_lock.dart';
 
-/// `/settings` — Claude Design V2.
+/// `/settings` — Ben hub'ı, Gümüş Erik (tuval Ben / Ben1).
 ///
-/// Flat list of settings sections. Three-tier ink, hairline dividers,
-/// no cards, no glassmorphism. Every row is a tap-target to a
-/// dedicated screen.
+/// Dok sekmesidir (geri yok). Görünüm kartı + bölümler: HESAP, YAPAY ZEKÂ
+/// (AI yokken nötr "Koçluk ve hafıza"), VERİ, GİZLİLİK VE DESTEK, HESAP
+/// İŞLEMLERİ. Her bölüm tek [LifeCard]; satırlar [LifeRow] (>=56 dp).
+/// Mevcut hiçbir rota kaldırılmadı; koşullu satırlar aynı koşulla durur.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    final aiOn = watchAiAvailable(ref);
     // Oturum durumuna duyarlı hesap satırı: girişliyse "Oturumu kapat",
     // değilse "Giriş yap". authUserProvider stream'i auth değişiminde satırı
     // canlı günceller; stream henüz değer yaymadıysa currentUser'a düşülür.
@@ -48,349 +51,309 @@ class SettingsScreen extends ConsumerWidget {
         authUserAsync.value ?? ref.watch(authServiceProvider).currentUser;
     final signedIn = currentUser != null;
     final userEmail = currentUser?.email;
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: l10n.settingsTopBarTitle,
-        sync: SyncStatus.synced,
-      ),
-      bottomBar: const LifeMainTabs(activeId: 'me'),
+    return LifeScreenScaffold(
+      title: s.aSettingsTitle,
+      showBack: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          Text(
-            l10n.settingsHeroTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
-          ),
-          const SizedBox(height: 10),
-          Text(l10n.v6AppearanceTitle, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 10),
+          _SectionLabel(s.aSectionAppearance),
           const LanguageControls(),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           const AppearanceControls(),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           // LIFEOS-P0-05: the production consumer of isEntitlementVerified.
           // Renders nothing unless a paid entitlement has gone unconfirmed
           // past the grace window; it never gates anything.
           const EntitlementRepairBanner(),
-          // NOT: Tema seçici kaldırıldı — tasarım dili bilinçli light-only
-          // (5 Claude Design brief'i de böyle). Gerçek dark mode, LifeTokens'ın
-          // tüm sabit renklerini brightness-aware'e taşıyan ayrı bir ark olur.
-          // Ölü buton bırakmamak için (vizyon) segment kaldırıldı.
-
-          // ── Profil ───────────────────────────────────────
-          const SizedBox(height: LifeTokens.space5),
-          Text(
-            l10n.settingsSectionProfile,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: LifeTokens.space2),
-          _Row(
-            title: l10n.settingsRowIdentityTitle,
-            sub: l10n.settingsRowIdentitySub,
-            onTap: () => context.push('/settings/profile'),
-          ),
-          // AI yokken (bayrak kapalı ya da gateway erişilemez) "AI" demeyen
-          // nötr adlar: hafıza yerel, onaylı içgörülerden türer.
-          _Row(
-            title: watchAiAvailable(ref)
-                ? l10n.settingsRowMentorPersonaTitle
-                : l10n.settingsRowCoachingTitle,
-            sub: watchAiAvailable(ref)
-                ? l10n.settingsRowMentorPersonaSub
-                : l10n.settingsRowCoachingSub,
-            onTap: () => context.push('/settings/mentor-persona'),
-          ),
-          _Row(
-            title: watchAiAvailable(ref)
-                ? l10n.settingsRowAiMemoryTitle
-                : l10n.settingsRowMemoryTitle,
-            sub: watchAiAvailable(ref)
-                ? l10n.settingsRowAiMemorySub
-                : l10n.settingsRowMemorySub,
-            onTap: () => context.push('/settings/ai-memory'),
-          ),
-          // FK3: kişi kartları yalnız cihazda; K3 kapalıysa ekran açıklar.
-          _Row(
-            title: l10n.peopleTitle,
-            sub: l10n.peopleSettingsSub,
-            onTap: () => context.push('/settings/people'),
-          ),
-          // K6-A: sunucu canlı ve kurucu onaylı olana kadar bayrakla gizli.
-          if (McpConfig.enabled)
-            _Row(
-              title: l10n.mcpSettingsTitle,
-              sub: l10n.mcpSettingsSub,
-              onTap: () => context.push('/settings/mcp'),
-            ),
-          _Row(
-            title: l10n.settingsRowRoutinesTitle,
-            sub: l10n.settingsRowRoutinesSub,
-            onTap: () => context.push('/routines'),
-          ),
-          _Row(
-            title: l10n.settingsRowInsightsTitle,
-            sub: l10n.settingsRowInsightsSub,
-            onTap: () => context.push('/routines/insights'),
-          ),
-          _Row(
-            title: l10n.settingsRowBrainSetupTitle,
-            sub: l10n.settingsRowBrainSetupSub,
-            onTap: () => context.push('/brain/setup'),
-          ),
-          _Row(
-            title: l10n.settingsRowBrainInsightsTitle,
-            sub: l10n.settingsRowBrainInsightsSub,
-            onTap: () => context.push('/brain/insights'),
-          ),
-          // Z-Report processing needs online AI; hidden until it is live.
-          if (watchAiAvailable(ref))
-            _Row(
-              title: l10n.settingsRowZReportTitle,
-              sub: l10n.settingsRowZReportSub,
-              onTap: () => context.push('/brain/z-report'),
-            ),
-          _Row(
-            title: l10n.settingsRowBrainSettingsTitle,
-            sub: l10n.settingsRowBrainSettingsSub,
-            onTap: () => context.push('/brain/settings'),
-          ),
-          _Row(
-            title: l10n.settingsRowProgramsTitle,
-            sub: l10n.settingsRowProgramsSub,
-            onTap: () => context.push('/programs'),
-          ),
-          // v2 C dalgası (2026-07-29): Hane satırı söküldü — sunucu tarafı
-          // üretime hiç uygulanmadı (L-041: tablolar yok), kullanıcı ham hata
-          // görüyordu. Tasarım workspace'te (L-026) duruyor; sunucu şeması
-          // kurulursa git tarihinden geri getirilebilir.
-
-          // ── Finans ───────────────────────────────────────
-          const SizedBox(height: LifeTokens.space5),
-          Text(
-            l10n.settingsSectionFinance,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: LifeTokens.space2),
-          _Row(
-            title: l10n.settingsRowCategoryRulesTitle,
-            sub: l10n.settingsRowCategoryRulesSub,
-            onTap: () => context.push('/settings/finance-rules'),
-          ),
-          _Row(
-            title: l10n.settingsRowSubscriptionsTitle,
-            sub: l10n.settingsRowSubscriptionsSub,
-            onTap: () => context.push('/finance/subscriptions'),
-          ),
+          // NOT: Tema seçimi AppearanceControls içinde (Sistem/Açık/Koyu).
 
           // ── Hesap ────────────────────────────────────────
-          const SizedBox(height: LifeTokens.space5),
-          Text(
-            l10n.settingsSectionAccount,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: LifeTokens.space2),
-          if (signedIn)
-            _Row(
-              title: l10n.settingsRowSignOutTitle,
-              sub: (userEmail != null && userEmail.isNotEmpty)
-                  ? userEmail
-                  : l10n.settingsRowSignOutSub,
-              onTap: () => _confirmSignOut(context, ref),
-              isLast: false,
-            )
-          else
-            _Row(
-              title: l10n.settingsRowSignInTitle,
-              sub: l10n.settingsRowSignInSub,
-              onTap: () => context.push('/auth'),
-              isLast: false,
+          _SectionLabel(s.aSectionAccount),
+          _Section([
+            _r(
+              l10n.settingsRowIdentityTitle,
+              l10n.settingsRowIdentitySub,
+              () => context.push('/settings/profile'),
             ),
-          _Row(
-            title: l10n.settingsRowPlansTitle,
-            sub: l10n.settingsRowPlansSub,
-            onTap: () => context.push('/paywall'),
-          ),
-          _Row(
-            title: l10n.providerKeysTitle,
-            sub: l10n.providerKeysSubtitle,
-            onTap: () => _showProviderList(context, ref),
-          ),
+            if (signedIn)
+              _r(
+                l10n.settingsRowSignOutTitle,
+                (userEmail != null && userEmail.isNotEmpty)
+                    ? userEmail
+                    : l10n.settingsRowSignOutSub,
+                () => _confirmSignOut(context, ref),
+              )
+            else
+              _r(
+                l10n.settingsRowSignInTitle,
+                l10n.settingsRowSignInSub,
+                () => context.push('/auth'),
+              ),
+            _r(
+              l10n.settingsRowPlansTitle,
+              l10n.settingsRowPlansSub,
+              () => context.push('/paywall'),
+            ),
+            _r(
+              l10n.providerKeysTitle,
+              l10n.providerKeysSubtitle,
+              () => _showProviderList(context, ref),
+            ),
+            // v2 C dalgası (2026-07-29): Hane satırı söküldü — sunucu tarafı
+            // üretime hiç uygulanmadı (L-041); kodda yok, eklenmez.
+          ]),
+
+          // ── Yapay zekâ (AI yokken nötr ad) ───────────────
+          _SectionLabel(aiOn ? s.aSectionAi : s.aSectionCoaching),
+          _Section([
+            // AI yokken (bayrak kapalı ya da gateway erişilemez) "AI" demeyen
+            // nötr adlar: hafıza yerel, onaylı içgörülerden türer.
+            _r(
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowMentorPersonaTitle
+                  : l10n.settingsRowCoachingTitle,
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowMentorPersonaSub
+                  : l10n.settingsRowCoachingSub,
+              () => context.push('/settings/mentor-persona'),
+            ),
+            _r(
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowAiMemoryTitle
+                  : l10n.settingsRowMemoryTitle,
+              watchAiAvailable(ref)
+                  ? l10n.settingsRowAiMemorySub
+                  : l10n.settingsRowMemorySub,
+              () => context.push('/settings/ai-memory'),
+            ),
+            _r(
+              l10n.todayFocusTitle,
+              l10n.todayFocusSub,
+              () => context.push('/settings/today-focus'),
+            ),
+            // FK3: kişi kartları yalnız cihazda; K3 kapalıysa ekran açıklar.
+            _r(
+              l10n.peopleTitle,
+              l10n.peopleSettingsSub,
+              () => context.push('/settings/people'),
+            ),
+            // K6-A: sunucu canlı ve kurucu onaylı olana kadar bayrakla gizli.
+            if (McpConfig.enabled)
+              _r(
+                l10n.mcpSettingsTitle,
+                l10n.mcpSettingsSub,
+                () => context.push('/settings/mcp'),
+              ),
+            _r(
+              l10n.settingsRowBrainSetupTitle,
+              l10n.settingsRowBrainSetupSub,
+              () => context.push('/brain/setup'),
+            ),
+            _r(
+              l10n.settingsRowBrainInsightsTitle,
+              l10n.settingsRowBrainInsightsSub,
+              () => context.push('/brain/insights'),
+            ),
+            // Z-Report processing needs online AI; hidden until it is live.
+            if (aiOn)
+              _r(
+                l10n.settingsRowZReportTitle,
+                l10n.settingsRowZReportSub,
+                () => context.push('/brain/z-report'),
+              ),
+            _r(
+              l10n.settingsRowBrainSettingsTitle,
+              l10n.settingsRowBrainSettingsSub,
+              () => context.push('/brain/settings'),
+            ),
+          ]),
 
           // ── Veri ─────────────────────────────────────────
-          const SizedBox(height: LifeTokens.space5),
-          Text(l10n.settingsSectionData, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: LifeTokens.space2),
-          _Row(
-            title: l10n.settingsRowCategoriesTitle,
-            sub: l10n.settingsRowCategoriesSub,
-            onTap: () => context.push('/categories'),
-          ),
-          // v2 L-021 triyajı — BAĞLANDI. `/categories/archived` yazılmıştı
-          // ama hiçbir UI kaynağı yoktu; arşivlenmiş kategorileri görmenin
-          // tek yolu buydu.
-          _Row(
-            title: l10n.settingsRowArchivedCategoriesTitle,
-            sub: l10n.settingsRowArchivedCategoriesSub,
-            onTap: () => context.push('/categories/archived'),
-          ),
-          _Row(
-            title: l10n.settingsRowTrackersTitle,
-            sub: l10n.settingsRowTrackersSub,
-            onTap: () => context.push('/trackers'),
-          ),
-          _Row(
-            title: l10n.settingsRowTemplateLibraryTitle,
-            sub: l10n.settingsRowTemplateLibrarySub,
-            onTap: () => context.push('/templates/library'),
-          ),
-          // LOS-03 pre-fix: no UI can enable sync yet, so syncNow() returned
-          // early and the snack reported "Sync complete" for a sync that never
-          // ran. The row exists only while sync is actually enabled.
-          if (SyncService.isEnabled)
-            _Row(
-              title: l10n.settingsRowSyncNowTitle,
-              sub: l10n.settingsRowSyncNowSub,
-              onTap: () async {
-                // Pro gate: multi-device cloud sync. Local-only storage is free.
+          _SectionLabel(s.aSectionData),
+          _Section([
+            _r(
+              l10n.settingsRowRoutinesTitle,
+              l10n.settingsRowRoutinesSub,
+              () => context.push('/routines'),
+            ),
+            _r(
+              l10n.settingsRowInsightsTitle,
+              l10n.settingsRowInsightsSub,
+              () => context.push('/routines/insights'),
+            ),
+            _r(
+              l10n.settingsRowProgramsTitle,
+              l10n.settingsRowProgramsSub,
+              () => context.push('/programs'),
+            ),
+            _r(
+              l10n.settingsRowCategoryRulesTitle,
+              l10n.settingsRowCategoryRulesSub,
+              () => context.push('/settings/finance-rules'),
+            ),
+            _r(
+              l10n.settingsRowSubscriptionsTitle,
+              l10n.settingsRowSubscriptionsSub,
+              () => context.push('/finance/subscriptions'),
+            ),
+            _r(
+              l10n.settingsRowCategoriesTitle,
+              l10n.settingsRowCategoriesSub,
+              () => context.push('/categories'),
+            ),
+            // v2 L-021 triyajı — BAĞLANDI. `/categories/archived`
+            // arşivlenmiş kategorileri görmenin tek yolu.
+            _r(
+              l10n.settingsRowArchivedCategoriesTitle,
+              l10n.settingsRowArchivedCategoriesSub,
+              () => context.push('/categories/archived'),
+            ),
+            _r(
+              l10n.settingsRowTrackersTitle,
+              l10n.settingsRowTrackersSub,
+              () => context.push('/trackers'),
+            ),
+            _r(
+              l10n.settingsRowTemplateLibraryTitle,
+              l10n.settingsRowTemplateLibrarySub,
+              () => context.push('/templates/library'),
+            ),
+            // LOS-03 pre-fix: no UI can enable sync yet, so syncNow() returned
+            // early and the snack reported "Sync complete" for a sync that
+            // never ran. The row exists only while sync is actually enabled.
+            if (SyncService.isEnabled)
+              _r(
+                l10n.settingsRowSyncNowTitle,
+                l10n.settingsRowSyncNowSub,
+                () async {
+                  // Pro gate: multi-device cloud sync. Local-only storage is free.
+                  if (!ref
+                      .read(premiumServiceProvider)
+                      .hasAccess(PremiumFeature.cloudSync)) {
+                    await showPaywall(
+                      context,
+                      contextLabel: l10n.settingsRowSyncNowTitle,
+                    );
+                    return;
+                  }
+                  // v2 B3 (denetim 2026-07-29): sonuç gerçek durumdan okunur ve
+                  // dürüstçe raporlanır.
+                  final messenger = ScaffoldMessenger.of(context);
+                  await SyncService.syncNow();
+                  final meta = HiveService.readScopedMeta();
+                  final failed = meta['syncStatus'] == 'error';
+                  final err = (meta['lastSyncError'] as String?) ?? '';
+                  if (context.mounted) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          failed
+                              ? l10n.settingsSyncFailedSnack(
+                                  err.length > 80
+                                      ? '${err.substring(0, 80)}…'
+                                      : err,
+                                )
+                              : l10n.settingsSyncDoneSnack,
+                        ),
+                        duration: const Duration(seconds: 4),
+                      ),
+                    );
+                  }
+                },
+              ),
+            _r(
+              l10n.settingsRowExportTitle,
+              l10n.settingsRowExportSub,
+              // Pro gate: data export (PDF/CSV) — PremiumFeature.exportPdf.
+              () async {
                 if (!ref
                     .read(premiumServiceProvider)
-                    .hasAccess(PremiumFeature.cloudSync)) {
+                    .hasAccess(PremiumFeature.exportPdf)) {
                   await showPaywall(
                     context,
-                    contextLabel: l10n.settingsRowSyncNowTitle,
+                    contextLabel: l10n.settingsRowExportTitle,
                   );
                   return;
                 }
-                // v2 B3 (denetim 2026-07-29): eskiden sonuç ne olursa olsun
-                // "senkron başlatıldı" gösteriliyordu; gerçek hata yalnız
-                // tanılama dökümünde yaşıyordu. Sonuç artık gerçek durumdan
-                // okunur ve dürüstçe raporlanır.
-                final messenger = ScaffoldMessenger.of(context);
-                await SyncService.syncNow();
-                final meta = HiveService.readScopedMeta();
-                final failed = meta['syncStatus'] == 'error';
-                final err = (meta['lastSyncError'] as String?) ?? '';
-                if (context.mounted) {
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        failed
-                            ? l10n.settingsSyncFailedSnack(
-                                err.length > 80
-                                    ? '${err.substring(0, 80)}…'
-                                    : err,
-                              )
-                            : l10n.settingsSyncDoneSnack,
-                      ),
-                      duration: const Duration(seconds: 4),
-                    ),
-                  );
-                }
+                if (context.mounted) context.push('/settings/export');
               },
             ),
-          _Row(
-            title: l10n.settingsRowExportTitle,
-            sub: l10n.settingsRowExportSub,
-            // Pro gate: data export (PDF/CSV) — PremiumFeature.exportPdf.
-            onTap: () async {
-              if (!ref
-                  .read(premiumServiceProvider)
-                  .hasAccess(PremiumFeature.exportPdf)) {
-                await showPaywall(
-                  context,
-                  contextLabel: l10n.settingsRowExportTitle,
-                );
-                return;
-              }
-              if (context.mounted) context.push('/settings/export');
-            },
-          ),
-          _Row(
-            title: l10n.settingsRowImportTitle,
-            sub: l10n.settingsRowImportSub,
-            onTap: () => context.push('/settings/import'),
-          ),
-          // Faz 2.2: doktor/terapist PDF raporu (Pro — PremiumFeature.exportPdf).
-          _Row(
-            title: l10n.settingsRowDoctorReportTitle,
-            sub: l10n.settingsRowDoctorReportSub,
-            onTap: () => _showDoctorReportSheet(context, ref),
-          ),
-          _Row(
-            title: l10n.settingsRowBackupTitle,
-            sub: l10n.settingsRowBackupSub,
-            onTap: () => context.push('/settings/backup'),
-          ),
-          _Row(
-            title: l10n.settingsRowArchiveTitle,
-            sub: l10n.settingsRowArchiveSub,
-            onTap: () => context.push('/settings/archive-center'),
-          ),
+            _r(
+              l10n.settingsRowImportTitle,
+              l10n.settingsRowImportSub,
+              () => context.push('/settings/import'),
+            ),
+            // Faz 2.2: doktor/terapist PDF raporu (Pro — exportPdf).
+            _r(
+              l10n.settingsRowDoctorReportTitle,
+              l10n.settingsRowDoctorReportSub,
+              () => _showDoctorReportSheet(context, ref),
+            ),
+            _r(
+              l10n.settingsRowBackupTitle,
+              l10n.settingsRowBackupSub,
+              () => context.push('/settings/backup'),
+            ),
+            _r(
+              l10n.settingsRowArchiveTitle,
+              l10n.settingsRowArchiveSub,
+              () => context.push('/settings/archive-center'),
+            ),
+          ]),
 
-          // ── Geliştirici / Tanılama ───────────────────────
-          const SizedBox(height: LifeTokens.space5),
-          Text(
-            l10n.settingsSectionDiagnostics,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: LifeTokens.space2),
-          _Row(
-            title: l10n.settingsRowDiagnosticsTitle,
-            sub: l10n.settingsRowDiagnosticsSub,
-            onTap: () => context.push('/settings/diagnostics'),
-          ),
-          _Row(
-            title: l10n.settingsRowHealthLogsTitle,
-            sub: l10n.settingsRowHealthLogsSub,
-            onTap: () => context.push('/settings/health-logs'),
-          ),
-          _Row(
-            title: l10n.settingsRowYourDataTitle,
-            sub: l10n.settingsRowYourDataSub,
-            onTap: () => context.push('/settings/your-data'),
-          ),
-const _AppLockRow(),
-          _Row(
-            title: l10n.settingsRowPrivacyTitle,
-            sub: l10n.settingsRowPrivacySub,
-            onTap: () => context.push('/settings/privacy'),
-          ),
-          _Row(
-            title: l10n.settingsRowPrivacyPolicyTitle,
-            sub: l10n.settingsRowPrivacyPolicySub,
-            onTap: () => context.push('/legal/privacy'),
-          ),
-          _Row(
-            title: l10n.settingsRowTermsTitle,
-            sub: l10n.settingsRowTermsSub,
-            onTap: () => context.push('/legal/terms'),
-          ),
+          // ── Gizlilik ve destek ───────────────────────────
+          _SectionLabel(s.aSectionPrivacy),
+          _Section([
+            _r(
+              l10n.settingsRowYourDataTitle,
+              l10n.settingsRowYourDataSub,
+              () => context.push('/settings/your-data'),
+            ),
+            (d) => _AppLockRow(divider: d),
+            _r(
+              l10n.settingsRowPrivacyTitle,
+              l10n.settingsRowPrivacySub,
+              () => context.push('/settings/privacy'),
+            ),
+            _r(
+              l10n.settingsRowPrivacyPolicyTitle,
+              l10n.settingsRowPrivacyPolicySub,
+              () => context.push('/legal/privacy'),
+            ),
+            _r(
+              l10n.settingsRowTermsTitle,
+              l10n.settingsRowTermsSub,
+              () => context.push('/legal/terms'),
+            ),
+            _r(
+              l10n.settingsRowDiagnosticsTitle,
+              l10n.settingsRowDiagnosticsSub,
+              () => context.push('/settings/diagnostics'),
+            ),
+            _r(
+              l10n.settingsRowHealthLogsTitle,
+              l10n.settingsRowHealthLogsSub,
+              () => context.push('/settings/health-logs'),
+            ),
+          ]),
 
           // ── Hesap işlemleri ──────────────────────────────
-          const SizedBox(height: LifeTokens.space5),
-          Text(
-            l10n.settingsSectionAccountActions,
-            style: LifeType.sectionLabel(context),
-          ),
-          const SizedBox(height: LifeTokens.space2),
-          _Row(
-            title: l10n.settingsRowDeleteAccountTitle,
-            sub: l10n.settingsRowDeleteAccountSub,
-            onTap: () => _showDeleteAccountDialog(context, ref),
-            isLast: true,
-          ),
-
-          const SizedBox(height: LifeTokens.space5),
-          Container(
-            padding: const EdgeInsets.only(top: 18),
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: LifePalette.of(context).line),
-              ),
+          _SectionLabel(s.aSectionAccountActions),
+          _Section([
+            _r(
+              l10n.settingsRowDeleteAccountTitle,
+              l10n.settingsRowDeleteAccountSub,
+              () => _showDeleteAccountDialog(context, ref),
             ),
+          ]),
+
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               l10n.settingsAppFooter,
-              style: LifeType.caption(context).copyWith(fontSize: 11),
+              style: LifeType.caption(context),
             ),
           ),
         ],
@@ -722,8 +685,10 @@ const _AppLockRow(),
     }
 
     try {
-      // Account-only erasure (lifeos-02): remote deletion first, then only
-      // this account's on-device records; the device stays usable as guest.
+      // LIFE-DEL-02: remote deletion first, then ALL local data of this device
+      // (guest area and other accounts included; single-user device). The app
+      // restarts from onboarding. The dialog copy (ARB, 17 languages) still
+      // says "kapsam içi veriler"; it is vaguer than the behaviour, not false.
       final receipt = await ref
           .read(accountDeletionServiceProvider)
           .deleteAccountAndWipe();
@@ -753,7 +718,9 @@ const _AppLockRow(),
 /// F5.1 — uygulama kilidi anahtarı. Açmak da kapatmak da başarılı bir sistem
 /// doğrulaması ister; cihazda doğrulama yoksa anahtar devre dışı görünür.
 class _AppLockRow extends ConsumerStatefulWidget {
-  const _AppLockRow();
+  const _AppLockRow({this.divider = true});
+
+  final bool divider;
 
   @override
   ConsumerState<_AppLockRow> createState() => _AppLockRowState();
@@ -805,88 +772,74 @@ class _AppLockRowState extends ConsumerState<_AppLockRow> {
     final l10n = AppLocalizations.of(context)!;
     final enabled = ref.watch(appLockEnabledProvider).value ?? false;
     final available = _available ?? false;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: LifeGlass(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.appLockSettingTitle,
-                    style: LifeType.h2(context).copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    available || enabled
-                        ? l10n.appLockSettingSub
-                        : l10n.appLockUnavailable,
-                    style: LifeType.caption(context).copyWith(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            Switch.adaptive(
-              value: enabled,
-              onChanged: (_busy || !(available || enabled)) ? null : _toggle,
-            ),
-          ],
+    final p = LifePalette.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: widget.divider
+            ? Border(bottom: BorderSide(color: p.line))
+            : null,
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(switchTheme: lifeSwitchTheme(p)),
+        child: SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.appLockSettingTitle, style: LifeType.body(context)),
+          subtitle: Text(
+            available || enabled
+                ? l10n.appLockSettingSub
+                : l10n.appLockUnavailable,
+            style: LifeType.caption(context),
+          ),
+          value: enabled,
+          onChanged: (_busy || !(available || enabled)) ? null : _toggle,
         ),
       ),
     );
   }
 }
 
-class _Row extends StatelessWidget {
-  final String title;
-  final String sub;
-  final VoidCallback onTap;
-  final bool isLast;
-  const _Row({
-    required this.title,
-    required this.sub,
-    required this.onTap,
-    this.isLast = false,
-  });
+typedef _RowBuilder = Widget Function(bool divider);
+
+/// Bir [LifeRow] kurucusu; son satırda çizgi çizilmez.
+_RowBuilder _r(String title, String sub, VoidCallback onTap) =>
+    (divider) =>
+        LifeRow(title: title, subtitle: sub, onTap: onTap, divider: divider);
+
+/// Bölüm kartı: tek [LifeCard], içinde satırlar (en az 56 dp).
+class _Section extends StatelessWidget {
+  final List<_RowBuilder> rows;
+  const _Section(this.rows);
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: LifeGlass(
-        onTap: onTap,
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: LifeType.h2(context).copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    sub,
-                    style: LifeType.caption(context).copyWith(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              size: 18,
-              color: LifePalette.of(context).inkTertiary,
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: LifeCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) rows[i](i < rows.length - 1),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
+
+/// Bölüm etiketi: 12/600 büyük harf, başlık anlamı taşır.
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+    child: Semantics(
+      header: true,
+      child: Text(
+        LifeType.upperOf(context, text),
+        style: LifeType.label(context),
+      ),
+    ),
+  );
 }
 
 /// Faz 2.2 — doktor/terapist PDF raporu akışı.
@@ -923,10 +876,7 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.doctorReportPeriodTitle,
-              style: LifeType.sectionLabel(ctx),
-            ),
+            Text(l10n.doctorReportPeriodTitle, style: LifeType.label(ctx)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -936,26 +886,24 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                   (30, l10n.doctorReportPeriod30),
                   (90, l10n.doctorReportPeriod90),
                 ])
-                  ChoiceChip(
-                    label: Text(label),
+                  LifeChip(
+                    label: label,
                     selected: days == d,
-                    selectedColor: LifePalette.of(context).accentSoft,
-                    onSelected: (_) => setSheet(() => days = d),
+                    onTap: () => setSheet(() => days = d),
                   ),
               ],
             ),
             const SizedBox(height: 10),
             Text(
               l10n.doctorReportNote,
-              style: LifeType.caption(ctx).copyWith(
-                fontSize: 11.5,
-                color: LifePalette.of(context).inkTertiary,
-              ),
+              style: LifeType.caption(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
             ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              height: 44,
+              height: 48,
               child: FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: LifePalette.of(context).accent,

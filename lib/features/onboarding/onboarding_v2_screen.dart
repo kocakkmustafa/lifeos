@@ -14,8 +14,13 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/domain/today/priority/today_focus.dart';
+import 'package:lifeos/features/today/domain/today_focus_providers.dart';
+import 'package:lifeos/features/today/widgets/today_focus_picker.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
@@ -44,6 +49,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   bool _ack = false;
   // Ekran 2
   OnboardingIntent? _intent;
+  // Ekran 2, atlanabilir: Bugün odak alanları (boş = genel sıralama).
+  Set<TodayFocusArea> _focusAreas = const {};
+  bool _focusPersisted = false;
   // Ekran 3 (uyku bağlamı — diğer niyetlerde ekran atlanır)
   String? _bedtime;
   String? _wake;
@@ -72,6 +80,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   // ── Akış ────────────────────────────────────────────────────────────
 
   Future<void> _go(int step) async {
+    // Ekran 2'den uyku bağlamına ileri geçiş: odak seçimi burada yazılır.
+    if (_step == 1 && step == 2) await _saveFocusChoice();
     setState(() => _step = step);
     // Spec geçişi: 200ms ease-out (PageView opacity+translate'i üstlenir).
     await _page.animateToPage(
@@ -117,22 +127,40 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     await _go(1);
   }
 
+  /// Ekran 2 "Devam": isteğe bağlı odak seçimi, ekrandan çıkarken yazılır.
+  /// Hiç seçilmediyse hiçbir şey yazılmaz ("Şimdilik geç" de yazmaz); daha önce
+  /// yazılmış bir seçim geri dönüp kaldırıldıysa boş küme yazılarak temizlenir.
+  /// Yazım hatası akışı kesmez; kullanıcı Ayarlar'dan sonra da seçebilir.
+  Future<void> _saveFocusChoice() async {
+    if (_focusAreas.isEmpty && !_focusPersisted) return;
+    try {
+      await ref.read(todayFocusAreasProvider.notifier).save(_focusAreas);
+      _focusPersisted = _focusAreas.isNotEmpty;
+    } catch (_) {}
+  }
+
   Future<void> _seedAndShow() async {
+    // Çift dokunuşta ikinci çağrı, ilk bitmeden ilerlemesin.
+    if (_seeding) return;
     final l10n = AppLocalizations.of(context)!;
     final intent = _intent ?? OnboardingIntent.balance;
-    if (_routineId == null && !_seeding) {
-      setState(() => _seeding = true);
-      try {
-        _routineId = await ref
-            .read(onboardingV2SeederProvider)
-            .seedRoutine(
-              intent: intent,
-              localizedName: _routineName(l10n, intent),
-            );
-      } catch (_) {
-        // Seed başarısız olsa da akış kesilmez — Today boş-durum teaser'ı
-        // şablon kütüphanesine yönlendirir.
+    setState(() => _seeding = true);
+    try {
+      await _saveFocusChoice();
+      if (_routineId == null) {
+        try {
+          _routineId = await ref
+              .read(onboardingV2SeederProvider)
+              .seedRoutine(
+                intent: intent,
+                localizedName: _routineName(l10n, intent),
+              );
+        } catch (_) {
+          // Seed başarısız olsa da akış kesilmez — Today boş-durum teaser'ı
+          // şablon kütüphanesine yönlendirir.
+        }
       }
+    } finally {
       if (mounted) setState(() => _seeding = false);
     }
     if (mounted) await _go(3);
@@ -261,54 +289,70 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = LifePalette.of(context);
     return Scaffold(
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
-              child: Row(
-                children: [
-                  if (_step > 0)
-                    Semantics(
-                      button: true,
-                      enabled: !_savingChoice,
-                      label: l10n.onboardingBack,
-                      child: GestureDetector(
-                        onTap: _savingChoice ? null : () => _go(_previousStep),
-                        child: Icon(
-                          Icons.arrow_back,
-                          size: 20,
-                          color: LifePalette.of(context).inkTertiary,
-                        ),
+      backgroundColor: pal.bgPrimary,
+      body: AuroraBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: pal.bgPrimary,
+                  border: Border(bottom: BorderSide(color: pal.line)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 20, 4),
+                  child: Row(
+                    children: [
+                      if (_step > 0)
+                        Semantics(
+                          button: true,
+                          enabled: !_savingChoice,
+                          label: l10n.onboardingBack,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _savingChoice
+                                ? null
+                                : () => _go(_previousStep),
+                            child: SizedBox(
+                              width: kLifeTouchTarget,
+                              height: kLifeTouchTarget,
+                              child: Icon(
+                                Icons.arrow_back,
+                                size: 20,
+                                color: pal.inkPrimary,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        const SizedBox(width: 12, height: kLifeTouchTarget),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: _ProgressBar(total: _steps, current: _step),
                       ),
-                    )
-                  else
-                    const SizedBox(width: 20),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _ProgressBar(total: _steps, current: _step),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-            Expanded(
-              child: PageView(
-                controller: _page,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  _promise(l10n),
-                  _intentStep(l10n),
-                  _contextStep(l10n),
-                  _seedStep(l10n),
-                  _firstLogStep(l10n),
-                  _notifStep(l10n),
-                  _paywallStep(l10n),
-                ],
+              Expanded(
+                child: PageView(
+                  controller: _page,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    _promise(l10n),
+                    _intentStep(l10n),
+                    _contextStep(l10n),
+                    _seedStep(l10n),
+                    _firstLogStep(l10n),
+                    _notifStep(l10n),
+                    _paywallStep(l10n),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -348,12 +392,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
 
   Widget _primaryCta(String label, VoidCallback? onTap) => SizedBox(
     width: double.infinity,
-    height: 48,
+    height: kLifeTouchTarget + 4,
     child: FilledButton(
       onPressed: onTap,
       style: FilledButton.styleFrom(
         backgroundColor: LifePalette.of(context).accent,
-        foregroundColor: LifePalette.of(context).bgPrimary,
+        foregroundColor: LifePalette.of(context).onAccent,
         disabledBackgroundColor: LifePalette.of(context).accentSoft,
         shape: const StadiumBorder(),
         textStyle: LifeType.body(
@@ -372,6 +416,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   ) => Row(
     children: [
       TextButton(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+        ),
         onPressed: onSecondary,
         child: Text(
           secondary,
@@ -382,13 +429,13 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
       ),
       const Spacer(),
       SizedBox(
-        height: 46,
+        height: kLifeTouchTarget,
         child: FilledButton(
           key: const ValueKey('onb2-next'),
           onPressed: onPrimary,
           style: FilledButton.styleFrom(
             backgroundColor: LifePalette.of(context).accent,
-            foregroundColor: LifePalette.of(context).bgPrimary,
+            foregroundColor: LifePalette.of(context).onAccent,
             disabledBackgroundColor: LifePalette.of(context).accentSoft,
             shape: const StadiumBorder(),
             padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -423,7 +470,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
           // Owner rule 2026-10-23: no AI promise until the provider is live.
           watchAiAvailable(ref) ? l10n.onb2HeroTitle : l10n.onb2HeroTitleNoAi,
           textAlign: TextAlign.center,
-          style: LifeType.h1(context).copyWith(fontSize: 26, height: 1.15),
+          style: LifeType.h1(context),
         ),
         const SizedBox(height: 8),
         Text(
@@ -468,7 +515,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                       '${l10n.onb2Disclaimer} — ${l10n.onb2DisclaimerAck}',
                       style: LifeType.caption(
                         context,
-                      ).copyWith(fontSize: 11.5, height: 1.5),
+                      ).copyWith(fontSize: 12, height: 1.5),
                     ),
                   ),
                 ],
@@ -483,10 +530,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         Text(
           l10n.onboardingPhoneEnough,
           textAlign: TextAlign.center,
-          style: LifeType.caption(context).copyWith(
-            fontSize: 11.5,
-            color: LifePalette.of(context).inkTertiary,
-          ),
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 12, color: LifePalette.of(context).inkTertiary),
         ),
         const SizedBox(height: 18),
         // 10.4 aha-moment — "ilk 60 saniyede değer" kartı. ÖRNEK etiketli
@@ -517,7 +563,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
       children: [
         Text(
           l10n.onb2IntentTitle,
-          style: LifeType.h1(context).copyWith(fontSize: 23, height: 1.2),
+          style: LifeType.h1(context).copyWith(fontSize: 32),
         ),
         const SizedBox(height: 8),
         Text(l10n.onb2IntentSub, style: LifeType.caption(context)),
@@ -533,6 +579,16 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
               setState(() => _intent = intent);
             },
           ),
+        const SizedBox(height: 18),
+        Text(
+          l10n.todayFocusOnbTitle,
+          style: LifeType.body(context).copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 10),
+        TodayFocusPicker(
+          selected: _focusAreas,
+          onChanged: (next) => setState(() => _focusAreas = next),
+        ),
       ],
       footer: _footerRow(
         l10n.onb2SkipForNow,
@@ -548,10 +604,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     return _frame(
       stepLabel: '3 / 7 · ${l10n.onb2IntentSleep.toUpperCase()}',
       children: [
-        Text(
-          l10n.onb2ContextTitle,
-          style: LifeType.h1(context).copyWith(fontSize: 23),
-        ),
+        Text(l10n.onb2ContextTitle, style: LifeType.h1(context)),
         const SizedBox(height: 8),
         Text(l10n.onb2ContextSub, style: LifeType.caption(context)),
         const SizedBox(height: 20),
@@ -647,7 +700,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         Text(
           l10n.onb2TwinForming,
           textAlign: TextAlign.center,
-          style: LifeType.h1(context).copyWith(fontSize: 24),
+          style: LifeType.h1(context),
         ),
         const SizedBox(height: 6),
         Text(
@@ -682,10 +735,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     return _frame(
       stepLabel: '5 / 7',
       children: [
-        Text(
-          l10n.onb2FirstTouchTitle,
-          style: LifeType.h1(context).copyWith(fontSize: 24),
-        ),
+        Text(l10n.onb2FirstTouchTitle, style: LifeType.h1(context)),
         const SizedBox(height: 8),
         Text(l10n.onb2FirstTouchSub, style: LifeType.caption(context)),
         const SizedBox(height: 26),
@@ -777,10 +827,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     return _frame(
       stepLabel: '6 / 7',
       children: [
-        Text(
-          l10n.onb2NotifTitle,
-          style: LifeType.h1(context).copyWith(fontSize: 24),
-        ),
+        Text(l10n.onb2NotifTitle, style: LifeType.h1(context)),
         const SizedBox(height: 8),
         Text(l10n.onb2NotifSub, style: LifeType.caption(context)),
         const SizedBox(height: 24),
@@ -832,7 +879,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                       OnboardingV2Seeder.reminderFor(
                         _intent ?? OnboardingIntent.balance,
                       ),
-                      style: LifeType.caption(context).copyWith(fontSize: 11),
+                      style: LifeType.caption(context).copyWith(fontSize: 12),
                     ),
                   ],
                 ),
@@ -843,20 +890,18 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         const SizedBox(height: 14),
         Text(
           l10n.onb2NotifFootnote,
-          style: LifeType.caption(context).copyWith(
-            fontSize: 11.5,
-            color: LifePalette.of(context).inkTertiary,
-          ),
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 12, color: LifePalette.of(context).inkTertiary),
         ),
         const SizedBox(height: 4),
         // 10.3 izin mikro-kopyası — her ayrı izin isteğinde kısa, bağlama
         // özel teyit (bu ekran bildirim izni istiyor).
         Text(
           l10n.privacyHookPermissionMicro,
-          style: LifeType.caption(context).copyWith(
-            fontSize: 11.5,
-            color: LifePalette.of(context).inkTertiary,
-          ),
+          style: LifeType.caption(
+            context,
+          ).copyWith(fontSize: 12, color: LifePalette.of(context).inkTertiary),
         ),
       ],
       footer: _footerRow(
@@ -888,10 +933,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     return _frame(
       stepLabel: '7 / 7',
       children: [
-        Text(
-          l10n.onb2PaywallTitle,
-          style: LifeType.h1(context).copyWith(fontSize: 24),
-        ),
+        Text(l10n.onb2PaywallTitle, style: LifeType.h1(context)),
         const SizedBox(height: 8),
         Text(l10n.onb2PaywallSub, style: LifeType.caption(context)),
         const SizedBox(height: 20),
@@ -932,27 +974,8 @@ class _ProgressBar extends StatelessWidget {
   final int current;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < total; i++) ...[
-          Expanded(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: 3,
-              decoration: BoxDecoration(
-                color: i <= current
-                    ? LifePalette.of(context).accent
-                    : LifePalette.of(context).bgInset,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          if (i < total - 1) const SizedBox(width: 4),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      LifeBar(value: (current + 1) / total, animate: true);
 }
 
 class _ProofRow extends StatelessWidget {
@@ -1017,7 +1040,7 @@ class _AhaExampleCard extends StatelessWidget {
           l10n.onboardingAhaExampleSubtitle,
           style: LifeType.caption(
             context,
-          ).copyWith(fontSize: 11, color: LifePalette.of(context).inkTertiary),
+          ).copyWith(fontSize: 12, color: LifePalette.of(context).inkTertiary),
         ),
       ],
     );

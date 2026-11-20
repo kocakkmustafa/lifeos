@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
@@ -60,7 +61,7 @@ class _NowCardState extends ConsumerState<NowCard> {
         .where((r) => !_snoozedRoutineIds.contains(r.id))
         .toList();
 
-    final now = DateTime.now();
+    final now = ref.read(clockProvider).now();
     final timed = _dueWithin2h(pending, now);
     final moodLogged = !moodToday.isLoading && moodToday.value != null;
 
@@ -133,7 +134,7 @@ class _NowCardState extends ConsumerState<NowCard> {
     HapticFeedback.mediumImpact();
     try {
       final brainSync = ref.read(routineBrainSyncProvider);
-      final completedAt = DateTime.now();
+      final completedAt = ref.read(clockProvider).now();
       await ref
           .read(routineRepositoryProvider)
           .markCompleted(r.id, completedAt);

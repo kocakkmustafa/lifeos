@@ -8,10 +8,12 @@ import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
 
-/// K6-A — "AI istemcine bağla": kategori seç, süre seç, rızayı oku, tokenı
-/// bir kez gör; bağlantıları iptal et ve erişim günlüğünü gör.
+/// K6-A — "AI istemcine bağla" (Gümüş Erik, tuval Ben7): kategori seç, süre
+/// seç, rızayı oku, tokenı bir kez gör; bağlantıları iptal et ve erişim
+/// günlüğünü gör. Bağlantı adı alanı token üretiminin parçasıdır, kalır.
 class McpConnectScreen extends ConsumerStatefulWidget {
   const McpConnectScreen({super.key});
 
@@ -96,10 +98,9 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
               token,
               key: const ValueKey('mcp-token-once'),
               // Platform yazı tipi + tablo rakamları (tipografi kuralı).
-              style: LifeType.caption(dialogContext).copyWith(
-                fontSize: 12,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: LifeType.caption(
+                dialogContext,
+              ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ],
         ),
@@ -170,63 +171,98 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
       Localizations.localeOf(context).toLanguageTag(),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.mcpSettingsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+    final p = LifePalette.of(context);
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      child: Semantics(
+        header: true,
+        child: Text(
+          LifeType.upperOf(context, text),
+          style: LifeType.label(context),
+        ),
+      ),
+    );
+
+    return LifeScreenScaffold(
+      title: l10n.mcpSettingsTitle,
+      showBack: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Text(l10n.mcpIntro, style: LifeType.body(context)),
           const SizedBox(height: 20),
           if (tokens.isNotEmpty) ...[
-            Text(l10n.mcpConnections, style: LifeType.sectionLabel(context)),
-            for (final t in tokens.reversed)
-              ListTile(
-                key: ValueKey('mcp-token-${t.tokenId}'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(t.label),
-                subtitle: Text(
-                  [
-                    t.categories.map((c) => _categoryName(l10n, c)).join(', '),
-                    t.isActive(now)
-                        ? l10n.mcpExpires(date.format(t.expiresAt))
-                        : l10n.mcpRevoked,
-                  ].join(' · '),
-                ),
-                onTap: () => _showLog(t),
-                trailing: t.revokedAt == null
-                    ? TextButton(
-                        onPressed: () async {
-                          await ref
-                              .read(mcpConnectServiceProvider)
-                              .revoke(t.tokenId);
-                          ref.invalidate(mcpTokensProvider);
-                        },
-                        child: Text(l10n.mcpRevoke),
-                      )
-                    : null,
+            label(l10n.mcpConnections),
+            LifeCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Column(
+                children: [
+                  for (final (i, t) in tokens.reversed.indexed)
+                    LifeRow(
+                      key: ValueKey('mcp-token-${t.tokenId}'),
+                      title: t.label,
+                      subtitle: [
+                        t.categories
+                            .map((c) => _categoryName(l10n, c))
+                            .join(', '),
+                        t.isActive(now)
+                            ? l10n.mcpExpires(date.format(t.expiresAt))
+                            : l10n.mcpRevoked,
+                      ].join(' · '),
+                      divider: i < tokens.length - 1,
+                      onTap: () => _showLog(t),
+                      trailing: t.revokedAt == null
+                          ? TextButton(
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(
+                                  kLifeTouchTarget,
+                                  kLifeTouchTarget,
+                                ),
+                                foregroundColor: p.danger,
+                              ),
+                              onPressed: () async {
+                                await ref
+                                    .read(mcpConnectServiceProvider)
+                                    .revoke(t.tokenId);
+                                ref.invalidate(mcpTokensProvider);
+                              },
+                              child: Text(
+                                l10n.mcpRevoke,
+                                style: LifeType.body(context),
+                              ),
+                            )
+                          : null,
+                    ),
+                ],
               ),
+            ),
             const SizedBox(height: 20),
           ],
           TextField(
             controller: _label,
+            style: LifeType.body(context),
             decoration: InputDecoration(labelText: l10n.mcpLabelField),
           ),
           const SizedBox(height: 16),
-          Text(l10n.mcpCategoriesLabel, style: LifeType.sectionLabel(context)),
+          label(l10n.mcpCategoriesLabel),
           Wrap(
             spacing: 8,
             children: [
               for (final c in McpCategory.values)
-                FilterChip(
-                  key: ValueKey('mcp-category-${c.name}'),
-                  label: Text(_categoryName(l10n, c)),
-                  tooltip: allowed.contains(c) ? null : l10n.mcpCategoryOffHint,
-                  selected: _chosen.contains(c) && allowed.contains(c),
-                  onSelected: allowed.contains(c)
-                      ? (on) => setState(
-                          () => on ? _chosen.add(c) : _chosen.remove(c),
-                        )
-                      : null,
+                Tooltip(
+                  message: allowed.contains(c) ? '' : l10n.mcpCategoryOffHint,
+                  child: LifeChip(
+                    key: ValueKey('mcp-category-${c.name}'),
+                    label: _categoryName(l10n, c),
+                    selected: _chosen.contains(c) && allowed.contains(c),
+                    onTap: allowed.contains(c)
+                        ? () => setState(
+                            () => _chosen.contains(c)
+                                ? _chosen.remove(c)
+                                : _chosen.add(c),
+                          )
+                        : null,
+                  ),
                 ),
             ],
           ),
@@ -239,25 +275,28 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
               ),
             ),
           const SizedBox(height: 16),
-          Text(l10n.mcpDurationLabel, style: LifeType.sectionLabel(context)),
+          label(l10n.mcpDurationLabel),
           Wrap(
             spacing: 8,
             children: [
               for (final d in kMcpDurationDays)
-                ChoiceChip(
-                  label: Text(l10n.mcpDurationDays(d)),
+                LifeChip(
+                  label: l10n.mcpDurationDays(d),
                   selected: _days == d,
-                  onSelected: (_) => setState(() => _days = d),
+                  onTap: () => setState(() => _days = d),
                 ),
             ],
           ),
           const SizedBox(height: 16),
           Text(l10n.mcpConsent, style: LifeType.caption(context)),
           const SizedBox(height: 16),
-          FilledButton(
-            key: const ValueKey('mcp-connect'),
-            onPressed: _busy ? null : () => _connect(enabledSensitive),
-            child: Text(l10n.mcpCreate),
+          SizedBox(
+            height: kLifeTouchTarget,
+            child: FilledButton(
+              key: const ValueKey('mcp-connect'),
+              onPressed: _busy ? null : () => _connect(enabledSensitive),
+              child: Text(l10n.mcpCreate),
+            ),
           ),
         ],
       ),

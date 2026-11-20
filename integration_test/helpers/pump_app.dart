@@ -10,9 +10,7 @@ import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/home/home_screen.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 Directory? _tempDir;
 
@@ -56,14 +54,14 @@ Future<void> pumpFor(
   }
 }
 
-/// Taps one of the current four top-level tabs by stable id while still
+/// Taps one of the four dock tabs (LifeDock) by stable id while still
 /// exercising the rendered, localized tab label. This keeps the E2E suite
 /// independent from the host locale without bypassing the navigation UI.
 Future<void> tapMainTab(WidgetTester tester, String id) async {
-  final barFinder = find.byType(LifeBottomTabBar);
+  final barFinder = find.byType(LifeDock);
   expect(barFinder, findsOneWidget);
 
-  final bar = tester.widget<LifeBottomTabBar>(barFinder);
+  final bar = tester.widget<LifeDock>(barFinder);
   final label = bar.items.singleWhere((item) => item.id == id).label;
   final tabFinder = find.descendant(of: barFinder, matching: find.text(label));
   expect(tabFinder, findsOneWidget);
@@ -77,35 +75,30 @@ Future<void> tapMainTab(WidgetTester tester, String id) async {
 /// them here catches missing rows while remaining locale-independent.
 Future<void> tapDomain(WidgetTester tester, String domain) async {
   await tapMainTab(tester, 'home');
-  final context = tester.element(find.byType(LifeMainTabs));
-  final l10n = AppLocalizations.of(context)!;
-  final label = switch (domain) {
-    'health' => l10n.homeDomainHealth,
-    'finance' => l10n.homeDomainFinance,
-    'education' => l10n.homeDomainEducation,
-    'life' => l10n.homeDomainLife,
+  // Discover lens cards share titles with the area rows, so select the area
+  // row by its own key (`area-row:<route>`), never by title text.
+  final route = switch (domain) {
+    'health' => '/health',
+    'finance' => '/finance',
+    'education' => '/education',
+    'life' => '/life-dashboard',
     _ => throw ArgumentError.value(domain, 'domain', 'Unsupported domain'),
   };
-  // Rows render their localized labels as supplied by AppLocalizations. Some
-  // can be outside the initial lazy ListView viewport while the Health
-  // Connect nudge is visible, so scroll through the actual Areas list.
-  final domainFinder = find.text(label);
-  if (domainFinder.evaluate().isEmpty) {
+  final rowFinder = find.byKey(ValueKey('area-row:$route'));
+  if (rowFinder.evaluate().isEmpty) {
     await tester.scrollUntilVisible(
-      domainFinder,
+      rowFinder,
       180,
-      scrollable: find.descendant(
-        of: find.byType(HomeScreen),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(HomeScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
       maxScrolls: 12,
     );
   }
-  expect(domainFinder, findsOneWidget);
-
-  final rowFinder = find
-      .ancestor(of: domainFinder, matching: find.byType(InkWell))
-      .first;
+  expect(rowFinder, findsOneWidget);
   await tester.ensureVisible(rowFinder);
   await pumpFor(tester, const Duration(milliseconds: 300));
   await tester.tap(rowFinder);

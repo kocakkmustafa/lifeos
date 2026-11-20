@@ -62,14 +62,45 @@ bool isValidMoodCaptureAmount(double amount) =>
 /// Tek satırlık serbest girdiyi parçalara ayırır ve her parçayı sınıflar.
 /// Parça ayırıcıları: virgül (ondalık "7,5" HARİÇ — rakamlar arasındaki
 /// virgül bölmez), orta nokta, noktalı virgül, satır sonu, " ve ".
-List<CapturedEntry> parseQuickCapture(String input) {
-  final segments = input
-      .split(RegExp(r'[;·\n]|,(?!\d)| ve '))
+List<CapturedEntry> parseQuickCapture(String input) => [
+  for (final s in splitCaptureSegments(input)) _parseSegment(s),
+];
+
+final _splitBase = RegExp(r'[;·\n]|,(?!\d)| ve ');
+
+/// Girdiyi parçalara böler (bkz. [parseQuickCapture]); aday ayrıştırıcı
+/// (LIFE-P0-03) aynı bölmeyi paylaşır ki iki yol ayrışmasın.
+///
+/// [englishAnd] true ise " and " de ayırıcıdır (aday ayrıştırıcı kullanır;
+/// eski hızlı-kayıt davranışı değişmesin diye varsayılan kapalı).
+List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
+  final base = input
+      .split(_splitBase)
       .map((s) => s.trim())
-      .where((s) => s.isNotEmpty)
-      .toList();
-  return [for (final s in segments) _parseSegment(s)];
+      .where((s) => s.isNotEmpty);
+  if (!englishAnd) return base.toList();
+  // " and ": yalnız iki yanında da rakam varsa ayırıcı ("water 500 and coffee 2");
+  // "bread and butter 45 tl" tek parça kalır.
+  final digit = RegExp(r'\d');
+  final out = <String>[];
+  for (final seg in base) {
+    final parts = seg.split(' and ');
+    var cur = parts.first;
+    for (final p in parts.skip(1)) {
+      if (digit.hasMatch(cur) && digit.hasMatch(p)) {
+        out.add(cur.trim());
+        cur = p;
+      } else {
+        cur = '$cur and $p';
+      }
+    }
+    if (cur.trim().isNotEmpty) out.add(cur.trim());
+  }
+  return out;
 }
+
+/// Tek bir parçayı sınıflar ([parseQuickCapture] ile aynı kural seti).
+CapturedEntry parseCaptureSegment(String segment) => _parseSegment(segment);
 
 // ── Sözlükler (TR+EN) ────────────────────────────────────────────────────
 // NOT: Dart RegExp'te `\b`/`\w` ASCII'dir — Türkçe harflerde (ç,ğ,ş…) kelime
@@ -80,7 +111,7 @@ RegExp _kw(String alts) =>
     RegExp('(?<![$_ltr])(?:$alts)(?![$_ltr])', caseSensitive: false);
 
 final _currency = RegExp(
-  '(?<![$_ltr])(tl|lira|try|usd|eur)(?![$_ltr])|[₺\$€]',
+  '(?<![$_ltr])(tl|lira|try|usd|eur|dolar[$_ltr]*|dollars?|euro[$_ltr]*)(?![$_ltr])|[₺\$€]',
   caseSensitive: false,
 );
 // Known currency markers outside the parser's TRY/USD/EUR vocabulary must
@@ -97,11 +128,22 @@ Set<String> _explicitCurrencyCodes(String raw) => {
   for (final match in _currency.allMatches(raw))
     switch (match.group(0)!.toLowerCase()) {
       'tl' || 'lira' || 'try' || '₺' => 'TRY',
-      'usd' || r'$' => 'USD',
+      'usd' || 'dollar' || 'dollars' || r'$' => 'USD',
       'eur' || '€' => 'EUR',
+      final w when w.startsWith('dolar') => 'USD',
+      final w when w.startsWith('euro') => 'EUR',
       _ => throw StateError('Unrecognized currency regex match'),
     },
 };
+
+/// Metinde TEK ve desteklenen bir açık para birimi varsa ISO kodu (TRY/USD/EUR),
+/// yoksa (işaret yok, çelişen çoklu işaret ya da desteklenmeyen birim) null.
+/// Yalnız gösterim içindir; tutar dönüştürülmez.
+String? captureExplicitCurrencyCode(String raw) {
+  if (_unsupportedCurrency.hasMatch(raw)) return null;
+  final codes = _explicitCurrencyCodes(raw);
+  return codes.length == 1 ? codes.single : null;
+}
 
 bool captureNeedsCurrencyContext(CapturedEntry entry) =>
     (entry.type == CaptureType.expense || entry.type == CaptureType.income) &&

@@ -16,6 +16,7 @@ import 'package:lifeos/data/database/tables/cross_module_tables.dart';
 import 'package:lifeos/data/database/tables/today_tables.dart';
 import 'package:lifeos/data/database/tables/summary_tables.dart';
 import 'package:lifeos/data/database/tables/alignment_tables.dart';
+import 'package:lifeos/data/database/tables/capture_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -63,6 +64,7 @@ part 'app_database.g.dart';
     WeeklySummaries,
     MonthlySummaries,
     AlignmentDays,
+    CaptureCandidates,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -80,7 +82,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void>? _closeFuture;
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   Future<void> close() => _closeFuture ??= _closeOnce();
@@ -478,6 +480,12 @@ class AppDatabase extends _$AppDatabase {
       // which needs a rebuild that copies every column unchanged.
       if (from < 22) {
         await _migrateFinanceOwnerV22(m, from);
+      }
+      // v22 → v23: onaylı aday kayıtlar (LIFE-P0-03, ADR-0001; capture_tables.dart). Pure
+      // additive: yeni tablo, mevcut hiçbir satıra dokunulmaz. Geri alma =
+      // tabloyu bırakıp sürümü 22'ye çekmek.
+      if (from < 23) {
+        await m.createTable(captureCandidates);
       }
     },
     beforeOpen: (details) async {

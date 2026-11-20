@@ -18,35 +18,39 @@ export '../../features/education/data/repositories/education_tracker_repository.
 export '../../features/education/data/repositories/routine_template_repository.dart';
 
 /// Composition root: education repositories. Presentation uses these providers.
-final educationTrackerRepositoryProvider =
-    Provider<EducationTrackerRepository>((ref) {
-  return EducationTrackerRepository();
-});
+final educationTrackerRepositoryProvider = Provider<EducationTrackerRepository>(
+  (ref) {
+    return EducationTrackerRepository();
+  },
+);
 
-final educationTaskRepositoryProvider =
-    Provider<EducationTaskRepository>((ref) {
+final educationTaskRepositoryProvider = Provider<EducationTaskRepository>((
+  ref,
+) {
   return EducationTaskRepository(const SystemClock());
 });
 
 final educationTaskEntityRepositoryProvider =
     Provider<EducationTaskEntityRepository>((ref) {
-  return EducationTaskEntityRepository();
-});
+      return EducationTaskEntityRepository();
+    });
 
-final educationPlanRepositoryProvider =
-    Provider<EducationPlanRepository>((ref) {
+final educationPlanRepositoryProvider = Provider<EducationPlanRepository>((
+  ref,
+) {
   return EducationPlanRepository();
 });
 
-final routineTemplateRepositoryProvider =
-    Provider<RoutineTemplateRepository>((ref) {
+final routineTemplateRepositoryProvider = Provider<RoutineTemplateRepository>((
+  ref,
+) {
   return RoutineTemplateRepository();
 });
 
 final educationSettingsRepositoryProvider =
     Provider<EducationSettingsRepository>((ref) {
-  return EducationSettingsRepository();
-});
+      return EducationSettingsRepository();
+    });
 
 final educationLogRepositoryProvider = Provider<EducationLogRepository>((ref) {
   return EducationLogRepository();

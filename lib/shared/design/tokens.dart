@@ -1,50 +1,71 @@
+import 'dart:ui' show PlatformDispatcher;
 import 'package:lifeos/shared/design/semantic_colors.dart';
 export 'package:lifeos/shared/design/semantic_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Aurora Glass tokens, approved V6 design.
+/// Canonical Gümüş Erik tokens (LIFE-UI-00).
 ///
-/// Source: `lifeos2/project/Design System.html` (Delivery 1) and
-/// `lifeos2/project/Flutter Handoff.html`. Treat this file as the single
-/// source of truth for the whole app — every screen, atom, and theme bridge
-/// reads from here. Tokens are exposed as `const` so they round-trip into
-/// `const` widget constructors without losing equality.
+/// Single source: vault `20 Şirketler/LifeOS/📐 Tasarım Sistemi — Gümüş
+/// Erik.md`. Light values live here as `const`; the dark counterparts live in
+/// `LifePalette` (semantic_colors.dart). Widgets should read colors through
+/// `LifePalette.of(context)` so dark mode and high contrast work.
 ///
-/// Philosophy snapshot (also pinned at the top of the design package):
-///   * Readable data over decoration; translucent chrome, denser data cards.
-///   * Three accents, no more. Status colors are restrained — sage, amber,
-///     muted red.
-///   * Every choice maps to a Flutter widget, or it isn't made.
+/// Legacy names (bgPrimary, inkPrimary, accent, …) are kept as permanent
+/// aliases so screens that have not moved to the new kit still compile; they
+/// now resolve to the Gümüş Erik values.
+///
+/// Philosophy: cold silver ground, one warm trace. Action and selection are
+/// plum (erik); data emphasis is copper (bakır).
 class LifeTokens {
   LifeTokens._();
 
   // ── Surfaces ───────────────────────────────────────────────────────
-  static const Color bgPrimary = Color(0xFFF4F2F7); // cool Aurora base
-  static const Color bgElevated = Color(0xFFFAF8FD); // hint of rise
-  static const Color bgInset = Color(0xFFEEE8F4); // input / quoted blocks
-  static const Color line = Color(0xFFE0D9E7); // 1px hairline
+  static const Color bgPrimary = Color(0xFFEDEFF3); // zemin
+  // Opaque equivalent of the light card glass over the ground.
+  static const Color bgElevated = Color(0xFFF5F6F8);
+  static const Color bgInset = Color(0xFFE5E8EE); // input / quoted blocks
+  static const Color line = Color(0x1415171C); // rgba(21,23,28,.08)
 
   static const Color glassHighlight = Color(0xFFFFFFFF);
-  static const Color glassShadow = Color(0xFF655276);
-  static const Color auroraBlue = Color(0x80C8D6F5);
-  static const Color auroraLilac = Color(0x70D7BDEA);
+  static const Color glassShadow = Color(0xFF15171C);
+
+  /// Backdrop glow, three radials: silver-blue top-left, plum right, copper
+  /// bottom (light values from the design system).
+  static const Color auroraBlue = Color(0xF28AA4E8); // rgba(138,164,232,.95)
+  static const Color auroraLilac = Color(0xE6CC92C4); // rgba(204,146,196,.9)
+  static const Color auroraCopper = Color(0xB3E8B288); // rgba(232,178,136,.7)
+
+  // ── Glass fills (translucent) ──────────────────────────────────────
+  static const Color glassCard = Color(0x75FFFFFF); // rgba(255,255,255,.46)
+  static const Color glassFill = Color(0x4DFFFFFF); // rgba(255,255,255,.30)
+  static const Color glassChat = Color(0x73F0F2F6); // rgba(240,242,246,.45)
 
   // ── Ink ────────────────────────────────────────────────────────────
-  static const Color inkPrimary = Color(0xFF302C3C);
-  static const Color inkSecondary = Color(0xFF62596F);
-  // Darkened from #8A887F (≈3.4:1, below WCAG AA) to ≈5.0:1 on paper so the
-  // 11-13px caption/label/section roles meet AA 4.5:1 for normal text.
-  static const Color inkTertiary = Color(0xFF70677D);
+  static const Color inkPrimary = Color(0xFF15171C);
+  static const Color inkSecondary = Color(0xFF545B68);
+  // The design system has no third ink; tertiary is a permanent alias of
+  // secondary so every text pair stays >= 4.5:1.
+  static const Color inkTertiary = inkSecondary;
 
   // ── Accent + status ────────────────────────────────────────────────
-  static const Color accent = Color(0xFF76558F); // muted violet
-  static const Color accentSoft = Color(0xFFE9DDF2);
-  // Text/icon color that sits ON an accent fill (buttons, chips). Canonical
-  // replacement for the scattered `Colors.white`-on-accent literals.
+  static const Color accent = Color(0xFF5B2A4E); // erik (action)
+  static const Color accentSoft = Color(0x145B2A4E); // rgba(91,42,78,.08)
+  static const Color accentText = Color(0xFF5B2A4E);
+  // Text/icon color that sits ON an accent fill (buttons, chips).
   static const Color onAccent = Color(0xFFFFFFFF);
+  static const Color copper = Color(0xFFA8603A); // bakır (data emphasis)
+  static const Color copperText = Color(0xFF9A5532);
   static const Color success = Color(0xFF49745F); // sage
   static const Color warning = Color(0xFF8A642C); // amber
-  static const Color danger = Color(0xFFA54555); // restrained red
+  static const Color danger = Color(0xFF9E3B4C);
+
+  // ── Progress bar ───────────────────────────────────────────────────
+  static const Color barTrack = Color(0x1215171C); // rgba(21,23,28,.07)
+  static const List<Color> barGradient = <Color>[
+    Color(0xFF8FA6E6),
+    Color(0xFFB58BC6),
+    Color(0xFFC98A62),
+  ];
 
   // ── Domain dots (used as 8px markers, never as fills) ──────────────
   static const Color domainHealth = Color(0xFF49745F); // sage
@@ -54,26 +75,22 @@ class LifeTokens {
   static const Color domainVehicle = Color(0xFF547B88); // ocean grey
 
   // ── Categorical chart/series palette ───────────────────────────────
-  // Use instead of inventing a per-screen palette (portfolio et al.). Reuses
-  // the restrained domain/accent hues, ordered for adjacent-contrast on paper.
   static const List<Color> chartSeries = <Color>[
     domainFinance, // amber
     domainHealth, // sage
     domainEducation, // slate blue
     domainLife, // dusty plum
-    accent, // terracotta
+    accent, // plum
     domainVehicle, // ocean grey
   ];
 
   // ── Dark accent (NowCard inverted variant only) ────────────────────
-  // The app is light-only; the only surviving dark token is the accent
-  // used by the inverted NowCard surface (`now_card.dart`).
-  static const Color accentDark = Color(0xFFC2A6D7);
+  static const Color accentDark = Color(0xFFD4A5C6);
 
   // ── Gradients ────────────────────────────────────────────────────
-  // Two-stop accent gradient shared by ≥2 call sites (avatar rings, CTA
-  // fills). Formerly `GlassTheme.primaryGradient`.
-  static const List<Color> primaryGradient = <Color>[accent, accentSoft];
+  // Two-stop accent gradient shared by >=2 call sites (avatar rings, CTA
+  // fills). Both stops carry white text >= 4.5:1.
+  static const List<Color> primaryGradient = <Color>[accent, Color(0xFF7A3E69)];
 
   // ── Spacing scale (8 px grid) ──────────────────────────────────────
   static const double space1 = 4;
@@ -90,9 +107,13 @@ class LifeTokens {
   static const double radiusInput = 14;
   static const double radiusCard = 20;
   static const double radiusSheet = 24;
+  static const double radiusHero = 24; // hero card
+  static const double radiusDock = 32; // dock
+  static const double radiusSheetTop = 34; // bottom sheet
   static const double radiusPill = 999;
 
   // ── Animation ──────────────────────────────────────────────────────
+  // Full motion set lives in motion.dart (LifeMotion).
   static const Duration motionFast = Duration(milliseconds: 120);
   static const Duration motionBase = Duration(milliseconds: 200);
   static const Curve motionEase = Curves.easeOut;
@@ -109,105 +130,163 @@ class LifeTokens {
 
 enum LifeDomain { health, finance, education, life, vehicle }
 
-/// System typography helpers derived from the current platform text theme.
-/// Display, body and numeric roles keep their platform family and optical role.
-/// Geometry stays stable; numeric roles retain tabular figures.
+/// Gümüş Erik type scale on the platform system font (SF Pro / Roboto).
+/// Roles: hero number 40/600 · page title 20/600 · setup title 32 · body
+/// 15-17 · helper 13 · label 12/600 uppercase +.06em. **Nothing below 12.**
+/// Numeric roles use tabular figures. Geometry is fixed; only the system
+/// "bold text" preference raises weight.
 class LifeType {
   LifeType._();
 
-  /// Platform display style for primary headings.
-  static TextStyle h1(BuildContext context) =>
-      Theme.of(context).textTheme.displayMedium!.copyWith(
-        fontSize: 28,
-        height: 1.15,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.56, // -0.02em at 28px
-        color: LifePalette.of(context).inkPrimary,
-      );
+  /// Smallest allowed font size in the design system.
+  static const double minSize = 12;
 
-  static TextStyle h2(BuildContext context) =>
-      Theme.of(context).textTheme.headlineMedium!.copyWith(
-        fontSize: 20,
-        height: 1.2,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.2,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  /// UX-05f: with the system "Bold text" preference on, weight increases;
+  /// otherwise the style is unchanged.
+  static TextStyle _bold(BuildContext context, TextStyle style) =>
+      MediaQuery.boldTextOf(context)
+      ? style.copyWith(fontWeight: FontWeight.bold)
+      : style;
 
-  /// Platform display style for large page titles.
-  static TextStyle hero(BuildContext context) =>
-      Theme.of(context).textTheme.displayLarge!.copyWith(
-        fontSize: 36,
-        height: 1.08,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.72,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  static const _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
-  /// 11px uppercase tertiary label — section markers.
-  static TextStyle sectionLabel(BuildContext context) =>
-      Theme.of(context).textTheme.labelSmall!.copyWith(
-        fontSize: 11,
-        height: 1.0,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.88, // ~0.08em at 11px
-        color: LifePalette.of(context).inkTertiary,
-      );
+  /// Upper-cases [s] for [label]. Turkish rules (i -> İ, ı -> I) apply only
+  /// for Turkish/Azerbaijani [locale]; other languages use plain upper case.
+  /// Without [locale] the device locale is used.
+  static String upper(String s, [Locale? locale]) {
+    final lang = (locale ?? PlatformDispatcher.instance.locale).languageCode;
+    if (lang == 'tr' || lang == 'az') {
+      return s.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+    }
+    return s.toUpperCase();
+  }
+
+  /// [upper] with the app's current locale.
+  static String upperOf(BuildContext context, String s) =>
+      upper(s, Localizations.maybeLocaleOf(context));
+
+  /// 32/600 setup (onboarding) title.
+  static TextStyle h1(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.displayMedium!.copyWith(
+      fontSize: 32,
+      height: 1.15,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.64,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
+
+  /// 20/600 page title.
+  static TextStyle h2(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.headlineMedium!.copyWith(
+      fontSize: 20,
+      height: 1.2,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.2,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
+
+  /// 40/600 hero number/title.
+  static TextStyle hero(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.displayLarge!.copyWith(
+      fontSize: 40,
+      height: 1.05,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.8,
+      color: LifePalette.of(context).inkPrimary,
+      fontFeatures: _tabular,
+    ),
+  );
+
+  /// 12/600 label, +.06em. Pass text through [upper].
+  static TextStyle label(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.labelSmall!.copyWith(
+      fontSize: 12,
+      height: 1.2,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.72, // .06em at 12px
+      color: LifePalette.of(context).inkSecondary,
+    ),
+  );
+
+  /// Section marker; same as [label] (the old 11 px role is gone).
+  static TextStyle sectionLabel(BuildContext context) => label(context);
+
+  /// 15/600 card title.
+  static TextStyle cardTitle(BuildContext context) =>
+      body(context).copyWith(fontWeight: FontWeight.w600, height: 1.35);
 
   /// 15px body using the platform text family.
-  static TextStyle body(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: 15,
-        height: 1.55,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  static TextStyle body(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: 15,
+      height: 1.55,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
 
-  /// 13px secondary caption.
-  static TextStyle caption(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall!.copyWith(
-        fontSize: 13,
-        height: 1.45,
-        color: LifePalette.of(context).inkSecondary,
-      );
+  /// 13px helper text.
+  static TextStyle caption(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodySmall!.copyWith(
+      fontSize: 13,
+      height: 1.45,
+      color: LifePalette.of(context).inkSecondary,
+    ),
+  );
 
-  /// Italic platform text for explanatory content.
-  static TextStyle aiVoice(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: 17,
-        height: 1.5,
-        fontStyle: FontStyle.italic,
-        fontWeight: FontWeight.w400,
-        color: LifePalette.of(context).inkPrimary,
-      );
+  /// 17px italic text for explanatory content (chat messages are 17 too).
+  static TextStyle aiVoice(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: 17,
+      height: 1.5,
+      fontStyle: FontStyle.italic,
+      fontWeight: FontWeight.w400,
+      color: LifePalette.of(context).inkPrimary,
+    ),
+  );
 
-  /// 36px platform display style with tabular figures.
-  static TextStyle numLarge(BuildContext context) =>
-      Theme.of(context).textTheme.displayLarge!.copyWith(
-        fontSize: 36,
-        height: 1.0,
-        letterSpacing: 0,
-        fontWeight: FontWeight.w500,
-        color: LifePalette.of(context).inkPrimary,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+  /// 40/600 number with tabular figures.
+  static TextStyle numLarge(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.displayLarge!.copyWith(
+      fontSize: 40,
+      height: 1.0,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w600,
+      color: LifePalette.of(context).inkPrimary,
+      fontFeatures: _tabular,
+    ),
+  );
 
-  /// 15px platform text style for aligned inline metrics.
-  static TextStyle numInline(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: 15,
-        height: 1.4,
-        letterSpacing: 0,
-        color: LifePalette.of(context).inkPrimary,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+  /// 15px text style for aligned inline metrics.
+  static TextStyle numInline(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: 15,
+      height: 1.4,
+      letterSpacing: 0,
+      color: LifePalette.of(context).inkPrimary,
+      fontFeatures: _tabular,
+    ),
+  );
 
-  /// 12px platform text style for times and metric subtext.
-  static TextStyle numCaption(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall!.copyWith(
-        fontSize: 12,
-        height: 1.4,
-        letterSpacing: 0,
-        color: LifePalette.of(context).inkTertiary,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+  /// 12px text style for times and metric subtext.
+  static TextStyle numCaption(BuildContext context) => _bold(
+    context,
+    Theme.of(context).textTheme.bodySmall!.copyWith(
+      fontSize: 12,
+      height: 1.4,
+      letterSpacing: 0,
+      color: LifePalette.of(context).inkSecondary,
+      fontFeatures: _tabular,
+    ),
+  );
 }

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -12,6 +13,8 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/import/domain/pdf_graphics_text_reader.dart';
+import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 
 /// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
@@ -49,7 +52,7 @@ class _RiverpodImportSinks implements ImportSinks {
 
   @override
   Future<void> setMood(int mood, DateTime date, {String? note}) =>
-      _mood.submitMoodOnly(mood, date, note: note);
+      _mood.importMood(mood, date, note: note);
 
   @override
   Future<void> addAssetRecord({
@@ -101,26 +104,38 @@ class DriftImportDedupSource implements ImportDedupSource {
 
   /// Owner-bound: another owner's or an unclaimed legacy transaction never
   /// marks an import row as a duplicate (and never reveals it exists).
+  /// Tür anahtardadır (D17): gider → `expense`, gelir → `income`.
   @override
-  Future<bool> financeExists(DateTime day, double amount) async {
+  Future<bool> financeExists(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async => await financeCount(day, amount, isExpense: isExpense) > 0;
+
+  @override
+  Future<int> financeCount(
+    DateTime day,
+    double amount, {
+    required bool isExpense,
+  }) async {
     final owner = FinanceOwner.tryCapture();
-    if (owner == null) return false;
+    if (owner == null) return 0;
     final dayStr = _iso(day);
-    final row =
+    final rows =
         await (_db.select(_db.financeTransactions)
               ..where((t) => t.ownerRef.equals(owner.ref))
               ..where((t) => t.deletedAt.isNull())
               ..where((t) => t.date.equals(dayStr))
+              ..where((t) => t.type.equals(isExpense ? 'expense' : 'income'))
               ..where(
                 (t) => t.amount.isBetweenValues(
                   amount - _amountTolerance,
                   amount + _amountTolerance,
                 ),
-              )
-              ..limit(1))
-            .getSingleOrNull();
+              ))
+            .get();
     owner.check();
-    return row != null;
+    return rows.length;
   }
 
   @override
@@ -175,3 +190,15 @@ final importApplyServiceProvider = Provider<ImportApplyService>((ref) {
 final importDedupSourceProvider = Provider<ImportDedupSource>((ref) {
   return DriftImportDedupSource(ref.watch(appDatabaseProvider));
 });
+
+/// LIFE-P1-01e — PDF metin çıkarma servisi (cihaz içi; testte override edilir).
+final pdfTextExtractionServiceProvider = Provider<PdfTextExtractionService>(
+  (ref) => const PdfTextExtractionService(PdfGraphicsTextReader()),
+);
+
+/// Dosya seçici (gerçek platform kanalı); widget testlerinde override edilir.
+final importFilePickerProvider =
+    Provider<Future<XFile?> Function(XTypeGroup typeGroup)>(
+      (ref) =>
+          (typeGroup) => openFile(acceptedTypeGroups: [typeGroup]),
+    );

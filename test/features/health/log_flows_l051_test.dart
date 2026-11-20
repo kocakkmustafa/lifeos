@@ -20,7 +20,6 @@ import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/screens/biology_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
-import 'package:lifeos/features/health/widgets/health_log_sheets.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 void main() {
@@ -50,42 +49,55 @@ void main() {
     final repo = container.read(healthRepoV2Provider);
 
     // 2 yıl önceki kayıt — eski ±365 gün penceresinin DIŞINDA.
-    await repo.saveWorkout(WorkoutRecord(
-      date: DateTime(2024, 7, 27),
-      type: WorkoutType.strength,
-      sessionName: 'Eski seans',
-      durationMinutes: 40,
-    ));
-    await repo.saveWorkout(WorkoutRecord(
-      date: DateTime(2026, 7, 27),
-      type: WorkoutType.strength,
-      sessionName: 'Yeni seans',
-      durationMinutes: 50,
-    ));
+    await repo.saveWorkout(
+      WorkoutRecord(
+        date: DateTime(2024, 7, 27),
+        type: WorkoutType.strength,
+        sessionName: 'Eski seans',
+        durationMinutes: 40,
+      ),
+    );
+    await repo.saveWorkout(
+      WorkoutRecord(
+        date: DateTime(2026, 7, 27),
+        type: WorkoutType.strength,
+        sessionName: 'Yeni seans',
+        durationMinutes: 50,
+      ),
+    );
 
     final all = await repo.getWorkouts(DateTime(2020), DateTime(2030));
-    expect(all.length, 2,
-        reason: 'eski sürüm pencere dışındaki kaydı sessizce siliyordu');
-    expect(all.map((w) => w.sessionName), containsAll(['Eski seans', 'Yeni seans']));
+    expect(
+      all.length,
+      2,
+      reason: 'eski sürüm pencere dışındaki kaydı sessizce siliyordu',
+    );
+    expect(
+      all.map((w) => w.sessionName),
+      containsAll(['Eski seans', 'Yeni seans']),
+    );
   });
 
   test('GELECEK tarihli kardiyo kaydı sonraki yazımda SİLİNMEZ', () async {
     final container = makeContainer();
     final repo = container.read(healthRepoV2Provider);
 
-    await repo.saveCardioSession(CardioRecord(
-      date: DateTime.now().add(const Duration(days: 30)),
-      activityName: 'Planlı koşu',
-      durationMinutes: 45,
-    ));
-    await repo.saveCardioSession(CardioRecord(
-      date: DateTime.now(),
-      activityName: 'Bugünkü koşu',
-      durationMinutes: 20,
-    ));
+    await repo.saveCardioSession(
+      CardioRecord(
+        date: DateTime.now().add(const Duration(days: 30)),
+        activityName: 'Planlı koşu',
+        durationMinutes: 45,
+      ),
+    );
+    await repo.saveCardioSession(
+      CardioRecord(
+        date: DateTime.now(),
+        activityName: 'Bugünkü koşu',
+        durationMinutes: 20,
+      ),
+    );
 
-    final all =
-        await repo.getCardioSessions(DateTime(2020), DateTime(2030));
+    final all = await repo.getCardioSessions(DateTime(2020), DateTime(2030));
     expect(all.length, 2);
   });
 
@@ -93,12 +105,16 @@ void main() {
 
   test('kaydedilen antrenman, ekranın okuduğu provider\'da GÖRÜNÜR', () async {
     final container = makeContainer();
-    await container.read(healthRepoV2Provider).saveWorkout(WorkoutRecord(
-          date: DateTime.now(),
-          type: WorkoutType.hiit,
-          sessionName: 'Tabata',
-          durationMinutes: 25,
-        ));
+    await container
+        .read(healthRepoV2Provider)
+        .saveWorkout(
+          WorkoutRecord(
+            date: DateTime.now(),
+            type: WorkoutType.hiit,
+            sessionName: 'Tabata',
+            durationMinutes: 25,
+          ),
+        );
 
     final entries = await container.read(trainingEntriesProvider.future);
     expect(entries.single.title, 'Tabata');
@@ -113,26 +129,22 @@ void main() {
     final repo = container.read(healthRepoV2Provider);
 
     for (final key in kVitalMetricKeys) {
-      await repo.saveBiometric(BiometricReading(
-        timestamp: DateTime.now(),
-        metricKey: key,
-        value: 60,
-        unit: vitalUnits[key] ?? '',
-      ));
+      await repo.saveBiometric(
+        BiometricReading(
+          timestamp: DateTime.now(),
+          metricKey: key,
+          value: 60,
+          unit: '',
+        ),
+      );
     }
 
     final vitals = await container.read(latestVitalsProvider.future);
-    expect(vitals.length, kVitalMetricKeys.length,
-        reason: 'yazılan her kanonik anahtar okuyucuda görünmeli');
-  });
-
-  test('her kanonik vital anahtarının bir BİRİMİ tanımlı', () {
-    // Birim eşlemesi eksik kalırsa ölçüm birimsiz yazılır — sağlık
-    // verisinde birimsiz sayı yanıltıcıdır.
-    for (final key in kVitalMetricKeys) {
-      expect(vitalUnits[key], isNotNull, reason: 'birim eksik: $key');
-      expect(vitalUnits[key], isNotEmpty);
-    }
+    expect(
+      vitals.length,
+      kVitalMetricKeys.length,
+      reason: 'yazılan her kanonik anahtar okuyucuda görünmeli',
+    );
   });
 
   // ── Giriş kapısı GERÇEKTEN var mı ───────────────────────────────────────
@@ -162,65 +174,57 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('beslenme ekranı boş durumda ÖĞÜN EKLE yolu sunar',
-      (tester) async {
+  // UI-04: formlar kalktı; boş durum "Sohbette ekle" satırına yönlendirir.
+  testWidgets('beslenme ekranı boş durumda sohbet satırı sunar, form yok', (
+    tester,
+  ) async {
     await pump(tester, const DietDetailScreen());
 
-    expect(find.textContaining('Henüz beslenme kaydı yok'), findsOneWidget);
-    // Boş-durum metni artık "ekle butonuyla kaydet" diyor — o buton VAR mı?
-    expect(find.text('Öğün ekle'), findsWidgets);
-
-    await tester.tap(find.text('Öğün ekle').first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // Sheet açıldı: kendi alanları görünür.
-    expect(find.text('Kalori (kcal)'), findsOneWidget);
-    expect(find.text('Kahvaltı'), findsOneWidget);
-    expect(find.text('Kaydet'), findsOneWidget);
+    expect(find.textContaining('Bugün öğün kaydı yok'), findsOneWidget);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    expect(find.text('Öğün ekle'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('biyoloji ekranı boş durumda ÖLÇÜM EKLE yolu sunar',
-      (tester) async {
+  testWidgets('biyoloji ekranı boş durumda sohbet satırı sunar, form yok', (
+    tester,
+  ) async {
     await pump(tester, const BiologyDetailScreen());
 
-    expect(find.text('Ölçüm ekle'), findsWidgets);
-    await tester.tap(find.text('Ölçüm ekle').first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // Kanonik anahtarların HEPSİ seçilebilir olmalı — biri eksik kalırsa
-    // o metrik hiçbir zaman yazılamaz (L-058'in kök nedeni).
-    expect(find.text('Dinlenme nabzı'), findsOneWidget);
-    expect(find.text('Kan şekeri'), findsOneWidget);
-    expect(find.text('Kaydet'), findsOneWidget);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
+    expect(find.text('Ölçüm ekle'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
   });
 
   // ── Adversarial tur 2026-07-28 düzeltmeleri ─────────────────────────────
 
-  test('BOZUK kutu üzerine YAZILMAZ — geçmiş tek kayıtla yer değiştirmez',
-      () async {
-    // R1: `_rawList` bozuk kutuda sessizce [] dönüyordu; ardından yazma
-    // "boş listeye tek kayıt ekle" deyip TÜM anahtarı eziyordu.
-    final box = Hive.box<Map>('health_v2_cache');
-    await box.put('workouts_list', {'list': 'bu bir liste değil'});
+  test(
+    'BOZUK kutu üzerine YAZILMAZ — geçmiş tek kayıtla yer değiştirmez',
+    () async {
+      // R1: `_rawList` bozuk kutuda sessizce [] dönüyordu; ardından yazma
+      // "boş listeye tek kayıt ekle" deyip TÜM anahtarı eziyordu.
+      final box = Hive.box<Map>('health_v2_cache');
+      await box.put('workouts_list', {'list': 'bu bir liste değil'});
 
-    final container = makeContainer();
-    final repo = container.read(healthRepoV2Provider);
+      final container = makeContainer();
+      final repo = container.read(healthRepoV2Provider);
 
-    await expectLater(
-      repo.saveWorkout(WorkoutRecord(
-        date: DateTime.now(),
-        type: WorkoutType.strength,
-        durationMinutes: 30,
-      )),
-      throwsA(isA<StateError>()),
-      reason: 'bozuk veriyi sessizce ezmektense kaydetmeyi reddet',
-    );
+      await expectLater(
+        repo.saveWorkout(
+          WorkoutRecord(
+            date: DateTime.now(),
+            type: WorkoutType.strength,
+            durationMinutes: 30,
+          ),
+        ),
+        throwsA(isA<StateError>()),
+        reason: 'bozuk veriyi sessizce ezmektense kaydetmeyi reddet',
+      );
 
-    // Bozuk değer HÂLÂ yerinde — üzerine yazılmadı.
-    expect(box.get('workouts_list')?['list'], 'bu bir liste değil');
-  });
+      // Bozuk değer HÂLÂ yerinde — üzerine yazılmadı.
+      expect(box.get('workouts_list')?['list'], 'bu bir liste değil');
+    },
+  );
 
   test('TEK bozuk kayıt ne okumayı öldürür ne yazmayı engeller', () async {
     // R1b: `fromJson` try dışındaydı — tek bozuk kayıt yazmayı KALICI olarak
@@ -237,7 +241,7 @@ void main() {
       'list': [
         good.toJson(),
         {'id': 'bozuk', 'date': 'bu tarih değil'},
-      ]
+      ],
     });
 
     final container = makeContainer();
@@ -248,30 +252,21 @@ void main() {
     expect(read.map((w) => w.sessionName), ['Sağlam']);
 
     // Yazma: fırlatmaz VE bozuk kayıt korunur (silinmez).
-    await repo.saveWorkout(WorkoutRecord(
-      date: DateTime(2026, 7, 22),
-      type: WorkoutType.cardio,
-      sessionName: 'Yeni',
-      durationMinutes: 20,
-    ));
-    final rawIds =
-        (box.get('workouts_list')!['list'] as List).map((e) => e['id']).toList();
-    expect(rawIds, containsAll(['iyi', 'bozuk']),
-        reason: 'ayrıştırılamayan kayıt yazma sırasında KAYBOLMAMALI');
-  });
-
-  test('ayrıştırılamayan makro girdisi KAYDI ENGELLER (sessiz 0 yok)', () {
-    // P1-5: formatter birden çok ayırıcıya izin veriyor; `1,5,` gibi girdi
-    // eski `_double` ile 0 dönüyor ve öğün "0 g protein" yazılıyordu.
-    final ctrl = TextEditingController(text: '1,5,');
-    addTearDown(ctrl.dispose);
-    expect(isUnparseableForTest(ctrl), isTrue);
-
-    ctrl.text = '70,5';
-    expect(isUnparseableForTest(ctrl), isFalse);
-
-    ctrl.text = '';
-    expect(isUnparseableForTest(ctrl), isFalse,
-        reason: 'boş alan geçerli — kullanıcı girmedi demektir');
+    await repo.saveWorkout(
+      WorkoutRecord(
+        date: DateTime(2026, 7, 22),
+        type: WorkoutType.cardio,
+        sessionName: 'Yeni',
+        durationMinutes: 20,
+      ),
+    );
+    final rawIds = (box.get('workouts_list')!['list'] as List)
+        .map((e) => e['id'])
+        .toList();
+    expect(
+      rawIds,
+      containsAll(['iyi', 'bozuk']),
+      reason: 'ayrıştırılamayan kayıt yazma sırasında KAYBOLMAMALI',
+    );
   });
 }

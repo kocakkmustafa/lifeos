@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/programs/widgets/program_parts.dart';
 import 'package:lifeos/features/programs/widgets/program_weekly_letter.dart';
-import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_program.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Bundle loaded per program-detail visit. Includes the program
@@ -50,13 +52,11 @@ final _programDetailProvider = FutureProvider.autoDispose
       );
     });
 
-/// `/programs/:id` — Per-program detail.
+/// `/programs/:id` — Gümüş Erik (tuval E7, Program ayrıntısı).
 ///
-/// Shows:
-///   - Program header (name, description, duration / source pills)
-///   - Bugünkü step focus card (large CTA "Bugünü tamamla")
-///   - Day timeline (every day with a check / today-ring / faded marker)
-///   - Footer "Programı bırak" when enrolled (confirm + abandon)
+/// Kahraman kart (ilerleme), bugünün adımı, günler listesi (tamam/bekliyor
+/// metin etiketiyle). Başlat/duraklat/devam/bırak/bugünü tamamla yerel
+/// yürütme eylemleridir. Sohbet program yazmadığı için yalnız "Sohbette sor".
 class ProgramDetailScreen extends ConsumerWidget {
   final String programId;
 
@@ -64,21 +64,21 @@ class ProgramDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    final pal = LifePalette.of(context);
     final async = ref.watch(_programDetailProvider(programId));
 
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.miscProgramDetailTopBarLabel),
+    return LifeScreenScaffold(
+      title: s.programTitle,
+      showBack: true,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Text(
-              l10n.miscLoadFailed(e),
-              style: LifeType.body(
-                context,
-              ).copyWith(color: LifePalette.of(context).danger),
+              s.programLoadFailed,
+              style: LifeType.body(context).copyWith(color: pal.danger),
               textAlign: TextAlign.center,
             ),
           ),
@@ -87,278 +87,300 @@ class ProgramDetailScreen extends ConsumerWidget {
           final p = bundle.program;
           final days = bundle.days;
           final enr = bundle.enrollment;
-          final currentDay = enr?.currentDayFor(p.durationDays);
+          final total = p.durationDays;
+          final currentDay = enr == null || total <= 0
+              ? null
+              : enr.currentDayFor(total);
           final completedDays = enr?.completedDays ?? const <int>{};
           final isEnrolled = enr != null;
           final isPaused = enr?.status == 'paused';
-          final isFinished = completedDays.length >= p.durationDays;
+          final isFinished = total > 0 && completedDays.length >= total;
 
-          ProgramDay? todayStepLookup;
+          ProgramDay? todayLookup;
           if (currentDay != null) {
             for (final d in days) {
               if (d.dayNumber == currentDay) {
-                todayStepLookup = d;
+                todayLookup = d;
                 break;
               }
             }
           }
-          // Effectively-final kopya: null-promotion closure içine taşınsın
-          // (analyzer sürümleri arasında tutarlı davranış için).
-          final todayStep = todayStepLookup;
+          final todayStep = todayLookup;
+
+          Future<void> refreshWith(String message) async {
+            // ignore: unused_result
+            ref.refresh(_programDetailProvider(programId));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                behavior: SnackBarBehavior.floating,
+                content: Text(message),
+              ),
+            );
+          }
+
+          final done = completedDays.length;
+          final heroLabel = isPaused
+              ? s.programPausedTag
+              : isFinished
+              ? s.programFinishedTag
+              : isEnrolled
+              ? s.programStartedTag
+              : s.programTitle;
+          final todayDone =
+              todayStep != null && completedDays.contains(todayStep.dayNumber);
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
-              // Header
-              Text(p.name, style: LifeType.h1(context).copyWith(fontSize: 26)),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  _Pill(
-                    label: AppLocalizations.of(
-                      context,
-                    )!.programsDurationDays(p.durationDays),
-                    icon: Icons.event_repeat,
-                    color: LifePalette.of(context).accent,
-                  ),
-                  if (p.source != null)
-                    _Pill(
-                      label: p.source!,
-                      icon: Icons.bookmark_outline,
-                      color: LifePalette.of(context).inkSecondary,
-                    ),
-                  if (isEnrolled)
-                    _Pill(
-                      label: l10n.miscProgramDayProgressPill(
-                        currentDay!,
-                        completedDays.length,
-                        p.durationDays,
-                      ),
-                      icon: Icons.local_fire_department,
-                      color: LifePalette.of(context).accent,
-                    ),
-                ],
+              LifeHeroCard(
+                label: heroLabel,
+                value: isEnrolled
+                    ? '%${programPercent(done, total)}'
+                    : s.programDuration(total),
+                caption: isEnrolled
+                    ? '${p.name} · ${s.programDayOf(currentDay ?? 0, total)}'
+                          ' · ${s.programDoneOf(done, total)}'
+                    : p.name,
+                progress: isEnrolled ? programFraction(done, total) : null,
               ),
-              const SizedBox(height: 14),
-              Text(p.description, style: LifeType.body(context)),
-
-              const SizedBox(height: LifeTokens.space6),
-
-              // Paused banner — visible when enrollment is paused.
-              // Replaces the today card with a resume CTA.
-              if (isPaused) ...[
-                _PausedBanner(
-                  programName: p.name,
-                  onResume: () async {
-                    await ref
-                        .read(programsRepositoryProvider)
-                        .resumeEnrollment(enr!.id);
-                    // ignore: unused_result
-                    ref.refresh(_programDetailProvider(programId));
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(l10n.miscProgramResumedSnack(p.name)),
-                      ),
-                    );
-                  },
+              const SizedBox(height: 12),
+              LifeCard(
+                title: p.name,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.description, style: LifeType.body(context)),
+                    if (p.source != null) ...[
+                      const SizedBox(height: 8),
+                      Text(p.source!, style: LifeType.caption(context)),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: LifeTokens.space5),
+              ),
+              const SizedBox(height: 12),
+
+              if (isPaused) ...[
+                LifeCard(
+                  title: s.programPausedTag,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.programPausedNote(p.name),
+                        style: LifeType.body(context),
+                      ),
+                      const SizedBox(height: 12),
+                      ProgramAction(
+                        primary: true,
+                        label: s.programResume,
+                        onPressed: () async {
+                          await ref
+                              .read(programsRepositoryProvider)
+                              .resumeEnrollment(enr!.id);
+                          await refreshWith(s.programResumedSnack(p.name));
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
               ],
 
-              // Weekly letter — Fabulous-letters-inspired milestone note
-              // every 7 days. Shows above today's focus card.
               if (isEnrolled &&
                   !isPaused &&
                   !isFinished &&
                   ProgramWeeklyLetter.shouldShow(
                     currentDay: currentDay ?? 0,
-                    durationDays: p.durationDays,
+                    durationDays: total,
                   )) ...[
                 ProgramWeeklyLetter(
                   program: p,
                   enrollment: enr,
                   currentDay: currentDay!,
                 ),
-                const SizedBox(height: LifeTokens.space5),
+                const SizedBox(height: 12),
               ],
 
-              // Today's focus card (only when enrolled, active, not finished)
               if (isEnrolled &&
                   !isPaused &&
                   !isFinished &&
                   todayStep != null) ...[
-                _TodayFocusCard(
-                  step: todayStep,
-                  alreadyCompleted: completedDays.contains(todayStep.dayNumber),
-                  onComplete: () async {
-                    final programsRepo = ref.read(programsRepositoryProvider);
-                    final routinesRepo = ref.read(routineRepositoryProvider);
-                    await programsRepo.markDayCompleted(
-                      enr.id,
-                      todayStep.dayNumber,
-                    );
-                    // Faz 2.2 evolver — auto-create any routines the
-                    // program day suggests. Best-effort: silent skip
-                    // on missing templates / DB errors.
-                    final newRoutineCount = await programsRepo
-                        .activateSuggestedTemplates(
-                          programId: p.id,
-                          dayNumber: todayStep.dayNumber,
-                          routineRepository: routinesRepo,
-                        );
-                    // ignore: unused_result
-                    ref.refresh(_programDetailProvider(programId));
-                    if (!context.mounted) return;
-                    final message = newRoutineCount > 0
-                        ? l10n.miscProgramDayDoneWithRoutines(
-                            todayStep.dayNumber,
-                            newRoutineCount,
-                          )
-                        : l10n.miscProgramDayDone(todayStep.dayNumber);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(message),
+                LifeCard(
+                  title:
+                      '${s.programTodayLabel} · '
+                      '${s.programDayLabel(todayStep.dayNumber)}',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(todayStep.title, style: LifeType.h2(context)),
+                      const SizedBox(height: 6),
+                      Text(
+                        todayStep.instruction,
+                        style: LifeType.body(context),
                       ),
-                    );
-                  },
+                      const SizedBox(height: 12),
+                      ProgramAction(
+                        primary: !todayDone,
+                        label: todayDone
+                            ? s.programTodayDone
+                            : s.programCompleteToday,
+                        onPressed: todayDone
+                            ? null
+                            : () async {
+                                final programsRepo = ref.read(
+                                  programsRepositoryProvider,
+                                );
+                                final routinesRepo = ref.read(
+                                  routineRepositoryProvider,
+                                );
+                                await programsRepo.markDayCompleted(
+                                  enr.id,
+                                  todayStep.dayNumber,
+                                );
+                                // Best-effort: önerilen şablonlardan rutin
+                                // kurar; eksik şablon/DB hatasında sessiz.
+                                final n = await programsRepo
+                                    .activateSuggestedTemplates(
+                                      programId: p.id,
+                                      dayNumber: todayStep.dayNumber,
+                                      routineRepository: routinesRepo,
+                                    );
+                                await refreshWith(
+                                  n > 0
+                                      ? s.programDayDoneRoutinesSnack(
+                                          todayStep.dayNumber,
+                                          n,
+                                        )
+                                      : s.programDayDoneSnack(
+                                          todayStep.dayNumber,
+                                        ),
+                                );
+                              },
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: LifeTokens.space6),
+                const SizedBox(height: 12),
               ],
 
-              // Finished celebration + graduation CTAs
               if (isFinished) ...[
-                _FinishedCard(
-                  programName: p.name,
-                  durationDays: p.durationDays,
-                  completedDaysCount: completedDays.length,
-                  onCreateRoutine: () => context.push('/routines/new'),
-                  onRestart: () async {
-                    await ref.read(programsRepositoryProvider).restart(p.id);
-                    // ignore: unused_result
-                    ref.refresh(_programDetailProvider(programId));
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(l10n.miscProgramRestartedSnack(p.name)),
+                LifeCard(
+                  title: s.programFinishedTag,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.programFinishedSummary(
+                          done,
+                          total,
+                          programPercent(done, total),
+                          total > done ? total - done : 0,
+                        ),
+                        style: LifeType.body(context),
                       ),
-                    );
-                  },
+                      const SizedBox(height: 12),
+                      ProgramAction(
+                        primary: true,
+                        label: s.programRestart,
+                        onPressed: () async {
+                          await ref
+                              .read(programsRepositoryProvider)
+                              .restart(p.id);
+                          await refreshWith(s.programRestartedSnack(p.name));
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: LifeTokens.space6),
+                const SizedBox(height: 12),
+                LifeInsightCard(
+                  tag: LifeType.upperOf(context, s.programTitle),
+                  text: s.programRoutineAsk,
+                ),
+                const SizedBox(height: 12),
               ],
 
-              // Enroll CTA (when not yet enrolled)
               if (!isEnrolled) ...[
-                ElevatedButton.icon(
+                ProgramAction(
+                  primary: true,
+                  label: s.programStart,
                   onPressed: () async {
                     await ref.read(programsRepositoryProvider).enroll(p.id);
-                    // ignore: unused_result
-                    ref.refresh(_programDetailProvider(programId));
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(
-                          l10n.miscProgramStartedSnackDetail(p.name),
-                        ),
-                      ),
-                    );
+                    await refreshWith(s.programStartedSnack(p.name));
                   },
-                  icon: const Icon(Icons.play_arrow, size: 22),
-                  label: Text(
-                    l10n.miscProgramStartButton,
-                    style: LifeType.body(context).copyWith(
-                      color: LifePalette.of(context).bgPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: LifePalette.of(context).accent,
-                    foregroundColor: LifePalette.of(context).bgPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    elevation: 0,
-                  ),
                 ),
-                const SizedBox(height: LifeTokens.space6),
+                const SizedBox(height: 12),
               ],
 
-              // Day timeline
-              Text(
-                l10n.miscProgramSectionDays,
-                style: LifeType.sectionLabel(context),
-              ),
-              const SizedBox(height: 8),
-              ...days.map(
-                (d) => _DayRow(
-                  day: d,
-                  isToday: d.dayNumber == currentDay,
-                  isCompleted: completedDays.contains(d.dayNumber),
-                  isFuture: currentDay != null && d.dayNumber > currentDay,
-                  onTap: () => _showDayDetail(context, d),
+              if (days.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      LifeType.upperOf(context, s.programDaysSection),
+                      style: LifeType.label(context),
+                    ),
+                  ),
                 ),
-              ),
+                LifeCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < days.length; i++)
+                        _dayRow(
+                          context,
+                          s,
+                          days[i],
+                          isToday: days[i].dayNumber == currentDay,
+                          done: completedDays.contains(days[i].dayNumber),
+                          enrolled: isEnrolled,
+                          divider: i < days.length - 1,
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
 
-              // Pause CTA (active + not finished)
               if (isEnrolled && !isPaused && !isFinished) ...[
-                const SizedBox(height: LifeTokens.space6),
-                TextButton.icon(
+                ProgramAction(
+                  label: s.programPause,
                   onPressed: () async {
                     await ref
                         .read(programsRepositoryProvider)
                         .pauseEnrollment(enr.id);
-                    // ignore: unused_result
-                    ref.refresh(_programDetailProvider(programId));
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(l10n.miscProgramPausedSnack(p.name)),
-                      ),
-                    );
+                    await refreshWith(s.programPausedSnack(p.name));
                   },
-                  icon: Icon(
-                    Icons.pause_circle_outline,
-                    size: 18,
-                    color: LifePalette.of(context).inkSecondary,
-                  ),
-                  label: Text(
-                    l10n.miscProgramPauseButton,
-                    style: LifeType.body(
-                      context,
-                    ).copyWith(color: LifePalette.of(context).inkSecondary),
-                  ),
                 ),
+                const SizedBox(height: 8),
               ],
-
-              // Abandon footer (enrolled + not finished, regardless of pause)
               if (isEnrolled && !isFinished) ...[
-                TextButton.icon(
+                ProgramAction(
+                  danger: true,
+                  label: s.programAbandon,
                   onPressed: () async {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: Text(l10n.miscProgramAbandonTitle),
-                        content: Text(l10n.miscProgramAbandonBody(p.name)),
+                        title: Text(s.programAbandonTitle),
+                        content: Text(s.programAbandonBody(p.name)),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(l10n.miscCancel),
+                            child: Text(s.programCancel),
                           ),
                           FilledButton(
                             onPressed: () => Navigator.pop(ctx, true),
                             style: FilledButton.styleFrom(
-                              backgroundColor: LifePalette.of(context).danger,
+                              backgroundColor: pal.danger,
+                              foregroundColor: pal.onAccent,
                             ),
-                            child: Text(l10n.miscProgramAbandonConfirm),
+                            child: Text(s.programAbandonConfirm),
                           ),
                         ],
                       ),
@@ -374,27 +396,17 @@ class ProgramDetailScreen extends ConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         behavior: SnackBarBehavior.floating,
-                        content: Text(l10n.miscProgramStoppedSnack(p.name)),
+                        content: Text(s.programStoppedSnack(p.name)),
                       ),
                     );
                   },
-                  icon: Icon(
-                    Icons.stop_circle_outlined,
-                    size: 18,
-                    color: LifePalette.of(
-                      context,
-                    ).danger.withValues(alpha: 0.85),
-                  ),
-                  label: Text(
-                    l10n.miscProgramAbandonFooter,
-                    style: LifeType.body(context).copyWith(
-                      color: LifePalette.of(
-                        context,
-                      ).danger.withValues(alpha: 0.85),
-                    ),
-                  ),
                 ),
+                const SizedBox(height: 12),
               ],
+
+              LifeChatLink(label: s.chatAsk),
+              const SizedBox(height: 8),
+              Text(s.programChatNote, style: LifeType.caption(context)),
             ],
           );
         },
@@ -402,460 +414,76 @@ class ProgramDetailScreen extends ConsumerWidget {
     );
   }
 
+  Widget _dayRow(
+    BuildContext context,
+    LifeStrings s,
+    ProgramDay d, {
+    required bool isToday,
+    required bool done,
+    required bool enrolled,
+    required bool divider,
+  }) {
+    final p = LifePalette.of(context);
+    final status = done
+        ? s.programStatusDone
+        : isToday
+        ? s.programStatusToday
+        : enrolled
+        ? s.programStatusPending
+        : null;
+    return LifeRow(
+      title: d.title,
+      subtitle: s.programDayLabel(d.dayNumber),
+      divider: divider,
+      onTap: () => _showDayDetail(context, d),
+      trailing: status == null
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (done) ...[
+                  Icon(Icons.check_rounded, size: 16, color: p.success),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  status,
+                  style: LifeType.caption(context).copyWith(
+                    color: done ? p.success : p.inkSecondary,
+                    fontWeight: isToday ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
   void _showDayDetail(BuildContext context, ProgramDay d) {
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: LifePalette.of(context).bgPrimary,
+      isScrollControlled: true,
+      backgroundColor: p.bgPrimary,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: LifePalette.of(
-                    context,
-                  ).inkSecondary.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Text(
-              AppLocalizations.of(ctx)!.miscProgramDayLabel(d.dayNumber),
-              style: LifeType.caption(
-                ctx,
-              ).copyWith(fontWeight: FontWeight.w700, fontSize: 11),
-            ),
-            const SizedBox(height: 4),
-            Text(d.title, style: LifeType.h1(ctx).copyWith(fontSize: 20)),
-            const SizedBox(height: 10),
-            Text(d.instruction, style: LifeType.body(ctx)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PausedBanner extends StatelessWidget {
-  final String programName;
-  final Future<void> Function() onResume;
-  const _PausedBanner({required this.programName, required this.onResume});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).inkSecondary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: LifePalette.of(context).inkSecondary.withValues(alpha: 0.3),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.pause_circle_outline,
-                color: LifePalette.of(context).inkSecondary,
-                size: 22,
-              ),
-              const SizedBox(width: 8),
               Text(
-                AppLocalizations.of(context)!.miscProgramPausedBadge,
-                style: LifeType.caption(context).copyWith(
-                  color: LifePalette.of(context).inkSecondary,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                ),
+                LifeType.upperOf(ctx, s.programDayLabel(d.dayNumber)),
+                style: LifeType.label(ctx),
               ),
+              const SizedBox(height: 6),
+              Text(d.title, style: LifeType.h2(ctx)),
+              const SizedBox(height: 10),
+              Text(d.instruction, style: LifeType.body(ctx)),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            AppLocalizations.of(
-              context,
-            )!.miscProgramPausedBannerBody(programName),
-            style: LifeType.body(context),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: onResume,
-              icon: const Icon(Icons.play_arrow, size: 20),
-              label: Text(
-                AppLocalizations.of(context)!.miscProgramResumeButton,
-                style: LifeType.body(context).copyWith(
-                  color: LifePalette.of(context).bgPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: LifePalette.of(context).accent,
-                foregroundColor: LifePalette.of(context).bgPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                elevation: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final Color color;
-  const _Pill({required this.label, required this.icon, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: LifeType.caption(
-              context,
-            ).copyWith(color: color, fontWeight: FontWeight.w600, fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TodayFocusCard extends StatelessWidget {
-  final ProgramDay step;
-  final bool alreadyCompleted;
-  final Future<void> Function() onComplete;
-
-  const _TodayFocusCard({
-    required this.step,
-    required this.alreadyCompleted,
-    required this.onComplete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).accent.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: LifePalette.of(context).accent.withValues(alpha: 0.4),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.today,
-                color: LifePalette.of(context).accent,
-                size: 18,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                AppLocalizations.of(
-                  context,
-                )!.miscProgramTodayDayBadge(step.dayNumber),
-                style: LifeType.caption(context).copyWith(
-                  color: LifePalette.of(context).accent,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(step.title, style: LifeType.h1(context).copyWith(fontSize: 22)),
-          const SizedBox(height: 8),
-          Text(step.instruction, style: LifeType.body(context)),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: alreadyCompleted ? null : onComplete,
-              icon: Icon(
-                alreadyCompleted ? Icons.check : Icons.check_circle_outline,
-                size: 20,
-              ),
-              label: Text(
-                alreadyCompleted
-                    ? AppLocalizations.of(context)!.miscProgramTodayDone
-                    : AppLocalizations.of(context)!.miscProgramCompleteToday,
-                style: LifeType.body(context).copyWith(
-                  color: LifePalette.of(context).bgPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: alreadyCompleted
-                    ? LifePalette.of(context).success
-                    : LifePalette.of(context).accent,
-                foregroundColor: LifePalette.of(context).bgPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                elevation: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FinishedCard extends StatelessWidget {
-  final String programName;
-  final int durationDays;
-  final int completedDaysCount;
-  final VoidCallback onCreateRoutine;
-  final Future<void> Function() onRestart;
-
-  const _FinishedCard({
-    required this.programName,
-    required this.durationDays,
-    required this.completedDaysCount,
-    required this.onCreateRoutine,
-    required this.onRestart,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final missedDays = durationDays - completedDaysCount;
-    final consistencyPct = ((completedDaysCount / durationDays) * 100).round();
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).success.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: LifePalette.of(context).success.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.celebration,
-                color: LifePalette.of(context).success,
-                size: 22,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context)!.miscProgramFinishedBadge,
-                style: LifeType.caption(context).copyWith(
-                  color: LifePalette.of(context).success,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            AppLocalizations.of(
-              context,
-            )!.miscProgramDaysCompleted(durationDays),
-            style: LifeType.h1(context).copyWith(fontSize: 22),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            AppLocalizations.of(context)!.programsGraduationSummary(
-              programName,
-              completedDaysCount,
-              durationDays,
-              consistencyPct,
-              missedDays > 0
-                  ? AppLocalizations.of(
-                      context,
-                    )!.programsGraduationMissedSuffix(missedDays)
-                  : '',
-            ),
-            style: LifeType.body(context),
-          ),
-          const SizedBox(height: 14),
-
-          // Primary CTA — go to Smart Builder to make this permanent
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: onCreateRoutine,
-              icon: const Icon(Icons.add_task, size: 20),
-              label: Text(
-                AppLocalizations.of(context)!.miscProgramCreateOwnRoutine,
-                style: LifeType.body(context).copyWith(
-                  color: LifePalette.of(context).bgPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: LifePalette.of(context).success,
-                foregroundColor: LifePalette.of(context).bgPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                elevation: 0,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Secondary — restart the same program
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: onRestart,
-              icon: Icon(
-                Icons.replay,
-                size: 18,
-                color: LifePalette.of(context).success,
-              ),
-              label: Text(
-                AppLocalizations.of(context)!.miscProgramRestartButton,
-                style: LifeType.body(context).copyWith(
-                  color: LifePalette.of(context).success,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(
-                  color: LifePalette.of(context).success.withValues(alpha: 0.5),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DayRow extends StatelessWidget {
-  final ProgramDay day;
-  final bool isToday;
-  final bool isCompleted;
-  final bool isFuture;
-  final VoidCallback onTap;
-
-  const _DayRow({
-    required this.day,
-    required this.isToday,
-    required this.isCompleted,
-    required this.isFuture,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final markerBg = isCompleted
-        ? LifePalette.of(context).accent
-        : (isToday
-              ? LifePalette.of(context).accent.withValues(alpha: 0.18)
-              : LifePalette.of(context).accentSoft.withValues(alpha: 0.35));
-    final markerBorder = isToday
-        ? LifePalette.of(context).accent
-        : (isCompleted ? LifePalette.of(context).accent : Colors.transparent);
-    final markerIcon = isCompleted ? Icons.check : null;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: markerBg,
-                shape: BoxShape.circle,
-                border: Border.all(color: markerBorder, width: 2),
-              ),
-              alignment: Alignment.center,
-              child: markerIcon != null
-                  ? Icon(
-                      markerIcon,
-                      size: 16,
-                      color: LifePalette.of(context).bgPrimary,
-                    )
-                  : Text(
-                      '${day.dayNumber}',
-                      style: LifeType.caption(context).copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: isFuture
-                            ? LifePalette.of(context).inkSecondary
-                            : LifePalette.of(context).inkPrimary,
-                        fontSize: 12,
-                      ),
-                    ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                day.title,
-                style: LifeType.body(context).copyWith(
-                  fontSize: 15,
-                  color: isFuture
-                      ? LifePalette.of(
-                          context,
-                        ).inkSecondary.withValues(alpha: 0.85)
-                      : LifePalette.of(context).inkPrimary,
-                  fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              size: 16,
-              color: LifePalette.of(
-                context,
-              ).inkSecondary.withValues(alpha: 0.5),
-            ),
-          ],
         ),
       ),
     );

@@ -2,528 +2,416 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/data/database/app_database.dart'
-    show FinanceTransactionData;
 import 'package:lifeos/features/finance/domain/recurring_service.dart';
+import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
-import 'package:lifeos/domain/compute/finance_reflection.dart';
-import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
-import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
-import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/features/finance/finance_transactions_screen.dart';
+import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
+import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
-import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
-import 'package:lifeos/shared/design/atoms.dart';
-import 'package:lifeos/shared/design/hub_sheet.dart';
+import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_finans_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/finance` — Claude Design V2 (REFACTORED).
-///
-/// Pill nav sayfa değiştirmez — alt liste değişir. Bugün'de ödeme bildirimleri,
-/// Portföy'de varlık listesi, Bütçe'de kategori-bazlı harcamalar, Hedefler'de
-/// ilerleme, Abonelikler'de aktif/iptal, Haberler'de günlük gelişmeler.
-class FinanceScreen extends ConsumerStatefulWidget {
+/// `/finance` — Gümüş Erik Finans ana (tuval Finans). Ekran gösterir, sohbet
+/// yazar: işlem ekleme formu yok; "Bugün" listesi Drift `financeTransactions`
+/// tablosunu okur ve sohbet gider/gelir türünü aynı tabloya yazar.
+class FinanceScreen extends ConsumerWidget {
   const FinanceScreen({super.key});
 
   @override
-  ConsumerState<FinanceScreen> createState() => _FinanceScreenState();
-}
-
-class _FinanceScreenState extends ConsumerState<FinanceScreen> {
-  int _pill = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final pills = [
-      l10n.financePillToday,
-      l10n.financePillPortfolio,
-      l10n.financePillBudget,
-      l10n.financePillGoals,
-      l10n.financePillSubscriptions,
-    ];
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: l10n.financeTopBarHome,
-        sync: SyncStatus.synced,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    return LifeScreenScaffold(
+      title: s.finTitle,
+      trailing: LifeChip(
+        label: s.finTransactions,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const FinanceTransactionsScreen(),
+          ),
+        ),
       ),
-      bottomBar: const LifeMainTabs(activeId: 'home'),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: kFinPadding,
         children: [
-          _hero(context),
-          const SizedBox(height: LifeTokens.space5),
-          _dueCard(context),
-          _reflectionCard(context),
-          PillNav(
-            items: pills,
-            selectedIndex: _pill,
-            onChanged: (i) {
-              setState(() => _pill = i);
-              switch (i) {
-                case 1:
-                  context.go('/finance/portfolio');
-                case 2:
-                  context.go('/finance/budget');
-                case 3:
-                  context.go('/finance/goals');
-                case 4:
-                  context.go('/finance/subscriptions');
-                default:
-                  break;
-              }
-            },
-          ),
+          _Hero(),
+          _DueCard(),
+          _UpcomingCard(),
+          _GoalsCard(),
+          _LastMonthCard(),
+          _ReflectionCard(),
+          _TodayCard(),
           const SizedBox(height: LifeTokens.space4),
-          _todayTimeline(context),
-          const SizedBox(height: LifeTokens.space4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ChipAtom(
-              label: l10n.financeAddTransactionTemplateChip,
-              accent: true,
-              leading: Icons.add,
-              onTap: () => _openHubSheet(context),
-            ),
-          ),
+          LifeChatLink(label: s.chatAdd),
+          FinSection(s.finSectionsLabel),
+          _SectionLinks(),
         ],
       ),
     );
   }
+}
 
-  // ════════════════════════════════════════════════════════════════════
-  // Vadesi gelenler (v2 L4.1) — tek-dokunuş Onayla/Atla. SESSİZ otomatik
-  // kayıt YOK: her tekrar kullanıcı kararıyla deftere düşer. Boşken hiç
-  // görünmez.
-  // ════════════════════════════════════════════════════════════════════
+DateTime _thisMonth() => financeMonthStart(DateTime.now());
 
-  Widget _dueCard(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+class _Hero extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    final async = ref.watch(financeMonthSummaryProvider(_thisMonth()));
+    final month = finMonthName(context, DateTime.now());
+    return finAsync(context, async, s.finLoadError, (sum) {
+      String? caption;
+      if (sum.isEmpty) {
+        caption = s.finNoMonthActivity;
+      } else if (sum.prevSameDayExpense > 0) {
+        final diff = sum.expense - sum.prevSameDayExpense;
+        if (diff.abs() >= 0.5) {
+          final amount = formatFinanceMoney(diff.abs(), symbol: symbol);
+          caption = diff < 0
+              ? s.finLessThanLast(amount)
+              : s.finMoreThanLast(amount);
+        }
+      }
+      return LifeHeroCard(
+        label: s.finMonthRemaining(month),
+        value: formatFinanceMoney(sum.remaining, symbol: symbol),
+        caption: caption,
+        stats: [
+          LifeHeroStat(
+            s.finIncome,
+            formatFinanceMoney(sum.income, symbol: symbol, signed: true),
+          ),
+          LifeHeroStat(
+            s.finExpense,
+            formatFinanceMoney(-sum.expense, symbol: symbol),
+          ),
+          LifeHeroStat(
+            s.finLastMonthSameDay,
+            formatFinanceMoney(sum.prevSameDayExpense, symbol: symbol),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+/// Vadesi gelenler: tek dokunuş Onayla/Atla. Sessiz otomatik kayıt YOK; boşken
+/// görünmez. Form değil, onay düğmesidir.
+class _DueCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
     final due = ref.watch(dueSubscriptionsProvider).value ?? const [];
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     if (due.isEmpty) return const SizedBox.shrink();
+    final p = LifePalette.of(context);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: LifeTokens.space5),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).bgInset,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifePalette.of(context).line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.financeDueTitle, style: LifeType.sectionLabel(context)),
-          for (final s in due)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          s.title,
-                          style: LifeType.h2(context).copyWith(fontSize: 15),
-                          overflow: TextOverflow.ellipsis,
+    Future<void> confirm(SubscriptionView sub) async {
+      await ref.read(recurringServiceProvider).confirm(sub);
+      ref.invalidate(dueSubscriptionsProvider);
+      ref.invalidate(todayTransactionsProvider);
+      ref.invalidate(subscriptionsProvider);
+      ref.invalidate(financeMonthSummaryProvider);
+      ref.invalidate(financeMonthTransactionsProvider);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.finDueLogged(sub.title))));
+    }
+
+    Future<void> skip(SubscriptionView sub) async {
+      await ref.read(recurringServiceProvider).skip(sub);
+      ref.invalidate(dueSubscriptionsProvider);
+      ref.invalidate(subscriptionsProvider);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FinSection(s.finDueTitle),
+        LifeCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final sub in due) ...[
+                Text(sub.title, style: LifeType.body(context)),
+                Text(
+                  formatFinanceMoney(sub.amount, symbol: symbol),
+                  style: LifeType.numCaption(context),
+                ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(
+                          kLifeTouchTarget,
+                          kLifeTouchTarget,
                         ),
-                        Text(
-                          formatFinanceAmount(
-                            s.amount,
-                            locale: Localizations.localeOf(
-                              context,
-                            ).toLanguageTag(),
-                            symbol: symbol,
-                          ),
-                          style: LifeType.caption(
-                            context,
-                          ).copyWith(fontSize: 12),
-                        ),
-                      ],
+                        foregroundColor: p.inkSecondary,
+                      ),
+                      onPressed: () => skip(sub),
+                      child: Text(s.finDueSkip),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => _skipDue(s),
-                    child: Text(
-                      l10n.financeDueSkip,
-                      style: LifeType.body(context).copyWith(
-                        fontSize: 13,
-                        color: LifePalette.of(context).inkSecondary,
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(
+                          kLifeTouchTarget,
+                          kLifeTouchTarget,
+                        ),
+                        foregroundColor: p.accentText,
+                      ),
+                      onPressed: () => confirm(sub),
+                      child: Text(
+                        s.finDueConfirm,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => _confirmDue(s),
-                    child: Text(
-                      l10n.financeDueConfirm,
-                      style: LifeType.body(context).copyWith(
-                        fontSize: 13,
-                        color: LifePalette.of(context).accent,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
+}
 
-  Future<void> _confirmDue(SubscriptionView s) async {
-    final l10n = AppLocalizations.of(context)!;
-    await ref.read(recurringServiceProvider).confirm(s);
-    ref.invalidate(dueSubscriptionsProvider);
-    ref.invalidate(todayTransactionsProvider);
-    ref.invalidate(subscriptionsProvider);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.financeDueLoggedSnack(s.title))),
-    );
-  }
-
-  Future<void> _skipDue(SubscriptionView s) async {
-    await ref.read(recurringServiceProvider).skip(s);
-    ref.invalidate(dueSubscriptionsProvider);
-    ref.invalidate(subscriptionsProvider);
-  }
-
-  // ════════════════════════════════════════════════════════════════════
-  // Kakeibo-yansıma (v2 L4.5) — hafta sonu, veri-kanıtlı, yargısız.
-  // L1.5 kalıbı: gözlem (gerçek toplam + baş kategori) + yargısız soru.
-  // Not journal'a yazılır; bu hafta yazıldıysa kart görünmez.
-  // ════════════════════════════════════════════════════════════════════
-
-  Widget _reflectionCard(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+class _UpcomingCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    final subs = ref.watch(subscriptionsProvider).value ?? const [];
     final now = DateTime.now();
-    if (now.weekday < DateTime.saturday) return const SizedBox.shrink();
+    final today = DateTime(now.year, now.month, now.day);
+    final upcoming = [
+      for (final sub in finPayments(subs))
+        if (!finParseDate(sub.nextChargeDate)!.isBefore(today) &&
+            finParseDate(sub.nextChargeDate)!.month == now.month &&
+            finParseDate(sub.nextChargeDate)!.year == now.year)
+          sub,
+    ];
+    final total = upcoming.fold<double>(0, (a, b) => a + b.amount);
+    void openAll() => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const UpcomingPaymentsScreen()),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FinSection(
+          upcoming.isEmpty
+              ? s.finUpcomingTitle
+              : s.finUpcomingHeader(formatFinanceMoney(total, symbol: symbol)),
+        ),
+        if (upcoming.isEmpty)
+          FinNote(s.finNoUpcoming)
+        else
+          FinRows(
+            rows: [
+              for (final sub in upcoming.take(3))
+                FinRow(
+                  title: sub.title,
+                  subtitle: finDayMonth(
+                    context,
+                    finParseDate(sub.nextChargeDate)!,
+                  ),
+                  value: formatFinanceMoney(sub.amount, symbol: symbol),
+                  onTap: openAll,
+                ),
+              FinRow(title: s.finSeeAll, onTap: openAll, divider: false),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _GoalsCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    final goals = ref.watch(goalsProvider).value ?? const <GoalView>[];
+    final now = DateTime.now();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FinSection(s.finGoalsSection),
+        if (goals.isEmpty)
+          FinNote(s.finNoGoals)
+        else
+          FinRows(
+            rows: [
+              for (var i = 0; i < goals.length && i < 2; i++)
+                _goalRow(
+                  context,
+                  s,
+                  goals[i],
+                  now,
+                  last: i == 1 || i == goals.length - 1,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _goalRow(
+    BuildContext context,
+    LifeStrings s,
+    GoalView g,
+    DateTime now, {
+    required bool last,
+  }) {
+    final ratio = g.targetAmount <= 0 ? 0.0 : g.currentAmount / g.targetAmount;
+    return Consumer(
+      builder: (context, ref, _) {
+        final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+        final eta = finGoalEta(g, now);
+        final text = g.targetAmount - g.currentAmount <= 0
+            ? s.finEtaDone
+            : eta == null
+            ? s.finEtaNone
+            : s.finEtaAt(finMonthYear(context, eta));
+        return FinRow(
+          title: g.name,
+          value:
+              '${formatFinanceMoney(g.currentAmount, symbol: symbol)} / ${formatFinanceMoney(g.targetAmount, symbol: symbol)}',
+          bar: ratio,
+          caption: text,
+          divider: !last,
+          onTap: () => context.push('/finance/goals'),
+        );
+      },
+    );
+  }
+}
+
+class _LastMonthCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    final sum = ref.watch(financeMonthSummaryProvider(_thisMonth())).value;
+    if (sum == null || sum.prevMonthByCategory.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final now = DateTime.now();
+    final prev = DateTime(now.year, now.month - 1);
+    final entries = sum.prevMonthByCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final top = entries.take(3).toList();
+    final max = top.first.value <= 0 ? 1.0 : top.first.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FinSection(
+          s.finLastMonthHeader(
+            finMonthName(context, prev),
+            formatFinanceMoney(sum.prevMonthExpense, symbol: symbol),
+          ),
+        ),
+        FinRows(
+          rows: [
+            for (var i = 0; i < top.length; i++)
+              FinRow(
+                title: top[i].key,
+                value: formatFinanceMoney(top[i].value, symbol: symbol),
+                bar: top[i].value / max,
+                divider: i != top.length - 1,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Hafta sonu yansıması: veri-kanıtlı, yargısız gözlem. Not yazma formu
+/// kalktı (sohbet günlük yazmaz); kart yalnız gösterir.
+class _ReflectionCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    if (DateTime.now().weekday < DateTime.saturday) {
+      return const SizedBox.shrink();
+    }
     final data = ref.watch(weeklyReflectionProvider).value;
     if (data == null || data.done || data.total <= 0) {
       return const SizedBox.shrink();
     }
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: LifeTokens.space5),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: LifePalette.of(context).bgInset,
-        borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-        border: Border.all(color: LifePalette.of(context).line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.financeReflectTitle, style: LifeType.sectionLabel(context)),
-          const SizedBox(height: 8),
-          Text(
-            l10n.financeReflectObservation(
-              formatFinanceAmount(
-                data.total,
-                locale: Localizations.localeOf(context).toLanguageTag(),
-                symbol: symbol,
-              ),
-              data.topCategory ?? '—',
-            ),
-            style: LifeType.body(context).copyWith(fontSize: 14, height: 1.5),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.financeReflectQuestion,
-            style: LifeType.caption(
-              context,
-            ).copyWith(fontSize: 12.5, height: 1.5),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: _openReflectionNote,
-              child: Text(
-                l10n.financeReflectCta,
-                style: LifeType.body(context).copyWith(
-                  fontSize: 13,
-                  color: LifePalette.of(context).accent,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _openReflectionNote() async {
-    final l10n = AppLocalizations.of(context)!;
-    final ctrl = TextEditingController();
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          top: 20,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.financeReflectTitle, style: LifeType.h2(ctx)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              maxLines: 4,
-              autofocus: true,
-              decoration: InputDecoration(
-                hintText: l10n.financeReflectQuestion,
-              ),
-            ),
-            const SizedBox(height: 12),
-            LifeButton.accent(
-              label: l10n.financeReflectCta,
-              icon: Icons.check,
-              onPressed: () => Navigator.of(ctx).pop(true),
-            ),
-          ],
+    return Padding(
+      padding: const EdgeInsets.only(top: LifeTokens.space5),
+      child: LifeInsightCard(
+        tag: s.finReflectTag,
+        text: s.finReflectText(
+          formatFinanceMoney(data.total, symbol: symbol),
+          data.topCategory ?? '—',
         ),
       ),
     );
-    final text = ctrl.text.trim();
-    if (saved != true || text.isEmpty) {
-      ctrl.dispose();
-      return;
-    }
-
-    // v2 P0-1 (adversarial tur, 2026-07-28) — L-067'nin ÜÇÜNCÜ çağıranı
-    // atlanmıştı. Eski hâli üç şeyi birden yanlış yapıyordu:
-    //   1) `addEntry`'nin `bool` dönüşünü YOK SAYIYORDU,
-    //   2) haftayı `persistReflectionDone` ile "yapıldı" işaretliyordu →
-    //      soru bir daha sorulmuyor,
-    //   3) koşulsuz "Kaydedildi" gösteriyordu; üstelik `ctrl.dispose()`
-    //      metnin tek nüshasını çoktan imha etmişti.
-    // Yazma patlarsa kullanıcı metnini geri alamıyordu. Artık: yazma
-    // başarısızsa hafta İŞARETLENMEZ, dürüst hata gösterilir ve metin
-    // controller'da durur (dispose yalnız başarıdan sonra).
-    final written = await ref
-        .read(journalProvider.notifier)
-        .addEntry(
-          JournalEntry.create(
-            date: DateTime.now(),
-            title: l10n.financeReflectJournalTitle,
-            content: text,
-          ),
-        );
-    if (!mounted) {
-      ctrl.dispose();
-      return;
-    }
-    if (!written) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.lifeJournalSaveFailed),
-          backgroundColor: LifePalette.of(context).danger,
-        ),
-      );
-      return; // controller SAĞ — metin kaybolmasın.
-    }
-
-    ctrl.dispose();
-    await persistReflectionDone(weekKeyOf(DateTime.now()));
-    ref.invalidate(weeklyReflectionProvider);
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.financeReflectSaved)));
   }
+}
 
-  // ════════════════════════════════════════════════════════════════════
-  // Bugün — gerçek işlemler (Drift). Diğer pill'ler dedicated ekrana gider.
-  // ════════════════════════════════════════════════════════════════════
-
-  Widget _todayTimeline(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final txAsync = ref.watch(todayTransactionsProvider);
+class _TodayCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
-    return txAsync.when(
-      loading: () => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32),
-        child: Center(
-          child: CircularProgressIndicator(
-            color: LifePalette.of(context).accent,
-          ),
-        ),
-      ),
-      error: (e, _) => const SizedBox.shrink(),
-      data: (txs) {
-        if (txs.isEmpty) {
-          return EmptyState(message: l10n.financeTodayNoTransactions);
-        }
-        return Column(
-          children: [
-            for (var i = 0; i < txs.length; i++)
-              _txRow(context, txs[i], symbol, last: i == txs.length - 1),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _txRow(
-    BuildContext context,
-    FinanceTransactionData tx,
-    String symbol, {
-    required bool last,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    final typeLabel = switch (tx.type) {
-      'expense' => l10n.financeQuickSegmentExpense,
-      'income' => l10n.financeQuickSegmentIncome,
-      'saving' || 'savings' => l10n.financeEntryNounSavings,
-      'transfer' || 'investment_allocation' => l10n.financeQuickSegmentTransfer,
-      _ => l10n.financeEntryNounRecord,
-    };
-    // Toleranslı okuma: eski AI kayıtları 'saving' (tekil) yazmıştı; kanonik
-    // set 'savings'. Görüntü katmanı ikisini de pozitif akış sayar.
-    const positive = {'income', 'saving', 'savings', 'investment_allocation'};
-    final isIncome = positive.contains(tx.type);
-    final sign = isIncome ? '+' : '-';
-    final color = isIncome
-        ? LifePalette.of(context).success
-        : LifePalette.of(context).danger;
-    final t = tx.createdAt.toLocal();
-    final time =
-        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-    return TimelineRow(
-      time: time,
-      title: tx.category,
-      detail: tx.note.isEmpty ? typeLabel : tx.note,
-      trailing:
-          '$sign${formatFinanceAmount(tx.amount, locale: Localizations.localeOf(context).toLanguageTag(), symbol: symbol)}',
-      trailingColor: color,
-      showBottomBorder: last,
-    );
-  }
-
-  // ════════════════════════════════════════════════════════════════════
-  // "+ İşlem / Şablon ekle" tek buton bottom sheet.
-  // ════════════════════════════════════════════════════════════════════
-
-  void _openHubSheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    showHubSheet(
-      context,
-      title: l10n.financeHubSheetTitle,
-      subtitle: l10n.financeHubSheetSubtitle,
-      children: [
-        Text(
-          l10n.financeSectionQuickTransaction,
-          style: LifeType.sectionLabel(context),
-        ),
-        const SizedBox(height: 8),
-        HubSheetRow(
-          icon: Icons.add,
-          title: l10n.financeHubQuickEntryTitle,
-          subtitle: l10n.financeHubQuickEntrySub,
-          route: '/finance/quick-entry',
-        ),
-
-        const SizedBox(height: LifeTokens.space5),
-        Text(
-          l10n.financeSectionFinanceTemplates,
-          style: LifeType.sectionLabel(context),
-        ),
-        const SizedBox(height: 8),
-        HubSheetRow(
-          icon: Icons.pie_chart_outline,
-          title: l10n.financeHubBudgetSystemsTitle,
-          subtitle: l10n.financeHubBudgetSystemsSub,
-          route: '/templates/library/budget',
-        ),
-        HubSheetRow(
-          icon: Icons.show_chart,
-          title: l10n.financeHubInvestmentStrategiesTitle,
-          subtitle: l10n.financeHubInvestmentStrategiesSub,
-          route: '/templates/library/investment',
-        ),
-        HubSheetRow(
-          icon: Icons.payments_outlined,
-          title: l10n.financeHubDebtPlansTitle,
-          subtitle: l10n.financeHubDebtPlansSub,
-          route: '/templates/library/debt',
-        ),
-
-        const SizedBox(height: LifeTokens.space5),
-        Text(
-          l10n.financeSectionManagement,
-          style: LifeType.sectionLabel(context),
-        ),
-        const SizedBox(height: 8),
-        HubSheetRow(
-          icon: Icons.account_balance_wallet,
-          title: l10n.financeHubPortfolioMgmtTitle,
-          subtitle: l10n.financeHubPortfolioMgmtSub,
-          route: '/finance/portfolio',
-        ),
-        HubSheetRow(
-          icon: Icons.savings_outlined,
-          title: l10n.financePillBudget,
-          subtitle: l10n.financeHubBudgetSub,
-          route: '/finance/budget',
-        ),
-        HubSheetRow(
-          icon: Icons.flag,
-          title: l10n.financePillGoals,
-          subtitle: l10n.financeHubGoalsSub,
-          route: '/finance/goals',
-        ),
-        HubSheetRow(
-          icon: Icons.subscriptions_outlined,
-          title: l10n.financePillSubscriptions,
-          subtitle: l10n.financeHubSubscriptionsSub,
-          route: '/finance/subscriptions',
-        ),
-        HubSheetRow(
-          icon: Icons.rule,
-          title: l10n.financeHubRulesTitle,
-          subtitle: l10n.financeHubRulesSub,
-          route: '/settings/finance-rules',
-          isLast: true,
-        ),
-      ],
-    );
-  }
-
-  Widget _hero(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final netWorth = ref.watch(netWorthProvider).value ?? 0;
-    final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    final async = ref.watch(todayTransactionsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.financeHeroNetWorthLabel,
-          style: LifeType.sectionLabel(context),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          formatFinanceAmount(
-            netWorth,
-            locale: Localizations.localeOf(context).toLanguageTag(),
-            symbol: symbol,
+        FinSection(s.finToday),
+        finAsync(context, async, s.finLoadError, (txs) {
+          if (txs.isEmpty) return FinNote(s.finNoTxToday);
+          return FinRows(
+            rows: [
+              for (var i = 0; i < txs.length; i++)
+                buildFinTxRow(
+                  context,
+                  txs[i],
+                  symbol,
+                  divider: i != txs.length - 1,
+                ),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class _SectionLinks extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    final forecast = ref.watch(cashflowForecastEnabledProvider);
+    final items = <(String, String)>[
+      (s.finBudgetTitle, '/finance/budget'),
+      (s.finGoalsTitle, '/finance/goals'),
+      (s.finPortfolioTitle, '/finance/portfolio'),
+      (s.finSubsTitle, '/finance/subscriptions'),
+      (s.finRulesRow, '/settings/finance-rules'),
+      if (forecast) (s.finCashflowRow, '/finance/forecast'),
+      (s.finTplBudget, '/templates/library/budget'),
+      (s.finTplInvest, '/templates/library/investment'),
+      (s.finTplDebt, '/templates/library/debt'),
+    ];
+    return FinRows(
+      rows: [
+        for (var i = 0; i < items.length; i++)
+          FinRow(
+            title: items[i].$1,
+            divider: i != items.length - 1,
+            onTap: () => context.push(items[i].$2),
           ),
-          style: LifeType.numLarge(context),
-        ),
       ],
     );
   }

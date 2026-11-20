@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -662,6 +661,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get captureTypeMood => 'Stimmung';
 
   @override
+  String get captureTypeBill => 'Rechnung';
+
+  @override
+  String get captureTypeAppointment => 'Termin';
+
+  @override
+  String get captureTypeWarranty => 'Garantie';
+
+  @override
+  String get captureTypeReceipt => 'Beleg';
+
+  @override
+  String get captureSheetDateNeeded => 'Datum nötig';
+
+  @override
+  String get captureTwinTitle => 'Sieht nach einem Duplikat aus';
+
+  @override
+  String get captureTwinBody =>
+      'Etwas sehr Ähnliches ist bereits gespeichert. Trotzdem hinzufügen?';
+
+  @override
+  String get captureTwinAdd => 'Trotzdem hinzufügen';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count bereits gespeichert – übersprungen';
+  }
+
+  @override
   String get financeDueTitle => 'JETZT FÄLLIG';
 
   @override
@@ -1114,6 +1143,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get brainZReportMicFailed =>
       'Das Mikrofon konnte nicht gestartet werden — die Aufnahme wurde nicht begonnen und nichts aufgezeichnet. Prüfe die Mikrofonberechtigung oder beschreibe deinen Tag einfach unten.';
+
+  @override
+  String get brainZReportMicDenied =>
+      'Der Mikrofonzugriff wurde verweigert, daher wurde die Aufnahme nicht gestartet. Öffne zum Erlauben die Einstellungen, dann die Berechtigungen dieser App und aktiviere das Mikrofon – oder tippe deinen Tag einfach unten ein.';
+
+  @override
+  String get brainZReportMicOpenSettings => 'Einstellungen öffnen';
 
   @override
   String get brainZReportPhotoPrompt =>
@@ -2851,9 +2887,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ziehe Befund-PDFs hierher oder mache ein Foto — die KI liest die Marker automatisch aus. Referenzbereiche werden je Labor vereinheitlicht.';
 
   @override
-  String get healthBloodworkEntryTitle => 'Neuer Eintrag';
-
-  @override
   String get healthMarkerLabel => 'Marker';
 
   @override
@@ -4230,7 +4263,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingConsentAiTitle =>
-      'KI-Funktionen aktivieren (Anfragen werden an Google Gemini gesendet)';
+      'KI-Funktionen aktivieren (Anfragen werden von einem KI-Dienst verarbeitet)';
 
   @override
   String get onboardingConsentAiHint =>
@@ -5436,7 +5469,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Fordert die Online-Löschung an und entfernt die betroffenen Daten auf diesem Gerät.';
+      'Fordert die Online-Löschung an und löscht alle Daten auf diesem Gerät.';
 
   @override
   String get settingsAppFooter =>
@@ -5454,7 +5487,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Die App fordert die Löschung deines Online-Kontos und synchronisierter Aufzeichnungen an und entfernt die betroffenen Gerätedaten. Kann die Online-Löschung nicht bestätigt werden, siehst du eine gesonderte Warnung.';
+      '• Die App fordert die Löschung deines Online-Kontos und synchronisierter Aufzeichnungen an und löscht alle Daten auf diesem Gerät, einschließlich Gastbereich und weiterer Konten. Danach startet die App neu mit der Einrichtung. Kann die Online-Löschung nicht bestätigt werden, siehst du eine gesonderte Warnung.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6107,7 +6140,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String get todayTabToday => 'Heute';
 
   @override
-  String get todayTabAreas => 'Bereiche';
+  String get todayTabAreas => 'Entdecken';
+
+  @override
+  String discoverAreaCount(Object count) {
+    return '$count Bereiche';
+  }
+
+  @override
+  String get discoverAskInChat => 'Im Chat fragen';
+
+  @override
+  String get discoverNotMedical => 'Das ist keine medizinische Beratung.';
+
+  @override
+  String get discoverNotInvestment => 'Keine Anlageberatung.';
+
+  @override
+  String get discoverLensesTitle => 'Blickwinkel entdecken';
+
+  @override
+  String get discoverLensEducationWorkTitle => 'Bildung & Arbeit';
+
+  @override
+  String get discoverLensLifeQuestion => 'Ziele, Routinen, wichtige Termine';
+
+  @override
+  String get discoverLensFinanceQuestion =>
+      'Wohin fließt dein Geld in den nächsten 30 Tagen?';
+
+  @override
+  String get discoverLensHealthQuestion =>
+      'Nur die Gesundheitssignale, die du aktivierst';
+
+  @override
+  String get discoverLensEducationWorkQuestion => 'Dein Fokus- und Lernplan';
+
+  @override
+  String get discoverLensAssetsQuestion => 'Garantien, Policen und Wartung';
 
   @override
   String get todayTabInsights => 'Erkenntnisse';
@@ -6706,6 +6776,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => 'mindestens 8 Zeichen';
+
+  @override
+  String get authPasswordRuleMinLength => 'Mindestens 8 Zeichen';
+
+  @override
+  String get authPasswordRuleUppercase => 'Mindestens 1 Großbuchstabe';
+
+  @override
+  String get authPasswordRuleLowercase => 'Mindestens 1 Kleinbuchstabe';
+
+  @override
+  String get authPasswordRuleDigit => 'Mindestens 1 Ziffer';
+
+  @override
+  String get authPasswordRuleSpecial =>
+      'Mindestens 1 Sonderzeichen (!@#\$%^&*...)';
+
+  @override
+  String get authErrorEmailAlreadyRegistered =>
+      'Mit dieser E-Mail-Adresse besteht möglicherweise schon ein Konto. Melde dich an oder setze dein Passwort zurück.';
 
   @override
   String get authErrorLabel => 'FEHLER';
@@ -8685,12 +8775,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupModeReplace => 'Ersetzen';
 
   @override
-  String get backupModeMerge => 'Zusammenführen';
-
-  @override
-  String get backupMergeComingSoon => 'Zusammenführen ist demnächst verfügbar.';
-
-  @override
   String get backupFilePickerUnsupported =>
       'Dateiauswahl noch nicht unterstützt';
 
@@ -9408,14 +9492,59 @@ class AppLocalizationsDe extends AppLocalizations {
       'Quelle: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthTimelineMilestonesHeading => 'Gesundheitsmeilensteine';
+  String get healthPss10OptionNever => 'Nie';
 
   @override
-  String get healthTimelineEmpty =>
-      'Noch keine Meilensteine. Erfasse weiter, um deinen Gesundheitsverlauf aufzubauen.';
+  String get healthPss10OptionAlmostNever => 'Fast nie';
 
   @override
-  String get healthTimelineLoadError => 'Fehler beim Laden des Verlaufs';
+  String get healthPss10OptionSometimes => 'Manchmal';
+
+  @override
+  String get healthPss10OptionFairlyOften => 'Ziemlich oft';
+
+  @override
+  String get healthPss10OptionVeryOften => 'Sehr oft';
+
+  @override
+  String get healthPss10Question1 =>
+      'Wie oft warst du im letzten Monat aufgebracht, weil etwas Unerwartetes passiert ist?';
+
+  @override
+  String get healthPss10Question2 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, die wichtigen Dinge in deinem Leben nicht kontrollieren zu können?';
+
+  @override
+  String get healthPss10Question3 =>
+      'Wie oft hast du dich im letzten Monat nervös und gestresst gefühlt?';
+
+  @override
+  String get healthPss10Question4 =>
+      'Wie oft hattest du im letzten Monat Vertrauen in deine Fähigkeit, deine persönlichen Probleme zu bewältigen?';
+
+  @override
+  String get healthPss10Question5 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, dass die Dinge nach deinen Vorstellungen liefen?';
+
+  @override
+  String get healthPss10Question6 =>
+      'Wie oft hast du im letzten Monat festgestellt, dass du nicht alle anstehenden Aufgaben bewältigen konntest?';
+
+  @override
+  String get healthPss10Question7 =>
+      'Wie oft konntest du im letzten Monat Ärgernisse in deinem Leben unter Kontrolle halten?';
+
+  @override
+  String get healthPss10Question8 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, die Dinge im Griff zu haben?';
+
+  @override
+  String get healthPss10Question9 =>
+      'Wie oft hast du dich im letzten Monat über Dinge geärgert, die außerhalb deiner Kontrolle lagen?';
+
+  @override
+  String get healthPss10Question10 =>
+      'Wie oft hattest du im letzten Monat das Gefühl, dass sich Schwierigkeiten so hoch auftürmten, dass du sie nicht überwinden konntest?';
 
   @override
   String get healthTimelinePreventiveTitle => 'Vorsorgeuntersuchungen';
@@ -11247,7 +11376,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -12789,6 +12919,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur auf Basis deiner Frage. Dein gespeicherter Verlauf wurde nicht geteilt.';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      'Die Beträge in dieser Antwort stammen nicht aus deinen Aufzeichnungen und können falsch sein. Nutze „Meine Einträge fragen“ für deine eigenen Daten.';
+
+  @override
   String get aiGatewayReviewRequired =>
       'Das Ergebnis der vorherigen KI-Anfrage ist unbekannt. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung, bevor du weitere KI-Anfragen sendest. Du kannst weiterhin manuell Einträge hinzufügen.';
 
@@ -13133,4 +13267,1191 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get brainChatDeviceOnly =>
       'Dieser Chat bleibt nur im Speicher dieses Geräts. Er wird weder gespeichert noch synchronisiert.';
+
+  @override
+  String get todayPriorityTitle => 'Das braucht Aufmerksamkeit';
+
+  @override
+  String get todayPriorityWhyNow => 'Warum jetzt';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tagen',
+      one: '1 Tag',
+    );
+    return '$kind: seit $_temp0 überfällig';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind: heute';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind: morgen';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tagen',
+      one: '1 Tag',
+    );
+    return '$kind: in $_temp0';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => 'Garantie endet heute';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => 'Garantie endet morgen';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tagen',
+      one: '1 Tag',
+    );
+    return 'Garantie endet in $_temp0';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => 'Dein Text';
+
+  @override
+  String get todayPrioritySheetType => 'Art';
+
+  @override
+  String get todayPrioritySheetDate => 'Datum';
+
+  @override
+  String get todayPrioritySheetSource => 'Quelle';
+
+  @override
+  String get todayPrioritySheetConfirmed => 'Bestätigt am';
+
+  @override
+  String get todayPrioritySourceUserManual => 'Von dir eingegeben';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV-Import';
+
+  @override
+  String get todayPrioritySourceHealthkit => 'Gesundheitsdaten';
+
+  @override
+  String get todayPrioritySourceCalendar => 'Kalender';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => 'Foto-Scan';
+
+  @override
+  String get todayPrioritySourceParsedAi => 'Aus deinem Text gelesen';
+
+  @override
+  String get memoryAskEntry => 'Meine Einträge fragen';
+
+  @override
+  String get memoryAskHint =>
+      'z. B. Welche Rechnungen waren letzten Monat fällig?';
+
+  @override
+  String get memoryAskSend => 'Fragen';
+
+  @override
+  String get memoryNotUnderstood =>
+      'Das habe ich nicht verstanden. Du kannst zum Beispiel fragen:';
+
+  @override
+  String get memoryExampleBill =>
+      'Welche Rechnungen waren letzten Monat fällig?';
+
+  @override
+  String get memoryExampleWarranty => 'Läuft bald eine Garantie ab?';
+
+  @override
+  String get memoryExampleAppointment => 'Habe ich diese Woche Termine?';
+
+  @override
+  String get memoryUnreadable =>
+      'Ich konnte deine Einträge gerade nicht lesen und kann daher nicht antworten. Versuche es später erneut.';
+
+  @override
+  String get memoryUnsupported =>
+      'Das kann ich aus deinen Einträgen noch nicht beantworten. Ausgaben, Einnahmen, Summen und Gesundheitsdaten sind nicht enthalten.';
+
+  @override
+  String get memoryTopicBill => 'Rechnungs';
+
+  @override
+  String get memoryTopicAppointment => 'Termin';
+
+  @override
+  String get memoryTopicWarranty => 'Garantie';
+
+  @override
+  String get memoryPeriodAll => 'Alle Daten';
+
+  @override
+  String get memoryPeriodToday => 'Heute';
+
+  @override
+  String get memoryPeriodTomorrow => 'Morgen';
+
+  @override
+  String get memoryPeriodThisWeek => 'Diese Woche';
+
+  @override
+  String get memoryPeriodLastWeek => 'Letzte Woche';
+
+  @override
+  String get memoryPeriodThisMonth => 'Dieser Monat';
+
+  @override
+  String get memoryPeriodLastMonth => 'Letzter Monat';
+
+  @override
+  String get memoryPeriodUpcoming => 'Bevorstehend (heute bis 30 Tage voraus)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tage',
+      one: '1 Tag',
+    );
+    return 'Nächste $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tage',
+      one: '1 Tag',
+    );
+    return 'Letzte $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return 'Zeitraum: $period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ${topic}einträge',
+      one: '1 ${topic}eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => 'Ja';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return 'In diesem Zeitraum hast du keine bestätigten ${topic}einträge.';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return 'Du hast noch keine ${topic}einträge bestätigt, daher weiß ich es nicht.';
+  }
+
+  @override
+  String get memoryLimitsTitle => 'Grenzen';
+
+  @override
+  String get memoryLimitOnlyConfirmed =>
+      'Nur Einträge, die du bestätigt hast, werden gezählt.';
+
+  @override
+  String get memoryLimitBillNoPayment =>
+      'Rechnungen speichern keinen Zahlungsstatus, daher kann ich nicht sagen, welche bezahlt wurden.';
+
+  @override
+  String get memoryLimitWarrantyEnd =>
+      'Das gespeicherte Datum einer Garantie gilt als ihr Enddatum.';
+
+  @override
+  String get memorySourcesTitle => 'Quelleinträge';
+
+  @override
+  String get memoryItemAmount => 'Betrag';
+
+  @override
+  String get todayFocusTitle => 'Fokus für Heute';
+
+  @override
+  String get todayFocusSub => 'Lege fest, was Heute zuerst zeigt';
+
+  @override
+  String get todayFocusIntro =>
+      'Wähle, was Heute zuerst zeigen soll. Bleibt die Auswahl leer, gilt die allgemeine Reihenfolge.';
+
+  @override
+  String get todayFocusAreaBills => 'Rechnungen';
+
+  @override
+  String get todayFocusAreaAppointments => 'Termine';
+
+  @override
+  String get todayFocusAreaWarranties => 'Garantien';
+
+  @override
+  String get todayFocusGeneralHint =>
+      'Keine Auswahl: Heute nutzt die allgemeine Reihenfolge.';
+
+  @override
+  String get todayFocusSave => 'Speichern';
+
+  @override
+  String get todayFocusSaved => 'Fokus gespeichert';
+
+  @override
+  String get todayFocusOnbTitle => 'Was soll Heute zuerst zeigen? (optional)';
+
+  @override
+  String get nehirAxisPast => 'Past';
+
+  @override
+  String get nehirAxisNow => 'Now';
+
+  @override
+  String get nehirAxisFuture => 'Upcoming';
+
+  @override
+  String get nehirAxisDayEnd => 'End of day';
+
+  @override
+  String get nehirAxisTimed => 'Timed';
+
+  @override
+  String nehirTomorrowRows(int n) {
+    return 'Tomorrow · $n items';
+  }
+
+  @override
+  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+
+  @override
+  String get nehirEmptyPlan => 'Nothing planned today.';
+
+  @override
+  String get nehirSaySomething => 'You can say:';
+
+  @override
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+
+  @override
+  String get nehirExample2 => 'My bills in the next 14 days?';
+
+  @override
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
+
+  @override
+  String get nehirMood => 'Mood';
+
+  @override
+  String get nehirJournalHint => 'Journal… what is on your mind?';
+
+  @override
+  String get nehirJournalSave => 'Save';
+
+  @override
+  String get nehirJournalSaved => 'Journal saved';
+
+  @override
+  String get nehirJournalReadOnly =>
+      'Journal can only be written today; this day is view-only.';
+
+  @override
+  String get nehirJournalNone => 'No journal for this day.';
+
+  @override
+  String get nehirMore => 'More';
+
+  @override
+  String get nehirArchive => 'Archive — past days';
+
+  @override
+  String get nehirPrograms => 'Programs';
+
+  @override
+  String get nehirAiJournal => 'AI journal';
+
+  @override
+  String get nehirZReport => 'Z-report';
+
+  @override
+  String get nehirQuickTooltip => 'Quick entry';
+
+  @override
+  String get nehirQuickTitle => 'Quick entry';
+
+  @override
+  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+
+  @override
+  String get nehirSummaryTitle => 'Day summary';
+
+  @override
+  String get nehirSummaryNone => 'Nothing recorded for this day.';
+
+  @override
+  String nehirSummaryRoutines(int done, int total) {
+    return 'Routines: $done of $total done';
+  }
+
+  @override
+  String nehirSummaryRecords(int n) {
+    return 'Confirmed records: $n';
+  }
+
+  @override
+  String nehirSummaryWater(int ml) {
+    return 'Water: $ml ml';
+  }
+
+  @override
+  String get nehirWaterTitle => 'Water';
+
+  @override
+  String get nehirWaterAdd250 => '+250 ml';
+
+  @override
+  String get nehirWaterAdd500 => '+500 ml';
+
+  @override
+  String get nehirWaterTodayOnly => 'Water can only be added today.';
+
+  @override
+  String get nehirJumpTomorrow => 'Tomorrow';
+
+  @override
+  String get nehirJumpNextWeek => 'Next week';
+
+  @override
+  String get nehirJumpNextMonth => 'Next month';
+
+  @override
+  String get nehirJumpClose => 'Close';
+
+  @override
+  String get nehirPrevMonth => 'Previous month';
+
+  @override
+  String get nehirNextMonth => 'Next month';
+
+  @override
+  String get nehirPrevWeek => 'Previous week';
+
+  @override
+  String get nehirNextWeek => 'Next week';
+
+  @override
+  String get nehirWeeklySummary => 'Weekly summary';
+
+  @override
+  String get nehirMonthlyDigest => 'Monthly digest';
+
+  @override
+  String get nehirCellToday => 'today';
+
+  @override
+  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+
+  @override
+  String get nehirAmendSaved =>
+      'Correction saved; the old value is in the history.';
+
+  @override
+  String get nehirAmendFailed =>
+      'Could not save the correction; the record is unchanged.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+
+  @override
+  String get nehirAmendFuture =>
+      'A completed record (receipt) can\'t be moved to a future date.';
+
+  @override
+  String nehirAreaFinanceToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions today',
+      one: '1 transaction today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaHealthToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count health records today',
+      one: '1 health record today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaLifeRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active routines',
+      one: '1 active routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirAreasNote =>
+      'Opens the existing area screen; your records stay where they are.';
+
+  @override
+  String get importPdfFormatNote =>
+      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+
+  @override
+  String get importPdfNoText =>
+      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+
+  @override
+  String get importPdfNoRows =>
+      'No lines with a date and an amount were found in this PDF.';
+
+  @override
+  String get importPdfEncrypted =>
+      'This PDF is password-protected or encrypted; remove the protection and try again.';
+
+  @override
+  String get importPdfUnreadable =>
+      'This PDF could not be read; the file may be damaged.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'This PDF has more than $max pages; split it and try again.';
+  }
+
+  @override
+  String get nehirChangesTitle => 'Changes';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Time range';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Last week';
+
+  @override
+  String get nehirChangesPeriodMonth => 'This month';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with records in this range',
+      one: '1 day with records in this range',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Source: measurement records';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Source: $count shared days',
+      one: 'Source: 1 shared day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Confidence: counted from records';
+
+  @override
+  String get nehirChangesConfStrong => 'Confidence: high';
+
+  @override
+  String get nehirChangesConfCandidate => 'Confidence: candidate';
+
+  @override
+  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'No records to show in this range. They appear here as you add records.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => 'Nächste 30/90 Tage';
+
+  @override
+  String get financeForecastRowSub => 'Schätzung aus deinen Einträgen';
+
+  @override
+  String get financeForecastRange30 => '30 Tage';
+
+  @override
+  String get financeForecastRange90 => '90 Tage';
+
+  @override
+  String get financeForecastLoad => 'Abos und Rechnungen';
+
+  @override
+  String get financeForecastIncome => 'Erwartete Einnahmen';
+
+  @override
+  String get financeForecastVar => 'Geschätzte Alltagsausgaben';
+
+  @override
+  String get financeForecastNet => 'Netto';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return 'Nicht berücksichtigt: $count (kein nutzbares Datum oder Intervall)';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => 'Noch nichts zu schätzen';
+
+  @override
+  String get financeForecastEmptyBody =>
+      'Füge Abos oder Einnahmen mit Fälligkeitsdatum und ein paar Tage Ausgaben hinzu, dann erscheint hier eine Schätzung.';
+
+  @override
+  String get financeForecastDisclaimer =>
+      'Das ist eine Schätzung, keine Gewissheit. Sie beruht auf deinen gespeicherten Einträgen und früheren Ausgaben.';
+
+  @override
+  String get financeForecastError =>
+      'Die Schätzung konnte nicht geladen werden.';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return 'Mögliche Spanne: $low bis $high';
+  }
+
+  @override
+  String get financeForecastRangeNote =>
+      'Eine Spanne auf Basis deiner Alltagsausgaben der letzten 90 Tage. Sie ist nur eine Schätzung, die Realität kann abweichen.';
+
+  @override
+  String get chatClose => 'Chat schließen';
+
+  @override
+  String get chatGuide =>
+      'Schreibe, sprich oder fotografiere, was du heute getan hast; LifeOS speichert es. Hier kannst du auch Fragen zu deinen Einträgen stellen.';
+
+  @override
+  String get chatHint => 'Nachricht';
+
+  @override
+  String get chatHintAiOff => 'Jetzt schreiben, später verarbeitet';
+
+  @override
+  String get chatAiOffTitle => 'KI ist gerade aus';
+
+  @override
+  String get chatAiOffBody =>
+      'Ich habe deinen Text als Notiz gespeichert. Sobald die KI an ist, wandle ich sie in einen Eintrag um und bitte um deine Bestätigung.';
+
+  @override
+  String chatPending(int n) {
+    return '$n ausstehende Notiz(en)';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'Die KI ist an. Soll ich deine $n ausstehende(n) Notiz(en) in Einträge umwandeln?';
+  }
+
+  @override
+  String get chatProcessNow => 'Jetzt verarbeiten';
+
+  @override
+  String get chatAdd => 'Hinzufügen';
+
+  @override
+  String get chatPhoto => 'Foto';
+
+  @override
+  String get chatReceipt => 'Beleg';
+
+  @override
+  String get chatGallery => 'Galerie';
+
+  @override
+  String get chatPhotoReceived =>
+      'Foto erhalten. Einträge aus Bildern zu lesen ist noch nicht angebunden; schreib mir, was darauf zu sehen ist, dann speichere ich es.';
+
+  @override
+  String get chatVoiceStart => 'Diktieren';
+
+  @override
+  String get chatVoiceStop => 'Zuhören beenden';
+
+  @override
+  String get chatSend => 'Senden';
+
+  @override
+  String chatCandidates(int n) {
+    return 'Ich habe $n Eintrag/Einträge gefunden. Ich speichere sie, sobald du bestätigst:';
+  }
+
+  @override
+  String get chatApprove => 'Bestätigen';
+
+  @override
+  String get chatFix => 'Bearbeiten';
+
+  @override
+  String chatApplied(int n) {
+    return '$n Eintrag/Einträge gespeichert.';
+  }
+
+  @override
+  String get chatNothingApplied =>
+      'Es konnte nichts gespeichert werden. Dein Text bleibt erhalten; versuche es erneut.';
+
+  @override
+  String get chatFixHint => 'Bearbeite die Nachricht und sende sie erneut.';
+
+  @override
+  String get chatFixKeptPending =>
+      'Im Feld steht Text; deine ausstehende Notiz bleibt erhalten.';
+
+  @override
+  String get chatDeleteNote => 'Notiz löschen';
+
+  @override
+  String get chatNoRecords =>
+      'Daraus konnte ich keinen Eintrag machen. Kannst du etwas mehr Details angeben?';
+
+  @override
+  String get chatThinking => 'Ich denke nach…';
+
+  @override
+  String get chatUnknownRow => 'Nicht verstanden';
+
+  @override
+  String get chatSaveFailed =>
+      'Ich konnte die Notiz nicht speichern. Dein Text bleibt erhalten; versuche es erneut.';
+
+  @override
+  String get chatTwinSkipped =>
+      'Ein ähnlicher Eintrag existiert bereits; nicht erneut hinzugefügt.';
+
+  @override
+  String get chatFailedBeforeWrite =>
+      'Verarbeitung nicht möglich. Es wurde nichts gespeichert.';
+
+  @override
+  String get chatKindWater => 'Wasser';
+
+  @override
+  String get chatKindSleep => 'Schlaf';
+
+  @override
+  String get chatKindExpense => 'Ausgabe';
+
+  @override
+  String get chatKindIncome => 'Einnahme';
+
+  @override
+  String get chatKindMood => 'Stimmung';
+
+  @override
+  String get chatKindRecord => 'Eintrag';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return 'Für diesen Eintrag brauche ich die genaue Menge ($names). Es wurde nichts gespeichert; schreibst du es bitte noch einmal mit der Menge? Beispiel: $example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return 'Du hast geschrieben: „$raw“';
+  }
+
+  @override
+  String get chatHedgeNote =>
+      'Die Formulierung wirkt unsicher (verneint, vergangen oder zukünftig?). Prüfe den Originaltext und bestätige nur, wenn er stimmt.';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return ' (keine Einheit angegeben; gespeichert als $unit)';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return 'Laborwert: $marker = $value $unit$unitNote · Datum: heute';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker: kein Wert angegeben';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker: Die Zahl ist unklar (Dezimaltrennzeichen?)';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker: Die Einheit ist nicht $unit; ich rechne keine Einheiten um';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return 'Ein Laboreintrag braucht einen klaren Wert und eine Einheit. Es wurde nichts gespeichert. $parts. Beispiel: hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => 'morgens';
+
+  @override
+  String get chatTimingNoon => 'mittags';
+
+  @override
+  String get chatTimingEvening => 'abends';
+
+  @override
+  String get chatMedKindSupplement => 'Nahrungsergänzung';
+
+  @override
+  String get chatMedKindMedication => 'Medikament';
+
+  @override
+  String get chatFreqWeekly => 'wöchentlich';
+
+  @override
+  String get chatFreqDaily => 'täglich';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return 'Plan ($kind): $name · $dose · $freq$timing · Beginn: heute';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name ist bereits in deinem Plan; nicht erneut hinzugefügt.';
+  }
+
+  @override
+  String get chatHabitFreqDaily => 'täglich';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '$n Tage pro Woche';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return 'Neue Gewohnheit: $name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return 'Die Gewohnheit $name existiert bereits; nicht erneut hinzugefügt.';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return 'Gewohnheit erledigt: $name · Datum: heute';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name ist heute schon abgehakt; ich habe nichts geschrieben.';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return 'Neues Ziel: $title · Zielwert: $target · Bereich: Leben';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return 'Das Ziel $title ist bereits im Plan; nicht erneut hinzugefügt.';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      'Es gibt keinen aktiven Quartalsplan; lege zuerst einen an (z. B. create 2026 Q4 plan). Ich habe nichts geschrieben.';
+
+  @override
+  String get chatGoalPlanFull =>
+      'Der aktive Plan hat bereits 4 Ziele; ich habe kein weiteres hinzugefügt.';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return 'Quartalsplan: $title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return 'Jan–Mär $year';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return 'Apr–Jun $year';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return 'Jul–Sep $year';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return 'Okt–Dez $year';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return 'Ein Plan für $title (oder ein überlappender) existiert bereits; nicht erneut hinzugefügt.';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return 'Dankbarkeitstagebuch (heute, Zeile $line): $text';
+  }
+
+  @override
+  String get chatGratitudeFull =>
+      'Das heutige Dankbarkeitstagebuch hat schon 3 Zeilen; ich habe nichts überschrieben.';
+
+  @override
+  String get chatGratitudeExists =>
+      'Diese Zeile steht schon im heutigen Dankbarkeitstagebuch; nicht erneut hinzugefügt.';
+
+  @override
+  String chatMixedLife(String parts) {
+    return 'In einer Nachricht stehen mehrere Einträge; ich habe keinen geschrieben. Bitte sende diese getrennt: $parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name: keine Dosis angegeben';
+  }
+
+  @override
+  String get chatAskMedNoName => 'kein Name angegeben';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name: keine Häufigkeit angegeben (täglich / wöchentlich)';
+  }
+
+  @override
+  String get chatAskHabitNoName => 'kein Name der Gewohnheit angegeben';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name: an wie vielen Tagen pro Woche (1–7)?';
+  }
+
+  @override
+  String get chatAskHabitNotFound =>
+      'Ich habe keine Gewohnheit mit diesem Namen gefunden';
+
+  @override
+  String get chatAskGoalNoName => 'kein Name des Ziels angegeben';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name: Der Zielwert ist keine einzelne Zahl (z. B. 12 Bücher)';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter =>
+      'welches Quartal? (z. B. create 2026 Q4 plan)';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      'kein Dankbarkeitstext angegeben (z. B. gratitude: my family is well)';
+
+  @override
+  String chatAskLife(String parts) {
+    return 'Es fehlen Angaben. Es wurde nichts gespeichert. $parts. Beispiel: add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10: Denke an den letzten Monat. Ich stelle 10 Fragen; antworte jeweils mit einer Zahl von 0–4 oder mit den Worten ($scale). Schreibe \"cancel\", um abzubrechen. Das ist keine Diagnose und keine medizinische Deutung.';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return 'Frage $n/10: $text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      'Das konnte ich nicht als Antwort lesen; es wurde nichts gespeichert. Schreibe eine Zahl von 0–4 oder eine der Optionen. Ich stelle dieselbe Frage noch einmal.';
+
+  @override
+  String get chatPssCancelled =>
+      'PSS-10 abgebrochen. Es wurde nichts gespeichert.';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 abgeschlossen. Summe: $total/40. Ich speichere es, sobald du bestätigst:';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return 'Aussage $n: $answer ($label)';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return 'Summe: $total/40 (Aussagen 4, 5, 7 und 8 werden umgekehrt gewertet)';
+  }
+
+  @override
+  String get chatEditKindMed => 'Medikamenten-/Supplement-Plan';
+
+  @override
+  String get chatEditKindHabit => 'Gewohnheit';
+
+  @override
+  String get chatEditKindGoal => 'Ziel';
+
+  @override
+  String get chatEditKindGratitude => 'Dankbarkeitszeile';
+
+  @override
+  String get chatEditKindWater => 'Wassereintrag';
+
+  @override
+  String get chatEditKindSleep => 'Schlafeintrag';
+
+  @override
+  String get chatEditKindExpense => 'Ausgabeneintrag';
+
+  @override
+  String get chatEditKindIncome => 'Einnahmeneintrag';
+
+  @override
+  String get chatEditKindMood => 'Stimmungseintrag';
+
+  @override
+  String get chatEditKindLab => 'Laboreintrag';
+
+  @override
+  String get chatEditKindPlan => 'Quartalsplan';
+
+  @override
+  String get chatEditAnyKind => 'bearbeitbarer Eintrag';
+
+  @override
+  String get chatEditBulk =>
+      'Ich lösche nichts gesammelt. Nenne einen einzelnen Eintrag (z. B. “delete the last medication”) oder lösche alle Daten in den Einstellungen. Ich habe nichts gelöscht.';
+
+  @override
+  String get chatEditLastUntracked =>
+      'Der zuletzt geschriebene Eintrag ist von einer Art, die ich im Chat nicht löschen kann (Wasser, Schlaf, Ausgaben, Stimmung, Labor…); ich habe nichts anderes gelöscht. Lösche ihn bitte auf seinem Bildschirm. Ich habe nichts geändert.';
+
+  @override
+  String get chatEditMulti =>
+      'Du hast mehrere Arten genannt; welche? Nenne nur eine Art. Ich habe nichts geändert.';
+
+  @override
+  String get chatEditNeedKind =>
+      'Was soll ich korrigieren? Nenne die Art (z. B. “make the goal 12”, “make the dose 10 mg”). Ich habe nichts geändert.';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return 'Ich kann $kind nicht im Chat löschen: Er wird an mehreren Stellen gespeichert und lässt sich nicht sicher rückgängig machen. Lösche ihn bitte auf seinem Bildschirm. Ich habe nichts geändert.';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return 'Ich kann $kind nicht im Chat korrigieren: Er wird an mehreren Stellen gespeichert und lässt sich nicht sicher rückgängig machen. Korrigiere ihn bitte auf seinem Bildschirm. Ich habe nichts geändert.';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return 'Ich habe in dieser Sitzung keinen per Chat geschriebenen Eintrag gefunden ($kind). Ich habe nichts geändert.';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return 'Es gibt mehrere Einträge; welchen soll ich löschen? Antworte mit einer Nummer oder einem Namen (oder “cancel”):\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return 'Es gibt mehrere Einträge; welchen soll ich korrigieren? Antworte mit einer Nummer oder einem Namen (oder “cancel”):\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped =>
+      'Die Auswahl habe ich nicht verstanden; ich habe nichts geändert. Sag es gern noch einmal.';
+
+  @override
+  String get chatEditCancelled =>
+      'Okay, abgebrochen; ich habe nichts geändert.';
+
+  @override
+  String get chatEditChanged =>
+      'Dieser Eintrag existiert nicht mehr oder wurde inzwischen geändert; ich habe ihn nicht angerührt.';
+
+  @override
+  String get chatEditHabitHasLogs =>
+      'Diese Gewohnheit hat abgehakte Tage; Löschen würde sie unwiderruflich entfernen. Lösche sie im Bildschirm Gewohnheiten. Ich habe sie nicht angerührt.';
+
+  @override
+  String get chatEditGoalProgress =>
+      'Dieses Ziel hat Fortschritt; Löschen würde ihn entfernen. Lösche es im Bildschirm Ziele. Ich habe es nicht angerührt.';
+
+  @override
+  String get chatEditNeedDose =>
+      'Schreibe die neue Dosis mit Einheit (z. B. “make the dose 10 mg”). Ich habe nichts geändert.';
+
+  @override
+  String get chatEditNeedNumber =>
+      'Schreibe den neuen Wert als einzelne Zahl (z. B. “make the goal 12”). Ich habe nichts geändert.';
+
+  @override
+  String get chatEditDeleteTitle =>
+      'Bestätigst du das Löschen dieses Eintrags? Das lässt sich nicht rückgängig machen:';
+
+  @override
+  String get chatEditFixTitle => 'Bestätigst du diese Änderung?';
+
+  @override
+  String get chatConfirmDelete => 'Löschen';
+
+  @override
+  String get chatConfirmFix => 'Ändern';
+
+  @override
+  String get chatCancelEdit => 'Abbrechen';
+
+  @override
+  String get chatDeletedOk => 'Gelöscht.';
+
+  @override
+  String get chatFixedOk => 'Geändert.';
+
+  @override
+  String get chatEditNotDone =>
+      'Nichts geändert: Der Eintrag existiert nicht mehr oder wurde inzwischen geändert.';
+
+  @override
+  String chatDelRow(String item) {
+    return 'Wird gelöscht: $item';
+  }
+
+  @override
+  String get chatHealthDeleteNote =>
+      'Gesundheitsdaten: werden dauerhaft aus deinem Medikamentenplan entfernt. Das ist keine medizinische Beratung; sprich mit deiner Ärztin oder deinem Arzt, bevor du ein Medikament absetzt.';
+
+  @override
+  String get chatDelTracesRow =>
+      'Alles, was daraus abgeleitet wurde (Tagessummen, verknüpfte Einträge), wird zusammen gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get chatEditBlocked =>
+      'Ich habe nichts gelöscht: Auf demselben Eintrag liegen deine eigene Notiz oder Faktoren. Bitte lösche ihn auf seinem Bildschirm.';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return 'Wird geändert: $item → $to';
+  }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / Serie';
+
+  @override
+  String get chatLifestyleCatRead => 'Buch';
+
+  @override
+  String get chatLifestyleCatPlay => 'Spiel';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobby';
+
+  @override
+  String get chatLifestyleStatusDone => 'fertig';
+
+  @override
+  String get chatLifestyleStatusProgress => 'läuft';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Lebensstil-Liste: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '„$title“ steht schon in deiner Lebensstil-Liste; nicht erneut hinzugefügt.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Den Titel habe ich nicht erkannt, deshalb wurde nichts gespeichert. Beispiel: Ich habe Severance gesehen · Ich habe angefangen, Dune zu lesen · Hobby: Schach';
+
+  @override
+  String get chatEditKindLifestyle => 'Lebensstil-Eintrag';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Einen Lebensstil-Eintrag kann ich im Chat nicht ändern. Lösche ihn und füge ihn mit den richtigen Angaben neu hinzu. Ich habe nichts geändert.';
 }

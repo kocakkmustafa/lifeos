@@ -33,16 +33,9 @@ final _healthWriteCall = RegExp(
 /// Doğrulanarak elenmiş meşru desenler: başarı/uyarı mesajı gösterir ama
 /// kalıcılık başka katmandadır (sonucu çağırana döndürme, controller, auth).
 const _allowlist = <String>{
-  'lib/features/routines/widgets/value_checkin_sheet.dart', // Navigator.pop ile sonuç döner
   'lib/features/archive_center/archive_center_screen.dart', // controller.notifier
   'lib/features/auth/reset_password_screen.dart', //          Supabase auth
-  'lib/features/today/widgets/capture_bar.dart', //           onay sheet + provider
   'lib/features/life/screens/gratitude_journal_screen.dart', // secure storage
-  // v2 L-051: `_LogSheetBody._handleSave` snackbar'ı gösterir ama kalıcılık
-  // ZORUNLU `onSave` geri çağrısındadır (aynı dosyadaki dört `show*LogSheet`
-  // fonksiyonu). Tarama bu dolaylılığı göremiyor. Dosya denetimsiz KALMIYOR:
-  // aşağıdaki ikinci test her sheet açıcısının gerçekten yazdığını sınar.
-  'lib/features/health/widgets/health_log_sheets.dart',
 };
 
 String _stripComments(String src) =>
@@ -136,41 +129,6 @@ void main() {
           'Bu metotlar kullanıcıya sonuç bildiriyor ama kalıcı yazım '
           'içermiyor. Gerçekten yazın ya da mesajı kaldırın:\n'
           '${offenders.join('\n')}',
-    );
-  });
-
-  // ── Dar kapı: her kayıt sheet'i GERÇEKTEN yazmalı ──────────────────────
-  //
-  // Yukarıdaki genel tarama `health_log_sheets.dart`'ı allowlist'te bıraktı
-  // (snackbar ile yazım arasında bir geri çağrı indirekliği var). Bu test o
-  // boşluğu daha DAR bir kuralla kapatır: dosyadaki her `show*LogSheet`
-  // fonksiyonunun gövdesi bir depo yazımı içermek ZORUNDA. Yeni bir sheet
-  // eklenip yazımı unutulursa burada kırılır.
-  test('her show*LogSheet gövdesi gerçek bir depo yazımı içerir', () {
-    const path = 'lib/features/health/widgets/health_log_sheets.dart';
-    final src = _stripComments(File(path).readAsStringSync());
-
-    final opener = RegExp(r'Future<void>\s+(show\w*LogSheet)\s*\(');
-    final matches = opener.allMatches(src).toList();
-    expect(matches, isNotEmpty, reason: 'sheet açıcısı bulunamadı: $path');
-
-    final offenders = <String>[];
-
-    for (var i = 0; i < matches.length; i++) {
-      final start = matches[i].end;
-      final end = i + 1 < matches.length ? matches[i + 1].start : src.length;
-      final body = src.substring(start, end);
-      if (!_healthWriteCall.hasMatch(body)) {
-        offenders.add(matches[i].group(1)!);
-      }
-    }
-
-    expect(
-      offenders,
-      isEmpty,
-      reason:
-          'Bu sheet\'ler kayıt vaat ediyor ama hiçbir şey yazmıyor: '
-          '${offenders.join(', ')}',
     );
   });
 }

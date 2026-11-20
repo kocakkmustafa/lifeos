@@ -38,4 +38,7 @@ abstract class HealthWriteRepository {
   /// [saveBloodworkEntry] stores plus the generated 'id'/'savedAt').
   /// Returns an empty list if nothing has been logged.
   Future<List<Map<String, dynamic>>> getBloodworkEntries();
+
+  /// LIFE-UI-11: removes one bloodwork entry by its 'id' (no-op when absent).
+  Future<void> deleteBloodworkEntry(String id);
 }

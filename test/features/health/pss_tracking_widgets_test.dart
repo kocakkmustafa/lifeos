@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/features/health/data/repositories/pss10_repository.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
@@ -49,7 +50,19 @@ void _expectNoCategory() {
   }
 }
 
+// LIFE-UI-08d: PSS-10 artık kalıcı depodan okunur (tek kaynak). Test deposu
+// bellek içi sahte; Hive/hesap yok. Gerçek Hive turu: pss10_persistence_test.
+class _MemPss extends Pss10Repository {
+  List<PSS10Result> items = [];
+  @override
+  Future<List<PSS10Result>> getAll() async => items;
+}
+
+final _mem = _MemPss();
+final _memOverride = pss10RepoProvider.overrideWithValue(_mem);
+
 void main() {
+  setUp(() => _mem.items = []);
   for (final total in [0, 13, 14, 26, 27, 40]) {
     testWidgets(
       'existing total $total is shown without a clinical band or recoloring',
@@ -57,6 +70,7 @@ void main() {
         final previous = _result(total);
         final container = ProviderContainer(
           overrides: [
+            _memOverride,
             stressAnalyticsVMProvider.overrideWith(
               (ref) => StressAnalyticsVM(
                 pss10: previous,
@@ -84,7 +98,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(l10n.healthPss10ResultDisclaimer), findsOneWidget);
-        expect(find.text(l10n.healthPss10CollectionPaused), findsOneWidget);
+        expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
         expect(find.byIcon(Icons.edit_note), findsNothing);
         _expectNoCategory();
         expect(container.read(stressAnalyticsVMProvider).pss10, same(previous));
@@ -96,9 +110,9 @@ void main() {
       tester,
     ) async {
       final previous = _result(total);
-      final container = ProviderContainer();
+      final container = ProviderContainer(overrides: [_memOverride]);
       addTearDown(container.dispose);
-      container.read(latestPSS10Provider.notifier).state = previous;
+      _mem.items = [previous];
       await tester.pumpWidget(_harness(container, const PSS10Screen()));
       await tester.pump();
       final l10n = AppLocalizations.of(
@@ -109,7 +123,7 @@ void main() {
         find.text(l10n.healthStressPss10LatestScore(total)),
         findsOneWidget,
       );
-      expect(find.text(l10n.healthPss10CollectionPaused), findsOneWidget);
+      expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
       expect(find.text(l10n.healthPss10Reference), findsOneWidget);
       expect(find.byType(ElevatedButton), findsNothing);
       expect(
@@ -129,6 +143,7 @@ void main() {
   ) async {
     final container = ProviderContainer(
       overrides: [
+        _memOverride,
         stressAnalyticsVMProvider.overrideWith(
           (ref) => const StressAnalyticsVM(
             dailyStressHistory: [],
@@ -154,7 +169,7 @@ void main() {
       l10n.healthInsightStressActionStep1,
       'Review your recent stress records',
     );
-    expect(find.text(l10n.healthPss10CollectionPaused), findsOneWidget);
+    expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
     expect(find.text(l10n.healthStressPss10LatestScore(0)), findsNothing);
     expect(find.byIcon(Icons.edit_note), findsNothing);
     _expectNoCategory();

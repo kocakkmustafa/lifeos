@@ -2,10 +2,19 @@
 // app-meta slice; other scopes, unscoped rows and device-wide meta remain.
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
+import 'package:lifeos/data/repositories/hive_today_focus_store.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/today/priority/today_focus.dart';
+import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -56,4 +65,89 @@ void main() {
     // Idempotent: a retry of an already-erased scope finds nothing.
     expect(await HiveService.clearScopeData('scope-a'), 0);
   });
+
+  // LIFE-DEL-01: secure_settings closed is safe only when no file is on disk.
+  test('closed secure_settings with a file on disk fails closed', () async {
+    await HiveService.writeSecureSetting(
+      HiveService.chatPendingNotesKeyFor('scope-a'),
+      'synthetic-note',
+    );
+    await Hive.box<dynamic>('secure_settings').close();
+    expect(File('${root.path}/secure_settings.hive').existsSync(), isTrue);
+    await expectLater(
+      HiveService.clearScopeData('scope-a'),
+      throwsA(isA<HiveWipeIncomplete>()),
+    );
+  });
+
+  test('closed secure_settings with no file on disk is skipped', () async {
+    await Hive.box<dynamic>('secure_settings').deleteFromDisk();
+    expect(File('${root.path}/secure_settings.hive').existsSync(), isFalse);
+    expect(Hive.isBoxOpen('secure_settings'), isFalse);
+    expect(await HiveService.clearScopeData('scope-a'), 2);
+  });
+
+  // LIFE-P0-06: production account erasure = FinanceOwnerPurge (candidates) +
+  // clearScopeData (Hive slice), in that order (AccountDeletionService
+  // ._purgeLocal). clearAllUserData is not on this path.
+  test(
+    'account purge keeps B candidates and focus; removes every A trace',
+    () async {
+      final cipher = HiveAesCipher(List<int>.generate(32, (i) => 255 - i));
+      EncryptedBoxOpener.debugCipherProvider = () async => cipher;
+      addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final store = DriftCaptureCandidateStore(db);
+      const focus = HiveTodayFocusStore();
+      final t0 = DateTime(2026, 11, 8, 10);
+      CaptureCandidate candidate(String raw, double amount) => CaptureCandidate(
+        kind: CandidateKind.receipt,
+        raw: raw,
+        amount: amount,
+        unit: 'tl',
+        date: DateTime(2026, 11, 3),
+        provenance: SourceProvenance(
+          source: CaptureSource.photoOcr,
+          createdAt: t0,
+          confidence: 1,
+        ),
+      ).confirm(t0);
+      final refA = FinanceOwnerRefs.forScope('scope-a');
+      final refB = FinanceOwnerRefs.forScope('scope-b');
+      await store.write(candidate('a-dekont-1', 101), ownerRef: refA);
+      await store.write(candidate('a-dekont-2', 102), ownerRef: refA);
+      await store.write(candidate('b-dekont-1', 103), ownerRef: refB);
+      ScopeService.setCurrentUserId('scope-a');
+      await focus.write({TodayFocusArea.bills, TodayFocusArea.warranties});
+      ScopeService.setCurrentUserId('scope-b');
+      await focus.write({TodayFocusArea.appointments});
+      // Preconditions: both owners' data genuinely exists.
+      expect(await store.confirmedFor(refA), hasLength(2));
+      expect(await store.confirmedFor(refB), hasLength(1));
+      expect(await focus.read(), {TodayFocusArea.appointments});
+      ScopeService.setCurrentUserId('scope-a');
+      expect(await focus.read(), hasLength(2));
+
+      final rows = await FinanceOwnerPurge(db).purge(refA);
+      final deleted = await HiveService.clearScopeData('scope-a');
+
+      expect(rows, greaterThanOrEqualTo(2));
+      expect(deleted, greaterThanOrEqualTo(2), reason: 'tracker + meta slice');
+      expect(await store.confirmedFor(refA), isEmpty);
+      expect(await focus.read(), isEmpty);
+      expect(
+        (HiveService.readAppMeta()!['scopes'] as Map).containsKey('scope-a'),
+        isFalse,
+      );
+      ScopeService.setCurrentUserId('scope-b');
+      final bCandidates = await store.confirmedFor(refB);
+      expect(bCandidates.map((c) => c.raw), ['b-dekont-1']);
+      expect(await focus.read(), {TodayFocusArea.appointments});
+      expect(HiveService.readScopedMeta()['locale'], 'de');
+      expect(HiveService.readTrackers().map((t) => t['id']), [
+        'tracker-scope-b',
+      ]);
+    },
+  );
 }

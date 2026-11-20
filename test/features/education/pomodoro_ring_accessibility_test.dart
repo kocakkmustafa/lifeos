@@ -350,7 +350,7 @@ void main() {
       tester.widget<Text>(find.text(h.labels.educationPomodoroFocusMode)).style,
       LifeType.sectionLabel(
         element,
-      ).copyWith(fontSize: 11, letterSpacing: .12 * 11),
+      ).copyWith(fontSize: 12, letterSpacing: .06 * 12),
     );
     expect(
       tester.widget<Text>(find.text('25:00')).style,

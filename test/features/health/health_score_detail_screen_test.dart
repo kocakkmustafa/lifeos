@@ -13,7 +13,7 @@ import 'package:lifeos/features/health/domain/value_objects/computed_score.dart'
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/screens/health_score_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/features/health/widgets/health_ui04.dart';
 
 UHIv2Result _result({
   required double total,
@@ -81,7 +81,7 @@ void main() {
     await tester.pumpWidget(_harness(empty));
     await tester.pumpAndSettle();
 
-    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.byType(HealthNote), findsOneWidget);
     expect(find.text('70'), findsNothing); // skor uydurulmadı
   });
 
@@ -111,9 +111,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('78'), findsWidgets); // gerçek toplam skor
-    expect(find.text('BU SKOR NASIL HESAPLANIYOR'), findsOneWidget);
+    expect(find.text('SKOR NASIL HESAPLANIYOR'), findsOneWidget);
     expect(find.text('AASM 2015'), findsOneWidget); // bilimsel referans
-    expect(find.textContaining('Son 7 gün'), findsOneWidget); // pencere vurgusu
+    expect(find.textContaining('SON 7 GÜN'), findsOneWidget); // pencere (kahraman etiketi büyük harf)
     expect(find.textContaining('Sistem yükü düzeltmesi'), findsOneWidget);
     expect(find.textContaining('Beslenme: dahil edilmedi'),
         findsOneWidget); // hariç tutulan dürüstçe listelenir

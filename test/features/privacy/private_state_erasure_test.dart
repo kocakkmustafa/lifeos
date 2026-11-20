@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:io';
 import 'dart:async';
 
@@ -69,13 +72,18 @@ import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/capture_event_store.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
-import 'package:lifeos/features/today/widgets/capture_bar.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart';
 import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
 import 'package:lifeos/features/today/presentation/screens/lifestyle_journal_screen.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+
+// Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
+// gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
+const _loadSafeGuard = Duration(seconds: 30);
 
 class _DeletionAuth extends Fake implements AuthService {
   String? userId = 'erasure-owner';
@@ -234,6 +242,7 @@ void main() {
       authServiceProvider.overrideWithValue(auth),
       healthPlatformServiceProvider.overrideWithValue(healthPlatform),
       quickCaptureApplyProvider.overrideWith((ref) => capture),
+      aiAvailableProvider.overrideWith((ref) async => false),
       appDatabaseProvider.overrideWith((ref) {
         final db = AppDatabase.forTesting(
           fileBacked
@@ -608,7 +617,7 @@ void main() {
 
   for (final locale in ['en', 'tr']) {
     testWidgets(
-      'internal full-device barrier: $locale disposed CaptureBar drops late result',
+      'internal full-device barrier: $locale sohbet (LIFE-UI-12): silme sonrası geç kayıt sonucu düşer',
       (tester) async {
         await tester.pumpWidget(
           UncontrolledProviderScope(
@@ -620,22 +629,24 @@ void main() {
                 theme: buildAppTheme(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
-                home: const Scaffold(body: CaptureBar()),
+                home: const ChatPage(),
               ),
             ),
           ),
         );
         await tester.pumpAndSettle();
         final l10n = AppLocalizations.of(
-          tester.element(find.byType(CaptureBar)),
+          tester.element(find.byType(ChatPage)),
         )!;
         expect(l10n.localeName, locale);
-        await tester.enterText(find.byType(TextField), 'su 500');
-        await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
-        await tester.pumpAndSettle();
-        await tester.runAsync(
-          () => tester.tap(find.text(l10n.captureSheetApply(1))),
+        await tester.enterText(
+          find.byKey(const ValueKey('chat-input')),
+          locale == 'tr' ? 'su 500 ml' : 'water 500 ml',
         );
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('chat-send')));
+        await tester.pumpAndSettle();
+        await tester.runAsync(() => tester.tap(find.text(l10n.chatApprove)));
         await drive(tester, () => capture.entered.future);
         await drive(tester, fullDeviceWipeFixture);
         await tester.pumpAndSettle();
@@ -681,7 +692,10 @@ void main() {
         );
         expect(Hive.box(captureEventsBoxName).length, 1);
         expect(
-          tester.widget<TextField>(find.byType(TextField)).controller!.text,
+          tester
+              .widget<TextField>(find.byKey(const ValueKey('chat-input')))
+              .controller!
+              .text,
           isEmpty,
         );
         expect(tester.takeException(), isNull);
@@ -1058,7 +1072,7 @@ void main() {
 
   for (final language in ['en', 'tr']) {
     testWidgets(
-      'internal full-device barrier: $language lifestyle controller and draft erase',
+      'internal full-device barrier: $language lifestyle screen erases',
       (tester) async {
         await tester.runAsync(
           () => LifestyleRepository().save(
@@ -1086,16 +1100,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final field = find.byType(TextField);
+        final note = find.byKey(const ValueKey('lifestyle-note'));
         await tester.scrollUntilVisible(
-          field,
+          note,
           450,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(
-          tester.widget<TextField>(field).controller!.text,
-          'private-lifestyle-note',
-        );
+        expect(find.text('private-lifestyle-note'), findsOneWidget);
         late Future<void> wiping;
         await tester.runAsync(() async {
           wiping = fullDeviceWipeFixture();
@@ -1107,28 +1118,10 @@ void main() {
         await tester.pump();
         await tester.runAsync(() => wiping);
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          field,
-          450,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+        // LIFE-UI-04: read-only screen; erased entry is gone from the screen.
+        expect(find.text('private-lifestyle-note'), findsNothing);
+        expect(find.byKey(const ValueKey('lifestyle-note')), findsNothing);
         expect(LifestyleRepository().getToday(), isNull);
-        final l10n = AppLocalizations.of(tester.element(field))!;
-        await tester.scrollUntilVisible(
-          find.text(l10n.todayLifestyleSave),
-          300,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.runAsync(
-          () => tester.tap(find.text(l10n.todayLifestyleSave)),
-        );
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pumpAndSettle();
-        expect(LifestyleRepository().getToday()!.notes, isNull);
-        expect(LifestyleRepository().getToday()!.caffeineCups, 0);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },
@@ -1157,7 +1150,7 @@ void main() {
         saved,
         throwsA(isA<BackupOperationCancelled>()),
       );
-      await entered.future.timeout(const Duration(seconds: 5));
+      await entered.future.timeout(_loadSafeGuard);
       var completed = false;
       final wiping = fullDeviceWipeFixture().then((_) {
         completed = true;
@@ -1385,7 +1378,7 @@ void main() {
         old.write('late'),
         throwsA(isA<BackupOperationCancelled>()),
       );
-      await entered.future.timeout(const Duration(seconds: 5));
+      await entered.future.timeout(_loadSafeGuard);
       var completed = false;
       final wiping = fullDeviceWipeFixture().then((_) {
         completed = true;
@@ -1394,7 +1387,7 @@ void main() {
         while (!BackupLifecycle.isWiping) {
           await Future<void>.delayed(Duration.zero);
         }
-      })().timeout(const Duration(seconds: 5));
+      })().timeout(_loadSafeGuard);
       expect(completed, isFalse);
       release.complete();
       await rejected;

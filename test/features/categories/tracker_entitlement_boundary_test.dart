@@ -19,6 +19,9 @@ import 'package:lifeos/features/categories/categories_screen.dart';
 import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/trackers/trackers_screen.dart';
+import 'package:lifeos/features/categories/varlik_b_parts.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_varlik_b.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
@@ -394,7 +397,7 @@ void main() {
             expect(l10n.localeName, language);
             await tester.runAsync(() async {
               if (path == 'trackers') {
-                await tester.tap(find.text(l10n.trackersSegmentArchived));
+                await tester.tap(find.text(LifeStrings(language == 'tr').trkArchived));
                 await tester.pumpAndSettle();
                 await tester.tap(find.byKey(Key('tracker_menu_t$active')));
                 await tester.pumpAndSettle();
@@ -402,29 +405,20 @@ void main() {
                 await tester.pumpAndSettle();
                 await Future<void>.delayed(const Duration(milliseconds: 100));
               } else if (path == 'legacy-archive') {
-                await tester.tap(
-                  find.byTooltip(l10n.archivedCatsUnarchiveTooltip),
-                );
+                await tester.tap(find.text(LifeStrings(language == 'tr').undo));
               } else if (path == 'legacy-switch') {
                 final target = find.ancestor(
                   of: find.text('Stored $active'),
-                  matching: find.byType(ListTile),
+                  matching: find.byType(VarlikBRow),
                 );
                 await tester.ensureVisible(target);
                 await tester.tap(
                   find.descendant(of: target, matching: find.byType(Switch)),
                 );
               } else if (path == 'legacy-detail') {
-                final tile = find.widgetWithText(
-                  SwitchListTile,
-                  l10n.categoriesActive,
-                );
-                await tester.ensureVisible(tile);
-                await tester.tap(tile);
-                await tester.pumpAndSettle();
-                final save = find.text(l10n.categoriesSave);
-                await tester.ensureVisible(save);
-                await tester.tap(save);
+                final toggle = find.byType(Switch);
+                await tester.ensureVisible(toggle);
+                await tester.tap(toggle);
               } else {
                 if (bulk) {
                   await tester.tap(find.text(l10n.archiveActionSelect));

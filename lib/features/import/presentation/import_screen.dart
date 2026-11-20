@@ -31,9 +31,12 @@ import 'package:lifeos/features/finance/providers/finance_planning_providers.dar
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/import/domain/import_file_guard.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
+import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
+import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 enum _ImportStage {
@@ -82,7 +85,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   bool _planLoading = false;
   String? _targetAssetId;
   final Map<String, String> _routineIdByHabit = {};
-  bool _includeDuplicates = false;
+  // Satır bazlı "yine de ekle": plan.items indeksleri (varsayılan boş).
+  final Set<int> _includedDuplicates = {};
   List<Routine> _routines = const [];
 
   // Aşama D — uygula.
@@ -92,8 +96,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.importTitle),
+    return LifeScreenScaffold(
+      title: l10n.importTitle,
+      showBack: true,
       child: _loading
           ? Center(
               child: CircularProgressIndicator(
@@ -196,6 +201,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         icon: Icons.upload_file_outlined,
         onPressed: _pickFile,
       ),
+      const SizedBox(height: LifeTokens.space3),
+      Text(
+        l10n.importPdfFormatNote,
+        style: LifeType.caption(context).copyWith(fontSize: 13),
+      ),
     ];
   }
 
@@ -203,11 +213,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() => _error = null);
     const typeGroup = XTypeGroup(
       label: 'import',
-      extensions: ['csv', 'zip', 'txt'],
+      extensions: ['csv', 'zip', 'txt', 'pdf'],
     );
     XFile? file;
     try {
-      file = await openFile(acceptedTypeGroups: [typeGroup]);
+      file = await ref.read(importFilePickerProvider)(typeGroup);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
       return;
@@ -226,6 +236,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         await _onReport(
           parseLoop(ImportFileGuard.readArchiveTextEntries(bytes)),
         );
+      } else if (file.name.toLowerCase().endsWith('.pdf')) {
+        await _onPdfPicked(file);
       } else {
         final content = await _readTextFile(file);
         final format = detectFormat(content, fileName: file.name);
@@ -242,6 +254,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             _startGenericMapping(content);
         }
       }
+    } on PdfTextExtractionFailure catch (e) {
+      if (mounted) {
+        setState(() => _error = _pdfFailureMessage(e.reason));
+      }
     } catch (e) {
       // mühür P2-2 — ham istisna kullanıcıya GÖSTERİLMEZ; l10n'lu dürüst
       // mesaj (teknik ayrıntı yine de {error} yer tutucusunda görünür).
@@ -252,6 +268,37 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// LIFE-P1-01e — PDF: metin cihaz içinde çıkarılır (OCR yok), "tarih ...
+  /// tutar" satırları CSV adayına çevrilir ve MEVCUT genel CSV eşleme/önizleme
+  /// hattına girer (mükerrer/"yine de ekle" akışı aynen geçerli).
+  Future<void> _onPdfPicked(XFile file) async {
+    ImportFileGuard.checkFileSize(await file.length());
+    final bytes = await file.readAsBytes();
+    final result = await ref
+        .read(pdfTextExtractionServiceProvider)
+        .extract(bytes);
+    final candidates = PdfStatementCandidates.fromText(result.text);
+    if (!mounted) return;
+    if (candidates.candidateCount == 0) {
+      setState(() => _error = AppLocalizations.of(context)!.importPdfNoRows);
+      return;
+    }
+    _startGenericMapping(candidates.csv);
+  }
+
+  String _pdfFailureMessage(PdfExtractFailure reason) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (reason) {
+      PdfExtractFailure.noText => l10n.importPdfNoText,
+      PdfExtractFailure.encrypted => l10n.importPdfEncrypted,
+      PdfExtractFailure.tooManyPages => l10n.importPdfTooManyPages(
+        PdfTextExtractionService.maxPages,
+      ),
+      PdfExtractFailure.malformed ||
+      PdfExtractFailure.timedOut => l10n.importPdfUnreadable,
+    };
   }
 
   /// mühür P2-2 — bazı dosyalar geçerli UTF-8 değildir (ör. Latin-1/Windows-
@@ -566,7 +613,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _stage = _ImportStage.preview;
       _targetAssetId = null;
       _routineIdByHabit.clear();
-      _includeDuplicates = false;
+      _includedDuplicates.clear();
       _result = null;
       _plan = null;
     });
@@ -627,7 +674,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         vehicles: vehicles,
         targetAssetId: _targetAssetId,
         onTargetAssetChanged: (id) {
-          setState(() => _targetAssetId = id);
+          // Seçim bu hedef bağlamında yapılmadı: plan değişince sıfırlanır.
+          setState(() {
+            _targetAssetId = id;
+            _includedDuplicates.clear();
+          });
           _recomputePlan();
         },
         onGoToAssets: () => context.push('/assets'),
@@ -641,12 +692,29 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             } else {
               _routineIdByHabit[habit] = routineId;
             }
+            _includedDuplicates.clear();
           });
           _recomputePlan();
         },
-        includeDuplicates: _includeDuplicates,
-        onIncludeDuplicatesChanged: (v) =>
-            setState(() => _includeDuplicates = v),
+        includedDuplicates: _includedDuplicates,
+        onDuplicateToggled: (index, v) => setState(() {
+          if (v) {
+            _includedDuplicates.add(index);
+          } else {
+            _includedDuplicates.remove(index);
+          }
+        }),
+        onIncludeAllDuplicatesChanged: (v) => setState(() {
+          _includedDuplicates.clear();
+          if (v) {
+            final items = _plan?.items ?? const <ImportPlanItem>[];
+            for (var i = 0; i < items.length; i++) {
+              if (items[i].decision == ImportRowDecision.duplicate) {
+                _includedDuplicates.add(i);
+              }
+            }
+          }
+        }),
         saving: _saving || _planLoading,
         onApply: _apply,
       ),
@@ -660,7 +728,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     try {
       final result = await ref
           .read(importApplyServiceProvider)
-          .apply(plan, includeDuplicates: _includeDuplicates);
+          .apply(plan, includeDuplicateIndexes: Set.of(_includedDuplicates));
       if (!mounted) return;
       // v2 L5 asset_detail_screen invalidate deseni — aşağı akış görünümleri
       // yeni yazılan varlık kayıtlarını hemen görsün.
@@ -675,7 +743,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       ref.invalidate(moodTodayProvider);
       ref.invalidate(moodHistoryProvider);
       ref.invalidate(daySummaryRoutinesProvider);
-      // Yeni ölçümler korelasyon taramasına anında yansısın (capture_bar emsali).
+      // Yeni ölçümler korelasyon taramasına anında yansısın (sohbet yazımı emsali).
       ref.invalidate(brainCrossMetricInsightsProvider);
       // v2 kapı-3: addFinance ile yazılan satırlar finans hub'ın "bugün"
       // listesine anında yansısın (denetim 2026-07-29).
@@ -691,6 +759,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       // "apply" görünür ve kullanıcı tekrar dener → aynı satırlar İKİNCİ kez
       // yazılır). Planı ZORLA yeniden hesapla — dedup artık kısmi-yazılmış
       // satırları görür, önek `duplicate`'e döner, yalnız kuyruk `apply` kalır.
+      // Kısmi yazılan satırlar artık `duplicate`: eski seçim onları ÇİFT
+      // yazdırırdı → satır seçimi sıfırlanır.
+      if (mounted) setState(_includedDuplicates.clear);
       await _recomputePlan();
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -762,7 +833,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _daylioMoodSelections.clear();
       _targetAssetId = null;
       _routineIdByHabit.clear();
-      _includeDuplicates = false;
+      _includedDuplicates.clear();
     });
   }
 }
@@ -892,8 +963,9 @@ class ImportPreviewSection extends StatelessWidget {
     required this.routines,
     required this.routineIdByHabit,
     required this.onHabitRoutineChanged,
-    required this.includeDuplicates,
-    required this.onIncludeDuplicatesChanged,
+    required this.includedDuplicates,
+    required this.onDuplicateToggled,
+    required this.onIncludeAllDuplicatesChanged,
     required this.saving,
     required this.onApply,
   });
@@ -910,8 +982,13 @@ class ImportPreviewSection extends StatelessWidget {
   final Map<String, String> routineIdByHabit;
   final void Function(String habitName, String? routineId)
   onHabitRoutineChanged;
-  final bool includeDuplicates;
-  final ValueChanged<bool> onIncludeDuplicatesChanged;
+
+  /// Yine de eklenecek mükerrer satırların `plan.items` indeksleri.
+  final Set<int> includedDuplicates;
+  final void Function(int index, bool include) onDuplicateToggled;
+
+  /// "Tümünü seç / temizle" kısayolu.
+  final ValueChanged<bool> onIncludeAllDuplicatesChanged;
   final bool saving;
   final VoidCallback onApply;
 
@@ -919,11 +996,22 @@ class ImportPreviewSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final currentPlan = plan;
-    final applyCount = currentPlan == null
+    final selectedDuplicates = currentPlan == null
         ? 0
-        : currentPlan.items
-              .where((i) => i.decision == ImportRowDecision.apply)
-              .length;
+        : [
+            for (var i = 0; i < currentPlan.items.length; i++)
+              if (currentPlan.items[i].decision ==
+                      ImportRowDecision.duplicate &&
+                  includedDuplicates.contains(i))
+                i,
+          ].length;
+    final applyCount =
+        (currentPlan == null
+            ? 0
+            : currentPlan.items
+                  .where((i) => i.decision == ImportRowDecision.apply)
+                  .length) +
+        selectedDuplicates;
     final duplicateCount = currentPlan == null
         ? 0
         : currentPlan.items
@@ -1034,11 +1122,11 @@ class ImportPreviewSection extends StatelessWidget {
             l10n.importIncludeDuplicates,
             style: LifeType.body(context).copyWith(fontSize: 14),
           ),
-          value: includeDuplicates,
+          value: duplicateCount > 0 && selectedDuplicates == duplicateCount,
           activeThumbColor: LifePalette.of(context).accent,
-          onChanged: onIncludeDuplicatesChanged,
+          onChanged: duplicateCount == 0 ? null : onIncludeAllDuplicatesChanged,
         ),
-        if (includeDuplicates)
+        if (selectedDuplicates > 0)
           Text(
             l10n.importIncludeDuplicatesWarn,
             style: LifeType.caption(
@@ -1054,8 +1142,8 @@ class ImportPreviewSection extends StatelessWidget {
         ),
         const SizedBox(height: LifeTokens.space3),
         if (currentPlan != null)
-          for (final item in currentPlan.items.take(30))
-            _rowTile(context, l10n, item),
+          for (var i = 0; i < currentPlan.items.length && i < 30; i++)
+            _rowTile(context, l10n, currentPlan.items[i], i),
         const SizedBox(height: LifeTokens.space5),
         LifeButton.accent(
           label: l10n.importApplyCta,
@@ -1071,6 +1159,7 @@ class ImportPreviewSection extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     ImportPlanItem item,
+    int index,
   ) {
     final row = item.row;
     final badgeLabel = switch (item.decision) {
@@ -1111,10 +1200,32 @@ class ImportPreviewSection extends StatelessWidget {
           Text(
             badgeLabel,
             style: LifeType.caption(context).copyWith(
-              fontSize: 11,
+              fontSize: LifeType.minSize,
               color: badgeColor,
               fontWeight: FontWeight.w600,
             ),
+          ),
+          // Satır bazlı "yine de ekle": yalnız mükerrer satırlarda.
+          // Dokunma alanı ≥44dp (48x48) + ekran okuyucu için satırı
+          // tanımlayan etiket (tarih · tür · değer — ekranda görünen metin).
+          SizedBox(
+            width: 48,
+            height: item.decision == ImportRowDecision.duplicate ? 48 : null,
+            child: item.decision == ImportRowDecision.duplicate
+                ? MergeSemantics(
+                    child: Semantics(
+                      label:
+                          '${_fmtDate(row.date)}, ${_kindNoun(l10n, row.kind)}, '
+                          '${_rowValue(row)}, $badgeLabel',
+                      checked: includedDuplicates.contains(index),
+                      child: Checkbox(
+                        key: ValueKey('importDupInclude$index'),
+                        value: includedDuplicates.contains(index),
+                        onChanged: (v) => onDuplicateToggled(index, v ?? false),
+                      ),
+                    ),
+                  )
+                : null,
           ),
         ],
       ),

@@ -4,11 +4,13 @@
 // look-ups, no theme.of branching, no animation beyond a 200ms fade.
 
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 // ── PillNav ────────────────────────────────────────────────────────
 //
@@ -251,7 +253,7 @@ class MetricRow extends StatelessWidget {
 
 // ── ProgressLine ───────────────────────────────────────────────────
 //
-// Slim 4px track. Label · track · percent. Tone defaults to accent
+// 8px pill track (LifeBar). Label · track · percent. Tone defaults to accent
 // (terracotta) but can be tinted per category (warning, danger, etc.).
 
 class ProgressLine extends StatelessWidget {
@@ -285,23 +287,7 @@ class ProgressLine extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: LifePalette.of(context).bgInset,
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: clamped.toDouble(),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: tone ?? LifePalette.of(context).accent,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-          ),
+          child: LifeBar(value: clamped.toDouble(), tone: tone),
         ),
         if (trailing != null) ...[
           const SizedBox(width: 12),
@@ -669,48 +655,55 @@ class ChipAtom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // QA-ALL-02: dokunma alanı en az 48 dp; görünen hap boyutu aynı kalır.
     return Material(
-      color: LifePalette.of(context).bgPrimary,
-      borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: accent
-                  ? LifePalette.of(context).accent
-                  : LifePalette.of(context).line,
-            ),
-            borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (leading != null) ...[
-                Icon(
-                  leading,
-                  size: 14,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: LifePalette.of(context).bgPrimary,
+                border: Border.all(
                   color: accent
                       ? LifePalette.of(context).accent
-                      : LifePalette.of(context).inkSecondary,
+                      : LifePalette.of(context).line,
                 ),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                fit: FlexFit.loose,
-                child: Text(
-                  label,
-                  style: LifeType.body(context).copyWith(
-                    fontSize: 13,
-                    color: accent
-                        ? LifePalette.of(context).accent
-                        : LifePalette.of(context).inkSecondary,
-                  ),
-                ),
+                borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leading != null) ...[
+                    Icon(
+                      leading,
+                      size: 14,
+                      color: accent
+                          ? LifePalette.of(context).accent
+                          : LifePalette.of(context).inkSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Text(
+                      label,
+                      style: LifeType.body(context).copyWith(
+                        fontSize: 13,
+                        color: accent
+                            ? LifePalette.of(context).accent
+                            : LifePalette.of(context).inkSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -939,120 +932,6 @@ class _SparklinePainter extends CustomPainter {
       old.values != values ||
       old.color != color ||
       old.strokeWidth != strokeWidth;
-}
-
-// ── Bottom tab bar ─────────────────────────────────────────────────
-//
-// Four equal-width text-tabs at the foot of every page. No icons.
-// Each tab pairs an `id` with a `label`. The active tab is ink-primary;
-// the rest are tertiary.
-
-class BottomTabItem {
-  final String id;
-  final String label;
-  const BottomTabItem(this.id, this.label);
-}
-
-class LifeBottomTabBar extends StatelessWidget {
-  final List<BottomTabItem> items;
-  final String selectedId;
-  final ValueChanged<String> onChanged;
-  const LifeBottomTabBar({
-    super.key,
-    required this.items,
-    required this.selectedId,
-    required this.onChanged,
-  }) : assert(items.length > 1);
-
-  @override
-  Widget build(BuildContext context) {
-    final index = items
-        .indexWhere((item) => item.id == selectedId)
-        .clamp(0, items.length - 1);
-    final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
-    final height = math.max(54.0, 36 * scale + 12);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-      child: LifeGlass(
-        level: GlassLevel.navigation,
-        borderRadius: BorderRadius.circular(26),
-        padding: const EdgeInsets.all(5),
-        child: LayoutBuilder(
-          builder: (context, constraints) => SizedBox(
-            height: height,
-            child: Stack(
-              children: [
-                AnimatedAlign(
-                  duration: AuroraSettings.still(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 280),
-                  curve: Curves.easeOutCubic,
-                  alignment: AlignmentDirectional(
-                    -1 + 2 * index / (items.length - 1),
-                    0,
-                  ),
-                  child: SizedBox(
-                    width: constraints.maxWidth / items.length,
-                    height: height,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: LifePalette.of(context).accentSoft,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: LifePalette.of(context).glassHighlight,
-                        ),
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final item in items)
-                      Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: item.id == selectedId,
-                          label: item.label,
-                          excludeSemantics: true,
-                          onTap: () => onChanged(item.id),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(20),
-                            onTap: () => onChanged(item.id),
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                ),
-                                child: Text(
-                                  item.label,
-                                  textAlign: TextAlign.center,
-                                  style: LifeType.body(context).copyWith(
-                                    fontSize: 13,
-                                    height: 1.2,
-                                    fontWeight: item.id == selectedId
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    color: item.id == selectedId
-                                        ? LifePalette.of(context).accent
-                                        : LifePalette.of(context).inkSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 // ── Top bar ────────────────────────────────────────────────────────

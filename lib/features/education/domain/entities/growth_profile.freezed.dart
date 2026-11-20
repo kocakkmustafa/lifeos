@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'growth_profile.dart';
@@ -9,17 +9,14 @@ part of 'growth_profile.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GrowthProfile {
 
- String get careerGoal; List<String> get interests; String get skillLevel;// beginner, intermediate, advanced
- int get timeHorizonMonths; String get learningPreference;// reading, video, podcast, mixed
- List<int> get preferredStudyHours;// 0-23
- String get focusIntensity;// low, medium, high
- DateTime get lastUpdated;
+ String get careerGoal; List<String> get interests; String get skillLevel; int get timeHorizonMonths; String get learningPreference; List<int> get preferredStudyHours; String get focusIntensity; DateTime get lastUpdated;
 /// Create a copy of GrowthProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,16 +29,21 @@ $GrowthProfileCopyWith<GrowthProfile> get copyWith => _$GrowthProfileCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrowthProfile&&(identical(other.careerGoal, careerGoal) || other.careerGoal == careerGoal)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.skillLevel, skillLevel) || other.skillLevel == skillLevel)&&(identical(other.timeHorizonMonths, timeHorizonMonths) || other.timeHorizonMonths == timeHorizonMonths)&&(identical(other.learningPreference, learningPreference) || other.learningPreference == learningPreference)&&const DeepCollectionEquality().equals(other.preferredStudyHours, preferredStudyHours)&&(identical(other.focusIntensity, focusIntensity) || other.focusIntensity == focusIntensity)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
+  final _this = this as GrowthProfile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrowthProfile&&(identical(other.careerGoal, _this.careerGoal) || other.careerGoal == _this.careerGoal)&&const DeepCollectionEquality().equals(other.interests, _this.interests)&&(identical(other.skillLevel, _this.skillLevel) || other.skillLevel == _this.skillLevel)&&(identical(other.timeHorizonMonths, _this.timeHorizonMonths) || other.timeHorizonMonths == _this.timeHorizonMonths)&&(identical(other.learningPreference, _this.learningPreference) || other.learningPreference == _this.learningPreference)&&const DeepCollectionEquality().equals(other.preferredStudyHours, _this.preferredStudyHours)&&(identical(other.focusIntensity, _this.focusIntensity) || other.focusIntensity == _this.focusIntensity)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,careerGoal,const DeepCollectionEquality().hash(interests),skillLevel,timeHorizonMonths,learningPreference,const DeepCollectionEquality().hash(preferredStudyHours),focusIntensity,lastUpdated);
+int get hashCode {
+  final _this = this as GrowthProfile;
+  return Object.hash(runtimeType,_this.careerGoal,const DeepCollectionEquality().hash(_this.interests),_this.skillLevel,_this.timeHorizonMonths,_this.learningPreference,const DeepCollectionEquality().hash(_this.preferredStudyHours),_this.focusIntensity,_this.lastUpdated);
+}
 
 @override
 String toString() {
-  return 'GrowthProfile(careerGoal: $careerGoal, interests: $interests, skillLevel: $skillLevel, timeHorizonMonths: $timeHorizonMonths, learningPreference: $learningPreference, preferredStudyHours: $preferredStudyHours, focusIntensity: $focusIntensity, lastUpdated: $lastUpdated)';
+  final _this = this as GrowthProfile;
+  return 'GrowthProfile(careerGoal: ${_this.careerGoal}, interests: ${_this.interests}, skillLevel: ${_this.skillLevel}, timeHorizonMonths: ${_this.timeHorizonMonths}, learningPreference: ${_this.learningPreference}, preferredStudyHours: ${_this.preferredStudyHours}, focusIntensity: ${_this.focusIntensity}, lastUpdated: ${_this.lastUpdated})';
 }
 
 
@@ -70,7 +72,7 @@ class _$GrowthProfileCopyWithImpl<$Res>
 /// Create a copy of GrowthProfile
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? careerGoal = null,Object? interests = null,Object? skillLevel = null,Object? timeHorizonMonths = null,Object? learningPreference = null,Object? preferredStudyHours = null,Object? focusIntensity = null,Object? lastUpdated = null,}) {
-  return _then(_self.copyWith(
+  return _then(GrowthProfile(
 careerGoal: null == careerGoal ? _self.careerGoal : careerGoal // ignore: cast_nullable_to_non_nullable
 as String,interests: null == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
 as List<String>,skillLevel: null == skillLevel ? _self.skillLevel : skillLevel // ignore: cast_nullable_to_non_nullable
@@ -220,7 +222,7 @@ return $default(_that.careerGoal,_that.interests,_that.skillLevel,_that.timeHori
 @JsonSerializable()
 
 class _GrowthProfile implements GrowthProfile {
-  const _GrowthProfile({required this.careerGoal, final  List<String> interests = const [], this.skillLevel = 'beginner', this.timeHorizonMonths = 12, this.learningPreference = 'mixed', final  List<int> preferredStudyHours = const [], this.focusIntensity = 'medium', required this.lastUpdated}): _interests = interests,_preferredStudyHours = preferredStudyHours;
+  const _GrowthProfile({required this.careerGoal,  List<String> interests = const [], this.skillLevel = 'beginner', this.timeHorizonMonths = 12, this.learningPreference = 'mixed',  List<int> preferredStudyHours = const [], this.focusIntensity = 'medium', required this.lastUpdated}): _interests = interests,_preferredStudyHours = preferredStudyHours;
   factory _GrowthProfile.fromJson(Map<String, dynamic> json) => _$GrowthProfileFromJson(json);
 
 @override final  String careerGoal;
@@ -232,21 +234,16 @@ class _GrowthProfile implements GrowthProfile {
 }
 
 @override@JsonKey() final  String skillLevel;
-// beginner, intermediate, advanced
 @override@JsonKey() final  int timeHorizonMonths;
 @override@JsonKey() final  String learningPreference;
-// reading, video, podcast, mixed
  final  List<int> _preferredStudyHours;
-// reading, video, podcast, mixed
 @override@JsonKey() List<int> get preferredStudyHours {
   if (_preferredStudyHours is EqualUnmodifiableListView) return _preferredStudyHours;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_preferredStudyHours);
 }
 
-// 0-23
 @override@JsonKey() final  String focusIntensity;
-// low, medium, high
 @override final  DateTime lastUpdated;
 
 /// Create a copy of GrowthProfile
@@ -262,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrowthProfile&&(identical(other.careerGoal, careerGoal) || other.careerGoal == careerGoal)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.skillLevel, skillLevel) || other.skillLevel == skillLevel)&&(identical(other.timeHorizonMonths, timeHorizonMonths) || other.timeHorizonMonths == timeHorizonMonths)&&(identical(other.learningPreference, learningPreference) || other.learningPreference == learningPreference)&&const DeepCollectionEquality().equals(other._preferredStudyHours, _preferredStudyHours)&&(identical(other.focusIntensity, focusIntensity) || other.focusIntensity == focusIntensity)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrowthProfile&&(identical(other.careerGoal, careerGoal) || other.careerGoal == careerGoal)&&const DeepCollectionEquality().equals(other.interests, _interests)&&(identical(other.skillLevel, skillLevel) || other.skillLevel == skillLevel)&&(identical(other.timeHorizonMonths, timeHorizonMonths) || other.timeHorizonMonths == timeHorizonMonths)&&(identical(other.learningPreference, learningPreference) || other.learningPreference == learningPreference)&&const DeepCollectionEquality().equals(other.preferredStudyHours, _preferredStudyHours)&&(identical(other.focusIntensity, focusIntensity) || other.focusIntensity == focusIntensity)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,careerGoal,const DeepCollectionEquality().hash(_interests),skillLevel,timeHorizonMonths,learningPreference,const DeepCollectionEquality().hash(_preferredStudyHours),focusIntensity,lastUpdated);
+int get hashCode {
+    return Object.hash(runtimeType,careerGoal,const DeepCollectionEquality().hash(_interests),skillLevel,timeHorizonMonths,learningPreference,const DeepCollectionEquality().hash(_preferredStudyHours),focusIntensity,lastUpdated);
+}
 
 @override
 String toString() {
-  return 'GrowthProfile(careerGoal: $careerGoal, interests: $interests, skillLevel: $skillLevel, timeHorizonMonths: $timeHorizonMonths, learningPreference: $learningPreference, preferredStudyHours: $preferredStudyHours, focusIntensity: $focusIntensity, lastUpdated: $lastUpdated)';
+    return 'GrowthProfile(careerGoal: $careerGoal, interests: $interests, skillLevel: $skillLevel, timeHorizonMonths: $timeHorizonMonths, learningPreference: $learningPreference, preferredStudyHours: $preferredStudyHours, focusIntensity: $focusIntensity, lastUpdated: $lastUpdated)';
 }
 
 

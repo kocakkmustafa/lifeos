@@ -1,34 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
-
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_yasam_detay.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/life/gratitude` — Claude Design V2.
+/// `/life/gratitude` — Gümüş Erik (LIFE-UI-04, tuval Yasam5).
 ///
-/// Three editable journal lines. Only saved user text is displayed; this
-/// surface has no historical streak, mood correlation or keyword analysis.
-class GratitudeJournalScreen extends ConsumerStatefulWidget {
+/// Okuma ekranı: son 7 günün şükran notları. Yeni not sohbette eklenir;
+/// ekranda giriş formu yoktur.
+class GratitudeJournalScreen extends StatefulWidget {
   const GratitudeJournalScreen({super.key});
 
   @override
-  ConsumerState<GratitudeJournalScreen> createState() =>
-      _GratitudeJournalScreenState();
+  State<GratitudeJournalScreen> createState() => _GratitudeJournalScreenState();
 }
 
-class _GratitudeJournalScreenState
-    extends ConsumerState<GratitudeJournalScreen> {
-  final _c1 = TextEditingController();
-  final _c2 = TextEditingController();
-  final _c3 = TextEditingController();
+class _GratitudeDay {
+  final DateTime date;
+  final List<String> lines;
+  const _GratitudeDay(this.date, this.lines);
+}
 
+class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
   static const _store = GratitudeJournalStore();
-  bool _saving = false;
+  static const _days = 7;
+
+  List<_GratitudeDay> _history = const [];
   bool _loading = true;
+  bool _failed = false;
   int _loadRevision = 0;
 
   @override
@@ -38,28 +41,38 @@ class _GratitudeJournalScreenState
     _load();
   }
 
+  static String _key(DateTime d) => d.toIso8601String().substring(0, 10);
+
   Future<void> _load() async {
     final load = ++_loadRevision;
     final lifetime = BackupLifecycle.revision;
-    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final now = DateTime.now();
+    final result = <_GratitudeDay>[];
     try {
-      final values = await _store.readDay(today);
-      if (!mounted ||
-          load != _loadRevision ||
-          lifetime != BackupLifecycle.revision ||
-          BackupLifecycle.isWiping) {
-        return;
+      for (var i = 0; i < _days; i++) {
+        final date = now.subtract(Duration(days: i));
+        final values = await _store.readDay(_key(date));
+        if (!mounted ||
+            load != _loadRevision ||
+            lifetime != BackupLifecycle.revision ||
+            BackupLifecycle.isWiping) {
+          return;
+        }
+        result.add(_GratitudeDay(date, values));
       }
-      _c1.text = values[0];
-      _c2.text = values[1];
-      _c3.text = values[2];
-      setState(() => _loading = false);
+      setState(() {
+        _history = result;
+        _failed = false;
+        _loading = false;
+      });
     } on BackupOperationCancelled {
       // A wipe or account transition revoked the old content.
     } catch (_) {
       if (mounted && load == _loadRevision) {
-        // Unknown stored content is not an empty journal safe to overwrite.
-        _showError(retry: _load);
+        setState(() {
+          _failed = true;
+          _loading = false;
+        });
       }
     }
   }
@@ -67,216 +80,124 @@ class _GratitudeJournalScreenState
   void _onLifetimeChanged() {
     if (!mounted) return;
     _loadRevision++;
-    _c1.clear();
-    _c2.clear();
-    _c3.clear();
-    setState(() => _loading = true);
+    setState(() {
+      _history = const [];
+      _failed = false;
+      _loading = true;
+    });
     if (!BackupLifecycle.isWiping) _load();
-  }
-
-  Future<void> _save() async {
-    if (_saving || _loading || BackupLifecycle.isWiping) return;
-    final lifetime = BackupLifecycle.revision;
-    setState(() => _saving = true);
-    try {
-      final today = DateTime.now().toIso8601String().substring(0, 10);
-      await _store.writeDay(today, [_c1.text, _c2.text, _c3.text]);
-      if (!mounted ||
-          lifetime != BackupLifecycle.revision ||
-          BackupLifecycle.isWiping) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.lifeGratitudeSaved),
-        ),
-      );
-    } on BackupOperationCancelled {
-      // The wipe drains any started write, then erases it; never report saved.
-    } catch (_) {
-      if (mounted && lifetime == BackupLifecycle.revision) _showError();
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  void _showError({VoidCallback? retry}) {
-    final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.genericError),
-        action: retry == null
-            ? null
-            : SnackBarAction(label: l10n.retry, onPressed: retry),
-      ),
-    );
   }
 
   @override
   void dispose() {
     BackupLifecycle.changes.removeListener(_onLifetimeChanged);
     _loadRevision++;
-    _c1.dispose();
-    _c2.dispose();
-    _c3.dispose();
     super.dispose();
+  }
+
+  String _dayLabel(BuildContext context, LifeStrings s, int index, DateTime d) {
+    if (index == 0) return s.today;
+    if (index == 1) return s.gratitudeYesterday;
+    return MaterialLocalizations.of(context).formatMediumDate(d);
   }
 
   @override
   Widget build(BuildContext context) {
-    return LifePageScaffold(
-      topBar: LifeTopBar(
-        leftLabel: AppLocalizations.of(context)!.lifeTopBarGratitude,
-        sync: SyncStatus.synced,
-      ),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        children: [
-          Text(
-            AppLocalizations.of(context)!.lifeGratitudeTitle,
-            style: LifeType.h1(context).copyWith(fontSize: 24),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.only(left: 14),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: LifePalette.of(context).accent,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.lifeGratitudeGuidance,
-              style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            AppLocalizations.of(context)!.lifeGratitudePrompt,
-            style: LifeType.aiVoice(context).copyWith(fontSize: 16),
-          ),
-          const SizedBox(height: 24),
-          _row(
-            context,
-            '01',
-            _c1,
-            hint: AppLocalizations.of(context)!.lifeGratitudeHint1,
-          ),
-          _row(
-            context,
-            '02',
-            _c2,
-            hint: AppLocalizations.of(context)!.lifeGratitudeHint2,
-          ),
-          _row(
-            context,
-            '03',
-            _c3,
-            hint: AppLocalizations.of(context)!.lifeGratitudeHint3,
-            isLast: true,
-          ),
-          const SizedBox(height: 22),
-          Row(
+    final s = LifeStrings.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
+    var total = 0;
+    for (final d in _history) {
+      total += d.lines.where((l) => l.trim().isNotEmpty).length;
+    }
+    final children = <Widget>[];
+    if (_failed) {
+      children.add(
+        LifeCard(
+          child: Row(
             children: [
-              FilledButton(
-                onPressed: _saving || _loading || BackupLifecycle.isWiping
-                    ? null
-                    : _save,
-                style: FilledButton.styleFrom(
-                  backgroundColor: LifePalette.of(context).accent,
-                  foregroundColor: LifePalette.of(context).bgPrimary,
-                  shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 12,
-                  ),
-                ),
-                child: Text(
-                  _saving ? '…' : AppLocalizations.of(context)!.lifeSave,
-                ),
+              Expanded(
+                child: Text(l10n.genericError, style: LifeType.body(context)),
               ),
-              const SizedBox(width: 10),
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: LifePalette.of(context).inkSecondary,
-                  side: BorderSide(color: LifePalette.of(context).line),
-                  shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 12,
-                  ),
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    _failed = false;
+                    _loading = true;
+                  });
+                  _load();
+                },
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+                  foregroundColor: p.accentText,
                 ),
-                child: Text(AppLocalizations.of(context)!.lifeGratitudeSkip),
+                child: Text(l10n.retry),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _row(
-    BuildContext context,
-    String num,
-    TextEditingController c, {
-    required String hint,
-    bool isLast = false,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: LifePalette.of(context).line),
-          bottom: isLast
-              ? BorderSide(color: LifePalette.of(context).line)
-              : BorderSide.none,
         ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 28,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                num,
-                style: LifeType.numCaption(context).copyWith(
-                  fontSize: 14,
-                  color: LifePalette.of(context).inkTertiary,
-                ),
+      );
+    } else if (!_loading) {
+      children.add(
+        LifeHeroCard(
+          label: s.gratitudeWeekLabel,
+          value: s.gratitudeNoteCount(total),
+        ),
+      );
+      var shown = 0;
+      for (var i = 0; i < _history.length; i++) {
+        final day = _history[i];
+        final notes = <MapEntry<int, String>>[
+          for (var n = 0; n < day.lines.length; n++)
+            if (day.lines[n].trim().isNotEmpty) MapEntry(n + 1, day.lines[n]),
+        ];
+        if (notes.isEmpty) continue;
+        shown++;
+        children
+          ..add(const SizedBox(height: LifeTokens.space5))
+          ..add(
+            Text(
+              LifeType.upperOf(context, _dayLabel(context, s, i, day.date)),
+              style: LifeType.label(context),
+            ),
+          )
+          ..add(const SizedBox(height: LifeTokens.space2))
+          ..add(
+            LifeCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Column(
+                children: [
+                  for (var n = 0; n < notes.length; n++)
+                    LifeRow(
+                      key: ValueKey('gratitude-note-$i-${notes[n].key}'),
+                      title: notes[n].value,
+                      divider: n < notes.length - 1,
+                    ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: TextField(
-              controller: c,
-              enabled: !_loading && !BackupLifecycle.isWiping,
-              maxLines: null,
-              minLines: 1,
-              style: LifeType.aiVoice(context).copyWith(
-                fontSize: 15,
-                fontStyle: c.text.isEmpty ? FontStyle.italic : FontStyle.normal,
-                color: LifePalette.of(context).inkPrimary,
-              ),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: LifeType.aiVoice(context).copyWith(
-                  fontSize: 15,
-                  color: LifePalette.of(context).inkTertiary,
-                ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-              onChanged: (_) => setState(() {}),
+          );
+      }
+      if (shown == 0) {
+        children
+          ..add(const SizedBox(height: LifeTokens.space5))
+          ..add(
+            LifeCard(
+              child: Text(s.gratitudeEmpty, style: LifeType.body(context)),
             ),
-          ),
-        ],
+          );
+      }
+    }
+    children
+      ..add(const SizedBox(height: LifeTokens.space5))
+      ..add(LifeChatLink(label: s.chatAsk));
+
+    return LifeScreenScaffold(
+      title: s.gratitudeScreenTitle,
+      showBack: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        children: children,
       ),
     );
   }

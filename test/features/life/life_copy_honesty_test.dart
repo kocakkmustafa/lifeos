@@ -6,6 +6,7 @@ import 'package:lifeos/features/life/screens/breathing_screen.dart';
 import 'package:lifeos/features/life/screens/gratitude_journal_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -43,9 +44,14 @@ void main() {
   for (final language in ['en', 'tr']) {
     for (final brightness in Brightness.values) {
       testWidgets(
-        '$language ${brightness.name} gratitude has no fabricated personal analysis and saves normally',
+        '$language ${brightness.name} gratitude only shows the user\'s own saved words',
         (tester) async {
           try {
+            const ownWords = 'User words remain unchanged — şükran';
+            final day = DateTime.now().toIso8601String().substring(0, 10);
+            FlutterSecureStorage.setMockInitialValues({
+              'gratitude_${day}_l1': ownWords,
+            });
             await mount(
               tester,
               const GratitudeJournalScreen(),
@@ -59,43 +65,21 @@ void main() {
             expect(find.textContaining('5/7'), findsNothing);
             expect(find.textContaining('Çoğunluk'), findsNothing);
             expect(find.text(l10n.lifeGratitudeLast7DaysPattern), findsNothing);
+            // LIFE-UI-04: read-only; entry happens in chat.
+            expect(find.byType(TextField), findsNothing);
             expect(
-              find.text(
-                language == 'en'
-                    ? 'You can leave lines empty. Save when you are ready.'
-                    : 'Satırları boş bırakabilirsin. Hazır olduğunda kaydet.',
-              ),
+              find.widgetWithText(FilledButton, l10n.lifeSave),
+              findsNothing,
+            );
+            expect(find.text(ownWords), findsOneWidget);
+            expect(
+              find.byKey(const ValueKey('life-chat-link')),
               findsOneWidget,
             );
-            expect(find.byType(TextField), findsNWidgets(3));
-            const ownWords = 'User words remain unchanged — şükran';
-            await tester.enterText(find.byType(TextField).first, ownWords);
-            await tester.tap(find.widgetWithText(FilledButton, l10n.lifeSave));
-            await tester.pumpAndSettle();
-            expect(find.text(l10n.lifeGratitudeSaved), findsOneWidget);
-            final day = DateTime.now().toIso8601String().substring(0, 10);
             expect(
-              await const FlutterSecureStorage().read(
-                key: 'gratitude_${day}_l1',
-              ),
-              ownWords,
+              find.text(language == 'en' ? 'Ask in chat' : 'Sohbette sor'),
+              findsOneWidget,
             );
-            await tester.pumpWidget(const SizedBox.shrink());
-            await mount(
-              tester,
-              const GratitudeJournalScreen(),
-              language,
-              brightness,
-            );
-            await tester.pumpAndSettle();
-            expect(
-              tester
-                  .widget<TextField>(find.byType(TextField).first)
-                  .controller!
-                  .text,
-              ownWords,
-            );
-            expect(find.textContaining('+1.2'), findsNothing);
             expect(tester.takeException(), isNull);
           } finally {
             await tester.pumpWidget(const SizedBox.shrink());
@@ -126,7 +110,11 @@ void main() {
               ),
               findsOneWidget,
             );
-            expect(find.text(l10n.lifeBreathingPhaseInhale), findsOneWidget);
+            String upper(String v) => LifeType.upper(v, Locale(language));
+            expect(
+              find.text(upper(l10n.lifeBreathingPhaseInhale)),
+              findsOneWidget,
+            );
             expect(find.text('4'), findsOneWidget);
             await tester.pump(const Duration(seconds: 1));
             expect(find.text('3'), findsOneWidget);
@@ -144,7 +132,10 @@ void main() {
             await tester.pump();
             expect(find.text('5'), findsOneWidget);
             await tester.pump(const Duration(seconds: 5));
-            expect(find.text(l10n.lifeBreathingPhaseExhale), findsOneWidget);
+            expect(
+              find.text(upper(l10n.lifeBreathingPhaseExhale)),
+              findsOneWidget,
+            );
             expect(find.text('5'), findsOneWidget);
             expect(tester.takeException(), isNull);
           } finally {

@@ -9,7 +9,7 @@ import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers
 import 'package:lifeos/features/lifecenter/domain/services/alignment_compute_service.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 
 class _EmptyHabits extends HabitNotifier {
   @override
@@ -141,7 +141,7 @@ Future<void> _pumpAlignment(
   await tester.pumpAndSettle();
   await tester.tap(
     find.descendant(
-      of: find.byType(PillNav),
+      of: find.byType(LifeChip),
       matching: find.text(locale == 'en' ? 'Alignment' : 'Hizalama'),
     ),
   );
@@ -153,17 +153,19 @@ void main() {
     for (final scenario in _cases) {
       testWidgets('alignment ${scenario.$1} $locale', (tester) async {
         await _pumpAlignment(tester, locale, scenario.$2);
-        final rows = tester
-            .widgetList<TimelineRow>(find.byType(TimelineRow))
-            .toList();
-        expect(rows, hasLength(5));
-        expect(rows.take(4).map((row) => row.trailing).toList(), scenario.$3);
-        expect(rows.last.time, locale == 'en' ? 'Monthly' : 'Aylık');
+        final rows = tester.widgetList<LifeRow>(find.byType(LifeRow)).toList();
+        // Beş trend satırı; altındaki bölüm satırları onClick'li ve değer
+        // taşımaz.
+        final trend = rows.where((r) => r.value != null).toList();
+        expect(trend, hasLength(5));
+        expect(trend.take(4).map((row) => row.value).toList(), scenario.$3);
+        final monthly = trend.last;
+        expect(monthly.title, locale == 'en' ? 'Monthly' : 'Aylık');
         final title = locale == 'en' ? scenario.$4 : scenario.$5;
-        expect(rows.last.title, title);
-        expect(rows.last.trailing, scenario.$6);
-        expect(rows.last.showBottomBorder, isTrue);
-        final monthlyRow = find.byWidget(rows.last);
+        expect(monthly.subtitle, title);
+        expect(monthly.value, scenario.$6);
+        expect(monthly.divider, isFalse);
+        final monthlyRow = find.byWidget(monthly);
         expect(
           find.descendant(of: monthlyRow, matching: find.text(title)),
           findsOneWidget,

@@ -45,16 +45,22 @@ class HabitState {
 // ─── Notifier ───────────────────────────────────────────────────
 
 class HabitNotifier extends Notifier<HabitState> {
-  late final HabitRepository _repo;
+  // Getter (late final DEĞİL): invalidate build()'i aynı Notifier üzerinde
+  // yeniden çalıştırır; late final ikinci atamada LateInitializationError verir.
+  HabitRepository get _repo => ref.read(habitRepositoryProvider);
+
+  // Her yükleme yeni sıra no alır; yalnız EN SON başlatılan yükleme state'e
+  // yazar (invalidate/addHabit yarışında eski sonuç yenisini ezmez).
+  int _loadSeq = 0;
 
   @override
   HabitState build() {
-    _repo = ref.read(habitRepositoryProvider);
     _loadHabits();
     return const HabitState();
   }
 
   Future<void> _loadHabits() async {
+    final seq = ++_loadSeq;
     try {
       await _repo.ensureBoxOpen();
       final habits = await _repo.getHabits();
@@ -67,6 +73,7 @@ class HabitNotifier extends Notifier<HabitState> {
         stats[habit.id] = _repo.getStats(habit);
       }
 
+      if (!ref.mounted || seq != _loadSeq) return;
       state = state.copyWith(
         isLoading: false,
         habits: habits,
@@ -75,18 +82,21 @@ class HabitNotifier extends Notifier<HabitState> {
       );
     } catch (e) {
       debugPrint('HabitProvider: Error loading habits: $e');
+      if (!ref.mounted || seq != _loadSeq) return;
       state = state.copyWith(isLoading: false);
     }
   }
 
   Future<void> addHabit(Habit habit) async {
     await _repo.addHabit(habit);
+    if (!ref.mounted) return;
     await _loadHabits();
   }
 
   Future<void> toggleHabit(String habitId) async {
     final now = DateTime.now();
     await _repo.toggleHabit(habitId, now);
+    if (!ref.mounted) return;
 
     // Optimistic update for today status
     final newStatus = Map<String, bool>.from(state.todayStatus);
@@ -95,7 +105,12 @@ class HabitNotifier extends Notifier<HabitState> {
     state = state.copyWith(todayStatus: newStatus);
 
     // Recalculate stats for this habit
-    final habit = state.habits.firstWhere((h) => h.id == habitId);
+    final habit = state.habits.where((h) => h.id == habitId).firstOrNull;
+    if (habit == null) {
+      // invalidate sonrası liste henüz yüklenmedi: yeniden yükle.
+      await _loadHabits();
+      return;
+    }
     final newStats = Map<String, HabitStats>.from(state.stats);
     newStats[habitId] = _repo.getStats(habit);
     state = state.copyWith(stats: newStats);
@@ -103,6 +118,7 @@ class HabitNotifier extends Notifier<HabitState> {
 
   Future<void> deleteHabit(String habitId) async {
     await _repo.deleteHabit(habitId);
+    if (!ref.mounted) return;
     await _loadHabits();
   }
 

@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/features/routines/routine_analytics.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
-import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_rutin.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Loads every active routine + its completion logs and folds them into the
@@ -31,15 +33,11 @@ final routineAnalyticsProvider = FutureProvider<RoutineAnalytics>((ref) async {
   return computeRoutineAnalytics(inputs);
 });
 
-/// `/routines/insights` — aggregate, multi-routine analytics (Habitify-parity):
-/// totals, 30-day consistency, the most-consistent routine, strongest weekday,
-/// and a per-module breakdown.
+/// `/routines/insights` — Rutin içgörüleri (tuval Egitim6). Salt okur: yalnız
+/// mevcut hesaplanmış toplamlardan türeyen metinler gösterilir.
 class RoutineInsightsScreen extends ConsumerWidget {
   const RoutineInsightsScreen({super.key});
 
-  /// Localized display label for a stable module key (lookup stays on the
-  /// key; only the rendered text is localized). Unknown keys fall through to
-  /// the raw key at the call site.
   static String? _moduleLabel(AppLocalizations l10n, String key) {
     switch (key) {
       case 'health':
@@ -58,9 +56,11 @@ class RoutineInsightsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
     final async = ref.watch(routineAnalyticsProvider);
-    return LifePageScaffold(
-      topBar: LifeTopBar(leftLabel: l10n.routinesInsightsTopBar),
+    return LifeScreenScaffold(
+      title: s.insightsTitle,
+      showBack: true,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -75,182 +75,127 @@ class RoutineInsightsScreen extends ConsumerWidget {
         ),
         data: (a) {
           if (a.activeRoutines == 0) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(
-                  l10n.routinesInsightsEmpty,
-                  style: LifeType.body(context),
-                  textAlign: TextAlign.center,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              children: [
+                LifeCard(
+                  child: Text(
+                    l10n.routinesInsightsEmpty,
+                    style: LifeType.body(context),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 12),
+                LifeChatLink(label: s.chatAsk),
+              ],
             );
           }
           final modules = a.completionsByModule.entries.toList()
             ..sort((x, y) => y.value.compareTo(x.value));
+          final consistency = a.avgConsistency30d.isFinite
+              ? a.avgConsistency30d.clamp(0.0, 1.0)
+              : 0.0;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
-              Text(
-                l10n.routinesInsightsHeading,
-                style: LifeType.h1(context).copyWith(fontSize: 24),
-              ),
-              const SizedBox(height: LifeTokens.space5),
-              Row(
-                children: [
-                  _stat(
-                    context,
-                    l10n.routinesStatActive,
-                    '${a.activeRoutines}',
-                  ),
-                  const SizedBox(width: 12),
-                  _stat(
-                    context,
-                    l10n.routinesStatTotalCompletions,
-                    '${a.totalCompletions}',
-                  ),
+              LifeHeroCard(
+                label: s.insightsConsistency,
+                value: s.rutinPct(consistency),
+                caption: s.insightsConsistencyCaption,
+                progress: consistency,
+                stats: [
+                  LifeHeroStat(s.insightsStatActive, '${a.activeRoutines}'),
+                  LifeHeroStat(s.insightsStatLast30, '${a.last30Completions}'),
+                  LifeHeroStat(s.insightsStatTotal, '${a.totalCompletions}'),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _stat(
-                    context,
-                    l10n.routinesStatLast30,
-                    '${a.last30Completions}',
-                  ),
-                  const SizedBox(width: 12),
-                  _stat(
-                    context,
-                    l10n.routinesStatConsistency,
-                    l10n.weeklyValuePercent(
-                      (a.avgConsistency30d * 100).round(),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: LifeTokens.space6),
-              if (a.topRoutineName != null)
-                _insightRow(
-                  context,
-                  Icons.emoji_events_outlined,
-                  l10n.routinesInsightMostConsistent,
-                  l10n.routinesInsightTopRoutine(
-                    a.topRoutineName!,
-                    a.topRoutineLast30,
-                  ),
+              if (a.topRoutineName != null) ...[
+                const SizedBox(height: 16),
+                LifeInsightCard(
+                  tag: s.insightTag,
+                  text: s.insightTop(a.topRoutineName!, a.topRoutineLast30),
                 ),
-              if (a.strongestWeekday != null)
-                _insightRow(
-                  context,
-                  Icons.calendar_today_outlined,
-                  l10n.routinesInsightStrongestWeekday,
-                  WeekdayLabels.short(l10n, a.strongestWeekday!),
-                ),
-              const SizedBox(height: LifeTokens.space6),
-              if (modules.isNotEmpty) ...[
-                Text(
-                  l10n.routinesModuleBreakdownLabel,
-                  style: LifeType.sectionLabel(context),
-                ),
-                const SizedBox(height: 8),
-                for (final e in modules)
-                  _moduleBar(
-                    context,
-                    _moduleLabel(l10n, e.key) ?? e.key,
-                    e.value,
-                    a.totalCompletions,
-                  ),
               ],
-              const SizedBox(height: LifeTokens.space6),
-              Text(
-                l10n.routinesHealthSectionLabel,
-                style: LifeType.sectionLabel(context),
+              if (a.strongestWeekday != null) ...[
+                const SizedBox(height: 16),
+                LifeInsightCard(
+                  tag: s.insightTag,
+                  text: s.insightWeekday(
+                    WeekdayLabels.short(l10n, a.strongestWeekday!),
+                  ),
+                ),
+              ],
+              if (modules.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                LifeCard(
+                  title: s.insightsModulesTitle,
+                  child: Column(
+                    children: [
+                      for (final e in modules)
+                        _ModuleRow(
+                          label: _moduleLabel(l10n, e.key) ?? e.key,
+                          count: e.value,
+                          total: a.totalCompletions,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              LifeCard(
+                title: s.insightsHealthTitle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _HealthSyncButton(),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.routinesHealthSyncDescription,
+                      style: LifeType.caption(context),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              const _HealthSyncButton(),
-              const SizedBox(height: 8),
-              Text(
-                l10n.routinesHealthSyncDescription,
-                style: LifeType.caption(context),
-              ),
+              const SizedBox(height: 16),
+              LifeChatLink(label: s.chatAsk),
             ],
           );
         },
       ),
     );
   }
+}
 
-  Widget _stat(BuildContext c, String label, String value) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: LifePalette.of(c).bgInset,
-          borderRadius: BorderRadius.circular(LifeTokens.radiusCard),
-          border: Border.all(color: LifePalette.of(c).line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(value, style: LifeType.numLarge(c).copyWith(fontSize: 24)),
-            const SizedBox(height: 2),
-            Text(label, style: LifeType.caption(c)),
-          ],
-        ),
-      ),
-    );
-  }
+/// Alan satırı: ad, "N tamamlama · %X" metni ve ilerleme çubuğu. Pay metin
+/// olarak da yazılır (renk/uzunluk tek başına anlam taşımaz).
+class _ModuleRow extends StatelessWidget {
+  final String label;
+  final int count;
+  final int total;
+  const _ModuleRow({
+    required this.label,
+    required this.count,
+    required this.total,
+  });
 
-  Widget _insightRow(
-    BuildContext c,
-    IconData icon,
-    String label,
-    String value,
-  ) {
+  @override
+  Widget build(BuildContext context) {
+    final s = LifeStrings.of(context);
+    final share = total <= 0 ? 0.0 : count / total;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: LifePalette.of(c).accent),
-          const SizedBox(width: 10),
-          Text('$label: ', style: LifeType.caption(c)),
-          Expanded(
-            child: Text(
-              value,
-              style: LifeType.body(
-                c,
-              ).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _moduleBar(BuildContext c, String label, int value, int total) {
-    final frac = total == 0 ? 0.0 : value / total;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(label, style: LifeType.caption(c))),
-              Text('$value', style: LifeType.numCaption(c)),
-            ],
+          Text(
+            label,
+            style: LifeType.body(context).copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: frac,
-              minHeight: 6,
-              backgroundColor: LifePalette.of(c).bgInset,
-              color: LifePalette.of(c).accent,
-            ),
+          Text(
+            s.insightsModuleValue(count, share),
+            style: LifeType.caption(context),
           ),
+          const SizedBox(height: 6),
+          LifeBar(value: share),
         ],
       ),
     );
@@ -303,6 +248,10 @@ class _HealthSyncButtonState extends ConsumerState<_HealthSyncButton> {
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+          foregroundColor: LifePalette.of(context).accentText,
+        ),
         onPressed: _busy ? null : _sync,
         icon: _busy
             ? const SizedBox(

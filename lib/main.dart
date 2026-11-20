@@ -1,5 +1,6 @@
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/router.dart' show router;
+import 'package:lifeos/features/chat/chat_launch.dart';
 import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
@@ -29,6 +31,7 @@ import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
 import 'package:lifeos/features/today/integrations/receipt_scan_platform.dart';
 import 'package:home_widget/home_widget.dart';
@@ -238,6 +241,7 @@ Future<void> main() async {
     // caught so it can never crash app launch.
     unawaited(_rehydrateRoutineNotifications(container));
     _listenQuickCapture(container);
+    _listenSharedCapture(container);
 
     // Do not retain an erased logger or create a new one mid-wipe.
     currentLogger = () => BackupLifecycle.isWiping
@@ -299,14 +303,36 @@ Future<void> main() async {
 /// [DatabaseBootManager] to report [DbBootStatus.success] before touching
 /// the routines table, bounded so a stuck/failed boot (RecoveryScreen)
 /// can't poll forever in the background.
+/// LIFE-UI-09c: paylaşım / "anlat" girişleri sohbeti açar (zaten açıksa
+/// yeniden itmez; sohbet sayfası sağlayıcıları kendisi tüketir).
+void _openChat() {
+  openChatForLaunch(router);
+}
+
+/// LIFE-P1-04a — Android paylaşım menüsünden gelen metin/URL sohbet giriş
+/// alanına taslak olarak düşer (yerel; ağ yok). Onaysız kayıt oluşmaz.
+void _listenSharedCapture(ProviderContainer container) {
+  try {
+    unawaited(
+      attachSharedCapture(
+        MethodChannelSharedCaptureBridge(),
+        container.read(sharedCaptureInboxProvider.notifier),
+        onReceived: _openChat,
+      ),
+    );
+  } catch (_) {
+    // Paylaşım köprüsü yoksa (iOS / test) sessizce atlanır.
+  }
+}
+
 /// FK7 — widget / kısayol / hızlı ayar "anlat" bağlantısı
-/// (`lifeos://capture?voice=1`): Bugün ekranı açılır, kayıt çubuğu görünür
-/// olunca mikrofon başlar. Hiçbir şey kendiliğinden kaydedilmez.
+/// (`lifeos://capture?voice=1`): sohbet açılır, mikrofon başlar; kendiliğinden
+/// kayıt yok.
 void _listenQuickCapture(ProviderContainer container) {
   void handle(Uri? uri) {
     if (!isVoiceCaptureUri(uri)) return;
     container.read(voiceCaptureRequestProvider.notifier).request();
-    router.go('/today');
+    _openChat();
   }
 
   try {

@@ -101,23 +101,21 @@ class HealthConnectCard extends ConsumerWidget {
             // Neither this persisted handshake nor a sample verifies all grants.
             Text(
               l10n.healthConnectAppleRequestCompleted,
-              style: LifeType.caption(context).copyWith(fontSize: 12.5),
+              style: LifeType.caption(context).copyWith(fontSize: 13),
             ),
             const SizedBox(height: 8),
             Text(
               l10n.healthConnectAppleReadAccessHint,
-              style: LifeType.caption(
-                context,
-              ).copyWith(fontSize: 12.5, height: 1.5),
+              style: LifeType.caption(context)
+                  .copyWith(fontSize: 13, height: 1.5),
             ),
             const SizedBox(height: 8),
           ],
           if (!connected)
             Text(
               l10n.healthConnectBody(source),
-              style: LifeType.caption(
-                context,
-              ).copyWith(fontSize: 12.5, height: 1.5),
+              style: LifeType.caption(context)
+                  .copyWith(fontSize: 13, height: 1.5),
             )
           else if (steps != null && steps > 0)
             Text(
@@ -131,10 +129,9 @@ class HealthConnectCard extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               l10n.healthConnectDenied,
-              style: LifeType.caption(context).copyWith(
-                fontSize: 11.5,
-                color: LifePalette.of(context).warning,
-              ),
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 12, color: LifePalette.of(context).warning),
             ),
           ],
           const SizedBox(height: 14),
@@ -160,9 +157,8 @@ class HealthConnectCard extends ConsumerWidget {
                     : LifePalette.of(context).bgPrimary,
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(horizontal: 22),
-                textStyle: LifeType.body(
-                  context,
-                ).copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+                textStyle: LifeType.body(context)
+                    .copyWith(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               child: syncing
                   ? Row(

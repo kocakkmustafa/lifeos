@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -615,6 +614,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureTypeMood => '心情';
 
   @override
+  String get captureTypeBill => '账单';
+
+  @override
+  String get captureTypeAppointment => '预约';
+
+  @override
+  String get captureTypeWarranty => '保修';
+
+  @override
+  String get captureTypeReceipt => '收据';
+
+  @override
+  String get captureSheetDateNeeded => '需要日期';
+
+  @override
+  String get captureTwinTitle => '看起来是重复记录';
+
+  @override
+  String get captureTwinBody => '你已保存了非常相似的记录。仍要添加吗？';
+
+  @override
+  String get captureTwinAdd => '仍然添加';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count 条已保存，已跳过';
+  }
+
+  @override
   String get financeDueTitle => '当前到期';
 
   @override
@@ -1046,6 +1074,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get brainZReportMicFailed =>
       '无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。';
+
+  @override
+  String get brainZReportMicDenied =>
+      '麦克风权限被拒绝，录音未开始。要允许，请打开设置，进入此应用的权限并开启麦克风——或直接在下方输入你的一天。';
+
+  @override
+  String get brainZReportMicOpenSettings => '打开设置';
 
   @override
   String get brainZReportPhotoPrompt =>
@@ -2725,9 +2760,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '拖放检查报告 PDF 或拍照，AI 会自动提取指标。参考范围会按各实验室进行标准化。';
 
   @override
-  String get healthBloodworkEntryTitle => '新记录';
-
-  @override
   String get healthMarkerLabel => '指标';
 
   @override
@@ -4064,7 +4096,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingConsentTermsLink => '阅读条款';
 
   @override
-  String get onboardingConsentAiTitle => '启用 AI 功能（查询将发送至 Google Gemini）';
+  String get onboardingConsentAiTitle => '启用 AI 功能（你的查询将由 AI 服务处理）';
 
   @override
   String get onboardingConsentAiHint => '你的历史数据不会用于训练 AI。之后可在“我 → 隐私”中关闭。';
@@ -5200,7 +5232,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上属于处理范围的数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -5216,7 +5248,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除处理范围内的设备数据。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -5843,7 +5875,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayTabToday => '今天';
 
   @override
-  String get todayTabAreas => '领域';
+  String get todayTabAreas => '发现';
+
+  @override
+  String discoverAreaCount(Object count) {
+    return '$count 个领域';
+  }
+
+  @override
+  String get discoverAskInChat => '在聊天中提问';
+
+  @override
+  String get discoverNotMedical => '这不是医疗建议。';
+
+  @override
+  String get discoverNotInvestment => '这不是投资建议。';
+
+  @override
+  String get discoverLensesTitle => '发现视角';
+
+  @override
+  String get discoverLensEducationWorkTitle => '学习与工作';
+
+  @override
+  String get discoverLensLifeQuestion => '目标、习惯、重要日期';
+
+  @override
+  String get discoverLensFinanceQuestion => '未来30天钱花在哪里？';
+
+  @override
+  String get discoverLensHealthQuestion => '仅限你开启的健康信号';
+
+  @override
+  String get discoverLensEducationWorkQuestion => '你的专注与学习计划';
+
+  @override
+  String get discoverLensAssetsQuestion => '保修、保单与维护';
 
   @override
   String get todayTabInsights => '洞察';
@@ -6435,6 +6502,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authPasswordMinHint => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleMinLength => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleUppercase => '至少 1 个大写字母';
+
+  @override
+  String get authPasswordRuleLowercase => '至少 1 个小写字母';
+
+  @override
+  String get authPasswordRuleDigit => '至少 1 个数字';
+
+  @override
+  String get authPasswordRuleSpecial => '至少 1 个特殊字符（!@#\$%^&*...）';
+
+  @override
+  String get authErrorEmailAlreadyRegistered => '此邮箱可能已注册账号。请尝试登录或重置密码。';
 
   @override
   String get authErrorLabel => '错误';
@@ -8295,12 +8380,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupModeReplace => '替换';
 
   @override
-  String get backupModeMerge => '合并';
-
-  @override
-  String get backupMergeComingSoon => '合并功能即将推出。';
-
-  @override
   String get backupFilePickerUnsupported => '暂不支持文件选择器';
 
   @override
@@ -8984,13 +9063,49 @@ class AppLocalizationsZh extends AppLocalizations {
       'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthTimelineMilestonesHeading => '健康里程碑';
+  String get healthPss10OptionNever => '从不';
 
   @override
-  String get healthTimelineEmpty => '暂无里程碑。继续追踪以建立健康时间线。';
+  String get healthPss10OptionAlmostNever => '几乎从不';
 
   @override
-  String get healthTimelineLoadError => '加载时间线时出错';
+  String get healthPss10OptionSometimes => '有时';
+
+  @override
+  String get healthPss10OptionFairlyOften => '较常';
+
+  @override
+  String get healthPss10OptionVeryOften => '很常';
+
+  @override
+  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
+
+  @override
+  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
+
+  @override
+  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
+
+  @override
+  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
+
+  @override
+  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
+
+  @override
+  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
+
+  @override
+  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
+
+  @override
+  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
+
+  @override
+  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
+
+  @override
+  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
 
   @override
   String get healthTimelinePreventiveTitle => '预防性筛查';
@@ -12176,6 +12291,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAnswerQuestionOnly => '仅根据你的问题回答，未分享已保存的历史记录。';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      '此回答中的金额并非来自你的记录，可能不准确。要查询你自己的数据，请使用“向我的记录提问”。';
+
+  @override
   String get aiGatewayReviewRequired =>
       '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
 
@@ -12511,6 +12630,1152 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
+
+  @override
+  String get todayPriorityTitle => '需要优先处理';
+
+  @override
+  String get todayPriorityWhyNow => '为什么是现在';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：已逾期 $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind：今天';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind：明天';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：$_temp0后';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => '保修今天到期';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => '保修明天到期';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '保修将在 $_temp0后到期';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => '你输入的内容';
+
+  @override
+  String get todayPrioritySheetType => '类型';
+
+  @override
+  String get todayPrioritySheetDate => '日期';
+
+  @override
+  String get todayPrioritySheetSource => '来源';
+
+  @override
+  String get todayPrioritySheetConfirmed => '确认时间';
+
+  @override
+  String get todayPrioritySourceUserManual => '手动输入';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV 导入';
+
+  @override
+  String get todayPrioritySourceHealthkit => '健康数据';
+
+  @override
+  String get todayPrioritySourceCalendar => '日历';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => '照片扫描';
+
+  @override
+  String get todayPrioritySourceParsedAi => '从你的文字中识别';
+
+  @override
+  String get memoryAskEntry => '向我的记录提问';
+
+  @override
+  String get memoryAskHint => '例如:上个月哪些账单到期?';
+
+  @override
+  String get memoryAskSend => '提问';
+
+  @override
+  String get memoryNotUnderstood => '我没听懂。你可以这样问:';
+
+  @override
+  String get memoryExampleBill => '上个月哪些账单到期?';
+
+  @override
+  String get memoryExampleWarranty => '有快到期的保修吗?';
+
+  @override
+  String get memoryExampleAppointment => '这周有预约吗?';
+
+  @override
+  String get memoryUnreadable => '我现在无法读取你的记录,所以无法回答。请稍后再试。';
+
+  @override
+  String get memoryUnsupported => '我暂时还不能根据你的记录回答这个问题。支出、收入、合计和健康记录不包含在内。';
+
+  @override
+  String get memoryTopicBill => '账单';
+
+  @override
+  String get memoryTopicAppointment => '预约';
+
+  @override
+  String get memoryTopicWarranty => '保修';
+
+  @override
+  String get memoryPeriodAll => '所有日期';
+
+  @override
+  String get memoryPeriodToday => '今天';
+
+  @override
+  String get memoryPeriodTomorrow => '明天';
+
+  @override
+  String get memoryPeriodThisWeek => '本周';
+
+  @override
+  String get memoryPeriodLastWeek => '上周';
+
+  @override
+  String get memoryPeriodThisMonth => '本月';
+
+  @override
+  String get memoryPeriodLastMonth => '上个月';
+
+  @override
+  String get memoryPeriodUpcoming => '即将到来(今天起至 30 天后)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '未来 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '最近 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return '时间范围:$period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条$topic记录',
+      one: '1 条$topic记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => '有';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return '这段时间内你没有已确认的$topic记录。';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return '你还没有确认过任何$topic记录,所以我不知道。';
+  }
+
+  @override
+  String get memoryLimitsTitle => '限制';
+
+  @override
+  String get memoryLimitOnlyConfirmed => '只统计你已确认的记录。';
+
+  @override
+  String get memoryLimitBillNoPayment => '账单不保存付款状态,所以我无法判断哪些已付款。';
+
+  @override
+  String get memoryLimitWarrantyEnd => '保修中保存的日期按到期日处理。';
+
+  @override
+  String get memorySourcesTitle => '来源记录';
+
+  @override
+  String get memoryItemAmount => '金额';
+
+  @override
+  String get todayFocusTitle => '今日关注领域';
+
+  @override
+  String get todayFocusSub => '选择今日优先显示的内容';
+
+  @override
+  String get todayFocusIntro => '选择希望今日优先显示的内容。留空则使用常规排序。';
+
+  @override
+  String get todayFocusAreaBills => '账单';
+
+  @override
+  String get todayFocusAreaAppointments => '预约';
+
+  @override
+  String get todayFocusAreaWarranties => '保修';
+
+  @override
+  String get todayFocusGeneralHint => '未选择：今日使用常规排序。';
+
+  @override
+  String get todayFocusSave => '保存';
+
+  @override
+  String get todayFocusSaved => '已保存关注领域';
+
+  @override
+  String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
+
+  @override
+  String get nehirAxisPast => 'Past';
+
+  @override
+  String get nehirAxisNow => 'Now';
+
+  @override
+  String get nehirAxisFuture => 'Upcoming';
+
+  @override
+  String get nehirAxisDayEnd => 'End of day';
+
+  @override
+  String get nehirAxisTimed => 'Timed';
+
+  @override
+  String nehirTomorrowRows(int n) {
+    return 'Tomorrow · $n items';
+  }
+
+  @override
+  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+
+  @override
+  String get nehirEmptyPlan => 'Nothing planned today.';
+
+  @override
+  String get nehirSaySomething => 'You can say:';
+
+  @override
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+
+  @override
+  String get nehirExample2 => 'My bills in the next 14 days?';
+
+  @override
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
+
+  @override
+  String get nehirMood => 'Mood';
+
+  @override
+  String get nehirJournalHint => 'Journal… what is on your mind?';
+
+  @override
+  String get nehirJournalSave => 'Save';
+
+  @override
+  String get nehirJournalSaved => 'Journal saved';
+
+  @override
+  String get nehirJournalReadOnly =>
+      'Journal can only be written today; this day is view-only.';
+
+  @override
+  String get nehirJournalNone => 'No journal for this day.';
+
+  @override
+  String get nehirMore => 'More';
+
+  @override
+  String get nehirArchive => 'Archive — past days';
+
+  @override
+  String get nehirPrograms => 'Programs';
+
+  @override
+  String get nehirAiJournal => 'AI journal';
+
+  @override
+  String get nehirZReport => 'Z-report';
+
+  @override
+  String get nehirQuickTooltip => 'Quick entry';
+
+  @override
+  String get nehirQuickTitle => 'Quick entry';
+
+  @override
+  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+
+  @override
+  String get nehirSummaryTitle => 'Day summary';
+
+  @override
+  String get nehirSummaryNone => 'Nothing recorded for this day.';
+
+  @override
+  String nehirSummaryRoutines(int done, int total) {
+    return 'Routines: $done of $total done';
+  }
+
+  @override
+  String nehirSummaryRecords(int n) {
+    return 'Confirmed records: $n';
+  }
+
+  @override
+  String nehirSummaryWater(int ml) {
+    return 'Water: $ml ml';
+  }
+
+  @override
+  String get nehirWaterTitle => 'Water';
+
+  @override
+  String get nehirWaterAdd250 => '+250 ml';
+
+  @override
+  String get nehirWaterAdd500 => '+500 ml';
+
+  @override
+  String get nehirWaterTodayOnly => 'Water can only be added today.';
+
+  @override
+  String get nehirJumpTomorrow => 'Tomorrow';
+
+  @override
+  String get nehirJumpNextWeek => 'Next week';
+
+  @override
+  String get nehirJumpNextMonth => 'Next month';
+
+  @override
+  String get nehirJumpClose => 'Close';
+
+  @override
+  String get nehirPrevMonth => 'Previous month';
+
+  @override
+  String get nehirNextMonth => 'Next month';
+
+  @override
+  String get nehirPrevWeek => 'Previous week';
+
+  @override
+  String get nehirNextWeek => 'Next week';
+
+  @override
+  String get nehirWeeklySummary => 'Weekly summary';
+
+  @override
+  String get nehirMonthlyDigest => 'Monthly digest';
+
+  @override
+  String get nehirCellToday => 'today';
+
+  @override
+  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+
+  @override
+  String get nehirAmendSaved =>
+      'Correction saved; the old value is in the history.';
+
+  @override
+  String get nehirAmendFailed =>
+      'Could not save the correction; the record is unchanged.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+
+  @override
+  String get nehirAmendFuture =>
+      'A completed record (receipt) can\'t be moved to a future date.';
+
+  @override
+  String nehirAreaFinanceToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions today',
+      one: '1 transaction today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaHealthToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count health records today',
+      one: '1 health record today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaLifeRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active routines',
+      one: '1 active routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirAreasNote =>
+      'Opens the existing area screen; your records stay where they are.';
+
+  @override
+  String get importPdfFormatNote =>
+      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+
+  @override
+  String get importPdfNoText =>
+      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+
+  @override
+  String get importPdfNoRows =>
+      'No lines with a date and an amount were found in this PDF.';
+
+  @override
+  String get importPdfEncrypted =>
+      'This PDF is password-protected or encrypted; remove the protection and try again.';
+
+  @override
+  String get importPdfUnreadable =>
+      'This PDF could not be read; the file may be damaged.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'This PDF has more than $max pages; split it and try again.';
+  }
+
+  @override
+  String get nehirChangesTitle => 'Changes';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Time range';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Last week';
+
+  @override
+  String get nehirChangesPeriodMonth => 'This month';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with records in this range',
+      one: '1 day with records in this range',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Source: measurement records';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Source: $count shared days',
+      one: 'Source: 1 shared day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Confidence: counted from records';
+
+  @override
+  String get nehirChangesConfStrong => 'Confidence: high';
+
+  @override
+  String get nehirChangesConfCandidate => 'Confidence: candidate';
+
+  @override
+  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'No records to show in this range. They appear here as you add records.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '未来 30/90 天';
+
+  @override
+  String get financeForecastRowSub => '根据你的记录估算';
+
+  @override
+  String get financeForecastRange30 => '30 天';
+
+  @override
+  String get financeForecastRange90 => '90 天';
+
+  @override
+  String get financeForecastLoad => '订阅和账单';
+
+  @override
+  String get financeForecastIncome => '预期收入';
+
+  @override
+  String get financeForecastVar => '预估日常支出';
+
+  @override
+  String get financeForecastNet => '净额';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '未计入估算的记录：$count 条（没有可用的日期或周期）';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => '暂时没有可估算的内容';
+
+  @override
+  String get financeForecastEmptyBody => '添加带有到期日的订阅或收入，再加上几天的支出，这里就会出现估算。';
+
+  @override
+  String get financeForecastDisclaimer => '这只是估算，并非确定。依据是你保存的记录和过去的支出。';
+
+  @override
+  String get financeForecastError => '无法加载估算。';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '可能的范围：$low 至 $high';
+  }
+
+  @override
+  String get financeForecastRangeNote => '根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。';
+
+  @override
+  String get chatClose => '关闭聊天';
+
+  @override
+  String get chatGuide => '写下、说出或拍下你今天做的事，LifeOS 会为你记录。你也可以在这里询问自己的记录。';
+
+  @override
+  String get chatHint => '消息';
+
+  @override
+  String get chatHintAiOff => '先写下，稍后处理';
+
+  @override
+  String get chatAiOffTitle => 'AI 目前已关闭';
+
+  @override
+  String get chatAiOffBody => '我已把你写的内容保存为笔记。AI 开启后，我会把它转成记录并请你确认。';
+
+  @override
+  String chatPending(int n) {
+    return '待处理笔记 $n 条';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'AI 已开启。要把你的 $n 条待处理笔记转成记录吗？';
+  }
+
+  @override
+  String get chatProcessNow => '立即处理';
+
+  @override
+  String get chatAdd => '添加';
+
+  @override
+  String get chatPhoto => '照片';
+
+  @override
+  String get chatReceipt => '收据';
+
+  @override
+  String get chatGallery => '相册';
+
+  @override
+  String get chatPhotoReceived => '已收到你的照片。目前还不能从图片中读取记录；告诉我图片内容，我来记录。';
+
+  @override
+  String get chatVoiceStart => '语音输入';
+
+  @override
+  String get chatVoiceStop => '停止聆听';
+
+  @override
+  String get chatSend => '发送';
+
+  @override
+  String chatCandidates(int n) {
+    return '我找到了 $n 条记录。你确认后我就保存：';
+  }
+
+  @override
+  String get chatApprove => '确认';
+
+  @override
+  String get chatFix => '修改';
+
+  @override
+  String chatApplied(int n) {
+    return '已保存 $n 条记录。';
+  }
+
+  @override
+  String get chatNothingApplied => '没有保存成功。你的文字仍保留，可以再试一次。';
+
+  @override
+  String get chatFixHint => '修改消息后再发送一次。';
+
+  @override
+  String get chatFixKeptPending => '输入框里已有文字；你的待处理笔记已保留。';
+
+  @override
+  String get chatDeleteNote => '删除笔记';
+
+  @override
+  String get chatNoRecords => '我没能把它转成记录。可以再补充一点细节吗？';
+
+  @override
+  String get chatThinking => '思考中…';
+
+  @override
+  String get chatUnknownRow => '未能理解';
+
+  @override
+  String get chatSaveFailed => '没能保存笔记。你的文字仍保留，请再试一次。';
+
+  @override
+  String get chatTwinSkipped => '已有类似记录，未重复添加。';
+
+  @override
+  String get chatFailedBeforeWrite => '无法处理。没有保存任何内容。';
+
+  @override
+  String get chatKindWater => '饮水';
+
+  @override
+  String get chatKindSleep => '睡眠';
+
+  @override
+  String get chatKindExpense => '支出';
+
+  @override
+  String get chatKindIncome => '收入';
+
+  @override
+  String get chatKindMood => '心情';
+
+  @override
+  String get chatKindRecord => '记录';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return '记录这个需要确切的数量（$names）。我没有保存任何记录；请带上数量重新写一次。例如：$example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return '你写的是：“$raw”';
+  }
+
+  @override
+  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，确认无误再批准。';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return '（未写单位，将按 $unit 保存）';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker：未写数值';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker：数字不清楚（小数点分隔符？）';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker：单位不是 $unit；我不做单位换算';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return '化验记录需要明确的数值和单位。没有保存任何内容。$parts。例如：hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => '早上';
+
+  @override
+  String get chatTimingNoon => '中午';
+
+  @override
+  String get chatTimingEvening => '晚上';
+
+  @override
+  String get chatMedKindSupplement => '补充剂';
+
+  @override
+  String get chatMedKindMedication => '药物';
+
+  @override
+  String get chatFreqWeekly => '每周';
+
+  @override
+  String get chatFreqDaily => '每天';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return '$kind计划：$name · $dose · $freq$timing · 开始：今天';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name 已在你的计划中，未重复添加。';
+  }
+
+  @override
+  String get chatHabitFreqDaily => '每天';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '每周 $n 天';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return '新习惯：$name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return '习惯“$name”已存在，未重复添加。';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return '习惯已完成：$name · 日期：今天';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name 今天已打卡；我没有写入任何内容。';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return '新目标：$title · 目标值：$target · 领域：生活';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return '目标“$title”已在计划中，未重复添加。';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      '没有有效的季度计划；请先创建一个（例如：create 2026 Q4 plan）。我没有写入任何内容。';
+
+  @override
+  String get chatGoalPlanFull => '当前计划已有 4 个目标；我没有再添加。';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return '季度计划：$title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return '$year年1–3月';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return '$year年4–6月';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return '$year年7–9月';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return '$year年10–12月';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return '已存在 $title 的计划（或时间重叠的计划），未重复添加。';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return '感恩日记（今天，第 $line 行）：$text';
+  }
+
+  @override
+  String get chatGratitudeFull => '今天的感恩日记已有 3 行；我没有覆盖。';
+
+  @override
+  String get chatGratitudeExists => '这一行已在今天的感恩日记中，未重复添加。';
+
+  @override
+  String chatMixedLife(String parts) {
+    return '一条消息里有多个条目；我一个都没有写入。请分开发送：$parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name：未写剂量';
+  }
+
+  @override
+  String get chatAskMedNoName => '未写名称';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name：未写频率（每天／每周）';
+  }
+
+  @override
+  String get chatAskHabitNoName => '未写习惯名称';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name：每周几天（1-7）？';
+  }
+
+  @override
+  String get chatAskHabitNotFound => '没有找到这个名称的习惯';
+
+  @override
+  String get chatAskGoalNoName => '未写目标名称';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name：目标值不是单个数字（例如 12 本书）';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter => '哪个季度？（例如：create 2026 Q4 plan）';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      '未写感恩内容（例如：gratitude: my family is well）';
+
+  @override
+  String chatAskLife(String parts) {
+    return '缺少一些信息。没有保存任何内容。$parts。例如：add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10：回想过去一个月。我会问 10 个问题；请用 0–4 的数字或文字回答（$scale）。输入 \"cancel\" 可停止。这不是诊断，也不是医学解读。';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return '问题 $n/10：$text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      '我无法把这当作回答；没有保存任何内容。请输入 0–4 的数字或其中一个选项。我再问一次同一个问题。';
+
+  @override
+  String get chatPssCancelled => '已取消 PSS-10。没有保存任何内容。';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 已完成。总分：$total/40。你确认后我就保存：';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return '第 $n 项：$answer（$label）';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return '总分：$total/40（第 4、5、7、8 项反向计分）';
+  }
+
+  @override
+  String get chatEditKindMed => '药物/补充剂计划';
+
+  @override
+  String get chatEditKindHabit => '习惯';
+
+  @override
+  String get chatEditKindGoal => '目标';
+
+  @override
+  String get chatEditKindGratitude => '感恩行';
+
+  @override
+  String get chatEditKindWater => '饮水记录';
+
+  @override
+  String get chatEditKindSleep => '睡眠记录';
+
+  @override
+  String get chatEditKindExpense => '支出记录';
+
+  @override
+  String get chatEditKindIncome => '收入记录';
+
+  @override
+  String get chatEditKindMood => '心情记录';
+
+  @override
+  String get chatEditKindLab => '化验记录';
+
+  @override
+  String get chatEditKindPlan => '季度计划';
+
+  @override
+  String get chatEditAnyKind => '可修改的记录';
+
+  @override
+  String get chatEditBulk =>
+      '我不会批量删除。请指定单条记录（例如 “delete the last medication”），或在设置中清除全部数据。我没有删除任何内容。';
+
+  @override
+  String get chatEditLastUntracked =>
+      '我写入的最近一条记录属于无法在聊天中删除的类型（饮水、睡眠、支出、心情、化验等）；我没有删除其他记录。请在对应页面中删除。我没有改动任何内容。';
+
+  @override
+  String get chatEditMulti => '你提到了不止一种类型；是哪一种？请只说一种。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedKind =>
+      '要修改什么？请写明类型（例如 “make the goal 12”、“make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return '我无法在聊天中删除$kind：它会写入多个位置，无法安全撤销。请在对应页面中删除。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return '我无法在聊天中修改$kind：它会写入多个位置，无法安全撤销。请在对应页面中修改。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return '在本次会话中，我没有找到通过聊天写入的$kind。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return '有多条记录；要删除哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return '有多条记录；要修改哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped => '我没听懂你的选择；没有改动任何内容。需要的话请再说一次。';
+
+  @override
+  String get chatEditCancelled => '好的，已取消；我没有改动任何内容。';
+
+  @override
+  String get chatEditChanged => '该记录已不存在或之后有变动；我没有动它。';
+
+  @override
+  String get chatEditHabitHasLogs => '这个习惯有已打卡的日期；删除会永久清除它们。请在“习惯”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditGoalProgress => '这个目标有进度；删除会一并清除。请在“目标”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditNeedDose =>
+      '请写出带单位的新剂量（例如 “make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedNumber =>
+      '请把新数值写成单个数字（例如 “make the goal 12”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditDeleteTitle => '确认删除这条记录吗？此操作无法撤销：';
+
+  @override
+  String get chatEditFixTitle => '确认这项修改吗？';
+
+  @override
+  String get chatConfirmDelete => '删除';
+
+  @override
+  String get chatConfirmFix => '更改';
+
+  @override
+  String get chatCancelEdit => '取消';
+
+  @override
+  String get chatDeletedOk => '已删除。';
+
+  @override
+  String get chatFixedOk => '已更改。';
+
+  @override
+  String get chatEditNotDone => '没有任何更改：该记录已不存在或之后有变动。';
+
+  @override
+  String chatDelRow(String item) {
+    return '将删除：$item';
+  }
+
+  @override
+  String get chatHealthDeleteNote => '健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。';
+
+  @override
+  String get chatDelTracesRow => '由它衍生的一切（当日合计、关联记录）会一并删除，无法撤销。';
+
+  @override
+  String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return '将更改：$item → $to';
+  }
+
+  @override
+  String get chatLifestyleCatWatch => '电影 / 剧集';
+
+  @override
+  String get chatLifestyleCatRead => '书籍';
+
+  @override
+  String get chatLifestyleCatPlay => '游戏';
+
+  @override
+  String get chatLifestyleCatHobby => '爱好';
+
+  @override
+  String get chatLifestyleStatusDone => '已完成';
+
+  @override
+  String get chatLifestyleStatusProgress => '进行中';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return '生活方式列表：$category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title”已在你的生活方式列表中，没有重复添加。';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      '我没听清名称，所以什么都没保存。例如：我看了 Severance · 我开始读 Dune · 爱好：国际象棋';
+
+  @override
+  String get chatEditKindLifestyle => '生活方式记录';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -13123,6 +14388,35 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get captureTypeMood => '心情';
 
   @override
+  String get captureTypeBill => '账单';
+
+  @override
+  String get captureTypeAppointment => '预约';
+
+  @override
+  String get captureTypeWarranty => '保修';
+
+  @override
+  String get captureTypeReceipt => '收据';
+
+  @override
+  String get captureSheetDateNeeded => '需要日期';
+
+  @override
+  String get captureTwinTitle => '看起来是重复记录';
+
+  @override
+  String get captureTwinBody => '你已保存了非常相似的记录。仍要添加吗？';
+
+  @override
+  String get captureTwinAdd => '仍然添加';
+
+  @override
+  String todayCaptureDuplicatesSkipped(Object count) {
+    return '$count 条已保存，已跳过';
+  }
+
+  @override
   String get financeDueTitle => '当前到期';
 
   @override
@@ -13554,6 +14848,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get brainZReportMicFailed =>
       '无法启动麦克风，录音未开始，也未采集任何内容。请检查麦克风权限，或直接在下方输入今天的情况。';
+
+  @override
+  String get brainZReportMicDenied =>
+      '麦克风权限被拒绝，录音未开始。要允许，请打开设置，进入此应用的权限并开启麦克风——或直接在下方输入你的一天。';
+
+  @override
+  String get brainZReportMicOpenSettings => '打开设置';
 
   @override
   String get brainZReportPhotoPrompt =>
@@ -15233,9 +16534,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '拖放检查报告 PDF 或拍照，AI 会自动提取指标。参考范围会按各实验室进行标准化。';
 
   @override
-  String get healthBloodworkEntryTitle => '新记录';
-
-  @override
   String get healthMarkerLabel => '指标';
 
   @override
@@ -16572,7 +17870,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboardingConsentTermsLink => '阅读条款';
 
   @override
-  String get onboardingConsentAiTitle => '启用 AI 功能（查询将发送至 Google Gemini）';
+  String get onboardingConsentAiTitle => '启用 AI 功能（你的查询将由 AI 服务处理）';
 
   @override
   String get onboardingConsentAiHint => '你的历史数据不会用于训练 AI。之后可在“我 → 隐私”中关闭。';
@@ -17708,7 +19006,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上属于处理范围的数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -17724,7 +19022,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除处理范围内的设备数据。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -18351,7 +19649,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get todayTabToday => '今天';
 
   @override
-  String get todayTabAreas => '领域';
+  String get todayTabAreas => '发现';
+
+  @override
+  String discoverAreaCount(Object count) {
+    return '$count 个领域';
+  }
+
+  @override
+  String get discoverAskInChat => '在聊天中提问';
+
+  @override
+  String get discoverNotMedical => '这不是医疗建议。';
+
+  @override
+  String get discoverNotInvestment => '这不是投资建议。';
+
+  @override
+  String get discoverLensesTitle => '发现视角';
+
+  @override
+  String get discoverLensEducationWorkTitle => '学习与工作';
+
+  @override
+  String get discoverLensLifeQuestion => '目标、习惯、重要日期';
+
+  @override
+  String get discoverLensFinanceQuestion => '未来30天钱花在哪里？';
+
+  @override
+  String get discoverLensHealthQuestion => '仅限你开启的健康信号';
+
+  @override
+  String get discoverLensEducationWorkQuestion => '你的专注与学习计划';
+
+  @override
+  String get discoverLensAssetsQuestion => '保修、保单与维护';
 
   @override
   String get todayTabInsights => '洞察';
@@ -18943,6 +20276,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authPasswordMinHint => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleMinLength => '至少 8 个字符';
+
+  @override
+  String get authPasswordRuleUppercase => '至少 1 个大写字母';
+
+  @override
+  String get authPasswordRuleLowercase => '至少 1 个小写字母';
+
+  @override
+  String get authPasswordRuleDigit => '至少 1 个数字';
+
+  @override
+  String get authPasswordRuleSpecial => '至少 1 个特殊字符（!@#\$%^&*...）';
+
+  @override
+  String get authErrorEmailAlreadyRegistered => '此邮箱可能已注册账号。请尝试登录或重置密码。';
 
   @override
   String get authErrorLabel => '错误';
@@ -20803,12 +22154,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backupModeReplace => '替换';
 
   @override
-  String get backupModeMerge => '合并';
-
-  @override
-  String get backupMergeComingSoon => '合并功能即将推出。';
-
-  @override
   String get backupFilePickerUnsupported => '暂不支持文件选择器';
 
   @override
@@ -21492,13 +22837,49 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
-  String get healthTimelineMilestonesHeading => '健康里程碑';
+  String get healthPss10OptionNever => '从不';
 
   @override
-  String get healthTimelineEmpty => '暂无里程碑。继续追踪以建立健康时间线。';
+  String get healthPss10OptionAlmostNever => '几乎从不';
 
   @override
-  String get healthTimelineLoadError => '加载时间线时出错';
+  String get healthPss10OptionSometimes => '有时';
+
+  @override
+  String get healthPss10OptionFairlyOften => '较常';
+
+  @override
+  String get healthPss10OptionVeryOften => '很常';
+
+  @override
+  String get healthPss10Question1 => '过去一个月中，你有多常因意外发生的事而感到不安？';
+
+  @override
+  String get healthPss10Question2 => '过去一个月中，你有多常觉得无法控制生活中的重要事情？';
+
+  @override
+  String get healthPss10Question3 => '过去一个月中，你有多常感到紧张和有压力？';
+
+  @override
+  String get healthPss10Question4 => '过去一个月中，你有多常对自己处理个人问题的能力感到有信心？';
+
+  @override
+  String get healthPss10Question5 => '过去一个月中，你有多常觉得事情正朝着对自己有利的方向发展？';
+
+  @override
+  String get healthPss10Question6 => '过去一个月中，你有多常觉得无法应付所有必须做的事情？';
+
+  @override
+  String get healthPss10Question7 => '过去一个月中，你有多常能够控制生活中的烦心事？';
+
+  @override
+  String get healthPss10Question8 => '过去一个月中，你有多常觉得一切尽在掌握之中？';
+
+  @override
+  String get healthPss10Question9 => '过去一个月中，你有多常因无法控制的事情而生气？';
+
+  @override
+  String get healthPss10Question10 => '过去一个月中，你有多常觉得困难堆积如山，无法克服？';
 
   @override
   String get healthTimelinePreventiveTitle => '预防性筛查';
@@ -24684,6 +26065,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiAnswerQuestionOnly => '仅根据你的问题回答，未分享已保存的历史记录。';
 
   @override
+  String get aiAnswerUnsourcedAmountsNote =>
+      '此回答中的金额并非来自你的记录，可能不准确。要查询你自己的数据，请使用“向我的记录提问”。';
+
+  @override
   String get aiGatewayReviewRequired =>
       '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
 
@@ -25019,4 +26404,1150 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainChatDeviceOnly => '本次对话仅保存在此设备的内存中，不会被存储或同步。';
+
+  @override
+  String get todayPriorityTitle => '需要优先处理';
+
+  @override
+  String get todayPriorityWhyNow => '为什么是现在';
+
+  @override
+  String todayPriorityReasonOverdue(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：已逾期 $_temp0';
+  }
+
+  @override
+  String todayPriorityReasonToday(String kind) {
+    return '$kind：今天';
+  }
+
+  @override
+  String todayPriorityReasonTomorrow(String kind) {
+    return '$kind：明天';
+  }
+
+  @override
+  String todayPriorityReasonInDays(String kind, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$kind：$_temp0后';
+  }
+
+  @override
+  String get todayPriorityWarrantyToday => '保修今天到期';
+
+  @override
+  String get todayPriorityWarrantyTomorrow => '保修明天到期';
+
+  @override
+  String todayPriorityWarrantyInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '保修将在 $_temp0后到期';
+  }
+
+  @override
+  String get todayPrioritySheetRaw => '你输入的内容';
+
+  @override
+  String get todayPrioritySheetType => '类型';
+
+  @override
+  String get todayPrioritySheetDate => '日期';
+
+  @override
+  String get todayPrioritySheetSource => '来源';
+
+  @override
+  String get todayPrioritySheetConfirmed => '确认时间';
+
+  @override
+  String get todayPrioritySourceUserManual => '手动输入';
+
+  @override
+  String get todayPrioritySourceImportCsv => 'CSV 导入';
+
+  @override
+  String get todayPrioritySourceHealthkit => '健康数据';
+
+  @override
+  String get todayPrioritySourceCalendar => '日历';
+
+  @override
+  String get todayPrioritySourcePhotoOcr => '照片扫描';
+
+  @override
+  String get todayPrioritySourceParsedAi => '从你的文字中识别';
+
+  @override
+  String get memoryAskEntry => '向我的记录提问';
+
+  @override
+  String get memoryAskHint => '例如:上个月哪些账单到期?';
+
+  @override
+  String get memoryAskSend => '提问';
+
+  @override
+  String get memoryNotUnderstood => '我没听懂。你可以这样问:';
+
+  @override
+  String get memoryExampleBill => '上个月哪些账单到期?';
+
+  @override
+  String get memoryExampleWarranty => '有快到期的保修吗?';
+
+  @override
+  String get memoryExampleAppointment => '这周有预约吗?';
+
+  @override
+  String get memoryUnreadable => '我现在无法读取你的记录,所以无法回答。请稍后再试。';
+
+  @override
+  String get memoryUnsupported => '我暂时还不能根据你的记录回答这个问题。支出、收入、合计和健康记录不包含在内。';
+
+  @override
+  String get memoryTopicBill => '账单';
+
+  @override
+  String get memoryTopicAppointment => '预约';
+
+  @override
+  String get memoryTopicWarranty => '保修';
+
+  @override
+  String get memoryPeriodAll => '所有日期';
+
+  @override
+  String get memoryPeriodToday => '今天';
+
+  @override
+  String get memoryPeriodTomorrow => '明天';
+
+  @override
+  String get memoryPeriodThisWeek => '本周';
+
+  @override
+  String get memoryPeriodLastWeek => '上周';
+
+  @override
+  String get memoryPeriodThisMonth => '本月';
+
+  @override
+  String get memoryPeriodLastMonth => '上个月';
+
+  @override
+  String get memoryPeriodUpcoming => '即将到来(今天起至 30 天后)';
+
+  @override
+  String memoryPeriodNextDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '未来 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '最近 $_temp0';
+  }
+
+  @override
+  String memoryPeriodLine(String period) {
+    return '时间范围:$period';
+  }
+
+  @override
+  String memoryHeadlineFound(int n, String topic) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条$topic记录',
+      one: '1 条$topic记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryAnswerYes => '有';
+
+  @override
+  String memoryNoneInRange(String topic) {
+    return '这段时间内你没有已确认的$topic记录。';
+  }
+
+  @override
+  String memoryNoRecords(String topic) {
+    return '你还没有确认过任何$topic记录,所以我不知道。';
+  }
+
+  @override
+  String get memoryLimitsTitle => '限制';
+
+  @override
+  String get memoryLimitOnlyConfirmed => '只统计你已确认的记录。';
+
+  @override
+  String get memoryLimitBillNoPayment => '账单不保存付款状态,所以我无法判断哪些已付款。';
+
+  @override
+  String get memoryLimitWarrantyEnd => '保修中保存的日期按到期日处理。';
+
+  @override
+  String get memorySourcesTitle => '来源记录';
+
+  @override
+  String get memoryItemAmount => '金额';
+
+  @override
+  String get todayFocusTitle => '今日关注领域';
+
+  @override
+  String get todayFocusSub => '选择今日优先显示的内容';
+
+  @override
+  String get todayFocusIntro => '选择希望今日优先显示的内容。留空则使用常规排序。';
+
+  @override
+  String get todayFocusAreaBills => '账单';
+
+  @override
+  String get todayFocusAreaAppointments => '预约';
+
+  @override
+  String get todayFocusAreaWarranties => '保修';
+
+  @override
+  String get todayFocusGeneralHint => '未选择：今日使用常规排序。';
+
+  @override
+  String get todayFocusSave => '保存';
+
+  @override
+  String get todayFocusSaved => '已保存关注领域';
+
+  @override
+  String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
+
+  @override
+  String get nehirAxisPast => 'Past';
+
+  @override
+  String get nehirAxisNow => 'Now';
+
+  @override
+  String get nehirAxisFuture => 'Upcoming';
+
+  @override
+  String get nehirAxisDayEnd => 'End of day';
+
+  @override
+  String get nehirAxisTimed => 'Timed';
+
+  @override
+  String nehirTomorrowRows(int n) {
+    return 'Tomorrow · $n items';
+  }
+
+  @override
+  String get nehirTomorrowNone => 'Tomorrow · nothing planned';
+
+  @override
+  String get nehirEmptyPlan => 'Nothing planned today.';
+
+  @override
+  String get nehirSaySomething => 'You can say:';
+
+  @override
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+
+  @override
+  String get nehirExample2 => 'My bills in the next 14 days?';
+
+  @override
+  String get nehirExample3 => 'Any device with a warranty ending soon?';
+
+  @override
+  String get nehirMood => 'Mood';
+
+  @override
+  String get nehirJournalHint => 'Journal… what is on your mind?';
+
+  @override
+  String get nehirJournalSave => 'Save';
+
+  @override
+  String get nehirJournalSaved => 'Journal saved';
+
+  @override
+  String get nehirJournalReadOnly =>
+      'Journal can only be written today; this day is view-only.';
+
+  @override
+  String get nehirJournalNone => 'No journal for this day.';
+
+  @override
+  String get nehirMore => 'More';
+
+  @override
+  String get nehirArchive => 'Archive — past days';
+
+  @override
+  String get nehirPrograms => 'Programs';
+
+  @override
+  String get nehirAiJournal => 'AI journal';
+
+  @override
+  String get nehirZReport => 'Z-report';
+
+  @override
+  String get nehirQuickTooltip => 'Quick entry';
+
+  @override
+  String get nehirQuickTitle => 'Quick entry';
+
+  @override
+  String get nehirQuickNote => 'Manual entry. Main way: Tell or ask.';
+
+  @override
+  String get nehirSummaryTitle => 'Day summary';
+
+  @override
+  String get nehirSummaryNone => 'Nothing recorded for this day.';
+
+  @override
+  String nehirSummaryRoutines(int done, int total) {
+    return 'Routines: $done of $total done';
+  }
+
+  @override
+  String nehirSummaryRecords(int n) {
+    return 'Confirmed records: $n';
+  }
+
+  @override
+  String nehirSummaryWater(int ml) {
+    return 'Water: $ml ml';
+  }
+
+  @override
+  String get nehirWaterTitle => 'Water';
+
+  @override
+  String get nehirWaterAdd250 => '+250 ml';
+
+  @override
+  String get nehirWaterAdd500 => '+500 ml';
+
+  @override
+  String get nehirWaterTodayOnly => 'Water can only be added today.';
+
+  @override
+  String get nehirJumpTomorrow => 'Tomorrow';
+
+  @override
+  String get nehirJumpNextWeek => 'Next week';
+
+  @override
+  String get nehirJumpNextMonth => 'Next month';
+
+  @override
+  String get nehirJumpClose => 'Close';
+
+  @override
+  String get nehirPrevMonth => 'Previous month';
+
+  @override
+  String get nehirNextMonth => 'Next month';
+
+  @override
+  String get nehirPrevWeek => 'Previous week';
+
+  @override
+  String get nehirNextWeek => 'Next week';
+
+  @override
+  String get nehirWeeklySummary => 'Weekly summary';
+
+  @override
+  String get nehirMonthlyDigest => 'Monthly digest';
+
+  @override
+  String get nehirCellToday => 'today';
+
+  @override
+  String get nehirAmendKeepsOld => 'The old value stays in the edit history.';
+
+  @override
+  String get nehirAmendSaved =>
+      'Correction saved; the old value is in the history.';
+
+  @override
+  String get nehirAmendFailed =>
+      'Could not save the correction; the record is unchanged.';
+
+  @override
+  String get nehirAmendNotForKind =>
+      'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.';
+
+  @override
+  String get nehirAmendFuture =>
+      'A completed record (receipt) can\'t be moved to a future date.';
+
+  @override
+  String nehirAreaFinanceToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions today',
+      one: '1 transaction today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaHealthToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count health records today',
+      one: '1 health record today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nehirAreaLifeRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active routines',
+      one: '1 active routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirAreasNote =>
+      'Opens the existing area screen; your records stay where they are.';
+
+  @override
+  String get importPdfFormatNote =>
+      'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.';
+
+  @override
+  String get importPdfNoText =>
+      'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.';
+
+  @override
+  String get importPdfNoRows =>
+      'No lines with a date and an amount were found in this PDF.';
+
+  @override
+  String get importPdfEncrypted =>
+      'This PDF is password-protected or encrypted; remove the protection and try again.';
+
+  @override
+  String get importPdfUnreadable =>
+      'This PDF could not be read; the file may be damaged.';
+
+  @override
+  String importPdfTooManyPages(int max) {
+    return 'This PDF has more than $max pages; split it and try again.';
+  }
+
+  @override
+  String get nehirChangesTitle => 'Changes';
+
+  @override
+  String get nehirChangesPeriodLabel => 'Time range';
+
+  @override
+  String get nehirChangesPeriodWeek => 'Last week';
+
+  @override
+  String get nehirChangesPeriodMonth => 'This month';
+
+  @override
+  String nehirChangesRecordDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with records in this range',
+      one: '1 day with records in this range',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesSourceRecords => 'Source: measurement records';
+
+  @override
+  String nehirChangesSourcePairDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Source: $count shared days',
+      one: 'Source: 1 shared day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nehirChangesConfCounted => 'Confidence: counted from records';
+
+  @override
+  String get nehirChangesConfStrong => 'Confidence: high';
+
+  @override
+  String get nehirChangesConfCandidate => 'Confidence: candidate';
+
+  @override
+  String get nehirChangesRelationLabel => 'Possible relation (not causal)';
+
+  @override
+  String get nehirChangesNoDiff =>
+      'Comparison with the previous range is not available yet; only what can be counted from records is shown here.';
+
+  @override
+  String get nehirChangesEmpty =>
+      'No records to show in this range. They appear here as you add records.';
+
+  @override
+  String get nehirChangesMismatchLabel => 'Inconsistency';
+
+  @override
+  String get financeForecastTitle => '未来 30/90 天';
+
+  @override
+  String get financeForecastRowSub => '根据你的记录估算';
+
+  @override
+  String get financeForecastRange30 => '30 天';
+
+  @override
+  String get financeForecastRange90 => '90 天';
+
+  @override
+  String get financeForecastLoad => '订阅和账单';
+
+  @override
+  String get financeForecastIncome => '预期收入';
+
+  @override
+  String get financeForecastVar => '预估日常支出';
+
+  @override
+  String get financeForecastNet => '净额';
+
+  @override
+  String financeForecastSkipped(int count) {
+    return '未计入估算的记录：$count 条（没有可用的日期或周期）';
+  }
+
+  @override
+  String get financeForecastEmptyTitle => '暂时没有可估算的内容';
+
+  @override
+  String get financeForecastEmptyBody => '添加带有到期日的订阅或收入，再加上几天的支出，这里就会出现估算。';
+
+  @override
+  String get financeForecastDisclaimer => '这只是估算，并非确定。依据是你保存的记录和过去的支出。';
+
+  @override
+  String get financeForecastError => '无法加载估算。';
+
+  @override
+  String financeForecastRangeLine(String low, String high) {
+    return '可能的范围：$low 至 $high';
+  }
+
+  @override
+  String get financeForecastRangeNote => '根据你过去 90 天的日常支出得出的范围。这只是估算，实际情况可能不同。';
+
+  @override
+  String get chatClose => '关闭聊天';
+
+  @override
+  String get chatGuide => '写下、说出或拍下你今天做的事，LifeOS 会为你记录。你也可以在这里询问自己的记录。';
+
+  @override
+  String get chatHint => '消息';
+
+  @override
+  String get chatHintAiOff => '先写下，稍后处理';
+
+  @override
+  String get chatAiOffTitle => 'AI 目前已关闭';
+
+  @override
+  String get chatAiOffBody => '我已把你写的内容保存为笔记。AI 开启后，我会把它转成记录并请你确认。';
+
+  @override
+  String chatPending(int n) {
+    return '待处理笔记 $n 条';
+  }
+
+  @override
+  String chatPendingReady(int n) {
+    return 'AI 已开启。要把你的 $n 条待处理笔记转成记录吗？';
+  }
+
+  @override
+  String get chatProcessNow => '立即处理';
+
+  @override
+  String get chatAdd => '添加';
+
+  @override
+  String get chatPhoto => '照片';
+
+  @override
+  String get chatReceipt => '收据';
+
+  @override
+  String get chatGallery => '相册';
+
+  @override
+  String get chatPhotoReceived => '已收到你的照片。目前还不能从图片中读取记录；告诉我图片内容，我来记录。';
+
+  @override
+  String get chatVoiceStart => '语音输入';
+
+  @override
+  String get chatVoiceStop => '停止聆听';
+
+  @override
+  String get chatSend => '发送';
+
+  @override
+  String chatCandidates(int n) {
+    return '我找到了 $n 条记录。你确认后我就保存：';
+  }
+
+  @override
+  String get chatApprove => '确认';
+
+  @override
+  String get chatFix => '修改';
+
+  @override
+  String chatApplied(int n) {
+    return '已保存 $n 条记录。';
+  }
+
+  @override
+  String get chatNothingApplied => '没有保存成功。你的文字仍保留，可以再试一次。';
+
+  @override
+  String get chatFixHint => '修改消息后再发送一次。';
+
+  @override
+  String get chatFixKeptPending => '输入框里已有文字；你的待处理笔记已保留。';
+
+  @override
+  String get chatDeleteNote => '删除笔记';
+
+  @override
+  String get chatNoRecords => '我没能把它转成记录。可以再补充一点细节吗？';
+
+  @override
+  String get chatThinking => '思考中…';
+
+  @override
+  String get chatUnknownRow => '未能理解';
+
+  @override
+  String get chatSaveFailed => '没能保存笔记。你的文字仍保留，请再试一次。';
+
+  @override
+  String get chatTwinSkipped => '已有类似记录，未重复添加。';
+
+  @override
+  String get chatFailedBeforeWrite => '无法处理。没有保存任何内容。';
+
+  @override
+  String get chatKindWater => '饮水';
+
+  @override
+  String get chatKindSleep => '睡眠';
+
+  @override
+  String get chatKindExpense => '支出';
+
+  @override
+  String get chatKindIncome => '收入';
+
+  @override
+  String get chatKindMood => '心情';
+
+  @override
+  String get chatKindRecord => '记录';
+
+  @override
+  String get chatExampleWater => 'drank 500 ml water';
+
+  @override
+  String get chatExampleSleep => 'slept 7 hours';
+
+  @override
+  String get chatExampleExpense => '120 TL groceries';
+
+  @override
+  String get chatExampleIncome => '3000 TL salary';
+
+  @override
+  String get chatExampleMood => 'mood 4';
+
+  @override
+  String chatAskAmount(String names, String example) {
+    return '记录这个需要确切的数量（$names）。我没有保存任何记录；请带上数量重新写一次。例如：$example';
+  }
+
+  @override
+  String chatRawLine(String raw) {
+    return '你写的是：“$raw”';
+  }
+
+  @override
+  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，确认无误再批准。';
+
+  @override
+  String chatLabUnitNote(String unit) {
+    return '（未写单位，将按 $unit 保存）';
+  }
+
+  @override
+  String chatLabRow(String marker, String value, String unit, String unitNote) {
+    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+  }
+
+  @override
+  String chatLabAskNoValue(String marker) {
+    return '$marker：未写数值';
+  }
+
+  @override
+  String chatLabAskAmbiguous(String marker) {
+    return '$marker：数字不清楚（小数点分隔符？）';
+  }
+
+  @override
+  String chatLabAskUnit(String marker, String unit) {
+    return '$marker：单位不是 $unit；我不做单位换算';
+  }
+
+  @override
+  String chatAskLab(String parts) {
+    return '化验记录需要明确的数值和单位。没有保存任何内容。$parts。例如：hemoglobin 13.5 g/dL';
+  }
+
+  @override
+  String get chatTimingMorning => '早上';
+
+  @override
+  String get chatTimingNoon => '中午';
+
+  @override
+  String get chatTimingEvening => '晚上';
+
+  @override
+  String get chatMedKindSupplement => '补充剂';
+
+  @override
+  String get chatMedKindMedication => '药物';
+
+  @override
+  String get chatFreqWeekly => '每周';
+
+  @override
+  String get chatFreqDaily => '每天';
+
+  @override
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  ) {
+    return '$kind计划：$name · $dose · $freq$timing · 开始：今天';
+  }
+
+  @override
+  String chatMedExists(String name) {
+    return '$name 已在你的计划中，未重复添加。';
+  }
+
+  @override
+  String get chatHabitFreqDaily => '每天';
+
+  @override
+  String chatHabitFreqWeekly(int n) {
+    return '每周 $n 天';
+  }
+
+  @override
+  String chatHabitAddRow(String name, String freq) {
+    return '新习惯：$name · $freq';
+  }
+
+  @override
+  String chatHabitExists(String name) {
+    return '习惯“$name”已存在，未重复添加。';
+  }
+
+  @override
+  String chatHabitDoneRow(String name) {
+    return '习惯已完成：$name · 日期：今天';
+  }
+
+  @override
+  String chatHabitAlreadyDone(String name) {
+    return '$name 今天已打卡；我没有写入任何内容。';
+  }
+
+  @override
+  String chatGoalRow(String title, String target) {
+    return '新目标：$title · 目标值：$target · 领域：生活';
+  }
+
+  @override
+  String chatGoalExists(String title) {
+    return '目标“$title”已在计划中，未重复添加。';
+  }
+
+  @override
+  String get chatGoalNoPlan =>
+      '没有有效的季度计划；请先创建一个（例如：create 2026 Q4 plan）。我没有写入任何内容。';
+
+  @override
+  String get chatGoalPlanFull => '当前计划已有 4 个目标；我没有再添加。';
+
+  @override
+  String chatPlanRow(String title, String range) {
+    return '季度计划：$title · $range';
+  }
+
+  @override
+  String chatQuarterRange1(int year) {
+    return '$year年1–3月';
+  }
+
+  @override
+  String chatQuarterRange2(int year) {
+    return '$year年4–6月';
+  }
+
+  @override
+  String chatQuarterRange3(int year) {
+    return '$year年7–9月';
+  }
+
+  @override
+  String chatQuarterRange4(int year) {
+    return '$year年10–12月';
+  }
+
+  @override
+  String chatPlanExists(String title) {
+    return '已存在 $title 的计划（或时间重叠的计划），未重复添加。';
+  }
+
+  @override
+  String chatGratitudeRow(int line, String text) {
+    return '感恩日记（今天，第 $line 行）：$text';
+  }
+
+  @override
+  String get chatGratitudeFull => '今天的感恩日记已有 3 行；我没有覆盖。';
+
+  @override
+  String get chatGratitudeExists => '这一行已在今天的感恩日记中，未重复添加。';
+
+  @override
+  String chatMixedLife(String parts) {
+    return '一条消息里有多个条目；我一个都没有写入。请分开发送：$parts';
+  }
+
+  @override
+  String chatAskMedNoDose(String name) {
+    return '$name：未写剂量';
+  }
+
+  @override
+  String get chatAskMedNoName => '未写名称';
+
+  @override
+  String chatAskMedNoFrequency(String name) {
+    return '$name：未写频率（每天／每周）';
+  }
+
+  @override
+  String get chatAskHabitNoName => '未写习惯名称';
+
+  @override
+  String chatAskHabitNoWeeklyCount(String name) {
+    return '$name：每周几天（1-7）？';
+  }
+
+  @override
+  String get chatAskHabitNotFound => '没有找到这个名称的习惯';
+
+  @override
+  String get chatAskGoalNoName => '未写目标名称';
+
+  @override
+  String chatAskGoalNoTarget(String name) {
+    return '$name：目标值不是单个数字（例如 12 本书）';
+  }
+
+  @override
+  String get chatAskPlanNoQuarter => '哪个季度？（例如：create 2026 Q4 plan）';
+
+  @override
+  String get chatAskGratitudeNoText =>
+      '未写感恩内容（例如：gratitude: my family is well）';
+
+  @override
+  String chatAskLife(String parts) {
+    return '缺少一些信息。没有保存任何内容。$parts。例如：add metformin 500 mg every day · add habit: walking';
+  }
+
+  @override
+  String chatPssIntro(String scale) {
+    return 'PSS-10：回想过去一个月。我会问 10 个问题；请用 0–4 的数字或文字回答（$scale）。输入 \"cancel\" 可停止。这不是诊断，也不是医学解读。';
+  }
+
+  @override
+  String chatPssQuestion(int n, String text) {
+    return '问题 $n/10：$text';
+  }
+
+  @override
+  String get chatPssInvalid =>
+      '我无法把这当作回答；没有保存任何内容。请输入 0–4 的数字或其中一个选项。我再问一次同一个问题。';
+
+  @override
+  String get chatPssCancelled => '已取消 PSS-10。没有保存任何内容。';
+
+  @override
+  String chatPssCardTitle(int total) {
+    return 'PSS-10 已完成。总分：$total/40。你确认后我就保存：';
+  }
+
+  @override
+  String chatPssRow(int n, int answer, String label) {
+    return '第 $n 项：$answer（$label）';
+  }
+
+  @override
+  String chatPssTotalRow(int total) {
+    return '总分：$total/40（第 4、5、7、8 项反向计分）';
+  }
+
+  @override
+  String get chatEditKindMed => '药物/补充剂计划';
+
+  @override
+  String get chatEditKindHabit => '习惯';
+
+  @override
+  String get chatEditKindGoal => '目标';
+
+  @override
+  String get chatEditKindGratitude => '感恩行';
+
+  @override
+  String get chatEditKindWater => '饮水记录';
+
+  @override
+  String get chatEditKindSleep => '睡眠记录';
+
+  @override
+  String get chatEditKindExpense => '支出记录';
+
+  @override
+  String get chatEditKindIncome => '收入记录';
+
+  @override
+  String get chatEditKindMood => '心情记录';
+
+  @override
+  String get chatEditKindLab => '化验记录';
+
+  @override
+  String get chatEditKindPlan => '季度计划';
+
+  @override
+  String get chatEditAnyKind => '可修改的记录';
+
+  @override
+  String get chatEditBulk =>
+      '我不会批量删除。请指定单条记录（例如 “delete the last medication”），或在设置中清除全部数据。我没有删除任何内容。';
+
+  @override
+  String get chatEditLastUntracked =>
+      '我写入的最近一条记录属于无法在聊天中删除的类型（饮水、睡眠、支出、心情、化验等）；我没有删除其他记录。请在对应页面中删除。我没有改动任何内容。';
+
+  @override
+  String get chatEditMulti => '你提到了不止一种类型；是哪一种？请只说一种。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedKind =>
+      '要修改什么？请写明类型（例如 “make the goal 12”、“make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String chatEditUnsupportedDelete(String kind) {
+    return '我无法在聊天中删除$kind：它会写入多个位置，无法安全撤销。请在对应页面中删除。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditUnsupportedFix(String kind) {
+    return '我无法在聊天中修改$kind：它会写入多个位置，无法安全撤销。请在对应页面中修改。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditNone(String kind) {
+    return '在本次会话中，我没有找到通过聊天写入的$kind。我没有改动任何内容。';
+  }
+
+  @override
+  String chatEditChooseDelete(String list) {
+    return '有多条记录；要删除哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String chatEditChooseFix(String list) {
+    return '有多条记录；要修改哪一条？请回复编号或名称（或 “cancel”）：\n$list';
+  }
+
+  @override
+  String get chatEditChoiceDropped => '我没听懂你的选择；没有改动任何内容。需要的话请再说一次。';
+
+  @override
+  String get chatEditCancelled => '好的，已取消；我没有改动任何内容。';
+
+  @override
+  String get chatEditChanged => '该记录已不存在或之后有变动；我没有动它。';
+
+  @override
+  String get chatEditHabitHasLogs => '这个习惯有已打卡的日期；删除会永久清除它们。请在“习惯”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditGoalProgress => '这个目标有进度；删除会一并清除。请在“目标”页面中删除。我没有动它。';
+
+  @override
+  String get chatEditNeedDose =>
+      '请写出带单位的新剂量（例如 “make the dose 10 mg”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditNeedNumber =>
+      '请把新数值写成单个数字（例如 “make the goal 12”）。我没有改动任何内容。';
+
+  @override
+  String get chatEditDeleteTitle => '确认删除这条记录吗？此操作无法撤销：';
+
+  @override
+  String get chatEditFixTitle => '确认这项修改吗？';
+
+  @override
+  String get chatConfirmDelete => '删除';
+
+  @override
+  String get chatConfirmFix => '更改';
+
+  @override
+  String get chatCancelEdit => '取消';
+
+  @override
+  String get chatDeletedOk => '已删除。';
+
+  @override
+  String get chatFixedOk => '已更改。';
+
+  @override
+  String get chatEditNotDone => '没有任何更改：该记录已不存在或之后有变动。';
+
+  @override
+  String chatDelRow(String item) {
+    return '将删除：$item';
+  }
+
+  @override
+  String get chatHealthDeleteNote => '健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。';
+
+  @override
+  String get chatDelTracesRow => '由它衍生的一切（当日合计、关联记录）会一并删除，无法撤销。';
+
+  @override
+  String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
+  String chatFixRow(String item, String to) {
+    return '将更改：$item → $to';
+  }
+
+  @override
+  String get chatLifestyleCatWatch => '电影 / 剧集';
+
+  @override
+  String get chatLifestyleCatRead => '书籍';
+
+  @override
+  String get chatLifestyleCatPlay => '游戏';
+
+  @override
+  String get chatLifestyleCatHobby => '爱好';
+
+  @override
+  String get chatLifestyleStatusDone => '已完成';
+
+  @override
+  String get chatLifestyleStatusProgress => '进行中';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return '生活方式列表：$category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title”已在你的生活方式列表中，没有重复添加。';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      '我没听清名称，所以什么都没保存。例如：我看了 Severance · 我开始读 Dune · 爱好：国际象棋';
+
+  @override
+  String get chatEditKindLifestyle => '生活方式记录';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
 }

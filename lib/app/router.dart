@@ -44,8 +44,9 @@ import 'package:lifeos/app/routes/health_routes.dart';
 import 'package:lifeos/app/routes/finance_routes.dart';
 import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/app/routes/life_routes.dart';
+import 'package:lifeos/app/routes/nehir_routes.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
-import 'package:lifeos/features/routines/smart_routine_builder_screen.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
@@ -54,9 +55,19 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/features/chat/chat_page.dart';
+import 'package:lifeos/shared/design/motion.dart';
 
-final router = GoRouter(
-  initialLocation: '/home',
+final router = buildAppRouter();
+
+/// [nehirEnabled] LIFE-UX-04: bayrak kapalıyken (varsayılan) rota tablosu ve
+/// açılış hedefi eskisiyle birebir aynıdır; açıkken yalnız `/nehir` eklenir ve
+/// üç `/home` açılış hedefi `/nehir`'e gider. Testte bayrak parametreyle verilir.
+GoRouter buildAppRouter({
+  bool nehirEnabled = kNehirPrototype,
+  bool cashflowForecastEnabled = kCashflowForecast,
+}) => GoRouter(
+  initialLocation: nehirEnabled ? '/nehir' : '/home',
   errorBuilder: (context, state) =>
       _RouteNotFoundScreen(location: state.uri.toString()),
   redirect: (context, state) {
@@ -83,7 +94,9 @@ final router = GoRouter(
 
     // 4. If completed → block auto-open of /onboarding root
     //    BUT allow /onboarding/* sub-routes for "Update Setup" (edit mode)
-    if (completed && path == '/onboarding') return '/home';
+    if (completed && path == '/onboarding') {
+      return nehirEnabled ? '/nehir' : '/home';
+    }
 
     // 5. If NOT completed → check exit mode
     if (!completed) {
@@ -103,7 +116,7 @@ final router = GoRouter(
     return null;
   },
   routes: [
-    GoRoute(path: '/', redirect: (_, _) => '/home'),
+    GoRoute(path: '/', redirect: (_, _) => nehirEnabled ? '/nehir' : '/home'),
     GoRoute(path: '/auth', builder: (_, _) => const AuthScreen()),
     GoRoute(
       path: '/reset-password',
@@ -111,9 +124,45 @@ final router = GoRouter(
     ),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
 
+    // LIFE-UX-04: Gün Nehri kendi iskelesiyle ShellRoute dışındadır (çift alt
+    // çubuk olmaz); yalnız bayrak açıkken vardır.
+    if (nehirEnabled) ...nehirRoutes,
+
+    // LIFE-UI-01: LifeOS sohbeti TAM sayfa, kabuğun (dok) dışında; açıkken dok
+    // yoktur. 500 ms yaylı yükseliş; hareketi azalt: 150 ms solma.
+    GoRoute(
+      path: '/chat',
+      pageBuilder: (context, state) {
+        final still = LifeMotion.reduced(context);
+        return CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: const ChatPage(),
+          transitionDuration: still ? LifeMotion.tab : LifeMotion.sheet,
+          reverseTransitionDuration: still ? LifeMotion.tab : LifeMotion.sheet,
+          transitionsBuilder: (context, animation, _, child) {
+            if (still) {
+              return FadeTransition(opacity: animation, child: child);
+            }
+            return SlideTransition(
+              position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                  .animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: const Cubic(.34, 1.2, .64, 1),
+                      reverseCurve: Curves.easeInCubic,
+                    ),
+                  ),
+              child: child,
+            );
+          },
+        );
+      },
+    ),
+
     // ── Shell Route: persistent bottom bar on all screens ──────
     ShellRoute(
-      builder: (context, state, child) => AppShell(child: child),
+      builder: (context, state, child) =>
+          AppShell(location: state.uri.path, child: child),
       routes: [
         // ── Main tabs ──────────────────────────────────────────
         GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
@@ -122,7 +171,7 @@ final router = GoRouter(
 
         // ── Imported route groups ──────────────────────────────
         ...healthRoutes,
-        ...financeRoutes,
+        ...buildFinanceRoutes(cashflowForecastEnabled: cashflowForecastEnabled),
         ...educationRoutes,
         ...lifeRoutes,
         ...settingsRoutes,
@@ -261,18 +310,12 @@ final router = GoRouter(
           redirect: (_, _) => '/templates/library',
         ),
 
-        // ── Smart Routine Builder (custom routine create) ─────────
-        GoRoute(
-          path: '/routines/new',
-          builder: (_, _) => const SmartRoutineBuilderScreen(),
-        ),
-
-        // ── Smart Routine Builder (edit) ──────────────────────────
+        // ── Rutin kurma/düzenleme formu ekrandan kalktı (LIFE-UI-06):
+        // eski bağlantılar listeye / ayrıntıya yönlenir.
+        GoRoute(path: '/routines/new', redirect: (_, _) => '/routines'),
         GoRoute(
           path: '/routines/:id/edit',
-          builder: (ctx, state) => SmartRoutineBuilderScreen(
-            editingRoutineId: state.pathParameters['id'],
-          ),
+          redirect: (_, state) => '/routines/${state.pathParameters['id']}',
         ),
 
         // ── Active routines list ──────────────────────────────────

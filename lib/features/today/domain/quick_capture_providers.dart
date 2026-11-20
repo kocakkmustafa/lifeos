@@ -1,15 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_spending_fanout.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show CaptureType;
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 
 /// v2 L3 — apply-service'in PROD kablolaması: sink'ler, kullanıcının zaten
 /// gördüğü yüzeylerin gerçek notifier'larına bağlanır (Today-Hive finans +
@@ -79,6 +89,89 @@ class _RiverpodSinks implements QuickCaptureSinks {
   }
 }
 
+/// LIFE-UI-11: silme API'sinin PROD kablolaması (yazma yoluyla aynı depolar).
+class _RiverpodEraseStores implements CaptureEraseStores {
+  _RiverpodEraseStores(this._ref);
+  final Ref _ref;
+
+  @override
+  Future<List<DailyEntry>> healthEntries(DateTime day) async {
+    final repo = _ref.read(dailyEntryRepositoryProvider);
+    await repo.ensureBoxOpen();
+    return repo.listEntriesByDate(day);
+  }
+
+  @override
+  Future<void> deleteHealthEntry(String id, DateTime day) =>
+      _ref.read(healthEntriesProvider(day).notifier).deleteEntry(id);
+
+  @override
+  Future<List<DailyFinanceEntry>> financeEntries(DateTime day) async {
+    final repo = _ref.read(financeRepoProvider);
+    await repo.ensureBoxOpen();
+    return repo.listEntriesByDate(day);
+  }
+
+  @override
+  Future<void> deleteFinanceEntry(String id, DateTime day) async {
+    // Önce Drift (koruma kancası bekleyen manuel niyeti iptal eder), sonra Hive.
+    await _ref.read(financeWriteRepositoryProvider).softDeleteTransaction(id);
+    await _ref.read(financeEntriesProvider(day).notifier).deleteEntry(id);
+    await FinanceBridgeJournal().remove(id, FinanceOwner.capture());
+  }
+
+  @override
+  Future<bool> journalHas(String id) async {
+    final row = await FinanceBridgeJournal().row(id);
+    return row != null &&
+        FinanceOwnerEnvelope.owns(row, FinanceOwner.capture().ref);
+  }
+
+  @override
+  String spendingCellId(DateTime day) {
+    final k =
+        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    return 'spending:${FinanceOwner.capture().ref}:$k';
+  }
+
+  @override
+  Future<Cell?> brainCell(String id) =>
+      _ref.read(brainServiceProvider).repo.cellById(id);
+
+  @override
+  Future<void> putBrainCell(Cell cell) async {
+    final brain = _ref.read(brainServiceProvider);
+    await brain.repo.upsertCell(cell);
+    await brain.indexAndLink(cell);
+  }
+
+  @override
+  Future<void> removeBrainCell(String id) async {
+    final brain = _ref.read(brainServiceProvider);
+    await brain.repo.removeCell(id);
+    try {
+      await brain.index.remove(id); // türev önbellek
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> removeCandidate(String id, String ownerRef) =>
+      _ref.read(captureCandidateStoreProvider).remove(id, ownerRef: ownerRef);
+
+  @override
+  Future<bool> bloodworkExists(String id) async =>
+      (await _ref.read(healthWriteRepositoryProvider).getBloodworkEntries())
+          .any((e) => e['id'] == id);
+
+  @override
+  Future<void> deleteBloodworkEntry(String id) =>
+      _ref.read(healthWriteRepositoryProvider).deleteBloodworkEntry(id);
+}
+
+final captureRecordEraserProvider = Provider<CaptureRecordEraser>(
+  (ref) => CaptureRecordEraser(_RiverpodEraseStores(ref)),
+);
+
 final quickCaptureApplyProvider = Provider<QuickCaptureApplyService>(
   (ref) => QuickCaptureApplyService(
     _RiverpodSinks(
@@ -88,3 +181,16 @@ final quickCaptureApplyProvider = Provider<QuickCaptureApplyService>(
     ),
   ),
 );
+
+/// LIFE-P0-03: aday deposu + mevcut yüzeyler tek onaydan yazılır.
+final captureCommitProvider = Provider<CaptureCommitService>(
+  (ref) => CaptureCommitService(
+    store: ref.watch(captureCandidateStoreProvider),
+    legacy: ref.watch(quickCaptureApplyProvider),
+  ),
+);
+
+/// Aday kayıtların sahibi: oturum kapsamından (misafir ya da hesap) türer;
+/// finans A/1 kararıyla aynı değerler (`guest` / `acct:<scope>`).
+String currentCaptureOwnerRef() =>
+    FinanceOwnerRefs.forScope(ScopeService.currentScope());

@@ -1211,6 +1211,60 @@ abstract class AppLocalizations {
   /// **'Mood'**
   String get captureTypeMood;
 
+  /// No description provided for @captureTypeBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get captureTypeBill;
+
+  /// No description provided for @captureTypeAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get captureTypeAppointment;
+
+  /// No description provided for @captureTypeWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get captureTypeWarranty;
+
+  /// No description provided for @captureTypeReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get captureTypeReceipt;
+
+  /// No description provided for @captureSheetDateNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'date needed'**
+  String get captureSheetDateNeeded;
+
+  /// No description provided for @captureTwinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like a duplicate'**
+  String get captureTwinTitle;
+
+  /// No description provided for @captureTwinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You already saved something very similar. Add it again anyway?'**
+  String get captureTwinBody;
+
+  /// No description provided for @captureTwinAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get captureTwinAdd;
+
+  /// No description provided for @todayCaptureDuplicatesSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already saved — skipped'**
+  String todayCaptureDuplicatesSkipped(Object count);
+
   /// No description provided for @financeDueTitle.
   ///
   /// In en, this message translates to:
@@ -2002,6 +2056,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The microphone couldn\'t be started — recording did not begin and nothing was captured. Check the mic permission, or just type your day below.'**
   String get brainZReportMicFailed;
+
+  /// No description provided for @brainZReportMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access was denied, so recording did not start. To allow it, open Settings, go to this app\'s permissions and turn on Microphone — or just type your day below.'**
+  String get brainZReportMicDenied;
+
+  /// No description provided for @brainZReportMicOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get brainZReportMicOpenSettings;
 
   /// No description provided for @brainZReportPhotoPrompt.
   ///
@@ -5171,12 +5237,6 @@ abstract class AppLocalizations {
   /// **'Drag and drop panel PDFs or take a photo — AI extracts the markers automatically. Reference ranges are normalized per lab.'**
   String get healthBloodworkFooterHelp;
 
-  /// No description provided for @healthBloodworkEntryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New entry'**
-  String get healthBloodworkEntryTitle;
-
   /// No description provided for @healthMarkerLabel.
   ///
   /// In en, this message translates to:
@@ -7680,7 +7740,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentAiTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enable AI features (queries are sent to Google Gemini)'**
+  /// **'Enable AI features (your queries are processed by an AI service)'**
   String get onboardingConsentAiTitle;
 
   /// No description provided for @onboardingConsentAiHint.
@@ -9924,7 +9984,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowDeleteAccountSub.
   ///
   /// In en, this message translates to:
-  /// **'Requests online deletion and clears in-scope data on this device.'**
+  /// **'Requests online deletion and erases all data on this device.'**
   String get settingsRowDeleteAccountSub;
 
   /// No description provided for @settingsAppFooter.
@@ -9954,7 +10014,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• The app requests deletion of your online account and synced records, and clears in-scope device data. If online deletion cannot be confirmed, you will see a separate warning.'**
+  /// **'• The app requests deletion of your online account and synced records, and erases all data on this device, including the guest area and other accounts. The app then restarts from setup. If online deletion cannot be confirmed, you will see a separate warning.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
@@ -11084,8 +11144,74 @@ abstract class AppLocalizations {
   /// No description provided for @todayTabAreas.
   ///
   /// In en, this message translates to:
-  /// **'Areas'**
+  /// **'Discover'**
   String get todayTabAreas;
+
+  /// No description provided for @discoverAreaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} areas'**
+  String discoverAreaCount(Object count);
+
+  /// No description provided for @discoverAskInChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in chat'**
+  String get discoverAskInChat;
+
+  /// No description provided for @discoverNotMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not medical advice.'**
+  String get discoverNotMedical;
+
+  /// No description provided for @discoverNotInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Not investment advice.'**
+  String get discoverNotInvestment;
+
+  /// No description provided for @discoverLensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover lenses'**
+  String get discoverLensesTitle;
+
+  /// No description provided for @discoverLensEducationWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Education & Work'**
+  String get discoverLensEducationWorkTitle;
+
+  /// No description provided for @discoverLensLifeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals, routines, important dates'**
+  String get discoverLensLifeQuestion;
+
+  /// No description provided for @discoverLensFinanceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is your money going over the next 30 days?'**
+  String get discoverLensFinanceQuestion;
+
+  /// No description provided for @discoverLensHealthQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the health signals you turn on'**
+  String get discoverLensHealthQuestion;
+
+  /// No description provided for @discoverLensEducationWorkQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your focus and learning plan'**
+  String get discoverLensEducationWorkQuestion;
+
+  /// No description provided for @discoverLensAssetsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties, policies and maintenance'**
+  String get discoverLensAssetsQuestion;
 
   /// No description provided for @todayTabInsights.
   ///
@@ -11998,6 +12124,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'at least 8 characters'**
   String get authPasswordMinHint;
+
+  /// No description provided for @authPasswordRuleMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get authPasswordRuleMinLength;
+
+  /// No description provided for @authPasswordRuleUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 uppercase letter'**
+  String get authPasswordRuleUppercase;
+
+  /// No description provided for @authPasswordRuleLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 lowercase letter'**
+  String get authPasswordRuleLowercase;
+
+  /// No description provided for @authPasswordRuleDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 digit'**
+  String get authPasswordRuleDigit;
+
+  /// No description provided for @authPasswordRuleSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 special character (!@#\$%^&*...)'**
+  String get authPasswordRuleSpecial;
+
+  /// No description provided for @authErrorEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'An account may already exist for this email. Try signing in or resetting your password.'**
+  String get authErrorEmailAlreadyRegistered;
 
   /// No description provided for @authErrorLabel.
   ///
@@ -15509,18 +15671,6 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get backupModeReplace;
 
-  /// No description provided for @backupModeMerge.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge'**
-  String get backupModeMerge;
-
-  /// No description provided for @backupMergeComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge is coming soon.'**
-  String get backupMergeComingSoon;
-
   /// No description provided for @backupFilePickerUnsupported.
   ///
   /// In en, this message translates to:
@@ -16781,23 +16931,95 @@ abstract class AppLocalizations {
   /// **'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.'**
   String get healthPss10Reference;
 
-  /// No description provided for @healthTimelineMilestonesHeading.
+  /// No description provided for @healthPss10OptionNever.
   ///
   /// In en, this message translates to:
-  /// **'Health Milestones'**
-  String get healthTimelineMilestonesHeading;
+  /// **'Never'**
+  String get healthPss10OptionNever;
 
-  /// No description provided for @healthTimelineEmpty.
+  /// No description provided for @healthPss10OptionAlmostNever.
   ///
   /// In en, this message translates to:
-  /// **'No milestones yet. Continue tracking to build your health timeline.'**
-  String get healthTimelineEmpty;
+  /// **'Almost Never'**
+  String get healthPss10OptionAlmostNever;
 
-  /// No description provided for @healthTimelineLoadError.
+  /// No description provided for @healthPss10OptionSometimes.
   ///
   /// In en, this message translates to:
-  /// **'Error loading timeline'**
-  String get healthTimelineLoadError;
+  /// **'Sometimes'**
+  String get healthPss10OptionSometimes;
+
+  /// No description provided for @healthPss10OptionFairlyOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairly Often'**
+  String get healthPss10OptionFairlyOften;
+
+  /// No description provided for @healthPss10OptionVeryOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Very Often'**
+  String get healthPss10OptionVeryOften;
+
+  /// No description provided for @healthPss10Question1.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you been upset because of something that happened unexpectedly?'**
+  String get healthPss10Question1;
+
+  /// No description provided for @healthPss10Question2.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt that you were unable to control the important things in your life?'**
+  String get healthPss10Question2;
+
+  /// No description provided for @healthPss10Question3.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt nervous and stressed?'**
+  String get healthPss10Question3;
+
+  /// No description provided for @healthPss10Question4.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt confident about your ability to handle your personal problems?'**
+  String get healthPss10Question4;
+
+  /// No description provided for @healthPss10Question5.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt that things were going your way?'**
+  String get healthPss10Question5;
+
+  /// No description provided for @healthPss10Question6.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you found that you could not cope with all the things that you had to do?'**
+  String get healthPss10Question6;
+
+  /// No description provided for @healthPss10Question7.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you been able to control irritations in your life?'**
+  String get healthPss10Question7;
+
+  /// No description provided for @healthPss10Question8.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt that you were on top of things?'**
+  String get healthPss10Question8;
+
+  /// No description provided for @healthPss10Question9.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you been angered because of things that were outside of your control?'**
+  String get healthPss10Question9;
+
+  /// No description provided for @healthPss10Question10.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last month, how often have you felt difficulties were piling up so high that you could not overcome them?'**
+  String get healthPss10Question10;
 
   /// No description provided for @healthTimelinePreventiveTitle.
   ///
@@ -22613,6 +22835,12 @@ abstract class AppLocalizations {
   /// **'Based only on your question. Your saved history was not shared.'**
   String get aiAnswerQuestionOnly;
 
+  /// No description provided for @aiAnswerUnsourcedAmountsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts in this answer don\'t come from your records and may be wrong. Use “Ask my records” for your own data.'**
+  String get aiAnswerUnsourcedAmountsNote;
+
   /// No description provided for @aiGatewayReviewRequired.
   ///
   /// In en, this message translates to:
@@ -23160,6 +23388,1830 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This chat stays only in this device\'s memory. It is not saved or synced.'**
   String get brainChatDeviceOnly;
+
+  /// No description provided for @todayPriorityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get todayPriorityTitle;
+
+  /// No description provided for @todayPriorityWhyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Why now'**
+  String get todayPriorityWhyNow;
+
+  /// No description provided for @todayPriorityReasonOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: overdue by {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityReasonOverdue(String kind, int days);
+
+  /// No description provided for @todayPriorityReasonToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: today'**
+  String todayPriorityReasonToday(String kind);
+
+  /// No description provided for @todayPriorityReasonTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: tomorrow'**
+  String todayPriorityReasonTomorrow(String kind);
+
+  /// No description provided for @todayPriorityReasonInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: in {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityReasonInDays(String kind, int days);
+
+  /// No description provided for @todayPriorityWarrantyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends today'**
+  String get todayPriorityWarrantyToday;
+
+  /// No description provided for @todayPriorityWarrantyTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends tomorrow'**
+  String get todayPriorityWarrantyTomorrow;
+
+  /// No description provided for @todayPriorityWarrantyInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends in {days, plural, one{1 day} other{{days} days}}'**
+  String todayPriorityWarrantyInDays(int days);
+
+  /// No description provided for @todayPrioritySheetRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote'**
+  String get todayPrioritySheetRaw;
+
+  /// No description provided for @todayPrioritySheetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get todayPrioritySheetType;
+
+  /// No description provided for @todayPrioritySheetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get todayPrioritySheetDate;
+
+  /// No description provided for @todayPrioritySheetSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get todayPrioritySheetSource;
+
+  /// No description provided for @todayPrioritySheetConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed on'**
+  String get todayPrioritySheetConfirmed;
+
+  /// No description provided for @todayPrioritySourceUserManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by you'**
+  String get todayPrioritySourceUserManual;
+
+  /// No description provided for @todayPrioritySourceImportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV import'**
+  String get todayPrioritySourceImportCsv;
+
+  /// No description provided for @todayPrioritySourceHealthkit.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get todayPrioritySourceHealthkit;
+
+  /// No description provided for @todayPrioritySourceCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get todayPrioritySourceCalendar;
+
+  /// No description provided for @todayPrioritySourcePhotoOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo scan'**
+  String get todayPrioritySourcePhotoOcr;
+
+  /// No description provided for @todayPrioritySourceParsedAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from your text'**
+  String get todayPrioritySourceParsedAi;
+
+  /// No description provided for @memoryAskEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask my records'**
+  String get memoryAskEntry;
+
+  /// No description provided for @memoryAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Which bills were due last month?'**
+  String get memoryAskHint;
+
+  /// No description provided for @memoryAskSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get memoryAskSend;
+
+  /// No description provided for @memoryNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t understand that. You can ask things like:'**
+  String get memoryNotUnderstood;
+
+  /// No description provided for @memoryExampleBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Which bills were due last month?'**
+  String get memoryExampleBill;
+
+  /// No description provided for @memoryExampleWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Do I have a warranty ending soon?'**
+  String get memoryExampleWarranty;
+
+  /// No description provided for @memoryExampleAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Any appointments this week?'**
+  String get memoryExampleAppointment;
+
+  /// No description provided for @memoryUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t read your records right now, so I can\'t answer. Try again later.'**
+  String get memoryUnreadable;
+
+  /// No description provided for @memoryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t answer that from your records yet. Spending, income, totals and health records aren\'t included.'**
+  String get memoryUnsupported;
+
+  /// No description provided for @memoryTopicBill.
+  ///
+  /// In en, this message translates to:
+  /// **'bill'**
+  String get memoryTopicBill;
+
+  /// No description provided for @memoryTopicAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'appointment'**
+  String get memoryTopicAppointment;
+
+  /// No description provided for @memoryTopicWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'warranty'**
+  String get memoryTopicWarranty;
+
+  /// No description provided for @memoryPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get memoryPeriodAll;
+
+  /// No description provided for @memoryPeriodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get memoryPeriodToday;
+
+  /// No description provided for @memoryPeriodTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get memoryPeriodTomorrow;
+
+  /// No description provided for @memoryPeriodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get memoryPeriodThisWeek;
+
+  /// No description provided for @memoryPeriodLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get memoryPeriodLastWeek;
+
+  /// No description provided for @memoryPeriodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get memoryPeriodThisMonth;
+
+  /// No description provided for @memoryPeriodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get memoryPeriodLastMonth;
+
+  /// No description provided for @memoryPeriodUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming (today through 30 days ahead)'**
+  String get memoryPeriodUpcoming;
+
+  /// No description provided for @memoryPeriodNextDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {days, plural, one{1 day} other{{days} days}}'**
+  String memoryPeriodNextDays(int days);
+
+  /// No description provided for @memoryPeriodLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days, plural, one{1 day} other{{days} days}}'**
+  String memoryPeriodLastDays(int days);
+
+  /// No description provided for @memoryPeriodLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {period}'**
+  String memoryPeriodLine(String period);
+
+  /// No description provided for @memoryHeadlineFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 {topic} record} other{{n} {topic} records}}'**
+  String memoryHeadlineFound(int n, String topic);
+
+  /// No description provided for @memoryAnswerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get memoryAnswerYes;
+
+  /// No description provided for @memoryNoneInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no confirmed {topic} records in this period.'**
+  String memoryNoneInRange(String topic);
+
+  /// No description provided for @memoryNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t confirmed any {topic} records yet, so I don\'t know.'**
+  String memoryNoRecords(String topic);
+
+  /// No description provided for @memoryLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get memoryLimitsTitle;
+
+  /// No description provided for @memoryLimitOnlyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only records you confirmed are counted.'**
+  String get memoryLimitOnlyConfirmed;
+
+  /// No description provided for @memoryLimitBillNoPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills don\'t store payment status, so I can\'t tell which ones were paid.'**
+  String get memoryLimitBillNoPayment;
+
+  /// No description provided for @memoryLimitWarrantyEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'A warranty\'s saved date is treated as its end date.'**
+  String get memoryLimitWarrantyEnd;
+
+  /// No description provided for @memorySourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source records'**
+  String get memorySourcesTitle;
+
+  /// No description provided for @memoryItemAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get memoryItemAmount;
+
+  /// No description provided for @todayFocusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today focus areas'**
+  String get todayFocusTitle;
+
+  /// No description provided for @todayFocusSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what Today puts first'**
+  String get todayFocusSub;
+
+  /// No description provided for @todayFocusIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what you want Today to put first. Leave it empty and Today keeps its general order.'**
+  String get todayFocusIntro;
+
+  /// No description provided for @todayFocusAreaBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get todayFocusAreaBills;
+
+  /// No description provided for @todayFocusAreaAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get todayFocusAreaAppointments;
+
+  /// No description provided for @todayFocusAreaWarranties.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties'**
+  String get todayFocusAreaWarranties;
+
+  /// No description provided for @todayFocusGeneralHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing selected: Today uses the general order.'**
+  String get todayFocusGeneralHint;
+
+  /// No description provided for @todayFocusSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get todayFocusSave;
+
+  /// No description provided for @todayFocusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus areas saved'**
+  String get todayFocusSaved;
+
+  /// No description provided for @todayFocusOnbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should Today put first? (optional)'**
+  String get todayFocusOnbTitle;
+
+  /// No description provided for @nehirAxisPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get nehirAxisPast;
+
+  /// No description provided for @nehirAxisNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get nehirAxisNow;
+
+  /// No description provided for @nehirAxisFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get nehirAxisFuture;
+
+  /// No description provided for @nehirAxisDayEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of day'**
+  String get nehirAxisDayEnd;
+
+  /// No description provided for @nehirAxisTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed'**
+  String get nehirAxisTimed;
+
+  /// No description provided for @nehirTomorrowRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · {n} items'**
+  String nehirTomorrowRows(int n);
+
+  /// No description provided for @nehirTomorrowNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · nothing planned'**
+  String get nehirTomorrowNone;
+
+  /// No description provided for @nehirEmptyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned today.'**
+  String get nehirEmptyPlan;
+
+  /// No description provided for @nehirSaySomething.
+  ///
+  /// In en, this message translates to:
+  /// **'You can say:'**
+  String get nehirSaySomething;
+
+  /// No description provided for @nehirExample1.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a doctor appointment tomorrow'**
+  String get nehirExample1;
+
+  /// No description provided for @nehirExample2.
+  ///
+  /// In en, this message translates to:
+  /// **'My bills in the next 14 days?'**
+  String get nehirExample2;
+
+  /// No description provided for @nehirExample3.
+  ///
+  /// In en, this message translates to:
+  /// **'Any device with a warranty ending soon?'**
+  String get nehirExample3;
+
+  /// No description provided for @nehirMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get nehirMood;
+
+  /// No description provided for @nehirJournalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal… what is on your mind?'**
+  String get nehirJournalHint;
+
+  /// No description provided for @nehirJournalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get nehirJournalSave;
+
+  /// No description provided for @nehirJournalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal saved'**
+  String get nehirJournalSaved;
+
+  /// No description provided for @nehirJournalReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal can only be written today; this day is view-only.'**
+  String get nehirJournalReadOnly;
+
+  /// No description provided for @nehirJournalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No journal for this day.'**
+  String get nehirJournalNone;
+
+  /// No description provided for @nehirMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get nehirMore;
+
+  /// No description provided for @nehirArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive — past days'**
+  String get nehirArchive;
+
+  /// No description provided for @nehirPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get nehirPrograms;
+
+  /// No description provided for @nehirAiJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'AI journal'**
+  String get nehirAiJournal;
+
+  /// No description provided for @nehirZReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-report'**
+  String get nehirZReport;
+
+  /// No description provided for @nehirQuickTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick entry'**
+  String get nehirQuickTooltip;
+
+  /// No description provided for @nehirQuickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick entry'**
+  String get nehirQuickTitle;
+
+  /// No description provided for @nehirQuickNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry. Main way: Tell or ask.'**
+  String get nehirQuickNote;
+
+  /// No description provided for @nehirSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day summary'**
+  String get nehirSummaryTitle;
+
+  /// No description provided for @nehirSummaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded for this day.'**
+  String get nehirSummaryNone;
+
+  /// No description provided for @nehirSummaryRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines: {done} of {total} done'**
+  String nehirSummaryRoutines(int done, int total);
+
+  /// No description provided for @nehirSummaryRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed records: {n}'**
+  String nehirSummaryRecords(int n);
+
+  /// No description provided for @nehirSummaryWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water: {ml} ml'**
+  String nehirSummaryWater(int ml);
+
+  /// No description provided for @nehirWaterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get nehirWaterTitle;
+
+  /// No description provided for @nehirWaterAdd250.
+  ///
+  /// In en, this message translates to:
+  /// **'+250 ml'**
+  String get nehirWaterAdd250;
+
+  /// No description provided for @nehirWaterAdd500.
+  ///
+  /// In en, this message translates to:
+  /// **'+500 ml'**
+  String get nehirWaterAdd500;
+
+  /// No description provided for @nehirWaterTodayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Water can only be added today.'**
+  String get nehirWaterTodayOnly;
+
+  /// No description provided for @nehirJumpTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get nehirJumpTomorrow;
+
+  /// No description provided for @nehirJumpNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nehirJumpNextWeek;
+
+  /// No description provided for @nehirJumpNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nehirJumpNextMonth;
+
+  /// No description provided for @nehirJumpClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get nehirJumpClose;
+
+  /// No description provided for @nehirPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get nehirPrevMonth;
+
+  /// No description provided for @nehirNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nehirNextMonth;
+
+  /// No description provided for @nehirPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get nehirPrevWeek;
+
+  /// No description provided for @nehirNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nehirNextWeek;
+
+  /// No description provided for @nehirWeeklySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly summary'**
+  String get nehirWeeklySummary;
+
+  /// No description provided for @nehirMonthlyDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly digest'**
+  String get nehirMonthlyDigest;
+
+  /// No description provided for @nehirCellToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get nehirCellToday;
+
+  /// No description provided for @nehirAmendKeepsOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The old value stays in the edit history.'**
+  String get nehirAmendKeepsOld;
+
+  /// No description provided for @nehirAmendSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction saved; the old value is in the history.'**
+  String get nehirAmendSaved;
+
+  /// No description provided for @nehirAmendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the correction; the record is unchanged.'**
+  String get nehirAmendFailed;
+
+  /// No description provided for @nehirAmendNotForKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement and finance records are also written to other screens, so they can\'t be corrected here; edit them on the matching screen.'**
+  String get nehirAmendNotForKind;
+
+  /// No description provided for @nehirAmendFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'A completed record (receipt) can\'t be moved to a future date.'**
+  String get nehirAmendFuture;
+
+  /// No description provided for @nehirAreaFinanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction today} other{{count} transactions today}}'**
+  String nehirAreaFinanceToday(int count);
+
+  /// No description provided for @nehirAreaHealthToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 health record today} other{{count} health records today}}'**
+  String nehirAreaHealthToday(int count);
+
+  /// No description provided for @nehirAreaLifeRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active routine} other{{count} active routines}}'**
+  String nehirAreaLifeRoutines(int count);
+
+  /// No description provided for @nehirAreasNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the existing area screen; your records stay where they are.'**
+  String get nehirAreasNote;
+
+  /// No description provided for @importPdfFormatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF statements with selectable text are read on your device too; scanned PDFs are not supported.'**
+  String get importPdfFormatNote;
+
+  /// No description provided for @importPdfNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text found in this PDF. It may be a scan, and LifeOS does not do OCR.'**
+  String get importPdfNoText;
+
+  /// No description provided for @importPdfNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'No lines with a date and an amount were found in this PDF.'**
+  String get importPdfNoRows;
+
+  /// No description provided for @importPdfEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is password-protected or encrypted; remove the protection and try again.'**
+  String get importPdfEncrypted;
+
+  /// No description provided for @importPdfUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF could not be read; the file may be damaged.'**
+  String get importPdfUnreadable;
+
+  /// No description provided for @importPdfTooManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has more than {max} pages; split it and try again.'**
+  String importPdfTooManyPages(int max);
+
+  /// No description provided for @nehirChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get nehirChangesTitle;
+
+  /// No description provided for @nehirChangesPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get nehirChangesPeriodLabel;
+
+  /// No description provided for @nehirChangesPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get nehirChangesPeriodWeek;
+
+  /// No description provided for @nehirChangesPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get nehirChangesPeriodMonth;
+
+  /// No description provided for @nehirChangesRecordDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day with records in this range} other{{count} days with records in this range}}'**
+  String nehirChangesRecordDays(int count);
+
+  /// No description provided for @nehirChangesSourceRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: measurement records'**
+  String get nehirChangesSourceRecords;
+
+  /// No description provided for @nehirChangesSourcePairDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Source: 1 shared day} other{Source: {count} shared days}}'**
+  String nehirChangesSourcePairDays(int count);
+
+  /// No description provided for @nehirChangesConfCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: counted from records'**
+  String get nehirChangesConfCounted;
+
+  /// No description provided for @nehirChangesConfStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: high'**
+  String get nehirChangesConfStrong;
+
+  /// No description provided for @nehirChangesConfCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: candidate'**
+  String get nehirChangesConfCandidate;
+
+  /// No description provided for @nehirChangesRelationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible relation (not causal)'**
+  String get nehirChangesRelationLabel;
+
+  /// No description provided for @nehirChangesNoDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison with the previous range is not available yet; only what can be counted from records is shown here.'**
+  String get nehirChangesNoDiff;
+
+  /// No description provided for @nehirChangesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show in this range. They appear here as you add records.'**
+  String get nehirChangesEmpty;
+
+  /// No description provided for @nehirChangesMismatchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inconsistency'**
+  String get nehirChangesMismatchLabel;
+
+  /// No description provided for @financeForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 30/90 days'**
+  String get financeForecastTitle;
+
+  /// No description provided for @financeForecastRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate from your records'**
+  String get financeForecastRowSub;
+
+  /// No description provided for @financeForecastRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get financeForecastRange30;
+
+  /// No description provided for @financeForecastRange90.
+  ///
+  /// In en, this message translates to:
+  /// **'90 days'**
+  String get financeForecastRange90;
+
+  /// No description provided for @financeForecastLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions and bills'**
+  String get financeForecastLoad;
+
+  /// No description provided for @financeForecastIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected income'**
+  String get financeForecastIncome;
+
+  /// No description provided for @financeForecastVar.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated everyday spending'**
+  String get financeForecastVar;
+
+  /// No description provided for @financeForecastNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get financeForecastNet;
+
+  /// No description provided for @financeForecastSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out of the estimate: {count} (no usable date or period)'**
+  String financeForecastSkipped(int count);
+
+  /// No description provided for @financeForecastEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to estimate yet'**
+  String get financeForecastEmptyTitle;
+
+  /// No description provided for @financeForecastEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscriptions or income with a due date, plus a few days of spending, and an estimate appears here.'**
+  String get financeForecastEmptyBody;
+
+  /// No description provided for @financeForecastDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate, not a certainty. It is based on your saved records and past spending.'**
+  String get financeForecastDisclaimer;
+
+  /// No description provided for @financeForecastError.
+  ///
+  /// In en, this message translates to:
+  /// **'The estimate could not be loaded.'**
+  String get financeForecastError;
+
+  /// No description provided for @financeForecastRangeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely range: {low} to {high}'**
+  String financeForecastRangeLine(String low, String high);
+
+  /// No description provided for @financeForecastRangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A range from your everyday spending over the past 90 days. It is an estimate, so real life may differ.'**
+  String get financeForecastRangeNote;
+
+  /// No description provided for @chatClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close chat'**
+  String get chatClose;
+
+  /// No description provided for @chatGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Write, say or photograph what you did today; LifeOS records it. You can also ask about your records here.'**
+  String get chatGuide;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatHint;
+
+  /// No description provided for @chatHintAiOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Write now; processed later'**
+  String get chatHintAiOff;
+
+  /// No description provided for @chatAiOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is off right now'**
+  String get chatAiOffTitle;
+
+  /// No description provided for @chatAiOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved what you wrote as a note. When AI is on, I will turn it into a record and ask for your approval.'**
+  String get chatAiOffBody;
+
+  /// No description provided for @chatPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} pending note(s)'**
+  String chatPending(int n);
+
+  /// No description provided for @chatPendingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is on. Shall I turn your {n} pending note(s) into records?'**
+  String chatPendingReady(int n);
+
+  /// No description provided for @chatProcessNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Process now'**
+  String get chatProcessNow;
+
+  /// No description provided for @chatAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get chatAdd;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get chatReceipt;
+
+  /// No description provided for @chatGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get chatGallery;
+
+  /// No description provided for @chatPhotoReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.'**
+  String get chatPhotoReceived;
+
+  /// No description provided for @chatVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictate'**
+  String get chatVoiceStart;
+
+  /// No description provided for @chatVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get chatVoiceStop;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'I found {n} record(s). I will save them once you approve:'**
+  String chatCandidates(int n);
+
+  /// No description provided for @chatApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get chatApprove;
+
+  /// No description provided for @chatFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get chatFix;
+
+  /// No description provided for @chatApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} record(s) saved.'**
+  String chatApplied(int n);
+
+  /// No description provided for @chatNothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be saved. Your text is kept; you can try again.'**
+  String get chatNothingApplied;
+
+  /// No description provided for @chatFixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the message and send it again.'**
+  String get chatFixHint;
+
+  /// No description provided for @chatFixKeptPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The box has text; your pending note was kept.'**
+  String get chatFixKeptPending;
+
+  /// No description provided for @chatDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get chatDeleteNote;
+
+  /// No description provided for @chatNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not turn that into a record. Could you add a bit more detail?'**
+  String get chatNoRecords;
+
+  /// No description provided for @chatThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get chatThinking;
+
+  /// No description provided for @chatUnknownRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not understood'**
+  String get chatUnknownRow;
+
+  /// No description provided for @chatSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not save the note. Your text is kept; try again.'**
+  String get chatSaveFailed;
+
+  /// No description provided for @chatTwinSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar record exists; not added again.'**
+  String get chatTwinSkipped;
+
+  /// No description provided for @chatFailedBeforeWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not process it. Nothing was saved.'**
+  String get chatFailedBeforeWrite;
+
+  /// No description provided for @chatKindWater.
+  ///
+  /// In en, this message translates to:
+  /// **'water'**
+  String get chatKindWater;
+
+  /// No description provided for @chatKindSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'sleep'**
+  String get chatKindSleep;
+
+  /// No description provided for @chatKindExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'expense'**
+  String get chatKindExpense;
+
+  /// No description provided for @chatKindIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'income'**
+  String get chatKindIncome;
+
+  /// No description provided for @chatKindMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood'**
+  String get chatKindMood;
+
+  /// No description provided for @chatKindRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'record'**
+  String get chatKindRecord;
+
+  /// No description provided for @chatExampleWater.
+  ///
+  /// In en, this message translates to:
+  /// **'drank 500 ml water'**
+  String get chatExampleWater;
+
+  /// No description provided for @chatExampleSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'slept 7 hours'**
+  String get chatExampleSleep;
+
+  /// No description provided for @chatExampleExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'120 TL groceries'**
+  String get chatExampleExpense;
+
+  /// No description provided for @chatExampleIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'3000 TL salary'**
+  String get chatExampleIncome;
+
+  /// No description provided for @chatExampleMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood 4'**
+  String get chatExampleMood;
+
+  /// No description provided for @chatAskAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'I need the exact amount to record this ({names}). No record was saved; could you write it again with the amount? Example: {example}'**
+  String chatAskAmount(String names, String example);
+
+  /// No description provided for @chatRawLine.
+  ///
+  /// In en, this message translates to:
+  /// **'You wrote: “{raw}”'**
+  String chatRawLine(String raw);
+
+  /// No description provided for @chatHedgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The wording looks uncertain (negated, past or future?). Check the raw text and approve only if it is right.'**
+  String get chatHedgeNote;
+
+  /// No description provided for @chatLabUnitNote.
+  ///
+  /// In en, this message translates to:
+  /// **' (no unit written; saved as {unit})'**
+  String chatLabUnitNote(String unit);
+
+  /// No description provided for @chatLabRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab value: {marker} = {value} {unit}{unitNote} · date: today'**
+  String chatLabRow(String marker, String value, String unit, String unitNote);
+
+  /// No description provided for @chatLabAskNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{marker}: no value written'**
+  String chatLabAskNoValue(String marker);
+
+  /// No description provided for @chatLabAskAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'{marker}: the number is unclear (decimal separator?)'**
+  String chatLabAskAmbiguous(String marker);
+
+  /// No description provided for @chatLabAskUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{marker}: the unit is not {unit}; I do not convert units'**
+  String chatLabAskUnit(String marker, String unit);
+
+  /// No description provided for @chatAskLab.
+  ///
+  /// In en, this message translates to:
+  /// **'A lab record needs a clear value and unit. Nothing was saved. {parts}. Example: hemoglobin 13.5 g/dL'**
+  String chatAskLab(String parts);
+
+  /// No description provided for @chatTimingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'morning'**
+  String get chatTimingMorning;
+
+  /// No description provided for @chatTimingNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'noon'**
+  String get chatTimingNoon;
+
+  /// No description provided for @chatTimingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'evening'**
+  String get chatTimingEvening;
+
+  /// No description provided for @chatMedKindSupplement.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplement'**
+  String get chatMedKindSupplement;
+
+  /// No description provided for @chatMedKindMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get chatMedKindMedication;
+
+  /// No description provided for @chatFreqWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get chatFreqWeekly;
+
+  /// No description provided for @chatFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'daily'**
+  String get chatFreqDaily;
+
+  /// No description provided for @chatMedRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} plan: {name} · {dose} · {freq}{timing} · start: today'**
+  String chatMedRow(
+    String kind,
+    String name,
+    String dose,
+    String freq,
+    String timing,
+  );
+
+  /// No description provided for @chatMedExists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your plan; not added again.'**
+  String chatMedExists(String name);
+
+  /// No description provided for @chatHabitFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'daily'**
+  String get chatHabitFreqDaily;
+
+  /// No description provided for @chatHabitFreqWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days a week'**
+  String chatHabitFreqWeekly(int n);
+
+  /// No description provided for @chatHabitAddRow.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit: {name} · {freq}'**
+  String chatHabitAddRow(String name, String freq);
+
+  /// No description provided for @chatHabitExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The habit {name} already exists; not added again.'**
+  String chatHabitExists(String name);
+
+  /// No description provided for @chatHabitDoneRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit done: {name} · date: today'**
+  String chatHabitDoneRow(String name);
+
+  /// No description provided for @chatHabitAlreadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already checked today; I wrote nothing.'**
+  String chatHabitAlreadyDone(String name);
+
+  /// No description provided for @chatGoalRow.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal: {title} · target: {target} · area: life'**
+  String chatGoalRow(String title, String target);
+
+  /// No description provided for @chatGoalExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal {title} is already in the plan; not added again.'**
+  String chatGoalExists(String title);
+
+  /// No description provided for @chatGoalNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no active quarterly plan; create one first (e.g. create 2026 Q4 plan). I wrote nothing.'**
+  String get chatGoalNoPlan;
+
+  /// No description provided for @chatGoalPlanFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The active plan already has 4 goals; I did not add another.'**
+  String get chatGoalPlanFull;
+
+  /// No description provided for @chatPlanRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly plan: {title} · {range}'**
+  String chatPlanRow(String title, String range);
+
+  /// No description provided for @chatQuarterRange1.
+  ///
+  /// In en, this message translates to:
+  /// **'Jan–Mar {year}'**
+  String chatQuarterRange1(int year);
+
+  /// No description provided for @chatQuarterRange2.
+  ///
+  /// In en, this message translates to:
+  /// **'Apr–Jun {year}'**
+  String chatQuarterRange2(int year);
+
+  /// No description provided for @chatQuarterRange3.
+  ///
+  /// In en, this message translates to:
+  /// **'Jul–Sep {year}'**
+  String chatQuarterRange3(int year);
+
+  /// No description provided for @chatQuarterRange4.
+  ///
+  /// In en, this message translates to:
+  /// **'Oct–Dec {year}'**
+  String chatQuarterRange4(int year);
+
+  /// No description provided for @chatPlanExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan for {title} (or an overlapping one) already exists; not added again.'**
+  String chatPlanExists(String title);
+
+  /// No description provided for @chatGratitudeRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude journal (today, line {line}): {text}'**
+  String chatGratitudeRow(int line, String text);
+
+  /// No description provided for @chatGratitudeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s gratitude journal already has 3 lines; I did not overwrite.'**
+  String get chatGratitudeFull;
+
+  /// No description provided for @chatGratitudeExists.
+  ///
+  /// In en, this message translates to:
+  /// **'That line is already in today’s gratitude journal; not added again.'**
+  String get chatGratitudeExists;
+
+  /// No description provided for @chatMixedLife.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one entry in one message; I wrote none. Please send these separately: {parts}'**
+  String chatMixedLife(String parts);
+
+  /// No description provided for @chatAskMedNoDose.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no dose written'**
+  String chatAskMedNoDose(String name);
+
+  /// No description provided for @chatAskMedNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'no name'**
+  String get chatAskMedNoName;
+
+  /// No description provided for @chatAskMedNoFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no frequency written (daily / weekly)'**
+  String chatAskMedNoFrequency(String name);
+
+  /// No description provided for @chatAskHabitNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'no habit name written'**
+  String get chatAskHabitNoName;
+
+  /// No description provided for @chatAskHabitNoWeeklyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: how many days a week (1-7)?'**
+  String chatAskHabitNoWeeklyCount(String name);
+
+  /// No description provided for @chatAskHabitNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not find a habit with that name'**
+  String get chatAskHabitNotFound;
+
+  /// No description provided for @chatAskGoalNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'no goal name written'**
+  String get chatAskGoalNoName;
+
+  /// No description provided for @chatAskGoalNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the target is not written as a single number (e.g. 12 books)'**
+  String chatAskGoalNoTarget(String name);
+
+  /// No description provided for @chatAskPlanNoQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'which quarter? (e.g. create 2026 Q4 plan)'**
+  String get chatAskPlanNoQuarter;
+
+  /// No description provided for @chatAskGratitudeNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'no gratitude text written (e.g. gratitude: my family is well)'**
+  String get chatAskGratitudeNoText;
+
+  /// No description provided for @chatAskLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are missing. Nothing was saved. {parts}. Example: add metformin 500 mg every day · add habit: walking'**
+  String chatAskLife(String parts);
+
+  /// No description provided for @chatPssIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10: think about the last month. I will ask 10 questions; answer each with a number 0–4 or with the words ({scale}). Write \"cancel\" to stop. This is not a diagnosis or medical interpretation.'**
+  String chatPssIntro(String scale);
+
+  /// No description provided for @chatPssQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n}/10: {text}'**
+  String chatPssQuestion(int n, String text);
+
+  /// No description provided for @chatPssInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not read that as an answer; nothing was saved. Write a number 0–4 or one of the options. Asking the same question again.'**
+  String get chatPssInvalid;
+
+  /// No description provided for @chatPssCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10 cancelled. Nothing was saved.'**
+  String get chatPssCancelled;
+
+  /// No description provided for @chatPssCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PSS-10 complete. Total: {total}/40. I will save it once you approve:'**
+  String chatPssCardTitle(int total);
+
+  /// No description provided for @chatPssRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {n}: {answer} ({label})'**
+  String chatPssRow(int n, int answer, String label);
+
+  /// No description provided for @chatPssTotalRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {total}/40 (items 4, 5, 7 and 8 are reverse-scored)'**
+  String chatPssTotalRow(int total);
+
+  /// No description provided for @chatEditKindMed.
+  ///
+  /// In en, this message translates to:
+  /// **'medication/supplement plan'**
+  String get chatEditKindMed;
+
+  /// No description provided for @chatEditKindHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'habit'**
+  String get chatEditKindHabit;
+
+  /// No description provided for @chatEditKindGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'goal'**
+  String get chatEditKindGoal;
+
+  /// No description provided for @chatEditKindGratitude.
+  ///
+  /// In en, this message translates to:
+  /// **'gratitude line'**
+  String get chatEditKindGratitude;
+
+  /// No description provided for @chatEditKindWater.
+  ///
+  /// In en, this message translates to:
+  /// **'water record'**
+  String get chatEditKindWater;
+
+  /// No description provided for @chatEditKindSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'sleep record'**
+  String get chatEditKindSleep;
+
+  /// No description provided for @chatEditKindExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'expense record'**
+  String get chatEditKindExpense;
+
+  /// No description provided for @chatEditKindIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'income record'**
+  String get chatEditKindIncome;
+
+  /// No description provided for @chatEditKindMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood record'**
+  String get chatEditKindMood;
+
+  /// No description provided for @chatEditKindLab.
+  ///
+  /// In en, this message translates to:
+  /// **'lab record'**
+  String get chatEditKindLab;
+
+  /// No description provided for @chatEditKindPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'quarterly plan'**
+  String get chatEditKindPlan;
+
+  /// No description provided for @chatEditAnyKind.
+  ///
+  /// In en, this message translates to:
+  /// **'editable record'**
+  String get chatEditAnyKind;
+
+  /// No description provided for @chatEditBulk.
+  ///
+  /// In en, this message translates to:
+  /// **'I do not bulk-delete. Name one record (e.g. “delete the last medication”) or erase all data in Settings. I deleted nothing.'**
+  String get chatEditBulk;
+
+  /// No description provided for @chatEditLastUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'The last record I wrote is of a kind I cannot delete from chat (water, sleep, expense, mood, labs…); I deleted nothing else. Please delete it on its screen. I changed nothing.'**
+  String get chatEditLastUntracked;
+
+  /// No description provided for @chatEditMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'You named more than one kind; which one? Say a single kind. I changed nothing.'**
+  String get chatEditMulti;
+
+  /// No description provided for @chatEditNeedKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I fix? Name the kind (e.g. “make the goal 12”, “make the dose 10 mg”). I changed nothing.'**
+  String get chatEditNeedKind;
+
+  /// No description provided for @chatEditUnsupportedDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot delete a {kind} from chat: it is written to several places and cannot be reversed safely. Please delete it on its screen. I changed nothing.'**
+  String chatEditUnsupportedDelete(String kind);
+
+  /// No description provided for @chatEditUnsupportedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot fix a {kind} from chat: it is written to several places and cannot be reversed safely. Please fix it on its screen. I changed nothing.'**
+  String chatEditUnsupportedFix(String kind);
+
+  /// No description provided for @chatEditNone.
+  ///
+  /// In en, this message translates to:
+  /// **'I found no {kind} that I wrote from chat in this session. I changed nothing.'**
+  String chatEditNone(String kind);
+
+  /// No description provided for @chatEditChooseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one record; which should I delete? Reply with a number or name (or “cancel”):\n{list}'**
+  String chatEditChooseDelete(String list);
+
+  /// No description provided for @chatEditChooseFix.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one record; which should I fix? Reply with a number or name (or “cancel”):\n{list}'**
+  String chatEditChooseFix(String list);
+
+  /// No description provided for @chatEditChoiceDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not understand the choice; I changed nothing. Say it again if you like.'**
+  String get chatEditChoiceDropped;
+
+  /// No description provided for @chatEditCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay, cancelled; I changed nothing.'**
+  String get chatEditCancelled;
+
+  /// No description provided for @chatEditChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'That record is gone or changed since; I did not touch it.'**
+  String get chatEditChanged;
+
+  /// No description provided for @chatEditHabitHasLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'This habit has checked days; deleting would erase them irreversibly. Delete it from the Habits screen. I did not touch it.'**
+  String get chatEditHabitHasLogs;
+
+  /// No description provided for @chatEditGoalProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal has progress; deleting would erase it. Delete it from the Goals screen. I did not touch it.'**
+  String get chatEditGoalProgress;
+
+  /// No description provided for @chatEditNeedDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the new dose with a unit (e.g. “make the dose 10 mg”). I changed nothing.'**
+  String get chatEditNeedDose;
+
+  /// No description provided for @chatEditNeedNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the new value as a single number (e.g. “make the goal 12”). I changed nothing.'**
+  String get chatEditNeedNumber;
+
+  /// No description provided for @chatEditDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you confirm deleting this record? It cannot be undone:'**
+  String get chatEditDeleteTitle;
+
+  /// No description provided for @chatEditFixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you confirm this change?'**
+  String get chatEditFixTitle;
+
+  /// No description provided for @chatConfirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get chatConfirmDelete;
+
+  /// No description provided for @chatConfirmFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get chatConfirmFix;
+
+  /// No description provided for @chatCancelEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatCancelEdit;
+
+  /// No description provided for @chatDeletedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get chatDeletedOk;
+
+  /// No description provided for @chatFixedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed.'**
+  String get chatFixedOk;
+
+  /// No description provided for @chatEditNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed: the record is gone or changed since.'**
+  String get chatEditNotDone;
+
+  /// No description provided for @chatDelRow.
+  ///
+  /// In en, this message translates to:
+  /// **'To delete: {item}'**
+  String chatDelRow(String item);
+
+  /// No description provided for @chatHealthDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data: removed permanently from your medication plan. This is not medical advice; talk to your doctor before stopping a medication.'**
+  String get chatHealthDeleteNote;
+
+  /// No description provided for @chatDelTracesRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.'**
+  String get chatDelTracesRow;
+
+  /// No description provided for @chatEditBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.'**
+  String get chatEditBlocked;
+
+  /// No description provided for @chatFixRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Will change: {item} → {to}'**
+  String chatFixRow(String item, String to);
+
+  /// No description provided for @chatLifestyleCatWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie / show'**
+  String get chatLifestyleCatWatch;
+
+  /// No description provided for @chatLifestyleCatRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get chatLifestyleCatRead;
+
+  /// No description provided for @chatLifestyleCatPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get chatLifestyleCatPlay;
+
+  /// No description provided for @chatLifestyleCatHobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Hobby'**
+  String get chatLifestyleCatHobby;
+
+  /// No description provided for @chatLifestyleStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get chatLifestyleStatusDone;
+
+  /// No description provided for @chatLifestyleStatusProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'in progress'**
+  String get chatLifestyleStatusProgress;
+
+  /// No description provided for @chatLifestyleRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle list: {category} · {title} · {status}'**
+  String chatLifestyleRow(String category, String title, String status);
+
+  /// No description provided for @chatLifestyleExists.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is already in your lifestyle list; not added again.'**
+  String chatLifestyleExists(String title);
+
+  /// No description provided for @chatAskLifestyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess'**
+  String get chatAskLifestyleTitle;
+
+  /// No description provided for @chatEditKindLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'lifestyle entry'**
+  String get chatEditKindLifestyle;
+
+  /// No description provided for @chatEditFixLifestyleUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.'**
+  String get chatEditFixLifestyleUnsupported;
 }
 
 class _AppLocalizationsDelegate

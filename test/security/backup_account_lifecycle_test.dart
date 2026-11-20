@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -9,6 +11,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -17,6 +20,11 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -54,6 +62,38 @@ class _CloseProbe implements PrivateDataResource {
   Future<void> reopenAfterErasure() async {}
   @override
   void invalidatePrivateState() {}
+}
+
+// LIFE-P0-06: oturumu açık hesap; remote silme sayılır, çıkış sayılır.
+class _SignedInAuth implements AuthService {
+  _SignedInAuth(String id) : _user = AuthUser(id: id, email: 'a@example.com');
+  final AuthUser _user;
+  int deleteCalls = 0;
+  int signOutCalls = 0;
+  @override
+  AuthUser? get currentUser => _user;
+  @override
+  Stream<AuthUser?> get onAuthStateChange => const Stream.empty();
+  @override
+  Stream<void> get onPasswordRecovery => const Stream.empty();
+  @override
+  Future<AuthUser?> signInWithPassword({
+    required String email,
+    required String password,
+  }) async => null;
+  @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async => null;
+  @override
+  Future<void> sendPasswordReset({required String email}) async {}
+  @override
+  Future<void> updatePassword({required String newPassword}) async {}
+  @override
+  Future<void> signOut() async => signOutCalls++;
+  @override
+  Future<void> deleteAccount({String? idempotencyKey}) async => deleteCalls++;
 }
 
 List<ProviderDeletionReceipt> _credentialReceipts() => [
@@ -260,6 +300,184 @@ void main() {
       });
     }
   }
+
+  // LIFE-DEL-02: hesap silme artık tüm cihaz verisini siler (SecureWipeService).
+  // Eski senaryo (FinanceOwnerPurge aday aşaması SQLite hatası) bu yolda
+  // çalışmaz; eşdeğeri: veritabanı dosyası silinemezse (adının üstünde klasör
+  // var) akış başarı dönmemeli, çıkış yapılmamalı, yeniden deneme sunulmalı,
+  // Hive verisi (silme sırasında henüz dokunulmamış) yerinde kalmalı. Engel
+  // kalkınca aynı yeniden deneme uzaktan silmeyi TEKRARLAMADAN tamamlanmalı.
+  test('remote account deleted, device wipe fails at the database stage: '
+      'error surfaces, retry offered, then completes without a 2nd remote '
+      'call', () async {
+    final auth = _SignedInAuth('user-a');
+    final squatter = Directory('${documents.path}/lifeos_encrypted.sqlite');
+    await squatter.create();
+    await File('${squatter.path}/x').writeAsString('1');
+    final failing = ProviderContainer(
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => _credentialReceipts(),
+            deleteSyncKeys: (_) async {},
+            supportDir: Directory('${fixture.path}/hive'),
+            tempDir: cache,
+          ),
+        ),
+      ],
+    );
+    addTearDown(failing.dispose);
+
+    await expectLater(
+      failing
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(documentsDir: documents),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    expect(auth.deleteCalls, 1, reason: 'remote deletion preceded the wipe');
+    expect(auth.signOutCalls, 0, reason: 'no sign-out after a failed wipe');
+    // The wipe already left the account scope before the failing stage.
+    ScopeService.setCurrentUserId('user-a');
+    expect(
+      HiveService.readTrackers().map((row) => row['id']),
+      contains('owner-secret'),
+      reason: 'Hive stage never ran; nothing half-reported as deleted',
+    );
+    final ui = AccountErasureUi.state.value;
+    expect(ui.failed, isTrue, reason: 'UI reports the failed erasure');
+    expect(ui.retry, isNotNull, reason: 'retry offered');
+
+    await squatter.delete(recursive: true);
+    await ui.retry!();
+    expect(auth.deleteCalls, 1, reason: 'remote deletion is never repeated');
+    expect(auth.signOutCalls, 1);
+    expect(AccountErasureUi.state.value.failed, isFalse);
+    expect(HiveService.isInitialized, isFalse, reason: 'Hive wiped and closed');
+    expect(
+      Directory(
+        '${fixture.path}/hive',
+      ).listSync().whereType<File>().where((f) => f.path.endsWith('.hive')),
+      isEmpty,
+      reason: 'every Hive box file removed',
+    );
+  });
+
+  // Gerçek FinanceOwnerPurge, aday aşamasında patlatılır (SQLite tetikleyicisi
+  // capture_candidates silmesini iptal eder). Hesap silme başarı dönmemeli,
+  // yedek ve yerel veri yerinde kalmalı, çıkış yapılmamalı.
+  // LIFE-DEL-02: hesap silme artık tüm cihazı siliyor; bu aday-aşaması geri
+  // alma testi, owner-hedefli yerel temizlik (wipeLocalDevice) için geçerli
+  // kalır ve oraya taşındı.
+  test('local-only owner purge fails at the candidate stage: raw SQLite '
+      'error surfaces, transaction rolled back, local data stays', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final refA = FinanceOwnerRefs.forScope('user-a');
+    final t0 = DateTime(2026, 11, 8, 10);
+    final store = DriftCaptureCandidateStore(db);
+    await store.write(
+      CaptureCandidate(
+        kind: CandidateKind.receipt,
+        raw: 'a-dekont',
+        amount: 450,
+        unit: 'tl',
+        date: DateTime(2026, 11, 3),
+        provenance: SourceProvenance(
+          source: CaptureSource.photoOcr,
+          createdAt: t0,
+          confidence: 1,
+        ),
+      ).confirm(t0),
+      ownerRef: refA,
+    );
+    // A-owned finance row in a table FinanceOwnerPurge deletes BEFORE the
+    // candidate stage: its survival proves the transaction rolled back.
+    await db.customStatement(
+      'INSERT INTO user_profiles (id, created_at, updated_at, name, age, '
+      "gender, height_cm, weight_kg) VALUES ('u', 0, 0, 'n', 30, 'x', 1.0, 1.0)",
+    );
+    await db.customStatement(
+      'INSERT INTO finance_profiles (owner_ref, user_id, monthly_income, '
+      "monthly_fixed_expense, risk_profile, created_at, updated_at) VALUES (?, "
+      "'u', 1.0, 1.0, 'balanced', 0, 0)",
+      [refA],
+    );
+    Future<int> profileRows() async =>
+        (await db
+                .customSelect(
+                  'SELECT COUNT(*) AS n FROM finance_profiles WHERE owner_ref = ?',
+                  variables: [Variable.withString(refA)],
+                )
+                .getSingle())
+            .read<int>('n');
+    expect(await profileRows(), 1);
+    await db.customStatement(
+      'CREATE TRIGGER fail_candidate_delete BEFORE DELETE ON capture_candidates '
+      "BEGIN SELECT RAISE(ABORT, 'synthetic candidate purge failure'); END",
+    );
+    expect(await store.confirmedFor(refA), hasLength(1));
+
+    await controller().exportBackup();
+    final path = state().lastExportPath!;
+    final bytes = await File(path).readAsBytes();
+    final auth = _SignedInAuth('user-a');
+    var scopePurged = false;
+    final failing = ProviderContainer(
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => _credentialReceipts(),
+            deleteSyncKeys: (_) async {},
+            purgeFinanceOwner: (owner) => FinanceOwnerPurge(db).purge(owner),
+            purgeScopeData: (scope) async {
+              scopePurged = true;
+              return HiveService.clearScopeData(scope);
+            },
+          ),
+        ),
+      ],
+    );
+    addTearDown(failing.dispose);
+
+    await expectLater(
+      failing
+          .read(accountDeletionServiceProvider)
+          .wipeLocalDevice(userId: 'user-a', documentsDir: documents),
+      throwsA(
+        isA<Object>().having(
+          (e) => e.toString(),
+          'text',
+          contains('synthetic candidate purge failure'),
+        ),
+      ),
+    );
+
+    expect(auth.deleteCalls, 0, reason: 'local-only: no remote call');
+    expect(auth.signOutCalls, 0, reason: 'no sign-out after a failed purge');
+    expect(scopePurged, isFalse, reason: 'scope purge never ran');
+    // Managed backup files are not touched by the owner purge (success or
+    // failure), so this is a boundary pin, not a failure signal.
+    expect(await File(path).readAsBytes(), bytes);
+    expect(
+      HiveService.readTrackers().map((row) => row['id']),
+      contains('owner-secret'),
+    );
+    expect(
+      await profileRows(),
+      1,
+      reason: 'earlier-stage finance row restored by transaction rollback',
+    );
+    expect(
+      await store.confirmedFor(refA),
+      hasLength(1),
+      reason: 'failed candidate purge rolled back, nothing half-deleted',
+    );
+  });
 
   test(
     'guest-area purge removes only guest-scoped data and keeps backup files',

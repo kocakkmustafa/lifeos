@@ -12,7 +12,6 @@ import 'package:lifeos/features/education/education_screen.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 
 void main() {
   late AppDatabase db;
@@ -78,16 +77,6 @@ void main() {
 
   AppLocalizations l10n(WidgetTester tester) =>
       AppLocalizations.of(tester.element(find.byType(EducationScreen)))!;
-  Future<void> select(WidgetTester tester, String label) async {
-    final pill = find.descendant(
-      of: find.byType(PillNav),
-      matching: find.text(label),
-    );
-    await tester.ensureVisible(pill);
-    await tester.pumpAndSettle();
-    await tester.tap(pill);
-    await tester.pumpAndSettle();
-  }
 
   test(
     'cached review follows course-list invalidation for rename and delete',
@@ -129,96 +118,62 @@ void main() {
     },
   );
 
-  testWidgets(
-    'real form rename and confirmed deletion refresh retained hub review',
-    (tester) async {
-      final id = await repo.upsertCourse(
-        name: 'Before',
-        type: 'online',
-        startDate: '2026-01-01',
-      );
-      await StudyLogService(db).logStudy(minutes: 51, courseId: id);
-      await StudyPlanService(db).saveWeeklyPlan({id: 120});
-      await warm();
-      final router = await pumpHub(tester);
-      final labels = l10n(tester);
-      final state = tester.state(find.byType(EducationScreen));
-      await select(tester, labels.educationPillCourses);
-      await tester.tap(find.text('Before'));
-      await tester.pumpAndSettle();
-      expect(
-        GoRouterState.of(
-          tester.element(find.byType(LifePageScaffold).first),
-        ).uri.path,
-        '/education/courses/$id/edit',
-      );
-      await tester.enterText(find.byType(TextField).first, 'After');
-      await tester.ensureVisible(find.text(labels.courseFormSave));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(labels.courseFormSave));
-      await tester.pumpAndSettle();
-      await select(tester, labels.educationPillReview);
-      expect(find.text('After'), findsOneWidget);
-      expect(find.text(labels.unitMinutesRange('51', '120')), findsOneWidget);
-      expect(tester.state(find.byType(EducationScreen)), same(state));
-      router.push('/education/courses');
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(Dismissible), const Offset(-650, 0));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(labels.coursesDeleteConfirmConfirm).last);
-      await tester.pumpAndSettle();
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(find.text(id), findsOneWidget);
-      expect(find.text(labels.unitMinutesRange('51', '120')), findsOneWidget);
-      expect((await db.select(db.studyDailyLogs).get()).length, 1);
-      expect((await StudyPlanService(db).loadWeeklyPlan())[id], 120);
-    },
-  );
+  // Kurs adı/silme formu ekrandan kalktı (LIFE-UI-06): bugünün satırı yine
+  // kurs adını depodan okur; yeniden adlandırma sağlayıcı geçersizlenince
+  // açık hub'a yansır.
+  testWidgets('hub today row follows course rename after invalidation', (
+    tester,
+  ) async {
+    final id = await repo.upsertCourse(
+      name: 'Before',
+      type: 'online',
+      startDate: '2026-01-01',
+    );
+    await StudyLogService(db).logStudy(minutes: 51, courseId: id);
+    await warm();
+    await pumpHub(tester);
+    final state = tester.state(find.byType(EducationScreen));
+    expect(find.text('Before'), findsOneWidget);
+    expect(find.text('51 min'), findsNWidgets(2));
+    await repo.upsertCourse(
+      id: id,
+      name: 'After',
+      type: 'online',
+      startDate: '2026-01-01',
+    );
+    container.invalidate(coursesListProvider);
+    await tester.pumpAndSettle();
+    expect(find.text('After'), findsOneWidget);
+    expect(find.text('Before'), findsNothing);
+    expect(tester.state(find.byType(EducationScreen)), same(state));
+    // Salt okur liste: satıra dokunmak düzenleme formu açmaz.
+    expect((await db.select(db.studyDailyLogs).get()).length, 1);
+  });
 
-  testWidgets(
-    'real weekly plan save returns to same hub and updates cached review',
-    (tester) async {
-      final id = await repo.upsertCourse(
-        name: 'Plan Course',
-        type: 'online',
-        startDate: '2026-01-01',
-      );
-      await StudyLogService(db).logStudy(minutes: 51, courseId: id);
-      await StudyPlanService(db).saveWeeklyPlan({id: 120});
-      await warm();
-      await pumpHub(tester);
-      final labels = l10n(tester);
-      final state = tester.state(find.byType(EducationScreen));
-      await select(tester, labels.educationPillPlan);
-      await tester.tap(find.text(labels.educationHubWeeklyPlanningTitle));
-      await tester.pumpAndSettle();
-      // Drive the actual slider control, not the persistence service.
-      final slider = find.byType(Slider);
-      final rect = tester.getRect(slider);
-      await tester.tapAt(
-        Offset(rect.left + 24 + (rect.width - 48) * 3 / 20, rect.center.dy),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.widget<Slider>(slider).value, 3);
-      await tester.tap(find.text(labels.educationWeeklyPlanSave));
-      await tester.pumpAndSettle();
-      expect(tester.state(find.byType(EducationScreen)), same(state));
-      expect(tester.widget<PillNav>(find.byType(PillNav)).selectedIndex, 4);
-      expect(
-        find.text(labels.educationPomodoroDurationHoursMinutes(3, 0)),
-        findsOneWidget,
-      );
-      await select(tester, labels.educationPillReview);
-      expect(find.text(labels.unitMinutesRange('51', '180')), findsOneWidget);
-      final rows = await db.select(db.studyPrograms).get();
-      expect(rows.length, 1);
-      expect(
-        (rows.single.scheduledDay, rows.single.plannedMinutes),
-        ('weekly', 180),
-      );
-    },
-  );
+  // Haftalık plan arayüzü başka pakette (A2) yeniden yazıldı; burada yalnız
+  // hub'ın plan satırına gittiği ve plan kaydının önbellekteki değerlendirmeyi
+  // güncellediği sabitlenir.
+  testWidgets('saved plan updates cached review under an open hub', (
+    tester,
+  ) async {
+    final id = await repo.upsertCourse(
+      name: 'Plan Course',
+      type: 'online',
+      startDate: '2026-01-01',
+    );
+    await StudyLogService(db).logStudy(minutes: 51, courseId: id);
+    await StudyPlanService(db).saveWeeklyPlan({id: 120});
+    await warm();
+    await pumpHub(tester);
+    final state = tester.state(find.byType(EducationScreen));
+    await StudyPlanService(db).saveWeeklyPlan({id: 180});
+    container.invalidate(weeklyStudyPlanProvider);
+    container.invalidate(weeklyReviewStatsProvider);
+    final review = await container.read(weeklyReviewStatsProvider.future);
+    expect((review.totalMinutes, review.plannedMinutes), (51, 180));
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(EducationScreen)), same(state));
+  });
 
   for (final mode in ['complete', 'paused', 'no-course']) {
     testWidgets(
@@ -284,10 +239,7 @@ void main() {
           expected,
         );
         if (expected > 0) {
-          expect(
-            find.text(labels.homeMetricMinutesToday(expected)),
-            findsOneWidget,
-          );
+          expect(find.text('Today total $expected min'), findsOneWidget);
         }
         await tester.pumpWidget(const SizedBox.shrink());
       },

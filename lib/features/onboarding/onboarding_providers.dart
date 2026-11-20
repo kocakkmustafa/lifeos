@@ -19,10 +19,11 @@ final onboardingStateProvider = FutureProvider<OnboardingState>((ref) async {
 // ────────────────────────────────────────────────────────────────────────────
 
 final onboardingControllerProvider =
-    StateNotifierProvider<OnboardingController, OnboardingControllerState>(
-        (ref) {
-  return OnboardingController(ref.watch(onboardingRepositoryProvider), ref);
-});
+    StateNotifierProvider<OnboardingController, OnboardingControllerState>((
+      ref,
+    ) {
+      return OnboardingController(ref.watch(onboardingRepositoryProvider), ref);
+    });
 
 /// The transient UI state for the onboarding flow.
 class OnboardingControllerState {
@@ -66,7 +67,7 @@ class OnboardingController extends StateNotifier<OnboardingControllerState> {
   final Ref _ref;
 
   OnboardingController(this._repo, this._ref)
-      : super(const OnboardingControllerState());
+    : super(const OnboardingControllerState());
 
   /// Initialize from persisted state (resume or fresh start).
   Future<void> initialize({bool editMode = false}) async {
@@ -90,10 +91,7 @@ class OnboardingController extends StateNotifier<OnboardingControllerState> {
         );
       } else {
         // Fresh start
-        state = state.copyWith(
-          currentStep: 'welcome',
-          isLoading: false,
-        );
+        state = state.copyWith(currentStep: 'welcome', isLoading: false);
       }
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
@@ -113,7 +111,8 @@ class OnboardingController extends StateNotifier<OnboardingControllerState> {
 
   /// Set multiple module statuses at once (e.g., from module selection screen).
   Future<void> setModuleStatuses(
-      Map<String, ModuleConfigStatus> statuses) async {
+    Map<String, ModuleConfigStatus> statuses,
+  ) async {
     await _repo.setModuleStatuses(statuses);
   }
 

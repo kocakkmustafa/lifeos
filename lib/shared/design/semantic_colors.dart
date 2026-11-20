@@ -19,25 +19,60 @@ class LifePalette extends ThemeExtension<LifePalette> {
   }
 
   Color _mix(Color light, Color dark) => Color.lerp(light, dark, darkProgress)!;
-  Color get bgPrimary => _mix(LifeTokens.bgPrimary, const Color(0xFF141824));
-  Color get bgElevated => _mix(LifeTokens.bgElevated, const Color(0xFF202433));
-  Color get bgInset => _mix(LifeTokens.bgInset, const Color(0xFF181D2C));
-  Color get line => _mix(LifeTokens.line, const Color(0xFF4D475F));
+  // Dark values: Gümüş Erik design system table (📐 Tasarım Sistemi).
+  Color get bgPrimary => _mix(LifeTokens.bgPrimary, const Color(0xFF0D0E12));
+  Color get bgElevated => _mix(LifeTokens.bgElevated, const Color(0xFF15161C));
+  Color get bgInset => _mix(LifeTokens.bgInset, const Color(0xFF181A21));
+  Color get line => _mix(LifeTokens.line, const Color(0x12FFFFFF));
   Color get glassHighlight =>
-      _mix(LifeTokens.glassHighlight, const Color(0xFF2B3042));
+      _mix(LifeTokens.glassHighlight, const Color(0xFF1E1F26));
   Color get glassShadow =>
       _mix(LifeTokens.glassShadow, const Color(0xFF000000));
-  Color get auroraBlue => _mix(LifeTokens.auroraBlue, const Color(0x5046639E));
+
+  /// Backdrop glow radials (silver-blue, plum, copper).
+  Color get auroraBlue => _mix(LifeTokens.auroraBlue, const Color(0xCC3856A8));
   Color get auroraLilac =>
-      _mix(LifeTokens.auroraLilac, const Color(0x3D8062A2));
-  Color get inkPrimary => _mix(LifeTokens.inkPrimary, const Color(0xFFEEEAF5));
+      _mix(LifeTokens.auroraLilac, const Color(0xAD8C3478));
+  Color get auroraCopper =>
+      _mix(LifeTokens.auroraCopper, const Color(0x6BA85E32));
+
+  /// Light card glass (no blur) rgba(255,255,255,.46) / rgba(32,34,44,.40).
+  Color get glassCard => _mix(LifeTokens.glassCard, const Color(0x6620222C));
+
+  /// Real-blur glass (dock, hero) rgba(255,255,255,.30) / rgba(30,31,38,.30).
+  Color get glassFill => _mix(LifeTokens.glassFill, const Color(0x4D1E1F26));
+
+  /// Chat page / bottom sheet glass.
+  Color get glassChat => _mix(LifeTokens.glassChat, const Color(0x8016171C));
+
+  /// Progress bar track and gradient fill stops (light / dark).
+  Color get barTrack => _mix(LifeTokens.barTrack, const Color(0x14FFFFFF));
+  List<Color> get barGradient => [
+    _mix(LifeTokens.barGradient[0], const Color(0xFF6F8DE6)),
+    _mix(LifeTokens.barGradient[1], const Color(0xFFC58FC0)),
+    _mix(LifeTokens.barGradient[2], const Color(0xFFE3A27A)),
+  ];
+
+  Color get inkPrimary => _mix(LifeTokens.inkPrimary, const Color(0xFFEEF0F4));
   Color get inkSecondary =>
-      _mix(LifeTokens.inkSecondary, const Color(0xFFB4AEC4));
-  Color get inkTertiary =>
-      _mix(LifeTokens.inkTertiary, const Color(0xFFADA5BC));
-  Color get accent => _mix(LifeTokens.accent, const Color(0xFFC3A6E5));
-  Color get accentSoft => _mix(LifeTokens.accentSoft, const Color(0xFF493C5D));
-  Color get onAccent => _mix(LifeTokens.onAccent, const Color(0xFF261F32));
+      _mix(LifeTokens.inkSecondary, const Color(0xFFA3A8B3));
+
+  /// Permanent alias of [inkSecondary] (the system has no third ink).
+  Color get inkTertiary => inkSecondary;
+  Color get accent => _mix(LifeTokens.accent, const Color(0xFFD4A5C6));
+  Color get accentSoft => _mix(LifeTokens.accentSoft, const Color(0x21D4A5C6));
+
+  /// Plum used as text/icon on glass; lighter in dark mode.
+  Color get accentText => _mix(LifeTokens.accentText, const Color(0xFFE6C3DB));
+  Color get onAccent => _mix(LifeTokens.onAccent, const Color(0xFF0D0E12));
+
+  /// Copper (data emphasis) as fill/graphic and as text.
+  Color get copper => _mix(LifeTokens.copper, const Color(0xFFE0A07A));
+  Color get copperText => _mix(LifeTokens.copperText, const Color(0xFFE8AE88));
+
+  /// Opaque version of a translucent glass [tint] over the ground. Used by
+  /// "reduce glass / high contrast / low power": same tone, no transparency.
+  Color solidOf(Color tint) => Color.alphaBlend(tint, bgPrimary);
   Color get success => _mix(LifeTokens.success, const Color(0xFF98C4AC));
   Color get warning => _mix(LifeTokens.warning, const Color(0xFFDFC08A));
   Color get danger => _mix(LifeTokens.danger, const Color(0xFFE6A0AD));
@@ -50,7 +85,7 @@ class LifePalette extends ThemeExtension<LifePalette> {
   Color get domainLife => _mix(LifeTokens.domainLife, const Color(0xFFC3A6E5));
   Color get domainVehicle =>
       _mix(LifeTokens.domainVehicle, const Color(0xFF9AC5CD));
-  Color get accentDark => _mix(LifeTokens.accentDark, const Color(0xFFC3A6E5));
+  Color get accentDark => _mix(LifeTokens.accentDark, const Color(0xFFD4A5C6));
 
   /// Stored custom colors keep their identity; only the icon ink is adapted.
   static Color contrastingInk(Color opaqueFill) =>
@@ -74,7 +109,7 @@ class LifePalette extends ThemeExtension<LifePalette> {
   /// Meaningful control borders are stronger than decorative separators.
   Color get outline => highContrast
       ? inkSecondary
-      : _mix(LifeTokens.inkTertiary, const Color(0xFF817C92));
+      : _mix(LifeTokens.inkSecondary, const Color(0xFF7A808C));
   Color get separator => highContrast ? outline : line;
   List<Color> get chartSeries => [
     domainFinance,
@@ -86,7 +121,7 @@ class LifePalette extends ThemeExtension<LifePalette> {
   ];
   List<Color> get primaryGradient => [
     accent,
-    _mix(LifeTokens.accentSoft, const Color(0xFF9FBAE5)),
+    _mix(LifeTokens.primaryGradient[1], const Color(0xFF9FBAE5)),
   ];
 
   @override
