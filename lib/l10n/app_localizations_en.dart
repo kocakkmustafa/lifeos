@@ -14283,4 +14283,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return 'Will change: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Movie / show';
+
+  @override
+  String get chatLifestyleCatRead => 'Book';
+
+  @override
+  String get chatLifestyleCatPlay => 'Game';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobby';
+
+  @override
+  String get chatLifestyleStatusDone => 'done';
+
+  @override
+  String get chatLifestyleStatusProgress => 'in progress';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Lifestyle list: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” is already in your lifestyle list; not added again.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'I couldn\'t tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess';
+
+  @override
+  String get chatEditKindLifestyle => 'lifestyle entry';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
 }

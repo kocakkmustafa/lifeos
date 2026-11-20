@@ -6311,5 +6311,16 @@
   "chatHealthDeleteNote": "Data kesehatan: dihapus permanen dari rencana obatmu. Ini bukan saran medis; bicarakan dengan dokter sebelum menghentikan obat.",
   "chatDelTracesRow": "Semua turunannya (total harian, catatan terkait) dihapus bersamaan. Tidak bisa dibatalkan.",
   "chatEditBlocked": "Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.",
-  "chatFixRow": "Akan diubah: {item} → {to}"
+  "chatFixRow": "Akan diubah: {item} → {to}",
+  "chatLifestyleCatWatch": "Film / serial",
+  "chatLifestyleCatRead": "Buku",
+  "chatLifestyleCatPlay": "Game",
+  "chatLifestyleCatHobby": "Hobi",
+  "chatLifestyleStatusDone": "selesai",
+  "chatLifestyleStatusProgress": "berjalan",
+  "chatLifestyleRow": "Daftar gaya hidup: {category} · {title} · {status}",
+  "chatLifestyleExists": "“{title}” sudah ada di daftar gaya hidupmu; tidak ditambahkan lagi.",
+  "chatAskLifestyleTitle": "Aku tidak menangkap judulnya, jadi tidak ada yang disimpan. Contoh: aku menonton Severance · aku mulai membaca Dune · hobi: catur",
+  "chatEditKindLifestyle": "catatan gaya hidup",
+  "chatEditFixLifestyleUnsupported": "Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun."
 }

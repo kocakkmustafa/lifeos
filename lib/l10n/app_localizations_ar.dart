@@ -14314,4 +14314,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return 'سيتغيّر: $item ← $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'فيلم / مسلسل';
+
+  @override
+  String get chatLifestyleCatRead => 'كتاب';
+
+  @override
+  String get chatLifestyleCatPlay => 'لعبة';
+
+  @override
+  String get chatLifestyleCatHobby => 'هواية';
+
+  @override
+  String get chatLifestyleStatusDone => 'منتهٍ';
+
+  @override
+  String get chatLifestyleStatusProgress => 'جارٍ';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'قائمة نمط الحياة: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '«$title» موجود بالفعل في قائمة نمط حياتك؛ لم أضفه مرة أخرى.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'لم أفهم العنوان، لذلك لم أحفظ شيئًا. مثال: شاهدت Severance · بدأت قراءة Dune · هواية: الشطرنج';
+
+  @override
+  String get chatEditKindLifestyle => 'سجل نمط الحياة';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
 }

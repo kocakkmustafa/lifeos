@@ -14234,4 +14234,43 @@ class AppLocalizationsTr extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return 'Değişecek: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / dizi';
+
+  @override
+  String get chatLifestyleCatRead => 'Kitap';
+
+  @override
+  String get chatLifestyleCatPlay => 'Oyun';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobi';
+
+  @override
+  String get chatLifestyleStatusDone => 'bitti';
+
+  @override
+  String get chatLifestyleStatusProgress => 'sürüyor';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Yaşam tarzı listesi: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” yaşam tarzı listende zaten var; yeniden eklemedim.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Adı anlayamadım, hiçbir şey kaydetmedim. Örnek: Severance izledim · Dune\'u okumaya başladım · hobi: satranç';
+
+  @override
+  String get chatEditKindLifestyle => 'yaşam tarzı kaydı';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
 }

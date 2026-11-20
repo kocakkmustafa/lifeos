@@ -14349,4 +14349,43 @@ class AppLocalizationsId extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return 'Akan diubah: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / serial';
+
+  @override
+  String get chatLifestyleCatRead => 'Buku';
+
+  @override
+  String get chatLifestyleCatPlay => 'Game';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobi';
+
+  @override
+  String get chatLifestyleStatusDone => 'selesai';
+
+  @override
+  String get chatLifestyleStatusProgress => 'berjalan';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Daftar gaya hidup: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” sudah ada di daftar gaya hidupmu; tidak ditambahkan lagi.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Aku tidak menangkap judulnya, jadi tidak ada yang disimpan. Contoh: aku menonton Severance · aku mulai membaca Dune · hobi: catur';
+
+  @override
+  String get chatEditKindLifestyle => 'catatan gaya hidup';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
 }

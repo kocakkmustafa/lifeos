@@ -13737,6 +13737,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return '将更改：$item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => '电影 / 剧集';
+
+  @override
+  String get chatLifestyleCatRead => '书籍';
+
+  @override
+  String get chatLifestyleCatPlay => '游戏';
+
+  @override
+  String get chatLifestyleCatHobby => '爱好';
+
+  @override
+  String get chatLifestyleStatusDone => '已完成';
+
+  @override
+  String get chatLifestyleStatusProgress => '进行中';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return '生活方式列表：$category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title”已在你的生活方式列表中，没有重复添加。';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      '我没听清名称，所以什么都没保存。例如：我看了 Severance · 我开始读 Dune · 爱好：国际象棋';
+
+  @override
+  String get chatEditKindLifestyle => '生活方式记录';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -27472,4 +27511,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String chatFixRow(String item, String to) {
     return '将更改：$item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => '电影 / 剧集';
+
+  @override
+  String get chatLifestyleCatRead => '书籍';
+
+  @override
+  String get chatLifestyleCatPlay => '游戏';
+
+  @override
+  String get chatLifestyleCatHobby => '爱好';
+
+  @override
+  String get chatLifestyleStatusDone => '已完成';
+
+  @override
+  String get chatLifestyleStatusProgress => '进行中';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return '生活方式列表：$category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title”已在你的生活方式列表中，没有重复添加。';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      '我没听清名称，所以什么都没保存。例如：我看了 Severance · 我开始读 Dune · 爱好：国际象棋';
+
+  @override
+  String get chatEditKindLifestyle => '生活方式记录';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
 }

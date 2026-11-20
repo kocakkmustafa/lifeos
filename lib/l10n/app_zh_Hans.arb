@@ -6311,5 +6311,16 @@
   "chatHealthDeleteNote": "健康数据：将从你的用药计划中永久删除。这不是医疗建议；停药前请咨询医生。",
   "chatDelTracesRow": "由它衍生的一切（当日合计、关联记录）会一并删除，无法撤销。",
   "chatEditBlocked": "我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。",
-  "chatFixRow": "将更改：{item} → {to}"
+  "chatFixRow": "将更改：{item} → {to}",
+  "chatLifestyleCatWatch": "电影 / 剧集",
+  "chatLifestyleCatRead": "书籍",
+  "chatLifestyleCatPlay": "游戏",
+  "chatLifestyleCatHobby": "爱好",
+  "chatLifestyleStatusDone": "已完成",
+  "chatLifestyleStatusProgress": "进行中",
+  "chatLifestyleRow": "生活方式列表：{category} · {title} · {status}",
+  "chatLifestyleExists": "“{title}”已在你的生活方式列表中，没有重复添加。",
+  "chatAskLifestyleTitle": "我没听清名称，所以什么都没保存。例如：我看了 Severance · 我开始读 Dune · 爱好：国际象棋",
+  "chatEditKindLifestyle": "生活方式记录",
+  "chatEditFixLifestyleUnsupported": "我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。"
 }

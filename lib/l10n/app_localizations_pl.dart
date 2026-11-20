@@ -14409,4 +14409,43 @@ class AppLocalizationsPl extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return 'Zmieni się: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / serial';
+
+  @override
+  String get chatLifestyleCatRead => 'Książka';
+
+  @override
+  String get chatLifestyleCatPlay => 'Gra';
+
+  @override
+  String get chatLifestyleCatHobby => 'Hobby';
+
+  @override
+  String get chatLifestyleStatusDone => 'zakończone';
+
+  @override
+  String get chatLifestyleStatusProgress => 'w toku';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Lista stylu życia: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '„$title” jest już na Twojej liście stylu życia; nie dodałem ponownie.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Nie zrozumiałem tytułu, więc nic nie zapisałem. Przykład: obejrzałem Severance · zacząłem czytać Dune · hobby: szachy';
+
+  @override
+  String get chatEditKindLifestyle => 'wpis stylu życia';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem.';
 }

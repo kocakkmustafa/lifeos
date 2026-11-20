@@ -6311,5 +6311,16 @@
   "chatHealthDeleteNote": "بيانات صحية: تُحذف نهائيًا من خطة أدويتك. هذه ليست نصيحة طبية؛ استشر طبيبك قبل إيقاف أي دواء.",
   "chatDelTracesRow": "يُحذف معه كل ما اشتُقّ منه (إجماليات اليوم والسجلات المرتبطة). لا يمكن التراجع عن ذلك.",
   "chatEditBlocked": "لم أحذف شيئًا: توجد ملاحظتك أو عوامل خاصة بك على السجل نفسه. احذفه من شاشته.",
-  "chatFixRow": "سيتغيّر: {item} ← {to}"
+  "chatFixRow": "سيتغيّر: {item} ← {to}",
+  "chatLifestyleCatWatch": "فيلم / مسلسل",
+  "chatLifestyleCatRead": "كتاب",
+  "chatLifestyleCatPlay": "لعبة",
+  "chatLifestyleCatHobby": "هواية",
+  "chatLifestyleStatusDone": "منتهٍ",
+  "chatLifestyleStatusProgress": "جارٍ",
+  "chatLifestyleRow": "قائمة نمط الحياة: {category} · {title} · {status}",
+  "chatLifestyleExists": "«{title}» موجود بالفعل في قائمة نمط حياتك؛ لم أضفه مرة أخرى.",
+  "chatAskLifestyleTitle": "لم أفهم العنوان، لذلك لم أحفظ شيئًا. مثال: شاهدت Severance · بدأت قراءة Dune · هواية: الشطرنج",
+  "chatEditKindLifestyle": "سجل نمط الحياة",
+  "chatEditFixLifestyleUnsupported": "لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا."
 }

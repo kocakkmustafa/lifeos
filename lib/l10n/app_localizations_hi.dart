@@ -14324,4 +14324,43 @@ class AppLocalizationsHi extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return 'बदलेगा: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'फ़िल्म / सीरीज़';
+
+  @override
+  String get chatLifestyleCatRead => 'किताब';
+
+  @override
+  String get chatLifestyleCatPlay => 'गेम';
+
+  @override
+  String get chatLifestyleCatHobby => 'शौक';
+
+  @override
+  String get chatLifestyleStatusDone => 'पूरा';
+
+  @override
+  String get chatLifestyleStatusProgress => 'जारी';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'जीवनशैली सूची: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title” तुम्हारी जीवनशैली सूची में पहले से है; दोबारा नहीं जोड़ा।';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'मैं नाम समझ नहीं पाया, इसलिए कुछ सहेजा नहीं। उदाहरण: मैंने Severance देखी · मैंने Dune पढ़ना शुरू किया · शौक: शतरंज';
+
+  @override
+  String get chatEditKindLifestyle => 'जीवनशैली प्रविष्टि';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
 }

@@ -7211,5 +7211,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatLifestyleCatWatch": "Movie / show",
+  "chatLifestyleCatRead": "Book",
+  "chatLifestyleCatPlay": "Game",
+  "chatLifestyleCatHobby": "Hobby",
+  "chatLifestyleStatusDone": "done",
+  "chatLifestyleStatusProgress": "in progress",
+  "chatLifestyleRow": "Lifestyle list: {category} · {title} · {status}",
+  "@chatLifestyleRow": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLifestyleExists": "“{title}” is already in your lifestyle list; not added again.",
+  "@chatLifestyleExists": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAskLifestyleTitle": "I couldn't tell the title, so nothing was saved. Example: I watched Severance · I started reading Dune · hobby: chess",
+  "chatEditKindLifestyle": "lifestyle entry",
+  "chatEditFixLifestyleUnsupported": "I can't edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing."
 }

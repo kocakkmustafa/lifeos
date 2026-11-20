@@ -13933,4 +13933,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return '변경 예정: $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => '영화 / 드라마';
+
+  @override
+  String get chatLifestyleCatRead => '책';
+
+  @override
+  String get chatLifestyleCatPlay => '게임';
+
+  @override
+  String get chatLifestyleCatHobby => '취미';
+
+  @override
+  String get chatLifestyleStatusDone => '완료';
+
+  @override
+  String get chatLifestyleStatusProgress => '진행 중';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return '라이프스타일 목록: $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '“$title”은(는) 이미 라이프스타일 목록에 있어 다시 추가하지 않았어요.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      '제목을 알아듣지 못해 아무것도 저장하지 않았어요. 예: Severance 봤어 · Dune 읽기 시작했어 · 취미: 체스';
+
+  @override
+  String get chatEditKindLifestyle => '라이프스타일 기록';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
 }

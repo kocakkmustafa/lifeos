@@ -6311,5 +6311,16 @@
   "chatHealthDeleteNote": "Dane o zdrowiu: zostaną trwale usunięte z Twojego planu leków. To nie jest porada medyczna; przed odstawieniem leku porozmawiaj z lekarzem.",
   "chatDelTracesRow": "Wszystko, co z niego wynika (sumy dnia, powiązane wpisy), zostanie usunięte razem. Nie można tego cofnąć.",
   "chatEditBlocked": "Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.",
-  "chatFixRow": "Zmieni się: {item} → {to}"
+  "chatFixRow": "Zmieni się: {item} → {to}",
+  "chatLifestyleCatWatch": "Film / serial",
+  "chatLifestyleCatRead": "Książka",
+  "chatLifestyleCatPlay": "Gra",
+  "chatLifestyleCatHobby": "Hobby",
+  "chatLifestyleStatusDone": "zakończone",
+  "chatLifestyleStatusProgress": "w toku",
+  "chatLifestyleRow": "Lista stylu życia: {category} · {title} · {status}",
+  "chatLifestyleExists": "„{title}” jest już na Twojej liście stylu życia; nie dodałem ponownie.",
+  "chatAskLifestyleTitle": "Nie zrozumiałem tytułu, więc nic nie zapisałem. Przykład: obejrzałem Severance · zacząłem czytać Dune · hobby: szachy",
+  "chatEditKindLifestyle": "wpis stylu życia",
+  "chatEditFixLifestyleUnsupported": "Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem."
 }

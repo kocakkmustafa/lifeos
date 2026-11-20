@@ -14466,4 +14466,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return 'Sera modifié : $item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => 'Film / série';
+
+  @override
+  String get chatLifestyleCatRead => 'Livre';
+
+  @override
+  String get chatLifestyleCatPlay => 'Jeu';
+
+  @override
+  String get chatLifestyleCatHobby => 'Loisir';
+
+  @override
+  String get chatLifestyleStatusDone => 'terminé';
+
+  @override
+  String get chatLifestyleStatusProgress => 'en cours';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'Liste mode de vie : $category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '« $title » figure déjà dans ta liste mode de vie ; je ne l\'ai pas rajouté.';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'Je n\'ai pas compris le titre, rien n\'a été enregistré. Exemple : j\'ai regardé Severance · j\'ai commencé à lire Dune · loisir : échecs';
+
+  @override
+  String get chatEditKindLifestyle => 'entrée mode de vie';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprime-la et ajoute-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
 }

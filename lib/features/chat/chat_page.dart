@@ -33,6 +33,10 @@ import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
+import 'package:lifeos/features/chat/local_lifestyle_intent.dart';
+import 'package:lifeos/core/domain/lifestyle_activity.dart';
+import 'package:lifeos/core/services/lifestyle_repository.dart'
+    show lifestyleActivitiesProvider;
 import 'package:lifeos/features/chat/local_pss10_intent.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart'
@@ -373,6 +377,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         if (await _handleLocalEdit(text, s)) return;
         if (!mounted) return;
         if (await _handleLocalLife(text, s)) return;
+        if (!mounted) return;
+        if (await _handleLocalLifestyle(text, s)) return;
         if (!mounted) return;
         final rest = _handleLocalHealth(text, s);
         if (rest == null) {
@@ -953,6 +959,109 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return true;
   }
 
+  /// LIFE-UI-10: izlenen/okunan/oynanan/hobi. true = tanındı (kart ve/veya
+  /// soru eklendi); yazma YALNIZ onayda. Sağlık verisi değildir; para yoktur.
+  Future<bool> _handleLocalLifestyle(String text, ChatStrings s) async {
+    final parsed = parseLocalLifestyle(text);
+    if (!parsed.recognized) return false;
+    if (parsed.mixed.isNotEmpty) {
+      _add(_Msg.text(_Who.assistant, s.mixedLife(parsed.mixed)));
+      return true;
+    }
+    if (parsed.askTitle) {
+      _add(_Msg.text(_Who.assistant, s.askLifestyleTitle));
+      return true;
+    }
+    final store = ref.read(chatLifestyleStoreProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
+    for (final c in parsed.candidates) {
+      LifestyleActivity? same() {
+        for (final e in store.all()) {
+          if (e.category == c.category &&
+              foldTr(e.title).trim() == foldTr(c.title).trim()) {
+            return e;
+          }
+        }
+        return null;
+      }
+
+      final done = c.status == ActivityStatus.completed;
+      final when = DateTime.now().subtract(Duration(days: c.yesterday ? 1 : 0));
+      final cur = same();
+      if (cur != null) {
+        // Aynı ad var. Durum ilerliyorsa (bitmemiş → bitti, listede → sürüyor)
+        // YENİ satır değil, onay kartıyla durum güncellemesi; aksi hâlde
+        // "zaten var" (yinelenen satır yazılmaz).
+        final advances =
+            (done && cur.status != ActivityStatus.completed) ||
+            (!done &&
+                (cur.status == ActivityStatus.todo ||
+                    cur.status == ActivityStatus.dropped));
+        if (!advances) {
+          _add(_Msg.text(_Who.assistant, s.lifestyleExists(c.title)));
+          continue;
+        }
+        final before = cur.status;
+        _add(
+          _Msg.card(
+            _Card(
+              original: text,
+              day: DateTime.now(),
+              health: _HealthItem(
+                rows: [s.lifestyleRow(c), s.rawLine(c.raw)],
+                write: () async {
+                  final now = same();
+                  if (now == null || now.id != cur.id || now.status != before) {
+                    return false;
+                  }
+                  await store.update(
+                    now.copyWith(
+                      status: c.status,
+                      completedAt: done ? when : null,
+                    ),
+                  );
+                  container.invalidate(lifestyleActivitiesProvider);
+                  return true;
+                },
+              ),
+            ),
+          ),
+        );
+        continue;
+      }
+      final act = LifestyleActivity.create(
+        category: c.category,
+        title: c.title,
+        status: c.status,
+      ).copyWith(completedAt: done ? when : null);
+      _add(
+        _Msg.card(
+          _Card(
+            original: text,
+            day: DateTime.now(),
+            health: _HealthItem(
+              track: ChatWrite(
+                kind: EditKind.lifestyle,
+                id: act.id,
+                label: c.title,
+                unit: c.category.name,
+              ),
+              rows: [s.lifestyleRow(c), s.rawLine(c.raw)],
+              write: () async {
+                // Çift onayda/aynı adla ikinci satır yazılmaz.
+                if (same() != null) return false;
+                await store.add(act);
+                container.invalidate(lifestyleActivitiesProvider);
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+    return true;
+  }
+
   // ── LIFE-UI-08e: düzelt / sil ────────────────────────────────────
   void _cancelEditCard(_Card c) {
     if (c.state != _CardState.idle) return;
@@ -1124,6 +1233,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           (l) => foldTr(l).trim() == foldTr(w.label).trim(),
         );
         return i < 0 ? null : i;
+      case EditKind.lifestyle:
+        for (final a in ref.read(chatLifestyleStoreProvider).all()) {
+          if (a.id == w.id && foldTr(a.title) == foldTr(w.label)) return a;
+        }
+        return null;
       default:
         // LIFE-UI-11: kayıt türleri; iz varsa var.
         if (!kRecordKinds.contains(w.kind)) return null;
@@ -1275,6 +1389,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     return false;
                   }
                   await store.writeDay(w.day, [...lines]..[i] = '');
+                  _writes.remove(w);
+                case EditKind.lifestyle:
+                  if (!del) return false;
+                  // Tek satırlık kayıt; türev/aday izi yok (AI/beyin yazımı yok).
+                  await ref.read(chatLifestyleStoreProvider).delete(w.id);
+                  container.invalidate(lifestyleActivitiesProvider);
                   _writes.remove(w);
                 default:
                   if (!del || !kRecordKinds.contains(w.kind)) return false;
