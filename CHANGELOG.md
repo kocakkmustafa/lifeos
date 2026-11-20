@@ -13,6 +13,8 @@ takip eder.
 - **Android:** diğer uygulamalardan paylaşılan metin sohbete taslak olarak gelir, onaysız kayıt yapılmaz (LIFE-P1-04a).
 - **PDF:** PDF belgelerden metin çıkarma (LIFE-P1-01e).
 - Bağımlılık güncellemeleri ve yerel test kanıtıyla birleşen düzeltmeler (#256, #258–#306).
+- **Sohbetle yazma:** sohbette yaşam tarzı kaydı ekleme ve silme (izle/oku/oyna/hobi); su, uyku, harcama, gelir, ruh hâli ve tahlil kaydını onay kartıyla silme (LIFE-UI-10, UI-11).
+- **Düzeltmeler:** Keşfet ekranı 17 dilde yerelleştirildi, iPad okuma genişliği sınırlandı, varlık yokken sahte "$0" gösterilmez, hesap değişiminde sohbet taslağı ve açık kartlar sızmaz (LIFE-UI-12/13/14).
 
 ## [1.5.0] — 2026-05-13 — Deploy-ready · Claude Design V2 complete
 
