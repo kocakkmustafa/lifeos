@@ -22,6 +22,9 @@ enum EditKind {
   goal,
   plan,
   gratitude,
+
+  /// LIFE-UI-10: yaşam tarzı kaydı (film/dizi/kitap/oyun/hobi).
+  lifestyle,
 }
 
 /// Sohbetten güvenle silinen/düzeltilen türler (depo bazlı, tek kaynak).
@@ -45,7 +48,11 @@ const kRecordKinds = <EditKind>{
 /// Sohbetten silinebilen türler (çeyrek planı bilerek dışarıda: sohbet plan
 /// yazmaz, yalnız plana hedef ekler; planı silmek kullanıcının başka
 /// hedeflerini de götürür).
-const kDeletableKinds = <EditKind>{...kEditableKinds, ...kRecordKinds};
+const kDeletableKinds = <EditKind>{
+  ...kEditableKinds,
+  ...kRecordKinds,
+  EditKind.lifestyle,
+};
 
 class LocalEditIntent {
   const LocalEditIntent({
@@ -138,6 +145,14 @@ Set<EditKind> _kinds(String f, String raw) {
   if (_has(f, r'\btahlil\w*|\bhemoglobin\w*|\bkolesterol\w*|\blab\b')) {
     k.add(EditKind.lab);
   }
+  // LIFE-UI-10: yaşam tarzı sözcüğü yalnız kayıt sözcüğü/ad ile silmeyi gösterir.
+  if (_has(
+    f,
+    r'\bfilm\w*|\bdizi\w*|\bkitap\w*|\bkitab\w*|\boyun\w*|\bhobi\w*|\bmovie\w*|'
+    r'\bshow\b|\bbook\w*|\bgame\w*|\bhobb\w*',
+  )) {
+    k.add(EditKind.lifestyle);
+  }
   if (_has(f, r'\baliskanl\w*|\bhabit\w*')) k.add(EditKind.habit);
   if (_has(f, r'\bhedef\w*|\bgoal\w*')) k.add(EditKind.goal);
   if (_has(f, r'\bceyrek\w*|\bquarter\w*|\bq[1-4]\b')) k.add(EditKind.plan);
@@ -213,7 +228,8 @@ LocalEditIntent? parseLocalEdit(
       );
     }
     if (kinds.isEmpty && !hasRecord) return null;
-    if (kinds.isNotEmpty && !hasRecord && !editable) {
+    final lifestyleNamed = nameHit && kinds.contains(EditKind.lifestyle);
+    if (kinds.isNotEmpty && !hasRecord && !editable && !lifestyleNamed) {
       // Su/uyku/harcama… sözcüğü tek başına yetmez ("su faturası hatırlatıcısı").
       return null;
     }

@@ -5,11 +5,14 @@
 // ayrıştırıcı yalnız TR/EN anladığı için örnek komutlar diğer dillerde
 // İngilizce kalır.
 import 'package:flutter/widgets.dart';
+import 'package:lifeos/core/domain/lifestyle_activity.dart'
+    show ActivityCategory, ActivityStatus;
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
 import 'package:lifeos/features/chat/local_edit_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
+import 'package:lifeos/features/chat/local_lifestyle_intent.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 class ChatStrings {
@@ -191,6 +194,22 @@ class ChatStrings {
     return l.chatAskLife(parts.join('; '));
   }
 
+  // LIFE-UI-10: yaşam tarzı kaydı (izlenen/okunan/oynanan/hobi).
+  String lifestyleRow(LifestyleCandidate c) => l.chatLifestyleRow(
+    switch (c.category) {
+      ActivityCategory.watch => l.chatLifestyleCatWatch,
+      ActivityCategory.read => l.chatLifestyleCatRead,
+      ActivityCategory.play => l.chatLifestyleCatPlay,
+      ActivityCategory.hobby => l.chatLifestyleCatHobby,
+    },
+    c.title,
+    c.status == ActivityStatus.completed
+        ? l.chatLifestyleStatusDone
+        : l.chatLifestyleStatusProgress,
+  );
+  String lifestyleExists(String t) => l.chatLifestyleExists(t);
+  String get askLifestyleTitle => l.chatAskLifestyleTitle;
+
   // LIFE-UI-08d — PSS-10 sohbet akışı (madde sözü ARB'de; burada yalnız akış)
   String pssIntro(String scale) => l.chatPssIntro(scale);
   String pssQuestion(int n, String text) => l.chatPssQuestion(n, text);
@@ -214,6 +233,7 @@ class ChatStrings {
     EditKind.mood => l.chatEditKindMood,
     EditKind.lab => l.chatEditKindLab,
     EditKind.plan => l.chatEditKindPlan,
+    EditKind.lifestyle => l.chatEditKindLifestyle,
     _ => l.chatKindRecord,
   };
   String get editBulk => l.chatEditBulk;
@@ -222,6 +242,8 @@ class ChatStrings {
   String get editNeedKind => l.chatEditNeedKind;
   String editUnsupported(EditKind k, EditOp op) => op == EditOp.delete
       ? l.chatEditUnsupportedDelete(kindName(k))
+      : k == EditKind.lifestyle
+      ? l.chatEditFixLifestyleUnsupported
       : l.chatEditUnsupportedFix(kindName(k));
   String editNone(EditKind k) =>
       l.chatEditNone(k == EditKind.any ? l.chatEditAnyKind : kindName(k));

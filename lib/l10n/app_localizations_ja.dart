@@ -13882,4 +13882,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String chatFixRow(String item, String to) {
     return '変更内容：$item → $to';
   }
+
+  @override
+  String get chatLifestyleCatWatch => '映画・ドラマ';
+
+  @override
+  String get chatLifestyleCatRead => '本';
+
+  @override
+  String get chatLifestyleCatPlay => 'ゲーム';
+
+  @override
+  String get chatLifestyleCatHobby => '趣味';
+
+  @override
+  String get chatLifestyleStatusDone => '完了';
+
+  @override
+  String get chatLifestyleStatusProgress => '進行中';
+
+  @override
+  String chatLifestyleRow(String category, String title, String status) {
+    return 'ライフスタイル一覧：$category · $title · $status';
+  }
+
+  @override
+  String chatLifestyleExists(String title) {
+    return '「$title」はすでにライフスタイル一覧にあります。重ねて追加していません。';
+  }
+
+  @override
+  String get chatAskLifestyleTitle =>
+      'タイトルを読み取れなかったので、何も保存していません。例：Severanceを観た · Duneを読み始めた · 趣味：チェス';
+
+  @override
+  String get chatEditKindLifestyle => 'ライフスタイルの記録';
+
+  @override
+  String get chatEditFixLifestyleUnsupported =>
+      'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
 }
