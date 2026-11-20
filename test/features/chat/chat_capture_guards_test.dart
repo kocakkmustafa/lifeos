@@ -128,7 +128,14 @@ ProviderContainer _container(_Sinks sinks, _Source source, List<String> lines) {
         ChatPendingStore(read: (_) => mem, write: (_, v) async => mem = v),
       ),
       currencySymbolProvider.overrideWith((ref) async => '₺'),
-      currencyCodeProvider.overrideWith((ref) async => _profileCode),
+      currencyCodeProvider.overrideWith((ref) async {
+        final g = _currencyGate;
+        if (g != null) {
+          if (!_currencyEntered.isCompleted) _currencyEntered.complete();
+          await g.future;
+        }
+        return _profileCode;
+      }),
       captureCommitProvider.overrideWithValue(
         CaptureCommitService(
           store: InMemoryCaptureCandidateStore(),
@@ -175,6 +182,8 @@ GoRouter _router() {
 }
 
 String _profileCode = 'TRY';
+Completer<void>? _currencyGate;
+var _currencyEntered = Completer<void>();
 final _input = find.byKey(const ValueKey('chat-input'));
 String _field(WidgetTester t) => t.widget<TextField>(_input).controller!.text;
 
@@ -195,6 +204,8 @@ Future<void> _openReceipt(WidgetTester tester) async {
 void main() {
   setUp(() {
     _profileCode = 'TRY';
+    _currencyGate = null;
+    _currencyEntered = Completer<void>();
     SharedPreferences.setMockInitialValues({});
   });
   tearDown(() => ScopeService.setCurrentUserId(null));
@@ -489,6 +500,50 @@ void main() {
       await tester.tap(find.text('Onayla'));
       await tester.pumpAndSettle();
       expect(e.sinks.calls, ['expense:120']);
+    });
+  });
+
+  group('hesap değişimi: konuşma ve yarım akışlar', () {
+    testWidgets('kur yenilemesi sürerken hesap değişirse hiçbir depoya '
+        'yazılmaz', (tester) async {
+      ScopeService.setCurrentUserId('chat-user-a');
+      final e = await _pump(tester);
+      await _send(tester, '120 TL market');
+      _currencyGate = Completer<void>();
+      await tester.runAsync(() => tester.tap(find.text('Onayla')));
+      await tester.runAsync(
+        () => _currencyEntered.future.timeout(const Duration(seconds: 5)),
+      );
+      ScopeService.setCurrentUserId('chat-user-b');
+      _currencyGate!.complete();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, isEmpty);
+      expect(find.text('1 kayıt işlendi.'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('balonlar ve yarım PSS-10 temizlenir; B yeni konuşma görür', (
+      tester,
+    ) async {
+      ScopeService.setCurrentUserId('chat-user-a');
+      final e = await _pump(tester);
+      await _send(tester, '300 ml su içtim');
+      await _send(tester, 'pss10');
+      expect(find.text('Onayla'), findsOneWidget);
+      expect(find.textContaining('300 ml'), findsWidgets);
+      ScopeService.setCurrentUserId('chat-user-b');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('300 ml'), findsNothing);
+      expect(find.text('Onayla'), findsNothing);
+      // Yarım PSS B adına sürmez: normal metin normal akıştan geçer.
+      await _send(tester, '500 ml su içtim');
+      expect(find.text('Onayla'), findsOneWidget);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, ['health:hydration_ml:500']);
     });
   });
 }

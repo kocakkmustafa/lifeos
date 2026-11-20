@@ -272,13 +272,22 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _ownerRevision = revision;
     _ctrl.clear();
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
+    // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
+    // sıfırlanır: yeni hesap öncekinin konuşmasını görmez.
     setState(() {
       for (final m in _msgs) {
         final card = m.card;
-        if (card != null && card.state != _CardState.done) {
+        if (card != null && card.state == _CardState.busy) {
           card.state = _CardState.dismissed;
         }
       }
+      _msgs.clear();
+      _pss = null;
+      _pssTrigger = '';
+      _pendingEdit = null;
+      _writes.clear();
+      _lastWriteKind = null;
+      _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
     if (_listening) {
@@ -575,6 +584,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (c.state != _CardState.idle) return;
     final s = ChatStrings.of(context);
     final startRevision = BackupLifecycle.revision;
+    final startOwner = currentCaptureOwnerRef();
     bool stale() =>
         !mounted ||
         BackupLifecycle.isWiping ||
@@ -585,7 +595,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           ? await _applyHealth(c)
           : c.ai != null
           ? await _applyAi(c)
-          : await _applyCandidates(c);
+          : await _applyCandidates(c, startOwner, startRevision);
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
       if (n > 0 && c.pendingId != null) {
@@ -1544,17 +1554,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return count;
   }
 
-  Future<int> _applyCandidates(_Card c) async {
+  Future<int> _applyCandidates(_Card c, String owner, int revision) async {
     if (BackupLifecycle.isWiping) return 0;
     final container = ProviderScope.containerOf(context, listen: false);
     final list = c.candidates!;
     final needs = list.any(captureCandidateNeedsCurrencyContext);
     final code = needs ? await ref.refresh(currencyCodeProvider.future) : null;
+    // Kur yenilemesi sürerken hesap değiştiyse HİÇBİR depoya yazılmaz.
+    if (!mounted ||
+        BackupLifecycle.isWiping ||
+        revision != BackupLifecycle.revision ||
+        owner != currentCaptureOwnerRef()) {
+      return 0;
+    }
     if (list.any((x) => !captureCandidateCurrencyMatches(x, code))) {
       throw CaptureCurrencyChanged();
     }
     final commit = ref.read(captureCommitProvider);
-    final owner = currentCaptureOwnerRef();
     // Onay kartına basıldı: aday açıkça onaylanır (canPersist şartı); eksik
     // alan varsa confirm() fırlatır, hiçbir şey yazılmaz.
     final at = DateTime.now();
