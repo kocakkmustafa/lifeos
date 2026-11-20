@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -12,6 +13,7 @@ import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/chat/chat_draft.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
@@ -179,9 +181,13 @@ class _Card {
     this.candidates,
     this.pendingId,
     this.health,
+    this.note,
     required this.day,
   });
   final String original;
+
+  /// Kartın altında gösterilen açıklama (örn. fiş tarihi, görüntü saklanmadı).
+  final String? note;
   final AiParseResult? ai;
   final AiInput? input;
   final AiTextGrant? grant;
@@ -191,6 +197,10 @@ class _Card {
   final DateTime day;
   _CardState state = _CardState.idle;
   String? result;
+
+  /// Yazım başladı: sonrasında hata olursa kısmi yazım olabilir; aynı kart
+  /// bir daha onaylanmaz (çift kayıt olmasın).
+  bool applyStarted = false;
 
   int get count => health != null
       ? 1
@@ -241,7 +251,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   @override
   void initState() {
     super.initState();
-    _ctrl.addListener(() => setState(() {}));
+    // LIFE-UI-12: rotadan çıkınca yarım taslak bellekte korunur, dönünce gelir.
+    _ctrl.text = ref.read(chatDraftProvider);
+    _ctrl.addListener(() {
+      ref.read(chatDraftProvider.notifier).set(_ctrl.text);
+      setState(() {});
+    });
     _ownerRevision = BackupLifecycle.revision;
     BackupLifecycle.changes.addListener(_ownerChanged);
     chatPageOpenCount.value++;
@@ -256,6 +271,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!mounted || revision == _ownerRevision) return;
     _ownerRevision = revision;
     _ctrl.clear();
+    // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
+    setState(() {
+      for (final m in _msgs) {
+        final card = m.card;
+        if (card != null && card.state != _CardState.done) {
+          card.state = _CardState.dismissed;
+        }
+      }
+    });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
     if (_listening) {
       setState(() => _listening = false);
@@ -550,6 +574,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _approve(_Card c) async {
     if (c.state != _CardState.idle) return;
     final s = ChatStrings.of(context);
+    final startRevision = BackupLifecycle.revision;
+    bool stale() =>
+        !mounted ||
+        BackupLifecycle.isWiping ||
+        startRevision != BackupLifecycle.revision;
     setState(() => c.state = _CardState.busy);
     try {
       final n = c.health != null
@@ -557,7 +586,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           : c.ai != null
           ? await _applyAi(c)
           : await _applyCandidates(c);
-      if (!mounted) return;
+      // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
+      if (stale()) return _revoke(c);
       if (n > 0 && c.pendingId != null) {
         await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
       }
@@ -568,7 +598,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             : (c.health?.edit == true ? s.editNotDone : s.nothingApplied);
       });
     } on CaptureCurrencyChanged {
-      if (!mounted) return;
+      if (stale()) return _revoke(c);
       final profile = ref.read(currencyCodeProvider).asData?.value;
       setState(() {
         c.state = _CardState.idle;
@@ -576,11 +606,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             _currencyNote(c, profile) ?? NehirB.of(context).currencyMismatch;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (stale()) return _revoke(c);
       setState(() {
-        c.state = _CardState.idle;
-        c.result = s.failedBeforeWrite;
+        if (c.applyStarted) {
+          // Bazı kayıtlar yazılmış olabilir: kart kapanır, yeniden onay yok.
+          c.state = _CardState.dismissed;
+          c.result = AppLocalizations.of(context)!.todayCaptureUncertain;
+        } else {
+          c.state = _CardState.idle;
+          c.result = s.failedBeforeWrite;
+        }
       });
+    }
+  }
+
+  void _revoke(_Card c) {
+    if (mounted && c.state == _CardState.busy) {
+      setState(() => c.state = _CardState.dismissed);
     }
   }
 
@@ -1517,6 +1559,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     // alan varsa confirm() fırlatır, hiçbir şey yazılmaz.
     final at = DateTime.now();
     final approved = [for (final x in list) x.canPersist ? x : x.confirm(at)];
+    c.applyStarted = true;
     final r = await commit.commit(
       approved,
       day: c.day,
@@ -1531,7 +1574,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _lastWriteKind = tracked.length == 1 ? tracked.single : EditKind.multi;
       invalidateFinanceProviders(container.invalidate);
       // Yazılan türün ekranı bayat kalmasın (Today mood kartı, Sağlık uyku
-      // özeti, korelasyon, öncelik kartları); capture_bar ile aynı küme.
+      // özeti, korelasyon, öncelik kartları); eski giriş çubuğuyla aynı küme.
       container.invalidate(moodTodayProvider);
       container.invalidate(moodHistoryProvider);
       container.invalidate(sleepEntriesProvider);
@@ -1746,11 +1789,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       return;
     }
     final DateTime date = reading!.date ?? ref.read(todayDateProvider);
+    final dateText = DateFormat.yMMMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(date);
     _add(
       _Msg.card(
         _Card(
           original: '',
           day: date,
+          note: reading.date != null
+              ? l10n.receiptScanSheetDated(dateText)
+              : l10n.receiptScanSheetUndated(dateText),
           candidates: [
             CaptureCandidate.fromCapturedEntry(
               entry,
@@ -2120,6 +2169,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(r, style: LifeType.body(context)),
             ),
+          if (c.note != null) ...[
+            const SizedBox(height: 4),
+            Text(c.note!, style: LifeType.caption(context)),
+          ],
           if (c.result != null) ...[
             const SizedBox(height: 4),
             Text(
