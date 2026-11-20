@@ -975,17 +975,60 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final store = ref.read(chatLifestyleStoreProvider);
     final container = ProviderScope.containerOf(context, listen: false);
     for (final c in parsed.candidates) {
-      bool exists() => store.all().any(
-        (e) =>
-            e.category == c.category &&
-            foldTr(e.title).trim() == foldTr(c.title).trim(),
-      );
-      if (exists()) {
-        _add(_Msg.text(_Who.assistant, s.lifestyleExists(c.title)));
-        continue;
+      LifestyleActivity? same() {
+        for (final e in store.all()) {
+          if (e.category == c.category &&
+              foldTr(e.title).trim() == foldTr(c.title).trim()) {
+            return e;
+          }
+        }
+        return null;
       }
+
       final done = c.status == ActivityStatus.completed;
       final when = DateTime.now().subtract(Duration(days: c.yesterday ? 1 : 0));
+      final cur = same();
+      if (cur != null) {
+        // Aynı ad var. Durum ilerliyorsa (bitmemiş → bitti, listede → sürüyor)
+        // YENİ satır değil, onay kartıyla durum güncellemesi; aksi hâlde
+        // "zaten var" (yinelenen satır yazılmaz).
+        final advances =
+            (done && cur.status != ActivityStatus.completed) ||
+            (!done &&
+                (cur.status == ActivityStatus.todo ||
+                    cur.status == ActivityStatus.dropped));
+        if (!advances) {
+          _add(_Msg.text(_Who.assistant, s.lifestyleExists(c.title)));
+          continue;
+        }
+        final before = cur.status;
+        _add(
+          _Msg.card(
+            _Card(
+              original: text,
+              day: DateTime.now(),
+              health: _HealthItem(
+                rows: [s.lifestyleRow(c), s.rawLine(c.raw)],
+                write: () async {
+                  final now = same();
+                  if (now == null || now.id != cur.id || now.status != before) {
+                    return false;
+                  }
+                  await store.update(
+                    now.copyWith(
+                      status: c.status,
+                      completedAt: done ? when : null,
+                    ),
+                  );
+                  container.invalidate(lifestyleActivitiesProvider);
+                  return true;
+                },
+              ),
+            ),
+          ),
+        );
+        continue;
+      }
       final act = LifestyleActivity.create(
         category: c.category,
         title: c.title,
@@ -1005,8 +1048,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               ),
               rows: [s.lifestyleRow(c), s.rawLine(c.raw)],
               write: () async {
-                // Çift onayda/ aynı adla ikinci satır yazılmaz.
-                if (exists()) return false;
+                // Çift onayda/aynı adla ikinci satır yazılmaz.
+                if (same() != null) return false;
                 await store.add(act);
                 container.invalidate(lifestyleActivitiesProvider);
                 return true;

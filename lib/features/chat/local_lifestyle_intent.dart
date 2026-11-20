@@ -115,50 +115,150 @@ final _hobby = RegExp(
   r'\bmy (?:new )?hobby is\b',
 );
 
-/// Soru, gelecek, koşul, olumsuz/yok, alışkanlık, eşlik ("Ali ile"), geçmiş gün.
+/// Soru, istek/gelecek, koşul, olumsuz/yok, alışkanlık/genel/çoğul, eşlik
+/// ("Ali ile"), geçmiş gün. Emin değilsek kart yok.
 final _block = RegExp(
   r"\?|\b(?:yarin|gelecek|izleyecegim|okuyacagim|oynayacagim|yapacagim|will|"
-  r"going to|gonna|tomorrow|if|eger|keske|wish|belki|maybe|yok|hic|never|"
+  r"going to|gonna|tomorrow|tonight|if|eger|keske|wish|belki|maybe|yok|hic|never|"
   r"gecen|onceki|ago|ile|with|"
+  // istek / niyet / olumsuz
+  r"istiyor\w*|istedim|isterim|ihtiyac\w*|gerek\w*|edinmek|edinmeyi|"
+  r"want\w*|would like|hope|need|degil\w*|"
+  // soru
+  r"m[iu]|ne|hangi|nasil|neden|nicin|kim|have i|did i|do i|should i|can i|"
+  r"what|which|how|why|who|where|when|"
+  // alışkanlık / genel / çoğul
   r"her\s+(?:gun|hafta|ay|aksam|sabah|gece)|gunde|haftada|ayda|yilda|hep|genelde|"
-  r"sik sik|bazen|her zaman|hafta sonlari|every|daily|weekly|always|usually|"
-  r"often|sometimes|each|per day|a day|a week|a month)\b|"
+  r"sik sik|bazen|her zaman|aksamlari|sabahlari|geceleri|gunleri|"
+  r"hafta sonlari|every|daily|weekly|always|usually|"
+  r"often|sometimes|each|per day|a day|a week|a month|"
+  r"books|movies|films|games|shows|novels|comics|cartoons?|"
+  r"kitaplar\w*|filmler\w*|diziler\w*|oyunlar\w*|romanlar\w*|"
+  r"cizgi\s+(?:film|dizi|roman)\w*|animasyon\w*)\b|"
   r"\blast (?:week|month|year|weekend)\b",
 );
 
-/// Okunan/izlenen/oynanan olmayan şeyler: kart çıkmaz (sağlık/yazışma sözü).
-final _notTitle = RegExp(
-  r'tahlil|sonuc|mesaj|mail|posta|rapor|haber|sozlesme|yorum|'
-  r'\btest\w*|results?|messages?|emails?|reports?|\bnews\b|contract|\blabs?\b',
+/// Tanınmayan zaman ifadesi: tarih UYDURULMAZ, kart yok.
+final _timeUnknown = RegExp(
+  r'\b(?:iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|\d+)\s+'
+  r'(?:gun|hafta|ay|yil|saat|dakika)\w*|\bkac\s+(?:gun|hafta|ay|yil)|'
+  r'\b(?:gun|hafta|ay|yil|saat)\s+once\b|'
+  r'\b(?:two|three|four|five|six|seven|a few|\d+)\s+'
+  r'(?:days?|weeks?|months?|years?|hours?)\b|'
+  r'\b(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)\w*|'
+  r'\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b|'
+  r'\b(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|'
+  r'aralik|january|february|march|april|june|july|august|september|october|'
+  r'november|december)\b|\bweekends?\b|\bhafta\s*sonu\w*|\bbu gece\b',
 );
 
-const _stop = <String>{
-  // zaman
-  'dun', 'bugun', 'bu', 'hafta', 'gece', 'aksam', 'sabah', 'ogleden', 'sonra',
-  'az', 'once', 'yesterday', 'today', 'this', 'week', 'night', 'last',
-  'morning', 'evening', 'afternoon', 'weekend', 'just', 'now', 'currently',
-  'still', 'recently', 'also', 'already', 'finally', 'nihayet', 'sonunda',
-  'yine', 'tekrar', 'again', 'simdi', 'su', 'an', 'ya', 'da', 'de', 'ki',
-  'ilk', 'kez', 'defa', 'kere', 'o', 'sey',
-  // fiiller
-  'izledim', 'izledik', 'izliyorum', 'izliyoruz', 'seyrettim', 'izlemeye',
-  'izlemeyi', 'basladim', 'basladik', 'basliyorum', 'koyuldum', 'bitirdim',
-  'okudum', 'okuduk', 'okuyorum', 'okuyoruz', 'okumaya', 'okumayi', 'oynadim',
-  'oynadik', 'oynuyorum', 'oynuyoruz', 'oynamaya', 'oynamayi', 'watched',
-  'watching', 'read', 'reading', 'played', 'playing', 'started', 'began',
-  'starting', 'finished', 'finish', 'start',
-  // özne/yardımcı
-  'ben', 'i', "i'm", "i've", "we're", "we've", 'im', 'ive', 'we', 'am', 'are',
-  'bir',
-  // değerlendirme sözcüğü (ad değil)
-  'cok', 'guzel', 'harika', 'iyi', 'kotu', 'sikici', 'super', 'muhtesem',
-  'ilginc', 'very', 'great', 'good', 'bad', 'amazing', 'nice', 'awesome',
-  'boring', 'really', 'so', 'quite', 'fantastic', 'wonderful', 'interesting',
-  'adli', 'isimli', 'named', 'called', 'titled',
+/// Tanınan zaman ifadeleri (addan çıkarılır): yalnız dün/bugün düzeyi.
+final _timeKnown = RegExp(
+  r'\bdun\s+(?:gece|aksam|sabah)\b|\bdun\b|\bbugun\b|'
+  r'\bbu\s+(?:hafta|aksam|sabah)\b|\baz\s+once\b|\bogleden\s+sonra\b|'
+  r'\bsimdi\b|\byesterday\b|\btoday\b|\bthis\s+(?:week|morning|evening)\b|'
+  r'\blast\s+night\b|\bright\s+now\b',
+);
+
+/// Okunan/izlenen/oynanan olmayan şeyler: kart çıkmaz (sağlık/yazışma sözü).
+/// Kelime başı sınırlı: "izliyorum/okuyorum" ("yorum" ≠ yorum) etkilenmez.
+final _notTitle = RegExp(
+  r'\b(?:tahlil|sonuc|mesaj|mail|posta|rapor|haber|sozlesme|yorum|test|'
+  r'results?|messages?|emails?|reports?|news|contract|labs?)\w*',
+);
+
+/// Ada sızan bağlaç/yer/platform: addan emin olunamaz → ad sorulur.
+const _junk = <String>{
+  'ama',
+  'fakat',
+  'ancak',
+  'cunku',
+  'yani',
+  'sonra',
+  'ondan',
+  'ayrica',
+  'but',
+  'because',
+  'then',
+  'and',
+  'though',
+  'at',
+  'cinema',
+  'theater',
+  'theatre',
+  'sinema',
+  'sinemada',
+  'evde',
+  'home',
+  'tv',
+  'netflix',
+  'youtube',
+  'disney',
+  'hbo',
+  'hulu',
+  'steam',
+  'playstation',
+  'xbox',
+  'ps5',
+  'ps4',
 };
 
-/// Hobi tetikleyicileri (yalnız hobi cümlesinde atılır; "The New Pope" bozulmaz).
-const _hobbyStop = <String>{
+/// Değerlendirme sözcüğü: başlık mı yorum mu ayırt edilemez → ad sorulur.
+const _judge = <String>{
+  'cok',
+  'guzel',
+  'harika',
+  'iyi',
+  'kotu',
+  'sikici',
+  'super',
+  'muhtesem',
+  'ilginc',
+  'very',
+  'great',
+  'good',
+  'bad',
+  'amazing',
+  'nice',
+  'awesome',
+  'boring',
+  'really',
+  'quite',
+  'fantastic',
+  'wonderful',
+  'interesting',
+};
+
+/// Her iki uçtan atılan dolgu ("ben de", "tekrar", "called").
+const _fill = <String>{
+  'ben',
+  'nihayet',
+  'sonunda',
+  'yine',
+  'tekrar',
+  'again',
+  'finally',
+  'also',
+  'already',
+  'just',
+  'still',
+  'recently',
+  'ilk',
+  'kez',
+  'defa',
+  'kere',
+  'sey',
+  'adli',
+  'isimli',
+  'named',
+  'called',
+  'titled',
+};
+const _fillLeft = <String>{'i', "i'm", "i've", "we're", "we've", 'we', 'im'};
+const _fillRight = <String>{'da', 'de', 'ki', 'ya'};
+
+/// Hobi tetikleyicileri: yalnız hobi cümlesinde ve yalnız uçlardan atılır.
+const _hobbyLeft = <String>{
   'hobi',
   'hobim',
   'hobiler',
@@ -168,42 +268,54 @@ const _hobbyStop = <String>{
   'ekle',
   'ekleyin',
   'olustur',
-  'edindim',
-  'add',
-  'is',
-  'olarak',
   'yeni',
   'new',
   'a',
   'my',
   'an',
+  'is',
+  'add',
+};
+const _hobbyRight = <String>{
+  'ekle',
+  'ekleyin',
+  'olustur',
+  'edindim',
+  'olarak',
+  'hobi',
+  'hobim',
 };
 
-/// TR tür adı hâlleri: her zaman atılır ("Inception filmini izledim").
-const _nounTr = <String>{
+/// TR tür adı, mülkiyet+belirtme hâli ("Inception filmini"): SAĞ uçtan atılır.
+/// Apostrofsuz belirtme hâli (filmi/oyunu) ve çıplak tür adı ("Dark dizi")
+/// başlıkla karışır → ad sorulur.
+const _nounTrOwn = <String>{
+  'filmini',
+  'dizisini',
+  'kitabini',
+  'oyununu',
+  'belgeselini',
+  'animesini',
+};
+const _nounTrAmbig = <String>{
   'film',
   'filmi',
-  'filmini',
-  'filmleri',
   'dizi',
   'diziyi',
-  'dizisini',
   'kitap',
   'kitabi',
-  'kitabini',
   'oyun',
   'oyunu',
-  'oyununu',
   'belgesel',
   'belgeseli',
   'anime',
+  'animeyi',
 };
 
-/// EN tür adı: yalnız "the movie Inception" kalıbında (önünde tanımlık, ardında
-/// ad) atılır; "Squid Game", "Game of Thrones" bozulmaz.
+/// EN tür adı: yalnız BAŞTA "the movie Inception" kalıbında atılır; "Squid Game",
+/// "Game of Thrones" bozulmaz.
 const _nounEn = <String>{
   'movie',
-  'movies',
   'film',
   'show',
   'series',
@@ -214,87 +326,125 @@ const _nounEn = <String>{
 };
 const _article = <String>{'the', 'a', 'an', 'this', 'that', 'some'};
 
-/// Yalnız TR hâl eki: "Dune'u" → "Dune"; "Schindler's" korunur.
-const _trSuffix = <String>{
-  'u',
-  'i',
-  'yu',
-  'yi',
-  'nu',
-  'ni',
-  'a',
-  'e',
-  'ya',
-  'ye',
-  'da',
-  'de',
-  'dan',
-  'den',
-  'nin',
-  'nun',
-  'in',
-  'un',
-  'la',
-  'le',
-  'yla',
-  'yle',
-};
+/// Yalnız TR BELİRTME eki: "Dune'u" → "Dune". Yönelme/bulunma ("Anadolu'da")
+/// ve "Schindler's" korunur (başlığın parçası olabilir).
+const _trSuffix = <String>{'u', 'i', 'yu', 'yi', 'nu', 'ni'};
 
 final _edge = RegExp(r'^[\s"“”‘’()\[\]:\-–,.!]+|[\s"“”‘’()\[\]:\-–,.!]+$');
 final _clauseSplit = RegExp(r'[;!\n]+|(?<!\d)\.(?=\s|$)|,\s');
+final _selfVerb = RegExp(r'(?:[dt][iu]m|[iu]?yorum)$');
 
-/// Parçanın adı: durdurma sözcükleri atılır, kalan özgün yazımıyla birleşir.
-/// null = ad yok / okunamadı.
+class _Tok {
+  const _Tok(this.t, this.f, this.proper);
+  final String t;
+  final String f;
+
+  /// Apostrof+belirtme eki taşıyordu: özel ad, tür adı sayılmaz.
+  final bool proper;
+}
+
+/// Parçanın adı. Durdurma/tür sözcükleri YALNIZ uçlardan atılır; ortadan
+/// asla ("The Last of Us", "Once Upon a Time", "Bir Zamanlar Anadolu'da").
+/// null = ad yok / emin değilim (ad sorulur).
 String? _title(String clause, {required bool hobby}) {
-  final toks = <(String, String)>[]; // (özgün, katlanmış)
+  final toks = <_Tok>[];
   for (final raw in clause.split(RegExp(r'\s+'))) {
     var t = raw.replaceAll(_edge, '');
     if (t.isEmpty) continue;
     var f = foldTr(t);
-    if (_stop.contains(f) || (hobby && _hobbyStop.contains(f))) continue;
+    var proper = false;
     final k = f.indexOf("'");
     if (k > 0 && _trSuffix.contains(f.substring(k + 1))) {
       t = t.substring(0, k);
       f = f.substring(0, k);
-      if (_stop.contains(f)) continue;
+      proper = true;
     }
-    toks.add((t, f));
+    toks.add(_Tok(t, f, proper));
   }
-  final keep = List<bool>.filled(toks.length, true);
-  for (var i = 0; i < toks.length; i++) {
-    final f = toks[i].$2;
-    if (_nounTr.contains(f)) keep[i] = false;
-    if (_nounEn.contains(f) &&
-        i > 0 &&
-        _article.contains(toks[i - 1].$2) &&
-        i < toks.length - 1) {
-      keep[i] = false;
-      keep[i - 1] = false;
-    }
-  }
-  final out = [
-    for (var i = 0; i < toks.length; i++)
-      if (keep[i]) toks[i],
-  ];
-  // Yalnız genel sözcük kaldıysa ("a movie", "the game") ad yoktur.
-  if (out.isEmpty ||
-      out.every(
-        (e) =>
-            _article.contains(e.$2) || _nounEn.contains(e.$2) || e.$2 == 'one',
-      )) {
+  // Yargı/bağlaç/platform sözcüğü: addan emin olunamaz.
+  if (toks.any((e) {
+    final head = e.f.split("'").first; // "Netflix'te" → netflix
+    return _judge.contains(head) || _junk.contains(head);
+  })) {
     return null;
   }
-  final title = out.map((e) => e.$1).join(' ');
-  if (out.length > 7 || title.length > 80) return null;
+  var changed = true;
+  while (changed && toks.isNotEmpty) {
+    changed = false;
+    final l = toks.first.f;
+    if (_fill.contains(l) ||
+        _fillLeft.contains(l) ||
+        (hobby && _hobbyLeft.contains(l))) {
+      toks.removeAt(0);
+      changed = true;
+      continue;
+    }
+    if (toks.length >= 3 &&
+        _article.contains(l) &&
+        _nounEn.contains(toks[1].f)) {
+      toks.removeRange(0, 2);
+      changed = true;
+      continue;
+    }
+    final r = toks.last;
+    if (_fill.contains(r.f) ||
+        _fillRight.contains(r.f) ||
+        (hobby && _hobbyRight.contains(r.f)) ||
+        (!r.proper && _nounTrOwn.contains(r.f))) {
+      toks.removeLast();
+      changed = true;
+    }
+  }
+  if (toks.isEmpty) return null;
+  // Yalnız genel sözcük kaldıysa ("a movie", "bir film", "the game") ad yok.
+  if (toks.every(
+    (e) =>
+        _article.contains(e.f) ||
+        _nounEn.contains(e.f) ||
+        _nounTrAmbig.contains(e.f) ||
+        _nounTrOwn.contains(e.f) ||
+        e.f == 'bir' ||
+        e.f == 'one',
+  )) {
+    return null;
+  }
+  // Sonda çıplak/belirtme-hâli tür adı: başlık mı tür mü belirsiz → sor.
+  if (toks.length >= 2 &&
+      !toks.last.proper &&
+      _nounTrAmbig.contains(toks.last.f)) {
+    return null;
+  }
+  // Fiil artığı ("sıkıldım", "izliyordum"): addan emin değiliz.
+  if (toks.any(
+    (e) =>
+        e.f.length >= 6 &&
+        RegExp(r'^\p{Ll}', unicode: true).hasMatch(e.t) &&
+        _selfVerb.hasMatch(e.f),
+  )) {
+    return null;
+  }
   // Birden çok ad ("Inception ve Dune"): tek tek yazılmalı.
-  if (out.any((e) => const {'ve', 'and', '&', 'ile'}.contains(e.$2))) {
+  if (toks.any((e) => const {'ve', 'and', '&', 'ile'}.contains(e.f))) {
     return null;
   }
+  final title = toks.map((e) => e.t).join(' ');
+  if (toks.length > 6 || title.length > 80) return null;
   return title;
 }
 
 bool _hasVerb(String f) =>
     _hobby.hasMatch(f) || _verbs.any((v) => v.re.hasMatch(f));
+
+/// [ms] aralıklarını boşlukla örter (katlanmış metinle özgün metin aynı uzunlukta).
+String _blank(String text, Iterable<RegExpMatch> ms) {
+  final c = text.split('');
+  for (final m in ms) {
+    for (var i = m.start; i < m.end && i < c.length; i++) {
+      c[i] = ' ';
+    }
+  }
+  return c.join();
+}
 
 LocalLifestyleParse parseLocalLifestyle(String text) {
   final f = foldTr(text);
@@ -310,11 +460,17 @@ LocalLifestyleParse parseLocalLifestyle(String text) {
   if (clauses.length > 1) return LocalLifestyleParse(mixed: clauses);
   final clause = clauses.isEmpty ? text.trim() : clauses.single;
   final cf = foldTr(clause);
+  // Eşleme için uzunluk korunmalı; korunmuyorsa tanıma (muhafazakâr).
+  if (cf.length != clause.length) return const LocalLifestyleParse();
   // Yazışma/sağlık sözü ("tahlil sonuçlarını okudum") yaşam tarzı değildir.
   if (_notTitle.hasMatch(cf)) return const LocalLifestyleParse();
+  // Tanınmayan zaman ifadesi ("iki gün önce", "Salı günü", "on Monday"):
+  // tarih uydurulmaz.
+  if (_timeUnknown.hasMatch(cf)) return const LocalLifestyleParse();
 
   ActivityCategory category;
   ActivityStatus status;
+  var blanked = _blank(clause, _timeKnown.allMatches(cf));
   if (_hobby.hasMatch(cf)) {
     category = ActivityCategory.hobby;
     status = ActivityStatus.inProgress;
@@ -331,8 +487,9 @@ LocalLifestyleParse parseLocalLifestyle(String text) {
     }
     category = hits.single.category;
     status = hits.single.status;
+    blanked = _blank(blanked, hits.single.re.allMatches(cf));
   }
-  final title = _title(clause, hobby: category == ActivityCategory.hobby);
+  final title = _title(blanked, hobby: category == ActivityCategory.hobby);
   if (title == null) return const LocalLifestyleParse(askTitle: true);
   return LocalLifestyleParse(
     candidates: [

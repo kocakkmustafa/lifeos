@@ -15,6 +15,7 @@ final chatGratitudeStoreProvider = Provider<GratitudeJournalStore>(
 abstract interface class ChatLifestyleStore {
   List<LifestyleActivity> all();
   Future<void> add(LifestyleActivity activity);
+  Future<void> update(LifestyleActivity activity);
   Future<void> delete(String id);
 }
 
@@ -36,6 +37,10 @@ class HiveChatLifestyleStore implements ChatLifestyleStore {
   @override
   Future<void> add(LifestyleActivity activity) =>
       LifestyleWriter.addActivity(activity);
+
+  @override
+  Future<void> update(LifestyleActivity activity) =>
+      LifestyleWriter.updateActivity(activity);
 
   @override
   Future<void> delete(String id) => LifestyleWriter.deleteActivity(id);

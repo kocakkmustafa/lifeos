@@ -194,7 +194,7 @@ LocalEditIntent? parseLocalEdit(
   if (_hardBlock.hasMatch(f) || lifeTextOther(f) || _notDelete.hasMatch(f)) {
     return null;
   }
-  final kinds = _kinds(f, text);
+  var kinds = _kinds(f, text);
   final isFix = _fixMark.hasMatch(f.replaceAll(RegExp(r'[.!\s]+$'), ''));
   // kaldır/remove yalnız ekleme KOMUTU yokken silme fiilidir.
   final isDel =
@@ -242,6 +242,12 @@ LocalEditIntent? parseLocalEdit(
   }
 
   if (isFix && !isDel) {
+    // LIFE-UI-10: yaşam tarzı sözcüğü ('kitap', 'film') yalnız oturumda yazılmış
+    // bir kaydın ADI geçiyorsa düzeltme niyetidir; eski türsüz cümleler
+    // ("yanlış yazdım, 3 kitap okudum") aynı kalır.
+    if (!nameHit && kinds.contains(EditKind.lifestyle)) {
+      kinds = {...kinds}..remove(EditKind.lifestyle);
+    }
     final nums = _num.allMatches(f).toList();
     if (nums.isEmpty) return null;
     // "yap/düzelt" salt bir komut değilse (ör. "ödev yap") tür ya da "yanlış"

@@ -49,4 +49,40 @@ void main() {
     expect(c.read(lifestyleActivitiesProvider), isEmpty);
     expect(store.all(), isEmpty);
   });
+
+  test('lf_ yaşam-faktörü satırı varken ekran sağlayıcısı patlamaz; ekle/sil '
+      'faktör satırına dokunmaz', () async {
+    // Bugün-ekranı yaşam faktörleri aynı kutuya `id`siz yazılır.
+    await HiveService.writeLifestyleActivity('lf_2026-11-20', {
+      'date': '2026-11-20T00:00:00.000',
+      'caffeineCups': 2,
+    });
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    const store = HiveChatLifestyleStore();
+    expect(c.read(lifestyleActivitiesProvider), isEmpty);
+    final a = LifestyleActivity.create(
+      category: ActivityCategory.read,
+      title: 'Dune',
+      status: ActivityStatus.inProgress,
+    );
+    await store.add(a);
+    c.invalidate(lifestyleActivitiesProvider);
+    expect(c.read(lifestyleActivitiesProvider).map((e) => e.title), ['Dune']);
+    await store.update(a.copyWith(status: ActivityStatus.completed));
+    c.invalidate(lifestyleActivitiesProvider);
+    expect(
+      c.read(lifestyleActivitiesProvider).single.status,
+      ActivityStatus.completed,
+    );
+    await store.delete(a.id);
+    c.invalidate(lifestyleActivitiesProvider);
+    expect(c.read(lifestyleActivitiesProvider), isEmpty);
+    expect(
+      HiveService.readLifestyleActivities().where(
+        (m) => m['caffeineCups'] == 2,
+      ),
+      hasLength(1),
+    );
+  });
 }

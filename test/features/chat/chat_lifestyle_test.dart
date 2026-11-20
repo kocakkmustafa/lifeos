@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/lifestyle_repository.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/chat/local_edit_intent.dart';
 import 'package:lifeos/features/chat/local_lifestyle_intent.dart';
 import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -19,12 +20,20 @@ class _MemLifestyle implements ChatLifestyleStore {
   final items = <LifestyleActivity>[];
   int adds = 0;
   int deletes = 0;
+  int updates = 0;
   @override
   List<LifestyleActivity> all() => List.of(items);
   @override
   Future<void> add(LifestyleActivity a) async {
     adds++;
     items.add(a);
+  }
+
+  @override
+  Future<void> update(LifestyleActivity a) async {
+    updates++;
+    final i = items.indexWhere((e) => e.id == a.id);
+    if (i >= 0) items[i] = a;
   }
 
   @override
@@ -139,6 +148,129 @@ void main() {
       );
       expect(_one('I finished reading Dune').status, ActivityStatus.completed);
       expect(_one('yesterday I played Elden Ring').yesterday, isTrue);
+    });
+
+    test('inceleme: -yorum fiilleri "yorum" sözcüğüyle elenmez', () {
+      var c = _one('Dark dizisini izliyorum');
+      expect(c.title, 'Dark');
+      expect(c.status, ActivityStatus.inProgress);
+      expect(_one("Dune'u okuyorum").title, 'Dune');
+      expect(_one('Elden Ring oynuyorum').category, ActivityCategory.play);
+      // Gerçek "yorum" sözcüğü hâlâ kart üretmez.
+      expect(parseLocalLifestyle('yorumları okudum').recognized, isFalse);
+    });
+
+    test('inceleme: başlık ortasından sözcük atılmaz, yalnız uçlar', () {
+      expect(_one('I played The Last of Us').title, 'The Last of Us');
+      expect(_one('I watched Once Upon a Time').title, 'Once Upon a Time');
+      expect(
+        _one("Bir Zamanlar Anadolu'da izledim").title,
+        "Bir Zamanlar Anadolu'da",
+      );
+      expect(_one("Kalamar Oyunu'nu izledim").title, 'Kalamar Oyunu');
+      expect(_one("Kitap Hırsızı'nı okudum").title, 'Kitap Hırsızı');
+      expect(_one('Dark dizisini izledim').title, 'Dark');
+      expect(
+        _one('az önce Once Upon a Time izledim').title,
+        'Once Upon a Time',
+      );
+    });
+
+    test('inceleme: hobi istek/olumsuz/gelecek kart üretmez', () {
+      for (final t in [
+        'Yeni bir hobi edinmek istiyorum',
+        'I want a new hobby',
+        'Resim benim hobim değil',
+        'hobim yok',
+        "I don't have a hobby",
+        'hobi ekle: yoga istiyorum',
+      ]) {
+        expect(parseLocalLifestyle(t).candidates, isEmpty, reason: t);
+        expect(parseLocalLifestyle(t).askTitle, isFalse, reason: t);
+      }
+      final c = _one('Hobim kitap okumak');
+      expect(c.category, ActivityCategory.hobby);
+      expect(c.title, 'kitap okumak');
+    });
+
+    test('inceleme: ada sızan fazlalık → ad sorulur, yanlış başlık yok', () {
+      for (final t in [
+        'Inception izledim ama sıkıldım',
+        'Sinemada Inception izledim',
+        'I watched Inception at the cinema',
+        "Inception'ı Netflix'te izledim",
+        'harika Inception izledim',
+        'çok güzel bir film izledim',
+      ]) {
+        final r = parseLocalLifestyle(t);
+        expect(r.candidates, isEmpty, reason: t);
+      }
+    });
+
+    test('inceleme: tanınmayan zaman ifadesi → tarih uydurulmaz, kart yok', () {
+      for (final t in [
+        'iki gün önce Inception izledim',
+        'Salı günü Dune okudum',
+        'I watched Dune on Monday',
+        'geçen hafta Inception izledim',
+        'I watched Inception two days ago',
+        'hafta sonu Inception izledim',
+        'Ocak ayında Dune okudum',
+      ]) {
+        expect(parseLocalLifestyle(t).candidates, isEmpty, reason: t);
+      }
+      expect(_one('az önce Inception izledim').yesterday, isFalse);
+      expect(_one('yesterday I watched Inception').yesterday, isTrue);
+    });
+
+    test('inceleme: soru kalıpları kart üretmez', () {
+      for (final t in [
+        'Inception izledim mi',
+        'Dune okudum mu acaba',
+        'hangi filmi izledim',
+        'Have I watched Inception',
+        'did I read Dune',
+        'what did I watch',
+        'nasıl bir dizi izledim',
+      ]) {
+        expect(parseLocalLifestyle(t).candidates, isEmpty, reason: t);
+        expect(parseLocalLifestyle(t).askTitle, isFalse, reason: t);
+      }
+    });
+
+    test('inceleme: genel/çoğul/alışkanlık kart üretmez', () {
+      for (final t in [
+        'I read books',
+        'Akşamları kitap okuyorum',
+        'Çizgi film izledim',
+        'kitaplar okudum',
+        'I watched movies',
+        'I played games',
+        'filmler izledim',
+        'I watched cartoons',
+      ]) {
+        expect(parseLocalLifestyle(t).candidates, isEmpty, reason: t);
+        expect(parseLocalLifestyle(t).askTitle, isFalse, reason: t);
+      }
+    });
+
+    test('inceleme: türsüz düzeltme cümleleri yaşam tarzı sayılmaz', () {
+      final a = parseLocalEdit('yanlış yazdım, 3 kitap okudum');
+      final b = parseLocalEdit('yanlış yazdım, 3 kitap okudum', knownNames: []);
+      expect(a?.kind, b?.kind);
+      expect(a?.kind, isNot(EditKind.lifestyle));
+      expect(
+        parseLocalEdit('kitabı 3 yıldız yap')?.kind,
+        isNot(EditKind.lifestyle),
+      );
+      // Oturumda yazılmış kaydın adı geçerse düzeltme niyeti (kapsam dışı ret).
+      expect(
+        parseLocalEdit(
+          'Dune kitabını 3 yıldız yap',
+          knownNames: ['Dune'],
+        )?.kind,
+        EditKind.lifestyle,
+      );
     });
 
     test('hobi', () {
@@ -306,10 +438,38 @@ void main() {
       final e = await _pump(tester);
       await _send(tester, 'Dune kitabını okudum');
       await _tap(tester, 'Onayla');
-      await _send(tester, 'kitabı 3 yıldız yap');
+      await _send(tester, 'Dune kitabını 3 yıldız yap');
       expect(find.textContaining('düzeltemiyorum'), findsOneWidget);
       expect(find.text('Sil'), findsNothing);
       expect(e.life.items.single.title, 'Dune');
+    });
+
+    testWidgets('durum ilerlerse yeni satır yok: sürüyor → bitti güncellenir', (
+      tester,
+    ) async {
+      final e = await _pump(tester);
+      await _send(tester, "Dune'u okumaya başladım");
+      await _tap(tester, 'Onayla');
+      expect(e.life.items.single.status, ActivityStatus.inProgress);
+      // Aynı durum: "zaten var" (kart yok).
+      await _send(tester, "Dune'u okuyorum");
+      expect(find.text('Onayla'), findsNothing);
+      expect(find.textContaining('zaten'), findsOneWidget);
+      // Farklı durum: yeni kayıt değil, onay kartı + güncelleme.
+      await _send(tester, "Dune'u okudum");
+      expect(find.text('Onayla'), findsOneWidget);
+      expect(e.life.updates, 0);
+      expect(e.life.items.single.status, ActivityStatus.inProgress);
+      await _tap(tester, 'Onayla');
+      expect(e.life.adds, 1);
+      expect(e.life.updates, 1);
+      expect(e.life.items, hasLength(1));
+      expect(e.life.items.single.status, ActivityStatus.completed);
+      expect(e.life.items.single.completedAt, isNotNull);
+      // Bitmiş kayıt geri "sürüyor" yapılmaz.
+      await _send(tester, "Dune'u okuyorum");
+      expect(find.text('Onayla'), findsNothing);
+      expect(e.life.updates, 1);
     });
   });
 }
