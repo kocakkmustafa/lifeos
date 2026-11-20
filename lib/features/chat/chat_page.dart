@@ -25,6 +25,9 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/domain/capture/capture_candidate_store.dart'
+    show CandidateWriteOutcome;
 import 'package:lifeos/features/chat/local_edit_intent.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
 import 'package:lifeos/features/chat/local_chat_intent.dart';
@@ -1014,7 +1017,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _add(_Msg.text(_Who.assistant, s.editNeedKind));
       return true;
     }
-    if (intent.kind != EditKind.any && !kEditableKinds.contains(intent.kind)) {
+    if (intent.kind != EditKind.any &&
+        !(intent.op == EditOp.delete ? kDeletableKinds : kEditableKinds)
+            .contains(intent.kind)) {
       _add(
         _Msg.text(_Who.assistant, s.editUnsupported(intent.kind, intent.op)),
       );
@@ -1120,7 +1125,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         );
         return i < 0 ? null : i;
       default:
-        return null;
+        // LIFE-UI-11: kayıt türleri; iz varsa var.
+        if (!kRecordKinds.contains(w.kind)) return null;
+        final left = await ref
+            .read(captureRecordEraserProvider)
+            .traces(_specOf(w));
+        return left.isEmpty ? null : left;
     }
   }
 
@@ -1165,7 +1175,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ? newDose ?? ''
         : _num(newTarget ?? 0) + (w.unit.isEmpty ? '' : ' ${w.unit}');
     final rows = del
-        ? [s.delRow(w), if (w.kind == EditKind.med) s.healthDeleteNote]
+        ? [
+            s.delRow(w),
+            if (w.kind == EditKind.med) s.healthDeleteNote,
+            if (kRecordKinds.contains(w.kind)) s.delTraces,
+          ]
         : [
             s.fixRow(w, toText),
             if (w.kind == EditKind.med) s.healthDeleteNote.split('.').first,
@@ -1263,7 +1277,26 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   await store.writeDay(w.day, [...lines]..[i] = '');
                   _writes.remove(w);
                 default:
-                  return false;
+                  if (!del || !kRecordKinds.contains(w.kind)) return false;
+                  final out = await ref
+                      .read(captureRecordEraserProvider)
+                      .erase(_specOf(w));
+                  if (out == CaptureEraseOutcome.notFound) {
+                    _writes.remove(w);
+                    return false;
+                  }
+                  if (out == CaptureEraseOutcome.blocked) {
+                    if (mounted) _add(_Msg.text(_Who.assistant, s.editBlocked));
+                    return false;
+                  }
+                  _writes.remove(w);
+                  invalidateFinanceProviders(container.invalidate);
+                  container.invalidate(moodTodayProvider);
+                  container.invalidate(moodHistoryProvider);
+                  container.invalidate(sleepEntriesProvider);
+                  container.invalidate(brainCrossMetricInsightsProvider);
+                  container.invalidate(todayPriorityCardsProvider);
+                  container.invalidate(bloodworkEntriesProvider);
               }
               return true;
             },
@@ -1286,12 +1319,20 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
     if (!parsed.recognized) return null;
     for (final lab in parsed.labs) {
+      final labId = const Uuid().v4();
       _add(
         _Msg.card(
           _Card(
             original: text,
             day: DateTime.now(),
             health: _HealthItem(
+              track: ChatWrite(
+                kind: EditKind.lab,
+                id: labId,
+                label: '${lab.markerId} ${_num(lab.value)}',
+                amount: lab.value,
+                day: _ymd(DateTime.now()),
+              ),
               rows: [
                 s.labRow(lab, _num(lab.value)),
                 s.rawLine(lab.raw),
@@ -1301,6 +1342,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 await ref
                     .read(healthWriteRepositoryProvider)
                     .saveBloodworkEntry({
+                      'id': labId,
                       'markerId': lab.markerId,
                       'value': lab.value,
                       'date': DateTime.now().toIso8601String(),
@@ -1365,7 +1407,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
     }
     if (r.written > 0) {
-      _lastWriteKind = EditKind.multi;
+      final tracked = _trackCommitted(approved, r, c.day, owner);
+      _lastWriteKind = tracked.length == 1 ? tracked.single : EditKind.multi;
       invalidateFinanceProviders(container.invalidate);
       // Yazılan türün ekranı bayat kalmasın (Today mood kartı, Sağlık uyku
       // özeti, korelasyon, öncelik kartları); capture_bar ile aynı küme.
@@ -1377,6 +1420,68 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     return r.written;
   }
+
+  static const _eraseToEdit = {
+    EraseKind.water: EditKind.water,
+    EraseKind.sleep: EditKind.sleep,
+    EraseKind.expense: EditKind.expense,
+    EraseKind.income: EditKind.income,
+    EraseKind.mood: EditKind.mood,
+    EraseKind.lab: EditKind.lab,
+  };
+
+  /// LIFE-UI-11: yazılan ölçüm/finans adaylarını oturum günlüğüne ekler (silme
+  /// adayı). Dönen küme: izlenen türler.
+  Set<EditKind> _trackCommitted(
+    List<CaptureCandidate> approved,
+    CaptureCommitResult r,
+    DateTime day,
+    String owner,
+  ) {
+    final kinds = <EditKind>{};
+    for (var i = 0; i < approved.length && i < r.outcomes.length; i++) {
+      if (r.outcomes[i] != CandidateWriteOutcome.written) continue;
+      final cand = approved[i];
+      final ek = eraseKindOf(cand.kind);
+      final a = cand.amount;
+      if (ek == null || a == null) continue;
+      final unit = cand.unit ?? '';
+      final kind = _eraseToEdit[ek]!;
+      kinds.add(kind);
+      _writes.add(
+        ChatWrite(
+          kind: kind,
+          id: '',
+          label:
+              '${_num(a)} ${unit.isNotEmpty ? unit : (ek == EraseKind.water
+                            ? 'ml'
+                            : ek == EraseKind.sleep
+                            ? 'h'
+                            : '')}'
+                  .trim(),
+          amount: a,
+          raw: cand.raw,
+          candidateId: i < r.ids.length ? r.ids[i] : null,
+          ownerRef: owner,
+          day: _ymd(day),
+        ),
+      );
+    }
+    return kinds;
+  }
+
+  static String _ymd(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  CaptureRecordSpec _specOf(ChatWrite w) => CaptureRecordSpec(
+    kind: _eraseToEdit.entries.firstWhere((e) => e.value == w.kind).key,
+    day: DateTime.parse(w.day),
+    amount: w.amount,
+    raw: w.raw,
+    candidateId: w.candidateId,
+    ownerRef: w.ownerRef,
+    labId: w.kind == EditKind.lab ? w.id : null,
+  );
 
   Future<void> _fix(_Card c) async {
     if (c.state != _CardState.idle) return;

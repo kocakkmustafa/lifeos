@@ -14223,6 +14223,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.';
 
   @override
+  String get chatDelTracesRow =>
+      'Ondan türeyen her şey (gün toplamları, bağlı kayıtlar) birlikte silinir. Geri alınamaz.';
+
+  @override
+  String get chatEditBlocked =>
+      'Hiçbir şeyi silmedim: aynı kayıtta senin kendi notun ya da faktörlerin var. İlgili ekrandan kendin sil.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Değişecek: $item → $to';
   }

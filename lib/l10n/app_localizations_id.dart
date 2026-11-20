@@ -14338,6 +14338,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Data kesehatan: dihapus permanen dari rencana obatmu. Ini bukan saran medis; bicarakan dengan dokter sebelum menghentikan obat.';
 
   @override
+  String get chatDelTracesRow =>
+      'Semua turunannya (total harian, catatan terkait) dihapus bersamaan. Tidak bisa dibatalkan.';
+
+  @override
+  String get chatEditBlocked =>
+      'Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Akan diubah: $item → $to';
   }

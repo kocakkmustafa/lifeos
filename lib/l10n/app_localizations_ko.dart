@@ -13922,6 +13922,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '건강 데이터: 복약 계획에서 영구적으로 삭제됩니다. 이는 의학적 조언이 아닙니다. 약을 중단하기 전에 의사와 상담하세요.';
 
   @override
+  String get chatDelTracesRow =>
+      '여기서 파생된 모든 것(일일 합계, 연결된 기록)이 함께 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get chatEditBlocked =>
+      '아무것도 삭제하지 않았습니다. 같은 기록에 직접 쓴 메모나 요인이 있습니다. 해당 화면에서 삭제하세요.';
+
+  @override
   String chatFixRow(String item, String to) {
     return '변경 예정: $item → $to';
   }

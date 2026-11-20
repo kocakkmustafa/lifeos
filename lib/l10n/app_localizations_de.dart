@@ -14404,6 +14404,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gesundheitsdaten: werden dauerhaft aus deinem Medikamentenplan entfernt. Das ist keine medizinische Beratung; sprich mit deiner Ärztin oder deinem Arzt, bevor du ein Medikament absetzt.';
 
   @override
+  String get chatDelTracesRow =>
+      'Alles, was daraus abgeleitet wurde (Tagessummen, verknüpfte Einträge), wird zusammen gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get chatEditBlocked =>
+      'Ich habe nichts gelöscht: Auf demselben Eintrag liegen deine eigene Notiz oder Faktoren. Bitte lösche ihn auf seinem Bildschirm.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Wird geändert: $item → $to';
   }

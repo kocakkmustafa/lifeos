@@ -226,6 +226,7 @@ class ChatStrings {
   String editNone(EditKind k) =>
       l.chatEditNone(k == EditKind.any ? l.chatEditAnyKind : kindName(k));
   String editWrite(ChatWrite w) {
+    if (kRecordKinds.contains(w.kind)) return '${kindName(w.kind)}: ${w.label}';
     final d = w.kind == EditKind.med && w.dose.isNotEmpty ? ' · ${w.dose}' : '';
     final t = w.kind == EditKind.goal && w.target != null
         ? ' · ${_n(w.target!)}${w.unit.isEmpty ? '' : ' ${w.unit}'}'
@@ -261,5 +262,7 @@ class ChatStrings {
   String get editNotDone => l.chatEditNotDone;
   String delRow(ChatWrite w) => l.chatDelRow(editWrite(w));
   String get healthDeleteNote => l.chatHealthDeleteNote;
+  String get delTraces => l.chatDelTracesRow;
+  String get editBlocked => l.chatEditBlocked;
   String fixRow(ChatWrite w, String to) => l.chatFixRow(editWrite(w), to);
 }

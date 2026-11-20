@@ -6309,5 +6309,7 @@
   "chatEditNotDone": "Nada mudou: o registro não existe mais ou mudou desde então.",
   "chatDelRow": "Será excluído: {item}",
   "chatHealthDeleteNote": "Dado de saúde: removido permanentemente do seu plano de medicação. Isto não é aconselhamento médico; fale com seu médico antes de parar um medicamento.",
+  "chatDelTracesRow": "Tudo o que deriva dele (totais do dia, registros associados) é excluído em conjunto. Não dá para desfazer.",
+  "chatEditBlocked": "Não excluí nada: no mesmo registro há uma nota ou fatores seus. Exclua pela tela dele.",
   "chatFixRow": "Vai mudar: {item} → {to}"
 }

@@ -32,6 +32,21 @@ const kEditableKinds = <EditKind>{
   EditKind.gratitude,
 };
 
+/// LIFE-UI-11: kayıt türleri (ölçüm/finans/tahlil); yalnız SİLİNİR, düzeltilmez.
+const kRecordKinds = <EditKind>{
+  EditKind.water,
+  EditKind.sleep,
+  EditKind.expense,
+  EditKind.income,
+  EditKind.mood,
+  EditKind.lab,
+};
+
+/// Sohbetten silinebilen türler (çeyrek planı bilerek dışarıda: sohbet plan
+/// yazmaz, yalnız plana hedef ekler; planı silmek kullanıcının başka
+/// hedeflerini de götürür).
+const kDeletableKinds = <EditKind>{...kEditableKinds, ...kRecordKinds};
+
 class LocalEditIntent {
   const LocalEditIntent({
     required this.op,

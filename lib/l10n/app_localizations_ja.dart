@@ -13872,6 +13872,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '健康データ：服薬プランから完全に削除されます。これは医学的な助言ではありません。薬をやめる前に医師に相談してください。';
 
   @override
+  String get chatDelTracesRow => 'そこから派生したすべて（日の合計、関連する記録）が一緒に削除されます。元に戻せません。';
+
+  @override
+  String get chatEditBlocked =>
+      '何も削除していません。同じ記録にあなた自身のメモや要因があります。その画面から削除してください。';
+
+  @override
   String chatFixRow(String item, String to) {
     return '変更内容：$item → $to';
   }

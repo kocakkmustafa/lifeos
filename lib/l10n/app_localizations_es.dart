@@ -14403,6 +14403,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Datos de salud: se eliminan de forma permanente de tu plan de medicación. Esto no es consejo médico; habla con tu médico antes de dejar un medicamento.';
 
   @override
+  String get chatDelTracesRow =>
+      'Todo lo derivado de él (totales del día, registros vinculados) se elimina junto. No se puede deshacer.';
+
+  @override
+  String get chatEditBlocked =>
+      'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
   String chatFixRow(String item, String to) {
     return 'Cambiará: $item → $to';
   }
@@ -28805,6 +28813,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get chatHealthDeleteNote =>
       'Datos de salud: se eliminan de forma permanente de tu plan de medicación. Esto no es consejo médico; habla con tu médico antes de dejar un medicamento.';
+
+  @override
+  String get chatDelTracesRow =>
+      'Todo lo derivado de él (totales del día, registros vinculados) se elimina junto. No se puede deshacer.';
+
+  @override
+  String get chatEditBlocked =>
+      'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
 
   @override
   String chatFixRow(String item, String to) {

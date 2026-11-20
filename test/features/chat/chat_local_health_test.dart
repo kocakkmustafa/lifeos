@@ -27,9 +27,12 @@ class _FakeWrite implements HealthWriteRepository {
   final entries = <Map<String, dynamic>>[];
   @override
   Future<void> saveBloodworkEntry(Map<String, dynamic> entry) async =>
-      entries.add({...entry, 'id': 'x${entries.length}'});
+      entries.add({...entry, 'id': entry['id'] ?? 'x${entries.length}'});
   @override
   Future<List<Map<String, dynamic>>> getBloodworkEntries() async => entries;
+  @override
+  Future<void> deleteBloodworkEntry(String id) async =>
+      entries.removeWhere((e) => e['id'] == id);
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -431,6 +434,27 @@ void main() {
       expect(e.write.entries, hasLength(1));
       expect(find.text('Onayla'), findsNothing);
     });
+
+    testWidgets(
+      'LIFE-UI-11: tahlil sil: kart, iptalde dokunmaz, onayda silinir',
+      (tester) async {
+        final e = await _pump(tester);
+        await _send(tester, 'hemoglobin 13,5');
+        await tester.tap(find.text('Onayla'));
+        await tester.pumpAndSettle();
+        expect(e.write.entries, hasLength(1));
+        await _send(tester, 'son tahlil kaydını sil');
+        expect(find.text('Sil'), findsOneWidget);
+        expect(e.write.entries, hasLength(1)); // onaysız silinmez
+        await _send(tester, 'iptal');
+        expect(find.text('Sil'), findsNothing);
+        expect(e.write.entries, hasLength(1));
+        await _send(tester, 'son tahlil kaydını sil');
+        await tester.tap(find.text('Sil'));
+        await tester.pumpAndSettle();
+        expect(e.write.entries, isEmpty);
+      },
+    );
 
     testWidgets('kriz metni sağlık ayrıştırmasına girmez', (tester) async {
       final e = await _pump(tester);
