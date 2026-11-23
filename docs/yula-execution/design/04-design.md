@@ -238,7 +238,7 @@ Yarın = 1 dokunuş (çip veya şeritteki `›`); gelecek ayın herhangi bir gü
 
 ```
 Kapalı:  ▒ Anlat ya da sor…      [+]  🎙  📷  ➤ ▒   (örnek çipler, v1 kapsamı: "yarın doktor randevum var", "önümüzdeki 14 günde faturalarım", "garantisi yaklaşan cihazım var mı")
-[+] "+ Hızlı kayıt" sayfası: 7 çip (kilo · öğün · işlem · pomodoro · ruh hâli · km · yaşam merkezi; Ön tablo C) + su +250/+500 ml; alan seçili ise o alanın ekle'si öne gelir
+[+] "+ Hızlı kayıt" sayfası: 7 çip (kilo · öğün · işlem · pomodoro · ruh hâli · km · yaşam merkezi; Ön tablo C) + su +250/+500 ml (LIFE-UX-05c2: su çipi doğrudan yazmaz, onay bekleyen taslak açar; onay şeritte); alan seçili ise o alanın ekle'si öne gelir
 
 niyet = KAYIT (yazı: "Yarın doktor randevum var"):
 ┌────────────────────────────────────────────┐
