@@ -1,6 +1,8 @@
 // LIFE-UX-05d (ADR-D02) — onay bekleyen taslaklar uygulama yeniden açılınca
 // kalır (yeni ProviderContainer = yeni açılış), onay/ret/kaldırma satırı siler,
 // taslak kayıt sayılmaz ve depo bozulsa bile oturum içi akış çalışır.
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:lifeos/data/repositories/drift_pending_draft_store.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/capture/pending_draft_store.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
@@ -27,6 +30,35 @@ class _BozukDepo implements PendingDraftStore {
   @override
   Future<void> remove(String id, {required String ownerRef}) =>
       throw StateError('silinemez');
+}
+
+PendingDraftRecord _kayit(String id) => PendingDraftRecord(
+  id: id,
+  sourceText: 'x',
+  defaultDay: _gun,
+  candidate: parseCaptureCandidates('bugün markete 450 TL', now: _now).single,
+);
+
+/// İLK load() elle tamamlanana kadar bekler (sonrakiler boş döner);
+/// yazım/silme sessizce geçer.
+class _GecikmeliDepo implements PendingDraftStore {
+  _GecikmeliDepo(this.kapi);
+  final Completer<List<PendingDraftRecord>> kapi;
+  bool _ilk = true;
+  @override
+  Future<List<PendingDraftRecord>> load({required String ownerRef}) {
+    if (!_ilk) return Future.value(const []);
+    _ilk = false;
+    return kapi.future;
+  }
+
+  @override
+  Future<void> save(
+    PendingDraftRecord draft, {
+    required String ownerRef,
+  }) async {}
+  @override
+  Future<void> remove(String id, {required String ownerRef}) async {}
 }
 
 Future<void> _bosalt() =>
@@ -146,6 +178,53 @@ void main() {
       expect(c2.read(nehirBekleyenProvider).length, 2);
     },
   );
+
+  test(
+    'yükleme sürerken sahip değişirse eski sahibin taslağı sızmaz',
+    () async {
+      final kapi = Completer<List<PendingDraftRecord>>();
+      final depo = _GecikmeliDepo(kapi);
+      var sahip = 'acct:A';
+      final c = ProviderContainer(
+        overrides: [
+          pendingDraftStoreProvider.overrideWithValue(depo),
+          financeOwnerEpochProvider.overrideWith(
+            (ref) => sahip == 'acct:A' ? 1 : 2,
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.read(nehirBekleyenProvider); // A için yükleme başladı, takıldı
+      sahip = 'acct:B';
+      c.invalidate(
+        financeOwnerEpochProvider,
+      ); // sahip dönemi değişti → yeniden kurulur
+      c.read(nehirBekleyenProvider);
+      kapi.complete([_kayit('a-taslagi')]); // A'nın geç gelen sonucu
+      await _bosalt();
+      expect(
+        c.read(nehirBekleyenProvider).where((t) => t.kaliciId == 'a-taslagi'),
+        isEmpty,
+      );
+    },
+  );
+
+  test('silinen taslak süren yüklemeyle geri gelmez', () async {
+    final kapi = Completer<List<PendingDraftRecord>>();
+    final c = ProviderContainer(
+      overrides: [
+        pendingDraftStoreProvider.overrideWithValue(_GecikmeliDepo(kapi)),
+      ],
+    );
+    addTearDown(c.dispose);
+    final n = c.read(nehirBekleyenProvider.notifier); // yükleme takıldı
+    n.ekle('bugün markete 450 TL', adaylar('bugün markete 450 TL'), _gun);
+    final t = c.read(nehirBekleyenProvider).single;
+    n.kaldir(t.id);
+    kapi.complete([_kayit(t.kaliciId!)]); // yükleme X'i hâlâ görüyor
+    await _bosalt();
+    expect(c.read(nehirBekleyenProvider), isEmpty);
+  });
 
   test('depo bozuksa oturum içi akış çalışır, hata fırlamaz', () async {
     final c = ac(depo: _BozukDepo());

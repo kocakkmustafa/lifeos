@@ -128,15 +128,21 @@ class NehirTaslak {
 
 class NehirBekleyen extends Notifier<List<NehirTaslak>> {
   int _sayac = 0;
-  bool _bitti = false;
+
+  /// Her kurulumda artar: yükleme sürerken sahip/dönem değişirse eski
+  /// yüklemenin sonucu atılır (başka hesabın taslağı sızmaz).
+  int _nesil = 0;
+
+  /// Bu nesilde silinen kalıcı kimlikler: süren yükleme onları geri getirmez.
+  final _silinen = <String>{};
   static const _uuid = Uuid();
 
   @override
   List<NehirTaslak> build() {
     // Hesap/sahip değişince yeniden kurulur ve yeni sahibin taslakları yüklenir.
     ref.watch(financeOwnerEpochProvider);
-    _bitti = false;
-    ref.onDispose(() => _bitti = true);
+    _nesil++;
+    _silinen.clear();
     unawaited(yukle());
     return const [];
   }
@@ -154,6 +160,7 @@ class NehirBekleyen extends Notifier<List<NehirTaslak>> {
   Future<void> yukle() async {
     final sahip = _sahip();
     if (sahip == null) return;
+    final nesil = _nesil;
     final List<PendingDraftRecord> kayitlar;
     try {
       kayitlar = await ref
@@ -163,11 +170,12 @@ class NehirBekleyen extends Notifier<List<NehirTaslak>> {
       if (kDebugMode) debugPrint('[nehir] bekleyen taslaklar okunamadı: $e');
       return;
     }
-    if (_bitti || !ref.mounted) return;
+    // Bu arada sahip/dönem değiştiyse ya da kapandıysa sonuç atılır.
+    if (!ref.mounted || nesil != _nesil || sahip != _sahip()) return;
     final mevcut = {for (final t in state) ?t.kaliciId};
     final yuklenen = [
       for (final k in kayitlar)
-        if (!mevcut.contains(k.id))
+        if (!mevcut.contains(k.id) && !_silinen.contains(k.id))
           NehirTaslak(
             id: ++_sayac,
             metin: k.sourceText,
@@ -189,16 +197,26 @@ class NehirBekleyen extends Notifier<List<NehirTaslak>> {
     final k = t.kalici;
     final sahip = _sahip();
     if (k == null || sahip == null) return;
-    final depo = ref.read(pendingDraftStoreProvider);
-    unawaited(_guvenli('yazılamadı', () => depo.save(k, ownerRef: sahip)));
+    unawaited(
+      _guvenli(
+        'yazılamadı',
+        () => ref.read(pendingDraftStoreProvider).save(k, ownerRef: sahip),
+      ),
+    );
   }
 
   void _sil(NehirTaslak t) {
     final k = t.kaliciId;
     final sahip = _sahip();
-    if (k == null || sahip == null) return;
-    final depo = ref.read(pendingDraftStoreProvider);
-    unawaited(_guvenli('silinemedi', () => depo.remove(k, ownerRef: sahip)));
+    if (k == null) return;
+    _silinen.add(k);
+    if (sahip == null) return;
+    unawaited(
+      _guvenli(
+        'silinemedi',
+        () => ref.read(pendingDraftStoreProvider).remove(k, ownerRef: sahip),
+      ),
+    );
   }
 
   /// Depo hatası (senkron ya da eşzamansız) arayüzü düşürmez.

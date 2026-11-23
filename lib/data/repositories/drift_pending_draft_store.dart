@@ -35,11 +35,11 @@ class DriftPendingDraftStore implements PendingDraftStore {
     _requireOwner(ownerRef);
     final c = draft.candidate;
     await _db.transaction(() async {
-      final existing =
-          await (_db.select(_db.pendingCaptureDrafts)..where(
-                (t) => t.id.equals(draft.id) & t.ownerRef.equals(ownerRef),
-              ))
-              .getSingleOrNull();
+      final existing = await (_db.select(
+        _db.pendingCaptureDrafts,
+      )..where((t) => t.id.equals(draft.id))).getSingleOrNull();
+      // Kimlik yalnız PK: başka sahibin satırı asla devralınmaz/ezilmez.
+      if (existing != null && existing.ownerRef != ownerRef) return;
       var position = existing?.position;
       if (position == null) {
         final maxExpr = _db.pendingCaptureDrafts.position.max();

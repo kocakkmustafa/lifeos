@@ -134,6 +134,17 @@ void main() {
     await store.remove('yok', ownerRef: 'guest'); // yoksa sessiz
   });
 
+  test(
+    'saving an id owned by another owner never takes the row over',
+    () async {
+      await store.save(_draft('x', amount: 100), ownerRef: 'acct:A');
+      await store.save(_draft('x', amount: 999), ownerRef: 'acct:B');
+      final a = (await store.load(ownerRef: 'acct:A')).single;
+      expect(a.candidate.amount, 100);
+      expect(await store.load(ownerRef: 'acct:B'), isEmpty);
+    },
+  );
+
   test('empty owner is rejected', () async {
     expect(() => store.load(ownerRef: ' '), throwsArgumentError);
     expect(() => store.save(_draft('a'), ownerRef: ''), throwsArgumentError);
