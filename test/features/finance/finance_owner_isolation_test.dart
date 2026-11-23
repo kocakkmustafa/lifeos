@@ -562,7 +562,7 @@ void main() {
             .customSelect('PRAGMA user_version')
             .getSingle()
             .then((r) => r.data.values.single),
-        23,
+        24,
       );
       for (final table in _tables) {
         final columns = await device.db
