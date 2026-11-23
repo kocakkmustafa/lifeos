@@ -2175,6 +2175,8 @@
   "settingsSyncStartedSnack": "Synchronisierung gestartet.",
   "settingsSyncDoneSnack": "Synchronisierung abgeschlossen — deine Daten sind aktuell.",
   "settingsSyncFailedSnack": "Synchronisierung fehlgeschlagen: {error}",
+  "settingsSyncQuotaSnack": "Der Cloud-Speicher ist voll, deshalb ist die Synchronisierung pausiert. Deine Daten sind auf diesem Gerät sicher. Versuche es später erneut.",
+  "settingsSyncQuotaRowSub": "Cloud-Speicher voll – Synchronisierung pausiert",
   "settingsRowExportTitle": "Exportieren",
   "settingsRowExportSub": "JSON / CSV herunterladen",
   "settingsRowDoctorReportTitle": "Bericht für die Arztpraxis (PDF)",

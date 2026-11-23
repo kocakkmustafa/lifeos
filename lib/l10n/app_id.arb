@@ -2175,6 +2175,8 @@
   "settingsSyncStartedSnack": "Sinkronisasi dimulai.",
   "settingsSyncDoneSnack": "Sinkronisasi selesai — data Anda sudah terbaru.",
   "settingsSyncFailedSnack": "Sinkronisasi gagal: {error}",
+  "settingsSyncQuotaSnack": "Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.",
+  "settingsSyncQuotaRowSub": "Penyimpanan cloud penuh — sinkronisasi dijeda",
   "settingsRowExportTitle": "Ekspor",
   "settingsRowExportSub": "Unduh JSON / CSV",
   "settingsRowDoctorReportTitle": "Laporan dokter (PDF)",

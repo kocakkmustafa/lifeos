@@ -3672,6 +3672,8 @@
   "settingsSyncStartedSnack": "Synchronizacja rozpoczęta.",
   "settingsSyncDoneSnack": "Synchronizacja zakończona — dane są aktualne.",
   "settingsSyncFailedSnack": "Synchronizacja nie powiodła się: {error}",
+  "settingsSyncQuotaSnack": "Pamięć w chmurze jest pełna, dlatego synchronizacja jest wstrzymana. Twoje dane są bezpieczne na tym urządzeniu. Spróbuj ponownie później.",
+  "settingsSyncQuotaRowSub": "Chmura pełna — synchronizacja wstrzymana",
   "settingsRowExportTitle": "Eksport",
   "settingsRowExportSub": "Pobierz JSON / CSV",
   "settingsRowDoctorReportTitle": "Raport dla lekarza (PDF)",

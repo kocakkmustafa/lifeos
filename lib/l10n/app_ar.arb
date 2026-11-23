@@ -2175,6 +2175,8 @@
   "settingsSyncStartedSnack": "بدأت المزامنة.",
   "settingsSyncDoneSnack": "اكتملت المزامنة — بياناتك محدّثة.",
   "settingsSyncFailedSnack": "فشلت المزامنة: {error}",
+  "settingsSyncQuotaSnack": "مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.",
+  "settingsSyncQuotaRowSub": "التخزين السحابي ممتلئ — المزامنة متوقفة",
   "settingsRowExportTitle": "تصدير",
   "settingsRowExportSub": "تنزيل JSON / CSV",
   "settingsRowDoctorReportTitle": "تقرير الطبيب (PDF)",

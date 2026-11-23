@@ -5384,6 +5384,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack =>
+      'El almacenamiento en la nube está lleno, por eso la sincronización está en pausa. Tus datos están seguros en este dispositivo. Vuelve a intentarlo más tarde.';
+
+  @override
+  String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -19833,6 +19840,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String settingsSyncFailedSnack(Object error) {
     return 'Falló la sincronización: $error';
   }
+
+  @override
+  String get settingsSyncQuotaSnack =>
+      'El almacenamiento en la nube está lleno, por eso la sincronización está en pausa. Tus datos están seguros en este dispositivo. Vuelve a intentarlo más tarde.';
+
+  @override
+  String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
 
   @override
   String get settingsRowExportTitle => 'Exportar';

@@ -5146,6 +5146,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+
+  @override
+  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -18918,6 +18924,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String settingsSyncFailedSnack(Object error) {
     return '同步失败：$error';
   }
+
+  @override
+  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+
+  @override
+  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
   String get settingsRowExportTitle => '导出';

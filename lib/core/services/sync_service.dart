@@ -18,6 +18,7 @@ import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_quota.dart';
 
 @foundation.immutable
 class EncryptedPushCursorState {
@@ -118,6 +119,23 @@ class SyncService {
     }
   }
 
+  /// Sunucu kotası dolunca otomatik senkron bu süre duraklar (kota ancak kullanıcı
+  /// kayıt silince ya da limit yükselince boşalır; dakikada bir vurmanın anlamı yok).
+  /// Elle "şimdi senkronla" her zaman dener.
+  static const Duration quotaPauseWindow = Duration(hours: 24);
+
+  /// Aktif kapsamda kota reddi alınmış ve duraklatma süresi dolmamış mı?
+  static bool get isQuotaBlocked {
+    if (!HiveService.isInitialized) return false;
+    final meta = HiveService.readScopedMeta();
+    if (meta['syncStatus'] != kSyncStatusQuotaExceeded) return false;
+    final at = meta['syncQuotaBlockedAtEpochMs'];
+    if (at is! int) return true;
+    final blockedFor = DateTime.now().millisecondsSinceEpoch - at;
+    // Saat geri alınmışsa (negatif süre) duraklama sonsuza uzamasın.
+    return blockedFor >= 0 && blockedFor < quotaPauseWindow.inMilliseconds;
+  }
+
   static bool get isAuthenticated =>
       _isConfigured && _client.auth.currentUser != null;
 
@@ -163,12 +181,15 @@ class SyncService {
     _debounce = Timer(delay, () => syncNow());
   }
 
-  static Future<void> syncNow() async {
+  /// [manual]: kullanıcı eylemi (Ayarlar → şimdi senkronla). Kota duraklaması
+  /// yalnız otomatik tetikleyicileri (zamanlayıcı, yerel yazım, oturum) durdurur.
+  static Future<void> syncNow({bool manual = false}) async {
     if (!cloudSyncAvailable) {
       await dropUnavailableSyncPreference();
       return;
     }
     if (_syncing || !isEnabled) return;
+    if (!manual && isQuotaBlocked) return;
     final lifetime = _SyncLifetime(_client);
     if (!lifetime.isCurrent) return;
     _syncing = true;
@@ -185,14 +206,23 @@ class SyncService {
       } on BackupOperationCancelled {
         return;
       }
-    } catch (_) {
+    } catch (error) {
       try {
         lifetime.checkCurrent();
+        // Kota reddi geçici değildir: yeniden deneme yok, kendi durumu var.
+        if (isSyncQuotaExceeded(error)) {
+          await _recordQuotaBlock(lifetime);
+          return;
+        }
         await _retryOnce(lifetime);
       } on BackupOperationCancelled {
         return;
       } catch (retryError) {
         try {
+          if (isSyncQuotaExceeded(retryError)) {
+            await _recordQuotaBlock(lifetime);
+            return;
+          }
           await _recordFailure(lifetime, retryError);
         } on BackupOperationCancelled {
           return;
@@ -328,6 +358,26 @@ class SyncService {
         'at': DateTime.now().millisecondsSinceEpoch,
         'status': 'error',
         'message': error.toString(),
+      }),
+    );
+  }
+
+  /// Kota reddi: durum `quota_exceeded`, yerel veri ve bekleyen yazımlar olduğu
+  /// gibi kalır (silinmez, imleç ilerlemez); otomatik senkron [quotaPauseWindow]
+  /// boyunca durur. Hata iletisi sabit sözleşme kodudur, DETAIL saklanmaz.
+  static Future<void> _recordQuotaBlock(_SyncLifetime lifetime) async {
+    await lifetime.local(
+      () => HiveService.updateScopedMeta({
+        'syncStatus': kSyncStatusQuotaExceeded,
+        'lastSyncError': kSyncQuotaMessage,
+        'syncQuotaBlockedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      }),
+    );
+    await lifetime.local(
+      () => HiveService.appendSyncLog({
+        'at': DateTime.now().millisecondsSinceEpoch,
+        'status': kSyncStatusQuotaExceeded,
+        'message': kSyncQuotaMessage,
       }),
     );
   }
