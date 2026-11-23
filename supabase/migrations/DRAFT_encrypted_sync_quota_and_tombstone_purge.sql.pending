@@ -1,0 +1,274 @@
+-- ============================================================================
+-- TASLAK — ÜRETİME UYGULANMADI.  (LIFE-P1-05k · kurucu kararı 2026-11-21)
+--
+-- Dosya uzantısı bilerek `.sql.pending`: Supabase CLI'ın migration tarayıcısı
+-- bunu ALMAZ (DRAFT_household_sharing.sql.pending ile aynı kural). Kurucu onayı
+-- ve prod durumu doğrulandıktan sonra
+-- `supabase/migrations/<tarih>_encrypted_sync_quota_and_tombstone_purge.sql`
+-- adına çevrilir. Politika ve gerekçe: docs/CLOUD_SYNC_QUOTA_POLICY.md.
+--
+-- NE YAPAR (hepsi additive; mevcut satırlar değişmez, hiçbir veri silinmez):
+--   1. public.encrypted_sync_usage — kullanıcı başına sayaç (kayıt sayısı, şifreli
+--      bayt). Tetikleyici bakımlı; istemci yalnız KENDİ satırını okuyabilir.
+--   2. public.encrypted_sync_quota_limits() — tek kaynak limit değerleri
+--      (CREATE OR REPLACE ile değişir, tablo/ayar yüzeyi yok).
+--   3. Kota tetikleyicisi — yalnız BÜYÜTEN yazımı reddeder (SQLSTATE 53400,
+--      mesaj `sync_quota_exceeded`). Silme ve küçülten/yerinde güncelleme HER
+--      ZAMAN geçer: kotası dolu kullanıcı yer açabilir.
+--   4. public.encrypted_sync_purge_tombstones() — yalnız `deleted_at` dolu ve
+--      bekleme süresini aşmış satırları siler. record_type = 'tombstone'
+--      (silme-işaretçisi/erasure koruması) ASLA silinmez.
+--
+-- ÖN KOŞUL: 20260818090000_encrypted_sync_records.sql prod'da uygulanmış olmalı
+-- (prod durumu doğrulanamadı: Supabase bağlayıcısı LifeOS projesini görmüyor).
+-- Tablo yoksa bu dosya İLK İFADEDE hata verir; yarım uygulanmaz.
+--
+-- TERFİ KONTROL LİSTESİ (uygulamadan önce):
+--   [ ] `supabase db reset` (yerel) ile tüm migration zinciri + bu dosya temiz.
+--   [ ] supabase/tests/encrypted_sync_quota_contract.sql tam geçer.
+--   [ ] supabase/tests/fresh_schema_grant_contract.sql içindeki beklenen ACL
+--       listesine encrypted_sync_usage (authenticated: yalnız SELECT) ve iki yeni
+--       fonksiyonun EXECUTE'u (kimseye açık değil) eklendi.
+--   [ ] Prod'da önce SALT-OKUR ölçüm: aşağıdaki "ÖLÇÜM" sorgusu; en büyük
+--       kullanıcı limitin %50'sinin altında olmalı, değilse limitleri yükselt.
+--   [ ] BİLGİ satırı kurucuya (Supabase prod migration), sonra uygula.
+--   [ ] pg_cron zamanlaması (aşağıda yorum) ayrı adımda, kapalı başlar.
+--   [ ] İstemci `sync_quota_exceeded` hatasını kullanıcıya gösterir (ayrı bilet).
+--
+-- ÖLÇÜM (prod, salt-okur; uygulamadan ÖNCE koş):
+--   SELECT user_id, count(*) AS kayit, sum(octet_length(ciphertext_b64)) AS bayt,
+--          count(*) FILTER (WHERE deleted_at IS NOT NULL) AS silinmis
+--     FROM public.encrypted_sync_records GROUP BY user_id
+--    ORDER BY bayt DESC LIMIT 20;
+-- ============================================================================
+
+BEGIN;
+
+-- Tablo yoksa burada dur (yarım uygulama yok).
+DO $$
+BEGIN
+  IF to_regclass('public.encrypted_sync_records') IS NULL THEN
+    RAISE EXCEPTION 'public.encrypted_sync_records yok: önce 20260818090000 uygulanmalı';
+  END IF;
+END $$;
+
+-- ----------------------------------------------------------------------------
+-- 1. Limitler (tek kaynak). Değiştirmek = CREATE OR REPLACE FUNCTION.
+--    Varsayılanlar docs/CLOUD_SYNC_QUOTA_POLICY.md §2'de gerekçeli.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.encrypted_sync_quota_limits(
+  OUT max_records      bigint,
+  OUT max_bytes        bigint,
+  OUT max_record_bytes integer
+) AS $$
+  SELECT 200000::bigint,        -- kullanıcı başına en çok kayıt (silinmiş dahil)
+         268435456::bigint,     -- kullanıcı başına en çok şifreli bayt (256 MiB)
+         262144                 -- tek kayıt şifreli bayt üst sınırı (256 KiB)
+$$ LANGUAGE sql IMMUTABLE SET search_path = '';
+
+-- ----------------------------------------------------------------------------
+-- 2. Kullanıcı başına sayaç
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.encrypted_sync_usage (
+  user_id          UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  record_count     BIGINT NOT NULL DEFAULT 0 CHECK (record_count >= 0),
+  ciphertext_bytes BIGINT NOT NULL DEFAULT 0 CHECK (ciphertext_bytes >= 0),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE public.encrypted_sync_usage IS
+  'Per-user counters for encrypted_sync_records, maintained by trigger '
+  '(LIFE-P1-05k). Metadata only: no key material, no plaintext. Client may '
+  'read its own row to show remaining space; it cannot write.';
+
+ALTER TABLE public.encrypted_sync_usage ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'encrypted_sync_usage'
+      AND policyname = 'encrypted_sync_usage_select_own'
+  ) THEN
+    CREATE POLICY encrypted_sync_usage_select_own
+      ON public.encrypted_sync_usage
+      FOR SELECT
+      USING (auth.uid() = user_id);
+  END IF;
+END $$;
+
+-- Açık yetki (20261020124346_explicit_api_grants.sql düzeni): yalnız SELECT.
+REVOKE ALL ON public.encrypted_sync_usage FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON public.encrypted_sync_usage TO authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 3. Tetikleyici: sayaç bakımı + kota (SECURITY DEFINER: sayaç tablosuna istemci
+--    yazamaz; boş search_path, her ad nitelikli).
+--    Kural: yalnız BÜYÜTEN yazım reddedilir. DELETE ve küçülten/yerinde UPDATE
+--    asla reddedilmez → kotası dolu kullanıcı silerek yer açabilir.
+--    Eşzamanlılık: sayaç satırı ON CONFLICT DO UPDATE ile kilitlenir; aynı
+--    kullanıcının yazımları sırayla işlenir, kota aşımı yarışla delinmez.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.encrypted_sync_apply_usage()
+RETURNS TRIGGER AS $$
+DECLARE
+  d_count bigint := 0;
+  d_bytes bigint := 0;
+  lim     record;
+  cur     record;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    d_count := 1;
+    d_bytes := octet_length(NEW.ciphertext_b64);
+  ELSIF TG_OP = 'UPDATE' THEN
+    d_bytes := octet_length(NEW.ciphertext_b64) - octet_length(OLD.ciphertext_b64);
+  ELSE
+    d_count := -1;
+    d_bytes := -octet_length(OLD.ciphertext_b64);
+  END IF;
+
+  IF TG_OP = 'DELETE' THEN
+    -- Yalnız düşür; satır yoksa (hesap silme kaskadı) sessizce geç.
+    UPDATE public.encrypted_sync_usage
+       SET record_count = GREATEST(record_count + d_count, 0),
+           ciphertext_bytes = GREATEST(ciphertext_bytes + d_bytes, 0),
+           updated_at = now()
+     WHERE user_id = OLD.user_id;
+    RETURN OLD;
+  END IF;
+
+  SELECT * INTO lim FROM public.encrypted_sync_quota_limits();
+
+  -- Tek kayıt üst sınırı: yalnız büyüten yazımda (eski büyük satır küçülebilir).
+  IF d_bytes > 0 AND octet_length(NEW.ciphertext_b64) > lim.max_record_bytes THEN
+    RAISE EXCEPTION 'sync_quota_exceeded'
+      USING ERRCODE = '53400',
+            DETAIL = format('record_bytes=%s limit=%s',
+                            octet_length(NEW.ciphertext_b64), lim.max_record_bytes);
+  END IF;
+
+  INSERT INTO public.encrypted_sync_usage AS u (user_id, record_count, ciphertext_bytes)
+  VALUES (NEW.user_id, GREATEST(d_count, 0), GREATEST(d_bytes, 0))
+  ON CONFLICT (user_id) DO UPDATE
+     SET record_count = u.record_count + d_count,
+         ciphertext_bytes = GREATEST(u.ciphertext_bytes + d_bytes, 0),
+         updated_at = now()
+  RETURNING u.record_count, u.ciphertext_bytes INTO cur;
+
+  IF (d_count > 0 OR d_bytes > 0)
+     AND (cur.record_count > lim.max_records OR cur.ciphertext_bytes > lim.max_bytes) THEN
+    RAISE EXCEPTION 'sync_quota_exceeded'
+      USING ERRCODE = '53400',
+            DETAIL = format('records=%s/%s bytes=%s/%s',
+                            cur.record_count, lim.max_records,
+                            cur.ciphertext_bytes, lim.max_bytes);
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.encrypted_sync_apply_usage()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- Yeni sayaç ile mevcut satırlar arasında boşluk kalmasın: yazımı durdur,
+-- sayaçları doldur, tetikleyiciyi bağla (tek işlemde).
+LOCK TABLE public.encrypted_sync_records IN SHARE ROW EXCLUSIVE MODE;
+
+INSERT INTO public.encrypted_sync_usage (user_id, record_count, ciphertext_bytes)
+SELECT user_id, count(*), COALESCE(sum(octet_length(ciphertext_b64)), 0)
+  FROM public.encrypted_sync_records
+ GROUP BY user_id
+ON CONFLICT (user_id) DO UPDATE
+   SET record_count = EXCLUDED.record_count,
+       ciphertext_bytes = EXCLUDED.ciphertext_bytes,
+       updated_at = now();
+
+DROP TRIGGER IF EXISTS trg_encrypted_sync_records_usage
+  ON public.encrypted_sync_records;
+
+CREATE TRIGGER trg_encrypted_sync_records_usage
+  AFTER INSERT OR UPDATE OF ciphertext_b64 OR DELETE
+  ON public.encrypted_sync_records
+  FOR EACH ROW
+  EXECUTE FUNCTION public.encrypted_sync_apply_usage();
+
+-- ----------------------------------------------------------------------------
+-- 4. Silinmiş kayıt (tombstone) temizliği
+--    Silme = `deleted_at` dolu satır (diğer cihazlar silmeyi buradan öğrenir).
+--    Bekleme süresinden eski olanlar silinir; `record_type = 'tombstone'`
+--    (erasure işaretçisi, lifeos_guard_erased_tracker_record'a bağlı) KALIR.
+--    Bekleme süresinden uzun süre çevrimdışı kalan cihaz silmeyi kaçırır ve
+--    kaydı geri yazabilir: bu yüzden alt sınır 30 gün, varsayılan 180 gün
+--    (docs/CLOUD_SYNC_QUOTA_POLICY.md §3; istemci tarafı bağımlılığı orada).
+-- ----------------------------------------------------------------------------
+CREATE INDEX IF NOT EXISTS idx_encrypted_sync_records_purgeable
+  ON public.encrypted_sync_records (deleted_at)
+  WHERE deleted_at IS NOT NULL AND record_type <> 'tombstone';
+
+CREATE OR REPLACE FUNCTION public.encrypted_sync_purge_tombstones(
+  retention interval DEFAULT interval '180 days',
+  max_rows  integer  DEFAULT 5000
+) RETURNS bigint AS $$
+DECLARE
+  n bigint;
+BEGIN
+  IF retention < interval '30 days' THEN
+    RAISE EXCEPTION 'retention must be at least 30 days (got %)', retention;
+  END IF;
+  IF max_rows IS NULL OR max_rows < 1 OR max_rows > 50000 THEN
+    RAISE EXCEPTION 'max_rows must be between 1 and 50000 (got %)', max_rows;
+  END IF;
+
+  WITH victim AS (
+    SELECT id, user_id
+      FROM public.encrypted_sync_records
+     WHERE deleted_at IS NOT NULL
+       AND record_type <> 'tombstone'
+       AND deleted_at < now() - retention
+     ORDER BY deleted_at
+     LIMIT max_rows
+       FOR UPDATE SKIP LOCKED
+  )
+  DELETE FROM public.encrypted_sync_records r
+   USING victim v
+   WHERE r.id = v.id AND r.user_id = v.user_id;
+
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN n;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+-- İstemci ve service_role çağıramaz; yalnız postgres/pg_cron (sahip).
+REVOKE ALL ON FUNCTION public.encrypted_sync_purge_tombstones(interval, integer)
+  FROM PUBLIC, anon, authenticated, service_role;
+
+COMMIT;
+
+-- ----------------------------------------------------------------------------
+-- 5. ZAMANLAMA — AYRI ADIM, KAPALI BAŞLAR (bu dosyada çalıştırılmaz).
+--    20260820140000_schedule_webhook_redrive.sql düzeni: pg_cron yoksa uyar,
+--    düşme. Açmadan önce `SELECT public.encrypted_sync_purge_tombstones();`
+--    elle, küçük max_rows ile çalıştırılıp sayı doğrulanır.
+--
+--   DO $$
+--   BEGIN
+--     IF NOT EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg_cron') THEN
+--       RAISE NOTICE 'pg_cron unavailable; tombstone purge NOT scheduled.';
+--       RETURN;
+--     END IF;
+--     CREATE EXTENSION IF NOT EXISTS pg_cron;
+--     PERFORM cron.schedule(
+--       'encrypted-sync-purge-tombstones', '17 3 * * *',
+--       $cron$SELECT public.encrypted_sync_purge_tombstones()$cron$);
+--   END $$;
+--
+-- GERİ ALMA (veri kaybı yok; yalnız kota ve temizlik kalkar):
+--   DROP TRIGGER IF EXISTS trg_encrypted_sync_records_usage ON public.encrypted_sync_records;
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_apply_usage();
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_purge_tombstones(interval, integer);
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_quota_limits();
+--   DROP INDEX IF EXISTS public.idx_encrypted_sync_records_purgeable;
+--   DROP TABLE IF EXISTS public.encrypted_sync_usage;
+--   -- (pg_cron açıldıysa) SELECT cron.unschedule('encrypted-sync-purge-tombstones');
+-- ----------------------------------------------------------------------------
