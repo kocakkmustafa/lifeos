@@ -641,7 +641,7 @@ void main() {
     );
 
     testWidgets(
-      'vazgeçilen taslak kaybolur; kalıcı bekleyen liste yok (yeni oturumda boş)',
+      'vazgeçilen taslak kalıcı olarak kaybolur; bekleyen taslak yeni oturumda kalır, kayıt değildir (LIFE-UX-05d)',
       (t) async {
         final o = bellekOrtami();
         await pumpNehir(t, o, gercekDepo: true);
@@ -656,9 +656,14 @@ void main() {
         expect(find.byKey(const ValueKey('nehir-onay-2')), findsOneWidget);
         expect(await _depo(t, o), isEmpty);
 
-        // Yeni oturum (yeni ProviderScope): taslak kalıcı değil.
+        // Yeni oturum (yeni ProviderScope): vazgeçilen yok; bekleyen taslak
+        // kalır (ADR-D02) ama kayıt değildir: onaylı depo hâlâ boş.
         await pumpNehir(t, o, gercekDepo: true);
-        expect(find.byKey(const ValueKey('nehir-serit-baslik')), findsNothing);
+        await t.pumpAndSettle();
+        expect(find.text(_b.pendingTitle(1)), findsOneWidget);
+        expect(find.textContaining('450'), findsWidgets);
+        expect(find.textContaining('120'), findsNothing);
+        expect(await _depo(t, o), isEmpty);
       },
     );
 

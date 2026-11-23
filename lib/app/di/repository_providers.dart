@@ -30,6 +30,8 @@ import 'package:lifeos/domain/alignment/repositories/alignment_repository.dart';
 import 'package:lifeos/data/alignment/alignment_repository_impl.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
+import 'package:lifeos/data/repositories/drift_pending_draft_store.dart';
+import 'package:lifeos/domain/capture/pending_draft_store.dart';
 import 'package:lifeos/application/providers/event_bus_providers.dart';
 
 /// Composition root: write repositories (domain interfaces) wired to impls.
@@ -139,6 +141,12 @@ final alignmentRepositoryProvider = Provider<AlignmentRepository>((ref) {
 /// denetimi; kaynak sahibi `owner_ref` ile ayrılır).
 final captureCandidateStoreProvider = Provider<CaptureCandidateStore>((ref) {
   return DriftCaptureCandidateStore(ref.watch(appDatabaseProvider));
+});
+
+/// LIFE-UX-05d (ADR-D02): onaylanmamış taslakların kalıcı deposu. Onaylı kayıt
+/// deposundan ayrıdır; burada hiçbir şey gerçekleşen kayıt sayılmaz.
+final pendingDraftStoreProvider = Provider<PendingDraftStore>((ref) {
+  return DriftPendingDraftStore(ref.watch(appDatabaseProvider));
 });
 
 /// LIFE-UX-05c: onaylı belge adaylarının sonradan düzeltilmesi. Aday deposu

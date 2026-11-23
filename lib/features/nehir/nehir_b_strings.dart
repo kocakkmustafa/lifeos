@@ -43,8 +43,8 @@ class NehirB {
   String pendingTitle(int n) =>
       _s('Onay bekleyen $n', '$n awaiting confirmation');
   String get pendingNote => _s(
-    'Onaylamadığın taslaklar kaydedilmez; uygulama kapanınca düşer.',
-    'Drafts you do not confirm are not saved; they are dropped when the app closes.',
+    'Taslaklar kayıt değildir; onaylayana kadar hiçbir özete girmez. Uygulama kapanınca kalır.',
+    'Drafts are not records: until you confirm they appear in no summary. They stay when the app closes.',
   );
   String get understood => _s('Anladığım', 'What I understood');
   String get fieldKind => _s('Tür', 'Type');
