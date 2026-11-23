@@ -33,13 +33,22 @@ BEGIN
   INSERT INTO public.encrypted_sync_records
     (id, user_id, record_type, schema_version, key_version, nonce_b64,
      ciphertext_b64, content_hash, device_id, updated_at, deleted_at)
-  VALUES (rid, uid, rtype, 1, 1, 'nonce', repeat('x', n), 'h', 'dev', now(), del);
+  VALUES (rid, uid, rtype, 1, 1, '', repeat('x', n), '', '', now(), del);  -- satır baytı = ciphertext
   RETURN rid;
+END $$;
+
+-- server_deleted_at'i geriye çek (tetikleyici işlem içinde geçici kapatılır; DDL işlemseldir).
+CREATE FUNCTION pg_temp.age(rid uuid, ago interval) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  ALTER TABLE public.encrypted_sync_records DISABLE TRIGGER trg_encrypted_sync_records_server_deleted_at;
+  UPDATE public.encrypted_sync_records SET server_deleted_at = now() - ago WHERE id = rid;
+  ALTER TABLE public.encrypted_sync_records ENABLE TRIGGER trg_encrypted_sync_records_server_deleted_at;
 END $$;
 
 CREATE FUNCTION pg_temp.usage_of(uid uuid, OUT c bigint, OUT b bigint)
 LANGUAGE sql AS $$
-  SELECT COALESCE(max(record_count), 0), COALESCE(max(ciphertext_bytes), 0)
+  SELECT COALESCE(max(record_count), 0), COALESCE(max(stored_bytes), 0)
     FROM public.encrypted_sync_usage WHERE user_id = uid
 $$;
 
@@ -122,7 +131,8 @@ BEGIN
   -- Küçültme geçer.
   UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'z' WHERE user_id = a;
   SELECT * INTO u FROM pg_temp.usage_of(a);
-  ASSERT u.c = 4 AND u.b = 4, format('shrink counters wrong: %s/%s', u.c, u.b);
+  -- 4 satır × (ciphertext 1 + device_id 'dev2' 4): device_id de sayılır.
+  ASSERT u.c = 4 AND u.b = 20, format('shrink counters wrong: %s/%s', u.c, u.b);
   -- Silme geçer ve yer açar; ardından yeni kayıt sığar.
   DELETE FROM public.encrypted_sync_records
    WHERE id = (SELECT id FROM public.encrypted_sync_records WHERE user_id = a LIMIT 1);
@@ -183,7 +193,7 @@ BEGIN
   ASSERT u.b = 1200, 'setup: user must be over the byte cap (1200 > 1000)';
 
   -- Kotanın üstünde: nötr güncelleme ve soft-delete GEÇER.
-  UPDATE public.encrypted_sync_records SET device_id = 'dev9', updated_at = now() WHERE id = r1;
+  UPDATE public.encrypted_sync_records SET device_id = device_id, updated_at = now() WHERE id = r1;  -- boyut aynı
   UPDATE public.encrypted_sync_records SET deleted_at = now() WHERE id = r2;
   -- Yeni kayıt (büyüten) REDDEDİLİR.
   ASSERT pg_temp.raises(format('SELECT pg_temp.ins(%L, 1)', f), '53400'),
@@ -247,7 +257,7 @@ BEGIN
   VALUES (gen_random_uuid(), d, 'entry', 1, 1, 'n', repeat('q', 40), 'h', 'dev', now());
   EXECUTE 'RESET ROLE';
   SELECT * INTO u FROM pg_temp.usage_of(d);
-  ASSERT u.c = 1 AND u.b = 40, format('client write must be counted: %s/%s', u.c, u.b);
+  ASSERT u.c = 1 AND u.b = 45, format('client write must be counted (40+1+1+3): %s/%s', u.c, u.b);
 END $$;
 
 -- ---------------------------------------------------------------------------
@@ -260,14 +270,25 @@ CREATE OR REPLACE FUNCTION public.encrypted_sync_quota_limits(
 DO $$
 DECLARE
   e uuid := 'eeeeeeee-0000-0000-0000-00000000000e';
-  old_del uuid; new_del uuid; marker uuid; alive uuid; n bigint; u record;
+  old_del uuid; new_del uuid; marker uuid; alive uuid; liar uuid; extra uuid;
+  n bigint; u record;
 BEGIN
   INSERT INTO auth.users (id) VALUES (e);
-  old_del := pg_temp.ins(e, 50, 'entry',   now() - interval '200 days');
-  new_del := pg_temp.ins(e, 50, 'entry',   now() - interval '10 days');
-  marker  := pg_temp.ins(e, 50, 'tombstone', now() - interval '400 days');
-  alive   := pg_temp.ins(e, 50, 'entry',   NULL);
-  PERFORM pg_temp.ins(e, 50, 'plan', now() - interval '300 days');  -- 2. silinmiş eski
+  old_del := pg_temp.ins(e, 50, 'entry', now());                -- istemci damgası: şimdi
+  new_del := pg_temp.ins(e, 50, 'entry', now());
+  marker  := pg_temp.ins(e, 50, 'tombstone', now());
+  alive   := pg_temp.ins(e, 50, 'entry', NULL);
+  extra   := pg_temp.ins(e, 50, 'plan', now());
+  -- İstemci deleted_at'i 400 gün öncesi yazar (saati geri kalmış/kötü niyetli):
+  -- sunucu damgası "şimdi" olduğundan purge bunu SİLMEMELİ.
+  liar    := pg_temp.ins(e, 50, 'entry', now() - interval '400 days');
+  ASSERT (SELECT server_deleted_at FROM public.encrypted_sync_records WHERE id = liar) > now() - interval '1 minute',
+    'server_deleted_at must be server time, not the client deleted_at';
+
+  PERFORM pg_temp.age(old_del, interval '200 days');
+  PERFORM pg_temp.age(new_del, interval '10 days');
+  PERFORM pg_temp.age(marker,  interval '400 days');
+  PERFORM pg_temp.age(extra,   interval '300 days');
 
   ASSERT pg_temp.raises('SELECT public.encrypted_sync_purge_tombstones(interval ''29 days'')', 'P0001'),
     'retention under 30 days must raise';
@@ -276,23 +297,89 @@ BEGIN
   ASSERT pg_temp.raises('SELECT public.encrypted_sync_purge_tombstones(interval ''180 days'', 50001)', 'P0001'),
     'max_rows over 50000 must raise';
 
-  -- max_rows sınırı: tek seferde yalnız 1 satır.
   n := public.encrypted_sync_purge_tombstones(interval '180 days', 1);
   ASSERT n = 1, format('max_rows=1 must purge exactly 1, purged %s', n);
-
   n := public.encrypted_sync_purge_tombstones();   -- varsayılan 180 gün
   ASSERT n = 1, format('remaining old tombstone must be purged, purged %s', n);
 
   ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = new_del), 'recent tombstone must stay';
-  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = marker),  'record_type=tombstone must NEVER be purged';
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = marker),  'record_type=tombstone must not be purged';
   ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = alive),   'live row must stay';
-  ASSERT NOT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = old_del), 'old tombstone must be gone';
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = liar),    'client-backdated deleted_at must not trigger purge';
+  ASSERT NOT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id IN (old_del, extra)), 'old tombstones must be gone';
 
   SELECT * INTO u FROM pg_temp.usage_of(e);
-  ASSERT u.c = 3 AND u.b = 150, format('purge must lower counters: %s/%s', u.c, u.b);
-
-  -- Tekrar çağrı: yapacak iş yok.
+  ASSERT u.c = 4, format('purge must lower row counter: %s', u.c);
   ASSERT public.encrypted_sync_purge_tombstones() = 0, 'second purge must be a no-op';
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- 6b. server_deleted_at damgası: istemci değeri ezilir, geri alma sıfırlar
+-- ---------------------------------------------------------------------------
+DO $$
+DECLARE
+  g uuid := '99999999-0000-0000-0000-000000000009';
+  r uuid; s1 timestamptz; s2 timestamptz;
+BEGIN
+  INSERT INTO auth.users (id) VALUES (g);
+  r := pg_temp.ins(g, 10, 'entry', NULL);
+  ASSERT (SELECT server_deleted_at FROM public.encrypted_sync_records WHERE id = r) IS NULL, 'live row has no server stamp';
+  UPDATE public.encrypted_sync_records SET deleted_at = now() WHERE id = r;
+  SELECT server_deleted_at INTO s1 FROM public.encrypted_sync_records WHERE id = r;
+  ASSERT s1 IS NOT NULL, 'first soft-delete must stamp server_deleted_at';
+  -- İstemci damgayı geriye yazmaya çalışır: yok sayılır.
+  UPDATE public.encrypted_sync_records
+     SET server_deleted_at = now() - interval '999 days', deleted_at = now() - interval '999 days'
+   WHERE id = r;
+  SELECT server_deleted_at INTO s2 FROM public.encrypted_sync_records WHERE id = r;
+  ASSERT s2 = s1, 'client must not move server_deleted_at';
+  -- Silme geri alınınca damga temizlenir.
+  UPDATE public.encrypted_sync_records SET deleted_at = NULL WHERE id = r;
+  ASSERT (SELECT server_deleted_at FROM public.encrypted_sync_records WHERE id = r) IS NULL, 'undelete clears server stamp';
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- 6c. Satır baytı: yalnız ciphertext değil, nonce/hash/device_id de sayılır
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.encrypted_sync_quota_limits(
+  OUT max_records bigint, OUT max_bytes bigint, OUT max_record_bytes integer
+) AS $$ SELECT 100::bigint, 1000::bigint, 500 $$ LANGUAGE sql IMMUTABLE SET search_path = '';
+
+DO $$
+DECLARE
+  h uuid := '88888888-0000-0000-0000-000000000008';
+  r uuid; u record;
+BEGIN
+  INSERT INTO auth.users (id) VALUES (h);
+  r := pg_temp.ins(h, 1);                      -- ciphertext 1 bayt, diğer alanlar boş
+  SELECT * INTO u FROM pg_temp.usage_of(h);
+  ASSERT u.b = 1, format('setup row bytes: %s', u.b);
+  UPDATE public.encrypted_sync_records SET nonce_b64 = 'abcde', content_hash = 'h' WHERE id = r;
+  SELECT * INTO u FROM pg_temp.usage_of(h);
+  ASSERT u.b = 7, format('nonce/hash must be counted (1+5+1): %s', u.b);
+  -- device_id şişirme: ciphertext sabit, satır 600 bayt → tek kayıt sınırı (500) aşılır.
+  ASSERT pg_temp.raises(
+    format('UPDATE public.encrypted_sync_records SET device_id = repeat(''d'', 600) WHERE id = %L', r), '53400'),
+    'oversized device_id must be rejected (row cap)';
+  -- Sınır altında büyütme sayaca yansır (UPDATE OF device_id tetikler).
+  UPDATE public.encrypted_sync_records SET device_id = repeat('d', 200) WHERE id = r;
+  SELECT * INTO u FROM pg_temp.usage_of(h);
+  ASSERT u.b = 207, format('device_id growth must be counted (1+5+1+200): %s', u.b);
+  ASSERT pg_temp.raises(
+    format('UPDATE public.encrypted_sync_records SET nonce_b64 = repeat(''n'', 600) WHERE id = %L', r), '53400'),
+    'oversized nonce_b64 must be rejected (row cap)';
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- 6d. TRUNCATE sayaçları sıfırlar (şişkin sayaç kullanıcıyı kilitlemesin)
+-- ---------------------------------------------------------------------------
+DO $$
+DECLARE n bigint;
+BEGIN
+  ASSERT (SELECT count(*) FROM public.encrypted_sync_usage WHERE record_count > 0) > 0, 'setup: some usage must exist';
+  TRUNCATE public.encrypted_sync_records;
+  SELECT count(*) INTO n FROM public.encrypted_sync_usage WHERE record_count <> 0 OR stored_bytes <> 0;
+  ASSERT n = 0, 'TRUNCATE must reset every usage counter';
 END $$;
 
 -- ---------------------------------------------------------------------------
@@ -302,6 +389,8 @@ DO $$
 DECLARE
   a uuid := 'aaaaaaaa-0000-0000-0000-00000000000a';
 BEGIN
+  PERFORM pg_temp.ins(a, 10);   -- TRUNCATE sonrası: silinecek gerçek satır + sayaç olsun
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_usage WHERE user_id = a AND record_count = 1), 'setup: usage row for cascade';
   DELETE FROM auth.users WHERE id = a;
   ASSERT NOT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE user_id = a), 'records must cascade';
   ASSERT NOT EXISTS (SELECT 1 FROM public.encrypted_sync_usage WHERE user_id = a), 'usage must cascade';
