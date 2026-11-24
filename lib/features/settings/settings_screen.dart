@@ -225,7 +225,10 @@ class SettingsScreen extends ConsumerWidget {
             if (SyncService.isEnabled)
               _r(
                 l10n.settingsRowSyncNowTitle,
-                l10n.settingsRowSyncNowSub,
+                // Diriltme korumasında tutulan kayıt varsa satır nedenini söyler.
+                SyncService.heldResurrectionCount > 0
+                    ? l10n.settingsSyncHeldSub
+                    : l10n.settingsRowSyncNowSub,
                 () async {
                   // Pro gate: multi-device cloud sync. Local-only storage is free.
                   if (!ref
@@ -240,6 +243,10 @@ class SettingsScreen extends ConsumerWidget {
                   // v2 B3 (denetim 2026-07-29): sonuç gerçek durumdan okunur ve
                   // dürüstçe raporlanır.
                   final messenger = ScaffoldMessenger.of(context);
+                  if (SyncService.heldResurrectionCount > 0) {
+                    await _offerResync(context, messenger);
+                    return;
+                  }
                   await SyncService.syncNow();
                   final meta = HiveService.readScopedMeta();
                   final failed = meta['syncStatus'] == 'error';
@@ -357,6 +364,57 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Diriltme korumasında tutulan kayıtlar: bilgi + "Yeniden eşitle" (yedek →
+  /// sunucudan tam çekim, sunucu otorite → gönderilmemiş değişiklikler yeniden).
+  Future<void> _offerResync(
+    BuildContext context,
+    ScaffoldMessengerState messenger,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(l10n.settingsSyncHeldDialogTitle, style: LifeType.h2(ctx)),
+        content: Text(
+          l10n.settingsSyncHeldDialogBody,
+          style: LifeType.body(ctx).copyWith(fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              l10n.settingsCancelButton,
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
+            ),
+          ),
+          ElevatedButton(
+            key: const Key('settingsResyncConfirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.settingsSyncResyncAction),
+          ),
+        ],
+      ),
+    );
+    if (go != true) return;
+    final result = await SyncService.resync();
+    if (result == null) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.settingsSyncResyncDone(
+            result.discardedTombstoned,
+            result.requeued,
+          ),
+        ),
+        duration: const Duration(seconds: 6),
       ),
     );
   }

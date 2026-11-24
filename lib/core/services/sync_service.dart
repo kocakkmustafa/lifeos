@@ -19,6 +19,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_resync.dart';
 
 @foundation.immutable
 class EncryptedPushCursorState {
@@ -202,6 +203,184 @@ class SyncService {
     } finally {
       _syncing = false;
     }
+  }
+
+  /// Diriltme korumasının tuttuğu (geri yazılmayan) kayıt sayısı; 0 = tutulan yok.
+  static int get heldResurrectionCount =>
+      HiveService.isInitialized ? _readResurrectionHeld().length : 0;
+
+  /// Yerel kayıtların karar özeti (izleyici/bitki/plan) + kimlik → tür.
+  static List<ResyncLocal> _resyncLocals() => [
+    for (final raw in HiveService.readTrackers())
+      () {
+        final t = models.Tracker.fromMap(raw);
+        return ResyncLocal(
+          id: t.id,
+          kind: ResyncKind.tracker,
+          updatedAtEpochMs: t.updatedAtEpochMs,
+        );
+      }(),
+    for (final raw in HiveService.readTrackerEntries())
+      () {
+        final e = models.TrackerEntry.fromMap(raw);
+        return ResyncLocal(
+          id: e.id,
+          kind: ResyncKind.entry,
+          updatedAtEpochMs: e.updatedAtEpochMs,
+          pendingLocalChange: raw['localSyncPending'] == true,
+        );
+      }(),
+    for (final raw in HiveService.readTrackerPlans())
+      () {
+        final p = models.TrackerPlan.fromMap(raw);
+        return ResyncLocal(
+          id: p.id,
+          kind: ResyncKind.plan,
+          updatedAtEpochMs: p.updatedAtEpochMs,
+        );
+      }(),
+  ];
+
+  static Map<String, dynamic>? _rawFor(ResyncLocal r) => switch (r.kind) {
+    ResyncKind.tracker => HiveService.readTracker(r.id),
+    ResyncKind.entry => HiveService.readEntry(r.id),
+    ResyncKind.plan => HiveService.readTrackerPlan(r.id),
+  };
+
+  static Future<void> _deleteLocal(ResyncLocal r) => switch (r.kind) {
+    ResyncKind.tracker => HiveService.deleteTracker(r.id),
+    ResyncKind.entry => HiveService.deleteTrackerEntry(r.id),
+    ResyncKind.plan => HiveService.deleteTrackerPlan(r.id),
+  };
+
+  /// "Yeniden eşitle" (kullanıcı eylemi; diriltme korumasından çıkış).
+  /// 1) Gönderilmemiş yerel değişiklikler + tutulan kayıtlar yedeğe (silinmez),
+  /// 2) sunucudan tam çekim, sunucu otorite (silinmiş dirilmez; sunucuda olmayan
+  /// tutulan kayıt yerelden kalkar, yedekte durur), 3) yedekteki gönderilmemiş
+  /// değişiklikler yeniden kuyruğa; sunucuda tombstone'lu kimliğe ait
+  /// güncellemeler atılır ve sayısı döner. Şifreli senkron kapalıysa null.
+  static Future<ResyncResult?> resync() async {
+    if (!cloudSyncAvailable || !isEnabled || !EncryptedSyncFlags.isEnabled) {
+      return null;
+    }
+    if (_syncing) return null;
+    final lifetime = _SyncLifetime(_client);
+    if (!lifetime.isCurrent) return null;
+    _syncing = true;
+    ResyncResult? result;
+    try {
+      await lifetime.local(() => _setStatus('syncing', null));
+      final userId = lifetime.userId;
+      final deviceId = await lifetime.local(
+        DeviceIdService.getOrCreateDeviceId,
+      );
+      final cursor = _getLastSyncForUser(userId);
+      final heldMap = _readResurrectionHeld();
+
+      // 1) Yedek (çekim yerel kaydı ezebilir; önce al).
+      final before = _resyncLocals();
+      final selection = selectResyncBackup(
+        local: before,
+        heldIds: heldMap.keys.toSet(),
+        cursorEpochMs: cursor,
+      );
+      final byId = {for (final r in before) r.id: r};
+      final backup = <String, Map<String, dynamic>>{
+        for (final id in selection.backupIds)
+          if (_rawFor(byId[id]!) != null) id: _rawFor(byId[id]!)!,
+      };
+      await lifetime.local(
+        () => HiveService.updateScopedMeta({
+          kResyncBackupMetaKey: {
+            'at': DateTime.now().millisecondsSinceEpoch,
+            'records': backup.map(
+              (id, raw) =>
+                  MapEntry(id, {'kind': byId[id]!.kind.name, 'record': raw}),
+            ),
+          },
+        }),
+      );
+
+      // 2) Tam çekim; sunucu otorite.
+      final observed = _PlainSyncSnapshot();
+      await _pullRemoteEncrypted(
+        lifetime,
+        userId,
+        deviceId,
+        cursor,
+        SyncConflictStats(),
+        observed,
+      );
+      lifetime.checkCurrent();
+
+      // 3) Plan: sunucuda olmayan tutulanlar kalkar; tombstone'lu güncellemeler
+      // atılır; kalanlar normal gönderim kuyruğunda kalır.
+      final after = _resyncLocals();
+      final afterById = {for (final r in after) r.id: r};
+      final plan = planResyncAfterPull(
+        selection: selection,
+        remoteIds: observed.remoteEncryptedIds,
+        remoteTombstoneIds: observed.remoteTombstoneIds,
+        absentUnchanged: absentUnchangedAfterPull(
+          local: after,
+          remoteIds: observed.remoteEncryptedIds,
+          cursorEpochMs: cursor,
+          nowEpochMs: DateTime.now().millisecondsSinceEpoch,
+        ),
+      );
+      var removed = 0;
+      var discarded = 0;
+      for (final id in plan.removeAbsent) {
+        final r = afterById[id];
+        if (r == null) continue;
+        // Çekim öncesi yedekte olmayan (henüz tutulmamış) kayıt da yedeğe girer.
+        backup.putIfAbsent(id, () => _rawFor(r) ?? const {});
+        byId.putIfAbsent(id, () => r);
+        await lifetime.local(() => _deleteLocal(r));
+        removed++;
+      }
+      for (final id in plan.discardTombstoned) {
+        final r = afterById[id];
+        if (r == null) continue;
+        await lifetime.local(() => _deleteLocal(r));
+        discarded++;
+      }
+      final requeued = plan.requeue
+          .where((id) => afterById.containsKey(id))
+          .length;
+      await lifetime.local(
+        () => HiveService.updateScopedMeta({
+          kResurrectionHeldMetaKey: <String, int>{},
+          kResyncBackupMetaKey: {
+            'at': DateTime.now().millisecondsSinceEpoch,
+            'records': backup.map(
+              (id, raw) =>
+                  MapEntry(id, {'kind': byId[id]!.kind.name, 'record': raw}),
+            ),
+          },
+        }),
+      );
+      result = ResyncResult(
+        backedUp: backup.length,
+        removedAbsent: removed,
+        discardedTombstoned: discarded,
+        requeued: requeued,
+      );
+    } on BackupOperationCancelled {
+      return null;
+    } catch (error) {
+      try {
+        await _recordFailure(lifetime, error);
+      } on BackupOperationCancelled {
+        // eski işlem: sessiz
+      }
+      return null;
+    } finally {
+      _syncing = false;
+    }
+    // 4) Yeniden kuyruğa alınan değişiklikler normal gönderimle gider.
+    await syncNow();
+    return result;
   }
 
   static Future<void> markSyncedNow() async {
@@ -500,6 +679,11 @@ class SyncService {
     observed.remoteEncryptedIds
       ..addAll(result.records.map((r) => r.meta.id))
       ..addAll(result.failedRowIds);
+    observed.remoteTombstoneIds.addAll(
+      result.records
+          .where((r) => r.meta.recordType == 'tombstone')
+          .map((r) => r.meta.id),
+    );
     if (result.failedRowIds.isNotEmpty) {
       observed.hadUnreadableEncryptedRows = true;
       await lifetime.local(
@@ -1721,6 +1905,9 @@ final class _PlainSyncSnapshot {
 
   /// Şifreli tablodaki tüm kimlikler (diriltme koruması için).
   final remoteEncryptedIds = <String>{};
+
+  /// Sunucuda tombstone olan kimlikler ("yeniden eşitle" için).
+  final remoteTombstoneIds = <String>{};
 
   final trackers = <String, models.Tracker>{};
   final entries = <String, models.TrackerEntry>{};

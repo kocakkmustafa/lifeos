@@ -5384,6 +5384,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Algunos registros están retenidos — toca para revisar';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Registros retenidos';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Este dispositivo estuvo sin conexión más de 30 días, así que algunos registros que ya no están en el servidor no se subieron — otro dispositivo pudo haberlos eliminado. Al volver a sincronizar se guarda primero una copia de seguridad en este dispositivo, luego se carga el estado completo del servidor (el servidor manda y lo eliminado sigue eliminado) y se reenvían tus cambios sin enviar. Los cambios en registros eliminados en otro lugar se descartan.';
+
+  @override
+  String get settingsSyncResyncAction => 'Volver a sincronizar';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Sincronización lista: $requeued cambios reenviados, $discarded descartados porque el registro se eliminó en otro lugar. La copia de seguridad queda en este dispositivo.';
+  }
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -19832,6 +19851,25 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String settingsSyncFailedSnack(Object error) {
     return 'Falló la sincronización: $error';
+  }
+
+  @override
+  String get settingsSyncHeldSub =>
+      'Algunos registros están retenidos — toca para revisar';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Registros retenidos';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Este dispositivo estuvo sin conexión más de 30 días, así que algunos registros que ya no están en el servidor no se subieron — otro dispositivo pudo haberlos eliminado. Al volver a sincronizar se guarda primero una copia de seguridad en este dispositivo, luego se carga el estado completo del servidor (el servidor manda y lo eliminado sigue eliminado) y se reenvían tus cambios sin enviar. Los cambios en registros eliminados en otro lugar se descartan.';
+
+  @override
+  String get settingsSyncResyncAction => 'Volver a sincronizar';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Sincronización lista: $requeued cambios reenviados, $discarded descartados porque el registro se eliminó en otro lugar. La copia de seguridad queda en este dispositivo.';
   }
 
   @override

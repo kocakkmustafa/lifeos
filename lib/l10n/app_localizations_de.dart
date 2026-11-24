@@ -5377,6 +5377,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Einige Einträge sind zurückgehalten — zum Prüfen tippen';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Zurückgehaltene Einträge';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Dieses Gerät war über 30 Tage offline, daher wurden einige Einträge, die auf dem Server nicht mehr vorhanden sind, nicht hochgeladen — ein anderes Gerät hat sie vielleicht gelöscht. Beim erneuten Abgleich wird zuerst ein Backup auf diesem Gerät gespeichert, dann der vollständige Stand vom Server geladen (der Server gilt, gelöschte Einträge bleiben gelöscht) und deine ungesendeten Änderungen werden erneut gesendet. Änderungen an anderswo gelöschten Einträgen werden verworfen.';
+
+  @override
+  String get settingsSyncResyncAction => 'Erneut abgleichen';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Abgleich abgeschlossen: $requeued Änderungen erneut gesendet, $discarded verworfen, weil der Eintrag anderswo gelöscht wurde. Ein Backup bleibt auf diesem Gerät.';
+  }
+
+  @override
   String get settingsRowExportTitle => 'Exportieren';
 
   @override

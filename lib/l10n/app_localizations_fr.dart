@@ -5398,6 +5398,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Certains enregistrements sont retenus — touche pour examiner';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Enregistrements retenus';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Cet appareil est resté hors ligne plus de 30 jours : des enregistrements absents du serveur n\'ont pas été envoyés — un autre appareil les a peut-être supprimés. La resynchronisation crée d\'abord une sauvegarde sur cet appareil, charge ensuite l\'état complet du serveur (le serveur fait foi, ce qui est supprimé le reste) puis renvoie tes modifications non envoyées. Les modifications d\'enregistrements supprimés ailleurs sont écartées.';
+
+  @override
+  String get settingsSyncResyncAction => 'Resynchroniser';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Resynchronisation terminée : $requeued modifications renvoyées, $discarded écartées car l\'enregistrement a été supprimé ailleurs. Une sauvegarde reste sur cet appareil.';
+  }
+
+  @override
   String get settingsRowExportTitle => 'Exporter';
 
   @override
