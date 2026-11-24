@@ -1,18 +1,18 @@
 // LIFE-UX-05a — "Hızlı kayıt": manuel giriş İKİNCİL katmandır (ana yol
 // Anlat/Sor). Eski Bugün'ün 7 hızlı çipi AYNI hedef rotalarla + su +250/+500
-// (Ön tablo C). Su yalnız seçili gün = bugünken yazılır (mevcut kartın yazım
-// yolu: `healthEntriesProvider(gün).addEntry`); diğer günlerde pasif + neden.
+// (Ön tablo C). LIFE-UX-05c2: su çipi doğrudan yazmaz; onay bekleyen taslak
+// açar (kalıcı, ADR-D02), onayı şeritte verilir. Yalnız seçili gün = bugünken;
+// diğer günlerde pasif + neden.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
-import 'package:lifeos/features/today/data/models/daily_entry.dart';
-import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
-    show healthEntriesProvider;
+import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -35,21 +35,28 @@ class _HizliKayitSayfasi extends ConsumerWidget {
   const _HizliKayitSayfasi({required this.onGit});
   final ValueChanged<String> onGit;
 
-  Future<void> _suEkle(WidgetRef ref, DateTime gun, int ml) async {
-    // Yazma YALNIZ seçili gün = bugünken; aksi hâlde hiçbir şey yazılmaz.
+  /// LIFE-UX-05c2: su çipi DOĞRUDAN YAZMAZ; "Algılandı" taslağı (kalıcı bekleyen
+  /// hat, ADR-D02) açar. Kullanıcı şeritte onaylayınca mevcut onay yolu yazar.
+  /// Yalnız seçili gün = bugünken (diğer günlerde pasif + neden).
+  void _suTaslagi(BuildContext context, WidgetRef ref, DateTime gun, int ml) {
     if (nehirGunu(DateTime.now()) != nehirGunu(gun)) return;
     HapticFeedback.selectionClick();
-    await ref
-        .read(healthEntriesProvider(nehirGunu(gun)).notifier)
-        .addEntry(
-          DailyEntry(
-            date: nehirGunu(gun),
-            trackerType: TrackerTypes.hydrationMl,
-            value: ml.toDouble(),
-            unit: 'ml',
-            source: EntrySources.manual,
-          ),
-        );
+    final simdi = DateTime.now();
+    final aday = CaptureCandidate(
+      kind: CandidateKind.water,
+      raw: '+$ml ml',
+      amount: ml.toDouble(),
+      unit: 'ml',
+      date: nehirGunu(gun),
+      provenance: SourceProvenance(
+        source: CaptureSource.userManual,
+        createdAt: simdi,
+        confidence: 1,
+      ),
+    );
+    ref.read(nehirBekleyenProvider.notifier).ekle('+$ml ml', [aday], gun);
+    // Taslak şeritte görünsün: sayfa kapanır.
+    Navigator.of(context).pop();
   }
 
   @override
@@ -120,7 +127,7 @@ class _HizliKayitSayfasi extends ConsumerWidget {
                       label: Text(etiket),
                       side: BorderSide(color: p.line),
                       onPressed: bugunMu
-                          ? () => _suEkle(ref, secili, ml)
+                          ? () => _suTaslagi(context, ref, secili, ml)
                           : null,
                     ),
                   ),
