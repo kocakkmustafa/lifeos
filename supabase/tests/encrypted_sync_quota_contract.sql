@@ -270,47 +270,68 @@ CREATE OR REPLACE FUNCTION public.encrypted_sync_quota_limits(
 DO $$
 DECLARE
   e uuid := 'eeeeeeee-0000-0000-0000-00000000000e';
-  old_del uuid; new_del uuid; marker uuid; alive uuid; liar uuid; extra uuid;
+  old1 uuid; old2 uuid; t36 uuid; t37 uuid; liar uuid;
+  soft_entry uuid; soft_plan uuid; alive uuid;
   n bigint; u record;
 BEGIN
   INSERT INTO auth.users (id) VALUES (e);
-  old_del := pg_temp.ins(e, 50, 'entry', now());                -- istemci damgası: şimdi
-  new_del := pg_temp.ins(e, 50, 'entry', now());
-  marker  := pg_temp.ins(e, 50, 'tombstone', now());
-  alive   := pg_temp.ins(e, 50, 'entry', NULL);
-  extra   := pg_temp.ins(e, 50, 'plan', now());
+  -- Temizlik YALNIZ record_type='tombstone' satırlarını siler ve yalnız sunucu
+  -- damgası 37 günden KESİN eski olanları (30 g istemci eşiği + 7 g pay).
+  old1 := pg_temp.ins(e, 50, 'tombstone', now());          -- 38 gün
+  old2 := pg_temp.ins(e, 50, 'tombstone', now());          -- 200 gün
+  t36  := pg_temp.ins(e, 50, 'tombstone', now());          -- 36 gün: kalır
+  t37  := pg_temp.ins(e, 50, 'tombstone', now());          -- tam 37 gün: kalır (kesin büyük değil)
   -- İstemci deleted_at'i 400 gün öncesi yazar (saati geri kalmış/kötü niyetli):
-  -- sunucu damgası "şimdi" olduğundan purge bunu SİLMEMELİ.
-  liar    := pg_temp.ins(e, 50, 'entry', now() - interval '400 days');
+  -- sunucu damgası "şimdi" olduğundan temizlik bunu SİLMEMELİ.
+  liar := pg_temp.ins(e, 50, 'tombstone', now() - interval '400 days');
   ASSERT (SELECT server_deleted_at FROM public.encrypted_sync_records WHERE id = liar) > now() - interval '1 minute',
     'server_deleted_at must be server time, not the client deleted_at';
+  -- Canlı kayıt türleri deleted_at taşısa ve çok eski olsa bile ASLA silinmez.
+  soft_entry := pg_temp.ins(e, 50, 'entry', now());
+  soft_plan  := pg_temp.ins(e, 50, 'plan', now());
+  alive      := pg_temp.ins(e, 50, 'entry', NULL);
 
-  PERFORM pg_temp.age(old_del, interval '200 days');
-  PERFORM pg_temp.age(new_del, interval '10 days');
-  PERFORM pg_temp.age(marker,  interval '400 days');
-  PERFORM pg_temp.age(extra,   interval '300 days');
+  PERFORM pg_temp.age(old1,       interval '38 days');
+  PERFORM pg_temp.age(old2,       interval '200 days');
+  PERFORM pg_temp.age(t36,        interval '36 days');
+  PERFORM pg_temp.age(t37,        interval '37 days');
+  PERFORM pg_temp.age(soft_entry, interval '400 days');
+  PERFORM pg_temp.age(soft_plan,  interval '300 days');
 
-  ASSERT pg_temp.raises('SELECT public.encrypted_sync_purge_tombstones(interval ''29 days'')', 'P0001'),
-    'retention under 30 days must raise';
+  ASSERT public.encrypted_sync_tombstone_min_retention() = interval '37 days',
+    'single-source floor must be 37 days (30 client + 7 margin)';
+  ASSERT pg_temp.raises('SELECT public.encrypted_sync_purge_tombstones(interval ''36 days'')', 'P0001'),
+    'retention under 37 days must raise';
   ASSERT pg_temp.raises('SELECT public.encrypted_sync_purge_tombstones(interval ''180 days'', 0)', 'P0001'),
     'max_rows 0 must raise';
   ASSERT pg_temp.raises('SELECT public.encrypted_sync_purge_tombstones(interval ''180 days'', 50001)', 'P0001'),
     'max_rows over 50000 must raise';
 
-  n := public.encrypted_sync_purge_tombstones(interval '180 days', 1);
+  n := public.encrypted_sync_purge_tombstones(interval '37 days', 1);
   ASSERT n = 1, format('max_rows=1 must purge exactly 1, purged %s', n);
-  n := public.encrypted_sync_purge_tombstones();   -- varsayılan 180 gün
-  ASSERT n = 1, format('remaining old tombstone must be purged, purged %s', n);
+  ASSERT NOT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = old2),
+    'oldest tombstone goes first';
+  n := public.encrypted_sync_purge_tombstones();   -- varsayılan = 37 gün
+  ASSERT n = 1, format('remaining 38-day tombstone must be purged, purged %s', n);
 
-  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = new_del), 'recent tombstone must stay';
-  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = marker),  'record_type=tombstone must not be purged';
-  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = alive),   'live row must stay';
-  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = liar),    'client-backdated deleted_at must not trigger purge';
-  ASSERT NOT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id IN (old_del, extra)), 'old tombstones must be gone';
+  ASSERT NOT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id IN (old1, old2)),
+    '38-day and 200-day tombstones must be gone';
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = t36),
+    '36-day tombstone must stay';
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = t37),
+    'exactly 37-day tombstone must stay (strictly older only)';
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = liar),
+    'client-backdated deleted_at must not trigger purge';
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id IN (soft_entry, soft_plan)),
+    'non-tombstone rows must never be purged, even with a very old deleted_at stamp';
+  ASSERT EXISTS (SELECT 1 FROM public.encrypted_sync_records WHERE id = alive),
+    'live row must stay';
 
   SELECT * INTO u FROM pg_temp.usage_of(e);
-  ASSERT u.c = 4, format('purge must lower row counter: %s', u.c);
+  ASSERT u.c = 6, format('purge must lower row counter: %s', u.c);
   ASSERT public.encrypted_sync_purge_tombstones() = 0, 'second purge must be a no-op';
+  ASSERT public.encrypted_sync_purge_tombstones(interval '37 days') = 0,
+    'explicit 37-day retention must not purge a tombstone aged exactly 37 days';
 END $$;
 
 -- ---------------------------------------------------------------------------

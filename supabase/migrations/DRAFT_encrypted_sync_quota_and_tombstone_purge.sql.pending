@@ -17,10 +17,13 @@
 --   3. Kota tetikleyicisi — yalnız BÜYÜTEN yazımı reddeder (SQLSTATE 53400,
 --      mesaj `sync_quota_exceeded`). Silme ve küçülten/yerinde güncelleme HER
 --      ZAMAN geçer: kotası dolu kullanıcı yer açabilir.
---   4. public.encrypted_sync_purge_tombstones() — yalnız SUNUCU damgalı silme
+--   4. public.encrypted_sync_purge_tombstones() — YALNIZ `record_type = 'tombstone'`
+--      (istemcinin yazdığı silme işaretçisi) satırlarını, SUNUCU damgalı silme
 --      zamanı (`server_deleted_at`; istemcinin yazdığı `deleted_at` DEĞİL)
---      bekleme süresini aşmış satırları siler. record_type = 'tombstone'
---      (silme-işaretçisi) silinmez. Tek seferde tek temizlik çalışır (advisory kilit).
+--      bekleme süresinden KESİN büyükse siler. Canlı kayıt (entry/tracker/plan)
+--      hiçbir koşulda silinmez. Alt sınır = istemci çevrimdışı eşiği + pay
+--      (public.encrypted_sync_tombstone_min_retention(), tek yer).
+--      Tek seferde tek temizlik çalışır (advisory kilit).
 --
 -- ÖN KOŞUL: 20260818090000_encrypted_sync_records.sql prod'da uygulanmış olmalı
 -- (prod durumu doğrulanamadı: Supabase bağlayıcısı LifeOS projesini görmüyor).
@@ -290,28 +293,42 @@ CREATE TRIGGER trg_encrypted_sync_records_truncate
 
 -- ----------------------------------------------------------------------------
 -- 4. Silinmiş kayıt (tombstone) temizliği
---    Silme = `deleted_at` dolu satır (diğer cihazlar silmeyi buradan öğrenir).
---    Bekleme süresi SUNUCU damgasıyla (`server_deleted_at`) ölçülür; istemcinin
---    yazdığı `deleted_at` ya da `record_type` sunucu garantisi DEĞİL, kullanıcının
---    yalnız KENDİ satırı üzerindeki iddiasıdır. `record_type = 'tombstone'`
---    (erasure işaretçisi) satırı temizlenmez; bu depolanan değerin kuralıdır.
---    Bekleme süresinden uzun süre çevrimdışı kalan cihaz silmeyi kaçırır ve
---    kaydı geri yazabilir: bu yüzden alt sınır 30 gün, varsayılan 180 gün
---    (docs/CLOUD_SYNC_QUOTA_POLICY.md §3; istemci tarafı bağımlılığı orada).
+--    Silme = `record_type = 'tombstone'` satırı (istemci silmeyi böyle yazar,
+--    `deleted_at` dolu; diğer cihazlar silmeyi buradan öğrenir). Temizlik YALNIZ bu
+--    satırları siler; canlı kayıt `deleted_at` taşısa bile dokunulmaz. Bekleme
+--    süresi SUNUCU damgasıyla (`server_deleted_at`) ölçülür; istemcinin yazdığı
+--    `deleted_at` sunucu garantisi DEĞİL, kullanıcının KENDİ satırı üzerindeki
+--    iddiasıdır (saati geri kalmış/kötü niyetli olabilir).
+--    Bekleme süresinden uzun çevrimdışı kalan cihaz silmeyi kaçırır ve kaydı geri
+--    yazabilir. İstemci bunu `kSyncOfflineGuardThreshold` (30 gün; lib/core/sync/
+--    sync_offline_guard.dart) ile engeller; sunucu o eşiğe 7 gün pay ekler ve
+--    yalnız bundan KESİN eski tombstone'ları siler (alt sınır = varsayılan = 37 gün).
+--    Karar: Project orchestration, 2026-11-24 (filtre `<> 'tombstone'` hataydı).
+--    İstemci eşiği değişirse BU sabit birlikte değişir (docs/CLOUD_SYNC_QUOTA_POLICY.md §3).
 -- ----------------------------------------------------------------------------
-CREATE INDEX IF NOT EXISTS idx_encrypted_sync_records_purgeable
+CREATE OR REPLACE FUNCTION public.encrypted_sync_tombstone_min_retention()
+RETURNS interval AS $$ SELECT interval '37 days' $$
+LANGUAGE sql IMMUTABLE SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.encrypted_sync_tombstone_min_retention()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- Yeniden uygulamada eski koşullu indeks kalmasın (IF NOT EXISTS koşulu güncellemez).
+DROP INDEX IF EXISTS public.idx_encrypted_sync_records_purgeable;
+CREATE INDEX idx_encrypted_sync_records_purgeable
   ON public.encrypted_sync_records (server_deleted_at)
-  WHERE server_deleted_at IS NOT NULL AND record_type <> 'tombstone';
+  WHERE server_deleted_at IS NOT NULL AND record_type = 'tombstone';
 
 CREATE OR REPLACE FUNCTION public.encrypted_sync_purge_tombstones(
-  retention interval DEFAULT interval '180 days',
+  retention interval DEFAULT public.encrypted_sync_tombstone_min_retention(),
   max_rows  integer  DEFAULT 5000
 ) RETURNS bigint AS $$
 DECLARE
   n bigint;
 BEGIN
-  IF retention < interval '30 days' THEN
-    RAISE EXCEPTION 'retention must be at least 30 days (got %)', retention;
+  IF retention < public.encrypted_sync_tombstone_min_retention() THEN
+    RAISE EXCEPTION 'retention must be at least % (got %)',
+      public.encrypted_sync_tombstone_min_retention(), retention;
   END IF;
   IF max_rows IS NULL OR max_rows < 1 OR max_rows > 50000 THEN
     RAISE EXCEPTION 'max_rows must be between 1 and 50000 (got %)', max_rows;
@@ -326,9 +343,9 @@ BEGIN
   WITH victim AS (
     SELECT id, user_id
       FROM public.encrypted_sync_records
-     WHERE server_deleted_at IS NOT NULL
-       AND record_type <> 'tombstone'
-       AND server_deleted_at < now() - retention
+     WHERE record_type = 'tombstone'
+       AND server_deleted_at IS NOT NULL
+       AND server_deleted_at < now() - retention   -- KESİN büyük (eşit değil)
      ORDER BY server_deleted_at, user_id, id
      LIMIT max_rows
        FOR UPDATE SKIP LOCKED
@@ -375,6 +392,7 @@ COMMIT;
 --   DROP FUNCTION IF EXISTS public.encrypted_sync_stamp_server_deleted_at();
 --   DROP FUNCTION IF EXISTS public.encrypted_sync_row_bytes(text, text, text, text);
 --   DROP FUNCTION IF EXISTS public.encrypted_sync_purge_tombstones(interval, integer);
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_tombstone_min_retention();
 --   DROP FUNCTION IF EXISTS public.encrypted_sync_quota_limits();
 --   DROP INDEX IF EXISTS public.idx_encrypted_sync_records_purgeable;
 --   DROP TABLE IF EXISTS public.encrypted_sync_usage;
