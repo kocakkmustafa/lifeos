@@ -192,26 +192,78 @@ void main() {
     });
   });
 
-  group('Hızlı kayıt: su +250/+500', () {
-    testWidgets('bugün: +250 ve +500 bugüne yazar', (t) async {
-      final o = bellekOrtami();
-      final saglik = SahteSaglikDeposu();
-      await pumpNehir(t, o, saglik: saglik, ekOverride: _ek);
+  group('Hızlı kayıt: su +250/+500 (LIFE-UX-05c2: taslak hattı)', () {
+    Future<void> hizliAc(WidgetTester t) async {
       await t.tap(find.byKey(const ValueKey('nehir-hizli')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('nehir-su-250')));
-      await t.pump();
-      await t.tap(find.byKey(const ValueKey('nehir-su-500')));
-      await t.pump();
-      expect(saglik.kayitlar.map((e) => e.value), [250, 500]);
-      expect(
-        saglik.kayitlar.every(
-          (e) =>
-              e.trackerType == TrackerTypes.hydrationMl &&
-              DateUtils.isSameDay(e.date, DateTime.now()),
-        ),
-        isTrue,
+    }
+
+    testWidgets('bugün: çip DOĞRUDAN YAZMAZ; taslak açar, onayla yazar', (
+      t,
+    ) async {
+      final o = bellekOrtami();
+      final saglik = SahteSaglikDeposu();
+      final y = KayitliYuzey();
+      await pumpNehir(
+        t,
+        o,
+        saglik: saglik,
+        yuzey: y,
+        gercekDepo: true,
+        ekOverride: _ek,
       );
+      await hizliAc(t);
+      await t.tap(find.byKey(const ValueKey('nehir-su-250')));
+      await t.pumpAndSettle();
+      // Sayfa kapandı; hiçbir şey yazılmadı; taslak şeritte.
+      expect(find.byKey(const ValueKey('nehir-su-250')), findsNothing);
+      expect(saglik.kayitlar, isEmpty);
+      expect(y.cagrilar, isEmpty);
+      expect(find.byKey(const ValueKey('nehir-serit-baslik')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nehir-onay-1')), findsOneWidget);
+      expect(await o.depo.confirmedFor('guest'), isEmpty);
+
+      // Tek dokunuşla onay (güven 1.0): yazım mevcut onay yolundan, bugüne.
+      final onayla = find.byKey(const ValueKey('nehir-onayla-1'));
+      await t.ensureVisible(onayla);
+      await t.pumpAndSettle();
+      await t.tap(onayla);
+      await t.pumpAndSettle();
+      expect(y.cagrilar, [TrackerTypes.hydrationMl]);
+      expect(y.tutarlar, [250.0]);
+      expect(DateUtils.isSameDay(y.gunler.single, DateTime.now()), isTrue);
+      expect(find.byKey(const ValueKey('nehir-onay-1')), findsNothing);
+    });
+
+    testWidgets('iki dokunuş = iki ayrı taslak; ikisi de yazmaz', (t) async {
+      final o = bellekOrtami();
+      final y = KayitliYuzey();
+      await pumpNehir(t, o, yuzey: y, gercekDepo: true, ekOverride: _ek);
+      for (final ml in ['250', '500']) {
+        await hizliAc(t);
+        await t.tap(find.byKey(ValueKey('nehir-su-$ml')));
+        await t.pumpAndSettle();
+      }
+      expect(y.cagrilar, isEmpty);
+      expect(find.byKey(const ValueKey('nehir-onay-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nehir-onay-2')), findsOneWidget);
+    });
+
+    testWidgets('su taslağı yeni oturumda kalır, kayıt değildir (ADR-D02)', (
+      t,
+    ) async {
+      final o = bellekOrtami();
+      final y = KayitliYuzey();
+      await pumpNehir(t, o, yuzey: y, gercekDepo: true, ekOverride: _ek);
+      await hizliAc(t);
+      await t.tap(find.byKey(const ValueKey('nehir-su-500')));
+      await t.pumpAndSettle();
+
+      await pumpNehir(t, o, yuzey: y, gercekDepo: true, ekOverride: _ek);
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('nehir-serit-baslik')), findsOneWidget);
+      expect(y.cagrilar, isEmpty);
+      expect(await o.depo.confirmedFor('guest'), isEmpty);
     });
 
     for (final fark in [-1, 2]) {
@@ -232,6 +284,11 @@ void main() {
           await t.tap(find.byKey(const ValueKey('nehir-su-250')));
           await t.pump();
           expect(saglik.kayitlar, isEmpty);
+          // Taslak da açılmaz (pasif çip).
+          expect(
+            find.byKey(const ValueKey('nehir-serit-baslik')),
+            findsNothing,
+          );
         },
       );
     }

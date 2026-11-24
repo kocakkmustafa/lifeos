@@ -65,6 +65,7 @@ part 'app_database.g.dart';
     MonthlySummaries,
     AlignmentDays,
     CaptureCandidates,
+    PendingCaptureDrafts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -82,7 +83,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void>? _closeFuture;
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   Future<void> close() => _closeFuture ??= _closeOnce();
@@ -486,6 +487,12 @@ class AppDatabase extends _$AppDatabase {
       // tabloyu bırakıp sürümü 22'ye çekmek.
       if (from < 23) {
         await m.createTable(captureCandidates);
+      }
+      // v23 → v24: kalıcı bekleyen taslaklar (LIFE-UX-05d, ADR-D02;
+      // capture_tables.dart). Pure additive: yeni tablo, mevcut hiçbir satıra
+      // dokunulmaz. Geri alma = tabloyu bırakıp sürümü 23'e çekmek.
+      if (from < 24) {
+        await m.createTable(pendingCaptureDrafts);
       }
     },
     beforeOpen: (details) async {

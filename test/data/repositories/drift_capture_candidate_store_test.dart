@@ -45,8 +45,8 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('schema is v23 and the new table is created empty', () async {
-    expect(db.schemaVersion, 23);
+  test('schema is v24 and the candidate table is created empty', () async {
+    expect(db.schemaVersion, 24);
     final n = await db
         .customSelect('SELECT COUNT(*) AS n FROM capture_candidates')
         .getSingle();
@@ -198,7 +198,7 @@ void main() {
   });
 
   test(
-    'v22 database with data upgrades to v23 without touching any row',
+    'v22 database with data upgrades to the current schema without touching any row',
     () async {
       final dir = Directory.systemTemp.createTempSync('mig_');
       final file = File('${dir.path}/m.db');
@@ -221,7 +221,7 @@ void main() {
           .getSingle();
       expect(n.read<int>('n'), 0);
       final v = await second.customSelect('PRAGMA user_version').getSingle();
-      expect(v.data.values.single, 23);
+      expect(v.data.values.single, 24);
       // Yükseltmede HİÇBİR mevcut tablo değişmez (satır içeriği birebir).
       expect(await _digest(second), before);
       final integrity = await second
@@ -239,7 +239,7 @@ Future<Map<String, List<String>>> _digest(AppDatabase db) async {
   final tables = await db
       .customSelect(
         "SELECT name FROM sqlite_master WHERE type = 'table' "
-        "AND name NOT LIKE 'sqlite_%' AND name != 'capture_candidates' "
+        "AND name NOT LIKE 'sqlite_%' AND name NOT IN ('capture_candidates', 'pending_capture_drafts') "
         'ORDER BY name',
       )
       .get();

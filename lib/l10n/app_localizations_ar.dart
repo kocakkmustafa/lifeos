@@ -5338,6 +5338,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack =>
+      'مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get settingsSyncQuotaRowSub =>
+      'التخزين السحابي ممتلئ — المزامنة متوقفة';
+
+  @override
   String get settingsRowExportTitle => 'تصدير';
 
   @override

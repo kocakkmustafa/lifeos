@@ -5381,6 +5381,14 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack =>
+      'Pamięć w chmurze jest pełna, dlatego synchronizacja jest wstrzymana. Twoje dane są bezpieczne na tym urządzeniu. Spróbuj ponownie później.';
+
+  @override
+  String get settingsSyncQuotaRowSub =>
+      'Chmura pełna — synchronizacja wstrzymana';
+
+  @override
   String get settingsRowExportTitle => 'Eksport';
 
   @override

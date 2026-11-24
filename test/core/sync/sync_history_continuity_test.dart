@@ -74,6 +74,9 @@ class _MemoryRest {
   int? rowCap;
   String? failMethod;
   String? failTable;
+  // Sunucu kotası (53400 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
+  // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §2.
+  bool quotaExceeded = false;
   String? commitThenDeleteAndLoseResponseFor;
   Future<void> Function(http.Request request)? beforeRequest;
 
@@ -176,6 +179,15 @@ class _MemoryRest {
       return _reply(request, {
         'message': 'synthetic transport failure',
       }, status: 500);
+    }
+    if (quotaExceeded &&
+        table == kEncryptedSyncTable &&
+        (request.method == 'POST' || request.method == 'PATCH')) {
+      return _reply(request, {
+        'code': '53400',
+        'message': 'sync_quota_exceeded',
+        'details': 'records=5/4 bytes=250/1000',
+      }, status: 503);
     }
     final query = request.url.queryParameters;
     if (request.method == 'GET') {
@@ -1123,6 +1135,131 @@ void main() {
     },
   );
 
+  int encryptedWriteRequests() => rest.requests
+      .where(
+        (r) =>
+            r.url.pathSegments.last == kEncryptedSyncTable &&
+            (r.method == 'POST' || r.method == 'PATCH'),
+      )
+      .length;
+
+  test('Q01 server quota (53400) stops sync with a distinct status, no retry, '
+      'local data intact', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(300);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    final meta = HiveService.readScopedMeta();
+    expect(meta['syncStatus'], 'quota_exceeded', reason: syncContext());
+    expect(meta['lastSyncError'], 'sync_quota_exceeded');
+    expect(
+      encryptedWriteRequests(),
+      1,
+      reason: 'A quota refusal is not transient: no automatic retry',
+    );
+    expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(300)), isFalse);
+    expect(localIds(), contains(_id(300)), reason: 'No local data loss');
+    expect(
+      HiveService.readEntry(_id(300))!['localSyncPending'],
+      isTrue,
+      reason: 'The unsynced record stays queued for a later upload',
+    );
+    expect(SyncService.isQuotaBlocked, isTrue);
+  });
+
+  test('Q02 automatic sync pauses while quota-blocked; manual sync retries and '
+      'recovers once space is freed', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(301);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    final blockedRequests = rest.requests.length;
+
+    await SyncService.syncNow();
+    await SyncService.scheduleSync(delay: Duration.zero);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(
+      rest.requests.length,
+      blockedRequests,
+      reason: 'Automatic triggers must not hammer a full quota',
+    );
+
+    rest.quotaExceeded = false;
+    await SyncService.syncNow(manual: true);
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      'success',
+      reason: syncContext(),
+    );
+    expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(301)), isTrue);
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
+
+  test('Q03 automatic sync resumes after the quota pause window', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(302);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    expect(SyncService.isQuotaBlocked, isTrue);
+
+    await HiveService.updateScopedMeta({
+      'syncQuotaBlockedAtEpochMs': DateTime.now()
+          .subtract(SyncService.quotaPauseWindow + const Duration(minutes: 1))
+          .millisecondsSinceEpoch,
+    });
+    expect(SyncService.isQuotaBlocked, isFalse);
+    rest.quotaExceeded = false;
+    await SyncService.syncNow();
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      'success',
+      reason: syncContext(),
+    );
+  });
+
+  test('Q05 a manual retry that fails transiently keeps the quota pause; only '
+      'a successful sync lifts it', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(304);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    expect(SyncService.isQuotaBlocked, isTrue);
+
+    rest.quotaExceeded = false;
+    rest.failMethod = 'POST';
+    rest.failTable = kEncryptedSyncTable;
+    await SyncService.syncNow(manual: true);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+    expect(
+      SyncService.isQuotaBlocked,
+      isTrue,
+      reason: 'A transient failure proves nothing about quota being free',
+    );
+    final pausedRequests = rest.requests.length;
+    await SyncService.syncNow();
+    expect(
+      rest.requests.length,
+      pausedRequests,
+      reason: 'Automatic triggers stay paused after a failed manual retry',
+    );
+
+    rest.failMethod = null;
+    rest.failTable = null;
+    await SyncService.syncNow(manual: true);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
+
+  test('Q04 a transient server error is not mistaken for quota', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(303);
+    rest.failMethod = 'POST';
+    rest.failTable = kEncryptedSyncTable;
+    await SyncService.syncNow();
+    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
+
   test(
     'real encrypted push excludes local-only intent from decrypted payload',
     () async {
@@ -1518,6 +1655,28 @@ void main() {
           reason: 'A child of a held parent must not become an orphan upstream',
         );
         expect(localIds(), contains(_id(407)), reason: 'Local data retained');
+        // Tutulan bekleyen çocuk "ertelenmiş revizyon" sayılmaz: senkron her
+        // seferinde aynı hatayla düşüp kilitlenmemeli (reviewer bulgusu #347).
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: 'A held pending child must not lock sync: ${syncContext()}',
+        );
+        expect(
+          HiveService.readEntry(_id(407))!['localSyncPending'],
+          isTrue,
+          reason: 'The held child stays pending (never uploaded)',
+        );
+        await SyncService.syncNow();
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: 'Second sync also completes: ${syncContext()}',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(407)),
+          isFalse,
+        );
       },
     );
 
@@ -1616,12 +1775,17 @@ void main() {
     });
   });
   group('resync out of hold', () {
-    Future<void> remoteTombstone(int n, DateTime at) async {
+    Future<void> remoteTombstone(
+      int n,
+      DateTime at, {
+      String? id,
+      String entityType = 'entry',
+    }) async {
       final ms = at.millisecondsSinceEpoch;
       final row = await EncryptedSyncRowCodec.toRow(
         payload: {
-          'id': _id(n),
-          'entityType': 'entry',
+          'id': id ?? _id(n),
+          'entityType': entityType,
           'deletedAtEpochMs': ms,
           'deviceId': 'author-device',
         },
@@ -1629,7 +1793,7 @@ void main() {
         context: SyncRecordContext(
           userId: _a,
           recordType: 'tombstone',
-          id: _id(n),
+          id: id ?? _id(n),
           schemaVersion: 1,
           keyVersion: 1,
           updatedAt: DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
@@ -1842,6 +2006,99 @@ void main() {
         final r = await SyncService.resync();
         expect(r!.discardedTombstoned, 1);
         expect(localIds(), isNot(contains(_id(431))));
+      },
+    );
+
+    test(
+      'C07 a tracker the pull already deleted also clears its unsent children',
+      () async {
+        await HiveService.updateScopedMeta({
+          'encryptedSyncEnabled': true,
+          'lastSyncAtEpochMs': DateTime.now()
+              .subtract(const Duration(days: 60))
+              .millisecondsSinceEpoch,
+        });
+        final old = TrackerDto.fromRow({
+          'id': _tracker,
+          'user_id': _a,
+          'title': 'Synthetic tracker',
+          'value_type': 'number',
+          'device_id': _device,
+          'created_at': DateTime.now()
+              .subtract(const Duration(days: 90))
+              .toIso8601String(),
+          'updated_at': DateTime.now()
+              .subtract(const Duration(days: 90))
+              .toIso8601String(),
+        }).toLocal();
+        rest.tables['trackers']!.remove(_tracker);
+        await HiveService.writeTracker(_tracker, old.toMap());
+        await seedLocal(430);
+        await SyncService.syncNow();
+        expect(SyncService.heldResurrectionCount, greaterThanOrEqualTo(2));
+        await seedLocal(432); // hold'dan sonra, gönderilmemiş
+        await remoteTombstone(
+          0,
+          DateTime.now().subtract(const Duration(days: 10)),
+          id: _tracker,
+          entityType: 'tracker',
+        );
+
+        final r = await SyncService.resync();
+        expect(r, isNotNull);
+        expect(
+          HiveService.readTracker(_tracker),
+          isNull,
+          reason: 'The pull applied the tracker tombstone',
+        );
+        expect(localIds(), isNot(contains(_id(430))));
+        expect(
+          localIds(),
+          isNot(contains(_id(432))),
+          reason: 'Child of a tracker deleted by the pull must not survive',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(432)),
+          isFalse,
+          reason: 'No orphan entry uploaded by the final sync',
+        );
+        expect(latestBackup().keys, containsAll([_id(430), _id(432)]));
+      },
+    );
+
+    test(
+      'C08 an edit made while the pull runs is not deleted as a stale held '
+      'record',
+      () async {
+        await holdOne();
+        var edited = false;
+        rest.beforeRequest = (request) async {
+          if (!edited &&
+              request.method == 'GET' &&
+              request.url.pathSegments.last == kEncryptedSyncTable) {
+            edited = true;
+            await updateWithWriter(_id(420));
+          }
+        };
+        final r = await SyncService.resync();
+        rest.beforeRequest = null;
+        expect(edited, isTrue);
+        expect(r, isNotNull);
+        expect(
+          localIds(),
+          contains(_id(420)),
+          reason: 'The user\'s concurrent edit must survive the resync',
+        );
+        expect(
+          HiveService.readEntry(_id(420))!['valueNum'],
+          77,
+          reason: 'The edit is kept, not replaced by anything',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(420)),
+          isTrue,
+          reason: 'Deliberate new data uploads through the final sync',
+        );
       },
     );
 

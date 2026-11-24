@@ -5375,6 +5375,14 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack =>
+      'Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.';
+
+  @override
+  String get settingsSyncQuotaRowSub =>
+      'Penyimpanan cloud penuh — sinkronisasi dijeda';
+
+  @override
   String get settingsRowExportTitle => 'Ekspor';
 
   @override

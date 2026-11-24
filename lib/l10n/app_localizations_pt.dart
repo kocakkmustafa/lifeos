@@ -5393,6 +5393,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack =>
+      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+
+  @override
+  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -19844,6 +19851,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String settingsSyncResyncDone(Object discarded, Object requeued) {
     return 'Ressincronização concluída: $requeued alterações reenviadas, $discarded descartadas porque o registro foi excluído em outro lugar. O backup fica neste dispositivo.';
   }
+
+  @override
+  String get settingsSyncQuotaSnack =>
+      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+
+  @override
+  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
 
   @override
   String get settingsRowExportTitle => 'Exportar';

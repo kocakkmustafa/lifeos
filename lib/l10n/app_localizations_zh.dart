@@ -5164,6 +5164,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+
+  @override
+  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -18954,6 +18960,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String settingsSyncResyncDone(Object discarded, Object requeued) {
     return '重新同步完成：已重新发送 $requeued 项更改，因记录在别处已删除而丢弃 $discarded 项。备份保留在此设备上。';
   }
+
+  @override
+  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+
+  @override
+  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
   String get settingsRowExportTitle => '导出';

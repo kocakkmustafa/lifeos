@@ -3677,6 +3677,8 @@
   "settingsSyncHeldDialogBody": "To urządzenie było offline ponad 30 dni, więc część wpisów, których nie ma już na serwerze, nie została wysłana — inne urządzenie mogło je usunąć. Ponowna synchronizacja najpierw zapisuje kopię zapasową na tym urządzeniu, potem wczytuje pełny stan z serwera (serwer ma pierwszeństwo, usunięte wpisy pozostają usunięte) i ponownie wysyła niewysłane zmiany. Zmiany wpisów usuniętych gdzie indziej są odrzucane.",
   "settingsSyncResyncAction": "Synchronizuj ponownie",
   "settingsSyncResyncDone": "Synchronizacja zakończona: ponownie wysłano {requeued} zmian, odrzucono {discarded}, bo wpis usunięto gdzie indziej. Kopia zapasowa zostaje na tym urządzeniu.",
+  "settingsSyncQuotaSnack": "Pamięć w chmurze jest pełna, dlatego synchronizacja jest wstrzymana. Twoje dane są bezpieczne na tym urządzeniu. Spróbuj ponownie później.",
+  "settingsSyncQuotaRowSub": "Chmura pełna — synchronizacja wstrzymana",
   "settingsRowExportTitle": "Eksport",
   "settingsRowExportSub": "Pobierz JSON / CSV",
   "settingsRowDoctorReportTitle": "Raport dla lekarza (PDF)",
