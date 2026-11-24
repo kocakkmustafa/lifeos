@@ -1796,6 +1796,8 @@ void main() {
         await seedLocal(430);
         await SyncService.syncNow();
         expect(SyncService.heldResurrectionCount, greaterThanOrEqualTo(2));
+        // Hold'dan sonra, tutulan tracker'ın altına yeni gönderilmemiş kayıt.
+        await seedLocal(432);
 
         final r = await SyncService.resync();
         expect(r, isNotNull);
@@ -1805,9 +1807,18 @@ void main() {
           isNot(contains(_id(430))),
           reason: 'No orphan child',
         );
-        expect(latestBackup().keys, containsAll([_tracker, _id(430)]));
+        expect(
+          latestBackup().keys,
+          containsAll([_tracker, _id(430), _id(432)]),
+        );
         final remote = rest.tables[kEncryptedSyncTable]!;
         expect(remote.containsKey(_tracker), isFalse);
+        expect(
+          remote.containsKey(_id(432)),
+          isFalse,
+          reason:
+              'Unsent child of a removed tracker must not upload as an orphan',
+        );
         expect(
           remote.containsKey(_id(430)),
           isFalse,
