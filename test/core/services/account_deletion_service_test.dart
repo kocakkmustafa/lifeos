@@ -1185,7 +1185,11 @@ void main() {
     // Every Drift table must be listed in exactly one set below. A table added
     // later fails the coverage test until someone decides which set it is in:
     // there is no silent skip.
-    const ownerPurged = {...financeRollbackTables, 'capture_candidates'};
+    const ownerPurged = {
+      ...financeRollbackTables,
+      'capture_candidates',
+      'pending_capture_drafts',
+    };
     // No owner column and the schema may not change, so erasure empties the
     // whole table (the local database belongs to the device's single user).
     //

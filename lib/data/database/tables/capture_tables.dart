@@ -52,3 +52,60 @@ class CaptureCandidates extends Table {
     {ownerRef, source, sourceRef},
   ];
 }
+
+/// LIFE-UX-05d (ADR-D02, kurucu kararı 2026-11-21 "Onayla, şimdi yapılsın") —
+/// henüz ONAYLANMAMIŞ taslaklar ("Algılandı"). Uygulama kapanınca düşmesin
+/// diye kalıcıdır; ama KAYIT DEĞİLDİR: [CaptureCandidates]'a girmez, hiçbir
+/// özet/sorgu/bakiye bu tabloyu okumaz. Onaylanınca satır silinir ve onaylı
+/// aday yalnız [CaptureCandidates]'a yazılır; reddedilince satır silinir.
+///
+/// Sahip `owner_ref` ile ayrılır (onaylı adayla aynı değerler); hesap silinince
+/// topluca silinir.
+///
+/// Geri alma: tabloyu bırakıp `schemaVersion` 23'e dönmek; onaylı kayıtlar
+/// başka tabloda olduğundan etkilenmez, yalnız onaysız taslaklar kaybolur.
+@DataClassName('PendingCaptureDraftRow')
+class PendingCaptureDrafts extends Table {
+  TextColumn get id => text()();
+
+  /// Boş değil: `guest` ya da `acct:<scope>` (FinanceOwnerRefs).
+  TextColumn get ownerRef => text()();
+
+  /// Kullanıcının yazdığı tam metin (taslağın doğduğu cümle).
+  TextColumn get sourceText => text()();
+
+  /// `CandidateKind.name`.
+  TextColumn get kind => text()();
+
+  /// Adayın ham metni (cümleden ayrılmış parça).
+  TextColumn get rawText => text()();
+  RealColumn get amount => real().nullable()();
+  TextColumn get unit => text().nullable()();
+
+  /// YYYY-MM-DD; tarihsiz adayda null.
+  TextColumn get date => text().nullable()();
+
+  /// `CaptureSource.wireName`.
+  TextColumn get source => text()();
+  TextColumn get sourceRef => text().nullable()();
+  RealColumn get confidence => real()();
+
+  /// JSON: `[{at, field, from, to}]`.
+  TextColumn get editHistoryJson => text().withDefault(const Constant('[]'))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  /// Taslak doğduğunda seçili gün (YYYY-MM-DD); ölçüm/finans için öneri.
+  TextColumn get defaultDay => text()();
+
+  /// Kullanıcı "kontrol ettim" dedi mi (düşük güvenli taslak için).
+  BoolColumn get checked => boolean().withDefault(const Constant(false))();
+
+  /// `possibleTwin`: yazılmadı, kullanıcı "yine de ekle" diyebilir.
+  BoolColumn get twinWaiting => boolean().withDefault(const Constant(false))();
+
+  /// Sıralama (ekleme sırası korunur).
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

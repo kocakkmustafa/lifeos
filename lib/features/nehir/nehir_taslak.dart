@@ -1,7 +1,17 @@
-// LIFE-UX-04 adım B — oturum içi onay bekleyen taslaklar ("Algılandı").
-// KALICI DEĞİL: kalıcı bekleyen-aday listesi şema ister (ADR-D02); uygulama
-// kapanınca taslaklar düşer ve bu ekranda yazılıdır.
+// LIFE-UX-04 adım B / LIFE-UX-05d — onay bekleyen taslaklar ("Algılandı").
+// LIFE-UX-05d (ADR-D02): taslaklar KALICIDIR (`pending_capture_drafts`);
+// uygulama kapanınca düşmez, ama KAYIT DEĞİLDİR: onaylanana kadar hiçbir özet,
+// sorgu ya da bakiye bunu okumaz. Onay/ret taslak satırını siler.
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/domain/capture/pending_draft_store.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/application/memory/memory_query_service.dart';
@@ -16,9 +26,14 @@ class NehirTaslak {
     this.kontrolEdildi = false,
     this.ikizBekliyor = false,
     this.mesaj,
+    this.kaliciId,
   });
 
+  /// Oturum içi sıra numarası (satır anahtarı); kalıcı kimlik DEĞİLDİR.
   final int id;
+
+  /// Kalıcı satır kimliği (uuid); null = yalnız bellekte (kalıcı depo yok).
+  final String? kaliciId;
 
   /// Kullanıcının yazdığı metin.
   final String metin;
@@ -94,14 +109,124 @@ class NehirTaslak {
     kontrolEdildi: kontrolEdildi ?? this.kontrolEdildi,
     ikizBekliyor: ikizBekliyor ?? this.ikizBekliyor,
     mesaj: mesajiSil ? null : (mesaj ?? this.mesaj),
+    kaliciId: kaliciId,
   );
+
+  PendingDraftRecord? get kalici {
+    final k = kaliciId;
+    if (k == null) return null;
+    return PendingDraftRecord(
+      id: k,
+      sourceText: metin,
+      candidate: aday,
+      defaultDay: varsayilanGun,
+      checked: kontrolEdildi,
+      twinWaiting: ikizBekliyor,
+    );
+  }
 }
 
 class NehirBekleyen extends Notifier<List<NehirTaslak>> {
   int _sayac = 0;
 
+  /// Her kurulumda artar: yükleme sürerken sahip/dönem değişirse eski
+  /// yüklemenin sonucu atılır (başka hesabın taslağı sızmaz).
+  int _nesil = 0;
+
+  /// Bu nesilde silinen kalıcı kimlikler: süren yükleme onları geri getirmez.
+  final _silinen = <String>{};
+  static const _uuid = Uuid();
+
   @override
-  List<NehirTaslak> build() => const [];
+  List<NehirTaslak> build() {
+    // Hesap/sahip değişince yeniden kurulur ve yeni sahibin taslakları yüklenir.
+    ref.watch(financeOwnerEpochProvider);
+    _nesil++;
+    _silinen.clear();
+    unawaited(yukle());
+    return const [];
+  }
+
+  String? _sahip() {
+    try {
+      return currentCaptureOwnerRef();
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Kalıcı depodaki taslakları, bu arada eklenenlerin ÖNÜNE koyar (aynı
+  /// kalıcı kimlik iki kez girmez). Depo okunamazsa oturum içi liste korunur.
+  Future<void> yukle() async {
+    final sahip = _sahip();
+    if (sahip == null) return;
+    final nesil = _nesil;
+    final List<PendingDraftRecord> kayitlar;
+    try {
+      kayitlar = await ref
+          .read(pendingDraftStoreProvider)
+          .load(ownerRef: sahip);
+    } on Object catch (e) {
+      if (kDebugMode) debugPrint('[nehir] bekleyen taslaklar okunamadı: $e');
+      return;
+    }
+    // Bu arada sahip/dönem değiştiyse ya da kapandıysa sonuç atılır.
+    if (!ref.mounted || nesil != _nesil || sahip != _sahip()) return;
+    final mevcut = {for (final t in state) ?t.kaliciId};
+    final yuklenen = [
+      for (final k in kayitlar)
+        if (!mevcut.contains(k.id) && !_silinen.contains(k.id))
+          NehirTaslak(
+            id: ++_sayac,
+            metin: k.sourceText,
+            aday: k.candidate,
+            varsayilanGun: k.defaultDay,
+            kontrolEdildi: k.checked,
+            ikizBekliyor: k.twinWaiting,
+            kaliciId: k.id,
+          ),
+    ];
+    if (yuklenen.isEmpty) return;
+    state = [...yuklenen, ...state];
+  }
+
+  /// Yazım başarısızsa taslak oturumda yaşamaya devam eder; yalnız kalıcılık
+  /// kaybolur (hiçbir kayıt yazılmaz/silinmez, kullanıcıya yanlış vaat yok:
+  /// taslak zaten kayıt sayılmaz).
+  void _yaz(NehirTaslak t) {
+    final k = t.kalici;
+    final sahip = _sahip();
+    if (k == null || sahip == null) return;
+    unawaited(
+      _guvenli(
+        'yazılamadı',
+        () => ref.read(pendingDraftStoreProvider).save(k, ownerRef: sahip),
+      ),
+    );
+  }
+
+  void _sil(NehirTaslak t) {
+    final k = t.kaliciId;
+    final sahip = _sahip();
+    if (k == null) return;
+    _silinen.add(k);
+    if (sahip == null) return;
+    unawaited(
+      _guvenli(
+        'silinemedi',
+        () => ref.read(pendingDraftStoreProvider).remove(k, ownerRef: sahip),
+      ),
+    );
+  }
+
+  /// Depo hatası (senkron ya da eşzamansız) arayüzü düşürmez.
+  Future<void> _guvenli(String ne, Future<void> Function() islem) async {
+    try {
+      await islem();
+    } on Object catch (e) {
+      if (kDebugMode) debugPrint('[nehir] taslak $ne: $e');
+    }
+  }
 
   /// Anlaşılan (unknown olmayan) adayları taslak yapar; eklenen sayısı döner.
   int ekle(String metin, List<CaptureCandidate> adaylar, DateTime seciliGun) {
@@ -113,17 +238,21 @@ class NehirBekleyen extends Notifier<List<NehirTaslak>> {
             metin: metin,
             aday: c,
             varsayilanGun: nehirGunu(seciliGun),
+            kaliciId: _uuid.v4(),
           ),
     ];
     state = [...state, ...yeni];
+    yeni.forEach(_yaz);
     return yeni.length;
   }
 
   void _guncelle(int id, NehirTaslak Function(NehirTaslak) f) {
+    NehirTaslak? degisen;
     state = [
       for (final t in state)
-        if (t.id == id) f(t) else t,
+        if (t.id == id) (degisen = f(t)) else t,
     ];
+    if (degisen != null) _yaz(degisen);
   }
 
   void duzelt(int id, {double? tutar, DateTime? tarih}) => _guncelle(
@@ -148,10 +277,17 @@ class NehirBekleyen extends Notifier<List<NehirTaslak>> {
   void mesaj(int id, String metin) =>
       _guncelle(id, (t) => t.kopya(mesaj: metin, ikizBekliyor: false));
 
-  void kaldir(int id) => state = [
-    for (final t in state)
-      if (t.id != id) t,
-  ];
+  void kaldir(int id) {
+    final gidenler = [
+      for (final t in state)
+        if (t.id == id) t,
+    ];
+    state = [
+      for (final t in state)
+        if (t.id != id) t,
+    ];
+    gidenler.forEach(_sil);
+  }
 }
 
 final nehirBekleyenProvider =

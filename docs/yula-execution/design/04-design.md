@@ -284,7 +284,7 @@ Durumlar `found/none/noRecords/unsupported` (ADR-0004 §3). "Bu ay ne kadar harc
    her kart: kaynak çipi + güven (%) + "yalnız algılandı, gerçekleşen değil"
 ```
 
-Kurallar: bekleyen kayıt gizlenmez; 0 ise şerit hiç çizilmez (boş durum: "Onay bekleyen yok" yalnız şerit açılırsa). **v1 "Algılandı" kaynağı yalnız** oturum içi aday hattıdır (Anlat/Sor'dan gelen, henüz onaylanmamış `CaptureCandidate`'lar) + Health Connect **bağlantı önerisi** (kart). Kaynak seçenekleri: yazdın/ses/fiş (ADR-0001 §3 `wireName`). Kalıcı "bekleyen" listesi **yeni şema ister (ADR-D02)**; uygulama kapanınca onaylanmamış taslak düşer ve bu **ekranda yazılır** ("Onaylamadığın taslaklar kaydedilmedi"). Health Connect okumaları aday hattında DEĞİLDİR: "Cihazdan" satırı olarak (§6) gösterilir, onay beklemez, şeritte yer almaz (UX-02 §3). HC okuması için onay/düzeltme akışı **v2/ADR-D02**.
+Kurallar: bekleyen kayıt gizlenmez; 0 ise şerit hiç çizilmez (boş durum: "Onay bekleyen yok" yalnız şerit açılırsa). **v1 "Algılandı" kaynağı yalnız** oturum içi aday hattıdır (Anlat/Sor'dan gelen, henüz onaylanmamış `CaptureCandidate`'lar) + Health Connect **bağlantı önerisi** (kart). Kaynak seçenekleri: yazdın/ses/fiş (ADR-0001 §3 `wireName`). Kalıcı "bekleyen" liste **LIFE-UX-05d ile eklendi (ADR-D02, yerel Drift v24 `pending_capture_drafts`)**: onaylanmamış taslak uygulama kapanınca kalır, ama **kayıt değildir** (hiçbir özet/sorgu/bakiye okumaz; onay ya da ret satırı siler; hesap silinince temizlenir); şerit notu bunu yazar ("Taslaklar kayıt değildir…"). Health Connect okumaları aday hattında DEĞİLDİR: "Cihazdan" satırı olarak (§6) gösterilir, onay beklemez, şeritte yer almaz (UX-02 §3). HC okuması için onay/düzeltme akışı **v2/ADR-D02**.
 
 ### W7 — Alanlar ana
 
