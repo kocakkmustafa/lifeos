@@ -128,9 +128,11 @@ class SyncService {
   static bool get isQuotaBlocked {
     if (!HiveService.isInitialized) return false;
     final meta = HiveService.readScopedMeta();
-    if (meta['syncStatus'] != kSyncStatusQuotaExceeded) return false;
+    // Duraklama son denemenin durumundan değil kota damgasından okunur: elle
+    // "şimdi senkronla" geçici hatayla (çevrimdışı/sunucu) `error`a düşse bile
+    // kota hâlâ boşalmış sayılmaz. Damga yalnız başarılı senkronda silinir.
     final at = meta['syncQuotaBlockedAtEpochMs'];
-    if (at is! int) return true;
+    if (at is! int) return meta['syncStatus'] == kSyncStatusQuotaExceeded;
     final blockedFor = DateTime.now().millisecondsSinceEpoch - at;
     // Saat geri alınmışsa (negatif süre) duraklama sonsuza uzamasın.
     return blockedFor >= 0 && blockedFor < quotaPauseWindow.inMilliseconds;
@@ -395,6 +397,9 @@ class SyncService {
     await HiveService.updateScopedMeta({
       'syncStatus': status,
       'lastSyncError': error,
+      // Başarılı senkron kotanın boşaldığını kanıtlar; duraklama damgası yalnız
+      // burada kalkar (başarısız deneme onu korur, bkz. [isQuotaBlocked]).
+      if (status == 'success') 'syncQuotaBlockedAtEpochMs': null,
     });
   }
 

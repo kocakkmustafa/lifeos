@@ -1215,6 +1215,39 @@ void main() {
     );
   });
 
+  test('Q05 a manual retry that fails transiently keeps the quota pause; only '
+      'a successful sync lifts it', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(304);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    expect(SyncService.isQuotaBlocked, isTrue);
+
+    rest.quotaExceeded = false;
+    rest.failMethod = 'POST';
+    rest.failTable = kEncryptedSyncTable;
+    await SyncService.syncNow(manual: true);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+    expect(
+      SyncService.isQuotaBlocked,
+      isTrue,
+      reason: 'A transient failure proves nothing about quota being free',
+    );
+    final pausedRequests = rest.requests.length;
+    await SyncService.syncNow();
+    expect(
+      rest.requests.length,
+      pausedRequests,
+      reason: 'Automatic triggers stay paused after a failed manual retry',
+    );
+
+    rest.failMethod = null;
+    rest.failTable = null;
+    await SyncService.syncNow(manual: true);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
+
   test('Q04 a transient server error is not mistaken for quota', () async {
     await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
     await seedLocal(303);
