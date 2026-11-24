@@ -228,6 +228,7 @@ class SyncService {
           kind: ResyncKind.entry,
           updatedAtEpochMs: e.updatedAtEpochMs,
           pendingLocalChange: raw['localSyncPending'] == true,
+          parentId: e.trackerId,
         );
       }(),
     for (final raw in HiveService.readTrackerPlans())
@@ -237,9 +238,46 @@ class SyncService {
           id: p.id,
           kind: ResyncKind.plan,
           updatedAtEpochMs: p.updatedAtEpochMs,
+          parentId: p.trackerId,
         );
       }(),
   ];
+
+  /// Kaydın şu anki özeti (silmeden hemen önce yeniden okunur).
+  static ResyncLocal? _freshLocal(ResyncLocal r) {
+    for (final f in _resyncLocals()) {
+      if (f.id == r.id) return f;
+    }
+    return null;
+  }
+
+  /// Yedek geçmişi: son 3 çalıştırma tutulur; yenisi eskisini ezmez. Aynı
+  /// çalıştırma kendi girdisini günceller (silmeden önce genişletilir).
+  static Future<void> _persistResyncBackup(
+    _SyncLifetime lifetime,
+    String runId,
+    Map<String, Map<String, dynamic>> raws,
+    Map<String, ResyncLocal> byId,
+  ) async {
+    final existing = HiveService.readScopedMeta()[kResyncBackupMetaKey];
+    final runs = <String, dynamic>{
+      if (existing is Map)
+        for (final e in existing.entries) e.key.toString(): e.value,
+    };
+    runs[runId] = {
+      'at': DateTime.now().millisecondsSinceEpoch,
+      'records': raws.map(
+        (id, raw) => MapEntry(id, {'kind': byId[id]!.kind.name, 'record': raw}),
+      ),
+    };
+    final keep = runs.keys.toList()..sort();
+    while (keep.length > 3) {
+      runs.remove(keep.removeAt(0));
+    }
+    await lifetime.local(
+      () => HiveService.updateScopedMeta({kResyncBackupMetaKey: runs}),
+    );
+  }
 
   static Map<String, dynamic>? _rawFor(ResyncLocal r) => switch (r.kind) {
     ResyncKind.tracker => HiveService.readTracker(r.id),
@@ -285,21 +323,16 @@ class SyncService {
         cursorEpochMs: cursor,
       );
       final byId = {for (final r in before) r.id: r};
+      final beforeUpdated = {for (final r in before) r.id: r.updatedAtEpochMs};
       final backup = <String, Map<String, dynamic>>{
         for (final id in selection.backupIds)
           if (_rawFor(byId[id]!) != null) id: _rawFor(byId[id]!)!,
       };
-      await lifetime.local(
-        () => HiveService.updateScopedMeta({
-          kResyncBackupMetaKey: {
-            'at': DateTime.now().millisecondsSinceEpoch,
-            'records': backup.map(
-              (id, raw) =>
-                  MapEntry(id, {'kind': byId[id]!.kind.name, 'record': raw}),
-            ),
-          },
-        }),
+      final runId = DateTime.now().millisecondsSinceEpoch.toString().padLeft(
+        16,
+        '0',
       );
+      await _persistResyncBackup(lifetime, runId, backup, byId);
 
       // 2) Tam çekim; sunucu otorite.
       final observed = _PlainSyncSnapshot();
@@ -328,36 +361,61 @@ class SyncService {
           nowEpochMs: DateTime.now().millisecondsSinceEpoch,
         ),
       );
-      var removed = 0;
-      var discarded = 0;
-      for (final id in plan.removeAbsent) {
+      // Silinecekler: sunucuda olmayan tutulanlar + tombstone'lu güncellemeler,
+      // ve silinen tracker'ın çocukları (yetim kayıt sunucuya gitmesin).
+      // Çekim sırasında kullanıcı düzenlediyse (updatedAt/bekleyen değişti) o
+      // kayıt silinmez.
+      final toDelete = <String, ResyncLocal>{};
+      void mark(String id) {
         final r = afterById[id];
-        if (r == null) continue;
-        // Çekim öncesi yedekte olmayan (henüz tutulmamış) kayıt da yedeğe girer.
-        backup.putIfAbsent(id, () => _rawFor(r) ?? const {});
-        byId.putIfAbsent(id, () => r);
-        await lifetime.local(() => _deleteLocal(r));
-        removed++;
+        if (r == null) return;
+        final fresh = _freshLocal(r);
+        if (fresh == null ||
+            fresh.updatedAtEpochMs != r.updatedAtEpochMs ||
+            fresh.pendingLocalChange != r.pendingLocalChange) {
+          return;
+        }
+        toDelete[id] = r;
+        if (r.kind == ResyncKind.tracker) {
+          for (final child in after) {
+            if (child.parentId == id) toDelete[child.id] = child;
+          }
+        }
       }
-      for (final id in plan.discardTombstoned) {
-        final r = afterById[id];
-        if (r == null) continue;
-        await lifetime.local(() => _deleteLocal(r));
-        discarded++;
+
+      plan.removeAbsent.forEach(mark);
+      plan.discardTombstoned.forEach(mark);
+      // Silmeden ÖNCE genişletilmiş yedek kalıcı yazılır (silinen her kayıt
+      // yedekte); yazım başarısızsa silmeye geçilmez.
+      for (final r in toDelete.values) {
+        final raw = _rawFor(r);
+        if (raw != null) {
+          backup[r.id] = raw;
+          byId[r.id] = r;
+        }
       }
-      final requeued = plan.requeue
-          .where((id) => afterById.containsKey(id))
+      await _persistResyncBackup(lifetime, runId, backup, byId);
+      for (final r in toDelete.values) {
+        await lifetime.local(() => _deleteLocal(r));
+      }
+      // Sayılar: atılan = tombstone'lu kimliğe ait gönderilmemiş güncellemeler
+      // (çekim yerel kaydı zaten sildiyse de sayılır); yeniden gönderilecek =
+      // hâlâ gönderilmemiş kalan değişiklikler.
+      final discarded = plan.discardTombstoned.length;
+      final removed = plan.removeAbsent
+          .where((id) => toDelete.containsKey(id))
           .length;
+      final requeued = plan.requeue.where((id) {
+        final r = afterById[id];
+        return r != null &&
+            !toDelete.containsKey(id) &&
+            // Çekim kaydı sunucu sürümüyle değiştirdiyse (updatedAt oynadı)
+            // gönderilecek yerel değişiklik kalmamıştır.
+            r.updatedAtEpochMs == beforeUpdated[id];
+      }).length;
       await lifetime.local(
         () => HiveService.updateScopedMeta({
           kResurrectionHeldMetaKey: <String, int>{},
-          kResyncBackupMetaKey: {
-            'at': DateTime.now().millisecondsSinceEpoch,
-            'records': backup.map(
-              (id, raw) =>
-                  MapEntry(id, {'kind': byId[id]!.kind.name, 'record': raw}),
-            ),
-          },
         }),
       );
       result = ResyncResult(

@@ -23,7 +23,11 @@ final class ResyncLocal {
     required this.kind,
     required this.updatedAtEpochMs,
     this.pendingLocalChange = false,
+    this.parentId,
   });
+
+  /// Entry/plan için tracker kimliği (ebeveyn silinince çocuklar yetim kalmasın).
+  final String? parentId;
   final String id;
   final ResyncKind kind;
   final int updatedAtEpochMs;

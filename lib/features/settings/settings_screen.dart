@@ -380,6 +380,7 @@ class SettingsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: LifePalette.of(context).bgPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        scrollable: true,
         title: Text(l10n.settingsSyncHeldDialogTitle, style: LifeType.h2(ctx)),
         content: Text(
           l10n.settingsSyncHeldDialogBody,
@@ -405,7 +406,24 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (go != true) return;
     final result = await SyncService.resync();
-    if (result == null) return;
+    if (!context.mounted) return;
+    if (result == null) {
+      // Başka bir senkron sürüyorsa sessiz; hata varsa dürüstçe göster.
+      final meta = HiveService.readScopedMeta();
+      if (meta['syncStatus'] == 'error') {
+        final err = (meta['lastSyncError'] as String?) ?? '';
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.settingsSyncFailedSnack(
+                err.length > 80 ? '${err.substring(0, 80)}…' : err,
+              ),
+            ),
+          ),
+        );
+      }
+      return;
+    }
     messenger.showSnackBar(
       SnackBar(
         content: Text(
