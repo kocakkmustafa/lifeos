@@ -18,6 +18,7 @@ import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 
 @foundation.immutable
@@ -280,14 +281,43 @@ class SyncService {
     final int pushMax;
     var hadSkippedEncryptedWrite = false;
     if (EncryptedSyncFlags.isEnabled) {
+      // Bekleme süresinden uzun çevrimdışı cihaz: sunucudan temizlenmiş bir
+      // silmeyi görmemiş olabilir; sunucuda olmayan, değişmemiş kayıt geri
+      // yazılmaz (bkz. sync_offline_guard.dart). Tutulan kayıtlar kalıcı listede
+      // durur: sonraki senkron imleci ilerletse de diriltilmezler.
+      final offlineTooLong = isOfflineBeyondTombstoneRetention(
+        lastSyncEpochMs: lastSync,
+        nowEpochMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      final heldMap = _readResurrectionHeld();
+      final heldBefore = jsonEncode(heldMap);
+      final heldBeforeCount = heldMap.length;
       final encryptedPush = await _pushLocalEncrypted(
         lifetime,
         userId,
         deviceId,
         lastSync,
+        remoteIds: observed.remoteEncryptedIds,
+        guardActive: offlineTooLong,
+        held: heldMap,
       );
       pushMax = encryptedPush.maxAcceptedAtEpochMs;
       hadSkippedEncryptedWrite = encryptedPush.hadSkippedWrite;
+      if (jsonEncode(heldMap) != heldBefore) {
+        await lifetime.local(
+          () =>
+              HiveService.updateScopedMeta({kResurrectionHeldMetaKey: heldMap}),
+        );
+        if (heldMap.length > heldBeforeCount) {
+          await lifetime.local(
+            () => HiveService.appendSyncLog({
+              'at': DateTime.now().millisecondsSinceEpoch,
+              'status': 'held_resurrection',
+              'count': heldMap.length - heldBeforeCount,
+            }),
+          );
+        }
+      }
     } else {
       pushMax = await _pushLocal(
         lifetime,
@@ -321,10 +351,17 @@ class SyncService {
     _SyncResult result,
   ) async {
     lifetime.checkCurrent();
+    // Diriltme korumasının bilinçli tuttuğu kayıt yüklenmez ve onaylanmaz; bekleme
+    // bayrağı o yüzden sürer. Bu "ertelenmiş revizyon" değildir: yoksa her senkron
+    // aynı hatayla düşer, imleç ilerlemez (kilitlenme). Düzenlenirse tutma
+    // kalkar, kayıt yüklenir ve bayrak onayla iner.
+    final intentionallyHeld = _readResurrectionHeld();
     if (result.hadSkippedEncryptedWrite ||
         result.hadUnreadableEncryptedRows ||
         HiveService.readTrackerEntries().any(
-          (row) => row['localSyncPending'] == true,
+          (row) =>
+              row['localSyncPending'] == true &&
+              !intentionallyHeld.containsKey(row['id']),
         )) {
       throw StateError('Sync has deferred revisions; retry required');
     }
@@ -520,6 +557,11 @@ class SyncService {
           lifetime.local(() => SyncKeyService.getKeyForVersion(owner, version)),
     );
     lifetime.checkCurrent();
+    // Sunucuda var olan her kimlik (çözülemeyenler dahil): diriltme korumasının
+    // "sunucuda yok" kararı yalnız bu kümeye dayanır.
+    observed.remoteEncryptedIds
+      ..addAll(result.records.map((r) => r.meta.id))
+      ..addAll(result.failedRowIds);
     if (result.failedRowIds.isNotEmpty) {
       observed.hadUnreadableEncryptedRows = true;
       await lifetime.local(
@@ -898,12 +940,69 @@ class SyncService {
     return map;
   }
 
+  /// Diriltme korumasının kalıcı "tutulan kayıt" listesi (kimlik → tutulduğu
+  /// andaki updatedAt). Hesap kapsamlı meta; bozuksa boş sayılır.
+  static Map<String, int> _readResurrectionHeld() {
+    final raw = HiveService.readScopedMeta()[kResurrectionHeldMetaKey];
+    if (raw is! Map) return <String, int>{};
+    return <String, int>{
+      for (final e in raw.entries)
+        if (e.key is String && e.value is int) e.key as String: e.value as int,
+    };
+  }
+
   static Future<EncryptedPushCursorState> _pushLocalEncrypted(
     _SyncLifetime lifetime,
     String userId,
     String deviceId,
-    int lastSync,
-  ) async {
+    int lastSync, {
+    Set<String> remoteIds = const <String>{},
+    bool guardActive = false,
+    Map<String, int>? held,
+  }) async {
+    final cutoff = resurrectionCutoffEpochMs(
+      cursorEpochMs: lastSync,
+      nowEpochMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    // Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
+    // ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
+    // beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
+    // kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz.
+    bool hold(
+      String id,
+      int updatedAtEpochMs, {
+      bool pending = false,
+      String? parentId,
+    }) {
+      if (held == null) return false;
+      if (remoteIds.contains(id)) {
+        held.remove(id);
+        return false;
+      }
+      if (parentId != null && held.containsKey(parentId)) {
+        held[id] = updatedAtEpochMs;
+        return true;
+      }
+      final prior = held[id];
+      if (prior != null) {
+        if (prior == updatedAtEpochMs) return true;
+        held.remove(id);
+        return false;
+      }
+      if (!guardActive) return false;
+      if (mustNotResurrect(
+        remoteIds: remoteIds,
+        id: id,
+        updatedAtEpochMs: updatedAtEpochMs,
+        cutoffEpochMs: cutoff,
+        hasPendingLocalChange: pending,
+      )) {
+        held[id] = updatedAtEpochMs;
+        return true;
+      }
+      return false;
+    }
+
     lifetime.checkCurrent();
     final repo = EncryptedSyncRepository(
       lifetime.client,
@@ -921,6 +1020,7 @@ class SyncService {
     for (final t in trackers) {
       lifetime.checkCurrent();
       if (HiveService.isPermanentlyErased(t.id)) continue;
+      if (hold(t.id, t.updatedAtEpochMs)) continue;
       final outcome = await repo.upsertRecord(
         payload: _encryptedTrackerPayload(t),
         key: key,
@@ -951,6 +1051,14 @@ class SyncService {
     for (final e in entries) {
       lifetime.checkCurrent();
       if (HiveService.isPermanentlyErased(e.id, trackerId: e.trackerId)) {
+        continue;
+      }
+      if (hold(
+        e.id,
+        e.updatedAtEpochMs,
+        pending: HiveService.readEntry(e.id)?['localSyncPending'] == true,
+        parentId: e.trackerId,
+      )) {
         continue;
       }
       final outcome = await repo.upsertRecord(
@@ -990,6 +1098,9 @@ class SyncService {
     for (final plan in plans) {
       lifetime.checkCurrent();
       if (HiveService.isPermanentlyErased(plan.id, trackerId: plan.trackerId)) {
+        continue;
+      }
+      if (hold(plan.id, plan.updatedAtEpochMs, parentId: plan.trackerId)) {
         continue;
       }
       final outcome = await repo.upsertRecord(
@@ -1669,6 +1780,10 @@ final class _SyncHistoryNeedsReview implements Exception {
 
 final class _PlainSyncSnapshot {
   bool hadUnreadableEncryptedRows = false;
+
+  /// Şifreli tablodaki tüm kimlikler (diriltme koruması için).
+  final remoteEncryptedIds = <String>{};
+
   final trackers = <String, models.Tracker>{};
   final entries = <String, models.TrackerEntry>{};
 }

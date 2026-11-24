@@ -22,6 +22,7 @@ import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _host = 'lifeos-history-continuity.invalid';
@@ -1497,4 +1498,279 @@ void main() {
       }
     },
   );
+  // Silinmiş kaydın diriltilmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §3 "Açık
+  // risk"): bekleme süresinden uzun çevrimdışı kalan cihaz, sunucudan temizlenmiş
+  // bir silmeyi göremez; yerelde duran, son senkrondan beri değişmemiş kaydı
+  // sunucuda yokken geri yazmamalıdır.
+  group('offline beyond tombstone retention', () {
+    final longAgo = const Duration(days: 60);
+    Future<void> staleCursor() => HiveService.updateScopedMeta({
+      'encryptedSyncEnabled': true,
+      'lastSyncAtEpochMs': DateTime.now()
+          .subtract(longAgo)
+          .millisecondsSinceEpoch,
+    });
+    DateTime beforeCursor() =>
+        DateTime.now().subtract(const Duration(days: 90));
+
+    test(
+      'R01 long-offline device does not resurrect a record absent on server',
+      () async {
+        await staleCursor();
+        // Önceki senkronda yüklenmiş, sonra başka cihazda silinip sunucudan
+        // temizlenmiş kayıt: yerelde temiz, imleçten eski, sunucuda yok.
+        await seedLocal(
+          400,
+          updated: beforeCursor(),
+          pending: false,
+          created: false,
+        );
+        await SyncService.syncNow();
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(400)),
+          isFalse,
+          reason: 'A purged deletion must not be written back',
+        );
+        expect(localIds(), contains(_id(400)), reason: 'Local data retained');
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: 'Holding a record must not lock sync: ${syncContext()}',
+        );
+        expect(
+          (HiveService.readScopedMeta()[kResurrectionHeldMetaKey] as Map).keys,
+          contains(_id(400)),
+        );
+      },
+    );
+
+    test(
+      'R05 hold is durable: later syncs (cursor advanced) never write it',
+      () async {
+        await staleCursor();
+        await seedLocal(
+          404,
+          updated: beforeCursor(),
+          pending: false,
+          created: false,
+        );
+        await SyncService.syncNow();
+        expect(
+          HiveService.readScopedMeta()['lastSyncAtEpochMs'] as int,
+          greaterThan(
+            DateTime.now()
+                .subtract(const Duration(days: 1))
+                .millisecondsSinceEpoch,
+          ),
+          reason:
+              'The cursor advanced, so the 30-day condition no longer holds',
+        );
+        await SyncService.syncNow();
+        await SyncService.syncNow();
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(404)),
+          isFalse,
+          reason: 'A held record must stay held after the cursor moves on',
+        );
+      },
+    );
+
+    test(
+      'R06 editing a held record is deliberate new data and uploads',
+      () async {
+        await staleCursor();
+        await seedLocal(
+          405,
+          updated: beforeCursor(),
+          pending: false,
+          created: false,
+        );
+        await SyncService.syncNow();
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(405)),
+          isFalse,
+        );
+        await updateWithWriter(_id(405));
+        await SyncService.syncNow();
+        expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(405)), isTrue);
+        expect(
+          (HiveService.readScopedMeta()[kResurrectionHeldMetaKey] as Map).keys,
+          isNot(contains(_id(405))),
+        );
+      },
+    );
+
+    test(
+      'R07 a held record that reappears on the server is released',
+      () async {
+        await staleCursor();
+        await seedLocal(
+          406,
+          updated: beforeCursor(),
+          pending: false,
+          created: false,
+        );
+        await SyncService.syncNow();
+        final payload = TrackerEntryDto.fromRow(
+          remoteEntry(406, updated: beforeCursor()),
+        ).toLocal().toMap();
+        rest.put(kEncryptedSyncTable, await encryptedRow('entry', payload));
+        await SyncService.syncNow();
+        expect(
+          (HiveService.readScopedMeta()[kResurrectionHeldMetaKey] as Map).keys,
+          isNot(contains(_id(406))),
+        );
+      },
+    );
+
+    test(
+      'R08 a tracker absent on server is held, plus its new children',
+      () async {
+        await staleCursor();
+        // Sunucuda olmayan, imleçten eski tracker (setUp'taki yerel tracker'ı
+        // eski bir tarihe çek) ve onun altında imleçten SONRA oluşan entry.
+        final old = TrackerDto.fromRow({
+          'id': _tracker,
+          'user_id': _a,
+          'title': 'Synthetic tracker',
+          'value_type': 'number',
+          'device_id': _device,
+          'created_at': beforeCursor().toIso8601String(),
+          'updated_at': beforeCursor().toIso8601String(),
+        }).toLocal();
+        // setUp düz tabloya da bir uzak satır koyar; çekme yerel tracker'ı ezmesin.
+        rest.tables['trackers']!.remove(_tracker);
+        await HiveService.writeTracker(_tracker, old.toMap());
+        await seedLocal(407);
+        await SyncService.syncNow();
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_tracker),
+          isFalse,
+          reason: 'Purged parent must not be resurrected',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(407)),
+          isFalse,
+          reason: 'A child of a held parent must not become an orphan upstream',
+        );
+        expect(localIds(), contains(_id(407)), reason: 'Local data retained');
+        // Tutulan bekleyen çocuk "ertelenmiş revizyon" sayılmaz: senkron her
+        // seferinde aynı hatayla düşüp kilitlenmemeli (reviewer bulgusu #347).
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: 'A held pending child must not lock sync: ${syncContext()}',
+        );
+        expect(
+          HiveService.readEntry(_id(407))!['localSyncPending'],
+          isTrue,
+          reason: 'The held child stays pending (never uploaded)',
+        );
+        await SyncService.syncNow();
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: 'Second sync also completes: ${syncContext()}',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(407)),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'R09 guard needs a real cursor: first sync (cursor 0) uploads',
+      () async {
+        await HiveService.updateScopedMeta({
+          'encryptedSyncEnabled': true,
+          'lastSyncAtEpochMs': 0,
+        });
+        await seedLocal(
+          408,
+          updated: beforeCursor(),
+          pending: false,
+          created: false,
+        );
+        await SyncService.syncNow();
+        expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(408)), isTrue);
+      },
+    );
+
+    test(
+      'R10 the 30-day threshold is exact: 29 days offline uploads',
+      () async {
+        await HiveService.updateScopedMeta({
+          'encryptedSyncEnabled': true,
+          'lastSyncAtEpochMs': DateTime.now()
+              .subtract(const Duration(days: 29))
+              .millisecondsSinceEpoch,
+        });
+        await seedLocal(
+          409,
+          updated: beforeCursor(),
+          pending: false,
+          created: false,
+        );
+        await SyncService.syncNow();
+        expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(409)), isTrue);
+      },
+    );
+
+    test(
+      'R02 records created or edited after the cursor still upload',
+      () async {
+        await staleCursor();
+        await seedLocal(401); // yeni, bekleyen, updated = şimdi
+        await SyncService.syncNow();
+        expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(401)), isTrue);
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: syncContext(),
+        );
+      },
+    );
+
+    test('R03 record still present on server is not held', () async {
+      await staleCursor();
+      await seedLocal(
+        402,
+        updated: beforeCursor(),
+        pending: false,
+        created: false,
+      );
+      final payload = TrackerEntryDto.fromRow(
+        remoteEntry(402, updated: beforeCursor()),
+      ).toLocal().toMap();
+      rest.put(kEncryptedSyncTable, await encryptedRow('entry', payload));
+      await SyncService.syncNow();
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'success',
+        reason: syncContext(),
+      );
+    });
+
+    test('R04 guard is off when the device synced recently', () async {
+      await HiveService.updateScopedMeta({
+        'encryptedSyncEnabled': true,
+        'lastSyncAtEpochMs': DateTime.now()
+            .subtract(const Duration(days: 1))
+            .millisecondsSinceEpoch,
+      });
+      await seedLocal(
+        403,
+        updated: beforeCursor(),
+        pending: false,
+        created: false,
+      );
+      await SyncService.syncNow();
+      expect(
+        rest.tables[kEncryptedSyncTable]!.containsKey(_id(403)),
+        isTrue,
+        reason: 'Recent devices keep today\'s behavior (tombstones reach them)',
+      );
+    });
+  });
 }
