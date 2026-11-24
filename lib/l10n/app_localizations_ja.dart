@@ -5199,6 +5199,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub => '保留中のレコードがあります — タップして確認';
+
+  @override
+  String get settingsSyncHeldDialogTitle => '保留中のレコード';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'この端末は30日以上オフラインだったため、サーバーに存在しないレコードはアップロードしていません。別の端末で削除された可能性があります。再同期では、まずこの端末にバックアップを保存し、サーバーの全状態を読み込み（サーバーが優先され、削除済みは削除のまま）、未送信の変更を再送します。他で削除されたレコードへの変更は破棄されます。';
+
+  @override
+  String get settingsSyncResyncAction => '再同期';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return '再同期が完了しました：$requeued件の変更を再送し、$discarded件はレコードが他で削除されていたため破棄しました。バックアップはこの端末に残ります。';
+  }
+
+  @override
   String get settingsSyncQuotaSnack =>
       'クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。';
 

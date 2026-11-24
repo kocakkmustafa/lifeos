@@ -9813,6 +9813,36 @@ abstract class AppLocalizations {
   /// **'Sync failed: {error}'**
   String settingsSyncFailedSnack(Object error);
 
+  /// No description provided for @settingsSyncHeldSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records are on hold — tap to review'**
+  String get settingsSyncHeldSub;
+
+  /// No description provided for @settingsSyncHeldDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Records on hold'**
+  String get settingsSyncHeldDialogTitle;
+
+  /// No description provided for @settingsSyncHeldDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was offline for over 30 days, so some records that are no longer on the server were not uploaded — another device may have deleted them. Re-sync saves a backup on this device first, then loads the full state from the server (the server wins and deleted records stay deleted), and sends your unsent changes again. Changes to records deleted elsewhere are discarded.'**
+  String get settingsSyncHeldDialogBody;
+
+  /// No description provided for @settingsSyncResyncAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-sync'**
+  String get settingsSyncResyncAction;
+
+  /// No description provided for @settingsSyncResyncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-sync complete: {requeued} changes sent again, {discarded} discarded because the record was deleted elsewhere. A backup stays on this device.'**
+  String settingsSyncResyncDone(Object discarded, Object requeued);
+
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:

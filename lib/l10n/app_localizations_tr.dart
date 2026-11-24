@@ -5324,6 +5324,25 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Bazı kayıtlar bekletiliyor — incelemek için dokun';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Bekletilen kayıtlar';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Bu cihaz 30 günden uzun süre çevrimdışı kaldı; sunucuda artık olmayan bazı kayıtlar yüklenmedi — başka bir cihaz bunları silmiş olabilir. Yeniden eşitleme önce bu cihaza yedek alır, sonra sunucudaki tam durumu yükler (sunucu geçerlidir, silinmiş kayıtlar silinmiş kalır) ve gönderilmemiş değişikliklerini yeniden yollar. Başka yerde silinmiş kayıtlara ait değişiklikler atılır.';
+
+  @override
+  String get settingsSyncResyncAction => 'Yeniden eşitle';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Yeniden eşitleme tamam: $requeued değişiklik yeniden gönderildi, $discarded değişiklik kayıt başka yerde silindiği için atıldı. Yedek bu cihazda durur.';
+  }
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.';
 

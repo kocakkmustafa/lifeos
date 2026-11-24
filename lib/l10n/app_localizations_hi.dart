@@ -5349,6 +5349,25 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'कुछ रिकॉर्ड रोके गए हैं — देखने के लिए टैप करें';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'रोके गए रिकॉर्ड';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'यह डिवाइस 30 दिन से ज़्यादा ऑफ़लाइन रहा, इसलिए जो रिकॉर्ड अब सर्वर पर नहीं हैं वे अपलोड नहीं हुए — हो सकता है किसी दूसरे डिवाइस ने उन्हें हटा दिया हो। दोबारा सिंक पहले इस डिवाइस पर बैकअप सहेजता है, फिर सर्वर की पूरी स्थिति लोड करता है (सर्वर मान्य है, हटाए गए रिकॉर्ड हटे रहते हैं) और आपके न भेजे गए बदलाव फिर से भेजता है। कहीं और हटाए गए रिकॉर्ड के बदलाव छोड़ दिए जाते हैं।';
+
+  @override
+  String get settingsSyncResyncAction => 'दोबारा सिंक करें';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'दोबारा सिंक पूरा: $requeued बदलाव फिर भेजे गए, $discarded छोड़े गए क्योंकि रिकॉर्ड कहीं और हटाया गया था। बैकअप इस डिवाइस पर रहता है।';
+  }
+
+  @override
   String get settingsSyncQuotaSnack =>
       'क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।';
 

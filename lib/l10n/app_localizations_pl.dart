@@ -5362,6 +5362,25 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Niektóre wpisy są wstrzymane — dotknij, aby sprawdzić';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Wstrzymane wpisy';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'To urządzenie było offline ponad 30 dni, więc część wpisów, których nie ma już na serwerze, nie została wysłana — inne urządzenie mogło je usunąć. Ponowna synchronizacja najpierw zapisuje kopię zapasową na tym urządzeniu, potem wczytuje pełny stan z serwera (serwer ma pierwszeństwo, usunięte wpisy pozostają usunięte) i ponownie wysyła niewysłane zmiany. Zmiany wpisów usuniętych gdzie indziej są odrzucane.';
+
+  @override
+  String get settingsSyncResyncAction => 'Synchronizuj ponownie';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Synchronizacja zakończona: ponownie wysłano $requeued zmian, odrzucono $discarded, bo wpis usunięto gdzie indziej. Kopia zapasowa zostaje na tym urządzeniu.';
+  }
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Pamięć w chmurze jest pełna, dlatego synchronizacja jest wstrzymana. Twoje dane są bezpieczne na tym urządzeniu. Spróbuj ponownie później.';
 

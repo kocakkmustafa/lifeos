@@ -23,6 +23,7 @@ import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_resync.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _host = 'lifeos-history-continuity.invalid';
@@ -1771,6 +1772,339 @@ void main() {
         isTrue,
         reason: 'Recent devices keep today\'s behavior (tombstones reach them)',
       );
+    });
+  });
+  group('resync out of hold', () {
+    Future<void> remoteTombstone(
+      int n,
+      DateTime at, {
+      String? id,
+      String entityType = 'entry',
+    }) async {
+      final ms = at.millisecondsSinceEpoch;
+      final row = await EncryptedSyncRowCodec.toRow(
+        payload: {
+          'id': id ?? _id(n),
+          'entityType': entityType,
+          'deletedAtEpochMs': ms,
+          'deviceId': 'author-device',
+        },
+        key: await SyncKeyService.getKeyForVersion(_a, 1),
+        context: SyncRecordContext(
+          userId: _a,
+          recordType: 'tombstone',
+          id: id ?? _id(n),
+          schemaVersion: 1,
+          keyVersion: 1,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
+        ),
+        deviceId: 'author-device',
+      );
+      row['deleted_at'] = DateTime.fromMillisecondsSinceEpoch(
+        ms,
+        isUtc: true,
+      ).toIso8601String();
+      rest.put(kEncryptedSyncTable, row);
+    }
+
+    Map latestBackup() {
+      final runs = HiveService.readScopedMeta()[kResyncBackupMetaKey] as Map;
+      final keys = runs.keys.map((k) => k.toString()).toList()..sort();
+      return (runs[keys.last] as Map)['records'] as Map;
+    }
+
+    Future<void> holdOne() async {
+      await HiveService.updateScopedMeta({
+        'encryptedSyncEnabled': true,
+        'lastSyncAtEpochMs': DateTime.now()
+            .subtract(const Duration(days: 60))
+            .millisecondsSinceEpoch,
+      });
+      await seedLocal(
+        420,
+        updated: DateTime.now().subtract(const Duration(days: 90)),
+        pending: false,
+        created: false,
+      );
+      await SyncService.syncNow();
+      expect(SyncService.heldResurrectionCount, 1, reason: syncContext());
+    }
+
+    test(
+      'C01 backs up, server wins, tombstoned edits dropped, rest requeued',
+      () async {
+        await holdOne();
+        await seedLocal(421); // gönderilmemiş düzenleme
+        await remoteTombstone(
+          421,
+          DateTime.now().subtract(const Duration(days: 10)),
+        );
+        await seedLocal(422); // gönderilmemiş yeni kayıt
+
+        final result = await SyncService.resync();
+        expect(result, isNotNull);
+        expect(
+          result!.removedAbsent,
+          1,
+          reason: 'purged held record leaves local',
+        );
+        expect(result.discardedTombstoned, 1, reason: 'edit of a deleted id');
+        expect(result.requeued, 1);
+        expect(result.backedUp, greaterThanOrEqualTo(3));
+
+        expect(localIds(), isNot(contains(_id(420))));
+        expect(localIds(), isNot(contains(_id(421))));
+        expect(localIds(), contains(_id(422)));
+        final remote = rest.tables[kEncryptedSyncTable]!;
+        expect(
+          remote.containsKey(_id(420)),
+          isFalse,
+          reason: 'no resurrection',
+        );
+        expect(remote[_id(421)]!['record_type'], 'tombstone');
+        expect(remote.containsKey(_id(422)), isTrue, reason: 'requeued upload');
+
+        final meta = HiveService.readScopedMeta();
+        final backup = latestBackup();
+        expect(
+          backup.keys,
+          containsAll([_id(420), _id(421), _id(422)]),
+          reason: 'Nothing is lost: everything touched is in the backup',
+        );
+        expect(SyncService.heldResurrectionCount, 0);
+        expect(meta['syncStatus'], 'success', reason: syncContext());
+      },
+    );
+
+    test(
+      'C02 a held record that is present on the server survives resync',
+      () async {
+        await holdOne();
+        final payload = TrackerEntryDto.fromRow(
+          remoteEntry(
+            420,
+            updated: DateTime.now().subtract(const Duration(days: 90)),
+          ),
+        ).toLocal().toMap();
+        rest.put(kEncryptedSyncTable, await encryptedRow('entry', payload));
+        final result = await SyncService.resync();
+        expect(result!.removedAbsent, 0);
+        expect(localIds(), contains(_id(420)));
+      },
+    );
+
+    test(
+      'C04 server wins over an unsent edit, but the edit survives in the backup',
+      () async {
+        await holdOne();
+        await seedLocal(
+          423,
+          note: 'local-unsent',
+          updated: DateTime.now().subtract(const Duration(hours: 2)),
+        );
+        final payload = TrackerEntryDto.fromRow(
+          remoteEntry(
+            423,
+            note: 'server-version',
+            updated: DateTime.now().subtract(const Duration(hours: 1)),
+          ),
+        ).toLocal().toMap();
+        rest.put(kEncryptedSyncTable, await encryptedRow('entry', payload));
+
+        final r4 = await SyncService.resync();
+        expect(
+          r4!.requeued,
+          0,
+          reason: 'Server overwrote it: nothing left to resend',
+        );
+
+        expect(
+          TrackerEntry.fromMap(HiveService.readEntry(_id(423))!).note,
+          'server-version',
+          reason: 'Server is the authority',
+        );
+        final backup = latestBackup();
+        final saved = (backup[_id(423)] as Map)['record'] as Map;
+        expect(
+          saved['note'],
+          'local-unsent',
+          reason: 'The overwritten edit is kept',
+        );
+      },
+    );
+
+    test(
+      'C05 removing a held tracker also removes its children, all backed up',
+      () async {
+        await HiveService.updateScopedMeta({
+          'encryptedSyncEnabled': true,
+          'lastSyncAtEpochMs': DateTime.now()
+              .subtract(const Duration(days: 60))
+              .millisecondsSinceEpoch,
+        });
+        final old = TrackerDto.fromRow({
+          'id': _tracker,
+          'user_id': _a,
+          'title': 'Synthetic tracker',
+          'value_type': 'number',
+          'device_id': _device,
+          'created_at': DateTime.now()
+              .subtract(const Duration(days: 90))
+              .toIso8601String(),
+          'updated_at': DateTime.now()
+              .subtract(const Duration(days: 90))
+              .toIso8601String(),
+        }).toLocal();
+        rest.tables['trackers']!.remove(_tracker);
+        await HiveService.writeTracker(_tracker, old.toMap());
+        await seedLocal(430);
+        await SyncService.syncNow();
+        expect(SyncService.heldResurrectionCount, greaterThanOrEqualTo(2));
+        // Hold'dan sonra, tutulan tracker'ın altına yeni gönderilmemiş kayıt.
+        await seedLocal(432);
+
+        final r = await SyncService.resync();
+        expect(r, isNotNull);
+        expect(HiveService.readTracker(_tracker), isNull);
+        expect(
+          localIds(),
+          isNot(contains(_id(430))),
+          reason: 'No orphan child',
+        );
+        expect(
+          latestBackup().keys,
+          containsAll([_tracker, _id(430), _id(432)]),
+        );
+        final remote = rest.tables[kEncryptedSyncTable]!;
+        expect(remote.containsKey(_tracker), isFalse);
+        expect(
+          remote.containsKey(_id(432)),
+          isFalse,
+          reason:
+              'Unsent child of a removed tracker must not upload as an orphan',
+        );
+        expect(
+          remote.containsKey(_id(430)),
+          isFalse,
+          reason: 'No orphan upstream',
+        );
+      },
+    );
+
+    test(
+      'C06 discarded counts an edit even when the pull already removed it',
+      () async {
+        await holdOne();
+        await seedLocal(
+          431,
+          updated: DateTime.now().subtract(const Duration(days: 50)),
+        );
+        await remoteTombstone(
+          431,
+          DateTime.now().subtract(const Duration(days: 20)),
+        );
+        final r = await SyncService.resync();
+        expect(r!.discardedTombstoned, 1);
+        expect(localIds(), isNot(contains(_id(431))));
+      },
+    );
+
+    test(
+      'C07 a tracker the pull already deleted also clears its unsent children',
+      () async {
+        await HiveService.updateScopedMeta({
+          'encryptedSyncEnabled': true,
+          'lastSyncAtEpochMs': DateTime.now()
+              .subtract(const Duration(days: 60))
+              .millisecondsSinceEpoch,
+        });
+        final old = TrackerDto.fromRow({
+          'id': _tracker,
+          'user_id': _a,
+          'title': 'Synthetic tracker',
+          'value_type': 'number',
+          'device_id': _device,
+          'created_at': DateTime.now()
+              .subtract(const Duration(days: 90))
+              .toIso8601String(),
+          'updated_at': DateTime.now()
+              .subtract(const Duration(days: 90))
+              .toIso8601String(),
+        }).toLocal();
+        rest.tables['trackers']!.remove(_tracker);
+        await HiveService.writeTracker(_tracker, old.toMap());
+        await seedLocal(430);
+        await SyncService.syncNow();
+        expect(SyncService.heldResurrectionCount, greaterThanOrEqualTo(2));
+        await seedLocal(432); // hold'dan sonra, gönderilmemiş
+        await remoteTombstone(
+          0,
+          DateTime.now().subtract(const Duration(days: 10)),
+          id: _tracker,
+          entityType: 'tracker',
+        );
+
+        final r = await SyncService.resync();
+        expect(r, isNotNull);
+        expect(
+          HiveService.readTracker(_tracker),
+          isNull,
+          reason: 'The pull applied the tracker tombstone',
+        );
+        expect(localIds(), isNot(contains(_id(430))));
+        expect(
+          localIds(),
+          isNot(contains(_id(432))),
+          reason: 'Child of a tracker deleted by the pull must not survive',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(432)),
+          isFalse,
+          reason: 'No orphan entry uploaded by the final sync',
+        );
+        expect(latestBackup().keys, containsAll([_id(430), _id(432)]));
+      },
+    );
+
+    test(
+      'C08 an edit made while the pull runs is not deleted as a stale held '
+      'record',
+      () async {
+        await holdOne();
+        var edited = false;
+        rest.beforeRequest = (request) async {
+          if (!edited &&
+              request.method == 'GET' &&
+              request.url.pathSegments.last == kEncryptedSyncTable) {
+            edited = true;
+            await updateWithWriter(_id(420));
+          }
+        };
+        final r = await SyncService.resync();
+        rest.beforeRequest = null;
+        expect(edited, isTrue);
+        expect(r, isNotNull);
+        expect(
+          localIds(),
+          contains(_id(420)),
+          reason: 'The user\'s concurrent edit must survive the resync',
+        );
+        expect(
+          HiveService.readEntry(_id(420))!['valueNum'],
+          77,
+          reason: 'The edit is kept, not replaced by anything',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(420)),
+          isTrue,
+          reason: 'Deliberate new data uploads through the final sync',
+        );
+      },
+    );
+
+    test('C03 resync is a no-op when encrypted sync is off', () async {
+      await HiveService.updateScopedMeta({'encryptedSyncEnabled': false});
+      expect(await SyncService.resync(), isNull);
     });
   });
 }

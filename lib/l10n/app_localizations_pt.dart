@@ -5374,6 +5374,25 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Alguns registros estão retidos — toque para revisar';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Registros retidos';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Este dispositivo ficou offline por mais de 30 dias, então alguns registros que não existem mais no servidor não foram enviados — outro dispositivo pode tê-los excluído. A ressincronização salva primeiro um backup neste dispositivo, depois carrega o estado completo do servidor (o servidor manda e o que foi excluído continua excluído) e reenvia suas alterações não enviadas. Alterações em registros excluídos em outro lugar são descartadas.';
+
+  @override
+  String get settingsSyncResyncAction => 'Ressincronizar';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Ressincronização concluída: $requeued alterações reenviadas, $discarded descartadas porque o registro foi excluído em outro lugar. O backup fica neste dispositivo.';
+  }
+
+  @override
   String get settingsSyncQuotaSnack =>
       'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
 
@@ -19812,6 +19831,25 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String settingsSyncFailedSnack(Object error) {
     return 'Falha na sincronização: $error';
+  }
+
+  @override
+  String get settingsSyncHeldSub =>
+      'Alguns registros estão retidos — toque para revisar';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Registros retidos';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Este dispositivo ficou offline por mais de 30 dias, então alguns registros que não existem mais no servidor não foram enviados — outro dispositivo pode tê-los excluído. A ressincronização salva primeiro um backup neste dispositivo, depois carrega o estado completo do servidor (o servidor manda e o que foi excluído continua excluído) e reenvia suas alterações não enviadas. Alterações em registros excluídos em outro lugar são descartadas.';
+
+  @override
+  String get settingsSyncResyncAction => 'Ressincronizar';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Ressincronização concluída: $requeued alterações reenviadas, $discarded descartadas porque o registro foi excluído em outro lugar. O backup fica neste dispositivo.';
   }
 
   @override

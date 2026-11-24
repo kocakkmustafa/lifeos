@@ -5397,6 +5397,25 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Alcuni record sono trattenuti — tocca per rivedere';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Record trattenuti';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Questo dispositivo è rimasto offline per più di 30 giorni, quindi alcuni record non più presenti sul server non sono stati caricati — un altro dispositivo potrebbe averli eliminati. La risincronizzazione salva prima un backup su questo dispositivo, poi carica lo stato completo dal server (vale il server, ciò che è eliminato resta eliminato) e reinvia le tue modifiche non inviate. Le modifiche ai record eliminati altrove vengono scartate.';
+
+  @override
+  String get settingsSyncResyncAction => 'Risincronizza';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Risincronizzazione completata: $requeued modifiche reinviate, $discarded scartate perché il record è stato eliminato altrove. Il backup resta su questo dispositivo.';
+  }
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Lo spazio cloud è pieno, quindi la sincronizzazione è in pausa. I tuoi dati sono al sicuro su questo dispositivo. Riprova più tardi.';
 
