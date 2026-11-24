@@ -6,7 +6,7 @@
 -- terfi sonrası migration) uygulanmış olmalı. Tüm test BEGIN…ROLLBACK içindedir;
 -- limit fonksiyonu işlem içinde geçici değiştirilir ve geri alınır.
 --
--- Çalıştırma: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/encrypted_sync_quota_contract.sql
+-- Çalıştırma: psql -X -v ON_ERROR_STOP=1 -f supabase/drafts/encrypted_sync_quota_contract.sql
 -- Başarı: son satır "QUOTA CONTRACT OK". Herhangi bir ASSERT düşerse psql durur.
 --
 -- Rol geçişi: SET LOCAL ROLE + sentetik JWT iddiası (auth.uid()). Bu, gerçek

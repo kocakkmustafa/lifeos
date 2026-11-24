@@ -35,7 +35,10 @@
 --
 -- TERFİ KONTROL LİSTESİ (uygulamadan önce):
 --   [ ] `supabase db reset` (yerel) ile tüm migration zinciri + bu dosya temiz.
---   [ ] supabase/tests/encrypted_sync_quota_contract.sql tam geçer.
+--   [ ] supabase/drafts/encrypted_sync_quota_contract.sql tam geçer. Taslak
+--       olduğu için `tool/rls_contract_check.sh` glob'unun (supabase/tests/*.sql)
+--       DIŞINDA durur; terfide sözleşme `supabase/tests/`e taşınır, saplamalar
+--       (local_supabase_stubs.sql) taşınmaz — yalnız atılabilir yerel Postgres içindir.
 --   [ ] supabase/tests/fresh_schema_grant_contract.sql içindeki beklenen ACL
 --       listesine encrypted_sync_usage (authenticated: yalnız SELECT) ve iki yeni
 --       fonksiyonun EXECUTE'u (kimseye açık değil) eklendi.

@@ -1,5 +1,5 @@
 -- Yalnız ATILABİLİR YEREL Postgres için Supabase saplamaları (roller, auth.users, auth.uid()).
--- supabase/tests/encrypted_sync_quota_contract.sql bu saplamalarla koşuldu. Ürün/migration dosyası DEĞİL.
+-- supabase/drafts/encrypted_sync_quota_contract.sql bu saplamalarla koşuldu. Ürün/migration dosyası DEĞİL.
 -- Sıra: bu dosya → 20260818090000_encrypted_sync_records.sql → DRAFT_…sql.pending → sözleşme testi.
 -- Atılabilir yerel hedef için Supabase saplamaları (yalnız bu test; ürün dosyası DEĞİL).
 DO $$
