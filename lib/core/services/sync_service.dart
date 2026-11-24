@@ -319,10 +319,17 @@ class SyncService {
     _SyncResult result,
   ) async {
     lifetime.checkCurrent();
+    // Diriltme korumasının bilinçli tuttuğu kayıt yüklenmez ve onaylanmaz; bekleme
+    // bayrağı o yüzden sürer. Bu "ertelenmiş revizyon" değildir: yoksa her senkron
+    // aynı hatayla düşer, imleç ilerlemez (kilitlenme). Düzenlenirse tutma
+    // kalkar, kayıt yüklenir ve bayrak onayla iner.
+    final intentionallyHeld = _readResurrectionHeld();
     if (result.hadSkippedEncryptedWrite ||
         result.hadUnreadableEncryptedRows ||
         HiveService.readTrackerEntries().any(
-          (row) => row['localSyncPending'] == true,
+          (row) =>
+              row['localSyncPending'] == true &&
+              !intentionallyHeld.containsKey(row['id']),
         )) {
       throw StateError('Sync has deferred revisions; retry required');
     }

@@ -1517,6 +1517,28 @@ void main() {
           reason: 'A child of a held parent must not become an orphan upstream',
         );
         expect(localIds(), contains(_id(407)), reason: 'Local data retained');
+        // Tutulan bekleyen çocuk "ertelenmiş revizyon" sayılmaz: senkron her
+        // seferinde aynı hatayla düşüp kilitlenmemeli (reviewer bulgusu #347).
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: 'A held pending child must not lock sync: ${syncContext()}',
+        );
+        expect(
+          HiveService.readEntry(_id(407))!['localSyncPending'],
+          isTrue,
+          reason: 'The held child stays pending (never uploaded)',
+        );
+        await SyncService.syncNow();
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: 'Second sync also completes: ${syncContext()}',
+        );
+        expect(
+          rest.tables[kEncryptedSyncTable]!.containsKey(_id(407)),
+          isFalse,
+        );
       },
     );
 
