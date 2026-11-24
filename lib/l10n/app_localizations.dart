@@ -9813,6 +9813,18 @@ abstract class AppLocalizations {
   /// **'Sync failed: {error}'**
   String settingsSyncFailedSnack(Object error);
 
+  /// No description provided for @settingsSyncQuotaSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.'**
+  String get settingsSyncQuotaSnack;
+
+  /// No description provided for @settingsSyncQuotaRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud storage full — sync paused'**
+  String get settingsSyncQuotaRowSub;
+
   /// No description provided for @settingsRowExportTitle.
   ///
   /// In en, this message translates to:

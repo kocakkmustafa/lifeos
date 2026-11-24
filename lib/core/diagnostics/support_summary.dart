@@ -152,6 +152,7 @@ SupportSyncStatus _syncStatus(Object? enabled, Object? status) {
     case 'success':
       return SupportSyncStatus.success;
     case 'error':
+    case 'quota_exceeded':
       return SupportSyncStatus.error;
     default:
       return SupportSyncStatus.unknown;

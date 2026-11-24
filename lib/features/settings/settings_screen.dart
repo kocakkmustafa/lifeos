@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -225,7 +226,11 @@ class SettingsScreen extends ConsumerWidget {
             if (SyncService.isEnabled)
               _r(
                 l10n.settingsRowSyncNowTitle,
-                l10n.settingsRowSyncNowSub,
+                // Bulut alanı doluysa satır nedenini söyler (otomatik senkron
+                // duraklatılmıştır; yerel veri güvende).
+                SyncService.isQuotaBlocked
+                    ? l10n.settingsSyncQuotaRowSub
+                    : l10n.settingsRowSyncNowSub,
                 () async {
                   // Pro gate: multi-device cloud sync. Local-only storage is free.
                   if (!ref
@@ -240,15 +245,19 @@ class SettingsScreen extends ConsumerWidget {
                   // v2 B3 (denetim 2026-07-29): sonuç gerçek durumdan okunur ve
                   // dürüstçe raporlanır.
                   final messenger = ScaffoldMessenger.of(context);
-                  await SyncService.syncNow();
+                  await SyncService.syncNow(manual: true);
                   final meta = HiveService.readScopedMeta();
+                  final quotaFull =
+                      meta['syncStatus'] == kSyncStatusQuotaExceeded;
                   final failed = meta['syncStatus'] == 'error';
                   final err = (meta['lastSyncError'] as String?) ?? '';
                   if (context.mounted) {
                     messenger.showSnackBar(
                       SnackBar(
                         content: Text(
-                          failed
+                          quotaFull
+                              ? l10n.settingsSyncQuotaSnack
+                              : failed
                               ? l10n.settingsSyncFailedSnack(
                                   err.length > 80
                                       ? '${err.substring(0, 80)}…'

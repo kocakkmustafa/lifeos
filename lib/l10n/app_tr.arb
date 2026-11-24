@@ -2170,6 +2170,8 @@
   "settingsSyncStartedSnack": "Senkronizasyon başlatıldı.",
   "settingsSyncDoneSnack": "Senkron tamamlandı — verilerin güncel.",
   "settingsSyncFailedSnack": "Senkron başarısız: {error}",
+  "settingsSyncQuotaSnack": "Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.",
+  "settingsSyncQuotaRowSub": "Bulut alanı dolu — senkron durduruldu",
   "settingsRowExportTitle": "Dışa aktar",
   "settingsRowExportSub": "JSON / CSV indirme",
   "settingsRowDoctorReportTitle": "Doktor raporu (PDF)",
