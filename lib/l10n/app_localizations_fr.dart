@@ -5398,6 +5398,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncQuotaSnack =>
+      'Le stockage cloud est plein, la synchronisation est donc suspendue. Tes données sont en sécurité sur cet appareil. Réessaie plus tard.';
+
+  @override
+  String get settingsSyncQuotaRowSub =>
+      'Stockage cloud plein : synchronisation suspendue';
+
+  @override
   String get settingsRowExportTitle => 'Exporter';
 
   @override

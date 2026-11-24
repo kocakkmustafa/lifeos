@@ -2174,6 +2174,8 @@
   "settingsSyncStartedSnack": "सिंक शुरू हुआ।",
   "settingsSyncDoneSnack": "सिंक पूरा हुआ — आपका डेटा अद्यतित है।",
   "settingsSyncFailedSnack": "सिंक विफल रहा: {error}",
+  "settingsSyncQuotaSnack": "क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।",
+  "settingsSyncQuotaRowSub": "क्लाउड स्टोरेज भरा है — सिंक रुका हुआ है",
   "settingsRowExportTitle": "एक्सपोर्ट करें",
   "settingsRowExportSub": "JSON / CSV डाउनलोड करें",
   "settingsRowDoctorReportTitle": "डॉक्टर के लिए रिपोर्ट (PDF)",

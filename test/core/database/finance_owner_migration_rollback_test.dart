@@ -210,7 +210,7 @@ void main() {
       await retry.customSelect('SELECT 1').get();
       await retry.close();
       final migrated = _read(main);
-      expect(migrated['version'], 23);
+      expect(migrated['version'], 24);
       expect(migrated['hasOwner'], isTrue);
       expect(migrated['digests'], original['digests']);
       expect(migrated['integrity'], 'ok');
@@ -226,7 +226,7 @@ void main() {
       "UPDATE finance_transactions SET amount = -1 WHERE id = 'tx-3'",
     );
     await db.close();
-    expect(_read(main)['version'], 23);
+    expect(_read(main)['version'], 24);
 
     FinanceRollbackPoint.restore(mainDb: main, key: _key);
     expect(_read(main), original);

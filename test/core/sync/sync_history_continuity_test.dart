@@ -73,6 +73,9 @@ class _MemoryRest {
   int? rowCap;
   String? failMethod;
   String? failTable;
+  // Sunucu kotası (53400 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
+  // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §2.
+  bool quotaExceeded = false;
   String? commitThenDeleteAndLoseResponseFor;
   Future<void> Function(http.Request request)? beforeRequest;
 
@@ -175,6 +178,15 @@ class _MemoryRest {
       return _reply(request, {
         'message': 'synthetic transport failure',
       }, status: 500);
+    }
+    if (quotaExceeded &&
+        table == kEncryptedSyncTable &&
+        (request.method == 'POST' || request.method == 'PATCH')) {
+      return _reply(request, {
+        'code': '53400',
+        'message': 'sync_quota_exceeded',
+        'details': 'records=5/4 bytes=250/1000',
+      }, status: 503);
     }
     final query = request.url.queryParameters;
     if (request.method == 'GET') {
@@ -1121,6 +1133,131 @@ void main() {
       expect(HiveService.readEntry(_id(200))!['localSyncCreated'], isTrue);
     },
   );
+
+  int encryptedWriteRequests() => rest.requests
+      .where(
+        (r) =>
+            r.url.pathSegments.last == kEncryptedSyncTable &&
+            (r.method == 'POST' || r.method == 'PATCH'),
+      )
+      .length;
+
+  test('Q01 server quota (53400) stops sync with a distinct status, no retry, '
+      'local data intact', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(300);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    final meta = HiveService.readScopedMeta();
+    expect(meta['syncStatus'], 'quota_exceeded', reason: syncContext());
+    expect(meta['lastSyncError'], 'sync_quota_exceeded');
+    expect(
+      encryptedWriteRequests(),
+      1,
+      reason: 'A quota refusal is not transient: no automatic retry',
+    );
+    expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(300)), isFalse);
+    expect(localIds(), contains(_id(300)), reason: 'No local data loss');
+    expect(
+      HiveService.readEntry(_id(300))!['localSyncPending'],
+      isTrue,
+      reason: 'The unsynced record stays queued for a later upload',
+    );
+    expect(SyncService.isQuotaBlocked, isTrue);
+  });
+
+  test('Q02 automatic sync pauses while quota-blocked; manual sync retries and '
+      'recovers once space is freed', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(301);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    final blockedRequests = rest.requests.length;
+
+    await SyncService.syncNow();
+    await SyncService.scheduleSync(delay: Duration.zero);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(
+      rest.requests.length,
+      blockedRequests,
+      reason: 'Automatic triggers must not hammer a full quota',
+    );
+
+    rest.quotaExceeded = false;
+    await SyncService.syncNow(manual: true);
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      'success',
+      reason: syncContext(),
+    );
+    expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(301)), isTrue);
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
+
+  test('Q03 automatic sync resumes after the quota pause window', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(302);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    expect(SyncService.isQuotaBlocked, isTrue);
+
+    await HiveService.updateScopedMeta({
+      'syncQuotaBlockedAtEpochMs': DateTime.now()
+          .subtract(SyncService.quotaPauseWindow + const Duration(minutes: 1))
+          .millisecondsSinceEpoch,
+    });
+    expect(SyncService.isQuotaBlocked, isFalse);
+    rest.quotaExceeded = false;
+    await SyncService.syncNow();
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      'success',
+      reason: syncContext(),
+    );
+  });
+
+  test('Q05 a manual retry that fails transiently keeps the quota pause; only '
+      'a successful sync lifts it', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(304);
+    rest.quotaExceeded = true;
+    await SyncService.syncNow();
+    expect(SyncService.isQuotaBlocked, isTrue);
+
+    rest.quotaExceeded = false;
+    rest.failMethod = 'POST';
+    rest.failTable = kEncryptedSyncTable;
+    await SyncService.syncNow(manual: true);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+    expect(
+      SyncService.isQuotaBlocked,
+      isTrue,
+      reason: 'A transient failure proves nothing about quota being free',
+    );
+    final pausedRequests = rest.requests.length;
+    await SyncService.syncNow();
+    expect(
+      rest.requests.length,
+      pausedRequests,
+      reason: 'Automatic triggers stay paused after a failed manual retry',
+    );
+
+    rest.failMethod = null;
+    rest.failTable = null;
+    await SyncService.syncNow(manual: true);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
+
+  test('Q04 a transient server error is not mistaken for quota', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(303);
+    rest.failMethod = 'POST';
+    rest.failTable = kEncryptedSyncTable;
+    await SyncService.syncNow();
+    expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
 
   test(
     'real encrypted push excludes local-only intent from decrypted payload',

@@ -2175,6 +2175,8 @@
   "settingsSyncStartedSnack": "同期を開始しました。",
   "settingsSyncDoneSnack": "同期が完了しました。データは最新の状態です。",
   "settingsSyncFailedSnack": "同期に失敗しました：{error}",
+  "settingsSyncQuotaSnack": "クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。",
+  "settingsSyncQuotaRowSub": "クラウド容量がいっぱい — 同期を一時停止中",
   "settingsRowExportTitle": "書き出し",
   "settingsRowExportSub": "JSON／CSVをダウンロード",
   "settingsRowDoctorReportTitle": "医師向けレポート（PDF）",

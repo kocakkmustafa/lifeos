@@ -71,6 +71,23 @@ final class FinanceOwnerPurge {
       if (candidatesLeft.read<int>('n') != 0) {
         throw const FinanceOwnerPurgeIncomplete('capture_candidates');
       }
+      // LIFE-UX-05d: onaylanmamış taslaklar (ham metin, tutar) de aynı
+      // hesabın kişisel verisidir; aynı işlemde silinir ve doğrulanır.
+      deleted += await _db.customUpdate(
+        'DELETE FROM "pending_capture_drafts" WHERE owner_ref = ?',
+        variables: [Variable.withString(ownerRef)],
+        updateKind: UpdateKind.delete,
+      );
+      final draftsLeft = await _db
+          .customSelect(
+            'SELECT COUNT(*) AS n FROM "pending_capture_drafts" '
+            'WHERE owner_ref = ?',
+            variables: [Variable.withString(ownerRef)],
+          )
+          .getSingle();
+      if (draftsLeft.read<int>('n') != 0) {
+        throw const FinanceOwnerPurgeIncomplete('pending_capture_drafts');
+      }
       for (final table in financeRollbackTables) {
         final left = await _db
             .customSelect(

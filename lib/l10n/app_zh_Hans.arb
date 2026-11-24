@@ -3671,6 +3671,8 @@
   "settingsSyncStartedSnack": "同步已开始。",
   "settingsSyncDoneSnack": "同步完成，数据已更新。",
   "settingsSyncFailedSnack": "同步失败：{error}",
+  "settingsSyncQuotaSnack": "云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。",
+  "settingsSyncQuotaRowSub": "云存储已满 — 同步已暂停",
   "settingsRowExportTitle": "导出",
   "settingsRowExportSub": "下载 JSON / CSV",
   "settingsRowDoctorReportTitle": "医生报告（PDF）",
