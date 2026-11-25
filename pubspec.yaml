@@ -96,7 +96,7 @@ dependencies:
   meta: ^1.16.0
   equatable: ^3.0.0
   url_launcher: ^6.3.2
-  health: ^13.3.1
+  health: ^14.0.0
   google_fonts: ^9.0.0
   # In-App Purchase (StoreKit 2 / Play Billing v6+) — required for subscription
   # tiers (Plus, Pro). Configured in iOS entitlements and AndroidManifest.xml.
