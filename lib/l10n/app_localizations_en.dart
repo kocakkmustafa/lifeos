@@ -5330,6 +5330,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub => 'Some records are on hold — tap to review';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Records on hold';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'This device was offline for over 30 days, so some records that are no longer on the server were not uploaded — another device may have deleted them. Re-sync saves a backup on this device first, then loads the full state from the server (the server wins and deleted records stay deleted), and sends your unsent changes again. Changes to records deleted elsewhere are discarded.';
+
+  @override
+  String get settingsSyncResyncAction => 'Re-sync';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Re-sync complete: $requeued changes sent again, $discarded discarded because the record was deleted elsewhere. A backup stays on this device.';
+  }
+
+  @override
+  String get settingsSyncQuotaSnack =>
+      'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.';
+
+  @override
+  String get settingsSyncQuotaRowSub => 'Cloud storage full — sync paused';
+
+  @override
   String get settingsRowExportTitle => 'Export';
 
   @override

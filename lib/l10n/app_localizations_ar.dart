@@ -5320,6 +5320,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub => 'بعض السجلات معلّقة — اضغط للمراجعة';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'سجلات معلّقة';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'ظل هذا الجهاز دون اتصال لأكثر من 30 يومًا، لذلك لم يتم رفع بعض السجلات التي لم تعد موجودة على الخادم — ربما حذفها جهاز آخر. تحفظ إعادة المزامنة نسخة احتياطية على هذا الجهاز أولًا، ثم تحمّل الحالة الكاملة من الخادم (الخادم هو المرجع وتبقى السجلات المحذوفة محذوفة)، وتعيد إرسال تغييراتك غير المرسلة. تُهمل التغييرات على السجلات المحذوفة في مكان آخر.';
+
+  @override
+  String get settingsSyncResyncAction => 'إعادة المزامنة';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'اكتملت إعادة المزامنة: أُعيد إرسال $requeued تغييرًا، وأُهمل $discarded لأن السجل حُذف في مكان آخر. تبقى نسخة احتياطية على هذا الجهاز.';
+  }
+
+  @override
+  String get settingsSyncQuotaSnack =>
+      'مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get settingsSyncQuotaRowSub =>
+      'التخزين السحابي ممتلئ — المزامنة متوقفة';
+
+  @override
   String get settingsRowExportTitle => 'تصدير';
 
   @override

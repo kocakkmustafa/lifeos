@@ -395,10 +395,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     await _handle(text);
   }
 
-  Future<void> _handle(String text, {String? pendingId}) =>
-      _runFlow(() => _handleImpl(text, pendingId: pendingId));
+  Future<void> _handle(String text, {String? pendingId, DateTime? refDate}) =>
+      _runFlow(() => _handleImpl(text, pendingId: pendingId, refDate: refDate));
 
-  Future<void> _handleImpl(String text, {String? pendingId}) async {
+  Future<void> _handleImpl(
+    String text, {
+    String? pendingId,
+    DateTime? refDate,
+  }) async {
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
     final dayFirst = Localizations.localeOf(context).languageCode != 'en';
@@ -449,7 +453,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       final input = AiInput(
         sourceType: 'text',
         rawText: text,
-        createdAt: DateTime.now(),
+        // Bekleyen not sonraki gün işlenirse göreli tarih ('bugün') notun
+        // yazıldığı güne göre okunur.
+        createdAt: refDate ?? DateTime.now(),
         localId: const Uuid().v4(),
       );
       final parse = ref.read(aiParseServiceProvider);
@@ -1721,7 +1727,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _processPending() async {
     final notes = ref.read(chatPendingNotesProvider);
     if (notes.isEmpty || _busy) return;
-    await _handle(notes.first.text, pendingId: notes.first.id);
+    await _handle(
+      notes.first.text,
+      pendingId: notes.first.id,
+      refDate: notes.first.createdAt,
+    );
   }
 
   // ── Ekle (+) ──────────────────────────────────────────────────────

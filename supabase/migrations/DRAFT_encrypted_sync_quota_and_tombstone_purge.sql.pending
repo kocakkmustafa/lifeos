@@ -1,0 +1,404 @@
+-- ============================================================================
+-- TASLAK — ÜRETİME UYGULANMADI.  (LIFE-P1-05k · kurucu kararı 2026-11-21)
+--
+-- Dosya uzantısı bilerek `.sql.pending`: Supabase CLI'ın migration tarayıcısı
+-- bunu ALMAZ (DRAFT_household_sharing.sql.pending ile aynı kural). Kurucu onayı
+-- ve prod durumu doğrulandıktan sonra
+-- `supabase/migrations/<tarih>_encrypted_sync_quota_and_tombstone_purge.sql`
+-- adına çevrilir. Politika ve gerekçe: docs/CLOUD_SYNC_QUOTA_POLICY.md.
+--
+-- NE YAPAR (hepsi additive; mevcut satırlar değişmez, hiçbir veri silinmez):
+--   1. public.encrypted_sync_usage — kullanıcı başına sayaç (kayıt sayısı, SATIR
+--      baytı = ciphertext_b64 + nonce_b64 + content_hash + device_id; diğer
+--      sütunlar sınırsız TEXT olduğu için yalnız ciphertext sayılırsa kota delinir).
+--      Tetikleyici bakımlı; istemci yalnız KENDİ satırını okuyabilir.
+--   2. public.encrypted_sync_quota_limits() — tek kaynak limit değerleri
+--      (CREATE OR REPLACE ile değişir, tablo/ayar yüzeyi yok).
+--   3. Kota tetikleyicisi — yalnız BÜYÜTEN yazımı reddeder (SQLSTATE 53400,
+--      mesaj `sync_quota_exceeded`). Silme ve küçülten/yerinde güncelleme HER
+--      ZAMAN geçer: kotası dolu kullanıcı yer açabilir.
+--   4. public.encrypted_sync_purge_tombstones() — YALNIZ `record_type = 'tombstone'`
+--      (istemcinin yazdığı silme işaretçisi) satırlarını, SUNUCU damgalı silme
+--      zamanı (`server_deleted_at`; istemcinin yazdığı `deleted_at` DEĞİL)
+--      bekleme süresinden KESİN büyükse siler. Canlı kayıt (entry/tracker/plan)
+--      hiçbir koşulda silinmez. Alt sınır = istemci çevrimdışı eşiği + pay
+--      (public.encrypted_sync_tombstone_min_retention(), tek yer).
+--      Tek seferde tek temizlik çalışır (advisory kilit).
+--
+-- ÖN KOŞUL: 20260818090000_encrypted_sync_records.sql prod'da uygulanmış olmalı
+-- (prod durumu doğrulanamadı: Supabase bağlayıcısı LifeOS projesini görmüyor).
+-- Tablo yoksa bu dosya İLK İFADEDE hata verir; yarım uygulanmaz.
+--
+-- NOT: dosya tekrar uygulanabilir (idempotent) ama `encrypted_sync_quota_limits()`
+-- tanımını varsayılana SIFIRLAR; limiti değiştirdiysen tekrar uygulamadan önce
+-- bu dosyadaki değerleri güncelle.
+--
+-- TERFİ KONTROL LİSTESİ (uygulamadan önce):
+--   [ ] `supabase db reset` (yerel) ile tüm migration zinciri + bu dosya temiz.
+--   [ ] supabase/drafts/encrypted_sync_quota_contract.sql tam geçer. Taslak
+--       olduğu için `tool/rls_contract_check.sh` glob'unun (supabase/tests/*.sql)
+--       DIŞINDA durur; terfide sözleşme `supabase/tests/`e taşınır, saplamalar
+--       (local_supabase_stubs.sql) taşınmaz — yalnız atılabilir yerel Postgres içindir.
+--   [ ] supabase/tests/fresh_schema_grant_contract.sql içindeki beklenen ACL
+--       listesine encrypted_sync_usage (authenticated: yalnız SELECT) ve iki yeni
+--       fonksiyonun EXECUTE'u (kimseye açık değil) eklendi.
+--   [ ] `server_deleted_at` sütunu eklenir (additive); istemci `select()` bütün
+--       sütunları çeker, `fromRow` adlandırılmış alanları okur → ek sütun
+--       beklenen zararsız, ama çekme testiyle doğrulanmadı.
+--   [ ] Prod'da önce SALT-OKUR ölçüm: aşağıdaki "ÖLÇÜM" sorgusu; en büyük
+--       kullanıcı limitin %50'sinin altında olmalı, değilse limitleri yükselt.
+--   [ ] BİLGİ satırı kurucuya (Supabase prod migration), sonra uygula.
+--   [ ] pg_cron zamanlaması (aşağıda yorum) ayrı adımda, kapalı başlar.
+--   [ ] İstemci `sync_quota_exceeded` hatasını kullanıcıya gösterir (ayrı bilet).
+--
+-- ÖLÇÜM (prod, salt-okur; uygulamadan ÖNCE koş):
+--   SELECT user_id, count(*) AS kayit, sum(octet_length(ciphertext_b64)) AS bayt,
+--          count(*) FILTER (WHERE deleted_at IS NOT NULL) AS silinmis
+--     FROM public.encrypted_sync_records GROUP BY user_id
+--    ORDER BY bayt DESC LIMIT 20;
+-- ============================================================================
+
+BEGIN;
+
+-- Tabloyu kilitleyen adımlar (DROP TRIGGER, LOCK) bekleyen bir işlemin arkasında
+-- tüm yazımları tıkamasın: 5 sn'de vazgeç, uygulama tekrar denenir.
+SET LOCAL lock_timeout = '5s';
+
+-- Tablo yoksa burada dur (yarım uygulama yok).
+DO $$
+BEGIN
+  IF to_regclass('public.encrypted_sync_records') IS NULL THEN
+    RAISE EXCEPTION 'public.encrypted_sync_records yok: önce 20260818090000 uygulanmalı';
+  END IF;
+END $$;
+
+-- ----------------------------------------------------------------------------
+-- 1. Limitler (tek kaynak). Değiştirmek = CREATE OR REPLACE FUNCTION.
+--    Varsayılanlar docs/CLOUD_SYNC_QUOTA_POLICY.md §2'de gerekçeli.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.encrypted_sync_quota_limits(
+  OUT max_records      bigint,
+  OUT max_bytes        bigint,
+  OUT max_record_bytes integer
+) AS $$
+  SELECT 200000::bigint,        -- kullanıcı başına en çok kayıt (silinmiş dahil)
+         268435456::bigint,     -- kullanıcı başına en çok şifreli bayt (256 MiB)
+         262144                 -- tek kayıt şifreli bayt üst sınırı (256 KiB)
+$$ LANGUAGE sql IMMUTABLE SET search_path = '';
+
+-- ----------------------------------------------------------------------------
+-- 2. Kullanıcı başına sayaç
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.encrypted_sync_usage (
+  user_id          UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  record_count     BIGINT NOT NULL DEFAULT 0 CHECK (record_count >= 0),
+  stored_bytes BIGINT NOT NULL DEFAULT 0 CHECK (stored_bytes >= 0),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE public.encrypted_sync_usage IS
+  'Per-user counters (rows, stored bytes) for encrypted_sync_records, maintained by trigger '
+  '(LIFE-P1-05k). Metadata only: no key material, no plaintext. Client may '
+  'read its own row to show remaining space; it cannot write.';
+
+ALTER TABLE public.encrypted_sync_usage ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'encrypted_sync_usage'
+      AND policyname = 'encrypted_sync_usage_select_own'
+  ) THEN
+    CREATE POLICY encrypted_sync_usage_select_own
+      ON public.encrypted_sync_usage
+      FOR SELECT
+      USING (auth.uid() = user_id);
+  END IF;
+END $$;
+
+-- Açık yetki (20261020124346_explicit_api_grants.sql düzeni): yalnız SELECT.
+REVOKE ALL ON public.encrypted_sync_usage FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON public.encrypted_sync_usage TO authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 2b. Satır baytı (tek kaynak) + sunucu damgalı silme zamanı
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.encrypted_sync_row_bytes(
+  ciphertext_b64 text, nonce_b64 text, content_hash text, device_id text
+) RETURNS bigint AS $$
+  SELECT octet_length(coalesce($1, '')) + octet_length(coalesce($2, ''))
+       + octet_length(coalesce($3, '')) + octet_length(coalesce($4, ''))
+$$ LANGUAGE sql IMMUTABLE SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.encrypted_sync_row_bytes(text, text, text, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- `deleted_at` istemcinin yazdığı değerdir (saati geri kalmış/kötü niyetli
+-- istemci çok eski yazabilir). Temizlik bekleme süresi bu yüzden SUNUCU saatiyle
+-- ölçülür: `server_deleted_at`, silme işaretinin ilk görüldüğü an (tetikleyici
+-- yazar; istemci değeri her zaman ezilir).
+ALTER TABLE public.encrypted_sync_records
+  ADD COLUMN IF NOT EXISTS server_deleted_at TIMESTAMPTZ;
+
+CREATE OR REPLACE FUNCTION public.encrypted_sync_stamp_server_deleted_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.server_deleted_at := CASE WHEN NEW.deleted_at IS NOT NULL THEN now() END;
+  ELSIF NEW.deleted_at IS NULL THEN
+    NEW.server_deleted_at := NULL;                    -- silme geri alındı
+  ELSIF OLD.deleted_at IS NULL OR OLD.server_deleted_at IS NULL THEN
+    NEW.server_deleted_at := now();                   -- silme ilk kez görüldü
+  ELSE
+    NEW.server_deleted_at := OLD.server_deleted_at;   -- istemci değeri ezilir
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.encrypted_sync_stamp_server_deleted_at()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- ----------------------------------------------------------------------------
+-- 3. Tetikleyici: sayaç bakımı + kota (SECURITY DEFINER: sayaç tablosuna istemci
+--    yazamaz; boş search_path, her ad nitelikli).
+--    Kural: yalnız BÜYÜTEN yazım reddedilir. DELETE ve küçülten/yerinde UPDATE
+--    asla reddedilmez → kotası dolu kullanıcı silerek yer açabilir.
+--    Eşzamanlılık: sayaç satırı ON CONFLICT DO UPDATE ile kilitlenir; aynı
+--    kullanıcının yazımları sırayla işlenir, kota aşımı yarışla delinmez.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.encrypted_sync_apply_usage()
+RETURNS TRIGGER AS $$
+DECLARE
+  d_count bigint := 0;
+  d_bytes bigint := 0;
+  new_b   bigint;
+  lim     record;
+  cur     record;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    new_b := public.encrypted_sync_row_bytes(
+      NEW.ciphertext_b64, NEW.nonce_b64, NEW.content_hash, NEW.device_id);
+    d_count := 1;
+    d_bytes := new_b;
+  ELSIF TG_OP = 'UPDATE' THEN
+    new_b := public.encrypted_sync_row_bytes(
+      NEW.ciphertext_b64, NEW.nonce_b64, NEW.content_hash, NEW.device_id);
+    d_bytes := new_b - public.encrypted_sync_row_bytes(
+      OLD.ciphertext_b64, OLD.nonce_b64, OLD.content_hash, OLD.device_id);
+  ELSE
+    d_count := -1;
+    d_bytes := -public.encrypted_sync_row_bytes(
+      OLD.ciphertext_b64, OLD.nonce_b64, OLD.content_hash, OLD.device_id);
+  END IF;
+
+  IF TG_OP = 'DELETE' THEN
+    -- Yalnız düşür; satır yoksa (hesap silme kaskadı) sessizce geç.
+    UPDATE public.encrypted_sync_usage
+       SET record_count = GREATEST(record_count + d_count, 0),
+           stored_bytes = GREATEST(stored_bytes + d_bytes, 0),
+           updated_at = now()
+     WHERE user_id = OLD.user_id;
+    RETURN OLD;
+  END IF;
+
+  SELECT * INTO lim FROM public.encrypted_sync_quota_limits();
+
+  -- Tek kayıt üst sınırı: yalnız büyüten yazımda (eski büyük satır küçülebilir).
+  IF d_bytes > 0 AND new_b > lim.max_record_bytes THEN
+    RAISE EXCEPTION 'sync_quota_exceeded'
+      USING ERRCODE = '53400',
+            DETAIL = format('record_bytes=%s limit=%s', new_b, lim.max_record_bytes);
+  END IF;
+
+  INSERT INTO public.encrypted_sync_usage AS u (user_id, record_count, stored_bytes)
+  VALUES (NEW.user_id, GREATEST(d_count, 0), GREATEST(d_bytes, 0))
+  ON CONFLICT (user_id) DO UPDATE
+     SET record_count = u.record_count + d_count,
+         stored_bytes = GREATEST(u.stored_bytes + d_bytes, 0),
+         updated_at = now()
+  RETURNING u.record_count, u.stored_bytes INTO cur;
+
+  IF (d_count > 0 OR d_bytes > 0)
+     AND (cur.record_count > lim.max_records OR cur.stored_bytes > lim.max_bytes) THEN
+    RAISE EXCEPTION 'sync_quota_exceeded'
+      USING ERRCODE = '53400',
+            DETAIL = format('records=%s/%s bytes=%s/%s',
+                            cur.record_count, lim.max_records,
+                            cur.stored_bytes, lim.max_bytes);
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.encrypted_sync_apply_usage()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- Yeni sayaç ile mevcut satırlar arasında boşluk kalmasın: yazımı durdur,
+-- sayaçları doldur, tetikleyicileri bağla (tek işlemde).
+LOCK TABLE public.encrypted_sync_records IN SHARE ROW EXCLUSIVE MODE;
+
+-- Var olan silinmiş satırlara sunucu damgası: bekleme süresi BU andan başlar
+-- (temkinli; eski istemci damgasına güvenilmez).
+UPDATE public.encrypted_sync_records
+   SET server_deleted_at = now()
+ WHERE deleted_at IS NOT NULL AND server_deleted_at IS NULL;
+
+INSERT INTO public.encrypted_sync_usage (user_id, record_count, stored_bytes)
+SELECT user_id, count(*),
+       COALESCE(sum(public.encrypted_sync_row_bytes(
+         ciphertext_b64, nonce_b64, content_hash, device_id)), 0)
+  FROM public.encrypted_sync_records
+ GROUP BY user_id
+ON CONFLICT (user_id) DO UPDATE
+   SET record_count = EXCLUDED.record_count,
+       stored_bytes = EXCLUDED.stored_bytes,
+       updated_at = now();
+
+DROP TRIGGER IF EXISTS trg_encrypted_sync_records_server_deleted_at
+  ON public.encrypted_sync_records;
+CREATE TRIGGER trg_encrypted_sync_records_server_deleted_at
+  BEFORE INSERT OR UPDATE ON public.encrypted_sync_records
+  FOR EACH ROW
+  EXECUTE FUNCTION public.encrypted_sync_stamp_server_deleted_at();
+
+DROP TRIGGER IF EXISTS trg_encrypted_sync_records_usage
+  ON public.encrypted_sync_records;
+CREATE TRIGGER trg_encrypted_sync_records_usage
+  AFTER INSERT OR DELETE
+     OR UPDATE OF ciphertext_b64, nonce_b64, content_hash, device_id
+  ON public.encrypted_sync_records
+  FOR EACH ROW
+  EXECUTE FUNCTION public.encrypted_sync_apply_usage();
+
+-- TRUNCATE (eski projelerde yetki kalmış olabilir) satır tetikleyicisini
+-- çalıştırmaz: sayaçlar şişkin kalıp kullanıcıyı kilitlemesin.
+CREATE OR REPLACE FUNCTION public.encrypted_sync_reset_usage_on_truncate()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE public.encrypted_sync_usage
+     SET record_count = 0, stored_bytes = 0, updated_at = now();
+  RETURN NULL;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.encrypted_sync_reset_usage_on_truncate()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+DROP TRIGGER IF EXISTS trg_encrypted_sync_records_truncate
+  ON public.encrypted_sync_records;
+CREATE TRIGGER trg_encrypted_sync_records_truncate
+  AFTER TRUNCATE ON public.encrypted_sync_records
+  FOR EACH STATEMENT
+  EXECUTE FUNCTION public.encrypted_sync_reset_usage_on_truncate();
+
+-- ----------------------------------------------------------------------------
+-- 4. Silinmiş kayıt (tombstone) temizliği
+--    Silme = `record_type = 'tombstone'` satırı (istemci silmeyi böyle yazar,
+--    `deleted_at` dolu; diğer cihazlar silmeyi buradan öğrenir). Temizlik YALNIZ bu
+--    satırları siler; canlı kayıt `deleted_at` taşısa bile dokunulmaz. Bekleme
+--    süresi SUNUCU damgasıyla (`server_deleted_at`) ölçülür; istemcinin yazdığı
+--    `deleted_at` sunucu garantisi DEĞİL, kullanıcının KENDİ satırı üzerindeki
+--    iddiasıdır (saati geri kalmış/kötü niyetli olabilir).
+--    Bekleme süresinden uzun çevrimdışı kalan cihaz silmeyi kaçırır ve kaydı geri
+--    yazabilir. İstemci bunu `kSyncOfflineGuardThreshold` (30 gün; lib/core/sync/
+--    sync_offline_guard.dart) ile engeller; sunucu o eşiğe 7 gün pay ekler ve
+--    yalnız bundan KESİN eski tombstone'ları siler (alt sınır = varsayılan = 37 gün).
+--    Karar: Project orchestration, 2026-11-24 (filtre `<> 'tombstone'` hataydı).
+--    İstemci eşiği değişirse BU sabit birlikte değişir (docs/CLOUD_SYNC_QUOTA_POLICY.md §3).
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.encrypted_sync_tombstone_min_retention()
+RETURNS interval AS $$ SELECT interval '37 days' $$
+LANGUAGE sql IMMUTABLE SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.encrypted_sync_tombstone_min_retention()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- Yeniden uygulamada eski koşullu indeks kalmasın (IF NOT EXISTS koşulu güncellemez).
+DROP INDEX IF EXISTS public.idx_encrypted_sync_records_purgeable;
+CREATE INDEX idx_encrypted_sync_records_purgeable
+  ON public.encrypted_sync_records (server_deleted_at)
+  WHERE server_deleted_at IS NOT NULL AND record_type = 'tombstone';
+
+CREATE OR REPLACE FUNCTION public.encrypted_sync_purge_tombstones(
+  retention interval DEFAULT public.encrypted_sync_tombstone_min_retention(),
+  max_rows  integer  DEFAULT 5000
+) RETURNS bigint AS $$
+DECLARE
+  n bigint;
+BEGIN
+  IF retention < public.encrypted_sync_tombstone_min_retention() THEN
+    RAISE EXCEPTION 'retention must be at least % (got %)',
+      public.encrypted_sync_tombstone_min_retention(), retention;
+  END IF;
+  IF max_rows IS NULL OR max_rows < 1 OR max_rows > 50000 THEN
+    RAISE EXCEPTION 'max_rows must be between 1 and 50000 (got %)', max_rows;
+  END IF;
+
+  -- Tek seferde tek temizlik: iki eşzamanlı temizlik sayaç satırlarını ters
+  -- sırayla güncelleyip kilitlenebilir (deadlock). Kilit alınamazsa iş yok.
+  IF NOT pg_try_advisory_xact_lock(hashtextextended('encrypted_sync_purge_tombstones', 0)) THEN
+    RETURN 0;
+  END IF;
+
+  WITH victim AS (
+    SELECT id, user_id
+      FROM public.encrypted_sync_records
+     WHERE record_type = 'tombstone'
+       AND server_deleted_at IS NOT NULL
+       AND server_deleted_at < now() - retention   -- KESİN büyük (eşit değil)
+     ORDER BY server_deleted_at, user_id, id
+     LIMIT max_rows
+       FOR UPDATE SKIP LOCKED
+  )
+  DELETE FROM public.encrypted_sync_records r
+   USING victim v
+   WHERE r.id = v.id AND r.user_id = v.user_id;
+
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN n;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+-- İstemci ve service_role çağıramaz; yalnız postgres/pg_cron (sahip).
+REVOKE ALL ON FUNCTION public.encrypted_sync_purge_tombstones(interval, integer)
+  FROM PUBLIC, anon, authenticated, service_role;
+
+COMMIT;
+
+-- ----------------------------------------------------------------------------
+-- 5. ZAMANLAMA — AYRI ADIM, KAPALI BAŞLAR (bu dosyada çalıştırılmaz).
+--    20260820140000_schedule_webhook_redrive.sql düzeni: pg_cron yoksa uyar,
+--    düşme. Açmadan önce `SELECT public.encrypted_sync_purge_tombstones();`
+--    elle, küçük max_rows ile çalıştırılıp sayı doğrulanır.
+--
+--   DO $$
+--   BEGIN
+--     IF NOT EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg_cron') THEN
+--       RAISE NOTICE 'pg_cron unavailable; tombstone purge NOT scheduled.';
+--       RETURN;
+--     END IF;
+--     CREATE EXTENSION IF NOT EXISTS pg_cron;
+--     PERFORM cron.schedule(
+--       'encrypted-sync-purge-tombstones', '17 3 * * *',
+--       $cron$SELECT public.encrypted_sync_purge_tombstones()$cron$);
+--   END $$;
+--
+-- GERİ ALMA (veri kaybı yok; yalnız kota ve temizlik kalkar):
+--   DROP TRIGGER IF EXISTS trg_encrypted_sync_records_usage ON public.encrypted_sync_records;
+--   DROP TRIGGER IF EXISTS trg_encrypted_sync_records_truncate ON public.encrypted_sync_records;
+--   DROP TRIGGER IF EXISTS trg_encrypted_sync_records_server_deleted_at ON public.encrypted_sync_records;
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_apply_usage();
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_reset_usage_on_truncate();
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_stamp_server_deleted_at();
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_row_bytes(text, text, text, text);
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_purge_tombstones(interval, integer);
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_tombstone_min_retention();
+--   DROP FUNCTION IF EXISTS public.encrypted_sync_quota_limits();
+--   DROP INDEX IF EXISTS public.idx_encrypted_sync_records_purgeable;
+--   DROP TABLE IF EXISTS public.encrypted_sync_usage;
+--   ALTER TABLE public.encrypted_sync_records DROP COLUMN IF EXISTS server_deleted_at;
+--   -- (pg_cron açıldıysa) SELECT cron.unschedule('encrypted-sync-purge-tombstones');
+-- ----------------------------------------------------------------------------

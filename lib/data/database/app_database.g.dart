@@ -24956,6 +24956,980 @@ class CaptureCandidatesCompanion extends UpdateCompanion<CaptureCandidateRow> {
   }
 }
 
+class $PendingCaptureDraftsTable extends PendingCaptureDrafts
+    with TableInfo<$PendingCaptureDraftsTable, PendingCaptureDraftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingCaptureDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceTextMeta = const VerificationMeta(
+    'sourceText',
+  );
+  @override
+  late final GeneratedColumn<String> sourceText = GeneratedColumn<String>(
+    'source_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rawTextMeta = const VerificationMeta(
+    'rawText',
+  );
+  @override
+  late final GeneratedColumn<String> rawText = GeneratedColumn<String>(
+    'raw_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceRefMeta = const VerificationMeta(
+    'sourceRef',
+  );
+  @override
+  late final GeneratedColumn<String> sourceRef = GeneratedColumn<String>(
+    'source_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _editHistoryJsonMeta = const VerificationMeta(
+    'editHistoryJson',
+  );
+  @override
+  late final GeneratedColumn<String> editHistoryJson = GeneratedColumn<String>(
+    'edit_history_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _defaultDayMeta = const VerificationMeta(
+    'defaultDay',
+  );
+  @override
+  late final GeneratedColumn<String> defaultDay = GeneratedColumn<String>(
+    'default_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _checkedMeta = const VerificationMeta(
+    'checked',
+  );
+  @override
+  late final GeneratedColumn<bool> checked = GeneratedColumn<bool>(
+    'checked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("checked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _twinWaitingMeta = const VerificationMeta(
+    'twinWaiting',
+  );
+  @override
+  late final GeneratedColumn<bool> twinWaiting = GeneratedColumn<bool>(
+    'twin_waiting',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("twin_waiting" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerRef,
+    sourceText,
+    kind,
+    rawText,
+    amount,
+    unit,
+    date,
+    source,
+    sourceRef,
+    confidence,
+    editHistoryJson,
+    createdAt,
+    defaultDay,
+    checked,
+    twinWaiting,
+    position,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_capture_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingCaptureDraftRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerRefMeta);
+    }
+    if (data.containsKey('source_text')) {
+      context.handle(
+        _sourceTextMeta,
+        sourceText.isAcceptableOrUnknown(data['source_text']!, _sourceTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceTextMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('raw_text')) {
+      context.handle(
+        _rawTextMeta,
+        rawText.isAcceptableOrUnknown(data['raw_text']!, _rawTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rawTextMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('source_ref')) {
+      context.handle(
+        _sourceRefMeta,
+        sourceRef.isAcceptableOrUnknown(data['source_ref']!, _sourceRefMeta),
+      );
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_confidenceMeta);
+    }
+    if (data.containsKey('edit_history_json')) {
+      context.handle(
+        _editHistoryJsonMeta,
+        editHistoryJson.isAcceptableOrUnknown(
+          data['edit_history_json']!,
+          _editHistoryJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('default_day')) {
+      context.handle(
+        _defaultDayMeta,
+        defaultDay.isAcceptableOrUnknown(data['default_day']!, _defaultDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_defaultDayMeta);
+    }
+    if (data.containsKey('checked')) {
+      context.handle(
+        _checkedMeta,
+        checked.isAcceptableOrUnknown(data['checked']!, _checkedMeta),
+      );
+    }
+    if (data.containsKey('twin_waiting')) {
+      context.handle(
+        _twinWaitingMeta,
+        twinWaiting.isAcceptableOrUnknown(
+          data['twin_waiting']!,
+          _twinWaitingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingCaptureDraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingCaptureDraftRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
+      sourceText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_text'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      rawText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_text'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      ),
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      sourceRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_ref'],
+      ),
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      )!,
+      editHistoryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}edit_history_json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      defaultDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_day'],
+      )!,
+      checked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}checked'],
+      )!,
+      twinWaiting: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}twin_waiting'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingCaptureDraftsTable createAlias(String alias) {
+    return $PendingCaptureDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class PendingCaptureDraftRow extends DataClass
+    implements Insertable<PendingCaptureDraftRow> {
+  final String id;
+
+  /// Boş değil: `guest` ya da `acct:<scope>` (FinanceOwnerRefs).
+  final String ownerRef;
+
+  /// Kullanıcının yazdığı tam metin (taslağın doğduğu cümle).
+  final String sourceText;
+
+  /// `CandidateKind.name`.
+  final String kind;
+
+  /// Adayın ham metni (cümleden ayrılmış parça).
+  final String rawText;
+  final double? amount;
+  final String? unit;
+
+  /// YYYY-MM-DD; tarihsiz adayda null.
+  final String? date;
+
+  /// `CaptureSource.wireName`.
+  final String source;
+  final String? sourceRef;
+  final double confidence;
+
+  /// JSON: `[{at, field, from, to}]`.
+  final String editHistoryJson;
+  final DateTime createdAt;
+
+  /// Taslak doğduğunda seçili gün (YYYY-MM-DD); ölçüm/finans için öneri.
+  final String defaultDay;
+
+  /// Kullanıcı "kontrol ettim" dedi mi (düşük güvenli taslak için).
+  final bool checked;
+
+  /// `possibleTwin`: yazılmadı, kullanıcı "yine de ekle" diyebilir.
+  final bool twinWaiting;
+
+  /// Sıralama (ekleme sırası korunur).
+  final int position;
+  const PendingCaptureDraftRow({
+    required this.id,
+    required this.ownerRef,
+    required this.sourceText,
+    required this.kind,
+    required this.rawText,
+    this.amount,
+    this.unit,
+    this.date,
+    required this.source,
+    this.sourceRef,
+    required this.confidence,
+    required this.editHistoryJson,
+    required this.createdAt,
+    required this.defaultDay,
+    required this.checked,
+    required this.twinWaiting,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_ref'] = Variable<String>(ownerRef);
+    map['source_text'] = Variable<String>(sourceText);
+    map['kind'] = Variable<String>(kind);
+    map['raw_text'] = Variable<String>(rawText);
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<double>(amount);
+    }
+    if (!nullToAbsent || unit != null) {
+      map['unit'] = Variable<String>(unit);
+    }
+    if (!nullToAbsent || date != null) {
+      map['date'] = Variable<String>(date);
+    }
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || sourceRef != null) {
+      map['source_ref'] = Variable<String>(sourceRef);
+    }
+    map['confidence'] = Variable<double>(confidence);
+    map['edit_history_json'] = Variable<String>(editHistoryJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['default_day'] = Variable<String>(defaultDay);
+    map['checked'] = Variable<bool>(checked);
+    map['twin_waiting'] = Variable<bool>(twinWaiting);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  PendingCaptureDraftsCompanion toCompanion(bool nullToAbsent) {
+    return PendingCaptureDraftsCompanion(
+      id: Value(id),
+      ownerRef: Value(ownerRef),
+      sourceText: Value(sourceText),
+      kind: Value(kind),
+      rawText: Value(rawText),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
+      date: date == null && nullToAbsent ? const Value.absent() : Value(date),
+      source: Value(source),
+      sourceRef: sourceRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceRef),
+      confidence: Value(confidence),
+      editHistoryJson: Value(editHistoryJson),
+      createdAt: Value(createdAt),
+      defaultDay: Value(defaultDay),
+      checked: Value(checked),
+      twinWaiting: Value(twinWaiting),
+      position: Value(position),
+    );
+  }
+
+  factory PendingCaptureDraftRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingCaptureDraftRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
+      sourceText: serializer.fromJson<String>(json['sourceText']),
+      kind: serializer.fromJson<String>(json['kind']),
+      rawText: serializer.fromJson<String>(json['rawText']),
+      amount: serializer.fromJson<double?>(json['amount']),
+      unit: serializer.fromJson<String?>(json['unit']),
+      date: serializer.fromJson<String?>(json['date']),
+      source: serializer.fromJson<String>(json['source']),
+      sourceRef: serializer.fromJson<String?>(json['sourceRef']),
+      confidence: serializer.fromJson<double>(json['confidence']),
+      editHistoryJson: serializer.fromJson<String>(json['editHistoryJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      defaultDay: serializer.fromJson<String>(json['defaultDay']),
+      checked: serializer.fromJson<bool>(json['checked']),
+      twinWaiting: serializer.fromJson<bool>(json['twinWaiting']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerRef': serializer.toJson<String>(ownerRef),
+      'sourceText': serializer.toJson<String>(sourceText),
+      'kind': serializer.toJson<String>(kind),
+      'rawText': serializer.toJson<String>(rawText),
+      'amount': serializer.toJson<double?>(amount),
+      'unit': serializer.toJson<String?>(unit),
+      'date': serializer.toJson<String?>(date),
+      'source': serializer.toJson<String>(source),
+      'sourceRef': serializer.toJson<String?>(sourceRef),
+      'confidence': serializer.toJson<double>(confidence),
+      'editHistoryJson': serializer.toJson<String>(editHistoryJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'defaultDay': serializer.toJson<String>(defaultDay),
+      'checked': serializer.toJson<bool>(checked),
+      'twinWaiting': serializer.toJson<bool>(twinWaiting),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  PendingCaptureDraftRow copyWith({
+    String? id,
+    String? ownerRef,
+    String? sourceText,
+    String? kind,
+    String? rawText,
+    Value<double?> amount = const Value.absent(),
+    Value<String?> unit = const Value.absent(),
+    Value<String?> date = const Value.absent(),
+    String? source,
+    Value<String?> sourceRef = const Value.absent(),
+    double? confidence,
+    String? editHistoryJson,
+    DateTime? createdAt,
+    String? defaultDay,
+    bool? checked,
+    bool? twinWaiting,
+    int? position,
+  }) => PendingCaptureDraftRow(
+    id: id ?? this.id,
+    ownerRef: ownerRef ?? this.ownerRef,
+    sourceText: sourceText ?? this.sourceText,
+    kind: kind ?? this.kind,
+    rawText: rawText ?? this.rawText,
+    amount: amount.present ? amount.value : this.amount,
+    unit: unit.present ? unit.value : this.unit,
+    date: date.present ? date.value : this.date,
+    source: source ?? this.source,
+    sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
+    confidence: confidence ?? this.confidence,
+    editHistoryJson: editHistoryJson ?? this.editHistoryJson,
+    createdAt: createdAt ?? this.createdAt,
+    defaultDay: defaultDay ?? this.defaultDay,
+    checked: checked ?? this.checked,
+    twinWaiting: twinWaiting ?? this.twinWaiting,
+    position: position ?? this.position,
+  );
+  PendingCaptureDraftRow copyWithCompanion(PendingCaptureDraftsCompanion data) {
+    return PendingCaptureDraftRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
+      sourceText: data.sourceText.present
+          ? data.sourceText.value
+          : this.sourceText,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      rawText: data.rawText.present ? data.rawText.value : this.rawText,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      date: data.date.present ? data.date.value : this.date,
+      source: data.source.present ? data.source.value : this.source,
+      sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
+      editHistoryJson: data.editHistoryJson.present
+          ? data.editHistoryJson.value
+          : this.editHistoryJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      defaultDay: data.defaultDay.present
+          ? data.defaultDay.value
+          : this.defaultDay,
+      checked: data.checked.present ? data.checked.value : this.checked,
+      twinWaiting: data.twinWaiting.present
+          ? data.twinWaiting.value
+          : this.twinWaiting,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingCaptureDraftRow(')
+          ..write('id: $id, ')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('kind: $kind, ')
+          ..write('rawText: $rawText, ')
+          ..write('amount: $amount, ')
+          ..write('unit: $unit, ')
+          ..write('date: $date, ')
+          ..write('source: $source, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('confidence: $confidence, ')
+          ..write('editHistoryJson: $editHistoryJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('defaultDay: $defaultDay, ')
+          ..write('checked: $checked, ')
+          ..write('twinWaiting: $twinWaiting, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerRef,
+    sourceText,
+    kind,
+    rawText,
+    amount,
+    unit,
+    date,
+    source,
+    sourceRef,
+    confidence,
+    editHistoryJson,
+    createdAt,
+    defaultDay,
+    checked,
+    twinWaiting,
+    position,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingCaptureDraftRow &&
+          other.id == this.id &&
+          other.ownerRef == this.ownerRef &&
+          other.sourceText == this.sourceText &&
+          other.kind == this.kind &&
+          other.rawText == this.rawText &&
+          other.amount == this.amount &&
+          other.unit == this.unit &&
+          other.date == this.date &&
+          other.source == this.source &&
+          other.sourceRef == this.sourceRef &&
+          other.confidence == this.confidence &&
+          other.editHistoryJson == this.editHistoryJson &&
+          other.createdAt == this.createdAt &&
+          other.defaultDay == this.defaultDay &&
+          other.checked == this.checked &&
+          other.twinWaiting == this.twinWaiting &&
+          other.position == this.position);
+}
+
+class PendingCaptureDraftsCompanion
+    extends UpdateCompanion<PendingCaptureDraftRow> {
+  final Value<String> id;
+  final Value<String> ownerRef;
+  final Value<String> sourceText;
+  final Value<String> kind;
+  final Value<String> rawText;
+  final Value<double?> amount;
+  final Value<String?> unit;
+  final Value<String?> date;
+  final Value<String> source;
+  final Value<String?> sourceRef;
+  final Value<double> confidence;
+  final Value<String> editHistoryJson;
+  final Value<DateTime> createdAt;
+  final Value<String> defaultDay;
+  final Value<bool> checked;
+  final Value<bool> twinWaiting;
+  final Value<int> position;
+  final Value<int> rowid;
+  const PendingCaptureDraftsCompanion({
+    this.id = const Value.absent(),
+    this.ownerRef = const Value.absent(),
+    this.sourceText = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.rawText = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.date = const Value.absent(),
+    this.source = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.editHistoryJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.defaultDay = const Value.absent(),
+    this.checked = const Value.absent(),
+    this.twinWaiting = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingCaptureDraftsCompanion.insert({
+    required String id,
+    required String ownerRef,
+    required String sourceText,
+    required String kind,
+    required String rawText,
+    this.amount = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.date = const Value.absent(),
+    required String source,
+    this.sourceRef = const Value.absent(),
+    required double confidence,
+    this.editHistoryJson = const Value.absent(),
+    required DateTime createdAt,
+    required String defaultDay,
+    this.checked = const Value.absent(),
+    this.twinWaiting = const Value.absent(),
+    required int position,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerRef = Value(ownerRef),
+       sourceText = Value(sourceText),
+       kind = Value(kind),
+       rawText = Value(rawText),
+       source = Value(source),
+       confidence = Value(confidence),
+       createdAt = Value(createdAt),
+       defaultDay = Value(defaultDay),
+       position = Value(position);
+  static Insertable<PendingCaptureDraftRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerRef,
+    Expression<String>? sourceText,
+    Expression<String>? kind,
+    Expression<String>? rawText,
+    Expression<double>? amount,
+    Expression<String>? unit,
+    Expression<String>? date,
+    Expression<String>? source,
+    Expression<String>? sourceRef,
+    Expression<double>? confidence,
+    Expression<String>? editHistoryJson,
+    Expression<DateTime>? createdAt,
+    Expression<String>? defaultDay,
+    Expression<bool>? checked,
+    Expression<bool>? twinWaiting,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerRef != null) 'owner_ref': ownerRef,
+      if (sourceText != null) 'source_text': sourceText,
+      if (kind != null) 'kind': kind,
+      if (rawText != null) 'raw_text': rawText,
+      if (amount != null) 'amount': amount,
+      if (unit != null) 'unit': unit,
+      if (date != null) 'date': date,
+      if (source != null) 'source': source,
+      if (sourceRef != null) 'source_ref': sourceRef,
+      if (confidence != null) 'confidence': confidence,
+      if (editHistoryJson != null) 'edit_history_json': editHistoryJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (defaultDay != null) 'default_day': defaultDay,
+      if (checked != null) 'checked': checked,
+      if (twinWaiting != null) 'twin_waiting': twinWaiting,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingCaptureDraftsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerRef,
+    Value<String>? sourceText,
+    Value<String>? kind,
+    Value<String>? rawText,
+    Value<double?>? amount,
+    Value<String?>? unit,
+    Value<String?>? date,
+    Value<String>? source,
+    Value<String?>? sourceRef,
+    Value<double>? confidence,
+    Value<String>? editHistoryJson,
+    Value<DateTime>? createdAt,
+    Value<String>? defaultDay,
+    Value<bool>? checked,
+    Value<bool>? twinWaiting,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return PendingCaptureDraftsCompanion(
+      id: id ?? this.id,
+      ownerRef: ownerRef ?? this.ownerRef,
+      sourceText: sourceText ?? this.sourceText,
+      kind: kind ?? this.kind,
+      rawText: rawText ?? this.rawText,
+      amount: amount ?? this.amount,
+      unit: unit ?? this.unit,
+      date: date ?? this.date,
+      source: source ?? this.source,
+      sourceRef: sourceRef ?? this.sourceRef,
+      confidence: confidence ?? this.confidence,
+      editHistoryJson: editHistoryJson ?? this.editHistoryJson,
+      createdAt: createdAt ?? this.createdAt,
+      defaultDay: defaultDay ?? this.defaultDay,
+      checked: checked ?? this.checked,
+      twinWaiting: twinWaiting ?? this.twinWaiting,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
+    if (sourceText.present) {
+      map['source_text'] = Variable<String>(sourceText.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (rawText.present) {
+      map['raw_text'] = Variable<String>(rawText.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (sourceRef.present) {
+      map['source_ref'] = Variable<String>(sourceRef.value);
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
+    if (editHistoryJson.present) {
+      map['edit_history_json'] = Variable<String>(editHistoryJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (defaultDay.present) {
+      map['default_day'] = Variable<String>(defaultDay.value);
+    }
+    if (checked.present) {
+      map['checked'] = Variable<bool>(checked.value);
+    }
+    if (twinWaiting.present) {
+      map['twin_waiting'] = Variable<bool>(twinWaiting.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingCaptureDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('kind: $kind, ')
+          ..write('rawText: $rawText, ')
+          ..write('amount: $amount, ')
+          ..write('unit: $unit, ')
+          ..write('date: $date, ')
+          ..write('source: $source, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('confidence: $confidence, ')
+          ..write('editHistoryJson: $editHistoryJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('defaultDay: $defaultDay, ')
+          ..write('checked: $checked, ')
+          ..write('twinWaiting: $twinWaiting, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -25033,6 +26007,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AlignmentDaysTable alignmentDays = $AlignmentDaysTable(this);
   late final $CaptureCandidatesTable captureCandidates =
       $CaptureCandidatesTable(this);
+  late final $PendingCaptureDraftsTable pendingCaptureDrafts =
+      $PendingCaptureDraftsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -25081,6 +26057,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     monthlySummaries,
     alignmentDays,
     captureCandidates,
+    pendingCaptureDrafts,
   ];
 }
 
@@ -40836,6 +41813,472 @@ typedef $$CaptureCandidatesTableProcessedTableManager =
       CaptureCandidateRow,
       PrefetchHooks Function()
     >;
+typedef $$PendingCaptureDraftsTableCreateCompanionBuilder =
+    PendingCaptureDraftsCompanion Function({
+      required String id,
+      required String ownerRef,
+      required String sourceText,
+      required String kind,
+      required String rawText,
+      Value<double?> amount,
+      Value<String?> unit,
+      Value<String?> date,
+      required String source,
+      Value<String?> sourceRef,
+      required double confidence,
+      Value<String> editHistoryJson,
+      required DateTime createdAt,
+      required String defaultDay,
+      Value<bool> checked,
+      Value<bool> twinWaiting,
+      required int position,
+      Value<int> rowid,
+    });
+typedef $$PendingCaptureDraftsTableUpdateCompanionBuilder =
+    PendingCaptureDraftsCompanion Function({
+      Value<String> id,
+      Value<String> ownerRef,
+      Value<String> sourceText,
+      Value<String> kind,
+      Value<String> rawText,
+      Value<double?> amount,
+      Value<String?> unit,
+      Value<String?> date,
+      Value<String> source,
+      Value<String?> sourceRef,
+      Value<double> confidence,
+      Value<String> editHistoryJson,
+      Value<DateTime> createdAt,
+      Value<String> defaultDay,
+      Value<bool> checked,
+      Value<bool> twinWaiting,
+      Value<int> position,
+      Value<int> rowid,
+    });
+
+class $$PendingCaptureDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingCaptureDraftsTable> {
+  $$PendingCaptureDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rawText => $composableBuilder(
+    column: $table.rawText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get editHistoryJson => $composableBuilder(
+    column: $table.editHistoryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultDay => $composableBuilder(
+    column: $table.defaultDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get checked => $composableBuilder(
+    column: $table.checked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get twinWaiting => $composableBuilder(
+    column: $table.twinWaiting,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingCaptureDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingCaptureDraftsTable> {
+  $$PendingCaptureDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rawText => $composableBuilder(
+    column: $table.rawText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get editHistoryJson => $composableBuilder(
+    column: $table.editHistoryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultDay => $composableBuilder(
+    column: $table.defaultDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get checked => $composableBuilder(
+    column: $table.checked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get twinWaiting => $composableBuilder(
+    column: $table.twinWaiting,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingCaptureDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingCaptureDraftsTable> {
+  $$PendingCaptureDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get rawText =>
+      $composableBuilder(column: $table.rawText, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceRef =>
+      $composableBuilder(column: $table.sourceRef, builder: (column) => column);
+
+  GeneratedColumn<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get editHistoryJson => $composableBuilder(
+    column: $table.editHistoryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get defaultDay => $composableBuilder(
+    column: $table.defaultDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get checked =>
+      $composableBuilder(column: $table.checked, builder: (column) => column);
+
+  GeneratedColumn<bool> get twinWaiting => $composableBuilder(
+    column: $table.twinWaiting,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+}
+
+class $$PendingCaptureDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingCaptureDraftsTable,
+          PendingCaptureDraftRow,
+          $$PendingCaptureDraftsTableFilterComposer,
+          $$PendingCaptureDraftsTableOrderingComposer,
+          $$PendingCaptureDraftsTableAnnotationComposer,
+          $$PendingCaptureDraftsTableCreateCompanionBuilder,
+          $$PendingCaptureDraftsTableUpdateCompanionBuilder,
+          (
+            PendingCaptureDraftRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PendingCaptureDraftsTable,
+              PendingCaptureDraftRow
+            >,
+          ),
+          PendingCaptureDraftRow,
+          PrefetchHooks Function()
+        > {
+  $$PendingCaptureDraftsTableTableManager(
+    _$AppDatabase db,
+    $PendingCaptureDraftsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingCaptureDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingCaptureDraftsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PendingCaptureDraftsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerRef = const Value.absent(),
+                Value<String> sourceText = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> rawText = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> date = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                Value<double> confidence = const Value.absent(),
+                Value<String> editHistoryJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> defaultDay = const Value.absent(),
+                Value<bool> checked = const Value.absent(),
+                Value<bool> twinWaiting = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingCaptureDraftsCompanion(
+                id: id,
+                ownerRef: ownerRef,
+                sourceText: sourceText,
+                kind: kind,
+                rawText: rawText,
+                amount: amount,
+                unit: unit,
+                date: date,
+                source: source,
+                sourceRef: sourceRef,
+                confidence: confidence,
+                editHistoryJson: editHistoryJson,
+                createdAt: createdAt,
+                defaultDay: defaultDay,
+                checked: checked,
+                twinWaiting: twinWaiting,
+                position: position,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerRef,
+                required String sourceText,
+                required String kind,
+                required String rawText,
+                Value<double?> amount = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> date = const Value.absent(),
+                required String source,
+                Value<String?> sourceRef = const Value.absent(),
+                required double confidence,
+                Value<String> editHistoryJson = const Value.absent(),
+                required DateTime createdAt,
+                required String defaultDay,
+                Value<bool> checked = const Value.absent(),
+                Value<bool> twinWaiting = const Value.absent(),
+                required int position,
+                Value<int> rowid = const Value.absent(),
+              }) => PendingCaptureDraftsCompanion.insert(
+                id: id,
+                ownerRef: ownerRef,
+                sourceText: sourceText,
+                kind: kind,
+                rawText: rawText,
+                amount: amount,
+                unit: unit,
+                date: date,
+                source: source,
+                sourceRef: sourceRef,
+                confidence: confidence,
+                editHistoryJson: editHistoryJson,
+                createdAt: createdAt,
+                defaultDay: defaultDay,
+                checked: checked,
+                twinWaiting: twinWaiting,
+                position: position,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PendingCaptureDraftsTable,
+                    PendingCaptureDraftRow
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingCaptureDraftsTable,
+                    PendingCaptureDraftRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingCaptureDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingCaptureDraftsTable,
+      PendingCaptureDraftRow,
+      $$PendingCaptureDraftsTableFilterComposer,
+      $$PendingCaptureDraftsTableOrderingComposer,
+      $$PendingCaptureDraftsTableAnnotationComposer,
+      $$PendingCaptureDraftsTableCreateCompanionBuilder,
+      $$PendingCaptureDraftsTableUpdateCompanionBuilder,
+      (
+        PendingCaptureDraftRow,
+        BaseReferences<
+          _$AppDatabase,
+          $PendingCaptureDraftsTable,
+          PendingCaptureDraftRow
+        >,
+      ),
+      PendingCaptureDraftRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -40932,4 +42375,6 @@ class $AppDatabaseManager {
       $$AlignmentDaysTableTableManager(_db, _db.alignmentDays);
   $$CaptureCandidatesTableTableManager get captureCandidates =>
       $$CaptureCandidatesTableTableManager(_db, _db.captureCandidates);
+  $$PendingCaptureDraftsTableTableManager get pendingCaptureDrafts =>
+      $$PendingCaptureDraftsTableTableManager(_db, _db.pendingCaptureDrafts);
 }

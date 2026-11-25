@@ -5356,6 +5356,33 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub =>
+      'Beberapa data ditahan — ketuk untuk meninjau';
+
+  @override
+  String get settingsSyncHeldDialogTitle => 'Data yang ditahan';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      'Perangkat ini offline lebih dari 30 hari, sehingga beberapa data yang sudah tidak ada di server tidak diunggah — mungkin perangkat lain menghapusnya. Sinkron ulang menyimpan cadangan di perangkat ini terlebih dahulu, lalu memuat kondisi lengkap dari server (server yang berlaku, data yang dihapus tetap terhapus), dan mengirim ulang perubahanmu yang belum terkirim. Perubahan pada data yang dihapus di tempat lain dibuang.';
+
+  @override
+  String get settingsSyncResyncAction => 'Sinkron ulang';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return 'Sinkron ulang selesai: $requeued perubahan dikirim ulang, $discarded dibuang karena datanya dihapus di tempat lain. Cadangan tetap ada di perangkat ini.';
+  }
+
+  @override
+  String get settingsSyncQuotaSnack =>
+      'Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.';
+
+  @override
+  String get settingsSyncQuotaRowSub =>
+      'Penyimpanan cloud penuh — sinkronisasi dijeda';
+
+  @override
   String get settingsRowExportTitle => 'Ekspor';
 
   @override

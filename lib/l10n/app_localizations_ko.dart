@@ -5207,6 +5207,31 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get settingsSyncHeldSub => '보류된 기록이 있어요 — 탭해서 확인';
+
+  @override
+  String get settingsSyncHeldDialogTitle => '보류된 기록';
+
+  @override
+  String get settingsSyncHeldDialogBody =>
+      '이 기기가 30일 넘게 오프라인이어서 서버에 더 이상 없는 일부 기록은 업로드하지 않았어요 — 다른 기기에서 삭제했을 수 있어요. 다시 동기화하면 먼저 이 기기에 백업을 저장하고, 서버의 전체 상태를 불러온 뒤(서버가 우선하며 삭제된 기록은 삭제된 채로 유지) 아직 보내지 않은 변경을 다시 보내요. 다른 곳에서 삭제된 기록의 변경은 버려져요.';
+
+  @override
+  String get settingsSyncResyncAction => '다시 동기화';
+
+  @override
+  String settingsSyncResyncDone(Object discarded, Object requeued) {
+    return '다시 동기화 완료: 변경 $requeued건을 다시 보냈고, 기록이 다른 곳에서 삭제되어 $discarded건을 버렸어요. 백업은 이 기기에 남아요.';
+  }
+
+  @override
+  String get settingsSyncQuotaSnack =>
+      '클라우드 저장 공간이 가득 차 동기화를 일시 중지했습니다. 데이터는 이 기기에 안전하게 있습니다. 나중에 다시 시도해 주세요.';
+
+  @override
+  String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참 — 동기화 일시 중지';
+
+  @override
   String get settingsRowExportTitle => '내보내기';
 
   @override

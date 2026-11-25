@@ -29,7 +29,9 @@ Güncelleme: 2026-11-13 · Taban: `origin/develop` `a225213a` (#253 merge). Duru
 | LIFE-UX-05a | DONE | [#245](https://github.com/kocakkmustafa/lifeos/pull/245) merge `40dddcdd`; Gün Nehri çekirdeği |
 | LIFE-UX-05b | DONE | [#247](https://github.com/kocakkmustafa/lifeos/pull/247) merge `8bd72fc9`; takvim gün↔hafta, tarih atlama, ay ızgarası |
 | LIFE-UX-05c | DONE | [#248](https://github.com/kocakkmustafa/lifeos/pull/248) merge `fabedce1`; Anlat/Sor onay şeridi + Düzelt yazım yolu |
-| LIFE-UX-05d / 05c2 / 05g | BLOCKED_POLICY | kalıcı bekleyen aday (yerel Drift tablosu) ve v2 üreticileri ADR-D02 şemasına bağlı; ADR-D02 Kabul değil, migration onaysız yapılmaz |
+| LIFE-UX-05d | IN_REVIEW | kalıcı bekleyen taslak: Drift v23→v24 (`pending_capture_drafts`, additive; kurucu kararı 2026-11-21 "Onayla, şimdi yapılsın"); taslak kayıt DEĞİLDİR, onay/ret satırı siler, hesap silme temizler; PR bağlantısı PR açılınca |
+| LIFE-UX-05c2 | IN_REVIEW | Hızlı kayıt su çipleri doğrudan yazmaz; kalıcı bekleyen taslak (Algılandı) açar, onay şeritte (Project kararı 2026-11-23); 05d üstüne yığılı; 7 rota çipi form açar, değişmedi |
+| LIFE-UX-05g | BLOCKED_POLICY | v2 üreticileri ADR-D02 şemasına bağlı (tanım ayrı karar bekler) |
 | LIFE-UX-05e | DONE | [#250](https://github.com/kocakkmustafa/lifeos/pull/250) merge `e1a13abe`; Alanlar derin katmanı (`ENABLE_NEHIR` arkasında) |
 | LIFE-UX-05f | DONE | [#252](https://github.com/kocakkmustafa/lifeos/pull/252) merge `adb82f86`; Değişimler (W9) + erişilebilirlik/golden sertleştirme |
 | LIFE-UX-05g-txt | DONE | [#253](https://github.com/kocakkmustafa/lifeos/pull/253) merge `a225213a`; README/ARB 'Gemini' sağlayıcı metni |

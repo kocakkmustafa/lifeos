@@ -17,6 +17,7 @@ class _FakeParse implements AiParseService {
   _FakeParse({this.unknownOnly = false});
   final bool unknownOnly;
   int calls = 0;
+  AiInput? lastInput;
   @override
   bool get requiresSharing => false;
   @override
@@ -27,6 +28,7 @@ class _FakeParse implements AiParseService {
   @override
   Future<AiParseResult> parse(AiInput input) async {
     calls++;
+    lastInput = input;
     if (unknownOnly) {
       return const AiParseResult(
         confidence: .2,
@@ -240,6 +242,24 @@ void main() {
     ]);
     return mem;
   }
+
+  testWidgets(
+    'bekleyen not sonraki gün işlenince başvuru tarihi notun tarihi',
+    (tester) async {
+      final mem = await pendingMem();
+      final parse = _FakeParse();
+      await _pump(
+        tester,
+        ai: true,
+        mem: mem,
+        parse: parse,
+        apply: _FakeApply(),
+      );
+      await tester.tap(find.text('Şimdi işle'));
+      await tester.pumpAndSettle();
+      expect(parse.lastInput?.createdAt, DateTime(2026, 11, 18));
+    },
+  );
 
   testWidgets('AI "kayıt çıkmadı" derse bekleyen not sorulmadan silinmez', (
     tester,
