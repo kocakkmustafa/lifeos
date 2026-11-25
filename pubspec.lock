@@ -1232,26 +1232,26 @@ packages:
     dependency: "direct main"
     description:
       name: pdf_cos
-      sha256: "0af2ff38e1d22f20fd6b8430f9077c1d94d702105f0c1979d3ff5e3506612ce8"
+      sha256: "56a56ebdb912312d183ffb1c9b34e905d42b1b57fa5be28511f4bd6a65b8f828"
       url: "https://pub.dev"
     source: hosted
-    version: "15.0.0"
+    version: "16.1.0"
   pdf_document:
     dependency: "direct main"
     description:
       name: pdf_document
-      sha256: "2c54177994eaacecf430b87afc9c12b03bfdc94cc07ea6eaa192eec20dd784c1"
+      sha256: "3d96647b91a686d22102cbe2edf51b6c2bf38f3ab354c4b2d9eb821bea8697a9"
       url: "https://pub.dev"
     source: hosted
-    version: "15.0.0"
+    version: "16.1.0"
   pdf_graphics:
     dependency: "direct main"
     description:
       name: pdf_graphics
-      sha256: "92ac07f90edf05bbabaead013bed056d47105014ee757f5293e4be2b7310c1ca"
+      sha256: "5ca3bb7d34db79c7dfb86646e724079bd237c19d8b73018784e2fb061be7b641"
       url: "https://pub.dev"
     source: hosted
-    version: "15.0.0"
+    version: "16.1.0"
   pdf_widget_wrapper:
     dependency: transitive
     description:
