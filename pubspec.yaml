@@ -36,13 +36,13 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.9
+  cupertino_icons: ^2.0.0
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.3
   freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
-  hive_ce: ^2.22.0
-  hive_ce_flutter: ^2.5.0
+  hive_ce: ^2.24.0
+  hive_ce_flutter: ^2.6.0
   uuid: ^4.5.3
   supabase_flutter: ^2.18.3
   flutter_secure_storage: ^11.2.0
@@ -114,7 +114,7 @@ dependencies:
   # Crash reporting & error monitoring (initialized in main.dart with DSN
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
-  sentry_flutter: ^10.3.0
+  sentry_flutter: ^10.6.0
   # Brain v2 / on-device AI: modular core + the single LiteRT-LM engine used
   # by all LifeOS model profiles and EmbeddingGemma. LifeOS owns GraphRAG in
   # Drift, so no flutter_gemma RAG/vector-store module is linked.
@@ -136,9 +136,9 @@ dependencies:
   local_auth: ^3.0.2
   # LIFE-P1-01e — PDF metin çıkarma (import hattı): saf Dart, Apache-2.0,
   # ağ/yerel ikili yok, OCR yok. Gerekçe: DECISIONS.md ADR-0010.
-  pdf_graphics: ^15.0.0
-  pdf_document: ^15.0.0
-  pdf_cos: ^15.0.0
+  pdf_graphics: ^16.1.0
+  pdf_document: ^16.1.0
+  pdf_cos: ^16.1.0
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.

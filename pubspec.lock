@@ -285,10 +285,10 @@ packages:
     dependency: "direct main"
     description:
       name: cupertino_icons
-      sha256: "41e005c33bd814be4d3096aff55b1908d419fde52ca656c8c47719ec745873cd"
+      sha256: b7cc2390aac296c083bea762859413eb1cf5b630c70e0c7e4d831018f762a8b2
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.9"
+    version: "2.0.0"
   cupertino_ui:
     dependency: transitive
     description:
@@ -699,18 +699,18 @@ packages:
     dependency: "direct main"
     description:
       name: hive_ce
-      sha256: c2692c07b780d5eaec78c4f9317e9bfbb952700ef60bfdbca9e52c496300b967
+      sha256: "03ac73b673f98f48d7a3c364bb0b646a88f931240453e0f389ffcc0e18c5379f"
       url: "https://pub.dev"
     source: hosted
-    version: "2.23.3"
+    version: "2.24.0"
   hive_ce_flutter:
     dependency: "direct main"
     description:
       name: hive_ce_flutter
-      sha256: "7853fb2924c5dd6715c81f7a5cc4574afe4aac3c2d7ecd657fdeba409505f1d1"
+      sha256: "13f027a0c595ba4d1e705ae211a2d4b714ea00602227c2e6e27139b2510823e2"
       url: "https://pub.dev"
     source: hosted
-    version: "2.5.0"
+    version: "2.6.0"
   hive_ce_generator:
     dependency: "direct dev"
     description:
@@ -1232,26 +1232,26 @@ packages:
     dependency: "direct main"
     description:
       name: pdf_cos
-      sha256: "0af2ff38e1d22f20fd6b8430f9077c1d94d702105f0c1979d3ff5e3506612ce8"
+      sha256: "56a56ebdb912312d183ffb1c9b34e905d42b1b57fa5be28511f4bd6a65b8f828"
       url: "https://pub.dev"
     source: hosted
-    version: "15.0.0"
+    version: "16.1.0"
   pdf_document:
     dependency: "direct main"
     description:
       name: pdf_document
-      sha256: "2c54177994eaacecf430b87afc9c12b03bfdc94cc07ea6eaa192eec20dd784c1"
+      sha256: "3d96647b91a686d22102cbe2edf51b6c2bf38f3ab354c4b2d9eb821bea8697a9"
       url: "https://pub.dev"
     source: hosted
-    version: "15.0.0"
+    version: "16.1.0"
   pdf_graphics:
     dependency: "direct main"
     description:
       name: pdf_graphics
-      sha256: "92ac07f90edf05bbabaead013bed056d47105014ee757f5293e4be2b7310c1ca"
+      sha256: "5ca3bb7d34db79c7dfb86646e724079bd237c19d8b73018784e2fb061be7b641"
       url: "https://pub.dev"
     source: hosted
-    version: "15.0.0"
+    version: "16.1.0"
   pdf_widget_wrapper:
     dependency: transitive
     description:
@@ -1512,18 +1512,18 @@ packages:
     dependency: transitive
     description:
       name: sentry
-      sha256: "6549d5e63700434b76a21d4ee6a273fb7e1735307409777d043621f50d7ff9e2"
+      sha256: "2e81b9ec260e4ef7174feb0a599f69e74f3f38d713058df9576a86856afa84bf"
       url: "https://pub.dev"
     source: hosted
-    version: "10.4.0"
+    version: "10.6.0"
   sentry_flutter:
     dependency: "direct main"
     description:
       name: sentry_flutter
-      sha256: cd123c354b7189bae98b9e9d23ba915d2ecdc3ab98675b6cb85a84baad86199c
+      sha256: "6bc012fec2357471cb4a8370e32cf4ffb4d63684c6df66c2df09cee314cf4ce4"
       url: "https://pub.dev"
     source: hosted
-    version: "10.4.0"
+    version: "10.6.0"
   shared_preferences:
     dependency: "direct main"
     description:
