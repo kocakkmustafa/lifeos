@@ -5417,6 +5417,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Beim Wiederherstellen wird die aktuelle Version dieser Einträge auf diesem Gerät und nach dem Abgleich auch auf deinen anderen Geräten überschrieben. Fortfahren?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Sync-Sicherungen';
 
   @override

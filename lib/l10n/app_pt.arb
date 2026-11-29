@@ -2185,6 +2185,7 @@
   "syncBackupsMore": "+{count} mais",
   "syncBackupsRestoreAction": "Restaurar",
   "syncBackupsRestored": "{restored} registos restaurados, {skipped} ignorados (eliminados definitivamente ou sem o seu acompanhamento).",
+  "syncBackupsConfirmBody": "Restaurar substitui a versão atual destes registos neste dispositivo e, após a sincronização, nos teus outros dispositivos. Continuar?",
   "settingsSyncBackupsRowTitle": "Cópias de sincronização",
   "settingsSyncBackupsRowSub": "Registos guardados antes de sincronizar de novo",
   "settingsSyncQuotaSnack": "O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.",

@@ -2185,6 +2185,7 @@
   "syncBackupsMore": "+{count} altri",
   "syncBackupsRestoreAction": "Ripristina",
   "syncBackupsRestored": "{restored} record ripristinati, {skipped} saltati (eliminati definitivamente o senza il tracker).",
+  "syncBackupsConfirmBody": "Il ripristino sovrascrive la versione attuale di questi record su questo dispositivo e, dopo la sincronizzazione, sugli altri tuoi dispositivi. Continuare?",
   "settingsSyncBackupsRowTitle": "Backup di sincronizzazione",
   "settingsSyncBackupsRowSub": "Record salvati prima della risincronizzazione",
   "settingsSyncQuotaSnack": "Lo spazio cloud è pieno, quindi la sincronizzazione è in pausa. I tuoi dati sono al sicuro su questo dispositivo. Riprova più tardi.",

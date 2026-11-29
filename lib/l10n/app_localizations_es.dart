@@ -5424,6 +5424,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Al restaurar se sobrescribe la versión actual de estos registros en este dispositivo y, tras sincronizar, en tus otros dispositivos. ¿Continuar?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Copias de sincronización';
 
   @override
@@ -19930,6 +19934,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String syncBackupsRestored(Object restored, Object skipped) {
     return '$restored registros restaurados, $skipped omitidos (eliminados definitivamente o sin su seguimiento).';
   }
+
+  @override
+  String get syncBackupsConfirmBody =>
+      'Al restaurar se sobrescribe la versión actual de estos registros en este dispositivo y, tras sincronizar, en tus otros dispositivos. ¿Continuar?';
 
   @override
   String get settingsSyncBackupsRowTitle => 'Copias de sincronización';

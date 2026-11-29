@@ -2185,6 +2185,7 @@
   "syncBackupsMore": "+{count} أخرى",
   "syncBackupsRestoreAction": "استعادة",
   "syncBackupsRestored": "تمت استعادة {restored} سجلًا وتخطي {skipped} (محذوفة نهائيًا أو بلا متتبعها).",
+  "syncBackupsConfirmBody": "ستؤدي الاستعادة إلى استبدال النسخة الحالية من هذه السجلات على هذا الجهاز، وبعد المزامنة على أجهزتك الأخرى. هل تتابع؟",
   "settingsSyncBackupsRowTitle": "نسخ المزامنة الاحتياطية",
   "settingsSyncBackupsRowSub": "سجلات حُفظت قبل إعادة المزامنة",
   "settingsSyncQuotaSnack": "مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.",

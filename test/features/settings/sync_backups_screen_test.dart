@@ -81,4 +81,40 @@ void main() {
     final button = find.byKey(const Key('syncBackupRestore_run-1'));
     expect(button, findsOneWidget);
   });
+
+  testWidgets('geri yükleme: onay diyaloğu çıkar, iptalde yazılmaz', (t) async {
+    await t.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.runAsync(
+      () => HiveService.updateScopedMeta({
+        kResyncBackupMetaKey: {
+          'run-1': {
+            'at': 1700000000000,
+            'records': {
+              'tr1': {
+                'kind': 'tracker',
+                'record': {
+                  'id': 'tr1',
+                  'title': 'Su içme',
+                  'valueType': 'number',
+                  'createdAtEpochMs': 1,
+                  'updatedAtEpochMs': 5,
+                },
+              },
+            },
+          },
+        },
+      }),
+    );
+    await t.pumpWidget(_app());
+    await t.pump();
+    await t.tap(find.byKey(const Key('syncBackupRestore_run-1')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('syncBackupRestoreConfirm')), findsOneWidget);
+    // İptal: hiçbir şey yazılmaz (yazma yolu servis testlerinde kanıtlı).
+    await t.tap(find.text('İptal'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('syncBackupRestoreConfirm')), findsNothing);
+    expect(HiveService.readTracker('tr1'), isNull);
+  });
 }

@@ -9873,6 +9873,12 @@ abstract class AppLocalizations {
   /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their tracker).'**
   String syncBackupsRestored(Object restored, Object skipped);
 
+  /// No description provided for @syncBackupsConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring overwrites the current version of these records on this device and, after sync, on your other devices. Continue?'**
+  String get syncBackupsConfirmBody;
+
   /// No description provided for @settingsSyncBackupsRowTitle.
   ///
   /// In en, this message translates to:

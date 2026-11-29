@@ -280,7 +280,7 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
             // LIFE-P1-05k-D: yeniden eşitleme yedeklerine kullanıcı erişimi.
-            if (SyncService.isEnabled && readResyncBackups().isNotEmpty)
+            if (SyncService.isEnabled && hasResyncBackups())
               _r(
                 l10n.settingsSyncBackupsRowTitle,
                 l10n.settingsSyncBackupsRowSub,

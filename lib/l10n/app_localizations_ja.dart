@@ -5238,6 +5238,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      '復元すると、これらのレコードの現在のバージョンがこの端末で、同期後は他の端末でも上書きされます。続けますか？';
+
+  @override
   String get settingsSyncBackupsRowTitle => '同期バックアップ';
 
   @override

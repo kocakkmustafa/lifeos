@@ -5245,6 +5245,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      '복원하면 이 기록의 현재 버전이 이 기기에서, 동기화 후에는 다른 기기에서도 덮어쓰기됩니다. 계속할까요?';
+
+  @override
   String get settingsSyncBackupsRowTitle => '동기화 백업';
 
   @override

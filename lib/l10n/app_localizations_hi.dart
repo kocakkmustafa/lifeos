@@ -5389,6 +5389,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'पुनर्स्थापना इन रिकॉर्ड के मौजूदा संस्करण को इस डिवाइस पर और सिंक के बाद आपके दूसरे डिवाइस पर बदल देगी। जारी रखें?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'सिंक बैकअप';
 
   @override

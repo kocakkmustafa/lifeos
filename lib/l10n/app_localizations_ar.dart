@@ -5359,6 +5359,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'ستؤدي الاستعادة إلى استبدال النسخة الحالية من هذه السجلات على هذا الجهاز، وبعد المزامنة على أجهزتك الأخرى. هل تتابع؟';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'نسخ المزامنة الاحتياطية';
 
   @override

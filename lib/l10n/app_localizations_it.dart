@@ -5437,6 +5437,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Il ripristino sovrascrive la versione attuale di questi record su questo dispositivo e, dopo la sincronizzazione, sugli altri tuoi dispositivi. Continuare?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Backup di sincronizzazione';
 
   @override

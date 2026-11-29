@@ -2185,6 +2185,7 @@
   "syncBackupsMore": "+{count} weitere",
   "syncBackupsRestoreAction": "Wiederherstellen",
   "syncBackupsRestored": "{restored} Einträge wiederhergestellt, {skipped} übersprungen (endgültig gelöscht oder Tracker fehlt).",
+  "syncBackupsConfirmBody": "Beim Wiederherstellen wird die aktuelle Version dieser Einträge auf diesem Gerät und nach dem Abgleich auch auf deinen anderen Geräten überschrieben. Fortfahren?",
   "settingsSyncBackupsRowTitle": "Sync-Sicherungen",
   "settingsSyncBackupsRowSub": "Vor dem erneuten Abgleich gesicherte Einträge",
   "settingsSyncQuotaSnack": "Der Cloud-Speicher ist voll, deshalb ist die Synchronisierung pausiert. Deine Daten sind auf diesem Gerät sicher. Versuche es später erneut.",

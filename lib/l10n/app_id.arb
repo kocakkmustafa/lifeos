@@ -2185,6 +2185,7 @@
   "syncBackupsMore": "+{count} lagi",
   "syncBackupsRestoreAction": "Pulihkan",
   "syncBackupsRestored": "{restored} catatan dipulihkan, {skipped} dilewati (dihapus permanen atau pelacaknya tidak ada).",
+  "syncBackupsConfirmBody": "Pemulihan menimpa versi saat ini dari catatan ini di perangkat ini dan, setelah sinkronisasi, di perangkat Anda yang lain. Lanjutkan?",
   "settingsSyncBackupsRowTitle": "Cadangan sinkronisasi",
   "settingsSyncBackupsRowSub": "Catatan yang disimpan sebelum sinkronisasi ulang",
   "settingsSyncQuotaSnack": "Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.",

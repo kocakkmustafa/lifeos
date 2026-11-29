@@ -5414,6 +5414,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Restaurar substitui a versão atual destes registos neste dispositivo e, após a sincronização, nos teus outros dispositivos. Continuar?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Cópias de sincronização';
 
   @override
@@ -19903,6 +19907,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String syncBackupsRestored(Object restored, Object skipped) {
     return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem o seu acompanhamento).';
   }
+
+  @override
+  String get syncBackupsConfirmBody =>
+      'Restaurar substitui a versão atual destes registos neste dispositivo e, após a sincronização, nos teus outros dispositivos. Continuar?';
 
   @override
   String get settingsSyncBackupsRowTitle => 'Cópias de sincronização';

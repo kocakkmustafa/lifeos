@@ -2180,6 +2180,7 @@
   "syncBackupsMore": "+{count} kayıt daha",
   "syncBackupsRestoreAction": "Geri yükle",
   "syncBackupsRestored": "{restored} kayıt geri yüklendi, {skipped} atlandı (kalıcı silinmiş ya da izleyicisi yok).",
+  "syncBackupsConfirmBody": "Geri yükleme bu kayıtların şu anki sürümünü bu cihazda ve senkrondan sonra diğer cihazlarında ezer. Devam edilsin mi?",
   "settingsSyncBackupsRowTitle": "Senkron yedekleri",
   "settingsSyncBackupsRowSub": "Yeniden eşitlemeden önce saklanan kayıtlar",
   "settingsSyncQuotaSnack": "Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.",

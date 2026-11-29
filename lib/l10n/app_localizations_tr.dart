@@ -5364,6 +5364,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Geri yükleme bu kayıtların şu anki sürümünü bu cihazda ve senkrondan sonra diğer cihazlarında ezer. Devam edilsin mi?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Senkron yedekleri';
 
   @override

@@ -23,6 +23,25 @@ class _SyncBackupsScreenState extends State<SyncBackupsScreen> {
   Future<void> _restore(ResyncBackupRun run) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.syncBackupsRestoreAction),
+        content: Text(l10n.syncBackupsConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.settingsCancelButton),
+          ),
+          FilledButton(
+            key: const Key('syncBackupRestoreConfirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.syncBackupsRestoreAction),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
       final result = await restoreResyncBackup(run);
@@ -30,6 +49,17 @@ class _SyncBackupsScreenState extends State<SyncBackupsScreen> {
         SnackBar(
           content: Text(
             l10n.syncBackupsRestored(result.restored, result.skipped),
+          ),
+        ),
+      );
+    } catch (e) {
+      final err = e.toString();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.settingsSyncFailedSnack(
+              err.length > 80 ? '${err.substring(0, 80)}…' : err,
+            ),
           ),
         ),
       );

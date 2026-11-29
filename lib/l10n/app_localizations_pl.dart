@@ -5402,6 +5402,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Przywrócenie nadpisze bieżącą wersję tych rekordów na tym urządzeniu, a po synchronizacji także na Twoich innych urządzeniach. Kontynuować?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Kopie synchronizacji';
 
   @override

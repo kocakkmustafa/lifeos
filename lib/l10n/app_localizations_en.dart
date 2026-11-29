@@ -5369,6 +5369,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Restoring overwrites the current version of these records on this device and, after sync, on your other devices. Continue?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Sync backups';
 
   @override

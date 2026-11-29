@@ -128,4 +128,83 @@ void main() {
     expect(result.skipped, 1);
     expect(HiveService.readEntry('e1'), isNull);
   });
+
+  test(
+    'parse: başlığı String olmayan kayıt ve bozuk run diğerlerini düşürmez',
+    () {
+      final runs = parseResyncBackups(
+        meta({
+          'bozuk': {
+            'at': 1,
+            'records': {
+              't': {
+                'kind': 'tracker',
+                'record': {1: 'x'},
+              },
+            },
+          },
+          'iyi': {
+            'at': 2,
+            'records': {
+              't2': {
+                'kind': 'tracker',
+                'record': {'id': 't2', 'title': 42},
+              },
+            },
+          },
+        }),
+      );
+      expect(runs.map((r) => r.runId), contains('iyi'));
+      expect(runs.firstWhere((r) => r.runId == 'iyi').records.single.label, '');
+    },
+  );
+
+  test('restore: plan, ebeveyn tracker geri yüklendiyse yazılır', () async {
+    final run = parseResyncBackups(
+      meta({
+        'r': {
+          'at': 1000,
+          'records': {
+            'p1': {
+              'kind': 'plan',
+              'record': {
+                'id': 'p1',
+                'trackerId': 't1',
+                'title': 'Plan',
+                'cadence': 'daily',
+                'createdAtEpochMs': 1,
+                'updatedAtEpochMs': 5,
+              },
+            },
+            't1': {'kind': 'tracker', 'record': tracker('t1', 5)},
+          },
+        },
+      }),
+    ).single;
+    final result = await restoreResyncBackup(
+      run,
+      syncAfter: false,
+      nowEpochMs: 900,
+    );
+    expect(result.restored, 2);
+    expect(HiveService.readTrackerPlan('p1')!['updatedAtEpochMs'], 900);
+  });
+
+  test('restore: kalıcı silinmiş kayıt atlanır', () async {
+    await HiveService.writePermanentErasures({'t1': 'tracker'});
+    final run = parseResyncBackups(
+      meta({
+        'r': {
+          'at': 1000,
+          'records': {
+            't1': {'kind': 'tracker', 'record': tracker('t1', 5)},
+          },
+        },
+      }),
+    ).single;
+    final result = await restoreResyncBackup(run, syncAfter: false);
+    expect(result.restored, 0);
+    expect(result.skipped, 1);
+    expect(HiveService.readTracker('t1'), isNull);
+  });
 }

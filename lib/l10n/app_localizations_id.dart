@@ -5396,6 +5396,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'Pemulihan menimpa versi saat ini dari catatan ini di perangkat ini dan, setelah sinkronisasi, di perangkat Anda yang lain. Lanjutkan?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Cadangan sinkronisasi';
 
   @override

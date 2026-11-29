@@ -5438,6 +5438,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      'La restauration écrase la version actuelle de ces enregistrements sur cet appareil et, après synchronisation, sur tes autres appareils. Continuer ?';
+
+  @override
   String get settingsSyncBackupsRowTitle => 'Sauvegardes de synchronisation';
 
   @override

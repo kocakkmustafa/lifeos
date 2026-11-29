@@ -45,45 +45,62 @@ List<ResyncBackupRun> parseResyncBackups(
   if (meta is! Map) return const [];
   final runs = <ResyncBackupRun>[];
   for (final e in meta.entries) {
-    final v = e.value;
-    if (v is! Map) continue;
-    final at = v['at'];
-    final recs = v['records'];
-    if (at is! int || recs is! Map) continue;
-    final records = <ResyncBackupRecord>[];
-    for (final r in recs.entries) {
-      final item = r.value;
-      if (item is! Map) continue;
-      final kind = ResyncKind.values.where((k) => k.name == item['kind']);
-      final rec = item['record'];
-      if (kind.isEmpty || rec is! Map) continue;
-      final raw = Map<String, dynamic>.from(rec);
-      final title =
-          (raw['title'] as String?) ??
-          trackerTitle?.call(
-            (raw['trackerId'] ?? raw['categoryId'] ?? '').toString(),
-          ) ??
-          '';
-      records.add(
-        ResyncBackupRecord(
-          id: r.key.toString(),
-          kind: kind.first,
-          label: title,
-          raw: raw,
-        ),
-      );
+    try {
+      final run = _parseRun(e.key.toString(), e.value, trackerTitle);
+      if (run != null) runs.add(run);
+    } catch (_) {
+      // Bozuk bir yedek girdisi diğerlerini ve Ayarlar'ı düşürmez.
     }
-    if (records.isEmpty) continue;
-    runs.add(
-      ResyncBackupRun(
-        runId: e.key.toString(),
-        at: DateTime.fromMillisecondsSinceEpoch(at),
-        records: records,
-      ),
-    );
   }
   runs.sort((a, b) => b.at.compareTo(a.at));
   return runs;
+}
+
+ResyncBackupRun? _parseRun(
+  String runId,
+  Object? v,
+  String? Function(String trackerId)? trackerTitle,
+) {
+  if (v is! Map) return null;
+  final at = v['at'];
+  final recs = v['records'];
+  if (at is! int || recs is! Map) return null;
+  final records = <ResyncBackupRecord>[];
+  for (final r in recs.entries) {
+    final item = r.value;
+    if (item is! Map) continue;
+    final kind = ResyncKind.values.where((k) => k.name == item['kind']);
+    final rec = item['record'];
+    if (kind.isEmpty || rec is! Map) continue;
+    final raw = Map<String, dynamic>.from(rec);
+    final rawTitle = raw['title'];
+    final title =
+        (rawTitle is String ? rawTitle : null) ??
+        trackerTitle?.call(
+          (raw['trackerId'] ?? raw['categoryId'] ?? '').toString(),
+        ) ??
+        '';
+    records.add(
+      ResyncBackupRecord(
+        id: r.key.toString(),
+        kind: kind.first,
+        label: title,
+        raw: raw,
+      ),
+    );
+  }
+  if (records.isEmpty) return null;
+  return ResyncBackupRun(
+    runId: runId,
+    at: DateTime.fromMillisecondsSinceEpoch(at),
+    records: records,
+  );
+}
+
+/// Ayarlar satırı için ucuz kontrol (kayıt çözümlemez).
+bool hasResyncBackups() {
+  final m = HiveService.readScopedMeta()[kResyncBackupMetaKey];
+  return m is Map && m.isNotEmpty;
 }
 
 /// Geçerli hesabın yedekleri (en yeni önde).

@@ -2185,6 +2185,7 @@
   "syncBackupsMore": "他 {count} 件",
   "syncBackupsRestoreAction": "復元",
   "syncBackupsRestored": "{restored} 件を復元、{skipped} 件をスキップ（完全に削除済み、またはトラッカーなし）。",
+  "syncBackupsConfirmBody": "復元すると、これらのレコードの現在のバージョンがこの端末で、同期後は他の端末でも上書きされます。続けますか？",
   "settingsSyncBackupsRowTitle": "同期バックアップ",
   "settingsSyncBackupsRowSub": "再同期の前に保存されたレコード",
   "settingsSyncQuotaSnack": "クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。",

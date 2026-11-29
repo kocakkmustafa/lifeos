@@ -5186,6 +5186,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsConfirmBody =>
+      '恢复会覆盖这些记录在此设备上的当前版本，同步后也会覆盖你其他设备上的版本。要继续吗？';
+
+  @override
   String get settingsSyncBackupsRowTitle => '同步备份';
 
   @override
@@ -19013,6 +19017,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String syncBackupsRestored(Object restored, Object skipped) {
     return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
   }
+
+  @override
+  String get syncBackupsConfirmBody =>
+      '恢复会覆盖这些记录在此设备上的当前版本，同步后也会覆盖你其他设备上的版本。要继续吗？';
 
   @override
   String get settingsSyncBackupsRowTitle => '同步备份';

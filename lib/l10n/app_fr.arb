@@ -2185,6 +2185,7 @@
   "syncBackupsMore": "+{count} de plus",
   "syncBackupsRestoreAction": "Restaurer",
   "syncBackupsRestored": "{restored} enregistrements restaurés, {skipped} ignorés (supprimés définitivement ou sans leur suivi).",
+  "syncBackupsConfirmBody": "La restauration écrase la version actuelle de ces enregistrements sur cet appareil et, après synchronisation, sur tes autres appareils. Continuer ?",
   "settingsSyncBackupsRowTitle": "Sauvegardes de synchronisation",
   "settingsSyncBackupsRowSub": "Enregistrements sauvegardés avant la resynchronisation",
   "settingsSyncQuotaSnack": "Le stockage cloud est plein, la synchronisation est donc suspendue. Tes données sont en sécurité sur cet appareil. Réessaie plus tard.",

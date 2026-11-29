@@ -3682,6 +3682,7 @@
   "syncBackupsMore": "+{count} więcej",
   "syncBackupsRestoreAction": "Przywróć",
   "syncBackupsRestored": "Przywrócono {restored} rekordów, pominięto {skipped} (usunięte na stałe lub bez trackera).",
+  "syncBackupsConfirmBody": "Przywrócenie nadpisze bieżącą wersję tych rekordów na tym urządzeniu, a po synchronizacji także na Twoich innych urządzeniach. Kontynuować?",
   "settingsSyncBackupsRowTitle": "Kopie synchronizacji",
   "settingsSyncBackupsRowSub": "Rekordy zapisane przed ponowną synchronizacją",
   "settingsSyncQuotaSnack": "Pamięć w chmurze jest pełna, dlatego synchronizacja jest wstrzymana. Twoje dane są bezpieczne na tym urządzeniu. Spróbuj ponownie później.",

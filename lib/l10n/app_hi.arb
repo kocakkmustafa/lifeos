@@ -2184,6 +2184,7 @@
   "syncBackupsMore": "+{count} और",
   "syncBackupsRestoreAction": "पुनर्स्थापित करें",
   "syncBackupsRestored": "{restored} रिकॉर्ड पुनर्स्थापित, {skipped} छोड़े गए (हमेशा के लिए हटाए गए या ट्रैकर नहीं मिला)।",
+  "syncBackupsConfirmBody": "पुनर्स्थापना इन रिकॉर्ड के मौजूदा संस्करण को इस डिवाइस पर और सिंक के बाद आपके दूसरे डिवाइस पर बदल देगी। जारी रखें?",
   "settingsSyncBackupsRowTitle": "सिंक बैकअप",
   "settingsSyncBackupsRowSub": "दोबारा सिंक से पहले सहेजे गए रिकॉर्ड",
   "settingsSyncQuotaSnack": "क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।",
