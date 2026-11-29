@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5010,10 +5011,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get routinesReminderUseSuggestion => 'Gunakan';
 
   @override
-  String get routinesReminderComingSoon =>
-      'Sistem notifikasi akan hadir pada pembaruan mendatang; untuk saat ini hanya disimpan.';
-
-  @override
   String get routinesCriticalLabel => 'Rutinitas penting';
 
   @override
@@ -5032,10 +5029,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get routinesSaveRoutineButton => 'Simpan Rutinitas';
-
-  @override
-  String get routinesNotifTrackerComingSoon =>
-      'Notifikasi dan pengaitan pelacak akan hadir pada pembaruan mendatang.';
 
   @override
   String get routinesInsightsTopBar => 'Wawasan';
@@ -11344,8 +11337,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

@@ -9183,12 +9183,6 @@ abstract class AppLocalizations {
   /// **'Use'**
   String get routinesReminderUseSuggestion;
 
-  /// No description provided for @routinesReminderComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'The notification system is coming in a future update; for now it\'s just saved.'**
-  String get routinesReminderComingSoon;
-
   /// No description provided for @routinesCriticalLabel.
   ///
   /// In en, this message translates to:
@@ -9224,12 +9218,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Routine'**
   String get routinesSaveRoutineButton;
-
-  /// No description provided for @routinesNotifTrackerComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Notification and tracker linking are coming in a future update.'**
-  String get routinesNotifTrackerComingSoon;
 
   /// No description provided for @routinesInsightsTopBar.
   ///

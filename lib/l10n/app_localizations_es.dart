@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5035,10 +5036,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get routinesReminderUseSuggestion => 'Usar';
 
   @override
-  String get routinesReminderComingSoon =>
-      'El sistema de notificaciones llegará en una actualización futura; por ahora, solo se guarda.';
-
-  @override
   String get routinesCriticalLabel => 'Rutina crítica';
 
   @override
@@ -5057,10 +5054,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get routinesSaveRoutineButton => 'Guardar rutina';
-
-  @override
-  String get routinesNotifTrackerComingSoon =>
-      'Las notificaciones y la vinculación con seguimientos llegarán en una actualización futura.';
 
   @override
   String get routinesInsightsTopBar => 'Análisis';
@@ -19512,10 +19505,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get routinesReminderUseSuggestion => 'Usar';
 
   @override
-  String get routinesReminderComingSoon =>
-      'El sistema de notificaciones llegará en una actualización futura; por ahora, solo se guarda.';
-
-  @override
   String get routinesCriticalLabel => 'Rutina crítica';
 
   @override
@@ -19534,10 +19523,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get routinesSaveRoutineButton => 'Guardar rutina';
-
-  @override
-  String get routinesNotifTrackerComingSoon =>
-      'Las notificaciones y la vinculación con seguimientos llegarán en una actualización futura.';
 
   @override
   String get routinesInsightsTopBar => 'Análisis';

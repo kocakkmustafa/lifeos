@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4873,10 +4874,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routinesReminderUseSuggestion => '使用する';
 
   @override
-  String get routinesReminderComingSoon =>
-      '通知機能は今後のアップデートで対応予定です。現在は設定の保存のみ行います。';
-
-  @override
   String get routinesCriticalLabel => '重要なルーティン';
 
   @override
@@ -4894,9 +4891,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routinesSaveRoutineButton => 'ルーティンを保存';
-
-  @override
-  String get routinesNotifTrackerComingSoon => '通知とトラッカーの連携は、今後のアップデートで対応予定です。';
 
   @override
   String get routinesInsightsTopBar => '分析';

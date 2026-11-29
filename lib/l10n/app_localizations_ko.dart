@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4880,10 +4881,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesReminderUseSuggestion => '사용';
 
   @override
-  String get routinesReminderComingSoon =>
-      '알림 기능은 향후 업데이트에 추가될 예정이며, 지금은 설정만 저장됩니다.';
-
-  @override
   String get routinesCriticalLabel => '중요 루틴';
 
   @override
@@ -4901,10 +4898,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get routinesSaveRoutineButton => '루틴 저장';
-
-  @override
-  String get routinesNotifTrackerComingSoon =>
-      '알림과 트래커 연결 기능은 향후 업데이트에 추가될 예정입니다.';
 
   @override
   String get routinesInsightsTopBar => '분석';

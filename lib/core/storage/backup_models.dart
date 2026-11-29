@@ -1,4 +1,4 @@
-enum RestoreMode { replace, merge }
+enum RestoreMode { replace }
 
 class BackupPreview {
   final int schemaVersion;
