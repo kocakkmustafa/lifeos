@@ -1,0 +1,84 @@
+// LIFE-P1-05k-D: senkron yedekleri ekranı (sentetik hesap, geçici şifreli Hive).
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/sync_resync.dart';
+import 'package:lifeos/features/settings/sync_backups_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+Widget _app() => const MaterialApp(
+  locale: Locale('tr'),
+  localizationsDelegates: [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: SyncBackupsScreen(),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory fixture;
+  final cipher = HiveAesCipher(List<int>.generate(32, (i) => i + 1));
+
+  setUp(() async {
+    fixture = await Directory.systemTemp.createTemp('lifeos_05kd_ui_');
+    EncryptedBoxOpener.debugCipherProvider = () async => cipher;
+    await HiveService.initForTesting('${fixture.path}/hive', cipher: cipher);
+    ScopeService.setCurrentUserId('05kd-ui-account');
+  });
+
+  tearDown(() async {
+    ScopeService.setCurrentUserId(null);
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await Hive.close();
+    await fixture.delete(recursive: true);
+  });
+
+  testWidgets('yedek yokken boş durum metni', (t) async {
+    await t.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(_app());
+    await t.pump();
+    expect(find.textContaining('Henüz yedek yok'), findsOneWidget);
+  });
+
+  testWidgets('yedek varken kayıt etiketi ve geri yükleme düğmesi', (t) async {
+    await t.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.runAsync(
+      () => HiveService.updateScopedMeta({
+        kResyncBackupMetaKey: {
+          'run-1': {
+            'at': 1700000000000,
+            'records': {
+              'tr1': {
+                'kind': 'tracker',
+                'record': {
+                  'id': 'tr1',
+                  'title': 'Su içme',
+                  'valueType': 'number',
+                  'createdAtEpochMs': 1,
+                  'updatedAtEpochMs': 5,
+                },
+              },
+            },
+          },
+        },
+      }),
+    );
+    await t.pumpWidget(_app());
+    await t.pump();
+    expect(find.text('Su içme'), findsOneWidget);
+    final button = find.byKey(const Key('syncBackupRestore_run-1'));
+    expect(button, findsOneWidget);
+  });
+}

@@ -5385,6 +5385,42 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Cópias de sincronização';
+
+  @override
+  String get syncBackupsIntro =>
+      'Antes de cada nova sincronização, as alterações não enviadas e os registos retidos são guardados neste dispositivo. Restaurar volta a escrevê-los e a enviá-los; a cópia permanece.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Ainda não há cópias. Uma aparecerá na primeira vez que sincronizar de novo.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count registos';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count mais';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Restaurar';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem o seu acompanhamento).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Cópias de sincronização';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Registos guardados antes de sincronizar de novo';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
 
@@ -19838,6 +19874,42 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String settingsSyncResyncDone(Object discarded, Object requeued) {
     return 'Ressincronização concluída: $requeued alterações reenviadas, $discarded descartadas porque o registro foi excluído em outro lugar. O backup fica neste dispositivo.';
   }
+
+  @override
+  String get syncBackupsTitle => 'Cópias de sincronização';
+
+  @override
+  String get syncBackupsIntro =>
+      'Antes de cada nova sincronização, as alterações não enviadas e os registos retidos são guardados neste dispositivo. Restaurar volta a escrevê-los e a enviá-los; a cópia permanece.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Ainda não há cópias. Uma aparecerá na primeira vez que sincronizar de novo.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count registos';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count mais';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Restaurar';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem o seu acompanhamento).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Cópias de sincronização';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Registos guardados antes de sincronizar de novo';
 
   @override
   String get settingsSyncQuotaSnack =>

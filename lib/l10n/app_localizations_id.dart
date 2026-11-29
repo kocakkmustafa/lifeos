@@ -5367,6 +5367,42 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Cadangan sinkronisasi';
+
+  @override
+  String get syncBackupsIntro =>
+      'Sebelum setiap sinkronisasi ulang, perubahan yang belum terkirim dan catatan yang ditahan disimpan di perangkat ini. Pemulihan menulisnya kembali dan mengirimnya lagi; cadangan tetap ada.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Belum ada cadangan. Satu akan muncul di sini saat pertama kali sinkronisasi ulang.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count catatan';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count lagi';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Pulihkan';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored catatan dipulihkan, $skipped dilewati (dihapus permanen atau pelacaknya tidak ada).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Cadangan sinkronisasi';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Catatan yang disimpan sebelum sinkronisasi ulang';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.';
 

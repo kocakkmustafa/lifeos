@@ -5335,6 +5335,42 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Senkron yedekleri';
+
+  @override
+  String get syncBackupsIntro =>
+      'Her yeniden eşitlemeden önce gönderilmemiş değişiklikler ve tutulan kayıtlar bu cihazda saklanır. Geri yükleme onları yeniden yazar ve tekrar gönderir; yedek durur.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Henüz yedek yok. İlk yeniden eşitlemede burada görünür.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count kayıt';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count kayıt daha';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Geri yükle';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored kayıt geri yüklendi, $skipped atlandı (kalıcı silinmiş ya da izleyicisi yok).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Senkron yedekleri';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Yeniden eşitlemeden önce saklanan kayıtlar';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.';
 

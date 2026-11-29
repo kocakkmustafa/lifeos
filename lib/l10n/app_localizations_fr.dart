@@ -5409,6 +5409,42 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Sauvegardes de synchronisation';
+
+  @override
+  String get syncBackupsIntro =>
+      'Avant chaque nouvelle synchronisation, les modifications non envoyées et les enregistrements retenus sont sauvegardés sur cet appareil. La restauration les réécrit et les renvoie ; la sauvegarde reste.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Aucune sauvegarde pour l’instant. Une apparaîtra ici à la première resynchronisation.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count enregistrements';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count de plus';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Restaurer';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored enregistrements restaurés, $skipped ignorés (supprimés définitivement ou sans leur suivi).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Sauvegardes de synchronisation';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Enregistrements sauvegardés avant la resynchronisation';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Le stockage cloud est plein, la synchronisation est donc suspendue. Tes données sont en sécurité sur cet appareil. Réessaie plus tard.';
 

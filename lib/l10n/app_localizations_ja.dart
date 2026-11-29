@@ -5210,6 +5210,40 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => '同期バックアップ';
+
+  @override
+  String get syncBackupsIntro =>
+      '再同期の前に、未送信の変更と保留中のレコードがこの端末に保存されます。復元すると書き戻して再送信します。バックアップは残ります。';
+
+  @override
+  String get syncBackupsEmpty => 'バックアップはまだありません。最初の再同期でここに表示されます。';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count 件';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '他 $count 件';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => '復元';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored 件を復元、$skipped 件をスキップ（完全に削除済み、またはトラッカーなし）。';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => '同期バックアップ';
+
+  @override
+  String get settingsSyncBackupsRowSub => '再同期の前に保存されたレコード';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。';
 

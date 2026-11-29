@@ -9831,6 +9831,60 @@ abstract class AppLocalizations {
   /// **'Re-sync complete: {requeued} changes sent again, {discarded} discarded because the record was deleted elsewhere. A backup stays on this device.'**
   String settingsSyncResyncDone(Object discarded, Object requeued);
 
+  /// No description provided for @syncBackupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync backups'**
+  String get syncBackupsTitle;
+
+  /// No description provided for @syncBackupsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Before each re-sync, unsent changes and held records are saved on this device. Restoring writes them back and sends them again; the backup stays.'**
+  String get syncBackupsIntro;
+
+  /// No description provided for @syncBackupsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups yet. One appears here the first time you re-sync.'**
+  String get syncBackupsEmpty;
+
+  /// No description provided for @syncBackupsRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{when} · {count} records'**
+  String syncBackupsRunTitle(Object count, Object when);
+
+  /// No description provided for @syncBackupsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String syncBackupsMore(Object count);
+
+  /// No description provided for @syncBackupsRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get syncBackupsRestoreAction;
+
+  /// No description provided for @syncBackupsRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their tracker).'**
+  String syncBackupsRestored(Object restored, Object skipped);
+
+  /// No description provided for @settingsSyncBackupsRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync backups'**
+  String get settingsSyncBackupsRowTitle;
+
+  /// No description provided for @settingsSyncBackupsRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Records saved before re-syncing'**
+  String get settingsSyncBackupsRowSub;
+
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:

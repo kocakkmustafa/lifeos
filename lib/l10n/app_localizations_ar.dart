@@ -5330,6 +5330,41 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'نسخ المزامنة الاحتياطية';
+
+  @override
+  String get syncBackupsIntro =>
+      'قبل كل إعادة مزامنة تُحفظ على هذا الجهاز التغييرات غير المرسلة والسجلات المحتجزة. تعيدها الاستعادة وترسلها من جديد، وتبقى النسخة الاحتياطية.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'لا توجد نسخ احتياطية بعد. ستظهر هنا أول نسخة عند أول إعادة مزامنة.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count سجلًا';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count أخرى';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'استعادة';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return 'تمت استعادة $restored سجلًا وتخطي $skipped (محذوفة نهائيًا أو بلا متتبعها).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'نسخ المزامنة الاحتياطية';
+
+  @override
+  String get settingsSyncBackupsRowSub => 'سجلات حُفظت قبل إعادة المزامنة';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.';
 

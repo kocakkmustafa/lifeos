@@ -5388,6 +5388,42 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Sync-Sicherungen';
+
+  @override
+  String get syncBackupsIntro =>
+      'Vor jedem erneuten Abgleich werden nicht gesendete Änderungen und gehaltene Einträge auf diesem Gerät gesichert. Beim Wiederherstellen werden sie zurückgeschrieben und erneut gesendet; die Sicherung bleibt.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Noch keine Sicherungen. Beim ersten erneuten Abgleich erscheint hier eine.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count Einträge';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count weitere';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Wiederherstellen';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored Einträge wiederhergestellt, $skipped übersprungen (endgültig gelöscht oder Tracker fehlt).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Sync-Sicherungen';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Vor dem erneuten Abgleich gesicherte Einträge';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Der Cloud-Speicher ist voll, deshalb ist die Synchronisierung pausiert. Deine Daten sind auf diesem Gerät sicher. Versuche es später erneut.';
 

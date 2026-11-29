@@ -5408,6 +5408,42 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Backup di sincronizzazione';
+
+  @override
+  String get syncBackupsIntro =>
+      'Prima di ogni nuova sincronizzazione, le modifiche non inviate e i record trattenuti vengono salvati su questo dispositivo. Il ripristino li riscrive e li invia di nuovo; il backup resta.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Nessun backup per ora. Ne comparirà uno alla prima risincronizzazione.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count record';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count altri';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Ripristina';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored record ripristinati, $skipped saltati (eliminati definitivamente o senza il tracker).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Backup di sincronizzazione';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Record salvati prima della risincronizzazione';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Lo spazio cloud è pieno, quindi la sincronizzazione è in pausa. I tuoi dati sono al sicuro su questo dispositivo. Riprova più tardi.';
 

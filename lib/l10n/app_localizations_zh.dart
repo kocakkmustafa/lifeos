@@ -5158,6 +5158,40 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => '同步备份';
+
+  @override
+  String get syncBackupsIntro =>
+      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+
+  @override
+  String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count 条记录';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '另有 $count 条';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => '恢复';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => '同步备份';
+
+  @override
+  String get settingsSyncBackupsRowSub => '重新同步前保存的记录';
+
+  @override
   String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
 
   @override
@@ -18951,6 +18985,40 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String settingsSyncResyncDone(Object discarded, Object requeued) {
     return '重新同步完成：已重新发送 $requeued 项更改，因记录在别处已删除而丢弃 $discarded 项。备份保留在此设备上。';
   }
+
+  @override
+  String get syncBackupsTitle => '同步备份';
+
+  @override
+  String get syncBackupsIntro =>
+      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+
+  @override
+  String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count 条记录';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '另有 $count 条';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => '恢复';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '已恢复 $restored 条记录，跳过 $skipped 条（已永久删除或缺少其追踪项）。';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => '同步备份';
+
+  @override
+  String get settingsSyncBackupsRowSub => '重新同步前保存的记录';
 
   @override
   String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';

@@ -5360,6 +5360,42 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'सिंक बैकअप';
+
+  @override
+  String get syncBackupsIntro =>
+      'हर दोबारा सिंक से पहले न भेजे गए बदलाव और रोके गए रिकॉर्ड इस डिवाइस पर सहेजे जाते हैं। पुनर्स्थापना उन्हें वापस लिखती और फिर से भेजती है; बैकअप बना रहता है।';
+
+  @override
+  String get syncBackupsEmpty =>
+      'अभी कोई बैकअप नहीं है। पहली बार दोबारा सिंक करने पर यहाँ दिखेगा।';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count रिकॉर्ड';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count और';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'पुनर्स्थापित करें';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored रिकॉर्ड पुनर्स्थापित, $skipped छोड़े गए (हमेशा के लिए हटाए गए या ट्रैकर नहीं मिला)।';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'सिंक बैकअप';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'दोबारा सिंक से पहले सहेजे गए रिकॉर्ड';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।';
 

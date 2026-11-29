@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
@@ -277,6 +278,13 @@ class SettingsScreen extends ConsumerWidget {
                     );
                   }
                 },
+              ),
+            // LIFE-P1-05k-D: yeniden eşitleme yedeklerine kullanıcı erişimi.
+            if (SyncService.isEnabled && readResyncBackups().isNotEmpty)
+              _r(
+                l10n.settingsSyncBackupsRowTitle,
+                l10n.settingsSyncBackupsRowSub,
+                () => context.push('/settings/sync-backups'),
               ),
             _r(
               l10n.settingsRowExportTitle,

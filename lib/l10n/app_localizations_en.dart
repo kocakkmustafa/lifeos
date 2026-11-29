@@ -5340,6 +5340,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Sync backups';
+
+  @override
+  String get syncBackupsIntro =>
+      'Before each re-sync, unsent changes and held records are saved on this device. Restoring writes them back and sends them again; the backup stays.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'No backups yet. One appears here the first time you re-sync.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count records';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count more';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Restore';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '$restored records restored, $skipped skipped (deleted for good or missing their tracker).';
+  }
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Sync backups';
+
+  @override
+  String get settingsSyncBackupsRowSub => 'Records saved before re-syncing';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.';
 
