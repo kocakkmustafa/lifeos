@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4980,10 +4981,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routinesReminderUseSuggestion => 'استخدام';
 
   @override
-  String get routinesReminderComingSoon =>
-      'سيُضاف نظام الإشعارات في تحديث مستقبلي؛ ويُحفَظ الخيار فقط حاليًا.';
-
-  @override
   String get routinesCriticalLabel => 'روتين بالغ الأهمية';
 
   @override
@@ -5002,10 +4999,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get routinesSaveRoutineButton => 'حفظ الروتين';
-
-  @override
-  String get routinesNotifTrackerComingSoon =>
-      'ستُضاف الإشعارات وربط المتتبّعات في تحديث مستقبلي.';
 
   @override
   String get routinesInsightsTopBar => 'الرؤى';

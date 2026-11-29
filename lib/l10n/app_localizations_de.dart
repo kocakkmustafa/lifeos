@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5031,10 +5032,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get routinesReminderUseSuggestion => 'Übernehmen';
 
   @override
-  String get routinesReminderComingSoon =>
-      'Das Benachrichtigungssystem kommt in einer späteren Aktualisierung; vorerst wird dies nur gespeichert.';
-
-  @override
   String get routinesCriticalLabel => 'Kritische Routine';
 
   @override
@@ -5053,10 +5050,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get routinesSaveRoutineButton => 'Routine speichern';
-
-  @override
-  String get routinesNotifTrackerComingSoon =>
-      'Benachrichtigungen und Tracker-Verknüpfung kommen in einer späteren Aktualisierung.';
 
   @override
   String get routinesInsightsTopBar => 'Erkenntnisse';
@@ -11403,8 +11396,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

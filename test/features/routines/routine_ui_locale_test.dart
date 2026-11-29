@@ -57,10 +57,6 @@ void main() {
       tr.routinesGentleStreakSub,
       'Açık: 1 atlama serbest. Kapalı: bir günü kaçırmak seriyi sıfırlar.',
     );
-    expect(
-      tr.routinesNotifTrackerComingSoon,
-      'Bildirim ve izleyici bağlantısı sonraki güncellemede gelecek.',
-    );
     expect(tr.routinesTodayGentleStreakTooltip, 'Esnek seri');
   });
 

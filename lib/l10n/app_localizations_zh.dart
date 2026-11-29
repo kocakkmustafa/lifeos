@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4825,9 +4826,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routinesReminderUseSuggestion => '使用';
 
   @override
-  String get routinesReminderComingSoon => '通知系统将在后续更新中推出；目前仅保存设置。';
-
-  @override
   String get routinesCriticalLabel => '关键例行事项';
 
   @override
@@ -4844,9 +4842,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routinesSaveRoutineButton => '保存例行事项';
-
-  @override
-  String get routinesNotifTrackerComingSoon => '通知及追踪器关联功能将在后续更新中推出。';
 
   @override
   String get routinesInsightsTopBar => '洞察';
@@ -18623,9 +18618,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get routinesReminderUseSuggestion => '使用';
 
   @override
-  String get routinesReminderComingSoon => '通知系统将在后续更新中推出；目前仅保存设置。';
-
-  @override
   String get routinesCriticalLabel => '关键例行事项';
 
   @override
@@ -18642,9 +18634,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routinesSaveRoutineButton => '保存例行事项';
-
-  @override
-  String get routinesNotifTrackerComingSoon => '通知及追踪器关联功能将在后续更新中推出。';
 
   @override
   String get routinesInsightsTopBar => '洞察';

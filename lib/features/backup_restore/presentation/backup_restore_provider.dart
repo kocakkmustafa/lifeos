@@ -233,21 +233,6 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
       });
       return;
     }
-    if (current.mode == RestoreMode.merge) {
-      state = AsyncValue.data(
-        current.copyWith(
-          isBusy: false,
-          error: 'Merge restore is not available yet',
-        ),
-      );
-      await HiveService.appendLog({
-        'level': 'warn',
-        'tag': 'backup',
-        'message': 'backup_restore_merge_not_supported',
-        'timestamp': DateTime.now().toIso8601String(),
-      });
-      return;
-    }
     await HiveService.restoreBackupFromJson(
       current.importJson!,
       mode: current.mode,

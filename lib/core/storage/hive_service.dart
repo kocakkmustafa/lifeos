@@ -2089,10 +2089,6 @@ class HiveService {
       );
       throw const FormatException('Invalid backup JSON');
     }
-    if (mode == RestoreMode.merge) {
-      await _logHealth('warn', 'backup_restore_merge_not_supported');
-      throw UnsupportedError('Merge restore not supported');
-    }
     final map = Map<String, dynamic>.from(decoded);
     // LIFE-P0-06e: `data` anahtarı var, null değil ve Map değilse yedek
     // bozuktur; güvenlik yedeği/şema yazımından ÖNCE reddedilir. Anahtar yok
