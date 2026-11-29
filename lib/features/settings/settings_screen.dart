@@ -16,6 +16,7 @@ import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
@@ -42,6 +43,8 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Hive değişim sinyali: ilk yedek yazılınca yedek satırı yeniden değerlendirilir.
+    ref.watch(appRefreshProvider);
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
     final aiOn = watchAiAvailable(ref);
@@ -251,6 +254,8 @@ class SettingsScreen extends ConsumerWidget {
                   final messenger = ScaffoldMessenger.of(context);
                   if (SyncService.heldResurrectionCount > 0) {
                     await _offerResync(context, messenger);
+                    // Resync yedek yazmış olabilir: yedek satırı hemen görünsün.
+                    ref.read(appRefreshProvider.notifier).bump();
                     return;
                   }
                   await SyncService.syncNow(manual: true);

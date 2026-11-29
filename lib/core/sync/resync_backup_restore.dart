@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
@@ -124,8 +126,13 @@ Future<ResyncRestoreResult> restoreResyncBackup(
   ResyncBackupRun run, {
   bool syncAfter = true,
   int? nowEpochMs,
+  @visibleForTesting void Function(int index)? debugBeforeRecord,
 }) async {
   final now = nowEpochMs ?? DateTime.now().millisecondsSinceEpoch;
+  // Her yazım kapsamı (hesabı) kendi başına çözer; hesap yarıda değişirse kalan
+  // kayıtlar yeni hesaba yazılmasın ve senkron yeni hesaptan gitmesin.
+  final initiatingAccount = ScopeService.currentUserId();
+  bool sameAccount() => ScopeService.currentUserId() == initiatingAccount;
   var restored = 0;
   var skipped = 0;
   Future<bool> put(ResyncBackupRecord r) async {
@@ -154,7 +161,13 @@ Future<ResyncRestoreResult> restoreResyncBackup(
     ...run.records.where((r) => r.kind == ResyncKind.tracker),
     ...run.records.where((r) => r.kind != ResyncKind.tracker),
   ];
-  for (final r in ordered) {
+  for (var i = 0; i < ordered.length; i++) {
+    final r = ordered[i];
+    debugBeforeRecord?.call(i);
+    if (!sameAccount()) {
+      skipped += ordered.length - i;
+      break;
+    }
     if (r.kind != ResyncKind.tracker) {
       final parent = (r.raw['trackerId'] ?? r.raw['categoryId'])?.toString();
       if (parent == null || HiveService.readTracker(parent) == null) {
@@ -168,7 +181,7 @@ Future<ResyncRestoreResult> restoreResyncBackup(
       skipped++;
     }
   }
-  if (syncAfter && restored > 0) {
+  if (syncAfter && restored > 0 && sameAccount()) {
     await SyncService.syncNow(manual: true);
   }
   return ResyncRestoreResult(restored: restored, skipped: skipped);

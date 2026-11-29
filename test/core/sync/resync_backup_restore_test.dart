@@ -207,4 +207,32 @@ void main() {
     expect(result.skipped, 1);
     expect(HiveService.readTracker('t1'), isNull);
   });
+
+  test('restore: hesap yarıda değişirse kalan kayıtlar yazılmaz', () async {
+    final run = parseResyncBackups(
+      meta({
+        'r': {
+          'at': 1000,
+          'records': {
+            't1': {'kind': 'tracker', 'record': tracker('t1', 5)},
+            't2': {'kind': 'tracker', 'record': tracker('t2', 5)},
+          },
+        },
+      }),
+    ).single;
+    final result = await restoreResyncBackup(
+      run,
+      syncAfter: false,
+      debugBeforeRecord: (i) {
+        if (i == 1) ScopeService.setCurrentUserId('baska-hesap');
+      },
+    );
+    expect(result.restored, 1);
+    expect(result.skipped, 1);
+    // Yeni hesabın kutusuna hiçbir şey yazılmadı.
+    expect(HiveService.readTracker('t2'), isNull);
+    ScopeService.setCurrentUserId('05kd-account');
+    expect(HiveService.readTracker('t1'), isNotNull);
+    expect(HiveService.readTracker('t2'), isNull);
+  });
 }
