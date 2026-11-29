@@ -5217,6 +5217,44 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => '동기화 백업';
+
+  @override
+  String get syncBackupsIntro =>
+      '다시 동기화하기 전에 전송되지 않은 변경 사항과 보류된 기록이 이 기기에 저장됩니다. 복원하면 다시 쓰고 다시 전송하며, 백업은 그대로 남습니다.';
+
+  @override
+  String get syncBackupsEmpty => '아직 백업이 없습니다. 처음 다시 동기화하면 여기에 나타납니다.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · 기록 $count개';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count개 더';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => '복원';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return '기록 $restored개 복원, $skipped개 건너뜀(영구 삭제되었거나 트래커 없음).';
+  }
+
+  @override
+  String get syncBackupsConfirmBody =>
+      '복원하면 이 기록의 현재 버전이 이 기기에서, 동기화 후에는 다른 기기에서도 덮어쓰기됩니다. 계속할까요?';
+
+  @override
+  String get settingsSyncBackupsRowTitle => '동기화 백업';
+
+  @override
+  String get settingsSyncBackupsRowSub => '다시 동기화 전에 저장된 기록';
+
+  @override
   String get settingsSyncQuotaSnack =>
       '클라우드 저장 공간이 가득 차 동기화를 일시 중지했습니다. 데이터는 이 기기에 안전하게 있습니다. 나중에 다시 시도해 주세요.';
 

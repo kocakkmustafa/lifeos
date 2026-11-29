@@ -5373,6 +5373,46 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get syncBackupsTitle => 'Kopie synchronizacji';
+
+  @override
+  String get syncBackupsIntro =>
+      'Przed każdą ponowną synchronizacją niewysłane zmiany i wstrzymane rekordy są zapisywane na tym urządzeniu. Przywracanie zapisuje je z powrotem i wysyła ponownie; kopia zostaje.';
+
+  @override
+  String get syncBackupsEmpty =>
+      'Brak kopii. Pierwsza pojawi się tutaj przy pierwszej ponownej synchronizacji.';
+
+  @override
+  String syncBackupsRunTitle(Object count, Object when) {
+    return '$when · $count rekordów';
+  }
+
+  @override
+  String syncBackupsMore(Object count) {
+    return '+$count więcej';
+  }
+
+  @override
+  String get syncBackupsRestoreAction => 'Przywróć';
+
+  @override
+  String syncBackupsRestored(Object restored, Object skipped) {
+    return 'Przywrócono $restored rekordów, pominięto $skipped (usunięte na stałe lub bez trackera).';
+  }
+
+  @override
+  String get syncBackupsConfirmBody =>
+      'Przywrócenie nadpisze bieżącą wersję tych rekordów na tym urządzeniu, a po synchronizacji także na Twoich innych urządzeniach. Kontynuować?';
+
+  @override
+  String get settingsSyncBackupsRowTitle => 'Kopie synchronizacji';
+
+  @override
+  String get settingsSyncBackupsRowSub =>
+      'Rekordy zapisane przed ponowną synchronizacją';
+
+  @override
   String get settingsSyncQuotaSnack =>
       'Pamięć w chmurze jest pełna, dlatego synchronizacja jest wstrzymana. Twoje dane są bezpieczne na tym urządzeniu. Spróbuj ponownie później.';
 

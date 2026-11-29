@@ -13,6 +13,7 @@ import 'package:lifeos/features/export/export_screen.dart';
 import 'package:lifeos/features/import/presentation/import_screen.dart';
 import 'package:lifeos/features/archive_center/archive_center_screen.dart';
 import 'package:lifeos/features/privacy/privacy_data_screen.dart';
+import 'package:lifeos/features/settings/sync_backups_screen.dart';
 import 'package:lifeos/features/settings/your_data_screen.dart';
 import 'package:lifeos/features/diagnostics/diagnostics_screen.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -45,6 +46,10 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
     path: '/settings/ai-memory',
     builder: (_, _) => const MemoryFactsScreen(),
+  ),
+  GoRoute(
+    path: '/settings/sync-backups',
+    builder: (_, _) => const SyncBackupsScreen(),
   ),
   GoRoute(path: '/settings/people', builder: (_, _) => const PeopleScreen()),
   GoRoute(path: '/settings/mcp', builder: (_, _) => const McpConnectScreen()),
