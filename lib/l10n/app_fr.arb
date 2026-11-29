@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "Dépistages préventifs",
   "healthTimelineDueOverdue": "À faire / En retard",
   "healthTimelineUpcoming": "À venir",
+  "healthTimelineHistory": "Historique",
   "healthTimelinePreventiveDisclaimer": "Rappels généraux de prévention. Consultez votre professionnel de santé pour des recommandations personnalisées.",
   "healthAnalyticsCorrelationTitle": "Matrice de corrélations",
   "healthAnalyticsNeedsMoreData": "L’analyse nécessite au moins quelques semaines de données",

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9260,6 +9259,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthTimelineUpcoming => '예정';
+
+  @override
+  String get healthTimelineHistory => '기록';
 
   @override
   String get healthTimelinePreventiveDisclaimer =>

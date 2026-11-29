@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "الفحوص الوقائية",
   "healthTimelineDueOverdue": "مستحقة / متأخرة",
   "healthTimelineUpcoming": "قادمة",
+  "healthTimelineHistory": "السجل",
   "healthTimelinePreventiveDisclaimer": "تذكيرات عامة للتوعية الصحية. استشر مقدم الرعاية الصحية للحصول على توصيات مخصّصة.",
   "healthAnalyticsCorrelationTitle": "مصفوفة الارتباطات",
   "healthAnalyticsNeedsMoreData": "يحتاج التحليل إلى بيانات لبضعة أسابيع على الأقل",

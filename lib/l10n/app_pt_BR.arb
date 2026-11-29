@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "Exames preventivos",
   "healthTimelineDueOverdue": "No prazo / Atrasados",
   "healthTimelineUpcoming": "Próximos",
+  "healthTimelineHistory": "Histórico",
   "healthTimelinePreventiveDisclaimer": "Lembretes gerais de conscientização sobre saúde. Consulte seu profissional de saúde para recomendações personalizadas.",
   "healthAnalyticsCorrelationTitle": "Matriz de correlação",
   "healthAnalyticsNeedsMoreData": "A análise precisa de pelo menos algumas semanas de dados",

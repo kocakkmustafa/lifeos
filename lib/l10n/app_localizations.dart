@@ -17069,6 +17069,12 @@ abstract class AppLocalizations {
   /// **'Upcoming'**
   String get healthTimelineUpcoming;
 
+  /// No description provided for @healthTimelineHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get healthTimelineHistory;
+
   /// No description provided for @healthTimelinePreventiveDisclaimer.
   ///
   /// In en, this message translates to:

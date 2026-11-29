@@ -4860,6 +4860,7 @@
   "healthTimelinePreventiveTitle": "预防性筛查",
   "healthTimelineDueOverdue": "到期 / 逾期",
   "healthTimelineUpcoming": "即将到来",
+  "healthTimelineHistory": "历史记录",
   "healthTimelinePreventiveDisclaimer": "一般健康提醒。个性化建议请咨询医疗服务提供者。",
   "healthAnalyticsCorrelationTitle": "相关性矩阵",
   "healthAnalyticsNeedsMoreData": "分析至少需要几周的数据",

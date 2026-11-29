@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "Pruebas preventivas",
   "healthTimelineDueOverdue": "Pendientes / Vencidas",
   "healthTimelineUpcoming": "Próximas",
+  "healthTimelineHistory": "Historial",
   "healthTimelinePreventiveDisclaimer": "Recordatorios generales de cuidado de la salud. Consulta a tu profesional de la salud para recibir recomendaciones personalizadas.",
   "healthAnalyticsCorrelationTitle": "Matriz de correlaciones",
   "healthAnalyticsNeedsMoreData": "El análisis necesita al menos unas semanas de datos",

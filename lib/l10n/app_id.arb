@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "Skrining Pencegahan",
   "healthTimelineDueOverdue": "Jatuh Tempo / Terlambat",
   "healthTimelineUpcoming": "Mendatang",
+  "healthTimelineHistory": "Riwayat",
   "healthTimelinePreventiveDisclaimer": "Pengingat kesadaran kesehatan umum. Konsultasikan dengan tenaga kesehatan untuk rekomendasi pribadi.",
   "healthAnalyticsCorrelationTitle": "Matriks Korelasi",
   "healthAnalyticsNeedsMoreData": "Analisis memerlukan setidaknya beberapa minggu data",

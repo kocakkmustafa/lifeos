@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9134,6 +9133,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthTimelineUpcoming => '即将到来';
+
+  @override
+  String get healthTimelineHistory => '历史记录';
 
   @override
   String get healthTimelinePreventiveDisclaimer => '一般健康提醒。个性化建议请咨询医疗服务提供者。';
@@ -22926,6 +22928,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthTimelineUpcoming => '即将到来';
+
+  @override
+  String get healthTimelineHistory => '历史记录';
 
   @override
   String get healthTimelinePreventiveDisclaimer => '一般健康提醒。个性化建议请咨询医疗服务提供者。';

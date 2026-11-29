@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "Vorsorgeuntersuchungen",
   "healthTimelineDueOverdue": "Fällig / überfällig",
   "healthTimelineUpcoming": "Bevorstehend",
+  "healthTimelineHistory": "Verlauf",
   "healthTimelinePreventiveDisclaimer": "Allgemeine Erinnerungen zum Gesundheitsbewusstsein. Wende dich für persönliche Empfehlungen an deine medizinische Fachperson.",
   "healthAnalyticsCorrelationTitle": "Korrelationsmatrix",
   "healthAnalyticsNeedsMoreData": "Die Analyse benötigt mindestens einige Wochen mit Daten",

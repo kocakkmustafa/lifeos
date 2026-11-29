@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "予防的な検診",
   "healthTimelineDueOverdue": "時期到来・期限超過",
   "healthTimelineUpcoming": "今後の予定",
+  "healthTimelineHistory": "履歴",
   "healthTimelinePreventiveDisclaimer": "一般的な健康意識向上のためのリマインダーです。個別の推奨事項は医療従事者にご相談ください。",
   "healthAnalyticsCorrelationTitle": "相関行列",
   "healthAnalyticsNeedsMoreData": "分析には少なくとも数週間分のデータが必要です",
