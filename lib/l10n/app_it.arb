@@ -4165,6 +4165,7 @@
   "healthTimelinePreventiveTitle": "Controlli preventivi",
   "healthTimelineDueOverdue": "In scadenza / Scaduti",
   "healthTimelineUpcoming": "In programma",
+  "healthTimelineHistory": "Cronologia",
   "healthTimelinePreventiveDisclaimer": "Promemoria generali di consapevolezza sulla salute. Consulta un professionista sanitario per raccomandazioni personalizzate.",
   "healthAnalyticsCorrelationTitle": "Matrice delle correlazioni",
   "healthAnalyticsNeedsMoreData": "Per l'analisi servono almeno alcune settimane di dati",

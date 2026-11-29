@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9522,6 +9521,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthTimelineUpcoming => 'आगामी';
+
+  @override
+  String get healthTimelineHistory => 'इतिहास';
 
   @override
   String get healthTimelinePreventiveDisclaimer =>

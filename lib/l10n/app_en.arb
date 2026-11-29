@@ -4349,6 +4349,7 @@
   "healthTimelinePreventiveTitle": "Preventive Screenings",
   "healthTimelineDueOverdue": "Due / Overdue",
   "healthTimelineUpcoming": "Upcoming",
+  "healthTimelineHistory": "History",
   "healthTimelinePreventiveDisclaimer": "General health awareness reminders. Consult your healthcare provider for personalized recommendations.",
   "healthAnalyticsCorrelationTitle": "Correlation Matrix",
   "healthAnalyticsNeedsMoreData": "Analysis needs at least a few weeks of data",

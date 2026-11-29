@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/data/models/med_management_model.dart';
 import 'package:lifeos/features/health/data/repositories/meds_management_repository.dart';
 import 'package:lifeos/features/health/domain/services/health_insights_service.dart';
@@ -137,6 +138,27 @@ void main() {
   ) async {
     await _pump(t, const HealthTimelineScreen());
     _expectCommon(t);
+  });
+
+  testWidgets('zaman çizelgesi: gerçek kayıtlardan geçmiş bölümü', (t) async {
+    await _pump(
+      t,
+      const HealthTimelineScreen(),
+      overrides: [
+        bloodTestsProvider.overrideWith(
+          (ref) async => [
+            BloodTestRecord(
+              date: DateTime(2026, 11, 20),
+              category: BloodTestCategory.lipid,
+              labName: 'Test Lab',
+              markers: const [],
+            ),
+          ],
+        ),
+        medicalDocumentsProvider.overrideWith((ref) async => const []),
+      ],
+    );
+    expect(find.text('Test Lab'), findsOneWidget);
   });
 
   testWidgets('analiz: içgörü satırı + sohbet satırı', (t) async {

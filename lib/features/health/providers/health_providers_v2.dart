@@ -840,8 +840,6 @@ final cardiometabolicRiskProvider = FutureProvider<CardiometabolicRiskModel?>((
   // from the real user profile — never fabricated. There is currently no wired
   // profile read reachable from the health providers, so we return null (no
   // risk shown) instead of computing a fake risk from a hardcoded age/sex.
-  // TODO: When a user-profile read provider exists, read the real
-  // age + biological sex here and compute via CardiometabolicRiskEngine.
   final profile = await ref.watch(_healthUserProfileProvider.future);
   if (profile == null) return null;
 
@@ -957,8 +955,8 @@ final inflammationTrendProvider = FutureProvider<InflammationTrend>((
 final preventiveRemindersProvider = Provider<List<PreventiveReminder>>((ref) {
   // Screening reminders are age-gated (e.g. diabetes 35+, colon 45+). The age
   // must come from the real user profile — never fabricated. Until a real
-  // profile read is wired, return an empty list so the timeline shows the
-  // honest empty state instead of reminders computed from a fake age.
+  // profile (doğum tarihi) kaydı yoksa boş liste döner; zaman çizelgesi
+  // uydurma yaştan hatırlatma üretmez.
   final profile = ref.watch(_healthUserProfileProvider).value;
   if (profile == null) return const [];
   return PreventiveScreeningService.generateReminders(

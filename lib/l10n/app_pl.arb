@@ -4863,6 +4863,7 @@
   "healthTimelinePreventiveTitle": "Badania profilaktyczne",
   "healthTimelineDueOverdue": "Termin / Po terminie",
   "healthTimelineUpcoming": "Nadchodzące",
+  "healthTimelineHistory": "Historia",
   "healthTimelinePreventiveDisclaimer": "Ogólne przypomnienia o zdrowiu. Po indywidualne zalecenia skonsultuj się ze swoim specjalistą medycznym.",
   "healthAnalyticsCorrelationTitle": "Macierz korelacji",
   "healthAnalyticsNeedsMoreData": "Analiza wymaga danych z co najmniej kilku tygodni",

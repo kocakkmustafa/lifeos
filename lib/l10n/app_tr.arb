@@ -4080,6 +4080,7 @@
   "healthTimelinePreventiveTitle": "Önleyici Taramalar",
   "healthTimelineDueOverdue": "Zamanı Gelen / Gecikmiş",
   "healthTimelineUpcoming": "Yaklaşan",
+  "healthTimelineHistory": "Geçmiş",
   "healthTimelinePreventiveDisclaimer": "Genel sağlık farkındalığı hatırlatmaları. Kişiselleştirilmiş öneriler için sağlık uzmanına danış.",
   "healthAnalyticsCorrelationTitle": "Korelasyon Matrisi",
   "healthAnalyticsNeedsMoreData": "Analiz için en az birkaç hafta veri gerekir",

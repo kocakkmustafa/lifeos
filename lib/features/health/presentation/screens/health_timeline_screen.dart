@@ -17,6 +17,8 @@ class HealthTimelineScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reminders = ref.watch(preventiveRemindersProvider);
+    final bloodTests = ref.watch(bloodTestsProvider).value ?? const [];
+    final documents = ref.watch(medicalDocumentsProvider).value ?? const [];
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
     final overdue = reminders.where((r) => r.isOverdue).toList();
@@ -28,6 +30,14 @@ class HealthTimelineScreen extends ConsumerWidget {
       value: r.nextDue == null ? null : healthShortDate(context, r.nextDue!),
       divider: !last,
     );
+
+    // Gerçek kayıtlardan geçmiş: kan tahlilleri + tıbbi belgeler, yeniden eskiye.
+    final history = <({DateTime date, String title, String? sub})>[
+      for (final b in bloodTests)
+        (date: b.date, title: l10n.healthBloodworkMenu, sub: b.labName),
+      for (final d in documents) (date: d.date, title: d.title, sub: null),
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    final recent = history.take(8).toList();
 
     return LifeScreenScaffold(
       title: l10n.healthTimelineScreenTitle,
@@ -65,6 +75,23 @@ class HealthTimelineScreen extends ConsumerWidget {
               style: LifeType.caption(context),
             ),
             const SizedBox(height: 16),
+          ],
+          if (recent.isNotEmpty) ...[
+            HealthSectionLabel(l10n.healthTimelineHistory),
+            LifeCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  for (var i = 0; i < recent.length; i++)
+                    LifeRow(
+                      title: recent[i].title,
+                      subtitle: recent[i].sub,
+                      value: healthShortDate(context, recent[i].date),
+                      divider: i != recent.length - 1,
+                    ),
+                ],
+              ),
+            ),
           ],
           const SizedBox(height: 20),
           LifeChatLink(label: s.chatAsk),
