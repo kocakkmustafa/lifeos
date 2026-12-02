@@ -6,7 +6,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   app_links_linux
   awesome_notifications
   file_selector_linux
-  flutter_gemma
   flutter_secure_storage_linux
   printing
   record_linux

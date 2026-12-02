@@ -7,9 +7,10 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -23,9 +24,9 @@ class _PremiumAll extends PremiumService {
   bool hasAccess(PremiumFeature feature) => true;
 }
 
-/// Konfigüre edilebilir sahte ses yakalama — `stop()` istenen yolu döndürür,
-/// böylece transkripsiyon dalı (model varmış gibi) gerçek plugin/izin olmadan
-/// test edilir.
+/// Konfigüre edilebilir sahte ses yakalama — gerçek plugin/izin olmadan kayıt
+/// başlat/durdur akışı test edilir. (Dosya yolu artık hiçbir modele gitmez;
+/// transkript yalnız platform konuşma tanımadan gelir.)
 class _FakeAudio implements AudioCaptureService {
   _FakeAudio({this.stopPath = '/tmp/a.m4a'});
 
@@ -60,49 +61,64 @@ class _FakePhoto implements PhotoCaptureService {
   Future<String?> pickFromGallery() async => path;
 }
 
-/// Model VARMIŞ gibi davranan sahte cihaz-içi AI:
-///  * `transcribe` → sabit transkript ("2 litre su içtim"),
-///  * `extractStructured` → tek `water` metriği,
-///  * `embed` → sabit [1,0] (indeksleme dalı çalışır).
-class _FakeAi implements LocalAiService {
-  _FakeAi({this.transcript = '2 litre su içtim'});
+/// Sahte platform konuşma tanıma: kayıtla paralel dinler; `stopListening`
+/// ayarlanan metni döndürür. Gerçek `speech_to_text` plugin'i çağrılmaz.
+class _FakeSpeech extends Fake implements VoiceRecordingService {
+  _FakeSpeech({this.stopText = ''});
 
-  final String transcript;
+  final String stopText;
+  final localeIds = <String>[];
+  int initializeCalls = 0;
+  int stopCalls = 0;
 
   @override
-  Future<bool> isAvailable() async => true;
+  Future<bool> initialize() async {
+    initializeCalls++;
+    return true;
+  }
+
   @override
-  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
+  Future<SpeechListenResult> startListening({required String localeId}) async {
+    localeIds.add(localeId);
+    return SpeechListenResult.requested;
+  }
+
   @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async => '';
+  Future<String> stopListening() async {
+    stopCalls++;
+    return stopText;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+/// Gömme sahte uygulaması: sabit [1,0] → indeksleme dalı çalışır.
+class _FakeEmbedder implements BrainEmbedder {
+  const _FakeEmbedder();
   @override
   Future<List<double>> embed(String text) async => const [1.0, 0.0];
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async => const {
-    'metrics': [
-      {
-        'metricKind': 'water',
-        'domain': 'health',
-        'value': 2,
-        'kind': 'increment',
-        'unit': 'L',
-      },
-    ],
-  };
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => transcript;
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async => '';
+}
+
+/// Sahte çıkarıcı: her transkripte tek `water` metriği döndürür ve aldığı
+/// transkriptleri kaydeder (gateway yokken `BrainService.extractor` yolu).
+class _Extractor {
+  final List<String> calls = [];
+
+  Future<Map<String, Object?>> call(String transcript) async {
+    calls.add(transcript);
+    return const {
+      'metrics': [
+        {
+          'metricKind': 'water',
+          'domain': 'health',
+          'value': 2,
+          'kind': 'increment',
+          'unit': 'L',
+        },
+      ],
+    };
+  }
 }
 
 /// Test yüzeyini uzun tutar → kısa Z-Rapor ekranı tek ekrana sığar, ListView
@@ -117,22 +133,23 @@ void _useTallView(WidgetTester tester) {
 Widget _harness({
   required InMemoryBrainRepository repo,
   required SemanticIndex index,
-  required LocalAiService ai,
+  required _Extractor extractor,
   AudioCaptureService? audio,
   PhotoCaptureService? photo,
+  VoiceRecordingService? speech,
   Future<bool> Function()? openSettings,
 }) {
   return ProviderScope(
     overrides: [
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
-      localAiServiceProvider.overrideWithValue(ai),
       // Explicit local fixture; production AI requires separate gateway consent.
       brainServiceProvider.overrideWith(
         (ref) => BrainService(
           repo: ref.watch(brainRepositoryProvider),
           index: ref.watch(semanticIndexProvider),
-          ai: ref.watch(localAiServiceProvider),
+          embedder: const _FakeEmbedder(),
+          extractor: extractor.call,
           checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
         ),
       ),
@@ -147,67 +164,13 @@ Widget _harness({
       locale: const Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: ZReportScreen(openSettings: openSettings),
+      home: ZReportScreen(
+        // Platform STT HER ZAMAN başlatılır; gerçek plugin yerine sahte.
+        createVoiceRecordingService: () => speech ?? _FakeSpeech(),
+        openSettings: openSettings,
+      ),
     ),
   );
-}
-
-// ── DEFTER L-029(b): fotoğraflar GERÇEKTEN analiz edilir ─────────────────
-//
-// Eskiden `_photoPaths` yalnız boşluk kontrolünde kullanılıyordu;
-// `describeImage()`'ın kod tabanında 0 çağrısı vardı — ama arayüz "AI hazır
-// olunca otomatik analiz edilir" diyordu. Kullanıcı fotoğraf çekiyor, girdi
-// sayılıyor, veri uçuyordu.
-
-/// describeImage çağrılarını kaydeden, açıklamayı transkripte katan sahte AI.
-class _VisionAi implements LocalAiService {
-  _VisionAi({this.description = 'Bir tabak mercimek çorbası ve 2 dilim ekmek'});
-
-  final String description;
-  final List<String> describedPaths = [];
-  final List<String> extractedTexts = [];
-
-  @override
-  Future<bool> isAvailable() async => true;
-  @override
-  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async => '';
-  @override
-  Future<List<double>> embed(String text) async => const [1.0, 0.0];
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async {
-    extractedTexts.add(prompt);
-    return const {
-      'metrics': [
-        {
-          'metricKind': 'water',
-          'domain': 'health',
-          'value': 1,
-          'kind': 'increment',
-          'unit': 'L',
-        },
-      ],
-    };
-  }
-
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => '';
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async {
-    describedPaths.add(imagePath);
-    return description;
-  }
 }
 
 /// Mikrofon izni reddedilmiş cihaz: `start()` throw etmeden no-op döner
@@ -229,12 +192,14 @@ void _micDeniedTests() {
   ) async {
     _useTallView(tester);
     var settingsOpened = 0;
+    final speech = _FakeSpeech();
     await tester.pumpWidget(
       _harness(
         repo: InMemoryBrainRepository(),
         index: InMemorySemanticIndex(),
-        ai: _FakeAi(),
+        extractor: _Extractor(),
         audio: _DeniedAudio(),
+        speech: speech,
         openSettings: () async {
           settingsOpened++;
           return true;
@@ -253,6 +218,9 @@ void _micDeniedTests() {
     expect(find.widgetWithText(LifeButton, 'Kaydı başlat'), findsOneWidget);
     // Anlaşılır ret mesajı + ayarlar eylemi.
     expect(find.textContaining('Mikrofon izni reddedildi'), findsOneWidget);
+    // Mikrofon açılmadıysa platform konuşma tanıma da başlatılmaz.
+    expect(speech.initializeCalls, 0);
+    expect(speech.localeIds, isEmpty);
     await tester.tap(find.widgetWithText(LifeButton, 'Ayarları aç'));
     await tester.pump();
     expect(settingsOpened, 1);
@@ -267,7 +235,7 @@ void _micDeniedTests() {
         _harness(
           repo: InMemoryBrainRepository(),
           index: InMemorySemanticIndex(),
-          ai: _FakeAi(),
+          extractor: _Extractor(),
           audio: _GrantedButSilentAudio(),
         ),
       );
@@ -289,85 +257,97 @@ class _GrantedButSilentAudio extends _DeniedAudio {
   Future<bool> isAvailable() async => true;
 }
 
+// ── LIFE-093: fotoğraflar ANALİZ EDİLMEZ — ekran bunu açıkça söyler ───────
+//
+// Telefonda yapay zekâ modeli yok (flutter_gemma kaldırıldı). Eskiden foto
+// açıklaması modelden gelirdi; şimdi fotoğraf yalnız önizlenir, işleme tek
+// basışta metinden yapılır ve "analiz edilmedi" kartı (sessiz yutma yok)
+// gösterilir.
 void _photoTests() {
+  testWidgets('fotoğraf + metin → TEK basışta işlenir (ara adım yok), fotoğraf '
+      'çözümlenmez ve "analiz edilmedi" kartı görünür', (tester) async {
+    _useTallView(tester);
+    final extractor = _Extractor();
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        extractor: extractor,
+      ),
+    );
+    await tester.pump();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ZReportScreen)),
+    )!;
+
+    await tester.enterText(find.byType(TextField), 'bugün 2 litre su içtim');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(LifeButton, 'Fotoğraf çek'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Tek basış: model açıklaması ara adımı YOK; metin doğrudan işlenir.
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      extractor.calls.single,
+      'bugün 2 litre su içtim',
+      reason: 'yalnız kullanıcı metni çıkarıcıya gider; foto açıklaması yok',
+    );
+    expect(find.text(l10n.brainZReportPhotosNotAnalyzed), findsOneWidget);
+    expect(find.text(l10n.brainZReportAutoAnalyzed), findsNothing);
+    expect(find.text(l10n.brainZReportPhotosPartlyAnalyzed), findsNothing);
+    // Önizleme geldi (ikinci basış gerekmedi) ve metin alanı değişmedi.
+    expect(find.text(l10n.brainZReportPreviewTitle), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'bugün 2 litre su içtim',
+    );
+  });
+
   testWidgets(
-    'fotoğraf → describeImage çağrılır, açıklama GÖRÜNÜR transkripte düşer, '
-    'beyne ancak kullanıcı onaylayınca yazılır',
+    'yalnız fotoğraf (metin yok) → kullanıcı UYARILIR: analiz edilmedi, '
+    'çıkarıcı çağrılmaz, beyne yazılmaz',
     (tester) async {
       _useTallView(tester);
-      final ai = _VisionAi();
+      final repo = InMemoryBrainRepository();
+      final extractor = _Extractor();
       await tester.pumpWidget(
         _harness(
-          repo: InMemoryBrainRepository(),
+          repo: repo,
           index: InMemorySemanticIndex(),
-          ai: ai,
+          extractor: extractor,
         ),
       );
       await tester.pump();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(ZReportScreen)),
+      )!;
 
       await tester.tap(find.widgetWithText(LifeButton, 'Fotoğraf çek'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        find.text(l10n.brainZReportPhotosNotAnalyzed),
+        findsNothing,
+        reason: 'kart işleme SONRASI çıkar; yalnız fotoğraf eklemek göstermez',
+      );
 
-      // 1. basış: yalnız açıklama üretilir ve METNE eklenir — beyne YAZILMAZ.
       await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(ai.describedPaths, [_FakePhoto.path]);
+      expect(find.text(l10n.brainZReportPhotosNotAnalyzed), findsOneWidget);
+      expect(find.text(l10n.brainZReportAutoAnalyzed), findsNothing);
+      expect(find.text(l10n.brainZReportPhotosPartlyAnalyzed), findsNothing);
       expect(
-        find.text('Bir tabak mercimek çorbası ve 2 dilim ekmek'),
-        findsOneWidget,
-        reason: 'kullanıcı modelin ne gördüğünü GÖRMELİ ve düzeltebilmeli',
-      );
-      expect(
-        ai.extractedTexts,
+        extractor.calls,
         isEmpty,
-        reason: 'onaysız yazım yok — kullanıcı görmeden beyne gitmez',
+        reason: 'fotoğraftan uydurma çıkarım yapılmaz',
       );
-
-      // 2. basış: kullanıcı metni onayladı → şimdi işlenir.
-      await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(ai.extractedTexts.single, contains('mercimek çorbası'));
-      expect(
-        ai.describedPaths.length,
-        1,
-        reason: 'ikinci basışta fotoğraf yeniden açıklanmaz',
-      );
-    },
-  );
-
-  testWidgets(
-    'AI fotoğrafı açıklayamazsa kullanıcı UYARILIR (sessiz yutma yok)',
-    (tester) async {
-      _useTallView(tester);
-      final ai = _VisionAi(description: '');
-      await tester.pumpWidget(
-        _harness(
-          repo: InMemoryBrainRepository(),
-          index: InMemorySemanticIndex(),
-          ai: ai,
-        ),
-      );
-      await tester.pump();
-
-      await tester.tap(find.widgetWithText(LifeButton, 'Fotoğraf çek'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(find.textContaining('analiz edilemedi'), findsOneWidget);
-      expect(
-        ai.extractedTexts,
-        isEmpty,
-        reason: 'açıklanamayan fotoğraftan uydurma çıkarım yapılmaz',
-      );
+      expect(await repo.cellCount(), 0);
     },
   );
 }
@@ -384,7 +364,7 @@ void main() {
       _harness(
         repo: InMemoryBrainRepository(),
         index: InMemorySemanticIndex(),
-        ai: _FakeAi(),
+        extractor: _Extractor(),
       ),
     );
     await tester.pump();
@@ -409,7 +389,10 @@ void main() {
     _useTallView(tester);
     final repo = InMemoryBrainRepository();
     final index = InMemorySemanticIndex();
-    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    final extractor = _Extractor();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, extractor: extractor),
+    );
     await tester.pump();
 
     await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
@@ -422,6 +405,7 @@ void main() {
       findsOneWidget,
     );
     expect(await repo.cellCount(), 0);
+    expect(extractor.calls, isEmpty);
   });
 
   testWidgets(
@@ -430,12 +414,13 @@ void main() {
       _useTallView(tester);
       final repo = InMemoryBrainRepository();
       final index = InMemorySemanticIndex();
+      final extractor = _Extractor();
       await tester.pumpWidget(
-        _harness(repo: repo, index: index, ai: _FakeAi()),
+        _harness(repo: repo, index: index, extractor: extractor),
       );
       await tester.pump();
 
-      // Transkripti elle yaz (model olmadan da yazılabilir akışı).
+      // Transkripti elle yaz (platform STT olmadan da yazılabilir akışı).
       await tester.enterText(find.byType(TextField), 'bugün 2 litre su içtim');
       await tester.pump();
 
@@ -445,10 +430,20 @@ void main() {
         const Duration(milliseconds: 50),
       ); // ingest future çözülür
 
+      expect(extractor.calls, ['bugün 2 litre su içtim']);
       // First action only previews normalized measurements; save is explicit.
       expect(await repo.cellCount(), 0);
       expect(await index.size(), 0);
       expect(find.text('Kaydetmeden önce kontrol et'), findsOneWidget);
+      // Fotoğraf yok → "analiz edilmedi" kartı çıkmaz.
+      expect(
+        find.text(
+          AppLocalizations.of(
+            tester.element(find.byType(ZReportScreen)),
+          )!.brainZReportPhotosNotAnalyzed,
+        ),
+        findsNothing,
+      );
       await tester.tap(
         find.widgetWithText(LifeButton, 'Seçili ölçümleri kaydet'),
       );
@@ -465,31 +460,101 @@ void main() {
     },
   );
 
-  testWidgets('kayıt başlat → durdur: transkript alanına düşer (transcribe)', (
-    tester,
-  ) async {
-    _useTallView(tester);
-    await tester.pumpWidget(
-      _harness(
-        repo: InMemoryBrainRepository(),
-        index: InMemorySemanticIndex(),
-        ai: _FakeAi(transcript: '2 litre su içtim'),
-        audio: _FakeAudio(stopPath: '/tmp/a.m4a'),
-      ),
-    );
-    await tester.pump();
+  testWidgets(
+    'kayıt başlat → platform STT HER ZAMAN başlar; durdur → STT metni alana düşer',
+    (tester) async {
+      _useTallView(tester);
+      final speech = _FakeSpeech(stopText: '2 litre su içtim');
+      await tester.pumpWidget(
+        _harness(
+          repo: InMemoryBrainRepository(),
+          index: InMemorySemanticIndex(),
+          extractor: _Extractor(),
+          audio: _FakeAudio(stopPath: '/tmp/a.m4a'),
+          speech: speech,
+        ),
+      );
+      await tester.pump();
 
-    // Başlat → kayıt göstergesi belirir.
-    await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
-    await tester.pump();
-    expect(find.text('Kaydediliyor'), findsOneWidget);
-    expect(find.widgetWithText(LifeButton, 'Kaydı durdur'), findsOneWidget);
+      // Başlat → kayıt göstergesi belirir ve platform konuşma tanıma açılır
+      // (model yok; tek transkript kaynağı budur).
+      await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Kaydediliyor'), findsOneWidget);
+      expect(find.widgetWithText(LifeButton, 'Kaydı durdur'), findsOneWidget);
+      expect(speech.initializeCalls, 1);
+      expect(speech.localeIds, ['tr']);
 
-    // Durdur → transcribe future çözülür → metin TextField'a düşer.
-    await tester.tap(find.widgetWithText(LifeButton, 'Kaydı durdur'));
-    await tester.pump(); // setState: _transcribing = true
-    await tester.pump(const Duration(milliseconds: 50)); // transcribe çözülür
+      // Durdur → platform STT metni TextField'a düşer.
+      await tester.tap(find.widgetWithText(LifeButton, 'Kaydı durdur'));
+      await tester.pump(); // setState: _transcribing = true
+      await tester.pump(const Duration(milliseconds: 50)); // STT çözülür
 
-    expect(find.text('2 litre su içtim'), findsOneWidget);
-  });
+      expect(speech.stopCalls, 1);
+      expect(find.text('2 litre su içtim'), findsOneWidget);
+      expect(find.widgetWithText(LifeButton, 'Kaydı başlat'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'kayıt durunca STT metni boşsa elle yazılan metin KORUNUR; doluysa '
+    'mevcut metnin altına eklenir',
+    (tester) async {
+      _useTallView(tester);
+      // 1) STT boş: mevcut metin aynen kalır.
+      await tester.pumpWidget(
+        _harness(
+          repo: InMemoryBrainRepository(),
+          index: InMemorySemanticIndex(),
+          extractor: _Extractor(),
+          speech: _FakeSpeech(stopText: '   '),
+        ),
+      );
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'elle yazdım');
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.widgetWithText(LifeButton, 'Kaydı durdur'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'elle yazdım',
+        reason: 'boş STT sonucu kullanıcının metnini silmez',
+      );
+
+      // 2) STT dolu: mevcut metin korunur, STT metni yeni satıra eklenir.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _harness(
+          repo: InMemoryBrainRepository(),
+          index: InMemorySemanticIndex(),
+          extractor: _Extractor(),
+          speech: _FakeSpeech(stopText: '8 bin adım attım'),
+        ),
+      );
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'elle yazdım');
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.widgetWithText(LifeButton, 'Kaydı durdur'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'elle yazdım\n8 bin adım attım',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

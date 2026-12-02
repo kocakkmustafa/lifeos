@@ -4,13 +4,11 @@ import 'package:lifeos/features/brain/cycle_brain_controller.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 
 BrainService _brain(InMemoryBrainRepository repo) => BrainService(
   repo: repo,
   index: InMemorySemanticIndex(),
-  ai: const LocalAiServiceStub(),
 );
 
 void main() {

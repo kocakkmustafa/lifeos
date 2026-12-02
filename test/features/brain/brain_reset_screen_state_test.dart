@@ -11,9 +11,8 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/cycle_brain_controller.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
-import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
@@ -31,29 +30,9 @@ class _Entitled extends PremiumService {
   bool hasAccess(PremiumFeature feature) => true;
 }
 
-class _Ai extends LocalAiServiceStub {
-  Completer<String>? reply;
-  Completer<String>? description;
-  final answering = Completer<void>();
-  final describing = Completer<void>();
-
+class _Embedder implements BrainEmbedder {
   @override
   Future<List<double>> embed(String text) async => [1, 0];
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async {
-    if (!answering.isCompleted) answering.complete();
-    return reply?.future ?? 'synthetic-private-answer';
-  }
-
-  @override
-  Future<String> describeImage(String path, String prompt) async {
-    if (!describing.isCompleted) describing.complete();
-    return description?.future ?? 'synthetic-private-photo-text';
-  }
 }
 
 class _Photo extends PhotoCaptureServiceStub {
@@ -78,14 +57,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late BrainDatabase db;
   late ProviderContainer container;
-  late _Ai ai;
   late CycleProfile initial;
   late Completer<void> moodRelease;
   var holdMood = false;
 
   setUp(() async {
     db = BrainDatabase(NativeDatabase.memory());
-    ai = _Ai();
     moodRelease = Completer<void>();
     holdMood = false;
     container = ProviderContainer(
@@ -101,15 +78,15 @@ void main() {
           if (holdMood) await moodRelease.future;
           return controller.history();
         }),
-        localAiServiceProvider.overrideWithValue(ai),
-        // Explicit legacy fixture: this suite tests local inference/reset lifetimes.
-        // Production uses the separately consented gateway; its lifetimes are
-        // covered in ai_gateway_test, not silently routed through this fixture.
+        brainEmbedderProvider.overrideWithValue(_Embedder()),
+        // Explicit fixture: this suite tests reset lifetimes with a fake embedder
+        // and no gateway. Production uses the separately consented gateway; its
+        // lifetimes are covered in ai_gateway_test, not routed through here.
         brainServiceProvider.overrideWith(
           (ref) => BrainService(
             repo: ref.watch(brainRepositoryProvider),
             index: ref.watch(semanticIndexProvider),
-            ai: ref.watch(localAiServiceProvider),
+            embedder: ref.watch(brainEmbedderProvider),
             checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
           ),
         ),
@@ -194,7 +171,7 @@ void main() {
       'cycle-sheet',
       'cycle-date',
       'z-report',
-      'late-photo',
+      'photo',
       'setup',
     ]) {
       testWidgets('$locale reset clears live $target state without reopening app', (
@@ -205,8 +182,6 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        if (target == 'late-answer') ai.reply = Completer<String>();
-        if (target == 'late-photo') ai.description = Completer<String>();
         if (target == 'checkin') {
           await tester.runAsync(
             () => container.read(brainSessionProvider.notifier).erase(),
@@ -218,7 +193,6 @@ void main() {
           'cycle' => Scaffold(body: CycleSetupForm(initial: initial)),
           'cycle-date' => Scaffold(body: CycleSetupForm(initial: initial)),
           'cycle-sheet' => const Scaffold(body: CycleSection()),
-          'answer' || 'late-answer' => const BrainInsightsScreen(),
           'setup' => const BrainSetupScreen(),
           _ => const ZReportScreen(),
         };
@@ -289,7 +263,9 @@ void main() {
             ),
             findsOneWidget,
           );
-        } else if (target == 'late-photo') {
+        } else if (target == 'photo') {
+          // LIFE-093: photos are never analysed (no on-device model); the
+          // picked photo and the "not analysed" notice are live screen state.
           await tester.tap(
             find.widgetWithText(LifeButton, l10n.brainZReportPickGallery),
           );
@@ -298,33 +274,16 @@ void main() {
             find.widgetWithText(LifeButton, l10n.brainZReportTitle),
           );
           await _flush(tester);
-          expect(ai.describing.isCompleted, isTrue);
+          expect(find.text(l10n.brainZReportPhotosNotAnalyzed), findsOneWidget);
         } else {
-          // The insights screen also has the offline "ask your records"
-          // field (FK2); the AI question field is the keyed one.
           await tester.enterText(
-            target == 'answer' || target == 'late-answer'
-                ? find.byKey(const ValueKey('brain-ask-field'))
-                : find.byType(TextField).first,
+            find.byType(TextField).first,
             'synthetic-private-draft',
           );
-          if (target == 'answer' || target == 'late-answer') {
-            await tester.tap(
-              find.widgetWithText(LifeButton, l10n.brainAskButton),
-            );
-            await _flush(tester);
-            expect(ai.answering.isCompleted, isTrue);
-            if (target == 'answer') {
-              expect(find.text('synthetic-private-answer'), findsOneWidget);
-            }
-          }
         }
         await tester.runAsync(
           () => container.read(brainSessionProvider.notifier).erase(),
         );
-        // Complete before the next frame too: mounted alone is insufficient.
-        ai.reply?.complete('synthetic-private-late-answer');
-        ai.description?.complete('synthetic-private-late-photo-text');
         await _flush(tester);
         expect(find.textContaining('synthetic-private'), findsNothing);
         if (target == 'cycle-sheet') {
@@ -333,6 +292,9 @@ void main() {
         }
         if (target == 'cycle-date') {
           expect(find.byType(DatePickerDialog), findsNothing);
+        }
+        if (target == 'photo') {
+          expect(find.text(l10n.brainZReportPhotosNotAnalyzed), findsNothing);
         }
         for (final field in tester.widgetList<TextField>(
           find.byType(TextField),

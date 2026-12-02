@@ -12,7 +12,7 @@ import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -46,17 +46,12 @@ class _Premium extends PremiumService {
   bool hasAccess(PremiumFeature feature) => true;
 }
 
-class _Ai extends LocalAiServiceStub {
-  _Ai({this.embedGate});
+/// Embedding seam (LIFE-093: no on-device model). Returns a fixed vector so the
+/// review save indexes cells; `embedGate` holds the reply to test late output.
+class _Embedder implements BrainEmbedder {
+  _Embedder({this.embedGate});
   final Completer<List<double>>? embedGate;
   final started = Completer<void>();
-  @override
-  Future<bool> isAvailable() async => true;
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String text,
-    Map<String, Object?> schema,
-  ) async => _metrics;
   @override
   Future<List<double>> embed(String text) {
     if (!started.isCompleted) started.complete();
@@ -65,14 +60,14 @@ class _Ai extends LocalAiServiceStub {
 }
 
 class _Fixture {
-  _Fixture(this.ai) {
+  _Fixture(this.embedder) {
     repo = DriftBrainRepository(db);
     index = DriftSemanticIndex(db);
     store = BrainStore(repository: repo, index: index, erase: db.eraseAll);
     container = ProviderContainer(
       overrides: [
         brainStoreProvider.overrideWithValue(store),
-        localAiServiceProvider.overrideWithValue(ai),
+        brainEmbedderProvider.overrideWithValue(embedder),
         premiumServiceProvider.overrideWithValue(const _Premium()),
         // Since ae69541d extraction runs only through the AI gateway after
         // an exact-text consent; the transcript is the only text sent.
@@ -83,7 +78,7 @@ class _Fixture {
     );
   }
   final posts = <Map<String, dynamic>>[];
-  final _Ai ai;
+  final _Embedder embedder;
   final db = BrainDatabase(NativeDatabase.memory());
   late final DriftBrainRepository repo;
   late final DriftSemanticIndex index;
@@ -146,12 +141,12 @@ void main() {
   }
 
   for (final language in ['en', 'tr']) {
-    Future<_Fixture> setup(WidgetTester tester, {_Ai? ai}) async {
+    Future<_Fixture> setup(WidgetTester tester, {_Embedder? embedder}) async {
       tester.view.physicalSize = const Size(1000, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final fixture = _Fixture(ai ?? _Ai());
+      final fixture = _Fixture(embedder ?? _Embedder());
       addTearDown(() => fixture.close(tester));
       return fixture;
     }
@@ -312,11 +307,11 @@ void main() {
       },
     );
     testWidgets(
-      '$language reset during confirmation cannot publish or save late model output',
+      '$language reset during confirmation cannot publish or save late embedding output',
       (tester) async {
         final gate = Completer<List<double>>();
-        final ai = _Ai(embedGate: gate);
-        final f = await setup(tester, ai: ai);
+        final embedder = _Embedder(embedGate: gate);
+        final f = await setup(tester, embedder: embedder);
         final l10n = await AppLocalizations.delegate.load(Locale(language));
         await tester.pumpWidget(f.app(language));
         await tester.pumpAndSettle();
@@ -328,7 +323,7 @@ void main() {
         await tester.ensureVisible(button);
         await tester.tap(button);
         await tester.pump();
-        await ai.started.future;
+        await embedder.started.future;
         await f.container.read(brainSessionProvider.notifier).erase();
         gate.complete([1, 0]);
         await tester.pumpAndSettle();

@@ -6,7 +6,6 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/mood_checkin.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -36,7 +35,6 @@ void main() {
         BrainService(
           repo: repo,
           index: InMemorySemanticIndex(),
-          ai: const LocalAiServiceStub(),
         ),
       );
       final now = DateTime.now();

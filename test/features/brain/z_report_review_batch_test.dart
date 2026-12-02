@@ -9,45 +9,42 @@ import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 
-class _Ai extends LocalAiServiceStub {
-  _Ai({this.gate, this.invalidVector = false});
+class _Embedder implements BrainEmbedder {
+  _Embedder({this.gate, this.invalidVector = false});
   final Completer<List<double>>? gate;
   final bool invalidVector;
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String text,
-    Map<String, Object?> schema,
-  ) async => const {
-    'metrics': [
-      {
-        'metricKind': 'water',
-        'domain': 'health',
-        'value': 500,
-        'kind': 'increment',
-        'unit': 'ml',
-      },
-      {
-        'metricKind': 'water',
-        'domain': 'health',
-        'value': 500,
-        'kind': 'increment',
-        'unit': 'ml',
-      },
-      {
-        'metricKind': 'steps',
-        'domain': 'health',
-        'value': 8000,
-        'kind': 'total',
-        'unit': 'steps',
-      },
-    ],
-  };
   @override
   Future<List<double>> embed(String text) =>
       gate?.future ?? Future.value(invalidVector ? [double.nan] : [1, 0]);
 }
+
+Future<Map<String, Object?>> _extract(String transcript) async => const {
+  'metrics': [
+    {
+      'metricKind': 'water',
+      'domain': 'health',
+      'value': 500,
+      'kind': 'increment',
+      'unit': 'ml',
+    },
+    {
+      'metricKind': 'water',
+      'domain': 'health',
+      'value': 500,
+      'kind': 'increment',
+      'unit': 'ml',
+    },
+    {
+      'metricKind': 'steps',
+      'domain': 'health',
+      'value': 8000,
+      'kind': 'total',
+      'unit': 'steps',
+    },
+  ],
+};
 
 void main() {
   final day = DateTime(2026, 10, 16);
@@ -60,8 +57,12 @@ void main() {
     index = DriftSemanticIndex(db);
   });
   tearDown(() => db.close());
-  BrainService service([LocalAiService? ai]) =>
-      BrainService(repo: repo, index: index, ai: ai ?? _Ai());
+  BrainService service([BrainEmbedder? embedder]) => BrainService(
+    repo: repo,
+    index: index,
+    embedder: embedder ?? _Embedder(),
+    extractor: _extract,
+  );
   Future<List<int>> counts() async => [
     await repo.cellCount(),
     (await db.select(db.edges).get()).length,
@@ -270,7 +271,8 @@ void main() {
       final svc = BrainService(
         repo: session.repository,
         index: session.index,
-        ai: _Ai(gate: gate),
+        embedder: _Embedder(gate: gate),
+        extractor: _extract,
         checkCurrent: session.checkCurrent,
       );
       final preview = await svc.ingestZReport('SYNTHETIC', day: day);
@@ -290,7 +292,7 @@ void main() {
   );
   test('invalid embedding fails before any persistent change', () async {
     await expectLater(
-      save(service(_Ai(invalidVector: true))),
+      save(service(_Embedder(invalidVector: true))),
       throwsA(isA<BrainReviewConflict>()),
     );
     expect(await counts(), [0, 0, 0]);
@@ -305,13 +307,23 @@ void main() {
     try {
       var repository = DriftBrainRepository(disk);
       var vectors = DriftSemanticIndex(disk);
-      var svc = BrainService(repo: repository, index: vectors, ai: _Ai());
+      var svc = BrainService(
+        repo: repository,
+        index: vectors,
+        embedder: _Embedder(),
+        extractor: _extract,
+      );
       await save(svc);
       await disk.close();
       disk = BrainDatabase(NativeDatabase(file));
       repository = DriftBrainRepository(disk);
       vectors = DriftSemanticIndex(disk);
-      svc = BrainService(repo: repository, index: vectors, ai: _Ai());
+      svc = BrainService(
+        repo: repository,
+        index: vectors,
+        embedder: _Embedder(),
+        extractor: _extract,
+      );
       final preview = await svc.ingestZReport('SYNTHETIC', day: day);
       expect(preview.cells.every((c) => !preview.canSave(c)), isTrue);
       expect(await repository.cellCount(), 2);
@@ -325,7 +337,7 @@ void main() {
     'discard during pending embedding revokes consent before any write',
     () async {
       final gate = Completer<List<double>>();
-      final svc = service(_Ai(gate: gate));
+      final svc = service(_Embedder(gate: gate));
       final preview = await svc.ingestZReport('SYNTHETIC', day: day);
       final pending = svc.confirmZReport(
         preview,
@@ -358,7 +370,7 @@ void main() {
     'changed selection cannot share or replay another save intent',
     () async {
       final gate = Completer<List<double>>();
-      final svc = service(_Ai(gate: gate));
+      final svc = service(_Embedder(gate: gate));
       final preview = await svc.ingestZReport('SYNTHETIC', day: day);
       final first = {preview.cells.first.id};
       final second = {preview.cells.last.id};

@@ -12,7 +12,7 @@ import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
@@ -38,7 +38,9 @@ Cell _cell([String id = 'synthetic-private-cell']) => Cell(
   data: const {'value': 3, 'note': 'synthetic-private-note'},
 );
 
-class _DelayedAi extends LocalAiServiceStub {
+/// Gecikmeli sahte gömme + çıkarıcı: [operation] ('embed' | 'extract')
+/// çağrısında [release] verilene dek bekler; her çağrıyı sayar.
+class _DelayedAi implements BrainEmbedder {
   _DelayedAi(this.operation);
   final String operation;
   final started = Completer<void>();
@@ -58,22 +60,7 @@ class _DelayedAi extends LocalAiServiceStub {
     return [1, 0];
   }
 
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async {
-    expect(prompt, contains('synthetic-private-note'));
-    await _wait('generate');
-    return 'synthetic-private-answer';
-  }
-
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async {
+  Future<Map<String, Object?>> extract(String transcript) async {
     await _wait('extract');
     return {
       'metrics': [
@@ -192,22 +179,24 @@ void main() {
     );
   }
 
-  for (final operation in ['embed', 'extract', 'generate']) {
+  for (final operation in ['embed', 'extract']) {
     test('late AI $operation cannot resurrect or publish private data', () async {
       final db = BrainDatabase(NativeDatabase.memory());
       final ai = _DelayedAi(operation);
       final container = ProviderContainer(
         overrides: [
           ...persistentBrainOverrides(db),
-          localAiServiceProvider.overrideWithValue(ai),
-          // Explicit legacy fixture: this suite tests local inference/reset lifetimes.
-          // Production uses the separately consented gateway; its lifetimes are
-          // covered in ai_gateway_test, not silently routed through this fixture.
+          brainEmbedderProvider.overrideWithValue(ai),
+          // Explicit fixture: this suite tests embed/extract seam reset lifetimes
+          // (no on-device model exists; LIFE-093). Production uses the separately
+          // consented gateway; its lifetimes are covered in ai_gateway_test, not
+          // silently routed through this fixture.
           brainServiceProvider.overrideWith(
             (ref) => BrainService(
               repo: ref.watch(brainRepositoryProvider),
               index: ref.watch(semanticIndexProvider),
-              ai: ref.watch(localAiServiceProvider),
+              embedder: ref.watch(brainEmbedderProvider),
+              extractor: ai.extract,
               checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
             ),
           ),
@@ -220,11 +209,10 @@ void main() {
       await brain.index.put(_cell().id, [1, 0]);
       final Future<Object?> pending = switch (operation) {
         'embed' => brain.indexAndLink(_cell()),
-        'extract' => brain.ingestZReport(
+        _ => brain.ingestZReport(
           'synthetic-private-input',
           day: DateTime(2026, 9, 13),
         ),
-        _ => brain.answer('synthetic-question'),
       };
       final rejected = expectLater(
         pending,
@@ -244,7 +232,11 @@ void main() {
       expect(await db.select(db.vectors).get(), isEmpty);
       final calls = ai.calls;
       await expectLater(
-        brain.answer('old-handle'),
+        brain.ingestZReport('old-handle', day: DateTime(2026, 9, 13)),
+        throwsA(isA<BrainOperationCancelled>()),
+      );
+      await expectLater(
+        brain.indexAndLink(_cell()),
         throwsA(isA<BrainOperationCancelled>()),
       );
       expect(
@@ -255,10 +247,12 @@ void main() {
       final fresh = container.read(brainServiceProvider);
       await fresh.repo.upsertCell(_cell());
       await fresh.indexAndLink(_cell());
-      expect(
-        (await fresh.answer('new-request')).text,
-        'synthetic-private-answer',
+      expect(await fresh.index.size(), 1);
+      final preview = await fresh.ingestZReport(
+        'new-request',
+        day: DateTime(2026, 9, 13),
       );
+      expect(preview.cells, hasLength(1));
     });
   }
 
@@ -514,7 +508,11 @@ void main() {
       throwsA(isA<BrainOperationCancelled>()),
     );
     await expectLater(
-      brain.answer('old'),
+      brain.ingestZReport('old', day: DateTime(2026, 9, 13)),
+      throwsA(isA<BrainOperationCancelled>()),
+    );
+    await expectLater(
+      brain.indexAndLink(_cell()),
       throwsA(isA<BrainOperationCancelled>()),
     );
   });

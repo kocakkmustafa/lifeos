@@ -9,10 +9,9 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/edge_builder.dart';
-import 'package:lifeos/features/brain/domain/graph_rag.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
 import 'package:lifeos/features/brain/domain/z_report_pipeline.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 
 /// Beynin kişiye-özgü bir cevabı + neye dayandığı (şeffaflık).
 class BrainAnswer {
@@ -32,7 +31,15 @@ class BrainAnswer {
   });
 }
 
-/// `extractStructured` çıktısını [ExtractedMetric] listesine çeviren SAF parser.
+/// Günü kapatma metninden yapılandırılmış metrik haritası çıkaran işlev.
+///
+/// Canlı yol bulut geçididir ([BrainService.gateway]); bu işlev yalnız gateway
+/// YOKKEN kullanılan, canlıda hiç verilmeyen bir dikiştir (test ve ileride
+/// kural tabanlı çıkarıcı için). Telefonda model yoktur (LIFE-093).
+typedef MetricsExtractor =
+    Future<Map<String, Object?>> Function(String transcript);
+
+/// Çıkarım çıktısını [ExtractedMetric] listesine çeviren SAF parser.
 ///
 /// Beklenen şema: `{'metrics': [{'metricKind':str, 'domain':str, 'value':num,
 /// 'kind':'total'|'increment'|'unknown', 'unit':str?}, ...]}`. Bozuk/eksik
@@ -97,19 +104,19 @@ class ZReportCommit {
 }
 
 /// Beynin tek orkestrasyon kapısı (facade): yakalama → mutabakat → hücre →
-/// embed+indeks → kenar-kurma → GraphRAG → Gemma öneri. Üst katman (UI/diğer
-/// feature'lar) yalnız bunu kullanır; iç bileşenleri bilmez.
+/// embed+indeks → kenar-kurma. Bulut yanıtları yalnız açık metin paylaşım
+/// rızasıyla ([AiTextGrant]) gider. Üst katman (UI/diğer feature'lar) yalnız
+/// bunu kullanır; iç bileşenleri bilmez.
 class BrainService {
   BrainService({
     required this.repo,
     required this.index,
-    required this.ai,
+    this.embedder = const NoBrainEmbedder(),
     this.gateway,
+    this.extractor,
     EdgeBuilder? edgeBuilder,
-    GraphRagRetriever? rag,
     void Function()? checkCurrent,
   }) : edgeBuilder = edgeBuilder ?? EdgeBuilder(repo, index),
-       rag = rag ?? GraphRagRetriever(repo, index),
        _checkCurrent = checkCurrent ?? _unscoped;
 
   static void _unscoped() {}
@@ -117,22 +124,10 @@ class BrainService {
 
   final BrainRepository repo;
   final SemanticIndex index;
-  final LocalAiService ai;
+  final BrainEmbedder embedder;
   final AiGatewayClient? gateway;
+  final MetricsExtractor? extractor;
   final EdgeBuilder edgeBuilder;
-  final GraphRagRetriever rag;
-
-  static const Map<String, Object?> _zSchema = {
-    'metrics': [
-      {
-        'metricKind': 'string',
-        'domain': 'health|life|education|vehicle|finance',
-        'value': 'number',
-        'kind': 'total|increment|unknown',
-        'unit': 'string',
-      },
-    ],
-  };
 
   /// Read-only extraction/preview. Persistence requires [confirmZReport].
   Future<ZReportResult> ingestZReport(
@@ -168,7 +163,9 @@ class BrainService {
         }
         raw = result;
       } else {
-        raw = await ai.extractStructured(t, _zSchema);
+        final local = extractor;
+        if (local == null) throw const AiGatewayException('disabled');
+        raw = await local(t);
       }
       _checkCurrent();
       return parseExtractedMetrics(raw);
@@ -269,7 +266,7 @@ class BrainService {
     final edges = <Edge>[];
     // All AI/search planning happens before any persistent mutation.
     for (final cell in cells) {
-      final vector = await ai.embed(_cellText(cell));
+      final vector = await embedder.embed(_cellText(cell));
       checkPreview();
       if (vector.isEmpty) continue;
       if (vector.any((v) => !v.isFinite)) throw const BrainReviewConflict();
@@ -354,11 +351,12 @@ class BrainService {
     }
   }
 
-  /// Tek bir hücreyi embed et → indeksle → anlamsal kenarlarını kur. Model yoksa
-  /// (embed boş) sessizce atlar — deterministik akış (mutabakat/hücre) bozulmaz.
+  /// Tek bir hücreyi embed et → indeksle → anlamsal kenarlarını kur. Gömme
+  /// yoksa (embed boş; bugün hep böyle) sessizce atlar — deterministik akış
+  /// (mutabakat/hücre) bozulmaz.
   Future<void> indexAndLink(Cell cell) async {
     _checkCurrent();
-    final vec = await ai.embed(_cellText(cell));
+    final vec = await embedder.embed(_cellText(cell));
     _checkCurrent();
     if (vec.isEmpty) return;
     await index.put(cell.id, vec);
@@ -366,8 +364,8 @@ class BrainService {
     _checkCurrent();
   }
 
-  /// Kişiye-özgü öneri/analiz: sorgu → embed → GraphRAG bağlam → Gemma.
-  /// Model/bağlam yoksa grounded=false döner (üst katman deterministik gösterir).
+  /// Kullanıcının gözden geçirdiği soruyu bulut geçidine açık rızayla yollar.
+  /// Cevap hiçbir hücreye dayanmaz: grounded=false, usedCells boş.
   Future<BrainAnswer> answerApproved(String query, AiTextGrant sharing) async {
     _checkCurrent();
     final remote = gateway;
@@ -382,56 +380,14 @@ class BrainService {
     return BrainAnswer(text: text, usedCells: const [], grounded: false);
   }
 
-  Future<BrainAnswer> answer(String query, {int maxTokens = 4096}) async {
-    _checkCurrent();
-    if (gateway != null) throw const AiGatewayException('consent_required');
-    final qv = await ai.embed(query);
-    _checkCurrent();
-    if (qv.isEmpty) {
-      return const BrainAnswer(text: '', usedCells: [], grounded: false);
-    }
-    final ctx = await rag.retrieve(queryVector: qv);
-    _checkCurrent();
-    if (ctx.isEmpty) {
-      return const BrainAnswer(text: '', usedCells: [], grounded: false);
-    }
-    final text = await ai.generate(
-      _answerPrompt(query, ctx),
-      maxTokens: maxTokens,
-    );
-    _checkCurrent();
-    return BrainAnswer(text: text, usedCells: ctx.cells, grounded: true);
-  }
-
   String _cellText(Cell c) => '${c.label} ${c.kind} ${c.data}';
-
-  /// GraphRAG bağlamını + soruyu Türkçe prompt'a çevirir. GÜVENLİK ilkesi
-  /// (D-etik): ASLA teşhis / al-sat tavsiyesi; sadece kullanıcının kendi
-  /// verisine dayalı, dürüst, destekleyici öneri.
-  String _answerPrompt(String query, RetrievedContext ctx) {
-    final b = StringBuffer()
-      ..writeln(
-        'Kullanıcının kişisel yaşam verisine dayanarak Türkçe, kısa ve '
-        'destekleyici bir cevap ver. KURAL: tıbbi teşhis koyma, ilaç/doz '
-        'önerme, finansal al-sat tavsiyesi verme; gerekiyorsa uzmana yönlendir. '
-        'Yalnız aşağıdaki bağlama dayan, uydurma.',
-      )
-      ..writeln('\n=== KULLANICI BAĞLAMI (hücreler) ===');
-    for (final c in ctx.cells) {
-      b.writeln('- [${c.domain.name}/${c.kind}] ${c.label}: ${c.data}');
-    }
-    b
-      ..writeln('\n=== SORU ===')
-      ..writeln(query);
-    return b.toString();
-  }
 }
 
 final brainServiceProvider = Provider<BrainService>((ref) {
   return BrainService(
     repo: ref.watch(brainRepositoryProvider),
     index: ref.watch(semanticIndexProvider),
-    ai: ref.watch(localAiServiceProvider),
+    embedder: ref.watch(brainEmbedderProvider),
     gateway: ref.watch(aiGatewayClientProvider),
     checkCurrent: ref.watch(brainSessionProvider).checkCurrent,
   );
