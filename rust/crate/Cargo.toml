@@ -3,6 +3,7 @@ name = "lifeos_rust"
 version = "0.1.0"
 edition = "2021"
 publish = false
+license = "LicenseRef-Proprietary"
 
 [lib]
 crate-type = ["cdylib", "staticlib"]
