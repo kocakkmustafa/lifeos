@@ -22,10 +22,16 @@ supabase/functions/
 
 Reproducibility (LIFE-173): every remote import names an exact version, every
 function directory has a `deno.json`, and a function that imports remote code
-has a `deno.lock` that pins the whole transitive tree. `ai-gateway` and `mcp`
-import nothing remote, so they need no lock file. `_shared/import_pin_test.ts`
-fails the build on an unpinned import, a missing `deno.json`, or a missing
-`deno.lock`. `supabase/config.toml` (tracked) holds each function's
+has a `deno.lock` that records the digests of that function's remote tree for
+local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
+remote, so they need no lock file. `_shared/import_pin_test.ts` fails when an
+import is unpinned, a function has no `deno.json`, a function that imports
+remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
+`supabase/config.toml`. **No CI job runs Deno yet**: the test is run by hand
+until the CI owner adds a step (contract request in the LIFE-173 pull request).
+Whether `supabase functions deploy` reads `deno.lock` is not verified; until it
+is, the exact versions in the imports are the reproducibility guarantee and the
+lock is the extra check. `supabase/config.toml` (tracked) holds each function's
 `verify_jwt` (see Deploy).
 
 ## Subscription catalogue
@@ -73,7 +79,7 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all five     | provided by Supabase Edge runtime; legacy key, see LIFE-192 for the move to `sb_secret_` |
 | `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
 | `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
-| `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | read in `index.ts`; whether `oidc.ts` branches on it is not verified (LIFE-027 inspects) |
+| `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | legacy flag: `index.ts` reads it and passes it on as `requireOidc`, but nothing branches on that field (`oidc.ts` only declares it); it cannot turn verification off (see Deploy) |
 
 ### Generating the Google service-account key
 
@@ -156,11 +162,15 @@ supabase functions deploy <function-name>
 `verify_jwt` is what the platform checks before the code runs. It is declared
 per function in the tracked `supabase/config.toml` (`[functions.<name>]`); do not
 pass `--no-verify-jwt` by hand. Every function still authenticates its own
-caller in code.
+caller in code. Deploy functions only with `supabase functions deploy`. Do not
+run `supabase config push` with this file: it also holds the local-development
+Auth and mail settings (`site_url`, `enable_confirmations`, `email_sent`) and
+must not be pushed to the live project (whether the CLI would push them is not
+verified here; do not find out on the live project).
 
 | Function | `verify_jwt` | Why |
 |---|---|---|
-| `apple-asn-v2` | `false` | Apple sends a signed JWS, not a Supabase JWT; the chain, bundle id and environment are verified in code |
+| `apple-asn-v2` | `false` | Apple sends a signed JWS, not a Supabase JWT; the x5c chain, root pin and signature are verified in code, and the bundle id is compared when the payload carries one. The environment is recorded, not compared (LIFE-170) |
 | `google-rtdn` | `false` | Google Pub/Sub push carries a Google OIDC token, verified in code (`oidc.ts`) |
 | `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
 | `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
@@ -227,18 +237,20 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
 ## Local sanity-check
 
 ```bash
-# from repo root; each function runs with its own deno.json (and so its own lock)
-deno check --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
-deno test --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
-deno test --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
-deno test --no-prompt --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
-deno test --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --no-prompt --allow-read=supabase/functions supabase/functions/_shared/import_pin_test.ts
+# from repo root; each function runs with its own deno.json (and so its own lock).
+# --frozen makes a stale lock an error instead of silently rewriting it.
+deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
+deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
+deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
+deno test --frozen --no-prompt --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
+deno test --no-prompt --allow-read=supabase/functions,supabase/config.toml supabase/functions/_shared/import_pin_test.ts
 ```
 
 To change a dependency: edit the exact version in the import, run
-`deno cache --config supabase/functions/<fn>/deno.json supabase/functions/<fn>/index.ts`,
-and review the `deno.lock` diff in the same pull request.
+`deno cache --config supabase/functions/<fn>/deno.json supabase/functions/<fn>/index.ts`
+(without `--frozen`, once, to update the lock), and review the `deno.lock` diff
+in the same pull request.
 
 Or, with the Supabase CLI installed, run the function locally:
 

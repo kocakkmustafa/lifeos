@@ -426,7 +426,9 @@ enabled = true
 # ---------------------------------------------------------------------------
 
 # Apple App Store Server Notification V2: Apple signs a JWS; the function
-# verifies the x5c chain, bundle id and environment in code. No Supabase JWT.
+# verifies the x5c chain, root pin and signature in code, and the bundle id when
+# the payload carries one; the environment is recorded, not compared (LIFE-170).
+# No Supabase JWT.
 [functions.apple-asn-v2]
 verify_jwt = false
 
