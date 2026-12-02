@@ -100,6 +100,9 @@ async function run(script: {
     authenticate: async () => ({ userId: user, sessionId: session }),
     policy: async () => ({ ...policy }),
     provider: () => provider,
+    consentStatus: async () => ({ granted: true, scope: ["normal"] }),
+    grantConsent: async () => {},
+    withdrawConsent: async () => {},
     reserve: async () => ({ outcome: "reserved", lease }),
     estimateReservation: async () => {
       estimateCalls++;

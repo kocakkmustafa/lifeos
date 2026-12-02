@@ -1,4 +1,10 @@
-import { Caller, Dependencies, Policy, Reservation } from "./handler.ts";
+import {
+  Caller,
+  ConsentState,
+  Dependencies,
+  Policy,
+  Reservation,
+} from "./handler.ts";
 import { createHaikuProvider, SUPPORTED_MODELS } from "./haiku.ts";
 
 // REST ports avoid adding/updating mobile or Edge dependencies. All destinations
@@ -76,6 +82,24 @@ export function supabasePorts(
           fetcher,
         })
         : null,
+    // Consent record (LIFE-169). The account id always comes from the verified
+    // session in `c`, never from request JSON.
+    async consentStatus(c, version) {
+      return await rpc("ai_gateway_consent_status", {
+        p_user: c.userId,
+        p_version: version,
+      }) as ConsentState;
+    },
+    async grantConsent(c, version, scope) {
+      await rpc("ai_gateway_consent_grant", {
+        p_user: c.userId,
+        p_version: version,
+        p_scope: scope,
+      });
+    },
+    async withdrawConsent(c) {
+      await rpc("ai_gateway_consent_withdraw", { p_user: c.userId });
+    },
     async reserve(c, id, digest, version, task) {
       return await rpc("ai_gateway_reserve", {
         p_user: c.userId,

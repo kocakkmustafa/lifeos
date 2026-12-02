@@ -109,6 +109,60 @@ Reset/account changes reject late results and writes. EN/TR review/no-retry copy
 retains editable input and the manual-entry path. HTTP error streams are bounded
 and cancelled; raw upstream errors never reach the UI.
 
+### Server-side consent record (LIFE-169, SEC-03)
+
+The consent above is no longer only a client claim. The gateway keeps one record
+per account (`ai_gateway_private.consents`: consent text version, scope classes,
+granted/withdrawn times; **no content**) and checks it on every inference.
+
+| Call | Meaning | Answer |
+|---|---|---|
+| `GET` | policy metadata + this account's record | `consentVersion`, `consentGranted`, `consentScope` |
+| `PUT {consentVersion, scope[]}` | the user's explicit grant; `consentVersion` must be the current text, `scope` ⊆ `normal, health, finance, relationships` and must contain `normal` | `200` + record, `400 invalid_request` otherwise |
+| `DELETE` | withdraw (idempotent; works while the gateway is disabled or the account is under review) | `200`, `consentGranted:false` |
+| `POST` | an inference; optional `sensitivity` (default `normal`) | `403 consent_required` when no active record for the current version covers `normal` and that class; `503 consent_unavailable` when the record cannot be read (fails closed) |
+
+Rules the code and tests hold:
+- The account always comes from the verified session, never from request JSON; the
+  body of `PUT` can name only version and scope (extra keys are `400`).
+- Consent is checked before `ai_gateway_reserve`, so a refused request consumes no
+  quota or budget. `ai_gateway_reserve` itself is not redefined by this change.
+- The body's `consentVersion` on `POST` is only an echo; with no record it is not
+  consent (negative test). A new consent text version needs a new `PUT`.
+- `health`, `finance`, `relationships` are extra, explicit grants: a record with
+  only `normal` refuses a request that says `sensitivity: "health"`. The same
+  class names are the record `sensitivity` of LIFE-108; the gateway reads no other
+  source of scope. The server never infers the class from the text.
+- The record is deleted with the account (FK cascade; SQL contract test).
+- Only `service_role` can call the three RPCs or touch the table (SQL contract).
+
+**Trust model line (DG S-13).** The history a client attaches to an `ask` request is
+shape-checked only; the server cannot tell a real assistant turn from a forged one
+and does not try to. A forged turn can change only that user's own answer, never
+quota, budget, another account or the consent decision, so the gateway treats
+history as untrusted user text, not as proof of anything.
+
+**Review checklist (sources not yet read verbatim: 2026-12-03 only a tool summary of
+the Apple page and no readable KVKK text could be fetched; LIFE-080 confirms these
+against the primary text).**
+- Apple 5.1.2(i): disclose recipient and data before sharing personal data with
+  third-party AI and get explicit permission → text `ai-text-v2` names provider and
+  data, `PUT` is the explicit action, the server refuses sending without it.
+- Apple 5.1.3 (health data): HealthKit/Health Connect-sourced data goes to the AI
+  only under a separate `health` grant; no advertising/marketing/data-mining use is
+  made of it. Written assessment: the provider terms (no training on API data) and
+  the retention statement in the consent text are the conditions this relies on;
+  not verified against the live provider terms.
+- KVKK m.3(a) (explicit consent: specific, informed, freely given) and m.6(3)(a)
+  (special-category data such as health needs explicit consent): the per-class
+  scope and the withdrawal call are the mechanisms; wording belongs to LIFE-080.
+
+**Rollout note.** A client that does not call `PUT` (the 1.6.1 build in the stores)
+is refused with `403 consent_required` once this gateway is live. Do not switch the
+live gateway before a client that records consent (LIFE-155) can reach users, or
+accept that AI is off for 1.6.1 users in between (LIFE-142 decides). The live step
+is the main account's (SÖZ C, K23).
+
 Manual records, omitted health fields and row identity remain preserved. Gemma
 files/adapters and user data remain intact; production startup does not initialize
 or download the retired local inference route. Direct Gemini/automatic weekly
