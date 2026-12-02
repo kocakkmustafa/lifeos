@@ -6,6 +6,18 @@ export type Task =
   | "ask"
   | "narrative_extract";
 export const CONSENT_VERSION = "ai-text-v2";
+// Privacy classes a consent can cover (LIFE-169; same names as the record
+// `sensitivity`). `normal` is the base grant; the rest are extra, explicit.
+export const CONSENT_SCOPES = [
+  "normal",
+  "health",
+  "finance",
+  "relationships",
+] as const;
+export type Sensitivity = typeof CONSENT_SCOPES[number];
+const isSensitivity = (v: unknown): v is Sensitivity =>
+  typeof v === "string" && (CONSENT_SCOPES as readonly string[]).includes(v);
+export type ConsentState = { granted: boolean; scope: string[] };
 // Multi-turn mentor chat (owner decision 2026-11-04). The conversation lives
 // on the device only; the client may attach the most recent turns to an `ask`
 // request. The server never stores them (only the request digest, as before)
@@ -65,6 +77,16 @@ export type Dependencies = {
   authenticate(req: Request): Promise<Caller | null>;
   policy(): Promise<Policy>;
   provider(policy: Policy): Provider | null;
+  // Server-side consent record (LIFE-169). Required, not optional: a missing
+  // port must be a type error, never a gateway that skips the check.
+  consentStatus(caller: Caller, version: string): Promise<ConsentState>;
+  // true = recorded; false = the session is not live (nothing was written).
+  grantConsent(
+    caller: Caller,
+    version: string,
+    scope: Sensitivity[],
+  ): Promise<boolean>;
+  withdrawConsent(caller: Caller): Promise<void>;
   reserve(
     caller: Caller,
     id: string,
@@ -410,9 +432,73 @@ export function validHistory(value: unknown): value is ChatTurn[] {
 }
 const utf8Bytes = (s: string) => new TextEncoder().encode(s).byteLength;
 
+// Strict parse of the database answer: any other shape fails closed (the
+// caller turns the throw into 503, never into "consented").
+function checkedConsent(raw: unknown): ConsentState {
+  const r = raw as Record<string, unknown> | null;
+  if (
+    !r || typeof r !== "object" || typeof r.granted !== "boolean" ||
+    !Array.isArray(r.scope) || !r.scope.every(isSensitivity)
+  ) throw new Error("consent_shape");
+  return { granted: r.granted, scope: r.granted ? r.scope : [] };
+}
+
+const consentOk = (granted: boolean, scope: string[]) =>
+  Response.json(
+    {
+      consentVersion: CONSENT_VERSION,
+      consentGranted: granted,
+      consentScope: scope,
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+
+// PUT = the user's explicit grant, DELETE = withdrawal. The account comes only
+// from the verified session; the body can name nothing but version and scope.
+async function consentRoute(
+  deps: Dependencies,
+  req: Request,
+  caller: Caller,
+): Promise<Response> {
+  if (req.method === "DELETE") {
+    try {
+      await deps.withdrawConsent(caller);
+    } catch {
+      return json(503, "consent_unavailable");
+    }
+    return consentOk(false, []);
+  }
+  if (
+    req.headers.get("content-type")?.split(";")[0].trim() !== "application/json"
+  ) return json(400, "invalid_request");
+  let scope: Sensitivity[];
+  try {
+    const body = JSON.parse(await limitedBody(req));
+    if (
+      !body || typeof body !== "object" || Array.isArray(body) ||
+      Object.keys(body).some((k) => !["consentVersion", "scope"].includes(k)) ||
+      body.consentVersion !== CONSENT_VERSION || !Array.isArray(body.scope) ||
+      body.scope.length < 1 || body.scope.length > CONSENT_SCOPES.length ||
+      !body.scope.every(isSensitivity) || !body.scope.includes("normal")
+    ) throw new Error("shape");
+    scope = [...new Set(body.scope as Sensitivity[])];
+  } catch {
+    return json(400, "invalid_request");
+  }
+  let recorded: boolean;
+  try {
+    recorded = await deps.grantConsent(caller, CONSENT_VERSION, scope);
+  } catch {
+    return json(503, "consent_unavailable");
+  }
+  // Anything but a clear `true` is not a grant (no live session behind it).
+  if (recorded !== true) return json(401, "unauthorized");
+  return consentOk(true, scope);
+}
+
 export function createAiGateway(deps: Dependencies) {
   return async (req: Request): Promise<Response> => {
-    if (!["POST", "GET"].includes(req.method)) {
+    if (!["POST", "GET", "PUT", "DELETE"].includes(req.method)) {
       return json(405, "method_not_allowed");
     }
     let caller: Caller | null;
@@ -422,6 +508,12 @@ export function createAiGateway(deps: Dependencies) {
       if (
         !caller || !uuid.test(caller.userId) || !uuid.test(caller.sessionId)
       ) return json(401, "unauthorized");
+      // Consent grant/withdraw come before the policy, provider and review
+      // gates on purpose: taking consent back must work even while the gateway
+      // is disabled or the account is under review.
+      if (req.method === "PUT" || req.method === "DELETE") {
+        return await consentRoute(deps, req, caller);
+      }
       p = await deps.policy();
     } catch {
       return json(503, "gateway_unavailable");
@@ -444,11 +536,23 @@ export function createAiGateway(deps: Dependencies) {
       return json(503, "review_unavailable");
     }
     if (req.method === "GET") {
+      let consent: ConsentState;
+      try {
+        consent = checkedConsent(
+          await deps.consentStatus(caller, CONSENT_VERSION),
+        );
+      } catch {
+        return json(503, "consent_unavailable");
+      }
       return Response.json({
         policyVersion: p.version,
         provider: p.provider,
         model: p.model,
         consentVersion: CONSENT_VERSION,
+        // The server's own record for this account (LIFE-169). A client shows
+        // its consent screen from this, not from a local flag.
+        consentGranted: consent.granted,
+        consentScope: consent.scope,
         dailyRequests: p.daily_requests,
         maxInputBytes: p.max_input_bytes,
         // Advertised so a client only sends history to a gateway that
@@ -469,6 +573,7 @@ export function createAiGateway(deps: Dependencies) {
     let history: ChatTurn[] | undefined;
     let id: string;
     let digest: string;
+    let sensitivity: Sensitivity;
     try {
       body = JSON.parse(await limitedBody(req));
       if (
@@ -481,11 +586,20 @@ export function createAiGateway(deps: Dependencies) {
             "history",
             "consentVersion",
             "policyVersion",
+            "sensitivity",
           ].includes(k)
         )
       ) throw new Error("shape");
       id = String(body.id);
       task = body.task as Task;
+      // Privacy class of what the text carries; an absent key means `normal`.
+      // The server never infers it from the text.
+      if ("sensitivity" in body && !isSensitivity(body.sensitivity)) {
+        throw new Error("shape");
+      }
+      sensitivity = "sensitivity" in body
+        ? body.sensitivity as Sensitivity
+        : "normal";
       if (
         !uuid.test(id) ||
         !["journal_extract", "metrics_extract", "ask", "narrative_extract"]
@@ -520,6 +634,20 @@ export function createAiGateway(deps: Dependencies) {
       ).join("");
     } catch {
       return json(400, "invalid_request");
+    }
+    // Consent is read from the server's record, never from the request body:
+    // `consentVersion` above is only an echo that the client knows the current
+    // text. Checked before reserve so a refused request uses no quota/budget.
+    try {
+      const consent = checkedConsent(
+        await deps.consentStatus(caller, CONSENT_VERSION),
+      );
+      if (
+        !consent.granted || !consent.scope.includes("normal") ||
+        !consent.scope.includes(sensitivity)
+      ) return json(403, "consent_required");
+    } catch {
+      return json(503, "consent_unavailable");
     }
     let reservation: Reservation;
     try {
