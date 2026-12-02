@@ -106,10 +106,25 @@ echo "Checking premium/orphan-fixed routes stay reachable..."
 # bağlandı ama PARAMETRELİ rota olduğu için literal-eşleşmeli bu kapıya
 # ALINAMAZ (L-066 sınırı). Onun koruması `bloodwork_screen`'deki satır
 # tıklaması; ayrı bir sözleşme testi gerekirse orada yazılmalı.
+# 2026-12-03 (LIFE-006): 2026-11-18 "Gümüş Erik" yeniden giydirmesi ve `dart format`
+# gezinmeyi satır yardımcılarına/listelere taşıdı: `row(başlık, alt, '/x')`,
+# `(etiket, '/x')` kayıtları ve tek satırlık `'/x',` argümanı (örn. life_dashboard
+# `row(...)`, education `_ToolLinks`; ikisi de `context.push(route)` çağırır). Eski desen
+# bunları görmüyordu → 5 rota yanlış "öksüz" göründü. İki desen eklendi: (a) virgülden
+# sonra gelen konumsal argüman, (b) tek başına `'/x',` satırı. Yorum satırları yine
+# elenir ve rota tanım dosyaları yine sayılmaz (L-045 sertliği korunur).
+#
+# 2026-12-03 (LIFE-148): /health/analytics (premium, PremiumFeature.advancedAnalytics)
+# ve /today/health/hydration GERÇEKTEN öksüzdü (Gümüş Erik f262e679 ve c2e86e57
+# 2026-11-18'de giriş satırlarını kaldırmıştı). Girişleri Sağlık ana ekranına
+# (lib/features/health/health_screen.dart, `route:` satırları) geri kondu; kapı
+# gevşetilmedi, muafiyet listesi yok.
 for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration /education/books /today/lifecenter /life/lifestyle /templates; do
   hits=$(rg -n --no-heading -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
       -e "context\.(push|go|pushReplacement)\('${route}'\)" \
       -e "route:[[:space:]]*'${route}'" \
+      -e ",[[:space:]]*'${route}'[,)]" \
+      -e "^[[:space:]]*'${route}',[[:space:]]*\$" \
       lib 2>/dev/null | rg -cv '^[^:]*:[0-9]+:[[:space:]]*//' || true)
   hits=${hits:-0}
   if [ "${hits}" -eq 0 ]; then

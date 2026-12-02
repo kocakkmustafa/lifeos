@@ -189,7 +189,7 @@ so `/vehicle` reachability is by design lower.
 | `/today/finance/income` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/finance/savings` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/health/diet` | reachable | — |
-| `/today/health/hydration` | orphan · deep-link (triaged FAZ3) | — |
+| `/today/health/hydration` | reachable (Sağlık ana ekranı, LIFE-148) | — |
 | `/today/health/meds` | orphan · deep-link (triaged FAZ3) | — |
 | `/today/health/program/cardio` | reachable | — |
 | `/today/health/program/stretch` | orphan · deep-link (triaged FAZ3) | — |

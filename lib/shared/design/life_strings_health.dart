@@ -21,6 +21,9 @@ extension LifeStringsHealth on LifeStrings {
       _h('Seanslar ve vücut kompozisyonu', 'Sessions and body composition');
   String get areaNutrition => _h('Beslenme', 'Nutrition');
   String get areaNutritionSub => _h('Öğünler ve makrolar', 'Meals and macros');
+  String get areaHydration => _h('Su', 'Hydration');
+  String get areaHydrationSub =>
+      _h('Bugünkü su ve hedef', "Today's water and target");
   String get areaSleep => _h('Uyku', 'Sleep');
   String get areaSleepSub => _h('Süre ve düzen', 'Duration and regularity');
   String get areaMeds => _h('İlaçlar', 'Medications');
@@ -45,6 +48,9 @@ extension LifeStringsHealth on LifeStrings {
   String get areaTimeline => _h('Zaman çizelgesi', 'Timeline');
   String get areaTimelineSub =>
       _h('Sağlık olaylarının akışı', 'Flow of health events');
+  String get areaHealthAnalytics => _h('Sağlık analitiği', 'Health analytics');
+  String get areaHealthAnalyticsSub =>
+      _h('Eğilimler ve ayrıntılı analiz', 'Trends and detailed analysis');
   String sessionsValue(int n) => _h('$n seans', '$n sessions');
   String activeMedsValue(int n) => _h('$n aktif', '$n active');
 

@@ -16,6 +16,7 @@ import 'package:lifeos/shared/design/app_theme.dart';
 const _routes = [
   '/health/workout',
   '/health/nutrition',
+  '/today/health/hydration',
   '/today/health/sleep',
   '/health/medications',
   '/health/biology',
@@ -24,6 +25,7 @@ const _routes = [
   '/health/stress-analytics',
   '/health/chronic',
   '/health/timeline',
+  '/health/analytics',
 ];
 
 Future<GoRouter> _pump(
@@ -78,7 +80,7 @@ Future<GoRouter> _pump(
 
 void main() {
   group('Sağlık ana', () {
-    testWidgets('kahraman ve on alan satırı, hepsi >= 56 dp', (t) async {
+    testWidgets('kahraman ve on iki alan satırı, hepsi >= 56 dp', (t) async {
       await _pump(t, const HealthScreen());
       expect(find.text('HAZIRLIK SKORU · BUGÜN'), findsOneWidget);
       for (final r in _routes) {
@@ -98,6 +100,22 @@ void main() {
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
       expect(find.text('Rutin / log ekle'), findsNothing);
     });
+
+    // LIFE-148: iki öksüz rota (R14) Sağlık ekranından açılır.
+    for (final r in const ['/today/health/hydration', '/health/analytics']) {
+      testWidgets('$r satırı kendi rotasına gider', (t) async {
+        final router = await _pump(t, const HealthScreen());
+        final row = find.byKey(ValueKey('health-row:$r'));
+        await t.ensureVisible(row);
+        await t.pumpAndSettle();
+        await t.tap(row);
+        await t.pumpAndSettle();
+        expect(
+          router.routerDelegate.currentConfiguration.last.matchedLocation,
+          r,
+        );
+      });
+    }
 
     testWidgets('alan satırı rotaya gider', (t) async {
       final router = await _pump(t, const HealthScreen());

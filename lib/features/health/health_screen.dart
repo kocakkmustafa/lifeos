@@ -15,7 +15,8 @@ import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/health` — Sağlık (Gümüş Erik, LIFE-UI-04): hazırlık skoru kahramanı ve on
-/// alan satırı. Yalnız gösterir; kayıt, ölçüm ve stres girdileri sohbette.
+/// iki alan satırı (LIFE-148: su ve premium sağlık analitiği girişleri geri
+/// geldi; ikisi de R14 dürüstlük kapısının koruduğu rotalar). Yalnız gösterir; kayıt, ölçüm ve stres girdileri sohbette.
 /// Satır anahtarları `health-row:<rota>` gezinme sözleşmesinin parçasıdır.
 class HealthScreen extends ConsumerWidget {
   const HealthScreen({super.key});
@@ -72,6 +73,11 @@ class HealthScreen extends ConsumerWidget {
       route: '/health/nutrition',
     ),
     (
+      title: s.areaHydration,
+      subtitle: s.areaHydrationSub,
+      route: '/today/health/hydration',
+    ),
+    (
       title: s.areaSleep,
       subtitle: s.areaSleepSub,
       route: '/today/health/sleep',
@@ -106,6 +112,12 @@ class HealthScreen extends ConsumerWidget {
       title: s.areaTimeline,
       subtitle: s.areaTimelineSub,
       route: '/health/timeline',
+    ),
+    // Premium: rota PremiumFeatureGate ile kapılıdır; satır vaadi görünür kılar.
+    (
+      title: s.areaHealthAnalytics,
+      subtitle: s.areaHealthAnalyticsSub,
+      route: '/health/analytics',
     ),
   ];
 
