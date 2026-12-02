@@ -27,7 +27,10 @@ guard_local_only() {
     *) echo "❌ SUPABASE_DB_URL yerel değil; bu betik yalnız yerel stack'e koşar. Durduruldu." >&2; exit 3 ;;
   esac
   # Bağlantı bilgisi bu betikte yalnız sabit yerel adrestir; dışarıdan gelen değer yok sayılır.
-  unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_ANON_KEY SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF
+  unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_ANON_KEY SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF \
+        SUPABASE_PROJECT_ID SUPABASE_DB_PASSWORD
+  # psql'in bağlantıyı başka yere çevirebilecek ortam değişkenleri de temizlenir.
+  unset PGHOST PGHOSTADDR PGPORT PGUSER PGDATABASE PGSERVICE PGSERVICEFILE PGPASSFILE PGOPTIONS
   export SUPABASE_DB_URL="$LOCAL_DB_URL"
 }
 
@@ -60,7 +63,8 @@ count_migrations() {
   # Dosya sayısı (yalnız .sql; *.pending taslaklar uygulanmaz) ve veritabanında uygulananlar.
   local files applied
   files="$(find "$ROOT/supabase/migrations" -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')"
-  applied="$(psql "$LOCAL_DB_URL" -tAc 'select count(*) from supabase_migrations.schema_migrations')"
+  applied="$(psql -X "$LOCAL_DB_URL" -tAc 'select count(*) from supabase_migrations.schema_migrations')" \
+    || { echo "❌ yerel veritabanına bağlanılamadı ($LOCAL_DB_URL); stack ayakta mı, config.toml şablonla aynı mı?" >&2; exit 4; }
   echo "migration dosyası: $files · uygulanan: $applied"
   [ "$files" = "$applied" ] || { echo "❌ sayılar eşleşmiyor" >&2; exit 4; }
 }
@@ -84,7 +88,8 @@ case "$cmd" in
     guard_local_only; need_docker; supabase status
     ;;
   down)
-    need_docker; supabase stop
+    docker info >/dev/null 2>&1 || { echo "Docker kapalı; durdurulacak stack yok."; exit 0; }
+    supabase stop
     ;;
   *)
     echo "kullanım: $0 up|test|status|down" >&2; exit 64

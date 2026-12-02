@@ -249,6 +249,13 @@ BEGIN
 
   -- The mcp_* claims are measured too, for the same reason as the re-drive:
   -- a DROP + CREATE would silently restore EXECUTE to public.
+  -- Existence first: a renamed function must not make the checks below vacuous.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public'
+         AND p.proname IN ('mcp_register', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
+                           'mcp_resolve', 'mcp_log')) <> 6 THEN
+    RAISE EXCEPTION 'expected exactly 6 mcp_* functions in public; update this allowlist with the migration';
+  END IF;
   IF EXISTS (
     SELECT 1
       FROM pg_proc p
