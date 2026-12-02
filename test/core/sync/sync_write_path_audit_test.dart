@@ -1,0 +1,257 @@
+// LIFE-046 · senkron yolu doğrulaması: bulut eşitleme bayrağı AÇIKKEN kayıtlar
+// hangi tabloya, şifreli mi yazılıyor? Gerçek SyncService + Hive; ağ yalnız
+// bellek içi bir MockClient'tır (canlı Supabase kanıtı DEĞİL, yalnız istemcinin
+// hangi uç noktaya hangi yöntemle yazdığını ölçer). Sentetik hesap, geçici Hive.
+//
+// Üç durum ölçülür:
+//   A) yayın derlemesi (ENABLE_CLOUD_SYNC tanımsız)  → ağa tek istek yok
+//   B) bayrak açık, şifreli yol KAPALI (kodda varsayılan, tek durum) → düz
+//      `trackers` / `tracker_entries` tablolarına yazar  ← BULGU (LIFE-046)
+//   C) bayrak açık, şifreli yol AÇIK (yalnız testte açılabilir)     → düz
+//      tablolara yazım 0; yazılan `encrypted_sync_records` gövdesinde düz metin yok
+//
+// B testi bugünkü durumu kayda geçirir. LIFE-096 düz yazım yolunu kodda kapatınca
+// B'nin beklentisi "düz yazım 0"a çevrilir; o PR bu dosyayı günceller.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/services/category_providers.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/supabase_dtos.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const _host = 'lifeos-write-path-audit.invalid';
+const _user = 'synthetic-audit-account';
+const _device = 'synthetic-audit-device';
+const _tracker = '30000000-0000-4000-8000-000000000001';
+const _trackerTitle = 'AUDIT-GIZLI-TAKIPCI-BASLIGI';
+const _entryNote = 'AUDIT-GIZLI-KAYIT-NOTU';
+
+const _plainTables = {'trackers', 'tracker_entries'};
+
+/// Bellek içi REST sahtesi: yalnız istekleri kaydeder, eklemeleri saklar.
+class _RecordingRest {
+  final requests = <http.Request>[];
+  final tables = <String, Map<String, Map<String, dynamic>>>{
+    'trackers': {},
+    'tracker_entries': {},
+    'tracker_erasure_markers': {},
+    kEncryptedSyncTable: {},
+  };
+
+  Iterable<http.Request> writesTo(Set<String> tables) => requests.where(
+    (r) => r.method != 'GET' && tables.contains(r.url.pathSegments.last),
+  );
+
+  http.Response _reply(
+    http.Request request,
+    Object? body, {
+    int status = 200,
+  }) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json'},
+    request: request,
+  );
+
+  Future<http.Response> send(http.Request request) async {
+    expect(
+      request.url.host,
+      _host,
+      reason: 'istek enjekte istemciden çıkmamalı',
+    );
+    requests.add(request);
+    final table = request.url.pathSegments.last;
+    if (!tables.containsKey(table)) {
+      throw StateError('Beklenmeyen uç nokta: ${request.url.path}');
+    }
+    final query = request.url.queryParameters;
+    if (request.method == 'GET') {
+      var rows = tables[table]!.values.map((r) => Map<String, dynamic>.from(r));
+      final id = query['id'];
+      if (id != null && id.startsWith('eq.')) {
+        rows = rows.where((r) => r['id'] == id.substring(3));
+      } else if (id != null && id.startsWith('gt.')) {
+        rows = rows.where(
+          (r) => (r['id'] as String).compareTo(id.substring(3)) > 0,
+        );
+      }
+      final list = rows.toList()
+        ..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
+      if ((request.headers['accept'] ?? '').contains('vnd.pgrst.object+json')) {
+        return _reply(request, list.isEmpty ? null : list.single);
+      }
+      return _reply(request, list);
+    }
+    if (request.method == 'POST') {
+      final decoded = jsonDecode(request.body);
+      final rows = (decoded is List ? decoded : [decoded])
+          .map((raw) => Map<String, dynamic>.from(raw as Map))
+          .toList();
+      for (final row in rows) {
+        tables[table]![row['id'] as String] = row;
+      }
+      return http.Response('', 201, request: request);
+    }
+    // PATCH / DELETE: kaydedildi, eşleşen satır yok.
+    return _reply(request, <Object>[]);
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory directory;
+  late SupabaseClient client;
+  late _RecordingRest rest;
+  final cipher = HiveAesCipher(List.generate(32, (i) => (i * 17 + 3) % 256));
+  final keyBytes = List<int>.generate(32, (i) => (i * 5 + 9) % 256);
+
+  Future<void> authAs(String id) async {
+    String encode(Object value) =>
+        base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+    final token =
+        '${encode({'alg': 'HS256'})}.'
+        '${encode({'sub': id, 'exp': DateTime.now().add(const Duration(hours: 2)).millisecondsSinceEpoch ~/ 1000})}.'
+        'synthetic-signature';
+    await client.auth.recoverSession(
+      jsonEncode(
+        Session(
+          accessToken: token,
+          refreshToken: 'synthetic-refresh-$id',
+          tokenType: 'bearer',
+          user: User(
+            id: id,
+            appMetadata: const {},
+            userMetadata: const {},
+            aud: 'authenticated',
+            createdAt: '2026-01-01T00:00:00Z',
+          ),
+        ).toJson(),
+      ),
+    );
+    ScopeService.setCurrentUserId(id);
+  }
+
+  /// Yerelde bir takipçi ve bir kayıt yazar; eşitleme AÇILMADAN (zamanlayıcı
+  /// kendiliğinden vurmasın diye), sonra tercihi açar.
+  Future<void> seedLocalAndEnable({required bool encryptedPath}) async {
+    final now = DateTime.now();
+    final tracker = TrackerDto.fromRow({
+      'id': _tracker,
+      'user_id': _user,
+      'title': _trackerTitle,
+      'value_type': 'number',
+      'device_id': _device,
+      'created_at': now.subtract(const Duration(minutes: 5)).toIso8601String(),
+      'updated_at': now.subtract(const Duration(minutes: 5)).toIso8601String(),
+    }).toLocal();
+    await HiveService.writeTracker(_tracker, tracker.toMap());
+    await TrackerEntryWriter.addEntryWithId(
+      trackerId: _tracker,
+      occurredAt: now,
+      valueNum: 42,
+      note: _entryNote,
+    );
+    SyncService.stopBackground();
+    await HiveService.updateScopedMeta({
+      'syncEnabled': true,
+      'encryptedSyncEnabled': encryptedPath,
+    });
+  }
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp(
+      'lifeos_write_path_audit_',
+    );
+    FlutterSecureStorage.setMockInitialValues({
+      'lifeos_device_id': _device,
+      'lifeos_sync_key_active_version_$_user': '1',
+      'lifeos_sync_key_v1_$_user': base64Encode(keyBytes),
+    });
+    SyncKeyService.setStorage(const FlutterSecureStorage());
+    DeviceIdService.debugResetCacheForTesting();
+    await HiveService.initForTesting(directory.path, cipher: cipher);
+    ScopeService.setCurrentUserId(_user);
+    await HiveService.updateScopedMeta({
+      'syncEnabled': false,
+      'syncStatus': 'idle',
+      'lastSyncAtEpochMs': 0,
+      'encryptedSyncEnabled': false,
+    });
+    rest = _RecordingRest();
+    client = SupabaseClient(
+      'https://$_host',
+      'synthetic-publishable-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient(rest.send),
+    );
+    await authAs(_user);
+    SyncService.clientForTesting = client;
+  });
+
+  tearDown(() async {
+    SyncService.stopBackground();
+    SyncService.clientForTesting = null;
+    SyncService.debugCloudSyncAvailableOverride = null;
+    await client.dispose();
+    ScopeService.setCurrentUserId(null);
+    DeviceIdService.debugResetCacheForTesting();
+    await Hive.close();
+    if (await directory.exists()) await directory.delete(recursive: true);
+  });
+
+  test('A · yayın derlemesi (bayrak kapalı): ağa tek istek gitmez', () async {
+    SyncService.debugCloudSyncAvailableOverride = null; // = kCloudSyncAvailable
+    await seedLocalAndEnable(encryptedPath: false);
+    await SyncService.syncNow();
+    expect(rest.requests, isEmpty);
+  });
+
+  test(
+    'B · BULGU: bayrak açık + şifreli yol kapalı → düz trackers/tracker_entries '
+    'tablolarına yazar',
+    () async {
+      SyncService.debugCloudSyncAvailableOverride = true;
+      await seedLocalAndEnable(encryptedPath: false);
+      await SyncService.syncNow();
+
+      final plain = rest.writesTo(_plainTables).toList();
+      final tablesWritten = plain.map((r) => r.url.pathSegments.last).toSet();
+      expect(tablesWritten, _plainTables, reason: 'düz yazım yolu bugün açık');
+      // Düz metin gerçekten ağ gövdesinde (şifresiz).
+      final bodies = plain.map((r) => r.body).join('\n');
+      expect(bodies, contains(_trackerTitle));
+      expect(bodies, contains(_entryNote));
+      // Şifreli tabloya hiç yazılmadı: şifreli yol bu durumda devre dışı.
+      expect(rest.writesTo({kEncryptedSyncTable}), isEmpty);
+    },
+  );
+
+  test('C · bayrak açık + şifreli yol açık → düz tablolara yazım 0; şifreli '
+      'gövdede düz metin yok', () async {
+    SyncService.debugCloudSyncAvailableOverride = true;
+    await seedLocalAndEnable(encryptedPath: true);
+    await SyncService.syncNow();
+
+    expect(
+      rest.writesTo(_plainTables),
+      isEmpty,
+      reason: 'şifreli yol açıkken düz tablolara yazım olmamalı',
+    );
+    final encrypted = rest.writesTo({kEncryptedSyncTable}).toList();
+    expect(encrypted, isNotEmpty, reason: 'kayıtlar şifreli tabloya gitmeli');
+    final bodies = encrypted.map((r) => r.body).join('\n');
+    expect(bodies, isNot(contains(_trackerTitle)));
+    expect(bodies, isNot(contains(_entryNote)));
+  });
+}
