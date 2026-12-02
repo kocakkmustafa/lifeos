@@ -5,7 +5,7 @@
 // hesap, geçici Hive.
 //
 // Üç durum ölçülür:
-//   A) yayın derlemesi (ENABLE_CLOUD_SYNC tanımsız)  → ağa tek istek yok
+//   A) yayın derlemesi (ENABLE_CLOUD_SYNC tanımsız)  → `syncNow` ağa istek atmaz
 //   B) bayrak açık, şifreli yol KAPALI → düz yol kodda KAPALI (LIFE-096):
 //      düz `trackers` / `tracker_entries` tablolarına yazım 0, ağa istek yok,
 //      eşitleme sessiz "başarı" yerine hata durumuna düşer
@@ -42,6 +42,7 @@ const _plainTables = {'trackers', 'tracker_entries'};
 /// Bellek içi REST sahtesi: yalnız istekleri kaydeder, eklemeleri saklar.
 class _RecordingRest {
   final requests = <http.Request>[];
+  final foreign = <http.Request>[];
   final tables = <String, Map<String, Map<String, dynamic>>>{
     'trackers': {},
     'tracker_entries': {},
@@ -65,11 +66,9 @@ class _RecordingRest {
   );
 
   Future<http.Response> send(http.Request request) async {
-    expect(
-      request.url.host,
-      _host,
-      reason: 'istek enjekte istemciden çıkmamalı',
-    );
+    // SyncService'in genel catch'i istisnaları yuttuğu için burada expect atmak
+    // sızıntıyı gizler: yabancı ana makine istekleri toplanır, tearDown'da denetlenir.
+    if (request.url.host != _host) foreign.add(request);
     requests.add(request);
     final table = request.url.pathSegments.last;
     if (!tables.containsKey(table)) {
@@ -200,6 +199,7 @@ void main() {
   });
 
   tearDown(() async {
+    expect(rest.foreign, isEmpty, reason: 'istek enjekte istemciden çıkmamalı');
     SyncService.stopBackground();
     SyncService.clientForTesting = null;
     SyncService.debugCloudSyncAvailableOverride = null;
@@ -210,12 +210,21 @@ void main() {
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
-  test('A · yayın derlemesi (bayrak kapalı): ağa tek istek gitmez', () async {
-    SyncService.debugCloudSyncAvailableOverride = null; // = kCloudSyncAvailable
-    await seedLocalAndEnable(encryptedPath: false);
-    await SyncService.syncNow();
-    expect(rest.requests, isEmpty);
-  });
+  // Kapsam: yalnız `SyncService.syncNow` yolu. `TrackerErasureService` (silme
+  // eşitlemesi) bayrağa bağlı değildir ve oturum açıksa kendi okuma/RPC isteğini
+  // atabilir; bu test onu ÖLÇMEZ (rapor: LIFE-046, "Doğrulamadığım").
+  // Varsayılan derleme sabitine dayanır: `--dart-define=ENABLE_CLOUD_SYNC=true`
+  // ile koşulursa kırılır (cloud_sync_release_off_test aynı varsayımı yapar).
+  test(
+    'A · yayın derlemesi (bayrak kapalı): syncNow ağa istek atmaz',
+    () async {
+      SyncService.debugCloudSyncAvailableOverride =
+          null; // = kCloudSyncAvailable
+      await seedLocalAndEnable(encryptedPath: false);
+      await SyncService.syncNow();
+      expect(rest.requests, isEmpty);
+    },
+  );
 
   test(
     'B · bayrak açık + şifreli yol kapalı → düz yol kapalı: yazım 0, istek 0, '
@@ -260,6 +269,19 @@ void main() {
     );
     final encrypted = rest.writesTo({kEncryptedSyncTable}).toList();
     expect(encrypted, isNotEmpty, reason: 'kayıtlar şifreli tabloya gitmeli');
+    // Hem takipçi hem kayıt gitti ve satırlar gerçekten zarf taşıyor (düz metin
+    // aramasının boş geçmesini engeller).
+    final rows = [
+      for (final r in encrypted)
+        ...(jsonDecode(r.body) is List
+            ? (jsonDecode(r.body) as List)
+            : [jsonDecode(r.body)]),
+    ].cast<Map<String, dynamic>>();
+    expect(rows.map((r) => r['record_type']).toSet(), {'tracker', 'entry'});
+    for (final row in rows) {
+      expect(row['ciphertext_b64'], isA<String>());
+      expect(row['nonce_b64'], isA<String>());
+    }
     final bodies = encrypted.map((r) => r.body).join('\n');
     expect(bodies, isNot(contains(_trackerTitle)));
     expect(bodies, isNot(contains(_entryNote)));
