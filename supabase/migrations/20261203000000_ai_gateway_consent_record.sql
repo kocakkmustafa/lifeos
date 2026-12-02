@@ -30,7 +30,9 @@ create table ai_gateway_private.consents (
 
 alter table ai_gateway_private.consents enable row level security;
 revoke all on ai_gateway_private.consents from public, anon, authenticated;
-grant select, insert, update, delete on ai_gateway_private.consents to service_role;
+-- Least privilege: withdrawal is an UPDATE and account deletion is the FK
+-- cascade (runs as the table owner), so no code path needs DELETE/TRUNCATE.
+grant select, insert, update on ai_gateway_private.consents to service_role;
 create policy backend_only on ai_gateway_private.consents
   to service_role using (true) with check (true);
 
@@ -51,14 +53,25 @@ $$;
 
 -- Explicit, repeatable grant (also the re-grant after a text-version change or
 -- a withdrawal). Scope is normalised; the table check rejects unknown classes.
+-- Like ai_gateway_reserve, a grant needs a LIVE non-anonymous session of that
+-- account (defence in depth next to the Auth server's own token check); without
+-- one nothing is written and the answer is granted=false/unauthorized.
+-- Withdrawal needs no session check on purpose: taking consent back must never
+-- be refused.
 create function public.ai_gateway_consent_grant(
-  p_user uuid, p_version text, p_scope text[]
+  p_user uuid, p_session uuid, p_version text, p_scope text[]
 ) returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare
   v_scope text[];
 begin
-  if p_user is null or p_version is null or p_scope is null then
+  if p_user is null or p_session is null or p_version is null or p_scope is null then
     raise exception 'invalid_consent' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from auth.sessions s join auth.users u on u.id = s.user_id
+    where s.id = p_session and s.user_id = p_user and u.is_anonymous = false
+  ) then
+    return jsonb_build_object('granted', false, 'scope', '[]'::jsonb, 'reason', 'unauthorized');
   end if;
   select coalesce(array_agg(distinct s order by s), '{}')
     into v_scope from unnest(p_scope) as s;
@@ -86,10 +99,10 @@ $$;
 
 revoke all on function public.ai_gateway_consent_status(uuid, text)
   from public, anon, authenticated;
-revoke all on function public.ai_gateway_consent_grant(uuid, text, text[])
+revoke all on function public.ai_gateway_consent_grant(uuid, uuid, text, text[])
   from public, anon, authenticated;
 revoke all on function public.ai_gateway_consent_withdraw(uuid)
   from public, anon, authenticated;
 grant execute on function public.ai_gateway_consent_status(uuid, text) to service_role;
-grant execute on function public.ai_gateway_consent_grant(uuid, text, text[]) to service_role;
+grant execute on function public.ai_gateway_consent_grant(uuid, uuid, text, text[]) to service_role;
 grant execute on function public.ai_gateway_consent_withdraw(uuid) to service_role;

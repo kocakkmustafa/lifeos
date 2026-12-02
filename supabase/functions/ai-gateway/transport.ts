@@ -91,11 +91,13 @@ export function supabasePorts(
       }) as ConsentState;
     },
     async grantConsent(c, version, scope) {
-      await rpc("ai_gateway_consent_grant", {
+      const res = await rpc("ai_gateway_consent_grant", {
         p_user: c.userId,
+        p_session: c.sessionId,
         p_version: version,
         p_scope: scope,
-      });
+      }) as { granted?: unknown } | null;
+      return res?.granted === true;
     },
     async withdrawConsent(c) {
       await rpc("ai_gateway_consent_withdraw", { p_user: c.userId });

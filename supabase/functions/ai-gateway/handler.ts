@@ -80,11 +80,12 @@ export type Dependencies = {
   // Server-side consent record (LIFE-169). Required, not optional: a missing
   // port must be a type error, never a gateway that skips the check.
   consentStatus(caller: Caller, version: string): Promise<ConsentState>;
+  // true = recorded; false = the session is not live (nothing was written).
   grantConsent(
     caller: Caller,
     version: string,
     scope: Sensitivity[],
-  ): Promise<void>;
+  ): Promise<boolean>;
   withdrawConsent(caller: Caller): Promise<void>;
   reserve(
     caller: Caller,
@@ -484,11 +485,14 @@ async function consentRoute(
   } catch {
     return json(400, "invalid_request");
   }
+  let recorded: boolean;
   try {
-    await deps.grantConsent(caller, CONSENT_VERSION, scope);
+    recorded = await deps.grantConsent(caller, CONSENT_VERSION, scope);
   } catch {
     return json(503, "consent_unavailable");
   }
+  // Anything but a clear `true` is not a grant (no live session behind it).
+  if (recorded !== true) return json(401, "unauthorized");
   return consentOk(true, scope);
 }
 

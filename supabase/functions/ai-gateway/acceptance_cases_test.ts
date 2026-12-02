@@ -85,7 +85,7 @@ for (const [i, c] of acceptanceCases.entries()) {
       provider: () => provider,
       // Authorized test identity with recorded base consent (LIFE-169).
       consentStatus: async () => ({ granted: true, scope: ["normal"] }),
-      grantConsent: async () => {},
+      grantConsent: async () => true,
       withdrawConsent: async () => {},
       reserve: async () => ({ outcome: "reserved", lease }),
       estimateReservation: async () => true,

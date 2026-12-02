@@ -101,7 +101,7 @@ async function run(script: {
     policy: async () => ({ ...policy }),
     provider: () => provider,
     consentStatus: async () => ({ granted: true, scope: ["normal"] }),
-    grantConsent: async () => {},
+    grantConsent: async () => true,
     withdrawConsent: async () => {},
     reserve: async () => ({ outcome: "reserved", lease }),
     estimateReservation: async () => {

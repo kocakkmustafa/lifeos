@@ -50,6 +50,8 @@ function fixture() {
     // The server-side consent record (LIFE-169). Default: base consent given.
     consent: { granted: true, scope: ["normal"] } as ConsentState,
     consentReads: 0,
+    consentCallers: [] as string[],
+    sessionLive: true,
     grants: [] as unknown[][],
     withdrawals: 0,
   };
@@ -63,13 +65,17 @@ function fixture() {
     authenticate: async () => ({ userId: user, sessionId: session }),
     policy: async () => ({ ...policy }),
     provider: () => provider,
-    consentStatus: async () => {
+    consentStatus: async (c) => {
       state.consentReads++;
+      state.consentCallers.push(c.userId);
       return { ...state.consent, scope: [...state.consent.scope] };
     },
     grantConsent: async (...args) => {
       state.grants.push(args);
+      // A grant without a live session writes nothing (database contract).
+      if (!state.sessionLive) return false;
       state.consent = { granted: true, scope: [...args[2]] };
+      return true;
     },
     withdrawConsent: async () => {
       state.withdrawals++;
@@ -1268,15 +1274,29 @@ Deno.test("consent ports call only the service-role RPCs with the session accoun
       if (String(url).endsWith("/ai_gateway_consent_status")) {
         return Response.json({ granted: true, scope: ["normal"] });
       }
+      if (String(url).endsWith("/ai_gateway_consent_grant")) {
+        // The database refuses a grant without a live session of that account.
+        return Response.json(
+          calls.length > 3
+            ? { granted: false, scope: [], reason: "unauthorized" }
+            : { granted: true, scope: ["health", "normal"] },
+        );
+      }
       return Response.json(null);
     },
   );
   const c = { userId: user, sessionId: session };
   const status = await d.consentStatus(c, CONSENT_VERSION);
   assert(status.granted === true);
-  await d.grantConsent(c, CONSENT_VERSION, ["normal", "health"]);
+  assert(
+    await d.grantConsent(c, CONSENT_VERSION, ["normal", "health"]) === true,
+  );
   await d.withdrawConsent(c);
   assert(calls.length === 3);
+  assert(calls[1].body.p_session === session, "grant carries the session");
+  // Not-live session: the database answers granted=false; never reported as ok.
+  assert(await d.grantConsent(c, CONSENT_VERSION, ["normal"]) === false);
+  calls.pop();
   assert(calls[0].url.endsWith("/rest/v1/rpc/ai_gateway_consent_status"));
   assert(
     calls[0].body.p_user === user &&
@@ -1287,4 +1307,54 @@ Deno.test("consent ports call only the service-role RPCs with the session accoun
   assert(JSON.stringify(calls[1].body.p_scope) === '["normal","health"]');
   assert(calls[2].url.endsWith("/rest/v1/rpc/ai_gateway_consent_withdraw"));
   assert(Object.keys(calls[2].body).join() === "p_user");
+});
+
+// ---- LIFE-169 review additions ----------------------------------------------
+Deno.test("PUT without a live session records nothing and answers 401", async () => {
+  const f = fixture();
+  f.state.sessionLive = false;
+  f.state.consent = { granted: false, scope: [] };
+  const r = await gw(f)(
+    consentReq("PUT", { consentVersion: CONSENT_VERSION, scope: ["normal"] }),
+  );
+  assert(r.status === 401 && (await r.json()).error === "unauthorized");
+  assert(f.state.consent.granted === false, "nothing was recorded");
+  // A port that says anything but a clear true is not a grant either.
+  const g = fixture();
+  g.deps.grantConsent = async () => undefined as never;
+  const n = await gw(g)(
+    consentReq("PUT", { consentVersion: CONSENT_VERSION, scope: ["normal"] }),
+  );
+  assert(n.status === 401);
+});
+
+Deno.test("PUT may be recorded while the gateway is disabled (consent is not a gateway call)", async () => {
+  const f = fixture();
+  f.deps.policy = async () => ({ ...policy, enabled: false });
+  f.state.consent = { granted: false, scope: [] };
+  const r = await gw(f)(
+    consentReq("PUT", { consentVersion: CONSENT_VERSION, scope: ["normal"] }),
+  );
+  assert(r.status === 200 && f.state.consent.granted === true);
+});
+
+Deno.test("the consent lookup always carries the session account (POST and GET)", async () => {
+  const f = fixture();
+  assert((await gw(f)(f.request())).status === 200);
+  assert((await gw(f)(consentReq("GET"))).status === 200);
+  assert(f.state.consentReads === 2, "read on every request");
+  assert(f.state.consentCallers.every((u) => u === user));
+});
+
+Deno.test("an inconsistent record never opens the gate or leaks a scope", async () => {
+  // granted=false must not expose scope even if the database sent one.
+  const f = fixture();
+  f.state.consent = { granted: false, scope: ["normal"] };
+  assert((await gw(f)(f.request())).status === 403 && f.state.reserves === 0);
+  const meta = await (await gw(f)(consentReq("GET"))).json();
+  assert(meta.consentGranted === false && meta.consentScope.length === 0);
+  // granted=true with an empty scope covers nothing.
+  const g = fixture();
+  g.state.consent = { granted: true, scope: [] };
+  assert((await gw(g)(g.request())).status === 403 && g.state.reserves === 0);
 });

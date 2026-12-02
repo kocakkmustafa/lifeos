@@ -118,7 +118,7 @@ granted/withdrawn times; **no content**) and checks it on every inference.
 | Call | Meaning | Answer |
 |---|---|---|
 | `GET` | policy metadata + this account's record | `consentVersion`, `consentGranted`, `consentScope` |
-| `PUT {consentVersion, scope[]}` | the user's explicit grant; `consentVersion` must be the current text, `scope` ⊆ `normal, health, finance, relationships` and must contain `normal` | `200` + record, `400 invalid_request` otherwise |
+| `PUT {consentVersion, scope[]}` | the user's explicit grant; `consentVersion` must be the current text, `scope` ⊆ `normal, health, finance, relationships` and must contain `normal` | `200` + record; `400 invalid_request` for a bad body; `401 unauthorized` when the session is not live (like `reserve`, the database checks `auth.sessions` and refuses anonymous accounts; nothing is written) |
 | `DELETE` | withdraw (idempotent; works while the gateway is disabled or the account is under review) | `200`, `consentGranted:false` |
 | `POST` | an inference; optional `sensitivity` (default `normal`) | `403 consent_required` when no active record for the current version covers `normal` and that class; `503 consent_unavailable` when the record cannot be read (fails closed) |
 
@@ -132,7 +132,15 @@ Rules the code and tests hold:
 - `health`, `finance`, `relationships` are extra, explicit grants: a record with
   only `normal` refuses a request that says `sensitivity: "health"`. The same
   class names are the record `sensitivity` of LIFE-108; the gateway reads no other
-  source of scope. The server never infers the class from the text.
+  source of scope. The server never infers the class from the text, so
+  **`sensitivity` is the client's declaration**: the server enforces that the
+  declared class is covered by the user's grant, not that the declaration is true.
+  A client that sends health/finance text unlabeled passes under `normal`; the
+  client contract (LIFE-155/108) must label by the record's class.
+- Withdrawal stops the next request, not one already in flight: consent is read
+  before `reserve`, and a provider call may run up to 20 s afterwards.
+- A client must send `PUT` and `DELETE` one after the other (await the first); the
+  server cannot repair a reordered pair (a `DELETE` with no record yet is a no-op).
 - The record is deleted with the account (FK cascade; SQL contract test).
 - Only `service_role` can call the three RPCs or touch the table (SQL contract).
 
@@ -148,8 +156,10 @@ against the primary text).**
 - Apple 5.1.2(i): disclose recipient and data before sharing personal data with
   third-party AI and get explicit permission → text `ai-text-v2` names provider and
   data, `PUT` is the explicit action, the server refuses sending without it.
-- Apple 5.1.3 (health data): HealthKit/Health Connect-sourced data goes to the AI
-  only under a separate `health` grant; no advertising/marketing/data-mining use is
+- Apple 5.1.3 (health data): the server refuses a request declared `health` without
+  a separate `health` grant; whether the client declares health-sourced data (HealthKit
+  / Health Connect) as `health` is the client's duty (see `sensitivity` above), so this
+  is only as strong as that labeling. No advertising/marketing/data-mining use is
   made of it. Written assessment: the provider terms (no training on API data) and
   the retention statement in the consent text are the conditions this relies on;
   not verified against the live provider terms.
@@ -158,10 +168,15 @@ against the primary text).**
   scope and the withdrawal call are the mechanisms; wording belongs to LIFE-080.
 
 **Rollout note.** A client that does not call `PUT` (the 1.6.1 build in the stores)
-is refused with `403 consent_required` once this gateway is live. Do not switch the
-live gateway before a client that records consent (LIFE-155) can reach users, or
-accept that AI is off for 1.6.1 users in between (LIFE-142 decides). The live step
-is the main account's (SÖZ C, K23).
+is refused with `403 consent_required` once this gateway is live. Worse, the current
+client maps **every** HTTP 403 to `entitlement_required`
+(`lib/core/services/ai_gateway.dart`, status switch) and its callers open the paywall,
+so a subscriber without a record would be shown the purchase screen. The client must
+read the 403 body (`consent_required` → consent screen, `entitlement_required` →
+paywall) before this gateway goes live (LIFE-155 contract). Do not switch the live
+gateway before a client that records consent can reach users, or accept that AI is off
+for 1.6.1 users in between (LIFE-142 decides). The live step is the main account's
+(SÖZ C, K23).
 
 Manual records, omitted health fields and row identity remain preserved. Gemma
 files/adapters and user data remain intact; production startup does not initialize
