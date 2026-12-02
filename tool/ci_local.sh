@@ -14,7 +14,10 @@
 # Düzen §10); kilit AGIR_IS_KILIDI ortam değişkeninden ya da depo yolundan yukarı doğru `holding/bin/agir-is-kilidi` aranarak
 # bulunur. Bulunamazsa ağır adım ATLANMAZ, kilitsiz koşar ve kayıtta "kilit=yok" yazar (CI'da kilit zaten yoktur).
 #
-# Kayıt (OUT dizini): <adım>.log · steps.tsv (adım, durum, sn, kilit, ayrıntı) · summary.md · result.txt (son satır).
+# Denetlenen depo: bu betiğin bulunduğu worktree (kökü betik konumundan alınır; her worktree kendi tool/ci_local.sh'ini koşar).
+#
+# Kayıt (OUT dizini): <adım>.log · steps.tsv (adım, durum, sn, kilit, ayrıntı) · summary.md · result.txt (ilk satır CI-LOCAL sonucu;
+# --compare-ci ikinci bir CI-KARŞILAŞTIRMA satırı ekler).
 # Son satır biçimi (CI karşılaştırması için tek satır):
 #   CI-LOCAL PASS|FAIL · profil=<p> · sha=<8>[+kirli] · analyze=<n sorun> · test=<geçen>/<atlanan>/<düşen> · süre=<sn>s · kilit=<evet|hayır|yok> · out=<dizin>
 #
@@ -29,6 +32,7 @@ set -o pipefail
 export PYTHONDONTWRITEBYTECODE=1
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 70
+CALL_DIR="$PWD"
 cd "$ROOT" || exit 70
 
 PROFILE=pr
@@ -52,6 +56,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+case "$OUT" in ""|/*) ;; *) OUT="$CALL_DIR/$OUT" ;; esac   # göreli --out çağıranın dizinine göre çözülür
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 [ -n "$OUT" ] || OUT="$ROOT/build/ci_local/$STAMP"
 mkdir -p "$OUT" || { echo "kayıt dizini açılamadı: $OUT" >&2; exit 70; }
@@ -148,8 +153,13 @@ run_step() {
   fi
   case "$name" in
     analyze)
+      local n
       if grep -q 'No issues found' "$log"; then detail="sorun=0"
-      else detail="sorun=$(grep -cE '^[[:space:]]+(error|warning|info) •' "$log" || true)"; fi ;;
+      else
+        n="$(grep -cE '^[[:space:]]+(error|warning|info) •' "$log" || true)"
+        # Adım düştü ama sayılacak sorun satırı yok (araç bulunamadı, çözümleme çöktü): "0" yazma, bilinmiyor de.
+        if [ "$rc" -ne 0 ] && [ "${n:-0}" -eq 0 ]; then detail="sorun=?"; else detail="sorun=${n:-0}"; fi
+      fi ;;
     test)
       local line p s f
       line="$(tr '\r' '\n' < "$log" | grep -E '\+[0-9]+[^:]*:' | tail -n 1)"
@@ -205,6 +215,7 @@ LOCK_USED="$LOCK_LABEL"
 if [ "$DRY" = 0 ] && [ "$PROFILE" != quick ]; then
   LOCK_USED="$(val test 4)"
 fi
+[ "$PROFILE" = quick ] && [ "$DRY" = 0 ] && LOCK_USED="-"   # hızlı profilde ağır adım yok
 
 LINE="CI-LOCAL $RESULT · profil=$PROFILE · sha=$SHA$DIRTY · analyze=$ANALYZE_N · test=$TEST_LABEL · süre=${DUR}s · kilit=$LOCK_USED · out=$OUT"
 
@@ -214,7 +225,11 @@ LINE="CI-LOCAL $RESULT · profil=$PROFILE · sha=$SHA$DIRTY · analyze=$ANALYZE_
   echo "- Tarih (UTC): $STAMP"
   echo "- Depo: $ROOT"
   echo "- Commit: $SHA$DIRTY · profil: $PROFILE"
-  echo "- Flutter: $(flutter --version 2>/dev/null | head -n 1)"
+  if [ "$DRY" = 0 ]; then
+    echo "- Flutter: $(flutter --version 2>/dev/null | head -n 1)"
+  else
+    echo "- Flutter: (dry-run: sorulmadı)"
+  fi
   echo "- Makine yükü: $(uptime | sed -E 's/.*load averages?: //')"
   echo "- Ağır iş kilidi: $LOCK_LABEL${LOCK:+ ($LOCK)}"
   echo ""
