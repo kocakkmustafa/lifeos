@@ -55,6 +55,9 @@ function deps(provider: Provider, rpcSeen: string[] = []): Dependencies {
     authenticate: async () => ({ userId: user, sessionId: session }),
     policy: async () => ({ ...policy }),
     provider: () => provider,
+    consentStatus: async () => ({ granted: true, scope: ["normal"] }),
+    grantConsent: async () => true,
+    withdrawConsent: async () => {},
     reserve: async (_c, _id, digest, _v, task) => {
       // Reservation port gets digest + task only, never the text.
       rpcSeen.push(JSON.stringify({ digest, task }));

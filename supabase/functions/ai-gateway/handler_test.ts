@@ -1,5 +1,6 @@
 import {
   CONSENT_VERSION,
+  ConsentState,
   createAiGateway,
   Dependencies,
   estimatedReserve,
@@ -42,7 +43,18 @@ const policy: Policy = {
   total_budget_nano_usd: 10000,
 };
 function fixture() {
-  const state = { calls: 0, reserves: 0, settlements: [] as unknown[][] };
+  const state = {
+    calls: 0,
+    reserves: 0,
+    settlements: [] as unknown[][],
+    // The server-side consent record (LIFE-169). Default: base consent given.
+    consent: { granted: true, scope: ["normal"] } as ConsentState,
+    consentReads: 0,
+    consentCallers: [] as string[],
+    sessionLive: true,
+    grants: [] as unknown[][],
+    withdrawals: 0,
+  };
   const provider: Provider = {
     complete: async () => {
       state.calls++;
@@ -53,6 +65,22 @@ function fixture() {
     authenticate: async () => ({ userId: user, sessionId: session }),
     policy: async () => ({ ...policy }),
     provider: () => provider,
+    consentStatus: async (c) => {
+      state.consentReads++;
+      state.consentCallers.push(c.userId);
+      return { ...state.consent, scope: [...state.consent.scope] };
+    },
+    grantConsent: async (...args) => {
+      state.grants.push(args);
+      // A grant without a live session writes nothing (database contract).
+      if (!state.sessionLive) return false;
+      state.consent = { granted: true, scope: [...args[2]] };
+      return true;
+    },
+    withdrawConsent: async () => {
+      state.withdrawals++;
+      state.consent = { granted: false, scope: [] };
+    },
     reserve: async () => {
       state.reserves++;
       return { outcome: "reserved", lease };
@@ -997,4 +1025,336 @@ Deno.test("failure stage logs fixed codes only, never runtime text", () => {
       "exception_TypeError",
   );
   assert(failureStage("Synthetic user text") === "unknown");
+});
+
+// ---- LIFE-169 (SEC-03): server-side AI consent record ----------------------
+const gw = (f: ReturnType<typeof fixture>) => createAiGateway(f.deps);
+const consentReq = (
+  method: "GET" | "PUT" | "DELETE" | "PATCH",
+  body?: unknown,
+  contentType = "application/json",
+) =>
+  new Request("https://fixture.invalid/ai-gateway", {
+    method,
+    headers: body === undefined ? {} : { "content-type": contentType },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+Deno.test("no consent record: 403 consent_required, no quota slot, no provider call", async () => {
+  const f = fixture();
+  f.state.consent = { granted: false, scope: [] };
+  const r = await gw(f)(f.request());
+  assert(r.status === 403 && (await r.json()).error === "consent_required");
+  assert(f.state.reserves === 0 && f.state.calls === 0);
+});
+
+Deno.test("client declaration alone is not consent: body says current version, record absent", async () => {
+  const f = fixture();
+  f.state.consent = { granted: false, scope: [] };
+  // Exactly what an old/forged client sends: correct version echo, no record.
+  const r = await gw(f)(f.request({ consentVersion: CONSENT_VERSION }));
+  assert(r.status === 403 && f.state.reserves === 0 && f.state.calls === 0);
+});
+
+Deno.test("withdrawn consent is refused; consent for another text version is refused", async () => {
+  const f = fixture();
+  let asked = "";
+  f.deps.consentStatus = async (_c, version) => {
+    asked = version;
+    // The record is for an older text: the database answers granted=false.
+    return { granted: false, scope: [] };
+  };
+  const r = await gw(f)(f.request());
+  assert(r.status === 403 && f.state.reserves === 0);
+  assert(asked === CONSENT_VERSION, "status is asked for the CURRENT version");
+});
+
+Deno.test("scope must cover the record's sensitivity; absent sensitivity means normal", async () => {
+  const f = fixture();
+  assert((await gw(f)(f.request())).status === 200, "normal by default");
+  for (const s of ["health", "finance", "relationships"]) {
+    const g = fixture();
+    const r = await gw(g)(g.request({ sensitivity: s }));
+    assert(r.status === 403 && g.state.reserves === 0, `${s} needs own grant`);
+    const ok = fixture();
+    ok.state.consent = { granted: true, scope: ["normal", s] };
+    assert((await gw(ok)(ok.request({ sensitivity: s }))).status === 200, s);
+  }
+  // Extra scope never widens another class.
+  const h = fixture();
+  h.state.consent = { granted: true, scope: ["normal", "health"] };
+  assert((await gw(h)(h.request({ sensitivity: "finance" }))).status === 403);
+  for (const bad of ["secret", "", 1, null, ["normal"]]) {
+    const g = fixture();
+    const r = await gw(g)(g.request({ sensitivity: bad }));
+    assert(r.status === 400 && g.state.reserves === 0);
+  }
+});
+
+Deno.test("a record without the base class never passes, whatever else it lists", async () => {
+  const f = fixture();
+  f.state.consent = { granted: true, scope: ["health"] };
+  const r = await gw(f)(f.request({ sensitivity: "health" }));
+  assert(r.status === 403 && f.state.reserves === 0);
+});
+
+Deno.test("consent outage or malformed answer fails closed as 503 without leaking detail", async () => {
+  for (
+    const answer of [
+      async () => {
+        throw new Error("secret detail");
+      },
+      async () => null as never,
+      async () => ({ granted: "yes", scope: ["normal"] }) as never,
+      async () => ({ granted: true }) as never,
+      async () => ({ granted: true, scope: ["normal", "admin"] }) as never,
+      async () => ({ granted: true, scope: "normal" }) as never,
+    ]
+  ) {
+    const f = fixture();
+    f.deps.consentStatus = answer;
+    const r = await gw(f)(f.request());
+    const text = await r.text();
+    assert(r.status === 503 && text.includes("consent_unavailable"));
+    assert(!text.includes("secret detail"));
+    assert(f.state.reserves === 0 && f.state.calls === 0);
+  }
+});
+
+Deno.test("consent is checked after body validation and before reserve", async () => {
+  const f = fixture();
+  f.state.consent = { granted: false, scope: [] };
+  // Malformed body is still 400 (shape first), refused consent is 403.
+  assert((await gw(f)(f.request({ text: "" }))).status === 400);
+  assert((await gw(f)(f.request())).status === 403);
+  assert(f.state.reserves === 0);
+});
+
+Deno.test("PUT records the grant for the session account only, scope normalised", async () => {
+  const f = fixture();
+  f.state.consent = { granted: false, scope: [] };
+  const r = await gw(f)(
+    consentReq("PUT", {
+      consentVersion: CONSENT_VERSION,
+      scope: ["health", "normal", "health"],
+    }),
+  );
+  const out = await r.json();
+  assert(r.status === 200 && out.consentGranted === true);
+  assert(out.consentVersion === CONSENT_VERSION);
+  assert(JSON.stringify(out.consentScope) === '["health","normal"]');
+  const [caller, version, scope] = f.state.grants[0] as [
+    { userId: string },
+    string,
+    string[],
+  ];
+  assert(caller.userId === user && version === CONSENT_VERSION);
+  assert(scope.length === 2);
+  // And now an inference passes.
+  assert((await gw(f)(f.request({ sensitivity: "health" }))).status === 200);
+});
+
+Deno.test("PUT refuses anything but the exact grant shape", async () => {
+  for (
+    const body of [
+      { consentVersion: "ai-text-v1", scope: ["normal"] }, // not current
+      { consentVersion: CONSENT_VERSION, scope: [] },
+      { consentVersion: CONSENT_VERSION, scope: ["health"] }, // no base class
+      { consentVersion: CONSENT_VERSION, scope: ["normal", "admin"] },
+      { consentVersion: CONSENT_VERSION, scope: "normal" },
+      { consentVersion: CONSENT_VERSION, scope: ["normal"], userId: user }, // no account from body
+      { consentVersion: CONSENT_VERSION, scope: ["normal"], text: "x" },
+      { scope: ["normal"] },
+      [],
+      null,
+    ]
+  ) {
+    const f = fixture();
+    const r = await gw(f)(consentReq("PUT", body));
+    assert(
+      r.status === 400 && f.state.grants.length === 0,
+      JSON.stringify(body),
+    );
+  }
+  const f = fixture();
+  const wrongType = await gw(f)(
+    consentReq(
+      "PUT",
+      { consentVersion: CONSENT_VERSION, scope: ["normal"] },
+      "text/plain",
+    ),
+  );
+  assert(wrongType.status === 400 && f.state.grants.length === 0);
+});
+
+Deno.test("PUT and DELETE need an authenticated session; storage outage is 503", async () => {
+  const f = fixture();
+  f.deps.authenticate = async () => null;
+  const put = await gw(f)(
+    consentReq("PUT", { consentVersion: CONSENT_VERSION, scope: ["normal"] }),
+  );
+  const del = await gw(f)(consentReq("DELETE"));
+  assert(put.status === 401 && del.status === 401);
+  assert(f.state.grants.length === 0 && f.state.withdrawals === 0);
+  const g = fixture();
+  g.deps.grantConsent = async () => {
+    throw new Error("secret detail");
+  };
+  g.deps.withdrawConsent = async () => {
+    throw new Error("secret detail");
+  };
+  for (
+    const r of [
+      await gw(g)(
+        consentReq("PUT", {
+          consentVersion: CONSENT_VERSION,
+          scope: ["normal"],
+        }),
+      ),
+      await gw(g)(consentReq("DELETE")),
+    ]
+  ) {
+    const text = await r.text();
+    assert(r.status === 503 && !text.includes("secret detail"));
+  }
+});
+
+Deno.test("withdrawal works even when the gateway is disabled or the account is under review", async () => {
+  const f = fixture();
+  f.deps.policy = async () => ({ ...policy, enabled: false });
+  f.deps.reviewRequired = async () => true;
+  const r = await gw(f)(consentReq("DELETE"));
+  const out = await r.json();
+  assert(
+    r.status === 200 && out.consentGranted === false &&
+      f.state.withdrawals === 1,
+  );
+  // Withdrawn means refused afterwards (on a working gateway).
+  const g = fixture();
+  assert((await gw(g)(g.request())).status === 200);
+  assert((await gw(g)(consentReq("DELETE"))).status === 200);
+  const after = await gw(g)(g.request());
+  assert(after.status === 403 && g.state.reserves === 1);
+  // Withdrawing twice is harmless.
+  assert((await gw(g)(consentReq("DELETE"))).status === 200);
+});
+
+Deno.test("GET advertises the server's record, not a client flag; outage is 503", async () => {
+  const f = fixture();
+  f.state.consent = { granted: true, scope: ["normal", "finance"] };
+  const r = await gw(f)(consentReq("GET"));
+  const out = await r.json();
+  assert(r.status === 200 && out.consentVersion === CONSENT_VERSION);
+  assert(out.consentGranted === true);
+  assert(JSON.stringify(out.consentScope) === '["normal","finance"]');
+  const none = fixture();
+  none.state.consent = { granted: false, scope: [] };
+  const n = await (await gw(none)(consentReq("GET"))).json();
+  assert(n.consentGranted === false && n.consentScope.length === 0);
+  const down = fixture();
+  down.deps.consentStatus = async () => {
+    throw new Error("secret detail");
+  };
+  const d = await gw(down)(consentReq("GET"));
+  assert(d.status === 503 && !(await d.text()).includes("secret detail"));
+});
+
+Deno.test("other methods are still refused", async () => {
+  const f = fixture();
+  assert((await gw(f)(consentReq("PATCH"))).status === 405);
+});
+
+Deno.test("consent ports call only the service-role RPCs with the session account", async () => {
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  const d = supabasePorts(
+    "https://fixture.invalid",
+    "server-only-fixture",
+    async (url, init) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+      if (String(url).endsWith("/ai_gateway_consent_status")) {
+        return Response.json({ granted: true, scope: ["normal"] });
+      }
+      if (String(url).endsWith("/ai_gateway_consent_grant")) {
+        // The database refuses a grant without a live session of that account.
+        return Response.json(
+          calls.length > 3
+            ? { granted: false, scope: [], reason: "unauthorized" }
+            : { granted: true, scope: ["health", "normal"] },
+        );
+      }
+      return Response.json(null);
+    },
+  );
+  const c = { userId: user, sessionId: session };
+  const status = await d.consentStatus(c, CONSENT_VERSION);
+  assert(status.granted === true);
+  assert(
+    await d.grantConsent(c, CONSENT_VERSION, ["normal", "health"]) === true,
+  );
+  await d.withdrawConsent(c);
+  assert(calls.length === 3);
+  assert(calls[1].body.p_session === session, "grant carries the session");
+  // Not-live session: the database answers granted=false; never reported as ok.
+  assert(await d.grantConsent(c, CONSENT_VERSION, ["normal"]) === false);
+  calls.pop();
+  assert(calls[0].url.endsWith("/rest/v1/rpc/ai_gateway_consent_status"));
+  assert(
+    calls[0].body.p_user === user &&
+      calls[0].body.p_version === CONSENT_VERSION,
+  );
+  assert(calls[1].url.endsWith("/rest/v1/rpc/ai_gateway_consent_grant"));
+  assert(calls[1].body.p_user === user);
+  assert(JSON.stringify(calls[1].body.p_scope) === '["normal","health"]');
+  assert(calls[2].url.endsWith("/rest/v1/rpc/ai_gateway_consent_withdraw"));
+  assert(Object.keys(calls[2].body).join() === "p_user");
+});
+
+// ---- LIFE-169 review additions ----------------------------------------------
+Deno.test("PUT without a live session records nothing and answers 401", async () => {
+  const f = fixture();
+  f.state.sessionLive = false;
+  f.state.consent = { granted: false, scope: [] };
+  const r = await gw(f)(
+    consentReq("PUT", { consentVersion: CONSENT_VERSION, scope: ["normal"] }),
+  );
+  assert(r.status === 401 && (await r.json()).error === "unauthorized");
+  assert(f.state.consent.granted === false, "nothing was recorded");
+  // A port that says anything but a clear true is not a grant either.
+  const g = fixture();
+  g.deps.grantConsent = async () => undefined as never;
+  const n = await gw(g)(
+    consentReq("PUT", { consentVersion: CONSENT_VERSION, scope: ["normal"] }),
+  );
+  assert(n.status === 401);
+});
+
+Deno.test("PUT may be recorded while the gateway is disabled (consent is not a gateway call)", async () => {
+  const f = fixture();
+  f.deps.policy = async () => ({ ...policy, enabled: false });
+  f.state.consent = { granted: false, scope: [] };
+  const r = await gw(f)(
+    consentReq("PUT", { consentVersion: CONSENT_VERSION, scope: ["normal"] }),
+  );
+  assert(r.status === 200 && f.state.consent.granted === true);
+});
+
+Deno.test("the consent lookup always carries the session account (POST and GET)", async () => {
+  const f = fixture();
+  assert((await gw(f)(f.request())).status === 200);
+  assert((await gw(f)(consentReq("GET"))).status === 200);
+  assert(f.state.consentReads === 2, "read on every request");
+  assert(f.state.consentCallers.every((u) => u === user));
+});
+
+Deno.test("an inconsistent record never opens the gate or leaks a scope", async () => {
+  // granted=false must not expose scope even if the database sent one.
+  const f = fixture();
+  f.state.consent = { granted: false, scope: ["normal"] };
+  assert((await gw(f)(f.request())).status === 403 && f.state.reserves === 0);
+  const meta = await (await gw(f)(consentReq("GET"))).json();
+  assert(meta.consentGranted === false && meta.consentScope.length === 0);
+  // granted=true with an empty scope covers nothing.
+  const g = fixture();
+  g.state.consent = { granted: true, scope: [] };
+  assert((await gw(g)(g.request())).status === 403 && g.state.reserves === 0);
 });
