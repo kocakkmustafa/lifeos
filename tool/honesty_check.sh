@@ -114,15 +114,11 @@ echo "Checking premium/orphan-fixed routes stay reachable..."
 # sonra gelen konumsal argüman, (b) tek başına `'/x',` satırı. Yorum satırları yine
 # elenir ve rota tanım dosyaları yine sayılmaz (L-045 sertliği korunur).
 #
-# KNOWN_ORPHANS: GERÇEK öksüz rotalar (kod incelemesiyle doğrulandı, 2026-12-03).
-# Gümüş Erik (f262e679 UI-03 ve c2e86e57 UI-04, 2026-11-18) bu rotaların giriş
-# satırlarını kaldırdı: /health/analytics (PremiumFeature.advancedAnalytics kapılı
-# ekran; sağlık ekranındaki satır kalktı) ve /today/health/hydration (su girişi
-# sohbete taşındı). Kapı bunları kırmızı bırakmaz ama SESSİZ da geçmez: her koşuda
-# ⚠️ satırı basar. Çözüm kapıyı gevşetmek değil, Arayüz kolunun ya girişi geri
-# koyması ya da rotayı/ekranı ve satış vaadini kaldırmasıdır (ürün kararı; LIFE-006
-# bulgusu, sahibi Arayüz, bilet Yönetim'de). Çözülünce rota bu listeden çıkarılır.
-KNOWN_ORPHANS=" /health/analytics /today/health/hydration "
+# 2026-12-03 (LIFE-148): /health/analytics (premium, PremiumFeature.advancedAnalytics)
+# ve /today/health/hydration GERÇEKTEN öksüzdü (Gümüş Erik f262e679 ve c2e86e57
+# 2026-11-18'de giriş satırlarını kaldırmıştı). Girişleri Sağlık ana ekranına
+# (lib/features/health/health_screen.dart, `route:` satırları) geri kondu; kapı
+# gevşetilmedi, muafiyet listesi yok.
 for route in /monthly /weekly /ai-journal /health/analytics /education/analytics /today/health/hydration /education/books /today/lifecenter /life/lifestyle /templates; do
   hits=$(rg -n --no-heading -g '!lib/app/routes/**' -g '!lib/app/router.dart' -g '!*_test.dart' \
       -e "context\.(push|go|pushReplacement)\('${route}'\)" \
@@ -132,15 +128,8 @@ for route in /monthly /weekly /ai-journal /health/analytics /education/analytics
       lib 2>/dev/null | rg -cv '^[^:]*:[0-9]+:[[:space:]]*//' || true)
   hits=${hits:-0}
   if [ "${hits}" -eq 0 ]; then
-    case "${KNOWN_ORPHANS}" in
-      *" ${route} "*)
-        echo "⚠️  Route ${route} is a KNOWN orphan (no UI nav source; owner: Arayüz, ticket pending) — not failing, still open."
-        ;;
-      *)
-        echo "❌ Route ${route} has no UI nav source — orphaned again (R14: premium sold but unreachable)."
-        FAIL=1
-        ;;
-    esac
+    echo "❌ Route ${route} has no UI nav source — orphaned again (R14: premium sold but unreachable)."
+    FAIL=1
   fi
 done
 
