@@ -61,7 +61,7 @@ GoogleService-Info.plist
 
 # Supabase / backend
 supabase/.temp/
-supabase/config.toml
+# supabase/config.toml is tracked since LIFE-173 (verify_jwt per function lives there).
 supabase/.branches/
 
 # Logs
