@@ -230,12 +230,46 @@ BEGIN
   --   user would be wrong rather than merely inconvenient. Unlike the
   --   invitation function it is NOT reachable by anyone: EXECUTE is revoked
   --   from public/anon/authenticated, asserted below.
+  --   mcp_register / mcp_refresh / mcp_revoke / mcp_access_log (K6-A,
+  --   20261102000000_mcp_readonly.sql) — the token table lives in the
+  --   mcp_private schema, which authenticated cannot touch (USAGE revoked);
+  --   these four are the ONLY door, each bound to auth.uid() inside the body.
+  --   EXECUTE: authenticated yes, anon/public no (asserted below).
+  --   mcp_resolve / mcp_log — called only by the `mcp` edge function with the
+  --   service role; EXECUTE is revoked from public/anon/authenticated
+  --   (asserted below). Behaviour is covered by mcp_readonly_contract.sql.
   SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO missing
   FROM pg_proc p
   JOIN pg_namespace ns ON ns.oid = p.pronamespace
   WHERE ns.nspname = 'public' AND p.prosecdef
     AND p.proname NOT IN ('consume_household_invitation',
-                          'redrive_failed_subscription_writes');
+                          'redrive_failed_subscription_writes',
+                          'mcp_register', 'mcp_refresh', 'mcp_revoke',
+                          'mcp_access_log', 'mcp_resolve', 'mcp_log');
+
+  -- The mcp_* claims are measured too, for the same reason as the re-drive:
+  -- a DROP + CREATE would silently restore EXECUTE to public.
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname IN ('mcp_register', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
+                         'mcp_resolve', 'mcp_log')
+       AND has_function_privilege('anon', p.oid, 'EXECUTE')
+  ) THEN
+    RAISE EXCEPTION 'an mcp_* SECURITY DEFINER function is EXECUTE-able by anon';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname IN ('mcp_resolve', 'mcp_log')
+       AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
+  ) THEN
+    RAISE EXCEPTION 'mcp_resolve/mcp_log (service-role only) are EXECUTE-able by authenticated';
+  END IF;
 
   -- The allowlist entry above claims the re-drive is unreachable. Claims about
   -- privileges rot the moment someone re-creates the function without the
