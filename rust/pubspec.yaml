@@ -1,0 +1,16 @@
+name: lifeos_rust
+description: "LifeOS R-00 Rust zemin denemesi: flutter_rust_bridge 2.13.0 + native assets (LIFE-143)."
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: '>=3.12.0 <4.0.0'
+
+dependencies:
+  flutter_rust_bridge: 2.13.0
+  flutter_rust_bridge_hooks: 2.13.0
+  # Rust'ı kaynaktan derleyen kanca; kâğıt üstü pin 1.0.6 (🦀 Rust Planı, LIFE-070).
+  native_toolchain_rust: 1.0.6
+
+dev_dependencies:
+  test: ^1.25.0
