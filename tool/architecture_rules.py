@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""LIFE-149 — mimari kapı kapsamı (LIFE-072 öneri 6, K-88).
+
+`tool/architecture_check.sh` yalnız domain -> data/Drift/_impl bakıyordu. Bu betik lib/ import grafiğinden
+katman kurallarını denetler:
+
+  DOM-CORE     domain      -> core
+  DOM-UP       domain      -> application | features | shared | app
+  APP-PRES     application -> features sunum katmanı (presentation/screens/widgets/*_screen.dart)
+  APP-UP       application -> app
+  CORE-FEAT    core        -> features
+  CORE-APP     core        -> app
+  DATA-FEAT    data        -> features
+  DATA-APP     data        -> app
+  SHARED-FEAT  shared      -> features
+  PRES-STORE   sunum       -> drift/hive paketleri, core/database, data/database
+  CYCLE        features arası döngü (özellik düzeyi, SCC); yalnız YENİ üye engellenir, mevcut döngü raporlanır
+  SIZE         dosya boyutu tavanı (SIZE_CEILING satır; üretilmiş kod hariç)
+
+Mevcut ihlaller TABAN dosyasındadır (tool/architecture_baseline.tsv); YENİ ihlal kapıyı kırar. Taban yalnız
+küçülebilir: bir ihlal giderilince satırı silin (`--update-baseline` yeniden yazar; PR farkında görünür, gözden geçirilir).
+Yeni kural eklemek için RULES listesine satır ekleyin (örn. LIFE-101 tek kayıt defteri katmanı). Yeni bir üst
+klasör (lib/<yeni>/) kuralda kullanılacaksa LAYERS kümesine de eklenmeli; yoksa layer() onu "root" sayar.
+Boyut tabanı kendiliğinden sıkılaşmaz: dosya küçülünce "giderildi" notu çıkar, tabandaki sayıyı elle düşürün.
+
+Kullanım:
+  python3 tool/architecture_rules.py              # --check: yeni ihlal varsa çıkış 1
+  python3 tool/architecture_rules.py --report     # sayılar ve döngüler, hiç başarısız olmaz
+  python3 tool/architecture_rules.py --update-baseline
+Seçenekler: --root <depo kökü> · --baseline <dosya> (testler için)
+
+Yalnız Python standart kütüphanesi. Depoya yazmaz (yalnız --update-baseline taban dosyasını yazar).
+"""
+import argparse
+import os
+import posixpath
+import re
+import sys
+
+SIZE_CEILING = 1500
+GENERATED_SUFFIXES = (".g.dart", ".freezed.dart", ".gr.dart", ".mocks.dart")
+GENERATED_PREFIXES = ("l10n/app_localizations",)
+LAYERS = {"app", "application", "config", "core", "data", "domain", "features", "l10n", "shared"}
+STORE_PACKAGES = {"drift", "drift_flutter", "hive", "hive_ce", "hive_ce_flutter", "hive_flutter", "sqlite3"}
+STORE_PATH_PREFIXES = ("core/database/", "data/database/")
+DIRECTIVE_RE = re.compile(r"""^\s*(?:import|export)\s+(['"])([^'"]+)\1""", re.M)
+PRESENTATION_DIRS = ("/presentation/", "/screens/", "/widgets/", "/pages/")
+PRESENTATION_SUFFIXES = ("_screen.dart", "_page.dart", "_sheet.dart")
+
+
+def layer(path):
+    head = path.split("/", 1)[0]
+    return head if head in LAYERS else "root"
+
+
+def is_presentation(path):
+    p = "/" + path
+    return path.startswith("features/") and (
+        any(d in p for d in PRESENTATION_DIRS) or path.endswith(PRESENTATION_SUFFIXES)
+    )
+
+
+def feature_of(path):
+    parts = path.split("/")
+    return parts[1] if len(parts) > 2 and parts[0] == "features" else None
+
+
+# (kural kimliği, açıklama, koşul(src_yol, tür, hedef))  tür: "lib" | "pkg"; pkg için hedef paket adıdır.
+def _lib(kind):
+    return kind == "lib"
+
+
+RULES = [
+    ("DOM-CORE", "domain -> core",
+     lambda s, k, t: layer(s) == "domain" and _lib(k) and layer(t) == "core"),
+    ("DOM-UP", "domain -> application|features|shared|app",
+     lambda s, k, t: layer(s) == "domain" and _lib(k) and layer(t) in ("application", "features", "shared", "app")),
+    ("APP-PRES", "application -> features sunum katmanı",
+     lambda s, k, t: layer(s) == "application" and _lib(k) and layer(t) == "features" and is_presentation(t)),
+    ("APP-UP", "application -> app",
+     lambda s, k, t: layer(s) == "application" and _lib(k) and layer(t) == "app"),
+    ("CORE-FEAT", "core -> features",
+     lambda s, k, t: layer(s) == "core" and _lib(k) and layer(t) == "features"),
+    ("CORE-APP", "core -> app",
+     lambda s, k, t: layer(s) == "core" and _lib(k) and layer(t) == "app"),
+    ("DATA-FEAT", "data -> features",
+     lambda s, k, t: layer(s) == "data" and _lib(k) and layer(t) == "features"),
+    ("DATA-APP", "data -> app",
+     lambda s, k, t: layer(s) == "data" and _lib(k) and layer(t) == "app"),
+    ("SHARED-FEAT", "shared -> features",
+     lambda s, k, t: layer(s) == "shared" and _lib(k) and layer(t) == "features"),
+    ("PRES-STORE", "sunum -> drift/hive/core.database/data.database",
+     lambda s, k, t: is_presentation(s)
+     and ((k == "pkg" and t in STORE_PACKAGES) or (_lib(k) and t.startswith(STORE_PATH_PREFIXES)))),
+]
+RULE_IDS = [r[0] for r in RULES] + ["CYCLE", "SIZE"]
+
+
+def is_generated(rel):
+    return rel.endswith(GENERATED_SUFFIXES) or rel.startswith(GENERATED_PREFIXES)
+
+
+def scan(lib_dir):
+    """lib/ altındaki .dart dosyaları: {göreli_yol: (satır_sayısı, [(tür, hedef)])}"""
+    files = {}
+    for dirpath, _dirs, names in os.walk(lib_dir):
+        for name in names:
+            if not name.endswith(".dart"):
+                continue
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, lib_dir).replace(os.sep, "/")
+            with open(full, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            edges = []
+            for _q, target in DIRECTIVE_RE.findall(text):
+                if target.startswith("dart:"):
+                    continue
+                if target.startswith("package:lifeos/"):
+                    edges.append(("lib", target[len("package:lifeos/"):]))
+                elif target.startswith("package:"):
+                    edges.append(("pkg", target[len("package:"):].split("/", 1)[0]))
+                else:
+                    resolved = posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
+                    if not resolved.startswith(".."):
+                        edges.append(("lib", resolved))
+            files[rel] = (text.count("\n") + (0 if text.endswith("\n") or not text else 1), edges)
+    return files
+
+
+def find_cycles(files):
+    """Özellik düzeyi içe aktarma grafiğinde (features/<a> -> features/<b>) 1'den büyük SCC'ler (Tarjan)."""
+    graph = {}
+    for src, (_n, edges) in files.items():
+        a = feature_of(src)
+        if not a:
+            continue
+        graph.setdefault(a, set())
+        for kind, tgt in edges:
+            if kind == "lib":
+                b = feature_of(tgt)
+                if b and b != a:
+                    graph[a].add(b)
+                    graph.setdefault(b, set())
+    index, low, on_stack, stack, sccs, counter = {}, {}, set(), [], [], [0]
+    sys.setrecursionlimit(10000)
+
+    def visit(v):
+        index[v] = low[v] = counter[0]
+        counter[0] += 1
+        stack.append(v)
+        on_stack.add(v)
+        for w in sorted(graph[v]):
+            if w not in index:
+                visit(w)
+                low[v] = min(low[v], low[w])
+            elif w in on_stack:
+                low[v] = min(low[v], index[w])
+        if low[v] == index[v]:
+            comp = []
+            while True:
+                w = stack.pop()
+                on_stack.discard(w)
+                comp.append(w)
+                if w == v:
+                    break
+            if len(comp) > 1:
+                sccs.append(sorted(comp))
+
+    for v in sorted(graph):
+        if v not in index:
+            visit(v)
+    return sorted(sccs)
+
+
+def collect(root):
+    lib_dir = os.path.join(root, "lib")
+    files = scan(lib_dir)
+    found = set()  # (kural, kaynak, hedef_etiketi)
+    for src, (_n, edges) in files.items():
+        if is_generated(src):
+            continue
+        for kind, tgt in edges:
+            for rule_id, _desc, cond in RULES:
+                if cond(src, kind, tgt):
+                    found.add((rule_id, src, tgt if kind == "lib" else "pkg:" + tgt))
+    sizes = {src: n for src, (n, _e) in files.items() if not is_generated(src) and n > SIZE_CEILING}
+    cycles = find_cycles(files)
+    return found, sizes, cycles, len(files)
+
+
+def to_lines(found, sizes, cycles):
+    lines = {"\t".join(item) for item in found}
+    lines |= {"SIZE\t%s\t%d" % (f, n) for f, n in sizes.items()}
+    lines |= {"CYCLE\t%s\t-" % "+".join(c) for c in cycles}
+    return lines
+
+
+def read_baseline(path):
+    if not os.path.exists(path):
+        return None
+    out = set()
+    with open(path, encoding="utf-8") as fh:
+        for raw in fh:
+            raw = raw.rstrip("\n")
+            if raw and not raw.startswith("#"):
+                out.add(raw)
+    return out
+
+
+def write_baseline(path, lines):
+    header = [
+        "# LIFE-149 mimari kapı tabanı: MEVCUT ihlaller. Yeni ihlal kapıyı kırar; taban yalnız küçülür.",
+        "# Biçim: KURAL<TAB>kaynak (lib'e göre)<TAB>hedef  ·  SIZE<TAB>dosya<TAB>satır  ·  CYCLE<TAB>üyeler+…<TAB>-",
+        "# Yeniden üretmek için: python3 tool/architecture_rules.py --update-baseline  (PR farkında gözden geçirilir)",
+    ]
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(header + sorted(lines)) + "\n")
+
+
+def split_sizes(lines):
+    sizes, rest = {}, set()
+    for ln in lines:
+        parts = ln.split("\t")
+        if parts[0] == "SIZE":
+            sizes[parts[1]] = int(parts[2])
+        else:
+            rest.add(ln)
+    return sizes, rest
+
+
+def evaluate(current, baseline):
+    """Yeni ihlaller (kapıyı kıran) ve giderilenler (tabandan silinebilir)."""
+    cur_sizes, cur_rest = split_sizes(current)
+    base_sizes, base_rest = split_sizes(baseline)
+    new, fixed = [], []
+    # döngü: üyeleri tabandaki bir döngünün alt kümesi değilse YENİ
+    base_cycles = [set(x.split("\t")[1].split("+")) for x in base_rest if x.startswith("CYCLE\t")]
+    for ln in sorted(cur_rest):
+        if ln.startswith("CYCLE\t"):
+            members = set(ln.split("\t")[1].split("+"))
+            if not any(members <= b for b in base_cycles):
+                new.append(ln)
+        elif ln not in base_rest:
+            new.append(ln)
+    for ln in sorted(base_rest - cur_rest):
+        if not ln.startswith("CYCLE\t"):
+            fixed.append(ln)
+    for f, n in sorted(cur_sizes.items()):
+        if f not in base_sizes:
+            new.append("SIZE\t%s\t%d (tavan %d, tabanda yok)" % (f, n, SIZE_CEILING))
+        elif n > base_sizes[f]:
+            new.append("SIZE\t%s\t%d (tabanda %d; büyüdü)" % (f, n, base_sizes[f]))
+        elif n < base_sizes[f]:
+            fixed.append("SIZE\t%s\t%d (tabanda %d; küçüldü)" % (f, n, base_sizes[f]))
+    for f, n in sorted(base_sizes.items()):
+        if f not in cur_sizes:
+            fixed.append("SIZE\t%s\t(tavanın altında ya da silindi; tabanda %d)" % (f, n))
+    return new, fixed
+
+
+def counts(lines):
+    out = {r: 0 for r in RULE_IDS}
+    for ln in lines:
+        out[ln.split("\t")[0]] = out.get(ln.split("\t")[0], 0) + 1
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="LIFE-149 mimari kapı kapsamı")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="yeni ihlal varsa çıkış 1 (varsayılan)")
+    mode.add_argument("--report", action="store_true", help="yalnız rapor, hiç başarısız olmaz")
+    mode.add_argument("--update-baseline", action="store_true", help="tabanı mevcut durumla yeniden yaz")
+    ap.add_argument("--root", default=os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+    ap.add_argument("--baseline", default=None)
+    args = ap.parse_args(argv)
+    baseline_path = args.baseline or os.path.join(args.root, "tool", "architecture_baseline.tsv")
+
+    found, sizes, cycles, nfiles = collect(args.root)
+    current = to_lines(found, sizes, cycles)
+
+    if args.update_baseline:
+        write_baseline(baseline_path, current)
+        print("taban yazıldı: %s (%d satır)" % (baseline_path, len(current)))
+        return 0
+
+    baseline = read_baseline(baseline_path)
+    print("🔍 Architecture rules (LIFE-149): %d dosya taraması, tavan %d satır" % (nfiles, SIZE_CEILING))
+    cur_counts = counts(current)
+    base_counts = counts(baseline or set())
+    print("%-12s %7s %7s" % ("kural", "şimdi", "taban"))
+    for rid in RULE_IDS:
+        print("%-12s %7d %7d" % (rid, cur_counts.get(rid, 0), base_counts.get(rid, 0)))
+    for c in cycles:
+        print("  döngü (rapor): %s" % " ↔ ".join(c))
+
+    if args.report:
+        return 0
+    if baseline is None:
+        print("❌ Taban dosyası yok: %s (python3 tool/architecture_rules.py --update-baseline)" % baseline_path)
+        return 1
+    new, fixed = evaluate(current, baseline)
+    for ln in fixed:
+        print("↓ giderildi (tabandan silinebilir): %s" % ln.replace("\t", "  "))
+    if new:
+        for ln in new:
+            print("❌ YENİ mimari ihlal: %s" % ln.replace("\t", "  "))
+        print("")
+        print("🚫 ARCHITECTURE RULES VIOLATION. Yeni ihlal ekleme; mevcut olanlar tabanda (tool/architecture_baseline.tsv).")
+        return 1
+    print("✅ Architecture rules clean (yeni ihlal yok).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
