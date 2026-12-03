@@ -113,7 +113,6 @@ class _TransferExportScreenState extends ConsumerState<TransferExportScreen> {
                 key: const ValueKey('transfer-code'),
                 textDirection: TextDirection.ltr,
                 style: const TextStyle(
-                  fontFamily: 'monospace',
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1,
