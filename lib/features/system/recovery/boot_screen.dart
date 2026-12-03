@@ -20,6 +20,7 @@ import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
 class BootScreen extends ConsumerStatefulWidget {
@@ -51,6 +52,13 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     // tarafında aynı senaryo için RecoveryScreen varken Hive tarafında yoktu.
     try {
       await SecureWipeService.checkAndResumeWipe();
+
+      // LIFE-225: yazılamayan bir geri çekme önceki oturumdan kaldıysa
+      // (içeriksiz bayrak) izinler kapalı sayılır. Bayrak yalnız
+      // SharedPreferences'a bağlıdır ve Hive açılmadan YÜKLENİR: Hive açıldıktan
+      // sonra yüklense, aradaki aralıkta kök dinleyici (Sentry sahip eşitleyici)
+      // izin kaydını bayraksız, yani diskteki eski "verildi" haliyle okurdu.
+      await PendingWithdrawalFlag.load();
 
       // Move Hive Init and Migration here to not block main()
       await HiveService.init();

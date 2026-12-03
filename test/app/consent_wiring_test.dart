@@ -269,6 +269,52 @@ void main() {
     });
   });
 
+  group('LIFE-225: yazılamayan R2 geri çekmesi, üretim sağlık bağı', () {
+    test(
+      'kayıt yazılamadı: sağlayıcı yenilense de platforma HİÇ gidilmez',
+      () async {
+        final store = InMemoryConsentStore(
+          initial: consentFixture(
+            granted: {ConsentPurpose.health},
+            accountId: 'user-a',
+          ),
+        );
+        final container = ProviderContainer(
+          overrides: [
+            ...consentOverrides(store: store, accountId: 'user-a'),
+            consentRemoteProvider.overrideWithValue(_NoServer()),
+            ...healthIntegrationOverrides,
+          ],
+        );
+        addTearDown(container.dispose);
+        final service = container.read(healthPlatformServiceProvider);
+        expect(service, isA<ConsentGatedHealthPlatformService>());
+        store.failWrites = true;
+        final r = await container
+            .read(consentServiceProvider)
+            .withdraw(ConsentPurpose.health, source: 'test');
+        expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+        container.invalidate(consentSnapshotProvider);
+        expect(
+          container
+              .read(consentSnapshotProvider)
+              .isGranted(ConsentPurpose.health, accountId: 'user-a'),
+          isFalse,
+          reason: 'yenilenen durum örtüyü görür',
+        );
+        // Kapı çalışmasaydı bu çağrılar platform kanalına giderdi.
+        expect(await service.isAvailable(), isFalse);
+        expect(
+          await service.fetchSteps(
+            DateTime(2026, 12, 3),
+            DateTime(2026, 12, 4),
+          ),
+          0,
+        );
+      },
+    );
+  });
+
   group('sahip değişimi (c127c4d): üretim sağlık bağı', () {
     test(
       'R2 başka hesaba aitken (yeni sahip) platforma HİÇ gidilmez',

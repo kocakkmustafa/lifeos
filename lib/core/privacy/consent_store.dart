@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -9,13 +10,25 @@ import 'package:lifeos/domain/consent/consent_codec.dart';
 /// İzin kayıtlarının yerel, şifreli deposu (LIFE-155).
 ///
 /// Okuma eşzamanlıdır (Sentry kancaları ve açılış eşzamanlı okur) ve
-/// kapalı-başarısızdır: okunamayan kayıt "izin yok" demektir.
+/// kapalı-başarısızdır: okunamayan kayıt "izin yok" demektir. Okuma, diske
+/// yazılamayan geri çekmeleri de (örtü, LIFE-225) görür: kapı, kayıt
+/// saklanamadı diye yeniden açılmaz.
 abstract interface class ConsentStore {
   ConsentSnapshot read();
 
   /// Yazar ve geri okuyarak doğrular. `false`: kayıt SAKLANAMADI (çağıran
-  /// izni açık saymaz).
+  /// izni açık saymaz). Başarılı yazım bekleyen geri çekme örtüsünü ve
+  /// bayrağı temizler; bu yüzden yazılan görüntü `read()`ten türetilmelidir.
   Future<bool> write(ConsentSnapshot snapshot);
+
+  /// Bir GERİ ÇEKME [write] ile yazılmadan ÖNCE çağrılır (niyet önce): [next]
+  /// (geri çekmeyi içeren görüntü) bellekte tutulur, `read()` onu görür (kapı
+  /// yazım bitmeden kapanır) ve yeniden açılış için içeriksiz bayrak yazılır.
+  /// Yazım başarılı olursa örtü ve bayrak silinir; olmazsa (hata, asılma,
+  /// süreç ölümü) kalır. `true`: bayrak kalıcı yazıldı (yeniden açılışta da
+  /// kapalı); `false`: yalnız bu süreç boyunca kapalı (kalan sınır,
+  /// [PendingWithdrawalFlag]).
+  Future<bool> holdPendingWithdrawal(ConsentSnapshot next);
 
   /// Sunucudaki yapay zekâ rıza kaydının bu HESAP için en son neye eşitlendiği:
   /// `normal,health` gibi kapsam listesi, `''` = sunucuda kayıt yok, `'?'` =
@@ -42,9 +55,39 @@ class SecureSettingsConsentStore implements ConsentStore {
   static const unreadableKey = 'consent.records.v1.unreadable';
   static const syncedKey = 'consent.server_synced.v1';
 
+  /// Diske yazılamayan geri çekmelerin süreç içi örtüsü (LIFE-225). Süreç
+  /// geneli: `ConsentLocal` ve Riverpod'un oluşturduğu her örnek aynısını görür.
+  static final _pending = PendingWithdrawals();
+
+  /// Yalnız testler: Hive yazımını değiştirir (ör. yazımı yutan sahte).
+  @visibleForTesting
+  static Future<void> Function(String key, Object? value) secureWriter =
+      HiveService.writeSecureSetting;
+
+  /// Tam cihaz silmesinden sonra (`SecureWipeService.wipeAllData`): bellekteki
+  /// bekleyen geri çekmeler silinen hesabın kimliğini taşıyabilir; bir sonraki
+  /// yazımla temiz depoya geri yazılmasınlar. Bayrak önbelleği de bırakılır.
+  static void forgetPendingAfterErasure() {
+    _pending.clear();
+    PendingWithdrawalFlag.forgetAfterErasure();
+  }
+
+  /// Yalnız testler: örtüyü ve yazım dikişini sıfırlar. Bayrak önbelleği için
+  /// ayrıca `PendingWithdrawalFlag.debugReset()` (kalıcı bayrak silinmez:
+  /// "yeni süreç" benzetimi).
+  @visibleForTesting
+  static void debugReset() {
+    _pending.clear();
+    secureWriter = HiveService.writeSecureSetting;
+  }
+
+  /// Diskteki kayıt (örtüsüz, bayraksız).
+  static ConsentSnapshot _disk() =>
+      ConsentCodec.decode(HiveService.readSecureSetting(recordsKey));
+
   @override
   ConsentSnapshot read() =>
-      ConsentCodec.decode(HiveService.readSecureSetting(recordsKey));
+      _pending.apply(PendingWithdrawalFlag.closeCarriedOver(_disk()));
 
   @override
   Future<bool> write(ConsentSnapshot snapshot) async {
@@ -55,10 +98,23 @@ class SecureSettingsConsentStore implements ConsentStore {
         current != json &&
         current != ConsentCodec.encode(ConsentSnapshot.empty) &&
         ConsentCodec.decode(current) == ConsentSnapshot.empty) {
-      await HiveService.writeSecureSetting(unreadableKey, current);
+      await secureWriter(unreadableKey, current);
     }
-    await HiveService.writeSecureSetting(recordsKey, json);
-    return HiveService.readSecureSetting(recordsKey) == json;
+    await secureWriter(recordsKey, json);
+    final saved = HiveService.readSecureSetting(recordsKey) == json;
+    if (saved) {
+      // Kapatma artık diskte (yazılan görüntü örtüyü içerir): örtü ve bayrak
+      // gider; bundan sonraki kararlar normal yoldan.
+      _pending.clear();
+      await PendingWithdrawalFlag.clear();
+    }
+    return saved;
+  }
+
+  @override
+  Future<bool> holdPendingWithdrawal(ConsentSnapshot next) {
+    _pending.hold(next);
+    return PendingWithdrawalFlag.raise();
   }
 
   Map<String, String> _synced() {
@@ -83,13 +139,15 @@ class SecureSettingsConsentStore implements ConsentStore {
   @override
   Future<bool> writeSyncedScope(String account, String scope) async {
     final json = jsonEncode({..._synced(), account: scope});
-    await HiveService.writeSecureSetting(syncedKey, json);
+    await secureWriter(syncedKey, json);
     return HiveService.readSecureSetting(syncedKey) == json;
   }
 
   @override
   Future<bool> purgeAccount(String account) async {
     final unreadableOk = await _purgeUnreadable(account);
+    // `read()` örtüyü içerir: yazılan görüntü bekleyen geri çekmeleri de
+    // taşır (başarılı yazım onları diske işler, kapı yeniden açılmaz).
     final current = read();
     final next = current.purgeAccount(account);
     final map = _synced();
@@ -98,7 +156,7 @@ class SecureSettingsConsentStore implements ConsentStore {
     final recordsOk = next == current || await write(next);
     map.remove(account);
     final json = jsonEncode(map);
-    await HiveService.writeSecureSetting(syncedKey, json);
+    await secureWriter(syncedKey, json);
     return unreadableOk &&
         recordsOk &&
         HiveService.readSecureSetting(syncedKey) == json;
@@ -116,11 +174,12 @@ class SecureSettingsConsentStore implements ConsentStore {
     for (final key in [recordsKey, unreadableKey]) {
       final raw = HiveService.readSecureSetting(key);
       if (raw is! String || !raw.contains(needle)) continue;
-      if (key == recordsKey && read() != ConsentSnapshot.empty) continue;
+      // Örtüsüz disk görüntüsü: bekleyen geri çekme, kayıt okunabilir demek değil.
+      if (key == recordsKey && _disk() != ConsentSnapshot.empty) continue;
       // Geçerli JSON ama bilinmeyen (yeni) şema: okunamaz değil, yalnız bu
       // sürümün tanımadığı kanıt; silinmez.
       if (_isUnknownSchema(raw)) continue;
-      await HiveService.deleteSecureSetting(key);
+      await secureWriter(key, null);
       ok = ok && HiveService.readSecureSetting(key) == null;
     }
     return ok;
@@ -151,13 +210,32 @@ class InMemoryConsentStore implements ConsentStore {
   /// Yazma başarısızlığını denemek için.
   bool failWrites = false;
 
+  /// Bekleyen geri çekme örtüsü (gerçek depodaki gibi; örnek başına).
+  final _pending = PendingWithdrawals();
+
+  /// Yeniden açılış bayrağı kalıcı yazıldı mı (gerçek depoda SharedPreferences).
+  bool pendingFlagRaised = false;
+
+  /// Bayrak yazımının da başarısız olduğu GERÇEK çift hatayı denemek için.
+  bool failFlag = false;
+
   @override
-  ConsentSnapshot read() => _snapshot;
+  ConsentSnapshot read() => _pending.apply(_snapshot);
 
   @override
   Future<bool> write(ConsentSnapshot snapshot) async {
     if (failWrites) return false;
     _snapshot = snapshot;
+    _pending.clear();
+    pendingFlagRaised = false;
+    return true;
+  }
+
+  @override
+  Future<bool> holdPendingWithdrawal(ConsentSnapshot next) async {
+    _pending.hold(next);
+    if (failFlag) return false;
+    pendingFlagRaised = true;
     return true;
   }
 
@@ -174,14 +252,19 @@ class InMemoryConsentStore implements ConsentStore {
   @override
   Future<bool> purgeAccount(String account) async {
     if (failWrites) return false;
-    _snapshot = _snapshot.purgeAccount(account);
+    // Gerçek depodaki gibi: görüntü örtüyü içerir, başarılı yazım örtüyü siler.
+    _snapshot = read().purgeAccount(account);
+    _pending.clear();
+    pendingFlagRaised = false;
     synced.remove(account);
     return true;
   }
 }
 
 /// Sensörsüz, eşzamanlı sorgular için: Sentry kancaları, açılış.
-/// Her çağrıda depodan okur; saklanan değer yoksa KAPALI.
+/// Her çağrıda depodan okur (bekleyen geri çekme örtüsü dahil: yazılamayan
+/// geri çekme sonrası sahip değişimi kapıyı yeniden açmaz, LIFE-225);
+/// saklanan değer yoksa KAPALI.
 abstract final class ConsentLocal {
   static const ConsentStore _store = SecureSettingsConsentStore();
 

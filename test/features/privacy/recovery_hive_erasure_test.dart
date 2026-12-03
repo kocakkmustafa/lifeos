@@ -13,6 +13,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -22,6 +24,8 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+
+import '../../helpers/consent_fixtures.dart' show resetConsentProcessState;
 
 Session _syntheticSession() {
   String encode(Object value) =>
@@ -203,6 +207,36 @@ void main() {
       expect(client.auth.currentSession, isNull);
       expect(events, contains(AuthChangeEvent.signedOut));
       expect(events, isNot(contains(AuthChangeEvent.tokenRefreshed)));
+    },
+  );
+
+  test(
+    'recovery forgets a pending consent withdrawal (account identity) held in '
+    'memory and the flag cache (LIFE-225)',
+    () async {
+      addTearDown(resetConsentProcessState);
+      const store = SecureSettingsConsentStore();
+      await store.holdPendingWithdrawal(
+        ConsentSnapshot.empty.withWithdrawal(
+          ConsentPurpose.crashReport,
+          at: DateTime.utc(2026, 12, 3),
+          source: 'test',
+          accountId: 'synthetic-user',
+        ),
+      );
+      expect(store.read().accountIds(ConsentPurpose.values.toSet()), {
+        'synthetic-user',
+      });
+      await SecureWipeService.wipeAllData(
+        documentsDir: documents,
+        tempDir: cache,
+        supportDir: support,
+      );
+      expect(
+        store.read(),
+        ConsentSnapshot.empty,
+        reason: 'silinen hesabın bekleyen geri çekmesi bellekte kalmadı',
+      );
     },
   );
 

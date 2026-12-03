@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -78,6 +79,10 @@ class SecureWipeService {
       // Old plaintext journal entries must not migrate back after recovery.
       await const GratitudeJournalStore().deleteAll();
       await PrivatePreferencesErasure.wipe(fullDevice: true);
+      // LIFE-225: bellekteki bekleyen rıza geri çekmeleri (silinen hesabın
+      // kimliğini taşıyabilir) ve bayrak önbelleği de bırakılır; yoksa sonraki
+      // izin yazımı onları temiz depoya geri yazardı.
+      SecureSettingsConsentStore.forgetPendingAfterErasure();
 
       // 3. Clear Caches
       final cacheDir = tempDir ?? await getTemporaryDirectory();

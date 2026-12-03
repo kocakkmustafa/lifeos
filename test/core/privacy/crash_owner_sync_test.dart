@@ -10,10 +10,14 @@ import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/consent_fixtures.dart' show resetConsentProcessState;
 
 void main() {
   late Directory tempDir;
@@ -23,6 +27,8 @@ void main() {
   final account = StateProvider<String?>((ref) => null);
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    resetConsentProcessState();
     tempDir = await Directory.systemTemp.createTemp('lifeos_crash_owner_');
     await HiveService.initForTesting(tempDir.path);
     CrashReportingRuntime.debugReset();
@@ -56,6 +62,7 @@ void main() {
   });
 
   tearDown(() async {
+    resetConsentProcessState();
     CrashReportingRuntime.debugReset();
     await Hive.deleteFromDisk();
     await tempDir.delete(recursive: true);
@@ -170,6 +177,72 @@ void main() {
         expect(inits, 0);
       },
     );
+  });
+
+  group('yazılamayan R3 geri çekmesi (LIFE-225, LIFE-155b §7)', () {
+    // Gerçek hata zinciri: kayıt YAZILAMIYOR ve yerel bayrak yazımı da atıyor
+    // (bayrak hâlâ true). Kapıyı yalnız kayıt (örtü) kapalı tutabilir.
+    ProviderContainer makeFailing() {
+      final c = ProviderContainer(
+        overrides: [
+          consentAccountIdProvider.overrideWith((ref) => ref.watch(account)),
+          consentEffectsProvider.overrideWithValue(
+            CoreConsentEffects(
+              writeFlag: (_) async => throw StateError('disk dolu'),
+            ),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('sahip A→B→A: A dönse bile Sentry AÇILMAZ (kapı diskteki eski '
+        '"verildi"yi görmez)', () async {
+      final c = makeFailing();
+      c.listen(crashOwnerSyncProvider, (_, _) {}); // kök izler (app.dart)
+      await signInAs(c, 'a');
+      expect(CrashReportingRuntime.isRunning, isTrue);
+
+      SecureSettingsConsentStore.secureWriter = (key, value) async {};
+      final r = await c
+          .read(consentServiceProvider)
+          .withdraw(ConsentPurpose.crashReport, source: 'test');
+      expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      expect(
+        HiveService.readCrashReportingEnabled(),
+        isTrue,
+        reason: 'önkoşul: yerel bayrak yazımı atmıştı, hâlâ true',
+      );
+
+      await signInAs(c, 'b');
+      await signInAs(c, 'a');
+      expect(
+        CrashReportingRuntime.isRunning,
+        isFalse,
+        reason: 'A döndü; diskte "verildi" duruyor ama geri çekme örtüde',
+      );
+      expect(crashReportingAllowed(), isFalse);
+      expect(inits, 1, reason: 'Sentry yeniden başlatılmadı');
+    });
+
+    test('yeniden açılışta (bayrak) A için Sentry AÇILMAZ', () async {
+      final c = makeFailing();
+      await signInAs(c, 'a');
+      SecureSettingsConsentStore.secureWriter = (key, value) async {};
+      await c
+          .read(consentServiceProvider)
+          .withdraw(ConsentPurpose.crashReport, source: 'test');
+      expect(HiveService.readCrashReportingEnabled(), isTrue);
+
+      // Uygulama yeniden açılır: süreç içi durum gider, bayrak kalır.
+      resetConsentProcessState();
+      await PendingWithdrawalFlag.load();
+      await CrashReportingRuntime.apply(crashReportingAllowed());
+      expect(crashReportingAllowed(), isFalse);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+    });
   });
 
   test('izin kaydı yenilenince (invalidate) dinleyici bozulmaz', () async {
