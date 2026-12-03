@@ -329,11 +329,12 @@ class AppLock { static const String key = 'app_lock.enabled'; }
         'lib/a.dart': r'''
 class H {
   static Future<void> writeSecureSetting(String key, Object? value) async {}
-  Future<void> g() => HiveService.writeSecureSetting('leak', 1);
+  void g() => writeSecureSetting('leak', 1);
+  Future<void> h() => writeSecureSetting('leak2', 1);
 }
 ''',
       });
-      expect(scan.found.keys, ['leak']);
+      expect(scan.found.keys, unorderedEquals(['leak', 'leak2']));
       expect(scan.noNewKeys, isEmpty);
     });
   });

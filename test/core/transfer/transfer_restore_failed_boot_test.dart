@@ -20,6 +20,7 @@ import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
@@ -172,6 +173,7 @@ void main() {
   );
 
   void resetProcessState() {
+    DeviceIdService.debugResetCacheForTesting();
     HiveEncryptionService.forgetCachedCipherAfterErasure();
     HiveService.debugResetInitializedForTesting();
     DbInstanceGuard.reset();
@@ -576,6 +578,41 @@ void main() {
       printOnFailure('(iii) support/*: $listing');
 
       await restoreAndExpectNothingLost();
+    }, timeout: slow);
+
+    test('DOLU kutu kümesi: temiz kurulumda (BootPreparation.run + '
+        'DbOpenGuard.open) dolu .hive dosyaları cihazdakiyle (H1 c9f63e8f, '
+        'iOS ve Android) aynı', () async {
+      final b = await boot();
+      expect(b.dbStatus, DbBootStatus.success);
+      final filled = <String, int>{
+        for (final f in support.listSync().whereType<File>())
+          if (f.path.endsWith('.hive') && f.lengthSync() > 0)
+            p.basename(f.path): f.lengthSync(),
+      };
+      final all = [
+        for (final f in support.listSync().whereType<File>())
+          if (f.path.endsWith('.hive')) p.basename(f.path),
+      ];
+      debugPrint('YEREL dolu .hive dosyaları (bayt): $filled');
+      debugPrint('YEREL toplam .hive dosyası: ${all.length}');
+      // H1 ölçümü (temiz-kurulum-dosyalar.md): dolu yalnız bu dört kutu.
+      expect(filled.keys.toSet(), {
+        'app_health_logs.hive',
+        'app_meta.hive',
+        'box_cipher_registry.hive',
+        'hive_encryption_migration.hive',
+      });
+      // Boyutlar (cihaz iOS = Android = yerel, 2026-12-03 ölçümü): app_meta 2199 ·
+      // app_health_logs 5729 · box_cipher_registry 728 · hive_encryption_migration
+      // 25; toplam 38 `.hive` dosyası. Hive ekleme günlüğü tutar: kutuya her
+      // yazım tam bir çerçeve ekler (yüzlerce bayt), yani bir fazla/eksik yazım
+      // ±64 bayttan çok kaydırır. Zaman damgası uzunluğu için küçük pay bırakıldı.
+      expect(filled['hive_encryption_migration.hive'], 25);
+      expect(filled['box_cipher_registry.hive'], 728);
+      expect(filled['app_meta.hive'], closeTo(2199, 64));
+      expect(filled['app_health_logs.hive'], closeTo(5729, 64));
+      expect(all.length, 38);
     }, timeout: slow);
 
     test('(ii-d) kullanıcının KENDİ ayarı secure_settings\'te + hata sayacı '
