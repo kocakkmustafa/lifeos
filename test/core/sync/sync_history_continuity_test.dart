@@ -94,6 +94,18 @@ class _MemoryRest {
       request.url.pathSegments.last == table &&
       !(request.url.queryParameters['id'] ?? '').startsWith('eq.');
 
+  /// LIFE-096: şifreli tabloya giden, [recordType] türünde satır taşıyan POST.
+  bool isEncryptedPostOf(http.Request request, String recordType) {
+    if (request.method != 'POST' ||
+        request.url.pathSegments.last != kEncryptedSyncTable) {
+      return false;
+    }
+    final decoded = jsonDecode(request.body);
+    return (decoded is List ? decoded : [decoded]).any(
+      (row) => (row as Map)['record_type'] == recordType,
+    );
+  }
+
   bool isEntryLookup(http.Request request, String id) =>
       request.method == 'GET' &&
       request.url.pathSegments.last == 'tracker_entries' &&
@@ -424,6 +436,18 @@ void main() {
     );
   }
 
+  /// LIFE-096: şifreli tablodaki satırın çözülmüş yükü (sunucuya giden gerçek
+  /// içerik); yalnız satırın varlığını değil, DEĞERİNİ ölçmek için.
+  Future<Map<String, dynamic>> remotePayload(String id) async {
+    final row = rest.tables[kEncryptedSyncTable]![id];
+    expect(row, isNotNull, reason: 'encrypted row missing for $id');
+    final decoded = await EncryptedSyncRowCodec.fromRow(
+      row: row!,
+      keyResolver: SyncKeyService.getKeyForVersion,
+    );
+    return decoded.payload;
+  }
+
   Future<void> reopen() async {
     SyncService.stopBackground();
     await Hive.close();
@@ -546,7 +570,11 @@ void main() {
         reason: syncContext(),
       );
       expect(localIds(), ids);
-      expect(rest.encryptedIds.containsAll(ids), isTrue);
+      // Tam küme: beş girdi + takipçi; ne eksik ne fazla yazım.
+      expect(rest.encryptedIds, {...ids, _tracker});
+      for (final age in [7, 30, 31, 60, 90]) {
+        expect((await remotePayload(_id(age)))['valueNum'], age);
+      }
       expect(rest.requests.where((r) => r.method == 'DELETE'), isEmpty);
       await expectExport(ids);
       await SyncService.setEnabled(false);
@@ -592,7 +620,14 @@ void main() {
         TrackerEntry.fromMap(HiveService.readEntry(_id(90))!).entryDate,
         occurrence,
       );
-      expect(rest.encryptedIds, contains(_id(90)));
+      // Sunucuya giden değer düzenlenmiş değerdir ve özgün oluş günü korunur.
+      final remote = await remotePayload(_id(90));
+      expect(remote['valueNum'], 199);
+      expect(
+        TrackerEntry.fromMap(remote).entryDate,
+        occurrence,
+        reason: 'uploaded payload keeps the original occurrence day',
+      );
       await reopen();
       expect(HiveService.readEntry(_id(90))!['valueNum'], 199);
       await expectExport({_id(90)});
@@ -1112,8 +1147,9 @@ void main() {
       final requested = Completer<void>();
       final release = Completer<void>();
       rest.beforeRequest = (request) async {
-        if (request.method == 'POST' &&
-            request.url.pathSegments.last == kEncryptedSyncTable) {
+        // Kanca YALNIZ girdi (221) satırını taşıyan şifreli POST'ta durur: ilk
+        // şifreli POST takipçinindir ve girdi onayı ancak bunda sınanır.
+        if (rest.isEncryptedPostOf(request, 'entry')) {
           if (!requested.isCompleted) requested.complete();
           await release.future;
         }
@@ -1130,6 +1166,9 @@ void main() {
         expect(rest.requests.length, count);
         expect(callbacks, 0);
         ScopeService.setCurrentUserId(_a);
+        // Pozitif kontrol: eski A isteği gerçekten gitti (sunucuda satır var);
+        // yine de yerel onay yayımlanmadı.
+        expect(rest.encryptedIds, contains(_id(221)));
         expect(
           HiveService.readEntry(_id(221))!['localSyncPending'],
           isTrue,
@@ -1141,6 +1180,232 @@ void main() {
       }
     },
   );
+
+  // LIFE-096: düz yazım yoluna bağlı silinen uçuş-içi, silme ve CAS testlerinin
+  // ŞİFRELİ yazım yolundaki karşılıkları (gözden geçiren AÇIK-1/2/3). Onay
+  // (`_acknowledgeEntry`) ve yeniden deneme (`_completeSync`) iki yolda ortaktır;
+  // burada şifreli POST/PATCH sırasında gelen eşzamanlı yazım ölçülür.
+  group('encrypted push in-flight, delete and CAS contracts', () {
+    Future<Map<String, dynamic>> remoteEncryptedEntry(
+      int n, {
+      required DateTime updated,
+      double? value,
+      String author = _device,
+    }) async {
+      final payload = TrackerEntryDto.fromRow(
+        remoteEntry(n, updated: updated, value: value)..['device_id'] = author,
+      ).toLocal().toMap();
+      return encryptedRow('entry', payload, author: author);
+    }
+
+    for (final change in ['edit', 'delete']) {
+      test('E1 same ID actual-writer $change during the INSERT POST is not '
+          'acknowledged as the old row', () async {
+        await seedLocal(140);
+        var changed = false;
+        rest.beforeRequest = (request) async {
+          if (!changed && rest.isEncryptedPostOf(request, 'entry')) {
+            changed = true;
+            if (change == 'edit') {
+              await updateWithWriter(_id(140), value: 991);
+            } else {
+              await TrackerEntryWriter.deleteEntry(_id(140));
+              SyncService.stopBackground();
+            }
+          }
+        };
+        await SyncService.syncNow();
+        expect(changed, isTrue);
+        rest.beforeRequest = null;
+        await SyncService.syncNow();
+        final local = HiveService.readEntry(_id(140))!;
+        final remote = await remotePayload(_id(140));
+        if (change == 'edit') {
+          expect(local['valueNum'], 991);
+          expect(remote['valueNum'], 991, reason: syncContext());
+        } else {
+          expect(local['isDeleted'], isTrue);
+          expect(remote['isDeleted'], isTrue, reason: syncContext());
+        }
+        expect(local['localSyncPending'], isNot(true));
+        await reopen();
+        expect(
+          HiveService.readEntry(_id(140))!['isDeleted'],
+          change == 'delete',
+        );
+        await expectExport({_id(140)});
+      });
+
+      test(
+        'E1 same ID actual-writer $change during PATCH is not acknowledged as '
+        'the old row',
+        () async {
+          final authored = now.subtract(const Duration(days: 1));
+          rest.put(
+            kEncryptedSyncTable,
+            await remoteEncryptedEntry(150, updated: authored),
+          );
+          await seedLocal(
+            150,
+            updated: authored,
+            pending: false,
+            created: false,
+          );
+          await updateWithWriter(_id(150), value: 88);
+          var changed = false;
+          rest.beforeRequest = (request) async {
+            if (!changed &&
+                request.method == 'PATCH' &&
+                request.url.pathSegments.last == kEncryptedSyncTable &&
+                request.url.queryParameters['id'] == 'eq.${_id(150)}') {
+              changed = true;
+              if (change == 'edit') {
+                await updateWithWriter(_id(150), value: 992);
+              } else {
+                await TrackerEntryWriter.deleteEntry(_id(150));
+                SyncService.stopBackground();
+              }
+            }
+          };
+          await SyncService.syncNow();
+          expect(changed, isTrue);
+          rest.beforeRequest = null;
+          await SyncService.syncNow();
+          final local = HiveService.readEntry(_id(150))!;
+          final remote = await remotePayload(_id(150));
+          if (change == 'edit') {
+            expect(local['valueNum'], 992);
+            expect(remote['valueNum'], 992, reason: syncContext());
+          } else {
+            expect(local['isDeleted'], isTrue);
+            expect(remote['isDeleted'], isTrue, reason: syncContext());
+          }
+          expect(local['localSyncPending'], isNot(true));
+        },
+      );
+    }
+
+    test('E2 explicit local delete reaches the encrypted table; a failed PATCH '
+        'keeps it retryable across reopen', () async {
+      final authored = now.subtract(const Duration(days: 1));
+      rest.put(
+        kEncryptedSyncTable,
+        await remoteEncryptedEntry(190, updated: authored),
+      );
+      await seedLocal(190, updated: authored, pending: false, created: false);
+      await TrackerEntryWriter.deleteEntry(_id(190));
+      SyncService.stopBackground();
+      rest.failMethod = 'PATCH';
+      rest.failTable = kEncryptedSyncTable;
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+      expect(HiveService.readEntry(_id(190))!['isDeleted'], isTrue);
+      expect(HiveService.readEntry(_id(190))!['localSyncPending'], isTrue);
+      expect(
+        (await remotePayload(_id(190)))['isDeleted'],
+        isNot(true),
+        reason: 'the failed replace must leave the remote row untouched',
+      );
+      await reopen();
+      expect(HiveService.readEntry(_id(190))!['isDeleted'], isTrue);
+      expect(HiveService.readEntry(_id(190))!['localSyncPending'], isTrue);
+      rest.failMethod = null;
+      rest.failTable = null;
+      await SyncService.syncNow();
+      expect((await remotePayload(_id(190)))['isDeleted'], isTrue);
+      expect(HiveService.readEntry(_id(190))!['isDeleted'], isTrue);
+      expect(HiveService.readEntry(_id(190))!['localSyncPending'], isNot(true));
+    });
+
+    test(
+      'E3 encrypted CAS: a concurrent same-time change makes the replace match '
+      'nothing, and the filters carry updated_at, device_id and content_hash',
+      () async {
+        final authored = now.subtract(const Duration(days: 1));
+        final original = await remoteEncryptedEntry(160, updated: authored);
+        rest.put(kEncryptedSyncTable, original);
+        await seedLocal(160, updated: authored, pending: false, created: false);
+        await updateWithWriter(_id(160), value: 88);
+        // Aynı yazar ve aynı zaman, farklı içerik: yalnız content_hash ayırt eder.
+        final concurrent = await remoteEncryptedEntry(
+          160,
+          updated: authored,
+          value: 555,
+        );
+        expect(concurrent['updated_at'], original['updated_at']);
+        expect(concurrent['device_id'], original['device_id']);
+        expect(concurrent['content_hash'], isNot(original['content_hash']));
+        var collided = false;
+        rest.beforeRequest = (request) async {
+          if (!collided &&
+              request.method == 'PATCH' &&
+              request.url.pathSegments.last == kEncryptedSyncTable) {
+            collided = true;
+            rest.put(kEncryptedSyncTable, concurrent);
+          }
+        };
+        await SyncService.syncNow();
+        expect(collided, isTrue);
+        expect(
+          rest.writes.where(
+            (write) =>
+                write.method == 'PATCH' &&
+                write.table == kEncryptedSyncTable &&
+                write.matched == 0,
+          ),
+          isNotEmpty,
+          reason: 'the first stale CAS must fail, even on a timestamp tie',
+        );
+        final patches = rest.requests
+            .where(
+              (request) =>
+                  request.method == 'PATCH' &&
+                  request.url.pathSegments.last == kEncryptedSyncTable,
+            )
+            .toList();
+        expect(patches, isNotEmpty);
+        for (final patch in patches) {
+          for (final filter in [
+            'user_id',
+            'id',
+            'updated_at',
+            'device_id',
+            'content_hash',
+          ]) {
+            expect(
+              patch.url.queryParameters.keys,
+              contains(filter),
+              reason: 'real CAS port must filter on $filter',
+            );
+          }
+        }
+      },
+    );
+
+    test('E4 encrypted INSERT collision (23505) does not overwrite the newly '
+        'observed remote row', () async {
+      await seedLocal(170);
+      var collided = false;
+      rest.beforeRequest = (request) async {
+        if (!collided && rest.isEncryptedPostOf(request, 'entry')) {
+          collided = true;
+          rest.put(
+            kEncryptedSyncTable,
+            await remoteEncryptedEntry(
+              170,
+              updated: now.add(const Duration(days: 1)),
+              value: 999,
+              author: 'author-device',
+            ),
+          );
+        }
+      };
+      await SyncService.syncNow();
+      expect(collided, isTrue);
+      expect((await remotePayload(_id(170)))['valueNum'], 999);
+      expect(HiveService.readEntry(_id(170))!['valueNum'], 999);
+    });
+  });
 
   // Silinmiş kaydın diriltilmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §3 "Açık
   // risk"): bekleme süresinden uzun çevrimdışı kalan cihaz, sunucudan temizlenmiş
