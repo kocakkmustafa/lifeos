@@ -18,6 +18,8 @@ import 'package:lifeos/features/archive_center/archive_center_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+import '../../helpers/pump_until.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory fixture;
@@ -383,9 +385,25 @@ void main() {
               await Hive.box<Map>('lifeos_tombstones').close();
             }
             await tester.tap(find.text(l10n.archiveDialogDeletePermanently));
-            await Future<void>.delayed(const Duration(milliseconds: 100));
-            await tester.pumpAndSettle();
           });
+          // LIFE-185: wait for the OUTCOME, not an assumed IO speed. The old
+          // fixed 100 ms + pumpAndSettle raced the real erasure IO: under load
+          // pumpAndSettle timed out while the progress state was still shown
+          // and the expectations below saw half-finished state.
+          final outcomeText = switch (outcome) {
+            'offline' => l10n.archiveRemotePending,
+            'guest' =>
+              bulk ? l10n.archiveSnackDeletedMany(2) : l10n.archiveSnackDeleted,
+            _ => l10n.genericError,
+          };
+          await pumpUntil(
+            tester,
+            () => find.text(outcomeText).evaluate().isNotEmpty,
+            description:
+                'archive erasure outcome "$outcomeText" '
+                '($language bulk=$bulk $outcome)',
+          );
+          await tester.pumpAndSettle();
           if (outcome == 'storage-error') {
             expect(find.text(l10n.genericError), findsOneWidget);
             expect(HiveService.readTracker('tracker-0'), isNotNull);
