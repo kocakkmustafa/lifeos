@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -50,6 +51,10 @@ Future<void> _send(WidgetTester tester, String code) async {
   final container = ProviderContainer(
     overrides: [
       aiAvailableProvider.overrideWith((ref) async => true),
+      // Pozitif kontrolde ödeme duvarı gerçek mağazayı başlatmasın (hermetik).
+      subscriptionProductsProvider.overrideWith(
+        (ref) async => const <SubscriptionProduct>[],
+      ),
       chatPendingStoreProvider.overrideWithValue(mem.store),
       currencySymbolProvider.overrideWith((ref) async => '₺'),
       aiParseServiceProvider.overrideWithValue(parse),

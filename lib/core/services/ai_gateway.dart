@@ -98,11 +98,13 @@ class AiGatewayClient {
   /// status (LIFE-193; server contract: supabase/functions/ai-gateway/handler.ts
   /// and docs/AI_GATEWAY.md). Anything outside this table keeps the status's
   /// fixed public code, so a stray 403 can never open the purchase screen:
-  /// - 403 `consent_required`: no active server consent record (consent screen,
+  /// - 403 `consent_required`: no active server consent record, or its scope
+  ///   does not cover the requested sensitivity class (consent screen,
   ///   LIFE-155; never the paywall). Refused before quota is reserved.
   /// - 403 `entitlement_required`: trial/subscription decision (paywall).
-  /// - 503 `consent_unavailable`: the consent record could not be read; the
-  ///   gateway fails closed. Transient, not a purchase decision.
+  /// - 503 `consent_unavailable`: the consent record could not be read (or is
+  ///   malformed); the gateway fails closed. Treated as a temporary error, not
+  ///   a purchase decision.
   static const _bodyCodes = <int, Set<String>>{
     403: {'consent_required', 'entitlement_required'},
     409: {'review_required', 'request_not_retryable'},

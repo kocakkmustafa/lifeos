@@ -77,16 +77,22 @@ Matcher _error(String code) =>
     isA<AiGatewayException>().having((e) => e.code, 'code', code);
 
 class _ErrorStreamClient extends http.BaseClient {
-  _ErrorStreamClient(this.status, {this.oversize = false});
+  _ErrorStreamClient(this.status, {this.oversize = false, this.bodyText});
   final int status;
   final bool oversize;
+
+  /// When set, this exact text is the first (and only) chunk; the stream then
+  /// stays open like the other bodies here.
+  final String? bodyText;
   bool cancelled = false;
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     late StreamController<List<int>> body;
     body = StreamController<List<int>>(
       onListen: () {
-        body.add(utf8.encode(oversize ? 'x' * 2048 : 'private upstream'));
+        body.add(
+          utf8.encode(bodyText ?? (oversize ? 'x' * 2048 : 'private upstream')),
+        );
       },
       onCancel: () {
         cancelled = true;
@@ -294,6 +300,18 @@ void main() {
         (403, 'x' * 2048, 'unavailable'),
         (403, jsonEncode({'error': 'SECRET'}), 'unavailable'),
         (403, jsonEncode({'error': 42}), 'unavailable'),
+        // Geçerli JSON ama 1 KB sınırını aşar: sınırlı okuma gövdeyi almaz.
+        // (`complete` kapısı ayrı testte: akış açık kalan geçerli gövde.)
+        (
+          403,
+          jsonEncode({'error': 'entitlement_required', 'pad': 'x' * 2048}),
+          'unavailable',
+        ),
+        (
+          403,
+          jsonEncode({'error': 'consent_required', 'pad': 'x' * 2048}),
+          'unavailable',
+        ),
         (403, jsonEncode(['entitlement_required']), 'unavailable'),
         // Kod yanlış durumla gelirse güvenilmez: tablo durum başınadır.
         (403, jsonEncode({'error': 'consent_unavailable'}), 'unavailable'),
@@ -359,6 +377,32 @@ void main() {
     expect(requests.single.method, 'GET');
     expect(requests.single.body, isEmpty);
     expect(requests.single.url.query, isEmpty);
+  });
+  test('LIFE-193: gövde tam okunamadıysa (akış açık kaldı) geçerli '
+      'entitlement_required/consent_required bile güvenilmez', () async {
+    for (final serverCode in ['entitlement_required', 'consent_required']) {
+      final transport = _ErrorStreamClient(
+        403,
+        bodyText: jsonEncode({'error': serverCode}),
+      );
+      final generation = Object();
+      final gateway = AiGatewayClient(
+        enabled: true,
+        endpoint: Uri.https('fixture.invalid', '/gateway'),
+        publishableKey: 'fixture',
+        client: transport,
+        session: () => const AiGatewaySession(_user, _session, 'fixture'),
+        epoch: () => generation,
+        isWiping: () => false,
+      );
+      await expectLater(
+        gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true),
+        throwsA(_error('unavailable')),
+        reason: serverCode,
+      );
+      expect(transport.cancelled, isTrue, reason: serverCode);
+      transport.close();
+    }
   });
   test(
     'every HTTP error stream is bounded and cancelled without leaking its body',
