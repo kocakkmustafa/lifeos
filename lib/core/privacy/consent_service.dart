@@ -176,7 +176,24 @@ class ConsentService {
   static void debugResetQueues() {
     _localTail = Future<void>.value();
     _serverTail = Future<void>.value();
+    _unsaved = null;
   }
+
+  /// Geri çekme kararı depoya YAZILAMADIYSA bellekteki (kapalı) hâl. Sonraki
+  /// kararlar ve sunucu eşlemesi depodaki eski "verildi" kaydını değil bunu
+  /// esas alır; yoksa başka bir izin değişikliği kapıyı kullanıcı eylemi
+  /// olmadan yeniden açardı. Bir yazım başarılı olunca temizlenir. Süreç
+  /// geneli (kuyruklar gibi); uygulama yeniden başlayınca depodaki kayıt geçerli.
+  static ConsentSnapshot? _unsaved;
+
+  ConsentSnapshot _current() => _unsaved ?? store.read();
+
+  /// [account] için son doğrulanan sunucu kapsamı. Kayıt hiç yoksa ama bu
+  /// hesabın yerelde bir R1 kararı varsa durum BELİRSİZDİR (`?`): eşitleme
+  /// haritası bozuk/okunamıyorsa geri çekme DELETE'siz "eşit" sayılmaz.
+  String _confirmed(String account, ConsentSnapshot snap) =>
+      store.readSyncedScope(account) ??
+      (snap.entry(ConsentPurpose.aiTransfer)?.accountId == account ? '?' : '');
 
   static Future<T> _enqueue<T>(
     Future<void> Function() tail,
@@ -201,7 +218,7 @@ class ConsentService {
   static Future<T> _server<T>(Future<T> Function() job) =>
       _enqueue(() => _serverTail, (t) => _serverTail = t, job);
 
-  ConsentSnapshot get snapshot => store.read();
+  ConsentSnapshot get snapshot => _current();
 
   /// İzni ver. R1'de [aiScope]: `finance` / `relationships` seçimleri.
   Future<ConsentResult> grant(
@@ -226,7 +243,7 @@ class ConsentService {
     // Yerel bölüm: yaz + (geri çekmede) bellek kapısını hemen kapat + hızlı
     // etkiler. Sunucuyu BEKLEMEZ.
     final r = await _local<Object>(() async {
-      final before = store.read();
+      final before = _current();
       if (grant && purpose.accountBound && account == null) {
         return ConsentResult(ConsentOutcome.signedOut, before);
       }
@@ -250,6 +267,7 @@ class ConsentService {
         // Verme saklanamıyorsa izin açılmaz.
         return ConsentResult(ConsentOutcome.storageFailed, before);
       }
+      _unsaved = saved ? null : next;
       // Geri çekme: kayıt saklanamasa da kapı KAPANIR (bellek + etkiler).
       if (!grant) onSnapshot(next);
       await _runEffects(purpose, enabled: grant, slow: false);
@@ -267,12 +285,8 @@ class ConsentService {
     if (purpose == ConsentPurpose.aiTransfer ||
         purpose == ConsentPurpose.health) {
       // Kayıt saklanamadıysa (geri çekme) sunucuya YİNE de geri çekilmiş durum
-      // gider: bellekteki karar `local.next`, depodaki eski kayıt değil.
-      serverOk = await _syncAfterChange(
-        local.before,
-        account,
-        decided: local.saved ? null : local.next,
-      );
+      // gider (`_unsaved`), depodaki eski kayıt değil.
+      serverOk = await _syncAfterChange(local.before, account);
     }
     final outcome = !local.saved
         ? ConsentOutcome.withdrawnUnsaved
@@ -307,11 +321,7 @@ class ConsentService {
   /// kararın verildiği andaki R1 kaydının hesabı. Oturumdaki hesap için hemen
   /// eşitlenir; diğeri (oturum kapalı ya da başka hesap) eşit değilse BEKLİYOR
   /// sayılır, o hesap oturum açınca [retryPending] eşitler.
-  Future<bool> _syncAfterChange(
-    ConsentSnapshot before,
-    String? current, {
-    ConsentSnapshot? decided,
-  }) async {
+  Future<bool> _syncAfterChange(ConsentSnapshot before, String? current) async {
     final accounts = <String>{
       ?current,
       ?before.entry(ConsentPurpose.aiTransfer)?.accountId,
@@ -319,8 +329,8 @@ class ConsentService {
     var ok = true;
     for (final a in accounts) {
       if (a == current) {
-        ok = await _reconcile(a, decided: decided) && ok;
-      } else if (!_inSync(a, decided ?? store.read())) {
+        ok = await _reconcile(a) && ok;
+      } else if (!_inSync(a, _current())) {
         ok = false;
       }
     }
@@ -329,37 +339,35 @@ class ConsentService {
 
   bool _inSync(String account, ConsentSnapshot snap) =>
       snap.serverScopeWire(accountId: account).join(',') ==
-      (store.readSyncedScope(account) ?? '');
+      _confirmed(account, snap);
 
   /// [account] için sunucudaki kaydı GÜNCEL yerel karara eşitler (sunucu
   /// kuyruğunda, çalışırken okur). Eşitse ağa gitmez. İstekten ÖNCE `?`
   /// (belirsiz) yazılır: istek gitmiş ama sonucu görülmediyse ya da uygulama
   /// arada öldüyse sonraki deneme yeniden eşitler.
-  Future<bool> _reconcile(String account, {ConsentSnapshot? decided}) =>
-      _server<bool>(() async {
-        if (accountId() != account) return false;
-        final want = (decided ?? store.read()).serverScopeWire(
-          accountId: account,
+  Future<bool> _reconcile(String account) => _server<bool>(() async {
+    if (accountId() != account) return false;
+    final snap = _current();
+    final want = snap.serverScopeWire(accountId: account);
+    final wantKey = want.join(',');
+    if (wantKey == _confirmed(account, snap)) return true;
+    await store.writeSyncedScope(account, '?');
+    try {
+      if (want.isEmpty) {
+        await remote.delete(account: account);
+      } else {
+        await remote.put(
+          consentVersion: ConsentPurpose.aiTransfer.textVersion,
+          scope: want,
+          account: account,
         );
-        final wantKey = want.join(',');
-        if (wantKey == (store.readSyncedScope(account) ?? '')) return true;
-        await store.writeSyncedScope(account, '?');
-        try {
-          if (want.isEmpty) {
-            await remote.delete(account: account);
-          } else {
-            await remote.put(
-              consentVersion: ConsentPurpose.aiTransfer.textVersion,
-              scope: want,
-              account: account,
-            );
-          }
-          await store.writeSyncedScope(account, wantKey);
-          return true;
-        } catch (_) {
-          return false;
-        }
-      });
+      }
+      await store.writeSyncedScope(account, wantKey);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  });
 
   /// Sunucu kaydını oturumdaki hesap için yerel karara eşitler (açılışta, oturum
   /// açılınca, rıza merkezi açılınca). Zaten eşitse ağ çağrısı YOK.

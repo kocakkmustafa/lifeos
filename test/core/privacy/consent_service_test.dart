@@ -353,6 +353,61 @@ void main() {
       },
     );
 
+    test(
+      'kayıt yazılamayan geri çekmeden SONRA başka karar kapıyı yeniden AÇMAZ; eski kayıt sunucuya PUT edilmez',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        remote.calls.clear();
+        store.failWrites = true;
+        final w = await s.withdraw(ConsentPurpose.aiTransfer, source: 'b');
+        expect(w.outcome, ConsentOutcome.withdrawnUnsaved);
+        expect(remote.calls, ['DELETE user-a']);
+        remote.calls.clear();
+
+        // Depo düzelir; kullanıcı BAŞKA bir izni (R3) verir.
+        store.failWrites = false;
+        final r3 = await s.grant(ConsentPurpose.crashReport, source: 'c');
+        expect(r3.outcome, ConsentOutcome.done);
+        expect(
+          ui.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+          isFalse,
+          reason: 'bellek kapısı kullanıcı eylemi olmadan yeniden açılmadı',
+        );
+        expect(
+          store.read().isGranted(
+            ConsentPurpose.aiTransfer,
+            accountId: 'user-a',
+          ),
+          isFalse,
+          reason: 'başarılı yazım geri çekilmiş R1 durumunu da saklar',
+        );
+        expect(await s.retryPending(), isTrue);
+        expect(
+          remote.calls.where((c) => c.startsWith('PUT')),
+          isEmpty,
+          reason:
+              'eski "verildi" PUT edilmedi (eşitleme kaydı yazılamadığı için '
+              'idempotent DELETE yinelenebilir)',
+        );
+        expect(store.synced['user-a'], '');
+      },
+    );
+
+    test(
+      'eşitleme kaydı kayıp/okunamazken geri çekme DELETE\'siz "eşit" sayılmaz',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        remote.calls.clear();
+        store.synced.remove('user-a'); // harita bozuldu / okunamadı
+        final r = await s.withdraw(ConsentPurpose.aiTransfer, source: 'b');
+        expect(r.outcome, ConsentOutcome.done);
+        expect(remote.calls, ['DELETE user-a']);
+        expect(store.synced['user-a'], '');
+      },
+    );
+
     test('PUT ve DELETE iç içe geçmez (sunucu sıralamaz)', () async {
       final s = make();
       remote.gate = Completer<void>();
