@@ -59,7 +59,6 @@ const authAdminUse =
   /\bauth\s*\.\s*admin\b|\{[^}]*\badmin\b[^}]*\}\s*=\s*[\w.]*\bauth\b/;
 // Raw HTTP to the REST or Auth admin API: only `/rest/v1/rpc/` is read.
 const rawPath = /\/rest\/v1\/(?!rpc\/)|\/auth\/v1\/admin/g;
-const contractTable = /\btable:\s*["']([a-z_][a-z0-9_]*)["']/g;
 
 // Production source: not a test file, any of the script extensions.
 const sourceFile = /\.(ts|tsx|mts|js|mjs)$/;
@@ -67,6 +66,22 @@ const testFile = /_test\.(ts|tsx|mts|js|mjs)$/;
 // Helpers that exist only to drive the LOCAL stack from tests (documented in
 // README "Local stack probe"); they use the secret key against 127.0.0.1 only.
 const localTestSupport = new Set(["local_stack.ts"]);
+
+// Per table, the operations a cleanup-contract source implies: every step
+// object with a `table:` is a delete, unless it carries `nullify: true`, which
+// the function turns into an update.
+export function contractOperations(src: string): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const m of stripComments(src).matchAll(/\{[^{}]*\}/g)) {
+    const t = /\btable:\s*["']([a-z_][a-z0-9_]*)["']/.exec(m[0]);
+    if (!t) continue;
+    const op = /\bnullify:\s*true\b/.test(m[0]) ? "update" : "delete";
+    const ops = out.get(t[1]) ?? new Set<string>();
+    ops.add(op);
+    out.set(t[1], ops);
+  }
+  return out;
+}
 
 // Blank out comments, keep string contents (so `"https://x"` and `"/*"` stay).
 export function stripComments(src: string): string {
@@ -251,7 +266,10 @@ Deno.test("what each function does with the service key equals the authority tab
     const declared = new Map(
       Object.entries(want.tables).map(([t, o]) => [t, new Set(o)]),
     );
-    let dynamicTables = new Set<string>();
+    // Tables reached through `.from(<value>)`: the declared source says which
+    // tables, and which operation each step performs (a step with
+    // `nullify: true` updates, every other step deletes).
+    let dynamicByTable = new Map<string, Set<string>>();
     if (got.dynamicFrom > 0) {
       if (!want.dynamicTablesFrom) {
         problems.push(
@@ -261,21 +279,23 @@ Deno.test("what each function does with the service key equals the authority tab
         const src = await Deno.readTextFile(
           new URL(`${name}/${want.dynamicTablesFrom}`, functionsDir),
         );
-        dynamicTables = new Set(
-          [...stripComments(src).matchAll(contractTable)].map((m) => m[1]),
-        );
-        if (dynamicTables.size === 0) {
+        dynamicByTable = contractOperations(src);
+        if (dynamicByTable.size === 0) {
           problems.push(
-            `${name}: no table names found in ${want.dynamicTablesFrom}`,
+            `${name}: no table steps found in ${want.dynamicTablesFrom}`,
           );
         }
-      }
-      // The declared source feeds `.from(<value>)`: only these operations are
-      // allowed on those tables (what the code does with them today).
-      for (const op of got.dynamicOps) {
-        if (op !== "delete" && op !== "update") {
+        // The operations the code performs through `.from(<value>)` are
+        // exactly the ones the steps imply (no insert, no select, nothing
+        // missing).
+        const implied = sorted(
+          new Set([...dynamicByTable.values()].flatMap((s) => [...s])),
+        ).join();
+        if (implied !== sorted(got.dynamicOps).join()) {
           problems.push(
-            `${name}: .from(<non-literal>).${op}( used; dynamic tables are declared for delete/update only`,
+            `${name}: ${want.dynamicTablesFrom} steps imply ${implied} but the code does ${
+              sorted(got.dynamicOps).join()
+            } through .from(<non-literal>)`,
           );
         }
       }
@@ -295,27 +315,36 @@ Deno.test("what each function does with the service key equals the authority tab
         }
       }
     }
-    // Every declared table must still be reached, by literal or by the declared source.
+    // Every declared table must still be reached, and with exactly the
+    // operations listed: literal calls plus the declared source's steps.
     for (const [t, ops] of declared) {
-      const seenLiteral = got.tables.get(t);
-      if (!seenLiteral && !dynamicTables.has(t)) {
+      const actual = new Set([
+        ...(got.tables.get(t) ?? []),
+        ...(dynamicByTable.get(t) ?? []),
+      ]);
+      if (actual.size === 0) {
         problems.push(
           `${name}: authority.json lists ${t} but the code no longer touches it`,
         );
         continue;
       }
       for (const op of ops) {
-        const covered = (seenLiteral?.has(op) ?? false) ||
-          (dynamicTables.has(t) && got.dynamicOps.has(op));
-        if (!covered) {
+        if (!actual.has(op)) {
           problems.push(
             `${name}: authority.json lists ${t} ${op} but the code does not do it`,
           );
         }
       }
+      for (const op of dynamicByTable.get(t) ?? []) {
+        if (!ops.has(op)) {
+          problems.push(
+            `${name}: ${want.dynamicTablesFrom} makes ${t} ${op}, not in authority.json`,
+          );
+        }
+      }
     }
     // Dynamic tables must all be declared.
-    for (const t of dynamicTables) {
+    for (const t of dynamicByTable.keys()) {
       if (!declared.has(t)) {
         problems.push(
           `${name}: ${want.dynamicTablesFrom} names table ${t} not in authority.json`,
@@ -452,5 +481,22 @@ Deno.test("the scanner reads chains, rpc calls and admin use, and reports what i
       "t_glob",
     ),
     "/* inside a string does not open a comment",
+  );
+
+  // The cleanup contract decides the operation per table (bot review finding).
+  const ops = contractOperations(
+    `export const steps = [
+      { label: "a", table: "t_a", column: "c", nullify: true },
+      { label: "b", table: "t_a", column: "d" },
+      { label: "c", table: "t_c", column: "c" },
+      // { label: "x", table: "t_comment", column: "c" },
+    ];
+    export type Step = { table: string };`,
+  );
+  assert(
+    sorted(ops.get("t_a") ?? []).join() === "delete,update" &&
+      sorted(ops.get("t_c") ?? []).join() === "delete" &&
+      !ops.has("t_comment") && ops.size === 2,
+    "operations per table come from nullify; comments and types are ignored",
   );
 });

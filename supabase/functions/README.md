@@ -272,7 +272,8 @@ operation or RPC therefore needs a row in the same pull request.
 
 What the test can and cannot see. It reads the call shapes the code uses
 today: `.from("t").op(`, `.from(<value>).op(` (the tables named in
-`delete-account/deletion_contract.ts`, delete/update only), `rpc("name"`,
+`delete-account/deletion_contract.ts`, each with the operation its step
+implies: `nullify: true` updates, every other step deletes), `rpc("name"`,
 `.auth.admin`, with type arguments, line breaks and comments handled. It
 **reports** instead of passing a `.from(` or `rpc(` of any other shape, a raw
 `/rest/v1/` (other than `/rest/v1/rpc/`) or `/auth/v1/admin` path, and any
