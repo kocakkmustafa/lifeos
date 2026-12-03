@@ -146,6 +146,34 @@ void main() {
     );
 
     test(
+      'yazılamayan geri çekme + başka hesabın purge\'ü: kapı yeniden AÇILMAZ',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.crashReport, source: 'a');
+        account = 'user-b';
+        await s.grant(ConsentPurpose.crashReport, source: 'b');
+        store.failWrites = true;
+        final r = await s.withdraw(ConsentPurpose.crashReport, source: 'b-cek');
+        expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-b'),
+          isFalse,
+        );
+        store.failWrites = false;
+        expect(await s.purgeAccount('user-a'), isTrue);
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-b'),
+          isFalse,
+          reason: 'B\'nin yazılamayan geri çekmesi purge ile kaybolmadı',
+        );
+        expect(
+          s.snapshot.history(ConsentPurpose.crashReport, accountId: 'user-a'),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
       'purgeAccount yazım hatasında false döner ve kayıt bozulmaz',
       () async {
         final s = make();

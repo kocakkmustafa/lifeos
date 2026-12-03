@@ -188,7 +188,53 @@ void main() {
       });
     }
 
-    test('bozuk tek satır yalnız o olayı düşürür', () {
+    test('v2: çözülemeyen bir geri çekme satırı eski verilmeyi DİRİLTMEZ '
+        '(bütün kayıt boş = kapalı)', () {
+      final s = ConsentSnapshot.empty
+          .withGrant(
+            ConsentPurpose.crashReport,
+            at: _t,
+            source: 'ver',
+            accountId: 'u1',
+          )
+          .withWithdrawal(
+            ConsentPurpose.crashReport,
+            at: _t.add(const Duration(minutes: 1)),
+            source: 'cek',
+            accountId: 'u1',
+          );
+      final json = jsonDecode(ConsentCodec.encode(s));
+      // Geri çekme satırı bozulur (zaman ayrıştırılamaz).
+      (json['log'] as List).last['at'] = 'bozuk';
+      final back = ConsentCodec.decode(jsonEncode(json));
+      expect(back, ConsentSnapshot.empty);
+      expect(
+        back.isGranted(ConsentPurpose.crashReport, accountId: 'u1'),
+        isFalse,
+      );
+    });
+
+    test('v1: bozuk tek satır yalnız o izni düşürür', () {
+      final v1 = jsonEncode({
+        'v': 1,
+        'entries': [
+          {
+            'p': 'crash_report',
+            'granted': true,
+            'text': 'crash-v1',
+            'scope': 1,
+            'at': _t.toIso8601String(),
+            'src': 'x',
+            'acct': 'u1',
+          },
+          {'p': 'health', 'granted': 'evet'},
+        ],
+      });
+      final s = ConsentCodec.decode(v1);
+      expect(s.entries.map((e) => e.purpose), [ConsentPurpose.crashReport]);
+    });
+
+    test('v2: tek bozuk satır bütün kaydı geçersiz kılar', () {
       final good = jsonDecode(
         ConsentCodec.encode(
           ConsentSnapshot.empty.withGrant(
@@ -228,7 +274,7 @@ void main() {
         },
       ]);
       final s = ConsentCodec.decode(jsonEncode(good));
-      expect(s.entries.map((e) => e.purpose), [ConsentPurpose.crashReport]);
+      expect(s, ConsentSnapshot.empty);
     });
   });
 

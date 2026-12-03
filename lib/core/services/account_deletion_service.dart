@@ -11,7 +11,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
-import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -435,7 +435,8 @@ class AccountDeletionService {
   /// silinir; başka hesapların ve hesapsız kanıtların olayları kalır.
   Future<bool> _purgeConsent(String userId) =>
       _purgeConsentOverride?.call(userId) ??
-      const SecureSettingsConsentStore().purgeAccount(userId);
+      // Kuyruklu servis: eşzamanlı kararlarla sıralı, arayüz durumu tazelenir.
+      _ref.read(consentServiceProvider).purgeAccount(userId);
 
   Future<void> _deleteSyncKeys(String userId) =>
       _deleteSyncKeysOverride?.call(userId) ??

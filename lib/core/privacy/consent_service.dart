@@ -392,8 +392,10 @@ class ConsentService {
   /// Yerel kuyrukta, kararlarla sıralı. `false`: silme doğrulanamadı.
   Future<bool> purgeAccount(String account) => _local<bool>(() async {
     final ok = await store.purgeAccount(account);
-    _unsaved = null;
-    onSnapshot(store.read());
+    // Yazılamamış bir geri çekme (bellekte kapalı) başka hesapta durabilir:
+    // silinen hesabın olaylarını ondan çıkar ama kapıyı yeniden AÇMA.
+    _unsaved = _unsaved?.purgeAccount(account);
+    onSnapshot(_current());
     return ok;
   });
 

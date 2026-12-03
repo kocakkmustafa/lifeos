@@ -54,7 +54,16 @@ abstract final class ConsentCodec {
     final out = <ConsentEntry>[];
     for (final item in list) {
       final e = _entry(item);
-      if (e != null) out.add(e);
+      if (e != null) {
+        out.add(e);
+      } else if (version == schema) {
+        // v2 günlükte çözülemeyen TEK satır bile bütün kaydı geçersiz kılar
+        // (kapalı-başarısız): atılan bir geri çekme satırı eski verilmeyi
+        // "son olay" yapıp izni yeniden AÇAR. Ham metin yazmadan önce yedeklenir
+        // (`consent_store.dart`). v1'de her izin tek satırdı: düşen satır izni
+        // kapatırdı, o yüzden orada satır atlanır.
+        return ConsentSnapshot.empty;
+      }
     }
     return ConsentSnapshot(out);
   }
