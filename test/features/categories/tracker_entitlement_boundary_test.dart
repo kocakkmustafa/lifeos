@@ -25,8 +25,6 @@ import 'package:lifeos/shared/design/life_strings_varlik_b.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
-import '../../helpers/pump_until.dart';
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory directory;
@@ -399,13 +397,13 @@ void main() {
             expect(l10n.localeName, language);
             await tester.runAsync(() async {
               if (path == 'trackers') {
-                await tester.tap(
-                  find.text(LifeStrings(language == 'tr').trkArchived),
-                );
+                await tester.tap(find.text(LifeStrings(language == 'tr').trkArchived));
                 await tester.pumpAndSettle();
                 await tester.tap(find.byKey(Key('tracker_menu_t$active')));
                 await tester.pumpAndSettle();
                 await tester.tap(find.text(l10n.trackersMenuUnarchive));
+                await tester.pumpAndSettle();
+                await Future<void>.delayed(const Duration(milliseconds: 100));
               } else if (path == 'legacy-archive') {
                 await tester.tap(find.text(LifeStrings(language == 'tr').undo));
               } else if (path == 'legacy-switch') {
@@ -445,26 +443,12 @@ void main() {
                     l10n.archiveDialogUnarchive,
                   ),
                 );
+                await tester.pumpAndSettle();
+                await Future<void>.delayed(const Duration(milliseconds: 100));
               }
+              await tester.pumpAndSettle();
+              await Future<void>.delayed(const Duration(milliseconds: 100));
             });
-            // LIFE-185: wait for the OUTCOME of the restore attempt, not an
-            // assumed IO speed. The old fixed 100 ms waits raced the real Hive
-            // write: under load the snackbar/paywall did not exist yet when the
-            // expectations below ran. At the limit the outcome is the paywall;
-            // otherwise the restored count (and, from the archive center, the
-            // "restored" snackbar).
-            await pumpUntil(
-              tester,
-              () => atLimit
-                  ? find.byType(PaywallScreen).evaluate().isNotEmpty
-                  : activeCount() == 5 &&
-                        (!path.startsWith('archive-') ||
-                            find
-                                .text(l10n.archiveSnackRestored)
-                                .evaluate()
-                                .isNotEmpty),
-              description: 'restore outcome ($language $path atLimit=$atLimit)',
-            );
             await tester.pumpAndSettle();
             expect(
               find.byType(PaywallScreen),
