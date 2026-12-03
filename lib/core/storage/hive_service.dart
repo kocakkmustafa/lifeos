@@ -564,6 +564,21 @@ class HiveService {
   // integrity/failure-journal state. They are scope-agnostic: the box is
   // shared across users because it stores device-level flags.
 
+  /// LIFE-232: `secure_settings` şu an açık mı. Kapalıyken
+  /// [readSecureSetting] her anahtar için `null` döner: "anahtar yok" ile
+  /// "kutu okunamıyor" ayırt edilemez, bu yüzden silme doğrulaması önce buna
+  /// bakar.
+  static bool get isSecureSettingsOpen =>
+      Hive.isBoxOpen(_secureSettingsBoxName);
+
+  /// LIFE-232: kutu kapalıyken diskte dosyası var mı (okunamayan kutu veri
+  /// tutuyor olabilir). Hive dizini bilinmiyorsa "var" sayılır (kapalı-başarısız).
+  static bool get secureSettingsOnDisk {
+    final dir = _hiveDirPath;
+    if (dir == null) return true;
+    return File('$dir/$_secureSettingsBoxName.hive').existsSync();
+  }
+
   /// Reads a raw value by [key], or `null` if missing.
   static Object? readSecureSetting(String key) {
     try {
