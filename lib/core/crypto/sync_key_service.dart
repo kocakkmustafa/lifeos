@@ -30,13 +30,27 @@ class SyncKeyUnavailableException implements Exception {
 /// version 2 while version 1 stays readable for previously-written rows.
 ///
 /// The root key is DEVICE-SPECIFIC (shared decision LIFE-186 = A: zero-knowledge
-/// with a recovery code / paired device). On iOS it uses the
-/// `first_unlock_this_device` Keychain class and is never synchronized, so it
-/// is not part of any backup: a phone restored from a backup comes back
-/// WITHOUT the key and must go through the recovery code or a paired device.
-/// Apple Platform Security, "Keychain data protection": `ThisDeviceOnly`
-/// items "Aren’t backed up". Android keeps its secure-storage namespace
-/// (the app's backup rules already exclude it), so existing keys stay readable.
+/// with a recovery code / paired device). On iOS and macOS it uses the
+/// `first_unlock_this_device` Keychain class and is never synchronized: a
+/// backup moved to ANOTHER device does not give that device a usable key, so
+/// it must go through the recovery code or a paired device.
+///
+/// What Apple says (Platform Security, "Keychain data protection"): the
+/// "This device only" classes are "always protected with the UID when being
+/// copied from the device during a backup", and for the iCloud backup keychain
+/// "This allows the database to be restored only to the same device from which
+/// it originated". So a wipe-and-restore onto the SAME phone may bring the key
+/// back; only a move to a different device is guaranteed not to. Real device
+/// behaviour is verified only by an H1 device test, not by this code.
+///
+/// Android keeps its secure-storage namespace (the app's backup rules already
+/// exclude it), so existing keys stay readable.
+///
+/// Rewriting an existing key name under the new class moves that item to the
+/// new class (the darwin plugin falls back to delete + add, which is not
+/// atomic); today the only writer runs while no active-version marker exists.
+/// Reading an item written under an older class needs flutter_secure_storage_darwin
+/// >= 0.4.3 (cross-accessibility read fallback); a test pins that version.
 ///
 /// Cross-device recovery is NOT done here; this class does not paper over a
 /// missing key with a fallback key. A caller that knows the account already
@@ -51,6 +65,13 @@ class SyncKeyService {
     synchronizable: false,
   );
 
+  /// macOS: same class as iOS (the default would be `unlocked`, which is not a
+  /// device-only class).
+  static const MacOsOptions macOsOptions = MacOsOptions(
+    accessibility: KeychainAccessibility.first_unlock_this_device,
+    synchronizable: false,
+  );
+
   /// Android: unchanged on purpose (no new namespace) so keys written before
   /// this class change remain readable; `resetOnError: false` keeps a read
   /// failure from deleting the key.
@@ -61,6 +82,7 @@ class SyncKeyService {
   static FlutterSecureStorage _storage = const FlutterSecureStorage(
     aOptions: androidOptions,
     iOptions: iosOptions,
+    mOptions: macOsOptions,
   );
 
   @visibleForTesting
