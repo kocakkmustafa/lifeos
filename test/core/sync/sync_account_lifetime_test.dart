@@ -84,6 +84,21 @@ void main() {
     'updated_at': timestamp.toIso8601String(),
   };
 
+  /// LIFE-096: yazım yalnız şifreli tabloya gider; `entry` türündeki satırlar
+  /// (POST gövdeleri). Düz değer alanları sunucuya gitmez.
+  List<Map<String, dynamic>> encryptedEntryUploads() => [
+    for (final r in requests)
+      if (r.method == 'POST' &&
+          r.url.pathSegments.last == 'encrypted_sync_records')
+        for (final raw in switch (jsonDecode(r.body)) {
+          final List<dynamic> list => list,
+          final Object single => [single],
+          _ => const <Object>[],
+        })
+          if ((raw as Map)['record_type'] == 'entry')
+            Map<String, dynamic>.from(raw),
+  ];
+
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('lifeos_sync_lifetime_');
     FlutterSecureStorage.setMockInitialValues({
@@ -100,6 +115,8 @@ void main() {
         'syncEnabled': true,
         'syncStatus': 'idle',
         'lastSyncAtEpochMs': 0,
+        // LIFE-096: düz yazım yolu kapalı; eşitleme yalnız şifreli yolla koşar.
+        'encryptedSyncEnabled': true,
       });
     }
     ScopeService.setCurrentUserId('user-a');
@@ -124,6 +141,9 @@ void main() {
         rows = heldTable == 'tracker_entries' ? [remoteEntry()] : [];
       } else if (table == 'tracker_erasure_markers') {
         // New erasure preflight, no pending intent in this lifetime fixture.
+        rows = [];
+      } else if (table == 'encrypted_sync_records') {
+        // LIFE-096: eşitleme yalnız şifreli yolla koşar; sunucuda şifreli satır yok.
         rows = [];
       } else {
         throw StateError('Unexpected fixture request: ${request.url.path}');
@@ -618,13 +638,21 @@ void main() {
           greaterThan(0),
         );
         expect(callbacks, 1);
-        // Since 4c320e28 a pulled row whose content is unchanged locally is
-        // acknowledged without echoing it back to the server.
+        // LIFE-096: düz yazım yolu kapalı. Çekilen düz satır göç penceresinde
+        // YALNIZ şifreli tabloya yazılabilir (4c320e28'in "yankılama yok"
+        // özelliği düz yola aitti); düz tablolara hiçbir yazım gitmez ve hiçbir
+        // gövde düz içerik taşımaz.
+        final writes = requests.where((r) => r.method != 'GET').toList();
         expect(
-          requests.where((r) => r.method != 'GET'),
+          writes.where(
+            (r) => r.url.pathSegments.last != 'encrypted_sync_records',
+          ),
           isEmpty,
-          reason: 'unchanged pulled row must not be re-uploaded',
+          reason: 'plaintext tables must never be written',
         );
+        for (final write in writes) {
+          expect(write.body, isNot(contains('seeded-private')));
+        }
         for (final request in requests.where(
           (r) => r.method == 'GET' && !r.url.queryParameters.containsKey('id'),
         )) {
@@ -712,19 +740,14 @@ void main() {
         HiveService.readEntry('fresh-offline-entry')?['isDeleted'],
         isFalse,
       );
-      final uploads = requests
-          .where(
-            (r) =>
-                r.method == 'POST' &&
-                r.url.pathSegments.last == 'tracker_entries',
-          )
-          .toList();
+      final uploads = encryptedEntryUploads();
       expect(uploads, hasLength(1));
-      // _insertAbsentRow sends one object (not an upsert list).
-      final row = jsonDecode(uploads.single.body) as Map;
+      final row = uploads.single;
       expect(row['id'], 'fresh-offline-entry');
       expect(row['user_id'], 'user-a');
-      expect(row['value_num'], 8.5);
+      // Şifreli: düz değer ve not sunucuya gitmez (düz yolda value_num görünürdü).
+      expect(row.containsKey('value_num'), isFalse);
+      expect(jsonEncode(row), isNot(contains('Synthetic pending record')));
       expect(HiveService.readScopedMeta()['syncStatus'], 'success');
     },
   );
@@ -763,14 +786,10 @@ void main() {
         HiveService.readEntry(id)?['valueText'],
         'Synthetic offline draft',
       );
-      expect(
-        requests.where(
-          (r) =>
-              r.method == 'POST' &&
-              r.url.pathSegments.last == 'tracker_entries',
-        ),
-        hasLength(1),
-      );
+      final uploads = encryptedEntryUploads();
+      expect(uploads, hasLength(1));
+      expect(uploads.single['id'], id);
+      expect(jsonEncode(uploads.single), isNot(contains('Synthetic offline')));
       expect(HiveService.readScopedMeta()['syncStatus'], 'success');
     },
   );
@@ -822,20 +841,28 @@ void main() {
       await SyncService.syncNow();
       expect(HiveService.readEntry(id), original);
       expect(HiveService.readEntry(restoredId)?['isDeleted'], false);
-      final uploads = requests
-          .where(
-            (r) =>
-                r.method == 'POST' &&
-                r.url.pathSegments.last == 'tracker_entries',
-          )
-          .toList();
-      expect(uploads, hasLength(1));
-      // _insertAbsentRow sends one object (not an upsert list).
-      final row = jsonDecode(uploads.single.body) as Map;
+      final uploads = encryptedEntryUploads();
+      // Şifreli yolda silme bayrağı şifreli yükün İÇİNDEDİR (telde görünmez);
+      // eski silinmiş kayıt yeniden gönderilebilir. Diriltme yok ölçütü: eski
+      // kimlik gönderilirse güncelleme zamanı DEĞİŞMEMİŞ olmalı (yeni bir
+      // düzenleme değil, aynı silinmiş durum); yeni yükleme yalnız geri
+      // yüklenen kopyadır.
+      final fresh = uploads.where((r) => r['id'] != id).toList();
+      expect(fresh, hasLength(1));
+      final row = fresh.single;
       expect(row['id'], restoredId);
+      for (final sent in uploads.where((r) => r['id'] == id)) {
+        expect(
+          DateTime.parse(sent['updated_at'] as String).millisecondsSinceEpoch,
+          original['updatedAtEpochMs'],
+          reason: 'old tombstone must not be re-edited or resurrected',
+        );
+      }
       expect(row['user_id'], 'user-a');
-      expect(row['value_num'], 6.5);
-      expect(row['meta'], {
+      expect(row.containsKey('value_num'), isFalse);
+      // Geri yükleme kaynağı üstverisi şifreli yükün içinde gider (telde
+      // görünmez); yerel kayıtta korunduğu burada doğrulanır.
+      expect(HiveService.readEntry(restoredId)?['meta'], {
         'source': 'manual',
         trackerEntryRestoreSourceKey: id,
       });

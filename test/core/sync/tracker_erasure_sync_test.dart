@@ -159,6 +159,8 @@ void main() {
     await HiveService.updateScopedMeta({
       'syncEnabled': true,
       'lastSyncAtEpochMs': 0,
+      // LIFE-096: düz yazım yolu kapalı; eşitleme yalnız şifreli yolla koşar.
+      'encryptedSyncEnabled': true,
     });
     tables = {
       'trackers': [
@@ -507,12 +509,16 @@ void main() {
             .millisecondsSinceEpoch,
       });
       await SyncService.syncNow();
-      expect(tables['trackers']!.single['title'], 'synthetic unrelated edit');
+      // LIFE-096: düzenleme yalnız şifreli tabloya gider; düz tablo DEĞİŞMEZ.
+      expect(
+        tables['trackers']!.single['title'],
+        isNot('synthetic unrelated edit'),
+      );
       expect(HiveService.readTracker(root), isNull);
       final uploaded = requests.where(
         (r) =>
             (r.method == 'POST' || r.method == 'PATCH') &&
-            r.url.pathSegments.last == 'trackers',
+            r.url.pathSegments.last == kEncryptedSyncTable,
       );
       expect(
         uploaded,
