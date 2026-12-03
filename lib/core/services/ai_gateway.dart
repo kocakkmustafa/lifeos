@@ -94,6 +94,21 @@ class AiGatewayClient {
   final Object _owner = Object();
   static const consentVersion = 'ai-text-v2';
 
+  /// Gateway error bodies (`{"error": "<code>"}`) the client trusts, per HTTP
+  /// status (LIFE-193; server contract: supabase/functions/ai-gateway/handler.ts
+  /// and docs/AI_GATEWAY.md). Anything outside this table keeps the status's
+  /// fixed public code, so a stray 403 can never open the purchase screen:
+  /// - 403 `consent_required`: no active server consent record (consent screen,
+  ///   LIFE-155; never the paywall). Refused before quota is reserved.
+  /// - 403 `entitlement_required`: trial/subscription decision (paywall).
+  /// - 503 `consent_unavailable`: the consent record could not be read; the
+  ///   gateway fails closed. Transient, not a purchase decision.
+  static const _bodyCodes = <int, Set<String>>{
+    403: {'consent_required', 'entitlement_required'},
+    409: {'review_required', 'request_not_retryable'},
+    503: {'consent_unavailable'},
+  };
+
   AiGatewaySession _current() {
     if (!enabled || endpoint.scheme != 'https' || publishableKey.isEmpty) {
       throw const AiGatewayException('disabled');
@@ -301,8 +316,10 @@ class AiGatewayClient {
       if (response.statusCode != 200) {
         var code = switch (response.statusCode) {
           401 => 'signed_out',
-          // Server-side trial/subscription decision (owner rule 2026-10-21).
-          403 => 'entitlement_required',
+          // LIFE-193: a bare 403 is NOT a purchase decision. Only the body the
+          // gateway sends (below) says whether it is a missing consent record
+          // or a trial/subscription decision (owner rule 2026-10-21); anything
+          // else stays a plain "unavailable" and never opens the paywall.
           409 => 'request_conflict',
           429 => 'limit',
           _ => 'unavailable',
@@ -329,14 +346,12 @@ class AiGatewayClient {
         } finally {
           await stream.cancel();
         }
-        if (response.statusCode == 409 && complete) {
+        final allowed = _bodyCodes[response.statusCode];
+        if (allowed != null && complete) {
           try {
             final detail = jsonDecode(utf8.decode(errorBytes));
             if (detail is Map<String, dynamic> &&
-                const {
-                  'review_required',
-                  'request_not_retryable',
-                }.contains(detail['error'])) {
+                allowed.contains(detail['error'])) {
               code = detail['error'] as String;
             }
           } catch (_) {

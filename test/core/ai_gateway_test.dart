@@ -255,6 +255,77 @@ void main() {
       );
     }
   });
+  test(
+    'LIFE-193: üç yanıt ayrılır — rıza, ödeme ve geçici rıza hatası',
+    () async {
+      final cases = <(int, String, String)>[
+        // (HTTP durumu, sunucu gövde kodu, istemci kodu)
+        (403, 'consent_required', 'consent_required'),
+        (403, 'entitlement_required', 'entitlement_required'),
+        (503, 'consent_unavailable', 'consent_unavailable'),
+      ];
+      for (final (status, serverCode, clientCode) in cases) {
+        final f = _Fixture(
+          reply: (_) async =>
+              http.Response(jsonEncode({'error': serverCode}), status),
+        );
+        addTearDown(f.close);
+        final grant = await f.approve();
+        for (var i = 0; i < 2; i++) {
+          await expectLater(
+            f.gateway.execute(grant, AiTextTask.ask, _text),
+            throwsA(_error(clientCode)),
+            reason: '$status $serverCode',
+          );
+        }
+        expect(f.posts, 1, reason: 'yeniden deneme yok: $status $serverCode');
+        expect(grant.text, _text, reason: 'metin korunur');
+      }
+    },
+  );
+  test(
+    'LIFE-193 negatif: ödeme duvarı koduna YALNIZ 403 + açık entitlement_required '
+    'gövdesi götürür; gövdesiz, bozuk, büyük ya da yanlış durumdaki hiçbiri götürmez',
+    () async {
+      final cases = <(int, String, String)>[
+        // (HTTP durumu, gövde, beklenen istemci kodu)
+        (403, '', 'unavailable'),
+        (403, 'not json', 'unavailable'),
+        (403, 'x' * 2048, 'unavailable'),
+        (403, jsonEncode({'error': 'SECRET'}), 'unavailable'),
+        (403, jsonEncode({'error': 42}), 'unavailable'),
+        (403, jsonEncode(['entitlement_required']), 'unavailable'),
+        // Kod yanlış durumla gelirse güvenilmez: tablo durum başınadır.
+        (403, jsonEncode({'error': 'consent_unavailable'}), 'unavailable'),
+        (503, jsonEncode({'error': 'entitlement_required'}), 'unavailable'),
+        (503, jsonEncode({'error': 'consent_required'}), 'unavailable'),
+        (
+          409,
+          jsonEncode({'error': 'entitlement_required'}),
+          'request_conflict',
+        ),
+        (429, jsonEncode({'error': 'entitlement_required'}), 'limit'),
+        (401, jsonEncode({'error': 'entitlement_required'}), 'signed_out'),
+      ];
+      for (final (status, body, expected) in cases) {
+        final f = _Fixture(reply: (_) async => http.Response(body, status));
+        addTearDown(f.close);
+        final grant = await f.approve();
+        Object? caught;
+        try {
+          await f.gateway.execute(grant, AiTextTask.ask, _text);
+        } catch (e) {
+          caught = e;
+        }
+        expect(caught, _error(expected), reason: '$status "$body"');
+        expect(
+          (caught as AiGatewayException).code,
+          isNot('entitlement_required'),
+          reason: 'ödeme duvarı açılmamalı: $status "$body"',
+        );
+      }
+    },
+  );
   test('metadata review stops before disclosure and any text upload', () async {
     var approvals = 0;
     final requests = <http.Request>[];
@@ -304,11 +375,10 @@ void main() {
           epoch: () => generation,
           isWiping: () => false,
         );
+        // LIFE-193: bounded/oversize 403 body has no trusted `error`, so it is a
+        // plain "unavailable" (never the paywall).
         final code = status == 401
             ? 'signed_out'
-            // Server trial/subscription decision opens the paywall.
-            : status == 403
-            ? 'entitlement_required'
             : status == 409
             ? 'request_conflict'
             : status == 429
