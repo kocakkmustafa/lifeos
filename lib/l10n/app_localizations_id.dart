@@ -13117,7 +13117,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String xferExportErrUnsupported(String contact) {
-    return 'Ponsel ini menyimpan file data yang tidak dapat dikemas dengan aman oleh versi ini, sehingga file pemindahan tidak dibuat: file dengan data yang kurang lebih buruk daripada tidak ada file sama sekali. Data Anda di ponsel ini tidak tersentuh. Silakan hubungi $contact dan kami akan membantu Anda memindahkannya.';
+    return 'Ponsel ini menyimpan file data yang tidak dapat dikemas dengan aman oleh versi ini, sehingga file pemindahan tidak dibuat: file yang datanya tidak lengkap akan lebih buruk daripada tidak ada file sama sekali. Data Anda di ponsel ini tidak tersentuh. Silakan hubungi $contact dan kami akan membantu Anda memindahkannya.';
   }
 
   @override

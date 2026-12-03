@@ -13238,7 +13238,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferRestoreErrHasData =>
-      'Auf diesem Telefon sind bereits LifeOS-Daten vorhanden, daher wurde nichts ersetzt. Die Übertragung funktioniert nur auf ein Telefon ohne Daten.';
+      'Auf diesem Telefon sind bereits LifeOS-Daten vorhanden, daher wurde nichts ersetzt. Die Übertragung funktioniert nur auf einem Telefon ohne Daten.';
 
   @override
   String get xferRestoreErrStorage =>

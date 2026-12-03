@@ -5899,7 +5899,7 @@
   "xferExportErrDatabase": "Data Anda tidak dapat dibuka untuk dikemas. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi {contact}.",
   "xferExportErrConsistency": "Salinan data Anda yang konsisten tidak dapat dibuat saat ini. Tidak ada yang diubah. Tutup aplikasi lain lalu coba lagi.",
   "xferExportErrVerify": "Salinan tidak dapat diverifikasi, sehingga tidak ada file yang dibuat. Tidak ada yang diubah. Coba lagi.",
-  "xferExportErrUnsupported": "Ponsel ini menyimpan file data yang tidak dapat dikemas dengan aman oleh versi ini, sehingga file pemindahan tidak dibuat: file dengan data yang kurang lebih buruk daripada tidak ada file sama sekali. Data Anda di ponsel ini tidak tersentuh. Silakan hubungi {contact} dan kami akan membantu Anda memindahkannya.",
+  "xferExportErrUnsupported": "Ponsel ini menyimpan file data yang tidak dapat dikemas dengan aman oleh versi ini, sehingga file pemindahan tidak dibuat: file yang datanya tidak lengkap akan lebih buruk daripada tidak ada file sama sekali. Data Anda di ponsel ini tidak tersentuh. Silakan hubungi {contact} dan kami akan membantu Anda memindahkannya.",
   "xferExportErrOther": "File pemindahan tidak dapat dibuat. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi {contact}.",
   "xferContactSupport": "Hubungi dukungan",
   "xferRestoreIntro": "Pilih file pemindahan yang Anda buat di ponsel lama, lalu masukkan kodenya. Ini hanya berfungsi di ponsel yang belum memiliki data LifeOS.",

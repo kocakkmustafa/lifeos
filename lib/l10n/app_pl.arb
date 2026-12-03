@@ -5908,7 +5908,7 @@
   "xferRestoreCodeLabel": "Kod przenoszenia",
   "xferRestoreStart": "Przenieś moje dane na ten telefon",
   "xferRestoreWorking": "Sprawdzanie pliku i przenoszenie danych…",
-  "xferRestoreErrCodeFormat": "To nie wygląda na kod przenoszenia. Proszę sprawdzić go i spróbować ponownie.",
+  "xferRestoreErrCodeFormat": "To nie wygląda na kod przenoszenia. Proszę go sprawdzić i spróbować ponownie.",
   "xferRestoreErrWrong": "Kod jest nieprawidłowy lub plik jest uszkodzony. Na tym telefonie nic nie zostało zmienione. Proszę sprawdzić kod i plik.",
   "xferRestoreErrNotPackage": "To nie jest plik przenoszenia LifeOS. Nic nie zostało zmienione.",
   "xferRestoreErrNewer": "Ten plik został utworzony w nowszej wersji LifeOS. Proszę zaktualizować aplikację na tym telefonie i spróbować ponownie. Nic nie zostało zmienione.",

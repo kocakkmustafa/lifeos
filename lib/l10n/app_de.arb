@@ -5913,7 +5913,7 @@
   "xferRestoreErrNotPackage": "Das ist keine LifeOS-Übertragungsdatei. Es wurde nichts verändert.",
   "xferRestoreErrNewer": "Diese Datei wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut. Es wurde nichts verändert.",
   "xferRestoreErrDamaged": "Die Datei ist unvollständig oder beschädigt. Kopieren Sie sie erneut vom alten Telefon. Es wurde nichts verändert.",
-  "xferRestoreErrHasData": "Auf diesem Telefon sind bereits LifeOS-Daten vorhanden, daher wurde nichts ersetzt. Die Übertragung funktioniert nur auf ein Telefon ohne Daten.",
+  "xferRestoreErrHasData": "Auf diesem Telefon sind bereits LifeOS-Daten vorhanden, daher wurde nichts ersetzt. Die Übertragung funktioniert nur auf einem Telefon ohne Daten.",
   "xferRestoreErrStorage": "Der sichere Speicher des Telefons konnte gerade nicht gelesen werden. Es wurde nichts verändert. Versuchen Sie es gleich noch einmal.",
   "xferRestoreErrPlacement": "Die Übertragung Ihrer Daten wurde unterbrochen. Ihre Dateien sind sicher. Schließen Sie LifeOS vollständig und öffnen Sie es erneut; die Übertragung wird fortgesetzt.",
   "xferRestoreErrPending": "Eine Übertragung ist bereits im Gange. Schließen Sie LifeOS vollständig und öffnen Sie es erneut, um sie fortzusetzen.",

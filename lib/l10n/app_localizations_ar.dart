@@ -13182,7 +13182,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get xferLegacyDelete => 'حذفها';
 
   @override
-  String get xferLegacyKeep => 'الإبقاء عليها الآن';
+  String get xferLegacyKeep => 'الإبقاء عليها حاليًا';
 
   @override
   String get xferLegacyConfirmTitle =>

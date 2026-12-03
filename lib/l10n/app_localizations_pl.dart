@@ -13203,7 +13203,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get xferRestoreErrCodeFormat =>
-      'To nie wygląda na kod przenoszenia. Proszę sprawdzić go i spróbować ponownie.';
+      'To nie wygląda na kod przenoszenia. Proszę go sprawdzić i spróbować ponownie.';
 
   @override
   String get xferRestoreErrWrong =>
