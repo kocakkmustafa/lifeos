@@ -17,6 +17,27 @@ export const CONSENT_SCOPES = [
 export type Sensitivity = typeof CONSENT_SCOPES[number];
 const isSensitivity = (v: unknown): v is Sensitivity =>
   typeof v === "string" && (CONSENT_SCOPES as readonly string[]).includes(v);
+// LIFE-194 (joint decision 25427fe, KARAR 2 = B): the privacy classes a request
+// needs are not only what the client declares. The task type sets a floor the
+// server derives itself. The extraction tasks run over journal text and metric
+// entries, which carry health and finance information whether or not the
+// client labels them, so they need both grants. `ask` carries only the user's
+// question and `narrative_extract` works on the user's own narrative text: both
+// keep the base class (a change here is a change of the list in
+// docs/AI_GATEWAY.md, "Task floor"). The client's declaration can only RAISE
+// the set (the declared class is added to it), never lower it.
+export const TASK_FLOOR: Readonly<Record<Task, readonly Sensitivity[]>> = {
+  journal_extract: ["health", "finance"],
+  metrics_extract: ["health", "finance"],
+  ask: [],
+  narrative_extract: [],
+};
+export function requiredClasses(
+  task: Task,
+  declared: Sensitivity,
+): Sensitivity[] {
+  return [...new Set<Sensitivity>(["normal", ...TASK_FLOOR[task], declared])];
+}
 export type ConsentState = { granted: boolean; scope: string[] };
 // Multi-turn mentor chat (owner decision 2026-11-04). The conversation lives
 // on the device only; the client may attach the most recent turns to an `ask`
@@ -642,9 +663,13 @@ export function createAiGateway(deps: Dependencies) {
       const consent = checkedConsent(
         await deps.consentStatus(caller, CONSENT_VERSION),
       );
+      // The base class, the task's floor and the declared class: every one of
+      // them must be in the record (the declaration can only add to the set).
       if (
-        !consent.granted || !consent.scope.includes("normal") ||
-        !consent.scope.includes(sensitivity)
+        !consent.granted ||
+        !requiredClasses(task, sensitivity).every((c) =>
+          consent.scope.includes(c)
+        )
       ) return json(403, "consent_required");
     } catch {
       return json(503, "consent_unavailable");

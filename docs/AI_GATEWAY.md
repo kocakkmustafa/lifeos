@@ -120,7 +120,7 @@ granted/withdrawn times; **no content**) and checks it on every inference.
 | `GET` | policy metadata + this account's record | `consentVersion`, `consentGranted`, `consentScope` |
 | `PUT {consentVersion, scope[]}` | the user's explicit grant; `consentVersion` must be the current text, `scope` ⊆ `normal, health, finance, relationships` and must contain `normal` | `200` + record; `400 invalid_request` for a bad body; `401 unauthorized` when the session is not live (like `reserve`, the database checks `auth.sessions` and refuses anonymous accounts; nothing is written) |
 | `DELETE` | withdraw (idempotent; works while the gateway is disabled or the account is under review) | `200`, `consentGranted:false` |
-| `POST` | an inference; optional `sensitivity` (default `normal`) | `403 consent_required` when no active record for the current version covers `normal` and that class; `503 consent_unavailable` when the record cannot be read (fails closed) |
+| `POST` | an inference; optional `sensitivity` (default `normal`) | `403 consent_required` when no active record for the current version covers `normal`, the task's floor (table below) and the declared class; `503 consent_unavailable` when the record cannot be read (fails closed) |
 
 Rules the code and tests hold:
 - The account always comes from the verified session, never from request JSON; the
@@ -132,11 +132,33 @@ Rules the code and tests hold:
 - `health`, `finance`, `relationships` are extra, explicit grants: a record with
   only `normal` refuses a request that says `sensitivity: "health"`. The same
   class names are the record `sensitivity` of LIFE-108; the gateway reads no other
-  source of scope. The server never infers the class from the text, so
-  **`sensitivity` is the client's declaration**: the server enforces that the
-  declared class is covered by the user's grant, not that the declaration is true.
-  A client that sends health/finance text unlabeled passes under `normal`; the
-  client contract (LIFE-155/108) must label by the record's class.
+  source of scope. The server never infers the class from the text. What it does
+  derive itself is a **floor per task type** (LIFE-194, below): the request needs
+  `normal`, every class of its task's floor, and the declared class. The client's
+  `sensitivity` can only **raise** that set; declaring `normal` (or nothing) on an
+  extraction task does not lower it. For a task with no floor (`ask`,
+  `narrative_extract`) `sensitivity` is still only the client's declaration: the
+  server enforces that the declared class is covered by the user's grant, not that
+  the declaration is true. A client that sends health/finance text in an `ask`
+  unlabeled passes under `normal`; the client contract (LIFE-155/108) must label by
+  the record's class.
+
+#### Task floor (LIFE-194, joint decision 25427fe KARAR 2 = B)
+
+| Task | Classes the record must hold besides `normal` | Why |
+|---|---|---|
+| `journal_extract` | `health`, `finance` | extracts structured entries from journal text, which carries both whether or not it is labeled |
+| `metrics_extract` | `health`, `finance` | extracts metric entries (body, sleep, spending) from free text |
+| `ask` | none | only the user's question is sent |
+| `narrative_extract` | none | works on the user's own narrative text |
+
+The list lives in code as `TASK_FLOOR` (`supabase/functions/ai-gateway/handler.ts`);
+`sensitivity_floor_test.ts` holds the same table by hand and fails when they differ.
+Reading of the decision's wording "at least `health`/`finance`": both classes, the
+conservative reading (a user who granted only one of them cannot run an extraction).
+Changing a row is a one-line change in both places plus this table; whether a task
+that carries `relationships` content needs a floor entry is open (no task is listed
+for it today).
 - Withdrawal stops the next request, not one already in flight: consent is read
   before `reserve`, and a provider call may run up to 20 s afterwards.
 - A client must send `PUT` and `DELETE` one after the other (await the first); the
@@ -157,9 +179,11 @@ against the primary text).**
   third-party AI and get explicit permission → text `ai-text-v2` names provider and
   data, `PUT` is the explicit action, the server refuses sending without it.
 - Apple 5.1.3 (health data): the server refuses a request declared `health` without
-  a separate `health` grant; whether the client declares health-sourced data (HealthKit
-  / Health Connect) as `health` is the client's duty (see `sensitivity` above), so this
-  is only as strong as that labeling. No advertising/marketing/data-mining use is
+  a separate `health` grant, and refuses `journal_extract` and `metrics_extract` without
+  it whatever the client declares (task floor, LIFE-194); whether the client declares
+  health-sourced data (HealthKit / Health Connect) as `health` in an `ask` is the
+  client's duty (see `sensitivity` above), so that path is only as strong as that
+  labeling. No advertising/marketing/data-mining use is
   made of it. Written assessment: the provider terms (no training on API data) and
   the retention statement in the consent text are the conditions this relies on;
   not verified against the live provider terms.
