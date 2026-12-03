@@ -16,8 +16,10 @@ class _Embedder implements BrainEmbedder {
   final Completer<List<double>>? gate;
   final bool invalidVector;
   @override
-  Future<List<double>> embed(String text) =>
-      gate?.future ?? Future.value(invalidVector ? [double.nan] : [1, 0]);
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) => gate?.future ?? Future.value(invalidVector ? [double.nan] : [1, 0]);
 }
 
 Future<Map<String, Object?>> _extract(String transcript) async => const {

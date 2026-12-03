@@ -97,7 +97,10 @@ class _FakeSpeech extends Fake implements VoiceRecordingService {
 class _FakeEmbedder implements BrainEmbedder {
   const _FakeEmbedder();
   @override
-  Future<List<double>> embed(String text) async => const [1.0, 0.0];
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) async => const [1.0, 0.0];
 }
 
 /// Sahte çıkarıcı: her transkripte tek `water` metriği döndürür ve aldığı

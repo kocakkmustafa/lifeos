@@ -32,7 +32,10 @@ class _Entitled extends PremiumService {
 
 class _Embedder implements BrainEmbedder {
   @override
-  Future<List<double>> embed(String text) async => [1, 0];
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) async => [1, 0];
 }
 
 class _Photo extends PhotoCaptureServiceStub {

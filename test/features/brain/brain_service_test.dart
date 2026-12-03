@@ -10,7 +10,10 @@ import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 class _FakeEmbedder implements BrainEmbedder {
   const _FakeEmbedder();
   @override
-  Future<List<double>> embed(String text) async => const [1.0, 0.0];
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) async => const [1.0, 0.0];
 }
 
 Map<String, Object?> _metrics(List<Map<String, Object?>> m) => {'metrics': m};
@@ -92,30 +95,36 @@ void main() {
       expect(await index.size(), 1);
     });
 
-    test('gömme yokken (NoBrainEmbedder) hücre yazılır, indeks boş kalır', () async {
-      final repo = InMemoryBrainRepository();
-      final index = InMemorySemanticIndex();
-      final svc = BrainService(
-        repo: repo,
-        index: index,
-        extractor: _extractor(
-          _metrics([
-            {
-              'metricKind': 'sleep',
-              'domain': 'health',
-              'value': 7,
-              'kind': 'total',
-              'unit': 'saat',
-            },
-          ]),
-        ),
-      );
-      final preview = await svc.ingestZReport('uyudum', day: day);
-      await svc.confirmZReport(preview, preview.cells.map((c) => c.id).toSet());
+    test(
+      'gömme yokken (NoBrainEmbedder) hücre yazılır, indeks boş kalır',
+      () async {
+        final repo = InMemoryBrainRepository();
+        final index = InMemorySemanticIndex();
+        final svc = BrainService(
+          repo: repo,
+          index: index,
+          extractor: _extractor(
+            _metrics([
+              {
+                'metricKind': 'sleep',
+                'domain': 'health',
+                'value': 7,
+                'kind': 'total',
+                'unit': 'saat',
+              },
+            ]),
+          ),
+        );
+        final preview = await svc.ingestZReport('uyudum', day: day);
+        await svc.confirmZReport(
+          preview,
+          preview.cells.map((c) => c.id).toSet(),
+        );
 
-      expect(await repo.cellCount(), 1); // deterministik akış etkilenmez
-      expect(await index.size(), 0); // gömme yok → indeks yok, hata yok
-    });
+        expect(await repo.cellCount(), 1); // deterministik akış etkilenmez
+        expect(await index.size(), 0); // gömme yok → indeks yok, hata yok
+      },
+    );
 
     test('çıkarıcı boş dönerse hücre yok, akış patlamaz', () async {
       final repo = InMemoryBrainRepository();

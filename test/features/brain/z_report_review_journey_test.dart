@@ -53,7 +53,10 @@ class _Embedder implements BrainEmbedder {
   final Completer<List<double>>? embedGate;
   final started = Completer<void>();
   @override
-  Future<List<double>> embed(String text) {
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) {
     if (!started.isCompleted) started.complete();
     return embedGate?.future ?? Future.value([1, 0]);
   }

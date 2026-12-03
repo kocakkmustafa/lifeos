@@ -266,7 +266,7 @@ class BrainService {
     final edges = <Edge>[];
     // All AI/search planning happens before any persistent mutation.
     for (final cell in cells) {
-      final vector = await embedder.embed(_cellText(cell));
+      final vector = await _embedDocument(cell);
       checkPreview();
       if (vector.isEmpty) continue;
       if (vector.any((v) => !v.isFinite)) throw const BrainReviewConflict();
@@ -356,7 +356,7 @@ class BrainService {
   /// (mutabakat/hücre) bozulmaz.
   Future<void> indexAndLink(Cell cell) async {
     _checkCurrent();
-    final vec = await embedder.embed(_cellText(cell));
+    final vec = await _embedDocument(cell);
     _checkCurrent();
     if (vec.isEmpty) return;
     await index.put(cell.id, vec);
@@ -381,6 +381,21 @@ class BrainService {
   }
 
   String _cellText(Cell c) => '${c.label} ${c.kind} ${c.data}';
+
+  /// Hücreyi DİZİNLEME amacıyla gömer. Sağlayıcı hatası "gömme yok" demektir
+  /// (boş liste): hücre yazımı ve mutabakat bozulmaz, indeks/anlamsal kenar
+  /// atlanır. Sözleşme [BrainEmbedder.embed] belgesindedir; burada bulut
+  /// sağlayıcı da (LIFE-103a) bozuk davransa beyin yazımı korunur.
+  Future<List<double>> _embedDocument(Cell cell) async {
+    try {
+      return await embedder.embed(
+        _cellText(cell),
+        purpose: EmbeddingPurpose.document,
+      );
+    } catch (_) {
+      return const [];
+    }
+  }
 }
 
 final brainServiceProvider = Provider<BrainService>((ref) {

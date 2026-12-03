@@ -12,15 +12,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// paylaşım rızasıyla geçer; bu dosyadaki sağlayıcı o zaman değiştirilir.
 abstract interface class BrainEmbedder {
   /// [text] için vektör; hazır değilse boş liste (hata fırlatmaz).
-  Future<List<double>> embed(String text);
+  ///
+  /// [purpose]: dizinleme için [EmbeddingPurpose.document] (varsayılan, eski
+  /// "embed" davranışı), arama sorusu için [EmbeddingPurpose.query]. Bulut
+  /// gömme sağlayıcıları iki amacı ayrı işler (LIFE-103a); metin sağlayıcıya
+  /// değiştirilmeden geçer, amaç ayrımı yalnız bu parametreyle taşınır.
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  });
 }
+
+/// Gömmenin amacı: dizine konacak belge ya da aranacak soru.
+enum EmbeddingPurpose { document, query }
 
 /// Gömme yokken güvenli boş uygulama.
 class NoBrainEmbedder implements BrainEmbedder {
   const NoBrainEmbedder();
 
   @override
-  Future<List<double>> embed(String text) async => const [];
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) async => const [];
 }
 
 final brainEmbedderProvider = Provider<BrainEmbedder>(

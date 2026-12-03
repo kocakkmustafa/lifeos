@@ -34,7 +34,10 @@ class _FakeEmbedder implements BrainEmbedder {
   int calls = 0;
 
   @override
-  Future<List<double>> embed(String text) async {
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) async {
     calls++;
     return const [1.0, 0.0];
   }

@@ -55,7 +55,10 @@ class _DelayedAi implements BrainEmbedder {
   }
 
   @override
-  Future<List<double>> embed(String text) async {
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) async {
     await _wait('embed');
     return [1, 0];
   }
