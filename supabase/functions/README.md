@@ -188,10 +188,18 @@ must travel in the `apikey` header only, never as `Authorization: Bearer`.
 `ai-gateway` and `mcp` now choose by key shape (`_shared/service_headers.ts`): a
 `sb_secret_…` key goes in `apikey` only; a legacy JWT key keeps both headers as
 before, so the same code runs before and after the key swap. Not yet verified
-(LIFE-192): the supabase-js 2.45.4 calls of `apple-asn-v2`, `google-rtdn` and
-`delete-account` with a `sb_secret_…` key (the library builds its own headers),
-and whether the Edge runtime lets a secret named `SUPABASE_…` be replaced; the
-key swap waits for both.
+(LIFE-192; the key swap waits for these):
+- the supabase-js 2.45.4 calls of `apple-asn-v2`, `google-rtdn` and
+  `delete-account` with a `sb_secret_…` key (the library builds its own
+  headers; a newer release read in the module cache keeps a bearer fallback on
+  the REST path, so the platform may tolerate it there, not confirmed);
+- the `GET /auth/v1/user` call of `ai-gateway` (`apikey` = service key, bearer
+  = the caller's token) with a `sb_secret_…` key; using the publishable key for
+  that call is the safer shape and is planned for the role PR;
+- whether the Edge runtime lets a secret named `SUPABASE_…` be replaced;
+- whether the deploy bundler includes `_shared/service_headers.ts` for
+  `ai-gateway` and `mcp` (documented `_shared` pattern, first runtime import
+  from there in those two functions): check on the first deploy.
 
 Google Pub/Sub push **requires OIDC** in the current handler. Configure both
 `RTDN_PUSH_AUDIENCE` and `RTDN_PUSH_SA_EMAIL`, and configure the push

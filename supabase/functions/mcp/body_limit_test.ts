@@ -126,6 +126,26 @@ Deno.test("dishonest small Content-Length cannot smuggle a large body", async ()
   assert(body.state.pulled <= 20, `read ${body.state.pulled} of 100 chunks`);
 });
 
+Deno.test("a declared length exactly at the cap is accepted", async () => {
+  const { handler } = await fixture();
+  const res = await handler(
+    post(pingOfSize(MAX), { "content-length": String(MAX) }),
+  );
+  assert(res.status === 200, `status ${res.status}`);
+});
+
+Deno.test("a well-formed but unknown token with an oversized declared length is 413, no lookup", async () => {
+  const { handler, state } = await fixture();
+  const res = await handler(
+    post("{}", {
+      authorization: `Bearer lmcp_${"f".repeat(32)}.${keyB64Url}`,
+      "content-length": String(MAX + 1),
+    }),
+  );
+  assert(res.status === 413, `status ${res.status}`);
+  assert(state.resolves === 0, "size is checked before any lookup");
+});
+
 Deno.test("an unreadable Content-Length is ignored; the stream cap still applies", async () => {
   const { handler } = await fixture();
   const res = await handler(

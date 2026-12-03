@@ -240,7 +240,8 @@ Human/live steps, in order:
    Secrets; never chat/source/mobile/.env/CI/logs. The code does read it: with
    the secret present AND a policy row whose provider/model is on the reviewed
    allowlist, the registry registers the Anthropic adapter; with it absent the
-   registry stays empty and the gateway answers unavailable. The policy row stays
+   registry stays empty and the gateway answers `503 provider_unconfigured`. The
+   policy row stays
    disabled until an operator enables it. (An earlier draft of this document
    proposed a differently prefixed name; no code reads any name but this one.)
 5. Use an already authorized identity and per-text consent for the eight planned
