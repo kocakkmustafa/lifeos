@@ -204,7 +204,8 @@ class SyncService {
     } on BackupOperationCancelled {
       // The old operation must not retry, publish or mark another scope failed.
       return;
-    } on _SyncHistoryNeedsReview catch (e) {
+    } on _PlainPathClosed catch (e) {
+      // Kapı hatası geçici değildir: 2 sn bekleyip yeniden deneme yok.
       try {
         await _recordFailure(lifetime, e);
       } on BackupOperationCancelled {
@@ -509,7 +510,18 @@ class SyncService {
     }
   }
 
+  /// Sabit ileti: kimlik, içerik ya da sunucu yanıtı taşımaz.
+  static const String kPlainPathClosedMessage =
+      'Plain sync write path is closed (LIFE-096); encrypted sync is not enabled';
+
   static Future<_SyncResult> _syncOnce(_SyncLifetime lifetime) async {
+    // LIFE-096 (SEC-01, K3 "şifreleme şartı"): düz `trackers`/`tracker_entries`
+    // yazım yolu kodda KAPALIDIR. Şifreli yol açık değilse hiçbir şey yazılmaz
+    // ve okunmaz; sessiz "başarı" yerine hata verilir (eski düz yol buraya
+    // düşmez). Şifreli yolu tek kapıdan açmak LIFE-096a'nın işidir.
+    if (!EncryptedSyncFlags.isEnabled) {
+      throw const _PlainPathClosed();
+    }
     final deviceId = await lifetime.local(DeviceIdService.getOrCreateDeviceId);
     lifetime.checkCurrent();
     if (!await TrackerErasureService.synchronize(client: lifetime.client)) {
@@ -530,61 +542,43 @@ class SyncService {
       observed,
     );
     lifetime.checkCurrent();
-    // LIFEOS-P0-02 (roadmap §6.2/§9): while EncryptedSyncFlags is enabled,
-    // writes go to encrypted_sync_records instead of plaintext trackers/
-    // tracker_entries — "plaintext write yalnız migration rollback
-    // penceresinde açık". Flag defaults OFF (see encrypted_sync_flags.dart);
-    // this branch is unreachable in current production until a session
-    // deliberately opts in.
-    final int pushMax;
-    var hadSkippedEncryptedWrite = false;
-    if (EncryptedSyncFlags.isEnabled) {
-      // Bekleme süresinden uzun çevrimdışı cihaz: sunucudan temizlenmiş bir
-      // silmeyi görmemiş olabilir; sunucuda olmayan, değişmemiş kayıt geri
-      // yazılmaz (bkz. sync_offline_guard.dart). Tutulan kayıtlar kalıcı listede
-      // durur: sonraki senkron imleci ilerletse de diriltilmezler.
-      final offlineTooLong = isOfflineBeyondTombstoneRetention(
-        lastSyncEpochMs: lastSync,
-        nowEpochMs: DateTime.now().millisecondsSinceEpoch,
+    // LIFE-096: yazım yalnız `encrypted_sync_records`a gider (yukarıdaki kapı
+    // şifreli yol açık değilse buraya hiç gelinmez).
+    // Bekleme süresinden uzun çevrimdışı cihaz: sunucudan temizlenmiş bir
+    // silmeyi görmemiş olabilir; sunucuda olmayan, değişmemiş kayıt geri
+    // yazılmaz (bkz. sync_offline_guard.dart). Tutulan kayıtlar kalıcı listede
+    // durur: sonraki senkron imleci ilerletse de diriltilmezler.
+    final offlineTooLong = isOfflineBeyondTombstoneRetention(
+      lastSyncEpochMs: lastSync,
+      nowEpochMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    final heldMap = _readResurrectionHeld();
+    final heldBefore = jsonEncode(heldMap);
+    final heldBeforeCount = heldMap.length;
+    final encryptedPush = await _pushLocalEncrypted(
+      lifetime,
+      userId,
+      deviceId,
+      lastSync,
+      remoteIds: observed.remoteEncryptedIds,
+      guardActive: offlineTooLong,
+      held: heldMap,
+    );
+    final int pushMax = encryptedPush.maxAcceptedAtEpochMs;
+    final hadSkippedEncryptedWrite = encryptedPush.hadSkippedWrite;
+    if (jsonEncode(heldMap) != heldBefore) {
+      await lifetime.local(
+        () => HiveService.updateScopedMeta({kResurrectionHeldMetaKey: heldMap}),
       );
-      final heldMap = _readResurrectionHeld();
-      final heldBefore = jsonEncode(heldMap);
-      final heldBeforeCount = heldMap.length;
-      final encryptedPush = await _pushLocalEncrypted(
-        lifetime,
-        userId,
-        deviceId,
-        lastSync,
-        remoteIds: observed.remoteEncryptedIds,
-        guardActive: offlineTooLong,
-        held: heldMap,
-      );
-      pushMax = encryptedPush.maxAcceptedAtEpochMs;
-      hadSkippedEncryptedWrite = encryptedPush.hadSkippedWrite;
-      if (jsonEncode(heldMap) != heldBefore) {
+      if (heldMap.length > heldBeforeCount) {
         await lifetime.local(
-          () =>
-              HiveService.updateScopedMeta({kResurrectionHeldMetaKey: heldMap}),
+          () => HiveService.appendSyncLog({
+            'at': DateTime.now().millisecondsSinceEpoch,
+            'status': 'held_resurrection',
+            'count': heldMap.length - heldBeforeCount,
+          }),
         );
-        if (heldMap.length > heldBeforeCount) {
-          await lifetime.local(
-            () => HiveService.appendSyncLog({
-              'at': DateTime.now().millisecondsSinceEpoch,
-              'status': 'held_resurrection',
-              'count': heldMap.length - heldBeforeCount,
-            }),
-          );
-        }
       }
-    } else {
-      pushMax = await _pushLocal(
-        lifetime,
-        userId,
-        deviceId,
-        lastSync,
-        stats,
-        observed,
-      );
     }
     // Display windows never authorize deleting the persisted history.
     final maxSeen = pullMax > pushMax ? pullMax : pushMax;
@@ -1490,285 +1484,6 @@ class SyncService {
     );
   });
 
-  // Compare the complete observed user content, including equal-time edits.
-  // A concurrent remote write must not be overwritten by our stale SELECT.
-  static Future<bool> _replaceObservedRow(
-    _SyncLifetime lifetime,
-    String table,
-    String userId,
-    Map<String, dynamic> observed,
-    Map<String, dynamic>? replacement,
-  ) async {
-    lifetime.checkCurrent();
-    var query = replacement == null
-        ? lifetime.client.from(table).delete()
-        : lifetime.client.from(table).update(replacement);
-    query = query.eq('user_id', userId).eq('id', observed['id'] as String);
-    final columns = table == 'trackers'
-        ? const [
-            'title',
-            'icon',
-            'color',
-            'sort_order',
-            'is_archived',
-            'value_type',
-            'unit',
-            'scale_min',
-            'scale_max',
-            'device_id',
-            'created_at',
-            'updated_at',
-          ]
-        : const [
-            'tracker_id',
-            'occurred_at',
-            'value_num',
-            'value_bool',
-            'value_text',
-            'note',
-            'meta',
-            'device_id',
-            'created_at',
-            'updated_at',
-          ];
-    for (final column in columns) {
-      final value = observed[column];
-      query = value == null
-          ? query.isFilter(column, null)
-          : query.filter(
-              column,
-              'eq',
-              value is Map || value is List ? jsonEncode(value) : value,
-            );
-    }
-    final rows = await query.select('id').timeout(const Duration(seconds: 15));
-    lifetime.checkCurrent();
-    return rows.length == 1 && rows.single['id'] == observed['id'];
-  }
-
-  static Future<bool> _insertAbsentRow(
-    _SyncLifetime lifetime,
-    String table,
-    Map<String, dynamic> row,
-  ) async {
-    lifetime.checkCurrent();
-    try {
-      await lifetime.client
-          .from(table)
-          .insert(row)
-          .timeout(const Duration(seconds: 15));
-      lifetime.checkCurrent();
-      return true;
-    } on PostgrestException catch (error) {
-      lifetime.checkCurrent();
-      if (error.code == '23505') return false;
-      rethrow;
-    }
-  }
-
-  static Future<int> _pushLocal(
-    _SyncLifetime lifetime,
-    String userId,
-    String deviceId,
-    int lastSync,
-    SyncConflictStats stats,
-    _PlainSyncSnapshot pulled,
-  ) async {
-    lifetime.checkCurrent();
-    final client = lifetime.client;
-    var deferred = 0;
-    var ambiguous = 0;
-    final trackers = HiveService.readTrackers()
-        .map(models.Tracker.fromMap)
-        .toList();
-    for (final tracker in trackers) {
-      lifetime.checkCurrent();
-      if (HiveService.isPermanentlyErased(tracker.id)) continue;
-      final candidate = TrackerDto.toRow(
-        userId: userId,
-        deviceId: deviceId,
-        local: tracker,
-      );
-      final normalized = TrackerDto.fromRow(candidate).toLocal();
-      final seen = pulled.trackers[tracker.id];
-      if (seen != null &&
-          seen.updatedAtEpochMs == normalized.updatedAtEpochMs &&
-          syncContentKeyFromMap(seen.toMap()) ==
-              syncContentKeyFromMap(normalized.toMap())) {
-        continue;
-      }
-      final rows = await client
-          .from('trackers')
-          .select()
-          .eq('user_id', userId)
-          .eq('id', tracker.id)
-          .limit(1)
-          .timeout(const Duration(seconds: 15));
-      lifetime.checkCurrent();
-      if (rows.isEmpty) {
-        if (!await _insertAbsentRow(lifetime, 'trackers', candidate)) {
-          deferred++;
-        }
-        continue;
-      }
-      final observed = Map<String, dynamic>.from(rows.single);
-      final remote = TrackerDto.fromRow(observed).toLocal();
-      if (_isRemoteNewer(
-        remote.updatedAtEpochMs,
-        normalized.updatedAtEpochMs,
-        remote.deviceId,
-        normalized.deviceId ?? '',
-        localContent: normalized.toMap(),
-        remoteContent: remote.toMap(),
-      )) {
-        await lifetime.local(
-          () => _applyRemoteTracker(TrackerDto.fromRow(observed), deviceId),
-        );
-        continue;
-      }
-      if (syncContentKeyFromMap(remote.toMap()) ==
-              syncContentKeyFromMap(normalized.toMap()) &&
-          remote.updatedAtEpochMs == normalized.updatedAtEpochMs) {
-        continue;
-      }
-      if (!await _replaceObservedRow(
-        lifetime,
-        'trackers',
-        userId,
-        observed,
-        candidate,
-      )) {
-        deferred++;
-      }
-    }
-
-    lifetime.checkCurrent();
-    final localEntries = HiveService.readTrackerEntries()
-        .map(models.TrackerEntry.fromMap)
-        .toList();
-    for (final entry in localEntries) {
-      lifetime.checkCurrent();
-      if (HiveService.isPermanentlyErased(
-        entry.id,
-        trackerId: entry.trackerId,
-      )) {
-        continue;
-      }
-      final seen = pulled.entries[entry.id];
-      if (!entry.isDeleted &&
-          seen != null &&
-          _entryRevision(seen) == _entryRevision(entry)) {
-        await _acknowledgeEntry(lifetime, entry);
-        continue;
-      }
-      final remoteRows = await client
-          .from('tracker_entries')
-          .select()
-          .eq('user_id', userId)
-          .eq('id', entry.id)
-          .limit(1)
-          .timeout(const Duration(seconds: 15));
-      lifetime.checkCurrent();
-      // A manual writer may have replaced this ID while the GET was waiting.
-      if (!_entryStillCurrent(entry)) {
-        deferred++;
-        continue;
-      }
-      final raw = HiveService.readEntry(entry.id)!;
-      if (remoteRows.isEmpty) {
-        if (entry.isDeleted) {
-          await _acknowledgeEntry(lifetime, entry);
-        } else if (raw['localSyncCreated'] == true &&
-            raw['localSyncCreateAttempted'] != true) {
-          // A lost POST response cannot prove whether the server committed.
-          // Consume automatic create eligibility durably before sending. If
-          // readback is absent later, retain the row for review rather than
-          // recreating a row another device may already have deleted.
-          await lifetime.local(
-            () => HiveService.writeTrackerEntry(
-              entry.id,
-              raw,
-              pendingSync: true,
-              locallyCreated: true,
-              createAttempted: true,
-            ),
-          );
-          final created = await _insertAbsentRow(
-            lifetime,
-            'tracker_entries',
-            TrackerEntryDto.toRow(
-              userId: userId,
-              deviceId: deviceId,
-              local: entry,
-            ),
-          );
-          if (created) {
-            await _acknowledgeEntry(lifetime, entry, createdRemotely: true);
-          } else {
-            deferred++;
-          }
-        } else {
-          // Absence cannot distinguish a legacy unsent row from another
-          // device's physical delete. Preserve it without guessing either way.
-          ambiguous++;
-        }
-        continue;
-      }
-      final observed = Map<String, dynamic>.from(remoteRows.single);
-      final remote = TrackerEntryDto.fromRow(observed).toLocal();
-      if (!entry.isDeleted && _entryRevision(remote) == _entryRevision(entry)) {
-        await _acknowledgeEntry(lifetime, entry);
-        continue;
-      }
-      final result = ConflictResolver().resolveEntry(
-        local: entry,
-        remote: remote,
-        lastSyncedAtEpochMs: lastSync,
-        localDeviceId: deviceId,
-        remoteDeleted: false,
-      );
-      final accepted = await _replaceObservedRow(
-        lifetime,
-        'tracker_entries',
-        userId,
-        observed,
-        result.merged.isDeleted
-            ? null
-            : TrackerEntryDto.toRow(
-                userId: userId,
-                deviceId: deviceId,
-                local: result.merged,
-              ),
-      );
-      if (!accepted) {
-        deferred++;
-        continue;
-      }
-      // The HTTP write acknowledged the captured revision, never a later edit.
-      await lifetime.local(() async {
-        if (!_entryStillCurrent(entry)) {
-          deferred++;
-          return;
-        }
-        await _applyResolution(result, stats, lifetime.checkCurrent);
-      });
-      await _acknowledgeEntry(lifetime, result.merged);
-    }
-    if (ambiguous != 0) throw _SyncHistoryNeedsReview(ambiguous);
-    if (deferred != 0) {
-      throw StateError('Sync changed during transfer; retry required');
-    }
-    final maxTracker = trackers.fold(
-      lastSync,
-      (m, t) => t.updatedAtEpochMs > m ? t.updatedAtEpochMs : m,
-    );
-    final maxEntry = localEntries.fold(
-      lastSync,
-      (m, e) => e.updatedAtEpochMs > m ? e.updatedAtEpochMs : m,
-    );
-    return maxTracker > maxEntry ? maxTracker : maxEntry;
-  }
-
   static Future<void> _applyRemoteTracker(
     TrackerDto dto,
     String localDeviceId,
@@ -2033,12 +1748,12 @@ class _SyncResult {
   });
 }
 
-final class _SyncHistoryNeedsReview implements Exception {
-  const _SyncHistoryNeedsReview(this.count);
-  final int count;
+/// LIFE-096: şifreli yol açık değilken eşitleme çağrısı. Yeniden denenmez;
+/// ileti sabittir (içerik, kimlik ya da sunucu yanıtı taşımaz).
+final class _PlainPathClosed implements Exception {
+  const _PlainPathClosed();
   @override
-  String toString() =>
-      'Sync needs review: $count local records have unknown remote history; local data retained.';
+  String toString() => SyncService.kPlainPathClosedMessage;
 }
 
 final class _PlainSyncSnapshot {
