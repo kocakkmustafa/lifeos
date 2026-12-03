@@ -69,15 +69,23 @@ abstract interface class ConsentEffects {
 /// erişim etkileri özellik katmanındadır; `lib/app/di`de geri çağrı olarak
 /// takılır, takılmadıysa o etki yapılmaz.
 class CoreConsentEffects implements ConsentEffects {
-  const CoreConsentEffects({this.onHealthWithdrawn, this.onExternalWithdrawn});
+  const CoreConsentEffects({
+    this.onHealthWithdrawn,
+    this.onExternalWithdrawn,
+    @visibleForTesting this.writeFlag,
+  });
 
   final Future<void> Function()? onHealthWithdrawn;
   final Future<void> Function()? onExternalWithdrawn;
 
+  /// Yalnız testler: bayrak yazımı hatasını simüle etmek için. Üretimde null
+  /// (`HiveService.writeCrashReportingEnabled`).
+  final Future<void> Function(bool)? writeFlag;
+
   @override
   Future<void> setCrashReporting(bool enabled) async {
     try {
-      await HiveService.writeCrashReportingEnabled(enabled);
+      await (writeFlag ?? HiveService.writeCrashReportingEnabled)(enabled);
     } finally {
       // Bayrak yazımı atsa bile yürütücü (yerel kayıt zaten yazıldı) çağrılır:
       // kapatırken native işleyici açık KALMAZ.

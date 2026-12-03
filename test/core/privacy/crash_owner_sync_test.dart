@@ -145,6 +145,33 @@ void main() {
     });
   });
 
+  group('bayrak yazımı hata verdiğinde (gözden geçiren, ddb6dc1d)', () {
+    Future<void> failing(bool _) async => throw StateError('disk');
+    final effects = CoreConsentEffects(writeFlag: failing);
+
+    test('geri çekme: bayrak true kalsa da Sentry KAPANIR', () async {
+      owner = 'a';
+      await const CoreConsentEffects().setCrashReporting(true);
+      expect(CrashReportingRuntime.isRunning, isTrue);
+      // Kayıt hâlâ "verildi", bayrak hâlâ true: kapı true döner.
+      expect(crashReportingAllowed(), isTrue);
+      await expectLater(effects.setCrashReporting(false), throwsStateError);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      expect(closes, 1);
+    });
+
+    test(
+      'verme: bayrak yazımı atınca Sentry açılmaz (bayrak kapalı)',
+      () async {
+        await HiveService.writeCrashReportingEnabled(false);
+        owner = 'a';
+        await expectLater(effects.setCrashReporting(true), throwsStateError);
+        expect(CrashReportingRuntime.isRunning, isFalse);
+        expect(inits, 0);
+      },
+    );
+  });
+
   test('izin kaydı yenilenince (invalidate) dinleyici bozulmaz', () async {
     final c = make();
     c.listen(crashOwnerSyncProvider, (_, _) {}); // kök izler (app.dart)
