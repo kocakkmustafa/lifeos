@@ -1,7 +1,17 @@
 import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+
+/// Eşzamanlı kapıların (`ConsentLocal`: Sentry kancaları, açılış) göreceği
+/// hesap. R3 hesaba bağlıdır (sahip değişimi kararı c127c4d): test, kaydın
+/// ait olduğu hesabı burada "oturumdaki hesap" yapar; test sonunda geri alınır.
+void useConsentOwner([String? id = 'fixture-user']) {
+  final previous = ConsentLocal.ownerId;
+  ConsentLocal.ownerId = () => id;
+  addTearDown(() => ConsentLocal.ownerId = previous);
+}
 
 final _fixtureTime = DateTime.utc(2026, 12, 3, 9);
 

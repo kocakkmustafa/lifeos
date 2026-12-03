@@ -16,8 +16,12 @@ final healthIntegrationOverrides = <Override>[
   healthPlatformServiceProvider.overrideWith(
     (ref) => ConsentGatedHealthPlatformService(
       HealthPlatformServiceImpl(),
-      consented: () =>
-          ref.read(consentSnapshotProvider).isGranted(ConsentPurpose.health),
+      consented: () => ref
+          .read(consentSnapshotProvider)
+          .isGranted(
+            ConsentPurpose.health,
+            accountId: ref.read(consentAccountIdProvider),
+          ),
     ),
   ),
 ];

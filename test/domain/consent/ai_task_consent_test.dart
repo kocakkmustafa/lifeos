@@ -20,7 +20,14 @@ ConsentSnapshot _with({
       aiScope: scope,
     );
   }
-  if (r2) s = s.withGrant(ConsentPurpose.health, at: _t, source: 'x');
+  if (r2) {
+    s = s.withGrant(
+      ConsentPurpose.health,
+      at: _t,
+      source: 'x',
+      accountId: _acct,
+    );
+  }
   return s;
 }
 
@@ -100,11 +107,13 @@ void main() {
   });
 
   test('R2 geri çekilince çıkarım kapanır, ask açık kalır', () {
-    final s = _with(
-      r1: true,
-      scope: {AiDataClass.finance},
-      r2: true,
-    ).withWithdrawal(ConsentPurpose.health, at: _t, source: 'y');
+    final s = _with(r1: true, scope: {AiDataClass.finance}, r2: true)
+        .withWithdrawal(
+          ConsentPurpose.health,
+          at: _t,
+          source: 'y',
+          accountId: _acct,
+        );
     expect(_a(s, 'journal_extract').missing, {ConsentRequirement.health});
     expect(_a(s, 'ask').available, isTrue);
   });

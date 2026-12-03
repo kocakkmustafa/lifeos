@@ -497,7 +497,10 @@ void main() {
       );
       expect(r.outcome, ConsentOutcome.done);
       expect(remote.calls, isEmpty);
-      expect(store.read().isGranted(ConsentPurpose.health), isTrue);
+      expect(
+        store.read().isGranted(ConsentPurpose.health, accountId: 'user-a'),
+        isTrue,
+      );
       expect(effects.calls, isEmpty);
     });
 
@@ -532,10 +535,73 @@ void main() {
       },
     );
 
-    test('hesapsız (oturum yok) da verilir: cihaz düzeyi', () async {
-      account = null;
-      final r = await make().grant(ConsentPurpose.health, source: 's');
+    test(
+      'hesapsız (oturum yok) VERİLEMEZ: kayıt yazılmaz (hesaba bağlı)',
+      () async {
+        account = null;
+        final r = await make().grant(ConsentPurpose.health, source: 's');
+        expect(r.outcome, ConsentOutcome.signedOut);
+        expect(store.read(), ConsentSnapshot.empty);
+      },
+    );
+
+    test(
+      'sahip değişimi: A verdi, B oturumda → kapalı; kayıt silinmez; A dönünce geçerli',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.health, source: 'a');
+        await s.grant(ConsentPurpose.crashReport, source: 'a');
+        account = 'user-b';
+        for (final p in [ConsentPurpose.health, ConsentPurpose.crashReport]) {
+          expect(
+            s.snapshot.status(p, accountId: 'user-b'),
+            ConsentStatus.otherAccount,
+          );
+          expect(s.snapshot.isGranted(p, accountId: 'user-b'), isFalse);
+          expect(s.snapshot.entry(p)!.granted, isTrue, reason: 'silinmedi');
+        }
+        account = null;
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health),
+          isFalse,
+          reason: 'çıkış yapılmış',
+        );
+        account = 'user-a';
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+          isTrue,
+        );
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+          isTrue,
+        );
+      },
+    );
+
+    test('yeni sahip yeniden rıza verir: kayıt onun adına geçer', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.health, source: 'a');
+      account = 'user-b';
+      final r = await s.grant(ConsentPurpose.health, source: 'b');
       expect(r.outcome, ConsentOutcome.done);
+      expect(s.snapshot.entry(ConsentPurpose.health)!.accountId, 'user-b');
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-b'),
+        isTrue,
+      );
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+        isFalse,
+      );
+    });
+
+    test('hesapsız geri çekme (kapatma) yine çalışır: kapı kapanır', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.health, source: 'a');
+      account = null;
+      final r = await s.withdraw(ConsentPurpose.health, source: 'x');
+      expect(r.changed, isTrue);
+      expect(effects.calls, contains('health_withdrawn'));
     });
 
     test('yeniden rıza: metin değişince kapalı, ver açar', () async {
@@ -548,16 +614,20 @@ void main() {
             scopeVersion: 1,
             decidedAt: DateTime.utc(2026, 1, 1),
             source: 'old',
+            accountId: 'user-a',
           ),
         ]),
       );
       final s = make();
       expect(
-        s.snapshot.status(ConsentPurpose.health),
+        s.snapshot.status(ConsentPurpose.health, accountId: 'user-a'),
         ConsentStatus.needsReconsent,
       );
       await s.grant(ConsentPurpose.health, source: 'again');
-      expect(s.snapshot.status(ConsentPurpose.health), ConsentStatus.granted);
+      expect(
+        s.snapshot.status(ConsentPurpose.health, accountId: 'user-a'),
+        ConsentStatus.granted,
+      );
     });
   });
 
@@ -570,7 +640,7 @@ void main() {
       await s.withdraw(ConsentPurpose.crashReport, source: 'settings.privacy');
       expect(effects.calls, ['crash:true', 'crash:false']);
       expect(
-        s.snapshot.status(ConsentPurpose.crashReport),
+        s.snapshot.status(ConsentPurpose.crashReport, accountId: 'user-a'),
         ConsentStatus.withdrawn,
       );
     });
@@ -592,17 +662,18 @@ void main() {
             scopeVersion: 1,
             decidedAt: DateTime.utc(2026, 1, 1),
             source: 'old',
+            accountId: 'user-a',
           ),
         ]),
       );
       final s = make();
       expect(
-        s.snapshot.status(ConsentPurpose.crashReport),
+        s.snapshot.status(ConsentPurpose.crashReport, accountId: 'user-a'),
         ConsentStatus.needsReconsent,
       );
       await s.grant(ConsentPurpose.crashReport, source: 'again');
       expect(
-        s.snapshot.status(ConsentPurpose.crashReport),
+        s.snapshot.status(ConsentPurpose.crashReport, accountId: 'user-a'),
         ConsentStatus.granted,
       );
       expect(effects.calls, ['crash:true']);
@@ -681,7 +752,10 @@ void main() {
     );
     final r = await s.grant(ConsentPurpose.crashReport, source: 's');
     expect(r.outcome, ConsentOutcome.done);
-    expect(store.read().isGranted(ConsentPurpose.crashReport), isTrue);
+    expect(
+      store.read().isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+      isTrue,
+    );
   });
 
   test(

@@ -1,3 +1,4 @@
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/app/app_lock_gate.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
@@ -157,6 +158,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   @override
   Widget build(BuildContext context) {
     _scheduleAuthFeedback();
+    // Sahip değişimi (c127c4d): hesap değişince Sentry yeni sahibin R3 kaydına
+    // göre uyarlanır; kök izlediği için süre boyunca canlı kalır.
+    ref.watch(crashOwnerSyncProvider);
     final appearance = ref.watch(appearancePreferencesProvider);
     final locale = ref.watch(localePreferencesProvider).locale;
     return AppearanceScope(

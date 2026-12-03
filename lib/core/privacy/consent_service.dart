@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -68,19 +69,31 @@ abstract interface class ConsentEffects {
 /// erişim etkileri özellik katmanındadır; `lib/app/di`de geri çağrı olarak
 /// takılır, takılmadıysa o etki yapılmaz.
 class CoreConsentEffects implements ConsentEffects {
-  const CoreConsentEffects({this.onHealthWithdrawn, this.onExternalWithdrawn});
+  const CoreConsentEffects({
+    this.onHealthWithdrawn,
+    this.onExternalWithdrawn,
+    @visibleForTesting this.writeFlag,
+  });
 
   final Future<void> Function()? onHealthWithdrawn;
   final Future<void> Function()? onExternalWithdrawn;
 
+  /// Yalnız testler: bayrak yazımı hatasını simüle etmek için. Üretimde null
+  /// (`HiveService.writeCrashReportingEnabled`).
+  final Future<void> Function(bool)? writeFlag;
+
   @override
   Future<void> setCrashReporting(bool enabled) async {
     try {
-      await HiveService.writeCrashReportingEnabled(enabled);
+      await (writeFlag ?? HiveService.writeCrashReportingEnabled)(enabled);
     } finally {
       // Bayrak yazımı atsa bile yürütücü (yerel kayıt zaten yazıldı) çağrılır:
       // kapatırken native işleyici açık KALMAZ.
-      await CrashReportingRuntime.apply(enabled);
+      // `enabled` değil, çağrı ANINDAKİ kapı uygulanır: verme saklanırken
+      // oturum A→B/çıkışa döndüyse Sentry yeni sahipte açık kalmaz (Codex P1).
+      // `enabled &&`: kapatma isteği (bayrak/kayıt yazımı atsa bile) her
+      // koşulda kapatır; yalnız AÇMA güncel sahibe bağlanır.
+      await CrashReportingRuntime.apply(enabled && crashReportingAllowed());
     }
   }
 

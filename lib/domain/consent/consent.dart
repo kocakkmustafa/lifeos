@@ -23,22 +23,25 @@ enum ConsentPurpose {
   ),
 
   /// R2 — sağlık verisinin işlenmesi (HealthKit / Health Connect eşitleme ve
-  /// sağlık sınıfının yapay zekâya gitmesi için ayrı açık rıza).
+  /// sağlık sınıfının yapay zekâya gitmesi için ayrı açık rıza). Sahip
+  /// değişimi kararı (c127c4d): kayıt verildiği hesaba bağlıdır; başka hesapta
+  /// ya da oturum yokken KAPALI.
   health(
     code: 'R2',
     wire: 'health',
     textVersion: 'health-v1',
     scopeVersion: 1,
-    accountBound: false,
+    accountBound: true,
   ),
 
-  /// R3 — çökme raporu (Sentry). Cihaz düzeyinde; hesap gerekmez.
+  /// R3 — çökme raporu (Sentry). Sahip değişimi kararı (c127c4d): kayıt
+  /// verildiği hesaba bağlıdır; başka hesapta ya da oturum yokken KAPALI.
   crashReport(
     code: 'R3',
     wire: 'crash_report',
     textVersion: 'crash-v1',
     scopeVersion: 1,
-    accountBound: false,
+    accountBound: true,
   ),
 
   /// R4 — dış yapay zekâ / MCP erişimi (sunucu tarafında erişim belirteci).

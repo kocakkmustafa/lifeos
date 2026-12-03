@@ -46,6 +46,70 @@ PurchaseDetails _event(
 
 Future<void> _drainEvents() => Future<void>(() {});
 
+/// Makes the service's purchase-timeout timer manual instead of wall-clock.
+///
+/// The service arms `Timer(purchaseTimeout, …)` once the native launch is
+/// accepted. With a real 100 ms timeout the timer also covered the *retry* in
+/// these tests: any stall above 100 ms between the retry launch and the
+/// delivered purchase event (a loaded full-suite run) ended the retry with
+/// `PurchaseError` before the event arrived (LIFE-222). Timers of exactly
+/// [duration] created inside [run] are recorded; the test fires the ones it
+/// wants to expire. Other timers pass through to the real zone.
+class _ManualPurchaseTimers {
+  _ManualPurchaseTimers(this.duration);
+
+  final Duration duration;
+  final _timers = <_ManualTimer>[];
+
+  T run<T>(T Function() body) => runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(
+      createTimer: (self, parent, zone, requested, callback) {
+        if (requested != duration) {
+          return parent.createTimer(zone, requested, callback);
+        }
+        final timer = _ManualTimer(callback);
+        _timers.add(timer);
+        return timer;
+      },
+    ),
+  );
+
+  /// Waits (bounded) until the [index]-th purchase timer exists, then expires it.
+  Future<void> fire(int index) async {
+    final waited = Stopwatch()..start();
+    while (_timers.length <= index) {
+      if (waited.elapsed > const Duration(seconds: 3)) {
+        throw TestFailure('Purchase timeout timer #$index was never armed');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    _timers[index].fire();
+  }
+}
+
+class _ManualTimer implements Timer {
+  _ManualTimer(this._callback);
+
+  final void Function() _callback;
+  bool _active = true;
+
+  void fire() {
+    if (!_active) return;
+    _active = false;
+    _callback();
+  }
+
+  @override
+  void cancel() => _active = false;
+
+  @override
+  bool get isActive => _active;
+
+  @override
+  int get tick => 0;
+}
+
 // Typed native value fixtures from locked Android 0.5.0 / StoreKit 0.4.10.
 // No native call or receipt verification is performed by these constructors.
 PurchaseDetails _nativeEvent(
@@ -416,16 +480,18 @@ void main() {
           'same A lifetime $platform retry after unidentified $ending accepts '
           '${attributed ? 'native A' : 'unattributed'} purchase',
           () async {
-            final service = store(
-              purchaseTimeout: ending == 'timeout'
-                  ? const Duration(milliseconds: 100)
-                  : const Duration(minutes: 5),
-            );
+            final purchaseTimeout = ending == 'timeout'
+                ? const Duration(milliseconds: 100)
+                : const Duration(minutes: 5);
+            final timers = _ManualPurchaseTimers(purchaseTimeout);
+            final service = store(purchaseTimeout: purchaseTimeout);
             final revision = BackupLifecycle.revision;
             final scope = ScopeService.currentScope();
-            final original = service.purchase(_monthly);
+            final original = timers.run(() => service.purchase(_monthly));
             await launched.future.timeout(const Duration(seconds: 3));
-            if (ending != 'timeout') {
+            if (ending == 'timeout') {
+              await timers.fire(0);
+            } else {
               await service.debugApplyPurchaseUpdates([
                 _event(
                   ending == 'canceled'
@@ -447,7 +513,7 @@ void main() {
             expect(BackupLifecycle.revision, revision);
 
             launched = Completer<void>();
-            final retry = service.purchase(_monthly);
+            final retry = timers.run(() => service.purchase(_monthly));
             await launched.future.timeout(const Duration(seconds: 3));
             const transaction = 'fresh-A-in-same-lifetime';
             await service.debugApplyPurchaseUpdates([
@@ -484,11 +550,12 @@ void main() {
           ? 'native B attribution remains purchasable after unidentified A timeout'
           : 'unattributed first A delivery after timeout cannot claim B',
       () async {
-        final service = store(
-          purchaseTimeout: const Duration(milliseconds: 100),
-        );
-        final original = service.purchase(_monthly);
+        const purchaseTimeout = Duration(milliseconds: 100);
+        final timers = _ManualPurchaseTimers(purchaseTimeout);
+        final service = store(purchaseTimeout: purchaseTimeout);
+        final original = timers.run(() => service.purchase(_monthly));
         await launched.future;
+        await timers.fire(0);
         expect(
           await original.timeout(const Duration(seconds: 3)),
           isA<PurchaseError>(),
@@ -496,7 +563,7 @@ void main() {
 
         ScopeService.setCurrentUserId('user-b');
         launched = Completer<void>();
-        final next = service.purchase(_monthly);
+        final next = timers.run(() => service.purchase(_monthly));
         await launched.future;
         var success = false;
         final observed = next.then((result) {
