@@ -18,6 +18,7 @@ import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
@@ -64,6 +65,11 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       // starts only now, when the stored consent can be read.
       unawaited(CrashReportingRuntime.apply(crashReportingAllowed()));
       if (!mounted) return;
+      // LIFE-155: izin kayıtları Hive açıldıktan sonra okunur. Önbellek
+      // yenilenir (erken okuma boş görmüş olabilir) ve sunucudaki rıza kaydı
+      // yerel karardan geride kaldıysa eşitlenir (eşitse ağ çağrısı yok).
+      ref.invalidate(consentSnapshotProvider);
+      unawaited(ref.read(consentServiceProvider).retryPending());
       if (!ref
           .read(appearancePreferencesProvider.notifier)
           .hydrateFromStorage()) {

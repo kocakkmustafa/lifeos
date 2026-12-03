@@ -12,13 +12,15 @@ class AiGatewayConsentRemote implements ConsentRemote {
   Future<void> put({
     required String consentVersion,
     required List<String> scope,
+    required String account,
   }) {
     if (consentVersion != AiGatewayClient.consentVersion) {
       return Future.error(const ConsentRemoteFailure('version_mismatch'));
     }
-    return client.putConsent(scope);
+    return client.putConsent(scope, account: account);
   }
 
   @override
-  Future<void> delete() => client.deleteConsent();
+  Future<void> delete({required String account}) =>
+      client.deleteConsent(account: account);
 }

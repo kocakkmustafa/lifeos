@@ -142,6 +142,28 @@ void main() {
       expect(s.status(ConsentPurpose.crashReport), ConsentStatus.granted);
     });
 
+    test(
+      'hesaba bağlı kayıtta hesap yoksa ve sorguda da hesap yoksa AÇIK sayılmaz',
+      () {
+        final s = ConsentSnapshot([
+          ConsentEntry(
+            purpose: ConsentPurpose.aiTransfer,
+            granted: true,
+            textVersion: ConsentPurpose.aiTransfer.textVersion,
+            scopeVersion: ConsentPurpose.aiTransfer.scopeVersion,
+            decidedAt: _t0,
+            source: 'x',
+          ),
+        ]);
+        expect(s.status(ConsentPurpose.aiTransfer), ConsentStatus.otherAccount);
+        expect(s.isGranted(ConsentPurpose.aiTransfer), isFalse);
+        expect(
+          s.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+          isFalse,
+        );
+      },
+    );
+
     test('yeni hesap verince eski hesabın kaydının yerine geçer', () {
       final s = ConsentSnapshot.empty
           .withGrant(

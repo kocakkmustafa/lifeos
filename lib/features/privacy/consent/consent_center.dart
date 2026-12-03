@@ -36,6 +36,16 @@ class ConsentCenter extends ConsumerStatefulWidget {
 }
 
 class _ConsentCenterState extends ConsumerState<ConsentCenter> {
+  @override
+  void initState() {
+    super.initState();
+    // Açılırken sunucudaki kayıt yerel karardan geride kaldıysa eşitle (eşitse
+    // ağ çağrısı yok).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(consentServiceProvider).retryPending();
+    });
+  }
+
   final _last = <ConsentPurpose, ConsentOutcome>{};
   final _chosen = <AiDataClass>{};
   bool _chosenInit = false;
@@ -213,7 +223,10 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
   ) {
     setState(() => value ? _chosen.add(c) : _chosen.remove(c));
     if (r1On) {
-      final scope = {...s.entry(ConsentPurpose.aiTransfer)!.aiScope};
+      // Bayat görüntüyle değil, o anki kayıtla: hızlı art arda seçim bir
+      // öncekini ezmesin.
+      final fresh = ref.read(consentSnapshotProvider);
+      final scope = {...?fresh.entry(ConsentPurpose.aiTransfer)?.aiScope};
       value ? scope.add(c) : scope.remove(c);
       _grant(ConsentPurpose.aiTransfer, aiScope: scope);
     }

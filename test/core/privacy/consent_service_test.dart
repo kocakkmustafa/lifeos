@@ -28,10 +28,11 @@ class _Remote implements ConsentRemote {
   Future<void> put({
     required String consentVersion,
     required List<String> scope,
-  }) => _run('PUT $consentVersion ${scope.join(',')}');
+    required String account,
+  }) => _run('PUT $account $consentVersion ${scope.join(',')}');
 
   @override
-  Future<void> delete() => _run('DELETE');
+  Future<void> delete({required String account}) => _run('DELETE $account');
 }
 
 class _Effects implements ConsentEffects {
@@ -63,6 +64,7 @@ void main() {
   );
 
   setUp(() {
+    ConsentService.debugResetQueues();
     store = InMemoryConsentStore();
     remote = _Remote();
     effects = _Effects();
@@ -80,7 +82,7 @@ void main() {
           source: 'chat.disclosure',
         );
         expect(r.outcome, ConsentOutcome.done);
-        expect(remote.calls, ['PUT ai-text-v2 normal']);
+        expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
         final e = store.read().entry(ConsentPurpose.aiTransfer)!;
         expect(e.granted, isTrue);
         expect(e.textVersion, 'ai-text-v2');
@@ -88,6 +90,7 @@ void main() {
         expect(e.accountId, 'user-a');
         expect(e.decidedAt, now);
         expect(ui, store.read(), reason: 'arayüz durumu depoyla aynı');
+        expect(store.synced['user-a'], 'normal');
       },
     );
 
@@ -97,7 +100,7 @@ void main() {
         source: 's',
         aiScope: {AiDataClass.finance},
       );
-      expect(remote.calls, ['PUT ai-text-v2 normal,finance']);
+      expect(remote.calls, ['PUT user-a ai-text-v2 normal,finance']);
     });
 
     test('geri çek: yerel kapı hemen kapanır, sunucuya DELETE', () async {
@@ -107,16 +110,17 @@ void main() {
       now = now.add(const Duration(hours: 1));
       final r = await s.withdraw(ConsentPurpose.aiTransfer, source: 'settings');
       expect(r.outcome, ConsentOutcome.done);
-      expect(remote.calls, ['DELETE']);
+      expect(remote.calls, ['DELETE user-a']);
       expect(
         store.read().status(ConsentPurpose.aiTransfer, accountId: 'user-a'),
         ConsentStatus.withdrawn,
       );
       expect(store.read().entry(ConsentPurpose.aiTransfer)!.decidedAt, now);
+      expect(store.synced['user-a'], '');
     });
 
     test(
-      'geri çek, sunucu ulaşılamıyor: yerel kapı KAPALI kalır, işaret yazılır, sonra eşitlenir',
+      'geri çek, sunucu ulaşılamıyor: yerel kapı KAPALI kalır, belirsiz işaretlenir, sonra eşitlenir',
       () async {
         final s = make();
         await s.grant(ConsentPurpose.aiTransfer, source: 's');
@@ -132,33 +136,40 @@ void main() {
           ),
           isFalse,
         );
-        expect(store.pending, 'user-a');
-        // Sunucu dönünce bekleyen iş tamamlanır ve işaret kalkar.
+        expect(
+          store.synced['user-a'],
+          '?',
+          reason: 'istek gitmiş olabilir: belirsiz, yeniden eşitlenecek',
+        );
+        // Sunucu dönünce eşitlenir ve işaret temizlenir.
         remote.fail = false;
         remote.calls.clear();
         expect(await s.retryPending(), isTrue);
-        expect(remote.calls, ['DELETE']);
-        expect(store.pending, isNull);
+        expect(remote.calls, ['DELETE user-a']);
+        expect(store.synced['user-a'], '');
       },
     );
 
-    test('bekleyen yokken retryPending ağa HİÇ gitmez', () async {
+    test('eşitken retryPending ağa HİÇ gitmez', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.aiTransfer, source: 's');
+      remote.calls.clear();
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, isEmpty);
+      // Hiç R1 verilmemiş hesap da eşit sayılır.
+      account = 'user-z';
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, isEmpty);
+    });
+
+    test('oturum yokken retryPending ağa gitmez', () async {
+      account = null;
       expect(await make().retryPending(), isTrue);
       expect(remote.calls, isEmpty);
     });
 
     test(
-      'bekleyen başka hesaba aitse oturumdaki hesap için ağ çağrısı yok',
-      () async {
-        store.pending = 'user-b';
-        expect(await make().retryPending(), isTrue);
-        expect(remote.calls, isEmpty);
-        expect(store.pending, 'user-b');
-      },
-    );
-
-    test(
-      'oturum yokken geri çek: yerel kapı kapanır, sunucu eşlemesi hesap için bekletilir',
+      'oturum yokken geri çek: yerel kapı kapanır, sunucu eşlemesi o hesap oturum açınca yapılır',
       () async {
         final s = make();
         await s.grant(ConsentPurpose.aiTransfer, source: 's');
@@ -167,12 +178,91 @@ void main() {
         final r = await s.withdraw(ConsentPurpose.aiTransfer, source: 'x');
         expect(r.outcome, ConsentOutcome.serverPending);
         expect(remote.calls, isEmpty);
-        expect(store.pending, 'user-a');
+        expect(store.synced['user-a'], 'normal', reason: 'sunucu hâlâ eski');
         account = 'user-a';
         expect(await s.retryPending(), isTrue);
-        expect(remote.calls, ['DELETE']);
+        expect(remote.calls, ['DELETE user-a']);
+        expect(store.synced['user-a'], '');
       },
     );
+
+    test(
+      'oturum yokken R2 geri çekme: sunucu kapsamı o hesap oturum açınca daralır',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        await s.grant(ConsentPurpose.health, source: 'b');
+        expect(store.synced['user-a'], 'normal,health');
+        remote.calls.clear();
+        account = null;
+        final r = await s.withdraw(ConsentPurpose.health, source: 'c');
+        expect(r.outcome, ConsentOutcome.serverPending);
+        expect(remote.calls, isEmpty);
+        account = 'user-a';
+        await s.retryPending();
+        expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
+      },
+    );
+
+    test(
+      'R2 metin sürümü artınca sağlık sunucudan da düşer (açılışta)',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        await s.grant(ConsentPurpose.health, source: 'b');
+        remote.calls.clear();
+        // Uygulama güncellendi: R2 kaydı eski metin sürümünde kaldı.
+        store = InMemoryConsentStore(
+          initial: ConsentSnapshot([
+            store.read().entry(ConsentPurpose.aiTransfer)!,
+            ConsentEntry(
+              purpose: ConsentPurpose.health,
+              granted: true,
+              textVersion: 'health-v0',
+              scopeVersion: 1,
+              decidedAt: DateTime.utc(2026, 1, 1),
+              source: 'old',
+            ),
+          ]),
+        )..synced['user-a'] = 'normal,health';
+        expect(await make().retryPending(), isTrue);
+        expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
+      },
+    );
+
+    test(
+      'ağ çağrısı sırasında uygulama ölürse (belirsiz işaret) sonraki açılışta yeniden eşitlenir',
+      () async {
+        store = InMemoryConsentStore(
+          initial: ConsentSnapshot.empty.withGrant(
+            ConsentPurpose.aiTransfer,
+            at: now,
+            source: 's',
+            accountId: 'user-a',
+          ),
+        )..synced['user-a'] = '?';
+        expect(await make().retryPending(), isTrue);
+        expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
+        expect(store.synced['user-a'], 'normal');
+      },
+    );
+
+    test('hesaplar birbirinden bağımsız: A bekliyor, B eşitleniyor', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.aiTransfer, source: 's'); // user-a: normal
+      remote.calls.clear();
+      account = 'user-b';
+      // user-b'nin R1'i yok; kayıt user-a'nın: B için eşit ('' == '').
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, isEmpty);
+      expect(
+        store.synced['user-a'],
+        'normal',
+        reason:
+            'A'
+            'nın durumu bozulmadı',
+      );
+    });
 
     test('oturum yokken VER reddedilir: kayıt yazılmaz, ağ yok', () async {
       account = null;
@@ -189,7 +279,14 @@ void main() {
         remote.fail = true;
         final r = await make().grant(ConsentPurpose.aiTransfer, source: 's');
         expect(r.outcome, ConsentOutcome.serverPending);
-        expect(store.pending, 'user-a');
+        expect(store.synced['user-a'], '?');
+        expect(
+          store.read().isGranted(
+            ConsentPurpose.aiTransfer,
+            accountId: 'user-a',
+          ),
+          isTrue,
+        );
       },
     );
 
@@ -215,7 +312,7 @@ void main() {
           ConsentStatus.needsReconsent,
         );
         await s.grant(ConsentPurpose.aiTransfer, source: 'again');
-        expect(remote.calls, ['PUT ai-text-v2 normal']);
+        expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
         expect(
           store.read().entry(ConsentPurpose.aiTransfer)!.textVersion,
           'ai-text-v2',
@@ -223,33 +320,118 @@ void main() {
       },
     );
 
-    test('depo yazamıyor: hiçbir şey değişmez, sunucuya gidilmez', () async {
-      store.failWrites = true;
-      final r = await make().grant(ConsentPurpose.aiTransfer, source: 's');
-      expect(r.outcome, ConsentOutcome.storageFailed);
-      expect(r.changed, isFalse);
-      expect(remote.calls, isEmpty);
-      expect(store.read(), ConsentSnapshot.empty);
-    });
+    test(
+      'depo yazamıyor (VERME): hiçbir şey değişmez, sunucuya gidilmez',
+      () async {
+        store.failWrites = true;
+        final r = await make().grant(ConsentPurpose.aiTransfer, source: 's');
+        expect(r.outcome, ConsentOutcome.storageFailed);
+        expect(r.changed, isFalse);
+        expect(remote.calls, isEmpty);
+        expect(store.read(), ConsentSnapshot.empty);
+      },
+    );
+
+    test(
+      'depo yazamıyor (GERİ ÇEKME): kapı yine kapanır, sunucu DELETE denenir, kullanıcıya söylenir',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 's');
+        remote.calls.clear();
+        store.failWrites = true;
+        final r = await s.withdraw(ConsentPurpose.aiTransfer, source: 'x');
+        expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+        expect(r.changed, isTrue);
+        expect(
+          ui.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+          isFalse,
+          reason: 'bellek kapısı (yapay zekâ kapısının okuduğu durum) kapandı',
+        );
+        expect(remote.calls, [
+          'DELETE user-a',
+        ], reason: 'kayıt saklanamasa da sunucuya geri çekilmiş karar gider');
+      },
+    );
 
     test('PUT ve DELETE iç içe geçmez (sunucu sıralamaz)', () async {
       final s = make();
       remote.gate = Completer<void>();
       final a = s.grant(ConsentPurpose.aiTransfer, source: 'a');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       final b = s.withdraw(ConsentPurpose.aiTransfer, source: 'b');
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(remote.calls, [
-        'PUT ai-text-v2 normal',
+        'PUT user-a ai-text-v2 normal',
       ], reason: 'DELETE PUT bitmeden başlamamalı');
       remote.gate!.complete();
       await Future.wait([a, b]);
-      expect(remote.calls, ['PUT ai-text-v2 normal', 'DELETE']);
+      expect(remote.calls, ['PUT user-a ai-text-v2 normal', 'DELETE user-a']);
       expect(remote.maxActive, 1);
       expect(
         store.read().status(ConsentPurpose.aiTransfer, accountId: 'user-a'),
         ConsentStatus.withdrawn,
       );
     });
+
+    test(
+      'GERİ ÇEKME sunucuyu BEKLEMEZ: PUT uçuştayken yerel kapı hemen kapanır',
+      () async {
+        final s = make();
+        remote.gate = Completer<void>();
+        final grantDone = s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(remote.calls, [
+          'PUT user-a ai-text-v2 normal',
+        ], reason: 'uçuşta');
+        // Geri çek: sunucu kuyruğu dolu ama yerel kapı beklememeli.
+        final withdrawDone = s.withdraw(ConsentPurpose.aiTransfer, source: 'b');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(
+          store.read().isGranted(
+            ConsentPurpose.aiTransfer,
+            accountId: 'user-a',
+          ),
+          isFalse,
+          reason: 'sunucu PUT\'u bitmeden yerel kayıt geri çekildi',
+        );
+        expect(
+          ui.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+          isFalse,
+        );
+        remote.gate!.complete();
+        await Future.wait([grantDone, withdrawDone]);
+        expect(remote.calls.last, 'DELETE user-a');
+        expect(store.synced['user-a'], '');
+      },
+    );
+
+    test(
+      'R3 geri çekme de bir R1 PUT\'unun arkasında kalmaz (Sentry hemen kapanır)',
+      () async {
+        final s = make();
+        remote.gate = Completer<void>();
+        final r1 = s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await s.withdraw(ConsentPurpose.crashReport, source: 'b');
+        expect(effects.calls, contains('crash:false'));
+        remote.gate!.complete();
+        await r1;
+      },
+    );
+
+    test(
+      'sunucuya giden istek hesabı taşır; oturum başka hesaba geçtiyse yapılmaz',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 's');
+        remote.calls.clear();
+        // Bekleyen iş user-a için; oturum şimdi user-b.
+        store.synced['user-a'] = '?';
+        account = 'user-b';
+        expect(await s.retryPending(), isTrue); // user-b için bir şey yok
+        expect(remote.calls, isEmpty);
+      },
+    );
   });
 
   group('R2 sağlık verisi', () {
@@ -271,7 +453,7 @@ void main() {
         await s.grant(ConsentPurpose.aiTransfer, source: 'a');
         remote.calls.clear();
         await s.grant(ConsentPurpose.health, source: 'b');
-        expect(remote.calls, ['PUT ai-text-v2 normal,health']);
+        expect(remote.calls, ['PUT user-a ai-text-v2 normal,health']);
       },
     );
 
@@ -284,7 +466,7 @@ void main() {
         remote.calls.clear();
         await s.withdraw(ConsentPurpose.health, source: 'c');
         expect(effects.calls, ['health_withdrawn']);
-        expect(remote.calls, ['PUT ai-text-v2 normal']);
+        expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
         expect(
           store.read().isGranted(
             ConsentPurpose.aiTransfer,

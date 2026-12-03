@@ -12,17 +12,24 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 /// et). Çekirdek yalnız arayüzleri tanır; gerçekleştirmeler yalnız burada
 /// takılır (`lib/main.dart` geçersiz kılma listesine eklenir).
 final consentOverrides = <Override>[
-  consentRemoteProvider.overrideWith(
-    (ref) => AiGatewayConsentRemote(ref.watch(aiGatewayClientProvider)),
-  ),
-  consentEffectsProvider.overrideWith(
-    (ref) => CoreConsentEffects(
-      onHealthWithdrawn: () =>
-          ref.read(healthSyncProvider.notifier).disconnect(),
-      onExternalWithdrawn: () async {
-        await ref.read(mcpConnectServiceProvider).revokeAll();
-        ref.invalidate(mcpTokensProvider);
-      },
-    ),
-  ),
+  consentRemoteOverride,
+  consentEffectsOverride,
 ];
+
+/// Sunucu rıza kaydı: `ai-gateway` PUT / DELETE.
+final consentRemoteOverride = consentRemoteProvider.overrideWith(
+  (ref) => AiGatewayConsentRemote(ref.watch(aiGatewayClientProvider)),
+);
+
+/// İzin sonuçları: sağlık bağlantısını kes, açık MCP belirteçlerini iptal et.
+/// Ayrı dışa açıktır: testler sunucu ucunu değiştirip sonuçları gerçek
+/// sağlayıcılarla sınar.
+final consentEffectsOverride = consentEffectsProvider.overrideWith(
+  (ref) => CoreConsentEffects(
+    onHealthWithdrawn: () => ref.read(healthSyncProvider.notifier).disconnect(),
+    onExternalWithdrawn: () async {
+      await ref.read(mcpConnectServiceProvider).revokeAll();
+      ref.invalidate(mcpTokensProvider);
+    },
+  ),
+);

@@ -1,0 +1,304 @@
+// LIFE-155 · üretim kablolaması: rıza kapısının uygulamaya takıldığı yerler.
+// Birim testleri servis ve kapıyı tek tek sınar; burada `lib/app/di` bağları
+// (yapay zekâ kapısının kararı, izin sonuçları, MCP sağlayıcısı) gerçek
+// sağlayıcılarla sınanır.
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/consent_providers.dart' as di;
+import 'package:lifeos/core/crypto/mcp_envelope.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_service.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
+
+import '../helpers/consent_fixtures.dart';
+
+class _NoServer implements ConsentRemote {
+  @override
+  Future<void> put({
+    required String consentVersion,
+    required List<String> scope,
+    required String account,
+  }) async {}
+
+  @override
+  Future<void> delete({required String account}) async {}
+}
+
+class _Health extends HealthPlatformServiceStub {
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<Map<HealthDataType, HealthPermissionStatus>> requestPermissions(
+    List<HealthDataType> types,
+  ) async => {for (final t in types) t: HealthPermissionStatus.authorized};
+
+  @override
+  Future<Map<HealthDataType, HealthPermissionStatus>> checkPermissions(
+    List<HealthDataType> types,
+  ) async => {for (final t in types) t: HealthPermissionStatus.authorized};
+}
+
+class _McpRemote implements McpRemote {
+  final revoked = <String>[];
+  @override
+  bool get available => true;
+  @override
+  Future<void> register({
+    required McpTokenRecord record,
+    required String keySha256,
+    required McpEnvelope envelope,
+  }) async {}
+  @override
+  Future<void> refresh({
+    required String tokenId,
+    required Set<McpCategory> categories,
+    required McpEnvelope envelope,
+  }) async {}
+  @override
+  Future<void> revoke(String tokenId) async => revoked.add(tokenId);
+  @override
+  Future<List<McpAccessEntry>> accessLog(String tokenId) async => const [];
+}
+
+class _Vault implements McpKeyVault {
+  final keys = <String, List<int>>{};
+  @override
+  Future<List<int>?> read(String tokenId) async => keys[tokenId];
+  @override
+  Future<void> write(String tokenId, List<int> key) async =>
+      keys[tokenId] = key;
+  @override
+  Future<void> delete(String tokenId) async => keys.remove(tokenId);
+}
+
+void main() {
+  group('aiConsentAllows: yapay zekâ kapısının üretim kararı', () {
+    test('kayıt boşken (varsayılan) HER görev kapalı', () {
+      for (final task in AiTextTask.values) {
+        expect(
+          aiConsentAllows(ConsentSnapshot.empty, task, 'user-a'),
+          isFalse,
+          reason: task.wire,
+        );
+      }
+    });
+
+    test('yalnız R1: ask açık, çıkarım görevleri kapalı', () {
+      final snap = consentFixture(
+        granted: {ConsentPurpose.aiTransfer},
+        accountId: 'user-a',
+      );
+      expect(aiConsentAllows(snap, AiTextTask.ask, 'user-a'), isTrue);
+      for (final t in [
+        AiTextTask.journalExtract,
+        AiTextTask.metricsExtract,
+        AiTextTask.narrativeExtract,
+      ]) {
+        expect(aiConsentAllows(snap, t, 'user-a'), isFalse, reason: t.wire);
+      }
+    });
+
+    test('R1 + R2 + finans seçimi: çıkarım görevleri açılır (LIFE-194)', () {
+      final snap = consentFixture(
+        granted: {ConsentPurpose.aiTransfer, ConsentPurpose.health},
+        accountId: 'user-a',
+        aiScope: {AiDataClass.finance},
+      );
+      for (final t in [
+        AiTextTask.journalExtract,
+        AiTextTask.metricsExtract,
+        AiTextTask.narrativeExtract,
+      ]) {
+        expect(aiConsentAllows(snap, t, 'user-a'), isTrue, reason: t.wire);
+      }
+    });
+
+    test('rıza başka hesaba aitse kapalı', () {
+      final snap = consentFixture(
+        granted: {ConsentPurpose.aiTransfer},
+        accountId: 'user-a',
+      );
+      expect(aiConsentAllows(snap, AiTextTask.ask, 'user-b'), isFalse);
+    });
+  });
+
+  group('consentOverrides: izin sonuçları gerçek sağlayıcılarla', () {
+    late Directory tempDir;
+
+    setUp(() async {
+      ConsentService.debugResetQueues();
+      SharedPreferences.setMockInitialValues({});
+      tempDir = await Directory.systemTemp.createTemp('lifeos_consent_wire_');
+      await HiveService.initForTesting(tempDir.path);
+    });
+
+    tearDown(() async {
+      await Hive.deleteFromDisk();
+      await tempDir.delete(recursive: true);
+    });
+
+    test(
+      'R2 geri çekilince gerçek sağlık bildiricisi bağlantıyı keser ve bayrağı kapatır',
+      () async {
+        final store = InMemoryConsentStore(
+          initial: consentFixture(
+            granted: {ConsentPurpose.aiTransfer, ConsentPurpose.health},
+            accountId: 'user-a',
+          ),
+        );
+        final container = ProviderContainer(
+          overrides: [
+            ...consentOverrides(store: store, accountId: 'user-a'),
+            di.consentEffectsOverride,
+            consentRemoteProvider.overrideWithValue(_NoServer()),
+            healthPlatformServiceProvider.overrideWithValue(_Health()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final notifier = container.read(healthSyncProvider.notifier);
+        expect(await notifier.connect(), isTrue);
+        expect(container.read(healthSyncProvider).connected, isTrue);
+        expect(HiveService.readSecureSetting('health_connected'), isTrue);
+
+        final r = await container
+            .read(consentServiceProvider)
+            .withdraw(ConsentPurpose.health, source: 'test');
+        expect(r.outcome, ConsentOutcome.done);
+        expect(container.read(healthSyncProvider).connected, isFalse);
+        expect(HiveService.readSecureSetting('health_connected'), isFalse);
+        expect(
+          container
+              .read(consentSnapshotProvider)
+              .isGranted(ConsentPurpose.health),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'R4 geri çekilince açık MCP belirteçleri iptal edilir ve liste tazelenir',
+      () async {
+        final remote = _McpRemote();
+        final vault = _Vault();
+        final now = DateTime.now();
+        final record = McpTokenRecord(
+          tokenId: 'tok-1',
+          label: 'test',
+          categories: {McpCategory.education},
+          createdAt: now,
+          expiresAt: now.add(const Duration(days: 7)),
+        );
+        await const McpTokenStore().saveAll([record]);
+        vault.keys['tok-1'] = [1, 2, 3];
+
+        final store = InMemoryConsentStore(
+          initial: consentFixture(
+            granted: {ConsentPurpose.externalAccess},
+            accountId: 'user-a',
+          ),
+        );
+        late final ProviderContainer container;
+        container = ProviderContainer(
+          overrides: [
+            ...consentOverrides(store: store, accountId: 'user-a'),
+            di.consentEffectsOverride,
+            consentRemoteProvider.overrideWithValue(_NoServer()),
+            mcpConnectServiceProvider.overrideWith(
+              (ref) => McpConnectService(
+                remote: remote,
+                vault: vault,
+                consentGranted: () => true,
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        expect(
+          (await container.read(mcpTokensProvider.future)).single.revokedAt,
+          isNull,
+        );
+        await container
+            .read(consentServiceProvider)
+            .withdraw(ConsentPurpose.externalAccess, source: 'test');
+        expect(remote.revoked, ['tok-1']);
+        expect(vault.keys, isEmpty, reason: 'anahtar cihazdan silindi');
+        final after = await container.read(mcpTokensProvider.future);
+        expect(after.single.revokedAt, isNotNull, reason: 'liste tazelendi');
+      },
+    );
+  });
+
+  group('mcpConnectServiceProvider: R4 kapısı gerçek sağlayıcıdan', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('R4 yokken kur MCP rıza istisnası atar; istisna ekranın yakaladığı '
+        'McpUnavailable ailesindendir', () async {
+      final container = ProviderContainer(
+        overrides: [
+          ...consentOverrides(accountId: 'user-a'),
+          mcpRemoteProvider.overrideWithValue(_McpRemote()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await expectLater(
+        container
+            .read(mcpConnectServiceProvider)
+            .connect(
+              label: 'x',
+              categories: {McpCategory.education},
+              days: 30,
+              enabledSensitive: const {},
+              snapshot: (_) async => fail('özet kurulmamalı'),
+            ),
+        throwsA(allOf(isA<McpConsentRequired>(), isA<McpUnavailable>())),
+      );
+    });
+
+    test('R4 başka hesaba aitken de kur reddedilir', () async {
+      final container = ProviderContainer(
+        overrides: [
+          // Kayıt user-a'nın; oturumdaki hesap user-b.
+          ...consentOverrides(
+            accountId: 'user-b',
+            store: InMemoryConsentStore(
+              initial: consentFixture(
+                granted: {ConsentPurpose.externalAccess},
+                accountId: 'user-a',
+              ),
+            ),
+          ),
+          mcpRemoteProvider.overrideWithValue(_McpRemote()),
+        ],
+      );
+      addTearDown(container.dispose);
+      await expectLater(
+        container
+            .read(mcpConnectServiceProvider)
+            .connect(
+              label: 'x',
+              categories: {McpCategory.education},
+              days: 30,
+              enabledSensitive: const {},
+              snapshot: (_) async => fail('özet kurulmamalı'),
+            ),
+        throwsA(isA<McpConsentRequired>()),
+      );
+    });
+  });
+}

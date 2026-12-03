@@ -5,11 +5,21 @@ import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
+
+/// Yerel rıza kapısının kararı (LIFE-155): [task] bu hesapta açık mı. Kayıt
+/// boşsa, hesap başkasınınsa ya da izin eksikse KAPALI. Sunucu tarafı ayrıca
+/// kendi kaydını sorar; bu yalnız ağa HİÇ gitmemenin kapısıdır.
+bool aiConsentAllows(
+  ConsentSnapshot snapshot,
+  AiTextTask task,
+  String accountId,
+) => aiTaskAvailability(snapshot, task.wire, accountId: accountId).available;
 
 final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
   final client = http.Client();
@@ -53,11 +63,8 @@ final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
     isWiping: () =>
         BackupLifecycle.isWiping || !ref.read(brainSessionProvider).isCurrent,
     // Yerel rıza kapısı (LIFE-155): her çağrıda güncel kayıt okunur.
-    consentAllows: (task, accountId) => aiTaskAvailability(
-      ref.read(consentSnapshotProvider),
-      task.wire,
-      accountId: accountId,
-    ).available,
+    consentAllows: (task, accountId) =>
+        aiConsentAllows(ref.read(consentSnapshotProvider), task, accountId),
   );
 });
 

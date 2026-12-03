@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/consent/consent_codec.dart';
@@ -13,10 +15,12 @@ abstract interface class ConsentStore {
   /// izni açık saymaz).
   Future<bool> write(ConsentSnapshot snapshot);
 
-  /// Sunucudaki rıza kaydı yerel kararla henüz eşleşmeyen hesabın kimliği
-  /// (geri çekme gidemediyse ya da kapsam güncellenemediyse). Yoksa null.
-  String? readPendingSync();
-  Future<bool> writePendingSync(String? accountId);
+  /// Sunucudaki yapay zekâ rıza kaydının bu HESAP için en son neye eşitlendiği:
+  /// `normal,health` gibi kapsam listesi, `''` = sunucuda kayıt yok, `'?'` =
+  /// istek gitmiş olabilir ama sonucu bilinmiyor (her zaman yeniden eşitlenir).
+  /// Hiç eşitlenmediyse null (`''` ile aynı sayılır: yapacak şey yok).
+  String? readSyncedScope(String account);
+  Future<bool> writeSyncedScope(String account, String scope);
 }
 
 /// `secure_settings` (AES şifreli Hive kutusu). Kayıt TEK JSON metni olarak
@@ -25,7 +29,11 @@ class SecureSettingsConsentStore implements ConsentStore {
   const SecureSettingsConsentStore();
 
   static const recordsKey = 'consent.records.v1';
-  static const pendingKey = 'consent.server_pending.v1';
+
+  /// Okunamayan (bozuk ya da bilinmeyen şemalı) ham kayıt, üstüne yazılmadan
+  /// önce buraya yedeklenir; diğer izinlerin geri çekme kanıtı kaybolmasın.
+  static const unreadableKey = 'consent.records.v1.unreadable';
+  static const syncedKey = 'consent.server_synced.v1';
 
   @override
   ConsentSnapshot read() =>
@@ -34,34 +42,54 @@ class SecureSettingsConsentStore implements ConsentStore {
   @override
   Future<bool> write(ConsentSnapshot snapshot) async {
     final json = ConsentCodec.encode(snapshot);
+    final current = HiveService.readSecureSetting(recordsKey);
+    if (current is String &&
+        current.isNotEmpty &&
+        current != json &&
+        current != ConsentCodec.encode(ConsentSnapshot.empty) &&
+        ConsentCodec.decode(current) == ConsentSnapshot.empty) {
+      await HiveService.writeSecureSetting(unreadableKey, current);
+    }
     await HiveService.writeSecureSetting(recordsKey, json);
     return HiveService.readSecureSetting(recordsKey) == json;
   }
 
-  @override
-  String? readPendingSync() {
-    final v = HiveService.readSecureSetting(pendingKey);
-    return v is String && v.isNotEmpty ? v : null;
+  Map<String, String> _synced() {
+    final raw = HiveService.readSecureSetting(syncedKey);
+    if (raw is! String || raw.isEmpty) return {};
+    try {
+      final j = jsonDecode(raw);
+      if (j is! Map) return {};
+      return {
+        for (final e in j.entries)
+          if (e.key is String && e.value is String)
+            e.key as String: e.value as String,
+      };
+    } catch (_) {
+      return {};
+    }
   }
 
   @override
-  Future<bool> writePendingSync(String? accountId) async {
-    await HiveService.writeSecureSetting(pendingKey, accountId);
-    return HiveService.readSecureSetting(pendingKey) == accountId;
+  String? readSyncedScope(String account) => _synced()[account];
+
+  @override
+  Future<bool> writeSyncedScope(String account, String scope) async {
+    final json = jsonEncode({..._synced(), account: scope});
+    await HiveService.writeSecureSetting(syncedKey, json);
+    return HiveService.readSecureSetting(syncedKey) == json;
   }
 }
 
 /// Testler ve arayüz örnekleri için bellekte depo.
 class InMemoryConsentStore implements ConsentStore {
-  InMemoryConsentStore({
-    ConsentSnapshot initial = ConsentSnapshot.empty,
-    this.pending,
-  }) : _snapshot = initial;
+  InMemoryConsentStore({ConsentSnapshot initial = ConsentSnapshot.empty})
+    : _snapshot = initial;
 
   ConsentSnapshot _snapshot;
 
-  /// Bekleyen sunucu eşlemesi işareti (testlerin okuması için açık).
-  String? pending;
+  /// Hesap → son eşitlenen sunucu kapsamı (testlerin okuması için açık).
+  final synced = <String, String>{};
 
   /// Yazma başarısızlığını denemek için.
   bool failWrites = false;
@@ -77,12 +105,12 @@ class InMemoryConsentStore implements ConsentStore {
   }
 
   @override
-  String? readPendingSync() => pending;
+  String? readSyncedScope(String account) => synced[account];
 
   @override
-  Future<bool> writePendingSync(String? accountId) async {
+  Future<bool> writeSyncedScope(String account, String scope) async {
     if (failWrites) return false;
-    pending = accountId;
+    synced[account] = scope;
     return true;
   }
 }

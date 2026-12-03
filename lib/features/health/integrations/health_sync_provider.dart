@@ -69,9 +69,13 @@ class HealthSyncState {
 class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   final HealthPlatformService _healthService;
 
-  /// R2 (sağlık verisi işleme rızası, LIFE-155). `false` iken sağlık
-  /// platformuna HİÇBİR çağrı yapılmaz: bağlanma, izin isteme ve okuma yok.
-  /// Her çağrıda güncel kayıt okunur; geri çekme bir sonraki çağrıyı durdurur.
+  /// R2 (sağlık verisi işleme rızası, LIFE-155) DURUM kapısı: `false` iken bu
+  /// bildirici platforma gitmez ve `consentRequiredError` yazar (ekran rıza
+  /// satırına yönlendirir). Platform çağrılarının KENDİSİ servis düzeyinde de
+  /// kapılıdır (`ConsentGatedHealthPlatformService`, `lib/app/di`): rutin
+  /// eşitleme ve döngü takibi gibi bu bildiriciyi kullanmayan yollar da oradan
+  /// geçer. Her çağrıda güncel kayıt okunur; geri çekme bir sonraki çağrıyı
+  /// durdurur.
   final bool Function() _healthConsented;
 
   /// [HealthSyncState.error] değeri: izin kapalı. Ekran bunu rıza ekranına

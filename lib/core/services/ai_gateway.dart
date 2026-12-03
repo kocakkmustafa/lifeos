@@ -233,12 +233,16 @@ class AiGatewayClient {
 
   /// Sunucudaki rıza kaydını yazar (`PUT`). [scope] `normal` içermelidir;
   /// başka sınıflar kullanıcının açık seçimidir. Çağıran PUT/DELETE'i SIRAYLA
-  /// bekler (sunucu iç içe geçmeyi sıralamaz).
-  Future<void> putConsent(List<String> scope) async {
+  /// bekler (sunucu iç içe geçmeyi sıralamaz). [account]: çağrının ait olduğu
+  /// hesap; oturum başka hesaba geçtiyse HİÇBİR istek yapılmaz (`owner_changed`).
+  Future<void> putConsent(List<String> scope, {required String account}) async {
     if (!scope.contains('normal')) {
       throw ArgumentError.value(scope, 'scope', 'must contain normal');
     }
     final owner = _current();
+    if (owner.userId != account) {
+      throw const AiGatewayException('owner_changed');
+    }
     final revision = epoch();
     await _http(
       'PUT',
@@ -249,8 +253,11 @@ class AiGatewayClient {
   }
 
   /// Sunucudaki rıza kaydını siler (`DELETE`, tekrar çağrılabilir).
-  Future<void> deleteConsent() async {
+  Future<void> deleteConsent({required String account}) async {
     final owner = _current();
+    if (owner.userId != account) {
+      throw const AiGatewayException('owner_changed');
+    }
     final revision = epoch();
     await _http('DELETE', owner);
     _check(owner, revision);

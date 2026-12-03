@@ -18,13 +18,14 @@ class _Remote implements ConsentRemote {
   Future<void> put({
     required String consentVersion,
     required List<String> scope,
+    required String account,
   }) async {
     calls.add('PUT ${scope.join(',')}');
     if (fail) throw const ConsentRemoteFailure('unavailable');
   }
 
   @override
-  Future<void> delete() async {
+  Future<void> delete({required String account}) async {
     calls.add('DELETE');
     if (fail) throw const ConsentRemoteFailure('unavailable');
   }
@@ -65,6 +66,9 @@ class _Harness {
   final copy = ConsentCopy.provisionalTr();
 
   Future<void> pump(WidgetTester tester) async {
+    // Servis kuyrukları süreç geneli; her testWidgets kendi sahte-zaman
+    // bölgesinde koşar: kuyruk TEST GÖVDESİ İÇİNDE sıfırlanmalı.
+    ConsentService.debugResetQueues();
     tester.view.physicalSize = const Size(900, 6000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);

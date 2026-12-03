@@ -24,7 +24,7 @@ void main() {
 
   test('boş depo: hiçbir izin yok', () {
     expect(store.read(), ConsentSnapshot.empty);
-    expect(store.readPendingSync(), isNull);
+    expect(store.readSyncedScope('user-a'), isNull);
     expect(ConsentLocal.crashReportingConsented(), isFalse);
   });
 
@@ -91,10 +91,52 @@ void main() {
     },
   );
 
-  test('bekleyen sunucu eşleme işareti yazılır, okunur, silinir', () async {
-    expect(await store.writePendingSync('user-a'), isTrue);
-    expect(store.readPendingSync(), 'user-a');
-    expect(await store.writePendingSync(null), isTrue);
-    expect(store.readPendingSync(), isNull);
+  test('son eşitlenen sunucu kapsamı hesap başına yazılır ve okunur', () async {
+    expect(await store.writeSyncedScope('user-a', 'normal,health'), isTrue);
+    expect(await store.writeSyncedScope('user-b', '?'), isTrue);
+    expect(store.readSyncedScope('user-a'), 'normal,health');
+    expect(store.readSyncedScope('user-b'), '?');
+    expect(await store.writeSyncedScope('user-a', ''), isTrue);
+    expect(store.readSyncedScope('user-a'), '');
+    expect(store.readSyncedScope('user-b'), '?', reason: 'hesaplar bağımsız');
+    expect(store.readSyncedScope('user-c'), isNull);
+  });
+
+  test('bozuk eşitleme kaydı boş sayılır, çökmez', () async {
+    await HiveService.writeSecureSetting(
+      SecureSettingsConsentStore.syncedKey,
+      '{bozuk',
+    );
+    expect(store.readSyncedScope('user-a'), isNull);
+    expect(await store.writeSyncedScope('user-a', 'normal'), isTrue);
+    expect(store.readSyncedScope('user-a'), 'normal');
+  });
+
+  test(
+    'okunamayan kayıt üstüne yazılmadan önce ham hâliyle yedeklenir',
+    () async {
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.recordsKey,
+        '{bozuk',
+      );
+      expect(
+        await store.write(consentFixture(granted: {ConsentPurpose.health})),
+        isTrue,
+      );
+      expect(
+        HiveService.readSecureSetting(SecureSettingsConsentStore.unreadableKey),
+        '{bozuk',
+      );
+      expect(store.read().isGranted(ConsentPurpose.health), isTrue);
+    },
+  );
+
+  test('sağlam kayıt güncellenirken yedek oluşmaz', () async {
+    await store.write(consentFixture(granted: {ConsentPurpose.health}));
+    await store.write(consentFixture(granted: {ConsentPurpose.crashReport}));
+    expect(
+      HiveService.readSecureSetting(SecureSettingsConsentStore.unreadableKey),
+      isNull,
+    );
   });
 }

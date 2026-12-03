@@ -166,8 +166,8 @@ void main() {
         final wire = _Wire();
         final gateway = _gateway(wire, allowed: () => false);
         expect(await gateway.checkAvailable(), isTrue);
-        await gateway.putConsent(['normal']);
-        await gateway.deleteConsent();
+        await gateway.putConsent(['normal'], account: 'u');
+        await gateway.deleteConsent(account: 'u');
         expect(wire.methods, ['GET', 'PUT', 'DELETE']);
       },
     );
@@ -179,7 +179,7 @@ void main() {
       () async {
         final wire = _Wire();
         final gateway = _gateway(wire, allowed: () => true);
-        await gateway.putConsent(['normal', 'health', 'finance']);
+        await gateway.putConsent(['normal', 'health', 'finance'], account: 'u');
         final r = wire.requests.single;
         expect(r.method, 'PUT');
         expect(jsonDecode(r.body), {
@@ -193,7 +193,7 @@ void main() {
 
     test('DELETE gövdesiz', () async {
       final wire = _Wire();
-      await _gateway(wire, allowed: () => true).deleteConsent();
+      await _gateway(wire, allowed: () => true).deleteConsent(account: 'u');
       final r = wire.requests.single;
       expect(r.method, 'DELETE');
       expect(r.body, isEmpty);
@@ -202,8 +202,11 @@ void main() {
     test('normal içermeyen kapsam istemcide reddedilir, ağ yok', () async {
       final wire = _Wire();
       final gateway = _gateway(wire, allowed: () => true);
-      expect(() => gateway.putConsent(['health']), throwsArgumentError);
-      expect(() => gateway.putConsent([]), throwsArgumentError);
+      expect(
+        () => gateway.putConsent(['health'], account: 'u'),
+        throwsArgumentError,
+      );
+      expect(() => gateway.putConsent([], account: 'u'), throwsArgumentError);
       expect(wire.requests, isEmpty);
     });
 
@@ -215,7 +218,11 @@ void main() {
           _gateway(wire, allowed: () => true),
         );
         await expectLater(
-          remote.put(consentVersion: 'ai-text-v2', scope: ['normal']),
+          remote.put(
+            consentVersion: 'ai-text-v2',
+            scope: ['normal'],
+            account: 'u',
+          ),
           throwsA(
             isA<AiGatewayException>().having(
               (e) => e.code,
@@ -233,10 +240,33 @@ void main() {
         _gateway(wire, allowed: () => true),
       );
       await expectLater(
-        remote.put(consentVersion: 'baska', scope: ['normal']),
+        remote.put(consentVersion: 'baska', scope: ['normal'], account: 'u'),
         throwsA(isA<ConsentRemoteFailure>()),
       );
       expect(wire.requests, isEmpty);
     });
+    test(
+      'oturum başka hesaba geçtiyse PUT ve DELETE hiç ağa gitmez (owner_changed)',
+      () async {
+        final wire = _Wire();
+        final gateway = _gateway(wire, allowed: () => true);
+        for (final call in <Future<void> Function()>[
+          () => gateway.putConsent(['normal'], account: 'baska-hesap'),
+          () => gateway.deleteConsent(account: 'baska-hesap'),
+        ]) {
+          await expectLater(
+            call(),
+            throwsA(
+              isA<AiGatewayException>().having(
+                (e) => e.code,
+                'code',
+                'owner_changed',
+              ),
+            ),
+          );
+        }
+        expect(wire.requests, isEmpty);
+      },
+    );
   });
 }

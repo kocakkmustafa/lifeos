@@ -190,7 +190,11 @@ class ConsentSnapshot {
   ConsentStatus status(ConsentPurpose purpose, {String? accountId}) {
     final e = _entries[purpose];
     if (e == null) return ConsentStatus.notAsked;
-    if (purpose.accountBound && e.accountId != accountId) {
+    // Hesaba bağlı izin: hesap yoksa (oturum kapalı) ya da kayıt başka hesabın
+    // ise KAPALI. null == null eşleşmesi izin SAYILMAZ (bozuk/elle yazılmış
+    // kayıt fail-open olmasın).
+    if (purpose.accountBound &&
+        (accountId == null || e.accountId != accountId)) {
       return ConsentStatus.otherAccount;
     }
     if (!e.granted) return ConsentStatus.withdrawn;

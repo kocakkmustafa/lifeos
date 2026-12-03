@@ -40,6 +40,7 @@ class ConsentCopy {
     required this.outcomeSignedOut,
     required this.outcomeStorageFailed,
     required this.outcomeServerPending,
+    required this.outcomeWithdrawnUnsaved,
   });
 
   final String title;
@@ -64,7 +65,10 @@ class ConsentCopy {
 
   /// "Nasıl verilir" yolu: eksik her şey için bir düğme metni.
   final Map<ConsentRequirement, String> requirementLabels;
-  final String outcomeSignedOut, outcomeStorageFailed, outcomeServerPending;
+  final String outcomeSignedOut,
+      outcomeStorageFailed,
+      outcomeServerPending,
+      outcomeWithdrawnUnsaved;
 
   String status(ConsentStatus s) => switch (s) {
     ConsentStatus.notAsked => statusNotAsked,
@@ -79,6 +83,7 @@ class ConsentCopy {
     ConsentOutcome.signedOut => outcomeSignedOut,
     ConsentOutcome.storageFailed => outcomeStorageFailed,
     ConsentOutcome.serverPending => outcomeServerPending,
+    ConsentOutcome.withdrawnUnsaved => outcomeWithdrawnUnsaved,
   };
 
   /// Test / önizleme için GEÇİCİ Türkçe metin (hukuk metni değildir).
@@ -147,7 +152,9 @@ class ConsentCopy {
     outcomeSignedOut: 'Bu izin için önce giriş yapmalısın.',
     outcomeStorageFailed: 'Karar kaydedilemedi; izin açılmadı.',
     outcomeServerPending:
-        'Kaydedildi, ama sunucuya iletilemedi; bağlantı gelince yeniden denenecek.',
+        'Kaydedildi, ama sunucuya iletilemedi; uygulama açıkken ya da yeniden oturum açılınca yeniden denenecek.',
+    outcomeWithdrawnUnsaved:
+        'İzin kapatıldı ama kayıt saklanamadı; uygulama yeniden açılınca tekrar kontrol et.',
   );
 }
 
