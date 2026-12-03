@@ -46,6 +46,16 @@ class SyncKeyUnavailableException implements Exception {
 /// Android keeps its secure-storage namespace (the app's backup rules already
 /// exclude it), so existing keys stay readable.
 ///
+/// Only keys CREATED by this version or later are device-specific on iOS and
+/// macOS. A key (and its active-version marker) written before this change
+/// sits under the older `unlocked` class; it is read as before but is never
+/// rewritten here, so it is NOT device-specific. Migrating it is tracked in
+/// LIFE-200. Any future code that overwrites an existing marker or key must
+/// write the new value under a new name and verify it first: the class change
+/// is delete + add, and a failed add after the delete would leave no marker,
+/// after which the default `createIfAbsent: true` mints a fresh v1 key over
+/// the lost one.
+///
 /// Rewriting an existing key name under the new class moves that item to the
 /// new class (the darwin plugin falls back to delete + add, which is not
 /// atomic); today the only writer runs while no active-version marker exists.

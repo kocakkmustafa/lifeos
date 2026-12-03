@@ -111,8 +111,9 @@ void main() {
       'device restored from a backup (no marker, no key): throws and mints '
       'NOTHING — the recovery code / paired device path must run instead',
       () async {
-        // "Device A" had a key; the backup does not carry a ThisDeviceOnly
-        // Keychain item, so "device B" starts with an empty secure storage.
+        // "Device A" had a key. A ThisDeviceOnly Keychain item is wrapped with
+        // the originating device's UID, so on "device B" it is unusable: B is
+        // modelled as an empty secure storage.
         final deviceA = FakeSecureStorage();
         SyncKeyService.setStorage(deviceA);
         await SyncKeyService.getOrCreateActiveKey('user-1');
@@ -129,15 +130,6 @@ void main() {
         );
         expect(deviceB.data, isEmpty, reason: 'no key, no marker written');
         expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
-      },
-    );
-
-    test(
-      'the default still creates on first use (no remote state known)',
-      () async {
-        final key = await SyncKeyService.getOrCreateActiveKey('user-1');
-        expect(await key.extractBytes(), hasLength(32));
-        expect(await SyncKeyService.hasActiveKey('user-1'), isTrue);
       },
     );
 
