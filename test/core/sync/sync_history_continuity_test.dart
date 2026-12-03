@@ -1217,6 +1217,19 @@ void main() {
         await SyncService.syncNow();
         expect(changed, isTrue);
         rest.beforeRequest = null;
+        // TEK syncNow (iç yeniden deneme dahil) yakınsar: eski revizyon
+        // onaylanmış sayılsaydı bekleyen bayrak inerdi, yeniden deneme hiç
+        // gelmezdi ve sunucuda eski içerik kalırdı.
+        final settled = await remotePayload(_id(140));
+        expect(
+          change == 'edit' ? settled['valueNum'] : settled['isDeleted'],
+          change == 'edit' ? 991 : true,
+          reason: syncContext(),
+        );
+        expect(
+          HiveService.readEntry(_id(140))!['localSyncPending'],
+          isNot(true),
+        );
         await SyncService.syncNow();
         final local = HiveService.readEntry(_id(140))!;
         final remote = await remotePayload(_id(140));
@@ -1270,6 +1283,17 @@ void main() {
           await SyncService.syncNow();
           expect(changed, isTrue);
           rest.beforeRequest = null;
+          // Tek syncNow yakınsar (bkz. INSERT varyantı).
+          final settled = await remotePayload(_id(150));
+          expect(
+            change == 'edit' ? settled['valueNum'] : settled['isDeleted'],
+            change == 'edit' ? 992 : true,
+            reason: syncContext(),
+          );
+          expect(
+            HiveService.readEntry(_id(150))!['localSyncPending'],
+            isNot(true),
+          );
           await SyncService.syncNow();
           final local = HiveService.readEntry(_id(150))!;
           final remote = await remotePayload(_id(150));

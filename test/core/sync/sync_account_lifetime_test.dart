@@ -650,6 +650,13 @@ void main() {
           isEmpty,
           reason: 'plaintext tables must never be written',
         );
+        // Pozitif kontrol: göç penceresinde çekilen kayıt şifreli tabloya
+        // gerçekten yazılır (boş `writes` ile testin kendiliğinden geçmesini önler).
+        expect(
+          writes,
+          isNotEmpty,
+          reason: 'the pulled record must be re-written encrypted',
+        );
         for (final write in writes) {
           expect(write.body, isNot(contains('seeded-private')));
         }
@@ -851,17 +858,38 @@ void main() {
       expect(fresh, hasLength(1));
       final row = fresh.single;
       expect(row['id'], restoredId);
+      // Eski silinmiş kimlik gönderilirse YÜKÜ ÇÖZÜLÜP bakılır: hâlâ silinmiş,
+      // aynı güncelleme zamanı (diriltilmemiş, yeniden düzenlenmemiş).
       for (final sent in uploads.where((r) => r['id'] == id)) {
         expect(
           DateTime.parse(sent['updated_at'] as String).millisecondsSinceEpoch,
           original['updatedAtEpochMs'],
           reason: 'old tombstone must not be re-edited or resurrected',
         );
+        final decodedOld = await EncryptedSyncRowCodec.fromRow(
+          row: sent,
+          keyResolver: SyncKeyService.getKeyForVersion,
+        );
+        expect(
+          decodedOld.payload['isDeleted'],
+          isTrue,
+          reason: 'old tombstone must stay deleted on the wire',
+        );
       }
       expect(row['user_id'], 'user-a');
       expect(row.containsKey('value_num'), isFalse);
-      // Geri yükleme kaynağı üstverisi şifreli yükün içinde gider (telde
-      // görünmez); yerel kayıtta korunduğu burada doğrulanır.
+      // Geri yüklenen kopya: yük çözülür; canlı kayıt ve geri yükleme kaynağı
+      // üstverisi telde (şifreli yükte) gerçekten gider, yalnız yerelde kalmaz.
+      final decodedNew = await EncryptedSyncRowCodec.fromRow(
+        row: row,
+        keyResolver: SyncKeyService.getKeyForVersion,
+      );
+      expect(decodedNew.payload['isDeleted'], isFalse);
+      expect(decodedNew.payload['valueNum'], 6.5);
+      expect(decodedNew.payload['meta'], {
+        'source': 'manual',
+        trackerEntryRestoreSourceKey: id,
+      });
       expect(HiveService.readEntry(restoredId)?['meta'], {
         'source': 'manual',
         trackerEntryRestoreSourceKey: id,
