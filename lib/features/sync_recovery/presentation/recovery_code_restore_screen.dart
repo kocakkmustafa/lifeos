@@ -32,6 +32,7 @@ class _RecoveryCodeRestoreScreenState
   final _input = TextEditingController();
   bool _busy = false;
   bool _noCode = false;
+  bool _done = false;
   RecoveryRestoreResult? _result;
 
   @override
@@ -41,17 +42,25 @@ class _RecoveryCodeRestoreScreenState
   }
 
   Future<void> _restore() async {
+    if (_busy || _done) return;
     setState(() {
       _busy = true;
       _result = null;
     });
-    final result = await ref
-        .read(syncRecoveryUiServiceProvider)
-        .restoreWithRecoveryCode(normalizeRecoveryCode(_input.text));
+    RecoveryRestoreResult result;
+    try {
+      result = await ref
+          .read(syncRecoveryUiServiceProvider)
+          .restoreWithRecoveryCode(normalizeRecoveryCode(_input.text));
+    } catch (_) {
+      // İstisna iletisi kod içerebilir: yazılmaz, "servis yok" gösterilir.
+      result = RecoveryRestoreResult.unavailable;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
       _result = result;
+      _done = result == RecoveryRestoreResult.restored;
     });
     if (result == RecoveryRestoreResult.restored) {
       if (widget.onRestored != null) {
@@ -109,7 +118,9 @@ class _RecoveryCodeRestoreScreenState
             size: GlassButtonSize.large,
             expand: true,
             loading: _busy,
-            onPressed: _busy || _input.text.trim().isEmpty ? null : _restore,
+            onPressed: _busy || _done || _input.text.trim().isEmpty
+                ? null
+                : _restore,
           ),
           const SizedBox(height: 24),
           TextButton(

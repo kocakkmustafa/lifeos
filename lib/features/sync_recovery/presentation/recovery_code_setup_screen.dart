@@ -11,6 +11,10 @@ import 'package:lifeos/shared/widgets/glass_button.dart';
 
 enum _SetupStep { show, verify }
 
+/// Kopyalanan kodun panodan silinme gecikmesi (testlerde kısaltılabilir).
+@visibleForTesting
+Duration clipboardClearDelay = const Duration(seconds: 60);
+
 /// LIFE-197: şifreli eşitlemeyi açmadan önce kurtarma kodunu gösterir ve
 /// kullanıcıya yeniden girdirerek doğrular. "Eşitlemeyi aç" düğmesi kod
 /// doğrulanana dek kapalıdır; kodsuz kaybın sonucu kod gösterilmeden önce açıkça
@@ -37,6 +41,7 @@ class _RecoveryCodeSetupScreenState
   bool _copied = false;
   bool _verified = false;
   bool _busy = false;
+  bool _done = false; // başarıdan sonra ikinci dokunuş aynı işi yinelemesin
   RecoveryVerifyResult? _error;
   bool _enableFailed = false;
 
@@ -77,17 +82,32 @@ class _RecoveryCodeSetupScreenState
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     setState(() => _copied = true);
+    // Kod panoda kalmasın: bir dakika sonra pano hâlâ aynı koddaysa temizlenir
+    // (ekran kapansa da çalışır; başka bir şey kopyalandıysa dokunulmaz).
+    Future<void>.delayed(clipboardClearDelay, () async {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (data?.text == code) {
+        await Clipboard.setData(const ClipboardData(text: ''));
+      }
+    });
   }
 
   Future<void> _check() async {
+    if (_busy || _done) return;
     setState(() {
       _busy = true;
       _error = null;
       _enableFailed = false;
     });
-    final result = await ref
-        .read(syncRecoveryUiServiceProvider)
-        .verifyRecoveryCode(normalizeRecoveryCode(_input.text));
+    RecoveryVerifyResult result;
+    try {
+      result = await ref
+          .read(syncRecoveryUiServiceProvider)
+          .verifyRecoveryCode(normalizeRecoveryCode(_input.text));
+    } catch (_) {
+      // İstisna iletisi kod içerebilir: hiçbir yere yazılmaz, "servis yok" denir.
+      result = RecoveryVerifyResult.unavailable;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -97,18 +117,22 @@ class _RecoveryCodeSetupScreenState
   }
 
   Future<void> _enable() async {
-    if (!_verified) return;
+    if (!_verified || _busy || _done) return;
     setState(() {
       _busy = true;
       _enableFailed = false;
     });
-    final ok = await ref
-        .read(syncRecoveryUiServiceProvider)
-        .enableEncryptedSync();
+    bool ok;
+    try {
+      ok = await ref.read(syncRecoveryUiServiceProvider).enableEncryptedSync();
+    } catch (_) {
+      ok = false;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
       _enableFailed = !ok;
+      _done = ok;
     });
     if (!ok) return;
     if (widget.onEnabled != null) {
@@ -248,7 +272,7 @@ class _RecoveryCodeSetupScreenState
       size: GlassButtonSize.large,
       expand: true,
       // Kapı: kod doğrulanmadan eşitleme düğmesi kapalı kalır.
-      onPressed: _verified && !_busy ? _enable : null,
+      onPressed: _verified && !_busy && !_done ? _enable : null,
     ),
   ];
 }

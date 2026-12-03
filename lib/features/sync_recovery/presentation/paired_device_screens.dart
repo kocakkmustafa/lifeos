@@ -59,7 +59,12 @@ class _PairedDeviceNewScreenState extends ConsumerState<PairedDeviceNewScreen> {
       _offer = offer;
       _loading = false;
     });
-    final result = await service.awaitPairing(offer);
+    PairingResult result;
+    try {
+      result = await service.awaitPairing(offer);
+    } catch (_) {
+      result = PairingResult.unavailable;
+    }
     if (!mounted || run != _run) return;
     setState(() => _result = result);
     if (result == PairingResult.paired) {
@@ -110,7 +115,8 @@ class _PairedDeviceNewScreenState extends ConsumerState<PairedDeviceNewScreen> {
               tone: RecoveryNoticeTone.danger,
               live: true,
             )
-          else if (offer != null) ...[
+          else if (offer != null && result == null) ...[
+            // Sonuç (süre doldu, ağ hatası) gelince eski kod ekrandan kalkar.
             RecoveryCodeBox(
               code: offer.displayCode,
               semanticsLabel: l10n.syncPairCodeLabel,
@@ -121,7 +127,7 @@ class _PairedDeviceNewScreenState extends ConsumerState<PairedDeviceNewScreen> {
               l10n.syncPairNewExpires(
                 DateFormat.Hm(
                   Localizations.localeOf(context).toString(),
-                ).format(offer.expiresAt),
+                ).format(offer.expiresAt.toLocal()),
               ),
               style: LifeType.caption(context),
             ),
@@ -175,6 +181,7 @@ class _PairedDeviceApproveScreenState
     extends ConsumerState<PairedDeviceApproveScreen> {
   final _input = TextEditingController();
   bool _busy = false;
+  bool _done = false;
   PairingApproveResult? _result;
 
   @override
@@ -184,17 +191,25 @@ class _PairedDeviceApproveScreenState
   }
 
   Future<void> _approve() async {
+    if (_busy || _done) return;
     setState(() {
       _busy = true;
       _result = null;
     });
-    final result = await ref
-        .read(syncRecoveryUiServiceProvider)
-        .approvePairing(normalizeRecoveryCode(_input.text));
+    PairingApproveResult result;
+    try {
+      result = await ref
+          .read(syncRecoveryUiServiceProvider)
+          .approvePairing(normalizeRecoveryCode(_input.text));
+    } catch (_) {
+      result = PairingApproveResult.unavailable;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
       _result = result;
+      // Onaydan sonra ikinci dokunuş "kullanıldı" ile sonucu ezmesin.
+      _done = result == PairingApproveResult.approved;
     });
     if (result == PairingApproveResult.approved) widget.onApproved?.call();
   }
@@ -248,7 +263,9 @@ class _PairedDeviceApproveScreenState
             size: GlassButtonSize.large,
             expand: true,
             loading: _busy,
-            onPressed: _busy || _input.text.trim().isEmpty ? null : _approve,
+            onPressed: _busy || _done || _input.text.trim().isEmpty
+                ? null
+                : _approve,
           ),
         ],
       ),

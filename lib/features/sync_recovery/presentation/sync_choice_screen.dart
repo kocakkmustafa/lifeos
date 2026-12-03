@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/features/sync_recovery/presentation/sync_recovery_ui_contract.dart';
+import 'package:lifeos/features/sync_recovery/presentation/sync_recovery_widgets.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -37,12 +38,27 @@ class _SyncChoiceScreenState extends ConsumerState<SyncChoiceScreen> {
   late SyncChoice? _selected = widget.initial;
   bool _busy = false;
 
+  bool _failed = false;
+
   Future<void> _continue() async {
     final choice = _selected;
-    if (choice == null) return;
-    setState(() => _busy = true);
+    if (choice == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
     if (choice == SyncChoice.localOnly) {
-      await ref.read(syncRecoveryUiServiceProvider).chooseLocalOnly();
+      try {
+        await ref.read(syncRecoveryUiServiceProvider).chooseLocalOnly();
+      } catch (_) {
+        // Seçim yazılamadıysa devam edilmez; kullanıcı yeniden dener.
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _failed = true;
+        });
+        return;
+      }
     }
     if (!mounted) return;
     setState(() => _busy = false);
@@ -78,6 +94,15 @@ class _SyncChoiceScreenState extends ConsumerState<SyncChoiceScreen> {
             selected: _selected == SyncChoice.localOnly,
             onTap: () => setState(() => _selected = SyncChoice.localOnly),
           ),
+          if (_failed) ...[
+            const SizedBox(height: 12),
+            RecoveryNotice(
+              key: const Key('syncChoiceFailed'),
+              text: l10n.syncRecoveryErrorUnavailable,
+              tone: RecoveryNoticeTone.danger,
+              live: true,
+            ),
+          ],
           const SizedBox(height: 20),
           GlassButton(
             key: const Key('syncChoiceContinue'),
@@ -164,18 +189,32 @@ class _ChoiceCard extends StatelessWidget {
 /// Ayarlar için özet: mevcut seçimin AYNI tek cümlelik sonucunu gösterir.
 /// Ayarlar ekranına yerleştirmek `lib/features/settings/**` sahibinin işidir
 /// (sözleşme isteği); bu parça yalnız hazır bileşendir.
-class SyncChoiceSummary extends ConsumerWidget {
+class SyncChoiceSummary extends ConsumerStatefulWidget {
   const SyncChoiceSummary({super.key, this.onChange});
 
   final VoidCallback? onChange;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SyncChoiceSummary> createState() => _SyncChoiceSummaryState();
+}
+
+class _SyncChoiceSummaryState extends ConsumerState<SyncChoiceSummary> {
+  // Gelecek bir kez okunur; her çizimde yeniden sorulmaz.
+  late final Future<SyncChoice?> _choice = ref
+      .read(syncRecoveryUiServiceProvider)
+      .currentChoice();
+
+  VoidCallback? get onChange => widget.onChange;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return FutureBuilder<SyncChoice?>(
-      future: ref.watch(syncRecoveryUiServiceProvider).currentChoice(),
+      future: _choice,
       builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
+        // Okuma hatasında hiçbir şey söylenmez: "seçmedin" demek, seçim şifreliyse
+        // yanlış gizlilik beyanı olurdu.
+        if (snap.connectionState != ConnectionState.done || snap.hasError) {
           return const SizedBox.shrink();
         }
         return LifeCard(

@@ -5,11 +5,11 @@ import 'package:lifeos/features/sync_recovery/presentation/sync_recovery_ui_cont
 
 const _crockford = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-/// İnsan Kodu v1'in YAPISINI taklit eder (`RK1-` + 14 grup × 4 Crockford
+/// İnsan Kodu v1'in YAPISINI taklit eder (`RK1-` + 8 grup × 4 Crockford
 /// simgesi); sağlama toplamı hesaplanmaz (o Arka Uç'un ayrıştırıcısıdır).
 String _fakeHumanCode(Random random) {
   final groups = List.generate(
-    14,
+    8,
     (_) => List.generate(4, (_) => _crockford[random.nextInt(32)]).join(),
   );
   return 'RK1-${groups.join('-')}';
@@ -40,6 +40,16 @@ class FakeSyncRecoveryUiService implements SyncRecoveryUiService {
   PairingApproveResult approveResult;
   bool setupThrows;
   bool pairingStartThrows;
+
+  /// İstisna fırlatılacak çağrılar: current, choose, verify, enable, restore,
+  /// await, approve. İstisna iletisi kasıtlı olarak kodu İÇERİR (sızma denemesi).
+  final Set<String> throwsOn = {};
+
+  void _maybeThrow(String name) {
+    if (throwsOn.contains(name)) {
+      throw StateError('boom ${shownCode ?? ""}');
+    }
+  }
   final DateTime pairingExpiresAt;
 
   /// Kullanıcının beklemesini sürdürmek için: tamamlanana dek [awaitPairing]
@@ -56,11 +66,14 @@ class FakeSyncRecoveryUiService implements SyncRecoveryUiService {
   final List<String> approveAttempts = [];
 
   @override
-  Future<SyncChoice?> currentChoice() async =>
-      syncEnabled ? SyncChoice.encrypted : choice;
+  Future<SyncChoice?> currentChoice() async {
+    _maybeThrow('current');
+    return syncEnabled ? SyncChoice.encrypted : choice;
+  }
 
   @override
   Future<void> chooseLocalOnly() async {
+    _maybeThrow('choose');
     localOnlyChosen = true;
     choice = SyncChoice.localOnly;
   }
@@ -75,10 +88,11 @@ class FakeSyncRecoveryUiService implements SyncRecoveryUiService {
 
   /// Sahte ayrıştırma: önek + 56 simge; gerçeği Arka Uç yapar.
   static bool looksLikeHumanCode(String code) =>
-      RegExp(r'^RK1[0-9A-HJKMNP-TV-Z]{56}$').hasMatch(_plain(code));
+      RegExp(r'^RK1[0-9A-HJKMNP-TV-Z]{32}$').hasMatch(_plain(code));
 
   @override
   Future<RecoveryVerifyResult> verifyRecoveryCode(String enteredCode) async {
+    _maybeThrow('verify');
     if (!looksLikeHumanCode(enteredCode)) {
       return RecoveryVerifyResult.formatInvalid;
     }
@@ -91,6 +105,7 @@ class FakeSyncRecoveryUiService implements SyncRecoveryUiService {
 
   @override
   Future<bool> enableEncryptedSync() async {
+    _maybeThrow('enable');
     if (!verified) return false;
     syncEnabled = true;
     return true;
@@ -101,6 +116,7 @@ class FakeSyncRecoveryUiService implements SyncRecoveryUiService {
     String enteredCode,
   ) async {
     restoreAttempts.add(enteredCode);
+    _maybeThrow('restore');
     return restoreResult;
   }
 
@@ -116,6 +132,7 @@ class FakeSyncRecoveryUiService implements SyncRecoveryUiService {
 
   @override
   Future<PairingResult> awaitPairing(PairingOffer offer) {
+    if (throwsOn.contains('await')) return Future.error(StateError('boom'));
     final gate = pairingGate;
     if (gate != null) return gate.future;
     return Future.value(pairingResult);
@@ -124,6 +141,7 @@ class FakeSyncRecoveryUiService implements SyncRecoveryUiService {
   @override
   Future<PairingApproveResult> approvePairing(String displayCode) async {
     approveAttempts.add(displayCode);
+    _maybeThrow('approve');
     return approveResult;
   }
 }

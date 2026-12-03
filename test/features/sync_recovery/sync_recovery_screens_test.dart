@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,11 +70,11 @@ void main() {
     });
 
     test('groupRecoveryCode İnsan Kodu v1 vektörünü tireden boşluğa çevirir', () {
-      // Arka Uç belirtimi: bayt 00 01 … 1f için kurtarma kodu (test vektörü).
+      // Arka Uç belirtimi (RK1 = 128 bit): bayt 00 01 … 0f için kurtarma kodu.
       const vector =
-          'RK1-000G-40R4-0M30-E209-185G-R38E-1W81-24GK-2GAH-C5RR-34D1-P70X-3RFG-CYPN';
+          'RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X';
       final grouped = groupRecoveryCode(vector);
-      expect(grouped.split(' '), hasLength(15));
+      expect(grouped.split(' '), hasLength(9));
       expect(grouped.startsWith('RK1 000G 40R4'), isTrue);
       // Gruplu hâli boşluksuz yapıştırılsa da sahte ayrıştırıcı aynı sayar.
       expect(
@@ -128,7 +129,7 @@ void main() {
       await _type(
         t,
         'syncRecoveryVerifyField',
-        'RK1-${List.filled(14, '0000').join('-')}',
+        'RK1-${List.filled(8, '0000').join('-')}',
       );
       await _tap(t, 'syncRecoveryCheck');
       expect(find.text(_tr.syncRecoveryErrorMismatch), findsOneWidget);
@@ -363,7 +364,7 @@ void main() {
         final service = FakeSyncRecoveryUiService(choice: choice);
         await _pump(
           t,
-          const Scaffold(body: SyncChoiceSummary()),
+          Scaffold(body: SyncChoiceSummary(key: ValueKey('$choice'))),
           service,
         );
         await t.pump();
@@ -381,6 +382,190 @@ void main() {
         syncChoiceConsequence(_tr, SyncChoice.localOnly),
         _tr.syncChoiceLocalConsequence,
       );
+    });
+  });
+
+  group('gözden geçirme düzeltmeleri (LIFE-197)', () {
+    testWidgets('kayıp uyarısı koddan ÖNCE gelir (sıra ölçülür)', (t) async {
+      await _pump(
+        t,
+        const RecoveryCodeSetupScreen(),
+        FakeSyncRecoveryUiService(),
+      );
+      final warning = t.getTopLeft(find.text(_tr.syncRecoverySetupLossWarning));
+      final code = t.getTopLeft(find.byKey(const Key('syncRecoveryCodeText')));
+      expect(warning.dy, lessThan(code.dy));
+    });
+
+    testWidgets('doğrulama çağrısı istisna fırlatırsa ekran donmaz, kod sızmaz', (
+      t,
+    ) async {
+      final service = FakeSyncRecoveryUiService()..throwsOn.add('verify');
+      await _pump(t, const RecoveryCodeSetupScreen(), service);
+      await t.tap(find.byKey(const Key('syncRecoveryAck')));
+      await t.pump();
+      await _tap(t, 'syncRecoveryContinue');
+      await _type(t, 'syncRecoveryVerifyField', service.shownCode!);
+      await _tap(t, 'syncRecoveryCheck');
+      expect(find.text(_tr.syncRecoveryErrorUnavailable), findsOneWidget);
+      // İstisna iletisi (kodu içerir) ekranda görünmez.
+      expect(find.textContaining('boom'), findsNothing);
+      expect(_enabled(t, 'syncRecoveryEnable'), isFalse);
+      // Düğmeler kilitli kalmaz: yeniden denenebilir.
+      service.throwsOn.clear();
+      await _tap(t, 'syncRecoveryCheck');
+      expect(_enabled(t, 'syncRecoveryEnable'), isTrue);
+    });
+
+    testWidgets('açma çağrısı istisna fırlatırsa hata gösterilir, geri çağrı yok', (
+      t,
+    ) async {
+      final service = FakeSyncRecoveryUiService();
+      var callbacks = 0;
+      await _pump(
+        t,
+        RecoveryCodeSetupScreen(onEnabled: () => callbacks++),
+        service,
+      );
+      await t.tap(find.byKey(const Key('syncRecoveryAck')));
+      await t.pump();
+      await _tap(t, 'syncRecoveryContinue');
+      await _type(t, 'syncRecoveryVerifyField', service.shownCode!);
+      await _tap(t, 'syncRecoveryCheck');
+      service.throwsOn.add('enable');
+      await _tap(t, 'syncRecoveryEnable');
+      expect(find.text(_tr.syncRecoveryErrorUnavailable), findsOneWidget);
+      expect(callbacks, 0);
+      expect(service.syncEnabled, isFalse);
+    });
+
+    testWidgets('başarıdan sonra düğme kapanır: ikinci dokunuş yinelemez', (
+      t,
+    ) async {
+      final service = FakeSyncRecoveryUiService();
+      var callbacks = 0;
+      await _pump(
+        t,
+        RecoveryCodeSetupScreen(onEnabled: () => callbacks++),
+        service,
+      );
+      await t.tap(find.byKey(const Key('syncRecoveryAck')));
+      await t.pump();
+      await _tap(t, 'syncRecoveryContinue');
+      await _type(t, 'syncRecoveryVerifyField', service.shownCode!);
+      await _tap(t, 'syncRecoveryCheck');
+      await _tap(t, 'syncRecoveryEnable');
+      expect(callbacks, 1);
+      expect(_enabled(t, 'syncRecoveryEnable'), isFalse);
+    });
+
+    testWidgets('kopyalanan kod panodan temizlenir; başkası kopyalandıysa '
+        'dokunulmaz', (t) async {
+      String? clip;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clip = (call.arguments as Map)['text'] as String?;
+          } else if (call.method == 'Clipboard.getData') {
+            return <String, dynamic>{'text': clip};
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      clipboardClearDelay = const Duration(seconds: 5);
+      addTearDown(() => clipboardClearDelay = const Duration(seconds: 60));
+
+      final service = FakeSyncRecoveryUiService();
+      await _pump(t, const RecoveryCodeSetupScreen(), service);
+      await _tap(t, 'syncRecoveryCopy');
+      expect(clip, service.shownCode);
+      await t.pump(const Duration(seconds: 6));
+      expect(clip, '');
+
+      // İkinci kopya; kullanıcı arada başka bir şey kopyalarsa silinmez.
+      await _tap(t, 'syncRecoveryCopy');
+      clip = 'baska bir sey';
+      await t.pump(const Duration(seconds: 6));
+      expect(clip, 'baska bir sey');
+    });
+
+    testWidgets('restore ve onay istisnada donmaz', (t) async {
+      final restore = FakeSyncRecoveryUiService()..throwsOn.add('restore');
+      await _pump(t, const RecoveryCodeRestoreScreen(), restore);
+      await _type(t, 'syncRestoreField', 'RK1-ABCD');
+      await _tap(t, 'syncRestoreAction');
+      expect(find.text(_tr.syncRecoveryErrorUnavailable), findsOneWidget);
+      expect(_enabled(t, 'syncRestoreAction'), isTrue);
+
+      final approve = FakeSyncRecoveryUiService()..throwsOn.add('approve');
+      await _pump(t, const PairedDeviceApproveScreen(), approve);
+      await _type(t, 'syncPairApproveField', 'K7Q2-9XMD');
+      await _tap(t, 'syncPairApproveAction');
+      expect(find.text(_tr.syncRecoveryErrorUnavailable), findsOneWidget);
+      expect(_enabled(t, 'syncPairApproveAction'), isTrue);
+    });
+
+    testWidgets('onaydan sonra eski cihaz düğmesi kapanır', (t) async {
+      final service = FakeSyncRecoveryUiService();
+      await _pump(t, const PairedDeviceApproveScreen(), service);
+      await _type(t, 'syncPairApproveField', 'K7Q2-9XMD');
+      await _tap(t, 'syncPairApproveAction');
+      expect(find.text(_tr.syncPairApproveDone), findsOneWidget);
+      expect(_enabled(t, 'syncPairApproveAction'), isFalse);
+      expect(service.approveAttempts, hasLength(1));
+    });
+
+    testWidgets('eşleme: awaitPairing istisnasında yeniden deneme çıkar', (
+      t,
+    ) async {
+      final service = FakeSyncRecoveryUiService()..throwsOn.add('await');
+      await _pump(t, const PairedDeviceNewScreen(), service);
+      expect(find.text(_tr.syncRecoveryErrorUnavailable), findsOneWidget);
+      expect(find.byKey(const Key('syncPairNewRetry')), findsOneWidget);
+      // Sonuç gelince eski kod ekrandan kalkar.
+      expect(find.text('K7Q2-9XMD'), findsNothing);
+    });
+
+    testWidgets('eşleme süresi UTC gelirse yerel saatle gösterilir', (t) async {
+      final utc = DateTime.utc(2026, 12, 3, 18, 30);
+      final service = FakeSyncRecoveryUiService(pairingExpiresAt: utc)
+        ..pairingGate = Completer<PairingResult>();
+      await _pump(t, const PairedDeviceNewScreen(), service);
+      final local = utc.toLocal();
+      final hh = local.hour.toString().padLeft(2, '0');
+      final mm = local.minute.toString().padLeft(2, '0');
+      expect(find.text('Kod $hh:$mm saatine kadar geçerli'), findsOneWidget);
+    });
+
+    testWidgets('seçim yazılamazsa devam edilmez ve hata gösterilir', (t) async {
+      final service = FakeSyncRecoveryUiService()..throwsOn.add('choose');
+      SyncChoice? chosen;
+      await _pump(
+        t,
+        SyncChoiceScreen(onContinue: (c) => chosen = c),
+        service,
+      );
+      await t.tap(find.byKey(const Key('syncChoiceLocal')));
+      await t.pump();
+      await _tap(t, 'syncChoiceContinue');
+      expect(chosen, isNull);
+      expect(find.byKey(const Key('syncChoiceFailed')), findsOneWidget);
+    });
+
+    testWidgets('ayar özeti okuma hatasında "seçmedin" DEMEZ', (t) async {
+      final service = FakeSyncRecoveryUiService(choice: SyncChoice.encrypted)
+        ..throwsOn.add('current');
+      await _pump(t, const Scaffold(body: SyncChoiceSummary()), service);
+      await t.pump();
+      expect(find.byKey(const Key('syncChoiceSummaryText')), findsNothing);
+      expect(find.text(_tr.syncChoiceNotChosen), findsNothing);
     });
   });
 }
