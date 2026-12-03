@@ -62,14 +62,18 @@ Deno.test({
     const denied = await publishable.from("webhook_events").select("*").limit(
       1,
     );
+    // Exactly "permission denied for table" (42501): an empty result or any
+    // other error would also pass a looser check for the wrong reason.
     assert(
-      denied.error !== null || (denied.data ?? []).length === 0,
-      "publishable key read the service-only table",
+      denied.error?.code === "42501",
+      `publishable key was not refused with 42501: ${
+        denied.error
+          ? `${denied.error.code} ${denied.error.message}`
+          : "no error"
+      }`,
     );
     console.log(
-      `control (publishable key) on webhook_events: ${
-        denied.error ? `${denied.error.code} ${denied.error.message}` : "empty"
-      }`,
+      `control (publishable key) on webhook_events: ${denied.error.code} ${denied.error.message}`,
     );
   },
 });
@@ -112,5 +116,10 @@ Deno.test({
     });
     const { error } = await publishable.auth.admin.listUsers({ perPage: 1 });
     assert(error !== null, "publishable key listed users");
+    // An auth refusal (401/403), not a network or server fault.
+    assert(
+      error.status === 401 || error.status === 403,
+      `unexpected status for the publishable key: ${error.status}`,
+    );
   },
 });

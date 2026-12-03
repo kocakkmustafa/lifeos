@@ -88,7 +88,17 @@ export async function createProbeUser(stack: LocalStack): Promise<ProbeUser> {
     await deleteProbeUser(stack, user.id);
     throw new Error(`probe user could not sign in (${signedIn.status})`);
   }
-  const session = await signedIn.json();
+  let session: { access_token?: unknown };
+  try {
+    session = await signedIn.json();
+  } catch (error) {
+    await deleteProbeUser(stack, user.id);
+    throw error;
+  }
+  if (typeof session.access_token !== "string") {
+    await deleteProbeUser(stack, user.id);
+    throw new Error("probe user signed in without an access token");
+  }
   return { id: user.id, accessToken: session.access_token };
 }
 
@@ -101,4 +111,11 @@ export async function deleteProbeUser(
     headers: { apikey: stack.secretKey },
   });
   await res.body?.cancel();
+  // Not thrown (this runs in `finally`, where it would hide the real failure),
+  // but never silent: a left-over account on the local stack is visible.
+  if (!res.ok && res.status !== 404) {
+    console.warn(
+      `probe user ${id} was not removed from the local stack (${res.status})`,
+    );
+  }
 }

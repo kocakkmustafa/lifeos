@@ -182,24 +182,47 @@ a bug in one of the two, to be fixed, not tolerated. These instructions are not
 evidence of a live configuration or an access/secret-creation request.
 
 The platform is moving from the legacy `anon`/`service_role` keys to new keys.
-No removal date for the legacy keys is recorded here: an earlier note gave a
-date, but it was not found in the source and is withdrawn.
-The new `sb_secret_…` keys are not JWTs: the platform's own `verify_jwt` check does not understand them, and they
-must travel in the `apikey` header only, never as `Authorization: Bearer`.
-`ai-gateway` and `mcp` now choose by key shape (`_shared/service_headers.ts`): a
-`sb_secret_…` key goes in `apikey` only; a legacy JWT key keeps both headers as
-before, so the same code runs before and after the key swap.
+The Supabase docs announce it: "Deprecation: Supabase is deprecating the `anon`
+and `service_role` keys in early 2027." (read 2026-12-03 on
+https://supabase.com/docs/guides/getting-started/api-keys line 29 and
+https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
+line 7). That is a deprecation notice, not a removal date: the same page says
+the legacy keys "stay valid until you disable them" in the Dashboard, and the
+migration page calls disabling them reversible.
+The new `sb_secret_…` keys are not JWTs. The docs read on 2026-12-03 are not
+consistent about where such a key may travel when a request goes **into** an
+Edge Function:
+- https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
+  (line 130): "Send publishable and secret keys on the `apikey` header only."
+  If the key is also passed in `Authorization: Bearer`, the page says the
+  platform "tries to parse it as a JWT" and rejects the request with
+  `Invalid JWT`;
+- https://supabase.com/docs/guides/getting-started/api-keys ("Known
+  limitations", line 345), https://supabase.com/docs/guides/functions/auth-headers
+  (line 32) and line 221 of the migration page: "For migration compatibility
+  the `verify_jwt` platform check accepts them on either header, but passing
+  that check doesn't authenticate the caller."
+
+Neither passage describes the calls our functions make **out** to the REST and
+Auth APIs with the key, which is what the code below does. `ai-gateway` and
+`mcp` therefore take the reading that is safe under both: they choose by key
+shape (`_shared/service_headers.ts`): a `sb_secret_…` key goes in `apikey`
+only; a legacy JWT key keeps both headers as before, so the same code runs
+before and after the key swap.
 
 Checked against the LOCAL stack only (Supabase CLI 2.117.0, real calls with the
 keys `supabase status` issues; see "Local stack probe" below). The hosted
 platform was never connected to, so none of this is evidence about it:
 - supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) works
   with a `sb_secret_…` key: a REST read of a service-only table and the auth
-  admin `deleteUser` both succeed, and the publishable key is refused on both
-  (controls). The library sends `Authorization: Bearer <the key>` as well as
-  `apikey`; the local gateway accepts that, whereas the platform docs say a
-  non-JWT bearer is refused as "Invalid JWT". That difference is unresolved:
-  the first live smoke after the key swap decides it, and the answer may be a
+  admin `deleteUser` both succeed. Controls: on the same calls the publishable
+  key gets `42501 permission denied for table` (REST) and a 401/403 (auth
+  admin). The library sends `Authorization: Bearer <the key>` as well as
+  `apikey`; the local gateway accepts that, whereas the migration page above
+  says a non-JWT bearer is rejected as `Invalid JWT` (for requests into an
+  Edge Function; see the two readings above). Which one holds for the library's
+  calls to the REST and Auth APIs on the hosted platform is unresolved: the
+  first live smoke after the key swap decides it, and the answer may be a
   supabase-js upgrade;
 - the `ai-gateway` transport works with a `sb_secret_…` key: the service-only
   policy RPC succeeds with `apikey` only, and `GET /auth/v1/user` (`apikey` =
@@ -218,24 +241,15 @@ Still open:
 - whether an Edge secret is visible to every function of the project. The
   secrets page has no sentence that says either way. What it does show points
   to project level: "Push every secret in the file to your remote project.",
-  "Your functions read a new secret immediately", and `supabase secrets set`
-  takes only `--project-ref` and `--env-file`, no function name. This is an
-  inference, not a statement; until a live check says otherwise, assume every
-  function can read every secret;
+  "Your functions read a new secret immediately", and the help of the CLI
+  installed here (2.117.0, `supabase secrets set --help`) shows the flags
+  `--project-ref` and `--env-file` and no function name (the published CLI
+  reference may list others; not compared). This is an inference, not a
+  statement; until a live check says otherwise, assume every function can read
+  every secret;
 - whether the deploy bundler includes `_shared/service_headers.ts` for
   `ai-gateway` and `mcp` (documented `_shared` pattern, first runtime import
   from there in those two functions): check on the first deploy.
-
-### Authority table
-
-`_shared/authority.json` lists, per function, what its service key is used for:
-tables with operations, RPCs, Auth admin. `_shared/authority_test.ts` reads the
-function sources and fails in both directions: code that does something the
-table does not list, and a table row the code no longer backs. A new table,
-operation or RPC therefore needs a row in the same pull request. Today every
-function still holds the same `service_role` key: the table records what each
-function is meant to do, it does not enforce it at the database. The per-function
-roles and `GRANT` migration are deferred (LIFE-192 decision A).
 
 Google Pub/Sub push **requires OIDC** in the current handler. Configure both
 `RTDN_PUSH_AUDIENCE` and `RTDN_PUSH_SA_EMAIL`, and configure the push
@@ -247,6 +261,61 @@ off. The push identity is distinct from the Play Developer API credential.
 The local fixtures in `google-rtdn/oidc_test.ts` and `handler_test.ts` cover
 negative identities and retries; actual remote configuration and provider
 delivery remain separate release acceptance.
+
+### Authority table
+
+`_shared/authority.json` lists, per function, what its service key is used for:
+tables with operations, RPCs, Auth admin. `_shared/authority_test.ts` reads the
+function sources and fails in both directions: code that does something the
+table does not list, and a table row the code no longer backs. A new table,
+operation or RPC therefore needs a row in the same pull request.
+
+What the test can and cannot see. It reads the call shapes the code uses
+today: `.from("t").op(`, `.from(<value>).op(` (the tables named in
+`delete-account/deletion_contract.ts`, delete/update only), `rpc("name"`,
+`.auth.admin`, with type arguments, line breaks and comments handled. It
+**reports** instead of passing a `.from(` or `rpc(` of any other shape, a raw
+`/rest/v1/` (other than `/rest/v1/rpc/`) or `/auth/v1/admin` path, and any
+table, rpc or admin call inside `_shared/`. It **cannot** see a client reached
+through an alias or a helper imported from outside `supabase/functions`. It is a
+guard against drift, not a proof that nothing else happens; a reviewer still
+reads the diff of any function.
+
+What the table is not:
+- Today every function still holds the same `service_role` key. The table
+  records what each function is meant to do; it does not enforce it at the
+  database. The per-function roles and `GRANT` migration are deferred (LIFE-192
+  decision A). Per-function `sb_secret_…` keys would separate rotation only:
+  the docs map every secret key to the built-in `service_role` role
+  ("Secret keys authorize access to your project's data through the built-in
+  `service_role` Postgres role.", api-keys page).
+- The operations are API verbs, not SQL privileges. `upsert` needs INSERT and
+  UPDATE; an `update` or `delete` with an `.eq()` filter also needs SELECT on
+  the filter columns (see `migrations/20261020124346_explicit_api_grants.sql`,
+  where each account-deletion table gets `SELECT (user_id)` next to `DELETE`
+  because PostgreSQL needs SELECT on the filter column). Whoever turns this
+  table into `GRANT`s derives them from the code per call, not from the verb.
+
+### Key swap plan
+
+Steps, owner, and how to go back (LIFE-192; nothing here is done on the live
+project, and the live steps belong to the main account, SÖZ C/K23):
+
+| # | Step | Who | Back out |
+|---|---|---|---|
+| 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them | founder | delete the new key; nothing reads it yet |
+| 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
+| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets, so the code reads the injected `SUPABASE_SECRET_KEYS` dictionary (a named key per function is possible: "one secret key per backend component") or a secret with another name. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | set the secret/env back to the legacy value |
+| 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
+
+Client builds: the mobile build embeds the `anon` key in its `.env` (LIFE-050,
+a founder step). The 1.6.1 build in the stores runs on the legacy `anon` key
+and stops working when the legacy keys are disabled, so step 5 waits until
+1.6.1 is retired or a build that carries a `sb_publishable_…` key is the one
+people run. Replacing the key inside the app is an app release. The docs give
+"early 2027" as the deprecation period and no removal date: watch the page for
+a date.
 
 ## Register the webhook URLs
 

@@ -63,10 +63,12 @@ Deno.test({
       },
       body: "{}",
     });
-    await res.body?.cancel();
+    const body = await res.json().catch(() => ({}));
+    // Refused by the database grant (42501), not merely by an unknown key:
+    // an invalid key would also get a 401 from the gateway.
     assert(
-      res.status === 401 || res.status === 403,
-      `publishable key was not refused: ${res.status}`,
+      (res.status === 401 || res.status === 403) && body.code === "42501",
+      `publishable key was not refused with 42501: ${res.status} ${body.code}`,
     );
   },
 });

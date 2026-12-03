@@ -3,6 +3,16 @@
 // calls, and whether it uses the Auth admin API. A new table, operation or RPC
 // in the code, or a stale line in the table, fails this test, so a widening of
 // what a function does with the service key cannot go unreviewed.
+//
+// This is a best-effort source scan for the call forms the code uses today
+// (`.from("t").op(`, `.from(<value>).op(`, `rpc("name"`, `.auth.admin.`). It
+// reads comments out, accepts type arguments (`.from<Row>(`) and breaks across
+// lines. It reports, instead of passing silently, every form it cannot read:
+// a `.from(` or `rpc(` with no recognisable shape, a raw `/rest/v1/` (other than
+// `/rest/v1/rpc/`) or `/auth/v1/admin` path. It cannot see a call that is built
+// some other way (a client stored in a variable and called through an alias, an
+// import of someone else's helper, code outside the scanned files). Such a
+// change is for the reviewer; this test is not a proof of absence.
 // Needs read access:
 //   deno test --allow-read=supabase/functions supabase/functions/_shared/authority_test.ts
 const functionsDir = new URL("../", import.meta.url);
@@ -19,27 +29,96 @@ type Authority = {
 };
 
 const OPS = "select|insert|upsert|update|delete";
+const TYPE_ARGS = "(?:<[^>()]*>)?";
 // `.from("table")` followed (possibly on the next line) by a data operation.
 const literalChain = new RegExp(
-  `\\.from\\(\\s*["']([a-z_][a-z0-9_]*)["']\\s*\\)\\s*\\.(${OPS})\\(`,
+  `\\.from${TYPE_ARGS}\\(\\s*["']([a-z_][a-z0-9_]*)["']\\s*\\)\\s*\\.(${OPS})\\(`,
   "g",
 );
 // Any `.from(` that is not a platform helper such as `Array.from(` or
 // `Uint8Array.from(`; those are not table accesses.
-const anyFrom = /(?<!Array|Object|Buffer)\.from\(/g;
-const literalFrom = /\.from\(\s*["'][a-z_][a-z0-9_]*["']\s*\)/g;
-const rpcCall = /\brpc\(\s*["']([a-z_][a-z0-9_]*)["']/g;
-const authAdminUse = /\.auth\.admin\./;
+const anyFrom = new RegExp(
+  `(?<!Array|Object|Buffer)\\.from${TYPE_ARGS}\\(`,
+  "g",
+);
+const literalFrom = new RegExp(
+  `\\.from${TYPE_ARGS}\\(\\s*["'][a-z_][a-z0-9_]*["']\\s*\\)`,
+  "g",
+);
+// `.from(<value>).op(` where the value has no parenthesis inside.
+const dynamicChain = new RegExp(
+  `\\.from${TYPE_ARGS}\\(\\s*[^"'\\s)][^()]*\\)\\s*\\.(${OPS})\\(`,
+  "g",
+);
+const rpcLiteral = new RegExp(
+  `\\brpc${TYPE_ARGS}\\(\\s*["']([a-z_][a-z0-9_]*)["']`,
+  "g",
+);
+const rpcAny = new RegExp(`\\brpc${TYPE_ARGS}\\(`, "g");
+const authAdminUse =
+  /\bauth\s*\.\s*admin\b|\{[^}]*\badmin\b[^}]*\}\s*=\s*[\w.]*\bauth\b/;
+// Raw HTTP to the REST or Auth admin API: only `/rest/v1/rpc/` is read.
+const rawPath = /\/rest\/v1\/(?!rpc\/)|\/auth\/v1\/admin/g;
 const contractTable = /\btable:\s*["']([a-z_][a-z0-9_]*)["']/g;
 
-async function productionFiles(dir: URL): Promise<URL[]> {
+// Production source: not a test file, any of the script extensions.
+const sourceFile = /\.(ts|tsx|mts|js|mjs)$/;
+const testFile = /_test\.(ts|tsx|mts|js|mjs)$/;
+// Helpers that exist only to drive the LOCAL stack from tests (documented in
+// README "Local stack probe"); they use the secret key against 127.0.0.1 only.
+const localTestSupport = new Set(["local_stack.ts"]);
+
+// Blank out comments, keep string contents (so `"https://x"` and `"/*"` stay).
+export function stripComments(src: string): string {
+  let out = "";
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    const n = src[i + 1];
+    if (c === "/" && n === "/") {
+      while (i < src.length && src[i] !== "\n") i++;
+      continue;
+    }
+    if (c === "/" && n === "*") {
+      const end = src.indexOf("*/", i + 2);
+      i = end < 0 ? src.length : end + 2;
+      out += " ";
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") {
+      out += c;
+      i++;
+      while (i < src.length && src[i] !== c) {
+        if (src[i] === "\\" && i + 1 < src.length) {
+          out += src[i];
+          i++;
+        }
+        out += src[i];
+        i++;
+      }
+      if (i < src.length) {
+        out += src[i];
+        i++;
+      }
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+async function productionFiles(dir: URL, skipSupport = false): Promise<URL[]> {
   const out: URL[] = [];
   for await (const entry of Deno.readDir(dir)) {
     const child = new URL(entry.name + (entry.isDirectory ? "/" : ""), dir);
     if (entry.isDirectory) {
-      if (entry.name !== "testdata") out.push(...await productionFiles(child));
+      if (entry.name !== "testdata") {
+        out.push(...await productionFiles(child, skipSupport));
+      }
     } else if (
-      entry.name.endsWith(".ts") && !entry.name.endsWith("_test.ts")
+      sourceFile.test(entry.name) && !testFile.test(entry.name) &&
+      !(skipSupport && localTestSupport.has(entry.name))
     ) out.push(child);
   }
   return out;
@@ -60,42 +139,85 @@ export type Scan = {
   rpc: Set<string>;
   authAdmin: boolean;
   dynamicFrom: number;
+  dynamicOps: Set<string>;
   unrecognisedFrom: number;
+  unrecognisedRpc: number;
+  rawPaths: number;
 };
 
-export function scanSource(text: string, into: Scan): void {
+export function newScan(): Scan {
+  return {
+    tables: new Map(),
+    rpc: new Set(),
+    authAdmin: false,
+    dynamicFrom: 0,
+    dynamicOps: new Set(),
+    unrecognisedFrom: 0,
+    unrecognisedRpc: 0,
+    rawPaths: 0,
+  };
+}
+
+export function scanSource(source: string, into: Scan): void {
+  const text = stripComments(source);
   for (const m of text.matchAll(literalChain)) {
     const ops = into.tables.get(m[1]) ?? new Set<string>();
     ops.add(m[2]);
     into.tables.set(m[1], ops);
   }
-  for (const m of text.matchAll(rpcCall)) into.rpc.add(m[1]);
+  for (const m of text.matchAll(rpcLiteral)) into.rpc.add(m[1]);
+  into.unrecognisedRpc += [...text.matchAll(rpcAny)].length -
+    [...text.matchAll(rpcLiteral)].length;
   if (authAdminUse.test(text)) into.authAdmin = true;
+  into.rawPaths += [...text.matchAll(rawPath)].length;
   const all = [...text.matchAll(anyFrom)].length;
   const literal = [...text.matchAll(literalFrom)].length;
   const chained = [...text.matchAll(literalChain)].length;
-  // `.from(<non-literal>)`: table names come from elsewhere (declared source).
-  into.dynamicFrom += all - literal;
-  // A literal `.from("x")` that no recognised operation follows: the scanner
-  // would silently miss what it does, so it is reported instead.
-  into.unrecognisedFrom += literal - chained;
+  const dynamic = [...text.matchAll(dynamicChain)];
+  for (const m of dynamic) into.dynamicOps.add(m[1]);
+  // `.from(<value>)`: table names come from elsewhere (declared source).
+  into.dynamicFrom += dynamic.length;
+  // A `.from(…)` that neither shape above explains: the scanner would silently
+  // miss what it does, so it is reported instead.
+  into.unrecognisedFrom += (literal - chained) +
+    (all - literal - dynamic.length);
 }
 
-async function scanFunction(name: string): Promise<Scan> {
-  const scan: Scan = {
-    tables: new Map(),
-    rpc: new Set(),
-    authAdmin: false,
-    dynamicFrom: 0,
-    unrecognisedFrom: 0,
-  };
-  for (const file of await productionFiles(new URL(`${name}/`, functionsDir))) {
+async function scanDir(name: string, skipSupport = false): Promise<Scan> {
+  const scan = newScan();
+  for (
+    const file of await productionFiles(
+      new URL(`${name}/`, functionsDir),
+      skipSupport,
+    )
+  ) {
     scanSource(await Deno.readTextFile(file), scan);
   }
   return scan;
 }
 
 const sorted = (xs: Iterable<string>) => [...xs].sort();
+
+// Reasons a scan cannot be trusted for a directory (not drift: blind spots).
+function blindSpots(name: string, got: Scan): string[] {
+  const out: string[] = [];
+  if (got.unrecognisedFrom > 0) {
+    out.push(
+      `${name}: ${got.unrecognisedFrom} .from(…) call(s) of a shape the scanner cannot read`,
+    );
+  }
+  if (got.unrecognisedRpc > 0) {
+    out.push(
+      `${name}: ${got.unrecognisedRpc} rpc(…) call(s) whose name is not a literal`,
+    );
+  }
+  if (got.rawPaths > 0) {
+    out.push(
+      `${name}: ${got.rawPaths} raw /rest/v1/ (not rpc) or /auth/v1/admin path(s) the scanner cannot attribute`,
+    );
+  }
+  return out;
+}
 
 Deno.test("authority.json lists exactly the function directories", async () => {
   const table: Record<string, Authority> = JSON.parse(
@@ -122,12 +244,8 @@ Deno.test("what each function does with the service key equals the authority tab
       problems.push(`${name}: missing from authority.json`);
       continue;
     }
-    const got = await scanFunction(name);
-    if (got.unrecognisedFrom > 0) {
-      problems.push(
-        `${name}: ${got.unrecognisedFrom} .from("…") call(s) with no recognised operation after it; the scanner cannot see what they do`,
-      );
-    }
+    const got = await scanDir(name);
+    problems.push(...blindSpots(name, got));
 
     // Tables whose names are in the code as literals.
     const declared = new Map(
@@ -144,11 +262,20 @@ Deno.test("what each function does with the service key equals the authority tab
           new URL(`${name}/${want.dynamicTablesFrom}`, functionsDir),
         );
         dynamicTables = new Set(
-          [...src.matchAll(contractTable)].map((m) => m[1]),
+          [...stripComments(src).matchAll(contractTable)].map((m) => m[1]),
         );
         if (dynamicTables.size === 0) {
           problems.push(
             `${name}: no table names found in ${want.dynamicTablesFrom}`,
+          );
+        }
+      }
+      // The declared source feeds `.from(<value>)`: only these operations are
+      // allowed on those tables (what the code does with them today).
+      for (const op of got.dynamicOps) {
+        if (op !== "delete" && op !== "update") {
+          problems.push(
+            `${name}: .from(<non-literal>).${op}( used; dynamic tables are declared for delete/update only`,
           );
         }
       }
@@ -177,23 +304,13 @@ Deno.test("what each function does with the service key equals the authority tab
         );
         continue;
       }
-      if (seenLiteral) {
-        for (const op of ops) {
-          const covered = seenLiteral.has(op) ||
-            (dynamicTables.has(t) && (op === "delete" || op === "update"));
-          if (!covered) {
-            problems.push(
-              `${name}: authority.json lists ${t} ${op} but the code does not do it`,
-            );
-          }
-        }
-      } else {
-        for (const op of ops) {
-          if (op !== "delete" && op !== "update") {
-            problems.push(
-              `${name}: ${t} comes from ${want.dynamicTablesFrom}, which only deletes/updates, not ${op}`,
-            );
-          }
+      for (const op of ops) {
+        const covered = (seenLiteral?.has(op) ?? false) ||
+          (dynamicTables.has(t) && got.dynamicOps.has(op));
+        if (!covered) {
+          problems.push(
+            `${name}: authority.json lists ${t} ${op} but the code does not do it`,
+          );
         }
       }
     }
@@ -223,15 +340,26 @@ Deno.test("what each function does with the service key equals the authority tab
   assert(problems.length === 0, `authority drift:\n${problems.join("\n")}`);
 });
 
+Deno.test("_shared helpers make no table, rpc or admin calls of their own", async () => {
+  const got = await scanDir("_shared", true);
+  const problems = blindSpots("_shared", got);
+  if (got.tables.size > 0) {
+    problems.push(`_shared: table calls ${sorted(got.tables.keys())}`);
+  }
+  if (got.rpc.size > 0) problems.push(`_shared: rpc ${sorted(got.rpc)}`);
+  if (got.authAdmin) problems.push("_shared: Auth admin use");
+  if (got.dynamicFrom > 0) problems.push("_shared: .from(<value>) call");
+  assert(
+    problems.length === 0,
+    `a shared helper acts on the database with the service key; list it per function instead:\n${
+      problems.join("\n")
+    }`,
+  );
+});
+
 Deno.test("the scanner reads chains, rpc calls and admin use, and reports what it cannot read", () => {
   const scan = (src: string): Scan => {
-    const s: Scan = {
-      tables: new Map(),
-      rpc: new Set(),
-      authAdmin: false,
-      dynamicFrom: 0,
-      unrecognisedFrom: 0,
-    };
+    const s = newScan();
     scanSource(src, s);
     return s;
   };
@@ -249,9 +377,11 @@ Deno.test("the scanner reads chains, rpc calls and admin use, and reports what i
   const b = scan(`await rpc("fn_a", {}); await rpc(\n "fn_b", {});`);
   assert(sorted(b.rpc).join() === "fn_a,fn_b", "rpc names incl. next-line");
   assert(scan(`c.auth.admin.deleteUser(id)`).authAdmin, "auth admin");
+  const d = scan(`c.from(step.table).delete().eq("a", 1)`);
   assert(
-    scan(`c.from(step.table).delete()`).dynamicFrom === 1,
-    "dynamic table",
+    d.dynamicFrom === 1 && d.unrecognisedFrom === 0 &&
+      sorted(d.dynamicOps).join() === "delete",
+    "dynamic table with its operation",
   );
   assert(
     scan(`c.from("t_two").rpcLike(1)`).unrecognisedFrom === 1,
@@ -265,5 +395,62 @@ Deno.test("the scanner reads chains, rpc calls and admin use, and reports what i
   assert(
     helpers.dynamicFrom === 0 && helpers.unrecognisedFrom === 0,
     "platform .from helpers are not table accesses",
+  );
+
+  // Forms an earlier version missed (reviewer findings on PR 371).
+  const typed = scan(
+    `sb.from<Row>("t_typed").delete(); c.rpc<unknown>("fn_t")`,
+  );
+  assert(
+    typed.tables.get("t_typed")?.has("delete") === true &&
+      typed.rpc.has("fn_t"),
+    "type arguments: .from<Row>( and rpc<T>(",
+  );
+  assert(
+    scan(`c.auth\n  .admin\n  .deleteUser(id)`).authAdmin,
+    "auth and admin on separate lines",
+  );
+  assert(
+    scan(`const { admin } = c.auth; admin.deleteUser(id);`).authAdmin,
+    "admin taken out of auth by destructuring",
+  );
+  assert(
+    scan("const admin = c.auth.admin;").authAdmin,
+    "admin stored in a variable",
+  );
+  assert(
+    scan(`rpc(\`admin_\${op}\`)`).unrecognisedRpc === 1 &&
+      scan(`rpc(name, {})`).unrecognisedRpc === 1,
+    "a computed rpc name is reported",
+  );
+  assert(
+    scan(`fetcher(new URL("/rest/v1/user_profiles", base), {})`).rawPaths ===
+        1 &&
+      scan(`fetch(x + "/auth/v1/admin/users")`).rawPaths === 1,
+    "raw REST or Auth admin path is reported",
+  );
+  assert(
+    scan(
+      `new URL(\`/rest/v1/rpc/\${name}\`, base); new URL("/auth/v1/user", base)`,
+    )
+      .rawPaths === 0,
+    "the rpc path and the user check are the known transport",
+  );
+  const commented = scan(
+    `// c.from("ghost").delete()\n/* c.rpc("ghost_fn") */ const u = "https://x.test/a";`,
+  );
+  assert(
+    commented.tables.size === 0 && commented.rpc.size === 0,
+    "comments are not code",
+  );
+  assert(
+    scan(`const s = "a // b"; sb.from("t_str").delete();`).tables.has("t_str"),
+    "// inside a string does not hide the rest of the line",
+  );
+  assert(
+    scan(`const g = "/rest/*"; sb.from("t_glob").delete();`).tables.has(
+      "t_glob",
+    ),
+    "/* inside a string does not open a comment",
   );
 });
