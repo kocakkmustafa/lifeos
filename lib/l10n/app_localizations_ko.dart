@@ -7458,6 +7458,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorUnavailable => '요청을 완료하지 못했습니다. 다시 시도하세요.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      '이 버전에서는 계정 로그인을 사용할 수 없습니다. 데이터는 이 휴대전화에 그대로 남아 있습니다.';
+
+  @override
   String get onb2HeroTitle => '삶 전체를 살펴보는 AI.';
 
   @override

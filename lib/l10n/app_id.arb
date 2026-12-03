@@ -3299,6 +3299,7 @@
   "authErrorSessionExpired": "Sesi Anda kedaluwarsa. Masuk lagi.",
   "authErrorSessionChanged": "Sesi Anda berubah. Buka tautan reset baru untuk melanjutkan.",
   "authErrorUnavailable": "Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.",
+  "authErrorNotInThisVersion": "Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.",
   "onb2HeroTitle": "AI yang melihat seluruh kehidupan Anda.",
   "onb2HeroTitleNoAi": "Seluruh hidup Anda, di satu tempat.",
   "onb2HeroQuote": "Pencatatan lokal. Entri manual berfungsi secara offline.",

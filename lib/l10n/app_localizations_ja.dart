@@ -7447,6 +7447,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorUnavailable => 'リクエストを完了できませんでした。もう一度お試しください。';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
+
+  @override
   String get onb2HeroTitle => '暮らし全体を見渡すAI。';
 
   @override

@@ -7678,6 +7678,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zrealizować żądania. Spróbuj ponownie.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'Logowanie na konto jest niedostępne w tej wersji. Twoje dane zostają na tym telefonie.';
+
+  @override
   String get onb2HeroTitle => 'AI, które widzi całe Twoje życie.';
 
   @override

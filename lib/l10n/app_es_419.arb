@@ -3299,6 +3299,7 @@
   "authErrorSessionExpired": "Tu sesión venció. Inicia sesión de nuevo.",
   "authErrorSessionChanged": "Tu sesión cambió. Abre un nuevo enlace de restablecimiento para continuar.",
   "authErrorUnavailable": "No pudimos completar esta solicitud. Inténtalo de nuevo.",
+  "authErrorNotInThisVersion": "El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.",
   "onb2HeroTitle": "Una IA que ve toda tu vida.",
   "onb2HeroTitleNoAi": "Toda tu vida, en un solo lugar.",
   "onb2HeroQuote": "Registro local. Las entradas manuales funcionan sin conexión.",

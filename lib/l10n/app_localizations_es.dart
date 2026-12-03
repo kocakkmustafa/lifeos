@@ -7709,6 +7709,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos completar esta solicitud. Inténtalo de nuevo.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.';
+
+  @override
   String get onb2HeroTitle => 'Una IA que ve toda tu vida.';
 
   @override
@@ -21027,6 +21031,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get authErrorUnavailable =>
       'No pudimos completar esta solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get authErrorNotInThisVersion =>
+      'El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.';
 
   @override
   String get onb2HeroTitle => 'Una IA que ve toda tu vida.';

@@ -3299,6 +3299,7 @@
   "authErrorSessionExpired": "セッションの有効期限が切れました。もう一度ログインしてください。",
   "authErrorSessionChanged": "セッションが変わりました。続けるには、新しいリセット用リンクを開いてください。",
   "authErrorUnavailable": "リクエストを完了できませんでした。もう一度お試しください。",
+  "authErrorNotInThisVersion": "このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。",
   "onb2HeroTitle": "暮らし全体を見渡すAI。",
   "onb2HeroTitleNoAi": "暮らしのすべてを、ひとつの場所に。",
   "onb2HeroQuote": "端末に記録。手動入力はオフラインでも使えます。",

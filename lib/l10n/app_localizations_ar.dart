@@ -7621,6 +7621,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorUnavailable => 'تعذّر إكمال هذا الطلب. حاول مجددًا.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'تسجيل الدخول إلى الحساب غير متاح في هذا الإصدار. تبقى بياناتك على هذا الهاتف.';
+
+  @override
   String get onb2HeroTitle => 'ذكاء اصطناعي يرى حياتك كاملة.';
 
   @override

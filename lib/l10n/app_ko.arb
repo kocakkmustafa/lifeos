@@ -3299,6 +3299,7 @@
   "authErrorSessionExpired": "세션이 만료되었습니다. 다시 로그인하세요.",
   "authErrorSessionChanged": "세션이 변경되었습니다. 계속하려면 새 재설정 링크를 여세요.",
   "authErrorUnavailable": "요청을 완료하지 못했습니다. 다시 시도하세요.",
+  "authErrorNotInThisVersion": "이 버전에서는 계정 로그인을 사용할 수 없습니다. 데이터는 이 휴대전화에 그대로 남아 있습니다.",
   "onb2HeroTitle": "삶 전체를 살펴보는 AI.",
   "onb2HeroTitleNoAi": "삶의 모든 것을 한곳에.",
   "onb2HeroQuote": "기기에 기록. 수동 입력은 오프라인에서도 작동합니다.",

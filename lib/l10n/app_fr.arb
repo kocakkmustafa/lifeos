@@ -3299,6 +3299,7 @@
   "authErrorSessionExpired": "Votre session a expiré. Reconnectez-vous.",
   "authErrorSessionChanged": "Votre session a changé. Ouvrez un nouveau lien de réinitialisation pour continuer.",
   "authErrorUnavailable": "Nous n’avons pas pu terminer cette demande. Réessayez.",
+  "authErrorNotInThisVersion": "La connexion à un compte n’est pas disponible dans cette version. Vos données restent sur ce téléphone.",
   "onb2HeroTitle": "Une IA qui voit l’ensemble de votre vie.",
   "onb2HeroTitleNoAi": "Toute votre vie, en un seul endroit.",
   "onb2HeroQuote": "Saisie locale. Les saisies manuelles fonctionnent hors ligne.",
