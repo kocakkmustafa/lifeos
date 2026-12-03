@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
@@ -95,6 +96,9 @@ void main() {
               ),
               child: ProviderScope(
                 overrides: [
+                  transferBootGateProvider.overrideWithValue(
+                    () async => TransferGateOutcome.proceed,
+                  ),
                   authServiceProvider.overrideWithValue(fixture.service),
                   subscriptionServiceProvider.overrideWithValue(
                     _IdleSubscription(),

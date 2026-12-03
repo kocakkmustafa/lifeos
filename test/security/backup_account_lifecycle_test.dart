@@ -200,9 +200,36 @@ void main() {
     await container.pump();
   }
 
+  // LIFE-142 PR3: the plain-file writer is gone. Old plain files from earlier
+  // releases still exist on devices, so the fixture writes the exact managed
+  // layout itself and records it as history, as the old export did.
+  var fixtureCounter = 0;
+  Future<String> writeBackupFixture({File? file}) async {
+    fixtureCounter++;
+    final target =
+        file ??
+        File(
+          '${documents.path}/lifeos_backups/export_r69fixture$fixtureCounter/'
+          'lifeos_backup_20260908_101112.json',
+        );
+    await target.parent.create(recursive: true);
+    await target.writeAsString(await HiveService.exportBackupJson());
+    await HiveService.updateScopedMeta({
+      'lastBackupPath': target.path,
+      'lastBackupAtEpochMs': DateTime.utc(
+        2026,
+        9,
+        8,
+        10,
+        11,
+        12,
+      ).millisecondsSinceEpoch,
+    });
+    return target.path;
+  }
+
   Future<String> loadOwnedExport() async {
-    await controller().exportBackup();
-    final path = state().lastExportPath!;
+    final path = await writeBackupFixture();
     await controller().loadPreviewFromPath(path);
     expect(state().importJson, contains('R69 synthetic private note'));
     expect(state().preview, isNotNull);
@@ -225,7 +252,8 @@ void main() {
       () async {
         HiveService.debugBackupOperatingSystem = os;
         final exported = await loadOwnedExport();
-        // A restore creates a second, otherwise unreferenced safety export.
+        // A second, otherwise unreferenced managed file from an older release.
+        await writeBackupFixture();
         await HiveService.restoreBackupFromJson(
           state().importJson!,
           mode: RestoreMode.replace,
@@ -274,8 +302,7 @@ void main() {
           'id': 'preserved-$owner',
           'title': 'owner-unknown-legacy',
         });
-        await controller().exportBackup();
-        final path = state().lastExportPath!;
+        final path = await writeBackupFixture();
         await controller().loadPreviewFromPath(path);
         final bytes = await File(path).readAsBytes();
         final before = state();
@@ -488,8 +515,7 @@ void main() {
         'id': 'guest-tracker',
         'title': 'guest-scoped synthetic',
       });
-      await controller().exportBackup();
-      final path = state().lastExportPath!;
+      final path = await writeBackupFixture();
       final bytes = await File(path).readAsBytes();
       final external = File('${documents.path}/user-saved-backup.json');
       await external.writeAsString('keep-user-file');
@@ -549,8 +575,7 @@ void main() {
         'id': 'guest-secret',
         'title': 'guest',
       });
-      await controller().exportBackup();
-      await controller().loadPreviewFromPath(state().lastExportPath!);
+      await controller().loadPreviewFromPath(await writeBackupFixture());
       expect(state().importJson, contains('guest-secret'));
       await fullDeviceWipeFixture(scopeAfter: null);
       expectNoCachedBackup();
@@ -558,11 +583,14 @@ void main() {
   );
 
   test(
-    'wipe waits for an already started export before local effects',
+    'wipe waits for an already started backup read before local effects',
     () async {
+      final path = await writeBackupFixture();
+      await container.read(backupRestoreControllerProvider.future);
       paths.entered = Completer<void>();
       paths.release = Completer<void>();
-      final exporting = controller().exportBackup();
+      // The managed-history lookup is held inside the platform path call.
+      final previewing = controller().loadPreviewFromPath(path);
       await paths.entered!.future;
       final wiping = fullDeviceWipeFixture();
       try {
@@ -570,14 +598,14 @@ void main() {
         expect(
           localEffectsStarted,
           isFalse,
-          reason: 'no physical wipe may race the old writer',
+          reason: 'no physical wipe may race the old reader',
         );
         await expectLater(
-          HiveService.exportBackupToFile(),
+          HiveService.exportBackupJson(),
           throwsA(isA<BackupOperationCancelled>()),
         );
         paths.release!.complete();
-        await exporting;
+        await previewing;
         await wiping;
         expect(localEffectsStarted, isTrue);
         expect(
@@ -588,49 +616,21 @@ void main() {
         expectNoCachedBackup();
       } finally {
         if (!paths.release!.isCompleted) paths.release!.complete();
-        await exporting;
+        await previewing;
         await wiping;
       }
     },
   );
 
-  test(
-    'scope change during restore safety export cannot overwrite the next scope',
-    () async {
-      final json = await HiveService.exportBackupJson();
-      ScopeService.setCurrentUserId('user-b');
-      await HiveService.writeTracker('b-kept', {
-        'id': 'b-kept',
-        'title': 'B untouched',
-      });
-      ScopeService.setCurrentUserId('user-a');
-      paths.entered = Completer<void>();
-      paths.release = Completer<void>();
-      Object? failure;
-      final restoring =
-          HiveService.restoreBackupFromJson(
-            json,
-            mode: RestoreMode.replace,
-          ).catchError((Object error) {
-            failure = error;
-          });
-      await paths.entered!.future;
-      ScopeService.setCurrentUserId('user-b');
-      paths.release!.complete();
-      await restoring;
-      expect(
-        failure,
-        isNotNull,
-        reason: 'cancellation must escape the safety-export catch',
-      );
-      expect(HiveService.readTrackers().map((row) => row['id']), ['b-kept']);
-    },
-  );
+  // LIFE-142 PR3: düz yedek yazım yolu kaldırıldı; test kaldırıldı.
+  // (Removed: scope change during restore safety export, and full-device
+  // recovery draining a restore stopped inside its safety export. Restore no
+  // longer writes a safety export, so there is no such window.)
 
   test(
     'a pending real file preview cannot publish across an account transition',
     () async {
-      final path = await HiveService.exportBackupToFile();
+      final path = await writeBackupFixture();
       final previewing = controller().loadPreviewFromPath(path);
       // readAsString has started and cannot complete before this synchronous
       // scope transition; no mocked JSON parser or timing-dependent sleep.
@@ -643,7 +643,7 @@ void main() {
   test(
     'provider disposal revokes a pending file preview without early drain',
     () async {
-      final path = await HiveService.exportBackupToFile();
+      final path = await writeBackupFixture();
       final previewing = controller().loadPreviewFromPath(path);
       container.dispose();
       // Replace only the test handle; tearDown still disposes a live container.
@@ -652,39 +652,6 @@ void main() {
       await container.read(backupRestoreControllerProvider.future);
       expect(state().importJson, isNull);
       expect(state().preview, isNull);
-    },
-  );
-
-  test(
-    'full-device recovery drains a restore stopped inside its safety export',
-    () async {
-      final json = await HiveService.exportBackupJson();
-      paths.entered = Completer<void>();
-      paths.release = Completer<void>();
-      Object? failure;
-      final restoring =
-          HiveService.restoreBackupFromJson(
-            json,
-            mode: RestoreMode.replace,
-          ).catchError((Object error) {
-            failure = error;
-          });
-      await paths.entered!.future;
-      final wiping = fullDeviceWipeFixture();
-      try {
-        await Future<void>.delayed(Duration.zero);
-        expect(localEffectsStarted, isFalse);
-      } finally {
-        paths.release!.complete();
-        await restoring;
-        await wiping;
-      }
-      expect(failure, isA<BackupOperationCancelled>());
-      expect(HiveService.readTrackers(), isEmpty);
-      expect(
-        await Directory('${documents.path}/lifeos_backups').exists(),
-        isFalse,
-      );
     },
   );
 
@@ -703,7 +670,11 @@ void main() {
 
   test('macOS external output is preserved by full-device recovery', () async {
     HiveService.debugBackupOperatingSystem = 'macos';
-    final path = await HiveService.exportBackupToFile();
+    final path = await writeBackupFixture(
+      file: File(
+        '${HiveService.debugBackupHomeDirectory!}/lifeos_backup_20260908_101112.json',
+      ),
+    );
     final original = await File(path).readAsString();
     await fullDeviceWipeFixture();
     expect(await File(path).readAsString(), original);

@@ -15,7 +15,6 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
-import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 final class HiveWipeIncomplete implements Exception {
@@ -46,6 +45,17 @@ class HiveService {
   @visibleForTesting
   static void debugResetInitializedForTesting() {
     _initialized = false;
+  }
+
+  /// LIFE-142: closes every Hive box and marks storage "not open" so a
+  /// phone-transfer export (consistent copy) or restore can touch the files.
+  /// [init] opens everything again; the cached cipher is dropped so a key
+  /// replaced by a restore is read fresh.
+  static Future<void> closeForTransfer() async {
+    await Hive.close();
+    _initialized = false;
+    _appHealthLogsBox = null;
+    _cipher = null;
   }
 
   static void Function()? _onDataChanged;
@@ -241,9 +251,14 @@ class HiveService {
       // Doğrusu: anahtar alınamıyorsa şifreli depoya HİÇ dokunma; hatayı
       // yukarı taşı — BootScreen bunu yakalayıp kurtarma ekranı gösterir
       // (kullanıcı verisi diskte, şifreli ve BOZULMAMIŞ hâlde kalır).
-      _cipher =
-          await (debugCipherProvider ??
-              HiveEncryptionService.getEncryptionCipher)();
+      //
+      // LIFE-142: diskte ŞİFRELİ veri varken anahtar HİÇ yoksa (telefon
+      // değişimi) yeni anahtar üretilmez; bkz. [LocalDataKeyMissingException].
+      _cipher = debugCipherProvider != null
+          ? await debugCipherProvider!()
+          : await HiveEncryptionService.getEncryptionCipher(
+              encryptedDataPresent: encryptedBoxDataPresent(dir.path),
+            );
 
       await _openV2Boxes();
       await _migrateUnencryptedBoxes(dir.path);
@@ -274,6 +289,37 @@ class HiveService {
     } catch (e) {
       debugPrint('HiveService: interrupted restore recovery deferred: $e');
     }
+  }
+
+  /// LIFE-142: true only when this install provably ran the encryption setup
+  /// before (the plain `hive_encryption_migration` marker box file exists —
+  /// it is created AFTER the key is minted) AND at least one sensitive box
+  /// file is non-empty. A clean first install, a pre-encryption upgrade (no
+  /// marker yet) and the state after a full reset (every `.hive` file is
+  /// deleted by [wipeAllDeviceBoxes]) are all false, so they still mint.
+  @visibleForTesting
+  static bool encryptedBoxDataPresent(String hivePath) {
+    try {
+      final marker = File('$hivePath/hive_encryption_migration.hive');
+      if (!marker.existsSync()) return false;
+      for (final name in _sensitiveBoxNames) {
+        final file = File('$hivePath/$name.hive');
+        if (file.existsSync() && file.lengthSync() > 0) return true;
+      }
+    } on FileSystemException {
+      // Unknown ⇒ fail CLOSED: an I/O error must not be the reason a key is
+      // minted over data we could not inspect. (Only matters when the key is
+      // also absent; with a key present this flag is never consulted.)
+      return true;
+    }
+    return false;
+  }
+
+  /// Same check for callers that run without [init] having recorded the path
+  /// (e.g. [EncryptedBoxOpener] on a cold cipher cache).
+  static Future<bool> encryptedBoxDataPresentOnDisk() async {
+    final path = _hiveDirPath ?? (await getApplicationSupportDirectory()).path;
+    return encryptedBoxDataPresent(path);
   }
 
   static Future<void> _releaseLocks() async {
@@ -1825,49 +1871,6 @@ class HiveService {
         return jsonEncode(map);
       }, operation: operation);
 
-  static Future<String> exportBackupToFile({
-    BackupOperation? operation,
-  }) => BackupLifecycle.run((lease) async {
-    final json = await exportBackupJson(operation: lease);
-    lease.checkCurrent();
-    final mobile = _usesMobileBackupPath;
-    final path = await _backupExportPath(lease);
-    try {
-      lease.checkCurrent();
-      if (path == null) {
-        await _logHealth(
-          'error',
-          'backup_export_failed',
-          data: {'reason': 'no_export_path'},
-        );
-        throw StateError('Export not supported');
-      }
-      final file = File(path);
-      if (mobile) {
-        final partial = File('$path.partial');
-        await partial.writeAsString(json, flush: true);
-        lease.checkCurrent();
-        await partial.rename(path);
-      } else {
-        await file.writeAsString(json);
-      }
-      lease.checkCurrent();
-      await _logHealth('info', 'backup_exported', data: {'path': path});
-      lease.checkCurrent();
-      return path;
-    } catch (_) {
-      // Only this operation's unique app-owned child. Never delete macOS or
-      // test-directory exports, which may be an existing user-selected file.
-      if (mobile && path != null) {
-        final destination = File(path).parent;
-        if (await destination.exists()) {
-          await destination.delete(recursive: true);
-        }
-      }
-      rethrow;
-    }
-  }, operation: operation);
-
   static Future<BackupPreview> previewBackupFromJson(String json) async {
     try {
       final decoded = jsonDecode(json);
@@ -2105,9 +2108,18 @@ class HiveService {
     final meta = map['meta'] is Map
         ? Map<String, dynamic>.from(map['meta'])
         : {};
-    final data = map['data'] is Map
-        ? Map<String, dynamic>.from(map['data'])
-        : {};
+    // LIFE-142 PR3: geri yüklemeden önceki düz güvenlik kopyası kalktı; bu
+    // yüzden `data` bölümü hiç olmayan bir dosya (boş bir "replace" gibi
+    // davranıp veriyi silerdi) yıkıcı adımdan ÖNCE reddedilir.
+    if (map['data'] is! Map) {
+      await _logHealth(
+        'error',
+        'backup_restore_failed',
+        data: {'reason': 'missing_data_section'},
+      );
+      throw const FormatException('Backup has no data section');
+    }
+    final data = Map<String, dynamic>.from(map['data'] as Map);
     final categories = _readList(data['categories']);
     final entries = _readList(data['entries']);
     final plans = _readList(data['plans']);
@@ -2116,20 +2128,12 @@ class HiveService {
     final legacyNotes = _readList(data['notes']);
     final tombstones = _readList(data['tombstones']);
 
-    try {
-      await exportBackupToFile(operation: lease);
-    } on BackupOperationCancelled {
-      rethrow;
-    } catch (_) {
-      lease.checkCurrent();
-      await _logHealth('warn', 'backup_restore_safety_export_failed');
-      // Preserve the current data when its recovery copy could not be written.
-      rethrow;
-    }
     lease.checkCurrent();
 
-    // Keep the safety-export/error priority above, then complete the existing
-    // pure journal/legacy conversions before destructive replace. A legacy
+    // LIFE-142 PR3: no plain safety export is written any more (a plain JSON
+    // copy of the user's data in app storage was the exposure PR3 removes);
+    // the restore's own rollback intent covers a failed replace. Complete the
+    // existing pure journal/legacy conversions before destructive replace. A legacy
     // epoch can be outside DateTime's range even when preview accepts its
     // dateKey/note. Keep the same valid/skipped rules; conversion errors must
     // leave current backup-owned content untouched rather than fail mid-apply.
@@ -2189,8 +2193,8 @@ class HiveService {
     // method touched five boxes. When L-145 (commit 05e0de4) correctly widened
     // it to every box for account deletion, restore silently became: delete
     // finance, education, habits, bloodwork, vehicles, brain memory and the
-    // rest, then put back four sections. The pre-restore safety export above
-    // is no safety net — it holds those same four sections.
+    // rest, then put back four sections. (Restore now writes no plain safety
+    // export at all; the rollback intent below is the safety net.)
     // Keyed on RESTORABLE sections, not merely present ones. Presence is not
     // validity: `{"entries": {...}}` or `{"journal": "bozuk"}` satisfies
     // containsKey, so a malformed file used to clear the box and then restore
@@ -2822,11 +2826,10 @@ class HiveService {
   }
 
   /// Test seam: redirects backup file writes away from the developer's real
-  /// `~/Documents`. `restoreBackupFromJson` takes a pre-restore safety export
-  /// before it clears anything, so without this seam every restore test
-  /// writes fixture data into the home directory of whoever runs
-  /// `flutter test` — exactly the "user data must not reach test artifacts"
-  /// boundary roadmap §8 draws for this zone.
+  /// `~/Documents`. Plain backup files are no longer written (LIFE-142 PR3);
+  /// the seam stays so legacy-file tests keep pointing at a temp folder
+  /// instead of the home directory ("user data must not reach test
+  /// artifacts", roadmap §8).
   @visibleForTesting
   static String? debugBackupExportDirectory;
 
@@ -2902,70 +2905,6 @@ class HiveService {
       if (type != expected) return path;
     }
     return candidate;
-  }
-
-  static Future<String?> _backupExportPath(BackupOperation operation) async {
-    operation.checkCurrent();
-    final override = debugBackupExportDirectory;
-    if (override != null) return '$override/${_backupFileName()}';
-    if (_usesMobileBackupPath) {
-      final documents = await getApplicationDocumentsDirectory();
-      operation.checkCurrent();
-      final backups = BackupLifecycle.managedDirectory(documents);
-      if (await FileSystemEntity.type(backups.path, followLinks: false) ==
-          FileSystemEntityType.link) {
-        throw FileSystemException(
-          'Managed backup directory is a link',
-          backups.path,
-        );
-      }
-      operation.checkCurrent();
-      await backups.create(recursive: true);
-      operation.checkCurrent();
-      // LIFE-142: keep the plain export out of the iOS device backup. A failed
-      // flag never blocks the user's own export; it is only logged.
-      final excluded = await BackupExclusion.applyTo(
-        documents,
-        operatingSystem: debugBackupOperatingSystem,
-      );
-      if (!excluded) {
-        await _logHealth('warn', 'backup_folder_not_excluded');
-      }
-      operation.checkCurrent();
-      // A unique child of persistent Documents, not the system cache/temp.
-      final destination = await backups.createTemp('export_');
-      try {
-        operation.checkCurrent();
-        return '${destination.path}/${_backupFileName()}';
-      } catch (_) {
-        await destination.delete(recursive: true);
-        rethrow;
-      }
-    }
-    final operatingSystem =
-        debugBackupOperatingSystem ?? Platform.operatingSystem;
-    if (operatingSystem != 'macos') return null;
-    final home = debugBackupHomeDirectory ?? Platform.environment['HOME'];
-    if (home == null || home.isEmpty) return null;
-    final docs = Directory('$home/Documents');
-    final downloads = Directory('$home/Downloads');
-    Directory target;
-    if (docs.existsSync()) {
-      target = docs;
-    } else if (downloads.existsSync()) {
-      target = downloads;
-    } else {
-      target = Directory(home);
-    }
-    return '${target.path}/${_backupFileName()}';
-  }
-
-  static String _backupFileName() {
-    final ts = DateTime.now();
-    String two(int v) => v.toString().padLeft(2, '0');
-    return 'lifeos_backup_'
-        '${ts.year}${two(ts.month)}${two(ts.day)}_'
-        '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
   }
 
   static Future<void> _logHealth(

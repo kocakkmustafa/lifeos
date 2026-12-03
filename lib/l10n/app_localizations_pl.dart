@@ -10886,6 +10886,20 @@ class AppLocalizationsPl extends AppLocalizations {
       'Aplikacja nie ma teraz dostępu do klucza zabezpieczającego Twoje dane. Spróbuj ponownie, gdy bezpieczna pamięć będzie dostępna, lub skontaktuj się z pomocą. Reset danych lokalnych nie przywróci dostępu do klucza.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'Dane nadal są na tym telefonie, ale ich klucz zabezpieczeń nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nNa starym telefonie proszę zaktualizować aplikację i utworzyć plik przenoszenia za pomocą „$feature” w Ustawieniach. Można też skonfigurować ten telefon ponownie z zaszyfrowanej kopii zapasowej z komputera.\n\nJeśli stary telefon nie jest już dostępny, tych danych nie można otworzyć. Można zresetować aplikację i zacząć od nowa.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'Dane nadal są na tym telefonie, ale ich klucz zabezpieczeń nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nNa starym telefonie proszę zaktualizować aplikację i utworzyć plik przenoszenia za pomocą „$feature” w Ustawieniach.\n\nJeśli stary telefon nie jest już dostępny, tych danych nie można otworzyć. Można zresetować aplikację i zacząć od nowa.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Reset trwale usuwa dane z tego telefonu. Tej operacji nie można cofnąć.';
+
+  @override
   String get sysRecoveryRetry => 'Spróbuj ponownie';
 
   @override
@@ -13318,6 +13332,158 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ta rozmowa pozostaje tylko w pamięci tego urządzenia. Nie jest zapisywana ani synchronizowana.';
 
   @override
+  String get xferFeatureName => 'Zmieniam telefon';
+
+  @override
+  String get xferNewPhoneEntry => 'Mam kopię zapasową ze starego telefonu';
+
+  @override
+  String get xferSettingsSub =>
+      'Przenoszenie danych na nowy telefon za pomocą zaszyfrowanego pliku';
+
+  @override
+  String get xferExportIntro =>
+      'Zostanie utworzony zaszyfrowany plik z danymi oraz kod. Proszę przenieść plik na nowy telefon i tam wpisać kod. Nic nie opuści tego telefonu, dopóki plik nie zostanie udostępniony.';
+
+  @override
+  String get xferExportCreate => 'Utwórz plik przenoszenia';
+
+  @override
+  String get xferExportWorking => 'Przygotowywanie pliku…';
+
+  @override
+  String get xferExportCodeTitle => 'Kod przenoszenia';
+
+  @override
+  String get xferExportCodeNote =>
+      'Proszę zapisać ten kod lub przechować go w bezpiecznym miejscu. Bez kodu nie można otworzyć pliku, a aplikacja go nie zapisuje. Proszę nie wysyłać kodu razem z plikiem.';
+
+  @override
+  String get xferExportShare => 'Udostępnij plik';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'Nie udało się odczytać klucza zabezpieczeń na tym telefonie, więc nic nie zostało spakowane. Nic nie zostało zmienione. Proszę spróbować ponownie; jeśli problem się powtarza, proszę napisać na $contact.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'Nie udało się otworzyć danych w celu spakowania. Nic nie zostało zmienione. Proszę spróbować ponownie; jeśli problem się powtarza, proszę napisać na $contact.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'Nie udało się teraz wykonać spójnej kopii danych. Nic nie zostało zmienione. Proszę zamknąć inne aplikacje i spróbować ponownie.';
+
+  @override
+  String get xferExportErrVerify =>
+      'Nie udało się zweryfikować kopii, więc plik nie został utworzony. Nic nie zostało zmienione. Proszę spróbować ponownie.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'Na tym telefonie jest plik danych, którego ta wersja nie może bezpiecznie spakować, dlatego plik przenoszenia nie został utworzony: plik z brakującymi danymi byłby gorszy niż jego brak. Dane na tym telefonie pozostały nietknięte. Proszę napisać na $contact, a pomożemy w przeniesieniu.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'Nie udało się utworzyć pliku przenoszenia. Nic nie zostało zmienione. Proszę spróbować ponownie; jeśli problem się powtarza, proszę napisać na $contact.';
+  }
+
+  @override
+  String get xferContactSupport => 'Skontaktuj się z pomocą';
+
+  @override
+  String get xferRestoreIntro =>
+      'Proszę wybrać plik przenoszenia utworzony na starym telefonie i wpisać jego kod. Działa to tylko na telefonie, który nie ma jeszcze danych LifeOS.';
+
+  @override
+  String get xferRestorePickFile => 'Wybierz plik przenoszenia';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'Plik: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'Kod przenoszenia';
+
+  @override
+  String get xferRestoreStart => 'Przenieś moje dane na ten telefon';
+
+  @override
+  String get xferRestoreWorking => 'Sprawdzanie pliku i przenoszenie danych…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'To nie wygląda na kod przenoszenia. Proszę go sprawdzić i spróbować ponownie.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'Kod jest nieprawidłowy lub plik jest uszkodzony. Na tym telefonie nic nie zostało zmienione. Proszę sprawdzić kod i plik.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'To nie jest plik przenoszenia LifeOS. Nic nie zostało zmienione.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'Ten plik został utworzony w nowszej wersji LifeOS. Proszę zaktualizować aplikację na tym telefonie i spróbować ponownie. Nic nie zostało zmienione.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'Plik jest niekompletny lub uszkodzony. Proszę skopiować go ponownie ze starego telefonu. Nic nie zostało zmienione.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'Ten telefon ma już dane LifeOS, więc nic nie zostało zastąpione. Przenoszenie danych działa tylko na telefonie bez danych.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'Nie udało się teraz odczytać bezpiecznej pamięci telefonu. Nic nie zostało zmienione. Proszę spróbować ponownie za chwilę.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'Przenoszenie danych zostało przerwane. Pliki są bezpieczne. Proszę całkowicie zamknąć LifeOS i otworzyć go ponownie; przenoszenie będzie kontynuowane.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'Przenoszenie jest już w toku. Aby je kontynuować, proszę całkowicie zamknąć LifeOS i otworzyć go ponownie.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'Nie udało się przenieść danych. Nic nie zostało usunięte. Proszę spróbować ponownie; jeśli problem się powtarza, proszę napisać na $contact.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'Dane są na tym telefonie';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'Aby kontynuować, proszę całkowicie zamknąć LifeOS i otworzyć go ponownie.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'Pliki na tym telefonie, których nie udało się odczytać, zostały odłożone na bok, a nie usunięte.';
+
+  @override
+  String get xferResumeFailedTitle => 'Przenoszenie zostało przerwane';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS nie zdołał dokończyć przenoszenia danych. Nic nie zostało usunięte. Można spróbować ponownie albo zrezygnować z tego przenoszenia i otworzyć aplikację normalnie.';
+
+  @override
+  String get xferResumeAbandon => 'Zrezygnuj z przenoszenia';
+
+  @override
+  String get xferLegacyTitle => 'Stare niezaszyfrowane kopie zapasowe';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'Stare pliki kopii zapasowych z wcześniejszych wersji: $count. Są zapisane na tym telefonie bez szyfrowania i zawierają wpisy jako zwykły tekst.';
+  }
+
+  @override
   String get todayPriorityTitle => 'Wymaga uwagi';
 
   @override
@@ -13410,6 +13576,33 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'Odczytane z Twojego tekstu';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'Zachować kopię? Najpierw proszę utworzyć zaszyfrowany plik za pomocą „$feature”.';
+  }
+
+  @override
+  String get xferLegacyDelete => 'Usuń je';
+
+  @override
+  String get xferLegacyKeep => 'Na razie zostaw';
+
+  @override
+  String get xferLegacyConfirmTitle => 'Usunąć stare pliki kopii zapasowych?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'Zostaną usunięte z tego telefonu i nie będzie można ich przywrócić.';
+
+  @override
+  String get xferLegacyDeleted =>
+      'Stare pliki kopii zapasowych zostały usunięte.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'Nowe kopie zapasowe w postaci zwykłego tekstu nie są już tworzone. Aby wykonać kopię zapasową lub przenieść dane, proszę użyć „$feature” w Ustawieniach.';
+  }
 
   @override
   String get memoryAskEntry => 'Zapytaj moje wpisy';
@@ -14510,4 +14703,8 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Nie mogę edytować wpisu stylu życia z czatu. Usuń go i dodaj ponownie z właściwymi danymi. Niczego nie zmieniłem.';
+
+  @override
+  String get backupFileUnusable =>
+      'Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie.';
 }

@@ -70,7 +70,17 @@ Future<QueryExecutor> _openEncryptedExecutor() async {
 
   // Ana DB ile AYNI anahtar (secure storage; macOS dev'de deterministik
   // fallback). Anahtar üretimi/saklama tek elden EncryptionKeyManager'da.
-  final key = await EncryptionKeyManager.getOrGenerateKey();
+  //
+  // LIFE-142: bu açıcı main()'de, BootScreen'den ÖNCE çalışır; anahtarı ilk
+  // üreten çoğu zaman O'dur. Ana ya da beyin şifreli dosyası diskte doluyken
+  // anahtar HİÇ yoksa (telefon değişimi) yeni anahtar üretilmez; istisna
+  // aşağıdaki zarif düşüşe (in-memory) gider, anahtar yazılmaz.
+  final key = await EncryptionKeyManager.getOrGenerateKey(
+    encryptedDataPresent: [
+      encryptedFile,
+      File(p.join(dbFolder.path, 'lifeos_encrypted.sqlite')),
+    ].any((f) => f.existsSync() && f.lengthSync() > 0),
+  );
 
   // SQLite temp dizini (ana factory ile aynı; idempotent atama).
   final cachebase = (await getTemporaryDirectory()).path;

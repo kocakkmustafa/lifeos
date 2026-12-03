@@ -10798,6 +10798,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يستطيع التطبيق الوصول إلى مفتاح أمان بياناتك الآن. أعِد المحاولة عند إتاحة التخزين الآمن، أو تواصل مع الدعم. إعادة ضبط البيانات المحلية لن تُعيد الوصول إلى المفتاح.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'لا تزال بياناتك على هذا الهاتف، لكن مفتاح الأمان الخاص بها لم ينتقل معها عند نسخ الهاتف احتياطيًا أو تبديله.\n\nعلى هاتفك القديم، حدّث التطبيق وأنشئ ملف نقل عبر “$feature” في الإعدادات. أو أعد إعداد هذا الهاتف من نسخة احتياطية مشفّرة على الكمبيوتر.\n\nإذا لم يعد الهاتف القديم بحوزتك، فلا يمكن فتح هذه البيانات. يمكنك إعادة الضبط والبدء من جديد.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'لا تزال بياناتك على هذا الهاتف، لكن مفتاح الأمان الخاص بها لم ينتقل معها عند نسخ الهاتف احتياطيًا أو تبديله.\n\nعلى هاتفك القديم، حدّث التطبيق وأنشئ ملف نقل عبر “$feature” في الإعدادات.\n\nإذا لم يعد الهاتف القديم بحوزتك، فلا يمكن فتح هذه البيانات. يمكنك إعادة الضبط والبدء من جديد.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'تؤدي إعادة الضبط إلى حذف البيانات الموجودة على هذا الهاتف نهائيًا، ولا يمكن التراجع عن ذلك.';
+
+  @override
   String get sysRecoveryRetry => 'المحاولة مجددًا';
 
   @override
@@ -13217,6 +13231,157 @@ class AppLocalizationsAr extends AppLocalizations {
       'تبقى هذه المحادثة في ذاكرة هذا الجهاز فقط، ولا تُحفظ ولا تُزامَن.';
 
   @override
+  String get xferFeatureName => 'أغيّر هاتفي';
+
+  @override
+  String get xferNewPhoneEntry => 'لديّ نسخة احتياطية من هاتفي القديم';
+
+  @override
+  String get xferSettingsSub => 'انقل بياناتك إلى هاتف جديد عبر ملف مشفّر';
+
+  @override
+  String get xferExportIntro =>
+      'يُنشئ هذا ملفًا مشفّرًا يحتوي على بياناتك ورمزًا. انقل الملف إلى هاتفك الجديد وأدخل الرمز هناك. لا يغادر أي شيء هذا الهاتف ما لم تشارك الملف.';
+
+  @override
+  String get xferExportCreate => 'إنشاء ملف النقل';
+
+  @override
+  String get xferExportWorking => 'جارٍ تحضير ملفك…';
+
+  @override
+  String get xferExportCodeTitle => 'رمز النقل الخاص بك';
+
+  @override
+  String get xferExportCodeNote =>
+      'دوّن هذا الرمز أو احتفظ به في مكان آمن. لا يمكن فتح الملف بدونه، ولا يحتفظ التطبيق به. لا ترسل الرمز مع الملف.';
+
+  @override
+  String get xferExportShare => 'مشاركة الملف';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'تعذّرت قراءة مفتاح الأمان على هذا الهاتف، لذا لم يُحزَم أي شيء. لم يتغيّر أي شيء. حاول مرة أخرى؛ وإن تكرر ذلك، تواصل مع $contact.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'تعذّر فتح بياناتك لتحزيمها. لم يتغيّر أي شيء. حاول مرة أخرى؛ وإن تكرر ذلك، تواصل مع $contact.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'تعذّر إنشاء نسخة متسقة من بياناتك الآن. لم يتغيّر أي شيء. أغلق التطبيقات الأخرى وحاول مرة أخرى.';
+
+  @override
+  String get xferExportErrVerify =>
+      'تعذّر التحقق من النسخة، لذا لم يُنشأ أي ملف. لم يتغيّر أي شيء. حاول مرة أخرى.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'يحتوي هذا الهاتف على ملف بيانات لا يستطيع هذا الإصدار تحزيمه بأمان، لذا لم يُنشأ ملف النقل: فملف تنقصه بيانات أسوأ من عدم وجود ملف. بياناتك على هذا الهاتف لم تُمَس. يُرجى التواصل مع $contact وسنساعدك على نقلها.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'تعذّر إنشاء ملف النقل. لم يتغيّر أي شيء. حاول مرة أخرى؛ وإن تكرر ذلك، تواصل مع $contact.';
+  }
+
+  @override
+  String get xferContactSupport => 'التواصل مع الدعم';
+
+  @override
+  String get xferRestoreIntro =>
+      'اختر ملف النقل الذي أنشأته على هاتفك القديم وأدخل رمزه. لا يعمل هذا إلا على هاتف لا توجد عليه بيانات LifeOS بعد.';
+
+  @override
+  String get xferRestorePickFile => 'اختيار ملف النقل';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'الملف: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'رمز النقل';
+
+  @override
+  String get xferRestoreStart => 'انقل بياناتي إلى هذا الهاتف';
+
+  @override
+  String get xferRestoreWorking => 'جارٍ فحص الملف ونقل بياناتك…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'لا يبدو هذا رمز نقل. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'الرمز خاطئ أو الملف تالف. لم يتغيّر أي شيء على هذا الهاتف. تحقق من الرمز والملف.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'هذا ليس ملف نقل من LifeOS. لم يتغيّر أي شيء.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'أُنشئ هذا الملف بإصدار أحدث من LifeOS. حدّث التطبيق على هذا الهاتف وحاول مرة أخرى. لم يتغيّر أي شيء.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'الملف ناقص أو تالف. انسخه مرة أخرى من الهاتف القديم. لم يتغيّر أي شيء.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'يحتوي هذا الهاتف بالفعل على بيانات LifeOS، لذا لم يُستبدل أي شيء. لا يعمل نقل البيانات إلا إلى هاتف لا توجد عليه بيانات.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'تعذّرت قراءة التخزين الآمن للهاتف قبل قليل. لم يتغيّر أي شيء. حاول مرة أخرى بعد قليل.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'توقف نقل بياناتك قبل اكتماله. ملفاتك في أمان. أغلق LifeOS تمامًا ثم افتحه مرة أخرى؛ وسيواصل النقل.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'هناك عملية نقل قيد التنفيذ بالفعل. أغلق LifeOS تمامًا ثم افتحه مرة أخرى لمتابعتها.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'تعذّر نقل بياناتك. لم يُحذف أي شيء. حاول مرة أخرى؛ وإن تكرر ذلك، تواصل مع $contact.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'بياناتك الآن على هذا الهاتف';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'أغلق LifeOS تمامًا ثم افتحه مرة أخرى للمتابعة.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'الملفات التي تعذّرت قراءتها على هذا الهاتف حُفظت جانبًا ولم تُحذف.';
+
+  @override
+  String get xferResumeFailedTitle => 'توقف النقل قبل اكتماله';
+
+  @override
+  String get xferResumeFailedBody =>
+      'لم يتمكن LifeOS من إكمال نقل بياناتك. لم يُحذف أي شيء. يمكنك المحاولة مرة أخرى، أو التخلي عن هذا النقل وفتح التطبيق بشكل طبيعي.';
+
+  @override
+  String get xferResumeAbandon => 'التخلي عن هذا النقل';
+
+  @override
+  String get xferLegacyTitle => 'نسخ احتياطية قديمة غير مشفّرة';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلاتك كنص عادي.';
+  }
+
+  @override
   String get todayPriorityTitle => 'يحتاج إلى اهتمام';
 
   @override
@@ -13315,6 +13480,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => 'قُرئ من نصك';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'هل تريد الاحتفاظ بنسخة؟ أنشئ أولًا ملفًا مشفّرًا عبر “$feature”.';
+  }
+
+  @override
+  String get xferLegacyDelete => 'حذفها';
+
+  @override
+  String get xferLegacyKeep => 'الإبقاء عليها حاليًا';
+
+  @override
+  String get xferLegacyConfirmTitle =>
+      'هل تريد حذف ملفات النسخ الاحتياطي القديمة؟';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'ستُحذف من هذا الهاتف ولا يمكن استعادتها.';
+
+  @override
+  String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'لم تعد تُنشأ نسخ احتياطية جديدة بنص عادي. لنسخ بياناتك احتياطيًا أو نقلها، استخدم “$feature” في الإعدادات.';
+  }
 
   @override
   String get memoryAskEntry => 'اسأل سجلاتي';
@@ -14413,4 +14605,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
+
+  @override
+  String get backupFileUnusable =>
+      'تعذّر استخدام ملف النسخة الاحتياطية هذا. يُرجى التحقق من الملف والمحاولة مرة أخرى.';
 }

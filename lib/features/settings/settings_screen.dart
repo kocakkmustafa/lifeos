@@ -319,6 +319,12 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsRowDoctorReportSub,
               () => _showDoctorReportSheet(context, ref),
             ),
+            // LIFE-142 PR3: telefon değiştirirken verileri şifreli dosyayla taşıma.
+            _r(
+              l10n.xferFeatureName,
+              l10n.xferSettingsSub,
+              () => context.push('/settings/transfer'),
+            ),
             _r(
               l10n.settingsRowBackupTitle,
               l10n.settingsRowBackupSub,

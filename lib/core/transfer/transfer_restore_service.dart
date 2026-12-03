@@ -103,6 +103,11 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'box_cipher_registry',
     'hive_encryption_migration',
     'app_meta',
+    // LIFE-142 PR3 (gözden geçiren ÖNEMLİ-4): her açılışta (göç, açılış günlüğü)
+    // kendiliğinden yazılan kayıtlar kullanıcı verisi DEĞİLDİR; taze kurulum
+    // "bu telefonda zaten veri var" diye reddedilmesin.
+    'app_health_logs',
+    'restore_intent_v1',
   };
 
   /// Kutuyu [key] ile, olmazsa şifresiz açar. Açılamazsa `null`.

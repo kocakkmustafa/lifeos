@@ -67,6 +67,16 @@ class MigrationOrchestrator {
   /// Stream of migration progress updates for the UI.
   Stream<MigrationProgress> get progressStream => _progressController.stream;
 
+  /// LIFE-142: the final encrypted database (not the disposable temp copy) is
+  /// real user data. A resumed run (copying/verifying/swapping/cleanup) whose
+  /// key was lost must stop with [LocalDataKeyMissingException] instead of
+  /// minting a replacement key that cannot open that file.
+  static Future<String> _key(File encryptedFile) =>
+      EncryptionKeyManager.getOrGenerateKey(
+        encryptedDataPresent:
+            encryptedFile.existsSync() && encryptedFile.lengthSync() > 0,
+      );
+
   /// Check if migration is needed (plaintext file exists, encrypted doesn't).
   static Future<bool> needsMigration() async {
     final dbFolder = await getApplicationDocumentsDirectory();
@@ -143,7 +153,7 @@ class MigrationOrchestrator {
             }
 
             // Validate encryption key available
-            final key = await EncryptionKeyManager.getOrGenerateKey();
+            final key = await _key(encryptedFile);
             if (key.isEmpty) {
               throw StateError('Encryption key is empty');
             }
@@ -167,7 +177,7 @@ class MigrationOrchestrator {
 
           // ── COPYING ───────────────────────────────────────────────
           case MigrationState.copying:
-            final key = await EncryptionKeyManager.getOrGenerateKey();
+            final key = await _key(encryptedFile);
 
             // Open the existing plaintext source (Drift may upgrade its schema).
             sourceDb = AppDatabase.forTesting(NativeDatabase(plaintextFile));
@@ -221,7 +231,7 @@ class MigrationOrchestrator {
           case MigrationState.verifying:
             // Ensure DBs are open for verification
             if (sourceDb == null || targetDb == null) {
-              final key = await EncryptionKeyManager.getOrGenerateKey();
+              final key = await _key(encryptedFile);
               sourceDb ??= AppDatabase.forTesting(
                 NativeDatabase(plaintextFile),
               );
@@ -280,7 +290,7 @@ class MigrationOrchestrator {
             if (!candidate.existsSync()) {
               throw StateError('Neither temp nor final encrypted file exists');
             }
-            final swapKey = await EncryptionKeyManager.getOrGenerateKey();
+            final swapKey = await _key(encryptedFile);
             sourceDb ??= AppDatabase.forTesting(NativeDatabase(plaintextFile));
             targetDb ??= AppDatabase.forTesting(
               NativeDatabase(
@@ -333,7 +343,7 @@ class MigrationOrchestrator {
             if (plaintextFile.existsSync()) {
               // Also cover cleanup journals written by older, unsafe swaps.
               // A valid SQLite file alone does not prove its rows were copied.
-              final key = await EncryptionKeyManager.getOrGenerateKey();
+              final key = await _key(encryptedFile);
               sourceDb = AppDatabase.forTesting(NativeDatabase(plaintextFile));
               targetDb = AppDatabase.forTesting(
                 NativeDatabase(
@@ -366,7 +376,7 @@ class MigrationOrchestrator {
             }
             final cleanupDb = sqlite3.open(encryptedFile.path);
             try {
-              final cleanupKey = await EncryptionKeyManager.getOrGenerateKey();
+              final cleanupKey = await _key(encryptedFile);
               cleanupDb.execute("PRAGMA cipher = 'sqlcipher'");
               cleanupDb.execute('PRAGMA legacy = 4');
               cleanupDb.execute(

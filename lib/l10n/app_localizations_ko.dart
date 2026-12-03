@@ -10563,6 +10563,20 @@ class AppLocalizationsKo extends AppLocalizations {
       '현재 데이터 보안 키에 접근할 수 없습니다. 보안 저장소를 사용할 수 있을 때 다시 시도하거나 지원팀에 문의하세요. 로컬 데이터를 초기화해도 키 접근은 복구되지 않습니다.';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았어요.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요. 또는 암호화된 컴퓨터 백업으로 이 휴대전화를 다시 설정하세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없어요. 초기화하고 새로 시작할 수 있어요.';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았어요.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없어요. 초기화하고 새로 시작할 수 있어요.';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      '초기화하면 이 휴대전화의 데이터가 영구적으로 삭제되며 되돌릴 수 없습니다.';
+
+  @override
   String get sysRecoveryRetry => '다시 시도';
 
   @override
@@ -12869,6 +12883,153 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainChatDeviceOnly => '이 대화는 이 기기의 메모리에만 있으며 저장되거나 동기화되지 않습니다.';
 
   @override
+  String get xferFeatureName => '휴대전화를 바꿔요';
+
+  @override
+  String get xferNewPhoneEntry => '이전 휴대전화의 백업이 있어요';
+
+  @override
+  String get xferSettingsSub => '암호화된 파일로 데이터를 새 휴대전화로 옮기세요';
+
+  @override
+  String get xferExportIntro =>
+      '데이터가 담긴 암호화된 파일과 코드가 만들어집니다. 파일을 새 휴대전화로 옮기고, 그곳에서 코드를 입력하세요. 파일을 직접 공유하지 않는 한 이 휴대전화 밖으로 나가는 것은 아무것도 없습니다.';
+
+  @override
+  String get xferExportCreate => '전송 파일 만들기';
+
+  @override
+  String get xferExportWorking => '파일을 준비하고 있어요…';
+
+  @override
+  String get xferExportCodeTitle => '전송 코드';
+
+  @override
+  String get xferExportCodeNote =>
+      '이 코드를 적어 두거나 안전한 곳에 보관하세요. 코드 없이는 파일을 열 수 없으며, 앱은 코드를 저장하지 않아요. 코드를 파일과 함께 보내지 마세요.';
+
+  @override
+  String get xferExportShare => '파일 공유하기';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return '이 휴대전화의 보안 키를 읽지 못해 아무것도 담지 못했어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return '파일에 담기 위해 데이터를 열지 못했어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      '지금은 데이터의 일관된 사본을 만들 수 없어요. 아무것도 변경되지 않았어요. 다른 앱을 닫고 다시 시도해 주세요.';
+
+  @override
+  String get xferExportErrVerify =>
+      '사본을 확인하지 못해 파일을 만들지 않았어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return '이 휴대전화에는 이 버전이 안전하게 담을 수 없는 데이터 파일이 있어 전송 파일을 만들지 않았어요. 데이터가 빠진 파일은 파일이 없는 것보다 나쁘기 때문이에요. 이 휴대전화의 데이터는 그대로 있어요. $contact에 문의해 주시면 옮기는 것을 도와 드릴게요.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return '전송 파일을 만들지 못했어요. 아무것도 변경되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String get xferContactSupport => '지원팀에 문의하기';
+
+  @override
+  String get xferRestoreIntro =>
+      '이전 휴대전화에서 만든 전송 파일을 선택하고 코드를 입력하세요. 아직 LifeOS 데이터가 없는 휴대전화에서만 작동합니다.';
+
+  @override
+  String get xferRestorePickFile => '전송 파일 선택';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return '파일: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => '전송 코드';
+
+  @override
+  String get xferRestoreStart => '내 데이터를 이 휴대전화로 옮기기';
+
+  @override
+  String get xferRestoreWorking => '파일을 확인하고 데이터를 옮기는 중이에요…';
+
+  @override
+  String get xferRestoreErrCodeFormat => '전송 코드가 아닌 것 같아요. 확인한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      '코드가 틀렸거나 파일이 손상되었어요. 이 휴대전화에서는 아무것도 변경되지 않았어요. 코드와 파일을 확인해 주세요.';
+
+  @override
+  String get xferRestoreErrNotPackage => 'LifeOS 전송 파일이 아니에요. 아무것도 변경되지 않았어요.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      '이 파일은 더 새로운 버전의 LifeOS로 만들어졌어요. 이 휴대전화의 앱을 업데이트한 뒤 다시 시도해 주세요. 아무것도 변경되지 않았어요.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      '파일이 불완전하거나 손상되었어요. 이전 휴대전화에서 다시 복사해 주세요. 아무것도 변경되지 않았어요.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      '이 휴대전화에는 이미 LifeOS 데이터가 있어 아무것도 바꾸지 않았어요. 데이터 옮기기는 데이터가 없는 휴대전화에서만 가능해요.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      '휴대전화의 보안 저장소를 지금은 읽을 수 없어요. 아무것도 변경되지 않았어요. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      '데이터 옮기기가 중간에 멈췄어요. 파일은 안전하게 보관되어 있어요. LifeOS를 완전히 종료한 뒤 다시 열어 주세요. 이어서 진행돼요.';
+
+  @override
+  String get xferRestoreErrPending =>
+      '이미 진행 중인 옮기기가 있어요. 계속하려면 LifeOS를 완전히 종료한 뒤 다시 열어 주세요.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return '데이터를 옮기지 못했어요. 아무것도 삭제되지 않았어요. 다시 시도해 주세요. 계속 발생하면 $contact에 문의해 주세요.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => '데이터가 이 휴대전화에 있어요';
+
+  @override
+  String get xferRestoreDoneBody => '계속하려면 LifeOS를 완전히 종료한 뒤 다시 열어 주세요.';
+
+  @override
+  String get xferRestoreAsideNote => '이 휴대전화에서 읽을 수 없던 파일은 삭제하지 않고 따로 보관했어요.';
+
+  @override
+  String get xferResumeFailedTitle => '옮기기가 중간에 멈췄어요';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS가 데이터 옮기기를 마치지 못했어요. 아무것도 삭제되지 않았어요. 다시 시도하거나, 이 옮기기를 포기하고 앱을 평소처럼 열 수 있어요.';
+
+  @override
+  String get xferResumeAbandon => '이 옮기기 포기하기';
+
+  @override
+  String get xferLegacyTitle => '이전의 암호화되지 않은 백업';
+
+  @override
+  String xferLegacyBody(int count) {
+    return '이전 버전에서 만든 백업 파일: $count개. 이 휴대전화에 암호화되지 않은 상태로 저장되어 있으며, 기록이 일반 텍스트로 들어 있어요.';
+  }
+
+  @override
   String get todayPriorityTitle => '먼저 확인할 것';
 
   @override
@@ -12955,6 +13116,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get todayPrioritySourceParsedAi => '입력한 글에서 해석';
+
+  @override
+  String xferLegacyHint(String feature) {
+    return '사본을 보관하고 싶으세요? 먼저 “$feature”로 암호화된 파일을 만드세요.';
+  }
+
+  @override
+  String get xferLegacyDelete => '삭제하기';
+
+  @override
+  String get xferLegacyKeep => '일단 그대로 두기';
+
+  @override
+  String get xferLegacyConfirmTitle => '이전 백업 파일을 삭제할까요?';
+
+  @override
+  String get xferLegacyConfirmBody => '이 휴대전화에서 삭제되며 되돌릴 수 없어요.';
+
+  @override
+  String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return '이제 새 일반 텍스트 백업은 만들어지지 않아요. 데이터를 백업하거나 옮기려면 설정의 “$feature”를 사용하세요.';
+  }
 
   @override
   String get memoryAskEntry => '내 기록에 질문하기';
@@ -14030,4 +14216,8 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
+
+  @override
+  String get backupFileUnusable =>
+      '이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.';
 }
