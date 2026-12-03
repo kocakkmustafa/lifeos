@@ -7804,6 +7804,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह अनुरोध पूरा नहीं हो सका। फिर कोशिश करें।';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
+
+  @override
   String get onb2HeroTitle => 'ऐसा AI जो आपका पूरा जीवन देखता है।';
 
   @override

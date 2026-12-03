@@ -7850,6 +7850,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.';
+
+  @override
   String get onb2HeroTitle => 'Eine KI, die dein ganzes Leben sieht.';
 
   @override

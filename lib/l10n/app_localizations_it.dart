@@ -7870,6 +7870,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile completare la richiesta. Riprova.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'L’accesso con account non è disponibile in questa versione. I tuoi dati restano su questo telefono.';
+
+  @override
   String get onb2HeroTitle => 'Un\'IA che vede tutta la tua vita.';
 
   @override

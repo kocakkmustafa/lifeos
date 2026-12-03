@@ -7814,6 +7814,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.';
+
+  @override
   String get onb2HeroTitle => 'AI yang melihat seluruh kehidupan Anda.';
 
   @override

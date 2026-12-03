@@ -3346,6 +3346,7 @@
   "authErrorSessionExpired": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
   "authErrorSessionChanged": "Deine Sitzung hat sich geändert. Öffne zum Fortfahren einen neuen Link zum Zurücksetzen.",
   "authErrorUnavailable": "Diese Anfrage konnte nicht abgeschlossen werden. Versuche es erneut.",
+  "authErrorNotInThisVersion": "In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.",
   "onb2HeroTitle": "Eine KI, die dein ganzes Leben sieht.",
   "onb2HeroTitleNoAi": "Dein ganzes Leben an einem Ort.",
   "onb2HeroQuote": "Lokal erfassen. Manuelle Einträge funktionieren offline.",

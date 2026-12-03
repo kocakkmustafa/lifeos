@@ -14069,6 +14069,12 @@ abstract class AppLocalizations {
   /// **'We couldn\'t complete this request. Try again.'**
   String get authErrorUnavailable;
 
+  /// No description provided for @authErrorNotInThisVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Account sign-in isn\'t available in this version. Your data stays on this phone.'**
+  String get authErrorNotInThisVersion;
+
   /// No description provided for @onb2HeroTitle.
   ///
   /// In en, this message translates to:

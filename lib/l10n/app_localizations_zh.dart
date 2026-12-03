@@ -7518,6 +7518,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorUnavailable => '无法完成此请求，请重试。';
 
   @override
+  String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
+
+  @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';
 
   @override
@@ -21531,6 +21534,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authErrorUnavailable => '无法完成此请求，请重试。';
+
+  @override
+  String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
 
   @override
   String get onb2HeroTitle => '洞察你整个生活的 AI。';

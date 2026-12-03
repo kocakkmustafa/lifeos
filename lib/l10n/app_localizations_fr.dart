@@ -7883,6 +7883,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous n’avons pas pu terminer cette demande. Réessayez.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'La connexion à un compte n’est pas disponible dans cette version. Vos données restent sur ce téléphone.';
+
+  @override
   String get onb2HeroTitle => 'Une IA qui voit l’ensemble de votre vie.';
 
   @override
