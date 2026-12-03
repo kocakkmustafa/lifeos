@@ -52,9 +52,10 @@ class SyncKeyUnavailableException implements Exception {
 /// rewritten here, so it is NOT device-specific. Migrating it is tracked in
 /// LIFE-200. Any future code that overwrites an existing marker or key must
 /// write the new value under a new name and verify it first: the class change
-/// is delete + add, and a failed add after the delete would leave no marker,
-/// after which the default `createIfAbsent: true` mints a fresh v1 key over
-/// the lost one.
+/// is delete + add, and a failed add after the delete loses that item. Lost
+/// marker: the default `createIfAbsent: true` mints a fresh v1 key over the
+/// old one. Lost key (marker kept): [SyncKeyUnavailableException], and data
+/// already encrypted under that version can no longer be read.
 ///
 /// Rewriting an existing key name under the new class moves that item to the
 /// new class (the darwin plugin falls back to delete + add, which is not
