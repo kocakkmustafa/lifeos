@@ -137,34 +137,43 @@ Rules the code and tests hold:
   `normal`, every class of its task's floor, and the declared class. The client's
   `sensitivity` can only **raise** that set; declaring `normal` (or nothing) on an
   extraction task does not lower it. For a task with no floor (`ask`,
-  `narrative_extract`) `sensitivity` is still only the client's declaration: the
+  `ask`) `sensitivity` is still only the client's declaration: the
   server enforces that the declared class is covered by the user's grant, not that
   the declaration is true. A client that sends health/finance text in an `ask`
   unlabeled passes under `normal`; the client contract (LIFE-155/108) must label by
   the record's class.
-
-#### Task floor (LIFE-194, joint decision 25427fe KARAR 2 = B)
-
-| Task | Classes the record must hold besides `normal` | Why |
-|---|---|---|
-| `journal_extract` | `health`, `finance` | extracts structured entries from journal text, which carries both whether or not it is labeled |
-| `metrics_extract` | `health`, `finance` | extracts metric entries (body, sleep, spending) from free text |
-| `ask` | none | only the user's question is sent |
-| `narrative_extract` | none | works on the user's own narrative text |
-
-The list lives in code as `TASK_FLOOR` (`supabase/functions/ai-gateway/handler.ts`);
-`sensitivity_floor_test.ts` holds the same table by hand and fails when they differ.
-Reading of the decision's wording "at least `health`/`finance`": both classes, the
-conservative reading (a user who granted only one of them cannot run an extraction).
-Changing a row is a one-line change in both places plus this table; whether a task
-that carries `relationships` content needs a floor entry is open (no task is listed
-for it today).
 - Withdrawal stops the next request, not one already in flight: consent is read
   before `reserve`, and a provider call may run up to 20 s afterwards.
 - A client must send `PUT` and `DELETE` one after the other (await the first); the
   server cannot repair a reordered pair (a `DELETE` with no record yet is a no-op).
 - The record is deleted with the account (FK cascade; SQL contract test).
 - Only `service_role` can call the three RPCs or touch the table (SQL contract).
+
+#### Task floor (LIFE-194, joint decision 25427fe KARAR 2 = B)
+
+| Task | Classes the record must hold besides `normal` | Why |
+|---|---|---|
+| `journal_extract` | `health`, `finance` | extracts structured entries from journal text; the prompt pulls out `health_log` and `finance_tx` fields |
+| `metrics_extract` | `health`, `finance` | extracts metric entries (health, finance and other domains) from free text |
+| `narrative_extract` | `health`, `finance` | the same kind of free text; its prompt pulls out `expense`/`income`, sleep, calories, workout and `relationship_note` items. Added after the independent review of PR #373 (finding 1): no client calls this task yet, so no live behaviour changes |
+| `ask` | none | the user's question, plus at most 8 earlier turns kept on the device (see "Trust model" below); no saved records are sent |
+
+The list lives in code as `TASK_FLOOR` (`supabase/functions/ai-gateway/handler.ts`);
+`sensitivity_floor_test.ts` holds the same table by hand and fails when they differ.
+
+**Decision (LifeOS Yönetim, 2026-12-03; veto with Orchestration).** The ticket's
+wording "at least `health`/`finance`" is read as **both**: the extraction input is
+free text, it can carry health and finance content at once, and the server cannot
+know the content in advance, so privacy comes first (gate K4/K9). Cost: a user who
+granted only one of the two cannot run an extraction task (`403 consent_required`);
+the consent screen (LIFE-155/193) has to say so in one sentence. The prompt schemas
+do not support a per-task split (journal → health only, metrics → finance only):
+each of the three extraction prompts can return both classes.
+
+Changing a row is a one-line change in both places plus this table. Whether a task
+that carries `relationships` content needs a floor entry is open: `narrative_extract`
+can return `relationship_note`, but no task lists `relationships` today (a
+declaration of `relationships` still adds it to the request's set).
 
 **Trust model line (DG S-13).** The history a client attaches to an `ask` request is
 shape-checked only; the server cannot tell a real assistant turn from a forged one
@@ -179,8 +188,8 @@ against the primary text).**
   third-party AI and get explicit permission → text `ai-text-v2` names provider and
   data, `PUT` is the explicit action, the server refuses sending without it.
 - Apple 5.1.3 (health data): the server refuses a request declared `health` without
-  a separate `health` grant, and refuses `journal_extract` and `metrics_extract` without
-  it whatever the client declares (task floor, LIFE-194); whether the client declares
+  a separate `health` grant, and refuses `journal_extract`, `metrics_extract` and
+  `narrative_extract` without it whatever the client declares (task floor, LIFE-194); whether the client declares
   health-sourced data (HealthKit / Health Connect) as `health` in an `ask` is the
   client's duty (see `sensitivity` above), so that path is only as strong as that
   labeling. No advertising/marketing/data-mining use is
@@ -201,6 +210,17 @@ paywall) before this gateway goes live (LIFE-155 contract). Do not switch the li
 gateway before a client that records consent can reach users, or accept that AI is off
 for 1.6.1 users in between (LIFE-142 decides). The live step is the main account's
 (SÖZ C, K23).
+
+**Task floor and the client (LIFE-194).** The extraction tasks (`journal_extract`,
+`metrics_extract`, `narrative_extract`) now need a record that holds `normal`,
+`health` **and** `finance`. A subscriber whose record holds only `normal`, or only
+one extra class, gets `403 consent_required` on the journal entry screen, the
+Z-Report and the narrative path (the current client does not call `PUT`, sends no
+`sensitivity` and, until LIFE-193, turns every 403 into the paywall). `ask` is not
+affected. `GET` reports the granted scope but not the floor, so the 2.0 client has
+to hard-code "extraction = normal + health + finance" in its consent screen (contract
+line to LIFE-155/193). An optional, backward-compatible `taskFloor` field in the `GET`
+answer would remove that duplication; it is not part of this change.
 
 Manual records, omitted health fields and row identity remain preserved. Gemma
 files/adapters and user data remain intact; production startup does not initialize
@@ -269,7 +289,9 @@ Human/live steps, in order:
    disabled until an operator enables it. (An earlier draft of this document
    proposed a differently prefixed name; no code reads any name but this one.)
 5. Use an already authorized identity and per-text consent for the eight planned
-   requests. Review real JSON/date/unit/ambiguity/injection behavior, actual
+   requests. The identity's consent record must hold `normal`, `health` and
+   `finance` (task floor, LIFE-194), otherwise the extraction requests are refused
+   with `403 consent_required`. Review real JSON/date/unit/ambiguity/injection behavior, actual
    usage/billing dimensions and Console debit. Local mocks prove control flow,
    not real model quality, current account pricing or real invoice correctness.
 

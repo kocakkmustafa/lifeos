@@ -94,6 +94,9 @@ const TASKS: Task[] = [
 // "absent" = the request carries no `sensitivity` key at all.
 const DECLARED = ["absent", "normal", "health", "finance", "relationships"];
 const SCOPES: Record<string, string[]> = {
+  // HF has no base class: the database forbids such a record, the gateway must
+  // still refuse it for every task (it reads `normal` itself, not the DB).
+  HF: ["health", "finance"],
   N: ["normal"],
   NH: ["normal", "health"],
   NF: ["normal", "finance"],
@@ -125,12 +128,15 @@ const NEEDS: Record<string, Record<string, string[]>> = {
     finance: ["normal", "finance"],
     relationships: ["normal", "relationships"],
   },
+  // Its prompt extracts expense/income, sleep/calories/workout and
+  // relationship_note (haiku.ts), so it needs the same floor as the other
+  // extractions. `relationships` is not in the floor: a declaration adds it.
   narrative_extract: {
-    absent: ["normal"],
-    normal: ["normal"],
-    health: ["normal", "health"],
-    finance: ["normal", "finance"],
-    relationships: ["normal", "relationships"],
+    absent: EXTRACTION,
+    normal: EXTRACTION,
+    health: EXTRACTION,
+    finance: EXTRACTION,
+    relationships: [...EXTRACTION, "relationships"],
   },
 };
 
@@ -173,12 +179,30 @@ Deno.test("task × declaration × record scope: the server's floor decides, a re
       }
     }
   }
-  // Both outcomes are exercised many times: the matrix is not vacuous.
-  assert(refused >= 40 && allowed >= 30, `matrix ${refused}/${allowed}`);
+  // Both outcomes are exercised many times: the matrix is not vacuous
+  // (4 tasks x 5 declarations x 6 record scopes = 120 cells).
+  assert(refused >= 60 && allowed >= 40, `matrix ${refused}/${allowed}`);
 });
 
-Deno.test("journal_extract and metrics_extract with a normal-only record are refused, declared normal or not", async () => {
-  for (const task of ["journal_extract", "metrics_extract"] as Task[]) {
+Deno.test("a record without the base class refuses every task and declaration, whatever else it holds", async () => {
+  for (const task of TASKS) {
+    for (const declared of DECLARED) {
+      const { res, state } = await post(SCOPES.HF, task, declared);
+      assert(res.status === 403, `${task} ${declared}`);
+      assert(state.reserves === 0 && state.calls === 0, `${task} ${declared}`);
+      await res.body?.cancel();
+    }
+  }
+});
+
+Deno.test("the extraction tasks with a normal-only record are refused, declared normal or not", async () => {
+  for (
+    const task of [
+      "journal_extract",
+      "metrics_extract",
+      "narrative_extract",
+    ] as Task[]
+  ) {
     for (const declared of ["absent", "normal"]) {
       const { res, state } = await post(SCOPES.N, task, declared);
       assert(res.status === 403, `${task} ${declared}`);
@@ -207,12 +231,10 @@ Deno.test("a declaration still raises the need: extraction declared relationship
   await ok.res.body?.cancel();
 });
 
-Deno.test("ask and narrative_extract keep the base class: unchanged for existing clients", async () => {
-  for (const task of ["ask", "narrative_extract"] as Task[]) {
-    const { res, state } = await post(SCOPES.N, task, "absent");
-    assert(res.status !== 403 && state.reserves === 1, task);
-    await res.body?.cancel();
-  }
+Deno.test("ask keeps the base class: unchanged for existing clients", async () => {
+  const { res, state } = await post(SCOPES.N, "ask", "absent");
+  assert(res.status !== 403 && state.reserves === 1, "ask");
+  await res.body?.cancel();
 });
 
 Deno.test("the floor table names every task, uses only real classes, and never lists normal", () => {

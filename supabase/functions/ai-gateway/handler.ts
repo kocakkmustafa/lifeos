@@ -19,18 +19,18 @@ const isSensitivity = (v: unknown): v is Sensitivity =>
   typeof v === "string" && (CONSENT_SCOPES as readonly string[]).includes(v);
 // LIFE-194 (joint decision 25427fe, KARAR 2 = B): the privacy classes a request
 // needs are not only what the client declares. The task type sets a floor the
-// server derives itself. The extraction tasks run over journal text and metric
-// entries, which carry health and finance information whether or not the
-// client labels them, so they need both grants. `ask` carries only the user's
-// question and `narrative_extract` works on the user's own narrative text: both
-// keep the base class (a change here is a change of the list in
-// docs/AI_GATEWAY.md, "Task floor"). The client's declaration can only RAISE
-// the set (the declared class is added to it), never lower it.
+// server derives itself. The extraction tasks run over free text (journal,
+// metric entries, narrative) and their prompts pull out health and finance
+// fields (haiku.ts), whether or not the client labels the text, so they need
+// both grants. `ask` carries only the user's question and keeps the base class
+// (a change here is a change of the list in docs/AI_GATEWAY.md, "Task floor").
+// The client's declaration can only RAISE the set (the declared class is added
+// to it), never lower it.
 export const TASK_FLOOR: Readonly<Record<Task, readonly Sensitivity[]>> = {
   journal_extract: ["health", "finance"],
   metrics_extract: ["health", "finance"],
   ask: [],
-  narrative_extract: [],
+  narrative_extract: ["health", "finance"],
 };
 export function requiredClasses(
   task: Task,
