@@ -55,8 +55,20 @@ create policy sync_recovery_wrappers_select_own on public.sync_recovery_wrappers
   for select using (auth.uid() = user_id);
 create policy sync_recovery_wrappers_insert_own on public.sync_recovery_wrappers
   for insert with check (auth.uid() = user_id);
-create policy sync_recovery_wrappers_delete_own on public.sync_recovery_wrappers
-  for delete using (auth.uid() = user_id);
+-- A client may retire only a SUPERSEDED generation: the row must have a newer
+-- sibling. The newest wrapper can therefore never be deleted with a (stolen)
+-- session token, not even by one blind `DELETE FROM ...` (every row but the
+-- newest has a newer sibling, the newest has none). Snapshot-safe: no row
+-- counting. Account deletion still cascades (RI actions bypass RLS).
+create policy sync_recovery_wrappers_delete_superseded on public.sync_recovery_wrappers
+  for delete using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.sync_recovery_wrappers n
+       where n.user_id = sync_recovery_wrappers.user_id
+         and n.generation > sync_recovery_wrappers.generation
+    )
+  );
 -- No UPDATE policy and no UPDATE grant: a wrapper is immutable.
 
 -- Immutable rows + a small per-user cap. Invoker + empty search_path (project
@@ -76,16 +88,28 @@ begin
     raise exception 'sync_recovery_wrappers limit reached for this account'
       using errcode = '54000';
   end if;
+  -- Generations only grow: a retired number cannot come back below a newer one.
+  -- (An equal number is left to the unique constraint.)
+  if exists (select 1 from public.sync_recovery_wrappers w
+              where w.user_id = new.user_id and w.generation > new.generation) then
+    raise exception 'sync_recovery_wrappers generation must be newer than existing ones'
+      using errcode = '55000';
+  end if;
   return new;
 end;
 $$;
+
+-- Trigger functions are never called by clients (project convention,
+-- 20261027004714_converge_legacy_api_grants.sql).
+revoke all on function public.sync_recovery_wrappers_guard()
+  from public, anon, authenticated, service_role;
 
 create trigger trg_sync_recovery_wrappers_guard
   before insert or update on public.sync_recovery_wrappers
   for each row execute function public.sync_recovery_wrappers_guard();
 
--- Owner reads, inserts and deletes its own rows. created_at/id are server
--- defaults, so INSERT is granted per column.
+-- Owner reads and inserts its own rows and deletes superseded ones. created_at/id
+-- are server defaults, so INSERT is granted per column.
 revoke all on public.sync_recovery_wrappers from public, anon, authenticated;
 grant select, delete on public.sync_recovery_wrappers to authenticated;
 grant insert (user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
@@ -161,7 +185,9 @@ create policy sync_pairing_sessions_update_own on public.sync_pairing_sessions
 
 -- State machine, enforced in the database so a modified client cannot skip it.
 --   INSERT : only the requester columns; approval/consumption fields stay empty;
---            at most 5 live (unexpired, unconsumed) and 50 total sessions/account.
+--            at most 5 live (unexpired, unconsumed) sessions and 50 created in the
+--            last 24 hours per account (older rows never count, so an unpurged
+--            backlog cannot lock pairing for good).
 --   UPDATE : (a) approve - once, while live: approver_* + sealed payload set,
 --            approved_at stamped by the server;
 --            (b) consume - once, after approval, while live: consumed_at stamped
@@ -183,7 +209,8 @@ begin
          where s.user_id = new.user_id
            and s.consumed_at is null and s.expires_at > pg_catalog.now()) >= 5
        or (select count(*) from public.sync_pairing_sessions s
-            where s.user_id = new.user_id) >= 50 then
+            where s.user_id = new.user_id
+              and s.created_at > pg_catalog.now() - interval '24 hours') >= 50 then
       raise exception 'sync_pairing_sessions limit reached for this account'
         using errcode = '54000';
     end if;
@@ -232,6 +259,9 @@ begin
 end;
 $$;
 
+revoke all on function public.sync_pairing_sessions_guard()
+  from public, anon, authenticated, service_role;
+
 create trigger trg_sync_pairing_sessions_guard
   before insert or update on public.sync_pairing_sessions
   for each row execute function public.sync_pairing_sessions_guard();
@@ -248,13 +278,17 @@ grant update (approver_device_id, approver_public_key_b64, approved_wrapper_b64,
 -- 3. Housekeeping (backend only)
 -- ============================================================
 
--- Removes sessions that expired more than p_keep ago (default 7 days). Called
--- by the service role / a scheduled job; clients cannot execute it. The service
--- role gets only what the DELETE needs: the filter columns and DELETE itself
--- (BYPASSRLS does not confer table privileges).
+-- Removes (a) sessions that expired more than p_keep ago (default 7 days) and
+-- (b) approved-but-never-consumed sessions as soon as they expire, so the sealed
+-- payload does not outlive its 10 minutes (an expired session can no longer be
+-- consumed, so no replay record is lost). Called by the service role / the
+-- scheduled job below; clients cannot execute it. The service role gets only what
+-- the DELETE needs: the filter columns (never the sealed payload) and DELETE
+-- itself (BYPASSRLS does not confer table privileges).
 revoke all on public.sync_recovery_wrappers from service_role;
 revoke all on public.sync_pairing_sessions from service_role;
-grant select (id, expires_at), delete on public.sync_pairing_sessions to service_role;
+grant select (id, expires_at, approved_at, consumed_at), delete
+  on public.sync_pairing_sessions to service_role;
 
 create function public.purge_sync_pairing_sessions(p_keep interval default interval '7 days')
 returns bigint language plpgsql security invoker set search_path = '' as $$
@@ -265,7 +299,9 @@ begin
     raise exception 'p_keep must be at least one hour' using errcode = '22023';
   end if;
   delete from public.sync_pairing_sessions s
-   where s.expires_at < pg_catalog.now() - p_keep;
+   where s.expires_at < pg_catalog.now() - p_keep
+      or (s.expires_at < pg_catalog.now()
+          and s.approved_at is not null and s.consumed_at is null);
   get diagnostics v_deleted = row_count;
   return v_deleted;
 end;
@@ -274,3 +310,27 @@ $$;
 revoke all on function public.purge_sync_pairing_sessions(interval)
   from public, anon, authenticated;
 grant execute on function public.purge_sync_pairing_sessions(interval) to service_role;
+
+-- Run it: a purge nobody calls leaves the housekeeping promise empty (same
+-- reasoning and pattern as 20260820140000_schedule_webhook_redrive.sql). Hourly;
+-- degrades to a notice where pg_cron is missing, the function stays callable.
+do $$
+begin
+  if not exists (select 1 from pg_available_extensions where name = 'pg_cron') then
+    raise notice 'pg_cron unavailable; purge_sync_pairing_sessions NOT scheduled. Schedule it wherever this database actually runs.';
+    return;
+  end if;
+
+  create extension if not exists pg_cron;
+
+  if exists (select 1 from cron.job where jobname = 'purge-sync-pairing-sessions') then
+    perform cron.unschedule('purge-sync-pairing-sessions');
+  end if;
+
+  perform cron.schedule(
+    'purge-sync-pairing-sessions',
+    '17 * * * *',
+    $job$select public.purge_sync_pairing_sessions();$job$
+  );
+end
+$$;

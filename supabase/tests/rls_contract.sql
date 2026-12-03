@@ -105,9 +105,9 @@ INSERT INTO _excluded VALUES
   ('household_members',
    'household sharing is not activated (roadmap §5: pending R2 privacy/authorization review). Its policies are membership-derived rather than user_id-owned, so they need their own fixture and belong with that work, not here.'),
   ('sync_recovery_wrappers',
-   'Column-grant-only table (INSERT per column, no UPDATE, no client policy for it): this file''s generic probe needs table-level UPDATE for every _spec table, so it cannot express it. Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run): exact table/column privileges, owner/cross-user/anon/forged-owner, immutability, cap, cascade.'),
+   'Column-grant-only table (INSERT per column, no UPDATE grant or policy; DELETE only for superseded generations): this file''s generic probe needs table-level UPDATE for every _spec table, so it cannot express it. Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run): exact table/column privileges, owner/cross-user/anon/forged-owner, immutability, cap, cascade.'),
   ('sync_pairing_sessions',
-   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind cross-user UPDATE/DELETE.');
+   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind (column-free WHERE) cross-user UPDATEs.');
 
 DO $contract$
 DECLARE

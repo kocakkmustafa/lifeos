@@ -45,7 +45,7 @@ DECLARE
   w_ins text[] := ARRAY['user_id','generation','key_version','wrapper_version','locator_b64','wrapper_b64'];
   s_ins text[] := ARRAY['user_id','requester_device_id','requester_public_key_b64','requester_key_digest_b64'];
   s_upd text[] := ARRAY['approver_device_id','approver_public_key_b64','approved_wrapper_b64','consumed_at'];
-  s_svc_sel text[] := ARRAY['id','expires_at'];
+  s_svc_sel text[] := ARRAY['id','expires_at','approved_at','consumed_at'];
 BEGIN
   FOREACH t IN ARRAY ARRAY['sync_recovery_wrappers','sync_pairing_sessions'] LOOP
     IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = ('public.'||t)::regclass) THEN
@@ -98,9 +98,16 @@ BEGIN
      OR NOT has_function_privilege('service_role', 'public.purge_sync_pairing_sessions(interval)', 'EXECUTE') THEN
     RAISE EXCEPTION 'purge_sync_pairing_sessions EXECUTE boundary is wrong';
   END IF;
+  -- Trigger functions are never callable by any API role.
+  FOREACH r IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+    IF has_function_privilege(r, 'public.sync_recovery_wrappers_guard()', 'EXECUTE')
+       OR has_function_privilege(r, 'public.sync_pairing_sessions_guard()', 'EXECUTE') THEN
+      RAISE EXCEPTION 'trigger function EXECUTE leaked to %', r;
+    END IF;
+  END LOOP;
 END
 $catalog$;
-\echo 'PASS CATALOG: RLS, exact table+column privileges, invoker functions, purge service-only'
+\echo 'PASS CATALOG: RLS, exact table+column privileges, invoker functions, purge service-only, trigger functions closed'
 
 -- --------------------------------------------------------------- FIXTURES
 INSERT INTO auth.users(id) VALUES
@@ -114,6 +121,19 @@ VALUES
    repeat('A', 43), repeat('B', 22), now() - interval '20 minutes', now() - interval '10 minutes'),
   ('92100000-0000-0000-0000-0000000000e2', '92100000-0000-0000-0000-000000000001', 'dev-old',
    repeat('A', 43), repeat('B', 22), now() - interval '10 days 10 minutes', now() - interval '10 days');
+
+-- An approved, never consumed session whose time ran out: the sealed payload is
+-- still stored. The guard trigger (correctly) refuses to create such a row, so the
+-- fixture is written with triggers bypassed (superuser, rolled back at the end).
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.sync_pairing_sessions
+  (id, user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64,
+   created_at, expires_at, approver_device_id, approver_public_key_b64, approved_wrapper_b64, approved_at)
+VALUES
+  ('92100000-0000-0000-0000-0000000000e3', '92100000-0000-0000-0000-000000000001', 'dev-unclaimed',
+   repeat('A', 43), repeat('B', 22), now() - interval '30 minutes', now() - interval '20 minutes',
+   'dev-old', repeat('C', 43), 'c2VhbGVk', now() - interval '25 minutes');
+SET LOCAL session_replication_role = origin;
 
 -- ------------------------------------------------------ WRAPPERS as user A
 SET LOCAL ROLE authenticated;
@@ -138,7 +158,7 @@ BEGIN
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('!', 22)), '23514');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '23514');
+    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');  -- below generation 1: guard first (CHECK >= 1 is probed as user B)
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,2,1,1,%L,'not base64 !')$q$, auth.uid(), repeat('P', 22)), '23514');
   -- the client cannot choose created_at or id (column grants): 42501
@@ -155,14 +175,30 @@ BEGIN
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,9,1,1,%L,'x')$q$, auth.uid(), repeat('Z', 22)), '54000');
 
-  -- owner delete works (positive control for the negative DELETE checks below)
+  -- The newest generation is not deletable by the client: a blind DELETE of the
+  -- whole account (no column in the statement, so only the DELETE policy can
+  -- decide) removes the 7 superseded generations and keeps generation 8.
   DELETE FROM public.sync_recovery_wrappers WHERE generation = 8;
   GET DIAGNOSTICS n = ROW_COUNT;
-  IF n <> 1 THEN RAISE EXCEPTION 'owner wrapper DELETE failed: %', n; END IF;
+  IF n <> 0 THEN RAISE EXCEPTION 'newest wrapper was deleted by its owner: %', n; END IF;
+  DELETE FROM public.sync_recovery_wrappers;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 7 THEN RAISE EXCEPTION 'blind owner DELETE removed % row(s), expected 7 superseded', n; END IF;
+  SELECT count(*), min(generation) INTO n, g FROM public.sync_recovery_wrappers;
+  IF n <> 1 OR g <> 8 THEN RAISE EXCEPTION 'newest wrapper must survive: % row(s), generation %', n, g; END IF;
+  -- Generations only grow: a retired number cannot be re-inserted below the newest (55000).
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,3,1,1,%L,'x')$q$, auth.uid(), repeat('S', 22)), '55000');
+  -- Rotation still works: the next generation inserts, then 8 becomes deletable.
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
+    VALUES (auth.uid(), 9, 1, 1, repeat('T', 22), 'eA==');
+  DELETE FROM public.sync_recovery_wrappers WHERE generation = 8;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'superseded wrapper DELETE failed after rotation: %', n; END IF;
 END
 $wrappers_a$;
 RESET ROLE;
-\echo 'PASS WRAPPERS (owner): uniqueness, format checks, immutability, cap, delete'
+\echo 'PASS WRAPPERS (owner): uniqueness, format checks, immutability, cap, newest not deletable, monotonic generation, rotation'
 
 -- ------------------------------------------------------ WRAPPERS as user B
 SET LOCAL ROLE authenticated;
@@ -177,6 +213,9 @@ BEGIN
   DELETE FROM public.sync_recovery_wrappers;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'cross-user wrapper DELETE removed % row(s)', n; END IF;
+  -- B has no wrappers, so generation 0 reaches the CHECK constraint (23514).
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '23514');
   -- forged owner: WITH CHECK refuses (42501)
   PERFORM _sr_probe.denied($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES ('92100000-0000-0000-0000-000000000001',20,1,1,'RRRRRRRRRRRRRRRRRRRRRR','x')$q$, '42501');
@@ -259,6 +298,13 @@ BEGIN
   END LOOP;
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
     VALUES (%L,'dev-live-6',%L,%L)$q$, auth.uid(), repeat('A', 43), repeat('B', 22)), '54000');
+  -- A live, approved, unconsumed session (sealed payload present): the target of
+  -- user B's blind consume attempts below.
+  UPDATE public.sync_pairing_sessions
+     SET approver_device_id = 'dev-old', approver_public_key_b64 = pk, approved_wrapper_b64 = 'c2VhbGVk'
+   WHERE requester_device_id = 'dev-live-2';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'live approval fixture failed: %', n; END IF;
 END
 $sessions_a$;
 RESET ROLE;
@@ -281,10 +327,62 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'cross-user session approval changed % row(s)', n; END IF;
   PERFORM _sr_probe.denied($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
     VALUES ('92100000-0000-0000-0000-000000000001','dev-forged',repeat('A',43),repeat('B',22))$q$, '42501');
+  -- BLIND cross-user UPDATEs: the statements name no column in WHERE, so the
+  -- SELECT policy cannot mask a loosened UPDATE policy. Only the UPDATE policy
+  -- stands between B and A's rows (a broken policy would let the trigger run on
+  -- A's rows: consuming dev-live-2 and erasing its payload, or raising 55000).
+  UPDATE public.sync_pairing_sessions SET consumed_at = now();
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'blind cross-user consume changed % row(s)', n; END IF;
+  UPDATE public.sync_pairing_sessions
+     SET approver_device_id = 'dev-b', approver_public_key_b64 = repeat('C', 43), approved_wrapper_b64 = 'ZXZpbA==';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'blind cross-user approval changed % row(s)', n; END IF;
 END
 $sessions_b$;
 RESET ROLE;
-\echo 'PASS SESSIONS (other user): invisibility, no cross-user approval, forged owner'
+-- A's approved session is untouched: payload still sealed, not consumed.
+DO $untouched$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.sync_pairing_sessions
+                  WHERE requester_device_id = 'dev-live-2' AND consumed_at IS NULL
+                    AND approved_wrapper_b64 = 'c2VhbGVk') THEN
+    RAISE EXCEPTION 'cross-user blind UPDATE altered the owner''s approved session';
+  END IF;
+END
+$untouched$;
+\echo 'PASS SESSIONS (other user): invisibility, no cross-user approval, forged owner, blind UPDATE changes nothing'
+
+-- ----------------------------------------------- SESSIONS: 24 h total cap
+-- 50 sessions created an hour ago (all consumed, so the live cap is not what
+-- stops the 51st): refused. The same 50 rows created two days ago do not count,
+-- so an unpurged backlog never locks pairing for good. Rows are written with
+-- triggers bypassed (the guard refuses consumed-at-birth rows); rolled back.
+INSERT INTO auth.users(id) VALUES
+  ('92100000-0000-0000-0000-000000000003'),
+  ('92100000-0000-0000-0000-000000000004');
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.sync_pairing_sessions
+  (user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64,
+   created_at, expires_at, approver_device_id, approver_public_key_b64, approved_at, consumed_at)
+SELECT u, 'dev-hist-' || g, repeat('A', 43), repeat('B', 22),
+       now() - age, now() - age + interval '10 minutes', 'dev-old', repeat('C', 43),
+       now() - age + interval '2 minutes', now() - age + interval '4 minutes'
+  FROM (VALUES ('92100000-0000-0000-0000-000000000003'::uuid, interval '1 hour'),
+               ('92100000-0000-0000-0000-000000000004'::uuid, interval '2 days')) v(u, age),
+       generate_series(1, 50) g;
+SET LOCAL session_replication_role = origin;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"92100000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+SELECT _sr_probe.denied($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
+  VALUES ('92100000-0000-0000-0000-000000000003','dev-51',repeat('A',43),repeat('B',22))$q$, '54000');
+SELECT set_config('request.jwt.claims',
+  '{"sub":"92100000-0000-0000-0000-000000000004","role":"authenticated"}', true);
+INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64)
+  VALUES ('92100000-0000-0000-0000-000000000004', 'dev-after-backlog', repeat('A', 43), repeat('B', 22));
+RESET ROLE;
+\echo 'PASS SESSIONS (24 h cap): 50 recent sessions block the next, 50 stale ones do not'
 
 -- ------------------------------------------------------------ BACKEND
 SET LOCAL ROLE service_role;
@@ -292,11 +390,17 @@ SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 DO $backend$
 DECLARE n bigint;
 BEGIN
-  -- Only the 10-day-old row goes; the recently expired and live rows stay.
+  -- Two rows go: the 10-day-old one and the expired approved-never-consumed one
+  -- (its sealed payload must not outlive the session). The recently expired
+  -- unapproved row, consumed history and live rows stay.
   SELECT public.purge_sync_pairing_sessions() INTO n;
-  IF n <> 1 THEN RAISE EXCEPTION 'purge removed % row(s), expected exactly 1', n; END IF;
+  IF n <> 2 THEN RAISE EXCEPTION 'purge removed % row(s), expected exactly 2', n; END IF;
   IF NOT EXISTS (SELECT 1 FROM public.sync_pairing_sessions WHERE id = '92100000-0000-0000-0000-0000000000e1') THEN
     RAISE EXCEPTION 'purge removed a row inside the keep window';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.sync_pairing_sessions
+              WHERE id IN ('92100000-0000-0000-0000-0000000000e2', '92100000-0000-0000-0000-0000000000e3')) THEN
+    RAISE EXCEPTION 'purge left an old or expired-unconsumed approved row behind';
   END IF;
   PERFORM _sr_probe.denied($q$SELECT public.purge_sync_pairing_sessions(interval '5 minutes')$q$, '22023');
   -- Backend has no read of the sealed payload and no access to the wrapper table.
@@ -306,12 +410,21 @@ BEGIN
 END
 $backend$;
 RESET ROLE;
+-- (superuser read: the service role has no column privilege on requester_device_id)
+DO $live_kept$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.sync_pairing_sessions
+                  WHERE requester_device_id = 'dev-live-2' AND approved_wrapper_b64 IS NOT NULL) THEN
+    RAISE EXCEPTION 'purge removed a live approved session';
+  END IF;
+END
+$live_kept$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
   '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 SELECT _sr_probe.denied('SELECT public.purge_sync_pairing_sessions()', '42501');
 RESET ROLE;
-\echo 'PASS BACKEND: purge deletes only old rows, no payload read, clients cannot purge'
+\echo 'PASS BACKEND: purge deletes old and expired-unconsumed rows only, no payload read, clients cannot purge'
 
 -- ---------------------------------------------------- ACCOUNT DELETION
 -- Both tables cascade from auth.users, so delete-account needs no extra step.
