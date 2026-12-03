@@ -572,10 +572,11 @@ class HiveService {
       Hive.isBoxOpen(_secureSettingsBoxName);
 
   /// LIFE-232: kutu kapalıyken diskte dosyası var mı (okunamayan kutu veri
-  /// tutuyor olabilir). Hive dizini bilinmiyorsa "var" sayılır (kapalı-başarısız).
+  /// tutuyor olabilir). Hive dizini bilinmiyorsa ya da dizin yoksa (doğrulanamaz)
+  /// "var" sayılır (kapalı-başarısız).
   static bool get secureSettingsOnDisk {
     final dir = _hiveDirPath;
-    if (dir == null) return true;
+    if (dir == null || !Directory(dir).existsSync()) return true;
     return File('$dir/$_secureSettingsBoxName.hive').existsSync();
   }
 
