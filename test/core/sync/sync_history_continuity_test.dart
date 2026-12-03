@@ -2,6 +2,7 @@
 // Real SyncService/Hive/TrackerEntryWriter; synthetic accounts and temporary
 // encrypted Hive only. The REST transport below is an in-memory contract fake,
 // not evidence of live Supabase, RLS, device, or provider behavior.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -1093,6 +1094,54 @@ void main() {
       await expectExport({_id(310), _id(311)});
     },
   );
+
+  // LIFE-096: eski C14, düz `tracker_entries` POST'una bağlıydı; hesap
+  // izolasyonu sözleşmesi şifreli yazım yoluna taşındı (aynı iddialar).
+  test(
+    'C14 late A response cannot acknowledge B or change B content/status',
+    () async {
+      ScopeService.setCurrentUserId(_b);
+      await seedLocal(
+        220,
+        occurred: _day(now.subtract(const Duration(days: 90))),
+      );
+      final bRows = _canonical(HiveService.readTrackerEntries());
+      final bMeta = _canonical(HiveService.readScopedMeta());
+      ScopeService.setCurrentUserId(_a);
+      await seedLocal(221);
+      final requested = Completer<void>();
+      final release = Completer<void>();
+      rest.beforeRequest = (request) async {
+        if (request.method == 'POST' &&
+            request.url.pathSegments.last == kEncryptedSyncTable) {
+          if (!requested.isCompleted) requested.complete();
+          await release.future;
+        }
+      };
+      final operation = SyncService.syncNow();
+      try {
+        await requested.future.timeout(const Duration(seconds: 5));
+        await authAs(_b);
+        final count = rest.requests.length;
+        release.complete();
+        await operation;
+        expect(_canonical(HiveService.readTrackerEntries()), bRows);
+        expect(_canonical(HiveService.readScopedMeta()), bMeta);
+        expect(rest.requests.length, count);
+        expect(callbacks, 0);
+        ScopeService.setCurrentUserId(_a);
+        expect(
+          HiveService.readEntry(_id(221))!['localSyncPending'],
+          isTrue,
+          reason: 'An obsolete A response cannot publish a local ack',
+        );
+      } finally {
+        if (!release.isCompleted) release.complete();
+        await operation;
+      }
+    },
+  );
+
   // Silinmiş kaydın diriltilmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §3 "Açık
   // risk"): bekleme süresinden uzun çevrimdışı kalan cihaz, sunucudan temizlenmiş
   // bir silmeyi göremez; yerelde duran, son senkrondan beri değişmemiş kaydı
