@@ -159,6 +159,8 @@ void main() {
     await HiveService.updateScopedMeta({
       'syncEnabled': true,
       'lastSyncAtEpochMs': 0,
+      // LIFE-096: düz yazım yolu kapalı; eşitleme yalnız şifreli yolla koşar.
+      'encryptedSyncEnabled': true,
     });
     tables = {
       'trackers': [
@@ -506,24 +508,46 @@ void main() {
             .add(const Duration(seconds: 1))
             .millisecondsSinceEpoch,
       });
+      // Yalnız İKİNCİ koşunun (düzenlemeden sonraki) istekleri ölçülür.
+      final beforeEdit = requests.length;
       await SyncService.syncNow();
-      expect(tables['trackers']!.single['title'], 'synthetic unrelated edit');
-      expect(HiveService.readTracker(root), isNull);
-      final uploaded = requests.where(
-        (r) =>
-            (r.method == 'POST' || r.method == 'PATCH') &&
-            r.url.pathSegments.last == 'trackers',
+      // LIFE-096: düzenleme yalnız şifreli tabloya gider; düz tablo DEĞİŞMEZ.
+      expect(
+        tables['trackers']!.single['title'],
+        isNot('synthetic unrelated edit'),
       );
+      expect(HiveService.readTracker(root), isNull);
+      final uploaded = requests
+          .skip(beforeEdit)
+          .where(
+            (r) =>
+                (r.method == 'POST' || r.method == 'PATCH') &&
+                r.url.pathSegments.last == kEncryptedSyncTable,
+          )
+          .toList();
       expect(
         uploaded,
         isNotEmpty,
         reason: 'Unrelated tracker remains writable',
       );
+      final sentTitles = <String>[];
       for (final request in uploaded) {
         final decoded = jsonDecode(request.body);
         final rows = decoded is List ? decoded : [decoded];
         expect(rows.map((r) => r['id']), [retained]);
+        for (final row in rows) {
+          final opened = await EncryptedSyncRowCodec.fromRow(
+            row: Map<String, dynamic>.from(row as Map),
+            keyResolver: SyncKeyService.getKeyForVersion,
+          );
+          sentTitles.add(opened.payload['title'] as String);
+        }
       }
+      expect(
+        sentTitles,
+        contains('synthetic unrelated edit'),
+        reason: 'the edit itself (not only the id) must reach the wire',
+      );
     },
   );
 

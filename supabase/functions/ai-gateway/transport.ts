@@ -1,5 +1,12 @@
-import { Caller, Dependencies, Policy, Reservation } from "./handler.ts";
+import {
+  Caller,
+  ConsentState,
+  Dependencies,
+  Policy,
+  Reservation,
+} from "./handler.ts";
 import { createHaikuProvider, SUPPORTED_MODELS } from "./haiku.ts";
+import { serviceKeyHeaders } from "../_shared/service_headers.ts";
 
 // REST ports avoid adding/updating mobile or Edge dependencies. All destinations
 // come from server environment, never request JSON. No request/response logging.
@@ -21,8 +28,7 @@ export function supabasePorts(
       redirect: "error",
       signal: AbortSignal.timeout(5000),
       headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+        ...serviceKeyHeaders(serviceKey),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
@@ -76,6 +82,26 @@ export function supabasePorts(
           fetcher,
         })
         : null,
+    // Consent record (LIFE-169). The account id always comes from the verified
+    // session in `c`, never from request JSON.
+    async consentStatus(c, version) {
+      return await rpc("ai_gateway_consent_status", {
+        p_user: c.userId,
+        p_version: version,
+      }) as ConsentState;
+    },
+    async grantConsent(c, version, scope) {
+      const res = await rpc("ai_gateway_consent_grant", {
+        p_user: c.userId,
+        p_session: c.sessionId,
+        p_version: version,
+        p_scope: scope,
+      }) as { granted?: unknown } | null;
+      return res?.granted === true;
+    },
+    async withdrawConsent(c) {
+      await rpc("ai_gateway_consent_withdraw", { p_user: c.userId });
+    },
     async reserve(c, id, digest, version, task) {
       return await rpc("ai_gateway_reserve", {
         p_user: c.userId,

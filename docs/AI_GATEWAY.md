@@ -109,6 +109,75 @@ Reset/account changes reject late results and writes. EN/TR review/no-retry copy
 retains editable input and the manual-entry path. HTTP error streams are bounded
 and cancelled; raw upstream errors never reach the UI.
 
+### Server-side consent record (LIFE-169, SEC-03)
+
+The consent above is no longer only a client claim. The gateway keeps one record
+per account (`ai_gateway_private.consents`: consent text version, scope classes,
+granted/withdrawn times; **no content**) and checks it on every inference.
+
+| Call | Meaning | Answer |
+|---|---|---|
+| `GET` | policy metadata + this account's record | `consentVersion`, `consentGranted`, `consentScope` |
+| `PUT {consentVersion, scope[]}` | the user's explicit grant; `consentVersion` must be the current text, `scope` ⊆ `normal, health, finance, relationships` and must contain `normal` | `200` + record; `400 invalid_request` for a bad body; `401 unauthorized` when the session is not live (like `reserve`, the database checks `auth.sessions` and refuses anonymous accounts; nothing is written) |
+| `DELETE` | withdraw (idempotent; works while the gateway is disabled or the account is under review) | `200`, `consentGranted:false` |
+| `POST` | an inference; optional `sensitivity` (default `normal`) | `403 consent_required` when no active record for the current version covers `normal` and that class; `503 consent_unavailable` when the record cannot be read (fails closed) |
+
+Rules the code and tests hold:
+- The account always comes from the verified session, never from request JSON; the
+  body of `PUT` can name only version and scope (extra keys are `400`).
+- Consent is checked before `ai_gateway_reserve`, so a refused request consumes no
+  quota or budget. `ai_gateway_reserve` itself is not redefined by this change.
+- The body's `consentVersion` on `POST` is only an echo; with no record it is not
+  consent (negative test). A new consent text version needs a new `PUT`.
+- `health`, `finance`, `relationships` are extra, explicit grants: a record with
+  only `normal` refuses a request that says `sensitivity: "health"`. The same
+  class names are the record `sensitivity` of LIFE-108; the gateway reads no other
+  source of scope. The server never infers the class from the text, so
+  **`sensitivity` is the client's declaration**: the server enforces that the
+  declared class is covered by the user's grant, not that the declaration is true.
+  A client that sends health/finance text unlabeled passes under `normal`; the
+  client contract (LIFE-155/108) must label by the record's class.
+- Withdrawal stops the next request, not one already in flight: consent is read
+  before `reserve`, and a provider call may run up to 20 s afterwards.
+- A client must send `PUT` and `DELETE` one after the other (await the first); the
+  server cannot repair a reordered pair (a `DELETE` with no record yet is a no-op).
+- The record is deleted with the account (FK cascade; SQL contract test).
+- Only `service_role` can call the three RPCs or touch the table (SQL contract).
+
+**Trust model line (DG S-13).** The history a client attaches to an `ask` request is
+shape-checked only; the server cannot tell a real assistant turn from a forged one
+and does not try to. A forged turn can change only that user's own answer, never
+quota, budget, another account or the consent decision, so the gateway treats
+history as untrusted user text, not as proof of anything.
+
+**Review checklist (sources not yet read verbatim: 2026-12-03 only a tool summary of
+the Apple page and no readable KVKK text could be fetched; LIFE-080 confirms these
+against the primary text).**
+- Apple 5.1.2(i): disclose recipient and data before sharing personal data with
+  third-party AI and get explicit permission → text `ai-text-v2` names provider and
+  data, `PUT` is the explicit action, the server refuses sending without it.
+- Apple 5.1.3 (health data): the server refuses a request declared `health` without
+  a separate `health` grant; whether the client declares health-sourced data (HealthKit
+  / Health Connect) as `health` is the client's duty (see `sensitivity` above), so this
+  is only as strong as that labeling. No advertising/marketing/data-mining use is
+  made of it. Written assessment: the provider terms (no training on API data) and
+  the retention statement in the consent text are the conditions this relies on;
+  not verified against the live provider terms.
+- KVKK m.3(a) (explicit consent: specific, informed, freely given) and m.6(3)(a)
+  (special-category data such as health needs explicit consent): the per-class
+  scope and the withdrawal call are the mechanisms; wording belongs to LIFE-080.
+
+**Rollout note.** A client that does not call `PUT` (the 1.6.1 build in the stores)
+is refused with `403 consent_required` once this gateway is live. Worse, the current
+client maps **every** HTTP 403 to `entitlement_required`
+(`lib/core/services/ai_gateway.dart`, status switch) and its callers open the paywall,
+so a subscriber without a record would be shown the purchase screen. The client must
+read the 403 body (`consent_required` → consent screen, `entitlement_required` →
+paywall) before this gateway goes live (LIFE-155 contract). Do not switch the live
+gateway before a client that records consent can reach users, or accept that AI is off
+for 1.6.1 users in between (LIFE-142 decides). The live step is the main account's
+(SÖZ C, K23).
+
 Manual records, omitted health fields and row identity remain preserved. Gemma
 files/adapters and user data remain intact; production startup does not initialize
 or download the retired local inference route. Direct Gemini/automatic weekly
@@ -166,9 +235,15 @@ Human/live steps, in order:
 3. Separately approve a numeric total acceptance budget (the $0.50 is a proposal),
    secret setup, activation, migration/deploy and the single live acceptance run.
    No new identity, entitlement, account, role or credit top-up is authorized.
-4. After authority only, the user enters the proposed `LIFEOS_ANTHROPIC_API_KEY`
-   into that project's Edge Secrets; never chat/source/mobile/.env/CI/logs. The
-   current registry does not read it and remains empty.
+4. After authority only, the user enters `ANTHROPIC_API_KEY` (the name the code
+   reads, `supabase/functions/ai-gateway/index.ts`) into that project's Edge
+   Secrets; never chat/source/mobile/.env/CI/logs. The code does read it: with
+   the secret present AND a policy row whose provider/model is on the reviewed
+   allowlist, the registry registers the Anthropic adapter; with it absent the
+   registry stays empty and the gateway answers `503 provider_unconfigured`. The
+   policy row stays
+   disabled until an operator enables it. (An earlier draft of this document
+   proposed a differently prefixed name; no code reads any name but this one.)
 5. Use an already authorized identity and per-text consent for the eight planned
    requests. Review real JSON/date/unit/ambiguity/injection behavior, actual
    usage/billing dimensions and Console debit. Local mocks prove control flow,

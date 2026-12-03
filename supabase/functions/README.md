@@ -2,18 +2,39 @@
 
 Direct-store subscription event processing — no RevenueCat.
 
-This directory ships two Deno-based Edge Functions that receive webhooks from
+This directory ships five Deno-based Edge Functions. Two receive webhooks from
 Apple App Store Server Notifications V2 and Google Play Real-Time Developer
 Notifications, verify their authenticity, and project the events onto a
-single `public.subscriptions` table that the Flutter app reads from.
+single `public.subscriptions` table that the Flutter app reads from. The
+other three are the account-deletion endpoint, the AI gateway and the
+read-only MCP endpoint for external AI clients.
 
 ```
 supabase/functions/
-├── _shared/types.ts          shared TypeScript interfaces & SKU catalogue
-├── apple-asn-v2/index.ts     Apple ASN V2 webhook
-├── google-rtdn/index.ts      Google RTDN (Pub/Sub push) webhook
+├── _shared/                  shared TypeScript interfaces, SKU catalogue, service-key headers, import-pin and env-name tests
+├── apple-asn-v2/             Apple ASN V2 webhook          (deno.json, deno.lock)
+├── google-rtdn/              Google RTDN (Pub/Sub push)    (deno.json, deno.lock)
+├── delete-account/           signed-in user deletes the account (deno.json, deno.lock)
+├── ai-gateway/               AI gateway (docs/AI_GATEWAY.md) (deno.json; no remote imports)
+├── mcp/                      read-only external AI access   (deno.json; no remote imports)
 └── README.md                 this file
 ```
+
+Reproducibility (LIFE-173): every remote import names an exact version, every
+function directory has a `deno.json`, and a function that imports remote code
+has a `deno.lock` that records the digests of that function's remote tree for
+local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
+remote, so they need no lock file. `_shared/import_pin_test.ts` fails when an
+import is unpinned, a function has no `deno.json`, a function that imports
+remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
+`supabase/config.toml`. CI runs Deno (LIFE-195): the `edge-functions` job in
+`.github/workflows/architecture.yml` and `tool/ci_local.sh` both run
+`tool/edge_functions_check.sh`, the single list of the commands below (Deno pinned to the
+version in the workflow, `--frozen`).
+Whether `supabase functions deploy` reads `deno.lock` is not verified; until it
+is, the exact versions in the imports are the reproducibility guarantee and the
+lock is the extra check. `supabase/config.toml` (tracked) holds each function's
+`verify_jwt` (see Deploy).
 
 ## Subscription catalogue
 
@@ -56,8 +77,11 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
 | `RTDN_PUSH_AUDIENCE`              | authorized deploy | google-rtdn | Required exact OIDC audience configured on the Pub/Sub push subscription |
 | `RTDN_PUSH_SA_EMAIL`              | authorized deploy | google-rtdn | Required exact verified push service-account email; distinct from Play API credentials |
-| `SUPABASE_URL`                    | auto-injected    | both         | provided by Supabase Edge runtime |
-| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | both         | provided by Supabase Edge runtime |
+| `SUPABASE_URL`                    | auto-injected    | all five     | provided by Supabase Edge runtime |
+| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all five     | provided by Supabase Edge runtime; legacy key, see LIFE-192 for the move to `sb_secret_` |
+| `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
+| `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
+| `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | legacy flag: `index.ts` reads it and passes it on as `requireOidc`, but nothing branches on that field (`oidc.ts` only declares it); it cannot turn verification off (see Deploy) |
 
 ### Generating the Google service-account key
 
@@ -133,18 +157,101 @@ the dashboard.
 ## Deploy
 
 ```bash
-# from repo root
-supabase functions deploy apple-asn-v2 --no-verify-jwt
-supabase functions deploy google-rtdn --no-verify-jwt
+# from repo root; verify_jwt comes from supabase/config.toml, not from a flag
+supabase functions deploy <function-name>
 ```
 
-Apple and Google do not send Supabase user JWTs. An authorized deployment
-must explicitly set `verify_jwt = false` for these provider endpoints (for
-example, the CLI's `--no-verify-jwt` setting shown above). This does not disable
-their application-level authenticity checks. This repository has no root
-`supabase/config.toml` proving the deployed setting. Check the actual authorized
-deployment before activation; these instructions are not evidence of a live
-configuration or an access/secret-creation request.
+`verify_jwt` is what the platform checks before the code runs. It is declared
+per function in the tracked `supabase/config.toml` (`[functions.<name>]`); do not
+pass `--no-verify-jwt` by hand. Every function still authenticates its own
+caller in code. Deploy functions only with `supabase functions deploy`. Do not
+run `supabase config push` with this file: it also holds the local-development
+Auth and mail settings (`site_url`, `enable_confirmations`, `email_sent`) and
+must not be pushed to the live project (whether the CLI would push them is not
+verified here; do not find out on the live project).
+
+| Function | `verify_jwt` | Why |
+|---|---|---|
+| `apple-asn-v2` | `false` | Apple sends a signed JWS, not a Supabase JWT; the x5c chain, root pin and signature are verified in code, and the bundle id is compared when the payload carries one. The environment is recorded, not compared (LIFE-170) |
+| `google-rtdn` | `false` | Google Pub/Sub push carries a Google OIDC token, verified in code (`oidc.ts`) |
+| `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
+| `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
+| `mcp` | `false` | callers hold a user-issued `lmcp_…` token, not a JWT; the token digest is resolved in SQL with scope, expiry and revocation |
+
+These values come from reading the code. The values on the live project are
+read by the main account (SÖZ C, K23) and must equal this table; a difference is
+a bug in one of the two, to be fixed, not tolerated. These instructions are not
+evidence of a live configuration or an access/secret-creation request.
+
+The platform is moving from the legacy `anon`/`service_role` keys to new keys.
+The Supabase docs announce it: "Deprecation: Supabase is deprecating the `anon`
+and `service_role` keys in early 2027." (read 2026-12-03 on
+https://supabase.com/docs/guides/getting-started/api-keys line 29 and
+https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
+line 7). That is a deprecation notice, not a removal date: the same page says
+the legacy keys "stay valid until you disable them" in the Dashboard, and the
+migration page calls disabling them reversible.
+The new `sb_secret_…` keys are not JWTs. The docs read on 2026-12-03 are not
+consistent about where such a key may travel when a request goes **into** an
+Edge Function:
+- https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
+  (line 130): "Send publishable and secret keys on the `apikey` header only."
+  If the key is also passed in `Authorization: Bearer`, the page says the
+  platform "tries to parse it as a JWT" and rejects the request with
+  `Invalid JWT`;
+- https://supabase.com/docs/guides/getting-started/api-keys ("Known
+  limitations", line 345), https://supabase.com/docs/guides/functions/auth-headers
+  (line 32) and line 221 of the migration page: "For migration compatibility
+  the `verify_jwt` platform check accepts them on either header, but passing
+  that check doesn't authenticate the caller."
+
+Neither passage describes the calls our functions make **out** to the REST and
+Auth APIs with the key, which is what the code below does. `ai-gateway` and
+`mcp` therefore take the reading that is safe under both: they choose by key
+shape (`_shared/service_headers.ts`): a `sb_secret_…` key goes in `apikey`
+only; a legacy JWT key keeps both headers as before, so the same code runs
+before and after the key swap.
+
+Checked against the LOCAL stack only (Supabase CLI 2.117.0, real calls with the
+keys `supabase status` issues; see "Local stack probe" below). The hosted
+platform was never connected to, so none of this is evidence about it:
+- supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) works
+  with a `sb_secret_…` key: a REST read of a service-only table and the auth
+  admin `deleteUser` both succeed. Controls: on the same calls the publishable
+  key gets `42501 permission denied for table` (REST) and a 401/403 (auth
+  admin). The library sends `Authorization: Bearer <the key>` as well as
+  `apikey`; the local gateway accepts that, whereas the migration page above
+  says a non-JWT bearer is rejected as `Invalid JWT` (for requests into an
+  Edge Function; see the two readings above). Which one holds for the library's
+  calls to the REST and Auth APIs on the hosted platform is unresolved: the
+  first live smoke after the key swap decides it, and the answer may be a
+  supabase-js upgrade;
+- the `ai-gateway` transport works with a `sb_secret_…` key: the service-only
+  policy RPC succeeds with `apikey` only, and `GET /auth/v1/user` (`apikey` =
+  service key, bearer = the caller's token) returns the user. The same call
+  with the publishable key in `apikey` also succeeds, so the publishable key
+  is still the safer shape for that one call (planned for the role PR).
+
+Settled from the docs (https://supabase.com/docs/guides/functions/secrets, read
+2026-12-03): "A secret name can't start with `SUPABASE_`." So the service key
+cannot be replaced under the name the code reads today
+(`SUPABASE_SERVICE_ROLE_KEY`); after the swap the code has to read the key from
+the injected `SUPABASE_SECRET_KEYS` dictionary or from a secret with another
+name. That code change is not made yet.
+
+Still open:
+- whether an Edge secret is visible to every function of the project. The
+  secrets page has no sentence that says either way. What it does show points
+  to project level: "Push every secret in the file to your remote project.",
+  "Your functions read a new secret immediately", and the help of the CLI
+  installed here (2.117.0, `supabase secrets set --help`) shows the flags
+  `--project-ref` and `--env-file` and no function name (the published CLI
+  reference may list others; not compared). This is an inference, not a
+  statement; until a live check says otherwise, assume every function can read
+  every secret;
+- whether the deploy bundler includes `_shared/service_headers.ts` for
+  `ai-gateway` and `mcp` (documented `_shared` pattern, first runtime import
+  from there in those two functions): check on the first deploy.
 
 Google Pub/Sub push **requires OIDC** in the current handler. Configure both
 `RTDN_PUSH_AUDIENCE` and `RTDN_PUSH_SA_EMAIL`, and configure the push
@@ -156,6 +263,62 @@ off. The push identity is distinct from the Play Developer API credential.
 The local fixtures in `google-rtdn/oidc_test.ts` and `handler_test.ts` cover
 negative identities and retries; actual remote configuration and provider
 delivery remain separate release acceptance.
+
+### Authority table
+
+`_shared/authority.json` lists, per function, what its service key is used for:
+tables with operations, RPCs, Auth admin. `_shared/authority_test.ts` reads the
+function sources and fails in both directions: code that does something the
+table does not list, and a table row the code no longer backs. A new table,
+operation or RPC therefore needs a row in the same pull request.
+
+What the test can and cannot see. It reads the call shapes the code uses
+today: `.from("t").op(`, `.from(<value>).op(` (the tables named in
+`delete-account/deletion_contract.ts`, each with the operation its step
+implies: `nullify: true` updates, every other step deletes), `rpc("name"`,
+`.auth.admin`, with type arguments, line breaks and comments handled. It
+**reports** instead of passing a `.from(` or `rpc(` of any other shape, a raw
+`/rest/v1/` (other than `/rest/v1/rpc/`) or `/auth/v1/admin` path, and any
+table, rpc or admin call inside `_shared/`. It **cannot** see a client reached
+through an alias or a helper imported from outside `supabase/functions`. It is a
+guard against drift, not a proof that nothing else happens; a reviewer still
+reads the diff of any function.
+
+What the table is not:
+- Today every function still holds the same `service_role` key. The table
+  records what each function is meant to do; it does not enforce it at the
+  database. The per-function roles and `GRANT` migration are deferred (LIFE-192
+  decision A). Per-function `sb_secret_…` keys would separate rotation only:
+  the docs map every secret key to the built-in `service_role` role
+  ("Secret keys authorize access to your project's data through the built-in
+  `service_role` Postgres role.", api-keys page).
+- The operations are API verbs, not SQL privileges. `upsert` needs INSERT and
+  UPDATE; an `update` or `delete` with an `.eq()` filter also needs SELECT on
+  the filter columns (see `migrations/20261020124346_explicit_api_grants.sql`,
+  where each account-deletion table gets `SELECT (user_id)` next to `DELETE`
+  because PostgreSQL needs SELECT on the filter column). Whoever turns this
+  table into `GRANT`s derives them from the code per call, not from the verb.
+
+### Key swap plan
+
+Steps, owner, and how to go back (LIFE-192; nothing here is done on the live
+project, and the live steps belong to the main account, SÖZ C/K23):
+
+| # | Step | Who | Back out |
+|---|---|---|---|
+| 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them | founder | delete the new key; nothing reads it yet |
+| 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
+| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets, so the code reads the injected `SUPABASE_SECRET_KEYS` dictionary (a named key per function is possible: "one secret key per backend component") or a secret with another name. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | set the secret/env back to the legacy value |
+| 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
+
+Client builds: the mobile build embeds the `anon` key in its `.env` (LIFE-050,
+a founder step). The 1.6.1 build in the stores runs on the legacy `anon` key
+and stops working when the legacy keys are disabled, so step 5 waits until
+1.6.1 is retired or a build that carries a `sb_publishable_…` key is the one
+people run. Replacing the key inside the app is an app release. The docs give
+"early 2027" as the deprecation period and no removal date: watch the page for
+a date.
 
 ## Register the webhook URLs
 
@@ -196,9 +359,46 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
 ## Local sanity-check
 
 ```bash
-cd supabase/functions
-deno check apple-asn-v2/index.ts google-rtdn/index.ts
+# from repo root; each function runs with its own deno.json (and so its own lock).
+# --frozen makes a stale lock an error instead of silently rewriting it.
+deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
+deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
+deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
+deno test --frozen --no-prompt --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```
+
+### Local stack probe
+
+Two test files make real calls with `sb_secret_…` keys against the local stack
+(LIFE-013, API on port 3110): `ai-gateway/secret_key_local_test.ts` and
+`delete-account/supabase_secret_key_local_test.ts`. Without the three names
+below the tests are reported as ignored, so the commands above stay as they are.
+They create one disposable account on the local stack and remove it again.
+`_shared/local_stack.ts` refuses any URL that is not plain http on `127.0.0.1` or
+`localhost`, and any key that is not in the new shape. The names, from
+`supabase status -o env` of the running local stack (`API_URL`, `SECRET_KEY`,
+`PUBLISHABLE_KEY`; the values are not printed anywhere):
+
+- `LIFEOS_LOCAL_API_URL`
+- `LIFEOS_LOCAL_SECRET_KEY`
+- `LIFEOS_LOCAL_PUBLISHABLE_KEY`
+
+```bash
+deno test --frozen --no-prompt --allow-net=127.0.0.1:3110 \
+  --allow-env=LIFEOS_LOCAL_API_URL,LIFEOS_LOCAL_SECRET_KEY,LIFEOS_LOCAL_PUBLISHABLE_KEY \
+  --config supabase/functions/delete-account/deno.json \
+  supabase/functions/delete-account/supabase_secret_key_local_test.ts
+```
+
+(the `ai-gateway` file runs the same way with its own `--config`). These are not
+part of any CI job; the stack comes from `supabase/local/lifeos-local-stack.sh`.
+
+To change a dependency: edit the exact version in the import, run
+`deno cache --config supabase/functions/<fn>/deno.json supabase/functions/<fn>/index.ts`
+(without `--frozen`, once, to update the lock), and review the `deno.lock` diff
+in the same pull request.
 
 Or, with the Supabase CLI installed, run the function locally:
 
