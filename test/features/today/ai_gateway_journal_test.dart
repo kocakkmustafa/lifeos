@@ -31,6 +31,7 @@ class _ObservedGateway extends AiGatewayClient {
     required super.session,
     required super.epoch,
     required super.isWiping,
+    required super.consentAllows,
   });
   String? failure;
   final ready = Completer<void>();
@@ -143,6 +144,7 @@ void registerAiJournalGatewayTests({
         session: () => const AiGatewaySession('u', 's', 'synthetic-token'),
         epoch: () => epoch,
         isWiping: () => false,
+        consentAllows: (_, _) => true,
       );
       if (useSyntheticViewport) {
         tester.view.physicalSize = const Size(800, 1800);

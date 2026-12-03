@@ -39,6 +39,7 @@ AiGatewayClient _gateway(String provider, List<String> methods) {
     session: () => const AiGatewaySession('u', 's', 'synthetic-token'),
     epoch: () => epoch,
     isWiping: () => false,
+    consentAllows: (_, _) => true,
   );
 }
 

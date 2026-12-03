@@ -59,6 +59,7 @@ void main() {
     final remote = _Remote();
     final vault = _Vault();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: remote,
       vault: vault,
       clock: () => _now,
@@ -90,6 +91,7 @@ void main() {
   test('yenile: K3 kapanan kategori açık tokendan o an düşer', () async {
     final remote = _Remote();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: remote,
       vault: _Vault(),
       clock: () => _now,
@@ -110,6 +112,7 @@ void main() {
     final remote = _Remote();
     final vault = _Vault();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: remote,
       vault: vault,
       clock: () => _now,
@@ -136,6 +139,7 @@ void main() {
   test('sunucu yokken kurulamaz ve hiçbir şey saklanmaz', () async {
     final vault = _Vault();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: const DisabledMcpRemote(),
       vault: vault,
     );
@@ -154,7 +158,11 @@ void main() {
   });
 
   test('boş kapsam ya da desteklenmeyen süre reddedilir', () async {
-    final service = McpConnectService(remote: _Remote(), vault: _Vault());
+    final service = McpConnectService(
+      remote: _Remote(),
+      vault: _Vault(),
+      consentGranted: () => true,
+    );
     await expectLater(
       service.connect(
         label: 'x',
@@ -179,5 +187,89 @@ void main() {
 
   test('yayın bayrağı varsayılan kapalı', () {
     expect(McpConfig.enabled, isFalse);
+  });
+
+  group('R4 rıza kapısı (LIFE-155)', () {
+    test('izin kapalıyken kur sunucuya ve depoya HİÇ gitmez', () async {
+      final remote = _Remote();
+      final vault = _Vault();
+      final service = McpConnectService(
+        consentGranted: () => false,
+        remote: remote,
+        vault: vault,
+        clock: () => _now,
+      );
+      await expectLater(
+        service.connect(
+          label: 'x',
+          categories: {McpCategory.education},
+          days: 30,
+          enabledSensitive: const {},
+          snapshot: (_) async => fail('özet bile kurulmamalı'),
+        ),
+        throwsA(isA<McpConsentRequired>()),
+      );
+      expect(remote.registered, isEmpty);
+      expect(vault.keys, isEmpty);
+      expect(await const McpTokenStore().list(), isEmpty);
+    });
+
+    test('izin kapalıyken yenile sunucuya gitmez', () async {
+      final remote = _Remote();
+      final vault = _Vault();
+      var granted = true;
+      final service = McpConnectService(
+        consentGranted: () => granted,
+        remote: remote,
+        vault: vault,
+        clock: () => _now,
+      );
+      await service.connect(
+        label: 'x',
+        categories: {McpCategory.education},
+        days: 30,
+        enabledSensitive: const {},
+        snapshot: _snap,
+      );
+      granted = false;
+      await service.refreshAll(
+        enabledSensitive: const {},
+        snapshot: (_) async => fail('özet kurulmamalı'),
+      );
+      expect(remote.refreshed, isEmpty);
+    });
+
+    test(
+      'izin kapalıyken de iptal çalışır; revokeAll hepsini iptal eder',
+      () async {
+        final remote = _Remote();
+        final vault = _Vault();
+        var granted = true;
+        final service = McpConnectService(
+          consentGranted: () => granted,
+          remote: remote,
+          vault: vault,
+          clock: () => _now,
+        );
+        for (final label in ['a', 'b']) {
+          await service.connect(
+            label: label,
+            categories: {McpCategory.education},
+            days: 30,
+            enabledSensitive: const {},
+            snapshot: _snap,
+          );
+        }
+        granted = false; // R4 geri çekildi
+        expect(await service.revokeAll(), 0);
+        expect(remote.revoked, hasLength(2));
+        expect(vault.keys, isEmpty, reason: 'anahtarlar cihazdan silindi');
+        final stored = await const McpTokenStore().list();
+        expect(stored.every((r) => r.revokedAt != null), isTrue);
+        // İkinci çağrı yeni iptal üretmez.
+        expect(await service.revokeAll(), 0);
+        expect(remote.revoked, hasLength(2));
+      },
+    );
   });
 }

@@ -35,6 +35,7 @@ AiGatewayClient _client({
         signedIn ? const AiGatewaySession('u', 's', 'synthetic-token') : null,
     epoch: () => epoch,
     isWiping: () => false,
+    consentAllows: (_, _) => true,
   );
 }
 
