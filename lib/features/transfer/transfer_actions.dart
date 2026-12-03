@@ -40,6 +40,12 @@ abstract interface class TransferActions {
 
   /// Sürdürülemeyen yarım geri yüklemeyi bırakır (dosyalar silinmez).
   Future<void> abandonPending();
+
+  /// Yarım kalmış (işaretli) bir geri yükleme var mı? Geri yükleme sırasında
+  /// bilinmeyen bir hata gelirse, bağlantılar kapalı kalmış olabilir: arayüz
+  /// bu soruyla kilitli "yeniden başlat" yüzeyine geçer. Okunamazsa `true`
+  /// (güvenli taraf).
+  Future<bool> hasPendingResume();
 }
 
 class RealTransferActions implements TransferActions {
@@ -89,6 +95,16 @@ class RealTransferActions implements TransferActions {
   Future<void> abandonPending() async {
     final service = await TransferRuntime.restoreService();
     await service.abandonPending();
+  }
+
+  @override
+  Future<bool> hasPendingResume() async {
+    try {
+      final service = await TransferRuntime.restoreService();
+      return service.hasPendingResume;
+    } catch (_) {
+      return true;
+    }
   }
 }
 

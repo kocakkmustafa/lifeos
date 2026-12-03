@@ -56,7 +56,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     try {
       // LIFE-142 PR3: yarım kalmış bir taşıma geri yüklemesi, HİÇBİR veri
       // açılmadan önce sürdürülür; başarısızsa normal açılış yapılmaz.
-      final gate = await TransferBootGate.run();
+      final gate = await ref.read(transferBootGateProvider)();
       if (gate != TransferGateOutcome.proceed) {
         if (!mounted) return;
         setState(() => _transferGate = gate);

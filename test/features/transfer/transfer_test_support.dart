@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show Rect;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +16,7 @@ class FakeTransferActions implements TransferActions {
     this.restoreError,
     this.picked,
     this.shareError,
+    this.pendingResume = false,
   });
 
   TransferPackage? package;
@@ -25,6 +25,7 @@ class FakeTransferActions implements TransferActions {
   Object? restoreError;
   File? picked;
   Object? shareError;
+  bool pendingResume;
 
   int created = 0;
   int shared = 0;
@@ -63,6 +64,9 @@ class FakeTransferActions implements TransferActions {
 
   @override
   Future<void> abandonPending() async => abandoned++;
+
+  @override
+  Future<bool> hasPendingResume() async => pendingResume;
 }
 
 Widget transferHost(

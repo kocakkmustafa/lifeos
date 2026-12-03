@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -17,10 +18,17 @@ import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 /// Geri yüklemenin başarısında `reopen` ÇAĞRILMAZ (servis `live`ı KAPALI
 /// bırakır); uygulama yeniden başlatılır.
 final class AppTransferLiveData implements TransferLiveData {
-  const AppTransferLiveData();
+  AppTransferLiveData();
+
+  /// `close` anında Hive açık muydu? Açıksa `reopen` hatası YUTULMAZ (çalışan
+  /// uygulama kapalı kalamaz). Değilse (kurtarma/ilk açılış: Hive zaten
+  /// açılamıyordu) yeniden açma hatası asıl hatayı (örn. "yanlış kod") ezmesin
+  /// diye yutulur; normal açılış kendi yolunda yeniden dener.
+  bool _hiveWasOpen = false;
 
   @override
   Future<void> close() async {
+    _hiveWasOpen = HiveService.isInitialized;
     await PrivateDataResources.closeAll();
     await HiveService.closeForTransfer();
   }
@@ -30,6 +38,9 @@ final class AppTransferLiveData implements TransferLiveData {
     try {
       await PrivateDataResources.reopenAll();
       await HiveService.init();
+    } catch (error) {
+      if (_hiveWasOpen) rethrow;
+      debugPrint('[Transfer] reopen skipped (storage was not open): $error');
     } finally {
       PrivateDataResources.invalidateAll();
     }
@@ -54,7 +65,7 @@ abstract final class TransferRuntime {
       documentsDir: await getApplicationDocumentsDirectory(),
       supportDir: await getApplicationSupportDirectory(),
       keyStore: const SecureTransferKeyStore(),
-      live: const AppTransferLiveData(),
+      live: AppTransferLiveData(),
       appVersion: appVersion,
       workDir: await getTemporaryDirectory(),
     );
@@ -65,7 +76,7 @@ abstract final class TransferRuntime {
       documentsDir: await getApplicationDocumentsDirectory(),
       supportDir: await getApplicationSupportDirectory(),
       keyStore: const SecureTransferKeyStore(),
-      live: const AppTransferLiveData(),
+      live: AppTransferLiveData(),
     );
   }
 

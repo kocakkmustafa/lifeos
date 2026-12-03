@@ -80,10 +80,20 @@ class _TransferRestoreViewState extends ConsumerState<TransferRestoreView> {
         _phase = _RestorePhase.done;
       });
     } catch (error) {
+      var problem = TransferRestoreProblem.from(error);
+      if (problem == TransferRestoreProblem.other) {
+        // Bilinmeyen hata: işaret kalmışsa bağlantılar kapalı/yarım olabilir;
+        // form açılmaz, kullanıcı uygulamayı yeniden açmaya yönlendirilir.
+        try {
+          if (await ref.read(transferActionsProvider).hasPendingResume()) {
+            problem = TransferRestoreProblem.resumePending;
+          }
+        } catch (_) {}
+      }
       if (!mounted) return;
       setState(() {
         _phase = _RestorePhase.form;
-        _problem = TransferRestoreProblem.from(error);
+        _problem = problem;
       });
     }
   }

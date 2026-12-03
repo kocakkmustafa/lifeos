@@ -71,14 +71,6 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
               AppLocalizations.of(context)!.backupToolsUnavailable,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 6),
-            Text(
-              error.toString(),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
           ],
         ),
       ),
@@ -169,7 +161,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                               .maybeWhen(data: (v) => v, orElse: () => null);
                           if (updated?.error != null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(updated!.error!)),
+                              SnackBar(
+                                content: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.backupFileUnusable,
+                                ),
+                              ),
                             );
                           }
                         },
@@ -202,7 +200,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
         if (state.error != null) ...[
           const SizedBox(height: 12),
-          _errorBanner(state.error!),
+          _errorBanner(AppLocalizations.of(context)!.backupFileUnusable),
         ],
         if (state.isBusy) ...[
           const SizedBox(height: 12),
@@ -289,9 +287,11 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(updated!.error!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.backupFileUnusable),
+        ),
+      );
     }
   }
 

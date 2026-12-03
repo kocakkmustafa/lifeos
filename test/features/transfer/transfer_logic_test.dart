@@ -87,9 +87,15 @@ void main() {
 
     test('abandon yalnız abandonPending çağırır (dosya silmez)', () async {
       final service = _FakeService(pending: true);
-      await TransferBootGate.abandon(factory: () async => service);
+      var reopened = 0;
+      await TransferBootGate.abandon(
+        factory: () async => service,
+        reopenResources: () async => reopened++,
+      );
       expect(service.abandoned, 1);
       expect(service.resumed, 0);
+      // Kapatılmış kaynaklar normal açılıştan ÖNCE yeniden açılır.
+      expect(reopened, 1);
     });
 
     testWidgets('başarısız ekran: Yeniden dene ve Bırak ayrı düğmeler', (
@@ -119,11 +125,11 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
+        const MaterialApp(
+          locale: Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: const TransferRestartScreen(),
+          home: TransferRestartScreen(),
         ),
       );
       expect(find.byKey(const ValueKey('transfer-done')), findsOneWidget);

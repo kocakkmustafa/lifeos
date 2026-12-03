@@ -58,6 +58,10 @@ final backupRestoreControllerProvider =
     );
 
 class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
+  /// Hata işareti (LIFE-142 PR3): ham istisna metni ekrana ÇIKMAZ; ayrıntı
+  /// yalnız sağlık günlüğüne gider, ekran yerelleştirilmiş genel iletiyi gösterir.
+  static const String failed = 'backup_failed';
+
   BackupOperation? _operation;
 
   @override
@@ -157,7 +161,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
     } catch (error) {
       if (!operation.isCurrent) return;
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: error.toString()),
+        current.copyWith(isBusy: false, error: BackupRestoreController.failed),
       );
       await HiveService.appendLog({
         'level': 'error',
@@ -203,7 +207,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
   ) async {
     if (current.importJson == null) {
       state = AsyncValue.data(
-        current.copyWith(isBusy: false, error: 'No backup loaded'),
+        current.copyWith(isBusy: false, error: BackupRestoreController.failed),
       );
       await HiveService.appendLog({
         'level': 'warn',
@@ -215,10 +219,7 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
     }
     if (current.mode == RestoreMode.merge) {
       state = AsyncValue.data(
-        current.copyWith(
-          isBusy: false,
-          error: 'Merge restore is not available yet',
-        ),
+        current.copyWith(isBusy: false, error: BackupRestoreController.failed),
       );
       await HiveService.appendLog({
         'level': 'warn',

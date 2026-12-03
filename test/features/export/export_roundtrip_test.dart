@@ -283,7 +283,7 @@ void main() {
     });
 
     test('unicode survives the round-trip through a real file', () async {
-      // Goes through exportBackupToFile + readAsString so the file encoding
+      // Goes through a real file write + readAsString so the file encoding
       // is part of the assertion, not just in-memory jsonEncode.
       const samples = <String, String>{
         'tr': 'Şeker ölçümü — ığüşöç İĞÜŞÖÇ',
@@ -310,8 +310,11 @@ void main() {
       }
       expect(i, samples.length);
 
-      final path = await HiveService.exportBackupToFile();
-      final restoredJson = await File(path).readAsString();
+      // LIFE-142 PR3: the plain-file writer is gone; the fixture file is
+      // written here so the encoding is still part of the assertion.
+      final file = File('${tempDir.path}/lifeos_backup_20260101_000000.json');
+      await file.writeAsString(await HiveService.exportBackupJson());
+      final restoredJson = await file.readAsString();
       await HiveService.restoreBackupFromJson(restoredJson,
           mode: RestoreMode.replace);
 

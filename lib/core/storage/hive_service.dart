@@ -2092,9 +2092,18 @@ class HiveService {
     final meta = map['meta'] is Map
         ? Map<String, dynamic>.from(map['meta'])
         : {};
-    final data = map['data'] is Map
-        ? Map<String, dynamic>.from(map['data'])
-        : {};
+    // LIFE-142 PR3: geri yüklemeden önceki düz güvenlik kopyası kalktı; bu
+    // yüzden `data` bölümü hiç olmayan bir dosya (boş bir "replace" gibi
+    // davranıp veriyi silerdi) yıkıcı adımdan ÖNCE reddedilir.
+    if (map['data'] is! Map) {
+      await _logHealth(
+        'error',
+        'backup_restore_failed',
+        data: {'reason': 'missing_data_section'},
+      );
+      throw const FormatException('Backup has no data section');
+    }
+    final data = Map<String, dynamic>.from(map['data'] as Map);
     final categories = _readList(data['categories']);
     final entries = _readList(data['entries']);
     final plans = _readList(data['plans']);
@@ -2168,8 +2177,8 @@ class HiveService {
     // method touched five boxes. When L-145 (commit 05e0de4) correctly widened
     // it to every box for account deletion, restore silently became: delete
     // finance, education, habits, bloodwork, vehicles, brain memory and the
-    // rest, then put back four sections. The pre-restore safety export above
-    // is no safety net — it holds those same four sections.
+    // rest, then put back four sections. (Restore now writes no plain safety
+    // export at all; the rollback intent below is the safety net.)
     // Keyed on RESTORABLE sections, not merely present ones. Presence is not
     // validity: `{"entries": {...}}` or `{"journal": "bozuk"}` satisfies
     // containsKey, so a malformed file used to clear the box and then restore
@@ -2772,11 +2781,10 @@ class HiveService {
   }
 
   /// Test seam: redirects backup file writes away from the developer's real
-  /// `~/Documents`. `restoreBackupFromJson` takes a pre-restore safety export
-  /// before it clears anything, so without this seam every restore test
-  /// writes fixture data into the home directory of whoever runs
-  /// `flutter test` — exactly the "user data must not reach test artifacts"
-  /// boundary roadmap §8 draws for this zone.
+  /// `~/Documents`. Plain backup files are no longer written (LIFE-142 PR3);
+  /// the seam stays so legacy-file tests keep pointing at a temp folder
+  /// instead of the home directory ("user data must not reach test
+  /// artifacts", roadmap §8).
   @visibleForTesting
   static String? debugBackupExportDirectory;
 

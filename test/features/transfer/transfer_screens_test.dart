@@ -304,6 +304,47 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('bilinmeyen hata + işaret kalmış: form kilitli, geri yok', (
+      tester,
+    ) async {
+      final actions = FakeTransferActions(
+        picked: File('/tmp/yedek.lxt'),
+        restoreError: const FileSystemException('disk dolu'),
+        pendingResume: true,
+      );
+      await tester.pumpWidget(
+        transferHost(const TransferRestoreScreen(), actions: actions),
+      );
+      await fill(tester, code);
+      await tester.tap(find.byKey(const ValueKey('transfer-restore-start')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('transfer-restore-start')),
+        findsNothing,
+      );
+      expect(find.textContaining('disk dolu'), findsNothing);
+    });
+
+    testWidgets(
+      'bilinmeyen hata + işaret yok: form açık kalır (yeniden dene)',
+      (tester) async {
+        final actions = FakeTransferActions(
+          picked: File('/tmp/yedek.lxt'),
+          restoreError: const FileSystemException('disk dolu'),
+        );
+        await tester.pumpWidget(
+          transferHost(const TransferRestoreScreen(), actions: actions),
+        );
+        await fill(tester, code);
+        await tester.tap(find.byKey(const ValueKey('transfer-restore-start')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('transfer-restore-start')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('eski düz yedekler · yalnız onayla silinir', () {

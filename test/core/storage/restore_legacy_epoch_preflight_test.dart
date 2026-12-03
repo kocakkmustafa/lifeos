@@ -170,7 +170,6 @@ void main() {
   test(
     'valid legacy epoch keeps imported values after encrypted Hive reopen',
     () async {
-      final before = (await snapshot())['data'];
       final json = jsonEncode(
         replacement(
           notes: [
@@ -185,15 +184,15 @@ void main() {
       final preview = await HiveService.previewBackupFromJson(json);
       expect(preview.invalidCount, 0);
       await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
-      final exported = await Directory('${documents.path}/lifeos_backups')
-          .list(recursive: true, followLinks: false)
-          .where((entry) => entry is File && entry.path.endsWith('.json'))
-          .cast<File>()
-          .toList();
-      expect(exported, hasLength(1));
+      // LIFE-142 PR3: geri yükleme düz güvenlik kopyası YAZMAZ.
+      final backupDir = Directory('${documents.path}/lifeos_backups');
       expect(
-        (jsonDecode(await exported.single.readAsString()) as Map)['data'],
-        before,
+        !await backupDir.exists() ||
+            await backupDir
+                .list(recursive: true, followLinks: false)
+                .where((entry) => entry is File)
+                .isEmpty,
+        isTrue,
       );
       await reopen();
       expect(HiveService.readTrackers().single['id'], 'imported-tracker');
