@@ -484,9 +484,12 @@ class TransferRestoreService {
     );
     final local = await _currentLocalKeys();
     for (final name in [mainDbName, brainDbName]) {
+      // LIFE-226: yalnız ANA veri tabanında, ilk açılışın yazdığı tamamlanmamış
+      // varsayılan onboarding satırı veri sayılmaz; her şey yine yana alınır.
       final state = TransferDatabase.classify(
         File(p.join(documentsDir.path, name)),
         local.dbKey,
+        pristineOnboardingIsEmpty: name == mainDbName,
       );
       if (state == TransferDbState.readableFull) throw full;
     }

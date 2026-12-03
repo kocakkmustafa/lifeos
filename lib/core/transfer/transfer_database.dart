@@ -24,7 +24,10 @@ enum TransferDbState {
   /// Anahtarla açılamıyor / bozuk / şifresiz değil: ASLA silinmez, yana alınır.
   unreadable,
 
-  /// Anahtarla açılıyor ve hiçbir tabloda satır yok: yana alınır.
+  /// Anahtarla açılıyor, bütün tablolar AÇILIP sayılabildi ve kullanıcı verisi
+  /// yok: yana alınır. Tek istisna: ilk açılışın kendiliğinden yazdığı,
+  /// tamamlanmamış varsayılan `onboarding_states` satırı
+  /// (bkz. [TransferDatabase.classify], LIFE-226).
   readableEmpty,
 
   /// Anahtarla açılıyor ve kullanıcı verisi var: ASLA ezilmez.
@@ -88,9 +91,26 @@ abstract final class TransferDatabase {
     }
   }
 
+  /// Açılış kodunun (`DatabaseBootManager` Step 3 → `OnboardingRepository.
+  /// normalize`) taze kurulumda kendiliğinden yazdığı varsayılan satırın tablosu.
+  static const String onboardingTable = 'onboarding_states';
+
   /// Dosyayı sınıflandırır; HİÇBİR ŞEY değiştirmez (salt-okur açılış).
   /// [key] null ise (anahtar kayıtlı değil) mevcut dosya `unreadable` sayılır.
-  static TransferDbState classify(File file, String? key) {
+  ///
+  /// LIFE-226: [pristineOnboardingIsEmpty] doğruysa (yalnız ana veri tabanı için)
+  /// `onboarding_states` tablosundaki TAMAMLANMAMIŞ onboarding satırı kullanıcı
+  /// verisi sayılmaz: `version_completed = 0`, `completed_at` boş, `exit_mode`
+  /// 'completed' değil, tek satır ve `id = 1` (`last_step` ve diğer alanlara
+  /// BAKILMAZ: "Yedeğim var" onboarding'in bir adımındadır). Başka HERHANGİ bir
+  /// tabloda tek satır ya da tamamlanmış/beklenmedik onboarding satırı
+  /// `readableFull`dur. "Boş" hükmü yalnız bütün tablolar açılıp sayılabildiğinde
+  /// verilir; sayım sırasındaki her hata `readableFull` (ezilmez) demektir.
+  static TransferDbState classify(
+    File file,
+    String? key, {
+    bool pristineOnboardingIsEmpty = false,
+  }) {
     if (!file.existsSync()) return TransferDbState.absent;
     if (file.lengthSync() == 0) return TransferDbState.readableEmpty;
     if (key == null || isPlaintextSqlite(file)) {
@@ -123,6 +143,12 @@ abstract final class TransferDatabase {
           .map((r) => r['name'] as String)
           .toList();
       for (final table in tables) {
+        if (pristineOnboardingIsEmpty && table == onboardingTable) {
+          if (!_onboardingRowsArePristine(db)) {
+            return TransferDbState.readableFull;
+          }
+          continue;
+        }
         final quoted = table.replaceAll('"', '""');
         final rows = db.select('SELECT 1 FROM "$quoted" LIMIT 1');
         if (rows.isNotEmpty) return TransferDbState.readableFull;
@@ -134,6 +160,24 @@ abstract final class TransferDatabase {
     } finally {
       db.close();
     }
+  }
+
+  /// `onboarding_states` içeriği yalnız tamamlanmamış varsayılan satırdan mı
+  /// oluşuyor? Sütun eksikliği, tür sapması ya da okuma hatası (istisna) DOLU
+  /// sayılır: çağıranın `catch`i `readableFull` döndürür.
+  static bool _onboardingRowsArePristine(Database db) {
+    final rows = db.select(
+      'SELECT id, version_completed, completed_at, exit_mode '
+      'FROM $onboardingTable',
+    );
+    if (rows.length > 1) return false;
+    for (final row in rows) {
+      if (row['id'] != 1) return false;
+      if (row['version_completed'] != 0) return false;
+      if (row['completed_at'] != null) return false;
+      if (row['exit_mode'] == 'completed') return false;
+    }
+    return true;
   }
 
   // SQLITE_NOTADB (26): yanlış anahtar ya da şifreli/başka dosya; SQLITE_CORRUPT (11).
