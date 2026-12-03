@@ -39,7 +39,7 @@ final class TransferCode {
     if (bytes.length != byteLength) {
       throw ArgumentError('transfer code needs exactly $byteLength bytes');
     }
-    final full = _symbols(_bits(bytes) + '00') + _checkOf(bytes);
+    final full = _symbols('${_bits(bytes)}00') + _checkOf(bytes);
     assert(full.length == _totalSymbols);
     final groups = <String>[
       for (var i = 0; i < full.length; i += 4) full.substring(i, i + 4),
