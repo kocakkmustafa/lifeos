@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# LIFE-195: Supabase Edge Functions (Deno) için tek kapı. CI (architecture.yml) ve
+# yerel eşlenik (tool/ci_local.sh) AYNI betiği koşar; komut listesi
+# supabase/functions/README.md "Local sanity-check" ile birebir aynıdır.
+#
+# --frozen: bayat deno.lock sessizce yeniden yazılmaz, hata olur.
+# Deno yoksa FAIL (CI'da setup-deno kurar; yerelde `brew install deno`).
+set -u
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT" || exit 1
+
+command -v deno >/dev/null 2>&1 || { echo "deno gerekli (Edge Function testleri); kurulu değil" >&2; exit 1; }
+deno --version | head -1
+
+FAIL=0
+run() {
+  echo "▶ $*"
+  "$@" || { echo "❌ düştü: $*" >&2; FAIL=1; }
+}
+
+F=supabase/functions
+run deno check --frozen --config "$F/apple-asn-v2/deno.json" "$F/apple-asn-v2/index.ts"
+run deno test --frozen --no-prompt --config "$F/ai-gateway/deno.json" "$F/ai-gateway/"
+run deno test --frozen --no-prompt --config "$F/google-rtdn/deno.json" "$F/google-rtdn/"
+run deno test --frozen --no-prompt --config "$F/delete-account/deno.json" "$F/delete-account/"
+run deno test --frozen --no-prompt --allow-read="$F/mcp/testdata" --config "$F/mcp/deno.json" "$F/mcp/"
+run deno test --no-prompt --allow-read="$F,supabase/config.toml" "$F/_shared/import_pin_test.ts"
+run deno test --no-prompt "$F/_shared/product_catalog_test.ts"
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "❌ Edge Functions kapısı kırmızı" >&2
+  exit 1
+fi
+echo "✅ Edge Functions kapısı temiz"

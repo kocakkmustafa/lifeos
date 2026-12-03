@@ -103,6 +103,8 @@ step_gates() {
   fi
   python3 tool/tests/test_generate_catalog_locales.py || rc=1
   python3 tool/generate_catalog_locales.py --app-root . --check || rc=1
+  # LIFE-195: Edge Functions (Deno) — CI'daki `edge-functions` işiyle aynı betik
+  bash tool/edge_functions_check.sh || rc=1
   return $rc
 }
 
