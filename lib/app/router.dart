@@ -17,6 +17,7 @@ import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
+import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart';
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
@@ -110,6 +111,12 @@ final router = GoRouter(
       builder: (_, _) => const ResetPasswordScreen(),
     ),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
+    // LIFE-142 PR3: yeni telefonda "eski telefonumdan yedeğim var". `/onboarding/`
+    // altında olduğu için ilk kurulum kapıları bu yolu yönlendirmez.
+    GoRoute(
+      path: '/onboarding/transfer',
+      builder: (_, _) => const TransferRestoreScreen(),
+    ),
 
     // ── Shell Route: persistent bottom bar on all screens ──────
     ShellRoute(

@@ -1,0 +1,109 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import 'package:lifeos/core/storage/backup_exclusion.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+
+/// LIFE-142 PR3: eski düz (şifresiz) JSON yedekleri.
+///
+/// 1.6.1 ve öncesi `Documents/lifeos_backups/` altına günlük, ölçüm vb. verileri
+/// DÜZ metin olarak yazıyordu. Bu sürümden itibaren hiçbir düz yedek yazılmaz.
+/// Mevcut eski dosyalar BULUNUR ve kullanıcıya sorulur; kullanıcı onaylamadan
+/// hiçbir şey silinmez. Bu dosya yalnız iki iş yapar:
+///
+///  * [scan]: salt okur sayım (silmez, taşımaz, değiştirmez);
+///  * [deleteWithConsent]: yalnız [LegacyBackupDeletionConsent] ile silebilir.
+///    Onay nesnesi yalnız kullanıcının "Sil" dediği yerde üretilir.
+final class LegacyBackupSummary {
+  const LegacyBackupSummary({required this.fileCount, required this.bytes});
+
+  static const LegacyBackupSummary none = LegacyBackupSummary(
+    fileCount: 0,
+    bytes: 0,
+  );
+
+  final int fileCount;
+  final int bytes;
+
+  bool get isEmpty => fileCount == 0;
+}
+
+/// Kullanıcının eski düz yedeklerin silinmesini açıkça onayladığının kanıtı.
+/// Bir ekranın "Sil" düğmesinden başka yerde üretilmez; silme işlevi bunsuz
+/// çağrılamaz.
+final class LegacyBackupDeletionConsent {
+  const LegacyBackupDeletionConsent.userConfirmed();
+}
+
+abstract final class LegacyBackupCleanup {
+  /// Yönetilen yedek klasöründeki (bağlantı izlenmeden) düz dosyaları sayar.
+  /// Hiçbir şeyi değiştirmez. Mobil olmayan ortamda ve klasör yoksa boştur.
+  static Future<LegacyBackupSummary> scan({Directory? documentsDir}) async {
+    final root = await _root(documentsDir);
+    if (root == null) return LegacyBackupSummary.none;
+    final type = await FileSystemEntity.type(root.path, followLinks: false);
+    if (type != FileSystemEntityType.directory) return LegacyBackupSummary.none;
+    var count = 0;
+    var bytes = 0;
+    try {
+      await for (final entity in root.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is File) {
+          count++;
+          try {
+            bytes += await entity.length();
+          } catch (_) {}
+        }
+      }
+    } on FileSystemException {
+      // Okunamayan klasör: sayım eksik kalabilir; silme yine yalnız onayla.
+    }
+    return LegacyBackupSummary(fileCount: count, bytes: bytes);
+  }
+
+  /// iOS'ta eski dosyalar silinene dek cihaz yedeğine girmesin diye klasörü
+  /// işaretler (PR-G). Silmez. Başarısızlık yutulur.
+  static Future<void> keepOutOfDeviceBackup({Directory? documentsDir}) async {
+    final documents = documentsDir ?? await _documents();
+    if (documents == null) return;
+    await BackupExclusion.applyTo(documents);
+  }
+
+  /// Yalnız kullanıcı onayıyla. Yönetilen klasörü (ve içindeki her şeyi)
+  /// siler; "son yedek" kaydını temizler. Başka hiçbir yere dokunmaz.
+  static Future<void> deleteWithConsent(
+    LegacyBackupDeletionConsent consent, {
+    Directory? documentsDir,
+  }) async {
+    final root = await _root(documentsDir);
+    if (root == null) return;
+    await BackupLifecycle.deleteManagedFiles(
+      documentsDir: documentsDir ?? root.parent,
+    );
+    try {
+      await HiveService.updateScopedMeta({
+        'lastBackupPath': null,
+        'lastBackupAtEpochMs': null,
+      });
+    } catch (_) {
+      // Kayıt temizliği dosyaların silinmesini geri almaz.
+    }
+  }
+
+  static Future<Directory?> _documents() async {
+    if (!Platform.isIOS && !Platform.isAndroid) return null;
+    return getApplicationDocumentsDirectory();
+  }
+
+  static Future<Directory?> _root(Directory? documentsDir) async {
+    final documents = documentsDir ?? await _documents();
+    if (documents == null) return null;
+    final root = BackupLifecycle.managedDirectory(documents);
+    return Directory(p.normalize(root.path));
+  }
+}

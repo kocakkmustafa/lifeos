@@ -1,0 +1,97 @@
+import 'dart:io';
+import 'dart:ui' show Rect;
+
+import 'package:file_selector/file_selector.dart' as selector;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'package:lifeos/core/transfer/transfer_code.dart';
+import 'package:lifeos/core/transfer/transfer_restore_service.dart';
+import 'package:lifeos/core/transfer/transfer_runtime.dart';
+
+/// Üretilen taşıma dosyası ve kodu. Kod YALNIZ bellekte yaşar: diske, günlüğe,
+/// panoya ya da kalıcı kayda yazılmaz.
+final class TransferPackage {
+  const TransferPackage({required this.file, required this.code});
+  final File file;
+
+  /// Görünen biçim: `TC1-XXXX-…`.
+  final String code;
+}
+
+/// Ekranların kullandığı tek yüzey: testte sahteyle değiştirilir.
+abstract interface class TransferActions {
+  /// Kod üretir, paketi geçici dizine yazar. Hata: `TransferExportException`.
+  Future<TransferPackage> createPackage();
+
+  /// Yerel paylaşım sayfasını açar (dosya telefondan YALNIZ kullanıcı
+  /// paylaşınca çıkar).
+  Future<void> share(File file, {Rect? origin});
+
+  /// Dosya seçici (yeni telefonda taşıma dosyası). İptalde `null`.
+  Future<File?> pickPackageFile();
+
+  /// Paylaşım için yazılmış geçici dosyayı siler.
+  Future<void> discardOutput();
+
+  /// [codeText]: kullanıcının yazdığı metin. Geçersizse `null` döner ve hiçbir
+  /// şeye dokunulmaz.
+  Future<TransferRestoreResult?> restore(File package, String codeText);
+
+  /// Sürdürülemeyen yarım geri yüklemeyi bırakır (dosyalar silinmez).
+  Future<void> abandonPending();
+}
+
+class RealTransferActions implements TransferActions {
+  const RealTransferActions();
+
+  @override
+  Future<TransferPackage> createPackage() async {
+    final service = await TransferRuntime.exportService();
+    final codeBytes = TransferCode.generate();
+    final outputDir = await TransferRuntime.freshOutputDir();
+    try {
+      final file = await service.export(code: codeBytes, outputDir: outputDir);
+      return TransferPackage(file: file, code: TransferCode.encode(codeBytes));
+    } catch (_) {
+      await TransferRuntime.deleteOutputDir();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> share(File file, {Rect? origin}) async {
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], sharePositionOrigin: origin),
+    );
+  }
+
+  @override
+  Future<File?> pickPackageFile() async {
+    // Tür süzgeci yok: özel uzantı (.lxt) iOS'ta tanınmayabilir; paket
+    // başlığı zaten doğrulanır.
+    final picked = await selector.openFile();
+    return picked == null ? null : File(picked.path);
+  }
+
+  @override
+  Future<void> discardOutput() => TransferRuntime.deleteOutputDir();
+
+  @override
+  Future<TransferRestoreResult?> restore(File package, String codeText) async {
+    final code = TransferCode.parse(codeText);
+    if (code == null) return null;
+    final service = await TransferRuntime.restoreService();
+    return service.restore(package: package, code: code);
+  }
+
+  @override
+  Future<void> abandonPending() async {
+    final service = await TransferRuntime.restoreService();
+    await service.abandonPending();
+  }
+}
+
+final transferActionsProvider = Provider<TransferActions>(
+  (ref) => const RealTransferActions(),
+);

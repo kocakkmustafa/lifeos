@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
+import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -30,6 +31,10 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
   bool _isWiping = false;
 
+  /// LIFE-142 PR3: "Eski telefonumdan yedeğim var" akışı bu ekranın içinde
+  /// açılır (bu noktada bir Navigator/yönlendirici yoktur).
+  bool _showTransfer = false;
+
   bool get _keyAccessUnavailable =>
       RecoveryOrchestrator.isKeyAccessUnavailable(widget.error);
 
@@ -39,11 +44,16 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   /// "Set this phone up again from an encrypted computer backup" is only true
   /// on iOS (the keychain travels in an encrypted Finder/iTunes backup).
   /// Android keystore keys do not, so Android must not be promised that way.
+  /// CİHAZ TESTİNE BAĞLI METİN (H1 🧪 5b): iOS cümlesi "şifreli bir bilgisayar
+  /// yedeğinden yeniden kurun" doğrulanmazsa `sysRecoveryKeyMissingBody`dan
+  /// çıkarılır. 2. paragraf iki platformda da özellik adını (`xferFeatureName`)
+  /// yer tutucuyla aynen taşır.
   String get _keyMissingBody {
     final l10n = AppLocalizations.of(context)!;
+    final feature = l10n.xferFeatureName;
     return Theme.of(context).platform == TargetPlatform.iOS
-        ? l10n.sysRecoveryKeyMissingBody
-        : l10n.sysRecoveryKeyMissingBodyAndroid;
+        ? l10n.sysRecoveryKeyMissingBody(feature)
+        : l10n.sysRecoveryKeyMissingBodyAndroid(feature);
   }
 
   String get _errorMessage => _keyMissing
@@ -143,6 +153,17 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (_showTransfer) {
+      return Scaffold(
+        backgroundColor: LifePalette.of(context).bgPrimary,
+        appBar: AppBar(title: Text(l10n.xferNewPhoneEntry)),
+        body: SafeArea(
+          child: TransferRestoreView(
+            onBack: () => setState(() => _showTransfer = false),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: LifePalette.of(
         context,
@@ -220,6 +241,19 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   ),
                 ),
                 if (_keyMissing) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      key: const ValueKey('recovery-transfer-entry'),
+                      onPressed: () => setState(() => _showTransfer = true),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(l10n.xferNewPhoneEntry),
+                    ),
+                  ),
                   // LIFE-142: the explanation above comes first; reset stays
                   // available but is secondary (text button) with its own
                   // plain-language warning, never the primary action.

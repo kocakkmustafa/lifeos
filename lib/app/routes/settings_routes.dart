@@ -8,6 +8,7 @@ import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/features/settings/mentor_persona_screen.dart';
 import 'package:lifeos/features/health_logs/health_logs_screen.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
+import 'package:lifeos/features/transfer/presentation/transfer_export_screen.dart';
 import 'package:lifeos/features/export/export_screen.dart';
 import 'package:lifeos/features/import/presentation/import_screen.dart';
 import 'package:lifeos/features/archive_center/archive_center_screen.dart';
@@ -53,6 +54,10 @@ final List<RouteBase> settingsRoutes = [
   GoRoute(
       path: '/settings/backup',
       builder: (_, _) => const BackupRestoreScreen()),
+  // LIFE-142 PR3: "Telefon değiştiriyorum" (eski telefonda taşıma dosyası).
+  GoRoute(
+      path: '/settings/transfer',
+      builder: (_, _) => const TransferExportScreen()),
   GoRoute(
       path: '/settings/export', builder: (_, _) => const ExportScreen()),
   GoRoute(

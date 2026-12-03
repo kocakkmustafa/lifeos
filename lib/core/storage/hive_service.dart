@@ -15,7 +15,6 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
-import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 final class HiveWipeIncomplete implements Exception {
@@ -46,6 +45,17 @@ class HiveService {
   @visibleForTesting
   static void debugResetInitializedForTesting() {
     _initialized = false;
+  }
+
+  /// LIFE-142: closes every Hive box and marks storage "not open" so a
+  /// phone-transfer export (consistent copy) or restore can touch the files.
+  /// [init] opens everything again; the cached cipher is dropped so a key
+  /// replaced by a restore is read fresh.
+  static Future<void> closeForTransfer() async {
+    await Hive.close();
+    _initialized = false;
+    _appHealthLogsBox = null;
+    _cipher = null;
   }
 
   static void Function()? _onDataChanged;
@@ -1852,49 +1862,6 @@ class HiveService {
         return jsonEncode(map);
       }, operation: operation);
 
-  static Future<String> exportBackupToFile({
-    BackupOperation? operation,
-  }) => BackupLifecycle.run((lease) async {
-    final json = await exportBackupJson(operation: lease);
-    lease.checkCurrent();
-    final mobile = _usesMobileBackupPath;
-    final path = await _backupExportPath(lease);
-    try {
-      lease.checkCurrent();
-      if (path == null) {
-        await _logHealth(
-          'error',
-          'backup_export_failed',
-          data: {'reason': 'no_export_path'},
-        );
-        throw StateError('Export not supported');
-      }
-      final file = File(path);
-      if (mobile) {
-        final partial = File('$path.partial');
-        await partial.writeAsString(json, flush: true);
-        lease.checkCurrent();
-        await partial.rename(path);
-      } else {
-        await file.writeAsString(json);
-      }
-      lease.checkCurrent();
-      await _logHealth('info', 'backup_exported', data: {'path': path});
-      lease.checkCurrent();
-      return path;
-    } catch (_) {
-      // Only this operation's unique app-owned child. Never delete macOS or
-      // test-directory exports, which may be an existing user-selected file.
-      if (mobile && path != null) {
-        final destination = File(path).parent;
-        if (await destination.exists()) {
-          await destination.delete(recursive: true);
-        }
-      }
-      rethrow;
-    }
-  }, operation: operation);
-
   static Future<BackupPreview> previewBackupFromJson(String json) async {
     try {
       final decoded = jsonDecode(json);
@@ -2136,20 +2103,12 @@ class HiveService {
     final legacyNotes = _readList(data['notes']);
     final tombstones = _readList(data['tombstones']);
 
-    try {
-      await exportBackupToFile(operation: lease);
-    } on BackupOperationCancelled {
-      rethrow;
-    } catch (_) {
-      lease.checkCurrent();
-      await _logHealth('warn', 'backup_restore_safety_export_failed');
-      // Preserve the current data when its recovery copy could not be written.
-      rethrow;
-    }
     lease.checkCurrent();
 
-    // Keep the safety-export/error priority above, then complete the existing
-    // pure journal/legacy conversions before destructive replace. A legacy
+    // LIFE-142 PR3: no plain safety export is written any more (a plain JSON
+    // copy of the user's data in app storage was the exposure PR3 removes);
+    // the restore's own rollback intent covers a failed replace. Complete the
+    // existing pure journal/legacy conversions before destructive replace. A legacy
     // epoch can be outside DateTime's range even when preview accepts its
     // dateKey/note. Keep the same valid/skipped rules; conversion errors must
     // leave current backup-owned content untouched rather than fail mid-apply.
@@ -2893,70 +2852,6 @@ class HiveService {
       if (type != expected) return path;
     }
     return candidate;
-  }
-
-  static Future<String?> _backupExportPath(BackupOperation operation) async {
-    operation.checkCurrent();
-    final override = debugBackupExportDirectory;
-    if (override != null) return '$override/${_backupFileName()}';
-    if (_usesMobileBackupPath) {
-      final documents = await getApplicationDocumentsDirectory();
-      operation.checkCurrent();
-      final backups = BackupLifecycle.managedDirectory(documents);
-      if (await FileSystemEntity.type(backups.path, followLinks: false) ==
-          FileSystemEntityType.link) {
-        throw FileSystemException(
-          'Managed backup directory is a link',
-          backups.path,
-        );
-      }
-      operation.checkCurrent();
-      await backups.create(recursive: true);
-      operation.checkCurrent();
-      // LIFE-142: keep the plain export out of the iOS device backup. A failed
-      // flag never blocks the user's own export; it is only logged.
-      final excluded = await BackupExclusion.applyTo(
-        documents,
-        operatingSystem: debugBackupOperatingSystem,
-      );
-      if (!excluded) {
-        await _logHealth('warn', 'backup_folder_not_excluded');
-      }
-      operation.checkCurrent();
-      // A unique child of persistent Documents, not the system cache/temp.
-      final destination = await backups.createTemp('export_');
-      try {
-        operation.checkCurrent();
-        return '${destination.path}/${_backupFileName()}';
-      } catch (_) {
-        await destination.delete(recursive: true);
-        rethrow;
-      }
-    }
-    final operatingSystem =
-        debugBackupOperatingSystem ?? Platform.operatingSystem;
-    if (operatingSystem != 'macos') return null;
-    final home = debugBackupHomeDirectory ?? Platform.environment['HOME'];
-    if (home == null || home.isEmpty) return null;
-    final docs = Directory('$home/Documents');
-    final downloads = Directory('$home/Downloads');
-    Directory target;
-    if (docs.existsSync()) {
-      target = docs;
-    } else if (downloads.existsSync()) {
-      target = downloads;
-    } else {
-      target = Directory(home);
-    }
-    return '${target.path}/${_backupFileName()}';
-  }
-
-  static String _backupFileName() {
-    final ts = DateTime.now();
-    String two(int v) => v.toString().padLeft(2, '0');
-    return 'lifeos_backup_'
-        '${ts.year}${two(ts.month)}${two(ts.day)}_'
-        '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
   }
 
   static Future<void> _logHealth(

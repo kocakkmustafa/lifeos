@@ -172,26 +172,6 @@ class BackupRestoreController extends AsyncNotifier<BackupRestoreState> {
     }
   }
 
-  Future<void> exportBackup() =>
-      _operate('backup_export_failed', (operation, current) async {
-        final path = await HiveService.exportBackupToFile(operation: operation);
-        operation.checkCurrent();
-        final now = DateTime.now().millisecondsSinceEpoch;
-        await HiveService.updateScopedMeta({
-          'lastBackupPath': path,
-          'lastBackupAtEpochMs': now,
-        });
-        operation.checkCurrent();
-        state = AsyncValue.data(
-          current.copyWith(
-            isBusy: false,
-            lastExportPath: path,
-            lastExportAtEpochMs: now,
-            error: null,
-          ),
-        );
-      });
-
   Future<void> loadPreviewFromPath(
     String path,
   ) => _operate('backup_preview_failed', (operation, current) async {

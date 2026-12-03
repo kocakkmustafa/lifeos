@@ -18,6 +18,8 @@ import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
+import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
 class BootScreen extends ConsumerStatefulWidget {
@@ -34,6 +36,10 @@ class _BootScreenState extends ConsumerState<BootScreen> {
   Object? _error;
   bool _didRefreshRouter = false;
 
+  /// LIFE-142 PR3: yarım kalmış taşıma geri yüklemesi kapısı. `proceed` dışında
+  /// normal açılış YOKTUR.
+  TransferGateOutcome _transferGate = TransferGateOutcome.proceed;
+
   @override
   void initState() {
     super.initState();
@@ -48,6 +54,17 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     // kalıyor ve ekran SONSUZA DEK yükleme spinner'ında donuyordu — Drift
     // tarafında aynı senaryo için RecoveryScreen varken Hive tarafında yoktu.
     try {
+      // LIFE-142 PR3: yarım kalmış bir taşıma geri yüklemesi, HİÇBİR veri
+      // açılmadan önce sürdürülür; başarısızsa normal açılış yapılmaz.
+      final gate = await TransferBootGate.run();
+      if (gate != TransferGateOutcome.proceed) {
+        if (!mounted) return;
+        setState(() => _transferGate = gate);
+        return;
+      }
+      if (_transferGate != TransferGateOutcome.proceed && mounted) {
+        setState(() => _transferGate = TransferGateOutcome.proceed);
+      }
       await SecureWipeService.checkAndResumeWipe();
 
       // Move Hive Init and Migration here to not block main()
@@ -137,9 +154,28 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     }
   }
 
+  Future<void> _abandonTransferAndContinue() async {
+    try {
+      await TransferBootGate.abandon();
+    } catch (_) {
+      // Bırakılamadıysa kapı yeniden denemede yine durur; veri silinmez.
+    }
+    if (!mounted) return;
+    await _initializeApp();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (_transferGate == TransferGateOutcome.restartRequired) {
+      return const TransferRestartScreen();
+    }
+    if (_transferGate == TransferGateOutcome.failed) {
+      return TransferResumeFailedScreen(
+        onRetry: _initializeApp,
+        onAbandon: _abandonTransferAndContinue,
+      );
+    }
     if (_status == DbBootStatus.success) {
       if (!_didRefreshRouter) {
         _didRefreshRouter = true;
