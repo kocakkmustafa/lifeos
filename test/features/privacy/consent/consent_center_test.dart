@@ -214,17 +214,29 @@ void main() {
     expect(h.status(ConsentPurpose.aiTransfer), h.copy.statusGranted);
   });
 
-  testWidgets('oturum yokken R1 verilmez ve nedeni söylenir', (tester) async {
-    final h = _Harness(account: null);
-    await h.pump(tester);
-    await _tap(tester, 'consent-R1-grant');
-    expect(find.text(h.copy.outcomeSignedOut), findsOneWidget);
-    expect(h.status(ConsentPurpose.aiTransfer), h.copy.statusNotAsked);
-    expect(h.store.read(), ConsentSnapshot.empty);
-    // R3 hesapsız da verilir.
-    await _tap(tester, 'consent-R3-grant');
-    expect(h.status(ConsentPurpose.crashReport), h.copy.statusGranted);
-  });
+  testWidgets(
+    'oturum yokken hiçbir izin verilmez (dördü de hesaba bağlı) ve nedeni söylenir',
+    (tester) async {
+      final h = _Harness(account: null);
+      await h.pump(tester);
+      await _tap(tester, 'consent-R1-grant');
+      expect(find.text(h.copy.outcomeSignedOut), findsOneWidget);
+      expect(h.status(ConsentPurpose.aiTransfer), h.copy.statusNotAsked);
+      expect(h.store.read(), ConsentSnapshot.empty);
+      // R2, R3, R4 de hesaba bağlıdır (sahip değişimi kararı c127c4d).
+      for (final code in ['R2', 'R3', 'R4']) {
+        await _tap(tester, 'consent-$code-grant');
+        expect(
+          find.text(h.copy.outcomeSignedOut),
+          findsWidgets,
+          reason: code,
+        );
+      }
+      expect(h.store.read(), ConsentSnapshot.empty);
+      expect(h.remote.calls, isEmpty);
+      expect(h.effects.calls, isEmpty);
+    },
+  );
 
   group('LIFE-194: sağlık+finans birlikte (günlük/ölçü çıkarımı)', () {
     String state(WidgetTester t, String task) => (t.widget<Text>(

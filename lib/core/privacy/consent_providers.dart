@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/privacy/consent_service.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
@@ -19,7 +23,15 @@ final consentSnapshotProvider =
 
 class ConsentSnapshotNotifier extends Notifier<ConsentSnapshot> {
   @override
-  ConsentSnapshot build() => ref.read(consentStoreProvider).read();
+  ConsentSnapshot build() {
+    // Sahip değişimi (c127c4d): hesap değişince R2/R3 kapısı yeni hesaba göre
+    // yeniden değerlendirilir; çökme raporu yürütücüsü (Sentry) de buna uyar.
+    ref.listen<String?>(consentAccountIdProvider, (prev, next) {
+      if (prev == next) return;
+      unawaited(CrashReportingRuntime.apply(crashReportingAllowed()));
+    });
+    return ref.read(consentStoreProvider).read();
+  }
 
   void replace(ConsentSnapshot next) => state = next;
 }

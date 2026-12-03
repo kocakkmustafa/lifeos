@@ -22,6 +22,7 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
   bool build() {
     // Rebuilds whenever a consent decision is recorded.
     ref.watch(consentSnapshotProvider);
+    ref.watch(consentAccountIdProvider); // sahip değişimi
     try {
       return crashReportingAllowed();
     } catch (_) {
