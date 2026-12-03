@@ -27,8 +27,10 @@ local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
 remote, so they need no lock file. `_shared/import_pin_test.ts` fails when an
 import is unpinned, a function has no `deno.json`, a function that imports
 remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
-`supabase/config.toml`. **No CI job runs Deno yet**: the test is run by hand
-until the CI owner adds a step (contract request in the LIFE-173 pull request).
+`supabase/config.toml`. CI runs Deno (LIFE-195): the `edge-functions` job in
+`.github/workflows/architecture.yml` and `tool/ci_local.sh` both run
+`tool/edge_functions_check.sh`, the single list of the commands below (Deno pinned to the
+version in the workflow, `--frozen`).
 Whether `supabase functions deploy` reads `deno.lock` is not verified; until it
 is, the exact versions in the imports are the reproducibility guarantee and the
 lock is the extra check. `supabase/config.toml` (tracked) holds each function's

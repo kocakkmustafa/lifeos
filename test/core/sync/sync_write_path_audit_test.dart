@@ -1,17 +1,17 @@
-// LIFE-046 · senkron yolu doğrulaması: bulut eşitleme bayrağı AÇIKKEN kayıtlar
-// hangi tabloya, şifreli mi yazılıyor? Gerçek SyncService + Hive; ağ yalnız
-// bellek içi bir MockClient'tır (canlı Supabase kanıtı DEĞİL, yalnız istemcinin
-// hangi uç noktaya hangi yöntemle yazdığını ölçer). Sentetik hesap, geçici Hive.
+// LIFE-046 + LIFE-096 · senkron yazım yolu denetimi: bulut eşitleme bayrağı
+// AÇIKKEN kayıtlar hangi tabloya, şifreli mi yazılıyor? Gerçek SyncService +
+// Hive; ağ yalnız bellek içi bir MockClient'tır (canlı Supabase kanıtı DEĞİL,
+// yalnız istemcinin hangi uç noktaya hangi yöntemle yazdığını ölçer). Sentetik
+// hesap, geçici Hive.
 //
 // Üç durum ölçülür:
 //   A) yayın derlemesi (ENABLE_CLOUD_SYNC tanımsız)  → `syncNow` ağa istek atmaz
-//   B) bayrak açık, şifreli yol KAPALI (kodda varsayılan, tek durum) → düz
-//      `trackers` / `tracker_entries` tablolarına yazar  ← BULGU (LIFE-046)
+//   B) bayrak açık, şifreli yol KAPALI → düz yol kodda KAPALI (LIFE-096):
+//      düz `trackers` / `tracker_entries` tablolarına yazım 0, ağa istek yok,
+//      eşitleme sessiz "başarı" yerine hata durumuna düşer
+//      (LIFE-046 bulgusu: bu durum önceden düz tablolara şifresiz yazıyordu)
 //   C) bayrak açık, şifreli yol AÇIK (yalnız testte açılabilir)     → düz
 //      tablolara yazım 0; yazılan `encrypted_sync_records` gövdesinde düz metin yok
-//
-// B testi bugünkü durumu kayda geçirir. LIFE-096 düz yazım yolunu kodda kapatınca
-// B'nin beklentisi "düz yazım 0"a çevrilir; o PR bu dosyayı günceller.
 import 'dart:convert';
 import 'dart:io';
 
@@ -227,22 +227,32 @@ void main() {
   );
 
   test(
-    'B · BULGU: bayrak açık + şifreli yol kapalı → düz trackers/tracker_entries '
-    'tablolarına yazar',
+    'B · bayrak açık + şifreli yol kapalı → düz yol kapalı: yazım 0, istek 0, '
+    'durum hata',
     () async {
       SyncService.debugCloudSyncAvailableOverride = true;
       await seedLocalAndEnable(encryptedPath: false);
       await SyncService.syncNow();
 
-      final plain = rest.writesTo(_plainTables).toList();
-      final tablesWritten = plain.map((r) => r.url.pathSegments.last).toSet();
-      expect(tablesWritten, _plainTables, reason: 'düz yazım yolu bugün açık');
-      // Düz metin gerçekten ağ gövdesinde (şifresiz).
-      final bodies = plain.map((r) => r.body).join('\n');
-      expect(bodies, contains(_trackerTitle));
-      expect(bodies, contains(_entryNote));
-      // Şifreli tabloya hiç yazılmadı: şifreli yol bu durumda devre dışı.
+      expect(
+        rest.writesTo(_plainTables),
+        isEmpty,
+        reason: 'düz tablolara yazım kodda kapalı olmalı',
+      );
       expect(rest.writesTo({kEncryptedSyncTable}), isEmpty);
+      expect(
+        rest.requests,
+        isEmpty,
+        reason: 'şifreli yol açık değilken ağa hiç gidilmez (okuma dahil)',
+      );
+      // Sessiz başarı yok: durum hata, ileti sabit ve içerik taşımaz.
+      final meta = HiveService.readScopedMeta();
+      expect(meta['syncStatus'], 'error');
+      expect(
+        meta['lastSyncError'],
+        contains(SyncService.kPlainPathClosedMessage),
+      );
+      expect(meta['lastSyncError'], isNot(contains(_trackerTitle)));
     },
   );
 
