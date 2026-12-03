@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10723,6 +10722,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die App kann gerade nicht auf den Sicherheitsschlüssel deiner Daten zugreifen. Versuche es erneut, sobald der sichere Speicher verfügbar ist, oder kontaktiere den Support. Das Zurücksetzen lokaler Daten stellt den Schlüsselzugriff nicht wieder her.';
 
   @override
+  String get sysRecoveryKeyMissingBody =>
+      'Deine Daten sind noch auf diesem Telefon, aber der Sicherheitsschlüssel ist beim Sichern oder Wechseln des Telefons nicht mitgekommen.\n\nWenn du dein altes Telefon noch hast, exportiere deine Daten dort oder richte dieses Telefon aus einer verschlüsselten Computer-Sicherung neu ein.\n\nWenn du das alte Telefon nicht mehr hast, können diese Daten nicht geöffnet werden. Du kannst zurücksetzen und neu anfangen.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Beim Zurücksetzen werden die Daten auf diesem Telefon dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
   String get sysRecoveryRetry => 'Erneut versuchen';
 
   @override
@@ -11247,7 +11254,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10598,6 +10597,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Verileriniz bu telefonda duruyor, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken yanında gelmedi.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz yoksa bu veriler açılamaz; sıfırlayıp yeniden başlayabilirsiniz.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.';
 
   @override
   String get sysRecoveryRetry => 'Tekrar dene';

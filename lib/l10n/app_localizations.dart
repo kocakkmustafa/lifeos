@@ -19151,6 +19151,18 @@ abstract class AppLocalizations {
   /// **'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.'**
   String get sysRecoveryKeyAccessUnavailable;
 
+  /// No description provided for @sysRecoveryKeyMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nIf your old phone is still available, export your data there, or set this phone up again from an encrypted computer backup.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.'**
+  String get sysRecoveryKeyMissingBody;
+
+  /// No description provided for @sysRecoveryKeyMissingResetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting permanently deletes the data stored on this phone. It cannot be undone.'**
+  String get sysRecoveryKeyMissingResetNote;
+
   /// No description provided for @sysRecoveryRetry.
   ///
   /// In en, this message translates to:

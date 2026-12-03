@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10693,6 +10692,14 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'Aplikacja nie ma teraz dostępu do klucza zabezpieczającego Twoje dane. Spróbuj ponownie, gdy bezpieczna pamięć będzie dostępna, lub skontaktuj się z pomocą. Reset danych lokalnych nie przywróci dostępu do klucza.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Twoje dane nadal są na tym telefonie, ale klucz zabezpieczający nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nJeśli nadal masz stary telefon, wyeksportuj tam swoje dane albo skonfiguruj ten telefon ponownie z zaszyfrowanej kopii zapasowej na komputerze.\n\nJeśli nie masz już starego telefonu, tych danych nie można otworzyć. Możesz zresetować i zacząć od nowa.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Reset trwale usuwa dane z tego telefonu. Tej operacji nie można cofnąć.';
 
   @override
   String get sysRecoveryRetry => 'Spróbuj ponownie';

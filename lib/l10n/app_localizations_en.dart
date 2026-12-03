@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10620,6 +10619,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nIf your old phone is still available, export your data there, or set this phone up again from an encrypted computer backup.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Resetting permanently deletes the data stored on this phone. It cannot be undone.';
 
   @override
   String get sysRecoveryRetry => 'Try again';

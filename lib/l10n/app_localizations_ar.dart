@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10609,6 +10608,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'لا يستطيع التطبيق الوصول إلى مفتاح أمان بياناتك الآن. أعِد المحاولة عند إتاحة التخزين الآمن، أو تواصل مع الدعم. إعادة ضبط البيانات المحلية لن تُعيد الوصول إلى المفتاح.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'بياناتك ما زالت على هذا الهاتف، لكن مفتاح الأمان لم ينتقل معها عند النسخ الاحتياطي أو تغيير الهاتف.\n\nإذا كان هاتفك القديم ما زال متاحًا، فصدّر بياناتك منه، أو أعِد إعداد هذا الهاتف من نسخة احتياطية مشفّرة على الكمبيوتر.\n\nإذا لم يعد لديك الهاتف القديم، فلا يمكن فتح هذه البيانات. يمكنك إعادة الضبط والبدء من جديد.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'تؤدي إعادة الضبط إلى حذف البيانات الموجودة على هذا الهاتف نهائيًا، ولا يمكن التراجع عن ذلك.';
 
   @override
   String get sysRecoveryRetry => 'المحاولة مجددًا';

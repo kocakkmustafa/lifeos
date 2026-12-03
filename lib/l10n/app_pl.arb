@@ -5220,6 +5220,8 @@
   "sysRecoverySecurityWarning": "OSTRZEŻENIE DOTYCZĄCE BEZPIECZEŃSTWA",
   "sysRecoveryDbFailed": "Nie udało się otworzyć bazy danych.",
   "sysRecoveryKeyAccessUnavailable": "Aplikacja nie ma teraz dostępu do klucza zabezpieczającego Twoje dane. Spróbuj ponownie, gdy bezpieczna pamięć będzie dostępna, lub skontaktuj się z pomocą. Reset danych lokalnych nie przywróci dostępu do klucza.",
+  "sysRecoveryKeyMissingBody": "Twoje dane nadal są na tym telefonie, ale klucz zabezpieczający nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nJeśli nadal masz stary telefon, wyeksportuj tam swoje dane albo skonfiguruj ten telefon ponownie z zaszyfrowanej kopii zapasowej na komputerze.\n\nJeśli nie masz już starego telefonu, tych danych nie można otworzyć. Możesz zresetować i zacząć od nowa.",
+  "sysRecoveryKeyMissingResetNote": "Reset trwale usuwa dane z tego telefonu. Tej operacji nie można cofnąć.",
   "sysRecoveryRetry": "Spróbuj ponownie",
   "sysRecoveryResetLocalDestructive": "Zresetuj dane lokalne (operacja destrukcyjna)",
   "sysRecoveryResetTitle": "Zresetować wszystkie dane lokalne?",

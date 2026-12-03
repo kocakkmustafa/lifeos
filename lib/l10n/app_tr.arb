@@ -4727,6 +4727,8 @@
   "sysRecoverySecurityWarning": "GÜVENLİK UYARISI",
   "sysRecoveryDbFailed": "Veritabanı açılamadı.",
   "sysRecoveryKeyAccessUnavailable": "Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.",
+  "sysRecoveryKeyMissingBody": "Verileriniz bu telefonda duruyor, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken yanında gelmedi.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz yoksa bu veriler açılamaz; sıfırlayıp yeniden başlayabilirsiniz.",
+  "sysRecoveryKeyMissingResetNote": "Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.",
   "sysRecoveryRetry": "Tekrar dene",
   "sysRecoveryResetLocalDestructive": "Yerel veriyi sıfırla (yıkıcı)",
   "sysRecoveryResetTitle": "Tüm Yerel Veriler Sıfırlansın mı?",

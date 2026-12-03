@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10729,6 +10728,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'La app no puede acceder ahora a la clave de seguridad de tus datos. Reinténtalo cuando esté disponible el almacenamiento seguro o contacta a soporte. Restablecer los datos locales no recuperará el acceso a la clave.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Tus datos siguen en este teléfono, pero la clave de seguridad no llegó con ellos al hacer la copia de seguridad o cambiar de teléfono.\n\nSi aún tienes tu teléfono anterior, exporta tus datos allí o vuelve a configurar este teléfono desde una copia de seguridad cifrada del ordenador.\n\nSi ya no tienes el teléfono anterior, estos datos no se pueden abrir. Puedes restablecer y empezar de nuevo.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Restablecer elimina de forma permanente los datos de este teléfono. No se puede deshacer.';
 
   @override
   String get sysRecoveryRetry => 'Intentar de nuevo';
@@ -23849,6 +23856,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'La app no puede acceder ahora a la clave de seguridad de tus datos. Reinténtalo cuando esté disponible el almacenamiento seguro o contacta a soporte. Restablecer los datos locales no recuperará el acceso a la clave.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Tus datos siguen en este teléfono, pero la clave de seguridad no llegó con ellos al hacer la copia de seguridad o cambiar de teléfono.\n\nSi aún tienes tu teléfono anterior, exporta tus datos allí o vuelve a configurar este teléfono desde una copia de seguridad cifrada del ordenador.\n\nSi ya no tienes el teléfono anterior, estos datos no se pueden abrir. Puedes restablecer y empezar de nuevo.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Restablecer elimina de forma permanente los datos de este teléfono. No se puede deshacer.';
 
   @override
   String get sysRecoveryRetry => 'Intentar de nuevo';

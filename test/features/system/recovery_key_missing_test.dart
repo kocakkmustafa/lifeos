@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/database/database_boot_manager.dart';
+import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
+import 'package:lifeos/features/system/recovery/recovery_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+// LIFE-142: "data is here, key did not come over" gets honest, localized
+// guidance; reset stays reachable but never as the primary action; the raw
+// exception text is never shown.
+void main() {
+  Widget host(Locale locale, Object? error) => MaterialApp(
+    locale: locale,
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: RecoveryScreen(
+      status: DbBootStatus.failedStorageInit,
+      error: error,
+      onRetry: () {},
+    ),
+  );
+
+  final failures = <String, Object>{
+    'S1/S4 data present, key never recorded': const LocalDataKeyMissingException(
+      'sqlcipher',
+    ),
+    'S2 key id recorded, key body missing': const EncryptionKeyUnavailableException(
+      'active key id "v1" is recorded but its key material is missing',
+    ),
+  };
+
+  for (final entry in failures.entries) {
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('${entry.key} · $locale', (tester) async {
+        final l10n = await AppLocalizations.delegate.load(locale);
+        tester.view.physicalSize = const Size(900, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(host(locale, entry.value));
+        await tester.pump();
+
+        // Honest three-part guidance, not the generic English fallback.
+        expect(find.text(l10n.sysRecoveryKeyMissingBody), findsOneWidget);
+        expect(l10n.sysRecoveryKeyMissingBody.split('\n\n'), hasLength(3));
+        expect(find.text(l10n.sysRecoveryKeyMissingResetNote), findsOneWidget);
+        // Raw exception text never reaches the user.
+        expect(find.textContaining('Exception'), findsNothing);
+        expect(find.textContaining('unknown error'), findsNothing);
+
+        // Retry is the primary (filled) action; reset is a quiet text button
+        // BELOW the explanation, not an outlined peer of retry.
+        expect(find.byType(FilledButton), findsOneWidget);
+        expect(find.byType(OutlinedButton), findsNothing);
+        final reset = find.widgetWithText(
+          TextButton,
+          l10n.sysRecoveryResetLocalDestructive,
+        );
+        expect(reset, findsOneWidget);
+        expect(
+          tester.getTopLeft(reset).dy,
+          greaterThan(
+            tester.getBottomLeft(
+              find.text(l10n.sysRecoveryKeyMissingBody),
+            ).dy,
+          ),
+        );
+      });
+    }
+  }
+
+  testWidgets('en / tr texts are the reviewed copy', (tester) async {
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    final tr = await AppLocalizations.delegate.load(const Locale('tr'));
+    expect(
+      en.sysRecoveryKeyMissingBody,
+      'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\n'
+      'If your old phone is still available, export your data there, or set this phone up again from an encrypted computer backup.\n\n'
+      'If you no longer have the old phone, this data cannot be opened. You can reset and start fresh.',
+    );
+    expect(
+      tr.sysRecoveryKeyMissingBody,
+      'Verileriniz bu telefonda duruyor, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken yanında gelmedi.\n\n'
+      'Eski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\n'
+      'Eski telefonunuz yoksa bu veriler açılamaz; sıfırlayıp yeniden başlayabilirsiniz.',
+    );
+  });
+
+  testWidgets('other failures keep their existing screen unchanged', (
+    tester,
+  ) async {
+    // Unknown error: generic text + the existing outlined reset button.
+    await tester.pumpWidget(
+      host(const Locale('en'), StateError('boom')),
+    );
+    await tester.pump();
+    expect(find.byType(OutlinedButton), findsOneWidget);
+    expect(find.textContaining('unknown error'), findsOneWidget);
+
+    // Access denied: still no reset at all.
+    await tester.pumpWidget(
+      host(
+        const Locale('en'),
+        const HiveKeyUnavailableException('secure storage read failed: -34018'),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(OutlinedButton), findsNothing);
+    expect(find.byType(TextButton), findsNothing);
+  });
+}

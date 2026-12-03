@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10760,6 +10759,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'L’application ne peut actuellement pas accéder à la clé de sécurité de vos données. Réessayez lorsque le stockage sécurisé sera disponible ou contactez l’assistance. La réinitialisation des données locales ne rétablira pas l’accès à la clé.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité ne les a pas suivies lors de la sauvegarde ou du changement de téléphone.\n\nSi vous avez encore votre ancien téléphone, exportez-y vos données, ou reconfigurez ce téléphone à partir d’une sauvegarde chiffrée sur ordinateur.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'La réinitialisation supprime définitivement les données de ce téléphone. Cette action est irréversible.';
 
   @override
   String get sysRecoveryRetry => 'Réessayer';

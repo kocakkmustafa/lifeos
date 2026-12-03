@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10670,6 +10669,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Aplikasi tidak dapat mengakses kunci keamanan data Anda saat ini. Coba lagi saat penyimpanan aman tersedia, atau hubungi dukungan. Mereset data lokal tidak akan memulihkan akses kunci.';
 
   @override
+  String get sysRecoveryKeyMissingBody =>
+      'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nJika ponsel lama masih ada, ekspor data Anda di sana, atau siapkan ponsel ini kembali dari cadangan komputer yang terenkripsi.\n\nJika ponsel lama sudah tidak ada, data ini tidak dapat dibuka. Anda dapat mereset dan memulai dari awal.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Mereset akan menghapus permanen data di ponsel ini. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
   String get sysRecoveryRetry => 'Coba lagi';
 
   @override
@@ -11188,7 +11195,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

@@ -33,7 +33,12 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   bool get _keyAccessUnavailable =>
       RecoveryOrchestrator.isKeyAccessUnavailable(widget.error);
 
-  String get _errorMessage => _keyAccessUnavailable
+  bool get _keyMissing =>
+      RecoveryOrchestrator.isLocalDataKeyMissing(widget.error);
+
+  String get _errorMessage => _keyMissing
+      ? AppLocalizations.of(context)!.sysRecoveryKeyMissingBody
+      : _keyAccessUnavailable
       ? AppLocalizations.of(context)!.sysRecoveryKeyAccessUnavailable
       : RecoveryOrchestrator.getInstruction(widget.error);
 
@@ -204,7 +209,31 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                     child: Text(l10n.sysRecoveryRetry),
                   ),
                 ),
-                if (!_keyAccessUnavailable) ...[
+                if (_keyMissing) ...[
+                  // LIFE-142: the explanation above comes first; reset stays
+                  // available but is secondary (text button) with its own
+                  // plain-language warning, never the primary action.
+                  const SizedBox(height: 28),
+                  Text(
+                    l10n.sysRecoveryKeyMissingResetNote,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: LifePalette.of(context).inkTertiary,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: _handleReset,
+                      style: TextButton.styleFrom(
+                        foregroundColor: LifePalette.of(context).danger,
+                      ),
+                      child: Text(l10n.sysRecoveryResetLocalDestructive),
+                    ),
+                  ),
+                ] else if (!_keyAccessUnavailable) ...[
                   const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10715,6 +10714,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'O app não consegue acessar a chave de segurança dos seus dados agora. Tente novamente quando o armazenamento seguro estiver disponível ou contate o suporte. Redefinir os dados locais não restaurará o acesso à chave.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Seus dados ainda estão neste telefone, mas a chave de segurança não veio junto quando o telefone foi copiado ou trocado.\n\nSe você ainda tem o telefone antigo, exporte seus dados lá ou configure este telefone de novo a partir de um backup criptografado do computador.\n\nSe você não tem mais o telefone antigo, esses dados não podem ser abertos. Você pode redefinir e começar do zero.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Redefinir apaga permanentemente os dados deste telefone. Não é possível desfazer.';
 
   @override
   String get sysRecoveryRetry => 'Tentar de novo';
@@ -23817,6 +23824,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'O app não consegue acessar a chave de segurança dos seus dados agora. Tente novamente quando o armazenamento seguro estiver disponível ou contate o suporte. Redefinir os dados locais não restaurará o acesso à chave.';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'Seus dados ainda estão neste telefone, mas a chave de segurança não veio junto quando o telefone foi copiado ou trocado.\n\nSe você ainda tem o telefone antigo, exporte seus dados lá ou configure este telefone de novo a partir de um backup criptografado do computador.\n\nSe você não tem mais o telefone antigo, esses dados não podem ser abertos. Você pode redefinir e começar do zero.';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'Redefinir apaga permanentemente os dados deste telefone. Não é possível desfazer.';
 
   @override
   String get sysRecoveryRetry => 'Tentar de novo';

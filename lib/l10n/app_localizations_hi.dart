@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10657,6 +10656,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'ऐप अभी आपके डेटा की सुरक्षा कुंजी तक नहीं पहुँच पा रहा है। सुरक्षित स्टोरेज उपलब्ध होने पर फिर कोशिश करें या सहायता से संपर्क करें। स्थानीय डेटा रीसेट करने से कुंजी का एक्सेस वापस नहीं आएगा।';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'आपका डेटा अब भी इस फ़ोन पर है, लेकिन फ़ोन का बैकअप लेने या फ़ोन बदलने के दौरान उसकी सुरक्षा कुंजी साथ नहीं आई।\n\nअगर आपका पुराना फ़ोन अभी आपके पास है, तो वहाँ से अपना डेटा एक्सपोर्ट करें, या एन्क्रिप्टेड कंप्यूटर बैकअप से इस फ़ोन को दोबारा सेट करें।\n\nअगर पुराना फ़ोन अब आपके पास नहीं है, तो यह डेटा खोला नहीं जा सकता। आप रीसेट करके नए सिरे से शुरू कर सकते हैं।';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'रीसेट करने से इस फ़ोन का डेटा हमेशा के लिए मिट जाता है। इसे वापस नहीं किया जा सकता।';
 
   @override
   String get sysRecoveryRetry => 'फिर कोशिश करें';

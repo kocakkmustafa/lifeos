@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10252,6 +10251,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      '数据仍保存在这部手机上，但在备份或更换手机时，安全密钥没有一并转移。\n\n如果旧手机还在，请在旧手机上导出数据，或使用加密的电脑备份重新设置这部手机。\n\n如果已经没有旧手机，这些数据将无法打开。你可以重置并重新开始。';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';
 
   @override
   String get sysRecoveryRetry => '再试一次';
@@ -22746,6 +22752,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      '数据仍保存在这部手机上，但在备份或更换手机时，安全密钥没有一并转移。\n\n如果旧手机还在，请在旧手机上导出数据，或使用加密的电脑备份重新设置这部手机。\n\n如果已经没有旧手机，这些数据将无法打开。你可以重置并重新开始。';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';
 
   @override
   String get sysRecoveryRetry => '再试一次';

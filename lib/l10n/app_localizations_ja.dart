@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10353,6 +10352,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '現在、データのセキュリティキーにアクセスできません。安全な保存領域が利用できる状態で再試行するか、サポートにお問い合わせください。端末内データをリセットしても、キーへのアクセスは復旧しません。';
+
+  @override
+  String get sysRecoveryKeyMissingBody =>
+      'データはこのスマートフォンに残っていますが、バックアップや機種変更の際にセキュリティキーが引き継がれませんでした。\n\n以前のスマートフォンが手元にある場合は、そちらでデータを書き出すか、暗号化されたパソコンのバックアップからこのスマートフォンを再設定してください。\n\n以前のスマートフォンがない場合、このデータは開けません。リセットして最初からやり直せます。';
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'リセットすると、このスマートフォン内のデータは完全に削除され、元に戻せません。';
 
   @override
   String get sysRecoveryRetry => '再試行';
