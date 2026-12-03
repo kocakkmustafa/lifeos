@@ -89,16 +89,35 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   @override
   Future<bool> purgeAccount(String account) async {
+    final unreadableOk = await _purgeUnreadable(account);
     final current = read();
     final next = current.purgeAccount(account);
     final map = _synced();
     // Silinecek bir şey yoksa depoya dokunulmaz (kutu açık olmayabilir).
-    if (next == current && !map.containsKey(account)) return true;
+    if (next == current && !map.containsKey(account)) return unreadableOk;
     final recordsOk = next == current || await write(next);
     map.remove(account);
     final json = jsonEncode(map);
     await HiveService.writeSecureSetting(syncedKey, json);
-    return recordsOk && HiveService.readSecureSetting(syncedKey) == json;
+    return unreadableOk &&
+        recordsOk &&
+        HiveService.readSecureSetting(syncedKey) == json;
+  }
+
+  /// Okunamayan (bozuk) ham kayıt ve yedeği, hesabın olaylarını taşıyor
+  /// olabilir; seçici temizlenemez. Hesap kimliğini içeriyorlarsa hesapla
+  /// birlikte silinir (okunamayan kayıt zaten kapalı-başarısız: izin vermez,
+  /// yalnız kanıt yedeğiydi). Okunabilir kayıt normal yoldan temizlenir.
+  Future<bool> _purgeUnreadable(String account) async {
+    var ok = true;
+    for (final key in [recordsKey, unreadableKey]) {
+      final raw = HiveService.readSecureSetting(key);
+      if (raw is! String || !raw.contains(account)) continue;
+      if (key == recordsKey && read() != ConsentSnapshot.empty) continue;
+      await HiveService.deleteSecureSetting(key);
+      ok = ok && HiveService.readSecureSetting(key) == null;
+    }
+    return ok;
   }
 }
 
