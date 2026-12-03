@@ -114,7 +114,7 @@ dependencies:
   # Crash reporting & error monitoring (initialized in main.dart with DSN
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
-  sentry_flutter: ^10.6.0
+  sentry_flutter: ^10.7.0
   # v2 L6 WP3 — import akışı: dosya seçimi (Fuelio/Daylio/Loop/genel CSV) +
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3
