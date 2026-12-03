@@ -103,7 +103,10 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
   ///
   /// `app_meta` BU LİSTEDE DEĞİLDİR (LIFE-226 gözden geçiren ÖNEMLİ-1): ayar
   /// bayrakları yanında kullanıcı verisi de tutar (profil, OKR, PERMA, SWLS,
-  /// hatırlatıcılar …); içeriğe göre sayılır ([appMetaSystemKeys]).
+  /// hatırlatıcılar …); içeriğe göre sayılır ([appMetaSystemKeys]). `secure_settings`
+  /// de BU LİSTEDE DEĞİLDİR (LIFE-226 #19): kullanıcının kendi ayarları yanında
+  /// başarısız önyükleme sayacını da tutar; içeriğe göre sayılır
+  /// ([secureSettingsSystemKeys]).
   static const Set<String> systemBoxes = {
     'box_cipher_registry',
     'hive_encryption_migration',
@@ -189,6 +192,11 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
     'e2eAuthUser',
+    // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
+    // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması
+    // (LIFE-226 #19) bunu görünce bilerek sınıflandırıldı: belirsiz → dolu, yani
+    // davranış DEĞİŞMEDİ (listede olmayan her anahtar zaten dolu sayılır).
+    'migrationVersion',
   };
 
   /// `scopes.<kapsam>` diliminde kişiyi anlatan anahtarlar (aynı amaç ve aynı
@@ -206,6 +214,53 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'trackerErasurePending',
     'uncategorizedCategoryId',
   };
+
+  static const String secureSettingsBox = 'secure_settings';
+
+  /// `secure_settings` (şifreli ayar kutusu) içinde SİSTEM kaydı olan TEK anahtar
+  /// kümesi: başarısız önyükleme sayacı (`FailureJournal`: deneme sayısı, son
+  /// hata türü, son hata zamanı). Bunları `DbOpenGuard` veri tabanı açılışı
+  /// BAŞARISIZ olunca yazar; yani anahtarı yitik / açılamayan telefonda,
+  /// kullanıcı hata ekranından «Yedeğim var»a ulaştığında kutu bunlarla dolu
+  /// olabilir (LIFE-226 envanter #19). Kurulumu anlatır, kişiyi değil; kutu bu
+  /// yüzden `systemBoxes`'a ALINMAZ (kullanıcının kendi ayarları da burada) ve
+  /// `app_meta` gibi İÇERİĞE göre sayılır: bu üç anahtar dışındaki HER anahtar
+  /// kullanıcı verisidir.
+  static const Set<String> secureSettingsSystemKeys = {
+    'integrity_retry_count',
+    'integrity_last_failure_type',
+    'integrity_last_failure_time',
+  };
+
+  /// `secure_settings` içinde KİŞİYİ anlatan anahtarlar (persona seçimi, sağlık
+  /// bağlantısı tercihi, yerel yapay zekâ rızası). Liste karar vermek için
+  /// DEĞİL; `app_meta_keys_guard_test.dart` kodda yazılan her anahtarın bilerek
+  /// sınıflandırıldığını (sistem YA DA kullanıcı) doğrulasın diye tutulur.
+  /// Listede olmayan HER anahtar zaten veri sayılır.
+  static const Set<String> secureSettingsUserKeys = {
+    'user.persona',
+    'user.persona.dashboards',
+    'user.persona.selectedAt',
+    'mentor_persona_id',
+    'health_connected',
+    'on_device_llm_opt_in',
+  };
+
+  /// `secure_settings` kutusunda sayaç dışında HERHANGİ bir anahtar var mı?
+  static bool secureSettingsHoldsUserData(Box<dynamic> box) =>
+      secureSettingsOffendingNames(box).isNotEmpty;
+
+  /// [secureSettingsHoldsUserData]'yı "dolu" yapan anahtarların ADI (değer
+  /// DEĞİL; en çok 40 karakter).
+  static List<String> secureSettingsOffendingNames(Box<dynamic> box) => [
+    for (final k in box.keys)
+      if (!secureSettingsSystemKeys.contains(k)) _clipName(k),
+  ];
+
+  static String _clipName(Object? name) {
+    final s = '$name';
+    return s.length > 40 ? s.substring(0, 40) : s;
+  }
 
   /// Kutuyu [key] ile, olmazsa şifresiz açar ve [read] ile içeriğini okur.
   /// Açılamazsa `null`.
@@ -307,6 +362,12 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
                 for (final n in appMetaOffendingNames(box)) 'app_meta:$n',
               ];
             }
+            if (name == secureSettingsBox) {
+              return [
+                for (final n in secureSettingsOffendingNames(box))
+                  'secure_settings:$n',
+              ];
+            }
             return box.length > 0 && !systemBoxes.contains(name)
                 ? ['box:$name']
                 : <String>[];
@@ -362,6 +423,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
         // karar verilir. Diğer kutular için ad listesi yeter.
         final bool? hasData = await _openAndRead<bool>(dir, name, key, (box) {
           if (name == appMetaBox) return appMetaHoldsUserData(box);
+          if (name == secureSettingsBox) {
+            return secureSettingsHoldsUserData(box);
+          }
           return box.length > 0 && !systemBoxes.contains(name);
         });
         if (hasData == null) return TransferHiveContent.unreadable;
