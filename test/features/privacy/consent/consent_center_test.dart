@@ -149,7 +149,7 @@ void main() {
         await h.pump(tester);
         await _tap(tester, 'consent-${p.code}-grant');
         expect(h.status(p), h.copy.statusGranted);
-        final e = h.store.read().entry(p)!;
+        final e = h.store.read().entry(p, accountId: 'user-a')!;
         expect(e.granted, isTrue);
         expect(e.textVersion, p.textVersion);
         expect(e.source, 'consent.center');
@@ -157,7 +157,7 @@ void main() {
 
         await _tap(tester, 'consent-${p.code}-withdraw');
         expect(h.status(p), h.copy.statusWithdrawn);
-        expect(h.store.read().entry(p)!.granted, isFalse);
+        expect(h.store.read().entry(p, accountId: 'user-a')!.granted, isFalse);
         expect(find.byKey(ValueKey('consent-${p.code}-grant')), findsOneWidget);
       });
 
@@ -174,7 +174,10 @@ void main() {
         );
         await _tap(tester, 'consent-${p.code}-grant');
         expect(h.status(p), h.copy.statusGranted);
-        expect(h.store.read().entry(p)!.textVersion, p.textVersion);
+        expect(
+          h.store.read().entry(p, accountId: 'user-a')!.textVersion,
+          p.textVersion,
+        );
       });
 
       testWidgets('"Şimdi değil": kayıt yok, ağ yok, etki yok, izin kapalı', (
@@ -226,11 +229,7 @@ void main() {
       // R2, R3, R4 de hesaba bağlıdır (sahip değişimi kararı c127c4d).
       for (final code in ['R2', 'R3', 'R4']) {
         await _tap(tester, 'consent-$code-grant');
-        expect(
-          find.text(h.copy.outcomeSignedOut),
-          findsWidgets,
-          reason: code,
-        );
+        expect(find.text(h.copy.outcomeSignedOut), findsWidgets, reason: code);
       }
       expect(h.store.read(), ConsentSnapshot.empty);
       expect(h.remote.calls, isEmpty);

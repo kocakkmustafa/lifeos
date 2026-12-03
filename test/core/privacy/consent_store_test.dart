@@ -49,7 +49,10 @@ void main() {
       isFalse,
       reason: 'sahip değişti: R3 kapalı, kayıt silinmedi',
     );
-    expect(store.read().entry(ConsentPurpose.crashReport)!.granted, isTrue);
+    expect(
+      store.read().entry(ConsentPurpose.crashReport, accountId: 'u1')!.granted,
+      isTrue,
+    );
     useConsentOwner(null);
     expect(
       ConsentLocal.crashReportingConsented(),
@@ -78,7 +81,13 @@ void main() {
     );
     await store.write(snap);
     expect(ConsentLocal.crashReportingConsented(), isFalse);
-    expect(store.read().entry(ConsentPurpose.crashReport)!.granted, isFalse);
+    expect(
+      store
+          .read()
+          .entry(ConsentPurpose.crashReport, accountId: 'fixture-user')!
+          .granted,
+      isFalse,
+    );
   });
 
   test('bozuk değer okunursa izin yok (kapalı-başarısız)', () async {
@@ -151,6 +160,108 @@ void main() {
       );
     },
   );
+
+  test(
+    'purgeAccount: hesabın olayları ve eşleme kaydı gider, diğerleri kalır',
+    () async {
+      var s = ConsentSnapshot.empty;
+      for (final a in ['u1', 'u2']) {
+        s = s.withGrant(
+          ConsentPurpose.crashReport,
+          at: DateTime.utc(2026, 12, 3),
+          source: 'x',
+          accountId: a,
+        );
+      }
+      await store.write(s);
+      await store.writeSyncedScope('u1', 'normal');
+      await store.writeSyncedScope('u2', 'normal');
+      expect(await store.purgeAccount('u1'), isTrue);
+      final after = store.read();
+      expect(
+        after.history(ConsentPurpose.crashReport, accountId: 'u1'),
+        isEmpty,
+      );
+      expect(
+        after.isGranted(ConsentPurpose.crashReport, accountId: 'u2'),
+        isTrue,
+      );
+      expect(store.readSyncedScope('u1'), isNull);
+      expect(store.readSyncedScope('u2'), 'normal');
+      // Silinecek bir şey yoksa dokunmadan true.
+      expect(await store.purgeAccount('yok'), isTrue);
+    },
+  );
+
+  test(
+    'purgeAccount: okunamayan ham kayıt ve yedek hesabın kimliğini taşıyorsa '
+    'hesapla birlikte silinir; taşımıyorsa kalır',
+    () async {
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.recordsKey,
+        '{"v":2,"log":[{"p":"crash_report","acct":"u1","bozuk":',
+      );
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.unreadableKey,
+        '{"v":1,"entries":[{"acct":"u1"}]',
+      );
+      // Başka hesabın silinmesi okunamayan kayda dokunmaz.
+      expect(await store.purgeAccount('u9'), isTrue);
+      expect(
+        HiveService.readSecureSetting(SecureSettingsConsentStore.recordsKey),
+        isNotNull,
+      );
+      expect(await store.purgeAccount('u1'), isTrue);
+      expect(
+        HiveService.readSecureSetting(SecureSettingsConsentStore.recordsKey),
+        isNull,
+      );
+      expect(
+        HiveService.readSecureSetting(SecureSettingsConsentStore.unreadableKey),
+        isNull,
+      );
+    },
+  );
+
+  test('purgeAccount: u1 silmek u10 kanıtını silmez; boş kimlik reddedilir; '
+      'bilinmeyen şemalı geçerli kayıt korunur', () async {
+    const key = SecureSettingsConsentStore.recordsKey;
+    await HiveService.writeSecureSetting(
+      key,
+      '{"v":2,"log":[{"p":"crash_report","acct":"u10","bozuk":',
+    );
+    expect(await store.purgeAccount('u1'), isTrue);
+    expect(HiveService.readSecureSetting(key), isNotNull);
+    expect(await store.purgeAccount(''), isFalse);
+    expect(HiveService.readSecureSetting(key), isNotNull);
+    const future = '{"v":3,"log":[{"acct":"u1"}]}';
+    await HiveService.writeSecureSetting(key, future);
+    expect(await store.purgeAccount('u1'), isTrue);
+    expect(HiveService.readSecureSetting(key), future);
+  });
+
+  test('purgeAccount: okunabilir kayıt varken ham metne dokunulmaz, yalnız '
+      'hesabın olayları gider', () async {
+    var s = ConsentSnapshot.empty;
+    for (final a in ['u1', 'u2']) {
+      s = s.withGrant(
+        ConsentPurpose.crashReport,
+        at: DateTime.utc(2026, 12, 3),
+        source: 'x',
+        accountId: a,
+      );
+    }
+    await store.write(s);
+    expect(await store.purgeAccount('u1'), isTrue);
+    expect(
+      store.read().isGranted(ConsentPurpose.crashReport, accountId: 'u2'),
+      isTrue,
+    );
+    expect(
+      HiveService.readSecureSetting(SecureSettingsConsentStore.recordsKey),
+      isNot(contains('u1')),
+    );
+  });
 
   test('sağlam kayıt güncellenirken yedek oluşmaz', () async {
     await store.write(consentFixture(granted: {ConsentPurpose.health}));

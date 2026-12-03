@@ -78,7 +78,10 @@ void main() {
 
         await c.read(crashReportingEnabledProvider.notifier).setEnabled(true);
         expect(c.read(crashReportingEnabledProvider), isTrue);
-        final e = store.read().entry(ConsentPurpose.crashReport)!;
+        final e = store.read().entry(
+          ConsentPurpose.crashReport,
+          accountId: 'fixture-user',
+        )!;
         expect(e.granted, isTrue);
         expect(e.textVersion, ConsentPurpose.crashReport.textVersion);
         expect(e.source, 'settings.privacy');
@@ -88,7 +91,10 @@ void main() {
         await c.read(crashReportingEnabledProvider.notifier).setEnabled(false);
         expect(c.read(crashReportingEnabledProvider), isFalse);
         expect(
-          store.read().entry(ConsentPurpose.crashReport)!.granted,
+          store
+              .read()
+              .entry(ConsentPurpose.crashReport, accountId: 'fixture-user')!
+              .granted,
           isFalse,
         );
         expect(crashReportingAllowed(), isFalse);

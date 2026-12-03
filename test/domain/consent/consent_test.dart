@@ -45,7 +45,7 @@ void main() {
               reason: '${p.code} verilince ${other.code} açılmamalı',
             );
           }
-          final e = s.entry(p)!;
+          final e = s.entry(p, accountId: account)!;
           expect(e.textVersion, p.textVersion);
           expect(e.scopeVersion, p.scopeVersion);
           expect(e.source, 'settings.privacy');
@@ -61,9 +61,9 @@ void main() {
             .withWithdrawal(p, at: _t1, source: 'b', accountId: account);
         expect(s.status(p, accountId: account), ConsentStatus.withdrawn);
         expect(s.isGranted(p, accountId: account), isFalse);
-        expect(s.entry(p)!.granted, isFalse);
-        expect(s.entry(p)!.decidedAt, _t1);
-        expect(s.entry(p)!.source, 'b');
+        expect(s.entry(p, accountId: account)!.granted, isFalse);
+        expect(s.entry(p, accountId: account)!.decidedAt, _t1);
+        expect(s.entry(p, accountId: account)!.source, 'b');
       });
 
       test('${p.code} hiç sorulmadan geri çek de kayıt yazar (kapalı)', () {
@@ -90,8 +90,11 @@ void main() {
             accountId: account,
           );
           expect(again.status(p, accountId: account), ConsentStatus.granted);
-          expect(again.entry(p)!.textVersion, p.textVersion);
-          expect(again.entry(p)!.decidedAt, _t1);
+          expect(
+            again.entry(p, accountId: account)!.textVersion,
+            p.textVersion,
+          );
+          expect(again.entry(p, accountId: account)!.decidedAt, _t1);
         },
       );
 
@@ -138,10 +141,11 @@ void main() {
             ConsentStatus.granted,
             reason: p.code,
           );
-          // Yeni sahip: kapı kapalı, yeniden rıza istenir.
+          // Yeni sahip: kapı kapalı; bu hesap için hiç sorulmadı (A'nın kaydı
+          // B'yi etkilemez, LIFE-224).
           expect(
             s.status(p, accountId: 'user-b'),
-            ConsentStatus.otherAccount,
+            ConsentStatus.notAsked,
             reason: p.code,
           );
           expect(s.isGranted(p, accountId: 'user-b'), isFalse, reason: p.code);
@@ -168,7 +172,7 @@ void main() {
           );
       expect(s.isGranted(ConsentPurpose.health, accountId: 'user-b'), isFalse);
       expect(
-        s.entry(ConsentPurpose.health)!.granted,
+        s.entry(ConsentPurpose.health, accountId: acct)!.granted,
         isTrue,
         reason: 'silinmedi',
       );
@@ -198,7 +202,7 @@ void main() {
       },
     );
 
-    test('yeni hesap verince eski hesabın kaydının yerine geçer', () {
+    test('B hesabı verince A hesabının kaydı EZİLMEZ (LIFE-224, T2)', () {
       final s = ConsentSnapshot.empty
           .withGrant(
             ConsentPurpose.aiTransfer,
@@ -216,7 +220,16 @@ void main() {
         s.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-b'),
         isTrue,
       );
-      expect(s.isGranted(ConsentPurpose.aiTransfer, accountId: acct), isFalse);
+      // A dönünce kendi kaydı geçerli (A→B→A).
+      expect(s.isGranted(ConsentPurpose.aiTransfer, accountId: acct), isTrue);
+      expect(
+        s.history(ConsentPurpose.aiTransfer, accountId: acct),
+        hasLength(1),
+      );
+      expect(
+        s.history(ConsentPurpose.aiTransfer, accountId: 'user-b'),
+        hasLength(1),
+      );
     });
   });
 
@@ -284,7 +297,10 @@ void main() {
       'R1 aiScope yalnız finance/relationships kabul eder; health/normal yok sayılır',
       () {
         final s = r1(scope: {AiDataClass.health, AiDataClass.normal});
-        expect(s.entry(ConsentPurpose.aiTransfer)!.aiScope, isEmpty);
+        expect(
+          s.entry(ConsentPurpose.aiTransfer, accountId: acct)!.aiScope,
+          isEmpty,
+        );
         expect(s.serverScopeWire(accountId: acct), ['normal']);
       },
     );
@@ -298,6 +314,7 @@ void main() {
       );
       expect(s.entry(ConsentPurpose.health)!.aiScope, isEmpty);
     });
+    // (hesapsız kayıt: entry(health) null hesaba bakar)
 
     test('R1 metni değişince kapsam boşalır (yeniden rıza)', () {
       final s = ConsentSnapshot([
@@ -307,7 +324,7 @@ void main() {
     });
   });
 
-  test('anlık görüntü eşitliği ve sıra', () {
+  test('anlık görüntü eşitliği (günlük sırası) ve entries sırası', () {
     final a = ConsentSnapshot.empty
         .withGrant(ConsentPurpose.crashReport, at: _t0, source: 'x')
         .withGrant(
@@ -317,10 +334,19 @@ void main() {
           accountId: acct,
         );
     final b = ConsentSnapshot.empty
+        .withGrant(ConsentPurpose.crashReport, at: _t0, source: 'x')
+        .withGrant(
+          ConsentPurpose.health,
+          at: _t0,
+          source: 'x',
+          accountId: acct,
+        );
+    final reversed = ConsentSnapshot.empty
         .withGrant(ConsentPurpose.health, at: _t0, source: 'x', accountId: acct)
         .withGrant(ConsentPurpose.crashReport, at: _t0, source: 'x');
     expect(a, b);
     expect(a.hashCode, b.hashCode);
+    expect(a, isNot(reversed), reason: 'günlük eklenme sırasını taşır');
     expect(a.entries.map((e) => e.purpose), [
       ConsentPurpose.health,
       ConsentPurpose.crashReport,

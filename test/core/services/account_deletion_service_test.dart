@@ -24,6 +24,8 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
@@ -902,6 +904,43 @@ void main() {
     expect(run.auth.signOutCalls, 0);
     expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
   });
+
+  test(
+    'LIFE-224: owner purge erases only that account\'s consent history',
+    () async {
+      const consentStore = SecureSettingsConsentStore();
+      var records = ConsentSnapshot.empty;
+      for (final account in ['user-a', 'user-b']) {
+        records = records.withGrant(
+          ConsentPurpose.crashReport,
+          at: DateTime.utc(2026, 12, 3),
+          source: 'test',
+          accountId: account,
+        );
+      }
+      expect(await consentStore.write(records), isTrue);
+      expect(await consentStore.writeSyncedScope('user-a', 'normal'), isTrue);
+      expect(await consentStore.writeSyncedScope('user-b', 'normal'), isTrue);
+
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+
+      final after = consentStore.read();
+      expect(
+        after.history(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isEmpty,
+      );
+      expect(consentStore.readSyncedScope('user-a'), isNull);
+      expect(
+        after.isGranted(ConsentPurpose.crashReport, accountId: 'user-b'),
+        isTrue,
+      );
+      expect(consentStore.readSyncedScope('user-b'), 'normal');
+    },
+  );
 
   test(
     'local-only purge of the guest area erases only the guest area',
