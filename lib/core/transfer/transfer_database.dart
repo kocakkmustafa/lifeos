@@ -1,0 +1,149 @@
+import 'dart:io';
+
+import 'package:sqlite3/sqlite3.dart';
+
+import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
+
+/// LIFE-142: şifreli veri tabanı dosyaları için taşıma yardımcıları.
+///
+/// Ana DB ve brain DB aynı sqlite3mc ayarıyla açılır (`cipher=sqlcipher`,
+/// `legacy=4`, `PRAGMA key`). Burada yalnız kapalı (uygulamanın bağlantısı
+/// kapatılmış) dosyalar üzerinde çalışılır.
+class TransferDatabaseException implements Exception {
+  const TransferDatabaseException(this.reason);
+  final String reason;
+
+  @override
+  String toString() => 'TransferDatabaseException($reason)';
+}
+
+enum TransferDbState {
+  /// Dosya yok.
+  absent,
+
+  /// Anahtarla açılamıyor / bozuk / şifresiz değil: ASLA silinmez, yana alınır.
+  unreadable,
+
+  /// Anahtarla açılıyor ve hiçbir tabloda satır yok: yana alınır.
+  readableEmpty,
+
+  /// Anahtarla açılıyor ve kullanıcı verisi var: ASLA ezilmez.
+  readableFull,
+}
+
+abstract final class TransferDatabase {
+  static const String _sqliteMagic = 'SQLite format 3\u0000';
+
+  static Database _open(File file, String key, {required bool readOnly}) {
+    final db = sqlite3.open(
+      file.path,
+      mode: readOnly ? OpenMode.readOnly : OpenMode.readWrite,
+    );
+    try {
+      db.execute("PRAGMA cipher = 'sqlcipher'");
+      db.execute('PRAGMA legacy = 4');
+      db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
+      // Anahtarın doğruluğu ilk gerçek okumada anlaşılır.
+      db.select('SELECT count(*) FROM sqlite_master');
+      return db;
+    } catch (_) {
+      db.close();
+      rethrow;
+    }
+  }
+
+  static bool isPlaintextSqlite(File file) {
+    final raf = file.openSync();
+    try {
+      final head = raf.readSync(16);
+      return head.length == 16 && String.fromCharCodes(head) == _sqliteMagic;
+    } finally {
+      raf.closeSync();
+    }
+  }
+
+  /// Şifreli, [key] ile açılan, bütünlüğü sağlam bir dosyanın `user_version`ı.
+  /// Aksi halde [TransferDatabaseException].
+  static int inspect(File file, String key) {
+    try {
+      if (!file.existsSync() || file.lengthSync() == 0) {
+        throw const TransferDatabaseException('missing');
+      }
+      if (isPlaintextSqlite(file)) {
+        throw const TransferDatabaseException('not encrypted');
+      }
+      final db = _open(file, key, readOnly: true);
+      try {
+        if (db.select('PRAGMA integrity_check').single.values.single != 'ok') {
+          throw const TransferDatabaseException('integrity');
+        }
+        return db.select('PRAGMA user_version').single.values.single as int;
+      } finally {
+        db.close();
+      }
+    } on TransferDatabaseException {
+      rethrow;
+    } catch (e) {
+      throw TransferDatabaseException('open: ${e.runtimeType}');
+    }
+  }
+
+  /// Dosyayı sınıflandırır; HİÇBİR ŞEY değiştirmez (salt-okur açılış).
+  /// [key] null ise (anahtar kayıtlı değil) mevcut dosya `unreadable` sayılır.
+  static TransferDbState classify(File file, String? key) {
+    if (!file.existsSync()) return TransferDbState.absent;
+    if (file.lengthSync() == 0) return TransferDbState.readableEmpty;
+    if (key == null || isPlaintextSqlite(file)) {
+      return TransferDbState.unreadable;
+    }
+    try {
+      // Salt-okur açılış WAL'lı dosyada -shm yazamayıp başarısız olabilir;
+      // okunabilir dolu veriyi yanlışlıkla "okunamaz" saymamak için ikinci
+      // deneme okuma-yazma kipinde (yine hiçbir satıra dokunulmaz).
+      Database db;
+      try {
+        db = _open(file, key, readOnly: true);
+      } catch (_) {
+        db = _open(file, key, readOnly: false);
+      }
+      try {
+        final tables = db
+            .select(
+              "SELECT name FROM sqlite_master WHERE type='table' "
+              "AND name NOT LIKE 'sqlite_%'",
+            )
+            .map((r) => r['name'] as String)
+            .toList();
+        for (final table in tables) {
+          final quoted = table.replaceAll('"', '""');
+          final rows = db.select('SELECT 1 FROM "$quoted" LIMIT 1');
+          if (rows.isNotEmpty) return TransferDbState.readableFull;
+        }
+        return TransferDbState.readableEmpty;
+      } finally {
+        db.close();
+      }
+    } catch (_) {
+      return TransferDbState.unreadable;
+    }
+  }
+
+  /// WAL'ı ana dosyaya katar (`TRUNCATE`); `-wal` boş değilse iptal.
+  /// Uygulamanın bağlantıları KAPALI olmalıdır.
+  static void checkpoint(File file, String key) {
+    try {
+      final db = _open(file, key, readOnly: false);
+      try {
+        db.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+      } finally {
+        db.close();
+      }
+    } catch (e) {
+      throw TransferDatabaseException('checkpoint: ${e.runtimeType}');
+    }
+    final wal = File('${file.path}-wal');
+    if (wal.existsSync() && wal.lengthSync() > 0) {
+      throw const TransferDatabaseException('wal not empty');
+    }
+  }
+}

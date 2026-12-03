@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as digest;
@@ -72,6 +73,14 @@ final class TransferHeader {
   static const int supportedFmt = 1;
   static const String appName = 'lifeos';
   static const int saltLength = 16;
+
+  /// Her paket için yeni, rastgele tuz (CSPRNG).
+  static Uint8List freshSalt() {
+    final rng = Random.secure();
+    return Uint8List.fromList(
+      List<int>.generate(saltLength, (_) => rng.nextInt(256)),
+    );
+  }
 
   final int fmt;
   final String app;
