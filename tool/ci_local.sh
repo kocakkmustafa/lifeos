@@ -83,7 +83,9 @@ LOCK_LABEL="yok"
 # ── Adımlar ─────────────────────────────────────────────────────────────────
 step_pubget() {
   flutter pub get --enforce-lockfile || return 1
-  git diff --exit-code -- pubspec.lock
+  git diff --exit-code -- pubspec.lock || return 1
+  # LIFE-214: rust/ ayrı pub paketi; çözülmeden kökün analyze'ı rust/hook ve rust/test'te düşer. rust/ yoksa atlanır.
+  bash tool/ci_local_rust_pubget.sh "$ROOT"
 }
 
 step_analyze() {
