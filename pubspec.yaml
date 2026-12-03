@@ -128,6 +128,9 @@ dependencies:
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3
   archive: ^4.0.2
+  # LIFE-142 PR3 (1.6.x çizgisi; dar izin, Yönetim): taşıma dosyasını yerel
+  # paylaşım sayfasıyla dışarı vermek için. Sabit sürüm; yeni izin eklemez.
+  share_plus: 13.3.1
   # v2 L9.2 — Android ana ekran widget'ı (bugün X/Y rutin özeti). Flutter ↔
   # native köprüsü: SharedPreferences (Android) / UserDefaults+App Group
   # (iOS, L9.1 Xcode ortak oturumunda bağlanacak).

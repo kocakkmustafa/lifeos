@@ -1,11 +1,13 @@
 // ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/common/state_view.dart';
 import 'package:lifeos/features/backup_restore/presentation/backup_restore_provider.dart';
+import 'package:lifeos/features/transfer/presentation/legacy_backup_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 class BackupRestoreScreen extends ConsumerStatefulWidget {
@@ -69,14 +71,6 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
               AppLocalizations.of(context)!.backupToolsUnavailable,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 6),
-            Text(
-              error.toString(),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
           ],
         ),
       ),
@@ -87,6 +81,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // LIFE-142 PR3: düz (şifresiz) yedek yazımı kalktı. Yedek almak ve
+        // telefon değiştirmek için şifreli taşıma dosyası kullanılır.
+        const LegacyBackupCard(),
         _sectionTitle(AppLocalizations.of(context)!.backupSectionBackup),
         const SizedBox(height: 8),
         Card(
@@ -95,69 +92,18 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.backupPartialScopeNotice),
-                const SizedBox(height: 8),
                 Text(
-                  AppLocalizations.of(context)!.backupLocalFileNotice,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  AppLocalizations.of(context)!.xferBackupNotice(
+                    AppLocalizations.of(context)!.xferFeatureName,
                   ),
+                  key: const ValueKey('backup-no-plain-notice'),
                 ),
                 const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: state.isBusy
-                      ? null
-                      : () async {
-                          final revision = BackupLifecycle.revision;
-                          await ref
-                              .read(backupRestoreControllerProvider.notifier)
-                              .exportBackup();
-                          if (!mounted || revision != BackupLifecycle.revision) {
-                            return;
-                          }
-                          final updated = ref
-                              .read(backupRestoreControllerProvider)
-                              .maybeWhen(data: (v) => v, orElse: () => null);
-                          if (updated?.error == null &&
-                              updated?.lastExportPath != null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.backupExportedTo(updated!.lastExportPath!),
-                                ),
-                              ),
-                            );
-                          }
-                          if (updated?.error != null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(updated!.error!)),
-                            );
-                          }
-                        },
-                  icon: const Icon(Icons.file_download_outlined),
-                  label: Text(AppLocalizations.of(context)!.backupExportToFile),
+                FilledButton(
+                  key: const ValueKey('backup-open-transfer'),
+                  onPressed: () => context.push('/settings/transfer'),
+                  child: Text(AppLocalizations.of(context)!.xferFeatureName),
                 ),
-                const SizedBox(height: 8),
-                if (state.lastExportPath != null)
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    )!.backupLastExport(state.lastExportPath!),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                if (state.lastExportAtEpochMs != null)
-                  Text(
-                    AppLocalizations.of(context)!.backupExportedAt(
-                      _formatDateTime(state.lastExportAtEpochMs!),
-                    ),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -206,7 +152,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                           await ref
                               .read(backupRestoreControllerProvider.notifier)
                               .loadPreviewFromPath(_pathController.text.trim());
-                          if (!mounted || revision != BackupLifecycle.revision) {
+                          if (!mounted ||
+                              revision != BackupLifecycle.revision) {
                             return;
                           }
                           final updated = ref
@@ -214,7 +161,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                               .maybeWhen(data: (v) => v, orElse: () => null);
                           if (updated?.error != null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(updated!.error!)),
+                              SnackBar(
+                                content: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.backupFileUnusable,
+                                ),
+                              ),
                             );
                           }
                         },
@@ -247,7 +200,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
         if (state.error != null) ...[
           const SizedBox(height: 12),
-          _errorBanner(state.error!),
+          _errorBanner(AppLocalizations.of(context)!.backupFileUnusable),
         ],
         if (state.isBusy) ...[
           const SizedBox(height: 12),
@@ -334,9 +287,11 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(updated!.error!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.backupFileUnusable),
+        ),
+      );
     }
   }
 
@@ -345,12 +300,5 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
       text,
       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
     );
-  }
-
-  String _formatDateTime(int epochMs) {
-    final dt = DateTime.fromMillisecondsSinceEpoch(epochMs);
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${dt.year}-${two(dt.month)}-${two(dt.day)} '
-        '${two(dt.hour)}:${two(dt.minute)}';
   }
 }

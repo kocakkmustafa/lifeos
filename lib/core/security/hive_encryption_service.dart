@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 /// Manages Hive encryption keys using flutter_secure_storage.
 ///
@@ -45,6 +46,11 @@ class HiveEncryptionService {
 
   static HiveAesCipher? _cipher;
 
+  /// Test seam: the macOS DEBUG dev key would hide the real storage path from
+  /// tests that run on a macOS host.
+  @visibleForTesting
+  static bool disableDevFallbackForTesting = false;
+
   /// Full device recovery removed the box files and key material. Never reuse
   /// the old in-process cipher for the next clean initialization.
   static void forgetCachedCipherAfterErasure() => _cipher = null;
@@ -53,29 +59,43 @@ class HiveEncryptionService {
   ///
   /// Callers should await this once during startup and cache the result for
   /// the duration of the app session.
-  static Future<HiveAesCipher> getEncryptionCipher() async {
+  ///
+  /// LIFE-142: [encryptedDataPresent] — the caller saw encrypted Hive data on
+  /// disk. When true and the key is ABSENT (read succeeded, returned null),
+  /// no replacement is minted ([LocalDataKeyMissingException]).
+  static Future<HiveAesCipher> getEncryptionCipher({
+    bool encryptedDataPresent = false,
+  }) async {
     if (_cipher != null) return _cipher!;
 
     // Keep the existing debug fallback out of the real storage path so tests
     // can exercise Android channel options even on the macOS development host.
-    if (Platform.isMacOS && kDebugMode) {
+    if (!disableDevFallbackForTesting && Platform.isMacOS && kDebugMode) {
       return _cipher = HiveAesCipher(_deterministicDevKey());
     }
-    return getEncryptionCipherFromStorage();
+    return getEncryptionCipherFromStorage(
+      encryptedDataPresent: encryptedDataPresent,
+    );
   }
 
   /// Actual secure-storage path; bypasses only the platform debug fallback.
   @visibleForTesting
-  static Future<HiveAesCipher> getEncryptionCipherFromStorage() async {
+  static Future<HiveAesCipher> getEncryptionCipherFromStorage({
+    bool encryptedDataPresent = false,
+  }) async {
     if (_cipher != null) return _cipher!;
 
-    final encryptionKey = await _getOrCreateKey();
+    final encryptionKey = await _getOrCreateKey(
+      encryptedDataPresent: encryptedDataPresent,
+    );
     _cipher = HiveAesCipher(encryptionKey);
     return _cipher!;
   }
 
   /// Reads the existing key from secure storage or generates a new one.
-  static Future<Uint8List> _getOrCreateKey() async {
+  static Future<Uint8List> _getOrCreateKey({
+    required bool encryptedDataPresent,
+  }) async {
     // ⚠️ v2 P0-2 (adversarial tur 2026-07-29): OKUMA HATASI YUTULAMAZ.
     //
     // Eski hâlde `read` fırlatınca hata `debugPrint`'e düşüyor, akış aşağı
@@ -109,6 +129,13 @@ class HiveEncryptionService {
       throw HiveKeyUnavailableException(
         'stored key has invalid length (${decoded.length})',
       );
+    }
+
+    // LIFE-142: okuma BAŞARILI ama anahtar yok, üstelik diskte şifreli veri
+    // var (telefon değişimi/yedek). Yeni anahtar üretip yazmak o veriyi
+    // kalıcı olarak açılamaz kılar — üretme, bildir.
+    if (encryptedDataPresent) {
+      throw const LocalDataKeyMissingException('hive');
     }
 
     // Buraya YALNIZCA anahtar HİÇ YOKKEN gelinir (ilk kurulum ya da kullanıcı

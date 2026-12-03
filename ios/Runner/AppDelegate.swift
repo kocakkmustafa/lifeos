@@ -24,6 +24,9 @@ import Vision
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "QuickCaptureBridge") {
       QuickCaptureBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupExclusionBridge") {
+      BackupExclusionBridge.register(with: registrar)
+    }
   }
 }
 
@@ -266,5 +269,65 @@ struct LifeOSAppShortcuts: AppShortcutsProvider {
       ],
       shortTitle: LocalizedStringResource("TellIntentShortTitle", table: "InfoPlist"),
       systemImageName: "mic.fill")
+  }
+}
+
+/// LIFE-142 — `Documents/lifeos_backups` içindeki düz JSON yedekler iPhone'un
+/// iCloud/bilgisayar yedeğine girmesin diye klasörü yedekten hariç işaretler
+/// (`isExcludedFromBackup`; içindeki dosyalar da hariç sayılır). Yalnız bu
+/// bayrağı koyar/okur: dosya yazmaz, silmez, taşımaz. Yol yalnız `lifeos_backups`
+/// adlı, Documents'ın doğrudan altındaki gerçek klasör olabilir.
+private final class BackupExclusionBridge: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.backup.exclusion", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(BackupExclusionBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "exclude" || call.method == "isExcluded" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard let args = call.arguments as? [String: Any],
+      let path = args["path"] as? String,
+      var url = Self.managedFolder(path)
+    else {
+      result(FlutterError(code: "invalid_path", message: nil, details: nil))
+      return
+    }
+    do {
+      if call.method == "exclude" {
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try url.setResourceValues(values)
+        result(true)
+      } else {
+        let values = try url.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        result(values.isExcludedFromBackup ?? false)
+      }
+    } catch {
+      result(FlutterError(code: "exclude_failed", message: nil, details: nil))
+    }
+  }
+
+  /// Documents/lifeos_backups, gerçek klasör (bağlantı değil); başka yol reddedilir.
+  private static func managedFolder(_ path: String) -> URL? {
+    guard
+      let documents = FileManager.default.urls(
+        for: .documentDirectory, in: .userDomainMask
+      ).first
+    else { return nil }
+    let url = URL(fileURLWithPath: path, isDirectory: true)
+    guard url.lastPathComponent == "lifeos_backups",
+      url.deletingLastPathComponent().resolvingSymlinksInPath().path
+        == documents.resolvingSymlinksInPath().path
+    else { return nil }
+    var isDir: ObjCBool = false
+    guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir),
+      isDir.boolValue,
+      (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil
+    else { return nil }
+    return url
   }
 }

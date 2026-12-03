@@ -8,6 +8,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -81,6 +82,9 @@ void main() {
       () => tester.pumpWidget(
         ProviderScope(
           overrides: [
+            transferBootGateProvider.overrideWithValue(
+              () async => TransferGateOutcome.proceed,
+            ),
             appDatabaseProvider.overrideWith((ref) {
               dbReads.add(1);
               throw StateError('database must not open after storage failure');

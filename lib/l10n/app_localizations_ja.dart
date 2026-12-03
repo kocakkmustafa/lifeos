@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10355,6 +10354,20 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在、データのセキュリティキーにアクセスできません。安全な保存領域が利用できる状態で再試行するか、サポートにお問い合わせください。端末内データをリセットしても、キーへのアクセスは復旧しません。';
 
   @override
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の“$feature”で移行ファイルを作成してください。または、暗号化されたコンピューターのバックアップからこの端末を設定し直してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
+  }
+
+  @override
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の“$feature”で移行ファイルを作成してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
+  }
+
+  @override
+  String get sysRecoveryKeyMissingResetNote =>
+      'リセットすると、このスマートフォン内のデータは完全に削除され、元に戻せません。';
+
+  @override
   String get sysRecoveryRetry => '再試行';
 
   @override
@@ -12621,4 +12634,180 @@ class AppLocalizationsJa extends AppLocalizations {
   String mentorAnswerNoLink(String a, String b) {
     return '記録の中では、$aと$bの間にまだ一貫したつながりはありません。';
   }
+
+  @override
+  String get xferFeatureName => '機種変更します';
+
+  @override
+  String get xferNewPhoneEntry => '古い端末のバックアップがあります';
+
+  @override
+  String get xferSettingsSub => '暗号化したファイルで、データを新しい端末に移せます';
+
+  @override
+  String get xferExportIntro =>
+      'データとコードを含む暗号化ファイルを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。';
+
+  @override
+  String get xferExportCreate => '移行ファイルを作成';
+
+  @override
+  String get xferExportWorking => 'ファイルを準備しています…';
+
+  @override
+  String get xferExportCodeTitle => '移行コード';
+
+  @override
+  String get xferExportCodeNote =>
+      'このコードを書き留めるか、安全な場所に保管してください。コードがないとファイルは開けず、アプリもコードを保存しません。コードをファイルと一緒に送らないでください。';
+
+  @override
+  String get xferExportShare => 'ファイルを共有';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'この端末のセキュリティキーを読み取れなかったため、何もまとめられませんでした。何も変更されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'データをまとめるために開くことができませんでした。何も変更されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      '現在、データの整合性のあるコピーを作成できませんでした。何も変更されていません。ほかのアプリを閉じて、もう一度お試しください。';
+
+  @override
+  String get xferExportErrVerify =>
+      'コピーを確認できなかったため、ファイルは作成されていません。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'この端末には、このバージョンでは安全にまとめられないデータファイルがあるため、移行ファイルは作成されませんでした。データが欠けたファイルは、ファイルがないよりも悪いからです。この端末のデータはそのままです。$contactまでご連絡ください。移行をお手伝いします。';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return '移行ファイルを作成できませんでした。何も変更されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String get xferContactSupport => 'サポートに連絡';
+
+  @override
+  String get xferRestoreIntro =>
+      '古い端末で作成した移行ファイルを選び、そのコードを入力してください。LifeOSのデータがまだない端末でのみ利用できます。';
+
+  @override
+  String get xferRestorePickFile => '移行ファイルを選択';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'ファイル：$name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => '移行コード';
+
+  @override
+  String get xferRestoreStart => 'データをこの端末に移す';
+
+  @override
+  String get xferRestoreWorking => 'ファイルを確認し、データを移しています…';
+
+  @override
+  String get xferRestoreErrCodeFormat => '移行コードではないようです。確認して、もう一度お試しください。';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'コードが正しくないか、ファイルが破損しています。この端末では何も変更されていません。コードとファイルを確認してください。';
+
+  @override
+  String get xferRestoreErrNotPackage => 'LifeOSの移行ファイルではありません。何も変更されていません。';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'このファイルは、より新しいバージョンのLifeOSで作成されました。この端末のアプリを更新して、もう一度お試しください。何も変更されていません。';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'ファイルが不完全か、破損しています。古い端末からもう一度コピーしてください。何も変更されていません。';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'この端末にはすでにLifeOSのデータがあるため、何も置き換えられていません。データの移行は、データのない端末にのみ行えます。';
+
+  @override
+  String get xferRestoreErrStorage =>
+      '端末の安全な保存領域を今は読み取れませんでした。何も変更されていません。しばらくしてから、もう一度お試しください。';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'データの移行が中断されました。ファイルは安全に保たれています。LifeOSを完全に終了してから開き直してください。移行は続行されます。';
+
+  @override
+  String get xferRestoreErrPending =>
+      '移行がすでに進行中です。続けるには、LifeOSを完全に終了してから開き直してください。';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'データを移せませんでした。何も削除されていません。もう一度お試しください。繰り返し起こる場合は、$contactまでご連絡ください。';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'データがこの端末にあります';
+
+  @override
+  String get xferRestoreDoneBody => '続けるには、LifeOSを完全に終了してから開き直してください。';
+
+  @override
+  String get xferRestoreAsideNote => 'この端末で読み取れなかったファイルは、削除されず、別に保管されています。';
+
+  @override
+  String get xferResumeFailedTitle => '移行が中断されました';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOSはデータの移行を完了できませんでした。何も削除されていません。もう一度試すか、この移行をあきらめて、アプリを通常どおり開くことができます。';
+
+  @override
+  String get xferResumeAbandon => 'この移行をあきらめる';
+
+  @override
+  String get xferLegacyTitle => '暗号化されていない古いバックアップ';
+
+  @override
+  String xferLegacyBody(int count) {
+    return '以前のバージョンから残っているバックアップファイル：$count件。この端末に暗号化されずに保存されており、記録がプレーンテキストで含まれています。';
+  }
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'コピーを残しますか？まず“$feature”で暗号化ファイルを作成してください。';
+  }
+
+  @override
+  String get xferLegacyDelete => '削除する';
+
+  @override
+  String get xferLegacyKeep => '今は残す';
+
+  @override
+  String get xferLegacyConfirmTitle => '古いバックアップファイルを削除しますか？';
+
+  @override
+  String get xferLegacyConfirmBody => 'この端末から削除され、元に戻せません。';
+
+  @override
+  String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return '新しいプレーンテキストのバックアップは作成されなくなりました。データのバックアップや移行には、設定の“$feature”をお使いください。';
+  }
+
+  @override
+  String get backupFileUnusable =>
+      'このバックアップファイルは使用できませんでした。ファイルをご確認のうえ、もう一度お試しください。';
 }

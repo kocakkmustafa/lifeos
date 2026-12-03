@@ -1,6 +1,7 @@
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/app/app.dart';
@@ -17,6 +19,7 @@ import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
+import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
@@ -237,6 +240,9 @@ Future<void> main() async {
     // so this never delays first paint; every failure mode inside is
     // caught so it can never crash app launch.
     unawaited(_rehydrateRoutineNotifications(container));
+    // LIFE-142: a plain backup folder written by an older build gets the
+    // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
+    unawaited(_excludePlainBackupsFromDeviceBackup());
     _listenQuickCapture(container);
 
     // Do not retain an erased logger or create a new one mid-wipe.
@@ -280,6 +286,17 @@ Future<void> main() async {
       }
     },
   );
+}
+
+/// LIFE-142: flags a plain backup folder written by an older build as "not in
+/// the device backup" (iOS). Flag only; nothing is deleted. Never throws.
+Future<void> _excludePlainBackupsFromDeviceBackup() async {
+  try {
+    if (!Platform.isIOS) return;
+    await BackupExclusion.applyTo(await getApplicationDocumentsDirectory());
+  } catch (_) {
+    // Never blocks launch; the next export applies the flag again.
+  }
 }
 
 /// Faz 1.7: re-arms every persisted routine's reminder notification on app

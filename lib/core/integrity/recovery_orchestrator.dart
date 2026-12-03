@@ -1,10 +1,30 @@
+import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 enum RecoveryOption { retry, wipe, diagnostics, support }
 
 class RecoveryOrchestrator {
   static bool _isStoredKeyInvalidLength(String type) =>
       type.contains('stored key has invalid length');
+
+  /// LIFE-142: encrypted local data is on disk but its key was never recorded
+  /// (phone change / restore without keychain). Recognizes the typed failure
+  /// and its serialized form; the UI shows fixed, localized guidance and never
+  /// the raw exception text.
+  ///
+  /// Also covers the SQLCipher "key id recorded, key body missing" state
+  /// ([EncryptionKeyUnavailableException]): the user's situation and the right
+  /// guidance are the same, and the screen must not offer reset as the way out.
+  static bool isLocalDataKeyMissing(Object? failure) {
+    if (failure is LocalDataKeyMissingException ||
+        failure is EncryptionKeyUnavailableException) {
+      return true;
+    }
+    final type = failure?.toString().toLowerCase() ?? '';
+    return type.contains('localdatakeymissingexception') ||
+        type.contains('encryptionkeyunavailableexception');
+  }
 
   /// Access denied is not evidence that the stored key or encrypted data is bad.
   /// Keep the typed failure at the UI boundary; recognize serialized older errors
@@ -32,6 +52,9 @@ class RecoveryOrchestrator {
       type == 'invalid key';
 
   static RecoveryOption getRecommendedOption(Object? failureType) {
+    // Retrying cannot create a key that never came over; reset is the user's
+    // own last resort and is never recommended by the app.
+    if (isLocalDataKeyMissing(failureType)) return RecoveryOption.support;
     if (failureType == null || isKeyAccessUnavailable(failureType)) {
       return RecoveryOption.retry;
     }
@@ -47,6 +70,10 @@ class RecoveryOrchestrator {
 
   static String getInstruction(Object? failureType) {
     if (failureType == null) return 'Try restarting the app.';
+    if (isLocalDataKeyMissing(failureType)) {
+      // Fixed text, no raw exception; the screen uses localized strings.
+      return 'Your data is on this phone, but its security key is missing.';
+    }
     if (isKeyAccessUnavailable(failureType)) {
       return 'The app cannot access the security key for your data right now. '
           'Retry when secure storage is available, or contact support. '

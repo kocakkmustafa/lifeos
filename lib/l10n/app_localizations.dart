@@ -19151,6 +19151,24 @@ abstract class AppLocalizations {
   /// **'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.'**
   String get sysRecoveryKeyAccessUnavailable;
 
+  /// No description provided for @sysRecoveryKeyMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nOn your old phone, update the app and create a transfer file with “{feature}” in Settings. Or set this phone up again from an encrypted computer backup.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.'**
+  String sysRecoveryKeyMissingBody(String feature);
+
+  /// No description provided for @sysRecoveryKeyMissingBodyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nOn your old phone, update the app and create a transfer file with “{feature}” in Settings.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.'**
+  String sysRecoveryKeyMissingBodyAndroid(String feature);
+
+  /// No description provided for @sysRecoveryKeyMissingResetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting permanently deletes the data stored on this phone. It cannot be undone.'**
+  String get sysRecoveryKeyMissingResetNote;
+
   /// No description provided for @sysRecoveryRetry.
   ///
   /// In en, this message translates to:
@@ -23136,6 +23154,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No consistent link between {a} and {b} in your records yet.'**
   String mentorAnswerNoLink(String a, String b);
+
+  /// No description provided for @xferFeatureName.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m changing phones'**
+  String get xferFeatureName;
+
+  /// No description provided for @xferNewPhoneEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a backup from my old phone'**
+  String get xferNewPhoneEntry;
+
+  /// No description provided for @xferSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Move your data to a new phone with an encrypted file'**
+  String get xferSettingsSub;
+
+  /// No description provided for @xferExportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This creates an encrypted file with your data and a code. Put the file on your new phone and enter the code there. Nothing leaves this phone unless you share the file.'**
+  String get xferExportIntro;
+
+  /// No description provided for @xferExportCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create transfer file'**
+  String get xferExportCreate;
+
+  /// No description provided for @xferExportWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your file…'**
+  String get xferExportWorking;
+
+  /// No description provided for @xferExportCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transfer code'**
+  String get xferExportCodeTitle;
+
+  /// No description provided for @xferExportCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Write this code down or keep it somewhere safe. The file cannot be opened without it, and the app does not keep it. Do not send the code together with the file.'**
+  String get xferExportCodeNote;
+
+  /// No description provided for @xferExportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the file'**
+  String get xferExportShare;
+
+  /// No description provided for @xferExportErrKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'The security key on this phone could not be read, so nothing was packed. Nothing was changed. Try again; if it keeps happening, contact {contact}.'**
+  String xferExportErrKeys(String contact);
+
+  /// No description provided for @xferExportErrDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data could not be opened for packing. Nothing was changed. Try again; if it keeps happening, contact {contact}.'**
+  String xferExportErrDatabase(String contact);
+
+  /// No description provided for @xferExportErrConsistency.
+  ///
+  /// In en, this message translates to:
+  /// **'A consistent copy of your data could not be made right now. Nothing was changed. Close other apps and try again.'**
+  String get xferExportErrConsistency;
+
+  /// No description provided for @xferExportErrVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'The copy could not be verified, so no file was made. Nothing was changed. Try again.'**
+  String get xferExportErrVerify;
+
+  /// No description provided for @xferExportErrUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds a data file that this version cannot pack safely, so the transfer file was not created: a file with missing data would be worse than none. Your data on this phone is untouched. Please contact {contact} and we will help you move it.'**
+  String xferExportErrUnsupported(String contact);
+
+  /// No description provided for @xferExportErrOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer file could not be created. Nothing was changed. Try again; if it keeps happening, contact {contact}.'**
+  String xferExportErrOther(String contact);
+
+  /// No description provided for @xferContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get xferContactSupport;
+
+  /// No description provided for @xferRestoreIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the transfer file you made on your old phone and enter its code. This only works on a phone that has no LifeOS data yet.'**
+  String get xferRestoreIntro;
+
+  /// No description provided for @xferRestorePickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose transfer file'**
+  String get xferRestorePickFile;
+
+  /// No description provided for @xferRestoreFileChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'File: {name}'**
+  String xferRestoreFileChosen(String name);
+
+  /// No description provided for @xferRestoreCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer code'**
+  String get xferRestoreCodeLabel;
+
+  /// No description provided for @xferRestoreStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Move my data to this phone'**
+  String get xferRestoreStart;
+
+  /// No description provided for @xferRestoreWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the file and moving your data…'**
+  String get xferRestoreWorking;
+
+  /// No description provided for @xferRestoreErrCodeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not look like a transfer code. Check it and try again.'**
+  String get xferRestoreErrCodeFormat;
+
+  /// No description provided for @xferRestoreErrWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or the file is damaged. Nothing was changed on this phone. Check the code and the file.'**
+  String get xferRestoreErrWrong;
+
+  /// No description provided for @xferRestoreErrNotPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a LifeOS transfer file. Nothing was changed.'**
+  String get xferRestoreErrNotPackage;
+
+  /// No description provided for @xferRestoreErrNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was made by a newer version of LifeOS. Update the app on this phone and try again. Nothing was changed.'**
+  String get xferRestoreErrNewer;
+
+  /// No description provided for @xferRestoreErrDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is incomplete or damaged. Copy it again from the old phone. Nothing was changed.'**
+  String get xferRestoreErrDamaged;
+
+  /// No description provided for @xferRestoreErrHasData.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already holds LifeOS data, so nothing was replaced. Moving data only works onto a phone without data.'**
+  String get xferRestoreErrHasData;
+
+  /// No description provided for @xferRestoreErrStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone\'s secure storage could not be read just now. Nothing was changed. Try again in a moment.'**
+  String get xferRestoreErrStorage;
+
+  /// No description provided for @xferRestoreErrPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving your data was interrupted. Your files are kept safe. Close LifeOS completely and open it again; it will continue.'**
+  String get xferRestoreErrPlacement;
+
+  /// No description provided for @xferRestoreErrPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A move is already in progress. Close LifeOS completely and open it again to continue it.'**
+  String get xferRestoreErrPending;
+
+  /// No description provided for @xferRestoreErrOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data could not be moved. Nothing was deleted. Try again; if it keeps happening, contact {contact}.'**
+  String xferRestoreErrOther(String contact);
+
+  /// No description provided for @xferRestoreDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is on this phone'**
+  String get xferRestoreDoneTitle;
+
+  /// No description provided for @xferRestoreDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Close LifeOS completely and open it again to continue.'**
+  String get xferRestoreDoneBody;
+
+  /// No description provided for @xferRestoreAsideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Files on this phone that could not be read were kept aside, not deleted.'**
+  String get xferRestoreAsideNote;
+
+  /// No description provided for @xferResumeFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The move was interrupted'**
+  String get xferResumeFailedTitle;
+
+  /// No description provided for @xferResumeFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LifeOS could not finish moving your data. Nothing was deleted. You can try again, or give up this move and open the app normally.'**
+  String get xferResumeFailedBody;
+
+  /// No description provided for @xferResumeAbandon.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up this move'**
+  String get xferResumeAbandon;
+
+  /// No description provided for @xferLegacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Old unencrypted backups'**
+  String get xferLegacyTitle;
+
+  /// No description provided for @xferLegacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.'**
+  String xferLegacyBody(int count);
+
+  /// No description provided for @xferLegacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to keep a copy? First create an encrypted file with “{feature}”.'**
+  String xferLegacyHint(String feature);
+
+  /// No description provided for @xferLegacyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete them'**
+  String get xferLegacyDelete;
+
+  /// No description provided for @xferLegacyKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep for now'**
+  String get xferLegacyKeep;
+
+  /// No description provided for @xferLegacyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the old backup files?'**
+  String get xferLegacyConfirmTitle;
+
+  /// No description provided for @xferLegacyConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be deleted from this phone and cannot be brought back.'**
+  String get xferLegacyConfirmBody;
+
+  /// No description provided for @xferLegacyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Old backup files deleted.'**
+  String get xferLegacyDeleted;
+
+  /// No description provided for @xferBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.'**
+  String xferBackupNotice(String feature);
+
+  /// No description provided for @backupFileUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file could not be used. Check the file and try again.'**
+  String get backupFileUnusable;
 }
 
 class _AppLocalizationsDelegate

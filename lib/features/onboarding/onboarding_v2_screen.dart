@@ -494,7 +494,24 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         // yapısal olarak etiketsiz render'ı imkansız kılar, bkz. tanımı).
         _AhaExampleCard(l10n: l10n),
       ],
-      footer: _primaryCta(l10n.onb2Start, _ack ? _acceptStart : null),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _primaryCta(l10n.onb2Start, _ack ? _acceptStart : null),
+          // LIFE-142 PR3: yeni telefonda eski telefondan taşıma dosyası.
+          TextButton(
+            key: const ValueKey('onb2-transfer-entry'),
+            onPressed: () => context.push('/onboarding/transfer'),
+            child: Text(
+              l10n.xferNewPhoneEntry,
+              style: LifeType.body(context).copyWith(
+                fontSize: 14,
+                color: LifePalette.of(context).inkSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
