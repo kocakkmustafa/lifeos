@@ -11,7 +11,7 @@ read-only MCP endpoint for external AI clients.
 
 ```
 supabase/functions/
-├── _shared/                  shared TypeScript interfaces, SKU catalogue, import-pin test
+├── _shared/                  shared TypeScript interfaces, SKU catalogue, service-key headers, import-pin and env-name tests
 ├── apple-asn-v2/             Apple ASN V2 webhook          (deno.json, deno.lock)
 ├── google-rtdn/              Google RTDN (Pub/Sub push)    (deno.json, deno.lock)
 ├── delete-account/           signed-in user deletes the account (deno.json, deno.lock)
@@ -184,8 +184,22 @@ evidence of a live configuration or an access/secret-creation request.
 The legacy `anon`/`service_role` keys are being deprecated by the platform
 ("early 2027" per its docs, read 2026-12-03). The new `sb_secret_…` keys are not
 JWTs: the platform's own `verify_jwt` check does not understand them, and they
-must travel in the `apikey` header only, never as `Authorization: Bearer`
-(today `ai-gateway` and `mcp` send both). Tracked in LIFE-192.
+must travel in the `apikey` header only, never as `Authorization: Bearer`.
+`ai-gateway` and `mcp` now choose by key shape (`_shared/service_headers.ts`): a
+`sb_secret_…` key goes in `apikey` only; a legacy JWT key keeps both headers as
+before, so the same code runs before and after the key swap. Not yet verified
+(LIFE-192; the key swap waits for these):
+- the supabase-js 2.45.4 calls of `apple-asn-v2`, `google-rtdn` and
+  `delete-account` with a `sb_secret_…` key (the library builds its own
+  headers; a newer release read in the module cache keeps a bearer fallback on
+  the REST path, so the platform may tolerate it there, not confirmed);
+- the `GET /auth/v1/user` call of `ai-gateway` (`apikey` = service key, bearer
+  = the caller's token) with a `sb_secret_…` key; using the publishable key for
+  that call is the safer shape and is planned for the role PR;
+- whether the Edge runtime lets a secret named `SUPABASE_…` be replaced;
+- whether the deploy bundler includes `_shared/service_headers.ts` for
+  `ai-gateway` and `mcp` (documented `_shared` pattern, first runtime import
+  from there in those two functions): check on the first deploy.
 
 Google Pub/Sub push **requires OIDC** in the current handler. Configure both
 `RTDN_PUSH_AUDIENCE` and `RTDN_PUSH_SA_EMAIL`, and configure the push
@@ -244,7 +258,7 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --no-prompt --allow-read=supabase/functions,supabase/config.toml supabase/functions/_shared/import_pin_test.ts
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```
 
 To change a dependency: edit the exact version in the import, run
