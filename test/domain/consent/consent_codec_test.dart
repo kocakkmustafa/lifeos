@@ -60,6 +60,24 @@ void main() {
     },
   );
 
+  test('eski metin sürümlü olay gidiş-dönüşte sürümünü korur (T11d)', () {
+    final old = ConsentEntry(
+      purpose: ConsentPurpose.crashReport,
+      granted: true,
+      textVersion: 'crash-v0',
+      scopeVersion: 7,
+      decidedAt: _t,
+      source: 'eski',
+      accountId: 'u1',
+    );
+    final back = ConsentCodec.decode(
+      ConsentCodec.encode(ConsentSnapshot([old])),
+    );
+    final e = back.entry(ConsentPurpose.crashReport, accountId: 'u1')!;
+    expect(e.textVersion, 'crash-v0');
+    expect(e.scopeVersion, 7);
+  });
+
   test('kayıt içerik taşımaz: yalnız meta alanlar', () {
     final json =
         jsonDecode(
