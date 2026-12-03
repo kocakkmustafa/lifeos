@@ -19,6 +19,8 @@ import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
+import 'package:lifeos/app/di/health_integration_providers.dart';
+import 'package:lifeos/features/health/integrations/consent_gated_health_service.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
@@ -242,6 +244,29 @@ void main() {
         expect(after.single.revokedAt, isNotNull, reason: 'liste tazelendi');
       },
     );
+  });
+
+  group('healthIntegrationOverrides: üretim bağı R2 kapısını takar', () {
+    final from = DateTime(2026, 12, 3);
+    final to = from.add(const Duration(days: 1));
+
+    test('R2 yokken gerçek platform servisine HİÇ gidilmez', () async {
+      final container = ProviderContainer(
+        overrides: [
+          ...consentOverrides(accountId: 'user-a'),
+          ...healthIntegrationOverrides,
+        ],
+      );
+      addTearDown(container.dispose);
+      final service = container.read(healthPlatformServiceProvider);
+      expect(service, isA<ConsentGatedHealthPlatformService>());
+      // Gerçek eklenti cihaz kanalı ister; kapı çalışmasaydı bu çağrılar
+      // platform kanalına giderdi (test ortamında MissingPluginException).
+      expect(await service.isAvailable(), isFalse);
+      expect(await service.fetchSteps(from, to), 0);
+      expect(await service.fetchMenstruationDays(from, to), isEmpty);
+      expect(await service.requestMenstruationPermission(), isFalse);
+    });
   });
 
   group('mcpConnectServiceProvider: R4 kapısı gerçek sağlayıcıdan', () {
