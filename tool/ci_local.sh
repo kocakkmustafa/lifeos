@@ -90,7 +90,8 @@ step_analyze() {
   flutter analyze --fatal-warnings --no-fatal-infos
 }
 
-# architecture.yml eşleniği: mimari, dürüstlük, hukuk/başlangıç sözleşmesi, katalog.
+# architecture.yml eşleniği: mimari, dürüstlük, hukuk/başlangıç sözleşmesi, katalog, Edge Functions (Deno; LIFE-195).
+# Deno kurulu değilse bu adım KIRMIZI olur (CI'daki gibi; yerelde `brew install deno`).
 step_gates() {
   local rc=0
   command -v rg >/dev/null 2>&1 || { echo "ripgrep (rg) gerekli: CI'daki gibi mimari kapı onu kullanır" >&2; return 1; }
