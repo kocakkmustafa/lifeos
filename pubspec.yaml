@@ -47,6 +47,9 @@ dependencies:
   uuid: ^4.5.3
   supabase_flutter: ^2.18.3
   flutter_secure_storage: ^11.2.0
+  # Alt sınır (LIFE-003 bağlamı): Darwin eklentisi 0.4.3'ün altına düşmesin.
+  # Kilit dosyasındaki sürüm zaten 0.4.3; yalnız doğrudan bağımlılık olarak sabitlenir.
+  flutter_secure_storage_darwin: ">=0.4.3"
   connectivity_plus: ^7.1.1
   http: ^1.2.0
   shared_preferences: ^2.5.6

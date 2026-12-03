@@ -1,0 +1,347 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_service.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/features/privacy/consent/consent_center.dart';
+import 'package:lifeos/features/privacy/consent/consent_copy.dart';
+
+import '../../../helpers/consent_fixtures.dart';
+
+class _Remote implements ConsentRemote {
+  final calls = <String>[];
+  bool fail = false;
+
+  @override
+  Future<void> put({
+    required String consentVersion,
+    required List<String> scope,
+    required String account,
+  }) async {
+    calls.add('PUT ${scope.join(',')}');
+    if (fail) throw const ConsentRemoteFailure('unavailable');
+  }
+
+  @override
+  Future<void> delete({required String account}) async {
+    calls.add('DELETE');
+    if (fail) throw const ConsentRemoteFailure('unavailable');
+  }
+}
+
+class _Effects implements ConsentEffects {
+  final calls = <String>[];
+  @override
+  Future<void> setCrashReporting(bool enabled) async =>
+      calls.add('crash:$enabled');
+  @override
+  Future<void> healthWithdrawn() async => calls.add('health_withdrawn');
+  @override
+  Future<void> externalWithdrawn() async => calls.add('external_withdrawn');
+}
+
+class _Harness {
+  _Harness({
+    Set<ConsentPurpose> granted = const {},
+    Set<AiDataClass> aiScope = const {},
+    this.account = 'user-a',
+    ConsentSnapshot? initial,
+  }) : store = InMemoryConsentStore(
+         initial:
+             initial ??
+             consentFixture(
+               granted: granted,
+               accountId: account,
+               aiScope: aiScope,
+             ),
+       );
+
+  final InMemoryConsentStore store;
+  final String? account;
+  final remote = _Remote();
+  final effects = _Effects();
+  var notNow = 0;
+  final copy = ConsentCopy.provisionalTr();
+
+  Future<void> pump(WidgetTester tester) async {
+    // Servis kuyrukları süreç geneli; her testWidgets kendi sahte-zaman
+    // bölgesinde koşar: kuyruk TEST GÖVDESİ İÇİNDE sıfırlanmalı.
+    ConsentService.debugResetQueues();
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          consentStoreProvider.overrideWithValue(store),
+          consentAccountIdProvider.overrideWithValue(account),
+          consentRemoteProvider.overrideWithValue(remote),
+          consentEffectsProvider.overrideWithValue(effects),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ConsentCenter(copy: copy, onNotNow: () => notNow++),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String status(ConsentPurpose p) =>
+      (find.byKey(ValueKey('consent-status-${p.code}')).evaluate().single.widget
+              as Text)
+          .data!;
+}
+
+Future<void> _tap(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
+  expect(f, findsOneWidget, reason: key);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+ConsentSnapshot _stale(ConsentPurpose p, String? account) => ConsentSnapshot([
+  ConsentEntry(
+    purpose: p,
+    granted: true,
+    textVersion: '${p.textVersion}-eski',
+    scopeVersion: p.scopeVersion,
+    decidedAt: DateTime.utc(2026, 1, 1),
+    source: 'old',
+    accountId: p.accountBound ? account : null,
+  ),
+]);
+
+void main() {
+  testWidgets('dört izin AYRI satır; toplu kabul yok; hepsi kapalı başlar', (
+    tester,
+  ) async {
+    final h = _Harness();
+    await h.pump(tester);
+    for (final p in ConsentPurpose.values) {
+      expect(find.byKey(ValueKey('consent-card-${p.code}')), findsOneWidget);
+      expect(find.byKey(ValueKey('consent-${p.code}-grant')), findsOneWidget);
+      expect(h.status(p), h.copy.statusNotAsked);
+    }
+    expect(find.textContaining('Hepsini'), findsNothing);
+    expect(find.textContaining('Tümünü'), findsNothing);
+    // Bir izni vermek ötekileri açmaz.
+    await _tap(tester, 'consent-R2-grant');
+    expect(h.status(ConsentPurpose.health), h.copy.statusGranted);
+    for (final p in ConsentPurpose.values.where(
+      (p) => p != ConsentPurpose.health,
+    )) {
+      expect(h.status(p), h.copy.statusNotAsked, reason: p.code);
+    }
+  });
+
+  for (final p in ConsentPurpose.values) {
+    group('${p.code} bileşen: ver, geri çek, yeniden rıza', () {
+      testWidgets('ver → açık + kayıt; geri çek → geri çekildi + kayıt', (
+        tester,
+      ) async {
+        final h = _Harness();
+        await h.pump(tester);
+        await _tap(tester, 'consent-${p.code}-grant');
+        expect(h.status(p), h.copy.statusGranted);
+        final e = h.store.read().entry(p)!;
+        expect(e.granted, isTrue);
+        expect(e.textVersion, p.textVersion);
+        expect(e.source, 'consent.center');
+        expect(find.byKey(ValueKey('consent-${p.code}-grant')), findsNothing);
+
+        await _tap(tester, 'consent-${p.code}-withdraw');
+        expect(h.status(p), h.copy.statusWithdrawn);
+        expect(h.store.read().entry(p)!.granted, isFalse);
+        expect(find.byKey(ValueKey('consent-${p.code}-grant')), findsOneWidget);
+      });
+
+      testWidgets('metin değişti → yeniden onay iste → onayla → açık', (
+        tester,
+      ) async {
+        final h = _Harness(initial: _stale(p, 'user-a'));
+        await h.pump(tester);
+        expect(h.status(p), h.copy.statusNeedsReconsent);
+        expect(
+          find.text(h.copy.purposes[p]!.reconsent),
+          findsOneWidget,
+          reason: 'düğme yeniden onay metnini taşır',
+        );
+        await _tap(tester, 'consent-${p.code}-grant');
+        expect(h.status(p), h.copy.statusGranted);
+        expect(h.store.read().entry(p)!.textVersion, p.textVersion);
+      });
+
+      testWidgets('"Şimdi değil": kayıt yok, ağ yok, etki yok, izin kapalı', (
+        tester,
+      ) async {
+        final h = _Harness();
+        await h.pump(tester);
+        await _tap(tester, 'consent-${p.code}-notnow');
+        expect(h.notNow, 1);
+        expect(h.store.read(), ConsentSnapshot.empty);
+        expect(h.remote.calls, isEmpty);
+        expect(h.effects.calls, isEmpty);
+        expect(h.status(p), h.copy.statusNotAsked);
+      });
+    });
+  }
+
+  testWidgets('R1 ver → PUT; geri çek → DELETE (sunucuya sırayla)', (
+    tester,
+  ) async {
+    final h = _Harness();
+    await h.pump(tester);
+    await _tap(tester, 'consent-R1-grant');
+    await _tap(tester, 'consent-R1-withdraw');
+    expect(h.remote.calls, ['PUT normal', 'DELETE']);
+  });
+
+  testWidgets('sunucu iletemezse kullanıcı bunu görür, yerel karar sürer', (
+    tester,
+  ) async {
+    final h = _Harness();
+    h.remote.fail = true;
+    await h.pump(tester);
+    await _tap(tester, 'consent-R1-grant');
+    expect(find.byKey(const ValueKey('consent-note-R1')), findsOneWidget);
+    expect(find.text(h.copy.outcomeServerPending), findsOneWidget);
+    expect(h.status(ConsentPurpose.aiTransfer), h.copy.statusGranted);
+  });
+
+  testWidgets('oturum yokken R1 verilmez ve nedeni söylenir', (tester) async {
+    final h = _Harness(account: null);
+    await h.pump(tester);
+    await _tap(tester, 'consent-R1-grant');
+    expect(find.text(h.copy.outcomeSignedOut), findsOneWidget);
+    expect(h.status(ConsentPurpose.aiTransfer), h.copy.statusNotAsked);
+    expect(h.store.read(), ConsentSnapshot.empty);
+    // R3 hesapsız da verilir.
+    await _tap(tester, 'consent-R3-grant');
+    expect(h.status(ConsentPurpose.crashReport), h.copy.statusGranted);
+  });
+
+  group('LIFE-194: sağlık+finans birlikte (günlük/ölçü çıkarımı)', () {
+    String state(WidgetTester t, String task) => (t.widget<Text>(
+      find.byKey(ValueKey('consent-task-$task-state')),
+    )).data!;
+
+    testWidgets(
+      'yalnız sağlık izni (R1 + R2, finans yok): iki görev kapalı + tek cümle neden + nasıl verilir',
+      (tester) async {
+        final h = _Harness(
+          granted: {ConsentPurpose.aiTransfer, ConsentPurpose.health},
+        );
+        await h.pump(tester);
+        for (final task in ['journal_extract', 'metrics_extract']) {
+          expect(
+            state(tester, task),
+            endsWith(h.copy.taskClosed),
+            reason: task,
+          );
+          expect(
+            find.byKey(ValueKey('consent-task-$task-reason')),
+            findsOneWidget,
+            reason: 'sessizce kapanmaz: neden yazılı',
+          );
+          // Yol görünür: yalnız eksik olan (finans) için düğme.
+          expect(
+            find.byKey(ValueKey('consent-task-$task-grant-finance')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(ValueKey('consent-task-$task-grant-health')),
+            findsNothing,
+          );
+        }
+        expect(find.text(h.copy.extractionNeedsBoth), findsNWidgets(2));
+        // Sohbet (ask) etkilenmez.
+        expect(state(tester, 'ask'), endsWith(h.copy.taskOpen));
+        expect(
+          find.byKey(const ValueKey('consent-task-ask-reason')),
+          findsNothing,
+        );
+
+        // Yolu izle: finansı ver → iki görev de açılır, neden kalkar.
+        await _tap(tester, 'consent-task-journal_extract-grant-finance');
+        for (final task in ['journal_extract', 'metrics_extract']) {
+          expect(state(tester, task), endsWith(h.copy.taskOpen), reason: task);
+          expect(
+            find.byKey(ValueKey('consent-task-$task-reason')),
+            findsNothing,
+          );
+        }
+        expect(h.remote.calls.last, 'PUT normal,health,finance');
+      },
+    );
+
+    testWidgets(
+      'yalnız R2 (R1 kapalı): iki görev kapalı; eksik R1 ve finans yolu görünür',
+      (tester) async {
+        final h = _Harness(granted: {ConsentPurpose.health});
+        await h.pump(tester);
+        for (final task in ['journal_extract', 'metrics_extract']) {
+          expect(state(tester, task), endsWith(h.copy.taskClosed));
+          expect(
+            find.byKey(ValueKey('consent-task-$task-grant-aiTransfer')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(ValueKey('consent-task-$task-grant-finance')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(ValueKey('consent-task-$task-reason')),
+            findsOneWidget,
+          );
+        }
+        // R1 + finans tek dokunuşla (finans düğmesi R1'i de finansla verir).
+        await _tap(tester, 'consent-task-metrics_extract-grant-finance');
+        expect(state(tester, 'metrics_extract'), endsWith(h.copy.taskOpen));
+        expect(state(tester, 'journal_extract'), endsWith(h.copy.taskOpen));
+      },
+    );
+
+    testWidgets('yalnız finans seçimi (R2 yok): kapalı, yol sağlık izni', (
+      tester,
+    ) async {
+      final h = _Harness(
+        granted: {ConsentPurpose.aiTransfer},
+        aiScope: {AiDataClass.finance},
+      );
+      await h.pump(tester);
+      expect(state(tester, 'journal_extract'), endsWith(h.copy.taskClosed));
+      expect(
+        find.byKey(const ValueKey('consent-task-journal_extract-grant-health')),
+        findsOneWidget,
+      );
+      await _tap(tester, 'consent-task-journal_extract-grant-health');
+      expect(state(tester, 'journal_extract'), endsWith(h.copy.taskOpen));
+    });
+
+    testWidgets('R2 geri çekilince çıkarım görevleri kapanır, neden yazılır', (
+      tester,
+    ) async {
+      final h = _Harness(
+        granted: {ConsentPurpose.aiTransfer, ConsentPurpose.health},
+        aiScope: {AiDataClass.finance},
+      );
+      await h.pump(tester);
+      expect(state(tester, 'journal_extract'), endsWith(h.copy.taskOpen));
+      await _tap(tester, 'consent-R2-withdraw');
+      expect(state(tester, 'journal_extract'), endsWith(h.copy.taskClosed));
+      expect(state(tester, 'metrics_extract'), endsWith(h.copy.taskClosed));
+      expect(
+        find.byKey(const ValueKey('consent-task-journal_extract-reason')),
+        findsOneWidget,
+      );
+      expect(state(tester, 'ask'), endsWith(h.copy.taskOpen));
+      expect(h.effects.calls, contains('health_withdrawn'));
+    });
+  });
+}

@@ -1,0 +1,379 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/consent/consent.dart';
+
+/// Sunucudaki rıza kaydı (`ai-gateway` PUT / DELETE). Çağrılar SIRAYLA
+/// beklenir: sunucu PUT ile DELETE'in iç içe geçmesini sıralamaz
+/// (`docs/AI_GATEWAY.md`); [ConsentService] bunu kuyrukla sağlar.
+///
+/// [account] çağrının hangi hesap için yapıldığıdır; oturum o arada başka
+/// hesaba geçtiyse çağrı yapılmaz (A'nın kapsamı B'nin kaydına yazılmaz).
+abstract interface class ConsentRemote {
+  /// Kaydı [scope] ile yazar (`normal` içermeli). Hata `ConsentRemoteFailure`
+  /// ya da herhangi bir istisna olarak yükselir.
+  Future<void> put({
+    required String consentVersion,
+    required List<String> scope,
+    required String account,
+  });
+
+  /// Kaydı siler (tekrar çağrılabilir).
+  Future<void> delete({required String account});
+}
+
+/// Sunucu kapalı/yok: hiçbir şey gönderilmez, her çağrı başarısızdır.
+class DisabledConsentRemote implements ConsentRemote {
+  const DisabledConsentRemote();
+
+  @override
+  Future<void> put({
+    required String consentVersion,
+    required List<String> scope,
+    required String account,
+  }) => Future.error(const ConsentRemoteFailure('disabled'));
+
+  @override
+  Future<void> delete({required String account}) =>
+      Future.error(const ConsentRemoteFailure('disabled'));
+}
+
+class ConsentRemoteFailure implements Exception {
+  const ConsentRemoteFailure(this.code);
+  final String code;
+  @override
+  String toString() => 'ConsentRemoteFailure($code)';
+}
+
+/// Bir iznin kapanması / açılması sonucu özelliklerin yapması gerekenler.
+/// Çekirdek yalnız arayüzü bilir; özellik katmanı `lib/app/di`de takılır.
+abstract interface class ConsentEffects {
+  /// R3: Sentry'yi başlat / kapat (yerel bayrak + yürütücü).
+  Future<void> setCrashReporting(bool enabled);
+
+  /// R2 geri çekildi: sağlık platformu eşitlemesi kesilir (içe aktarılmış
+  /// veriler silinmez; silme ayrı, kullanıcının kararıdır).
+  Future<void> healthWithdrawn();
+
+  /// R4 geri çekildi: açık dış erişim belirteçleri iptal edilir. Sunucuya
+  /// gidebildiği için YAVAŞ olabilir; diğer kararları bekletmez.
+  Future<void> externalWithdrawn();
+}
+
+/// Çekirdeğin kendi etkileri: R3 bayrağı + Sentry yürütücüsü. Sağlık ve dış
+/// erişim etkileri özellik katmanındadır; `lib/app/di`de geri çağrı olarak
+/// takılır, takılmadıysa o etki yapılmaz.
+class CoreConsentEffects implements ConsentEffects {
+  const CoreConsentEffects({this.onHealthWithdrawn, this.onExternalWithdrawn});
+
+  final Future<void> Function()? onHealthWithdrawn;
+  final Future<void> Function()? onExternalWithdrawn;
+
+  @override
+  Future<void> setCrashReporting(bool enabled) async {
+    try {
+      await HiveService.writeCrashReportingEnabled(enabled);
+    } finally {
+      // Bayrak yazımı atsa bile yürütücü (yerel kayıt zaten yazıldı) çağrılır:
+      // kapatırken native işleyici açık KALMAZ.
+      await CrashReportingRuntime.apply(enabled);
+    }
+  }
+
+  @override
+  Future<void> healthWithdrawn() async => onHealthWithdrawn?.call();
+
+  @override
+  Future<void> externalWithdrawn() async => onExternalWithdrawn?.call();
+}
+
+class NoConsentEffects implements ConsentEffects {
+  const NoConsentEffects();
+  @override
+  Future<void> setCrashReporting(bool enabled) async {}
+  @override
+  Future<void> healthWithdrawn() async {}
+  @override
+  Future<void> externalWithdrawn() async {}
+}
+
+enum ConsentOutcome {
+  /// Yerel kayıt yazıldı ve (gerekiyorsa) sunucu eşleşti.
+  done,
+
+  /// Hesaba bağlı izin için oturum yok; HİÇBİR ŞEY değişmedi.
+  signedOut,
+
+  /// VERME kaydı saklanamadı; HİÇBİR ŞEY değişmedi (izin açılmaz).
+  storageFailed,
+
+  /// Yerel karar kaydedildi ama sunucudaki kayıt eşleşmedi. Geri çekmede yerel
+  /// kapı hemen kapanır; sunucu kaydı sonraki denemede eşitlenir. Vermede
+  /// sunucu kaydı gelene kadar yapay zekâ görevleri sunucuca reddedilir.
+  serverPending,
+
+  /// GERİ ÇEKME kaydı saklanamadı ama izin bellekte kapatıldı, etkiler ve
+  /// sunucu eşlemesi denendi. Uygulama yeniden açılınca kayıt eski haliyle
+  /// görünebilir; kullanıcıya söylenmeli.
+  withdrawnUnsaved,
+}
+
+class ConsentResult {
+  const ConsentResult(this.outcome, this.snapshot);
+  final ConsentOutcome outcome;
+  final ConsentSnapshot snapshot;
+  bool get changed =>
+      outcome == ConsentOutcome.done ||
+      outcome == ConsentOutcome.serverPending ||
+      outcome == ConsentOutcome.withdrawnUnsaved;
+}
+
+class _Local {
+  const _Local(this.before, this.next, {required this.saved});
+  final ConsentSnapshot before, next;
+  final bool saved;
+}
+
+/// Ver / geri çek / yeniden rıza ve sunucu eşlemesi. Saf Dart, Riverpod yok;
+/// bağımlılıklar kurucudan gelir.
+///
+/// İki AYRI kuyruk (süreç genelinde, servis yeniden kurulsa da sıfırlanmaz):
+///  * yerel kuyruk: kayıt yazımı + etkiler. Kısa sürer; geri çekme sunucuyu
+///    ASLA beklemez (yerel kapı hemen kapanır).
+///  * sunucu kuyruğu: PUT / DELETE sırayla; çalışırken GÜNCEL kaydı okur.
+class ConsentService {
+  ConsentService({
+    required this.store,
+    required this.remote,
+    required this.effects,
+    required this.accountId,
+    required this.onSnapshot,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  final ConsentStore store;
+  final ConsentRemote remote;
+  final ConsentEffects effects;
+
+  /// Şu an oturum açmış hesap (yoksa null).
+  final String? Function() accountId;
+
+  /// Depo her değiştiğinde arayüz durumunu tazeler.
+  final void Function(ConsentSnapshot) onSnapshot;
+  final DateTime Function() _clock;
+
+  static Future<void> _localTail = Future<void>.value();
+  static Future<void> _serverTail = Future<void>.value();
+
+  /// Yalnız testler: kuyrukları sıfırlar. Kuyruk süreç geneli olduğundan,
+  /// bittiği (kapanmış) bir `testWidgets` bölgesinde tamamlanmış gelecek bir
+  /// sonraki testin bölgesinde ilerlemez; widget testleri her testte sıfırlar.
+  @visibleForTesting
+  static void debugResetQueues() {
+    _localTail = Future<void>.value();
+    _serverTail = Future<void>.value();
+    _unsaved = null;
+  }
+
+  /// Geri çekme kararı depoya YAZILAMADIYSA bellekteki (kapalı) hâl. Sonraki
+  /// kararlar ve sunucu eşlemesi depodaki eski "verildi" kaydını değil bunu
+  /// esas alır; yoksa başka bir izin değişikliği kapıyı kullanıcı eylemi
+  /// olmadan yeniden açardı. Bir yazım başarılı olunca temizlenir. Süreç
+  /// geneli (kuyruklar gibi); uygulama yeniden başlayınca depodaki kayıt geçerli.
+  static ConsentSnapshot? _unsaved;
+
+  ConsentSnapshot _current() => _unsaved ?? store.read();
+
+  /// [account] için son doğrulanan sunucu kapsamı. Kayıt hiç yoksa ama bu
+  /// hesabın yerelde bir R1 kararı varsa durum BELİRSİZDİR (`?`): eşitleme
+  /// haritası bozuk/okunamıyorsa geri çekme DELETE'siz "eşit" sayılmaz.
+  String _confirmed(String account, ConsentSnapshot snap) =>
+      store.readSyncedScope(account) ??
+      (snap.entry(ConsentPurpose.aiTransfer)?.accountId == account ? '?' : '');
+
+  static Future<T> _enqueue<T>(
+    Future<void> Function() tail,
+    void Function(Future<void>) setTail,
+    Future<T> Function() job,
+  ) {
+    final done = Completer<T>();
+    final next = tail().then((_) async {
+      try {
+        done.complete(await job());
+      } catch (e, s) {
+        done.completeError(e, s);
+      }
+    });
+    setTail(next);
+    return done.future;
+  }
+
+  static Future<T> _local<T>(Future<T> Function() job) =>
+      _enqueue(() => _localTail, (t) => _localTail = t, job);
+
+  static Future<T> _server<T>(Future<T> Function() job) =>
+      _enqueue(() => _serverTail, (t) => _serverTail = t, job);
+
+  ConsentSnapshot get snapshot => _current();
+
+  /// İzni ver. R1'de [aiScope]: `finance` / `relationships` seçimleri.
+  Future<ConsentResult> grant(
+    ConsentPurpose purpose, {
+    required String source,
+    Set<AiDataClass> aiScope = const {},
+  }) => _decide(purpose, true, source, aiScope);
+
+  /// İzni geri çek. Hesap yokken de çalışır (yerel kapı hemen kapanır).
+  Future<ConsentResult> withdraw(
+    ConsentPurpose purpose, {
+    required String source,
+  }) => _decide(purpose, false, source, const {});
+
+  Future<ConsentResult> _decide(
+    ConsentPurpose purpose,
+    bool grant,
+    String source,
+    Set<AiDataClass> aiScope,
+  ) async {
+    final account = accountId();
+    // Yerel bölüm: yaz + (geri çekmede) bellek kapısını hemen kapat + hızlı
+    // etkiler. Sunucuyu BEKLEMEZ.
+    final r = await _local<Object>(() async {
+      final before = _current();
+      if (grant && purpose.accountBound && account == null) {
+        return ConsentResult(ConsentOutcome.signedOut, before);
+      }
+      final at = _clock();
+      final next = grant
+          ? before.withGrant(
+              purpose,
+              at: at,
+              source: source,
+              accountId: account,
+              aiScope: aiScope,
+            )
+          : before.withWithdrawal(
+              purpose,
+              at: at,
+              source: source,
+              accountId: account,
+            );
+      final saved = await store.write(next);
+      if (!saved && grant) {
+        // Verme saklanamıyorsa izin açılmaz.
+        return ConsentResult(ConsentOutcome.storageFailed, before);
+      }
+      _unsaved = saved ? null : next;
+      // Geri çekme: kayıt saklanamasa da kapı KAPANIR (bellek + etkiler).
+      if (!grant) onSnapshot(next);
+      await _runEffects(purpose, enabled: grant, slow: false);
+      // Verme: arayüz durumu etkilerden SONRA (ayar anahtarı bayrağı görsün).
+      onSnapshot(next);
+      return _Local(before, next, saved: saved);
+    });
+    if (r is ConsentResult) return r;
+    final local = r as _Local;
+
+    // Yavaş etki (R4: sunucuya iptal) ve sunucu eşlemesi kuyrukların DIŞINDA.
+    if (!grant) await _runEffects(purpose, enabled: false, slow: true);
+
+    var serverOk = true;
+    if (purpose == ConsentPurpose.aiTransfer ||
+        purpose == ConsentPurpose.health) {
+      // Kayıt saklanamadıysa (geri çekme) sunucuya YİNE de geri çekilmiş durum
+      // gider (`_unsaved`), depodaki eski kayıt değil.
+      serverOk = await _syncAfterChange(local.before, account);
+    }
+    final outcome = !local.saved
+        ? ConsentOutcome.withdrawnUnsaved
+        : serverOk
+        ? ConsentOutcome.done
+        : ConsentOutcome.serverPending;
+    return ConsentResult(outcome, local.next);
+  }
+
+  Future<void> _runEffects(
+    ConsentPurpose purpose, {
+    required bool enabled,
+    required bool slow,
+  }) async {
+    try {
+      switch (purpose) {
+        case ConsentPurpose.crashReport:
+          if (!slow) await effects.setCrashReporting(enabled);
+        case ConsentPurpose.health:
+          if (!slow && !enabled) await effects.healthWithdrawn();
+        case ConsentPurpose.externalAccess:
+          if (slow && !enabled) await effects.externalWithdrawn();
+        case ConsentPurpose.aiTransfer:
+          break;
+      }
+    } catch (_) {
+      // Etki hatası kararı geri almaz: yerel kapı zaten kapalı/açık yazıldı.
+    }
+  }
+
+  /// Karardan sonra sunucuyu eşitler. İlgili hesaplar: oturumdaki hesap ve
+  /// kararın verildiği andaki R1 kaydının hesabı. Oturumdaki hesap için hemen
+  /// eşitlenir; diğeri (oturum kapalı ya da başka hesap) eşit değilse BEKLİYOR
+  /// sayılır, o hesap oturum açınca [retryPending] eşitler.
+  Future<bool> _syncAfterChange(ConsentSnapshot before, String? current) async {
+    final accounts = <String>{
+      ?current,
+      ?before.entry(ConsentPurpose.aiTransfer)?.accountId,
+    };
+    var ok = true;
+    for (final a in accounts) {
+      if (a == current) {
+        ok = await _reconcile(a) && ok;
+      } else if (!_inSync(a, _current())) {
+        ok = false;
+      }
+    }
+    return ok;
+  }
+
+  bool _inSync(String account, ConsentSnapshot snap) =>
+      snap.serverScopeWire(accountId: account).join(',') ==
+      _confirmed(account, snap);
+
+  /// [account] için sunucudaki kaydı GÜNCEL yerel karara eşitler (sunucu
+  /// kuyruğunda, çalışırken okur). Eşitse ağa gitmez. İstekten ÖNCE `?`
+  /// (belirsiz) yazılır: istek gitmiş ama sonucu görülmediyse ya da uygulama
+  /// arada öldüyse sonraki deneme yeniden eşitler.
+  Future<bool> _reconcile(String account) => _server<bool>(() async {
+    if (accountId() != account) return false;
+    final snap = _current();
+    final want = snap.serverScopeWire(accountId: account);
+    final wantKey = want.join(',');
+    if (wantKey == _confirmed(account, snap)) return true;
+    await store.writeSyncedScope(account, '?');
+    try {
+      if (want.isEmpty) {
+        await remote.delete(account: account);
+      } else {
+        await remote.put(
+          consentVersion: ConsentPurpose.aiTransfer.textVersion,
+          scope: want,
+          account: account,
+        );
+      }
+      await store.writeSyncedScope(account, wantKey);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  });
+
+  /// Sunucu kaydını oturumdaki hesap için yerel karara eşitler (açılışta, oturum
+  /// açılınca, rıza merkezi açılınca). Zaten eşitse ağ çağrısı YOK.
+  Future<bool> retryPending() async {
+    final account = accountId();
+    if (account == null) return true;
+    return _reconcile(account);
+  }
+}

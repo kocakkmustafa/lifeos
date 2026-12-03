@@ -116,6 +116,7 @@ void main() {
             }
             notifier = HealthSyncNotifier(
               HealthPlatformServiceImpl(health: sdkHealth),
+              healthConsented: () => true,
             );
             expect(await notifier.connect(), granted);
             expect(
@@ -144,6 +145,7 @@ void main() {
       final sdkHealth = _HealthFixture()..granted.add(sdk.HealthDataType.STEPS);
       notifier = HealthSyncNotifier(
         HealthPlatformServiceImpl(health: sdkHealth),
+        healthConsented: () => true,
       );
       expect(await notifier.connect(), isTrue);
       expect(notifier.state.lastSyncTime, isNotNull);
@@ -163,6 +165,7 @@ void main() {
       final sdkHealth = _HealthFixture()..granted.add(sdk.HealthDataType.STEPS);
       notifier = HealthSyncNotifier(
         HealthPlatformServiceImpl(health: sdkHealth),
+        healthConsented: () => true,
       );
       expect(await notifier.connect(), isTrue);
       sdkHealth.reads.clear();
@@ -178,6 +181,7 @@ void main() {
       final sdkHealth = _HealthFixture(apple: true);
       notifier = HealthSyncNotifier(
         HealthPlatformServiceImpl(health: sdkHealth),
+        healthConsented: () => true,
       );
       expect(await notifier.connect(), isTrue);
       sdkHealth.reads.clear();
