@@ -1,23 +1,18 @@
 import 'dart:async';
 
-import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
-import 'package:lifeos/core/integrity/secure_wipe_service.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/migrations/migration_runner.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/router.dart' as app_router;
+import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
-import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
@@ -54,70 +49,32 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     // kalıyor ve ekran SONSUZA DEK yükleme spinner'ında donuyordu — Drift
     // tarafında aynı senaryo için RecoveryScreen varken Hive tarafında yoktu.
     try {
-      // LIFE-142 PR3: yarım kalmış bir taşıma geri yüklemesi, HİÇBİR veri
-      // açılmadan önce sürdürülür; başarısızsa normal açılış yapılmaz.
-      final gate = await ref.read(transferBootGateProvider)();
-      if (gate != TransferGateOutcome.proceed) {
-        if (!mounted) return;
-        setState(() => _transferGate = gate);
-        return;
-      }
-      if (_transferGate != TransferGateOutcome.proceed && mounted) {
-        setState(() => _transferGate = TransferGateOutcome.proceed);
-      }
-      await SecureWipeService.checkAndResumeWipe();
-
-      // Move Hive Init and Migration here to not block main()
-      await HiveService.init();
-      // Older releases kept the resume marker only in encrypted Hive. It was
-      // invisible to the cold check above; adopt it before migrations/UI read
-      // private data, then reopen the stores removed by the recovery.
-      if (await SecureWipeService.checkAndResumeWipe()) {
-        await HiveService.init();
-      }
-      await MigrationRunner.run();
-      // Owner rule 2026-10-23: crash reporting (incl. native handlers)
-      // starts only now, when the stored consent can be read.
-      unawaited(
-        CrashReportingRuntime.apply(HiveService.readCrashReportingEnabled()),
+      // Adım dizisi `BootPreparation.run` içindedir (LIFE-226: açılış testi de
+      // aynı işlevi çağırır). Burada yalnız ekran durumu kalır.
+      final result = await BootPreparation.run(
+        transferGate: ref.read(transferBootGateProvider),
+        onTransferGateProceed: () {
+          if (_transferGate != TransferGateOutcome.proceed && mounted) {
+            setState(() => _transferGate = TransferGateOutcome.proceed);
+          }
+        },
+        isMounted: () => mounted,
+        hydrateAppearance: () => ref
+            .read(appearancePreferencesProvider.notifier)
+            .hydrateFromStorage(),
+        hydrateLocale: () =>
+            ref.read(localePreferencesProvider.notifier).hydrateFromStorage(),
       );
-      if (!mounted) return;
-      if (!ref
-          .read(appearancePreferencesProvider.notifier)
-          .hydrateFromStorage()) {
-        throw StateError('Appearance preferences could not be loaded.');
+      switch (result.status) {
+        case BootPreparationStatus.transferGateStopped:
+          if (!mounted) return;
+          setState(() => _transferGate = result.gate);
+          return;
+        case BootPreparationStatus.unmounted:
+          return;
+        case BootPreparationStatus.completed:
+          break;
       }
-      if (!ref.read(localePreferencesProvider.notifier).hydrateFromStorage()) {
-        throw StateError('Locale preferences could not be loaded.');
-      }
-      // LIFEOS-P0-05: move a pre-scoping entitlement into the account scope.
-      // HERE, not in LifeOSApp.initState, because this is the first point at
-      // which the Hive boxes it reads and writes are actually open. The scope
-      // was already set from the restored session in initState, so an
-      // upgrading subscriber adopts their own entitlement; if Supabase was not
-      // ready yet the record lands on 'guest' provisionally and the first real
-      // account to sign in claims it.
-      // Guarded on its own. This is the boot critical path: an exception here
-      // lands in the outer catch, flips the screen to failedStorageInit and
-      // the app never starts. _wipeAppMetaForCurrentScope type-guards this
-      // exact hazard with a comment saying why ("nothing writes one today,
-      // which is exactly why an unguarded cast here is the kind of thing that
-      // only fails in the field") — a corrupt app_meta scopes slice must cost
-      // an unadopted entitlement, recoverable on the next auth change, not a
-      // bricked launch.
-      try {
-        await PremiumService.adoptLegacyEntitlementForCurrentScope();
-      } catch (e) {
-        debugPrint('BootScreen: legacy entitlement adoption failed: $e');
-      }
-      // Bulut eşzamanlama bu sürümde yok: eski sürümlerden kalan açık
-      // tercih sıfırlanır (gizlilik politikasıyla uyum, kCloudSyncAvailable).
-      try {
-        await SyncService.dropUnavailableSyncPreference();
-      } catch (e) {
-        debugPrint('BootScreen: sync preference reset failed: $e');
-      }
-      StartupTracker.mark('T2.5: Hive & Migration done');
     } catch (e) {
       if (!mounted) return;
       setState(() {

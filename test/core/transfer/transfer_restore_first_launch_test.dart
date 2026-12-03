@@ -4,7 +4,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -15,13 +17,18 @@ import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
-import 'package:lifeos/core/migrations/migration_runner.dart';
+import 'package:lifeos/core/integrity/db_open_guard.dart';
+import 'package:lifeos/features/system/recovery/boot_preparation.dart';
+import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_database.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
+import 'package:lifeos/core/transfer/transfer_refusal_log.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/onboarding_repository.dart';
@@ -56,6 +63,25 @@ class _Live implements TransferLiveData {
   @override
   Future<void> reopen() async => events.add('reopen');
 }
+
+/// Üretimdeki `AppTransferLiveData` gibi: kapanışta HiveService kapanır,
+/// dönüşte yeniden açılır (ret günlüğü dönüşten SONRA yazılır).
+class _HiveLive extends _Live {
+  @override
+  Future<void> close() async {
+    await super.close();
+    await HiveService.closeForTransfer();
+  }
+
+  @override
+  Future<void> reopen() async {
+    await super.reopen();
+    await HiveService.init();
+  }
+}
+
+/// Günlüğe sızmaması gereken, ayırt edilebilir kullanıcı değeri.
+const String _secretValue = 'GIZLI-DEGER-123-kimseye-gosterilmez';
 
 class _Keys implements TransferKeyStore {
   _Keys(this.map);
@@ -123,38 +149,67 @@ void main() {
   late _Live live;
   final now = DateTime.utc(2026, 12, 4, 9, 0, 0);
 
-  /// Üretimdeki açılış sırası: main() brain açıcısı → BootScreen
-  /// (HiveService.init → MigrationRunner → DatabaseBootManager.bootstrap).
-  /// Sonra taşımanın bağlantıları kapatacağı gibi her şey kapatılır.
-  Future<void> firstLaunch({
-    Future<void> Function(AppDatabase db)? beforeClose,
-  }) async {
-    final brain = await openEncryptedBrainDatabase();
-    await brain.db.close();
-    await HiveService.init();
-    await MigrationRunner.run();
-    final registration = DbInstanceRegistration();
-    final db = AppDatabase.forTesting(
-      createAppDatabase(registration: registration),
-    );
-    final status = await DatabaseBootManager.bootstrap(db);
-    expect(status, DbBootStatus.success, reason: 'açılış başarılı olmalı');
-    if (beforeClose != null) await beforeClose(db);
-    await db.close();
-    registration.dispose();
-    await HiveService.closeForTransfer();
-  }
-
   late _Keys store;
 
-  TransferRestoreService service() => TransferRestoreService(
+  /// Ret günlüğüne giden AD listeleri (üretimde `HiveService.appendLog`).
+  late List<List<String>> refusalLogged;
+
+  TransferRestoreService service({
+    Future<void> Function(List<String> names)? refusalLog,
+  }) => TransferRestoreService(
     documentsDir: documents,
     supportDir: support,
     keyStore: store,
     live: live,
     now: () => now,
     afterKeysWritten: () {},
+    refusalLog: refusalLog ?? (names) async => refusalLogged.add(names),
   );
+
+  /// Üretimdeki açılış: main() brain açıcısı → `BootPreparation.run` (BootScreen'in
+  /// KENDİ adım dizisi; elle kopya DEĞİL, aynı işlev) → `DbOpenGuard.open`
+  /// (`_tryBootstrap`). LIFE-226 ikinci gözden geçirme: ilk sürüm adımları elle
+  /// sıralıyordu, entitlement devralma eksikti ve yorum "ölçüldü" diyordu;
+  /// doğru değildi. Şimdi açılışa eklenen her adım testte kendiliğinden koşar.
+  /// Kapsam sınırı: BootScreen'den SONRA (onboarding ekranı, servis
+  /// başlatmaları) yazılanlar burada YOKTUR; bkz. ayrı envanter ve cihaz testi.
+  /// Sonra taşımanın bağlantıları kapatacağı gibi her şey kapatılır.
+  Future<void> firstLaunch({
+    Future<void> Function(AppDatabase db)? beforeClose,
+  }) async {
+    final brain = await openEncryptedBrainDatabase(); // main()
+    await brain.db.close();
+    final container = ProviderContainer();
+    try {
+      final prep = await BootPreparation.run(
+        transferGate: () =>
+            TransferBootGate.run(factory: () async => service()),
+        onTransferGateProceed: () {},
+        isMounted: () => true,
+        hydrateAppearance: () => container
+            .read(appearancePreferencesProvider.notifier)
+            .hydrateFromStorage(),
+        hydrateLocale: () => container
+            .read(localePreferencesProvider.notifier)
+            .hydrateFromStorage(),
+      );
+      expect(prep.status, BootPreparationStatus.completed);
+      // _tryBootstrap: DbOpenGuard.open → DatabaseBootManager.bootstrap +
+      // FailureJournal.reset.
+      final registration = DbInstanceRegistration();
+      final db = AppDatabase.forTesting(
+        createAppDatabase(registration: registration),
+      );
+      final status = await DbOpenGuard.open(db);
+      expect(status, DbBootStatus.success, reason: 'açılış başarılı olmalı');
+      if (beforeClose != null) await beforeClose(db);
+      await db.close();
+      registration.dispose();
+    } finally {
+      container.dispose();
+    }
+    await HiveService.closeForTransfer();
+  }
 
   File mainDbFile() => File(p.join(documents.path, 'lifeos_encrypted.sqlite'));
   String mainKey() => secure['${TransferKeys.dbKeyPrefix}v1']!;
@@ -259,6 +314,7 @@ void main() {
 
   setUp(() async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    SharedPreferences.setMockInitialValues({}); // FailureJournal / wipe durumu
     EncryptionKeyManager.disableDevFallbackForTesting = true;
     HiveEncryptionService.disableDevFallbackForTesting = true;
     HiveEncryptionService.forgetCachedCipherAfterErasure();
@@ -273,6 +329,7 @@ void main() {
     secure = {};
     store = _Keys(secure);
     live = _Live();
+    refusalLogged = [];
     messenger.setMockMethodCallHandler(channel, (call) async {
       final args = Map<Object?, Object?>.from(
         (call.arguments as Map?) ?? const {},
@@ -431,6 +488,86 @@ void main() {
       await box.close();
       await Hive.close();
       await expectRefusedUntouched();
+    });
+
+    test('RET GÜNLÜĞÜ (app_meta): "dolu" sayan anahtarın ADI yazılır, DEĞERİ '
+        'asla', () async {
+      await firstLaunch();
+      Hive.init(support.path);
+      final box = await Hive.openBox<dynamic>('app_meta');
+      final meta = Map<String, dynamic>.from(box.get('meta') as Map);
+      meta['userProfile'] = {'name': _secretValue};
+      await box.put('meta', meta);
+      await box.close();
+      await Hive.close();
+      await expectRefusedUntouched();
+      expect(refusalLogged, hasLength(1));
+      expect(refusalLogged.single, ['app_meta:userProfile']);
+      final logged = jsonEncode(TransferRefusalLog.entry(refusalLogged.single));
+      expect(logged, contains('app_meta:userProfile'));
+      expect(logged, isNot(contains(_secretValue)));
+    });
+
+    test('RET GÜNLÜĞÜ (sqlite): "dolu" sayan TABLONUN adı yazılır, satır '
+        'DEĞERİ asla', () async {
+      await firstLaunch();
+      final raw = openRaw(mainDbFile());
+      try {
+        raw.execute('CREATE TABLE ozel_notlar (govde TEXT)');
+        raw.execute('INSERT INTO ozel_notlar VALUES (?)', [_secretValue]);
+      } finally {
+        raw.close();
+      }
+      await expectRefusedUntouched();
+      expect(refusalLogged, hasLength(1));
+      expect(refusalLogged.single, [
+        'sqlite:lifeos_encrypted.sqlite:table:ozel_notlar',
+      ]);
+      final logged = jsonEncode(TransferRefusalLog.entry(refusalLogged.single));
+      expect(logged, contains('ozel_notlar'));
+      expect(logged, isNot(contains(_secretValue)));
+    });
+
+    test('RET GÜNLÜĞÜ: başarılı geri yükleme ve taze kurulum ret günlüğü '
+        'YAZMAZ', () async {
+      await firstLaunch();
+      await service().restore(package: package, code: code);
+      expect(refusalLogged, isEmpty);
+    });
+
+    test('RET GÜNLÜĞÜ (gerçek yazıcı): ret anında mevcut tanılama günlüğüne '
+        'yalnız ADLAR girer; günlük kutusu sistem kutusudur, sonraki denetimi '
+        'bozmaz', () async {
+      await firstLaunch();
+      Hive.init(support.path);
+      final box = await Hive.openBox<dynamic>('app_meta');
+      final meta = Map<String, dynamic>.from(box.get('meta') as Map);
+      meta['userProfile'] = {'name': _secretValue};
+      await box.put('meta', meta);
+      await box.close();
+      await Hive.close();
+      // Üretimdeki yazıcı: HiveService.appendLog (şifreli, sistem kutusu).
+      await HiveService.init();
+      live = _HiveLive();
+      Object? thrown;
+      try {
+        await service(
+          refusalLog: TransferRefusalLog.write,
+        ).restore(package: package, code: code);
+      } catch (e) {
+        thrown = e;
+      }
+      expect(thrown, isA<TransferRestoreException>());
+      final logs = HiveService.getRecentLogs(50);
+      final line = logs.where((l) => l['tag'] == 'transfer').toList();
+      expect(line, hasLength(1), reason: 'ret günlüğe tam bir satır yazar');
+      final text = jsonEncode(line.single);
+      expect(text, contains('app_meta:userProfile'));
+      expect(text, isNot(contains(_secretValue)));
+      // Günlük kutusu sistem kutusu: aynı kurulum yine "dolu" yalnız
+      // userProfile yüzünden sayılır, başka bir şey yüzünden değil.
+      await Hive.close();
+      HiveService.debugResetInitializedForTesting();
     });
 
     test('Beyin veri tabanında (brain.sqlite) tek satır → ret, ana veri '
@@ -735,6 +872,48 @@ void main() {
         );
       },
     );
+
+    test('appMetaOffendingNames yalnız AD döndürür: değer ve kapsam kimliği '
+        'günlüğe GİRMEZ', () async {
+      final dir = Directory('${root.path}/meta_names')..createSync();
+      Hive.init(dir.path);
+      final box = await Hive.openBox<dynamic>('app_meta_names');
+      try {
+        await box.put('meta', {
+          'schemaVersion': 3,
+          'userProfile': {'name': _secretValue},
+          'scopes': {
+            'hesap-kimligi-$_secretValue': {
+              'entitlement': 'pro',
+              'notlarim': _secretValue,
+            },
+          },
+        });
+        await box.put('ikinci', _secretValue);
+        final names = HiveBoxTransferValidator.appMetaOffendingNames(box);
+        expect(
+          names,
+          unorderedEquals([
+            'box-key:ikinci',
+            'userProfile',
+            'scopes.*.notlarim',
+          ]),
+        );
+        expect(names.join('|'), isNot(contains(_secretValue)));
+      } finally {
+        await box.close();
+      }
+    });
+
+    test('TransferRefusalLog.entry: boş liste → girdi yok; dolu liste → '
+        'yalnız ad listesi', () {
+      expect(TransferRefusalLog.entry(const []), isNull);
+      final e = TransferRefusalLog.entry(const ['app_meta:userProfile'])!;
+      expect(e['tag'], 'transfer');
+      expect(e['level'], 'warn');
+      expect((e['data'] as Map).keys, ['because']);
+      expect((e['data'] as Map)['because'], ['app_meta:userProfile']);
+    });
 
     test(
       'scopes: entitlement dışı anahtar ya da beklenmedik biçim → veri',

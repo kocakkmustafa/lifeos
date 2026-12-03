@@ -12,6 +12,7 @@ import 'package:lifeos/core/transfer/transfer_export_service.dart'
     show TransferLiveData;
 import 'package:lifeos/core/transfer/transfer_format.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
+import 'package:lifeos/core/transfer/transfer_refusal_log.dart';
 
 enum TransferRestoreFailure {
   /// Paket reddedildi (yanlış kod / kesik / kurcalanmış / yeni / geçersiz).
@@ -133,6 +134,12 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'lastSelfCheckSummary',
     'onboardingCompleted',
     'onboardingExitMode',
+    // Eski (kapsam öncesi) abonelik kaydının hesap kapsamına taşındığının
+    // işareti; `BootScreen` her açılışta, devralınacak bir şey yokken bile
+    // yazar (premium_service.dart:655-663). KURULUMU anlatır, kişiyi değil;
+    // `entitlementAdoptedBy` ile yan yana "kurulumu anlatır" diye silmeden
+    // korunur (hive_service.dart `_appMetaKeysSurvivingWipe`).
+    'entitlementScopeAdopted',
     'entitlementAdoptedBy',
     'medicalDisclaimerAccepted',
     'uiLocaleTag',
@@ -146,6 +153,59 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
   /// `scopes` altında (hesap başına) yalnız bu anahtarlar kullanıcı verisi
   /// sayılmaz: mağaza abonelik önbelleği.
   static const Set<String> appMetaSystemScopedKeys = {'entitlement'};
+
+  /// `app_meta` üst düzey anahtarlarından KİŞİYİ ANLATANLAR (kullanıcı verisi
+  /// ya da kullanıcı girdisi): bunlardan biri varsa yerel veri "dolu" sayılır
+  /// (zaten listede olmayan her anahtar gibi). Liste karar vermek için DEĞİL,
+  /// `app_meta_keys_guard_test.dart` kodda yazılan her anahtarın bilerek
+  /// sınıflandırıldığını (sistem YA DA kullanıcı) doğrulasın diye tutulur.
+  ///
+  /// Gerekçe (kurulumu mu kişiyi mi anlatır): hepsi kişinin girdisini, seçimini
+  /// ya da kullanım geçmişini taşır (profil, hedefler, hatırlatıcılar, PERMA/
+  /// SWLS/OKR/alışkanlık kayıtları, sağlık eşitleme zamanı, inceleme istemi
+  /// sayacı, sağlayıcı/yerel yapay zekâ rızası) ya da yalnız geliştirici/E2E
+  /// kancasıdır (`debugPremiumOverride`, `e2eAuthUser`); belirsizde "kişiyi
+  /// anlatır" seçilir çünkü yanlış yön veriyi ezmek olur.
+  static const Set<String> appMetaUserKeys = {
+    'userProfile',
+    'hydrationGoalMl',
+    'hydrationReminderMin',
+    'reminders',
+    'permaScores',
+    'swlsAssessments',
+    'okrCycles',
+    'okrObjectives',
+    'okrKeyResults',
+    'okrHealthChecks',
+    'okrMetricLinks',
+    'habitLogs',
+    'habitStacks',
+    'lastHealthSyncTime',
+    'reviewActiveDays',
+    'reviewLastPromptAt',
+    'reviewPromptCount',
+    'providerCredentialDenied',
+    'providerCredentialAccountBinding',
+    'gemmaDownloadConsentV1',
+    'debugPremiumOverride',
+    'e2eAuthUser',
+  };
+
+  /// `scopes.<kapsam>` diliminde kişiyi anlatan anahtarlar (aynı amaç ve aynı
+  /// gerekçe: eşitleme tercihi/durumu/günlüğü, yedek yolu, tracker silme
+  /// beklemesi, kategori kimliği hesabın kullanımını anlatır).
+  static const Set<String> appMetaUserScopedKeys = {
+    'syncEnabled',
+    'encryptedSyncEnabled',
+    'syncStatus',
+    'syncLogs',
+    'lastSyncAtEpochMs',
+    'lastSyncError',
+    'lastBackupPath',
+    'lastBackupAtEpochMs',
+    'trackerErasurePending',
+    'uncategorizedCategoryId',
+  };
 
   /// Kutuyu [key] ile, olmazsa şifresiz açar ve [read] ile içeriğini okur.
   /// Açılamazsa `null`.
@@ -181,26 +241,91 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
   /// `app_meta` kutusunda sistem/ayar anahtarları dışında HERHANGİ bir şey var
   /// mı? Beklenmedik biçim (harita değil, ikinci kayıt, bilinmeyen anahtar,
   /// bilinmeyen kapsam anahtarı) → evet.
-  static bool appMetaHoldsUserData(Box<dynamic> box) {
+  static bool appMetaHoldsUserData(Box<dynamic> box) =>
+      appMetaOffendingNames(box).isNotEmpty;
+
+  /// [appMetaHoldsUserData]'yı "dolu" yapan HER şeyin ADI (değer DEĞİL; kapsam
+  /// kimliği de yazılmaz: `scopes.*.<anahtar>`). Boşsa kutu veri taşımıyor.
+  static List<String> appMetaOffendingNames(Box<dynamic> box) {
+    String clip(Object? name) {
+      final s = '$name';
+      return s.length > 40 ? s.substring(0, 40) : s;
+    }
+
+    final names = <String>[];
     for (final k in box.keys) {
-      if (k != 'meta') return true;
+      if (k != 'meta') names.add('box-key:${clip(k)}');
     }
     final meta = box.get('meta');
-    if (meta == null) return false;
-    if (meta is! Map) return true;
+    if (meta == null) return names;
+    if (meta is! Map) return [...names, 'meta:not-a-map'];
     for (final entry in meta.entries) {
       if (entry.key == 'scopes') {
         final scopes = entry.value;
-        if (scopes is! Map) return true;
+        if (scopes is! Map) {
+          names.add('scopes:malformed');
+          continue;
+        }
         for (final slice in scopes.values) {
-          if (slice is! Map) return true;
-          if (!slice.keys.every(appMetaSystemScopedKeys.contains)) return true;
+          if (slice is! Map) {
+            names.add('scopes.*:malformed');
+            continue;
+          }
+          for (final k in slice.keys) {
+            if (!appMetaSystemScopedKeys.contains(k)) {
+              names.add('scopes.*.${clip(k)}');
+            }
+          }
         }
         continue;
       }
-      if (!appMetaSystemKeys.contains(entry.key)) return true;
+      if (!appMetaSystemKeys.contains(entry.key)) {
+        names.add(clip(entry.key));
+      }
     }
-    return false;
+    return names;
+  }
+
+  /// Yerel kutularda "dolu" hükmünü doğuran ADLAR (kutu adı; `app_meta` için
+  /// anahtar adları). Yalnız ret günlüğü içindir; hata durumunda boş döner.
+  Future<List<String>> explainFull(
+    Directory dir,
+    List<String> boxNames,
+    Uint8List key,
+  ) async {
+    Hive.init(dir.path);
+    final out = <String>[];
+    try {
+      for (final name in boxNames) {
+        final List<String>? why = await _openAndRead<List<String>>(
+          dir,
+          name,
+          key,
+          (box) {
+            if (name == appMetaBox) {
+              return [
+                for (final n in appMetaOffendingNames(box)) 'app_meta:$n',
+              ];
+            }
+            return box.length > 0 && !systemBoxes.contains(name)
+                ? ['box:$name']
+                : <String>[];
+          },
+        );
+        if (why == null) {
+          out.add('box:$name:unreadable');
+        } else {
+          out.addAll(why);
+        }
+      }
+    } catch (_) {
+      // Açıklama yalnız günlük içindir.
+    } finally {
+      try {
+        await Hive.close();
+      } catch (_) {}
+    }
+    return out;
   }
 
   @override
@@ -284,10 +409,17 @@ class TransferRestoreService {
     this.brainDbSchema = 1,
     DateTime Function()? now,
     void Function()? afterKeysWritten,
+    Future<void> Function(List<String> names)? refusalLog,
   }) : _now = now ?? DateTime.now,
+       _refusalLog = refusalLog ?? TransferRefusalLog.write,
        _afterKeysWritten =
            afterKeysWritten ??
            HiveEncryptionService.forgetCachedCipherAfterErasure;
+
+  /// Ret anında "dolu" hükmünü doğuran AD'lar (değer yok); veri açıkken değil,
+  /// bağlantılar yeniden açıldıktan SONRA günlüğe yazılır.
+  final Future<void> Function(List<String> names) _refusalLog;
+  List<String> _fullReasons = const [];
 
   static const String markerName = 'tasima_geri_yukleme.json';
   static const String stagingPrefix = 'tasima_hazirlik_';
@@ -449,6 +581,10 @@ class TransferRestoreService {
           } catch (_) {}
         }
         if (closed) await live.reopen();
+        // Ret nedenleri (yalnız AD) bağlantılar açıldıktan sonra günlüğe.
+        final reasons = _fullReasons;
+        _fullReasons = const [];
+        if (reasons.isNotEmpty) await _refusalLog(reasons);
       }
     }
   }
@@ -557,6 +693,13 @@ class TransferRestoreService {
       TransferRestoreFailure.alreadyHasData,
     );
     final local = await _currentLocalKeys();
+    // "Dolu" hükmünü doğuran AD'lar (değer yok): ret günlüğü için.
+    final reasons = <String>[];
+    Never refuse() {
+      _fullReasons = List.unmodifiable(reasons);
+      throw full;
+    }
+
     for (final name in [mainDbName, brainDbName]) {
       // LIFE-226: yalnız ANA veri tabanında, ilk açılışın yazdığı tamamlanmamış
       // varsayılan onboarding satırı veri sayılmaz; her şey yine yana alınır.
@@ -564,8 +707,9 @@ class TransferRestoreService {
         File(p.join(documentsDir.path, name)),
         local.dbKey,
         pristineOnboardingIsEmpty: name == mainDbName,
+        onFullBecause: reasons.add,
       );
-      if (state == TransferDbState.readableFull) throw full;
+      if (state == TransferDbState.readableFull) refuse();
     }
     // Hive: kullanıcı verisinin büyük kısmı burada. Yerel Hive anahtarı kayıtlı
     // DEĞİLSE kutular zaten okunamaz (yana alınır). Anahtar VARSA kutular
@@ -580,7 +724,8 @@ class TransferRestoreService {
     try {
       hiveKey = Uint8List.fromList(base64Url.decode(local.hiveKey!));
     } catch (_) {
-      throw full;
+      reasons.add('hive:key-decode');
+      refuse();
     }
     final check = Directory(p.join(staging.path, '_local_hive_check'))
       ..createSync();
@@ -592,11 +737,21 @@ class TransferRestoreService {
         box.copySync(p.join(check.path, base));
       }
       final content = await hiveValidator.inspect(check, names, hiveKey);
-      if (content != TransferHiveContent.empty) throw full;
+      if (content != TransferHiveContent.empty) {
+        final v = hiveValidator;
+        reasons.addAll(
+          v is HiveBoxTransferValidator
+              ? await v.explainFull(check, names, hiveKey)
+              : ['hive:content'],
+        );
+        if (reasons.isEmpty) reasons.add('hive:${content.name}');
+        refuse();
+      }
     } on TransferRestoreException {
       rethrow;
     } catch (_) {
-      throw full;
+      reasons.add('hive:check-error');
+      refuse();
     } finally {
       _deleteDir(check);
     }

@@ -110,7 +110,13 @@ abstract final class TransferDatabase {
     File file,
     String? key, {
     bool pristineOnboardingIsEmpty = false,
+    void Function(String name)? onFullBecause,
   }) {
+    // "Dolu" hükmünü doğuran AD bildirilir (yalnız tablo/dosya adı; satır
+    // DEĞERİ asla). Günlük, ret anında hangi tablonun yüzünden reddedildiğini
+    // cihazda teşhis edilebilir kılar (LIFE-226 kararı (c)).
+    final fileName = file.uri.pathSegments.last;
+    void why(String reason) => onFullBecause?.call('sqlite:$fileName:$reason');
     if (!file.existsSync()) return TransferDbState.absent;
     if (file.lengthSync() == 0) return TransferDbState.readableEmpty;
     if (key == null || isPlaintextSqlite(file)) {
@@ -130,9 +136,9 @@ abstract final class TransferDatabase {
       // YALNIZ "anahtar yanlış / dosya veri tabanı değil / bozuk" okunamaz
       // sayılır. Kilit, G/Ç, izin gibi geçici hatalarda okunabilir dolu veri
       // olabilir: güvenli yön "dolu" (ezilmez).
-      return _isNotReadable(e)
-          ? TransferDbState.unreadable
-          : TransferDbState.readableFull;
+      if (_isNotReadable(e)) return TransferDbState.unreadable;
+      why('open-error');
+      return TransferDbState.readableFull;
     }
     try {
       final tables = db
@@ -148,17 +154,22 @@ abstract final class TransferDatabase {
       for (final table in tables) {
         if (pristineOnboardingIsEmpty && table == onboardingTable) {
           if (!_onboardingRowsArePristine(db)) {
+            why('table:$onboardingTable:not-pristine');
             return TransferDbState.readableFull;
           }
           continue;
         }
         final quoted = table.replaceAll('"', '""');
         final rows = db.select('SELECT 1 FROM "$quoted" LIMIT 1');
-        if (rows.isNotEmpty) return TransferDbState.readableFull;
+        if (rows.isNotEmpty) {
+          why('table:$table');
+          return TransferDbState.readableFull;
+        }
       }
       return TransferDbState.readableEmpty;
     } catch (_) {
       // Açıldı ama okunurken hata: anahtar doğru, veri var sayılır.
+      why('read-error');
       return TransferDbState.readableFull;
     } finally {
       db.close();
