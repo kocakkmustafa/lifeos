@@ -173,8 +173,8 @@ void main() {
   List<String> userTables(Database db) => db
       .select(
         "SELECT name FROM sqlite_master WHERE type='table' "
-        "AND name NOT LIKE 'sqlite_%' AND name != 'onboarding_states' "
-        'ORDER BY name',
+        r"AND name NOT LIKE 'sqlite\_%' ESCAPE '\' "
+        "AND name != 'onboarding_states' ORDER BY name",
       )
       .map((r) => r['name'] as String)
       .toList();
@@ -360,7 +360,7 @@ void main() {
         final tables = raw
             .select(
               "SELECT name FROM sqlite_master WHERE type='table' "
-              "AND name NOT LIKE 'sqlite_%'",
+              r"AND name NOT LIKE 'sqlite\_%' ESCAPE '\'",
             )
             .map((r) => r['name'] as String);
         for (final t in tables) {
