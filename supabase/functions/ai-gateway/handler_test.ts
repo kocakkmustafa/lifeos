@@ -373,6 +373,12 @@ Deno.test("journal typed fields/date/nonempty actions validated before output di
     ] as const
   ) {
     const f = fixture();
+    // This test is about output validation, not consent: journal_extract's
+    // task floor (LIFE-194) is granted in full so the request reaches it.
+    f.state.consent = {
+      granted: true,
+      scope: ["normal", "health", "finance"],
+    };
     f.provider.complete = async () => ({
       result: { ...valid, actions: [action] },
       inputTokens: 20,
@@ -862,6 +868,12 @@ Deno.test("narrative items are schema-checked before output disclosure", async (
     ] as const
   ) {
     const f = fixture();
+    // This test is about output validation, not consent: narrative_extract's
+    // task floor (LIFE-194) is granted in full so the request reaches it.
+    f.state.consent = {
+      granted: true,
+      scope: ["normal", "health", "finance"],
+    };
     f.provider.complete = async () => ({
       result,
       inputTokens: 20,

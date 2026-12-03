@@ -55,7 +55,11 @@ function deps(provider: Provider, rpcSeen: string[] = []): Dependencies {
     authenticate: async () => ({ userId: user, sessionId: session }),
     policy: async () => ({ ...policy }),
     provider: () => provider,
-    consentStatus: async () => ({ granted: true, scope: ["normal"] }),
+    // Full record: the extraction tasks' floor (LIFE-194) is health + finance.
+    consentStatus: async () => ({
+      granted: true,
+      scope: ["normal", "health", "finance"],
+    }),
     grantConsent: async () => true,
     withdrawConsent: async () => {},
     reserve: async (_c, _id, digest, _v, task) => {
