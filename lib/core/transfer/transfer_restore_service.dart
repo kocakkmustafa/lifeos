@@ -213,6 +213,15 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'lastBackupAtEpochMs',
     'trackerErasurePending',
     'uncategorizedCategoryId',
+    // LIFE-230 birleşmesi: main'e özgü yazıcıların kapsam anahtarları. Hepsi
+    // hesabın kullanımını anlatır (eşitleme kota bekletmesi, bugün odağı
+    // seçimi, silinmiş kayıtların geri dirilmesini tutan harita, yeniden
+    // eşitleme yedek kaydı): belirsiz → dolu, davranış DEĞİŞMEDİ (listede
+    // olmayan her anahtar zaten dolu sayılır).
+    'syncQuotaBlockedAtEpochMs',
+    'todayFocusAreas',
+    'syncResurrectionHeld',
+    'syncResyncBackup',
   };
 
   static const String secureSettingsBox = 'secure_settings';
@@ -244,6 +253,13 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'mentor_persona_id',
     'health_connected',
     'on_device_llm_opt_in',
+    // LIFE-155 (LIFE-230 birleşmesi): rıza kayıtları (R1–R4; hesaba bağlı),
+    // okunamayan kaydın işareti ve sunucuyla eşitlenmiş rıza işareti. KİŞİYİ
+    // anlatır (kimin neye izin verdiği); başka hesabın kaydı bu yüzden "dolu"
+    // sayılır ve geri yükleme onu sessizce ezmez. Davranış DEĞİŞMEDİ.
+    'consent.records.v1',
+    'consent.records.v1.unreadable',
+    'consent.server_synced.v1',
   };
 
   /// `secure_settings` kutusunda sayaç dışında HERHANGİ bir anahtar var mı?

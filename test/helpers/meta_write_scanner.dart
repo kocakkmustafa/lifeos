@@ -69,14 +69,29 @@ String stripComments(String text) {
 
 /// `const` dizge sabitleri: önce çağıran DOSYADAKİ, yoksa bütün `lib/`dekiler.
 class ConstTable {
-  ConstTable._(this._byFile, this._global);
+  ConstTable._(this._byFile, this._global, this._imports);
 
   factory ConstTable.from(Map<String, String> sources) {
     final byFile = <String, Map<String, Set<String>>>{};
     final global = <String, Set<String>>{};
+    final imports = <String, Set<String>>{};
     final re = RegExp(
       r'''const\s+(?:String\s+)?(\w+)\s*=\s*(?:'([^'$]*)'|"([^"$]*)")''',
     );
+    // Dosyanın DOĞRUDAN içe aldığı kaynak dosyalar (`package:lifeos/…` ve göreli
+    // yollar): başka dosyada tanımlı sabit, yalnız içe alınıyorsa çözülür.
+    final importRe = RegExp(
+      r'''^\s*import\s+['"]([^'"]+)['"]''',
+      multiLine: true,
+    );
+    for (final e in sources.entries) {
+      for (final m in importRe.allMatches(e.value)) {
+        final target = _importTarget(e.key, m.group(1)!);
+        if (target != null && sources.containsKey(target)) {
+          imports.putIfAbsent(e.key, () => <String>{}).add(target);
+        }
+      }
+    }
     for (final e in sources.entries) {
       for (final m in re.allMatches(stripComments(e.value))) {
         final value = m.group(2) ?? m.group(3)!;
@@ -87,16 +102,47 @@ class ConstTable {
         global.putIfAbsent(m.group(1)!, () => <String>{}).add(value);
       }
     }
-    return ConstTable._(byFile, global);
+    return ConstTable._(byFile, global, imports);
   }
 
   final Map<String, Map<String, Set<String>>> _byFile;
   final Map<String, Set<String>> _global;
+  final Map<String, Set<String>> _imports;
 
-  /// [fileOnly]: yalnız çağıran dosyadaki sabit sayılır (`key` gibi genel adlar
-  /// başka dosyadaki ilgisiz bir sabitle YANLIŞ çözülmesin).
-  Set<String>? resolve(String file, String ident, {bool fileOnly = false}) =>
-      _byFile[file]?[ident] ?? (fileOnly ? null : _global[ident]);
+  /// `package:lifeos/a/b.dart` → `lib/a/b.dart`; göreli yol çağıran dosyaya
+  /// göre çözülür. Başka paket / `dart:` → null.
+  static String? _importTarget(String from, String uri) {
+    if (uri.startsWith('package:lifeos/')) {
+      return 'lib/${uri.substring('package:lifeos/'.length)}';
+    }
+    if (uri.contains(':')) return null;
+    final parts = from.split('/')..removeLast();
+    for (final seg in uri.split('/')) {
+      if (seg == '..') {
+        if (parts.isEmpty) return null;
+        parts.removeLast();
+      } else if (seg != '.' && seg.isNotEmpty) {
+        parts.add(seg);
+      }
+    }
+    return parts.join('/');
+  }
+
+  /// [fileOnly]: yalnız çağıran dosyadaki sabit ile çağıranın DOĞRUDAN içe
+  /// aldığı dosyalardaki sabit sayılır (`key` gibi genel adlar içe alınmamış
+  /// ilgisiz bir dosyadaki sabitle YANLIŞ çözülmesin). Bu sayede
+  /// `sync_service.dart`ın içe aldığı `kResyncBackupMetaKey` çözülür.
+  Set<String>? resolve(String file, String ident, {bool fileOnly = false}) {
+    final own = _byFile[file]?[ident];
+    if (own != null) return own;
+    if (!fileOnly) return _global[ident];
+    final found = <String>{};
+    for (final imp in _imports[file] ?? const <String>{}) {
+      final v = _byFile[imp]?[ident];
+      if (v != null) found.addAll(v);
+    }
+    return found.isEmpty ? null : found;
+  }
 }
 
 /// `'lit'` ya da `SABİT` ifadesini anahtar değer(ler)ine çözer; çözülemezse null.
@@ -614,10 +660,15 @@ String? _balanced(String text, int open) {
   return null;
 }
 
-/// Üst düzey virgüllerle böler (parantez/tırnak içindekiler bölünmez).
+/// Üst düzey virgüllerle böler (parantez/tırnak/tip argümanı içindekiler
+/// bölünmez). Tip argümanı (`<String, int>{}`, `Map<String, int>`): `<`,
+/// ya bir tanımlayıcıya bitişik (`Map<`) ya da `:`/`,`/`(`/`[`/`{`ten sonra
+/// (yazım düzenli, `dart format`lı: karşılaştırma `a < b` boşluklu yazılır)
+/// geliyorsa açılır; `=>` içindeki `>` kapatmaz.
 List<String> _topLevel(String body) {
   final out = <String>[];
   var depth = 0;
+  var generic = 0;
   String? quote;
   var start = 0;
   for (var i = 0; i < body.length; i++) {
@@ -632,11 +683,21 @@ List<String> _topLevel(String body) {
     }
     if (c == "'" || c == '"') {
       quote = c;
+    } else if (c == '<') {
+      var j = i - 1;
+      while (j >= 0 && body[j] == ' ') {
+        j--;
+      }
+      final prev = j >= 0 ? body[j] : ',';
+      final glued = i > 0 && RegExp(r'\w').hasMatch(body[i - 1]);
+      if (glued || ':,([{'.contains(prev)) generic++;
+    } else if (c == '>' && generic > 0 && (i == 0 || body[i - 1] != '=')) {
+      generic--;
     } else if (c == '(' || c == '{' || c == '[') {
       depth++;
     } else if (c == ')' || c == '}' || c == ']') {
       depth--;
-    } else if (c == ',' && depth == 0) {
+    } else if (c == ',' && depth == 0 && generic == 0) {
       out.add(body.substring(start, i));
       start = i + 1;
     }

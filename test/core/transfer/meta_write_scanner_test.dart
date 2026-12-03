@@ -338,4 +338,81 @@ class H {
       expect(scan.noNewKeys, isEmpty);
     });
   });
+
+  // LIFE-230 birleşmesi: main'e özgü kapsam yazıcıları anahtarı BAŞKA dosyadaki
+  // `const` ile verir ve değeri tipli literaldir (`<String, int>{}`).
+  group('başka dosyadaki sabit ve tipli literal ögesi', () {
+    WriteScan appMulti(Map<String, String> sources) =>
+        scanMapWriters(sources, ConstTable.from(sources));
+
+    const consts = r'''
+const String kHeldKey = 'syncHeld';
+''';
+
+    test('içe alınan dosyadaki const anahtar çözülür', () {
+      final scan = appMulti({
+        'lib/core/guard.dart': consts,
+        'lib/core/svc.dart': r'''
+import 'package:lifeos/core/guard.dart';
+Future<void> f() async {
+  await HiveService.updateScopedMeta({kHeldKey: 1});
+}
+''',
+      });
+      expect(scan.foundScoped.keys, ['syncHeld']);
+      expect(scan.unresolved, isEmpty);
+    });
+
+    test('göreli içe alma da çözülür', () {
+      final scan = appMulti({
+        'lib/core/guard.dart': consts,
+        'lib/core/svc.dart': r'''
+import 'guard.dart';
+Future<void> f() async {
+  await HiveService.updateScopedMeta({kHeldKey: 1});
+}
+''',
+      });
+      expect(scan.foundScoped.keys, ['syncHeld']);
+    });
+
+    test('İÇE ALINMAYAN dosyadaki aynı adlı const çözülmez (yanlış çözülme '
+        'yok): çözülemeyen sayılır', () {
+      final scan = appMulti({
+        'lib/core/guard.dart': consts,
+        'lib/core/svc.dart': r'''
+Future<void> f() async {
+  await HiveService.updateScopedMeta({kHeldKey: 1});
+}
+''',
+      });
+      expect(scan.foundScoped, isEmpty);
+      expect(scan.unresolved, isNotEmpty);
+    });
+
+    test('tipli literal değer (<String, int>{}) ögeyi bölmez; anahtar '
+        'yakalanır, çözülemeyen kalmaz', () {
+      final scan = app(r'''
+const String kHeld = 'syncHeld';
+Future<void> f() async {
+  await HiveService.updateScopedMeta({
+    kHeld: <String, int>{},
+    'other': Map<String, List<int>>.from({}),
+  });
+}
+''');
+      expect(scan.foundScoped.keys, unorderedEquals(['syncHeld', 'other']));
+      expect(scan.unresolved, isEmpty);
+    });
+
+    test('karşılaştırma (a < b) tip argümanı sayılmaz: sonraki anahtar '
+        'yine görülür', () {
+      final scan = app(r'''
+Future<void> f(int a, int b) async {
+  await HiveService.updateScopedMeta({'x': a < b, 'leak': 1});
+}
+''');
+      expect(scan.foundScoped.keys, unorderedEquals(['x', 'leak']));
+    });
+  });
 }
