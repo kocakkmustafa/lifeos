@@ -109,15 +109,32 @@ class SecureSettingsConsentStore implements ConsentStore {
   /// birlikte silinir (okunamayan kayıt zaten kapalı-başarısız: izin vermez,
   /// yalnız kanıt yedeğiydi). Okunabilir kayıt normal yoldan temizlenir.
   Future<bool> _purgeUnreadable(String account) async {
+    if (account.isEmpty) return false;
+    // Alt dizgi değil, tam `"acct":"<kimlik>"` alanı aranır (u1 ≠ u10).
+    final needle = '"acct":${jsonEncode(account)}';
     var ok = true;
     for (final key in [recordsKey, unreadableKey]) {
       final raw = HiveService.readSecureSetting(key);
-      if (raw is! String || !raw.contains(account)) continue;
+      if (raw is! String || !raw.contains(needle)) continue;
       if (key == recordsKey && read() != ConsentSnapshot.empty) continue;
+      // Geçerli JSON ama bilinmeyen (yeni) şema: okunamaz değil, yalnız bu
+      // sürümün tanımadığı kanıt; silinmez.
+      if (_isUnknownSchema(raw)) continue;
       await HiveService.deleteSecureSetting(key);
       ok = ok && HiveService.readSecureSetting(key) == null;
     }
     return ok;
+  }
+
+  static bool _isUnknownSchema(String raw) {
+    try {
+      final j = jsonDecode(raw);
+      return j is Map &&
+          j['v'] != ConsentCodec.schema &&
+          j['v'] != ConsentCodec.legacySchema;
+    } catch (_) {
+      return false;
+    }
   }
 }
 

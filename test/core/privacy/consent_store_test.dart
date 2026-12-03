@@ -223,6 +223,23 @@ void main() {
     },
   );
 
+  test('purgeAccount: u1 silmek u10 kanıtını silmez; boş kimlik reddedilir; '
+      'bilinmeyen şemalı geçerli kayıt korunur', () async {
+    const key = SecureSettingsConsentStore.recordsKey;
+    await HiveService.writeSecureSetting(
+      key,
+      '{"v":2,"log":[{"p":"crash_report","acct":"u10","bozuk":',
+    );
+    expect(await store.purgeAccount('u1'), isTrue);
+    expect(HiveService.readSecureSetting(key), isNotNull);
+    expect(await store.purgeAccount(''), isFalse);
+    expect(HiveService.readSecureSetting(key), isNotNull);
+    const future = '{"v":3,"log":[{"acct":"u1"}]}';
+    await HiveService.writeSecureSetting(key, future);
+    expect(await store.purgeAccount('u1'), isTrue);
+    expect(HiveService.readSecureSetting(key), future);
+  });
+
   test('purgeAccount: okunabilir kayıt varken ham metne dokunulmaz, yalnız '
       'hesabın olayları gider', () async {
     var s = ConsentSnapshot.empty;
