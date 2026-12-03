@@ -25,8 +25,8 @@ run deno test --frozen --no-prompt --config "$F/ai-gateway/deno.json" "$F/ai-gat
 run deno test --frozen --no-prompt --config "$F/google-rtdn/deno.json" "$F/google-rtdn/"
 run deno test --frozen --no-prompt --config "$F/delete-account/deno.json" "$F/delete-account/"
 run deno test --frozen --no-prompt --allow-read="$F/mcp/testdata" --config "$F/mcp/deno.json" "$F/mcp/"
-run deno test --no-prompt --allow-read="$F,supabase/config.toml" "$F/_shared/import_pin_test.ts"
-run deno test --no-prompt "$F/_shared/product_catalog_test.ts"
+# _shared dizin olarak koşar: yeni *_test.ts dosyaları (import_pin, product_catalog, env_docs, service_headers…) kendiliğinden girer.
+run deno test --frozen --no-prompt --allow-read="$F,supabase/config.toml,docs/AI_GATEWAY.md" "$F/_shared/"
 
 if [ "$FAIL" -ne 0 ]; then
   echo "❌ Edge Functions kapısı kırmızı" >&2

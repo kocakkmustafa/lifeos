@@ -1,3 +1,4 @@
+import { serviceKeyHeaders } from "../_shared/service_headers.ts";
 import { Dependencies, Resolved } from "./handler.ts";
 
 // Yalnız sunucu ortamından gelen hedefler; istek verisi URL kurmaz. Loglama yok.
@@ -16,8 +17,7 @@ export function supabasePorts(
       redirect: "error",
       signal: AbortSignal.timeout(5000),
       headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+        ...serviceKeyHeaders(serviceKey),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
