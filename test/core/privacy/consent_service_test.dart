@@ -906,6 +906,93 @@ void main() {
     );
   });
 
+  group('LIFE-225 yazılamayan geri çekme (servis + depo örtüsü)', () {
+    test('depo geri çekmeyi tutar ve bayrağı yazar; servis, depo ve arayüz '
+        'aynı kapalı kararı görür', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      expect(store.pendingFlagRaised, isFalse);
+      store.failWrites = true;
+      final r = await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(store.pendingFlagRaised, isTrue);
+      for (final snap in [s.snapshot, store.read(), ui]) {
+        expect(
+          snap.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+          isFalse,
+        );
+      }
+    });
+
+    test('sonraki başarılı karar örtüyü ve bayrağı temizler; sonraki verme '
+        'normal açar', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      store.failWrites = true;
+      await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      store.failWrites = false;
+      expect(
+        (await s.grant(ConsentPurpose.health, source: 'h')).outcome,
+        ConsentOutcome.done,
+      );
+      expect(store.pendingFlagRaised, isFalse, reason: 'bayrak silindi');
+      expect(
+        store.read().isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isFalse,
+        reason: 'geri çekme artık diskte',
+      );
+      expect(
+        (await s.grant(ConsentPurpose.crashReport, source: 'again')).outcome,
+        ConsentOutcome.done,
+      );
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isTrue,
+        reason: 'bayat örtü yeniden verilen izni kapatmaz',
+      );
+    });
+
+    test('bayrak da yazılamazsa (çift hata) sonuç yine withdrawnUnsaved ve '
+        'bu süreçte kapalı', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      store
+        ..failWrites = true
+        ..failFlag = true;
+      final r = await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(store.pendingFlagRaised, isFalse);
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isFalse,
+      );
+    });
+
+    test('yazılamayan VERME örtü ve bayrak üretmez', () async {
+      store.failWrites = true;
+      final r = await make().grant(ConsentPurpose.crashReport, source: 'a');
+      expect(r.outcome, ConsentOutcome.storageFailed);
+      expect(store.pendingFlagRaised, isFalse);
+      expect(store.read(), ConsentSnapshot.empty);
+    });
+
+    test(
+      'R2: yazılamayan geri çekmeden sonra başka karar kapıyı açmaz',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.health, source: 'a');
+        store.failWrites = true;
+        await s.withdraw(ConsentPurpose.health, source: 'x');
+        store.failWrites = false;
+        await s.grant(ConsentPurpose.crashReport, source: 'c');
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+          isFalse,
+        );
+      },
+    );
+  });
+
   test(
     '"Şimdi değil": hiçbir şey yazılmaz, hiçbir ağ/etki yok (izin kapalı kalır)',
     () {

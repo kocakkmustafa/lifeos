@@ -2,7 +2,17 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+
+/// "Yeni süreç" benzetimi (LIFE-225): gerçek depodaki süreç içi geri çekme
+/// örtüsü, yazım dikişi ve bayrak önbelleği sıfırlanır; disk ve kalıcı bayrak
+/// (SharedPreferences) olduğu gibi kalır. Gerçek depoyu kullanan her testin
+/// `setUp`ında ve `tearDown`ında çağrılır (statik durum testler arası sızmasın).
+void resetConsentProcessState() {
+  SecureSettingsConsentStore.debugReset();
+  PendingWithdrawalFlag.debugReset();
+}
 
 /// Eşzamanlı kapıların (`ConsentLocal`: Sentry kancaları, açılış) göreceği
 /// hesap. R3 hesaba bağlıdır (sahip değişimi kararı c127c4d): test, kaydın

@@ -20,6 +20,7 @@ import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
 class BootScreen extends ConsumerStatefulWidget {
@@ -61,6 +62,10 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         await HiveService.init();
       }
       await MigrationRunner.run();
+      // LIFE-225: yazılamayan bir geri çekme önceki oturumdan kaldıysa
+      // (içeriksiz bayrak) izinler kapalı sayılır; bayrak, izinlerin ilk
+      // okunmasından (Sentry kapısı, arayüz) ÖNCE yüklenir.
+      await PendingWithdrawalFlag.load();
       // Owner rule 2026-10-23: crash reporting (incl. native handlers)
       // starts only now, when the stored consent can be read.
       unawaited(CrashReportingRuntime.apply(crashReportingAllowed()));
