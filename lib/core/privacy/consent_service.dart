@@ -83,7 +83,9 @@ class CoreConsentEffects implements ConsentEffects {
       // kapatırken native işleyici açık KALMAZ.
       // `enabled` değil, çağrı ANINDAKİ kapı uygulanır: verme saklanırken
       // oturum A→B/çıkışa döndüyse Sentry yeni sahipte açık kalmaz (Codex P1).
-      await CrashReportingRuntime.apply(crashReportingAllowed());
+      // `enabled &&`: kapatma isteği (bayrak/kayıt yazımı atsa bile) her
+      // koşulda kapatır; yalnız AÇMA güncel sahibe bağlanır.
+      await CrashReportingRuntime.apply(enabled && crashReportingAllowed());
     }
   }
 
