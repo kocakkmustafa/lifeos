@@ -4330,6 +4330,7 @@
   "authErrorSessionExpired": "会话已过期，请重新登录。",
   "authErrorSessionChanged": "会话已更改，请打开新的重置链接以继续。",
   "authErrorUnavailable": "无法完成此请求，请重试。",
+  "authErrorNotInThisVersion": "此版本暂不支持账号登录。你的数据仍保存在这部手机上。",
   "onb2HeroTitle": "洞察你整个生活的 AI。",
   "onb2HeroTitleNoAi": "你的整个生活，尽在一处。",
   "onb2HeroQuote": "本地记录，手动记录可离线使用。",

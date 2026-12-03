@@ -3299,6 +3299,7 @@
   "authErrorSessionExpired": "Sua sessão expirou. Entre novamente.",
   "authErrorSessionChanged": "Sua sessão mudou. Abra um novo link de redefinição para continuar.",
   "authErrorUnavailable": "Não foi possível concluir esta solicitação. Tente novamente.",
+  "authErrorNotInThisVersion": "O login com conta não está disponível nesta versão. Seus dados ficam neste celular.",
   "onb2HeroTitle": "Uma IA que enxerga sua vida inteira.",
   "onb2HeroTitleNoAi": "Sua vida inteira, em um só lugar.",
   "onb2HeroQuote": "Registros locais. Entradas manuais funcionam offline.",

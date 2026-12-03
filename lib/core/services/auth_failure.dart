@@ -13,6 +13,11 @@ enum AuthFailureKind {
   sessionChanged,
   passwordPolicy,
   unavailable,
+
+  /// This build has no auth backend (no server configuration). Distinct from
+  /// [unavailable], which is a real server/transport failure and keeps the
+  /// generic "try again" text.
+  notInThisVersion,
 }
 
 /// Safe to log or display through localized, fixed text. Never holds an SDK
