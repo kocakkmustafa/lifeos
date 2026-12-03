@@ -90,8 +90,8 @@ class InsightScan {
 
 /// Alanlar-arası içgörü motoru — beynin farklılaştığı yer: "X yaptığın günler Y"
 /// örüntülerini, kullanıcının KENDİ verisinden, DÜRÜSTÇE (gözlem sayısı + güçle)
-/// yüzeye çıkarır. Deterministik (saf istatistik); Gemma yalnız bunları doğal
-/// dile çevirmek/makullük süzmek için sonra devreye girer.
+/// yüzeye çıkarır. Deterministik (saf istatistik); telefonda model yoktur (LIFE-093),
+/// yorumlama gerekirse bulut geçidiyle ve açık rızayla yapılır.
 class BrainInsightService {
   BrainInsightService(this._repo);
   final BrainRepository _repo;

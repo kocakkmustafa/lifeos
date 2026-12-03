@@ -6,24 +6,10 @@ import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-
-/// Beynin aktif cihaz-içi AI modelinin durumu (FutureProvider).
-///
-/// [LocalAiService.isAvailable] + [LocalAiService.activeModel] tek atışta
-/// okunur; ekran bunu `.when` ile gösterir. Gemma/indirme yokken stub
-/// `AiModelInfo.none` + `false` döner → "henüz indirilmedi" dalı çizilir.
-final brainModelStatusProvider =
-    FutureProvider<({bool available, AiModelInfo model})>((ref) async {
-      final ai = ref.watch(localAiServiceProvider);
-      final available = await ai.isAvailable();
-      final model = await ai.activeModel();
-      return (available: available, model: model);
-    });
 
 /// Beyne kaç bilgi hücresi işlendiğini sayar. Ekran kapandıktan sonra
 /// önbelleği bırakır: kurulum/yakalama/silme repository kimliğini değiştirmez.
@@ -36,16 +22,15 @@ final brainCellCountProvider = FutureProvider.autoDispose<int>(
 /// Dört bölüm:
 ///  1. **🔒 Gizlilik** — beynin %100 cihazda + şifreli; hiçbir kişisel veri
 ///     dışarı çıkmaz vurgusu (en üstte, [AiCard]).
-///  2. **🧩 AI model durumu** — [brainModelStatusProvider] ile aktif model /
-///     tier / yetenekler; model yoksa "henüz indirilmedi" + indir butonu
-///     (gerçek indirmeyi tetikler: isAvailable → ensureReady → indir + yükle).
+///  2. **☁️ AI geçidi durumu** — canlı geçit yoklamasına göre kullanılabilir /
+///     kullanılamaz (telefonda AI modeli yoktur, LIFE-093).
 ///  3. **📊 Beyin istatistiği** — [brainCellCountProvider] ile hücre sayısı.
 ///  4. **🗑 Beyni sıfırla** — onay → atomik store silme + canlı durum yenileme.
 ///
 /// [BrainInsightsScreen]/[ZReportScreen] ile aynı iskelet: [LifePageScaffold] +
 /// [LifeTopBar], async durumlar `.when`/`setState` ile; renk/tipo yalnız
 /// tokens'tan. Beyin domain/data/integration mantığına DOKUNMAZ — yalnız
-/// repo'yu + AI soyutlamasını OKUR (yazma yalnız "sıfırla" akışında).
+/// repo'yu OKUR (yazma yalnız "sıfırla" akışında).
 class BrainSettingsScreen extends ConsumerStatefulWidget {
   const BrainSettingsScreen({super.key});
 
@@ -392,10 +377,7 @@ class _PrivacyCard extends ConsumerWidget {
   }
 }
 
-/// Aktif AI model durumunun görsel özeti.
-///
-/// Model indirilmiş + yüklüyse: tier + indir/yükle durumu + yetenek rozetleri.
-/// Yoksa (tier none / indirilmemiş): "AI beyni henüz indirilmedi" bilgi kartı.
+/// Beyindeki hücre sayısının görsel özeti (boşsa bilgi kartı).
 class _CellCountView extends StatelessWidget {
   const _CellCountView({required this.count});
 

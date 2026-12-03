@@ -96,7 +96,7 @@ String _dayKey(DateTime d) {
 /// `/brain/insights` çapraz-alan örüntüleri. Sabit [kTrackedMetricKinds] +
 /// beyinde GERÇEKTEN bulunan tüm `measurement` kind'leri DİNAMİK keşfedilir →
 /// elle girilen rutin/mood/cycle verisi de korele edilir. Saf
-/// [BrainInsightService]; Gemma'ya HİÇ dokunmaz → model olmadan da çalışır.
+/// [BrainInsightService]; Model/ağ çağrısı yoktur → çevrimdışı da çalışır.
 final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   ref,
 ) async {

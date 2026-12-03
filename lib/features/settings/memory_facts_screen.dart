@@ -9,7 +9,6 @@ import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/features/brain/domain/mentor_notice.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
     show insightFactSentence;
-import 'package:lifeos/features/brain/domain/memory_fact_classifier.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart'
@@ -60,30 +59,20 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
     super.dispose();
   }
 
-  bool _classifying = false;
+  bool _saving = false;
 
   Future<void> _add() async {
     final text = _controller.text.trim();
-    if (text.isEmpty || _classifying) return;
+    if (text.isEmpty || _saving) return;
     final submittedRevision = _draftRevision;
-    // v2 L-029(a) — kategori/güven artık GERÇEKTEN hesaplanır (şema-bağlı
-    // Gemma çıkarımı). Model yoksa kategorisiz + tam güvenle kaydedilir;
-    // ekran da bunu vaat eder (eski sabit "%72 yaşam" balonu söküldü).
-    setState(() => _classifying = true);
+    // Telefonda kategorileyen model yoktur (LIFE-093): kayıt kategorisiz ve
+    // tam güvenle yazılır; kullanıcının kendi beyanı kesindir, belirsiz olan
+    // yalnız kategoridir. Ekran da bunu vaat eder (önizleme balonu).
+    setState(() => _saving = true);
     try {
-      // Sınıflandırma patlarsa bile kaydı KAYBETME: kullanıcının yazdığı
-      // gerçek, kategorisiz de olsa yazılır (denetim bulgusu: eskiden
-      // isAvailable() fırlatırsa buton kalıcı ölüyordu ve metin uçuyordu).
-      MemoryFactClassification result;
-      try {
-        result = await ref.read(memoryFactClassifierProvider).classify(text);
-      } catch (_) {
-        result = const MemoryFactClassification(confidence: 1.0);
-      }
-      if (!mounted) return;
       await ref
           .read(memoryFactsProvider.notifier)
-          .add(text, category: result.category, confidence: result.confidence);
+          .add(text, category: null, confidence: 1.0);
       if (!mounted) return;
       // Text equality is insufficient: A → B → A is a new edited draft.
       if (_draftRevision == submittedRevision) _controller.clear();
@@ -98,7 +87,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _classifying = false);
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -215,10 +204,10 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                 button: true,
                 label: s.aAddFact,
                 excludeSemantics: true,
-                onTap: _classifying ? null : _add,
+                onTap: _saving ? null : _add,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: _classifying ? null : _add,
+                  onTap: _saving ? null : _add,
                   child: SizedBox(
                     width: kLifeTouchTarget,
                     height: kLifeTouchTarget,
@@ -227,13 +216,13 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: _classifying ? p.bgInset : p.accent,
+                          color: _saving ? p.bgInset : p.accent,
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
                         // Denetim düzeltmesi: cihaz-içi çıkarım saniyeler
                         // sürebiliyor; buton durumu göstermeli.
-                        child: _classifying
+                        child: _saving
                             ? SizedBox(
                                 width: 16,
                                 height: 16,
@@ -268,11 +257,8 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                 borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
               ),
               child: Text(
-                // L-029(a): ne olacağını DOĞRU söyler — kategorileme
-                // ancak cihaz-içi model hazırsa çalışır.
-                (ref.watch(memoryClassifierAvailableProvider).value ?? false)
-                    ? l10n.settingsMemoryAddPreviewAi
-                    : l10n.settingsMemoryAddPreviewNoAi,
+                // Ne olacağını DOĞRU söyler: kategorisiz kaydedilir.
+                l10n.settingsMemoryAddPreviewNoAi,
                 style: LifeType.caption(context).copyWith(color: p.inkPrimary),
               ),
             ),
