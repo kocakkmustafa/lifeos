@@ -10761,12 +10761,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’application ne peut actuellement pas accéder à la clé de sécurité de vos données. Réessayez lorsque le stockage sécurisé sera disponible ou contactez l’assistance. La réinitialisation des données locales ne rétablira pas l’accès à la clé.';
 
   @override
-  String get sysRecoveryKeyMissingBody =>
-      'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité ne les a pas suivies lors de la sauvegarde ou du changement de téléphone.\n\nSi vous avez encore votre ancien téléphone, exportez-y vos données, ou reconfigurez ce téléphone à partir d’une sauvegarde chiffrée sur ordinateur.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité n’a pas suivi lors de la sauvegarde ou du changement de téléphone.\n\nSur votre ancien téléphone, mettez à jour l’application et créez un fichier de transfert avec « $feature » dans les Réglages. Ou reconfigurez ce téléphone à partir d’une sauvegarde chiffrée de l’ordinateur.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
+  }
 
   @override
-  String get sysRecoveryKeyMissingBodyAndroid =>
-      'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité ne les a pas suivies lors de la sauvegarde ou du changement de téléphone.\n\nSi vous avez encore votre ancien téléphone, exportez-y vos données.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité n’a pas suivi lors de la sauvegarde ou du changement de téléphone.\n\nSur votre ancien téléphone, mettez à jour l’application et créez un fichier de transfert avec « $feature » dans les Réglages.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
+  }
 
   @override
   String get sysRecoveryKeyMissingResetNote =>
@@ -13176,5 +13178,185 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String mentorAnswerNoLink(String a, String b) {
     return 'Pas encore de lien régulier entre $a et $b dans tes entrées.';
+  }
+
+  @override
+  String get xferFeatureName => 'Je change de téléphone';
+
+  @override
+  String get xferNewPhoneEntry => 'J’ai une sauvegarde de mon ancien téléphone';
+
+  @override
+  String get xferSettingsSub =>
+      'Transférez vos données vers un nouveau téléphone avec un fichier chiffré';
+
+  @override
+  String get xferExportIntro =>
+      'Cela crée un fichier chiffré contenant vos données, ainsi qu’un code. Copiez le fichier sur votre nouveau téléphone et saisissez-y le code. Rien ne quitte ce téléphone tant que vous ne partagez pas le fichier.';
+
+  @override
+  String get xferExportCreate => 'Créer le fichier de transfert';
+
+  @override
+  String get xferExportWorking => 'Préparation de votre fichier…';
+
+  @override
+  String get xferExportCodeTitle => 'Votre code de transfert';
+
+  @override
+  String get xferExportCodeNote =>
+      'Notez ce code ou conservez-le en lieu sûr. Le fichier ne peut pas être ouvert sans lui, et l’application ne le conserve pas. N’envoyez pas le code avec le fichier.';
+
+  @override
+  String get xferExportShare => 'Partager le fichier';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'La clé de sécurité de ce téléphone n’a pas pu être lue, donc rien n’a été empaqueté. Rien n’a été modifié. Réessayez ; si le problème persiste, contactez $contact.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'Vos données n’ont pas pu être ouvertes pour être empaquetées. Rien n’a été modifié. Réessayez ; si le problème persiste, contactez $contact.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'Une copie cohérente de vos données n’a pas pu être réalisée pour le moment. Rien n’a été modifié. Fermez les autres applications et réessayez.';
+
+  @override
+  String get xferExportErrVerify =>
+      'La copie n’a pas pu être vérifiée, donc aucun fichier n’a été créé. Rien n’a été modifié. Réessayez.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'Ce téléphone contient un fichier de données que cette version ne peut pas empaqueter en toute sécurité, donc le fichier de transfert n’a pas été créé : un fichier aux données manquantes serait pire que pas de fichier. Vos données sur ce téléphone sont intactes. Veuillez contacter $contact et nous vous aiderons à les transférer.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'Le fichier de transfert n’a pas pu être créé. Rien n’a été modifié. Réessayez ; si le problème persiste, contactez $contact.';
+  }
+
+  @override
+  String get xferContactSupport => 'Contacter le support';
+
+  @override
+  String get xferRestoreIntro =>
+      'Choisissez le fichier de transfert créé sur votre ancien téléphone et saisissez son code. Cela ne fonctionne que sur un téléphone qui ne contient pas encore de données LifeOS.';
+
+  @override
+  String get xferRestorePickFile => 'Choisir le fichier de transfert';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'Fichier : $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'Code de transfert';
+
+  @override
+  String get xferRestoreStart => 'Transférer mes données vers ce téléphone';
+
+  @override
+  String get xferRestoreWorking =>
+      'Vérification du fichier et transfert de vos données…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'Cela ne ressemble pas à un code de transfert. Vérifiez-le et réessayez.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'Le code est incorrect ou le fichier est endommagé. Rien n’a été modifié sur ce téléphone. Vérifiez le code et le fichier.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'Ceci n’est pas un fichier de transfert LifeOS. Rien n’a été modifié.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'Ce fichier a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez. Rien n’a été modifié.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'Le fichier est incomplet ou endommagé. Copiez-le à nouveau depuis l’ancien téléphone. Rien n’a été modifié.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'Ce téléphone contient déjà des données LifeOS, donc rien n’a été remplacé. Le transfert de données ne fonctionne que vers un téléphone sans données.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'Le stockage sécurisé du téléphone n’a pas pu être lu à l’instant. Rien n’a été modifié. Réessayez dans un instant.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'Le transfert de vos données a été interrompu. Vos fichiers sont en sécurité. Fermez complètement LifeOS puis rouvrez-le ; le transfert reprendra.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'Un transfert est déjà en cours. Fermez complètement LifeOS puis rouvrez-le pour le poursuivre.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'Vos données n’ont pas pu être transférées. Rien n’a été supprimé. Réessayez ; si le problème persiste, contactez $contact.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'Vos données sont sur ce téléphone';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'Fermez complètement LifeOS puis rouvrez-le pour continuer.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'Les fichiers de ce téléphone qui n’ont pas pu être lus ont été mis de côté, pas supprimés.';
+
+  @override
+  String get xferResumeFailedTitle => 'Le transfert a été interrompu';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS n’a pas pu terminer le transfert de vos données. Rien n’a été supprimé. Vous pouvez réessayer, ou abandonner ce transfert et ouvrir l’application normalement.';
+
+  @override
+  String get xferResumeAbandon => 'Abandonner ce transfert';
+
+  @override
+  String get xferLegacyTitle => 'Anciennes sauvegardes non chiffrées';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent vos entrées en texte brut.';
+  }
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'Vous voulez garder une copie ? Créez d’abord un fichier chiffré avec « $feature ».';
+  }
+
+  @override
+  String get xferLegacyDelete => 'Les supprimer';
+
+  @override
+  String get xferLegacyKeep => 'Garder pour l’instant';
+
+  @override
+  String get xferLegacyConfirmTitle =>
+      'Supprimer les anciens fichiers de sauvegarde ?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'Ils seront supprimés de ce téléphone et ne pourront pas être récupérés.';
+
+  @override
+  String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'Les nouvelles sauvegardes en texte brut ne sont plus créées. Pour sauvegarder ou transférer vos données, utilisez « $feature » dans les Réglages.';
   }
 }

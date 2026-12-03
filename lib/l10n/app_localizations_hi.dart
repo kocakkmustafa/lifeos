@@ -10658,12 +10658,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप अभी आपके डेटा की सुरक्षा कुंजी तक नहीं पहुँच पा रहा है। सुरक्षित स्टोरेज उपलब्ध होने पर फिर कोशिश करें या सहायता से संपर्क करें। स्थानीय डेटा रीसेट करने से कुंजी का एक्सेस वापस नहीं आएगा।';
 
   @override
-  String get sysRecoveryKeyMissingBody =>
-      'आपका डेटा अब भी इस फ़ोन पर है, लेकिन फ़ोन का बैकअप लेने या फ़ोन बदलने के दौरान उसकी सुरक्षा कुंजी साथ नहीं आई।\n\nअगर आपका पुराना फ़ोन अभी आपके पास है, तो वहाँ से अपना डेटा एक्सपोर्ट करें, या एन्क्रिप्टेड कंप्यूटर बैकअप से इस फ़ोन को दोबारा सेट करें।\n\nअगर पुराना फ़ोन अब आपके पास नहीं है, तो यह डेटा खोला नहीं जा सकता। आप रीसेट करके नए सिरे से शुरू कर सकते हैं।';
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'आपका डेटा अब भी इस फ़ोन पर है, लेकिन फ़ोन का बैकअप लेते या उसे बदलते समय उसकी सुरक्षा कुंजी उसके साथ नहीं आई।\n\nअपने पुराने फ़ोन पर ऐप अपडेट करें और सेटिंग्स में “$feature” से एक ट्रांसफ़र फ़ाइल बनाएँ। या इस फ़ोन को किसी एन्क्रिप्टेड कंप्यूटर बैकअप से फिर से सेट करें।\n\nअगर आपके पास पुराना फ़ोन अब नहीं है, तो यह डेटा खोला नहीं जा सकता। आप रीसेट करके नए सिरे से शुरू कर सकते हैं।';
+  }
 
   @override
-  String get sysRecoveryKeyMissingBodyAndroid =>
-      'आपका डेटा अब भी इस फ़ोन पर है, लेकिन फ़ोन का बैकअप लेने या फ़ोन बदलने के दौरान उसकी सुरक्षा कुंजी साथ नहीं आई।\n\nअगर आपका पुराना फ़ोन अभी आपके पास है, तो वहाँ से अपना डेटा एक्सपोर्ट करें।\n\nअगर पुराना फ़ोन अब आपके पास नहीं है, तो यह डेटा खोला नहीं जा सकता। आप रीसेट करके नए सिरे से शुरू कर सकते हैं।';
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'आपका डेटा अब भी इस फ़ोन पर है, लेकिन फ़ोन का बैकअप लेते या उसे बदलते समय उसकी सुरक्षा कुंजी उसके साथ नहीं आई।\n\nअपने पुराने फ़ोन पर ऐप अपडेट करें और सेटिंग्स में “$feature” से एक ट्रांसफ़र फ़ाइल बनाएँ।\n\nअगर आपके पास पुराना फ़ोन अब नहीं है, तो यह डेटा खोला नहीं जा सकता। आप रीसेट करके नए सिरे से शुरू कर सकते हैं।';
+  }
 
   @override
   String get sysRecoveryKeyMissingResetNote =>
@@ -13043,5 +13045,184 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String mentorAnswerNoLink(String a, String b) {
     return 'आपके रिकॉर्ड में $a और $b के बीच अभी कोई स्थिर संबंध नहीं है।';
+  }
+
+  @override
+  String get xferFeatureName => 'फ़ोन बदलना';
+
+  @override
+  String get xferNewPhoneEntry => 'मेरे पास पुराने फ़ोन का बैकअप है';
+
+  @override
+  String get xferSettingsSub =>
+      'एन्क्रिप्टेड फ़ाइल से अपना डेटा नए फ़ोन में ले जाएँ';
+
+  @override
+  String get xferExportIntro =>
+      'इससे आपके डेटा और एक कोड के साथ एक एन्क्रिप्टेड फ़ाइल बनती है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
+
+  @override
+  String get xferExportCreate => 'ट्रांसफ़र फ़ाइल बनाएँ';
+
+  @override
+  String get xferExportWorking => 'आपकी फ़ाइल तैयार हो रही है…';
+
+  @override
+  String get xferExportCodeTitle => 'आपका ट्रांसफ़र कोड';
+
+  @override
+  String get xferExportCodeNote =>
+      'इस कोड को लिख लें या किसी सुरक्षित जगह पर रखें। इसके बिना फ़ाइल खोली नहीं जा सकती, और ऐप इसे सहेजकर नहीं रखता। कोड को फ़ाइल के साथ न भेजें।';
+
+  @override
+  String get xferExportShare => 'फ़ाइल साझा करें';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'इस फ़ोन की सुरक्षा कुंजी पढ़ी नहीं जा सकी, इसलिए कुछ भी पैक नहीं किया गया। कुछ भी नहीं बदला गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'आपका डेटा पैक करने के लिए खोला नहीं जा सका। कुछ भी नहीं बदला गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'आपके डेटा की एक सुसंगत कॉपी अभी नहीं बन सकी। कुछ भी नहीं बदला गया। दूसरे ऐप बंद करके फिर से कोशिश करें।';
+
+  @override
+  String get xferExportErrVerify =>
+      'कॉपी की पुष्टि नहीं हो सकी, इसलिए कोई फ़ाइल नहीं बनाई गई। कुछ भी नहीं बदला गया। फिर से कोशिश करें।';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'इस फ़ोन में एक डेटा फ़ाइल है जिसे यह संस्करण सुरक्षित रूप से पैक नहीं कर सकता, इसलिए ट्रांसफ़र फ़ाइल नहीं बनाई गई: अधूरे डेटा वाली फ़ाइल, फ़ाइल न होने से भी बुरी है। इस फ़ोन पर आपका डेटा जैसा था वैसा ही है। कृपया $contact से संपर्क करें, हम उसे ले जाने में आपकी मदद करेंगे।';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'ट्रांसफ़र फ़ाइल नहीं बनाई जा सकी। कुछ भी नहीं बदला गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String get xferContactSupport => 'सहायता से संपर्क करें';
+
+  @override
+  String get xferRestoreIntro =>
+      'अपने पुराने फ़ोन पर बनाई गई ट्रांसफ़र फ़ाइल चुनें और उसका कोड दर्ज करें। यह केवल ऐसे फ़ोन पर काम करता है जिसमें अभी तक LifeOS का कोई डेटा नहीं है।';
+
+  @override
+  String get xferRestorePickFile => 'ट्रांसफ़र फ़ाइल चुनें';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'फ़ाइल: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'ट्रांसफ़र कोड';
+
+  @override
+  String get xferRestoreStart => 'मेरा डेटा इस फ़ोन में ले जाएँ';
+
+  @override
+  String get xferRestoreWorking =>
+      'फ़ाइल जाँची जा रही है और आपका डेटा ले जाया जा रहा है…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'यह ट्रांसफ़र कोड जैसा नहीं लगता। इसे जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'कोड गलत है या फ़ाइल खराब है। इस फ़ोन पर कुछ भी नहीं बदला गया। कोड और फ़ाइल जाँचें।';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'यह LifeOS की ट्रांसफ़र फ़ाइल नहीं है। कुछ भी नहीं बदला गया।';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'यह फ़ाइल LifeOS के नए संस्करण से बनाई गई थी। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें। कुछ भी नहीं बदला गया।';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'फ़ाइल अधूरी या खराब है। इसे पुराने फ़ोन से दोबारा कॉपी करें। कुछ भी नहीं बदला गया।';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'इस फ़ोन में पहले से LifeOS का डेटा है, इसलिए कुछ भी बदला नहीं गया। डेटा केवल बिना डेटा वाले फ़ोन में ही ले जाया जा सकता है।';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'फ़ोन का सुरक्षित स्टोरेज अभी पढ़ा नहीं जा सका। कुछ भी नहीं बदला गया। थोड़ी देर बाद फिर से कोशिश करें।';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'आपके डेटा का ले जाया जाना बीच में रुक गया। आपकी फ़ाइलें सुरक्षित रखी गई हैं। LifeOS को पूरी तरह बंद करके फिर से खोलें; यह जारी रहेगा।';
+
+  @override
+  String get xferRestoreErrPending =>
+      'एक ट्रांसफ़र पहले से जारी है। उसे जारी रखने के लिए LifeOS को पूरी तरह बंद करके फिर से खोलें।';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'आपका डेटा ले जाया नहीं जा सका। कुछ भी नहीं मिटाया गया। फिर से कोशिश करें; अगर बार-बार हो, तो $contact से संपर्क करें।';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'आपका डेटा इस फ़ोन पर है';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'जारी रखने के लिए LifeOS को पूरी तरह बंद करके फिर से खोलें।';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'इस फ़ोन की जो फ़ाइलें पढ़ी नहीं जा सकीं, उन्हें अलग रखा गया है, मिटाया नहीं गया।';
+
+  @override
+  String get xferResumeFailedTitle => 'ट्रांसफ़र बीच में रुक गया';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS आपका डेटा ले जाना पूरा नहीं कर सका। कुछ भी नहीं मिटाया गया। आप फिर से कोशिश कर सकते हैं, या इस ट्रांसफ़र को छोड़कर ऐप को सामान्य रूप से खोल सकते हैं।';
+
+  @override
+  String get xferResumeAbandon => 'इस ट्रांसफ़र को छोड़ें';
+
+  @override
+  String get xferLegacyTitle => 'पुराने बिना एन्क्रिप्शन वाले बैकअप';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें आपकी प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
+  }
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'क्या आप एक कॉपी रखना चाहते हैं? पहले “$feature” से एक एन्क्रिप्टेड फ़ाइल बनाएँ।';
+  }
+
+  @override
+  String get xferLegacyDelete => 'इन्हें मिटाएँ';
+
+  @override
+  String get xferLegacyKeep => 'अभी रहने दें';
+
+  @override
+  String get xferLegacyConfirmTitle => 'पुरानी बैकअप फ़ाइलें मिटाएँ?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'ये इस फ़ोन से मिटा दी जाएँगी और वापस नहीं लाई जा सकेंगी।';
+
+  @override
+  String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'अब नए सादे टेक्स्ट बैकअप नहीं बनाए जाते। अपना डेटा बैकअप करने या ले जाने के लिए सेटिंग्स में “$feature” का उपयोग करें।';
   }
 }

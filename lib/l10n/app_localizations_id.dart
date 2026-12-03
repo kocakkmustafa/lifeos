@@ -10669,12 +10669,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Aplikasi tidak dapat mengakses kunci keamanan data Anda saat ini. Coba lagi saat penyimpanan aman tersedia, atau hubungi dukungan. Mereset data lokal tidak akan memulihkan akses kunci.';
 
   @override
-  String get sysRecoveryKeyMissingBody =>
-      'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nJika ponsel lama masih ada, ekspor data Anda di sana, atau siapkan ponsel ini kembali dari cadangan komputer yang terenkripsi.\n\nJika ponsel lama sudah tidak ada, data ini tidak dapat dibuka. Anda dapat mereset dan memulai dari awal.';
+  String sysRecoveryKeyMissingBody(String feature) {
+    return 'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “$feature” di Pengaturan. Atau siapkan ulang ponsel ini dari cadangan komputer yang terenkripsi.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.';
+  }
 
   @override
-  String get sysRecoveryKeyMissingBodyAndroid =>
-      'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nJika ponsel lama masih ada, ekspor data Anda di sana.\n\nJika ponsel lama sudah tidak ada, data ini tidak dapat dibuka. Anda dapat mereset dan memulai dari awal.';
+  String sysRecoveryKeyMissingBodyAndroid(String feature) {
+    return 'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “$feature” di Pengaturan.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.';
+  }
 
   @override
   String get sysRecoveryKeyMissingResetNote =>
@@ -13063,5 +13065,183 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String mentorAnswerNoLink(String a, String b) {
     return 'Belum ada hubungan yang konsisten antara $a dan $b di catatanmu.';
+  }
+
+  @override
+  String get xferFeatureName => 'Saya ganti ponsel';
+
+  @override
+  String get xferNewPhoneEntry => 'Saya punya cadangan dari ponsel lama';
+
+  @override
+  String get xferSettingsSub =>
+      'Pindahkan data Anda ke ponsel baru dengan file terenkripsi';
+
+  @override
+  String get xferExportIntro =>
+      'Ini membuat file terenkripsi berisi data Anda dan sebuah kode. Letakkan file di ponsel baru Anda, lalu masukkan kodenya di sana. Tidak ada yang keluar dari ponsel ini kecuali Anda membagikan filenya.';
+
+  @override
+  String get xferExportCreate => 'Buat file pemindahan';
+
+  @override
+  String get xferExportWorking => 'Menyiapkan file Anda…';
+
+  @override
+  String get xferExportCodeTitle => 'Kode pemindahan Anda';
+
+  @override
+  String get xferExportCodeNote =>
+      'Tulis kode ini atau simpan di tempat yang aman. File tidak dapat dibuka tanpa kode ini, dan aplikasi tidak menyimpannya. Jangan kirim kode bersama file.';
+
+  @override
+  String get xferExportShare => 'Bagikan file';
+
+  @override
+  String xferExportErrKeys(String contact) {
+    return 'Kunci keamanan di ponsel ini tidak dapat dibaca, sehingga tidak ada yang dikemas. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String xferExportErrDatabase(String contact) {
+    return 'Data Anda tidak dapat dibuka untuk dikemas. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String get xferExportErrConsistency =>
+      'Salinan data Anda yang konsisten tidak dapat dibuat saat ini. Tidak ada yang diubah. Tutup aplikasi lain lalu coba lagi.';
+
+  @override
+  String get xferExportErrVerify =>
+      'Salinan tidak dapat diverifikasi, sehingga tidak ada file yang dibuat. Tidak ada yang diubah. Coba lagi.';
+
+  @override
+  String xferExportErrUnsupported(String contact) {
+    return 'Ponsel ini menyimpan file data yang tidak dapat dikemas dengan aman oleh versi ini, sehingga file pemindahan tidak dibuat: file dengan data yang kurang lebih buruk daripada tidak ada file sama sekali. Data Anda di ponsel ini tidak tersentuh. Silakan hubungi $contact dan kami akan membantu Anda memindahkannya.';
+  }
+
+  @override
+  String xferExportErrOther(String contact) {
+    return 'File pemindahan tidak dapat dibuat. Tidak ada yang diubah. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String get xferContactSupport => 'Hubungi dukungan';
+
+  @override
+  String get xferRestoreIntro =>
+      'Pilih file pemindahan yang Anda buat di ponsel lama, lalu masukkan kodenya. Ini hanya berfungsi di ponsel yang belum memiliki data LifeOS.';
+
+  @override
+  String get xferRestorePickFile => 'Pilih file pemindahan';
+
+  @override
+  String xferRestoreFileChosen(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String get xferRestoreCodeLabel => 'Kode pemindahan';
+
+  @override
+  String get xferRestoreStart => 'Pindahkan data saya ke ponsel ini';
+
+  @override
+  String get xferRestoreWorking => 'Memeriksa file dan memindahkan data Anda…';
+
+  @override
+  String get xferRestoreErrCodeFormat =>
+      'Itu tidak terlihat seperti kode pemindahan. Periksa lalu coba lagi.';
+
+  @override
+  String get xferRestoreErrWrong =>
+      'Kode salah atau file rusak. Tidak ada yang diubah di ponsel ini. Periksa kode dan file.';
+
+  @override
+  String get xferRestoreErrNotPackage =>
+      'Ini bukan file pemindahan LifeOS. Tidak ada yang diubah.';
+
+  @override
+  String get xferRestoreErrNewer =>
+      'File ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi. Tidak ada yang diubah.';
+
+  @override
+  String get xferRestoreErrDamaged =>
+      'File tidak lengkap atau rusak. Salin ulang dari ponsel lama. Tidak ada yang diubah.';
+
+  @override
+  String get xferRestoreErrHasData =>
+      'Ponsel ini sudah memiliki data LifeOS, sehingga tidak ada yang diganti. Pemindahan data hanya berfungsi ke ponsel tanpa data.';
+
+  @override
+  String get xferRestoreErrStorage =>
+      'Penyimpanan aman di ponsel tidak dapat dibaca saat ini. Tidak ada yang diubah. Coba lagi sebentar lagi.';
+
+  @override
+  String get xferRestoreErrPlacement =>
+      'Pemindahan data Anda terhenti. File Anda tetap aman. Tutup LifeOS sepenuhnya lalu buka lagi; proses akan dilanjutkan.';
+
+  @override
+  String get xferRestoreErrPending =>
+      'Pemindahan sedang berlangsung. Tutup LifeOS sepenuhnya lalu buka lagi untuk melanjutkannya.';
+
+  @override
+  String xferRestoreErrOther(String contact) {
+    return 'Data Anda tidak dapat dipindahkan. Tidak ada yang dihapus. Coba lagi; jika terus terjadi, hubungi $contact.';
+  }
+
+  @override
+  String get xferRestoreDoneTitle => 'Data Anda sudah ada di ponsel ini';
+
+  @override
+  String get xferRestoreDoneBody =>
+      'Tutup LifeOS sepenuhnya lalu buka lagi untuk melanjutkan.';
+
+  @override
+  String get xferRestoreAsideNote =>
+      'File di ponsel ini yang tidak dapat dibaca disisihkan, tidak dihapus.';
+
+  @override
+  String get xferResumeFailedTitle => 'Pemindahan terhenti';
+
+  @override
+  String get xferResumeFailedBody =>
+      'LifeOS tidak dapat menyelesaikan pemindahan data Anda. Tidak ada yang dihapus. Anda dapat mencoba lagi, atau membatalkan pemindahan ini dan membuka aplikasi seperti biasa.';
+
+  @override
+  String get xferResumeAbandon => 'Batalkan pemindahan ini';
+
+  @override
+  String get xferLegacyTitle => 'Cadangan lama yang tidak terenkripsi';
+
+  @override
+  String xferLegacyBody(int count) {
+    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.';
+  }
+
+  @override
+  String xferLegacyHint(String feature) {
+    return 'Ingin menyimpan salinan? Buat dulu file terenkripsi dengan “$feature”.';
+  }
+
+  @override
+  String get xferLegacyDelete => 'Hapus';
+
+  @override
+  String get xferLegacyKeep => 'Simpan dulu';
+
+  @override
+  String get xferLegacyConfirmTitle => 'Hapus file cadangan lama?';
+
+  @override
+  String get xferLegacyConfirmBody =>
+      'File akan dihapus dari ponsel ini dan tidak dapat dikembalikan.';
+
+  @override
+  String get xferLegacyDeleted => 'File cadangan lama dihapus.';
+
+  @override
+  String xferBackupNotice(String feature) {
+    return 'Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “$feature” di Pengaturan.';
   }
 }
