@@ -7,74 +7,9 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
-
-/// Model YOK stub — `isAvailable` false + `activeModel` none. Ekranın
-/// "AI beyni henüz indirilmedi" dalını test etmeyi sağlar.
-class _StubAi implements LocalAiService {
-  @override
-  Future<bool> isAvailable() async => false;
-  @override
-  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async => '';
-  @override
-  Future<List<double>> embed(String text) async => const [];
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async => const {};
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => '';
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async => '';
-}
-
-/// Model VARMIŞ gibi davranan sahte AI — indirilmiş + yüklü + standart katman +
-/// yeteneklerle. Ekranın "model var" durum dalını (tier/yetenek) test eder.
-class _FakeReadyAi implements LocalAiService {
-  @override
-  Future<bool> isAvailable() async => true;
-  @override
-  Future<AiModelInfo> activeModel() async => const AiModelInfo(
-    modelId: 'gemma-4-e2b',
-    tier: AiTier.standard,
-    downloaded: true,
-    loaded: true,
-    capabilities: {AiCapability.generate, AiCapability.embed},
-  );
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async => '';
-  @override
-  Future<List<double>> embed(String text) async => const [1.0, 0.0];
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async => const {};
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => '';
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async => '';
-}
 
 /// Test yüzeyini uzun tutar → uzun ayar listesi tek ekrana sığar, ListView
 /// içindeki "Beyni sıfırla" butonu ekran-dışı kalmaz (tap güvenli).
@@ -107,14 +42,10 @@ Future<InMemoryBrainRepository> _populatedRepo({int count = 3}) async {
   return repo;
 }
 
-Widget _harness({
-  required InMemoryBrainRepository repo,
-  required LocalAiService ai,
-}) {
+Widget _harness({required InMemoryBrainRepository repo}) {
   return ProviderScope(
     overrides: [
       brainStoreProvider.overrideWithValue(BrainStore.memory(repository: repo)),
-      localAiServiceProvider.overrideWithValue(ai),
       // L-027: bu testler NORMAL (şifreli kalıcı) oturumu kurgular; depolama
       // kipi artık iddianın koşuludur (düşüş kipi ayrı dosyada sınanır:
       // brain_storage_honesty_test.dart).
@@ -135,7 +66,7 @@ void main() {
     (tester) async {
       _useTallView(tester);
       final repo = await _populatedRepo(count: 3);
-      await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+      await tester.pumpWidget(_harness(repo: repo));
       // FutureProvider'lar (model durumu + hücre sayısı) çözülür.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
@@ -179,42 +110,29 @@ void main() {
     },
   );
 
-  testWidgets('model yok (stub): "AI beyni henüz indirilmedi" gösterir', (
+  testWidgets('online AI açıklaması: limitler sunucuda, model rozeti yok', (
     tester,
   ) async {
     _useTallView(tester);
     final repo = await _populatedRepo(count: 2);
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+    await tester.pumpWidget(_harness(repo: repo));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Stub → isAvailable false + tier none → "henüz indirilmedi" dalı.
+    expect(find.text('ÇEVRİMİÇİ AI'), findsOneWidget);
     expect(
       find.textContaining(
         'Günlük limitler ve kullanılabilirlik sunucuda belirlenir',
       ),
       findsOneWidget,
     );
-    // Model var dalının satırları GÖRÜNMEZ.
-    expect(find.text('gemma-4-e2b'), findsNothing);
-  });
-
-  testWidgets('online AI disclosure replaces legacy model badges', (
-    tester,
-  ) async {
-    _useTallView(tester);
-    final repo = await _populatedRepo(count: 1);
-    await tester.pumpWidget(_harness(repo: repo, ai: _FakeReadyAi()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    expect(find.text('gemma-4-e2b'), findsNothing);
-    expect(find.text('Yüklü'), findsNothing);
-    expect(find.text('ÇEVRİMİÇİ AI'), findsOneWidget);
     expect(
       find.textContaining('Manuel kayıt AI olmadan çalışır'),
       findsOneWidget,
     );
+    // Telefonda model yok (LIFE-093): eski model/rozet satırları GÖRÜNMEZ.
+    expect(find.text('gemma-4-e2b'), findsNothing);
+    expect(find.text('Yüklü'), findsNothing);
   });
 
   testWidgets(
@@ -224,7 +142,7 @@ void main() {
       final repo = await _populatedRepo(count: 4);
       expect(await repo.cellCount(), 4);
 
-      await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+      await tester.pumpWidget(_harness(repo: repo));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
@@ -258,7 +176,7 @@ void main() {
     _useTallView(tester);
     final repo = await _populatedRepo(count: 3);
 
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+    await tester.pumpWidget(_harness(repo: repo));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -279,7 +197,7 @@ void main() {
   ) async {
     _useTallView(tester);
     final repo = InMemoryBrainRepository();
-    await tester.pumpWidget(_harness(repo: repo, ai: _StubAi()));
+    await tester.pumpWidget(_harness(repo: repo));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 

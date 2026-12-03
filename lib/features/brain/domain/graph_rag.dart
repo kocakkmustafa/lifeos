@@ -19,8 +19,8 @@ class RetrievedContext {
 ///
 /// Akış (Stage-1 araştırma): **tohum** (top-K anlamsal, HNSW) → **komşuluk**
 /// (1-hop, ≤maxCells) → **deterministik re-rank** (tohum-skoru komşulara
-/// sönümlenerek yayılır) → üst katman bunu kısa bir bağlama çevirip Gemma 4'e
-/// verir (maxTokens=4096, ASLA tüm beyin). Saf mantık → InMemory* ile testli.
+/// sönümlenerek yayılır) → üst katman bunu kısa bir bağlama çevirir
+/// (bağlamı bir modele vermek ASLA tüm beyin değildir; telefonda model yok). Saf mantık → InMemory* ile testli.
 class GraphRagRetriever {
   GraphRagRetriever(this._repo, this._index, {this.neighborDecay = 0.6});
 

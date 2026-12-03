@@ -1,100 +1,158 @@
-import 'package:flutter_gemma/flutter_gemma.dart';
+// LIFE-093 (kaldırılan test → API yolu): eski `embedding_purpose_test.dart`
+// FlutterGemmaLocalAiService'i ölçüyordu. Modelden BAĞIMSIZ olan sözleşme —
+// belge/sorgu amaç ayrımı, "gömme yok = boş liste", "sağlayıcı hatası gömme
+// yok sayılır" — bulut gömmenin (LIFE-103a) arkasına bağlanacağı
+// `BrainEmbedder` dikişine taşındı. Yalnız modele ait olanlar (SDK
+// `TaskType` önek dizgileri, kimlik bilgisi/indirme yok, "etkin" bayrağı)
+// kodla birlikte gitti.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/features/brain/integrations/flutter_gemma_local_ai_service.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 
-class _Embedder extends EmbeddingModel {
-  final calls = <({String text, TaskType type})>[];
-  bool fail = false;
+/// Aldığı amaç ve metni kaydeden sahte sağlayıcı; isteğe bağlı hata atar.
+class _Recorder implements BrainEmbedder {
+  _Recorder({this.fail = false});
+  final bool fail;
+  final calls = <({String text, EmbeddingPurpose purpose})>[];
+
   @override
-  Future<List<double>> generateEmbedding(
+  Future<List<double>> embed(
     String text, {
-    TaskType taskType = TaskType.retrievalQuery,
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
   }) async {
-    calls.add((text: text, type: taskType));
+    calls.add((text: text, purpose: purpose));
     if (fail) throw StateError('SYNTHETIC_EMBEDDING_FAILURE');
-    return [0.25, 0.75];
+    return const [0.25, 0.75];
   }
-
-  @override
-  Future<void> close() async {}
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw StateError('Unconfigured native call');
 }
 
+Cell _cell(String id) => Cell(
+  id: id,
+  family: CellFamily.measurement,
+  domain: LifeDomain.health,
+  kind: 'water',
+  label: 'SYNTHETIC LABEL',
+  occurredAt: DateTime(2026, 12, 3),
+  recordedAt: DateTime(2026, 12, 3),
+  provenance: Provenance.userStated,
+  data: const {'value': 500},
+);
+
+Map<String, Object?> _extracted() => {
+  'metrics': [
+    {
+      'metricKind': 'water',
+      'domain': 'health',
+      'value': 2,
+      'kind': 'increment',
+      'unit': 'L',
+    },
+    {
+      'metricKind': 'sleep',
+      'domain': 'health',
+      'value': 7,
+      'kind': 'total',
+      'unit': 'saat',
+    },
+  ],
+};
+
 void main() {
-  FlutterGemmaLocalAiService service({
-    _Embedder? embedder,
-    bool enabled = true,
-  }) => FlutterGemmaLocalAiService(
-    credentialResolver: (_) async => throw StateError(
-      'Credential lookup is forbidden in passive embedding tests',
-    ),
-    loadedEmbedder: embedder,
-    embeddingEnabled: enabled,
+  test(
+    'dizinleme DAİMA belge amacıyla gömer ve hücre metnini değiştirmeden geçirir',
+    () async {
+      final backend = _Recorder();
+      final index = InMemorySemanticIndex();
+      final brain = BrainService(
+        repo: InMemoryBrainRepository(),
+        index: index,
+        embedder: backend,
+      );
+      final cell = _cell('c1');
+      await brain.repo.upsertCell(cell);
+      await brain.indexAndLink(cell);
+
+      expect(backend.calls, hasLength(1));
+      expect(backend.calls.single.purpose, EmbeddingPurpose.document);
+      expect(backend.calls.single.text, contains('SYNTHETIC LABEL'));
+      expect(await index.size(), 1);
+    },
   );
 
   test(
-    'legacy embed remains document indexing; explicit query uses query task',
+    'Z-rapor önizleme yolu da yalnız belge amacıyla gömer (sorgu amacı sızmaz)',
     () async {
-      final backend = _Embedder();
-      final ai = service(embedder: backend);
-      expect(await ai.embed('SYNTHETIC DOCUMENT'), [0.25, 0.75]);
-      expect(
-        await ai.embedFor(
-          'SYNTHETIC QUESTION',
-          purpose: EmbeddingPurpose.query,
-        ),
-        [0.25, 0.75],
+      final backend = _Recorder();
+      final brain = BrainService(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        embedder: backend,
+        extractor: (transcript) async => _extracted(),
       );
-      expect(backend.calls.map((v) => v.type), [
-        TaskType.retrievalDocument,
-        TaskType.retrievalQuery,
-      ]);
-      expect(backend.calls.map((v) => v.text), [
-        'SYNTHETIC DOCUMENT',
-        'SYNTHETIC QUESTION',
-      ], reason: 'SDK adds the prefix exactly once.');
-      expect(backend.calls.first.type.prefix, 'title: none | text: ');
-      expect(backend.calls.last.type.prefix, 'task: search result | query: ');
-      await ai.dispose();
+      final preview = await brain.ingestZReport(
+        'SYNTHETIC',
+        day: DateTime(2026, 12, 3),
+      );
+      await brain.confirmZReport(
+        preview,
+        preview.cells.map((c) => c.id).toSet(),
+      );
+
+      expect(backend.calls, isNotEmpty);
+      expect(backend.calls.map((c) => c.purpose).toSet(), {
+        EmbeddingPurpose.document,
+      });
     },
   );
-  test('explicit document task matches existing document behavior', () async {
-    final backend = _Embedder();
-    final ai = service(embedder: backend);
-    await ai.embedFor('SYNTHETIC', purpose: EmbeddingPurpose.document);
-    expect(backend.calls.single.type, TaskType.retrievalDocument);
-    await ai.dispose();
-  });
+
   test(
-    'missing or disabled embedder performs no download or credential lookup',
+    'gömme yok (NoBrainEmbedder): iki amaçta da boş, ağ ve hata yok',
     () async {
-      final missing = service();
+      const none = NoBrainEmbedder();
+      expect(await none.embed('SYNTHETIC'), isEmpty);
       expect(
-        await missing.embedFor('SYNTHETIC', purpose: EmbeddingPurpose.query),
+        await none.embed('SYNTHETIC', purpose: EmbeddingPurpose.query),
         isEmpty,
       );
-      final backend = _Embedder();
-      final disabled = service(embedder: backend, enabled: false);
-      expect(
-        await disabled.embedFor('SYNTHETIC', purpose: EmbeddingPurpose.query),
-        isEmpty,
-      );
-      expect(backend.calls, isEmpty);
-      await missing.dispose();
-      await disabled.dispose();
     },
   );
-  test('query and document failures remain unavailable', () async {
-    final backend = _Embedder()..fail = true;
-    final ai = service(embedder: backend);
-    expect(await ai.embed('SYNTHETIC'), isEmpty);
-    expect(
-      await ai.embedFor('SYNTHETIC', purpose: EmbeddingPurpose.query),
-      isEmpty,
-    );
-    await ai.dispose();
-  });
+
+  test(
+    'sağlayıcı hatası gömme yok sayılır: hücre yazımı bozulmaz, indeks boş kalır',
+    () async {
+      final backend = _Recorder(fail: true);
+      final repo = InMemoryBrainRepository();
+      final index = InMemorySemanticIndex();
+      final brain = BrainService(
+        repo: repo,
+        index: index,
+        embedder: backend,
+        extractor: (transcript) async => _extracted(),
+      );
+      // Z-rapor yolu: önizleme + onaylı yazım, sağlayıcı her seferinde atar.
+      final preview = await brain.ingestZReport(
+        'SYNTHETIC',
+        day: DateTime(2026, 12, 3),
+      );
+      await brain.confirmZReport(
+        preview,
+        preview.cells.map((c) => c.id).toSet(),
+      );
+      final written = await repo.cellCount();
+      expect(written, preview.cells.length);
+      expect(written, greaterThan(0), reason: 'hücreler yazıldı');
+
+      // Tek hücre yolu: indexAndLink atmaz, indeks boş kalır.
+      final cell = _cell('c1');
+      await repo.upsertCell(cell);
+      await brain.indexAndLink(cell);
+
+      expect(backend.calls, isNotEmpty, reason: 'sağlayıcı gerçekten çağrıldı');
+      expect(await repo.cellCount(), written + 1);
+      expect(await index.size(), 0, reason: 'gömme yok → indeks yok');
+    },
+  );
 }

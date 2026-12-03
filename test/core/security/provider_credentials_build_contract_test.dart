@@ -15,7 +15,6 @@ void main() {
         'scripts/build_store.sh',
         'scripts/run_device.sh',
         'lib/main.dart',
-        'lib/features/brain/integrations/flutter_gemma_local_ai_service.dart',
       ]) {
         final body = File(path).readAsStringSync();
         for (final name in forbidden) {

@@ -29,15 +29,16 @@ Override persistentAudioCaptureOverride({
 /// etmez; tüm hatalar try/catch ile yutulur.
 ///
 /// Çıktı: app temp dizinine `.m4a` (AAC-LC) — varsayılan
-/// `RecordConfig(encoder: AudioEncoder.aacLc)`. Üst katman dönen yolu
-/// `LocalAiService.transcribe`'a verir.
+/// `RecordConfig(encoder: AudioEncoder.aacLc)`. Dönen ses dosyası yolunu üst
+/// katman alır; metne çevirme platform konuşma tanımadadır (telefonda AI modeli
+/// yoktur, LIFE-093).
 ///
 /// Gerekli native izinler (manuel adımlar — pubspec eklemekle gelmez):
 /// * iOS Info.plist → `NSMicrophoneUsageDescription`
 /// * Android Manifest → `android.permission.RECORD_AUDIO`
 ///
-/// DI (FlutterGemmaLocalAiService deseni — app/di veya main.dart boot
-/// override'ları içinde; capture_services'daki stub varsayılanına dokunmadan):
+/// DI (app/di veya main.dart boot override'ları içinde;
+/// capture_services'daki stub varsayılanına dokunmadan):
 /// ```dart
 /// audioCaptureServiceProvider.overrideWith(
 ///   (ref) => RecordAudioCaptureService(),

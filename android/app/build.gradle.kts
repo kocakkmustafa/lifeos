@@ -60,17 +60,9 @@ android {
     buildToolsVersion = "37.0.0"
     ndkVersion = "30.0.16248370"
 
-    // LifeOS 1.6 CPU/GPU release: flutter_gemma_litertlm's Native Assets hook
-    // also stages optional Qualcomm Hexagon DSP skels. They are not used by
-    // our runtime policy and the upstream QAIRT skels still have 4 KiB LOAD
-    // alignment, so exclude them from every Android package.
     packaging {
         jniLibs {
             excludes += setOf(
-                "**/libQnnHtpV73Skel.so",
-                "**/libQnnHtpV75Skel.so",
-                "**/libQnnHtpV79Skel.so",
-                "**/libQnnHtpV81Skel.so",
                 // FK6: ML Kit 16.0.1 (son sürüm) 32 bit OCR kütüphanesini
                 // 4 KiB hizalı yayınlıyor; 64 bit kopyası 16 KiB. Yalnız
                 // armeabi-v7a kopyası çıkarılır: o cihazlarda köprü yükleme

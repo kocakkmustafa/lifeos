@@ -7,7 +7,6 @@ import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -47,7 +46,6 @@ void main() {
           brainStoreProvider.overrideWithValue(
             BrainStore.memory(repository: repo),
           ),
-          localAiServiceProvider.overrideWithValue(const LocalAiServiceStub()),
           // UI fixture only: no native encryption or real model claim.
           brainStorageModeProvider.overrideWithValue(
             BrainStorageMode.encrypted,

@@ -1,12 +1,10 @@
 // SEC-LIFE-03 "hayali tutar yok" — GARANTİNİN KAPSAMI (dürüst):
-//  * Yerel `answer()` yolu gateway yokken çalışır ve UI'dan ULAŞILAMAZ
-//    (Beyne-sor bölümü yalnız canlı gateway ile görünür). Orada kayıt/embed
-//    yokken model hiç çağrılmaz, metin boş olur: tutar üretilmez.
-//  * Bulut `answerApproved()` yolu (gerçek kullanıcının tek yolu) model metnini
-//    FİLTRELEMEZ (ADR-0008: genel sorularda meşru rakam olabilir). Garanti:
-//    grounded:false + usedCells boş + "yalnız sorunuza dayanır" etiketi +
-//    tutar-benzeri metinde kaynaksız-tutar uyarısı. Tutarın kendisi gizlenmez.
-//  * Pozitif kontrol: hücre VARKEN yerel yol modeli çağırır, grounded:true.
+//  * Telefonda model yok (LIFE-093): yerel `answer()` yolu kaldırıldı; tek
+//    cevap yolu bulut `answerApproved()`dur.
+//  * Bulut `answerApproved()` yolu model metnini FİLTRELEMEZ (ADR-0008: genel
+//    sorularda meşru rakam olabilir). Garanti: grounded:false + usedCells boş +
+//    "yalnız sorunuza dayanır" etiketi + tutar-benzeri metinde kaynaksız-tutar
+//    uyarısı. Tutarın kendisi gizlenmez.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -16,57 +14,11 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 import '../../helpers/synthetic_ai_gateway.dart';
-
-/// Yerel AI sahtesi: [embedVec] ve [gen] ayarlanabilir; çağrıları sayar.
-class _Ai implements LocalAiService {
-  _Ai({
-    this.embedVec = const [1.0, 0.0],
-    this.gen = 'Bu ay 4.250 TL harcadınız',
-  });
-  final List<double> embedVec;
-  final String gen;
-  int generateCalls = 0;
-  int embedCalls = 0;
-  @override
-  Future<bool> isAvailable() async => true;
-  @override
-  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async {
-    generateCalls++;
-    return gen;
-  }
-
-  @override
-  Future<List<double>> embed(String text) async {
-    embedCalls++;
-    return embedVec;
-  }
-
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async => const {};
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => '';
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async => '';
-}
 
 /// Tutar / para birimi / yüzde benzeri örnekler (TR + EN).
 const _amounts = <String>[
@@ -89,12 +41,6 @@ final _digitOrCurrency = RegExp(
   caseSensitive: false,
 );
 
-BrainService _local(_Ai ai) => BrainService(
-  repo: InMemoryBrainRepository(),
-  index: InMemorySemanticIndex(),
-  ai: ai,
-);
-
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -103,34 +49,6 @@ void main() {
     for (final a in _amounts) {
       expect(_digitOrCurrency.hasMatch(a), isTrue, reason: a);
     }
-  });
-
-  group('ulaşılamaz yerel yol (gateway yokken) — tutar üretilmez', () {
-    for (final amount in _amounts) {
-      test('hücre yok, model "$amount" derdi → boş + grounded:false', () async {
-        final ai = _Ai(gen: amount);
-        final a = await _local(ai).answer('bu ay ne kadar harcadım?');
-        expect(a.grounded, isFalse);
-        expect(a.usedCells, isEmpty);
-        expect(a.text, isEmpty);
-        expect(_digitOrCurrency.hasMatch(a.text), isFalse);
-        expect(
-          ai.generateCalls,
-          0,
-          reason: 'bağlam boşken model hiç çağrılmamalı',
-        );
-      });
-    }
-
-    test('embed boş → boş + grounded:false, generate çağrılmaz', () async {
-      final ai = _Ai(embedVec: const [], gen: _amounts.first);
-      final a = await _local(ai).answer('bu ay ne kadar harcadım?');
-      expect(ai.embedVec, isEmpty); // ön koşul
-      expect(a.text, isEmpty);
-      expect(a.usedCells, isEmpty);
-      expect(a.grounded, isFalse);
-      expect(ai.generateCalls, 0);
-    });
   });
 
   group(
@@ -145,7 +63,6 @@ void main() {
             final brain = BrainService(
               repo: InMemoryBrainRepository(), // kayıt yok
               index: InMemorySemanticIndex(),
-              ai: _Ai(),
               gateway: gw,
             );
             const q = 'bu ay ne kadar harcadım?';
@@ -164,63 +81,6 @@ void main() {
           },
         );
       }
-
-      test(
-        'gateway varken yerel answer() reddeder (sessiz yerel yol yok)',
-        () async {
-          final gw = syntheticAiGateway(result: (_) => 'x');
-          final brain = BrainService(
-            repo: InMemoryBrainRepository(),
-            index: InMemorySemanticIndex(),
-            ai: _Ai(),
-            gateway: gw,
-          );
-          await expectLater(
-            brain.answer('q'),
-            throwsA(
-              isA<AiGatewayException>().having(
-                (e) => e.code,
-                'code',
-                'consent_required',
-              ),
-            ),
-          );
-        },
-      );
-    },
-  );
-
-  test(
-    'pozitif kontrol: hücre VARKEN model çağrılır ve grounded:true',
-    () async {
-      final repo = InMemoryBrainRepository();
-      final index = InMemorySemanticIndex();
-      final at = DateTime(2026, 5, 3, 21);
-      await repo.upsertCell(
-        Cell(
-          id: 'c1',
-          family: CellFamily.measurement,
-          domain: LifeDomain.health,
-          kind: 'sleep',
-          label: 'sleep',
-          occurredAt: at,
-          recordedAt: at,
-          provenance: Provenance.aiInferred,
-          data: const {'value': 7.0},
-        ),
-      );
-      await index.put('c1', const [1.0, 0.0]);
-      final ai = _Ai(gen: 'Dün 7 saat uyudun');
-      final a = await BrainService(
-        repo: repo,
-        index: index,
-        ai: ai,
-      ).answer('uyku?');
-      expect(ai.embedCalls, 1);
-      expect(ai.generateCalls, 1);
-      expect(a.grounded, isTrue);
-      expect(a.usedCells.map((c) => c.id), ['c1']);
-      expect(a.text, 'Dün 7 saat uyudun');
     },
   );
 

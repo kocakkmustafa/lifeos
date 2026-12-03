@@ -19,7 +19,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.7.0+32
 
 environment:
-  # flutter_gemma's modular 1.x packages require Dart >=3.12 / Flutter >=3.44.
+  # The 3.12 floor was set for flutter_gemma 1.x (removed, LIFE-093). It is kept
+  # unchanged: lowering it was not evaluated and needs its own ticket.
   sdk: '>=3.12.0 <4.0.0'
 
 # Dependencies specify other packages that your package needs in order to work.
@@ -76,8 +77,7 @@ dependencies:
   table_calendar: ^3.2.0
   timeago: ^3.7.1
   logging: ^1.2.0
-  # Brain v2 unblock 3/N: drift 2.33 ships sqlite3 ^3.x support; combined with
-  # flutter_gemma's sqlite3 ^3.3.0 they resolve together at sqlite3 3.3.x.
+  # Brain v2 unblock 3/N: drift 2.33 ships sqlite3 ^3.x support.
   # sqlcipher_flutter_libs REMOVED — encryption now via the bundled
   # SQLite3MultipleCiphers native (drift's official `source: sqlite3mc` hook,
   # see the `hooks:` block at the bottom of this file). PRAGMA cipher='sqlcipher'
@@ -115,15 +115,6 @@ dependencies:
   # injected via --dart-define=SENTRY_DSN=...). Strict opt-out by default
   # via privacy settings.
   sentry_flutter: ^10.6.0
-  # Brain v2 / on-device AI: modular core + the single LiteRT-LM engine used
-  # by all LifeOS model profiles and EmbeddingGemma. LifeOS owns GraphRAG in
-  # Drift, so no flutter_gemma RAG/vector-store module is linked.
-  # The engine wrapper at
-  # lib/features/brain/integrations/flutter_gemma_local_ai_service.dart calls
-  # the real flutter_gemma API (no longer a stub/skeleton — see that file's
-  # header for details). Exact compatible minor lines keep native assets stable.
-  flutter_gemma: ^1.11.4
-  flutter_gemma_litertlm: ^1.8.6
   # v2 L6 WP3 — import akışı: dosya seçimi (Fuelio/Daylio/Loop/genel CSV) +
   # Loop'un ZIP export'unu saf-Dart açmak için.
   file_selector: ^1.0.3
