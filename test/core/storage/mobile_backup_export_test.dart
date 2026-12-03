@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:flutter/services.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -226,4 +228,51 @@ void main() {
       expect(await documents.list().toList(), isEmpty);
     });
   }
+
+  // LIFE-142: the export flags its folder on iOS only, and a refusing bridge
+  // never costs the user their export.
+  group('device-backup exclusion (LIFE-142)', () {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    late List<MethodCall> calls;
+    Object? Function()? answer;
+
+    setUp(() {
+      calls = [];
+      answer = () => true;
+      messenger.setMockMethodCallHandler(BackupExclusion.debugChannel, (
+        call,
+      ) async {
+        calls.add(call);
+        return answer!();
+      });
+    });
+    tearDown(() {
+      messenger.setMockMethodCallHandler(BackupExclusion.debugChannel, null);
+    });
+
+    test('ios export marks lifeos_backups before writing into it', () async {
+      HiveService.debugBackupOperatingSystem = 'ios';
+      final path = await HiveService.exportBackupToFile();
+      expect(calls.map((c) => c.method), ['exclude']);
+      expect(calls.single.arguments, {
+        'path': '${documents.path}/lifeos_backups',
+      });
+      expect(File(path).existsSync(), isTrue);
+    });
+
+    test('android export does not touch the iOS bridge', () async {
+      HiveService.debugBackupOperatingSystem = 'android';
+      final path = await HiveService.exportBackupToFile();
+      expect(calls, isEmpty);
+      expect(File(path).existsSync(), isTrue);
+    });
+
+    test('ios: a refusing bridge still lets the export succeed', () async {
+      HiveService.debugBackupOperatingSystem = 'ios';
+      answer = () => throw PlatformException(code: 'exclude_failed');
+      final path = await HiveService.exportBackupToFile();
+      expect(File(path).existsSync(), isTrue);
+    });
+  });
 }
