@@ -1,0 +1,10 @@
+# LIFE-220 — test etiketleri.
+#
+# nested-flutter: testin içinde ayrıca `flutter test` süreci başlatan testler. İç süreç
+# build/native_assets/macos/libsqlite3mc.dylib dosyasını yeniden yazar; aynı anda başka bir
+# flutter_tester o kitaplığı yüklüyorsa macOS "code signature not valid" ile reddeder.
+# `tool/ci_local.sh` bu testleri ana paketten ayırıp sonda tek başına koşar
+# (tool/ci_local_test.sh). Yeni böyle bir test yazarsan dosyaya
+# `@Tags(['nested-flutter'])` ekle.
+tags:
+  nested-flutter:

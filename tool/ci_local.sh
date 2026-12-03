@@ -191,7 +191,8 @@ run_step analyze 0 step_analyze
 run_step gates   0 step_gates
 run_step hooks   0 step_hooks
 if [ "$PROFILE" != quick ]; then
-  run_step test 1 flutter test --reporter compact
+  # LIFE-220: iki aşama (ana paket, sonra iç içe `flutter test` açan testler) — bkz. tool/ci_local_test.sh
+  run_step test 1 bash tool/ci_local_test.sh
   run_step apk_smoke 1 flutter build apk --debug
 fi
 if [ "$PROFILE" = main ]; then
