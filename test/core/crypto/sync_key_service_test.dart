@@ -106,6 +106,82 @@ void main() {
     );
   });
 
+  group('SyncKeyService.getOrCreateActiveKey(createIfAbsent: false)', () {
+    test(
+      'device restored from a backup (no marker, no key): throws and mints '
+      'NOTHING — the recovery code / paired device path must run instead',
+      () async {
+        // "Device A" had a key; the backup does not carry a ThisDeviceOnly
+        // Keychain item, so "device B" starts with an empty secure storage.
+        final deviceA = FakeSecureStorage();
+        SyncKeyService.setStorage(deviceA);
+        await SyncKeyService.getOrCreateActiveKey('user-1');
+        expect(deviceA.data, isNotEmpty);
+
+        final deviceB = FakeSecureStorage();
+        SyncKeyService.setStorage(deviceB);
+        await expectLater(
+          () => SyncKeyService.getOrCreateActiveKey(
+            'user-1',
+            createIfAbsent: false,
+          ),
+          throwsA(isA<SyncKeyUnavailableException>()),
+        );
+        expect(deviceB.data, isEmpty, reason: 'no key, no marker written');
+        expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      },
+    );
+
+    test(
+      'the default still creates on first use (no remote state known)',
+      () async {
+        final key = await SyncKeyService.getOrCreateActiveKey('user-1');
+        expect(await key.extractBytes(), hasLength(32));
+        expect(await SyncKeyService.hasActiveKey('user-1'), isTrue);
+      },
+    );
+
+    test('with an existing key it returns that same key', () async {
+      final created = await SyncKeyService.getOrCreateActiveKey('user-1');
+      final again = await SyncKeyService.getOrCreateActiveKey(
+        'user-1',
+        createIfAbsent: false,
+      );
+      expect(await again.extractBytes(), equals(await created.extractBytes()));
+    });
+
+    test(
+      'a marker whose key is missing still throws and writes nothing',
+      () async {
+        storage.data['lifeos_sync_key_active_version_user-1'] = '1';
+        final before = Map<String, String>.from(storage.data);
+        await expectLater(
+          () => SyncKeyService.getOrCreateActiveKey(
+            'user-1',
+            createIfAbsent: false,
+          ),
+          throwsA(isA<SyncKeyUnavailableException>()),
+        );
+        expect(storage.data, equals(before));
+      },
+    );
+
+    test(
+      'is scoped per user: another user having a key does not help',
+      () async {
+        await SyncKeyService.getOrCreateActiveKey('user-other');
+        await expectLater(
+          () => SyncKeyService.getOrCreateActiveKey(
+            'user-1',
+            createIfAbsent: false,
+          ),
+          throwsA(isA<SyncKeyUnavailableException>()),
+        );
+        expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      },
+    );
+  });
+
   group('SyncKeyService.getKeyForVersion', () {
     test('throws for a version that was never created', () async {
       expect(

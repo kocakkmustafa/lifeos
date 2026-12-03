@@ -29,22 +29,71 @@ class SyncKeyUnavailableException implements Exception {
 /// same device never share a key, and so a future key rotation can mint
 /// version 2 while version 1 stays readable for previously-written rows.
 ///
-/// Cross-device pairing/recovery is explicitly out of scope here — the
-/// roadmap defers the recoverability-vs-zero-knowledge trade-off to a
-/// founder decision. Losing the device without a Secure-Storage backup
-/// means that device's key — and everything only it could decrypt — is
-/// gone; this class does not paper over that with a fallback key.
+/// The root key is DEVICE-SPECIFIC (shared decision LIFE-186 = A: zero-knowledge
+/// with a recovery code / paired device). On iOS and macOS it uses the
+/// `first_unlock_this_device` Keychain class and is never synchronized: a
+/// backup moved to ANOTHER device does not give that device a usable key, so
+/// it must go through the recovery code or a paired device.
+///
+/// What Apple says (Platform Security, "Keychain data protection"): the
+/// "This device only" classes are "always protected with the UID when being
+/// copied from the device during a backup", and for the iCloud backup keychain
+/// "This allows the database to be restored only to the same device from which
+/// it originated". So a wipe-and-restore onto the SAME phone may bring the key
+/// back; only a move to a different device is guaranteed not to. Real device
+/// behaviour is verified only by an H1 device test, not by this code.
+///
+/// Android keeps its secure-storage namespace (the app's backup rules already
+/// exclude it), so existing keys stay readable.
+///
+/// Rewriting an existing key name under the new class moves that item to the
+/// new class (the darwin plugin falls back to delete + add, which is not
+/// atomic); today the only writer runs while no active-version marker exists.
+/// Reading an item written under an older class needs flutter_secure_storage_darwin
+/// >= 0.4.3 (cross-accessibility read fallback); a test pins that version.
+///
+/// Cross-device recovery is NOT done here; this class does not paper over a
+/// missing key with a fallback key. A caller that knows the account already
+/// has encrypted remote state must pass `createIfAbsent: false` so a device
+/// without a key can never mint a replacement that cannot read that state.
 class SyncKeyService {
   static const int currentKeyVersion = 1;
 
+  /// iOS: device-only class, no iCloud Keychain synchronization.
+  static const IOSOptions iosOptions = IOSOptions(
+    accessibility: KeychainAccessibility.first_unlock_this_device,
+    synchronizable: false,
+  );
+
+  /// macOS: same class as iOS (the default would be `unlocked`, which is not a
+  /// device-only class).
+  static const MacOsOptions macOsOptions = MacOsOptions(
+    accessibility: KeychainAccessibility.first_unlock_this_device,
+    synchronizable: false,
+  );
+
+  /// Android: unchanged on purpose (no new namespace) so keys written before
+  /// this class change remain readable; `resetOnError: false` keeps a read
+  /// failure from deleting the key.
+  static const AndroidOptions androidOptions = AndroidOptions(
+    resetOnError: false,
+  );
+
   static FlutterSecureStorage _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(resetOnError: false),
+    aOptions: androidOptions,
+    iOptions: iosOptions,
+    mOptions: macOsOptions,
   );
 
   @visibleForTesting
   static void setStorage(FlutterSecureStorage storage) {
     _storage = storage;
   }
+
+  /// The storage currently in use (the production default unless a test
+  /// replaced it with [setStorage]).
+  @visibleForTesting
+  static FlutterSecureStorage get storageInUse => _storage;
 
   static String _activeVersionKey(String userId) =>
       'lifeos_sync_key_active_version_$userId';
@@ -56,11 +105,23 @@ class SyncKeyService {
   /// one on first use. Idempotent: once a key has been recorded as active
   /// for this user, subsequent calls always return that same key — never a
   /// freshly generated one.
-  static Future<SecretKey> getOrCreateActiveKey(String userId) async {
+  ///
+  /// With `createIfAbsent: false`, a missing active-version marker throws
+  /// [SyncKeyUnavailableException] and writes NOTHING. Use it whenever the
+  /// account already has encrypted remote state (a restored or new device):
+  /// a freshly minted key would not decrypt that state and would hide the
+  /// need for the recovery code / paired device.
+  static Future<SecretKey> getOrCreateActiveKey(
+    String userId, {
+    bool createIfAbsent = true,
+  }) async {
     final activeVersionRaw = await _storage.read(
       key: _activeVersionKey(userId),
     );
     if (activeVersionRaw == null) {
+      if (!createIfAbsent) {
+        throw const SyncKeyUnavailableException();
+      }
       return _createAndActivate(userId, currentKeyVersion);
     }
     final activeVersion = int.tryParse(activeVersionRaw);
