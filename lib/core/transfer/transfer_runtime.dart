@@ -18,7 +18,12 @@ import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 /// Geri yüklemenin başarısında `reopen` ÇAĞRILMAZ (servis `live`ı KAPALI
 /// bırakır); uygulama yeniden başlatılır.
 final class AppTransferLiveData implements TransferLiveData {
-  AppTransferLiveData();
+  AppTransferLiveData({this.afterReopen});
+
+  /// Kaynaklar yeniden açılıp önbellekler geçersiz kılındıktan SONRA çağrılır
+  /// (örn. dil/görünüm tercihlerini depodan yeniden yüklemek için). Hata
+  /// asıl sonucu etkilemez.
+  final void Function()? afterReopen;
 
   /// `close` anında Hive açık muydu? Açıksa `reopen` hatası YUTULMAZ (çalışan
   /// uygulama kapalı kalamaz). Değilse (kurtarma/ilk açılış: Hive zaten
@@ -36,13 +41,31 @@ final class AppTransferLiveData implements TransferLiveData {
   @override
   Future<void> reopen() async {
     try {
-      await PrivateDataResources.reopenAll();
-      await HiveService.init();
+      await _reopenWithRetry();
     } catch (error) {
       if (_hiveWasOpen) rethrow;
       debugPrint('[Transfer] reopen skipped (storage was not open): $error');
     } finally {
       PrivateDataResources.invalidateAll();
+      try {
+        afterReopen?.call();
+      } catch (_) {
+        // Tercihler bir sonraki açılışta (BootScreen) yeniden yüklenir.
+      }
+    }
+  }
+
+  /// Geçici bir G/Ç hatası çalışan uygulamayı kapalı bırakmasın: bir kez daha
+  /// denenir (kaynaklar ve Hive idempotent açılır).
+  Future<void> _reopenWithRetry() async {
+    try {
+      await PrivateDataResources.reopenAll();
+      await HiveService.init();
+    } catch (_) {
+      if (!_hiveWasOpen) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await PrivateDataResources.reopenAll();
+      await HiveService.init();
     }
   }
 }
@@ -60,23 +83,27 @@ abstract final class TransferRuntime {
   /// önbellek). Uygulama klasörüne düz dosya yazılmaz.
   static const String outputDirName = 'lifeos_tasima_cikti';
 
-  static Future<TransferExportService> exportService() async {
+  static Future<TransferExportService> exportService({
+    void Function()? afterReopen,
+  }) async {
     return TransferExportService(
       documentsDir: await getApplicationDocumentsDirectory(),
       supportDir: await getApplicationSupportDirectory(),
       keyStore: const SecureTransferKeyStore(),
-      live: AppTransferLiveData(),
+      live: AppTransferLiveData(afterReopen: afterReopen),
       appVersion: appVersion,
       workDir: await getTemporaryDirectory(),
     );
   }
 
-  static Future<TransferRestoreService> restoreService() async {
+  static Future<TransferRestoreService> restoreService({
+    void Function()? afterReopen,
+  }) async {
     return TransferRestoreService(
       documentsDir: await getApplicationDocumentsDirectory(),
       supportDir: await getApplicationSupportDirectory(),
       keyStore: const SecureTransferKeyStore(),
-      live: AppTransferLiveData(),
+      live: AppTransferLiveData(afterReopen: afterReopen),
     );
   }
 

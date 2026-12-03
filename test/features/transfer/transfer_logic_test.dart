@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
+import 'package:lifeos/core/transfer/transfer_runtime.dart';
 import 'package:lifeos/core/transfer/transfer_format.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
@@ -226,5 +227,29 @@ void main() {
       expect(source, isNot(contains('writeAsString')), reason: path);
       expect(source, isNot(contains('Clipboard')), reason: path);
     }
+  });
+  group('canlı veri bağlantısı', () {
+    test(
+      'yeniden açma sonrası tercih yeniden yükleme kancası çağrılır',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        var hydrated = 0;
+        final live = AppTransferLiveData(afterReopen: () => hydrated++);
+        // Depo kapalıyken (kurtarma/ilk açılış) açma hatası yutulur; kanca yine
+        // de çalışır ve önbellekler geçersiz kılınır.
+        await live.close();
+        await live.reopen();
+        expect(hydrated, 1);
+      },
+    );
+
+    test('kanca hata verirse asıl sonuç bozulmaz', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final live = AppTransferLiveData(
+        afterReopen: () => throw StateError('x'),
+      );
+      await live.close();
+      await live.reopen();
+    });
   });
 }

@@ -5,9 +5,11 @@ import 'package:file_selector/file_selector.dart' as selector;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/core/transfer/transfer_runtime.dart';
+import 'package:lifeos/features/settings/appearance_preferences.dart';
 
 /// Üretilen taşıma dosyası ve kodu. Kod YALNIZ bellekte yaşar: diske, günlüğe,
 /// panoya ya da kalıcı kayda yazılmaz.
@@ -49,11 +51,18 @@ abstract interface class TransferActions {
 }
 
 class RealTransferActions implements TransferActions {
-  const RealTransferActions();
+  const RealTransferActions({this.onStorageReopened});
+
+  /// Paketleme/geri yükleme girişimi kaynakları kapatıp yeniden açar ve
+  /// önbellekleri geçersiz kılar; bu işlev sonra dil/görünüm tercihlerini
+  /// yeniden yükler. Ekran kapansa bile çalışır (kapsayıcıya bağlıdır).
+  final void Function()? onStorageReopened;
 
   @override
   Future<TransferPackage> createPackage() async {
-    final service = await TransferRuntime.exportService();
+    final service = await TransferRuntime.exportService(
+      afterReopen: onStorageReopened,
+    );
     final codeBytes = TransferCode.generate();
     final outputDir = await TransferRuntime.freshOutputDir();
     try {
@@ -87,7 +96,9 @@ class RealTransferActions implements TransferActions {
   Future<TransferRestoreResult?> restore(File package, String codeText) async {
     final code = TransferCode.parse(codeText);
     if (code == null) return null;
-    final service = await TransferRuntime.restoreService();
+    final service = await TransferRuntime.restoreService(
+      afterReopen: onStorageReopened,
+    );
     return service.restore(package: package, code: code);
   }
 
@@ -108,6 +119,15 @@ class RealTransferActions implements TransferActions {
   }
 }
 
-final transferActionsProvider = Provider<TransferActions>(
-  (ref) => const RealTransferActions(),
-);
+final transferActionsProvider = Provider<TransferActions>((ref) {
+  // Kapsayıcı: sağlayıcılar geçersiz kılınsa da yaşar.
+  final container = ref.container;
+  return RealTransferActions(
+    onStorageReopened: () {
+      container.read(localePreferencesProvider.notifier).hydrateFromStorage();
+      container
+          .read(appearancePreferencesProvider.notifier)
+          .hydrateFromStorage();
+    },
+  );
+});

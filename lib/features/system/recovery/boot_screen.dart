@@ -154,12 +154,28 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     }
   }
 
+  bool _transferBusy = false;
+
+  /// Çift dokunuş aynı anda iki sürdürme koşturmasın.
+  Future<void> _retryTransferGate() async {
+    if (_transferBusy) return;
+    _transferBusy = true;
+    try {
+      await _initializeApp();
+    } finally {
+      _transferBusy = false;
+    }
+  }
+
   Future<void> _abandonTransferAndContinue() async {
+    if (_transferBusy) return;
+    _transferBusy = true;
     try {
       await TransferBootGate.abandon();
     } catch (_) {
       // Bırakılamadıysa kapı yeniden denemede yine durur; veri silinmez.
     }
+    _transferBusy = false;
     if (!mounted) return;
     await _initializeApp();
   }
@@ -172,7 +188,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     }
     if (_transferGate == TransferGateOutcome.failed) {
       return TransferResumeFailedScreen(
-        onRetry: _initializeApp,
+        onRetry: _retryTransferGate,
         onAbandon: _abandonTransferAndContinue,
       );
     }

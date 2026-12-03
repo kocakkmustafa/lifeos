@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lifeos/core/localization/locale_preferences.dart';
-import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/features/transfer/presentation/legacy_backup_card.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_widgets.dart';
 import 'package:lifeos/features/transfer/transfer_actions.dart';
@@ -25,12 +23,6 @@ enum _Phase { idle, working, ready, failed }
 
 class _TransferExportScreenState extends ConsumerState<TransferExportScreen> {
   late final TransferActions _actions = ref.read(transferActionsProvider);
-  // Ekrandan çıkılsa bile dil/görünüm tercihlerini yeniden yükleyebilmek için
-  // kapsayıcı baştan tutulur (`ref` ekran kapanınca kullanılamaz).
-  late final ProviderContainer _container = ProviderScope.containerOf(
-    context,
-    listen: false,
-  );
   _Phase _phase = _Phase.idle;
   TransferPackage? _package;
   TransferExportProblem? _problem;
@@ -48,7 +40,7 @@ class _TransferExportScreenState extends ConsumerState<TransferExportScreen> {
       _problem = null;
     });
     try {
-      final package = await _createAndRehydrate();
+      final package = await _actions.createPackage();
       if (!mounted) {
         await _actions.discardOutput();
         return;
@@ -63,28 +55,6 @@ class _TransferExportScreenState extends ConsumerState<TransferExportScreen> {
         _problem = TransferExportProblem.from(error);
         _phase = _Phase.failed;
       });
-    }
-  }
-
-  /// Paket yazılırken özel veri kaynakları kapanıp açılır ve önbellekler
-  /// geçersiz kılınır (dil/görünüm tercihleri "yüklenmedi"ye döner). Başarıda
-  /// da hatada da tercihler depodan yeniden okunur.
-  Future<TransferPackage> _createAndRehydrate() async {
-    try {
-      return await _actions.createPackage();
-    } finally {
-      _rehydratePreferences();
-    }
-  }
-
-  void _rehydratePreferences() {
-    try {
-      _container.read(localePreferencesProvider.notifier).hydrateFromStorage();
-      _container
-          .read(appearancePreferencesProvider.notifier)
-          .hydrateFromStorage();
-    } catch (_) {
-      // Okunamazsa bir sonraki açılış (BootScreen) yeniden yükler.
     }
   }
 
