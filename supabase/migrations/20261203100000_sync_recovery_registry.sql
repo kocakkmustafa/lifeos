@@ -23,6 +23,12 @@
 -- root key against an existing wrapper) before trusting the payload. The 24 h
 -- session cap is a deliberate trade-off: it bounds table growth, and a stolen
 -- token can use it to block pairing for a day (recovery by kit is unaffected).
+-- Availability limits a stolen token can also cause (never destruction of the
+-- real wrapper): it can fill the 8-wrapper cap with sequential generations, so
+-- the user cannot rotate the recovery kit until the aged-out rule frees slots
+-- (7 days), and it can consume an approved session before the new device reads
+-- it (consume is not bound to the requester). The client must show "recovery kit
+-- changed" / "pairing consumed" to the user (PR-C/PR-D).
 --
 -- Both tables are in the client Data API, owner-only. There is deliberately NO
 -- SECURITY DEFINER function here (rls_contract.sql keeps public free of them):
@@ -188,6 +194,13 @@ create table public.sync_pairing_sessions (
   )
 );
 
+-- Guard counts, RLS filter, purge and the account-deletion cascade all filter by
+-- user and by time.
+create index sync_pairing_sessions_user_created_idx
+  on public.sync_pairing_sessions (user_id, created_at);
+create index sync_pairing_sessions_expires_idx
+  on public.sync_pairing_sessions (expires_at);
+
 comment on table public.sync_pairing_sessions is
   'Short-lived, single-use device pairing rendezvous (public keys + a sealed '
   'payload only the new device can open). LIFE-186 PR-B, 2026-12-03.';
@@ -299,9 +312,10 @@ grant update (approver_device_id, approver_public_key_b64, approved_wrapper_b64,
 -- ============================================================
 
 -- Removes (a) sessions that expired more than p_keep ago (default 7 days) and
--- (b) approved-but-never-consumed sessions as soon as they expire, so the sealed
--- payload does not outlive its 10 minutes (an expired session can no longer be
--- consumed, so no replay record is lost). Called by the service role / the
+-- (b) approved-but-never-consumed sessions once they have expired, so the sealed
+-- payload is gone at the next hourly run (at most about 70 minutes after expiry;
+-- the payload is sealed to the new device's key, and an expired session can no
+-- longer be consumed, so no replay record is lost). Called by the service role / the
 -- scheduled job below; clients cannot execute it. The service role gets only what
 -- the DELETE needs: the filter columns (never the sealed payload) and DELETE
 -- itself (BYPASSRLS does not confer table privileges).

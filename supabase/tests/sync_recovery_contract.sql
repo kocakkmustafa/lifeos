@@ -147,18 +147,21 @@ BEGIN
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers WHERE user_id = auth.uid();
   IF n <> 1 THEN RAISE EXCEPTION 'owner wrapper SELECT positive failed: %', n; END IF;
 
-  -- uniqueness: generation and locator (23505)
+  -- repeated generation (55000, the sequence guard fires before the unique
+  -- constraint, which stays as a second layer) and repeated locator (23505)
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,1,1,1,%L,'x')$q$, auth.uid(), repeat('M', 22)), '55000');  -- repeated generation: not "exactly the next one"
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('L', 22)), '23505');
-  -- format checks (23514): locator too short / bad chars, generation 0, payload charset
+  -- format checks (23514): locator too short / bad chars, payload charset;
+  -- generation 0 is refused by the sequence guard first (55000), the CHECK >= 1 is
+  -- only a second layer and is never reached through the trigger
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,2,1,1,'short','x')$q$, auth.uid()), '23514');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('!', 22)), '23514');
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');  -- below generation 1: guard first (CHECK >= 1 is probed as user B)
+    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');  -- below the next generation: the guard decides
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,2,1,1,%L,'not base64 !')$q$, auth.uid(), repeat('P', 22)), '23514');
   -- the client cannot choose created_at or id (column grants): 42501
