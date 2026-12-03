@@ -13244,4 +13244,8 @@ class AppLocalizationsId extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “$feature” di Pengaturan.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.';
 }

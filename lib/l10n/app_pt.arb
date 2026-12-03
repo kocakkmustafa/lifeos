@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "Excluir os arquivos de backup antigos?",
   "xferLegacyConfirmBody": "Eles serão excluídos deste celular e não poderão ser recuperados.",
   "xferLegacyDeleted": "Arquivos de backup antigos excluídos.",
-  "xferBackupNotice": "Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “{feature}” em Configurações."
+  "xferBackupNotice": "Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “{feature}” em Configurações.",
+  "backupFileUnusable": "Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente."
 }

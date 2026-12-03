@@ -45,9 +45,10 @@ void main() {
           tester,
         ) async {
           final l10n = await AppLocalizations.delegate.load(locale);
+          final feature = l10n.xferFeatureName;
           final body = platform == TargetPlatform.iOS
-              ? l10n.sysRecoveryKeyMissingBody
-              : l10n.sysRecoveryKeyMissingBodyAndroid;
+              ? l10n.sysRecoveryKeyMissingBody(feature)
+              : l10n.sysRecoveryKeyMissingBodyAndroid(feature);
           tester.view.physicalSize = const Size(900, 2400);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
@@ -60,9 +61,12 @@ void main() {
           // Honest three-part guidance, not the generic English fallback.
           expect(find.text(body), findsOneWidget);
           expect(body.split('\n\n'), hasLength(3));
+          // PR3 kabul 1+2: özellik adı kurtarma metninde ekrandaki adla
+          // BİREBİR aynıdır (2. paragraf, iki platform, her dil).
+          expect(body.split('\n\n')[1], contains(feature));
           if (platform == TargetPlatform.android) {
             // Same 1st and 3rd paragraph; only the 2nd (iOS-only clause) differs.
-            final ios = l10n.sysRecoveryKeyMissingBody.split('\n\n');
+            final ios = l10n.sysRecoveryKeyMissingBody(feature).split('\n\n');
             final android = body.split('\n\n');
             expect(android[0], ios[0]);
             expect(android[2], ios[2]);
@@ -79,7 +83,13 @@ void main() {
           // Retry is the primary (filled) action; reset is a quiet text button
           // BELOW the explanation, not an outlined peer of retry.
           expect(find.byType(FilledButton), findsOneWidget);
-          expect(find.byType(OutlinedButton), findsNothing);
+          // The only outlined button is the new-phone entry (PR3), not reset.
+          expect(find.byType(OutlinedButton), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('recovery-transfer-entry')),
+            findsOneWidget,
+          );
+          expect(find.text(l10n.xferNewPhoneEntry), findsOneWidget);
           final reset = find.widgetWithText(
             TextButton,
             l10n.sysRecoveryResetLocalDestructive,
@@ -97,16 +107,20 @@ void main() {
   testWidgets('en / tr texts are the reviewed copy', (tester) async {
     final en = await AppLocalizations.delegate.load(const Locale('en'));
     final tr = await AppLocalizations.delegate.load(const Locale('tr'));
+    expect(en.xferFeatureName, 'I\'m changing phones');
+    expect(tr.xferFeatureName, 'Telefon değiştiriyorum');
     expect(
-      en.sysRecoveryKeyMissingBody,
+      en.sysRecoveryKeyMissingBody(en.xferFeatureName),
       'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\n'
-      'If your old phone is still available, export your data there, or set this phone up again from an encrypted computer backup.\n\n'
+      // Device-test-bound sentence (H1 5b): "Or set this phone up again from
+      // an encrypted computer backup." — dropped if 5b is not verified.
+      'On your old phone, update the app and create a transfer file with “I\'m changing phones” in Settings. Or set this phone up again from an encrypted computer backup.\n\n'
       'If you no longer have the old phone, this data cannot be opened. You can reset and start fresh.',
     );
     expect(
-      tr.sysRecoveryKeyMissingBody,
+      tr.sysRecoveryKeyMissingBody(tr.xferFeatureName),
       'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\n'
-      'Eski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\n'
+      'Eski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “Telefon değiştiriyorum” ile taşıma dosyası oluşturun. Ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\n'
       'Eski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.',
     );
   });
@@ -116,20 +130,22 @@ void main() {
   ) async {
     final en = await AppLocalizations.delegate.load(const Locale('en'));
     final tr = await AppLocalizations.delegate.load(const Locale('tr'));
+    final enBody = en.sysRecoveryKeyMissingBodyAndroid(en.xferFeatureName);
+    final trBody = tr.sysRecoveryKeyMissingBodyAndroid(tr.xferFeatureName);
     expect(
-      en.sysRecoveryKeyMissingBodyAndroid,
+      enBody,
       'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\n'
-      'If your old phone is still available, export your data there.\n\n'
+      'On your old phone, update the app and create a transfer file with “I\'m changing phones” in Settings.\n\n'
       'If you no longer have the old phone, this data cannot be opened. You can reset and start fresh.',
     );
     expect(
-      tr.sysRecoveryKeyMissingBodyAndroid,
+      trBody,
       contains(
-        'Eski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın.\n\n',
+        'Eski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “Telefon değiştiriyorum” ile taşıma dosyası oluşturun.\n\n',
       ),
     );
-    expect(tr.sysRecoveryKeyMissingBodyAndroid, isNot(contains('bilgisayar')));
-    expect(en.sysRecoveryKeyMissingBodyAndroid, isNot(contains('computer')));
+    expect(trBody, isNot(contains('bilgisayar')));
+    expect(enBody, isNot(contains('computer')));
   });
 
   testWidgets('other failures keep their existing screen unchanged', (

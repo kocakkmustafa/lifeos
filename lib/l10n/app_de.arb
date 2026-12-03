@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "Alte Sicherungsdateien löschen?",
   "xferLegacyConfirmBody": "Sie werden von diesem Telefon gelöscht und können nicht wiederhergestellt werden.",
   "xferLegacyDeleted": "Alte Sicherungsdateien gelöscht.",
-  "xferBackupNotice": "Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „{feature}“ in den Einstellungen."
+  "xferBackupNotice": "Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „{feature}“ in den Einstellungen.",
+  "backupFileUnusable": "Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut."
 }

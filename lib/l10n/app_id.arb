@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "Hapus file cadangan lama?",
   "xferLegacyConfirmBody": "File akan dihapus dari ponsel ini dan tidak dapat dikembalikan.",
   "xferLegacyDeleted": "File cadangan lama dihapus.",
-  "xferBackupNotice": "Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “{feature}” di Pengaturan."
+  "xferBackupNotice": "Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “{feature}” di Pengaturan.",
+  "backupFileUnusable": "File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi."
 }

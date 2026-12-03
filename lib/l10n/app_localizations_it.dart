@@ -13338,4 +13338,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Non vengono più creati nuovi backup in testo normale. Per eseguire il backup o trasferire i suoi dati, usi “$feature” nelle Impostazioni.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'Non è stato possibile usare questo file di backup. Controlli il file e riprovi.';
 }

@@ -13297,6 +13297,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “$feature” em Configurações.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -26592,4 +26596,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String xferBackupNotice(String feature) {
     return 'Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “$feature” em Configurações.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'Não foi possível usar este arquivo de backup. Verifique o arquivo e tente novamente.';
 }

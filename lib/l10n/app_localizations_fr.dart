@@ -13359,4 +13359,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Les nouvelles sauvegardes en texte brut ne sont plus créées. Pour sauvegarder ou transférer vos données, utilisez « $feature » dans les Réglages.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'Ce fichier de sauvegarde n\'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer.';
 }

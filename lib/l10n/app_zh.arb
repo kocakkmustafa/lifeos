@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "要删除旧的备份文件吗？",
   "xferLegacyConfirmBody": "它们将从这部手机上删除，且无法恢复。",
   "xferLegacyDeleted": "旧的备份文件已删除。",
-  "xferBackupNotice": "不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“{feature}”。"
+  "xferBackupNotice": "不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“{feature}”。",
+  "backupFileUnusable": "无法使用此备份文件。请检查文件后重试。"
 }

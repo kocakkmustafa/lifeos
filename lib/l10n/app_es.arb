@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "¿Eliminar los archivos de copia de seguridad antiguos?",
   "xferLegacyConfirmBody": "Se eliminarán de este teléfono y no se podrán recuperar.",
   "xferLegacyDeleted": "Archivos de copia de seguridad antiguos eliminados.",
-  "xferBackupNotice": "Ya no se crean copias de seguridad nuevas en texto sin formato. Para respaldar o trasladar sus datos, use “{feature}” en Configuración."
+  "xferBackupNotice": "Ya no se crean copias de seguridad nuevas en texto sin formato. Para respaldar o trasladar sus datos, use “{feature}” en Configuración.",
+  "backupFileUnusable": "No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo."
 }

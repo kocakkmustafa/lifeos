@@ -12806,4 +12806,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return '新しいプレーンテキストのバックアップは作成されなくなりました。データのバックアップや移行には、設定の“$feature”をお使いください。';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'このバックアップファイルは使用できませんでした。ファイルをご確認のうえ、もう一度お試しください。';
 }

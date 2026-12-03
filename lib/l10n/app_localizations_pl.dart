@@ -13297,4 +13297,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Nowe kopie zapasowe w postaci zwykłego tekstu nie są już tworzone. Aby wykonać kopię zapasową lub przenieść dane, proszę użyć „$feature” w Ustawieniach.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie.';
 }

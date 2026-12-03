@@ -13318,6 +13318,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Ya no se crean copias de seguridad nuevas en texto sin formato. Para respaldar o trasladar sus datos, use “$feature” en Configuración.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -26634,4 +26638,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String xferBackupNotice(String feature) {
     return 'Ya no se crean copias de seguridad nuevas en texto sin formato. Para respaldar o trasladar sus datos, use “$feature” en Configuración.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'No se pudo usar este archivo de copia de seguridad. Revise el archivo e inténtelo de nuevo.';
 }

@@ -13311,4 +13311,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „$feature“ in den Einstellungen.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.';
 }

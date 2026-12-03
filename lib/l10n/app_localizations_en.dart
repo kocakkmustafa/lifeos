@@ -13182,4 +13182,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'New plain-text backups are no longer created. To back up or move your data, use “$feature” in Settings.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'This backup file could not be used. Check the file and try again.';
 }

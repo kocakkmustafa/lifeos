@@ -90,73 +90,83 @@ class _TransferRestoreViewState extends ConsumerState<TransferRestoreView> {
 
   @override
   Widget build(BuildContext context) {
+    // Çalışırken ve bittikten sonra geri yok: uygulamanın bağlantıları bu
+    // sürede kapalıdır / eski veriye aittir.
+    final locked =
+        _phase != _RestorePhase.form || (_problem?.needsRestart ?? false);
     if (_phase == _RestorePhase.done) {
-      return SafeArea(child: TransferDoneView(asideNote: _setAside));
+      return PopScope(
+        canPop: false,
+        child: SafeArea(child: TransferDoneView(asideNote: _setAside)),
+      );
     }
     final l10n = AppLocalizations.of(context)!;
     final palette = LifePalette.of(context);
     final working = _phase == _RestorePhase.working;
     final restartOnly = _problem?.needsRestart ?? false;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(l10n.xferRestoreIntro, style: const TextStyle(height: 1.45)),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
-          key: const ValueKey('transfer-pick'),
-          onPressed: working ? null : _pick,
-          icon: const Icon(Icons.insert_drive_file_outlined),
-          label: Text(l10n.xferRestorePickFile),
-        ),
-        if (_file != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            l10n.xferRestoreFileChosen(p.basename(_file!.path)),
-            key: const ValueKey('transfer-file-name'),
-            style: TextStyle(color: palette.inkSecondary),
+    return PopScope(
+      canPop: !locked,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(l10n.xferRestoreIntro, style: const TextStyle(height: 1.45)),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            key: const ValueKey('transfer-pick'),
+            onPressed: working ? null : _pick,
+            icon: const Icon(Icons.insert_drive_file_outlined),
+            label: Text(l10n.xferRestorePickFile),
           ),
+          if (_file != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.xferRestoreFileChosen(p.basename(_file!.path)),
+              key: const ValueKey('transfer-file-name'),
+              style: TextStyle(color: palette.inkSecondary),
+            ),
+          ],
+          const SizedBox(height: 14),
+          TextField(
+            key: const ValueKey('transfer-code-input'),
+            controller: _code,
+            enabled: !working,
+            autocorrect: false,
+            enableSuggestions: false,
+            textCapitalization: TextCapitalization.characters,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: l10n.xferRestoreCodeLabel),
+          ),
+          const SizedBox(height: 14),
+          if (_problem != null) ...[
+            TransferMessageBox(
+              message: _problem!.message(l10n),
+              offersSupport: _problem!.offersSupport,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (working) ...[
+            const LinearProgressIndicator(),
+            const SizedBox(height: 8),
+            Text(
+              l10n.xferRestoreWorking,
+              style: TextStyle(color: palette.inkTertiary),
+            ),
+          ] else if (!restartOnly)
+            FilledButton(
+              key: const ValueKey('transfer-restore-start'),
+              onPressed: _file == null ? null : _start,
+              child: Text(l10n.xferRestoreStart),
+            ),
+          if (widget.onBack != null && !working) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              key: const ValueKey('transfer-back'),
+              onPressed: widget.onBack,
+              child: Text(l10n.sysRecoveryCancel),
+            ),
+          ],
         ],
-        const SizedBox(height: 14),
-        TextField(
-          key: const ValueKey('transfer-code-input'),
-          controller: _code,
-          enabled: !working,
-          autocorrect: false,
-          enableSuggestions: false,
-          textCapitalization: TextCapitalization.characters,
-          textDirection: TextDirection.ltr,
-          decoration: InputDecoration(labelText: l10n.xferRestoreCodeLabel),
-        ),
-        const SizedBox(height: 14),
-        if (_problem != null) ...[
-          TransferMessageBox(
-            message: _problem!.message(l10n),
-            offersSupport: _problem!.offersSupport,
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (working) ...[
-          const LinearProgressIndicator(),
-          const SizedBox(height: 8),
-          Text(
-            l10n.xferRestoreWorking,
-            style: TextStyle(color: palette.inkTertiary),
-          ),
-        ] else if (!restartOnly)
-          FilledButton(
-            key: const ValueKey('transfer-restore-start'),
-            onPressed: _file == null ? null : _start,
-            child: Text(l10n.xferRestoreStart),
-          ),
-        if (widget.onBack != null && !working) ...[
-          const SizedBox(height: 8),
-          TextButton(
-            key: const ValueKey('transfer-back'),
-            onPressed: widget.onBack,
-            child: Text(l10n.sysRecoveryCancel),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

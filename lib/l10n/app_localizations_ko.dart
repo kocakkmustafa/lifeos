@@ -12850,4 +12850,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return '이제 새 일반 텍스트 백업은 만들어지지 않아요. 데이터를 백업하거나 옮기려면 설정의 “$feature”를 사용하세요.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      '이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.';
 }

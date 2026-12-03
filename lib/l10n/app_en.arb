@@ -6438,5 +6438,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "backupFileUnusable": "This backup file could not be used. Check the file and try again."
 }

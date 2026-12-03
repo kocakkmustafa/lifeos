@@ -5800,5 +5800,6 @@
   "xferLegacyConfirmTitle": "Eski yedek dosyaları silinsin mi?",
   "xferLegacyConfirmBody": "Bu telefondan silinecek ve geri getirilemez.",
   "xferLegacyDeleted": "Eski yedek dosyaları silindi.",
-  "xferBackupNotice": "Artık yeni düz metin yedek oluşturulmuyor. Verilerinizi yedeklemek ya da taşımak için Ayarlar'daki “{feature}” bölümünü kullanın."
+  "xferBackupNotice": "Artık yeni düz metin yedek oluşturulmuyor. Verilerinizi yedeklemek ya da taşımak için Ayarlar'daki “{feature}” bölümünü kullanın.",
+  "backupFileUnusable": "Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin."
 }

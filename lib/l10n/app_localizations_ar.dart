@@ -13199,4 +13199,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'لم تعد تُنشأ نسخ احتياطية جديدة بنص عادي. لنسخ بياناتك احتياطيًا أو نقلها، استخدم “$feature” في الإعدادات.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'تعذّر استخدام ملف النسخة الاحتياطية هذا. يُرجى التحقق من الملف والمحاولة مرة أخرى.';
 }

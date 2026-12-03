@@ -23436,6 +23436,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.'**
   String xferBackupNotice(String feature);
+
+  /// No description provided for @backupFileUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file could not be used. Check the file and try again.'**
+  String get backupFileUnusable;
 }
 
 class _AppLocalizationsDelegate

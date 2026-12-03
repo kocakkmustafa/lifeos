@@ -13225,4 +13225,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'अब नए सादे टेक्स्ट बैकअप नहीं बनाए जाते। अपना डेटा बैकअप करने या ले जाने के लिए सेटिंग्स में “$feature” का उपयोग करें।';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'इस बैकअप फ़ाइल का उपयोग नहीं किया जा सका। कृपया फ़ाइल की जाँच करें और दोबारा प्रयास करें।';
 }

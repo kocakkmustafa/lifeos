@@ -12675,6 +12675,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return '不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“$feature”。';
   }
+
+  @override
+  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -25348,4 +25351,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String xferBackupNotice(String feature) {
     return '不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“$feature”。';
   }
+
+  @override
+  String get backupFileUnusable => '无法使用此备份文件。请检查文件后重试。';
 }

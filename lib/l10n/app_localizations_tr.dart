@@ -13141,4 +13141,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String xferBackupNotice(String feature) {
     return 'Artık yeni düz metin yedek oluşturulmuyor. Verilerinizi yedeklemek ya da taşımak için Ayarlar\'daki “$feature” bölümünü kullanın.';
   }
+
+  @override
+  String get backupFileUnusable =>
+      'Bu yedek dosyası kullanılamadı. Dosyayı kontrol edip yeniden deneyin.';
 }

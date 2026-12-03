@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "Eliminare i vecchi file di backup?",
   "xferLegacyConfirmBody": "Verranno eliminati da questo telefono e non potranno essere recuperati.",
   "xferLegacyDeleted": "Vecchi file di backup eliminati.",
-  "xferBackupNotice": "Non vengono più creati nuovi backup in testo normale. Per eseguire il backup o trasferire i suoi dati, usi “{feature}” nelle Impostazioni."
+  "xferBackupNotice": "Non vengono più creati nuovi backup in testo normale. Per eseguire il backup o trasferire i suoi dati, usi “{feature}” nelle Impostazioni.",
+  "backupFileUnusable": "Non è stato possibile usare questo file di backup. Controlli il file e riprovi."
 }

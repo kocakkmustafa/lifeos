@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "Usunąć stare pliki kopii zapasowych?",
   "xferLegacyConfirmBody": "Zostaną usunięte z tego telefonu i nie będzie można ich przywrócić.",
   "xferLegacyDeleted": "Stare pliki kopii zapasowych zostały usunięte.",
-  "xferBackupNotice": "Nowe kopie zapasowe w postaci zwykłego tekstu nie są już tworzone. Aby wykonać kopię zapasową lub przenieść dane, proszę użyć „{feature}” w Ustawieniach."
+  "xferBackupNotice": "Nowe kopie zapasowe w postaci zwykłego tekstu nie są już tworzone. Aby wykonać kopię zapasową lub przenieść dane, proszę użyć „{feature}” w Ustawieniach.",
+  "backupFileUnusable": "Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie."
 }

@@ -5932,5 +5932,6 @@
   "xferLegacyConfirmTitle": "Supprimer les anciens fichiers de sauvegarde ?",
   "xferLegacyConfirmBody": "Ils seront supprimés de ce téléphone et ne pourront pas être récupérés.",
   "xferLegacyDeleted": "Anciens fichiers de sauvegarde supprimés.",
-  "xferBackupNotice": "Les nouvelles sauvegardes en texte brut ne sont plus créées. Pour sauvegarder ou transférer vos données, utilisez « {feature} » dans les Réglages."
+  "xferBackupNotice": "Les nouvelles sauvegardes en texte brut ne sont plus créées. Pour sauvegarder ou transférer vos données, utilisez « {feature} » dans les Réglages.",
+  "backupFileUnusable": "Ce fichier de sauvegarde n'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer."
 }
