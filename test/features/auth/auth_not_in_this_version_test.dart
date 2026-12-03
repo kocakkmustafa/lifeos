@@ -21,6 +21,11 @@ class _ServerFailingAuth extends Fake implements AuthService {
     required String password,
   }) async => throw const AuthFailure(AuthFailureKind.unavailable);
   @override
+  Future<AuthUser?> signUp({
+    required String email,
+    required String password,
+  }) async => throw const AuthFailure(AuthFailureKind.unavailable);
+  @override
   Future<void> sendPasswordReset({required String email}) async =>
       throw const AuthFailure(AuthFailureKind.unavailable);
 }
@@ -57,17 +62,20 @@ void main() {
     );
   }
 
-  test('the not-in-this-version text differs from the generic one in all locales', () {
-    for (final locale in AppLocalizations.supportedLocales) {
-      final loc = lookupAppLocalizations(locale);
-      expect(loc.authErrorNotInThisVersion, isNotEmpty, reason: '$locale');
-      expect(
-        loc.authErrorNotInThisVersion,
-        isNot(loc.authErrorUnavailable),
-        reason: '$locale',
-      );
-    }
-  });
+  test(
+    'the not-in-this-version text differs from the generic one in all locales',
+    () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final loc = lookupAppLocalizations(locale);
+        expect(loc.authErrorNotInThisVersion, isNotEmpty, reason: '$locale');
+        expect(
+          loc.authErrorNotInThisVersion,
+          isNot(loc.authErrorUnavailable),
+          reason: '$locale',
+        );
+      }
+    },
+  );
 
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets('$locale unconfigured sign-in shows the clear sentence', (
@@ -82,19 +90,22 @@ void main() {
       expect(find.text(loc.authErrorUnavailable), findsNothing);
     });
 
-    testWidgets('$locale unconfigured password reset shows the clear sentence', (
-      tester,
-    ) async {
-      await mount(tester, const UnavailableAuthService(), locale);
-      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
-      await tester.tap(find.text(loc.authForgotPasswordLink));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(loc.authSend));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '$locale unconfigured password reset shows the clear sentence',
+      (tester) async {
+        await mount(tester, const UnavailableAuthService(), locale);
+        final loc = AppLocalizations.of(
+          tester.element(find.byType(AuthScreen)),
+        )!;
+        await tester.tap(find.text(loc.authForgotPasswordLink));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(loc.authSend));
+        await tester.pumpAndSettle();
 
-      expect(find.text(loc.authErrorNotInThisVersion), findsOneWidget);
-      expect(find.text(loc.authErrorUnavailable), findsNothing);
-    });
+        expect(find.text(loc.authErrorNotInThisVersion), findsOneWidget);
+        expect(find.text(loc.authErrorUnavailable), findsNothing);
+      },
+    );
   }
 
   for (final language in ['en', 'tr']) {
@@ -108,6 +119,50 @@ void main() {
 
       expect(find.text(loc.authErrorUnavailable), findsOneWidget);
       expect(find.text(loc.authErrorNotInThisVersion), findsNothing);
+    });
+
+    testWidgets('$language configured build keeps the old text on sign-up', (
+      tester,
+    ) async {
+      await mount(tester, _ServerFailingAuth(), Locale(language));
+      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+      await tester.tap(find.text(loc.authSignUpTab));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('auth_submit')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(loc.authErrorUnavailable), findsOneWidget);
+      expect(find.text(loc.authErrorNotInThisVersion), findsNothing);
+    });
+
+    testWidgets('$language configured build keeps the old text on reset', (
+      tester,
+    ) async {
+      await mount(tester, _ServerFailingAuth(), Locale(language));
+      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+      await tester.tap(find.text(loc.authForgotPasswordLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(loc.authSend));
+      await tester.pumpAndSettle();
+
+      expect(find.text(loc.authErrorUnavailable), findsOneWidget);
+      expect(find.text(loc.authErrorNotInThisVersion), findsNothing);
+    });
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('$locale unconfigured sign-up shows the clear sentence', (
+      tester,
+    ) async {
+      await mount(tester, const UnavailableAuthService(), locale);
+      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+      await tester.tap(find.text(loc.authSignUpTab));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('auth_submit')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(loc.authErrorNotInThisVersion), findsOneWidget);
+      expect(find.text(loc.authErrorUnavailable), findsNothing);
     });
   }
 }
