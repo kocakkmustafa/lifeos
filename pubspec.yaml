@@ -84,7 +84,7 @@ dependencies:
   # + PRAGMA legacy=4 in db_factory.dart open existing stock-v4 SQLCipher DBs
   # transparently (no custom kdf_iter/page_size in LifeOS).
   drift: ^2.35.2
-  sqlite3: ^3.8.0
+  sqlite3: ^3.9.2
   path: ^1.9.1
   crypto: ^3.0.7
   rxdart: ^0.28.0
