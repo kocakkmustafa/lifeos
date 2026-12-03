@@ -11,6 +11,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -321,7 +322,9 @@ class AccountDeletionService {
     @visibleForTesting Directory? supportDir,
     @visibleForTesting Directory? tempDir,
     @visibleForTesting Future<void> Function(String state)? setWipeMarker,
+    @visibleForTesting Future<bool> Function(String userId)? purgeConsent,
   }) : _setWipeMarkerOverride = setWipeMarker,
+       _purgeConsentOverride = purgeConsent,
        _clearWidgetOverride = clearWidget,
        _cancelNotificationsOverride = cancelNotifications,
        _supportDirOverride = supportDir,
@@ -340,6 +343,7 @@ class AccountDeletionService {
   final PurgeScopeData? _purgeScopeDataOverride;
   final Future<int?> Function()? _readUserVersionOverride;
   final Future<void> Function(String state)? _setWipeMarkerOverride;
+  final Future<bool> Function(String userId)? _purgeConsentOverride;
   final ClearWidget? _clearWidgetOverride;
   final CancelNotifications? _cancelNotificationsOverride;
   final Directory? _supportDirOverride;
@@ -427,6 +431,12 @@ class AccountDeletionService {
   Future<int> _purgeScopeData(String scope) =>
       _purgeScopeDataOverride?.call(scope) ?? HiveService.clearScopeData(scope);
 
+  /// LIFE-224: hesabın rıza geçmişi (olaylar + eşitleme kaydı) hesapla birlikte
+  /// silinir; başka hesapların ve hesapsız kanıtların olayları kalır.
+  Future<bool> _purgeConsent(String userId) =>
+      _purgeConsentOverride?.call(userId) ??
+      const SecureSettingsConsentStore().purgeAccount(userId);
+
   Future<void> _deleteSyncKeys(String userId) =>
       _deleteSyncKeysOverride?.call(userId) ??
       SyncKeyService.deleteAllKeys(userId);
@@ -493,6 +503,9 @@ class AccountDeletionService {
     removed += await _purgeScopeData(plan.scope);
     final userId = plan.userId;
     if (userId != null) await _deleteSyncKeys(userId);
+    if (userId != null && !await _purgeConsent(userId)) {
+      throw StateError('consent history purge was not confirmed');
+    }
     final failed = await _dropStaleRollbackPoint(documentsDir);
     return (removed: removed, rollbackPointFailed: failed);
   });

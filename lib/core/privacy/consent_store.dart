@@ -89,9 +89,13 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   @override
   Future<bool> purgeAccount(String account) async {
-    final next = read().purgeAccount(account);
-    final recordsOk = await write(next);
-    final map = _synced()..remove(account);
+    final current = read();
+    final next = current.purgeAccount(account);
+    final map = _synced();
+    // Silinecek bir şey yoksa depoya dokunulmaz (kutu açık olmayabilir).
+    if (next == current && !map.containsKey(account)) return true;
+    final recordsOk = next == current || await write(next);
+    map.remove(account);
     final json = jsonEncode(map);
     await HiveService.writeSecureSetting(syncedKey, json);
     return recordsOk && HiveService.readSecureSetting(syncedKey) == json;

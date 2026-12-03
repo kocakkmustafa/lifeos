@@ -161,6 +161,38 @@ void main() {
     },
   );
 
+  test(
+    'purgeAccount: hesabın olayları ve eşleme kaydı gider, diğerleri kalır',
+    () async {
+      var s = ConsentSnapshot.empty;
+      for (final a in ['u1', 'u2']) {
+        s = s.withGrant(
+          ConsentPurpose.crashReport,
+          at: DateTime.utc(2026, 12, 3),
+          source: 'x',
+          accountId: a,
+        );
+      }
+      await store.write(s);
+      await store.writeSyncedScope('u1', 'normal');
+      await store.writeSyncedScope('u2', 'normal');
+      expect(await store.purgeAccount('u1'), isTrue);
+      final after = store.read();
+      expect(
+        after.history(ConsentPurpose.crashReport, accountId: 'u1'),
+        isEmpty,
+      );
+      expect(
+        after.isGranted(ConsentPurpose.crashReport, accountId: 'u2'),
+        isTrue,
+      );
+      expect(store.readSyncedScope('u1'), isNull);
+      expect(store.readSyncedScope('u2'), 'normal');
+      // Silinecek bir şey yoksa dokunmadan true.
+      expect(await store.purgeAccount('yok'), isTrue);
+    },
+  );
+
   test('sağlam kayıt güncellenirken yedek oluşmaz', () async {
     await store.write(consentFixture(granted: {ConsentPurpose.health}));
     await store.write(consentFixture(granted: {ConsentPurpose.crashReport}));

@@ -73,6 +73,97 @@ void main() {
     now = DateTime.utc(2026, 12, 3, 9);
   });
 
+  group('LIFE-224 hesap başına kayıt (servis)', () {
+    test('A→B→A: B verince A\'nın kaydı ve sunucu eşlemesi korunur; A dönünce '
+        'sunucuya yeniden gitmez', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+      expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
+      account = 'user-b';
+      await s.grant(ConsentPurpose.aiTransfer, source: 'b');
+      expect(remote.calls.last, 'PUT user-b ai-text-v2 normal');
+      expect(store.synced['user-a'], 'normal', reason: 'A eşlemesi bozulmadı');
+      account = 'user-a';
+      remote.calls.clear();
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, isEmpty, reason: 'A zaten eşit: ağ çağrısı yok');
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+        isTrue,
+      );
+      expect(
+        s.snapshot.history(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+        hasLength(1),
+      );
+    });
+
+    test('oturumsuz geri çekme: A ve B\'nin kaydını kapatır; sunucuya hesap '
+        'oturum açınca DELETE gider', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+      account = 'user-b';
+      await s.grant(ConsentPurpose.aiTransfer, source: 'b');
+      remote.calls.clear();
+      account = null;
+      final r = await s.withdraw(ConsentPurpose.aiTransfer, source: 'cikis');
+      expect(r.outcome, ConsentOutcome.serverPending);
+      for (final a in ['user-a', 'user-b']) {
+        expect(
+          s.snapshot.status(ConsentPurpose.aiTransfer, accountId: a),
+          ConsentStatus.withdrawn,
+          reason: a,
+        );
+      }
+      expect(remote.calls, isEmpty, reason: 'oturum yok: ağ yok');
+      account = 'user-a';
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, ['DELETE user-a']);
+      account = 'user-b';
+      expect(await s.retryPending(), isTrue);
+      expect(remote.calls, ['DELETE user-a', 'DELETE user-b']);
+    });
+
+    test(
+      'purgeAccount: yalnız o hesabın olayları ve eşleme kaydı gider',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        account = 'user-b';
+        await s.grant(ConsentPurpose.aiTransfer, source: 'b');
+        expect(await s.purgeAccount('user-a'), isTrue);
+        expect(
+          store.read().history(ConsentPurpose.aiTransfer, accountId: 'user-a'),
+          isEmpty,
+        );
+        expect(store.synced.containsKey('user-a'), isFalse);
+        expect(store.synced['user-b'], 'normal');
+        expect(
+          ui.isGranted(ConsentPurpose.aiTransfer, accountId: 'user-b'),
+          isTrue,
+          reason: 'arayüz durumu tazelendi',
+        );
+      },
+    );
+
+    test(
+      'purgeAccount yazım hatasında false döner ve kayıt bozulmaz',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+        store.failWrites = true;
+        expect(await s.purgeAccount('user-a'), isFalse);
+        store.failWrites = false;
+        expect(
+          store.read().isGranted(
+            ConsentPurpose.aiTransfer,
+            accountId: 'user-a',
+          ),
+          isTrue,
+        );
+      },
+    );
+  });
+
   group('R1 yapay zekâ aktarımı', () {
     test(
       'ver: yerel kayıt + sunucuya PUT {normal}; kayıt metin/zaman/ekran taşır',

@@ -130,7 +130,9 @@ class ConsentCopy {
     statusGranted: 'Açık',
     statusWithdrawn: 'Geri çekildi',
     statusNeedsReconsent: 'Metin değişti, yeniden onay gerekiyor',
-    statusOtherAccount: 'Bu hesap için kapalı',
+    // Yalnız oturum yokken (kayıt var ama hesap yok): izin kapalı, oturum
+    // açınca o hesabın kendi kaydı geçerli olur (LIFE-224).
+    statusOtherAccount: 'Oturum açın: kapalı',
     scopeFinance: 'Finans metinleri',
     scopeRelationships: 'İlişki notları',
     aiTasksTitle: 'Yapay zekâ özellikleri',
