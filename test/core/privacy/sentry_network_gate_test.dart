@@ -98,6 +98,7 @@ void main() {
     late SentryFlutterOptions options;
 
     setUp(() async {
+      useConsentOwner();
       tempDir = await Directory.systemTemp.createTemp('lifeos_sentry_gate_');
       await HiveService.initForTesting(tempDir.path);
       options = SentryFlutterOptions(

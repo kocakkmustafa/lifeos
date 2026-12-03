@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/privacy/consent_service.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
@@ -28,6 +32,19 @@ class ConsentSnapshotNotifier extends Notifier<ConsentSnapshot> {
 final consentAccountIdProvider = Provider<String?>(
   (ref) => ref.watch(authUserProvider).asData?.value?.id,
 );
+
+/// Sahip değişimi eşitleyicisi (karar c127c4d): oturumdaki hesap değişince
+/// (çıkış, başka hesapla giriş, açılışta oturumun yüklenmesi) çökme raporu
+/// yürütücüsü (Sentry, native işleyiciler) yeni sahibin R3 kaydına göre yeniden
+/// uygulanır. Uygulama ömrünce canlıdır (otomatik yok edilmez) ve
+/// `consentSnapshotProvider` yenilenmesinden etkilenmez; uygulama kökü
+/// (`app.dart`) izleyerek canlı tutar (izleyicisiz sağlayıcıda dinleyici işlemez).
+final crashOwnerSyncProvider = Provider<void>((ref) {
+  ref.listen<String?>(consentAccountIdProvider, (previous, next) {
+    if (previous == next) return;
+    unawaited(CrashReportingRuntime.apply(crashReportingAllowed()));
+  });
+});
 
 /// Sunucu rıza kaydı. Varsayılan KAPALI; gerçek gerçekleştirme
 /// `lib/app/di/consent_providers.dart`ta takılır.

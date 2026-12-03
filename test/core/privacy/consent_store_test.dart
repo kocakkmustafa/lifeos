@@ -13,6 +13,7 @@ void main() {
   const store = SecureSettingsConsentStore();
 
   setUp(() async {
+    useConsentOwner();
     tempDir = await Directory.systemTemp.createTemp('lifeos_consent_store_');
     await HiveService.initForTesting(tempDir.path);
   });
@@ -40,7 +41,21 @@ void main() {
     );
     expect(await store.write(snap), isTrue);
     expect(store.read(), snap);
+    useConsentOwner('u1');
     expect(ConsentLocal.crashReportingConsented(), isTrue);
+    useConsentOwner('baska-sahip');
+    expect(
+      ConsentLocal.crashReportingConsented(),
+      isFalse,
+      reason: 'sahip değişti: R3 kapalı, kayıt silinmedi',
+    );
+    expect(store.read().entry(ConsentPurpose.crashReport)!.granted, isTrue);
+    useConsentOwner(null);
+    expect(
+      ConsentLocal.crashReportingConsented(),
+      isFalse,
+      reason: 'oturum yok',
+    );
   });
 
   test('kayıt şifreli kutuda TEK anahtar altında durur (içerik yok)', () async {
@@ -127,7 +142,13 @@ void main() {
         HiveService.readSecureSetting(SecureSettingsConsentStore.unreadableKey),
         '{bozuk',
       );
-      expect(store.read().isGranted(ConsentPurpose.health), isTrue);
+      expect(
+        store.read().isGranted(
+          ConsentPurpose.health,
+          accountId: 'fixture-user',
+        ),
+        isTrue,
+      );
     },
   );
 

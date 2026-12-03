@@ -14,14 +14,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/diagnostics_settings_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+
+import '../../helpers/consent_fixtures.dart';
 
 void main() {
   group('temiz Hive — hiç onay verilmemiş kurulum', () {
     late Directory tempDir;
 
     setUp(() async {
+      useConsentOwner();
       tempDir = await Directory.systemTemp.createTemp('lifeos_diagnostics_');
       await HiveService.initForTesting(tempDir.path);
     });
@@ -35,7 +39,8 @@ void main() {
       expect(
         HiveService.readCrashReportingEnabled(),
         isFalse,
-        reason: 'kullanıcı açıkça onay vermeden crash/analytics trafiği '
+        reason:
+            'kullanıcı açıkça onay vermeden crash/analytics trafiği '
             'çıkmamalı — anahtar hiç yazılmamışken "açık" varsaymak '
             'privacy-first anlatısıyla çelişir',
       );
@@ -48,38 +53,50 @@ void main() {
       expect(container.read(crashReportingEnabledProvider), isFalse);
     });
 
-    test('explicit setEnabled(true) sonrası storage VE provider true olur',
-        () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'explicit setEnabled(true) sonrası storage VE provider true olur',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            consentAccountIdProvider.overrideWithValue('fixture-user'),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      // Onay öncesi ikisi de false olmalı (regresyon kontrolü).
-      expect(container.read(crashReportingEnabledProvider), isFalse);
-      expect(HiveService.readCrashReportingEnabled(), isFalse);
+        // Onay öncesi ikisi de false olmalı (regresyon kontrolü).
+        expect(container.read(crashReportingEnabledProvider), isFalse);
+        expect(HiveService.readCrashReportingEnabled(), isFalse);
 
-      await container
-          .read(crashReportingEnabledProvider.notifier)
-          .setEnabled(true);
+        await container
+            .read(crashReportingEnabledProvider.notifier)
+            .setEnabled(true);
 
-      expect(container.read(crashReportingEnabledProvider), isTrue);
-      expect(HiveService.readCrashReportingEnabled(), isTrue);
-    });
+        expect(container.read(crashReportingEnabledProvider), isTrue);
+        expect(HiveService.readCrashReportingEnabled(), isTrue);
+      },
+    );
 
-    test('true\'ya çekilip tekrar false\'a döndürülebilir (round-trip)',
-        () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'true\'ya çekilip tekrar false\'a döndürülebilir (round-trip)',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            consentAccountIdProvider.overrideWithValue('fixture-user'),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      await container
-          .read(crashReportingEnabledProvider.notifier)
-          .setEnabled(true);
-      expect(HiveService.readCrashReportingEnabled(), isTrue);
+        await container
+            .read(crashReportingEnabledProvider.notifier)
+            .setEnabled(true);
+        expect(HiveService.readCrashReportingEnabled(), isTrue);
 
-      await container
-          .read(crashReportingEnabledProvider.notifier)
-          .setEnabled(false);
-      expect(HiveService.readCrashReportingEnabled(), isFalse);
-    });
+        await container
+            .read(crashReportingEnabledProvider.notifier)
+            .setEnabled(false);
+        expect(HiveService.readCrashReportingEnabled(), isFalse);
+      },
+    );
   });
 
   group('Hive hiç init edilmemiş — okuma istisnası yolu', () {
@@ -92,7 +109,8 @@ void main() {
       expect(
         HiveService.readCrashReportingEnabled(),
         isFalse,
-        reason: 'meta box açık değilken de "kapalı" varsayılmalı — erken '
+        reason:
+            'meta box açık değilken de "kapalı" varsayılmalı — erken '
             'boot penceresinde telemetry sızıntısını önler',
       );
     });
