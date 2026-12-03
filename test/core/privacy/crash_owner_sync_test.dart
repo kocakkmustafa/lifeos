@@ -1,0 +1,124 @@
+// Sahip değişimi (c127c4d): hesap değişince Sentry yürütücüsü yeni sahibin R3
+// kaydına göre yeniden uygulanır. Sentry sentetik DSN ile, ağ yok.
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/consent/consent.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
+
+void main() {
+  late Directory tempDir;
+  late int inits;
+  late int closes;
+  String? owner;
+  final account = StateProvider<String?>((ref) => null);
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('lifeos_crash_owner_');
+    await HiveService.initForTesting(tempDir.path);
+    CrashReportingRuntime.debugReset();
+    inits = 0;
+    closes = 0;
+    CrashReportingRuntime.debugInit = (configure) async {
+      await configure(
+        SentryFlutterOptions(dsn: 'https://public@sentry.invalid/1'),
+      );
+      inits++;
+    };
+    CrashReportingRuntime.debugClose = () async => closes++;
+    CrashReportingRuntime.configure(
+      dsn: 'https://public@sentry.invalid/1',
+      environment: 'test',
+    );
+    owner = null;
+    final previous = ConsentLocal.ownerId;
+    ConsentLocal.ownerId = () => owner;
+    addTearDown(() => ConsentLocal.ownerId = previous);
+    // A'nın R3 kaydı + yerel bayrak açık.
+    await const SecureSettingsConsentStore().write(
+      ConsentSnapshot.empty.withGrant(
+        ConsentPurpose.crashReport,
+        at: DateTime.utc(2026, 12, 3),
+        source: 'test',
+        accountId: 'a',
+      ),
+    );
+    await HiveService.writeCrashReportingEnabled(true);
+  });
+
+  tearDown(() async {
+    CrashReportingRuntime.debugReset();
+    await Hive.deleteFromDisk();
+    await tempDir.delete(recursive: true);
+  });
+
+  ProviderContainer make() {
+    final c = ProviderContainer(
+      overrides: [
+        consentAccountIdProvider.overrideWith((ref) => ref.watch(account)),
+      ],
+    );
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  Future<void> signInAs(ProviderContainer c, String? id) async {
+    owner = id;
+    c.read(account.notifier).state = id;
+    await c.pump(); // Riverpod 3: bağımlı sağlayıcılar ve dinleyiciler
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  test('açılışta oturum geç yüklenir: sahip A gelince Sentry başlar', () async {
+    final c = make();
+    c.listen(crashOwnerSyncProvider, (_, _) {}); // kök izler (app.dart)
+    await CrashReportingRuntime.apply(
+      crashReportingAllowed(),
+    ); // açılış: oturum yok
+    expect(CrashReportingRuntime.isRunning, isFalse);
+    await signInAs(c, 'a');
+    expect(CrashReportingRuntime.isRunning, isTrue);
+    expect(inits, 1);
+  });
+
+  test(
+    'A çıkış yapınca ya da B girince Sentry KAPANIR; A dönünce açılır',
+    () async {
+      final c = make();
+      c.listen(crashOwnerSyncProvider, (_, _) {}); // kök izler (app.dart)
+      await signInAs(c, 'a');
+      expect(CrashReportingRuntime.isRunning, isTrue);
+      await signInAs(c, null);
+      expect(CrashReportingRuntime.isRunning, isFalse, reason: 'çıkış');
+      await signInAs(c, 'a');
+      expect(CrashReportingRuntime.isRunning, isTrue);
+      await signInAs(c, 'b');
+      expect(CrashReportingRuntime.isRunning, isFalse, reason: 'yeni sahip');
+      expect(closes, 2);
+      await signInAs(c, 'a');
+      expect(
+        CrashReportingRuntime.isRunning,
+        isTrue,
+        reason: 'kayıt silinmedi',
+      );
+    },
+  );
+
+  test('izin kaydı yenilenince (invalidate) dinleyici bozulmaz', () async {
+    final c = make();
+    c.listen(crashOwnerSyncProvider, (_, _) {}); // kök izler (app.dart)
+    await signInAs(c, 'a');
+    c.invalidate(consentSnapshotProvider);
+    await signInAs(c, 'b');
+    expect(CrashReportingRuntime.isRunning, isFalse);
+  });
+}
