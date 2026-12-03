@@ -10673,6 +10673,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nJika ponsel lama masih ada, ekspor data Anda di sana, atau siapkan ponsel ini kembali dari cadangan komputer yang terenkripsi.\n\nJika ponsel lama sudah tidak ada, data ini tidak dapat dibuka. Anda dapat mereset dan memulai dari awal.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nJika ponsel lama masih ada, ekspor data Anda di sana.\n\nJika ponsel lama sudah tidak ada, data ini tidak dapat dibuka. Anda dapat mereset dan memulai dari awal.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'Mereset akan menghapus permanen data di ponsel ini. Tindakan ini tidak dapat dibatalkan.';
 

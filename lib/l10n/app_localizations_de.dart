@@ -10726,6 +10726,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Daten sind noch auf diesem Telefon, aber der Sicherheitsschlüssel ist beim Sichern oder Wechseln des Telefons nicht mitgekommen.\n\nWenn du dein altes Telefon noch hast, exportiere deine Daten dort oder richte dieses Telefon aus einer verschlüsselten Computer-Sicherung neu ein.\n\nWenn du das alte Telefon nicht mehr hast, können diese Daten nicht geöffnet werden. Du kannst zurücksetzen und neu anfangen.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Deine Daten sind noch auf diesem Telefon, aber der Sicherheitsschlüssel ist beim Sichern oder Wechseln des Telefons nicht mitgekommen.\n\nWenn du dein altes Telefon noch hast, exportiere deine Daten dort.\n\nWenn du das alte Telefon nicht mehr hast, können diese Daten nicht geöffnet werden. Du kannst zurücksetzen und neu anfangen.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'Beim Zurücksetzen werden die Daten auf diesem Telefon dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.';
 

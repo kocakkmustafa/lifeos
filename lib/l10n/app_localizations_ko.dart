@@ -10383,6 +10383,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '데이터는 이 휴대전화에 남아 있지만, 백업하거나 휴대전화를 바꿀 때 보안 키가 함께 넘어오지 않았습니다.\n\n이전 휴대전화가 아직 있다면 그곳에서 데이터를 내보내거나, 암호화된 컴퓨터 백업으로 이 휴대전화를 다시 설정하세요.\n\n이전 휴대전화가 없다면 이 데이터는 열 수 없습니다. 초기화하고 새로 시작할 수 있습니다.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      '데이터는 이 휴대전화에 남아 있지만, 백업하거나 휴대전화를 바꿀 때 보안 키가 함께 넘어오지 않았습니다.\n\n이전 휴대전화가 아직 있다면 그곳에서 데이터를 내보내세요.\n\n이전 휴대전화가 없다면 이 데이터는 열 수 없습니다. 초기화하고 새로 시작할 수 있습니다.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       '초기화하면 이 휴대전화의 데이터가 영구적으로 삭제되며 되돌릴 수 없습니다.';
 

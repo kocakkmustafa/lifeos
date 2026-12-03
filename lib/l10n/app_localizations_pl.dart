@@ -10698,6 +10698,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Twoje dane nadal są na tym telefonie, ale klucz zabezpieczający nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nJeśli nadal masz stary telefon, wyeksportuj tam swoje dane albo skonfiguruj ten telefon ponownie z zaszyfrowanej kopii zapasowej na komputerze.\n\nJeśli nie masz już starego telefonu, tych danych nie można otworzyć. Możesz zresetować i zacząć od nowa.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Twoje dane nadal są na tym telefonie, ale klucz zabezpieczający nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nJeśli nadal masz stary telefon, wyeksportuj tam swoje dane.\n\nJeśli nie masz już starego telefonu, tych danych nie można otworzyć. Możesz zresetować i zacząć od nowa.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'Reset trwale usuwa dane z tego telefonu. Tej operacji nie można cofnąć.';
 

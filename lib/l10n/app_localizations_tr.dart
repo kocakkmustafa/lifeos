@@ -10603,6 +10603,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.';
 

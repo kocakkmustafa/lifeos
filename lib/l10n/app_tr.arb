@@ -4728,6 +4728,7 @@
   "sysRecoveryDbFailed": "Veritabanı açılamadı.",
   "sysRecoveryKeyAccessUnavailable": "Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.",
   "sysRecoveryKeyMissingBody": "Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.",
+  "sysRecoveryKeyMissingBodyAndroid": "Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.",
   "sysRecoveryKeyMissingResetNote": "Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.",
   "sysRecoveryRetry": "Tekrar dene",
   "sysRecoveryResetLocalDestructive": "Yerel veriyi sıfırla (yıkıcı)",

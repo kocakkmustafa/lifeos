@@ -10720,6 +10720,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Seus dados ainda estão neste telefone, mas a chave de segurança não veio junto quando foi feito o backup ou a troca do telefone.\n\nSe você ainda tem o telefone antigo, exporte seus dados lá ou configure este telefone de novo a partir de um backup criptografado do computador.\n\nSe você não tem mais o telefone antigo, esses dados não podem ser abertos. Você pode redefinir e começar do zero.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Seus dados ainda estão neste telefone, mas a chave de segurança não veio junto quando foi feito o backup ou a troca do telefone.\n\nSe você ainda tem o telefone antigo, exporte seus dados lá.\n\nSe você não tem mais o telefone antigo, esses dados não podem ser abertos. Você pode redefinir e começar do zero.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'Redefinir apaga permanentemente os dados deste telefone. Não é possível desfazer.';
 
@@ -23828,6 +23832,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get sysRecoveryKeyMissingBody =>
       'Seus dados ainda estão neste telefone, mas a chave de segurança não veio junto quando foi feito o backup ou a troca do telefone.\n\nSe você ainda tem o telefone antigo, exporte seus dados lá ou configure este telefone de novo a partir de um backup criptografado do computador.\n\nSe você não tem mais o telefone antigo, esses dados não podem ser abertos. Você pode redefinir e começar do zero.';
+
+  @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Seus dados ainda estão neste telefone, mas a chave de segurança não veio junto quando foi feito o backup ou a troca do telefone.\n\nSe você ainda tem o telefone antigo, exporte seus dados lá.\n\nSe você não tem mais o telefone antigo, esses dados não podem ser abertos. Você pode redefinir e começar do zero.';
 
   @override
   String get sysRecoveryKeyMissingResetNote =>

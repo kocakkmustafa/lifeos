@@ -36,8 +36,18 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   bool get _keyMissing =>
       RecoveryOrchestrator.isLocalDataKeyMissing(widget.error);
 
+  /// "Set this phone up again from an encrypted computer backup" is only true
+  /// on iOS (the keychain travels in an encrypted Finder/iTunes backup).
+  /// Android keystore keys do not, so Android must not be promised that way.
+  String get _keyMissingBody {
+    final l10n = AppLocalizations.of(context)!;
+    return Theme.of(context).platform == TargetPlatform.iOS
+        ? l10n.sysRecoveryKeyMissingBody
+        : l10n.sysRecoveryKeyMissingBodyAndroid;
+  }
+
   String get _errorMessage => _keyMissing
-      ? AppLocalizations.of(context)!.sysRecoveryKeyMissingBody
+      ? _keyMissingBody
       : _keyAccessUnavailable
       ? AppLocalizations.of(context)!.sysRecoveryKeyAccessUnavailable
       : RecoveryOrchestrator.getInstruction(widget.error);

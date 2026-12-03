@@ -10257,6 +10257,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '数据仍保存在这部手机上，但在备份或更换手机时，安全密钥没有一并转移。\n\n如果旧手机还在，请在旧手机上导出数据，或使用加密的电脑备份重新设置这部手机。\n\n如果已经没有旧手机，这些数据将无法打开。你可以重置并重新开始。';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      '数据仍保存在这部手机上，但在备份或更换手机时，安全密钥没有一并转移。\n\n如果旧手机还在，请在旧手机上导出数据。\n\n如果已经没有旧手机，这些数据将无法打开。你可以重置并重新开始。';
+
+  @override
   String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';
 
   @override
@@ -22756,6 +22760,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get sysRecoveryKeyMissingBody =>
       '数据仍保存在这部手机上，但在备份或更换手机时，安全密钥没有一并转移。\n\n如果旧手机还在，请在旧手机上导出数据，或使用加密的电脑备份重新设置这部手机。\n\n如果已经没有旧手机，这些数据将无法打开。你可以重置并重新开始。';
+
+  @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      '数据仍保存在这部手机上，但在备份或更换手机时，安全密钥没有一并转移。\n\n如果旧手机还在，请在旧手机上导出数据。\n\n如果已经没有旧手机，这些数据将无法打开。你可以重置并重新开始。';
 
   @override
   String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';

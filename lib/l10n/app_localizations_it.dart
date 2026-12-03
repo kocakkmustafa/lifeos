@@ -10748,6 +10748,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'I tuoi dati sono ancora su questo telefono, ma la chiave di sicurezza non è arrivata con loro durante il backup o il cambio di telefono.\n\nSe hai ancora il vecchio telefono, esporta i dati da lì oppure configura di nuovo questo telefono da un backup cifrato del computer.\n\nSe non hai più il vecchio telefono, questi dati non possono essere aperti. Puoi reimpostare e ricominciare da capo.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'I tuoi dati sono ancora su questo telefono, ma la chiave di sicurezza non è arrivata con loro durante il backup o il cambio di telefono.\n\nSe hai ancora il vecchio telefono, esporta i dati da lì.\n\nSe non hai più il vecchio telefono, questi dati non possono essere aperti. Puoi reimpostare e ricominciare da capo.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'La reimpostazione cancella in modo permanente i dati di questo telefono. L\'operazione non può essere annullata.';
 

@@ -10625,6 +10625,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nIf your old phone is still available, export your data there, or set this phone up again from an encrypted computer backup.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nIf your old phone is still available, export your data there.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'Resetting permanently deletes the data stored on this phone. It cannot be undone.';
 

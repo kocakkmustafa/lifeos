@@ -11,7 +11,12 @@ import 'package:lifeos/l10n/app_localizations.dart';
 // guidance; reset stays reachable but never as the primary action; the raw
 // exception text is never shown.
 void main() {
-  Widget host(Locale locale, Object? error) => MaterialApp(
+  Widget host(
+    Locale locale,
+    Object? error, {
+    TargetPlatform platform = TargetPlatform.android,
+  }) => MaterialApp(
+    theme: ThemeData(platform: platform),
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -23,51 +28,69 @@ void main() {
   );
 
   final failures = <String, Object>{
-    'S1/S4 data present, key never recorded': const LocalDataKeyMissingException(
-      'sqlcipher',
-    ),
-    'S2 key id recorded, key body missing': const EncryptionKeyUnavailableException(
-      'active key id "v1" is recorded but its key material is missing',
-    ),
+    'S1/S4 data present, key never recorded':
+        const LocalDataKeyMissingException('sqlcipher'),
+    'S2 key id recorded, key body missing':
+        const EncryptionKeyUnavailableException(
+          'active key id "v1" is recorded but its key material is missing',
+        ),
   };
 
-  for (final entry in failures.entries) {
-    for (final locale in AppLocalizations.supportedLocales) {
-      testWidgets('${entry.key} · $locale', (tester) async {
-        final l10n = await AppLocalizations.delegate.load(locale);
-        tester.view.physicalSize = const Size(900, 2400);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+  // iOS keeps the "encrypted computer backup" sentence; Android must not be
+  // promised that way (its keystore key does not travel in a computer backup).
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    for (final entry in failures.entries) {
+      for (final locale in AppLocalizations.supportedLocales) {
+        testWidgets('${platform.name} · ${entry.key} · $locale', (
+          tester,
+        ) async {
+          final l10n = await AppLocalizations.delegate.load(locale);
+          final body = platform == TargetPlatform.iOS
+              ? l10n.sysRecoveryKeyMissingBody
+              : l10n.sysRecoveryKeyMissingBodyAndroid;
+          tester.view.physicalSize = const Size(900, 2400);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
 
-        await tester.pumpWidget(host(locale, entry.value));
-        await tester.pump();
+          await tester.pumpWidget(
+            host(locale, entry.value, platform: platform),
+          );
+          await tester.pump();
 
-        // Honest three-part guidance, not the generic English fallback.
-        expect(find.text(l10n.sysRecoveryKeyMissingBody), findsOneWidget);
-        expect(l10n.sysRecoveryKeyMissingBody.split('\n\n'), hasLength(3));
-        expect(find.text(l10n.sysRecoveryKeyMissingResetNote), findsOneWidget);
-        // Raw exception text never reaches the user.
-        expect(find.textContaining('Exception'), findsNothing);
-        expect(find.textContaining('unknown error'), findsNothing);
+          // Honest three-part guidance, not the generic English fallback.
+          expect(find.text(body), findsOneWidget);
+          expect(body.split('\n\n'), hasLength(3));
+          if (platform == TargetPlatform.android) {
+            // Same 1st and 3rd paragraph; only the 2nd (iOS-only clause) differs.
+            final ios = l10n.sysRecoveryKeyMissingBody.split('\n\n');
+            final android = body.split('\n\n');
+            expect(android[0], ios[0]);
+            expect(android[2], ios[2]);
+            expect(android[1].length, lessThan(ios[1].length));
+          }
+          expect(
+            find.text(l10n.sysRecoveryKeyMissingResetNote),
+            findsOneWidget,
+          );
+          // Raw exception text never reaches the user.
+          expect(find.textContaining('Exception'), findsNothing);
+          expect(find.textContaining('unknown error'), findsNothing);
 
-        // Retry is the primary (filled) action; reset is a quiet text button
-        // BELOW the explanation, not an outlined peer of retry.
-        expect(find.byType(FilledButton), findsOneWidget);
-        expect(find.byType(OutlinedButton), findsNothing);
-        final reset = find.widgetWithText(
-          TextButton,
-          l10n.sysRecoveryResetLocalDestructive,
-        );
-        expect(reset, findsOneWidget);
-        expect(
-          tester.getTopLeft(reset).dy,
-          greaterThan(
-            tester.getBottomLeft(
-              find.text(l10n.sysRecoveryKeyMissingBody),
-            ).dy,
-          ),
-        );
-      });
+          // Retry is the primary (filled) action; reset is a quiet text button
+          // BELOW the explanation, not an outlined peer of retry.
+          expect(find.byType(FilledButton), findsOneWidget);
+          expect(find.byType(OutlinedButton), findsNothing);
+          final reset = find.widgetWithText(
+            TextButton,
+            l10n.sysRecoveryResetLocalDestructive,
+          );
+          expect(reset, findsOneWidget);
+          expect(
+            tester.getTopLeft(reset).dy,
+            greaterThan(tester.getBottomLeft(find.text(body)).dy),
+          );
+        });
+      }
     }
   }
 
@@ -88,13 +111,32 @@ void main() {
     );
   });
 
+  testWidgets('Android en / tr text drops the computer-backup clause', (
+    tester,
+  ) async {
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    final tr = await AppLocalizations.delegate.load(const Locale('tr'));
+    expect(
+      en.sysRecoveryKeyMissingBodyAndroid,
+      'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\n'
+      'If your old phone is still available, export your data there.\n\n'
+      'If you no longer have the old phone, this data cannot be opened. You can reset and start fresh.',
+    );
+    expect(
+      tr.sysRecoveryKeyMissingBodyAndroid,
+      contains(
+        'Eski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın.\n\n',
+      ),
+    );
+    expect(tr.sysRecoveryKeyMissingBodyAndroid, isNot(contains('bilgisayar')));
+    expect(en.sysRecoveryKeyMissingBodyAndroid, isNot(contains('computer')));
+  });
+
   testWidgets('other failures keep their existing screen unchanged', (
     tester,
   ) async {
     // Unknown error: generic text + the existing outlined reset button.
-    await tester.pumpWidget(
-      host(const Locale('en'), StateError('boom')),
-    );
+    await tester.pumpWidget(host(const Locale('en'), StateError('boom')));
     await tester.pump();
     expect(find.byType(OutlinedButton), findsOneWidget);
     expect(find.textContaining('unknown error'), findsOneWidget);

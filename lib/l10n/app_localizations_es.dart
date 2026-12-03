@@ -10734,6 +10734,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus datos siguen en este teléfono, pero la clave de seguridad no llegó con ellos al hacer la copia de seguridad o cambiar de teléfono.\n\nSi aún tienes tu teléfono anterior, exporta tus datos allí o vuelve a configurar este teléfono desde una copia de seguridad cifrada del ordenador.\n\nSi ya no tienes el teléfono anterior, estos datos no se pueden abrir. Puedes restablecer y empezar de nuevo.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Tus datos siguen en este teléfono, pero la clave de seguridad no llegó con ellos al hacer la copia de seguridad o cambiar de teléfono.\n\nSi aún tienes tu teléfono anterior, exporta tus datos allí.\n\nSi ya no tienes el teléfono anterior, estos datos no se pueden abrir. Puedes restablecer y empezar de nuevo.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'Restablecer elimina de forma permanente los datos de este teléfono. No se puede deshacer.';
 
@@ -23860,6 +23864,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get sysRecoveryKeyMissingBody =>
       'Tus datos siguen en este teléfono, pero la clave de seguridad no llegó con ellos al hacer la copia de seguridad o cambiar de teléfono.\n\nSi aún tienes tu teléfono anterior, exporta tus datos allí o vuelve a configurar este teléfono desde una copia de seguridad cifrada del ordenador.\n\nSi ya no tienes el teléfono anterior, estos datos no se pueden abrir. Puedes restablecer y empezar de nuevo.';
+
+  @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Tus datos siguen en este teléfono, pero la clave de seguridad no llegó con ellos al hacer la copia de seguridad o cambiar de teléfono.\n\nSi aún tienes tu teléfono anterior, exporta tus datos allí.\n\nSi ya no tienes el teléfono anterior, estos datos no se pueden abrir. Puedes restablecer y empezar de nuevo.';
 
   @override
   String get sysRecoveryKeyMissingResetNote =>

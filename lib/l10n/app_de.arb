@@ -4828,6 +4828,7 @@
   "sysRecoveryDbFailed": "Die Datenbank konnte nicht geöffnet werden.",
   "sysRecoveryKeyAccessUnavailable": "Die App kann gerade nicht auf den Sicherheitsschlüssel deiner Daten zugreifen. Versuche es erneut, sobald der sichere Speicher verfügbar ist, oder kontaktiere den Support. Das Zurücksetzen lokaler Daten stellt den Schlüsselzugriff nicht wieder her.",
   "sysRecoveryKeyMissingBody": "Deine Daten sind noch auf diesem Telefon, aber der Sicherheitsschlüssel ist beim Sichern oder Wechseln des Telefons nicht mitgekommen.\n\nWenn du dein altes Telefon noch hast, exportiere deine Daten dort oder richte dieses Telefon aus einer verschlüsselten Computer-Sicherung neu ein.\n\nWenn du das alte Telefon nicht mehr hast, können diese Daten nicht geöffnet werden. Du kannst zurücksetzen und neu anfangen.",
+  "sysRecoveryKeyMissingBodyAndroid": "Deine Daten sind noch auf diesem Telefon, aber der Sicherheitsschlüssel ist beim Sichern oder Wechseln des Telefons nicht mitgekommen.\n\nWenn du dein altes Telefon noch hast, exportiere deine Daten dort.\n\nWenn du das alte Telefon nicht mehr hast, können diese Daten nicht geöffnet werden. Du kannst zurücksetzen und neu anfangen.",
   "sysRecoveryKeyMissingResetNote": "Beim Zurücksetzen werden die Daten auf diesem Telefon dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
   "sysRecoveryRetry": "Erneut versuchen",
   "sysRecoveryResetLocalDestructive": "Lokale Daten zurücksetzen (löscht Daten)",

@@ -10765,6 +10765,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité ne les a pas suivies lors de la sauvegarde ou du changement de téléphone.\n\nSi vous avez encore votre ancien téléphone, exportez-y vos données, ou reconfigurez ce téléphone à partir d’une sauvegarde chiffrée sur ordinateur.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
 
   @override
+  String get sysRecoveryKeyMissingBodyAndroid =>
+      'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité ne les a pas suivies lors de la sauvegarde ou du changement de téléphone.\n\nSi vous avez encore votre ancien téléphone, exportez-y vos données.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
+
+  @override
   String get sysRecoveryKeyMissingResetNote =>
       'La réinitialisation supprime définitivement les données de ce téléphone. Cette action est irréversible.';
 
