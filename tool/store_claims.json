@@ -11,7 +11,7 @@
   "version": "1.6.0",
   "localReleaseTarget": {
     "version": "1.7.0",
-    "buildNumber": "32"
+    "buildNumber": "34"
   },
   "bundleId": "com.mustafakaankocak.lifeos",
   "ascAppId": "6771527233",
