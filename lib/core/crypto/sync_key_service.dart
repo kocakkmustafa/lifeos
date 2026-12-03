@@ -49,12 +49,13 @@ class SyncKeyUnavailableException implements Exception {
 /// Only keys CREATED by this version or later are device-specific on iOS and
 /// macOS. A key (and its active-version marker) written before this change
 /// sits under the older `unlocked` class; it is read as before but is never
-/// rewritten here, so it is NOT device-specific. Migrating it is tracked in
+/// rewritten here while its marker exists, so it is NOT device-specific.
+/// Migrating it is tracked in
 /// LIFE-200. Any future code that overwrites an existing marker or key must
 /// write the new value under a new name and verify it first: the class change
 /// is delete + add, and a failed add after the delete loses that item. Lost
 /// marker: the default `createIfAbsent: true` mints a fresh v1 key over the
-/// old one. Lost key (marker kept): [SyncKeyUnavailableException], and data
+/// old one, and data encrypted under the old v1 key can no longer be read. Lost key (marker kept): [SyncKeyUnavailableException], and data
 /// already encrypted under that version can no longer be read.
 ///
 /// Rewriting an existing key name under the new class moves that item to the
