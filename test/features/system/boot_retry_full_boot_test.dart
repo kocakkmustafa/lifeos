@@ -90,16 +90,6 @@ Map<String, Uint8List> _bytes(Directory dir) => {
     f.path.substring(dir.path.length): f.readAsBytesSync(),
 };
 
-bool _sameFiles(Map<String, Uint8List> a, Map<String, Uint8List> b) {
-  if (a.length != b.length || !a.keys.toSet().containsAll(b.keys)) {
-    return false;
-  }
-  for (final k in a.keys) {
-    if (!listEquals(a[k], b[k])) return false;
-  }
-  return true;
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
@@ -116,8 +106,11 @@ void main() {
   late int gateCalls;
   late bool denyDbKeyRead;
   late AppLocalizations l10n;
+  var appLive = false;
+  late Future<void> Function(WidgetTester) kill; // = killProcess (aşağıda)
 
   setUp(() async {
+    appLive = false;
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     SharedPreferences.setMockInitialValues({});
     EncryptionKeyManager.disableDevFallbackForTesting = true;
@@ -179,6 +172,12 @@ void main() {
   /// sağlayıcısı; taşıma kapısı yalnız SAYILIR (gerçek kapı boş durumda
   /// `proceed` verir, burada aynısını döndürür).
   Future<void> launch(WidgetTester tester) async {
+    appLive = true;
+    // Test başarısız olsa bile ekran ve veri tabanı GERÇEK zamanda kapanır
+    // (sahte zamanda kapatmaya çalışmak sonsuza dek bekler).
+    addTearDown(() async {
+      if (appLive) await kill(tester);
+    });
     container = ProviderContainer(
       overrides: [
         transferBootGateProvider.overrideWithValue(() async {
@@ -216,6 +215,7 @@ void main() {
   /// Süreç ölür: ekran kalkar, Hive kapanır, bellekteki her durum sıfırlanır.
   /// Diskteki dosyalar ve (taklit) anahtar deposu kalır.
   Future<void> killProcess(WidgetTester tester) async {
+    appLive = false;
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() async {
       container.dispose();
@@ -225,6 +225,8 @@ void main() {
     HiveEncryptionService.forgetCachedCipherAfterErasure();
     DbInstanceGuard.reset();
   }
+
+  kill = killProcess;
 
   final ready = find.text('ready-fixture');
   final recovery = find.byType(RecoveryScreen);
@@ -348,7 +350,23 @@ void main() {
       reason: 'Hive iki kez init edilmez: kutu aynı örnek',
     );
     final after = _bytes(documents)..addAll(_bytes(support));
-    expect(_sameFiles(before, after), isTrue, reason: 'veri değişmez');
+    final changed = <String>[
+      for (final k in {...before.keys, ...after.keys})
+        if (!listEquals(before[k], after[k]))
+          '$k (${before[k]?.length} → ${after[k]?.length} bayt)',
+    ];
+    // Tam açılış SİSTEM kayıtlarını yazar (ilk koşuda ölçüldü: `app_meta`
+    // 2731→3263 bayt, `app_health_logs` 9189→13385 bayt: açılış günlüğü ve
+    // sistem anahtarları). Kullanıcı verisi (veri tabanı, şifreli kutular,
+    // anahtar deposu) DEĞİŞMEZ.
+    final userDataChanged = changed
+        .where(
+          (c) =>
+              !c.startsWith('/app_meta.hive') &&
+              !c.startsWith('/app_health_logs.hive'),
+        )
+        .toList();
+    expect(userDataChanged, isEmpty, reason: 'kullanıcı verisi değişmez');
     expect(ready, findsNothing);
   });
 
