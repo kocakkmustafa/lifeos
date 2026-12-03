@@ -10600,7 +10600,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sysRecoveryKeyMissingBody =>
-      'Verileriniz bu telefonda duruyor, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken yanında gelmedi.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz yoksa bu veriler açılamaz; sıfırlayıp yeniden başlayabilirsiniz.';
+      'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\nEski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.';
 
   @override
   String get sysRecoveryKeyMissingResetNote =>

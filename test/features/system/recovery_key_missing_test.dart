@@ -82,9 +82,9 @@ void main() {
     );
     expect(
       tr.sysRecoveryKeyMissingBody,
-      'Verileriniz bu telefonda duruyor, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken yanında gelmedi.\n\n'
+      'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\n'
       'Eski telefonunuz hâlâ elinizdeyse verilerinizi orada dışa aktarın ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\n'
-      'Eski telefonunuz yoksa bu veriler açılamaz; sıfırlayıp yeniden başlayabilirsiniz.',
+      'Eski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.',
     );
   });
 
