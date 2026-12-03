@@ -204,7 +204,8 @@ class SyncService {
     } on BackupOperationCancelled {
       // The old operation must not retry, publish or mark another scope failed.
       return;
-    } on _SyncHistoryNeedsReview catch (e) {
+    } on _PlainPathClosed catch (e) {
+      // Kapı hatası geçici değildir: 2 sn bekleyip yeniden deneme yok.
       try {
         await _recordFailure(lifetime, e);
       } on BackupOperationCancelled {
@@ -519,7 +520,7 @@ class SyncService {
     // ve okunmaz; sessiz "başarı" yerine hata verilir (eski düz yol buraya
     // düşmez). Şifreli yolu tek kapıdan açmak LIFE-096a'nın işidir.
     if (!EncryptedSyncFlags.isEnabled) {
-      throw StateError(kPlainPathClosedMessage);
+      throw const _PlainPathClosed();
     }
     final deviceId = await lifetime.local(DeviceIdService.getOrCreateDeviceId);
     lifetime.checkCurrent();
@@ -1747,12 +1748,12 @@ class _SyncResult {
   });
 }
 
-final class _SyncHistoryNeedsReview implements Exception {
-  const _SyncHistoryNeedsReview(this.count);
-  final int count;
+/// LIFE-096: şifreli yol açık değilken eşitleme çağrısı. Yeniden denenmez;
+/// ileti sabittir (içerik, kimlik ya da sunucu yanıtı taşımaz).
+final class _PlainPathClosed implements Exception {
+  const _PlainPathClosed();
   @override
-  String toString() =>
-      'Sync needs review: $count local records have unknown remote history; local data retained.';
+  String toString() => SyncService.kPlainPathClosedMessage;
 }
 
 final class _PlainSyncSnapshot {
