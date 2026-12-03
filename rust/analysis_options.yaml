@@ -1,0 +1,10 @@
+analyzer:
+  exclude:
+    - lib/src/rust/**
+    - .dart_tool/**
+    - build/**
+
+linter:
+  rules:
+    - prefer_single_quotes
+    - avoid_print
