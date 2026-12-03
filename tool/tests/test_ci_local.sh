@@ -46,6 +46,24 @@ FAKE_FLUTTER_RC=1 PATH="$TMP/yeni/bin:$PATH" bash "$ROOT/tool/ci_local_rust_pubg
 # 7) kök verilmezse 64.
 bash "$ROOT/tool/ci_local_rust_pubget.sh" >/dev/null 2>&1; [ "$?" -eq 64 ] && ok "rust pubget: kök yok 64" || bad "rust pubget: kullanım kodu"
 
+# 8) LIFE-220: test adımı iki aşamadır — önce `--exclude-tags nested-flutter`, sonra `--tags nested-flutter
+#    --concurrency=1`; iki aşamanın sayımı toplanır; biri düşerse adım 1 ile düşer (ikisi de koşar).
+mkdir -p "$TMP/iki/bin"
+printf '#!/bin/sh\necho "$*" >> "%s/iki.calls"\ncase "$*" in\n  *--exclude-tags*) echo "00:01 +10 ~1: All tests passed!"; exit "${FAKE_RC1:-0}" ;;\n  *--tags*) echo "00:01 +3 -${FAKE_F2:-0}: done"; exit "${FAKE_RC2:-0}" ;;\nesac\nexit 99\n' "$TMP" > "$TMP/iki/bin/flutter"
+chmod +x "$TMP/iki/bin/flutter"
+out="$(FLUTTER="$TMP/iki/bin/flutter" bash "$ROOT/tool/ci_local_test.sh" 2>&1)"; rc=$?
+{ [ "$rc" -eq 0 ] && echo "$out" | tail -n 1 | grep -q '^00:00 +13 ~1: toplam'; } \
+  && ok "test adımı: iki aşama, sayım toplandı (+13 ~1), çıkış 0" || bad "test adımı toplam: rc=$rc son='$(echo "$out" | tail -n 1)'"
+[ "$(sed -n 1p "$TMP/iki.calls")" = "test --reporter compact --exclude-tags nested-flutter" ] \
+  && [ "$(sed -n 2p "$TMP/iki.calls")" = "test --reporter compact --concurrency=1 --tags nested-flutter" ] \
+  && ok "test adımı: aşama sırası ve bayraklar" || bad "test adımı: aşama sırası/bayrakları"
+out="$(FAKE_RC2=1 FAKE_F2=1 FLUTTER="$TMP/iki/bin/flutter" bash "$ROOT/tool/ci_local_test.sh" 2>&1)"; rc=$?
+{ [ "$rc" -eq 1 ] && echo "$out" | tail -n 1 | grep -q '^00:00 +13 ~1 -1: toplam'; } \
+  && ok "test adımı: 2. aşama düşerse çıkış 1, düşen sayılır" || bad "test adımı 2. aşama düşüşü: rc=$rc"
+out="$(FAKE_RC1=1 FLUTTER="$TMP/iki/bin/flutter" bash "$ROOT/tool/ci_local_test.sh" 2>&1)"; rc=$?
+[ "$rc" -eq 1 ] && [ "$(grep -c -e '--concurrency=1 --tags' "$TMP/iki.calls")" -ge 3 ] \
+  && ok "test adımı: 1. aşama düşse de 2. aşama koşar, çıkış 1" || bad "test adımı 1. aşama düşüşü: rc=$rc"
+
 # Geçici dizin ($TMP) küçüktür ve işletim sistemi temizler; silme bilerek yapılmaz (rm -r yasağı).
 [ "$fail" -eq 0 ] && echo "ci_local sözleşme testi: TEMİZ" || echo "ci_local sözleşme testi: DÜŞTÜ"
 exit "$fail"
