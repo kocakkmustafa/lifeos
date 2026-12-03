@@ -197,6 +197,33 @@ void main() {
       expect(await queued(), [PendingPurgeQueue.digest('acct-zzz')]);
     });
 
+    test('yeniden denemede silme yine başarısızsa (yazılamıyor) girdi kuyrukta '
+        'KALIR, sayı bekleyeni gösterir', () async {
+      final mem = InMemoryConsentStore(initial: initial());
+      final s = ConsentService(
+        store: mem,
+        remote: _NoRemote(),
+        effects: const NoConsentEffects(),
+        accountId: () => b,
+        onSnapshot: (_) {},
+      );
+      await PendingPurgeQueue.add(a);
+      mem.failWrites = true;
+      expect(await s.retryPendingPurges(), 1);
+      expect(await queued(), [PendingPurgeQueue.digest(a)]);
+      expect(
+        mem.read().history(ConsentPurpose.aiTransfer, accountId: a),
+        isNotEmpty,
+      );
+      mem.failWrites = false;
+      expect(await s.retryPendingPurges(), 0);
+      expect(await queued(), isEmpty);
+      expect(
+        mem.read().history(ConsentPurpose.aiTransfer, accountId: a),
+        isEmpty,
+      );
+    });
+
     test('depo atarsa (kapalı kutu dışı beklenmeyen hata) silindi denmez ve '
         'kuyruğa girer', () async {
       final s = ConsentService(
