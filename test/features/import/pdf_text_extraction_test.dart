@@ -300,7 +300,7 @@ void main() {
     // koyabiliyordu (tekil koşuda ~%15 düşüş); süre aşımı yolu gerçek okuma
     // hızına bağlı olmamalı. Burada çocuk iş hiç yanıt vermez ama canlı kalır:
     // süre aşımı tek olası sonuçtur, zamanlamadan bağımsızdır.
-    test('süre aşımı → timedOut (yanıt vermeyen çocuk iş kesilir)', () async {
+    test('süre aşımı → timedOut (yanıt vermeyen çocuk iş)', () async {
       const timeout = Duration(milliseconds: 200);
       final sw = Stopwatch()..start();
       await expectLater(

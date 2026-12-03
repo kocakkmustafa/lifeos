@@ -77,6 +77,7 @@ class PdfGraphicsTextReader implements PdfPageTextReader {
 }
 
 /// Çocuk isolate'a verilen iş: (sonuç portu, PDF baytları, sayfa sınırı).
+@visibleForTesting
 typedef PdfReaderIsolateEntry = void Function((SendPort, Uint8List, int) args);
 
 void _entry((SendPort, Uint8List, int) args) {
