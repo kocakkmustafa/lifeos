@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -80,7 +81,9 @@ class CoreConsentEffects implements ConsentEffects {
     } finally {
       // Bayrak yazımı atsa bile yürütücü (yerel kayıt zaten yazıldı) çağrılır:
       // kapatırken native işleyici açık KALMAZ.
-      await CrashReportingRuntime.apply(enabled);
+      // `enabled` değil, çağrı ANINDAKİ kapı uygulanır: verme saklanırken
+      // oturum A→B/çıkışa döndüyse Sentry yeni sahipte açık kalmaz (Codex P1).
+      await CrashReportingRuntime.apply(crashReportingAllowed());
     }
   }
 

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
@@ -112,6 +113,37 @@ void main() {
       );
     },
   );
+
+  group('uçuştaki R3 verme etkisi sahibi yeniden doğrular (Codex P1)', () {
+    test('verme saklanırken sahip B olduysa Sentry AÇILMAZ', () async {
+      owner = 'b'; // verme A için başladı; etki çalışırken oturum B
+      await const CoreConsentEffects().setCrashReporting(true);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      expect(inits, 0);
+    });
+
+    test('verme saklanırken oturum kapandıysa Sentry AÇILMAZ', () async {
+      owner = null;
+      await const CoreConsentEffects().setCrashReporting(true);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+    });
+
+    test('aynı hesapta verme tamamlanınca Sentry açılır', () async {
+      owner = 'a';
+      await const CoreConsentEffects().setCrashReporting(true);
+      expect(CrashReportingRuntime.isRunning, isTrue);
+      expect(inits, 1);
+    });
+
+    test('Sentry B açıkken geç gelen A verme etkisi onu kapatır', () async {
+      owner = 'a';
+      await const CoreConsentEffects().setCrashReporting(true);
+      expect(CrashReportingRuntime.isRunning, isTrue);
+      owner = 'b';
+      await const CoreConsentEffects().setCrashReporting(true);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+    });
+  });
 
   test('izin kaydı yenilenince (invalidate) dinleyici bozulmaz', () async {
     final c = make();
