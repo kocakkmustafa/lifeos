@@ -395,6 +395,7 @@ void main() {
         session: () => const AiGatewaySession(_user, _session, 'fixture'),
         epoch: () => generation,
         isWiping: () => false,
+        consentAllows: (_, _) => true,
       );
       await expectLater(
         gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true),
