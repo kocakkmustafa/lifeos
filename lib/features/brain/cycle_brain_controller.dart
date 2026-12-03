@@ -39,7 +39,7 @@ class CycleProfile {
 
 /// **Regl / Kadın Fizyolojisi → Beyin** (vizyon manşeti: faz → enerji → iş →
 /// ilişki). Şu ana dek HİÇ toplanmıyordu. Profil cihazda şifreli beyin
-/// hücrelerine yazılır; faz çıkarımı SAF + deterministik (Gemma gerekmez).
+/// hücrelerine yazılır; faz çıkarımı SAF + deterministik (model gerekmez).
 ///
 /// Claude Design koşullu onboarding adımı yalnız [submit] çağırır; faz mantığı +
 /// beyin entegrasyonu burada. [phaseOn] ekran "bugünkü faz"ı göstermek için.

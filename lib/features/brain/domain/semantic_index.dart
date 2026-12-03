@@ -4,7 +4,7 @@ import 'dart:math' as math;
 ///
 /// Gerçek implementasyon **ObjectBox 4.x HNSW** (M=30, efConstruction≥200,
 /// Cosine) olacak; şimdilik `InMemorySemanticIndex` ile GraphRAG mantığı gerçek
-/// DB olmadan doğrulanır. Vektörler EmbeddingGemma 300M'den gelir; PII İÇERMEZ
+/// DB olmadan doğrulanır. Vektörler [BrainEmbedder]dan gelir (bugün boş; LIFE-103a); PII İÇERMEZ
 /// (yalnız {cellId, vektör}), ham metin şifreli Drift'te kalır.
 abstract class SemanticIndex {
   Future<void> put(String cellId, List<double> vector);

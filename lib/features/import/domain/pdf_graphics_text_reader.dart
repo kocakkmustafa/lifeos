@@ -17,9 +17,20 @@ import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 /// Not: `dart:isolate` web hedefinde desteklenmez; import ekranı yalnız
 /// mobil/masaüstü hedeflerde kullanılır (ADR-0010).
 class PdfGraphicsTextReader implements PdfPageTextReader {
-  const PdfGraphicsTextReader({this.timeout = const Duration(seconds: 30)});
+  /// [isolateEntry] yalnız testler içindir: süre aşımı yolunu, gerçek bir
+  /// ayrıştırmanın hızına (ve işletim sisteminin zamanlamasına) bağlamadan,
+  /// hiç yanıt vermeyen bir çocuk iş fonksiyonuyla deterministik sınamak için.
+  /// Üretimde hiçbir çağıran vermez; varsayılan `_entry`dir.
+  const PdfGraphicsTextReader({
+    this.timeout = const Duration(seconds: 30),
+    @visibleForTesting this.isolateEntry = _entry,
+  });
 
   final Duration timeout;
+
+  /// Çocuk isolate'ın çalıştırdığı üst düzey iş fonksiyonu.
+  @visibleForTesting
+  final PdfReaderIsolateEntry isolateEntry;
 
   @override
   Future<List<String>> readPages(
@@ -30,7 +41,7 @@ class PdfGraphicsTextReader implements PdfPageTextReader {
     Isolate? isolate;
     try {
       isolate = await Isolate.spawn(
-        _entry,
+        isolateEntry,
         (port.sendPort, bytes, maxPages),
         onExit: port.sendPort,
         errorsAreFatal: true,
@@ -64,6 +75,10 @@ class PdfGraphicsTextReader implements PdfPageTextReader {
     }
   }
 }
+
+/// Çocuk isolate'a verilen iş: (sonuç portu, PDF baytları, sayfa sınırı).
+@visibleForTesting
+typedef PdfReaderIsolateEntry = void Function((SendPort, Uint8List, int) args);
 
 void _entry((SendPort, Uint8List, int) args) {
   args.$1.send(readPdfPagesSync(args.$2, args.$3));

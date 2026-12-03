@@ -11,7 +11,7 @@ import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -28,47 +28,19 @@ class _PremiumAll extends PremiumService {
   bool hasAccess(PremiumFeature feature) => true;
 }
 
-/// Konfigüre edilebilir sahte cihaz-içi AI: model VARMIŞ gibi davranır
-/// (embed sabit vektör, generate sabit metin). [calls] proves the ask flow
-/// never falls back to local retrieval/generation behind the gateway.
-class _FakeAi implements LocalAiService {
-  _FakeAi() : gen = 'test cevabı';
-
-  final String gen;
+/// Sabit vektör dönen sahte gömme. [calls] proves the insights screen never
+/// falls back to local retrieval/embedding behind the gateway.
+class _FakeEmbedder implements BrainEmbedder {
   int calls = 0;
 
   @override
-  Future<bool> isAvailable() async => true;
-  @override
-  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
   }) async {
-    calls++;
-    return gen;
-  }
-
-  @override
-  Future<List<double>> embed(String text) async {
     calls++;
     return const [1.0, 0.0];
   }
-
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async => const {};
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => '';
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async => '';
 }
 
 /// Güçlü pozitif korelasyonlu (sleep ↔ mood) ölçüm hücreleriyle dolu repo +
@@ -123,7 +95,7 @@ AiGatewayClient _gateway({
 Widget _harness({
   required InMemoryBrainRepository repo,
   required SemanticIndex index,
-  required LocalAiService ai,
+  required BrainEmbedder embedder,
   AiGatewayClient? gateway,
 }) {
   return ProviderScope(
@@ -133,7 +105,7 @@ Widget _harness({
       ),
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
-      localAiServiceProvider.overrideWithValue(ai),
+      brainEmbedderProvider.overrideWithValue(embedder),
       premiumServiceProvider.overrideWithValue(const _PremiumAll()),
     ],
     child: const MaterialApp(
@@ -163,7 +135,9 @@ void main() {
   ) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
-    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+    );
     // FutureProvider taraması çözülür.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -218,7 +192,7 @@ void main() {
           aiGatewayClientProvider.overrideWithValue(_gateway(enabled: true)),
           brainRepositoryProvider.overrideWithValue(repo),
           semanticIndexProvider.overrideWithValue(index),
-          localAiServiceProvider.overrideWithValue(_FakeAi()),
+          brainEmbedderProvider.overrideWithValue(_FakeEmbedder()),
           premiumServiceProvider.overrideWithValue(const _PremiumAll()),
         ],
         child: MaterialApp.router(
@@ -246,7 +220,9 @@ void main() {
     _useTallView(tester);
     final repo = InMemoryBrainRepository();
     final index = InMemorySemanticIndex();
-    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -270,8 +246,10 @@ void main() {
   ) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
-    final ai = _FakeAi();
-    await tester.pumpWidget(_harness(repo: repo, index: index, ai: ai));
+    final embedder = _FakeEmbedder();
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, embedder: embedder),
+    );
     await settleAiGateway(tester);
 
     expect(find.text('BEYNE SOR'), findsNothing);
@@ -279,7 +257,7 @@ void main() {
     expect(find.byKey(const ValueKey('brain-ask-field')), findsNothing);
     expect(find.byKey(const ValueKey('life-chat-link')), findsOneWidget);
     expect(find.textContaining('Güçlü · 1'), findsOneWidget);
-    expect(ai.calls, 0);
+    expect(embedder.calls, 0);
   });
 
   testWidgets('v2: satır açılınca %95 aralığı ve medyan açıklaması görünür', (
@@ -287,7 +265,9 @@ void main() {
   ) async {
     _useTallView(tester);
     final (repo, index) = await _populated();
-    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -323,7 +303,9 @@ void main() {
         );
       }
     }
-    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _FakeAi()));
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, embedder: _FakeEmbedder()),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
