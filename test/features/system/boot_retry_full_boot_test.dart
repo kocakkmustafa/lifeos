@@ -12,12 +12,16 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'package:lifeos/app/di/private_data_erasure.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
@@ -109,9 +113,22 @@ void main() {
   var appLive = false;
   late Future<void> Function(WidgetTester) kill; // = killProcess (aşağıda)
 
+  /// Android davranışı bu testlerin önkoşuludur (anahtar deposu dosyası).
+  /// Bayrak test gövdesinin SONUNDA sıfırlanır: flutter_test değişmezleri
+  /// `tearDown`dan ÖNCE denetler ve bayrak açık kalırsa testi düşürür.
+  void appTest(String name, Future<void> Function(WidgetTester) body) {
+    testWidgets(name, (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        await body(tester);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
   setUp(() async {
     appLive = false;
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     SharedPreferences.setMockInitialValues({});
     EncryptionKeyManager.disableDevFallbackForTesting = true;
     HiveEncryptionService.disableDevFallbackForTesting = true;
@@ -144,6 +161,11 @@ void main() {
         case 'delete':
           secure.remove(key);
           return null;
+        case 'deleteAll':
+          // Sıfırlama (`SecureWipeService`) `deleteAll` + `readAll` boş mu
+          // doğrulaması yapar; taklit gerçek depo gibi hepsini siler.
+          secure.clear();
+          return null;
         case 'readAll':
           return Map.of(secure);
         default:
@@ -157,7 +179,6 @@ void main() {
     await Hive.close();
     messenger.setMockMethodCallHandler(channel, null);
     PathProviderPlatform.instance = previousPaths;
-    debugDefaultTargetPlatformOverride = null;
     EncryptionKeyManager.disableDevFallbackForTesting = false;
     HiveEncryptionService.disableDevFallbackForTesting = false;
     HiveEncryptionService.forgetCachedCipherAfterErasure();
@@ -173,6 +194,11 @@ void main() {
   /// `proceed` verir, burada aynısını döndürür).
   Future<void> launch(WidgetTester tester) async {
     appLive = true;
+    // Varsayılan 800×600 yüzeyde kurtarma ekranının alt düğmeleri ekran dışında
+    // kalır (ilk koşuda «Yerel veriyi sıfırla» y=620 vuruş testinden düştü).
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     // Test başarısız olsa bile ekran ve veri tabanı GERÇEK zamanda kapanır
     // (sahte zamanda kapatmaya çalışmak sonsuza dek bekler).
     addTearDown(() async {
@@ -186,6 +212,11 @@ void main() {
         }),
       ],
     );
+    // Gerçek kök (`main.dart`) silme köprüsünü açılışta okuyup kaydeder:
+    // sıfırlama sonunda `SecureWipeService` onu tüm sağlayıcıları (başarısız
+    // açılmış `appDatabaseProvider` dahil) yenilemek için kullanır. Kaydı
+    // olmayan bir test, yeniden denemede eski DB örneğini görürdü.
+    container.read(privateDataErasureProvider);
     await tester.runAsync(
       () => tester.pumpWidget(
         UncontrolledProviderScope(
@@ -218,6 +249,19 @@ void main() {
     appLive = false;
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() async {
+      // Anahtarı yitik telefonda AÇILAMAMIŞ veri tabanını kapatmak, drift
+      // `LazyDatabase.close` içinde aynı `LocalDataKeyMissingException`ı yeniden
+      // yükseltir (süreç ölümünde bu kapanış hiç koşmaz; sağlayıcı yok edilirken
+      // ise kimsenin beklemediği bir hata olarak testi düşürür). Önce burada,
+      // beklenerek kapatılır; YALNIZ bu istisna yutulur. (`AppDatabase.close`
+      // sonucu önbellekler: yok edilirken aynı, zaten ele alınmış sonuç döner.)
+      if (container.read(appDatabaseProvider.exists)) {
+        try {
+          await container.read(appDatabaseProvider).close();
+        } on LocalDataKeyMissingException {
+          // beklenen: hiç açılmamış veri tabanı
+        }
+      }
       container.dispose();
       await Hive.close();
     });
@@ -271,7 +315,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('A1 uçtan uca: anahtar kaybı → kurtarma ekranı → sıfırla → '
+  appTest('A1 uçtan uca: anahtar kaybı → kurtarma ekranı → sıfırla → '
       'otomatik tam açılış (Hive + taşıma kapısı) → gerçek taşıma dosyası '
       'geri yüklenir', (tester) async {
     await keyLostColdStart(tester);
@@ -331,7 +375,7 @@ void main() {
     });
   });
 
-  testWidgets('A2 sıfırlamasız «Tekrar dene»: tam açılış koşar, Hive yeniden '
+  appTest('A2 sıfırlamasız «Tekrar dene»: tam açılış koşar, Hive yeniden '
       'başlatılmaz, hiçbir dosya değişmez, ekran yine kurtarma ekranı', (
     tester,
   ) async {
@@ -370,29 +414,24 @@ void main() {
     expect(ready, findsNothing);
   });
 
-  testWidgets(
-    'A3 yarıda kalmış silme + yeniden dene: silme sürdürülür, ardından '
-    'tam açılış',
-    (tester) async {
-      await keyLostColdStart(tester);
-      // Silme başlamış ama bitmemiş (süreç ölmüş): içerik taşımayan işaret.
-      await tester.runAsync(() => FailureJournal.setWipeState('started'));
+  appTest('A3 yarıda kalmış silme + yeniden dene: silme sürdürülür, ardından '
+      'tam açılış', (tester) async {
+    await keyLostColdStart(tester);
+    // Silme başlamış ama bitmemiş (süreç ölmüş): içerik taşımayan işaret.
+    await tester.runAsync(() => FailureJournal.setWipeState('started'));
 
-      await tester.tap(
-        find.widgetWithText(FilledButton, l10n.sysRecoveryRetry),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      await settleUntil(tester, ready);
+    await tester.tap(find.widgetWithText(FilledButton, l10n.sysRecoveryRetry));
+    await tester.pump(const Duration(milliseconds: 100));
+    await settleUntil(tester, ready);
 
-      expect(HiveService.isInitialized, isTrue);
-      expect(gateCalls, 1);
-      await tester.runAsync(() async {
-        expect(await FailureJournal.getWipeState(), 'completed');
-      });
-    },
-  );
+    expect(HiveService.isInitialized, isTrue);
+    expect(gateCalls, 1);
+    await tester.runAsync(() async {
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+  });
 
-  testWidgets('A5 geçici hata (güvenli depo okunamadı) + sıfırlamasız yeniden '
+  appTest('A5 geçici hata (güvenli depo okunamadı) + sıfırlamasız yeniden '
       'dene: veri ve taşıma kapısı durumu değişmez, açılış tamamlanır', (
     tester,
   ) async {
@@ -434,5 +473,19 @@ void main() {
       isTrue,
       reason: 'hiçbir dosya silinmedi',
     );
+  });
+
+  // A6 · sıfırlamanın ilk adımı: silme köprüsü açık kaynakları kapatır
+  // (`SecureWipeService.wipeAllData` → `PrivateDataResources.closeAll`). Anahtarı
+  // yitik telefonda `appDatabaseProvider` AÇILAMAMIŞ bir veri tabanı tutar;
+  // kapatma bunu açmaya kalkıp aynı `LocalDataKeyMissingException`ı yeniden
+  // fırlatırsa sıfırlama daha ilk adımda düşer ve kullanıcı kurtarma ekranından
+  // çıkamaz (A1'in bulduğu hata).
+  appTest('A6 anahtarı yitik telefonda silme köprüsü açılamamış veri '
+      'tabanını kapatırken düşmez', (tester) async {
+    await keyLostColdStart(tester);
+    await tester.runAsync(() async {
+      await PrivateDataResources.closeAll();
+    });
   });
 }
