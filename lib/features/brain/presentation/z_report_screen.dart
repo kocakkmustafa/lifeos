@@ -17,7 +17,6 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/z_report_pipeline.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -26,17 +25,15 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// Üç bölüm:
 ///  1. **Sesli rapor** — kayıt başlat/durdur ([audioCaptureServiceProvider]).
-///     Durunca [LocalAiService.transcribe] transkripti DÜZENLENEBİLİR bir
-///     TextField'a düşürür. Gemma native ses yoksa/boş dönerse (örn.
-///     `standard` profilde — yalnız `full`/E4B native ses destekler), kayıtla
-///     PARALEL dinleyen platform [VoiceRecordingService] (`speech_to_text`)
-///     yedeğine düşer; o da boşsa mevcut metin korunur, kullanıcı elle yazar.
-///     LocalAi and OS speech recognition are separate capabilities. OS speech
-///     processing/network availability depends on the device and provider;
-///     a locale match alone does not establish offline or language support.
+///     Kayıtla PARALEL dinleyen platform [VoiceRecordingService]
+///     (`speech_to_text`) transkripti DÜZENLENEBİLİR bir TextField'a düşürür;
+///     boşsa mevcut metin korunur, kullanıcı elle yazar. Telefonda AI modeli
+///     yoktur (LIFE-093). OS speech processing/network availability depends on
+///     the device and provider; a locale match alone does not establish
+///     offline or language support.
 ///  2. **Yemek fotoğrafı** — çek/galeriden seç ([photoCaptureServiceProvider]),
-///     küçük önizleme(ler). [LocalAiService.describeImage] stub'da boş → "AI
-///     hazır olunca otomatik analiz" notu.
+///     küçük önizleme(ler). Fotoğraf çözümlemesi yoktur: ekran bunu açıkça
+///     söyler ("analiz edilmedi" kartı).
 ///  3. **Günü işle** — read-only preview; explicit save/undo follows review.
 ///     [BrainService.ingestZReport] prepares candidates;
 ///     varsa onay bekleyen metrikler gösterilir.
@@ -94,8 +91,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
   /// Seçilen/çekilen yemek fotoğrafı dosya yolları (birden çok eklenebilir).
   final List<String> _photoPaths = <String>[];
 
-  /// Fotoğraf eklendi ama cihaz-içi AI hiçbirini açıklayamadı (model yok /
-  /// çok-modlu değil). Ekran bunu açıkça söyler — sessizce yutmaz.
+  /// Fotoğraf eklendi ama hiçbiri çözümlenmez (telefonda AI modeli yok).
+  /// Ekran bunu açıkça söyler — sessizce yutmaz.
   bool _photosNotAnalyzed = false;
 
   /// Mikrofon açılamadı (izin yok / plugin yok) — kayıt göstergesi YANMAZ ve
@@ -103,18 +100,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
   bool _micFailed = false;
   bool _micDenied = false;
 
-  /// Fotoğraflar bu turda AI'a verildi mi (açıklamalar transkripte eklendi).
-  /// İkinci basışta yeniden açıklanmaz — kullanıcı metni onaylamış olur.
-  bool _photosDescribed = false;
-
-  /// Bazı fotoğraflar açıklanamadı (hepsi değil) — kısmi başarısızlık da
-  /// sessizce yutulmamalı.
-  bool _photosPartlyFailed = false;
-
-  /// Platform `speech_to_text` yedeği — [LocalAiService.transcribe] (Gemma
-  /// native ses) boş dönerse (örn. `standard` profilde native ses yok)
-  /// devreye girer. Kayıtla PARALEL dinler; kendi try/catch'iyle sessizce
-  /// düşer, hiçbir yolu bloklamaz.
+  /// Platform `speech_to_text` — tek transkript kaynağı. Kayıtla PARALEL
+  /// dinler; kendi try/catch'iyle sessizce düşer, hiçbir yolu bloklamaz.
   late final VoiceRecordingService _sttFallback =
       widget.createVoiceRecordingService?.call() ?? VoiceRecordingService();
 
@@ -307,29 +294,13 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       // Invalidate the speech wrapper immediately, even if audio.stop is slow.
       // The helper handles rejection now, before this Future is awaited below.
       final stoppedSpeech = _stopSpeechBestEffort();
-      String? path;
       try {
-        path = await _stopOwnedAudio(_recordingAudioLease!);
+        await _stopOwnedAudio(_recordingAudioLease!);
       } catch (_) {
-        path = null; // Retain uncertain ownership; no native success claim.
+        // Retain uncertain ownership; no native success claim.
       }
       if (!_attemptIsCurrent(attempt)) return;
-      final fallbackText = await stoppedSpeech;
-      if (!_attemptIsCurrent(attempt)) return;
-      String text = '';
-      if (path != null && path.isNotEmpty) {
-        try {
-          // A BCP47 model hint; independent of native recognizer capability.
-          text = await ref
-              .read(localAiServiceProvider)
-              .transcribe(path, locale: appLanguageTag);
-        } catch (_) {
-          text = '';
-        }
-      }
-      if (text.trim().isEmpty && fallbackText.trim().isNotEmpty) {
-        text = fallbackText;
-      }
+      final text = await stoppedSpeech;
       if (!_attemptIsCurrent(attempt)) return;
       setState(() {
         _transcribing = false;
@@ -387,19 +358,14 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
         _recordingLanguageTag = appLanguageTag;
       });
       try {
-        final activeModel = await ref
-            .read(localAiServiceProvider)
-            .activeModel();
         if (!_mayStartSpeech(attempt)) return;
-        if (!activeModel.capabilities.contains(AiCapability.transcribe)) {
-          final initialized = await _sttFallback.initialize();
-          if (!_mayStartSpeech(attempt)) return;
-          if (initialized) {
-            await _sttFallback.startListening(localeId: appLanguageTag);
-          }
+        final initialized = await _sttFallback.initialize();
+        if (!_mayStartSpeech(attempt)) return;
+        if (initialized) {
+          await _sttFallback.startListening(localeId: appLanguageTag);
         }
       } catch (_) {
-        // Manual entry survives provider/model failures; no native guarantee.
+        // Manual entry survives provider failures; no native guarantee.
       }
     }
   }
@@ -436,7 +402,6 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     }
     if (_result != null) _reviewOwner?.discardZReport(_result!);
     final transcript = _transcriptCtrl.text.trim();
-    final photoPrompt = AppLocalizations.of(context)!.brainZReportPhotoPrompt;
     FocusScope.of(context).unfocus();
 
     // Hiç girdi yoksa (ne metin ne foto) → nazik bilgi, beyne dokunma.
@@ -474,58 +439,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     });
 
     ZReportResult? result;
-    var describedPhotos = 0;
     try {
       final now = DateTime.now();
       final day = DateTime(now.year, now.month, now.day);
-
-      // v2 L-029(b) — fotoğraflar eskiden HİÇBİR yere gitmiyordu:
-      // `describeImage()`'ın kod tabanında 0 çağrısı vardı, `_photoPaths`
-      // yalnız boşluk kontrolünde kullanılıyordu; buna rağmen arayüz "AI
-      // hazır olunca otomatik analiz edilir" diyordu.
-      //
-      // DENETİM DÜZELTMESİ (onaysız yazım): açıklamayı doğrudan beyne
-      // göndermek, kullanıcının HİÇ GÖRMEDİĞİ bir model metninden kalıcı
-      // hücre üretmek olurdu — L3 hızlı-kayıt akışının zorunlu onay-sheet'i
-      // ile açık çelişki. Bunun yerine açıklama, kullanıcının kendi
-      // DÜZENLENEBİLİR transkript alanına eklenir: ne yazıldığını görür,
-      // silebilir/düzeltebilir, işlemeyi kendisi tetikler.
-      if (_photoPaths.isNotEmpty && !_photosDescribed) {
-        final ai = ref.read(localAiServiceProvider);
-        final descriptions = <String>[];
-        var failed = 0;
-        for (final path in _photoPaths) {
-          try {
-            final desc = await ai.describeImage(path, photoPrompt);
-            if (!brainIsCurrent) return;
-            if (desc.trim().isNotEmpty) {
-              descriptions.add(desc.trim());
-            } else {
-              failed++;
-            }
-          } catch (_) {
-            failed++;
-          }
-        }
-        describedPhotos = descriptions.length;
-        if (!brainIsCurrent) return;
-        if (descriptions.isNotEmpty) {
-          final existing = _transcriptCtrl.text.trim();
-          _transcriptCtrl.text = [
-            existing,
-            ...descriptions,
-          ].where((s) => s.isNotEmpty).join('\n');
-        }
-        setState(() {
-          _ingesting = false;
-          _photosDescribed = true;
-          _photosNotAnalyzed = descriptions.isEmpty;
-          _photosPartlyFailed = descriptions.isNotEmpty && failed > 0;
-        });
-        // Kullanıcı metni görüp onaylasın diye BURADA duruyoruz; işlemeyi
-        // yeniden "Günü beyne işle"ye basarak kendisi başlatır.
-        return;
-      }
 
       if (transcript.isEmpty) {
         result = const ZReportResult(cells: [], needsConfirmation: []);
@@ -590,8 +506,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
                 .map((c) => c.id) ??
             <String>[],
       );
-      // Fotoğraf var ama hiçbiri açıklanamadıysa kullanıcı bunu BİLMELİ.
-      _photosNotAnalyzed = _photoPaths.isNotEmpty && describedPhotos == 0;
+      // Fotoğraf var ama çözümlenmez: kullanıcı bunu BİLMELİ.
+      _photosNotAnalyzed = _photoPaths.isNotEmpty;
     });
   }
 
@@ -716,13 +632,6 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
               ),
             ),
           ],
-          if (_photosPartlyFailed) ...[
-            const SizedBox(height: LifeTokens.space3),
-            Text(
-              AppLocalizations.of(context)!.brainZReportPhotosPartlyAnalyzed,
-              style: LifeType.caption(context),
-            ),
-          ],
           if (_photosNotAnalyzed) ...[
             const SizedBox(height: LifeTokens.space3),
             Container(
@@ -741,22 +650,6 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
           if (_photoPaths.isNotEmpty) ...[
             const SizedBox(height: LifeTokens.space3),
             _PhotoStrip(paths: _photoPaths, onRemove: _removePhoto),
-            // v2 AI şeffaflığı (denetim 2026-07-29): bu satır KOŞULSUZ
-            // "AI hazır olunca otomatik analiz edilir" diyordu — analiz
-            // yapıldıktan (ya da başarısız olduktan) SONRA bile. Kullanıcı
-            // üstteki "zaten analiz edildi" kartıyla bu ileri-zaman cümlesini
-            // aynı anda görebiliyordu. Artık yalnız GERÇEKTEN bekleyen bir
-            // analiz varken görünür.
-            if (!_photosDescribed) ...[
-              const SizedBox(height: LifeTokens.space2),
-              Text(
-                AppLocalizations.of(context)!.brainZReportAutoAnalyzed,
-                style: LifeType.caption(context).copyWith(
-                  fontSize: 12,
-                  color: LifePalette.of(context).inkTertiary,
-                ),
-              ),
-            ],
           ],
 
           const SizedBox(height: LifeTokens.space6),

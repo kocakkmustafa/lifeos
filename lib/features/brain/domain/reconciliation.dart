@@ -9,8 +9,8 @@ import 'package:lifeos/features/brain/domain/cell.dart' show Provenance;
 /// Kanonik örnek: gün içinde "2L su içtim" (artımlı) + akşam Z-raporu "günü 3L
 /// ile tamamladım" (toplam) → sonuç **3L** (üzerine ekleme yok; +1L delta).
 ///
-/// SAF Dart, I/O yok → tam test edilebilir. Gemma SADECE bu motor `needs
-/// Confirmation=true` döndürdüğünde (belirsiz serbest-metin) devreye girer.
+/// SAF Dart, I/O yok → tam test edilebilir. Belirsiz serbest-metinde `needs
+/// Confirmation=true` döner ve kullanıcıya sorulur; model yoktur.
 
 /// Bir gözlemin niteliği.
 enum ObservationKind {
@@ -44,7 +44,7 @@ class ReconcileResult {
   /// Uzlaşılan nihai değer.
   final double value;
 
-  /// Belirsizlik var → kullanıcıya sorulmalı (Gemma serbest-metin yardımı).
+  /// Belirsizlik var → kullanıcıya sorulmalı (kullanıcı onayı).
   final bool needsConfirmation;
 
   /// İnsan-okur gerekçe (UI'da "neden bu değer" için).

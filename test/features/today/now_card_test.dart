@@ -11,7 +11,6 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/today/widgets/now_card.dart';
@@ -45,7 +44,6 @@ MoodBrainController _moodController() => MoodBrainController(
   BrainService(
     repo: InMemoryBrainRepository(),
     index: InMemorySemanticIndex(),
-    ai: const LocalAiServiceStub(),
   ),
 );
 

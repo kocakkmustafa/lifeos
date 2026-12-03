@@ -10,7 +10,6 @@ import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 
 const _text = 'Synthetic text, not user data';
@@ -77,16 +76,22 @@ Matcher _error(String code) =>
     isA<AiGatewayException>().having((e) => e.code, 'code', code);
 
 class _ErrorStreamClient extends http.BaseClient {
-  _ErrorStreamClient(this.status, {this.oversize = false});
+  _ErrorStreamClient(this.status, {this.oversize = false, this.bodyText});
   final int status;
   final bool oversize;
+
+  /// When set, this exact text is the first (and only) chunk; the stream then
+  /// stays open like the other bodies here.
+  final String? bodyText;
   bool cancelled = false;
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     late StreamController<List<int>> body;
     body = StreamController<List<int>>(
       onListen: () {
-        body.add(utf8.encode(oversize ? 'x' * 2048 : 'private upstream'));
+        body.add(
+          utf8.encode(bodyText ?? (oversize ? 'x' * 2048 : 'private upstream')),
+        );
       },
       onCancel: () {
         cancelled = true;
@@ -255,6 +260,89 @@ void main() {
       );
     }
   });
+  test(
+    'LIFE-193: üç yanıt ayrılır — rıza, ödeme ve geçici rıza hatası',
+    () async {
+      final cases = <(int, String, String)>[
+        // (HTTP durumu, sunucu gövde kodu, istemci kodu)
+        (403, 'consent_required', 'consent_required'),
+        (403, 'entitlement_required', 'entitlement_required'),
+        (503, 'consent_unavailable', 'consent_unavailable'),
+      ];
+      for (final (status, serverCode, clientCode) in cases) {
+        final f = _Fixture(
+          reply: (_) async =>
+              http.Response(jsonEncode({'error': serverCode}), status),
+        );
+        addTearDown(f.close);
+        final grant = await f.approve();
+        for (var i = 0; i < 2; i++) {
+          await expectLater(
+            f.gateway.execute(grant, AiTextTask.ask, _text),
+            throwsA(_error(clientCode)),
+            reason: '$status $serverCode',
+          );
+        }
+        expect(f.posts, 1, reason: 'yeniden deneme yok: $status $serverCode');
+        expect(grant.text, _text, reason: 'metin korunur');
+      }
+    },
+  );
+  test(
+    'LIFE-193 negatif: ödeme duvarı koduna YALNIZ 403 + açık entitlement_required '
+    'gövdesi götürür; gövdesiz, bozuk, büyük ya da yanlış durumdaki hiçbiri götürmez',
+    () async {
+      final cases = <(int, String, String)>[
+        // (HTTP durumu, gövde, beklenen istemci kodu)
+        (403, '', 'unavailable'),
+        (403, 'not json', 'unavailable'),
+        (403, 'x' * 2048, 'unavailable'),
+        (403, jsonEncode({'error': 'SECRET'}), 'unavailable'),
+        (403, jsonEncode({'error': 42}), 'unavailable'),
+        // Geçerli JSON ama 1 KB sınırını aşar: sınırlı okuma gövdeyi almaz.
+        // (`complete` kapısı ayrı testte: akış açık kalan geçerli gövde.)
+        (
+          403,
+          jsonEncode({'error': 'entitlement_required', 'pad': 'x' * 2048}),
+          'unavailable',
+        ),
+        (
+          403,
+          jsonEncode({'error': 'consent_required', 'pad': 'x' * 2048}),
+          'unavailable',
+        ),
+        (403, jsonEncode(['entitlement_required']), 'unavailable'),
+        // Kod yanlış durumla gelirse güvenilmez: tablo durum başınadır.
+        (403, jsonEncode({'error': 'consent_unavailable'}), 'unavailable'),
+        (503, jsonEncode({'error': 'entitlement_required'}), 'unavailable'),
+        (503, jsonEncode({'error': 'consent_required'}), 'unavailable'),
+        (
+          409,
+          jsonEncode({'error': 'entitlement_required'}),
+          'request_conflict',
+        ),
+        (429, jsonEncode({'error': 'entitlement_required'}), 'limit'),
+        (401, jsonEncode({'error': 'entitlement_required'}), 'signed_out'),
+      ];
+      for (final (status, body, expected) in cases) {
+        final f = _Fixture(reply: (_) async => http.Response(body, status));
+        addTearDown(f.close);
+        final grant = await f.approve();
+        Object? caught;
+        try {
+          await f.gateway.execute(grant, AiTextTask.ask, _text);
+        } catch (e) {
+          caught = e;
+        }
+        expect(caught, _error(expected), reason: '$status "$body"');
+        expect(
+          (caught as AiGatewayException).code,
+          isNot('entitlement_required'),
+          reason: 'ödeme duvarı açılmamalı: $status "$body"',
+        );
+      }
+    },
+  );
   test('metadata review stops before disclosure and any text upload', () async {
     var approvals = 0;
     final requests = <http.Request>[];
@@ -289,6 +377,32 @@ void main() {
     expect(requests.single.body, isEmpty);
     expect(requests.single.url.query, isEmpty);
   });
+  test('LIFE-193: gövde tam okunamadıysa (akış açık kaldı) geçerli '
+      'entitlement_required/consent_required bile güvenilmez', () async {
+    for (final serverCode in ['entitlement_required', 'consent_required']) {
+      final transport = _ErrorStreamClient(
+        403,
+        bodyText: jsonEncode({'error': serverCode}),
+      );
+      final generation = Object();
+      final gateway = AiGatewayClient(
+        enabled: true,
+        endpoint: Uri.https('fixture.invalid', '/gateway'),
+        publishableKey: 'fixture',
+        client: transport,
+        session: () => const AiGatewaySession(_user, _session, 'fixture'),
+        epoch: () => generation,
+        isWiping: () => false,
+      );
+      await expectLater(
+        gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true),
+        throwsA(_error('unavailable')),
+        reason: serverCode,
+      );
+      expect(transport.cancelled, isTrue, reason: serverCode);
+      transport.close();
+    }
+  });
   test(
     'every HTTP error stream is bounded and cancelled without leaking its body',
     () async {
@@ -304,11 +418,10 @@ void main() {
           epoch: () => generation,
           isWiping: () => false,
         );
+        // LIFE-193: bounded/oversize 403 body has no trusted `error`, so it is a
+        // plain "unavailable" (never the paywall).
         final code = status == 401
             ? 'signed_out'
-            // Server trial/subscription decision opens the paywall.
-            : status == 403
-            ? 'entitlement_required'
             : status == 409
             ? 'request_conflict'
             : status == 429
@@ -395,7 +508,6 @@ void main() {
       final brain = BrainService(
         repo: repo,
         index: InMemorySemanticIndex(),
-        ai: const LocalAiServiceStub(),
         gateway: f.gateway,
       );
       final grant = await f.approve();
@@ -415,7 +527,6 @@ void main() {
       final brain = BrainService(
         repo: repo,
         index: InMemorySemanticIndex(),
-        ai: const LocalAiServiceStub(),
         gateway: f.gateway,
       );
       await CaptureBrainBridge.fromService(
@@ -434,7 +545,6 @@ void main() {
       final brain = BrainService(
         repo: repo,
         index: InMemorySemanticIndex(),
-        ai: const LocalAiServiceStub(),
         gateway: f.gateway,
       );
       final grant = await f.approve(task: AiTextTask.metricsExtract);

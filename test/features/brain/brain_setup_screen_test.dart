@@ -9,39 +9,10 @@ import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
-
-/// AI'sız (model yok) stub — `embed` boş döner → indexAndLink güvenli no-op.
-/// Tohumlama deterministik akışının (upsert) AI olmadan da çalıştığını doğrular.
-class _StubAi implements LocalAiService {
-  @override
-  Future<bool> isAvailable() async => false;
-  @override
-  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async => '';
-  @override
-  Future<List<double>> embed(String text) async => const [];
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async => const {};
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => '';
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async => '';
-}
 
 /// Test yüzeyini uzun tutar → uzun kurulum formu tek ekrana sığar, ListView
 /// içindeki "Beynimi oluştur" butonu ekran-dışı kalmaz (tap güvenli).
@@ -55,7 +26,6 @@ void _useTallView(WidgetTester tester) {
 Widget _harness({
   required InMemoryBrainRepository repo,
   required SemanticIndex index,
-  required LocalAiService ai,
 }) {
   // Gerçek GoRouter: ekran tohumlama sonrası `/today`'e gider; bu rota
   // GoRouter.of(context).go(...) çağrısının güvenli çözülmesi için gerekir.
@@ -77,7 +47,9 @@ Widget _harness({
     overrides: [
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
-      localAiServiceProvider.overrideWithValue(ai),
+      // Gömme yok: embed boş döner → indexAndLink güvenli no-op. Tohumlama
+      // deterministik akışının (upsert) gömme olmadan da çalıştığını doğrular.
+      brainEmbedderProvider.overrideWithValue(const NoBrainEmbedder()),
       // L-027: normal (şifreli kalıcı) oturum; düşüş kipinde kurulum ekranı
       // başarı yerine uyarı gösterir (brain_storage_honesty_test.dart).
       brainStorageModeProvider.overrideWithValue(BrainStorageMode.encrypted),
@@ -97,11 +69,7 @@ void main() {
   ) async {
     _useTallView(tester);
     await tester.pumpWidget(
-      _harness(
-        repo: InMemoryBrainRepository(),
-        index: InMemorySemanticIndex(),
-        ai: _StubAi(),
-      ),
+      _harness(repo: InMemoryBrainRepository(), index: InMemorySemanticIndex()),
     );
     await tester.pump();
 
@@ -142,7 +110,7 @@ void main() {
       _useTallView(tester);
       final repo = InMemoryBrainRepository();
       await tester.pumpWidget(
-        _harness(repo: repo, index: InMemorySemanticIndex(), ai: _StubAi()),
+        _harness(repo: repo, index: InMemorySemanticIndex()),
       );
       await tester.pump();
 
@@ -163,7 +131,7 @@ void main() {
     _useTallView(tester);
     final repo = InMemoryBrainRepository();
     final index = InMemorySemanticIndex();
-    await tester.pumpWidget(_harness(repo: repo, index: index, ai: _StubAi()));
+    await tester.pumpWidget(_harness(repo: repo, index: index));
     await tester.pump();
 
     // 1) Bir hastalık ekle (Hastalıklar bölümünün TextField'ı → "Ekle").
@@ -255,11 +223,7 @@ void main() {
   testWidgets('eklenen etiket × ile kaldırılır', (tester) async {
     _useTallView(tester);
     await tester.pumpWidget(
-      _harness(
-        repo: InMemoryBrainRepository(),
-        index: InMemorySemanticIndex(),
-        ai: _StubAi(),
-      ),
+      _harness(repo: InMemoryBrainRepository(), index: InMemorySemanticIndex()),
     );
     await tester.pump();
 

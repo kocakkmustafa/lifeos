@@ -14,7 +14,6 @@ import Vision
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    OnDeviceLlmBridge.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AuroraAccessibilityBridge") {
       AuroraAccessibilityBridge.register(with: registrar)
     }

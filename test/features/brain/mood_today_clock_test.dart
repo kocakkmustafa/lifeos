@@ -5,14 +5,12 @@ import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 
 MoodBrainController _controller() => MoodBrainController(
   BrainService(
     repo: InMemoryBrainRepository(),
     index: InMemorySemanticIndex(),
-    ai: const LocalAiServiceStub(),
   ),
 );
 
