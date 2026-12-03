@@ -62,6 +62,7 @@ class _Env {
     session: () => owner,
     epoch: () => epoch,
     isWiping: () => wiping,
+    consentAllows: (_, _) => true,
   );
 
   Future<AiTextGrant> grant({

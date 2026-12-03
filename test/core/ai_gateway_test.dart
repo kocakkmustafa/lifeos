@@ -53,6 +53,7 @@ class _Fixture {
       session: () => owner,
       epoch: () => generation,
       isWiping: () => wiping,
+      consentAllows: (_, _) => true,
     );
   }
   AiGatewaySession? owner = const AiGatewaySession(
@@ -272,6 +273,7 @@ void main() {
       session: () => const AiGatewaySession(_user, _session, 'fixture'),
       epoch: () => generation,
       isWiping: () => false,
+      consentAllows: (_, _) => true,
     );
     await expectLater(
       gateway.prepare(
@@ -303,6 +305,7 @@ void main() {
           session: () => const AiGatewaySession(_user, _session, 'fixture'),
           epoch: () => generation,
           isWiping: () => false,
+          consentAllows: (_, _) => true,
         );
         final code = status == 401
             ? 'signed_out'

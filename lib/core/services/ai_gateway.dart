@@ -82,6 +82,7 @@ class AiGatewayClient {
     required this.session,
     required this.epoch,
     required this.isWiping,
+    required this.consentAllows,
   });
   final bool enabled;
   final Uri endpoint;
@@ -91,6 +92,14 @@ class AiGatewayClient {
   final AiGatewaySession? Function() session;
   final Object Function() epoch;
   final bool Function() isWiping;
+
+  /// Yerel rıza kapısı (LIFE-155): [task] bu hesapta, bu cihazda şu an açık
+  /// mı (R1 etkin + görevin sınıf tabanı). `false` iken kullanıcı metni taşıyan
+  /// HİÇBİR çağrı yapılmaz (`prepare` ilk istekten ÖNCE, `execute` POST'tan
+  /// önce reddeder; kod `consent_off`). Üstbilgi yoklaması ([checkAvailable])
+  /// ve rıza yönetimi ([putConsent] / [deleteConsent]) kullanıcı içeriği
+  /// taşımadığı için bu kapıya takılmaz.
+  final bool Function(AiTextTask task, String accountId) consentAllows;
   final Object _owner = Object();
   static const consentVersion = 'ai-text-v2';
 
@@ -174,6 +183,9 @@ class AiGatewayClient {
       throw const AiGatewayException('input_limit');
     }
     final owner = _current();
+    if (!consentAllows(task, owner.userId)) {
+      throw const AiGatewayException('consent_off');
+    }
     final revision = epoch();
     if (text.trim().isEmpty || utf8.encode(text).length > 16384) {
       throw const AiGatewayException('input_limit');
@@ -219,6 +231,31 @@ class AiGatewayClient {
     );
   }
 
+  /// Sunucudaki rıza kaydını yazar (`PUT`). [scope] `normal` içermelidir;
+  /// başka sınıflar kullanıcının açık seçimidir. Çağıran PUT/DELETE'i SIRAYLA
+  /// bekler (sunucu iç içe geçmeyi sıralamaz).
+  Future<void> putConsent(List<String> scope) async {
+    if (!scope.contains('normal')) {
+      throw ArgumentError.value(scope, 'scope', 'must contain normal');
+    }
+    final owner = _current();
+    final revision = epoch();
+    await _http(
+      'PUT',
+      owner,
+      body: {'consentVersion': consentVersion, 'scope': scope},
+    );
+    _check(owner, revision);
+  }
+
+  /// Sunucudaki rıza kaydını siler (`DELETE`, tekrar çağrılabilir).
+  Future<void> deleteConsent() async {
+    final owner = _current();
+    final revision = epoch();
+    await _http('DELETE', owner);
+    _check(owner, revision);
+  }
+
   void checkGrant(AiTextGrant grant, AiTextTask task, String text) {
     final owner = _current();
     _check(owner, grant._epoch);
@@ -234,6 +271,11 @@ class AiGatewayClient {
   Future<Object?> execute(AiTextGrant grant, AiTextTask task, String text) {
     checkGrant(grant, task, text);
     final owner = _current();
+    // Geri çekme bir sonraki isteği durdurur: onay penceresi ile gönderme
+    // arasında izin kapanmış olabilir. Zaten başlamış istek paylaşılır.
+    if (grant._result == null && !consentAllows(task, owner.userId)) {
+      throw const AiGatewayException('consent_off');
+    }
     // Both double taps and a later reuse share the same terminal Future/id.
     // Timeout does not mint a new id or silently retry a potentially billed call.
     return grant._result ??= _execute(grant, owner);

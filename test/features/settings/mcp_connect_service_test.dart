@@ -59,6 +59,7 @@ void main() {
     final remote = _Remote();
     final vault = _Vault();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: remote,
       vault: vault,
       clock: () => _now,
@@ -90,6 +91,7 @@ void main() {
   test('yenile: K3 kapanan kategori açık tokendan o an düşer', () async {
     final remote = _Remote();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: remote,
       vault: _Vault(),
       clock: () => _now,
@@ -110,6 +112,7 @@ void main() {
     final remote = _Remote();
     final vault = _Vault();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: remote,
       vault: vault,
       clock: () => _now,
@@ -136,6 +139,7 @@ void main() {
   test('sunucu yokken kurulamaz ve hiçbir şey saklanmaz', () async {
     final vault = _Vault();
     final service = McpConnectService(
+      consentGranted: () => true,
       remote: const DisabledMcpRemote(),
       vault: vault,
     );
@@ -154,7 +158,11 @@ void main() {
   });
 
   test('boş kapsam ya da desteklenmeyen süre reddedilir', () async {
-    final service = McpConnectService(remote: _Remote(), vault: _Vault());
+    final service = McpConnectService(
+      remote: _Remote(),
+      vault: _Vault(),
+      consentGranted: () => true,
+    );
     await expectLater(
       service.connect(
         label: 'x',

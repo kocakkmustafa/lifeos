@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/ai_config.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
@@ -50,6 +52,12 @@ final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
     epoch: () => ref.read(brainSessionProvider),
     isWiping: () =>
         BackupLifecycle.isWiping || !ref.read(brainSessionProvider).isCurrent,
+    // Yerel rıza kapısı (LIFE-155): her çağrıda güncel kayıt okunur.
+    consentAllows: (task, accountId) => aiTaskAvailability(
+      ref.read(consentSnapshotProvider),
+      task.wire,
+      accountId: accountId,
+    ).available,
   );
 });
 

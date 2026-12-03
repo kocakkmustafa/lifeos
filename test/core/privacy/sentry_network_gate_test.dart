@@ -25,7 +25,10 @@ import 'package:sentry/src/noop_hub.dart';
 import 'package:sentry/src/telemetry/span/transaction/sentry_tracer.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/services/sentry_privacy_gate.dart';
+import 'package:lifeos/domain/consent/consent.dart';
+import '../../helpers/consent_fixtures.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 Future<SentryTransaction> _transaction({bool sampled = true}) async {
@@ -78,6 +81,17 @@ Future<SentryTransaction> _transaction({bool sampled = true}) async {
   return transaction;
 }
 
+/// Çökme raporu AÇIK = yerel bayrak + R3 rızası kaydı (LIFE-155).
+Future<void> _enableWithConsent() async {
+  expect(
+    await const SecureSettingsConsentStore().write(
+      consentFixture(granted: {ConsentPurpose.crashReport}),
+    ),
+    isTrue,
+  );
+  await HiveService.writeCrashReportingEnabled(true);
+}
+
 void main() {
   group('LIFEOS-P0-01 — Sentry gizlilik kapıları', () {
     late Directory tempDir;
@@ -117,7 +131,7 @@ void main() {
         );
         await scope.addBreadcrumb(lifecycle);
         expect(scope.breadcrumbs, isEmpty);
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         await scope.addBreadcrumb(
           Breadcrumb.console(message: 'seeded-journal'),
         );
@@ -135,7 +149,7 @@ void main() {
       test(
         '$kind filters direct breadcrumbs without mutating source objects',
         () async {
-          await HiveService.writeCrashReportingEnabled(true);
+          await _enableWithConsent();
           final safeTime = DateTime.utc(2026, 9, 13);
           final lifecycle = Breadcrumb.fromJson({
             'timestamp': safeTime.toIso8601String(),
@@ -192,7 +206,7 @@ void main() {
     test(
       'breadcrumb allowlist accepts only exact finite lifecycle states',
       () async {
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         expect(options.beforeBreadcrumb, isNotNull);
         expect(options.beforeBreadcrumb!(null, Hint()), isNull);
         expect(
@@ -258,7 +272,7 @@ void main() {
     test(
       'lazy cast errors cannot restore raw breadcrumbs through SDK fallback',
       () async {
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         final malformed = Breadcrumb(
           category: 'app.lifecycle',
           type: 'navigation',
@@ -334,7 +348,7 @@ void main() {
     test(
       'consent=true: beforeSend hatayı geçirir ve user alanını temizler',
       () async {
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         expect(HiveService.readCrashReportingEnabled(), isTrue);
 
         final event = SentryEvent(
@@ -359,7 +373,7 @@ void main() {
     test(
       'BYOK-RED-13 provider credentials are structurally redacted',
       () async {
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         final event = SentryEvent(
           request: SentryRequest(
             url: 'https://provider.invalid/path?token=seeded-secret#private',
@@ -401,7 +415,7 @@ void main() {
       test(
         'transaction envelope is redacted; trace survives (sampled=$sampled)',
         () async {
-          await HiveService.writeCrashReportingEnabled(true);
+          await _enableWithConsent();
           final transaction = await _transaction(sampled: sampled);
           final before = transaction.toJson();
           final traceBefore = transaction.contexts.trace!;
@@ -461,7 +475,7 @@ void main() {
     test(
       'trace unknown fields cannot reintroduce redacted envelope keys',
       () async {
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         final transaction = await _transaction();
         transaction.contexts.trace = SentryTraceContext.fromJson({
           'trace_id': '11111111111111111111111111111111',
@@ -483,7 +497,7 @@ void main() {
     );
 
     test('consent revocation applies without recreating callbacks', () async {
-      await HiveService.writeCrashReportingEnabled(true);
+      await _enableWithConsent();
       expect(
         await options.beforeSendTransaction!(await _transaction(), Hint()),
         isNotNull,
@@ -507,7 +521,7 @@ void main() {
       ('/relative?token=seeded-query#seeded-fragment', '/relative'),
     ]) {
       test('both callbacks safely sanitize request URL $url', () async {
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         final transaction = await _transaction();
         transaction.request = SentryRequest(url: url, method: 'GET');
         final event = SentryEvent(
@@ -530,7 +544,7 @@ void main() {
     test(
       'a transaction with an absent trace is still safely sanitized',
       () async {
-        await HiveService.writeCrashReportingEnabled(true);
+        await _enableWithConsent();
         final transaction = await _transaction();
         transaction.contexts = Contexts();
         final result = await options.beforeSendTransaction!(

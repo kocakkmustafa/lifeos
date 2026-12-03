@@ -22,6 +22,8 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/today_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
+import 'package:lifeos/domain/consent/consent.dart';
+import '../../helpers/consent_fixtures.dart';
 import '../../support/in_memory_capture_candidate_store.dart';
 
 class _DeniedHealth extends HealthPlatformServiceStub {
@@ -90,6 +92,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         authUserProvider.overrideWith((ref) => Stream.value(null)),
+        ...consentOverrides(granted: {ConsentPurpose.health}),
         healthPlatformServiceProvider.overrideWithValue(
           health ?? HealthPlatformServiceStub(),
         ),

@@ -5,6 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 
 /// K6-A istemci akışı: bağlantı kur, özeti yenile, iptal et, günlüğü oku.
@@ -34,6 +36,11 @@ class McpAccessEntry {
 
 class McpUnavailable implements Exception {
   const McpUnavailable();
+}
+
+/// R4 (dış yapay zekâ / MCP erişimi rızası) yok: sunucuya hiçbir şey gitmez.
+class McpConsentRequired implements Exception {
+  const McpConsentRequired();
 }
 
 /// Sunucu ucu. Gerçek uygulama sunucu canlıya alınınca `lib/app/di`'de
@@ -150,10 +157,14 @@ class McpConnectService {
   McpConnectService({
     required this.remote,
     required this.vault,
+    required this.consentGranted,
     this.store = const McpTokenStore(),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
+  /// R4 etkin mi (LIFE-155). Kapalıyken [connect] ve [refreshAll] sunucuya
+  /// HİÇ gitmez; [revoke] / [revokeAll] her zaman çalışır (geri çekme yolu).
+  final bool Function() consentGranted;
   final McpRemote remote;
   final McpKeyVault vault;
   final McpTokenStore store;
@@ -168,6 +179,7 @@ class McpConnectService {
     required Set<String> enabledSensitive,
     required McpSnapshotSource snapshot,
   }) async {
+    if (!consentGranted()) throw const McpConsentRequired();
     if (!remote.available) throw const McpUnavailable();
     final scope = categories.intersection(
       allowedMcpCategories(enabledSensitive),
@@ -204,7 +216,7 @@ class McpConnectService {
     required Set<String> enabledSensitive,
     required McpSnapshotSource snapshot,
   }) async {
-    if (!remote.available) return;
+    if (!consentGranted() || !remote.available) return;
     final now = _clock();
     for (final r in await store.list()) {
       if (!r.isActive(now)) continue;
@@ -234,6 +246,22 @@ class McpConnectService {
     ]);
     await remote.revoke(tokenId);
   }
+
+  /// R4 geri çekilince: açık tüm belirteçler iptal edilir (anahtar cihazdan
+  /// silinir, kayıt iptal olarak kalır, sunucuya iptal gider). Biri sunucuya
+  /// iletilemese de diğerleri sürer; iletilemeyenlerin sayısı döner.
+  Future<int> revokeAll() async {
+    var failed = 0;
+    for (final r in await store.list()) {
+      if (r.revokedAt != null) continue;
+      try {
+        await revoke(r.tokenId);
+      } catch (_) {
+        failed++;
+      }
+    }
+    return failed;
+  }
 }
 
 final mcpRemoteProvider = Provider<McpRemote>(
@@ -244,6 +272,12 @@ final mcpConnectServiceProvider = Provider<McpConnectService>(
   (ref) => McpConnectService(
     remote: ref.watch(mcpRemoteProvider),
     vault: const SecureMcpKeyVault(),
+    consentGranted: () => ref
+        .read(consentSnapshotProvider)
+        .isGranted(
+          ConsentPurpose.externalAccess,
+          accountId: ref.read(consentAccountIdProvider),
+        ),
   ),
 );
 

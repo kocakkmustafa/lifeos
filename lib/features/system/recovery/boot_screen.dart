@@ -18,6 +18,7 @@ import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 
 /// Wraps the app and runs DB bootstrap. Shows loading/migration or RecoveryScreen on failure.
 class BootScreen extends ConsumerStatefulWidget {
@@ -61,9 +62,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       await MigrationRunner.run();
       // Owner rule 2026-10-23: crash reporting (incl. native handlers)
       // starts only now, when the stored consent can be read.
-      unawaited(
-        CrashReportingRuntime.apply(HiveService.readCrashReportingEnabled()),
-      );
+      unawaited(CrashReportingRuntime.apply(crashReportingAllowed()));
       if (!mounted) return;
       if (!ref
           .read(appearancePreferencesProvider.notifier)

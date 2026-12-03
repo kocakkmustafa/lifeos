@@ -91,9 +91,7 @@ void main() {
     ).readAsStringSync();
     expect(
       boot,
-      contains(
-        'CrashReportingRuntime.apply(HiveService.readCrashReportingEnabled())',
-      ),
+      contains('CrashReportingRuntime.apply(crashReportingAllowed())'),
     );
   });
 }
