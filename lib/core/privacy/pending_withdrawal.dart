@@ -120,11 +120,21 @@ abstract final class PendingWithdrawalFlag {
   static Future<void> clear() async {
     _carriedOver = false;
     if (!_persisted) return;
+    final SharedPreferences p;
     try {
-      final p = await prefs();
-      if (await p.remove(key) || await p.setBool(key, false)) {
+      p = await prefs();
+    } catch (_) {
+      return;
+    }
+    // Silme atarsa ya da false dönerse yedek (`false` yaz) AYRI denenir.
+    try {
+      if (await p.remove(key)) {
         _persisted = false;
+        return;
       }
+    } catch (_) {}
+    try {
+      if (await p.setBool(key, false)) _persisted = false;
     } catch (_) {}
   }
 

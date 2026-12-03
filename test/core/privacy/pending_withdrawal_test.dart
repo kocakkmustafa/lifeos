@@ -525,7 +525,7 @@ void main() {
         ).readAsStringSync();
         final load = src.indexOf('PendingWithdrawalFlag.load()');
         // Yorum satırlarındaki anmalar değil, gerçek çağrı ifadesi.
-      final init = src.indexOf('await HiveService.init();');
+        final init = src.indexOf('await HiveService.init();');
         expect(load, greaterThan(0), reason: 'BootScreen bayrağı yüklemeli');
         expect(init, greaterThan(0));
         expect(
