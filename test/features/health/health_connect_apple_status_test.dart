@@ -10,11 +10,13 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import '../../helpers/consent_fixtures.dart';
 
 class _NativeReadFixture extends HealthPlatformServiceStub {
   _NativeReadFixture({required this.apple});
@@ -95,6 +97,7 @@ void main() {
                 ProviderContainer freshContainer() => ProviderContainer(
                   overrides: [
                     healthPlatformServiceProvider.overrideWithValue(native),
+                    ...consentOverrides(granted: {ConsentPurpose.health}),
                   ],
                 );
                 var container = freshContainer();

@@ -1,6 +1,6 @@
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 
 /// Applies LIFEOS-P0-01's consent gates to [options].
 ///
@@ -29,20 +29,20 @@ void configureSentryPrivacyGates(SentryFlutterOptions options) {
   options.enableAutoNativeBreadcrumbs = false;
   options.enableAppLifecycleBreadcrumbs = true;
   options.beforeBreadcrumb = (breadcrumb, hint) {
-    if (!HiveService.readCrashReportingEnabled()) return null;
+    if (!crashReportingAllowed()) return null;
     return _sanitizedBreadcrumb(breadcrumb);
   };
   options.beforeSend = (event, hint) {
     // Honour the in-app crash-reporting opt-out (Settings › Privacy):
     // when off, drop the event entirely. Defaults OFF; reads safely even
     // before the meta box is open (see HiveService).
-    if (!HiveService.readCrashReportingEnabled()) return null;
+    if (!crashReportingAllowed()) return null;
     _sanitizeEventEnvelope(event);
     return event;
   };
   // The SDK does not also invoke beforeSend for performance transactions.
   options.beforeSendTransaction = (transaction, hint) {
-    if (!HiveService.readCrashReportingEnabled()) return null;
+    if (!crashReportingAllowed()) return null;
     _sanitizeEventEnvelope(transaction);
     return transaction;
   };

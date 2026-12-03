@@ -1,12 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/services/crash_reporting_runtime.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 
 /// Crash-reporting (Sentry) opt-in toggle — default OFF until the user
-/// explicitly enables it. Persisted in app_meta; enforced both at event time
-/// (`beforeSend`/`beforeSendTransaction`) and at init time via
+/// explicitly enables it. ON means the R3 consent record is current AND the
+/// local flag is set ([crashReportingAllowed], LIFE-155); the record is the
+/// consent evidence, the flag in app_meta is the actuator. Enforced both at
+/// event time (`beforeSend`/`beforeSendTransaction`) and at init time via
 /// `enableAutoSessionTracking` (see `sentry_privacy_gate.dart`).
 final crashReportingEnabledProvider =
     NotifierProvider<CrashReportingEnabledNotifier, bool>(
@@ -16,19 +20,33 @@ final crashReportingEnabledProvider =
 class CrashReportingEnabledNotifier extends Notifier<bool> {
   @override
   bool build() {
+    // Rebuilds whenever a consent decision is recorded.
+    ref.watch(consentSnapshotProvider);
     try {
-      return HiveService.readCrashReportingEnabled();
+      return crashReportingAllowed();
     } catch (_) {
       return false;
     }
   }
 
+  /// The toggle is the R3 consent action: ON records a grant (text version,
+  /// time, screen), OFF records the withdrawal. The consent service then sets
+  /// the local flag and starts / closes the native handlers. If the record
+  /// cannot be stored nothing changes (reporting stays as it was).
   Future<void> setEnabled(bool value) async {
     if (state == value) return;
-    await HiveService.writeCrashReportingEnabled(value);
-    state = value;
-    // Native crash handlers follow the switch: start on ON, close on OFF.
-    await CrashReportingRuntime.apply(value);
+    final service = ref.read(consentServiceProvider);
+    final result = value
+        ? await service.grant(
+            ConsentPurpose.crashReport,
+            source: 'settings.privacy',
+          )
+        : await service.withdraw(
+            ConsentPurpose.crashReport,
+            source: 'settings.privacy',
+          );
+    if (!result.changed) return;
+    state = crashReportingAllowed();
   }
 }
 

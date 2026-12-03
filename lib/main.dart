@@ -28,6 +28,8 @@ import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
+import 'package:lifeos/app/di/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
@@ -223,6 +225,7 @@ Future<void> main() async {
     final container = ProviderContainer(
       overrides: [
         ...healthIntegrationOverrides,
+        ...consentOverrides,
         ...brainOverrides,
         // v2 L9.2 mühür fix (P1) — merkezî widget-mutasyon kancası.
         ...homeWidgetWiringOverrides,
@@ -230,6 +233,14 @@ Future<void> main() async {
     );
     StartupTracker.mark('T2: Composition root ready');
     container.read(privateDataErasureProvider);
+    // LIFE-155: sunucudaki rıza kaydı yerel karardan geride kaldıysa (geri
+    // çekme gidemedi), o hesap oturum açınca eşitlenir. Bekleyen yoksa ağ
+    // çağrısı yok.
+    container.listen<String?>(consentAccountIdProvider, (_, id) {
+      if (id != null) {
+        unawaited(container.read(consentServiceProvider).retryPending());
+      }
+    }, fireImmediately: true);
 
     // ── Faz 1.7: rehydrate routine reminder notifications ──
     // OS notification schedulers (Android AlarmManager, iOS

@@ -52,6 +52,7 @@ class _Fixture {
       session: () => owner,
       epoch: () => generation,
       isWiping: () => wiping,
+      consentAllows: (_, _) => true,
     );
   }
   AiGatewaySession? owner = const AiGatewaySession(
@@ -360,6 +361,7 @@ void main() {
       session: () => const AiGatewaySession(_user, _session, 'fixture'),
       epoch: () => generation,
       isWiping: () => false,
+      consentAllows: (_, _) => true,
     );
     await expectLater(
       gateway.prepare(
@@ -393,6 +395,7 @@ void main() {
         session: () => const AiGatewaySession(_user, _session, 'fixture'),
         epoch: () => generation,
         isWiping: () => false,
+        consentAllows: (_, _) => true,
       );
       await expectLater(
         gateway.prepare(AiTextTask.ask, _text, approve: (_) async => true),
@@ -417,6 +420,7 @@ void main() {
           session: () => const AiGatewaySession(_user, _session, 'fixture'),
           epoch: () => generation,
           isWiping: () => false,
+          consentAllows: (_, _) => true,
         );
         // LIFE-193: bounded/oversize 403 body has no trusted `error`, so it is a
         // plain "unavailable" (never the paywall).

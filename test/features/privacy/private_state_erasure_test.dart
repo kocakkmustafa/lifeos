@@ -79,7 +79,9 @@ import 'package:lifeos/features/today/presentation/screens/lifestyle_journal_scr
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import '../../helpers/consent_fixtures.dart';
 
 // Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
 // gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
@@ -227,6 +229,7 @@ void main() {
     bool fileBacked = false,
   }) => ProviderContainer(
     overrides: [
+      ...consentOverrides(granted: {ConsentPurpose.health}),
       ...persistentBrainOverrides(
         brain,
         reopen: fileBacked

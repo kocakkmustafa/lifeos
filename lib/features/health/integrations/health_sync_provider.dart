@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
@@ -66,6 +68,19 @@ class HealthSyncState {
 /// Notifier managing health platform sync state and operations.
 class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   final HealthPlatformService _healthService;
+
+  /// R2 (sağlık verisi işleme rızası, LIFE-155) DURUM kapısı: `false` iken bu
+  /// bildirici platforma gitmez ve `consentRequiredError` yazar (ekran rıza
+  /// satırına yönlendirir). Platform çağrılarının KENDİSİ servis düzeyinde de
+  /// kapılıdır (`ConsentGatedHealthPlatformService`, `lib/app/di`): rutin
+  /// eşitleme ve döngü takibi gibi bu bildiriciyi kullanmayan yollar da oradan
+  /// geçer. Her çağrıda güncel kayıt okunur; geri çekme bir sonraki çağrıyı
+  /// durdurur.
+  final bool Function() _healthConsented;
+
+  /// [HealthSyncState.error] değeri: izin kapalı. Ekran bunu rıza ekranına
+  /// yönlendirir; İngilizce hata metni olarak gösterilmez.
+  static const String consentRequiredError = 'consent_required';
   final _lifetime = PrivateDataLifetime();
   bool get _current => mounted && _lifetime.isCurrent;
 
@@ -91,7 +106,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
     HealthDataType.bloodOxygen,
   ];
 
-  HealthSyncNotifier(this._healthService)
+  HealthSyncNotifier(this._healthService, {required this._healthConsented})
     : super(HealthSyncState(connected: false, syncInProgress: false)) {
     _initialize();
   }
@@ -104,6 +119,12 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
     if (!_current) return;
     try {
       final wasConnected = HiveService.readSecureSetting(_connectedKey) == true;
+      // Kayıtlı bağlantı R2 olmadan geçerli sayılmaz (LIFE-155: sağlık verisi
+      // için ayrı açık rıza). Kalıcı bayrak silinmez; R2 verilince devam eder.
+      if (wasConnected && !_healthConsented()) {
+        state = state.copyWith(connected: false, error: consentRequiredError);
+        return;
+      }
       state = state.copyWith(connected: wasConnected);
 
       if (wasConnected) {
@@ -119,6 +140,10 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   /// Establish connection to health platform and request permissions.
   Future<bool> connect() async {
     if (!_current) return false;
+    if (!_healthConsented()) {
+      state = state.copyWith(error: consentRequiredError);
+      return false;
+    }
     try {
       state = state.copyWith(error: null);
 
@@ -184,6 +209,10 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   /// Trigger a manual sync of today's health data.
   Future<void> syncNow() async {
     if (!_current) return;
+    if (!_healthConsented()) {
+      state = state.copyWith(error: consentRequiredError);
+      return;
+    }
     if (!state.connected) {
       state = state.copyWith(error: 'Not connected to the health platform');
       return;
@@ -296,7 +325,11 @@ final healthPlatformServiceProvider = Provider<HealthPlatformService>((ref) {
 final healthSyncProvider =
     StateNotifierProvider<HealthSyncNotifier, HealthSyncState>((ref) {
       final service = ref.watch(healthPlatformServiceProvider);
-      return HealthSyncNotifier(service);
+      return HealthSyncNotifier(
+        service,
+        healthConsented: () =>
+            ref.read(consentSnapshotProvider).isGranted(ConsentPurpose.health),
+      );
     });
 
 /// Consumer-friendly selectors for common health data
