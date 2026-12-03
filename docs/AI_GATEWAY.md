@@ -235,9 +235,14 @@ Human/live steps, in order:
 3. Separately approve a numeric total acceptance budget (the $0.50 is a proposal),
    secret setup, activation, migration/deploy and the single live acceptance run.
    No new identity, entitlement, account, role or credit top-up is authorized.
-4. After authority only, the user enters the proposed `LIFEOS_ANTHROPIC_API_KEY`
-   into that project's Edge Secrets; never chat/source/mobile/.env/CI/logs. The
-   current registry does not read it and remains empty.
+4. After authority only, the user enters `ANTHROPIC_API_KEY` (the name the code
+   reads, `supabase/functions/ai-gateway/index.ts`) into that project's Edge
+   Secrets; never chat/source/mobile/.env/CI/logs. The code does read it: with
+   the secret present AND a policy row whose provider/model is on the reviewed
+   allowlist, the registry registers the Anthropic adapter; with it absent the
+   registry stays empty and the gateway answers unavailable. The policy row stays
+   disabled until an operator enables it. (An earlier draft of this document
+   proposed a differently prefixed name; no code reads any name but this one.)
 5. Use an already authorized identity and per-text consent for the eight planned
    requests. Review real JSON/date/unit/ambiguity/injection behavior, actual
    usage/billing dimensions and Console debit. Local mocks prove control flow,
