@@ -37,6 +37,11 @@ class EncryptionKeyManager {
     aOptions: AndroidOptions(resetOnError: false),
   );
 
+  /// Test seam: the macOS / iOS-simulator DEBUG shortcuts below would hide the
+  /// real storage path from tests that run on a macOS host.
+  @visibleForTesting
+  static bool disableDevFallbackForTesting = false;
+
   /// Sets a custom storage instance (for testing).
   @visibleForTesting
   static void setStorage(FlutterSecureStorage storage) {
@@ -57,13 +62,13 @@ class EncryptionKeyManager {
     // we can't ship with ad-hoc signing. Gated behind [kDebugMode] so a RELEASE
     // macOS build never ships this source-visible key; release uses the real
     // secure-storage key-generation path below like every other platform.
-    if (Platform.isMacOS && kDebugMode) {
+    if (!disableDevFallbackForTesting && Platform.isMacOS && kDebugMode) {
       return _devMacosKey;
     }
     // iOS Simulator DEV/DEBUG fallback — unsigned simulator builds lack the
     // keychain-access-groups entitlement (-34018). Use a deterministic dev key
     // for screenshot/QA builds. Never reached in device or release builds.
-    if (Platform.isIOS && kDebugMode) {
+    if (!disableDevFallbackForTesting && Platform.isIOS && kDebugMode) {
       // Check if running in simulator (no actual device entitlements)
       try {
         await _storage.read(key: 'lifeos_entitlement_check');
@@ -104,8 +109,11 @@ class EncryptionKeyManager {
       }
       activeId = 'v1';
       final key = _generateKey();
-      await _storage.write(key: _activeKeyIdName, value: activeId);
+      // LIFE-142: key BODY first, id last. An interruption between the two
+      // writes then leaves "no id" (a clean first install, mint again) instead
+      // of "id without key" (which would be misread as lost key material).
       await _storage.write(key: '$_keyPrefix$activeId', value: key);
+      await _storage.write(key: _activeKeyIdName, value: activeId);
       return key;
     }
 
@@ -137,8 +145,8 @@ class EncryptionKeyManager {
     final nextId = 'v${currentNum + 1}';
 
     final newKey = _generateKey();
-    await _storage.write(key: _activeKeyIdName, value: nextId);
     await _storage.write(key: '$_keyPrefix$nextId', value: newKey);
+    await _storage.write(key: _activeKeyIdName, value: nextId);
 
     if (kDebugMode) {
       debugPrint('[Encryption] Rotated to key version: $nextId');

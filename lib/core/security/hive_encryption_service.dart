@@ -46,6 +46,11 @@ class HiveEncryptionService {
 
   static HiveAesCipher? _cipher;
 
+  /// Test seam: the macOS DEBUG dev key would hide the real storage path from
+  /// tests that run on a macOS host.
+  @visibleForTesting
+  static bool disableDevFallbackForTesting = false;
+
   /// Full device recovery removed the box files and key material. Never reuse
   /// the old in-process cipher for the next clean initialization.
   static void forgetCachedCipherAfterErasure() => _cipher = null;
@@ -65,7 +70,7 @@ class HiveEncryptionService {
 
     // Keep the existing debug fallback out of the real storage path so tests
     // can exercise Android channel options even on the macOS development host.
-    if (Platform.isMacOS && kDebugMode) {
+    if (!disableDevFallbackForTesting && Platform.isMacOS && kDebugMode) {
       return _cipher = HiveAesCipher(_deterministicDevKey());
     }
     return getEncryptionCipherFromStorage(

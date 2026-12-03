@@ -287,9 +287,19 @@ class HiveService {
         if (file.existsSync() && file.lengthSync() > 0) return true;
       }
     } on FileSystemException {
-      // Unknown ⇒ behave as before (no new refusal).
+      // Unknown ⇒ fail CLOSED: an I/O error must not be the reason a key is
+      // minted over data we could not inspect. (Only matters when the key is
+      // also absent; with a key present this flag is never consulted.)
+      return true;
     }
     return false;
+  }
+
+  /// Same check for callers that run without [init] having recorded the path
+  /// (e.g. [EncryptedBoxOpener] on a cold cipher cache).
+  static Future<bool> encryptedBoxDataPresentOnDisk() async {
+    final path = _hiveDirPath ?? (await getApplicationSupportDirectory()).path;
+    return encryptedBoxDataPresent(path);
   }
 
   static Future<void> _releaseLocks() async {
