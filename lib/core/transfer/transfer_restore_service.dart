@@ -206,7 +206,9 @@ class TransferRestoreService {
     required this.keyStore,
     required this.live,
     this.hiveValidator = const HiveBoxTransferValidator(),
-    this.appDbSchema = 22,
+    // LIFE-230: main'in şeması 24 (AppDatabase.schemaVersion); 1.6.x'te 22'ydi.
+    // "default schema constants match the real databases" testi bunu bekçiler.
+    this.appDbSchema = 24,
     this.brainDbSchema = 1,
     DateTime Function()? now,
     void Function()? afterKeysWritten,

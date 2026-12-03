@@ -387,7 +387,8 @@ void main() {
       makeDb(
         File('${oldDocs.path}/lifeos_encrypted.sqlite'),
         packageDbKey,
-        version: 23,
+        // LIFE-230: main'in şeması 24 (varsayılan appDbSchema); bir fazlası "yeni".
+        version: 25,
         sentinel: 'gelecek',
       );
       File('${share.path}/new.lxt');
