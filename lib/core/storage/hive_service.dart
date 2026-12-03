@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 final class HiveWipeIncomplete implements Exception {
@@ -2920,6 +2921,16 @@ class HiveService {
       }
       operation.checkCurrent();
       await backups.create(recursive: true);
+      operation.checkCurrent();
+      // LIFE-142: keep the plain export out of the iOS device backup. A failed
+      // flag never blocks the user's own export; it is only logged.
+      final excluded = await BackupExclusion.applyTo(
+        documents,
+        operatingSystem: debugBackupOperatingSystem,
+      );
+      if (!excluded) {
+        await _logHealth('warn', 'backup_folder_not_excluded');
+      }
       operation.checkCurrent();
       // A unique child of persistent Documents, not the system cache/temp.
       final destination = await backups.createTemp('export_');
