@@ -133,6 +133,15 @@ void main() {
       },
     );
 
+    test(
+      'the default still creates on first use (no remote state known)',
+      () async {
+        final key = await SyncKeyService.getOrCreateActiveKey('user-1');
+        expect(await key.extractBytes(), hasLength(32));
+        expect(await SyncKeyService.hasActiveKey('user-1'), isTrue);
+      },
+    );
+
     test('with an existing key it returns that same key', () async {
       final created = await SyncKeyService.getOrCreateActiveKey('user-1');
       final again = await SyncKeyService.getOrCreateActiveKey(
