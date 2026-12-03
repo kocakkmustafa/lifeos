@@ -27,6 +27,25 @@ echo "$out" | grep -qE '^CI-LOCAL PLAN · profil=pr · sha=[0-9a-f]{8}(\+kirli)?
 # 4) bilinmeyen seçenek 64 ile çıkar.
 "$ROOT/tool/ci_local.sh" --yok >/dev/null 2>&1; [ "$?" -eq 64 ] && ok "bilinmeyen seçenek 64" || bad "bilinmeyen seçenek kodu"
 
+# 5) LIFE-214: rust/ yoksa (rust/ öncesi taban, ör. release/1.6.x) pubget'in rust adımı hatasız ATLANIR.
+mkdir -p "$TMP/eski"
+out="$(bash "$ROOT/tool/ci_local_rust_pubget.sh" "$TMP/eski" 2>&1)"; rc=$?
+{ [ "$rc" -eq 0 ] && echo "$out" | grep -q 'atlandı'; } && ok "rust/ yok: atlandı, çıkış 0" || bad "rust/ yok: rc=$rc"
+
+# 6) rust/pubspec.yaml varsa `flutter pub get --enforce-lockfile` rust/ İÇİNDE koşar; flutter düşerse adım düşer.
+mkdir -p "$TMP/yeni/rust" "$TMP/yeni/bin"
+: > "$TMP/yeni/rust/pubspec.yaml"
+printf '#!/bin/sh\necho "$PWD|$*" >> "%s/flutter.calls"\nexit "${FAKE_FLUTTER_RC:-0}"\n' "$TMP" > "$TMP/yeni/bin/flutter"
+chmod +x "$TMP/yeni/bin/flutter"
+PATH="$TMP/yeni/bin:$PATH" bash "$ROOT/tool/ci_local_rust_pubget.sh" "$TMP/yeni" >/dev/null 2>&1; rc=$?
+{ [ "$rc" -eq 0 ] && grep -q '/yeni/rust|pub get --enforce-lockfile' "$TMP/flutter.calls"; } \
+  && ok "rust/ var: rust/ içinde pub get --enforce-lockfile koştu, çıkış 0" || bad "rust/ var: rc=$rc"
+FAKE_FLUTTER_RC=1 PATH="$TMP/yeni/bin:$PATH" bash "$ROOT/tool/ci_local_rust_pubget.sh" "$TMP/yeni" >/dev/null 2>&1
+[ "$?" -eq 1 ] && ok "rust/ pub get düşerse adım 1 ile düşer" || bad "rust/ pub get düşüşü yutuldu"
+
+# 7) kök verilmezse 64.
+bash "$ROOT/tool/ci_local_rust_pubget.sh" >/dev/null 2>&1; [ "$?" -eq 64 ] && ok "rust pubget: kök yok 64" || bad "rust pubget: kullanım kodu"
+
 # Geçici dizin ($TMP) küçüktür ve işletim sistemi temizler; silme bilerek yapılmaz (rm -r yasağı).
 [ "$fail" -eq 0 ] && echo "ci_local sözleşme testi: TEMİZ" || echo "ci_local sözleşme testi: DÜŞTÜ"
 exit "$fail"
