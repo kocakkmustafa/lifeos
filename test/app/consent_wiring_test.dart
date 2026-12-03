@@ -269,6 +269,38 @@ void main() {
     });
   });
 
+  group('sahip değişimi (c127c4d): üretim sağlık bağı', () {
+    test(
+      'R2 başka hesaba aitken (yeni sahip) platforma HİÇ gidilmez',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            ...consentOverrides(
+              accountId: 'yeni-sahip',
+              store: InMemoryConsentStore(
+                initial: consentFixture(
+                  granted: {ConsentPurpose.health},
+                  accountId: 'fixture-user',
+                ),
+              ),
+            ),
+            ...healthIntegrationOverrides,
+          ],
+        );
+        addTearDown(container.dispose);
+        final service = container.read(healthPlatformServiceProvider);
+        expect(await service.isAvailable(), isFalse);
+        expect(
+          await service.fetchSteps(
+            DateTime(2026, 12, 3),
+            DateTime(2026, 12, 4),
+          ),
+          0,
+        );
+      },
+    );
+  });
+
   group('mcpConnectServiceProvider: R4 kapısı gerçek sağlayıcıdan', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
