@@ -181,9 +181,10 @@ read by the main account (SÖZ C, K23) and must equal this table; a difference i
 a bug in one of the two, to be fixed, not tolerated. These instructions are not
 evidence of a live configuration or an access/secret-creation request.
 
-The legacy `anon`/`service_role` keys are being deprecated by the platform
-("early 2027" per its docs, read 2026-12-03). The new `sb_secret_…` keys are not
-JWTs: the platform's own `verify_jwt` check does not understand them, and they
+The platform is moving from the legacy `anon`/`service_role` keys to new keys.
+No removal date for the legacy keys is recorded here: an earlier note quoted
+"early 2027", but that sentence was not found in the source and is withdrawn.
+The new `sb_secret_…` keys are not JWTs: the platform's own `verify_jwt` check does not understand them, and they
 must travel in the `apikey` header only, never as `Authorization: Bearer`.
 `ai-gateway` and `mcp` now choose by key shape (`_shared/service_headers.ts`): a
 `sb_secret_…` key goes in `apikey` only; a legacy JWT key keeps both headers as
