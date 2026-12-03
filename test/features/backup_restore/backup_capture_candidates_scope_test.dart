@@ -1,5 +1,6 @@
-// LIFE-P0-06 PR-B — yedek sınırları: capture_candidates kapsam dışı (ADR-0002)
-// ve aynı saniyede alınan iki yedek. Yalnız MEVCUT davranışı sabitler.
+// LIFE-P0-06 PR-B — yedek sınırları: capture_candidates kapsam dışı (ADR-0002).
+// Yalnız MEVCUT davranışı sabitler. (LIFE-230: "aynı saniyede iki yedek dosyası"
+// testi düz yedek yazıcısıyla birlikte kalktı; dosyanın sonundaki nota bak.)
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -44,14 +45,6 @@ void main() {
               .getSingle())
           .read<int>('n');
 
-  Future<List<File>> backupFiles() async =>
-      (await Directory(
-            '${documents.path}/lifeos_backups',
-          ).list(recursive: true, followLinks: false).toList())
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.json'))
-          .toList();
-
   setUp(() async {
     root = await Directory.systemTemp.createTemp('lifeos_p006b_scope_');
     documents = await Directory('${root.path}/documents').create();
@@ -91,7 +84,7 @@ void main() {
 
   test(
     'bilinen sınır: ADR-0002 — adaylar yedeğe dahil değil (yedek '
-    "haritası/JSON'u/dosyası aday içermez; B'ye restore aday getirmez)",
+    "haritası/JSON'u aday içermez; B'ye restore aday getirmez)",
     () async {
       final t0 = DateTime(2026, 11, 8, 10);
       final candidate = CaptureCandidate(
@@ -126,8 +119,10 @@ void main() {
       expect(data['categories'], hasLength(1), reason: 'yedek boş değil');
       final json = await HiveService.exportBackupJson();
       expect(json.contains(_secretRaw), isFalse);
-      final path = await HiveService.exportBackupToFile();
-      expect((await File(path).readAsString()).contains(_secretRaw), isFalse);
+      // LIFE-230: düz yedek DOSYASI yazımı 1.6.x'te kalktı (LIFE-142 PR3);
+      // dosya içeriği zaten exportBackupJson çıktısıydı, yukarıdaki JSON
+      // doğrulaması aynı içeriği sınar. Taşıma paketi bilerek tüm veri
+      // tabanını taşır; ADR-0002 sınırı JSON yedeği içindir.
 
       // (b) YALNIZ YAPISAL: HiveService bu AppDatabase'e bağlı değil; restore
       // Drift'e dokunamaz. Gerçek doğrulama (a) bölümündeki assert'lerdir. Bu
@@ -141,17 +136,9 @@ void main() {
     },
   );
 
-  test('ardışık iki yedek ayrı dosya olur, ilki ezilmez (mobil yol: her '
-      'dışa aktarım kendi export_ dizinine yazar)', () async {
-    final first = await HiveService.exportBackupToFile();
-    final second = await HiveService.exportBackupToFile();
-    expect(first, isNot(second));
-    final files = await backupFiles();
-    expect(files.map((f) => f.path).toSet(), {first, second});
-    // Dosya adı saniye çözünürlüklüdür (_backupFileName, DateTime.now());
-    // çakışmayı yalnız dizin ayrımı önler. Saat enjeksiyonu yok, bu yüzden
-    // ad çakışması override/macOS yolunda deterministik sınanamaz.
-    expect(await File(first).readAsString(), contains('a-tracker'));
-    expect(await File(second).readAsString(), contains('a-tracker'));
-  });
+  // LIFE-230: 'ardışık iki yedek ayrı dosya olur, ilki ezilmez' testi
+  // SİLİNDİ. Amaç: düz yedek dosyalarının üst üste yazılmaması. 1.6.x düz
+  // yedek yazıcısını kaldırdı (LIFE-142 PR3), yani korunacak dosya yok. Taşıma
+  // paketinde karşılığı yoktur: paket her dışa aktarımda temiz geçici dizine
+  // yazılır ve öncekini bilerek siler (TransferRuntime.freshOutputDir).
 }

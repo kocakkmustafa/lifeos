@@ -447,8 +447,9 @@ void main() {
     );
     expect(await store.confirmedFor(refA), hasLength(1));
 
-    await controller().exportBackup();
-    final path = state().lastExportPath!;
+    // LIFE-230: düz yedek yazıcısı kalktı (LIFE-142 PR3); eski sürümden kalan
+    // yönetilen dosya aynı düzende fixture ile yazılır (sınır testi aynı).
+    final path = await writeBackupFixture();
     final bytes = await File(path).readAsBytes();
     final auth = _SignedInAuth('user-a');
     var scopePurged = false;
