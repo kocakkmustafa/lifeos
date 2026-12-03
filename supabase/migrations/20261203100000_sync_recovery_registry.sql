@@ -16,6 +16,14 @@
 --    device answers with its public key and the root key sealed under the
 --    shared secret. Single use: consuming a session erases the sealed payload.
 --
+-- Trust limits the SERVER cannot close (client protocol, PR-C/PR-D): device ids
+-- are client-chosen labels, not a security boundary; any session of the account
+-- may answer a live pairing session first. The new device must therefore verify
+-- the approver itself (show/compare the approver's key digest, check the received
+-- root key against an existing wrapper) before trusting the payload. The 24 h
+-- session cap is a deliberate trade-off: it bounds table growth, and a stolen
+-- token can use it to block pairing for a day (recovery by kit is unaffected).
+--
 -- Both tables are in the client Data API, owner-only. There is deliberately NO
 -- SECURITY DEFINER function here (rls_contract.sql keeps public free of them):
 -- every rule is a column grant, an RLS policy or an invoker trigger.
@@ -55,11 +63,17 @@ create policy sync_recovery_wrappers_select_own on public.sync_recovery_wrappers
   for select using (auth.uid() = user_id);
 create policy sync_recovery_wrappers_insert_own on public.sync_recovery_wrappers
   for insert with check (auth.uid() = user_id);
--- A client may retire only a SUPERSEDED generation: the row must have a newer
--- sibling. The newest wrapper can therefore never be deleted with a (stolen)
--- session token, not even by one blind `DELETE FROM ...` (every row but the
--- newest has a newer sibling, the newest has none). Snapshot-safe: no row
--- counting. Account deletion still cascades (RI actions bypass RLS).
+-- A client may retire only an AGED-OUT, SUPERSEDED generation: the row must have
+-- a newer sibling that is itself at least 7 days old. The newest wrapper can
+-- never be deleted with a (stolen) session token, not even by one blind
+-- `DELETE FROM ...`, and a sibling an attacker inserts NOW does not make the
+-- real wrapper deletable for a week (generations are also strictly sequential,
+-- see the guard, so there is no "huge generation" shortcut). The week is also the
+-- grace period in which the previous recovery kit still works after a rotation.
+-- Snapshot-safe: no row counting. Account deletion still cascades (RI actions
+-- bypass RLS). Residual risk, by design: a session token stolen AND kept for
+-- more than 7 days can still retire old generations; the client must surface
+-- "recovery kit changed" to the user.
 create policy sync_recovery_wrappers_delete_superseded on public.sync_recovery_wrappers
   for delete using (
     auth.uid() = user_id
@@ -67,6 +81,7 @@ create policy sync_recovery_wrappers_delete_superseded on public.sync_recovery_w
       select 1 from public.sync_recovery_wrappers n
        where n.user_id = sync_recovery_wrappers.user_id
          and n.generation > sync_recovery_wrappers.generation
+         and n.created_at < now() - interval '7 days'
     )
   );
 -- No UPDATE policy and no UPDATE grant: a wrapper is immutable.
@@ -88,11 +103,12 @@ begin
     raise exception 'sync_recovery_wrappers limit reached for this account'
       using errcode = '54000';
   end if;
-  -- Generations only grow: a retired number cannot come back below a newer one.
-  -- (An equal number is left to the unique constraint.)
-  if exists (select 1 from public.sync_recovery_wrappers w
-              where w.user_id = new.user_id and w.generation > new.generation) then
-    raise exception 'sync_recovery_wrappers generation must be newer than existing ones'
+  -- Generations are strictly sequential (1, 2, 3, ...): no gap to jump into, no
+  -- huge number that would freeze rotation, no retired number coming back.
+  if new.generation is distinct from (select coalesce(max(w.generation), 0) + 1
+                                        from public.sync_recovery_wrappers w
+                                       where w.user_id = new.user_id) then
+    raise exception 'sync_recovery_wrappers generation must be exactly the next one'
       using errcode = '55000';
   end if;
   return new;
@@ -123,7 +139,9 @@ create table public.sync_pairing_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   -- Published by the NEW device (public values only).
-  requester_device_id text not null check (length(requester_device_id) between 1 and 128),
+  requester_device_id text not null check (
+    length(requester_device_id) between 1 and 128 and requester_device_id ~ '^[A-Za-z0-9._:-]+$'
+  ),
   requester_public_key_b64 text not null check (
     length(requester_public_key_b64) between 43 and 64
     and requester_public_key_b64 ~ '^[A-Za-z0-9+/_=-]+$'
@@ -136,7 +154,9 @@ create table public.sync_pairing_sessions (
   -- Server-decided lifetime: a client cannot extend it (no INSERT/UPDATE grant).
   expires_at timestamptz not null default (now() + interval '10 minutes'),
   -- Answered by the APPROVING device.
-  approver_device_id text check (length(approver_device_id) between 1 and 128),
+  approver_device_id text check (
+    length(approver_device_id) between 1 and 128 and approver_device_id ~ '^[A-Za-z0-9._:-]+$'
+  ),
   approver_public_key_b64 text check (
     length(approver_public_key_b64) between 43 and 64
     and approver_public_key_b64 ~ '^[A-Za-z0-9+/_=-]+$'

@@ -149,7 +149,7 @@ BEGIN
 
   -- uniqueness: generation and locator (23505)
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,1,1,1,%L,'x')$q$, auth.uid(), repeat('M', 22)), '23505');
+    VALUES (%L,1,1,1,%L,'x')$q$, auth.uid(), repeat('M', 22)), '55000');  -- repeated generation: not "exactly the next one"
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('L', 22)), '23505');
   -- format checks (23514): locator too short / bad chars, generation 0, payload charset
@@ -175,30 +175,21 @@ BEGIN
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
     VALUES (%L,9,1,1,%L,'x')$q$, auth.uid(), repeat('Z', 22)), '54000');
 
-  -- The newest generation is not deletable by the client: a blind DELETE of the
-  -- whole account (no column in the statement, so only the DELETE policy can
-  -- decide) removes the 7 superseded generations and keeps generation 8.
-  DELETE FROM public.sync_recovery_wrappers WHERE generation = 8;
-  GET DIAGNOSTICS n = ROW_COUNT;
-  IF n <> 0 THEN RAISE EXCEPTION 'newest wrapper was deleted by its owner: %', n; END IF;
-  DELETE FROM public.sync_recovery_wrappers;
-  GET DIAGNOSTICS n = ROW_COUNT;
-  IF n <> 7 THEN RAISE EXCEPTION 'blind owner DELETE removed % row(s), expected 7 superseded', n; END IF;
-  SELECT count(*), min(generation) INTO n, g FROM public.sync_recovery_wrappers;
-  IF n <> 1 OR g <> 8 THEN RAISE EXCEPTION 'newest wrapper must survive: % row(s), generation %', n, g; END IF;
-  -- Generations only grow: a retired number cannot be re-inserted below the newest (55000).
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,3,1,1,%L,'x')$q$, auth.uid(), repeat('S', 22)), '55000');
-  -- Rotation still works: the next generation inserts, then 8 becomes deletable.
-  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
-    VALUES (auth.uid(), 9, 1, 1, repeat('T', 22), 'eA==');
-  DELETE FROM public.sync_recovery_wrappers WHERE generation = 8;
-  GET DIAGNOSTICS n = ROW_COUNT;
-  IF n <> 1 THEN RAISE EXCEPTION 'superseded wrapper DELETE failed after rotation: %', n; END IF;
+  -- Strictly sequential generations: no jump to a huge number, no gap, no retired
+  -- number coming back (all 55000). Probed with room under the cap of 8 further down.
 END
 $wrappers_a$;
 RESET ROLE;
-\echo 'PASS WRAPPERS (owner): uniqueness, format checks, immutability, cap, newest not deletable, monotonic generation, rotation'
+\echo 'PASS WRAPPERS (owner): uniqueness, format checks, immutability, cap'
+
+-- Age generations 1..7 by 8 days (generation 8 stays fresh). The wrapper table is
+-- immutable for every role with triggers on, so the fixture bypasses them
+-- (superuser; rolled back at the end).
+SET LOCAL session_replication_role = replica;
+UPDATE public.sync_recovery_wrappers
+   SET created_at = now() - interval '8 days'
+ WHERE user_id = '92100000-0000-0000-0000-000000000001' AND generation <= 7;
+SET LOCAL session_replication_role = origin;
 
 -- ------------------------------------------------------ WRAPPERS as user B
 SET LOCAL ROLE authenticated;
@@ -210,18 +201,66 @@ BEGIN
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers;
   IF n <> 0 THEN RAISE EXCEPTION 'cross-user wrapper SELECT leaked % row(s)', n; END IF;
   -- Unqualified DELETE references no column, so only the DELETE policy can stop it.
+  -- User A holds six aged, superseded wrappers (1..6) that A itself could delete,
+  -- so a loosened policy would remove them here (a vacuous 0 is not possible).
   DELETE FROM public.sync_recovery_wrappers;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'cross-user wrapper DELETE removed % row(s)', n; END IF;
-  -- B has no wrappers, so generation 0 reaches the CHECK constraint (23514).
+  -- B has no wrappers: the first generation must be exactly 1 (the CHECK >= 1 is a
+  -- second layer behind the guard), and a first insert of 2 is refused too.
   PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '23514');
+    VALUES (%L,0,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,2,1,1,%L,'x')$q$, auth.uid(), repeat('N', 22)), '55000');
   -- forged owner: WITH CHECK refuses (42501)
   PERFORM _sr_probe.denied($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
-    VALUES ('92100000-0000-0000-0000-000000000001',20,1,1,'RRRRRRRRRRRRRRRRRRRRRR','x')$q$, '42501');
+    VALUES ('92100000-0000-0000-0000-000000000001',1,1,1,'RRRRRRRRRRRRRRRRRRRRRR','x')$q$, '42501');  -- generation 1: the guard (running as B, under RLS) sees no rows of A, so only WITH CHECK can refuse
 END
 $wrappers_b$;
 RESET ROLE;
+
+-- ------------------------------------------------ WRAPPERS as user A (delete)
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+DO $wrappers_a2$
+DECLARE n integer; g integer;
+BEGIN
+  -- The newest generation is never deletable; generation 7 has a newer sibling
+  -- (8) but that sibling is only minutes old, so 7 is not deletable either.
+  DELETE FROM public.sync_recovery_wrappers WHERE generation = 8;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'newest wrapper was deleted by its owner: %', n; END IF;
+  DELETE FROM public.sync_recovery_wrappers WHERE generation = 7;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'a wrapper superseded only by a fresh row was deleted: %', n; END IF;
+  -- A blind DELETE of the whole account removes the six aged, superseded ones only.
+  DELETE FROM public.sync_recovery_wrappers;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 6 THEN RAISE EXCEPTION 'blind owner DELETE removed % row(s), expected 6', n; END IF;
+  SELECT count(*), min(generation) INTO n, g FROM public.sync_recovery_wrappers;
+  IF n <> 2 OR g <> 7 THEN RAISE EXCEPTION 'generations 7 and 8 must survive: % row(s), min %', n, g; END IF;
+  -- Strictly sequential generations (55000): a retired number, a repeat, a gap and
+  -- the integer maximum (the "freeze rotation / delete the real wrapper" attack).
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,3,1,1,%L,'x')$q$, auth.uid(), repeat('S', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,8,1,1,%L,'x')$q$, auth.uid(), repeat('U', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,10,1,1,%L,'x')$q$, auth.uid(), repeat('V', 22)), '55000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_recovery_wrappers(user_id,generation,key_version,wrapper_version,locator_b64,wrapper_b64)
+    VALUES (%L,2147483647,1,1,%L,'x')$q$, auth.uid(), repeat('W', 22)), '55000');
+  -- Rotation works: exactly the next generation inserts; the older ones stay
+  -- (not deletable until the new one is a week old).
+  INSERT INTO public.sync_recovery_wrappers(user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64)
+    VALUES (auth.uid(), 9, 1, 1, repeat('T', 22), 'eA==');
+  DELETE FROM public.sync_recovery_wrappers;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'wrappers superseded only by fresh rows were deleted: %', n; END IF;
+END
+$wrappers_a2$;
+RESET ROLE;
+\echo 'PASS WRAPPERS (delete rules): newest + freshly superseded not deletable, blind DELETE keeps them, sequential generations, rotation'
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{}', true);
 SELECT _sr_probe.denied('SELECT 1 FROM public.sync_recovery_wrappers', '42501');
@@ -258,6 +297,9 @@ BEGIN
   PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approved_at = now() WHERE id = %L$q$, sid), '42501');
   -- no client DELETE at all
   PERFORM _sr_probe.denied('DELETE FROM public.sync_pairing_sessions', '42501');
+  -- Device labels are plain tokens: no spaces, control or invisible characters (23514).
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
+    VALUES (%L,E'dev‮evil',%L,%L)$q$, auth.uid(), repeat('A', 43), repeat('B', 22)), '23514');
 
   -- State machine. Consume before approval: refused (55000).
   PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET consumed_at = now() WHERE id = %L$q$, sid), '55000');
