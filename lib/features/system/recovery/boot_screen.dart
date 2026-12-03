@@ -171,13 +171,17 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     if (_transferBusy) return;
     _transferBusy = true;
     try {
-      await TransferBootGate.abandon();
-    } catch (_) {
-      // Bırakılamadıysa kapı yeniden denemede yine durur; veri silinmez.
+      try {
+        await TransferBootGate.abandon();
+      } catch (_) {
+        // Bırakılamadıysa kapı yeniden denemede yine durur; veri silinmez.
+      }
+      if (!mounted) return;
+      // Bayrak, sürdürme (kapı + açılış) bitene kadar tutulur.
+      await _initializeApp();
+    } finally {
+      _transferBusy = false;
     }
-    _transferBusy = false;
-    if (!mounted) return;
-    await _initializeApp();
   }
 
   @override
