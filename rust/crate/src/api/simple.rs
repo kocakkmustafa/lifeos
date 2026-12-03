@@ -32,7 +32,8 @@ pub fn core_info() -> String {
     )
 }
 
-/// Köprü sınırında panik → istisna davranışını doğrulamak için bilerek panikler.
+/// YALNIZ R-00: köprü sınırında panik → istisna davranışını doğrulamak için bilerek panikler.
+/// R-01'de (gerçek parçalar gelince) kaldırılır; üretim API'si değildir.
 #[flutter_rust_bridge::frb(sync)]
 #[allow(clippy::panic)]
 pub fn panic_probe() -> String {
@@ -64,6 +65,19 @@ mod tests {
     fn rejects_empty_and_invalid() {
         assert!(normalize_kind("   ".into()).is_err());
         assert!(normalize_kind("a/b".into()).is_err());
+    }
+
+    #[test]
+    fn rejects_empty_string_and_control_whitespace() {
+        assert!(normalize_kind(String::new()).is_err());
+        assert!(normalize_kind("a\tb".into()).is_err());
+        assert!(normalize_kind("a\u{a0}b".into()).is_err());
+    }
+
+    #[test]
+    fn separators_are_not_collapsed_yet() {
+        // R-00 örneği: ardışık ayraçlar daraltılmaz. Gerçek tür doğrulayıcısı (LIFE-101) bunu kesinleştirir.
+        assert_eq!(normalize_kind("a  b".into()), Ok("a__b".to_string()));
     }
 
     #[test]

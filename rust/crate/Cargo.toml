@@ -18,6 +18,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 unwrap_used = "deny"
 expect_used = "deny"
 indexing_slicing = "deny"
+panic = "deny"
 
 # panic="abort" kullanılmaz: köprü sınırı panikleri Dart istisnasına çevirir (🦀 Rust Planı, panic).
 [profile.release]

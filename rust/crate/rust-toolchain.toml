@@ -1,6 +1,7 @@
 [toolchain]
 # native_toolchain_rust kesin sürüm ister (yalın `stable` olmaz). Pin: 🦀 Rust Planı, Köprü ve derleme.
 channel = "1.100.1"
+components = ["clippy", "rustfmt"]
 targets = [
   "aarch64-apple-darwin",
   "aarch64-apple-ios",

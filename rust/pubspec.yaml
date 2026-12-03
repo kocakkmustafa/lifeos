@@ -11,6 +11,8 @@ dependencies:
   flutter_rust_bridge_hooks: 2.13.0
   # Rust'ı kaynaktan derleyen kanca; kâğıt üstü pin 1.0.6 (🦀 Rust Planı, LIFE-070).
   native_toolchain_rust: 1.0.6
+  # Uygulama kilidiyle uyumlu aralık (kilit: 1.2.1); `hook/build.dart` türleri kullanır.
+  code_assets: ^1.2.1
 
 dev_dependencies:
   test: ^1.25.0

@@ -14,5 +14,6 @@ String normalizeKind({required String input}) =>
 /// Çalıştığı derlemeyi tanımlar (sürüm + işaretçi genişliği + işletim sistemi).
 String coreInfo() => RustLib.instance.api.crateApiSimpleCoreInfo();
 
-/// Köprü sınırında panik → istisna davranışını doğrulamak için bilerek panikler.
+/// YALNIZ R-00: köprü sınırında panik → istisna davranışını doğrulamak için bilerek panikler.
+/// R-01'de (gerçek parçalar gelince) kaldırılır; üretim API'si değildir.
 String panicProbe() => RustLib.instance.api.crateApiSimplePanicProbe();
