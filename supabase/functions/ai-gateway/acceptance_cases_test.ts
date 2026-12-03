@@ -83,8 +83,12 @@ for (const [i, c] of acceptanceCases.entries()) {
       }),
       policy: async () => policy,
       provider: () => provider,
-      // Authorized test identity with recorded base consent (LIFE-169).
-      consentStatus: async () => ({ granted: true, scope: ["normal"] }),
+      // Authorized test identity with a full recorded consent (LIFE-169); the
+      // extraction tasks' floor (LIFE-194) is health + finance.
+      consentStatus: async () => ({
+        granted: true,
+        scope: ["normal", "health", "finance"],
+      }),
       grantConsent: async () => true,
       withdrawConsent: async () => {},
       reserve: async () => ({ outcome: "reserved", lease }),
