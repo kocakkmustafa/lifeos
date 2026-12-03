@@ -35,18 +35,24 @@ and `UNSIGNED_IOS_ARTIFACT`.
 - No header, comment or blank line. The file ends with a single newline.
 - Signed outputs are not part of the manifest. The gate binds the unsigned
   bytes; the link from the signed outputs to the unsigned bytes belongs in the
-  release receipt written after signing.
+  separate receipt written after signing (`RECEIPT.txt`), not in the provider
+  receipts that the gate consumes.
 
 ## How to compute it
 
 Run in the directory that holds the two unsigned packages:
 
 ```sh
-LC_ALL=C shasum -a 256 lifeos-<version>-<build>-unsigned.aab lifeos-<version>-<build>-unsigned.ipa > manifest.txt
+shasum -a 256 lifeos-<version>-<build>-unsigned.aab lifeos-<version>-<build>-unsigned.ipa > manifest.txt
 shasum -a 256 manifest.txt | awk '{print $1}'
 ```
 
 The printed value is `manifestSha256`.
+
+`shasum` does not sort. List the file names on the command line in C-locale
+order by file name. With the example names above, `…-unsigned.aab` comes
+before `…-unsigned.ipa`; if real names differ in a way that changes that
+order, reorder the arguments.
 
 The independent reviewer recomputes it from the packages themselves and
 compares it with the value the author supplies. They must not copy the value.
@@ -54,8 +60,8 @@ compares it with the value the author supplies. They must not copy the value.
 ## Cross-checks for the reviewer
 
 1. Each `manifest.txt` hash equals the `outer/<file name>` row of the binary
-   scan inventory and the matching entry under `artifacts` in the binary scan
-   receipt.
+   scan inventory and the entry under `artifacts` in the binary scan receipt
+   whose key is the same path that was passed to the gate as `--artifact`.
 2. `commit` and `tree` equal the frozen release candidate
    (`git rev-parse HEAD`, `git rev-parse HEAD^{tree}`), and equal the values
    passed to the gate as `EXPECTED_CANDIDATE_COMMIT` and
