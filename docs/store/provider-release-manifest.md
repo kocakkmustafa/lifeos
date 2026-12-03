@@ -61,7 +61,8 @@ compares it with the value the author supplies. They must not copy the value.
 
 1. Each `manifest.txt` hash equals the `outer/<file name>` row of the binary
    scan inventory and the entry under `artifacts` in the binary scan receipt
-   whose key is the same path that was passed to the gate as `--artifact`.
+   whose key is the path given as `UNSIGNED_ANDROID_ARTIFACT` or
+   `UNSIGNED_IOS_ARTIFACT` (the gate forwards it to the checker as `--artifact`).
 2. `commit` and `tree` equal the frozen release candidate
    (`git rev-parse HEAD`, `git rev-parse HEAD^{tree}`), and equal the values
    passed to the gate as `EXPECTED_CANDIDATE_COMMIT` and
