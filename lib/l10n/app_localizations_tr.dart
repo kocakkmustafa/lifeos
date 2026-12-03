@@ -7608,6 +7608,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authErrorUnavailable => 'İşlem tamamlanamadı. Yeniden dene.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'Bu sürümde hesap girişi kullanılamıyor. Verilerin bu telefonda durur.';
+
+  @override
   String get onb2HeroTitle => 'Hayatının tamamını gören bir AI.';
 
   @override

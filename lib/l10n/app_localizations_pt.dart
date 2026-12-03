@@ -7694,6 +7694,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível concluir esta solicitação. Tente novamente.';
 
   @override
+  String get authErrorNotInThisVersion =>
+      'O login com conta não está disponível nesta versão. Seus dados ficam neste celular.';
+
+  @override
   String get onb2HeroTitle => 'Uma IA que enxerga sua vida inteira.';
 
   @override
@@ -20991,6 +20995,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get authErrorUnavailable =>
       'Não foi possível concluir esta solicitação. Tente novamente.';
+
+  @override
+  String get authErrorNotInThisVersion =>
+      'O login com conta não está disponível nesta versão. Seus dados ficam neste celular.';
 
   @override
   String get onb2HeroTitle => 'Uma IA que enxerga sua vida inteira.';
