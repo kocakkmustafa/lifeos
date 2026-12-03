@@ -12,6 +12,7 @@ import 'package:lifeos/core/database/encrypted_db_migrator.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
+import 'package:lifeos/core/security/local_data_key_missing.dart';
 
 import 'package:lifeos/core/error/error_handler.dart';
 
@@ -38,8 +39,12 @@ Future<QueryExecutor> _openDatabaseWithRetry(
         p.join(dbFolder.path, 'lifeos_encrypted.sqlite'),
       );
 
-      // 1. Get or generate encryption key
-      final key = await EncryptionKeyManager.getOrGenerateKey();
+      // 1. Get or generate encryption key. LIFE-142: a non-empty encrypted file
+      // with no recorded key must never get a freshly minted key.
+      final key = await EncryptionKeyManager.getOrGenerateKey(
+        encryptedDataPresent:
+            encryptedFile.existsSync() && encryptedFile.lengthSync() > 0,
+      );
 
       // 2. Perform plaintext → encrypted migration if needed
       final migrator = EncryptedDbMigrator(
@@ -105,6 +110,10 @@ Future<QueryExecutor> _openDatabaseWithRetry(
         registration.rollbackOpen();
         rethrow;
       }
+    } on LocalDataKeyMissingException {
+      // Retrying cannot help and must not hide the real cause from the
+      // recovery screen. Nothing was written (no key, no file change).
+      rethrow;
     } catch (e, s) {
       if (attempts >= maxAttempts) {
         // Report to ErrorHandler (which will trigger GlobalErrorNotifier if fatal)

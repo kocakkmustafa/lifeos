@@ -231,9 +231,14 @@ class HiveService {
       // Doğrusu: anahtar alınamıyorsa şifreli depoya HİÇ dokunma; hatayı
       // yukarı taşı — BootScreen bunu yakalayıp kurtarma ekranı gösterir
       // (kullanıcı verisi diskte, şifreli ve BOZULMAMIŞ hâlde kalır).
-      _cipher =
-          await (debugCipherProvider ??
-              HiveEncryptionService.getEncryptionCipher)();
+      //
+      // LIFE-142: diskte ŞİFRELİ veri varken anahtar HİÇ yoksa (telefon
+      // değişimi) yeni anahtar üretilmez; bkz. [LocalDataKeyMissingException].
+      _cipher = debugCipherProvider != null
+          ? await debugCipherProvider!()
+          : await HiveEncryptionService.getEncryptionCipher(
+              encryptedDataPresent: encryptedBoxDataPresent(dir.path),
+            );
 
       await _openV2Boxes();
       await _migrateUnencryptedBoxes(dir.path);
@@ -264,6 +269,27 @@ class HiveService {
     } catch (e) {
       debugPrint('HiveService: interrupted restore recovery deferred: $e');
     }
+  }
+
+  /// LIFE-142: true only when this install provably ran the encryption setup
+  /// before (the plain `hive_encryption_migration` marker box file exists —
+  /// it is created AFTER the key is minted) AND at least one sensitive box
+  /// file is non-empty. A clean first install, a pre-encryption upgrade (no
+  /// marker yet) and the state after a full reset (every `.hive` file is
+  /// deleted by [wipeAllDeviceBoxes]) are all false, so they still mint.
+  @visibleForTesting
+  static bool encryptedBoxDataPresent(String hivePath) {
+    try {
+      final marker = File('$hivePath/hive_encryption_migration.hive');
+      if (!marker.existsSync()) return false;
+      for (final name in _sensitiveBoxNames) {
+        final file = File('$hivePath/$name.hive');
+        if (file.existsSync() && file.lengthSync() > 0) return true;
+      }
+    } on FileSystemException {
+      // Unknown ⇒ behave as before (no new refusal).
+    }
+    return false;
   }
 
   static Future<void> _releaseLocks() async {
