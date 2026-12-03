@@ -5,7 +5,6 @@ import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/routine_metric_mapper.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
 
 Routine _routine({
@@ -70,7 +69,6 @@ void main() {
       brain = BrainService(
         repo: repo,
         index: InMemorySemanticIndex(),
-        ai: const LocalAiServiceStub(), // embed [] → indexAndLink no-op
       );
     });
 

@@ -1,44 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/reconciliation.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 
-/// Konfigüre edilebilir sahte cihaz-içi AI (model olmadan akışı test etmek için).
-class _FakeAi implements LocalAiService {
-  _FakeAi({this.extracted = const {}, this.gen = 'kişiye özgü öneri'});
-  final List<double> embedVec = const [1.0, 0.0];
-  final Map<String, Object?> extracted;
-  final String gen;
-
+/// Sabit vektör döndüren sahte gömme (indeks akışını model olmadan sınamak için).
+class _FakeEmbedder implements BrainEmbedder {
+  const _FakeEmbedder();
   @override
-  Future<bool> isAvailable() async => true;
-  @override
-  Future<AiModelInfo> activeModel() async => AiModelInfo.none;
-  @override
-  Future<String> generate(
-    String prompt, {
-    int maxTokens = 1024,
-    double temperature = 0.7,
-  }) async => gen;
-  @override
-  Future<List<double>> embed(String text) async => embedVec;
-  @override
-  Future<Map<String, Object?>> extractStructured(
-    String prompt,
-    Map<String, Object?> jsonSchema,
-  ) async => extracted;
-  @override
-  Future<String> transcribe(
-    String audioPath, {
-    String locale = 'tr-TR',
-  }) async => '';
-  @override
-  Future<String> describeImage(String imagePath, String prompt) async => '';
+  Future<List<double>> embed(
+    String text, {
+    EmbeddingPurpose purpose = EmbeddingPurpose.document,
+  }) async => const [1.0, 0.0];
 }
 
 Map<String, Object?> _metrics(List<Map<String, Object?>> m) => {'metrics': m};
+
+MetricsExtractor _extractor(Map<String, Object?> extracted) =>
+    (transcript) async => extracted;
 
 void main() {
   final day = DateTime(2026, 5, 31);
@@ -74,29 +55,33 @@ void main() {
     });
   });
 
-  group('BrainService — uçtan uca (sahte AI)', () {
+  group('BrainService — uçtan uca (sahte çıkarıcı + sahte gömme)', () {
     test('ingestZReport: çıkar→mutabakat→hücre→indeksle (2L+3L→3L)', () async {
       final repo = InMemoryBrainRepository();
       final index = InMemorySemanticIndex();
-      final ai = _FakeAi(
-        extracted: _metrics([
-          {
-            'metricKind': 'water',
-            'domain': 'health',
-            'value': 2,
-            'kind': 'increment',
-            'unit': 'L',
-          },
-          {
-            'metricKind': 'water',
-            'domain': 'health',
-            'value': 3,
-            'kind': 'total',
-            'unit': 'L',
-          },
-        ]),
+      final svc = BrainService(
+        repo: repo,
+        index: index,
+        embedder: const _FakeEmbedder(),
+        extractor: _extractor(
+          _metrics([
+            {
+              'metricKind': 'water',
+              'domain': 'health',
+              'value': 2,
+              'kind': 'increment',
+              'unit': 'L',
+            },
+            {
+              'metricKind': 'water',
+              'domain': 'health',
+              'value': 3,
+              'kind': 'total',
+              'unit': 'L',
+            },
+          ]),
+        ),
       );
-      final svc = BrainService(repo: repo, index: index, ai: ai);
 
       final res = await svc.ingestZReport('akşam raporu', day: day);
 
@@ -110,48 +95,65 @@ void main() {
       expect(await index.size(), 1);
     });
 
-    test('answer: sorgu→embed→GraphRAG bağlam→Gemma (grounded)', () async {
-      final repo = InMemoryBrainRepository();
-      final index = InMemorySemanticIndex();
-      final ai = _FakeAi(
-        extracted: _metrics([
-          {
-            'metricKind': 'sleep',
-            'domain': 'health',
-            'value': 7,
-            'kind': 'total',
-            'unit': 'saat',
-          },
-        ]),
-        gen: 'uykunu düzenli tut',
-      );
-      final svc = BrainService(repo: repo, index: index, ai: ai);
-      final preview = await svc.ingestZReport('uyudum', day: day);
-      await svc.confirmZReport(preview, preview.cells.map((c) => c.id).toSet());
-
-      final ans = await svc.answer('nasıl uyuyorum?');
-      expect(ans.grounded, isTrue);
-      expect(ans.text, 'uykunu düzenli tut');
-      expect(ans.usedCells, isNotEmpty);
-    });
-
     test(
-      'model yokken (stub) güvenli: answer grounded=false, akış patlamaz',
+      'gömme yokken (NoBrainEmbedder) hücre yazılır, indeks boş kalır',
       () async {
         final repo = InMemoryBrainRepository();
         final index = InMemorySemanticIndex();
         final svc = BrainService(
           repo: repo,
           index: index,
-          ai: const LocalAiServiceStub(),
+          extractor: _extractor(
+            _metrics([
+              {
+                'metricKind': 'sleep',
+                'domain': 'health',
+                'value': 7,
+                'kind': 'total',
+                'unit': 'saat',
+              },
+            ]),
+          ),
         );
-        // extractStructured boş döner → hücre yok; embed boş → indeks yok.
-        final res = await svc.ingestZReport('rapor', day: day);
-        expect(res.cells, isEmpty);
+        final preview = await svc.ingestZReport('uyudum', day: day);
+        await svc.confirmZReport(
+          preview,
+          preview.cells.map((c) => c.id).toSet(),
+        );
 
-        final ans = await svc.answer('soru');
-        expect(ans.grounded, isFalse);
-        expect(ans.text, isEmpty);
+        expect(await repo.cellCount(), 1); // deterministik akış etkilenmez
+        expect(await index.size(), 0); // gömme yok → indeks yok, hata yok
+      },
+    );
+
+    test('çıkarıcı boş dönerse hücre yok, akış patlamaz', () async {
+      final repo = InMemoryBrainRepository();
+      final index = InMemorySemanticIndex();
+      final svc = BrainService(
+        repo: repo,
+        index: index,
+        extractor: _extractor(const {}),
+      );
+      final res = await svc.ingestZReport('rapor', day: day);
+      expect(res.cells, isEmpty);
+      expect(await repo.cellCount(), 0);
+      expect(await index.size(), 0);
+    });
+
+    test(
+      'gateway de çıkarıcı da yoksa ingestZReport AiGatewayException(disabled) atar',
+      () async {
+        final repo = InMemoryBrainRepository();
+        final index = InMemorySemanticIndex();
+        final svc = BrainService(repo: repo, index: index);
+        await expectLater(
+          svc.ingestZReport('rapor', day: day),
+          throwsA(
+            isA<AiGatewayException>().having((e) => e.code, 'code', 'disabled'),
+          ),
+        );
+        expect(await repo.cellCount(), 0);
+        expect(await index.size(), 0);
       },
     );
   });

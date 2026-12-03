@@ -4,8 +4,8 @@
 /// halüsinasyonludur ama YAPILANDIRILMIŞ çıkarım güvenlidir; ve özellik
 /// MODELSİZ de herkes için çalışmalıdır. Bu yüzden çekirdek, tamamen
 /// deterministik bir kural parser'ıdır (regex + anahtar sözcük, TR+EN):
-/// hızlı, offline, %100 test edilebilir. Gemma katmanı (varsa) yalnız
-/// serbest-formu bu ŞEMAYA çevirmek için sonradan eklenir ve aynı
+/// hızlı, offline, %100 test edilebilir. Telefonda model yoktur (LIFE-093);
+/// bulut tabanlı bir katman eklenirse serbest-formu bu ŞEMAYA çevirir ve aynı
 /// doğrulamadan geçer.
 ///
 /// Dürüstlük kuralları:

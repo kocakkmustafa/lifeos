@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Tümü arayüz + güvenli stub (uygulama plugin/izin olmadan derlenir/çalışır).
 /// GERÇEK impl'ler cihaz fazında gelir: ses=`record`, foto=`image_picker`,
 /// konum=`geolocator` (+ Info.plist/Health Connect izinleri — manuel adımlar).
-/// LocalAiService/PublicDataGateway ile aynı swap deseni.
+/// PublicDataGateway ile aynı swap deseni.
 
 // ─── Modeller ────────────────────────────────────────────────────────────────
 
@@ -47,8 +47,7 @@ abstract class AudioCaptureService {
   /// Kaydı başlat. Mikrofon izni cihazda istenir.
   Future<void> start();
 
-  /// Kaydı durdur → ses dosyası yolu (yoksa null). Üst katman bunu
-  /// LocalAiService.transcribe'a verir.
+  /// Kaydı durdur → ses dosyası yolu (yoksa null).
   Future<String?> stop();
 
   Future<bool> isRecording();

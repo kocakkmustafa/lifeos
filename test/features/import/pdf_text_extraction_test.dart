@@ -2,6 +2,7 @@
 // Test PDF'leri `pdf` paketiyle ELLE üretilir (repoda ikili fixture yok,
 // telif sorunu yok); font: repodaki NotoSans (Türkçe glifler dahil).
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -293,19 +294,31 @@ void main() {
       expect(r.$1, PdfExtractFailure.malformed);
     });
 
-    test('süre aşımı → timedOut (isolate öldürülür)', () async {
-      final bytes = await pdfOf([
-        for (var i = 0; i < 40; i++) ['01.01.2026 Satır$i -1,00'],
-      ]);
-      // Yarış notu: 1 µs, isolate'ın açılıp sonuç yollamasından önce dolar
-      // (spawn tek başına ms mertebesi); 40 sayfa yalnız ek güvence. Çok hızlı
-      // bir ortamda teorik olarak flaky olabilir.
+    // LIFE-199: eski sınama 1 µs süre aşımına ve gerçek bir 40 sayfalık
+    // okumanın yavaşlığına güveniyordu. Ana isolate işletim sistemince
+    // beklediğinde çocuk okumayı zamanlayıcıdan ÖNCE bitirip sonucu kuyruğa
+    // koyabiliyordu (tekil koşuda ~%15 düşüş); süre aşımı yolu gerçek okuma
+    // hızına bağlı olmamalı. Burada çocuk iş hiç yanıt vermez ama canlı kalır:
+    // süre aşımı tek olası sonuçtur, zamanlamadan bağımsızdır.
+    test('süre aşımı → timedOut (yanıt vermeyen çocuk iş)', () async {
+      const timeout = Duration(milliseconds: 200);
+      final sw = Stopwatch()..start();
       await expectLater(
         const PdfGraphicsTextReader(
-          timeout: Duration(microseconds: 1),
-        ).readPages(bytes, maxPages: 300),
+          timeout: timeout,
+          isolateEntry: _neverRespondingEntry,
+        ).readPages(dummy, maxPages: 300),
         failsWith(PdfExtractFailure.timedOut),
       );
+      // Süre aşımı dolmadan dönmemeli (erken/yanlış hata yolu olmasın).
+      expect(sw.elapsed, greaterThanOrEqualTo(timeout));
     });
   });
+}
+
+/// Hiç sonuç yollamayan ama açık bir port tutarak canlı kalan çocuk iş:
+/// "takılan okuyucu"nun deterministik karşılığı. Port bilerek kapatılmaz;
+/// isolate'ı okuyucunun `kill`i sonlandırır.
+void _neverRespondingEntry((SendPort, Uint8List, int) args) {
+  ReceivePort();
 }

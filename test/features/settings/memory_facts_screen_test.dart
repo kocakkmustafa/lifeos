@@ -3,10 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
-import 'package:lifeos/features/brain/domain/memory_fact_classifier.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -55,24 +54,11 @@ class _Service extends MemoryFactsService {
   }
 }
 
-class _Classifier extends MemoryFactClassifier {
-  _Classifier() : super(const LocalAiServiceStub());
-  int calls = 0;
-  Future<MemoryFactClassification> Function()? onClassify;
-
-  @override
-  Future<MemoryFactClassification> classify(String content) async {
-    calls++;
-    return await onClassify?.call() ??
-        const MemoryFactClassification(confidence: 1);
-  }
-}
-
 Future<void> _pump(
   WidgetTester tester,
-  _Service service,
-  _Classifier classifier, {
+  _Service service, {
   String locale = 'en',
+  bool aiAvailable = false,
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1;
@@ -82,8 +68,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         memoryFactsServiceProvider.overrideWithValue(service),
-        memoryFactClassifierProvider.overrideWithValue(classifier),
-        memoryClassifierAvailableProvider.overrideWith((_) async => false),
+        aiAvailableProvider.overrideWith((_) async => aiAvailable),
       ],
       child: MaterialApp(
         locale: Locale(locale),
@@ -111,7 +96,7 @@ void main() {
       tester,
     ) async {
       final service = _Service()..facts.clear();
-      await _pump(tester, service, _Classifier(), locale: locale);
+      await _pump(tester, service, locale: locale);
       expect(
         find.text(
           locale == 'en'
@@ -142,7 +127,7 @@ void main() {
       '$locale memory added date and filtered empty state preserve user content',
       (tester) async {
         final service = _Service()..facts.add(_fact('User content — iş'));
-        await _pump(tester, service, _Classifier(), locale: locale);
+        await _pump(tester, service, locale: locale);
         expect(find.text('"User content — iş"'), findsOneWidget);
         expect(
           find.text(
@@ -165,6 +150,36 @@ void main() {
       },
     );
 
+    for (final aiAvailable in [false, true]) {
+      testWidgets(
+        '$locale add preview always says the note is saved without a category; '
+        'aiAvailable=$aiAvailable',
+        (tester) async {
+          final l10n = lookupAppLocalizations(Locale(locale));
+          await _pump(tester, _Service(), locale: locale, aiAvailable: aiAvailable);
+          // Guard the premise: the override really flips the screen's AI mode.
+          expect(
+            find.text(
+              aiAvailable ? l10n.settingsMemoryHero : l10n.settingsMemoryHeroNoAi,
+            ),
+            findsOneWidget,
+          );
+          // Nothing typed yet: no preview bubble.
+          expect(find.text(l10n.settingsMemoryAddPreviewNoAi), findsNothing);
+          await tester.enterText(find.byType(TextField), 'A');
+          await tester.pump();
+          // The phone runs no model (LIFE-093): the bubble never promises
+          // on-device categorising, even when the online gateway is available.
+          expect(find.text(l10n.settingsMemoryAddPreviewNoAi), findsOneWidget);
+          expect(find.text(l10n.settingsMemoryAddPreviewAi), findsNothing);
+          // Whitespace-only draft shows no bubble.
+          await tester.enterText(find.byType(TextField), '   ');
+          await tester.pump();
+          expect(find.text(l10n.settingsMemoryAddPreviewNoAi), findsNothing);
+        },
+      );
+    }
+
     final saveError = locale == 'tr'
         ? 'Kaydı doğrulayamadık. Yazdıklarını silmedik.'
         : 'We couldn’t confirm the save. We haven’t cleared your input.';
@@ -177,8 +192,7 @@ void main() {
       (tester) async {
         final service = _Service()
           ..onAdd = (_) async => throw StateError('write failed');
-        final classifier = _Classifier();
-        await _pump(tester, service, classifier, locale: locale);
+        await _pump(tester, service, locale: locale);
         await _submit(tester, 'A');
         await tester.pump(const Duration(milliseconds: 300));
         expect(_draft(tester), 'A');
@@ -203,7 +217,7 @@ void main() {
           if (throws) throw StateError('delete failed');
           return false;
         };
-        await _pump(tester, service, _Classifier(), locale: locale);
+        await _pump(tester, service, locale: locale);
         await tester.tap(find.text('×').first);
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('"First fact"'), findsOneWidget);
@@ -223,7 +237,7 @@ void main() {
       (tester) async {
         final pending = Completer<MemoryFact>();
         final service = _Service()..onAdd = (_) => pending.future;
-        await _pump(tester, service, _Classifier());
+        await _pump(tester, service);
         await _submit(tester, 'A');
         for (final edit in edits) {
           await tester.enterText(find.byType(TextField), edit);
@@ -242,7 +256,7 @@ void main() {
     (tester) async {
       final pending = Completer<MemoryFact>();
       final service = _Service()..onAdd = (_) => pending.future;
-      await _pump(tester, service, _Classifier());
+      await _pump(tester, service);
       await _submit(tester, 'A');
       tester.widget<TextField>(find.byType(TextField)).controller!.selection =
           const TextSelection.collapsed(offset: 0);
@@ -253,43 +267,55 @@ void main() {
     },
   );
 
-  testWidgets('classification and write share one duplicate-submit guard', (
+  testWidgets('the write holds one duplicate-submit guard while saving', (
     tester,
   ) async {
-    final classified = Completer<MemoryFactClassification>();
     final written = Completer<MemoryFact>();
-    final classifier = _Classifier()..onClassify = () => classified.future;
     final service = _Service()..onAdd = (_) => written.future;
-    await _pump(tester, service, classifier);
+    await _pump(tester, service);
     await _submit(tester, 'A');
+    // While the write is pending the + button shows progress and is disabled.
+    expect(find.text('+'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // A second submit (keyboard "done") must not start a second write.
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-    expect(classifier.calls, 1);
-    classified.complete(
-      const MemoryFactClassification(category: 'health', confidence: 0.7),
-    );
     await tester.pump();
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(service.addCalls, 1);
     written.complete(_fact('A'));
     await tester.pump();
-    expect(service.lastCategory, 'health');
-    expect(service.lastConfidence, 0.7);
+    expect(find.text('+'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(service.addCalls, 1);
   });
 
-  testWidgets('classifier failure still records uncategorized user statement', (
+  testWidgets('add always writes the user statement uncategorized at full confidence', (
     tester,
   ) async {
-    final classifier = _Classifier()
-      ..onClassify = () async => throw StateError('classifier unavailable');
     final service = _Service();
-    await _pump(tester, service, classifier);
+    await _pump(tester, service);
     await _submit(tester, 'A');
     await tester.pump();
+    expect(service.addCalls, 1);
     expect(service.lastContent, 'A');
     expect(service.lastCategory, isNull);
-    expect(service.lastConfidence, 1);
+    expect(service.lastConfidence, 1.0);
+    expect(_draft(tester), isEmpty);
+    expect(find.text('"A"'), findsOneWidget);
+  });
+
+  testWidgets('add stays uncategorized at full confidence when AI is available', (
+    tester,
+  ) async {
+    final service = _Service();
+    await _pump(tester, service, aiAvailable: true);
+    await _submit(tester, 'B');
+    await tester.pump();
+    expect(service.addCalls, 1);
+    expect(service.lastContent, 'B');
+    expect(service.lastCategory, isNull);
+    expect(service.lastConfidence, 1.0);
     expect(_draft(tester), isEmpty);
   });
 
@@ -298,7 +324,7 @@ void main() {
     (tester) async {
       final pending = Completer<bool>();
       final service = _Service()..onDelete = (_) => pending.future;
-      await _pump(tester, service, _Classifier());
+      await _pump(tester, service);
       await tester.tap(find.text('×').first);
       await tester.pump();
       await tester.tap(find.text('×').first);
@@ -318,7 +344,7 @@ void main() {
     (tester) async {
       final pending = Completer<MemoryFact>();
       final service = _Service()..onAdd = (_) => pending.future;
-      await _pump(tester, service, _Classifier());
+      await _pump(tester, service);
       await _submit(tester, 'A');
       await tester.pumpWidget(const SizedBox.shrink());
       pending.complete(_fact('A'));
@@ -332,7 +358,7 @@ void main() {
     (tester) async {
       final pending = Completer<bool>();
       final service = _Service()..onDelete = (_) => pending.future;
-      await _pump(tester, service, _Classifier());
+      await _pump(tester, service);
       await tester.tap(find.text('×').first);
       await tester.pumpWidget(const SizedBox.shrink());
       pending.completeError(StateError('late failure'));

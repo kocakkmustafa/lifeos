@@ -10,7 +10,6 @@ import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
-import 'package:lifeos/features/brain/integrations/local_ai_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 
 const _text = 'Synthetic text, not user data';
@@ -398,7 +397,6 @@ void main() {
       final brain = BrainService(
         repo: repo,
         index: InMemorySemanticIndex(),
-        ai: const LocalAiServiceStub(),
         gateway: f.gateway,
       );
       final grant = await f.approve();
@@ -418,7 +416,6 @@ void main() {
       final brain = BrainService(
         repo: repo,
         index: InMemorySemanticIndex(),
-        ai: const LocalAiServiceStub(),
         gateway: f.gateway,
       );
       await CaptureBrainBridge.fromService(
@@ -437,7 +434,6 @@ void main() {
       final brain = BrainService(
         repo: repo,
         index: InMemorySemanticIndex(),
-        ai: const LocalAiServiceStub(),
         gateway: f.gateway,
       );
       final grant = await f.approve(task: AiTextTask.metricsExtract);
