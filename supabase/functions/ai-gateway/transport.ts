@@ -6,6 +6,7 @@ import {
   Reservation,
 } from "./handler.ts";
 import { createHaikuProvider, SUPPORTED_MODELS } from "./haiku.ts";
+import { serviceKeyHeaders } from "../_shared/service_headers.ts";
 
 // REST ports avoid adding/updating mobile or Edge dependencies. All destinations
 // come from server environment, never request JSON. No request/response logging.
@@ -27,8 +28,7 @@ export function supabasePorts(
       redirect: "error",
       signal: AbortSignal.timeout(5000),
       headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+        ...serviceKeyHeaders(serviceKey),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),

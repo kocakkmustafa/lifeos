@@ -2,18 +2,37 @@
 
 Direct-store subscription event processing — no RevenueCat.
 
-This directory ships two Deno-based Edge Functions that receive webhooks from
+This directory ships five Deno-based Edge Functions. Two receive webhooks from
 Apple App Store Server Notifications V2 and Google Play Real-Time Developer
 Notifications, verify their authenticity, and project the events onto a
-single `public.subscriptions` table that the Flutter app reads from.
+single `public.subscriptions` table that the Flutter app reads from. The
+other three are the account-deletion endpoint, the AI gateway and the
+read-only MCP endpoint for external AI clients.
 
 ```
 supabase/functions/
-├── _shared/types.ts          shared TypeScript interfaces & SKU catalogue
-├── apple-asn-v2/index.ts     Apple ASN V2 webhook
-├── google-rtdn/index.ts      Google RTDN (Pub/Sub push) webhook
+├── _shared/                  shared TypeScript interfaces, SKU catalogue, service-key headers, import-pin and env-name tests
+├── apple-asn-v2/             Apple ASN V2 webhook          (deno.json, deno.lock)
+├── google-rtdn/              Google RTDN (Pub/Sub push)    (deno.json, deno.lock)
+├── delete-account/           signed-in user deletes the account (deno.json, deno.lock)
+├── ai-gateway/               AI gateway (docs/AI_GATEWAY.md) (deno.json; no remote imports)
+├── mcp/                      read-only external AI access   (deno.json; no remote imports)
 └── README.md                 this file
 ```
+
+Reproducibility (LIFE-173): every remote import names an exact version, every
+function directory has a `deno.json`, and a function that imports remote code
+has a `deno.lock` that records the digests of that function's remote tree for
+local runs (`deno test`, `deno check`). `ai-gateway` and `mcp` import nothing
+remote, so they need no lock file. `_shared/import_pin_test.ts` fails when an
+import is unpinned, a function has no `deno.json`, a function that imports
+remote code has no `deno.lock`, or a function has no `verify_jwt` entry in
+`supabase/config.toml`. **No CI job runs Deno yet**: the test is run by hand
+until the CI owner adds a step (contract request in the LIFE-173 pull request).
+Whether `supabase functions deploy` reads `deno.lock` is not verified; until it
+is, the exact versions in the imports are the reproducibility guarantee and the
+lock is the extra check. `supabase/config.toml` (tracked) holds each function's
+`verify_jwt` (see Deploy).
 
 ## Subscription catalogue
 
@@ -56,8 +75,11 @@ Set these via `supabase secrets set <NAME>=<VALUE>` before deploying.
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
 | `RTDN_PUSH_AUDIENCE`              | authorized deploy | google-rtdn | Required exact OIDC audience configured on the Pub/Sub push subscription |
 | `RTDN_PUSH_SA_EMAIL`              | authorized deploy | google-rtdn | Required exact verified push service-account email; distinct from Play API credentials |
-| `SUPABASE_URL`                    | auto-injected    | both         | provided by Supabase Edge runtime |
-| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | both         | provided by Supabase Edge runtime |
+| `SUPABASE_URL`                    | auto-injected    | all five     | provided by Supabase Edge runtime |
+| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all five     | provided by Supabase Edge runtime; legacy key, see LIFE-192 for the move to `sb_secret_` |
+| `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
+| `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
+| `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | legacy flag: `index.ts` reads it and passes it on as `requireOidc`, but nothing branches on that field (`oidc.ts` only declares it); it cannot turn verification off (see Deploy) |
 
 ### Generating the Google service-account key
 
@@ -133,18 +155,51 @@ the dashboard.
 ## Deploy
 
 ```bash
-# from repo root
-supabase functions deploy apple-asn-v2 --no-verify-jwt
-supabase functions deploy google-rtdn --no-verify-jwt
+# from repo root; verify_jwt comes from supabase/config.toml, not from a flag
+supabase functions deploy <function-name>
 ```
 
-Apple and Google do not send Supabase user JWTs. An authorized deployment
-must explicitly set `verify_jwt = false` for these provider endpoints (for
-example, the CLI's `--no-verify-jwt` setting shown above). This does not disable
-their application-level authenticity checks. This repository has no root
-`supabase/config.toml` proving the deployed setting. Check the actual authorized
-deployment before activation; these instructions are not evidence of a live
-configuration or an access/secret-creation request.
+`verify_jwt` is what the platform checks before the code runs. It is declared
+per function in the tracked `supabase/config.toml` (`[functions.<name>]`); do not
+pass `--no-verify-jwt` by hand. Every function still authenticates its own
+caller in code. Deploy functions only with `supabase functions deploy`. Do not
+run `supabase config push` with this file: it also holds the local-development
+Auth and mail settings (`site_url`, `enable_confirmations`, `email_sent`) and
+must not be pushed to the live project (whether the CLI would push them is not
+verified here; do not find out on the live project).
+
+| Function | `verify_jwt` | Why |
+|---|---|---|
+| `apple-asn-v2` | `false` | Apple sends a signed JWS, not a Supabase JWT; the x5c chain, root pin and signature are verified in code, and the bundle id is compared when the payload carries one. The environment is recorded, not compared (LIFE-170) |
+| `google-rtdn` | `false` | Google Pub/Sub push carries a Google OIDC token, verified in code (`oidc.ts`) |
+| `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
+| `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
+| `mcp` | `false` | callers hold a user-issued `lmcp_…` token, not a JWT; the token digest is resolved in SQL with scope, expiry and revocation |
+
+These values come from reading the code. The values on the live project are
+read by the main account (SÖZ C, K23) and must equal this table; a difference is
+a bug in one of the two, to be fixed, not tolerated. These instructions are not
+evidence of a live configuration or an access/secret-creation request.
+
+The legacy `anon`/`service_role` keys are being deprecated by the platform
+("early 2027" per its docs, read 2026-12-03). The new `sb_secret_…` keys are not
+JWTs: the platform's own `verify_jwt` check does not understand them, and they
+must travel in the `apikey` header only, never as `Authorization: Bearer`.
+`ai-gateway` and `mcp` now choose by key shape (`_shared/service_headers.ts`): a
+`sb_secret_…` key goes in `apikey` only; a legacy JWT key keeps both headers as
+before, so the same code runs before and after the key swap. Not yet verified
+(LIFE-192; the key swap waits for these):
+- the supabase-js 2.45.4 calls of `apple-asn-v2`, `google-rtdn` and
+  `delete-account` with a `sb_secret_…` key (the library builds its own
+  headers; a newer release read in the module cache keeps a bearer fallback on
+  the REST path, so the platform may tolerate it there, not confirmed);
+- the `GET /auth/v1/user` call of `ai-gateway` (`apikey` = service key, bearer
+  = the caller's token) with a `sb_secret_…` key; using the publishable key for
+  that call is the safer shape and is planned for the role PR;
+- whether the Edge runtime lets a secret named `SUPABASE_…` be replaced;
+- whether the deploy bundler includes `_shared/service_headers.ts` for
+  `ai-gateway` and `mcp` (documented `_shared` pattern, first runtime import
+  from there in those two functions): check on the first deploy.
 
 Google Pub/Sub push **requires OIDC** in the current handler. Configure both
 `RTDN_PUSH_AUDIENCE` and `RTDN_PUSH_SA_EMAIL`, and configure the push
@@ -196,9 +251,20 @@ https://<project-ref>.supabase.co/functions/v1/google-rtdn
 ## Local sanity-check
 
 ```bash
-cd supabase/functions
-deno check apple-asn-v2/index.ts google-rtdn/index.ts
+# from repo root; each function runs with its own deno.json (and so its own lock).
+# --frozen makes a stale lock an error instead of silently rewriting it.
+deno check --frozen --config supabase/functions/apple-asn-v2/deno.json supabase/functions/apple-asn-v2/index.ts
+deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json supabase/functions/ai-gateway/
+deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
+deno test --frozen --no-prompt --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
+deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```
+
+To change a dependency: edit the exact version in the import, run
+`deno cache --config supabase/functions/<fn>/deno.json supabase/functions/<fn>/index.ts`
+(without `--frozen`, once, to update the lock), and review the `deno.lock` diff
+in the same pull request.
 
 Or, with the Supabase CLI installed, run the function locally:
 
