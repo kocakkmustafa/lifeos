@@ -288,6 +288,17 @@ Future<void> main() async {
   );
 }
 
+/// LIFE-142: flags a plain backup folder written by an older build as "not in
+/// the device backup" (iOS). Flag only; nothing is deleted. Never throws.
+Future<void> _excludePlainBackupsFromDeviceBackup() async {
+  try {
+    if (!Platform.isIOS) return;
+    await BackupExclusion.applyTo(await getApplicationDocumentsDirectory());
+  } catch (_) {
+    // Never blocks launch; the next export applies the flag again.
+  }
+}
+
 /// Faz 1.7: re-arms every persisted routine's reminder notification on app
 /// boot. [RoutineNotificationService.rehydrateAll] itself is idempotent
 /// (cancel-then-recreate per routine, reusing the same [schedule] path the
@@ -308,15 +319,6 @@ Future<void> main() async {
 /// FK7 — widget / kısayol / hızlı ayar "anlat" bağlantısı
 /// (`lifeos://capture?voice=1`): Bugün ekranı açılır, kayıt çubuğu görünür
 /// olunca mikrofon başlar. Hiçbir şey kendiliğinden kaydedilmez.
-Future<void> _excludePlainBackupsFromDeviceBackup() async {
-  try {
-    if (!Platform.isIOS) return;
-    await BackupExclusion.applyTo(await getApplicationDocumentsDirectory());
-  } catch (_) {
-    // Never blocks launch; the next export applies the flag again.
-  }
-}
-
 void _listenQuickCapture(ProviderContainer container) {
   void handle(Uri? uri) {
     if (!isVoiceCaptureUri(uri)) return;

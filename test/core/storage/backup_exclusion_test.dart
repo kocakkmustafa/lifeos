@@ -115,6 +115,12 @@ void main() {
         await BackupExclusion.applyTo(documents, operatingSystem: 'ios'),
         isFalse,
       );
+      // Any other failure is contained too: the export must never fail on it.
+      handler = (call) => throw StateError('unexpected');
+      expect(
+        await BackupExclusion.applyTo(documents, operatingSystem: 'ios'),
+        isFalse,
+      );
       handler = (call) => false;
       expect(
         await BackupExclusion.applyTo(documents, operatingSystem: 'ios'),

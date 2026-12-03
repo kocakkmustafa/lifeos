@@ -43,11 +43,11 @@ class BackupExclusion {
     if (!_isIos(operatingSystem)) return true;
     final root = BackupLifecycle.managedDirectory(documents);
     if (p.basename(root.path) != 'lifeos_backups') return false;
-    // Never follow a substituted link out of Documents.
-    final type = await FileSystemEntity.type(root.path, followLinks: false);
-    if (type == FileSystemEntityType.notFound) return true;
-    if (type != FileSystemEntityType.directory) return false;
     try {
+      // Never follow a substituted link out of Documents.
+      final type = await FileSystemEntity.type(root.path, followLinks: false);
+      if (type == FileSystemEntityType.notFound) return true;
+      if (type != FileSystemEntityType.directory) return false;
       final ok = await _channel.invokeMethod<bool>('exclude', {
         'path': root.path,
       });
@@ -56,6 +56,10 @@ class BackupExclusion {
       debugPrint('[BackupExclusion] iOS refused: ${error.code}');
       return false;
     } on MissingPluginException {
+      return false;
+    } catch (error) {
+      // Documented contract: never throws into the user's export.
+      debugPrint('[BackupExclusion] unexpected: ${error.runtimeType}');
       return false;
     }
   }

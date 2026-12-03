@@ -235,15 +235,24 @@ void main() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     late List<MethodCall> calls;
+    late List<int> filesAtCall;
     Object? Function()? answer;
 
     setUp(() {
       calls = [];
+      filesAtCall = [];
       answer = () => true;
       messenger.setMockMethodCallHandler(BackupExclusion.debugChannel, (
         call,
       ) async {
         calls.add(call);
+        // Snapshot at call time: is anything already written into the folder?
+        final dir = Directory((call.arguments as Map)['path'] as String);
+        filesAtCall.add(
+          dir.existsSync()
+              ? dir.listSync(recursive: true).whereType<File>().length
+              : -1,
+        );
         return answer!();
       });
     });
@@ -258,6 +267,9 @@ void main() {
       expect(calls.single.arguments, {
         'path': '${documents.path}/lifeos_backups',
       });
+      // The folder existed and was still EMPTY when it was flagged: the flag
+      // comes before any plain file is written into it.
+      expect(filesAtCall, [0]);
       expect(File(path).existsSync(), isTrue);
     });
 
