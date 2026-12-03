@@ -1,0 +1,39 @@
+# LIFE-149 mimari kapı tabanı: MEVCUT ihlaller. Yeni ihlal kapıyı kırar; taban yalnız küçülür.
+# Biçim: KURAL<TAB>kaynak (lib'e göre)<TAB>hedef  ·  SIZE<TAB>dosya<TAB>satır  ·  CYCLE<TAB>üyeler+…<TAB>-
+# Yeniden üretmek için: python3 tool/architecture_rules.py --update-baseline  (PR farkında gözden geçirilir)
+APP-UP	application/providers/onboarding_providers.dart	app/di/onboarding_providers.dart
+CORE-APP	core/services/account_deletion_service.dart	app/di/provider_credential_providers.dart
+CORE-FEAT	core/services/account_deletion_service.dart	features/brain/brain_providers.dart
+CORE-FEAT	core/services/account_deletion_service.dart	features/finance/data/finance_owner_purge.dart
+CORE-FEAT	core/services/account_deletion_service.dart	features/finance/domain/finance_owner_scope.dart
+CORE-FEAT	core/services/finance_rules_service.dart	features/finance/domain/finance_owner_scope.dart
+CORE-FEAT	core/services/finance_rules_service.dart	features/finance/domain/providers/finance_owner_providers.dart
+CORE-FEAT	core/services/mentor_notice_preferences.dart	features/brain/domain/mentor_notice.dart
+CORE-FEAT	core/services/programs_repository.dart	features/templates/data/template_registry.dart
+CORE-FEAT	core/services/routine_notification_service.dart	features/brain/domain/mentor_notice.dart
+CORE-FEAT	core/services/routine_notification_service.dart	features/brain/presentation/insight_text.dart
+CORE-FEAT	core/services/routine_notification_service.dart	features/finance/domain/finance_owner_scope.dart
+CORE-FEAT	core/services/routine_repository.dart	features/routines/domain/routine_frequency_label.dart
+CORE-FEAT	core/services/routine_repository.dart	features/templates/models/preset_template.dart
+CORE-FEAT	core/storage/hive_service.dart	features/finance/domain/finance_owner_scope.dart
+CORE-FEAT	core/storage/hive_service.dart	features/today/domain/models/daily_models.dart
+CYCLE	brain+education+finance+health+nehir+routines+today	-
+DATA-FEAT	data/repositories/read/finance_read_repository_impl.dart	features/finance/domain/finance_owner_scope.dart
+DATA-FEAT	data/repositories/write/finance_write_repository_impl.dart	features/finance/domain/finance_owner_guard.dart
+DATA-FEAT	data/repositories/write/finance_write_repository_impl.dart	features/finance/domain/finance_owner_scope.dart
+DOM-CORE	domain/repositories/write/finance_write_repository.dart	core/storage/finance_entry_write_lock.dart
+PRES-STORE	features/assets/screens/asset_detail_screen.dart	data/database/app_database.dart
+PRES-STORE	features/assets/screens/assets_list_screen.dart	data/database/app_database.dart
+PRES-STORE	features/brain/presentation/ai_report_sheet.dart	pkg:hive_ce
+PRES-STORE	features/education/screens/courses_screen.dart	data/database/app_database.dart
+PRES-STORE	features/education/screens/weekly_planning_screen.dart	data/database/app_database.dart
+PRES-STORE	features/education/widgets/course_row.dart	data/database/app_database.dart
+PRES-STORE	features/finance/finance_transactions_screen.dart	data/database/app_database.dart
+PRES-STORE	features/import/presentation/import_screen.dart	data/database/app_database.dart
+PRES-STORE	features/system/recovery/boot_screen.dart	core/database/database_boot_manager.dart
+PRES-STORE	features/system/recovery/boot_screen.dart	core/database/database_provider.dart
+PRES-STORE	features/system/recovery/recovery_screen.dart	core/database/database_boot_manager.dart
+SHARED-FEAT	shared/widgets/ai_text_sharing.dart	features/brain/domain/crisis_signal.dart
+SIZE	core/services/sync_service.dart	2055
+SIZE	core/storage/hive_service.dart	3212
+SIZE	features/chat/chat_page.dart	2354

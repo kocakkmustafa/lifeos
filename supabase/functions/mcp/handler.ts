@@ -202,11 +202,52 @@ function runTool(
   return null;
 }
 
+// LIFE-192: the body cap is enforced while reading, never after buffering it all.
+// Returns null as soon as more than `max` bytes have arrived (the rest is not
+// read), so a chunked body or a dishonest Content-Length cannot grow memory.
+async function readLimitedBody(
+  req: Request,
+  max: number,
+): Promise<string | null> {
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      bytes += part.value.byteLength;
+      if (bytes > max) return null;
+      chunks.push(part.value);
+    }
+  } finally {
+    await reader.cancel();
+  }
+  const all = new Uint8Array(bytes);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.length;
+  }
+  return new TextDecoder().decode(all);
+}
+
 export function createMcpHandler(deps: Dependencies) {
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") return new Response(null, { status: 405 });
     const token = parseToken(req.headers.get("authorization"));
     if (!token) return json({ error: "unauthorized" }, 401);
+
+    // A declared length over the cap is refused before any lookup and without
+    // reading the body. The streaming read below covers the other cases.
+    const declared = req.headers.get("content-length");
+    if (declared !== null && /^\d+$/.test(declared)) {
+      if (Number(declared) > MAX_BODY_BYTES) {
+        await req.body?.cancel();
+        return rpcError(null, -32600, "request too large", 413);
+      }
+    }
 
     let resolved: Resolved | null;
     try {
@@ -220,10 +261,8 @@ export function createMcpHandler(deps: Dependencies) {
       return json({ error: "unauthorized" }, 401);
     }
 
-    const raw = await req.text();
-    if (enc.encode(raw).length > MAX_BODY_BYTES) {
-      return rpcError(null, -32600, "request too large", 413);
-    }
+    const raw = await readLimitedBody(req, MAX_BODY_BYTES);
+    if (raw === null) return rpcError(null, -32600, "request too large", 413);
     let msg: {
       id?: unknown;
       method?: string;
