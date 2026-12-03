@@ -96,37 +96,49 @@ abstract final class TransferDatabase {
     if (key == null || isPlaintextSqlite(file)) {
       return TransferDbState.unreadable;
     }
+    // Salt-okur açılış WAL'lı dosyada -shm yazamayıp başarısız olabilir;
+    // okunabilir dolu veriyi yanlışlıkla "okunamaz" saymamak için ikinci
+    // deneme okuma-yazma kipinde (yine hiçbir satıra dokunulmaz).
+    Database db;
     try {
-      // Salt-okur açılış WAL'lı dosyada -shm yazamayıp başarısız olabilir;
-      // okunabilir dolu veriyi yanlışlıkla "okunamaz" saymamak için ikinci
-      // deneme okuma-yazma kipinde (yine hiçbir satıra dokunulmaz).
-      Database db;
       try {
         db = _open(file, key, readOnly: true);
       } catch (_) {
         db = _open(file, key, readOnly: false);
       }
-      try {
-        final tables = db
-            .select(
-              "SELECT name FROM sqlite_master WHERE type='table' "
-              "AND name NOT LIKE 'sqlite_%'",
-            )
-            .map((r) => r['name'] as String)
-            .toList();
-        for (final table in tables) {
-          final quoted = table.replaceAll('"', '""');
-          final rows = db.select('SELECT 1 FROM "$quoted" LIMIT 1');
-          if (rows.isNotEmpty) return TransferDbState.readableFull;
-        }
-        return TransferDbState.readableEmpty;
-      } finally {
-        db.close();
+    } catch (e) {
+      // YALNIZ "anahtar yanlış / dosya veri tabanı değil / bozuk" okunamaz
+      // sayılır. Kilit, G/Ç, izin gibi geçici hatalarda okunabilir dolu veri
+      // olabilir: güvenli yön "dolu" (ezilmez).
+      return _isNotReadable(e)
+          ? TransferDbState.unreadable
+          : TransferDbState.readableFull;
+    }
+    try {
+      final tables = db
+          .select(
+            "SELECT name FROM sqlite_master WHERE type='table' "
+            "AND name NOT LIKE 'sqlite_%'",
+          )
+          .map((r) => r['name'] as String)
+          .toList();
+      for (final table in tables) {
+        final quoted = table.replaceAll('"', '""');
+        final rows = db.select('SELECT 1 FROM "$quoted" LIMIT 1');
+        if (rows.isNotEmpty) return TransferDbState.readableFull;
       }
+      return TransferDbState.readableEmpty;
     } catch (_) {
-      return TransferDbState.unreadable;
+      // Açıldı ama okunurken hata: anahtar doğru, veri var sayılır.
+      return TransferDbState.readableFull;
+    } finally {
+      db.close();
     }
   }
+
+  // SQLITE_NOTADB (26): yanlış anahtar ya da şifreli/başka dosya; SQLITE_CORRUPT (11).
+  static bool _isNotReadable(Object e) =>
+      e is SqliteException && (e.resultCode == 26 || e.resultCode == 11);
 
   /// WAL'ı ana dosyaya katar (`TRUNCATE`); `-wal` boş değilse iptal.
   /// Uygulamanın bağlantıları KAPALI olmalıdır.

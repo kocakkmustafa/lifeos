@@ -23,6 +23,7 @@ abstract interface class TransferKeyStore {
   Future<Map<String, String>> readTransferKeys();
   Future<String?> read(String name);
   Future<void> write(String name, String value);
+  Future<void> delete(String name);
 }
 
 class SecureTransferKeyStore implements TransferKeyStore {
@@ -48,6 +49,9 @@ class SecureTransferKeyStore implements TransferKeyStore {
   @override
   Future<void> write(String name, String value) =>
       _storage.write(key: name, value: value);
+
+  @override
+  Future<void> delete(String name) => _storage.delete(key: name);
 }
 
 final class TransferKeys {

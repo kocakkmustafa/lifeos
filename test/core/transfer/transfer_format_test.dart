@@ -579,21 +579,115 @@ void main() {
     },
   );
 
-  test(
-    'a flipped staged byte would be caught by sha256 (entry mismatch path)',
-    () async {
-      // Doğrudan sha256 doğrulaması: paket kendi içinde tutarlı ama manifest
-      // başka içerik söylüyor → kurcalama etiketle yakalanır (yukarıdaki
-      // testler); burada çıkarılan dosyanın gerçekten özetle doğrulandığını
-      // başarılı yolda gösteriyoruz.
+  group('manifest that lies (AEAD valid, content wrong)', () {
+    tearDown(() => TransferFormat.debugManifestOverride = null);
+
+    test('wrong sha256 → entryMismatch', () async {
+      TransferFormat.debugManifestOverride = (infos) => [
+        for (final i in infos)
+          i.name == 'lifeos.hive'
+              ? TransferEntryInfo(name: i.name, size: i.size, sha256: '0' * 64)
+              : i,
+      ];
       final pkg = await build();
-      final staged = await stage(pkg);
-      for (final e in staged.entries) {
-        final actual = staged.fileOf(e.name).readAsBytesSync();
-        expect(actual.length, e.size);
-      }
-    },
-  );
+      TransferFormat.debugManifestOverride = null;
+      await expectLater(
+        stage(pkg),
+        throwsA(
+          isA<TransferFormatException>().having(
+            (e) => e.failure,
+            'failure',
+            TransferFailure.entryMismatch,
+          ),
+        ),
+      );
+    });
+
+    test('wrong size is refused too', () async {
+      TransferFormat.debugManifestOverride = (infos) => [
+        for (final i in infos)
+          i.name == 'lifeos.hive'
+              ? TransferEntryInfo(
+                  name: i.name,
+                  size: i.size + 1,
+                  sha256: i.sha256,
+                )
+              : i,
+      ];
+      final pkg = await build();
+      TransferFormat.debugManifestOverride = null;
+      await expectLater(stage(pkg), throwsA(isA<TransferFormatException>()));
+    });
+  });
+
+  test('names that differ only by case are refused when writing', () async {
+    final a = File('${sources.path}/a')..writeAsBytesSync([1]);
+    final b = File('${sources.path}/b')..writeAsBytesSync([2]);
+    await expectLater(
+      TransferFormat.write(
+        destination: File('${root.path}/dup.lxt'),
+        header: header(),
+        code: code,
+        entries: [TransferEntry('Box.hive', a), TransferEntry('box.hive', b)],
+      ),
+      throwsA(isA<TransferFormatException>()),
+    );
+  });
+
+  test('a code that is not 16 bytes is refused (write and stage)', () async {
+    final pkg = await build();
+    await expectLater(
+      TransferFormat.stage(
+        package: pkg,
+        code: List<int>.filled(8, 1),
+        stagingDir: staging,
+        maxDbSchema: 22,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+    await expectLater(
+      TransferFormat.write(
+        destination: File('${root.path}/short.lxt'),
+        header: header(),
+        code: List<int>.filled(8, 1),
+        entries: entries(),
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
+  test('memory entries are returned in memory and never touch disk', () async {
+    final pkg = await build();
+    final staged = await TransferFormat.stage(
+      package: pkg,
+      code: code,
+      stagingDir: staging,
+      maxDbSchema: 22,
+      memoryEntries: const {'keys.json'},
+    );
+    expect(staged.memory['keys.json'], data['keys.json']);
+    expect(File('${staging.path}/keys.json').existsSync(), isFalse);
+    expect(staged.fileOf('lifeos.hive').readAsBytesSync(), data['lifeos.hive']);
+  });
+
+  test('an in-memory entry can be packaged without a file', () async {
+    final out = File('${root.path}/mem.lxt');
+    await TransferFormat.write(
+      destination: out,
+      header: header(),
+      code: code,
+      entries: [
+        TransferEntry.bytes('keys.json', utf8.encode('{"m":1}')),
+        TransferEntry(
+          'lifeos.hive',
+          File('${sources.path}/h')..writeAsBytesSync([5, 6, 7]),
+        ),
+      ],
+    );
+    final staged = await stage(out);
+    expect(staged.fileOf('keys.json').readAsStringSync(), '{"m":1}');
+    expect(staged.fileOf('lifeos.hive').readAsBytesSync(), [5, 6, 7]);
+  });
 }
 
 int _indexOf(List<int> haystack, List<int> needle) {

@@ -27,6 +27,10 @@ enum TransferExportFailure {
 
   /// Kopya doğrulaması (açılış + bütünlük) başarısız.
   copyVerificationFailed,
+
+  /// Güvenli olmayan adlı bir Hive kutusu var: sessizce atlanıp eksik paket
+  /// üretilmez.
+  unsupportedFile,
 }
 
 class TransferExportException implements Exception {
@@ -50,8 +54,12 @@ class TransferExportService {
     required this.keyStore,
     required this.live,
     required this.appVersion,
+    Directory? workDir,
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+  }) : workDir = workDir ?? Directory.systemTemp,
+       _now = now ?? DateTime.now;
+
+  static const String workPrefix = 'lifeos_tasima_hazirlik_';
 
   static const String mainDbName = 'lifeos_encrypted.sqlite';
   static const String brainDbName = 'brain.sqlite';
@@ -61,6 +69,10 @@ class TransferExportService {
   final TransferKeyStore keyStore;
   final TransferLiveData live;
   final String appVersion;
+
+  /// Geçici kopyaların yeri: cihaz yedeğine GİRMEYEN önbellek/geçici dizin
+  /// (varsayılan sistem geçici dizini). Çıktı dizini ya da belgeler OLMAZ.
+  final Directory workDir;
   final DateTime Function() _now;
 
   /// [code]: 16 baytlık taşıma kodu. [outputDir]: paketin yazılacağı dizin
@@ -79,17 +91,15 @@ class TransferExportService {
       );
     }
 
-    final work = await Directory(
-      p.join(outputDir.path, '.tasima_hazirlik'),
-    ).create(recursive: true);
+    _sweepStale();
     final copies = Directory(
-      p.join(work.path, 'k_${_now().microsecondsSinceEpoch}'),
-    )..createSync();
+      p.join(workDir.path, '$workPrefix${_now().microsecondsSinceEpoch}'),
+    )..createSync(recursive: true);
 
-    var closed = false;
+    // close() yarıda hata verse de yeniden açılabilsin diye ÖNCE işaretlenir.
+    var closed = true;
     try {
       await live.close();
-      closed = true;
       final entries = <TransferEntry>[];
       var schema = 0;
 
@@ -143,20 +153,22 @@ class TransferExportService {
             ..sort((a, b) => a.path.compareTo(b.path));
       for (final box in boxes) {
         final name = p.basename(box.path);
-        if (!TransferFormat.isSafeName(name)) continue;
+        if (!TransferFormat.isSafeName(name)) {
+          throw const TransferExportException(
+            TransferExportFailure.unsupportedFile,
+          );
+        }
         final copy = File(p.join(copies.path, name));
         box.copySync(copy.path);
         entries.add(TransferEntry(name, copy));
       }
 
-      // 4. Anahtarlar (paketin ŞİFRELİ gövdesinde).
-      final keyFile = File(p.join(copies.path, TransferKeys.entryName))
-        ..writeAsBytesSync(keys.toBytes());
-      entries.add(TransferEntry(TransferKeys.entryName, keyFile));
+      // 4. Anahtarlar: diske HİÇ yazılmaz; yalnız paketin ŞİFRELİ gövdesine.
+      entries.add(TransferEntry.bytes(TransferKeys.entryName, keys.toBytes()));
 
       // 5. Uygulama kaynaklarını HEMEN geri aç; paketleme kopyalar üzerinde.
+      closed = false; // reopen hata verirse finally ikinci kez denemesin
       await live.reopen();
-      closed = false;
 
       final stamp = _now().toUtc();
       final fileName =
@@ -182,22 +194,35 @@ class TransferExportService {
       );
       return destination;
     } finally {
-      if (closed) {
-        // Kopya hatası da olsa uygulama açık durumuna döner.
-        await live.reopen();
+      try {
+        if (closed) {
+          // Kopya hatası da olsa uygulama açık durumuna döner.
+          await live.reopen();
+        }
+      } finally {
+        // reopen hata verse de kopyalar silinir.
+        _deleteQuietly(copies);
       }
-      _deleteQuietly(copies);
-      _deleteQuietly(work, onlyIfEmpty: true);
     }
+  }
+
+  /// Önceki çökmeden kalan geçici kopya dizinlerini siler.
+  void _sweepStale() {
+    try {
+      if (!workDir.existsSync()) return;
+      for (final e in workDir.listSync(followLinks: false)) {
+        if (e is Directory && p.basename(e.path).startsWith(workPrefix)) {
+          _deleteQuietly(e);
+        }
+      }
+    } catch (_) {}
   }
 
   static int _max(int a, int b) => a > b ? a : b;
 
-  static void _deleteQuietly(Directory dir, {bool onlyIfEmpty = false}) {
+  static void _deleteQuietly(Directory dir) {
     try {
-      if (!dir.existsSync()) return;
-      if (onlyIfEmpty && dir.listSync().isNotEmpty) return;
-      dir.deleteSync(recursive: true);
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
     } catch (_) {}
   }
 }

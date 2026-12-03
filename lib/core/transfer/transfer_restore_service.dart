@@ -27,13 +27,18 @@ enum TransferRestoreFailure {
   /// Paketteki Hive kutusu paket anahtarıyla açılmıyor.
   hiveInvalid,
 
-  /// Bu telefonda okunabilir ve DOLU veri var: hiçbir şey değiştirilmedi.
+  /// Bu telefonda okunabilir ve DOLU (ya da emin olunamayan) veri var: hiçbir
+  /// şey değiştirilmedi.
   alreadyHasData,
+
+  /// Güvenli depo okunamadı (geçici hata): "anahtar yok" sayılmaz, durulur.
+  keyUnavailable,
 
   /// Yerleştirme tamamlanamadı; işaret ve hazırlık dizini kalır, sürdürülebilir.
   placementFailed,
 
-  /// Yarım kalmış bir geri yükleme var; önce [resumeIfNeeded].
+  /// Yarım kalmış bir geri yükleme var; önce [TransferRestoreService
+  /// .resumeIfNeeded] ya da [TransferRestoreService.abandonPending].
   resumePending,
 }
 
@@ -63,17 +68,64 @@ final class TransferRestoreResult {
   final Directory? yanaSupport;
 }
 
-/// Paketteki Hive kutularının paket anahtarıyla açıldığını doğrular. [dir]
-/// çağıranın kopyasıdır (açmak dosyayı sıkıştırabilir); kalıcı dosyalara
-/// dokunulmaz.
+enum TransferHiveContent {
+  /// Kullanıcı verisi yok (yalnız sistem kutuları).
+  empty,
+
+  /// En az bir kutuda kullanıcı verisi var.
+  hasData,
+
+  /// Kutu verilen anahtarla (ya da şifresiz) açılamadı.
+  unreadable,
+}
+
+/// Hive kutularını doğrular/inceler. [dir] çağıranın KOPYASIDIR (açmak dosyayı
+/// sıkıştırabilir); kalıcı dosyalara dokunulmaz.
 abstract interface class TransferHiveValidator {
+  /// Her kutu [key] ile açılıyor mu; açılmazsa istisna.
   Future<void> validate(Directory dir, List<String> boxNames, Uint8List key);
+
+  /// Mevcut (yerel) kutularda kullanıcı verisi var mı.
+  Future<TransferHiveContent> inspect(
+    Directory dir,
+    List<String> boxNames,
+    Uint8List key,
+  );
 }
 
 /// Varsayılan: genel [Hive]'ı kopya dizinde açar. Çağıran, uygulamanın kendi
 /// Hive kutularını önce kapatmış olmalıdır (`TransferLiveData.close`).
 class HiveBoxTransferValidator implements TransferHiveValidator {
   const HiveBoxTransferValidator();
+
+  /// Veri sayılmayan sistem kutuları (işaret, kayıt defteri, ayar meta'sı).
+  static const Set<String> systemBoxes = {
+    'box_cipher_registry',
+    'hive_encryption_migration',
+    'app_meta',
+  };
+
+  /// Kutuyu [key] ile, olmazsa şifresiz açar. Açılamazsa `null`.
+  Future<int?> _openAndCount(Directory dir, String name, Uint8List key) async {
+    for (final cipher in <HiveAesCipher?>[HiveAesCipher(key), null]) {
+      try {
+        final box = await Hive.openBox<dynamic>(
+          name,
+          encryptionCipher: cipher,
+          crashRecovery: false,
+        );
+        final count = box.length;
+        await box.close();
+        return count;
+      } catch (_) {
+        try {
+          await Hive.close();
+        } catch (_) {}
+        Hive.init(dir.path);
+      }
+    }
+    return null;
+  }
 
   @override
   Future<void> validate(
@@ -84,32 +136,34 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     Hive.init(dir.path);
     try {
       for (final name in boxNames) {
-        var opened = false;
-        for (final cipher in [HiveAesCipher(key), null]) {
-          try {
-            final box = await Hive.openBox<dynamic>(
-              name,
-              encryptionCipher: cipher,
-              crashRecovery: false,
-            );
-            // Kutunun gerçekten okunduğunu göster.
-            box.length;
-            await box.close();
-            opened = true;
-            break;
-          } catch (_) {
-            try {
-              await Hive.close();
-            } catch (_) {}
-            Hive.init(dir.path);
-          }
-        }
-        if (!opened) {
+        if (await _openAndCount(dir, name, key) == null) {
           throw const TransferRestoreException(
             TransferRestoreFailure.hiveInvalid,
           );
         }
       }
+    } finally {
+      await Hive.close();
+    }
+  }
+
+  @override
+  Future<TransferHiveContent> inspect(
+    Directory dir,
+    List<String> boxNames,
+    Uint8List key,
+  ) async {
+    Hive.init(dir.path);
+    var result = TransferHiveContent.empty;
+    try {
+      for (final name in boxNames) {
+        final count = await _openAndCount(dir, name, key);
+        if (count == null) return TransferHiveContent.unreadable;
+        if (count > 0 && !systemBoxes.contains(name)) {
+          result = TransferHiveContent.hasData;
+        }
+      }
+      return result;
     } finally {
       await Hive.close();
     }
@@ -123,13 +177,23 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
 /// ancak sonra kalıcı yere dokunulur. Yanlış kod / kesik / kurcalanmış /
 /// yeni şemalı paket → HİÇBİR ŞEY yazılmaz.
 ///
-/// - Okunabilir ve DOLU mevcut veri → EZİLMEZ ([alreadyHasData]).
-/// - Okunamayan ya da okunabilir-ama-boş mevcut dosya → SİLİNMEZ; `lifeos_yana_
-///   <tarih>` dizinine YANA ALINIR, otomatik silinmez. Eski/üretilmiş anahtar
-///   da silinmez: yedek adla (`lifeos_yana_<tarih>_<ad>`) kalır.
+/// - Okunabilir ve DOLU mevcut veri (SQLite ya da Hive) ya da emin olunamayan
+///   durum → EZİLMEZ ([TransferRestoreFailure.alreadyHasData]).
+/// - Okunamayan (anahtar kayıtlı değil ya da yanlış) ya da okunabilir-ama-boş
+///   mevcut dosya → SİLİNMEZ; `lifeos_yana_<tarih>` dizinine YANA ALINIR,
+///   otomatik silinmez. Eski/üretilmiş anahtar da silinmez: yedek adla
+///   (`lifeos_yana_<tarih>_<ad>`) kalır.
 /// - Anahtarlar EN SON, dosyalar yerleştirildikten sonra yazılır.
+/// - Paket anahtarları (`keys.json`) diske YAZILMAZ: bellekte tutulur; sürdürme
+///   için yalnız güvenli depoda (`lifeos_transfer_pending_keys`) beklerler.
 /// - Kalıcı işaret (`tasima_geri_yukleme.json`) yarıda kesilmede sürdürmeyi
-///   sağlar; her adım yeniden çalıştırılabilir (idempotent).
+///   sağlar; her adım yeniden çalıştırılabilir (idempotent). İşaretin sonu
+///   `done` aşamasıdır: hazırlık dizini silinirken kesilirse takılmaz.
+///
+/// Başarıda ve yerleştirme başarısızlığında `live` KAPALI bırakılır: çağıran
+/// (açılış kapısı) normal açılışa geçmeden önce uygulamayı yeniden
+/// başlatmalı / [resumeIfNeeded] çalıştırmalıdır. Yalnız yerleştirmeye
+/// başlanmadan önceki başarısızlıklarda `live.reopen()` çağrılır.
 class TransferRestoreService {
   TransferRestoreService({
     required this.documentsDir,
@@ -147,9 +211,15 @@ class TransferRestoreService {
            HiveEncryptionService.forgetCachedCipherAfterErasure;
 
   static const String markerName = 'tasima_geri_yukleme.json';
+  static const String stagingPrefix = 'tasima_hazirlik_';
+  static const String pendingKeysName = 'lifeos_transfer_pending_keys';
   static const String mainDbName = 'lifeos_encrypted.sqlite';
   static const String brainDbName = 'brain.sqlite';
   static const String _manifestName = '_manifest.json';
+  static final RegExp _yanaPattern = RegExp(
+    r'^lifeos_yana_\d{4}-\d{2}-\d{2}(_\d{1,3})?$',
+  );
+  static final RegExp _stagingPattern = RegExp(r'^tasima_hazirlik_\d{1,20}$');
 
   final Directory documentsDir;
   final Directory supportDir;
@@ -165,36 +235,62 @@ class TransferRestoreService {
 
   bool get hasPendingResume => _marker.existsSync();
 
+  // ── sürdürme ─────────────────────────────────────────────────────────
+
   /// Yarım kalmış bir geri yükleme varsa sürdürür; yoksa `null`.
   Future<TransferRestoreResult?> resumeIfNeeded() async {
-    if (!_marker.existsSync()) return null;
-    final Map<String, dynamic> marker;
-    try {
-      marker = jsonDecode(_marker.readAsStringSync()) as Map<String, dynamic>;
-    } catch (_) {
-      throw const TransferRestoreException(
-        TransferRestoreFailure.placementFailed,
-      );
+    if (!_marker.existsSync()) {
+      _sweepStaleStaging(keep: null);
+      return null;
     }
-    final staging = Directory(marker['staging'] as String);
-    final yanaName = marker['yana'] as String;
+    final marker = _readMarker();
+    final staging = Directory(p.join(supportDir.path, marker.staging));
+    _sweepStaleStaging(keep: marker.staging);
     await live.close();
+    if (marker.done) {
+      // Anahtarlar yazıldı; yalnız temizlik kalmıştı.
+      return _finish(marker, const []);
+    }
     try {
       final staged = _readStagedFromDisk(staging);
-      final keys = TransferKeys.parse(
-        staged.fileOf(TransferKeys.entryName).readAsBytesSync(),
-      );
-      return await _place(staged, keys, yanaName, marker);
+      final raw = await keyStore.read(pendingKeysName);
+      if (raw == null) {
+        throw const TransferRestoreException(
+          TransferRestoreFailure.placementFailed,
+        );
+      }
+      final keys = TransferKeys.parse(Uint8List.fromList(base64Decode(raw)));
+      return await _place(staged, keys, marker);
     } on TransferRestoreException {
-      await live.reopen();
-      rethrow;
+      rethrow; // live KAPALI kalır: yarım durumda normal açılış yapılmaz
     } catch (_) {
-      await live.reopen();
       throw const TransferRestoreException(
         TransferRestoreFailure.placementFailed,
       );
     }
   }
+
+  /// Sürdürülemeyen (hazırlığı ya da bekleyen anahtarı kaybolmuş) yarım
+  /// geri yüklemeyi bırakır: yalnız işareti, hazırlık dizinini ve bekleyen
+  /// anahtar kaydını siler. Yerleşmiş dosyalar ve yana alınanlar OLDUĞU GİBİ
+  /// kalır (yana alınanlar `lifeos_yana_*` altında, elle geri alınabilir).
+  Future<void> abandonPending() async {
+    if (!_marker.existsSync()) return;
+    String? staging;
+    try {
+      staging = _readMarker().staging;
+    } catch (_) {}
+    if (staging != null) {
+      _deleteDir(Directory(p.join(supportDir.path, staging)));
+    }
+    _sweepStaleStaging(keep: null);
+    try {
+      await keyStore.delete(pendingKeysName);
+    } catch (_) {}
+    _marker.deleteSync();
+  }
+
+  // ── geri yükleme ─────────────────────────────────────────────────────
 
   Future<TransferRestoreResult> restore({
     required File package,
@@ -205,18 +301,22 @@ class TransferRestoreService {
         TransferRestoreFailure.resumePending,
       );
     }
-    await live.close();
+    _sweepStaleStaging(keep: null);
+    var placing = false;
     var success = false;
     Directory? staging;
+    // close() yarıda hata verirse de yeniden açılabilsin diye ÖNCE işaretlenir.
+    var closed = true;
     try {
+      await live.close();
       staging = Directory(
         p.join(
           supportDir.path,
-          'tasima_hazirlik_${_now().microsecondsSinceEpoch}',
+          '$stagingPrefix${_now().microsecondsSinceEpoch}',
         ),
       )..createSync(recursive: true);
 
-      // 1. Paket: başlık + etiketler + sha256 → hazırlık dizini.
+      // 1. Paket: başlık + etiketler + sha256 → hazırlık dizini (keys bellekte).
       final StagedTransfer staged;
       try {
         staged = await TransferFormat.stage(
@@ -224,6 +324,7 @@ class TransferRestoreService {
           code: code,
           stagingDir: staging,
           maxDbSchema: appDbSchema,
+          memoryEntries: const {TransferKeys.entryName},
         );
       } on TransferFormatException catch (e) {
         throw TransferRestoreException(
@@ -235,29 +336,40 @@ class TransferRestoreService {
       // 2. İçerik doğrulaması (paket anahtarıyla), kalıcı yere yazmadan.
       final keys = await _validateStaged(staged, staging);
 
-      // 3. Mevcut veri: DOLU ve okunabilirse DUR.
-      await _refuseIfLocalDataFull();
+      // 3. Mevcut veri: DOLU/okunabilir ya da belirsizse DUR.
+      await _refuseIfLocalDataFull(staging);
 
-      // 4. Kalıcı işaret + yerleştirme.
+      // 4. Bekleyen anahtarlar (güvenli depoda) + kalıcı işaret + yerleştirme.
       final yanaName = _chooseYanaName();
       _writeStagedManifest(staged);
-      final marker = <String, dynamic>{
-        'state': 'placing',
-        'staging': staging.path,
-        'yana': yanaName,
-        'createdAt': _now().toUtc().toIso8601String(),
-      };
-      _writeAtomic(_marker, utf8.encode(jsonEncode(marker)));
-      final result = await _place(staged, keys, yanaName, marker);
+      await keyStore.write(
+        pendingKeysName,
+        base64Encode(staged.memory[TransferKeys.entryName]!),
+      );
+      final marker = _Marker(
+        state: 'placing',
+        staging: p.basename(staging.path),
+        yana: yanaName,
+        createdAt: _now().toUtc().toIso8601String(),
+      );
+      _writeMarker(marker);
+      placing = true;
+      final result = await _place(staged, keys, marker);
       success = true;
       return result;
     } finally {
-      if (!success) {
-        // Hiçbir şey yerleşmedi (ya da yerleşme sürdürülebilir işaretle kaldı).
-        if (!_marker.existsSync()) {
-          _deleteDir(staging);
-          await live.reopen();
+      if (!success && !placing) {
+        // Hiçbir şey yerleşmedi: hazırlığı sil, bekleyen anahtarı kaldır.
+        _deleteDir(staging);
+        try {
+          await keyStore.delete(pendingKeysName);
+        } catch (_) {}
+        if (_marker.existsSync()) {
+          try {
+            _marker.deleteSync();
+          } catch (_) {}
         }
+        if (closed) await live.reopen();
       }
     }
   }
@@ -285,14 +397,13 @@ class TransferRestoreService {
         throw reject; // tanınmayan giriş: sessizce yerleştirilmez
       }
     }
-    if (!hasMain || !staged.has(TransferKeys.entryName)) {
+    final keyBytes = staged.memory[TransferKeys.entryName];
+    if (!hasMain || keyBytes == null) {
       throw const TransferRestoreException(TransferRestoreFailure.keysInvalid);
     }
     final TransferKeys keys;
     try {
-      keys = TransferKeys.parse(
-        staged.fileOf(TransferKeys.entryName).readAsBytesSync(),
-      );
+      keys = TransferKeys.parse(keyBytes);
     } on TransferKeysException {
       throw const TransferRestoreException(TransferRestoreFailure.keysInvalid);
     }
@@ -346,28 +457,66 @@ class TransferRestoreService {
     return keys;
   }
 
-  Future<String?> _currentLocalDbKey() async {
+  /// Yerel anahtar: kayıtlı değilse `null`; deponun OKUNAMAMASI "yok" sayılmaz.
+  Future<({String? dbKey, String? hiveKey})> _currentLocalKeys() async {
     try {
       final id = await keyStore.read(TransferKeys.activeIdName);
-      if (id == null) return null;
-      return await keyStore.read('${TransferKeys.dbKeyPrefix}$id');
+      final dbKey = id == null
+          ? null
+          : await keyStore.read('${TransferKeys.dbKeyPrefix}$id');
+      final hiveKey = await keyStore.read(TransferKeys.hiveKeyName);
+      return (dbKey: dbKey, hiveKey: hiveKey);
     } catch (_) {
-      return null;
+      throw const TransferRestoreException(
+        TransferRestoreFailure.keyUnavailable,
+      );
     }
   }
 
-  Future<void> _refuseIfLocalDataFull() async {
-    final key = await _currentLocalDbKey();
+  Future<void> _refuseIfLocalDataFull(Directory staging) async {
+    const full = TransferRestoreException(
+      TransferRestoreFailure.alreadyHasData,
+    );
+    final local = await _currentLocalKeys();
     for (final name in [mainDbName, brainDbName]) {
       final state = TransferDatabase.classify(
         File(p.join(documentsDir.path, name)),
-        key,
+        local.dbKey,
       );
-      if (state == TransferDbState.readableFull) {
-        throw const TransferRestoreException(
-          TransferRestoreFailure.alreadyHasData,
-        );
+      if (state == TransferDbState.readableFull) throw full;
+    }
+    // Hive: kullanıcı verisinin büyük kısmı burada. Yerel Hive anahtarı kayıtlı
+    // DEĞİLSE kutular zaten okunamaz (yana alınır). Anahtar VARSA kutular
+    // açılıp bakılır; veri var ya da açılamıyorsa (belirsiz) DUR.
+    final boxes = supportDir
+        .listSync(followLinks: false)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.hive') && f.lengthSync() > 0)
+        .toList();
+    if (boxes.isEmpty || local.hiveKey == null) return;
+    final Uint8List hiveKey;
+    try {
+      hiveKey = Uint8List.fromList(base64Url.decode(local.hiveKey!));
+    } catch (_) {
+      throw full;
+    }
+    final check = Directory(p.join(staging.path, '_local_hive_check'))
+      ..createSync();
+    try {
+      final names = <String>[];
+      for (final box in boxes) {
+        final base = p.basename(box.path);
+        names.add(base.substring(0, base.length - 5));
+        box.copySync(p.join(check.path, base));
       }
+      final content = await hiveValidator.inspect(check, names, hiveKey);
+      if (content != TransferHiveContent.empty) throw full;
+    } on TransferRestoreException {
+      rethrow;
+    } catch (_) {
+      throw full;
+    } finally {
+      _deleteDir(check);
     }
   }
 
@@ -376,40 +525,47 @@ class TransferRestoreService {
   Future<TransferRestoreResult> _place(
     StagedTransfer staged,
     TransferKeys keys,
-    String yanaName,
-    Map<String, dynamic> marker,
+    _Marker marker,
   ) async {
-    final yanaDocuments = Directory(p.join(documentsDir.path, yanaName));
-    final yanaSupport = Directory(p.join(supportDir.path, yanaName));
+    final yanaDocuments = Directory(p.join(documentsDir.path, marker.yana));
+    final yanaSupport = Directory(p.join(supportDir.path, marker.yana));
     final moved = <String>[];
 
     try {
       // a. Mevcut dosyaları yana al (paketle aynı olanlar zaten yerleşmiş).
       final expected = {for (final e in staged.entries) e.name: e.sha256};
       for (final name in [mainDbName, brainDbName]) {
+        final same = _sameSha(
+          File(p.join(documentsDir.path, name)),
+          expected[name],
+        );
         for (final suffix in ['', '-wal', '-shm']) {
           _setAside(
             File(p.join(documentsDir.path, '$name$suffix')),
             yanaDocuments,
-            keep:
-                suffix == '' &&
-                _sameSha(File(p.join(documentsDir.path, name)), expected[name]),
+            keep: suffix == '' && same,
             moved: moved,
           );
         }
       }
-      for (final entity in supportDir.listSync(followLinks: false)) {
-        if (entity is! File) continue;
+      final files = supportDir.listSync(followLinks: false).whereType<File>();
+      final hiveStems = {
+        for (final f in files)
+          if (f.path.endsWith('.hive'))
+            p.basename(f.path).substring(0, p.basename(f.path).length - 5),
+      };
+      for (final entity in files.toList()) {
         final base = p.basename(entity.path);
-        final isHive =
-            base.endsWith('.hive') ||
-            base.endsWith('.hivec') ||
-            base.endsWith('.lock');
-        if (!isHive) continue;
+        final isHive = base.endsWith('.hive');
+        final isSide = base.endsWith('.hivec') || base.endsWith('.lock');
+        if (!isHive && !isSide) continue;
+        final stem = base.substring(0, base.lastIndexOf('.'));
+        // Yan dosyalar yalnız bir .hive kutusuna bağlıysa yana alınır.
+        if (isSide && !hiveStems.contains(stem)) continue;
         _setAside(
           entity,
           yanaSupport,
-          keep: base.endsWith('.hive') && _sameSha(entity, expected[base]),
+          keep: isHive && _sameSha(entity, expected[base]),
           moved: moved,
         );
       }
@@ -435,14 +591,20 @@ class TransferRestoreService {
       }
 
       // c. Anahtarlar EN SON: önce eski/üretilmiş olanı yedek adla sakla.
-      final stamp = yanaName.substring('lifeos_yana_'.length);
+      final stamp = marker.yana.substring('lifeos_yana_'.length);
       for (final name in keys.values.keys) {
         final old = await keyStore.read(name);
-        if (old != null && old != keys.values[name]) {
-          final backup = 'lifeos_yana_${stamp}_$name';
-          if (await keyStore.read(backup) == null) {
+        if (old == null || old == keys.values[name]) continue;
+        var n = 0;
+        while (true) {
+          final backup = 'lifeos_yana_${stamp}_${n == 0 ? '' : '${n}_'}$name';
+          final existing = await keyStore.read(backup);
+          if (existing == old) break; // yeniden çalıştırma: zaten yedekli
+          if (existing == null) {
             await keyStore.write(backup, old);
+            break;
           }
+          n++;
         }
       }
       final ordered = [
@@ -459,19 +621,48 @@ class TransferRestoreService {
     } on TransferRestoreException {
       rethrow;
     } catch (_) {
-      // İşaret ve hazırlık dizini KALIR: sürdürülebilir.
+      // İşaret, hazırlık dizini ve bekleyen anahtar KALIR: sürdürülebilir.
       throw const TransferRestoreException(
         TransferRestoreFailure.placementFailed,
       );
     }
 
-    // d. Bitti: işaret ve (düz keys.json içeren) hazırlık dizini silinir.
-    _deleteDir(Directory(marker['staging'] as String));
-    if (_marker.existsSync()) _marker.deleteSync();
+    // d. Anahtarlar yazıldı: önce işareti `done` yap (temizlikte kesilirse
+    // sürdürme takılmaz), sonra temizle.
+    final done = marker.copyWith(state: 'done');
+    _writeMarker(done);
+    final result = await _finish(done, moved);
     return TransferRestoreResult(
-      setAside: List.unmodifiable(moved),
+      setAside: List.unmodifiable(result.setAside),
       yanaDocuments: yanaDocuments.existsSync() ? yanaDocuments : null,
       yanaSupport: yanaSupport.existsSync() ? yanaSupport : null,
+    );
+  }
+
+  /// `done` aşaması: bekleyen anahtar kaydı, hazırlık dizini, işaret — bu sırayla.
+  Future<TransferRestoreResult> _finish(
+    _Marker marker,
+    List<String> moved,
+  ) async {
+    try {
+      await keyStore.delete(pendingKeysName);
+    } catch (_) {
+      // Silinemezse işaret KALIR; sonraki açılışta yeniden denenir.
+      return TransferRestoreResult(
+        setAside: moved,
+        yanaDocuments: null,
+        yanaSupport: null,
+      );
+    }
+    _deleteDir(Directory(p.join(supportDir.path, marker.staging)));
+    _sweepStaleStaging(keep: null);
+    if (_marker.existsSync()) _marker.deleteSync();
+    final yanaDocs = Directory(p.join(documentsDir.path, marker.yana));
+    final yanaSup = Directory(p.join(supportDir.path, marker.yana));
+    return TransferRestoreResult(
+      setAside: moved,
+      yanaDocuments: yanaDocs.existsSync() ? yanaDocs : null,
+      yanaSupport: yanaSup.existsSync() ? yanaSup : null,
     );
   }
 
@@ -508,7 +699,47 @@ class TransferRestoreService {
     return name;
   }
 
-  // ── hazırlık dizini (sürdürme için) ─────────────────────────────────
+  // ── işaret ve hazırlık dizini ────────────────────────────────────────
+
+  void _writeMarker(_Marker marker) =>
+      _writeAtomic(_marker, utf8.encode(jsonEncode(marker.toJson())));
+
+  _Marker _readMarker() {
+    try {
+      final json =
+          jsonDecode(_marker.readAsStringSync()) as Map<String, dynamic>;
+      final marker = _Marker(
+        state: json['state'] as String,
+        staging: json['staging'] as String,
+        yana: json['yana'] as String,
+        createdAt: json['createdAt'] as String,
+      );
+      // İşaret dışarıdan kurcalanmış olsa bile yol kaçamaz.
+      if (!_stagingPattern.hasMatch(marker.staging) ||
+          !_yanaPattern.hasMatch(marker.yana) ||
+          (marker.state != 'placing' && marker.state != 'done')) {
+        throw const FormatException('marker');
+      }
+      return marker;
+    } catch (_) {
+      throw const TransferRestoreException(
+        TransferRestoreFailure.placementFailed,
+      );
+    }
+  }
+
+  /// İşaretin göstermediği artık hazırlık dizinlerini siler (çökme artığı).
+  void _sweepStaleStaging({required String? keep}) {
+    try {
+      for (final entity in supportDir.listSync(followLinks: false)) {
+        if (entity is! Directory) continue;
+        final name = p.basename(entity.path);
+        if (_stagingPattern.hasMatch(name) && name != keep) {
+          _deleteDir(entity);
+        }
+      }
+    } catch (_) {}
+  }
 
   void _writeStagedManifest(StagedTransfer staged) {
     final json = jsonEncode({
@@ -521,6 +752,8 @@ class TransferRestoreService {
     );
   }
 
+  /// Hazırlık dizininden yeniden kurar. `keys.json` dizinde YOKTUR (bellekte
+  /// taşındı); girişi atlanır, sha256 doğrulaması yalnız dosyalar için.
   StagedTransfer _readStagedFromDisk(Directory staging) {
     final file = File(p.join(staging.path, _manifestName));
     if (!staging.existsSync() || !file.existsSync()) {
@@ -546,8 +779,13 @@ class TransferRestoreService {
       stagingDir: staging,
     );
     for (final e in entries) {
-      if (!TransferFormat.isSafeName(e.name) ||
-          !_sameSha(staged.fileOf(e.name), e.sha256)) {
+      if (!TransferFormat.isSafeName(e.name)) {
+        throw const TransferRestoreException(
+          TransferRestoreFailure.placementFailed,
+        );
+      }
+      if (e.name == TransferKeys.entryName) continue;
+      if (!_sameSha(staged.fileOf(e.name), e.sha256)) {
         throw const TransferRestoreException(
           TransferRestoreFailure.placementFailed,
         );
@@ -587,6 +825,39 @@ class TransferRestoreService {
       if (dir != null && dir.existsSync()) dir.deleteSync(recursive: true);
     } catch (_) {}
   }
+}
+
+final class _Marker {
+  const _Marker({
+    required this.state,
+    required this.staging,
+    required this.yana,
+    required this.createdAt,
+  });
+
+  /// `placing` | `done`.
+  final String state;
+
+  /// Hazırlık dizininin ADI (supportDir altında; mutlak yol tutulmaz).
+  final String staging;
+  final String yana;
+  final String createdAt;
+
+  bool get done => state == 'done';
+
+  _Marker copyWith({String? state}) => _Marker(
+    state: state ?? this.state,
+    staging: staging,
+    yana: yana,
+    createdAt: createdAt,
+  );
+
+  Map<String, String> toJson() => {
+    'state': state,
+    'staging': staging,
+    'yana': yana,
+    'createdAt': createdAt,
+  };
 }
 
 final class _Collect implements Sink<digest.Digest> {

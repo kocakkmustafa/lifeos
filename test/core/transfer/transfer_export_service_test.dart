@@ -13,10 +13,19 @@ import 'package:sqlite3/sqlite3.dart';
 
 class _Live implements TransferLiveData {
   final events = <String>[];
+  bool failReopen = false;
+  bool failClose = false;
   @override
-  Future<void> close() async => events.add('close');
+  Future<void> close() async {
+    events.add('close');
+    if (failClose) throw StateError('close failed');
+  }
+
   @override
-  Future<void> reopen() async => events.add('reopen');
+  Future<void> reopen() async {
+    events.add('reopen');
+    if (failReopen) throw StateError('reopen failed');
+  }
 }
 
 class _Keys implements TransferKeyStore {
@@ -28,6 +37,8 @@ class _Keys implements TransferKeyStore {
   Future<String?> read(String name) async => map[name];
   @override
   Future<void> write(String name, String value) async => map[name] = value;
+  @override
+  Future<void> delete(String name) async => map.remove(name);
 }
 
 const dbKey = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
@@ -71,6 +82,7 @@ void main() {
   late Directory documents;
   late Directory support;
   late Directory out;
+  late Directory work;
   late _Live live;
   late _Keys keyStore;
   late Uint8List code;
@@ -82,6 +94,7 @@ void main() {
     keyStore: keyStore,
     live: live,
     appVersion: '1.6.2+33',
+    workDir: work,
     now: () => DateTime.utc(2026, 12, 3, 10, 0, 0),
   );
 
@@ -90,6 +103,7 @@ void main() {
     documents = Directory('${root.path}/documents')..createSync();
     support = Directory('${root.path}/support')..createSync();
     out = Directory('${root.path}/share')..createSync();
+    work = Directory('${root.path}/work')..createSync();
     live = _Live();
     keyStore = _Keys(goodKeys());
     code = TransferCode.generate(Random(1));
@@ -172,6 +186,8 @@ void main() {
       final file = await service().export(code: code, outputDir: out);
       final names = out.listSync(recursive: true).map((e) => e.path).toList();
       expect(names, [file.path]);
+      // Geçici dizinde de hiçbir şey kalmaz (kopyalar + anahtar dosyası yok).
+      expect(work.listSync(recursive: true), isEmpty);
       final raw = file.readAsBytesSync();
       expect(_indexOf(raw, utf8.encode('HIVE-PLAIN-SENTINEL')), -1);
       expect(_indexOf(raw, utf8.encode(dbKey)), -1);
@@ -268,6 +284,64 @@ void main() {
       expect(out.listSync(recursive: true), isEmpty);
     },
   );
+
+  test('keys.json is never written to disk while exporting', () async {
+    // Paketleme sırasında çalışma dizinini izle: hiçbir anda keys.json yok.
+    var seen = false;
+    final watcher = work.watch(recursive: true).listen((e) {
+      if (e.path.contains('keys.json')) seen = true;
+    });
+    await service().export(code: code, outputDir: out);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await watcher.cancel();
+    expect(seen, isFalse);
+  });
+
+  test('reopen throwing: copies are still deleted, error surfaces', () async {
+    live.failReopen = true;
+    await expectLater(
+      service().export(code: code, outputDir: out),
+      throwsA(isA<StateError>()),
+    );
+    expect(work.listSync(recursive: true), isEmpty);
+    expect(out.listSync(recursive: true), isEmpty);
+    // reopen ikinci kez denenmez (tek çağrı).
+    expect(live.events.where((e) => e == 'reopen').length, 1);
+  });
+
+  test('close throwing midway: still reopens and leaves nothing', () async {
+    live.failClose = true;
+    await expectLater(
+      service().export(code: code, outputDir: out),
+      throwsA(isA<StateError>()),
+    );
+    expect(live.events, ['close', 'reopen']);
+    expect(work.listSync(recursive: true), isEmpty);
+  });
+
+  test('stale work folders from a crash are swept', () async {
+    final stale = Directory('${work.path}/lifeos_tasima_hazirlik_1')
+      ..createSync();
+    File('${stale.path}/x').writeAsBytesSync([1]);
+    await service().export(code: code, outputDir: out);
+    expect(stale.existsSync(), isFalse);
+  });
+
+  test('a hive box with an unsafe name is refused, not skipped', () async {
+    File('${support.path}/bad name.hive').writeAsBytesSync([1]);
+    await expectLater(
+      service().export(code: code, outputDir: out),
+      throwsA(
+        isA<TransferExportException>().having(
+          (e) => e.failure,
+          'failure',
+          TransferExportFailure.unsupportedFile,
+        ),
+      ),
+    );
+    expect(live.events, ['close', 'reopen']);
+    expect(out.listSync(recursive: true), isEmpty);
+  });
 
   test('db schema in the header is the highest user_version found', () async {
     File('${documents.path}/lifeos_encrypted.sqlite').deleteSync();

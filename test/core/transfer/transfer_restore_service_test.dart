@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
@@ -11,6 +12,8 @@ import 'package:lifeos/core/transfer/transfer_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_format.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -28,19 +31,32 @@ class _Live implements TransferLiveData {
 class _Keys implements TransferKeyStore {
   _Keys([Map<String, String>? initial]) : map = {...?initial};
   final Map<String, String> map;
+  // Yazım sırası: 0 = bekleyen anahtar kaydı, 1.. = gerçek anahtarlar.
   int failWriteAt = -1; // n. yazımda hata (0 tabanlı)
   int writes = 0;
+  bool failRead = false;
+  bool failDelete = false;
   void Function(String name)? onWrite;
 
   @override
   Future<Map<String, String>> readTransferKeys() async => Map.of(map);
   @override
-  Future<String?> read(String name) async => map[name];
+  Future<String?> read(String name) async {
+    if (failRead) throw StateError('keychain locked');
+    return map[name];
+  }
+
   @override
   Future<void> write(String name, String value) async {
     onWrite?.call(name);
     if (writes++ == failWriteAt) throw StateError('disk full');
     map[name] = value;
+  }
+
+  @override
+  Future<void> delete(String name) async {
+    if (failDelete) throw StateError('delete failed');
+    map.remove(name);
   }
 }
 
@@ -60,11 +76,18 @@ Map<String, String> keysFor(
   TransferKeys.hiveKeyName: base64Url.encode(hiveKey),
 };
 
-void makeDb(File file, String key, {int version = 22, String? sentinel}) {
+void makeDb(
+  File file,
+  String key, {
+  int version = 22,
+  String? sentinel,
+  bool wal = false,
+}) {
   final db = sqlite3.open(file.path);
   db.execute("PRAGMA cipher = 'sqlcipher'");
   db.execute('PRAGMA legacy = 4');
   db.execute("PRAGMA key = '${escapeSqlCipherKey(key)}'");
+  if (wal) db.execute('PRAGMA journal_mode = WAL');
   db.execute('CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)');
   if (sentinel != null) {
     db.execute('INSERT INTO notes (body) VALUES (?)', [sentinel]);
@@ -150,6 +173,7 @@ void main() {
       keyStore: _Keys(overrideKeys ?? keysFor(packageDbKey, packageHiveKey)),
       live: _Live(),
       appVersion: '1.6.2+33',
+      workDir: Directory('${root.path}/old_work'),
       now: () => DateTime.utc(2026, 12, 3, 8, 0, 0),
     );
     return svc.export(code: code, outputDir: share);
@@ -278,6 +302,7 @@ void main() {
 
     test('files are in place BEFORE the first key is written', () async {
       keys.onWrite = (name) {
+        if (name == TransferRestoreService.pendingKeysName) return;
         expect(
           File('${docs.path}/lifeos_encrypted.sqlite').existsSync(),
           isTrue,
@@ -615,7 +640,7 @@ void main() {
       'key write fails midway → marker and staging stay; resume completes',
       () async {
         File('${support.path}/lifeos.hive').writeAsBytesSync([1, 2, 3]);
-        final failing = _Keys()..failWriteAt = 1;
+        final failing = _Keys()..failWriteAt = 2;
         await expectLater(
           service(store: failing).restore(package: package, code: code),
           throwsA(
@@ -669,7 +694,7 @@ void main() {
     );
 
     test('a new restore refuses to start while one is pending', () async {
-      final failing = _Keys()..failWriteAt = 0;
+      final failing = _Keys()..failWriteAt = 1;
       await expectLater(
         service(store: failing).restore(package: package, code: code),
         throwsA(isA<TransferRestoreException>()),
@@ -689,7 +714,7 @@ void main() {
     test(
       'resume with damaged staging fails closed and keeps the marker',
       () async {
-        final failing = _Keys()..failWriteAt = 0;
+        final failing = _Keys()..failWriteAt = 1;
         await expectLater(
           service(store: failing).restore(package: package, code: code),
           throwsA(isA<TransferRestoreException>()),
@@ -715,5 +740,322 @@ void main() {
       expect(await service().resumeIfNeeded(), isNull);
       expect(live.events, isEmpty);
     });
+
+    test('a failed resume leaves the app CLOSED (no reopen)', () async {
+      final failing = _Keys()..failWriteAt = 1;
+      await expectLater(
+        service(store: failing).restore(package: package, code: code),
+        throwsA(isA<TransferRestoreException>()),
+      );
+      live.events.clear();
+      final stuck = _Keys(failing.map)..failWriteAt = 0;
+      await expectLater(
+        service(store: stuck).resumeIfNeeded(),
+        throwsA(isA<TransferRestoreException>()),
+      );
+      expect(live.events, ['close']);
+    });
+
+    test('marker without staging: resume fails closed; abandon frees the '
+        'phone and a fresh restore then works', () async {
+      final failing = _Keys()..failWriteAt = 1;
+      await expectLater(
+        service(store: failing).restore(package: package, code: code),
+        throwsA(isA<TransferRestoreException>()),
+      );
+      for (final d in support.listSync().whereType<Directory>().where(
+        (d) => p.basename(d.path).startsWith('tasima_hazirlik_'),
+      )) {
+        d.deleteSync(recursive: true);
+      }
+      final store = _Keys(failing.map);
+      await expectLater(
+        service(store: store).resumeIfNeeded(),
+        throwsA(
+          isA<TransferRestoreException>().having(
+            (e) => e.failure,
+            'failure',
+            TransferRestoreFailure.placementFailed,
+          ),
+        ),
+      );
+      final svc = service(store: store);
+      expect(svc.hasPendingResume, isTrue);
+      await svc.abandonPending();
+      expect(svc.hasPendingResume, isFalse);
+      expect(
+        store.map.containsKey(TransferRestoreService.pendingKeysName),
+        isFalse,
+      );
+
+      await service(store: store).restore(package: package, code: code);
+      expect(store.map, keysFor(packageDbKey, packageHiveKey));
+    });
+
+    test('tampered marker paths cannot escape the app folders', () async {
+      final marker = File(
+        '${support.path}/${TransferRestoreService.markerName}',
+      );
+      marker.writeAsStringSync(
+        jsonEncode({
+          'state': 'placing',
+          'staging': '../../etc',
+          'yana': 'lifeos_yana_2026-12-04',
+          'createdAt': 'x',
+        }),
+      );
+      await expectLater(
+        service().resumeIfNeeded(),
+        throwsA(isA<TransferRestoreException>()),
+      );
+      marker.writeAsStringSync(
+        jsonEncode({
+          'state': 'placing',
+          'staging': 'tasima_hazirlik_1',
+          'yana': '../outside',
+          'createdAt': 'x',
+        }),
+      );
+      await expectLater(
+        service().resumeIfNeeded(),
+        throwsA(isA<TransferRestoreException>()),
+      );
+    });
+
+    test('done state: cleanup interrupted → resume only finishes cleanup, '
+        'even when staging is already gone', () async {
+      final store = _Keys()..failDelete = true;
+      final result = await service(
+        store: store,
+      ).restore(package: package, code: code);
+      expect(result.setAside, isEmpty);
+      final marker = File(
+        '${support.path}/${TransferRestoreService.markerName}',
+      );
+      expect(marker.existsSync(), isTrue);
+      expect(jsonDecode(marker.readAsStringSync())['state'], 'done');
+      // Anahtarlar yazıldı; temizlik takıldı. Hazırlık dizini de yok olsun.
+      for (final d in support.listSync().whereType<Directory>().where(
+        (d) => p.basename(d.path).startsWith('tasima_hazirlik_'),
+      )) {
+        d.deleteSync(recursive: true);
+      }
+      store.failDelete = false;
+      final resumed = await service(store: store).resumeIfNeeded();
+      expect(resumed, isNotNull);
+      expect(marker.existsSync(), isFalse);
+      expect(store.map, keysFor(packageDbKey, packageHiveKey));
+    });
   });
+
+  group('secrets stay off the disk', () {
+    test(
+      'a failed placement leaves no keys.json and no key text on disk',
+      () async {
+        final failing = _Keys()..failWriteAt = 2;
+        await expectLater(
+          service(store: failing).restore(package: package, code: code),
+          throwsA(isA<TransferRestoreException>()),
+        );
+        final needles = [
+          utf8.encode(packageDbKey),
+          utf8.encode(base64Url.encode(packageHiveKey)),
+        ];
+        for (final root in [docs, support]) {
+          for (final f in root.listSync(recursive: true).whereType<File>()) {
+            expect(p.basename(f.path), isNot('keys.json'));
+            final bytes = f.readAsBytesSync();
+            for (final n in needles) {
+              expect(_indexOf(bytes, n), -1, reason: f.path);
+            }
+          }
+        }
+      },
+    );
+
+    test(
+      'stale staging folders from a crash are swept on the next run',
+      () async {
+        final stale = Directory('${support.path}/tasima_hazirlik_999')
+          ..createSync();
+        File('${stale.path}/leftover').writeAsBytesSync([1, 2, 3]);
+        await service().restore(package: package, code: code);
+        expect(stale.existsSync(), isFalse);
+      },
+    );
+  });
+
+  group('local Hive data and key-store errors', () {
+    final localHiveKey = Uint8List.fromList(List<int>.filled(32, 9));
+
+    test('FULL Hive box with an empty SQLite is never overwritten', () async {
+      await makeHive(support, 'lifeos', localHiveKey, 'benim-hive-verim');
+      keys.map.addAll(keysFor(otherDbKey, localHiveKey));
+      final supportBefore = snapshot(support);
+      final keysBefore = Map.of(keys.map);
+      await expectLater(
+        service().restore(package: package, code: code),
+        throwsA(
+          isA<TransferRestoreException>().having(
+            (e) => e.failure,
+            'failure',
+            TransferRestoreFailure.alreadyHasData,
+          ),
+        ),
+      );
+      expectSame(snapshot(support), supportBefore);
+      expect(keys.map, keysBefore);
+      expect(live.events, ['close', 'reopen']);
+    });
+
+    test('Hive box that will not open although a key exists: refuse '
+        '(ambiguous counts as full)', () async {
+      File(
+        '${support.path}/lifeos.hive',
+      ).writeAsBytesSync(List<int>.generate(300, (i) => i % 256));
+      keys.map.addAll(keysFor(otherDbKey, localHiveKey));
+      await expectLater(
+        service().restore(package: package, code: code),
+        throwsA(
+          isA<TransferRestoreException>().having(
+            (e) => e.failure,
+            'failure',
+            TransferRestoreFailure.alreadyHasData,
+          ),
+        ),
+      );
+      expect(File('${support.path}/lifeos.hive').lengthSync(), 300);
+    });
+
+    test('system boxes only (no user data) do not block a restore', () async {
+      await makeHive(support, 'app_meta', localHiveKey, 'sadece-ayar');
+      keys.map.addAll(keysFor(otherDbKey, localHiveKey));
+      final result = await service().restore(package: package, code: code);
+      expect(result.setAside, contains('app_meta.hive'));
+    });
+
+    test('key store unreadable: stop, change nothing, reopen', () async {
+      makeDb(
+        File('${docs.path}/lifeos_encrypted.sqlite'),
+        otherDbKey,
+        sentinel: 'benim',
+      );
+      final docsBefore = snapshot(docs);
+      keys.failRead = true;
+      await expectLater(
+        service().restore(package: package, code: code),
+        throwsA(
+          isA<TransferRestoreException>().having(
+            (e) => e.failure,
+            'failure',
+            TransferRestoreFailure.keyUnavailable,
+          ),
+        ),
+      );
+      expectSame(snapshot(docs), docsBefore);
+      expect(live.events, ['close', 'reopen']);
+    });
+
+    test('close() throwing midway: reopens and writes nothing', () async {
+      final badLive = _FailingCloseLive();
+      final svc = TransferRestoreService(
+        documentsDir: docs,
+        supportDir: support,
+        keyStore: keys,
+        live: badLive,
+        now: () => now,
+        afterKeysWritten: () {},
+      );
+      await expectLater(
+        svc.restore(package: package, code: code),
+        throwsA(isA<StateError>()),
+      );
+      expect(badLive.events, ['close', 'reopen']);
+      expect(keys.writes, 0);
+    });
+  });
+
+  group('package edge cases', () {
+    test('a WAL-mode database in the package restores', () async {
+      File('${oldDocs.path}/lifeos_encrypted.sqlite').deleteSync();
+      makeDb(
+        File('${oldDocs.path}/lifeos_encrypted.sqlite'),
+        packageDbKey,
+        sentinel: 'wal-verisi',
+        wal: true,
+      );
+      final wal = await exportFromOldPhone();
+      await service().restore(package: wal, code: code);
+      expect(
+        readSentinel(
+          File('${docs.path}/lifeos_encrypted.sqlite'),
+          packageDbKey,
+        ),
+        'wal-verisi',
+      );
+    });
+
+    test(
+      'a manifest that lies about a hash is rejected, zero writes',
+      () async {
+        TransferFormat.debugManifestOverride = (infos) => [
+          for (final i in infos)
+            i.name == 'lifeos.hive'
+                ? TransferEntryInfo(
+                    name: i.name,
+                    size: i.size,
+                    sha256: '0' * 64,
+                  )
+                : i,
+        ];
+        final lying = await exportFromOldPhone();
+        TransferFormat.debugManifestOverride = null;
+        final docsBefore = snapshot(docs);
+        await expectLater(
+          service().restore(package: lying, code: code),
+          throwsA(
+            isA<TransferRestoreException>().having(
+              (e) => e.packageFailure,
+              'cause',
+              TransferFailure.entryMismatch,
+            ),
+          ),
+        );
+        expectSame(snapshot(docs), docsBefore);
+        expect(keys.writes, 0);
+      },
+    );
+
+    test('default schema constants match the real databases', () async {
+      final app = AppDatabase.forTesting(NativeDatabase.memory());
+      final brain = BrainDatabase(NativeDatabase.memory());
+      addTearDown(app.close);
+      addTearDown(brain.close);
+      expect(service().appDbSchema, app.schemaVersion);
+      expect(service().brainDbSchema, brain.schemaVersion);
+    });
+  });
+}
+
+class _FailingCloseLive implements TransferLiveData {
+  final events = <String>[];
+  @override
+  Future<void> close() async {
+    events.add('close');
+    throw StateError('close failed');
+  }
+
+  @override
+  Future<void> reopen() async => events.add('reopen');
+}
+
+int _indexOf(List<int> haystack, List<int> needle) {
+  outer:
+  for (var i = 0; i <= haystack.length - needle.length; i++) {
+    for (var j = 0; j < needle.length; j++) {
+      if (haystack[i + j] != needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
 }

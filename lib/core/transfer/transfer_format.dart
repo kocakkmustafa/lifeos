@@ -169,9 +169,19 @@ final class TransferEntryInfo {
 
 /// Yazılacak giriş: ad + (hazırlanmış, tutarlı) kaynak dosya.
 final class TransferEntry {
-  const TransferEntry(this.name, this.file);
+  const TransferEntry(this.name, File this.file) : bytes = null;
+
+  /// Bellekten giriş (örn. `keys.json`): diske HİÇ yazılmaz.
+  TransferEntry.bytes(this.name, List<int> data)
+    : file = null,
+      bytes = Uint8List.fromList(data);
+
   final String name;
-  final File file;
+  final File? file;
+  final Uint8List? bytes;
+
+  Stream<List<int>> open() =>
+      bytes != null ? Stream.value(bytes!) : file!.openRead();
 }
 
 /// Hazırlık dizinine çıkarılmış, doğrulanmış paket.
@@ -180,10 +190,14 @@ final class StagedTransfer {
     required this.header,
     required this.entries,
     required this.stagingDir,
+    this.memory = const {},
   });
   final TransferHeader header;
   final List<TransferEntryInfo> entries;
   final Directory stagingDir;
+
+  /// `stage(memoryEntries: …)` ile istenen girişlerin baytları (diske yazılmaz).
+  final Map<String, Uint8List> memory;
 
   File fileOf(String name) => File(p.join(stagingDir.path, name));
   bool has(String name) => entries.any((e) => e.name == name);
@@ -199,6 +213,19 @@ abstract final class TransferFormat {
   static const int maxEntryNameLength = 128;
   // Cihaz verisi için gerçekçi üst sınır; bellek ayrılmaz (akış).
   static const int maxEntryBytes = 16 * 1024 * 1024 * 1024;
+
+  /// Test seam: manifestte YALAN söyleyen ama AEAD'si geçerli paket üretir.
+  @visibleForTesting
+  static List<TransferEntryInfo> Function(List<TransferEntryInfo>)?
+  debugManifestOverride;
+
+  static const int codeLength = 16;
+
+  static void _requireCode(List<int> code) {
+    if (code.length != codeLength) {
+      throw ArgumentError('transfer code must be $codeLength bytes');
+    }
+  }
 
   static final RegExp _safeName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*$');
   static final RegExp _hex64 = RegExp(r'^[0-9a-f]{64}$');
@@ -221,12 +248,14 @@ abstract final class TransferFormat {
     required List<int> code,
     required List<TransferEntry> entries,
   }) async {
+    _requireCode(code);
     if (entries.isEmpty || entries.length > maxEntries) {
       throw const TransferFormatException(TransferFailure.manifestInvalid);
     }
     final seen = <String>{};
     for (final entry in entries) {
-      if (!isSafeName(entry.name) || !seen.add(entry.name)) {
+      // APFS/Android varsayılanı harf duyarsız olabilir: A.hive ≡ a.hive.
+      if (!isSafeName(entry.name) || !seen.add(entry.name.toLowerCase())) {
         throw const TransferFormatException(TransferFailure.manifestInvalid);
       }
     }
@@ -235,8 +264,11 @@ abstract final class TransferFormat {
     for (final entry in entries) {
       infos.add(await _measure(entry));
     }
+    final declared = debugManifestOverride?.call(infos) ?? infos;
     final manifest = Uint8List.fromList(
-      utf8.encode(jsonEncode({'files': infos.map((e) => e.toJson()).toList()})),
+      utf8.encode(
+        jsonEncode({'files': declared.map((e) => e.toJson()).toList()}),
+      ),
     );
     if (manifest.length > maxManifestBytes) {
       throw const TransferFormatException(TransferFailure.manifestInvalid);
@@ -270,6 +302,7 @@ abstract final class TransferFormat {
         );
         sink.add(_u32(box.length));
         sink.add(box);
+        if (counter % 16 == 0) await sink.flush(); // geri basınç
         if (!hasNext) break;
         current = iterator.current;
       }
@@ -289,7 +322,7 @@ abstract final class TransferFormat {
     var size = 0;
     final out = _DigestSink();
     final input = digest.sha256.startChunkedConversion(out);
-    await for (final block in entry.file.openRead()) {
+    await for (final block in entry.open()) {
       size += block.length;
       input.add(block);
     }
@@ -316,7 +349,7 @@ abstract final class TransferFormat {
       var size = 0;
       final out = _DigestSink();
       final input = digest.sha256.startChunkedConversion(out);
-      await for (final block in entries[i].file.openRead()) {
+      await for (final block in entries[i].open()) {
         size += block.length;
         input.add(block);
         var offset = 0;
@@ -350,7 +383,10 @@ abstract final class TransferFormat {
     required List<int> code,
     required Directory stagingDir,
     required int maxDbSchema,
+    Set<String> memoryEntries = const {},
   }) async {
+    _requireCode(code);
+    final memory = <String, Uint8List>{};
     final created = <File>[];
     RandomAccessFile? raf;
     try {
@@ -458,28 +494,42 @@ abstract final class TransferFormat {
       var index = 0;
       var remainingInEntry = entries.isEmpty ? 0 : entries.first.size;
       IOSink? sink;
+      BytesBuilder? mem;
+      var isOpen = false;
       digest.Digest? finished;
       _DigestSink? hashOut;
       ByteConversionSink? hasher;
       var received = 0;
 
       Future<void> openEntry() async {
-        final file = File(p.join(stagingDir.path, entries[index].name));
-        created.add(file);
-        sink = file.openWrite();
+        isOpen = true;
+        if (memoryEntries.contains(entries[index].name)) {
+          mem = BytesBuilder(copy: false);
+          sink = null;
+        } else {
+          final file = File(p.join(stagingDir.path, entries[index].name));
+          created.add(file);
+          sink = file.openWrite();
+          mem = null;
+        }
         hashOut = _DigestSink();
         hasher = digest.sha256.startChunkedConversion(hashOut!);
       }
 
       Future<void> closeEntry() async {
         hasher!.close();
-        await sink!.flush();
-        await sink!.close();
+        if (sink != null) {
+          await sink!.flush();
+          await sink!.close();
+        }
         finished = hashOut!.value;
         if (finished.toString() != entries[index].sha256) {
           throw const TransferFormatException(TransferFailure.entryMismatch);
         }
+        if (mem != null) memory[entries[index].name] = mem!.takeBytes();
         sink = null;
+        mem = null;
+        isOpen = false;
         index++;
         remainingInEntry = index < entries.length ? entries[index].size : 0;
       }
@@ -501,7 +551,7 @@ abstract final class TransferFormat {
           if (index >= entries.length) {
             throw const TransferFormatException(TransferFailure.entryMismatch);
           }
-          if (sink == null) await openEntry();
+          if (!isOpen) await openEntry();
           final take = remainingInEntry < chunk.plain.length - offset
               ? remainingInEntry
               : chunk.plain.length - offset;
@@ -510,7 +560,11 @@ abstract final class TransferFormat {
             offset,
             offset + take,
           );
-          sink!.add(slice);
+          if (mem != null) {
+            mem!.add(slice);
+          } else {
+            sink!.add(slice);
+          }
           hasher!.add(slice);
           offset += take;
           remainingInEntry -= take;
@@ -533,6 +587,7 @@ abstract final class TransferFormat {
         header: header,
         entries: List.unmodifiable(entries),
         stagingDir: stagingDir,
+        memory: Map.unmodifiable(memory),
       );
     } catch (_) {
       try {
@@ -574,7 +629,7 @@ abstract final class TransferFormat {
           size < 0 ||
           size > maxEntryBytes ||
           !_hex64.hasMatch(sha) ||
-          !seen.add(name)) {
+          !seen.add(name.toLowerCase())) {
         throw bad;
       }
       entries.add(TransferEntryInfo(name: name, size: size, sha256: sha));
