@@ -13980,4 +13980,178 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'ライフスタイルの記録はチャットから修正できません。削除して、正しい内容で追加し直してください。何も変更していません。';
+
+  @override
+  String get syncChoiceTitle => 'データをどこに保存しますか？';
+
+  @override
+  String get syncChoiceIntro => 'あとから設定で変更できます。';
+
+  @override
+  String get syncChoiceEncryptedTitle => '暗号化同期をオンにする（おすすめ）';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      'データはスマートフォン上で暗号化され、お使いのデバイス間で同期されます。新しいスマートフォンでは復旧コードかペアリング済みのデバイスで開けますが、両方を失うと、Yula Labを含めて誰も復元できません。';
+
+  @override
+  String get syncChoiceLocalTitle => 'このスマートフォンだけに保存する';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      'データはこのスマートフォンにだけ残るため、事前に書き出さずに紛失や機種変更をするとデータは失われます。';
+
+  @override
+  String get syncChoiceNotChosen => 'まだ選択していません。選択するまで、データはこのスマートフォンにだけ残ります。';
+
+  @override
+  String get syncChoiceContinue => '続ける';
+
+  @override
+  String get syncChoiceSettingsTitle => '同期';
+
+  @override
+  String get syncChoiceChange => '変更';
+
+  @override
+  String get syncRecoverySetupTitle => 'あなたの復旧コード';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      'このコードを失い、ペアリング済みのデバイスもない場合、同期したデータはYula Labを含めて誰も復元できません。';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      '新しいスマートフォンでデータを開くにはこのコードが必要です。書き留めるかパスワードマネージャーに保存してください。他人に教えたり、スクリーンショットを撮ったりしないでください。';
+
+  @override
+  String get syncRecoveryCodeLabel => '復旧コード';
+
+  @override
+  String get syncRecoveryCopyAction => 'コードをコピー';
+
+  @override
+  String get syncRecoveryCopied => 'コードをコピーしました。';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      '理解しました：このコードもペアリング済みのデバイスもなければ、データは復元できません。';
+
+  @override
+  String get syncRecoveryContinueAction => '保存したので続ける';
+
+  @override
+  String get syncRecoveryVerifyTitle => 'コードを確認';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      '保存したコードを入力するか貼り付けてください。一致するまで暗号化同期はオフのままです。';
+
+  @override
+  String get syncRecoveryInputLabel => '復旧コード';
+
+  @override
+  String get syncRecoveryVerifyAction => 'コードを確認する';
+
+  @override
+  String get syncRecoveryVerifiedNote => 'コードを確認しました。';
+
+  @override
+  String get syncRecoveryEnableAction => '暗号化同期をオンにする';
+
+  @override
+  String get syncRecoveryErrorFormat => '復旧コードの形式ではありません。文字の過不足がないか確認してください。';
+
+  @override
+  String get syncRecoveryErrorMismatch => '表示されたコードと一致しません。もう一度お試しください。';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      '現在、暗号化同期は利用できません。データはこのスマートフォンに残ります。';
+
+  @override
+  String get syncRecoveryErrorNetwork => 'サーバーに接続できませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get syncRestoreTitle => 'このスマートフォンでデータを開く';
+
+  @override
+  String get syncRestoreIntro => '暗号化同期をオンにしたときに保存した復旧コードを入力してください。';
+
+  @override
+  String get syncRestoreAction => 'データを開く';
+
+  @override
+  String get syncRestoreSuccess => 'このスマートフォンでデータを開きました。';
+
+  @override
+  String get syncRestoreErrorWrong => 'このコードではデータを開けません。確認してもう一度お試しください。';
+
+  @override
+  String get syncRestoreErrorNoRecord => 'このアカウントには暗号化データが見つかりませんでした。';
+
+  @override
+  String get syncRestoreNoCodeAction => 'コードがありません';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      '代わりにペアリング済みのデバイスを使うか、このスマートフォンで新しく始めてください。コードもペアリング済みのデバイスもない場合、同期したデータはYula Labを含めて誰も復元できません。';
+
+  @override
+  String get syncRestoreUsePairedAction => 'ペアリング済みのデバイスを使う';
+
+  @override
+  String get syncRestoreStartFreshAction => 'このスマートフォンで新しく始める';
+
+  @override
+  String get syncPairCodeLabel => 'ペアリングコード';
+
+  @override
+  String get syncPairNewTitle => 'ペアリング済みのデバイスで開く';
+
+  @override
+  String get syncPairNewIntro => 'もう一方のデバイスで「新しいデバイスを承認」を選び、このコードを入力してください。';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return 'コードの有効期限：$time';
+  }
+
+  @override
+  String get syncPairNewWaiting => '承認を待っています…';
+
+  @override
+  String get syncPairNewDone => 'ペアリングしました。このスマートフォンでデータを開きました。';
+
+  @override
+  String get syncPairNewExpired => 'コードの有効期限が切れました。新しいコードを取得してください。';
+
+  @override
+  String get syncPairNewRejected => 'もう一方のデバイスがこのリクエストを承認しませんでした。';
+
+  @override
+  String get syncPairNewRetry => '新しいコードを取得';
+
+  @override
+  String get syncPairApproveTitle => '新しいデバイスを承認';
+
+  @override
+  String get syncPairApproveIntro =>
+      'ご自身が手に持っているデバイスに表示されたコードだけを承認してください。承認したデバイスは同期した全データを開けます。';
+
+  @override
+  String get syncPairApproveAction => '承認';
+
+  @override
+  String get syncPairApproveDone => 'デバイスを承認しました。';
+
+  @override
+  String get syncPairApproveErrorInvalid => 'このコードは無効です。';
+
+  @override
+  String get syncPairApproveErrorExpired =>
+      'このコードの有効期限が切れました。新しいデバイスで新しいコードを取得してください。';
+
+  @override
+  String get syncPairApproveErrorUsed => 'このコードはすでに使用されています。';
 }

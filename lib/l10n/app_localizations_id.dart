@@ -14450,4 +14450,189 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Aku tidak bisa mengubah catatan gaya hidup dari chat. Hapus lalu tambahkan lagi dengan data yang benar. Aku tidak mengubah apa pun.';
+
+  @override
+  String get syncChoiceTitle => 'Di mana data kamu disimpan?';
+
+  @override
+  String get syncChoiceIntro => 'Kamu bisa mengubahnya nanti di Pengaturan.';
+
+  @override
+  String get syncChoiceEncryptedTitle =>
+      'Aktifkan sinkronisasi terenkripsi (disarankan)';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      'Datamu dienkripsi di ponsel dan disinkronkan antar perangkatmu; di ponsel baru kamu membukanya dengan kode pemulihan atau perangkat yang dipasangkan, dan jika kamu kehilangan keduanya, tidak ada yang bisa mengembalikannya, termasuk Yula Lab.';
+
+  @override
+  String get syncChoiceLocalTitle => 'Simpan hanya di ponsel ini';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      'Datamu hanya tersimpan di ponsel ini, jadi jika ponsel hilang atau diganti tanpa diekspor lebih dulu, datanya hilang.';
+
+  @override
+  String get syncChoiceNotChosen =>
+      'Kamu belum memilih; sampai saat itu, datamu hanya tersimpan di ponsel ini.';
+
+  @override
+  String get syncChoiceContinue => 'Lanjut';
+
+  @override
+  String get syncChoiceSettingsTitle => 'Sinkronisasi';
+
+  @override
+  String get syncChoiceChange => 'Ubah';
+
+  @override
+  String get syncRecoverySetupTitle => 'Kode pemulihanmu';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      'Jika kamu kehilangan kode ini dan tidak punya perangkat yang dipasangkan, tidak ada yang bisa mengembalikan data sinkronmu, termasuk Yula Lab.';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      'Kode ini diperlukan untuk membuka datamu di ponsel baru. Catat atau simpan di pengelola kata sandi; jangan bagikan dan jangan ambil tangkapan layar.';
+
+  @override
+  String get syncRecoveryCodeLabel => 'Kode pemulihan';
+
+  @override
+  String get syncRecoveryCopyAction => 'Salin kode';
+
+  @override
+  String get syncRecoveryCopied => 'Kode disalin.';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      'Saya paham: tanpa kode ini atau perangkat yang dipasangkan, data saya tidak bisa dipulihkan.';
+
+  @override
+  String get syncRecoveryContinueAction => 'Sudah saya simpan, lanjut';
+
+  @override
+  String get syncRecoveryVerifyTitle => 'Konfirmasi kodemu';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      'Ketik atau tempel kode yang kamu simpan. Sinkronisasi terenkripsi tetap mati sampai kodenya cocok.';
+
+  @override
+  String get syncRecoveryInputLabel => 'Kode pemulihan';
+
+  @override
+  String get syncRecoveryVerifyAction => 'Periksa kode';
+
+  @override
+  String get syncRecoveryVerifiedNote => 'Kode dikonfirmasi.';
+
+  @override
+  String get syncRecoveryEnableAction => 'Aktifkan sinkronisasi terenkripsi';
+
+  @override
+  String get syncRecoveryErrorFormat =>
+      'Ini tidak terlihat seperti kode pemulihan. Periksa apakah ada karakter yang kurang atau berlebih.';
+
+  @override
+  String get syncRecoveryErrorMismatch =>
+      'Kode ini tidak cocok dengan yang ditampilkan. Coba lagi.';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      'Sinkronisasi terenkripsi sedang tidak tersedia. Datamu tetap di ponsel ini.';
+
+  @override
+  String get syncRecoveryErrorNetwork =>
+      'Tidak dapat menjangkau server. Periksa koneksimu dan coba lagi.';
+
+  @override
+  String get syncRestoreTitle => 'Buka datamu di ponsel ini';
+
+  @override
+  String get syncRestoreIntro =>
+      'Masukkan kode pemulihan yang kamu simpan saat mengaktifkan sinkronisasi terenkripsi.';
+
+  @override
+  String get syncRestoreAction => 'Buka datamu';
+
+  @override
+  String get syncRestoreSuccess => 'Datamu sudah terbuka di ponsel ini.';
+
+  @override
+  String get syncRestoreErrorWrong =>
+      'Kode ini tidak dapat membuka datamu. Periksa dan coba lagi.';
+
+  @override
+  String get syncRestoreErrorNoRecord =>
+      'Tidak ada data terenkripsi untuk akun ini.';
+
+  @override
+  String get syncRestoreNoCodeAction => 'Saya tidak punya kodenya';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      'Gunakan perangkat yang dipasangkan, atau mulai dari awal di ponsel ini. Tanpa kode atau perangkat yang dipasangkan, tidak ada yang bisa memulihkan data sinkronmu, termasuk Yula Lab.';
+
+  @override
+  String get syncRestoreUsePairedAction => 'Gunakan perangkat yang dipasangkan';
+
+  @override
+  String get syncRestoreStartFreshAction => 'Mulai dari awal di ponsel ini';
+
+  @override
+  String get syncPairCodeLabel => 'Kode pemasangan';
+
+  @override
+  String get syncPairNewTitle => 'Buka dengan perangkat yang dipasangkan';
+
+  @override
+  String get syncPairNewIntro =>
+      'Di perangkatmu yang lain, pilih “Setujui perangkat baru” lalu masukkan kode ini.';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return 'Kode berlaku sampai $time';
+  }
+
+  @override
+  String get syncPairNewWaiting => 'Menunggu persetujuan…';
+
+  @override
+  String get syncPairNewDone =>
+      'Terpasang. Datamu sudah terbuka di ponsel ini.';
+
+  @override
+  String get syncPairNewExpired => 'Kode kedaluwarsa. Minta kode baru.';
+
+  @override
+  String get syncPairNewRejected =>
+      'Perangkat lain tidak menyetujui permintaan ini.';
+
+  @override
+  String get syncPairNewRetry => 'Minta kode baru';
+
+  @override
+  String get syncPairApproveTitle => 'Setujui perangkat baru';
+
+  @override
+  String get syncPairApproveIntro =>
+      'Setujui hanya kode yang tampil di perangkat yang kamu pegang sendiri; perangkat yang disetujui dapat membuka semua data sinkronmu.';
+
+  @override
+  String get syncPairApproveAction => 'Setujui';
+
+  @override
+  String get syncPairApproveDone => 'Perangkat disetujui.';
+
+  @override
+  String get syncPairApproveErrorInvalid => 'Kode itu tidak valid.';
+
+  @override
+  String get syncPairApproveErrorExpired =>
+      'Kode itu kedaluwarsa. Minta kode baru di perangkat baru.';
+
+  @override
+  String get syncPairApproveErrorUsed => 'Kode itu sudah dipakai.';
 }
