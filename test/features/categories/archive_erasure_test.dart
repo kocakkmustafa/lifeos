@@ -386,21 +386,29 @@ void main() {
             }
             await tester.tap(find.text(l10n.archiveDialogDeletePermanently));
           });
-          // LIFE-185: wait for the OUTCOME, not an assumed IO speed. The old
-          // fixed 100 ms + pumpAndSettle raced the real erasure IO: under load
-          // pumpAndSettle timed out while the progress state was still shown
-          // and the expectations below saw half-finished state.
+          // LIFE-185: wait for the END of the erasure, not an assumed IO speed.
+          // While `_erasing` is true the screen shows an endless
+          // LinearProgressIndicator, so `pumpAndSettle` never settles by itself:
+          // it only "works" by burning virtual time until the real IO happens
+          // to finish. The old fixed 100 ms + pumpAndSettle therefore raced the
+          // real erasure IO and, under load, timed out (and the expectations
+          // below saw half-finished state). The end is the final snackbar
+          // message AND the progress indicator being gone. (The persistent
+          // `archiveRemotePending` banner is NOT an end signal: it is already
+          // visible while the erasure is still running.)
           final outcomeText = switch (outcome) {
-            'offline' => l10n.archiveRemotePending,
+            'offline' => l10n.archiveDeletedLocally,
             'guest' =>
               bulk ? l10n.archiveSnackDeletedMany(2) : l10n.archiveSnackDeleted,
             _ => l10n.genericError,
           };
           await pumpUntil(
             tester,
-            () => find.text(outcomeText).evaluate().isNotEmpty,
+            () =>
+                find.text(outcomeText).evaluate().isNotEmpty &&
+                find.byType(LinearProgressIndicator).evaluate().isEmpty,
             description:
-                'archive erasure outcome "$outcomeText" '
+                'archive erasure end "$outcomeText" '
                 '($language bulk=$bulk $outcome)',
           );
           await tester.pumpAndSettle();
