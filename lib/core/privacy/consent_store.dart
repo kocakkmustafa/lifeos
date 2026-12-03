@@ -133,12 +133,17 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   @override
   bool get hasUnreadableRecords {
+    // Bilinmeyen (yeni) şemalı geçerli kayıt okunamaz sayılmaz: `_purgeUnreadable`
+    // onu da silmez (LIFE-224 kararı), kuyrukta sonsuza dek bekletilmez.
     final backup = HiveService.readSecureSetting(unreadableKey);
-    if (backup is String && backup.isNotEmpty) return true;
+    if (backup is String && backup.isNotEmpty && !_isUnknownSchema(backup)) {
+      return true;
+    }
     final raw = HiveService.readSecureSetting(recordsKey);
     return raw is String &&
         raw.isNotEmpty &&
         raw != ConsentCodec.encode(ConsentSnapshot.empty) &&
+        !_isUnknownSchema(raw) &&
         ConsentCodec.decode(raw) == ConsentSnapshot.empty;
   }
 

@@ -443,6 +443,11 @@ class ConsentService {
           ok = false;
         }
       }
+      // `purgeAccount` ile aynı: yazılamamış bellekteki geri çekme silinen
+      // hesabın olaylarını taşımasın, ama kapı yeniden AÇILMAZ.
+      for (final a in matches) {
+        _unsaved = _unsaved?.purgeAccount(a);
+      }
       if (ok) {
         await PendingPurgeQueue.remove(d);
       } else {

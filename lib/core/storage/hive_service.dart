@@ -577,7 +577,10 @@ class HiveService {
   static bool get secureSettingsOnDisk {
     final dir = _hiveDirPath;
     if (dir == null || !Directory(dir).existsSync()) return true;
-    return File('$dir/$_secureSettingsBoxName.hive').existsSync();
+    // `.hivec`: yarım kalmış sıkıştırmadan sonra Hive kutuyu yalnız ondan
+    // geri yükleyebilir; o da veri taşır.
+    return File('$dir/$_secureSettingsBoxName.hive').existsSync() ||
+        File('$dir/$_secureSettingsBoxName.hivec').existsSync();
   }
 
   /// Reads a raw value by [key], or `null` if missing.

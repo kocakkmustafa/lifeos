@@ -111,6 +111,28 @@ void main() {
       expect(store.knownAccounts(), isNull);
     });
 
+    test('yalnız sıkıştırma dosyası (.hivec) kalmışsa da diskte veri var '
+        'sayılır: purgeAccount false', () async {
+      await closeBox();
+      final live = File('${tempDir.path}/secure_settings.hive');
+      live.renameSync('${tempDir.path}/secure_settings.hivec');
+      expect(live.existsSync(), isFalse);
+      expect(HiveService.secureSettingsOnDisk, isTrue);
+      expect(await store.purgeAccount(a), isFalse);
+    });
+
+    test('bilinmeyen (yeni) şemalı geçerli kayıt okunamaz sayılmaz: eşleşmeyen '
+        'girdi kuyruktan düşer', () async {
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.recordsKey,
+        '{"v":99,"log":[{"acct":"acct-zzz"}]}',
+      );
+      await PendingPurgeQueue.add('acct-zzz');
+      expect(store.hasUnreadableRecords, isFalse);
+      expect(await service().retryPendingPurges(), 0);
+      expect(await queued(), isEmpty);
+    });
+
     test('knownAccounts: kutu kapalı ve diskte dosya yok → boş küme', () async {
       await Hive.box<dynamic>('secure_settings').deleteFromDisk();
       expect(store.knownAccounts(), isEmpty);
