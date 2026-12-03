@@ -116,12 +116,16 @@ void main() {
   /// Android davranışı bu testlerin önkoşuludur (anahtar deposu dosyası).
   /// Bayrak test gövdesinin SONUNDA sıfırlanır: flutter_test değişmezleri
   /// `tearDown`dan ÖNCE denetler ve bayrak açık kalırsa testi düşürür.
+  /// Ekran ve veri tabanı da gövdenin `finally`sinde kapatılır (test başarısız
+  /// olsa bile): `addTearDown` içinde, başarısız testten sonra kapatma takılıyor
+  /// ve koşuyu zaman aşımına kadar kilitliyordu.
   void appTest(String name, Future<void> Function(WidgetTester) body) {
     testWidgets(name, (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       try {
         await body(tester);
       } finally {
+        if (appLive) await kill(tester);
         debugDefaultTargetPlatformOverride = null;
       }
     });
@@ -199,11 +203,6 @@ void main() {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    // Test başarısız olsa bile ekran ve veri tabanı GERÇEK zamanda kapanır
-    // (sahte zamanda kapatmaya çalışmak sonsuza dek bekler).
-    addTearDown(() async {
-      if (appLive) await kill(tester);
-    });
     container = ProviderContainer(
       overrides: [
         transferBootGateProvider.overrideWithValue(() async {
@@ -249,17 +248,21 @@ void main() {
     appLive = false;
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() async {
-      // Anahtarı yitik telefonda AÇILAMAMIŞ veri tabanını kapatmak, drift
-      // `LazyDatabase.close` içinde aynı `LocalDataKeyMissingException`ı yeniden
-      // yükseltir (süreç ölümünde bu kapanış hiç koşmaz; sağlayıcı yok edilirken
-      // ise kimsenin beklemediği bir hata olarak testi düşürür). Önce burada,
-      // beklenerek kapatılır; YALNIZ bu istisna yutulur. (`AppDatabase.close`
-      // sonucu önbellekler: yok edilirken aynı, zaten ele alınmış sonuç döner.)
+      // BULGU (Kayıt Ekleri/LIFE-229A Bulgu): açılışı başarısız veri tabanını
+      // kapatmak, drift `LazyDatabase.close` içinde önbellekli açılış hatasını
+      // (`LocalDataKeyMissingException`, geçici depo hatasında `PlatformException`)
+      // yeniden yükseltir; süreç ölümünde bu kapanış hiç koşmaz. Sağlayıcı yok
+      // edilirken kimsenin beklemediği bir hata olarak testi düşürmesin diye önce
+      // burada beklenir ve YALNIZ bu iki tür yutulur. Ürün düzeltmesi gelince
+      // (kapatma hata fırlatmaz) bu blok SİLİNİR. (`AppDatabase.close` sonucu
+      // önbellekler: yok edilirken aynı, ele alınmış sonuç döner.)
       if (container.read(appDatabaseProvider.exists)) {
         try {
           await container.read(appDatabaseProvider).close();
         } on LocalDataKeyMissingException {
           // beklenen: hiç açılmamış veri tabanı
+        } on PlatformException {
+          // beklenen: geçici güvenli depo hatasıyla açılamamış veri tabanı (A5)
         }
       }
       container.dispose();
@@ -375,6 +378,10 @@ void main() {
     });
   });
 
+  // BİLİNEN (çözülmedi): gövde geçer (işaretle doğrulandı), ama bu vakada test
+  // sonu `Hive.close()` dönmüyor ve koşu zaman aşımına dek asılı kalır
+  // (Kayıt Ekleri/LIFE-229A Bulgu, «Açık» bölümü). Ürün düzeltmesinden sonra
+  // yeniden bakılacak.
   appTest('A2 sıfırlamasız «Tekrar dene»: tam açılış koşar, Hive yeniden '
       'başlatılmaz, hiçbir dosya değişmez, ekran yine kurtarma ekranı', (
     tester,
