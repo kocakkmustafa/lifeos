@@ -62,8 +62,9 @@ void main() {
       source: 'test',
       accountId: account,
     );
+    // Servisin sırası: niyet önce (örtü + bayrak), sonra yazım.
+    await store.holdPendingWithdrawal(next);
     expect(await store.write(next), isFalse, reason: 'disk yazamadı');
-    await store.holdUnsavedWithdrawal(next);
     return next;
   }
 
@@ -219,6 +220,42 @@ void main() {
       expect(identical(pending.apply(plain), plain), isTrue);
     });
 
+    test('örtü YALNIZ geri çekme taşır: verili kayıtlar örtüye alınmaz', () {
+      final pending = PendingWithdrawals()..hold(initial());
+      expect(pending.isEmpty, isTrue);
+      expect(pending.apply(ConsentSnapshot.empty), ConsentSnapshot.empty);
+    });
+
+    test('tam cihaz silmesi: bekleyen geri çekme (hesap kimliği) ve bayrak '
+        'önbelleği bellekten bırakılır; temiz depoya geri yazılmaz', () async {
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      // Silme: kayıt kutusu gider, tercihler (bayrak dahil) silinir.
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.recordsKey,
+        null,
+      );
+      await (await SharedPreferences.getInstance()).clear();
+      SecureSettingsConsentStore.forgetPendingAfterErasure();
+      expect(store.read(), ConsentSnapshot.empty);
+      restoreDisk();
+      expect(
+        await store.write(
+          store.read().withGrant(
+            ConsentPurpose.health,
+            at: t0,
+            source: 'test',
+            accountId: 'c',
+          ),
+        ),
+        isTrue,
+      );
+      expect(disk().log.map((e) => e.accountId).toSet(), {
+        'c',
+      }, reason: 'silinen hesapların kimliği yeni kayda sızmadı');
+      await restartProcess();
+      expect(store.read(), disk(), reason: 'bayrak önbelleği temiz');
+    });
+
     test('hesap silme: bekleyen geri çekme diske işlenir, kapı yeniden '
         'açılmaz; bayrak silinir', () async {
       await failedWithdrawal(ConsentPurpose.crashReport, account: 'b');
@@ -258,7 +295,7 @@ void main() {
         SecureSettingsConsentStore.recordsKey,
         '{"v":2,"log":[{"acct":"a","p":',
       );
-      await store.holdUnsavedWithdrawal(
+      await store.holdPendingWithdrawal(
         ConsentSnapshot.empty.withWithdrawal(
           ConsentPurpose.crashReport,
           at: t0,
@@ -367,6 +404,140 @@ void main() {
       expect(store.read(), initial());
     });
 
+    test('bayrağın değeri false ise (silinemeyen bayrak) açılışta YOK sayılır; '
+        'başka tür/bozuk değer VAR sayılır', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(PendingWithdrawalFlag.key, false);
+      await restartProcess();
+      expect(store.read(), initial(), reason: 'false: bekleyen geri çekme yok');
+      await prefs.setString(PendingWithdrawalFlag.key, 'bozuk');
+      await restartProcess();
+      expect(
+        store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isFalse,
+        reason: 'beklenmeyen değer kapalı-başarısız',
+      );
+    });
+
+    test('niyet önce: yazım başlamadan kapı kapalı ve bayrak kalıcı; başarılı '
+        'yazım ikisini de siler', () async {
+      final next = store.read().withWithdrawal(
+        ConsentPurpose.crashReport,
+        at: t0,
+        source: 'test',
+        accountId: 'a',
+      );
+      expect(await store.holdPendingWithdrawal(next), isTrue);
+      // Henüz hiçbir şey yazılmadı: disk "verildi", kapı kapalı, bayrak var.
+      expect(
+        disk().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isTrue,
+      );
+      expect(ConsentLocal.crashReportingConsented(), isFalse);
+      expect(await flagPersisted(), isTrue);
+      expect(await store.write(next), isTrue);
+      expect(await flagPersisted(), isFalse);
+      expect(
+        disk().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isFalse,
+      );
+      expect(ConsentLocal.crashReportingConsented(), isFalse);
+    });
+
+    test('süreç yazımın ORTASINDA ölürse (yazım atar): bayrak kalır, yeniden '
+        'açılışta kapalı', () async {
+      final next = store.read().withWithdrawal(
+        ConsentPurpose.crashReport,
+        at: t0,
+        source: 'test',
+        accountId: 'a',
+      );
+      await store.holdPendingWithdrawal(next);
+      SecureSettingsConsentStore.secureWriter = (key, value) async =>
+          throw StateError('süreç öldü');
+      await expectLater(store.write(next), throwsStateError);
+      await restartProcess();
+      expect(
+        store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isFalse,
+      );
+    });
+
+    test('başarısız (yazılamayan) VERME bekleyen bayrağı ve örtüyü SİLMEZ; '
+        'yalnız başarılı yazım siler', () async {
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      final grant = store.read().withGrant(
+        ConsentPurpose.health,
+        at: t0,
+        source: 'test',
+        accountId: 'b',
+      );
+      expect(await store.write(grant), isFalse);
+      expect(await flagPersisted(), isTrue);
+      expect(ConsentLocal.crashReportingConsented(), isFalse);
+      await restartProcess();
+      expect(
+        store.read().isGranted(ConsentPurpose.crashReport, accountId: 'a'),
+        isFalse,
+      );
+    });
+
+    test('açılışta üretilen kapatma olayları açılış anını ve ayırt edici '
+        'kaynağı taşır (kullanıcı kararı gibi görünmez)', () async {
+      await failedWithdrawal(ConsentPurpose.crashReport);
+      resetConsentProcessState();
+      final boot = DateTime.utc(2026, 12, 4, 0, 5);
+      PendingWithdrawalFlag.clock = () => boot;
+      await PendingWithdrawalFlag.load();
+      restoreDisk();
+      for (final account in ['a', 'b']) {
+        final last = store
+            .read()
+            .history(ConsentPurpose.crashReport, accountId: account)
+            .last;
+        expect(last.granted, isFalse, reason: account);
+        expect(last.decidedAt, boot, reason: account);
+        expect(last.source, PendingWithdrawalFlag.recoverySource);
+      }
+      // Kullanıcı yeniden karar verince bu olaylar kalıcı olur (kanıt zinciri).
+      expect(
+        await store.write(
+          store.read().withGrant(
+            ConsentPurpose.health,
+            at: boot.add(const Duration(minutes: 1)),
+            source: 'test',
+            accountId: 'a',
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        disk().history(ConsentPurpose.crashReport, accountId: 'b').last.source,
+        PendingWithdrawalFlag.recoverySource,
+      );
+    });
+
+    test(
+      'açılış sırası (kaynak tripwire): bayrak Hive AÇILMADAN önce yüklenir',
+      () {
+        final src = File(
+          'lib/features/system/recovery/boot_screen.dart',
+        ).readAsStringSync();
+        final load = src.indexOf('PendingWithdrawalFlag.load()');
+        // Yorum satırlarındaki anmalar değil, gerçek çağrı ifadesi.
+      final init = src.indexOf('await HiveService.init();');
+        expect(load, greaterThan(0), reason: 'BootScreen bayrağı yüklemeli');
+        expect(init, greaterThan(0));
+        expect(
+          load,
+          lessThan(init),
+          reason:
+              'Hive açıldıktan sonra yüklenirse aradaki aralıkta kök '
+              'dinleyici kapıyı bayraksız okur (gözden geçiren P1)',
+        );
+      },
+    );
+
     test(
       'GERÇEK çift hata (disk + bayrak): bu süreçte kapalı; yeniden açılışta '
       'disk eski haliyle görünür (KALAN SINIR, belgeli)',
@@ -379,12 +550,12 @@ void main() {
           source: 'test',
           accountId: 'a',
         );
-        expect(await store.write(next), isFalse);
         expect(
-          await store.holdUnsavedWithdrawal(next),
+          await store.holdPendingWithdrawal(next),
           isFalse,
           reason: 'bayrak kalıcı yazılamadı',
         );
+        expect(await store.write(next), isFalse);
         expect(
           ConsentLocal.crashReportingConsented(),
           isFalse,

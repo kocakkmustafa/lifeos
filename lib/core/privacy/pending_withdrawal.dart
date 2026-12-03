@@ -5,17 +5,20 @@ import 'package:lifeos/domain/consent/consent.dart';
 
 typedef _Pair = (ConsentPurpose, String?);
 
-/// Diske YAZILAMAYAN geri çekmelerin süreç içi örtüsü (LIFE-225).
+/// Henüz diske YAZILMAMIŞ (ya da yazılamayan) geri çekmelerin süreç içi örtüsü
+/// (LIFE-225).
 ///
 /// Geri çekme kaydı saklanamasa da kapı kapanmak zorundadır; bunun tek
 /// kaynağı depo katmanıdır (`ConsentStore.read()` örtüyü birleştirir). Böylece
 /// servis, arayüz ve eşzamanlı kapılar (Sentry, sahip değişimi) aynı kapalı
-/// kararı görür; hiçbiri diskteki eski "verildi" kaydını görmez.
+/// kararı görür; hiçbiri diskteki eski "verildi" kaydını görmez. Örtü, yazım
+/// başlamadan ÖNCE kurulur: kapı yazım bitmeden kapanır.
 ///
 /// Örtü YALNIZ geri çekme olayı taşır: verme saklanamazsa zaten reddedilir ve
 /// hiçbir yerde "verildi" diye tutulmaz. Başarılı her yazım örtüyü temizler;
 /// bu yüzden diske yazan herkes `read()` çıktısından türetmelidir (örtü
-/// yazılan kaydın içindedir).
+/// yazılan kaydın içindedir). Örtüyü yazımda yeniden uygulamak çözüm değildir:
+/// sonradan verilen izni bayat bir geri çekmeyle yeniden kapatırdı.
 class PendingWithdrawals {
   final _events = <_Pair, ConsentEntry>{};
 
@@ -46,17 +49,20 @@ class PendingWithdrawals {
 
 /// Yeniden açılış için İÇERİKSİZ bayrak (Q2, Orchestration 22:16).
 ///
-/// Ana kayıt (`secure_settings`) bir geri çekmeyi saklayamadığında ikinci,
-/// BAĞIMSIZ depoya (SharedPreferences) tek bir bayrak yazılır. Bayrak hesap,
-/// izin türü ya da zaman TAŞIMAZ: yalnız "yazılamayan bir geri çekme var"
-/// der. Bayrak varken uygulama açılırsa hesaba bağlı HER verili izin kapalı
-/// sayılır (güvenli yön: hangi iznin geri çekildiği bilinmez) ve kullanıcı
-/// yeniden karar verene dek açılmaz. Sonraki başarılı kayıt yazımı bayrağı
-/// siler; kapatma kararı o yazımla diske işlenmiş olur.
+/// Her geri çekmede, ana kayıt (`secure_settings`) yazılmadan ÖNCE (niyet
+/// önce) ikinci, BAĞIMSIZ depoya (SharedPreferences) tek bir bayrak yazılır;
+/// yazım başarılı olursa bayrak silinir. Böylece yazım hata verse, asılsa ya
+/// da süreç yazımın ortasında ölse bile bayrak kalır. Bayrak hesap, izin türü
+/// ya da zaman TAŞIMAZ: yalnız "bitmemiş bir geri çekme olabilir" der. Bayrak
+/// varken uygulama açılırsa hesaba bağlı HER verili izin kapalı sayılır
+/// (güvenli yön: hangi iznin geri çekildiği bilinmez) ve kullanıcı yeniden
+/// karar verene dek açılmaz. Sonraki başarılı kayıt yazımı bayrağı siler;
+/// kapatma kararı o yazımla diske işlenmiş olur.
 ///
-/// Kalan sınır (belgeli, testle sabit): ana kayıt VE bayrak birlikte
-/// yazılamazsa (ör. disk dolu) kapanma yalnız o süreç boyunca sürer; yeniden
-/// açılışta disk eski haliyle görünebilir.
+/// Kalan sınır (belgeli, testle sabit): bayrak yazımı da başarısızsa (ör.
+/// disk dolu) ve ana kayıt da yazılamazsa kapanma yalnız o süreç boyunca
+/// sürer; yeniden açılışta disk eski haliyle görünebilir (sunucu eşitlemesi
+/// de eski kayıtla yeniden denenebilir).
 abstract final class PendingWithdrawalFlag {
   static const key = 'consent.pending_withdrawal.v1';
 
@@ -80,12 +86,16 @@ abstract final class PendingWithdrawalFlag {
     isUtc: true,
   );
 
-  /// Açılışta bir kez, ilk izin okumasından ÖNCE (Hive açıldıktan sonra,
-  /// Sentry kapısından önce). Okunamazsa bayrak VAR sayılır (kapalı-başarısız).
+  /// Açılışta bir kez, izin kaydının ilk okunmasından ÖNCE: yalnız
+  /// SharedPreferences'a bağlıdır, bu yüzden Hive açılmadan çağrılır (aksi
+  /// halde Hive açıldıktan sonra bayrak yüklenene dek geçen aralıkta kök
+  /// dinleyici kapıyı diskten okurdu). Değer `null` ya da `false` ise bayrak
+  /// yok; başka her değer ve okunamama VAR sayılır (kapalı-başarısız).
   static Future<void> load() async {
     try {
       final p = await prefs();
-      _persisted = p.containsKey(key);
+      final v = p.get(key);
+      _persisted = v != null && v != false;
     } catch (_) {
       _persisted = true;
     }
@@ -105,14 +115,24 @@ abstract final class PendingWithdrawalFlag {
   }
 
   /// Başarılı kayıt yazımından sonra: kapatma artık diskte. Bellekte hemen
-  /// bırakılır; kalıcı silme başarısızsa sonraki başarılı yazım yeniden dener.
+  /// bırakılır. Kalıcı silme başarısızsa değer `false` yazılmaya çalışılır
+  /// (açılışta "yok" sayılır); o da olmazsa sonraki başarılı yazım yeniden dener.
   static Future<void> clear() async {
     _carriedOver = false;
     if (!_persisted) return;
     try {
       final p = await prefs();
-      if (await p.remove(key)) _persisted = false;
+      if (await p.remove(key) || await p.setBool(key, false)) {
+        _persisted = false;
+      }
     } catch (_) {}
+  }
+
+  /// Tam cihaz silmesinden sonra (`SecureWipeService.wipeAllData`): kalıcı
+  /// bayrak tercih silmesiyle gitti; bellekteki önbellek de bırakılır.
+  static void forgetAfterErasure() {
+    _carriedOver = false;
+    _persisted = false;
   }
 
   /// Önceki süreçten bayrak kaldıysa [disk]teki hesaba bağlı verili her izin

@@ -53,6 +53,13 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     try {
       await SecureWipeService.checkAndResumeWipe();
 
+      // LIFE-225: yazılamayan bir geri çekme önceki oturumdan kaldıysa
+      // (içeriksiz bayrak) izinler kapalı sayılır. Bayrak yalnız
+      // SharedPreferences'a bağlıdır ve Hive açılmadan YÜKLENİR: Hive açıldıktan
+      // sonra yüklense, aradaki aralıkta kök dinleyici (Sentry sahip eşitleyici)
+      // izin kaydını bayraksız, yani diskteki eski "verildi" haliyle okurdu.
+      await PendingWithdrawalFlag.load();
+
       // Move Hive Init and Migration here to not block main()
       await HiveService.init();
       // Older releases kept the resume marker only in encrypted Hive. It was
@@ -62,10 +69,6 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         await HiveService.init();
       }
       await MigrationRunner.run();
-      // LIFE-225: yazılamayan bir geri çekme önceki oturumdan kaldıysa
-      // (içeriksiz bayrak) izinler kapalı sayılır; bayrak, izinlerin ilk
-      // okunmasından (Sentry kapısı, arayüz) ÖNCE yüklenir.
-      await PendingWithdrawalFlag.load();
       // Owner rule 2026-10-23: crash reporting (incl. native handlers)
       // starts only now, when the stored consent can be read.
       unawaited(CrashReportingRuntime.apply(crashReportingAllowed()));

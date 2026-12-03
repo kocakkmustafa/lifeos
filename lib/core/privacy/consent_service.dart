@@ -275,14 +275,21 @@ class ConsentService {
               source: source,
               accountId: account,
             );
-      final saved = await store.write(next);
+      // Geri çekme: niyet ÖNCE. Depo kararı bellekte tutar (`read()` görür:
+      // kapı yazım bitmeden kapanır) ve yeniden açılış için içeriksiz bayrak
+      // yazar; yazım başarılı olursa ikisi de silinir. Yazım hata verse,
+      // asılsa ya da süreç yazımda ölse bile kapanma kalır.
+      if (!grant) await store.holdPendingWithdrawal(next);
+      var saved = false;
+      try {
+        saved = await store.write(next);
+      } catch (_) {
+        // Atan yazım "saklanamadı"dır: verme açılmaz, geri çekme örtüde kalır.
+      }
       if (!saved && grant) {
         // Verme saklanamıyorsa izin açılmaz.
         return ConsentResult(ConsentOutcome.storageFailed, before);
       }
-      // Geri çekme: kayıt saklanamasa da kapı KAPANIR. Depo kararı bellekte
-      // tutar (`read()` görür) ve yeniden açılış için içeriksiz bayrak yazar.
-      if (!saved) await store.holdUnsavedWithdrawal(next);
       if (!grant) onSnapshot(next);
       await _runEffects(purpose, enabled: grant, slow: false);
       // Verme: arayüz durumu etkilerden SONRA (ayar anahtarı bayrağı görsün).

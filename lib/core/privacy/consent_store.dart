@@ -21,12 +21,14 @@ abstract interface class ConsentStore {
   /// bayrağı temizler; bu yüzden yazılan görüntü `read()`ten türetilmelidir.
   Future<bool> write(ConsentSnapshot snapshot);
 
-  /// GERİ ÇEKME kaydı [write] ile saklanamadı: [next] (geri çekmeyi içeren
-  /// görüntü) bellekte tutulur, `read()` onu görür (kapı kapalı kalır) ve
-  /// yeniden açılış için içeriksiz bayrak yazılır. `true`: bayrak kalıcı
-  /// yazıldı (yeniden açılışta da kapalı); `false`: yalnız bu süreç boyunca
-  /// kapalı (kalan sınır, [PendingWithdrawalFlag]).
-  Future<bool> holdUnsavedWithdrawal(ConsentSnapshot next);
+  /// Bir GERİ ÇEKME [write] ile yazılmadan ÖNCE çağrılır (niyet önce): [next]
+  /// (geri çekmeyi içeren görüntü) bellekte tutulur, `read()` onu görür (kapı
+  /// yazım bitmeden kapanır) ve yeniden açılış için içeriksiz bayrak yazılır.
+  /// Yazım başarılı olursa örtü ve bayrak silinir; olmazsa (hata, asılma,
+  /// süreç ölümü) kalır. `true`: bayrak kalıcı yazıldı (yeniden açılışta da
+  /// kapalı); `false`: yalnız bu süreç boyunca kapalı (kalan sınır,
+  /// [PendingWithdrawalFlag]).
+  Future<bool> holdPendingWithdrawal(ConsentSnapshot next);
 
   /// Sunucudaki yapay zekâ rıza kaydının bu HESAP için en son neye eşitlendiği:
   /// `normal,health` gibi kapsam listesi, `''` = sunucuda kayıt yok, `'?'` =
@@ -61,6 +63,14 @@ class SecureSettingsConsentStore implements ConsentStore {
   @visibleForTesting
   static Future<void> Function(String key, Object? value) secureWriter =
       HiveService.writeSecureSetting;
+
+  /// Tam cihaz silmesinden sonra (`SecureWipeService.wipeAllData`): bellekteki
+  /// bekleyen geri çekmeler silinen hesabın kimliğini taşıyabilir; bir sonraki
+  /// yazımla temiz depoya geri yazılmasınlar. Bayrak önbelleği de bırakılır.
+  static void forgetPendingAfterErasure() {
+    _pending.clear();
+    PendingWithdrawalFlag.forgetAfterErasure();
+  }
 
   /// Yalnız testler: örtüyü ve yazım dikişini sıfırlar. Bayrak önbelleği için
   /// ayrıca `PendingWithdrawalFlag.debugReset()` (kalıcı bayrak silinmez:
@@ -102,7 +112,7 @@ class SecureSettingsConsentStore implements ConsentStore {
   }
 
   @override
-  Future<bool> holdUnsavedWithdrawal(ConsentSnapshot next) {
+  Future<bool> holdPendingWithdrawal(ConsentSnapshot next) {
     _pending.hold(next);
     return PendingWithdrawalFlag.raise();
   }
@@ -222,7 +232,7 @@ class InMemoryConsentStore implements ConsentStore {
   }
 
   @override
-  Future<bool> holdUnsavedWithdrawal(ConsentSnapshot next) async {
+  Future<bool> holdPendingWithdrawal(ConsentSnapshot next) async {
     _pending.hold(next);
     if (failFlag) return false;
     pendingFlagRaised = true;

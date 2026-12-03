@@ -968,6 +968,43 @@ void main() {
       );
     });
 
+    test('niyet önce: geri çekmede bayrak yazımdan ÖNCE kurulur ve başarılı '
+        'yazım siler; vermede bayrak hiç kurulmaz', () async {
+      final probe = _ProbeStore();
+      store = probe;
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      expect(probe.flagAtWrite, [false], reason: 'verme: bayrak yok');
+      await s.withdraw(ConsentPurpose.crashReport, source: 'b');
+      expect(probe.flagAtWrite, [
+        false,
+        true,
+      ], reason: 'geri çekme: önce bayrak');
+      expect(probe.pendingFlagRaised, isFalse, reason: 'başarılı yazım sildi');
+    });
+
+    test('yazım ATARSA: geri çekme örtüde kalır (kapalı, bayrak var); verme '
+        'storageFailed ve izin açılmaz', () async {
+      final probe = _ProbeStore();
+      store = probe;
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 'a');
+      probe.throwOnWrite = true;
+      final w = await s.withdraw(ConsentPurpose.crashReport, source: 'x');
+      expect(w.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.crashReport, accountId: 'user-a'),
+        isFalse,
+      );
+      expect(probe.pendingFlagRaised, isTrue);
+      final g = await s.grant(ConsentPurpose.health, source: 'h');
+      expect(g.outcome, ConsentOutcome.storageFailed);
+      expect(
+        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+        isFalse,
+      );
+    });
+
     test('yazılamayan VERME örtü ve bayrak üretmez', () async {
       store.failWrites = true;
       final r = await make().grant(ConsentPurpose.crashReport, source: 'a');
@@ -1005,6 +1042,19 @@ void main() {
       expect(effects.calls, isEmpty);
     },
   );
+}
+
+/// Yazım anında bayrağın durumunu kaydeder; isteğe bağlı yazımı atar.
+class _ProbeStore extends InMemoryConsentStore {
+  final flagAtWrite = <bool>[];
+  bool throwOnWrite = false;
+
+  @override
+  Future<bool> write(ConsentSnapshot snapshot) async {
+    flagAtWrite.add(pendingFlagRaised);
+    if (throwOnWrite) throw StateError('yazım attı');
+    return super.write(snapshot);
+  }
 }
 
 class _ThrowingEffects implements ConsentEffects {
