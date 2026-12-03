@@ -124,22 +124,56 @@ void main() {
   });
 
   group('hesap bağı', () {
-    test('R1 ve R4 başka hesapta geçmez; R2 ve R3 cihaz düzeyidir', () {
-      var s = ConsentSnapshot.empty;
-      for (final p in ConsentPurpose.values) {
-        s = s.withGrant(p, at: _t0, source: 'x', accountId: acct);
-      }
-      for (final p in ConsentPurpose.values) {
-        final other = s.status(p, accountId: 'user-b');
-        expect(
-          other,
-          p.accountBound ? ConsentStatus.otherAccount : ConsentStatus.granted,
-          reason: p.code,
-        );
-      }
-      // Oturum kapalıyken (hesap yok) hesaba bağlı izin kapalı.
-      expect(s.status(ConsentPurpose.aiTransfer), ConsentStatus.otherAccount);
-      expect(s.status(ConsentPurpose.crashReport), ConsentStatus.granted);
+    test(
+      'dört iznin hepsi hesaba bağlıdır (sahip değişimi kararı c127c4d)',
+      () {
+        var s = ConsentSnapshot.empty;
+        for (final p in ConsentPurpose.values) {
+          expect(p.accountBound, isTrue, reason: p.code);
+          s = s.withGrant(p, at: _t0, source: 'x', accountId: acct);
+        }
+        for (final p in ConsentPurpose.values) {
+          expect(
+            s.status(p, accountId: acct),
+            ConsentStatus.granted,
+            reason: p.code,
+          );
+          // Yeni sahip: kapı kapalı, yeniden rıza istenir.
+          expect(
+            s.status(p, accountId: 'user-b'),
+            ConsentStatus.otherAccount,
+            reason: p.code,
+          );
+          expect(s.isGranted(p, accountId: 'user-b'), isFalse, reason: p.code);
+          // Hesapsız (çıkış yapılmış): kapalı.
+          expect(s.status(p), ConsentStatus.otherAccount, reason: p.code);
+          expect(s.isGranted(p), isFalse, reason: p.code);
+        }
+      },
+    );
+
+    test('kayıtlar silinmez: eski sahip dönünce R2/R3 yeniden geçerli', () {
+      final s = ConsentSnapshot.empty
+          .withGrant(
+            ConsentPurpose.health,
+            at: _t0,
+            source: 'x',
+            accountId: acct,
+          )
+          .withGrant(
+            ConsentPurpose.crashReport,
+            at: _t0,
+            source: 'x',
+            accountId: acct,
+          );
+      expect(s.isGranted(ConsentPurpose.health, accountId: 'user-b'), isFalse);
+      expect(
+        s.entry(ConsentPurpose.health)!.granted,
+        isTrue,
+        reason: 'silinmedi',
+      );
+      expect(s.isGranted(ConsentPurpose.health, accountId: acct), isTrue);
+      expect(s.isGranted(ConsentPurpose.crashReport, accountId: acct), isTrue);
     });
 
     test(
@@ -220,14 +254,29 @@ void main() {
     });
 
     test('sağlık yalnız R1 ve R2 birlikte verilince kapsama girer', () {
-      final s = r1().withGrant(ConsentPurpose.health, at: _t0, source: 'x');
+      final s = r1().withGrant(
+        ConsentPurpose.health,
+        at: _t0,
+        source: 'x',
+        accountId: acct,
+      );
       expect(s.serverScopeWire(accountId: acct), ['normal', 'health']);
     });
 
     test('R2 geri çekilince sağlık kapsamdan düşer, R1 sürer', () {
       final s = r1(scope: {AiDataClass.finance})
-          .withGrant(ConsentPurpose.health, at: _t0, source: 'x')
-          .withWithdrawal(ConsentPurpose.health, at: _t1, source: 'y');
+          .withGrant(
+            ConsentPurpose.health,
+            at: _t0,
+            source: 'x',
+            accountId: acct,
+          )
+          .withWithdrawal(
+            ConsentPurpose.health,
+            at: _t1,
+            source: 'y',
+            accountId: acct,
+          );
       expect(s.serverScopeWire(accountId: acct), ['normal', 'finance']);
     });
 
@@ -261,9 +310,14 @@ void main() {
   test('anlık görüntü eşitliği ve sıra', () {
     final a = ConsentSnapshot.empty
         .withGrant(ConsentPurpose.crashReport, at: _t0, source: 'x')
-        .withGrant(ConsentPurpose.health, at: _t0, source: 'x');
+        .withGrant(
+          ConsentPurpose.health,
+          at: _t0,
+          source: 'x',
+          accountId: acct,
+        );
     final b = ConsentSnapshot.empty
-        .withGrant(ConsentPurpose.health, at: _t0, source: 'x')
+        .withGrant(ConsentPurpose.health, at: _t0, source: 'x', accountId: acct)
         .withGrant(ConsentPurpose.crashReport, at: _t0, source: 'x');
     expect(a, b);
     expect(a.hashCode, b.hashCode);

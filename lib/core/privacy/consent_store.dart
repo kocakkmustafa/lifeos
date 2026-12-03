@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/consent/consent_codec.dart';
@@ -120,7 +122,20 @@ class InMemoryConsentStore implements ConsentStore {
 abstract final class ConsentLocal {
   static const ConsentStore _store = SecureSettingsConsentStore();
 
-  /// Çökme raporu (R3) için güncel rıza var mı. Hesap gerekmez.
+  /// Şu anki hesap (eşzamanlı). Oturum yoksa ya da okunamazsa null → hesaba
+  /// bağlı izinler (R3 dahil) KAPALI. Testler değiştirir.
+  @visibleForTesting
+  static String? Function() ownerId = _sessionOwnerId;
+
+  static String? _sessionOwnerId() {
+    try {
+      return SupabaseService.clientOrNull?.auth.currentUser?.id;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Çökme raporu (R3) için güncel rıza var mı: kayıt bu hesabın olmalı.
   static bool crashReportingConsented() =>
-      _store.read().isGranted(ConsentPurpose.crashReport);
+      _store.read().isGranted(ConsentPurpose.crashReport, accountId: ownerId());
 }

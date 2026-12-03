@@ -327,8 +327,12 @@ final healthSyncProvider =
       final service = ref.watch(healthPlatformServiceProvider);
       return HealthSyncNotifier(
         service,
-        healthConsented: () =>
-            ref.read(consentSnapshotProvider).isGranted(ConsentPurpose.health),
+        healthConsented: () => ref
+            .read(consentSnapshotProvider)
+            .isGranted(
+              ConsentPurpose.health,
+              accountId: ref.read(consentAccountIdProvider),
+            ),
       );
     });
 

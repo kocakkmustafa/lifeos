@@ -17,6 +17,7 @@ void main() {
   const store = SecureSettingsConsentStore();
 
   setUp(() async {
+    useConsentOwner();
     tempDir = await Directory.systemTemp.createTemp('lifeos_crash_consent_');
     await HiveService.initForTesting(tempDir.path);
   });
@@ -63,7 +64,7 @@ void main() {
   group('ayar anahtarı R3 rızasını yazar', () {
     ProviderContainer make() {
       final c = ProviderContainer(
-        overrides: [consentAccountIdProvider.overrideWithValue(null)],
+        overrides: [consentAccountIdProvider.overrideWithValue('fixture-user')],
       );
       addTearDown(c.dispose);
       return c;

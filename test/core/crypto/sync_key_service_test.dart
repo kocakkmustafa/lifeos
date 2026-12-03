@@ -111,8 +111,9 @@ void main() {
       'device restored from a backup (no marker, no key): throws and mints '
       'NOTHING — the recovery code / paired device path must run instead',
       () async {
-        // "Device A" had a key; the backup does not carry a ThisDeviceOnly
-        // Keychain item, so "device B" starts with an empty secure storage.
+        // "Device A" had a key. A ThisDeviceOnly Keychain item is wrapped with
+        // the originating device's UID, so on "device B" it is unusable: B is
+        // modelled as an empty secure storage.
         final deviceA = FakeSecureStorage();
         SyncKeyService.setStorage(deviceA);
         await SyncKeyService.getOrCreateActiveKey('user-1');
