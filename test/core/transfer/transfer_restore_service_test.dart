@@ -125,6 +125,22 @@ Future<void> makeHive(
   await Hive.close();
 }
 
+/// Üretimdeki biçim: `app_meta` kutusunda tek kayıt `meta` (harita).
+Future<void> makeAppMeta(
+  Directory dir,
+  Uint8List key,
+  Map<String, dynamic> meta,
+) async {
+  Hive.init(dir.path);
+  final box = await Hive.openBox<dynamic>(
+    'app_meta',
+    encryptionCipher: HiveAesCipher(key),
+  );
+  await box.put('meta', meta);
+  await box.close();
+  await Hive.close();
+}
+
 Map<String, Uint8List> snapshot(Directory dir) => {
   for (final f in dir.listSync(recursive: true).whereType<File>())
     p.relative(f.path, from: dir.path): f.readAsBytesSync(),
@@ -928,10 +944,70 @@ void main() {
     });
 
     test('system boxes only (no user data) do not block a restore', () async {
-      await makeHive(support, 'app_meta', localHiveKey, 'sadece-ayar');
+      await makeHive(
+        support,
+        'app_health_logs',
+        localHiveKey,
+        'acilis-gunlugu',
+      );
+      keys.map.addAll(keysFor(otherDbKey, localHiveKey));
+      final result = await service().restore(package: package, code: code);
+      expect(result.setAside, contains('app_health_logs.hive'));
+    });
+
+    // LIFE-226 (gözden geçiren ÖNEMLİ-1): `app_meta` ayar bayrağı + kullanıcı
+    // verisi taşır; ad listesiyle değil İÇERİĞE göre sayılır.
+    test('app_meta with only system/preference keys does not block', () async {
+      await makeAppMeta(support, localHiveKey, {
+        'schemaVersion': 3,
+        'deviceId': 'd',
+        'uiLocaleTag': 'tr',
+        'onboardingCompleted': false,
+        'scopes': {
+          'guest': {'entitlement': 'free'},
+        },
+      });
       keys.map.addAll(keysFor(otherDbKey, localHiveKey));
       final result = await service().restore(package: package, code: code);
       expect(result.setAside, contains('app_meta.hive'));
+    });
+
+    test(
+      'app_meta holding user data (profile) is full: refuse, untouched',
+      () async {
+        await makeAppMeta(support, localHiveKey, {
+          'schemaVersion': 3,
+          'userProfile': {'name': 'Ada'},
+        });
+        keys.map.addAll(keysFor(otherDbKey, localHiveKey));
+        final supportBefore = snapshot(support);
+        await expectLater(
+          service().restore(package: package, code: code),
+          throwsA(
+            isA<TransferRestoreException>().having(
+              (e) => e.failure,
+              'failure',
+              TransferRestoreFailure.alreadyHasData,
+            ),
+          ),
+        );
+        expectSame(snapshot(support), supportBefore);
+      },
+    );
+
+    test('app_meta with a stray non-"meta" key is full: refuse', () async {
+      await makeHive(support, 'app_meta', localHiveKey, 'sadece-ayar');
+      keys.map.addAll(keysFor(otherDbKey, localHiveKey));
+      await expectLater(
+        service().restore(package: package, code: code),
+        throwsA(
+          isA<TransferRestoreException>().having(
+            (e) => e.failure,
+            'failure',
+            TransferRestoreFailure.alreadyHasData,
+          ),
+        ),
+      );
     });
 
     test('key store unreadable: stop, change nothing, reopen', () async {

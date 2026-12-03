@@ -394,6 +394,76 @@ void main() {
       );
     });
 
+    test('app_meta: gerçek açılışın yazdığı HER anahtar sistem listesinde; '
+        'içerik "veri" sayılmaz', () async {
+      await firstLaunch();
+      Hive.init(support.path);
+      final box = await Hive.openBox<dynamic>('app_meta');
+      try {
+        expect(box.keys.map((k) => '$k').toList(), ['meta']);
+        final meta = Map<String, dynamic>.from(box.get('meta') as Map);
+        printOnFailure('app_meta.meta anahtarları: ${meta.keys.toList()}');
+        for (final k in meta.keys) {
+          expect(
+            k == 'scopes' ||
+                HiveBoxTransferValidator.appMetaSystemKeys.contains(k),
+            isTrue,
+            reason:
+                'açılış yeni bir app_meta anahtarı yazıyor: "$k" — sistem '
+                'anahtarıysa appMetaSystemKeys\'e bilerek ekle, kullanıcı '
+                'verisiyse geri yükleme onu "dolu" saymalıdır',
+          );
+        }
+        expect(HiveBoxTransferValidator.appMetaHoldsUserData(box), isFalse);
+      } finally {
+        await box.close();
+      }
+    });
+
+    test('app_meta\'ya kullanıcı verisi (userProfile) yazılmışsa → ret, '
+        'hiçbir şey değişmez', () async {
+      await firstLaunch();
+      Hive.init(support.path);
+      final box = await Hive.openBox<dynamic>('app_meta');
+      final meta = Map<String, dynamic>.from(box.get('meta') as Map);
+      meta['userProfile'] = {'name': 'Ada'};
+      await box.put('meta', meta);
+      await box.close();
+      await Hive.close();
+      await expectRefusedUntouched();
+    });
+
+    test('Beyin veri tabanında (brain.sqlite) tek satır → ret, ana veri '
+        'tabanı "boş" olsa bile', () async {
+      await firstLaunch();
+      final brain = File(p.join(documents.path, 'brain.sqlite'));
+      final raw = openRaw(brain);
+      late final String seeded;
+      try {
+        final tables = raw
+            .select(
+              "SELECT name FROM sqlite_master WHERE type='table' "
+              r"AND name NOT LIKE 'sqlite\_%' ESCAPE '\' ORDER BY name",
+            )
+            .map((r) => r['name'] as String)
+            .toList();
+        seeded = tables.firstWhere((t) => insertOneRow(raw, t));
+      } finally {
+        raw.close();
+      }
+      printOnFailure('brain.sqlite tek satır eklenen tablo: $seeded');
+      expect(
+        TransferDatabase.classify(
+          mainDbFile(),
+          mainKey(),
+          pristineOnboardingIsEmpty: true,
+        ),
+        TransferDbState.readableEmpty,
+        reason: 'önkoşul: ana veri tabanı boş',
+      );
+      await expectRefusedUntouched();
+    });
+
     test(
       'onboarding YARIDA (lastStep dolu, modül seçimi var) → başarı',
       () async {
@@ -597,6 +667,106 @@ void main() {
     });
   });
 
+  group('app_meta içerik denetimi (HiveBoxTransferValidator)', () {
+    /// `app_meta` kutusunu verilen kayıtlarla kurar ve denetimi koşar.
+    Future<bool> holds(Map<String, dynamic> entries) async {
+      final dir = Directory('${root.path}/meta_unit')..createSync();
+      Hive.init(dir.path);
+      final box = await Hive.openBox<dynamic>('app_meta_unit');
+      try {
+        await box.clear();
+        for (final e in entries.entries) {
+          await box.put(e.key, e.value);
+        }
+        return HiveBoxTransferValidator.appMetaHoldsUserData(box);
+      } finally {
+        await box.close();
+      }
+    }
+
+    test('boş kutu ve yalnız sistem/tercih anahtarları → veri değil', () async {
+      expect(await holds({}), isFalse);
+      expect(await holds({'meta': <String, dynamic>{}}), isFalse);
+      expect(
+        await holds({
+          'meta': {
+            for (final k in HiveBoxTransferValidator.appMetaSystemKeys) k: 1,
+            'scopes': {
+              'guest': {'entitlement': 'free'},
+              'u1': {'entitlement': 'pro'},
+            },
+          },
+        }),
+        isFalse,
+      );
+    });
+
+    test(
+      'bilinmeyen anahtar / ikinci kayıt / harita olmayan meta → veri',
+      () async {
+        for (final userKey in [
+          'userProfile',
+          'reminders',
+          'okrCycles',
+          'perma',
+          'swls',
+          'baska',
+        ]) {
+          expect(
+            await holds({
+              'meta': {'schemaVersion': 3, userKey: 'x'},
+            }),
+            isTrue,
+            reason: userKey,
+          );
+        }
+        expect(
+          await holds({'meta': <String, dynamic>{}, 'k': 'v'}),
+          isTrue,
+          reason: 'meta dışında ikinci kayıt',
+        );
+        expect(await holds({'meta': 'metin'}), isTrue, reason: 'harita değil');
+        expect(
+          await holds({
+            'meta': [1, 2],
+          }),
+          isTrue,
+          reason: 'liste',
+        );
+      },
+    );
+
+    test(
+      'scopes: entitlement dışı anahtar ya da beklenmedik biçim → veri',
+      () async {
+        expect(
+          await holds({
+            'meta': {
+              'scopes': {
+                'guest': {'entitlement': 'free', 'notes': 'x'},
+              },
+            },
+          }),
+          isTrue,
+        );
+        expect(
+          await holds({
+            'meta': {
+              'scopes': {'guest': 'metin'},
+            },
+          }),
+          isTrue,
+        );
+        expect(
+          await holds({
+            'meta': {'scopes': 'metin'},
+          }),
+          isTrue,
+        );
+      },
+    );
+  });
+
   group('sınıflandırma (TransferDatabase.classify)', () {
     test('HERHANGİ bir kullanıcı tablosunda tek satır → dolu (bütün tablolar '
         'tek tek)', () async {
@@ -641,7 +811,10 @@ void main() {
         raw.close();
       }
       printOnFailure('satır eklenemeyen tablolar (kısıt): $skipped');
-      expect(checked, greaterThanOrEqualTo(tables.length - 3));
+      // Atlanan tablolar AÇIKÇA adlandırılır: yeni bir tablo (ya da kısıt)
+      // eklendiğinde sessizce "atlandı" sayılmaz, bu liste bilerek güncellenir.
+      expect(skipped.toSet(), _skippedTables);
+      expect(checked, tables.length - _skippedTables.length);
       expect(tables.length, greaterThan(40));
     });
 
@@ -691,6 +864,111 @@ void main() {
     });
 
     test(
+      'exit_mode İZİN LİSTESİ: bilinmeyen / farklı yazımlı değer → dolu',
+      () async {
+        await firstLaunch();
+        final copy = File('${root.path}/classify_copy.sqlite');
+        mainDbFile().copySync(copy.path);
+        final raw = sqlite3.open(copy.path);
+        raw.execute("PRAGMA cipher = 'sqlcipher'");
+        raw.execute('PRAGMA legacy = 4');
+        raw.execute("PRAGMA key = '${escapeSqlCipherKey(mainKey())}'");
+        TransferDbState state() => TransferDatabase.classify(
+          copy,
+          mainKey(),
+          pristineOnboardingIsEmpty: true,
+        );
+        try {
+          expect(state(), TransferDbState.readableEmpty);
+          for (final value in [
+            'yeni_kip',
+            'COMPLETED',
+            'Completed',
+            '',
+            ' none',
+          ]) {
+            raw.execute('UPDATE onboarding_states SET exit_mode = ?', [value]);
+            expect(
+              state(),
+              TransferDbState.readableFull,
+              reason: 'bilinmeyen exit_mode "$value" boş sayıldı',
+            );
+          }
+          for (final value in TransferDatabase.pristineExitModes) {
+            raw.execute('UPDATE onboarding_states SET exit_mode = ?', [value]);
+            expect(state(), TransferDbState.readableEmpty, reason: value);
+          }
+        } finally {
+          raw.close();
+        }
+      },
+    );
+
+    test('yalnız -wal içinde (checkpoint edilmemiş) duran kullanıcı satırı → '
+        'dolu', () async {
+      await firstLaunch();
+      final holder = openRaw(mainDbFile());
+      try {
+        holder.execute('PRAGMA wal_autocheckpoint = 0');
+        final mode = holder.select('PRAGMA journal_mode').first.values.first;
+        expect(mode, 'wal', reason: 'önkoşul: WAL kipi');
+        final table = userTables(
+          holder,
+        ).firstWhere((t) => insertOneRow(holder, t));
+        final wal = File('${mainDbFile().path}-wal');
+        expect(
+          wal.existsSync() && wal.lengthSync() > 0,
+          isTrue,
+          reason: 'önkoşul: satır yalnız -wal içinde ($table)',
+        );
+        expect(
+          TransferDatabase.classify(
+            mainDbFile(),
+            mainKey(),
+            pristineOnboardingIsEmpty: true,
+          ),
+          TransferDbState.readableFull,
+        );
+      } finally {
+        holder.close();
+      }
+    });
+
+    test('LIKE joker tuzağı: "sqliteXnotes" gibi kullanıcı tablosu sistem '
+        'tablosu sayılıp sayım dışı kalmaz', () async {
+      await firstLaunch();
+      final copy = File('${root.path}/classify_copy.sqlite');
+      mainDbFile().copySync(copy.path);
+      final raw = sqlite3.open(copy.path);
+      raw.execute("PRAGMA cipher = 'sqlcipher'");
+      raw.execute('PRAGMA legacy = 4');
+      raw.execute("PRAGMA key = '${escapeSqlCipherKey(mainKey())}'");
+      try {
+        expect(
+          TransferDatabase.classify(
+            copy,
+            mainKey(),
+            pristineOnboardingIsEmpty: true,
+          ),
+          TransferDbState.readableEmpty,
+          reason: 'önkoşul: boş',
+        );
+        raw.execute('CREATE TABLE sqliteXnotes (body TEXT)');
+        raw.execute("INSERT INTO sqliteXnotes (body) VALUES ('kullanici')");
+        expect(
+          TransferDatabase.classify(
+            copy,
+            mainKey(),
+            pristineOnboardingIsEmpty: true,
+          ),
+          TransferDbState.readableFull,
+        );
+      } finally {
+        raw.close();
+      }
+    });
+
+    test(
       'muafiyet yalnız istendiğinde: bayraksız aynı dosya dolu sayılır',
       () async {
         await firstLaunch();
@@ -731,6 +1009,10 @@ void main() {
     });
   });
 }
+
+/// Genel "tek satır" ekleyicisinin kısıt yüzünden dolduramadığı tablolar
+/// (yabancı anahtar/CHECK vb.); onlar için satır ekleme test dışıdır.
+const Set<String> _skippedTables = <String>{};
 
 bool _same(Uint8List a, Uint8List b) {
   if (a.length != b.length) return false;

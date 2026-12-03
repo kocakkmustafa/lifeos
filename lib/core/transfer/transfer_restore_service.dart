@@ -98,11 +98,14 @@ abstract interface class TransferHiveValidator {
 class HiveBoxTransferValidator implements TransferHiveValidator {
   const HiveBoxTransferValidator();
 
-  /// Veri sayılmayan sistem kutuları (işaret, kayıt defteri, ayar meta'sı).
+  /// Veri sayılmayan sistem kutuları (işaret, kayıt defteri).
+  ///
+  /// `app_meta` BU LİSTEDE DEĞİLDİR (LIFE-226 gözden geçiren ÖNEMLİ-1): ayar
+  /// bayrakları yanında kullanıcı verisi de tutar (profil, OKR, PERMA, SWLS,
+  /// hatırlatıcılar …); içeriğe göre sayılır ([appMetaSystemKeys]).
   static const Set<String> systemBoxes = {
     'box_cipher_registry',
     'hive_encryption_migration',
-    'app_meta',
     // LIFE-142 PR3 (gözden geçiren ÖNEMLİ-4): her açılışta (göç, açılış günlüğü)
     // kendiliğinden yazılan kayıtlar kullanıcı verisi DEĞİLDİR; taze kurulum
     // "bu telefonda zaten veri var" diye reddedilmesin.
@@ -110,8 +113,48 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'restore_intent_v1',
   };
 
-  /// Kutuyu [key] ile, olmazsa şifresiz açar. Açılamazsa `null`.
-  Future<int?> _openAndCount(Directory dir, String name, Uint8List key) async {
+  static const String appMetaBox = 'app_meta';
+
+  /// `app_meta` içindeki tek kayıt (`meta` haritası) ve onun üst düzey
+  /// anahtarlarından, kullanıcı içeriği taşımayan sistem/ayar anahtarları.
+  /// Gerçek açılış kodunun taze kurulumda yazdıkları ölçüldü
+  /// (`transfer_restore_first_launch_test`: schemaVersion, deviceId,
+  /// lastMigrationAt, lastSelfCheckAt, lastSelfCheckSummary, onboardingCompleted,
+  /// onboardingExitMode, entitlementAdoptedBy) ve kullanıcının geri yüklemeden
+  /// önce dokunabildiği tercihler (dil, tema, hareket, tıbbi uyarı onayı, tanılama,
+  /// çökme raporu rızası). LİSTEDE OLMAYAN HER ANAHTAR kullanıcı verisi sayılır
+  /// (belirsiz → dolu; yeni bir sistem anahtarı eklenirse test düşer ve liste
+  /// bilerek güncellenir).
+  static const Set<String> appMetaSystemKeys = {
+    'schemaVersion',
+    'deviceId',
+    'lastMigrationAt',
+    'lastSelfCheckAt',
+    'lastSelfCheckSummary',
+    'onboardingCompleted',
+    'onboardingExitMode',
+    'entitlementAdoptedBy',
+    'medicalDisclaimerAccepted',
+    'uiLocaleTag',
+    'appearanceTheme',
+    'reduceGlass',
+    'reduceMotion',
+    'diagnosticsVerbosity',
+    'crashReportingEnabled',
+  };
+
+  /// `scopes` altında (hesap başına) yalnız bu anahtarlar kullanıcı verisi
+  /// sayılmaz: mağaza abonelik önbelleği.
+  static const Set<String> appMetaSystemScopedKeys = {'entitlement'};
+
+  /// Kutuyu [key] ile, olmazsa şifresiz açar ve [read] ile içeriğini okur.
+  /// Açılamazsa `null`.
+  Future<T?> _openAndRead<T>(
+    Directory dir,
+    String name,
+    Uint8List key,
+    T Function(Box<dynamic> box) read,
+  ) async {
     for (final cipher in <HiveAesCipher?>[HiveAesCipher(key), null]) {
       try {
         final box = await Hive.openBox<dynamic>(
@@ -119,9 +162,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
           encryptionCipher: cipher,
           crashRecovery: false,
         );
-        final count = box.length;
+        final result = read(box);
         await box.close();
-        return count;
+        return result;
       } catch (_) {
         try {
           await Hive.close();
@@ -130,6 +173,34 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
       }
     }
     return null;
+  }
+
+  Future<int?> _openAndCount(Directory dir, String name, Uint8List key) =>
+      _openAndRead<int>(dir, name, key, (box) => box.length);
+
+  /// `app_meta` kutusunda sistem/ayar anahtarları dışında HERHANGİ bir şey var
+  /// mı? Beklenmedik biçim (harita değil, ikinci kayıt, bilinmeyen anahtar,
+  /// bilinmeyen kapsam anahtarı) → evet.
+  static bool appMetaHoldsUserData(Box<dynamic> box) {
+    for (final k in box.keys) {
+      if (k != 'meta') return true;
+    }
+    final meta = box.get('meta');
+    if (meta == null) return false;
+    if (meta is! Map) return true;
+    for (final entry in meta.entries) {
+      if (entry.key == 'scopes') {
+        final scopes = entry.value;
+        if (scopes is! Map) return true;
+        for (final slice in scopes.values) {
+          if (slice is! Map) return true;
+          if (!slice.keys.every(appMetaSystemScopedKeys.contains)) return true;
+        }
+        continue;
+      }
+      if (!appMetaSystemKeys.contains(entry.key)) return true;
+    }
+    return false;
   }
 
   @override
@@ -162,11 +233,14 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     var result = TransferHiveContent.empty;
     try {
       for (final name in boxNames) {
-        final count = await _openAndCount(dir, name, key);
-        if (count == null) return TransferHiveContent.unreadable;
-        if (count > 0 && !systemBoxes.contains(name)) {
-          result = TransferHiveContent.hasData;
-        }
+        // `app_meta` karışıktır (ayar bayrağı + kullanıcı verisi): içeriğe göre
+        // karar verilir. Diğer kutular için ad listesi yeter.
+        final bool? hasData = await _openAndRead<bool>(dir, name, key, (box) {
+          if (name == appMetaBox) return appMetaHoldsUserData(box);
+          return box.length > 0 && !systemBoxes.contains(name);
+        });
+        if (hasData == null) return TransferHiveContent.unreadable;
+        if (hasData) result = TransferHiveContent.hasData;
       }
       return result;
     } finally {

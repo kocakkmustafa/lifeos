@@ -101,7 +101,7 @@ abstract final class TransferDatabase {
   /// LIFE-226: [pristineOnboardingIsEmpty] doğruysa (yalnız ana veri tabanı için)
   /// `onboarding_states` tablosundaki TAMAMLANMAMIŞ onboarding satırı kullanıcı
   /// verisi sayılmaz: `version_completed = 0`, `completed_at` boş, `exit_mode`
-  /// 'completed' değil, tek satır ve `id = 1` (`last_step` ve diğer alanlara
+  /// 'none'/'finish_later' (izin listesi), tek satır ve `id = 1` (`last_step` ve diğer alanlara
   /// BAKILMAZ: "Yedeğim var" onboarding'in bir adımındadır). Başka HERHANGİ bir
   /// tabloda tek satır ya da tamamlanmış/beklenmedik onboarding satırı
   /// `readableFull`dur. "Boş" hükmü yalnız bütün tablolar açılıp sayılabildiğinde
@@ -138,7 +138,10 @@ abstract final class TransferDatabase {
       final tables = db
           .select(
             "SELECT name FROM sqlite_master WHERE type='table' "
-            "AND name NOT LIKE 'sqlite_%'",
+            // `_` LIKE'ta jokerdir; `sqlite\_%` yalnız gerçek sistem tablolarını
+            // dışlar (gözden geçiren KÜÇÜK-2): `sqliteXdata` gibi kullanıcı
+            // tablosu sayım dışı kalmasın.
+            r"AND name NOT LIKE 'sqlite\_%' ESCAPE '\'",
           )
           .map((r) => r['name'] as String)
           .toList();
@@ -175,10 +178,19 @@ abstract final class TransferDatabase {
       if (row['id'] != 1) return false;
       if (row['version_completed'] != 0) return false;
       if (row['completed_at'] != null) return false;
-      if (row['exit_mode'] == 'completed') return false;
+      // İZİN LİSTESİ (gözden geçiren KÜÇÜK-1): yalnız bilinen tamamlanmamış
+      // değerler; bilinmeyen/metin olmayan değer DOLU sayılır.
+      final exitMode = row['exit_mode'];
+      if (exitMode is! String || !pristineExitModes.contains(exitMode)) {
+        return false;
+      }
     }
     return true;
   }
+
+  /// Onboarding'in tamamlanmadığını gösteren `exit_mode` değerleri
+  /// (`OnboardingExitMode.none` / `.finishLater`).
+  static const Set<String> pristineExitModes = {'none', 'finish_later'};
 
   // SQLITE_NOTADB (26): yanlış anahtar ya da şifreli/başka dosya; SQLITE_CORRUPT (11).
   static bool _isNotReadable(Object e) =>
