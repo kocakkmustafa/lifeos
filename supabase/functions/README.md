@@ -182,25 +182,60 @@ a bug in one of the two, to be fixed, not tolerated. These instructions are not
 evidence of a live configuration or an access/secret-creation request.
 
 The platform is moving from the legacy `anon`/`service_role` keys to new keys.
-No removal date for the legacy keys is recorded here: an earlier note quoted
-"early 2027", but that sentence was not found in the source and is withdrawn.
+No removal date for the legacy keys is recorded here: an earlier note gave a
+date, but it was not found in the source and is withdrawn.
 The new `sb_secret_…` keys are not JWTs: the platform's own `verify_jwt` check does not understand them, and they
 must travel in the `apikey` header only, never as `Authorization: Bearer`.
 `ai-gateway` and `mcp` now choose by key shape (`_shared/service_headers.ts`): a
 `sb_secret_…` key goes in `apikey` only; a legacy JWT key keeps both headers as
-before, so the same code runs before and after the key swap. Not yet verified
-(LIFE-192; the key swap waits for these):
-- the supabase-js 2.45.4 calls of `apple-asn-v2`, `google-rtdn` and
-  `delete-account` with a `sb_secret_…` key (the library builds its own
-  headers; a newer release read in the module cache keeps a bearer fallback on
-  the REST path, so the platform may tolerate it there, not confirmed);
-- the `GET /auth/v1/user` call of `ai-gateway` (`apikey` = service key, bearer
-  = the caller's token) with a `sb_secret_…` key; using the publishable key for
-  that call is the safer shape and is planned for the role PR;
-- whether the Edge runtime lets a secret named `SUPABASE_…` be replaced;
+before, so the same code runs before and after the key swap.
+
+Checked against the LOCAL stack only (Supabase CLI 2.117.0, real calls with the
+keys `supabase status` issues; see "Local stack probe" below). The hosted
+platform was never connected to, so none of this is evidence about it:
+- supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) works
+  with a `sb_secret_…` key: a REST read of a service-only table and the auth
+  admin `deleteUser` both succeed, and the publishable key is refused on both
+  (controls). The library sends `Authorization: Bearer <the key>` as well as
+  `apikey`; the local gateway accepts that, whereas the platform docs say a
+  non-JWT bearer is refused as "Invalid JWT". That difference is unresolved:
+  the first live smoke after the key swap decides it, and the answer may be a
+  supabase-js upgrade;
+- the `ai-gateway` transport works with a `sb_secret_…` key: the service-only
+  policy RPC succeeds with `apikey` only, and `GET /auth/v1/user` (`apikey` =
+  service key, bearer = the caller's token) returns the user. The same call
+  with the publishable key in `apikey` also succeeds, so the publishable key
+  is still the safer shape for that one call (planned for the role PR).
+
+Settled from the docs (https://supabase.com/docs/guides/functions/secrets, read
+2026-12-03): "A secret name can't start with `SUPABASE_`." So the service key
+cannot be replaced under the name the code reads today
+(`SUPABASE_SERVICE_ROLE_KEY`); after the swap the code has to read the key from
+the injected `SUPABASE_SECRET_KEYS` dictionary or from a secret with another
+name. That code change is not made yet.
+
+Still open:
+- whether an Edge secret is visible to every function of the project. The
+  secrets page has no sentence that says either way. What it does show points
+  to project level: "Push every secret in the file to your remote project.",
+  "Your functions read a new secret immediately", and `supabase secrets set`
+  takes only `--project-ref` and `--env-file`, no function name. This is an
+  inference, not a statement; until a live check says otherwise, assume every
+  function can read every secret;
 - whether the deploy bundler includes `_shared/service_headers.ts` for
   `ai-gateway` and `mcp` (documented `_shared` pattern, first runtime import
   from there in those two functions): check on the first deploy.
+
+### Authority table
+
+`_shared/authority.json` lists, per function, what its service key is used for:
+tables with operations, RPCs, Auth admin. `_shared/authority_test.ts` reads the
+function sources and fails in both directions: code that does something the
+table does not list, and a table row the code no longer backs. A new table,
+operation or RPC therefore needs a row in the same pull request. Today every
+function still holds the same `service_role` key: the table records what each
+function is meant to do, it does not enforce it at the database. The per-function
+roles and `GRANT` migration are deferred (LIFE-192 decision A).
 
 Google Pub/Sub push **requires OIDC** in the current handler. Configure both
 `RTDN_PUSH_AUDIENCE` and `RTDN_PUSH_SA_EMAIL`, and configure the push
@@ -261,6 +296,32 @@ deno test --frozen --no-prompt --config supabase/functions/delete-account/deno.j
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
 deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,docs/AI_GATEWAY.md supabase/functions/_shared/
 ```
+
+### Local stack probe
+
+Two test files make real calls with `sb_secret_…` keys against the local stack
+(LIFE-013, API on port 3110): `ai-gateway/secret_key_local_test.ts` and
+`delete-account/supabase_secret_key_local_test.ts`. Without the three names
+below the tests are reported as ignored, so the commands above stay as they are.
+They create one disposable account on the local stack and remove it again.
+`_shared/local_stack.ts` refuses any URL that is not plain http on `127.0.0.1` or
+`localhost`, and any key that is not in the new shape. The names, from
+`supabase status -o env` of the running local stack (`API_URL`, `SECRET_KEY`,
+`PUBLISHABLE_KEY`; the values are not printed anywhere):
+
+- `LIFEOS_LOCAL_API_URL`
+- `LIFEOS_LOCAL_SECRET_KEY`
+- `LIFEOS_LOCAL_PUBLISHABLE_KEY`
+
+```bash
+deno test --frozen --no-prompt --allow-net=127.0.0.1:3110 \
+  --allow-env=LIFEOS_LOCAL_API_URL,LIFEOS_LOCAL_SECRET_KEY,LIFEOS_LOCAL_PUBLISHABLE_KEY \
+  --config supabase/functions/delete-account/deno.json \
+  supabase/functions/delete-account/supabase_secret_key_local_test.ts
+```
+
+(the `ai-gateway` file runs the same way with its own `--config`). These are not
+part of any CI job; the stack comes from `supabase/local/lifeos-local-stack.sh`.
 
 To change a dependency: edit the exact version in the import, run
 `deno cache --config supabase/functions/<fn>/deno.json supabase/functions/<fn>/index.ts`
