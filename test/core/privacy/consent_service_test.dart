@@ -83,7 +83,10 @@ void main() {
         );
         expect(r.outcome, ConsentOutcome.done);
         expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
-        final e = store.read().entry(ConsentPurpose.aiTransfer)!;
+        final e = store.read().entry(
+          ConsentPurpose.aiTransfer,
+          accountId: 'user-a',
+        )!;
         expect(e.granted, isTrue);
         expect(e.textVersion, 'ai-text-v2');
         expect(e.source, 'chat.disclosure');
@@ -115,7 +118,13 @@ void main() {
         store.read().status(ConsentPurpose.aiTransfer, accountId: 'user-a'),
         ConsentStatus.withdrawn,
       );
-      expect(store.read().entry(ConsentPurpose.aiTransfer)!.decidedAt, now);
+      expect(
+        store
+            .read()
+            .entry(ConsentPurpose.aiTransfer, accountId: 'user-a')!
+            .decidedAt,
+        now,
+      );
       expect(store.synced['user-a'], '');
     });
 
@@ -214,7 +223,7 @@ void main() {
         // Uygulama güncellendi: R2 kaydı eski metin sürümünde kaldı.
         store = InMemoryConsentStore(
           initial: ConsentSnapshot([
-            store.read().entry(ConsentPurpose.aiTransfer)!,
+            store.read().entry(ConsentPurpose.aiTransfer, accountId: 'user-a')!,
             ConsentEntry(
               purpose: ConsentPurpose.health,
               granted: true,
@@ -314,7 +323,10 @@ void main() {
         await s.grant(ConsentPurpose.aiTransfer, source: 'again');
         expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
         expect(
-          store.read().entry(ConsentPurpose.aiTransfer)!.textVersion,
+          store
+              .read()
+              .entry(ConsentPurpose.aiTransfer, accountId: 'user-a')!
+              .textVersion,
           'ai-text-v2',
         );
       },
@@ -555,10 +567,14 @@ void main() {
         for (final p in [ConsentPurpose.health, ConsentPurpose.crashReport]) {
           expect(
             s.snapshot.status(p, accountId: 'user-b'),
-            ConsentStatus.otherAccount,
+            ConsentStatus.notAsked,
           );
           expect(s.snapshot.isGranted(p, accountId: 'user-b'), isFalse);
-          expect(s.snapshot.entry(p)!.granted, isTrue, reason: 'silinmedi');
+          expect(
+            s.snapshot.entry(p, accountId: 'user-a')!.granted,
+            isTrue,
+            reason: 'silinmedi',
+          );
         }
         account = null;
         expect(
@@ -578,22 +594,35 @@ void main() {
       },
     );
 
-    test('yeni sahip yeniden rıza verir: kayıt onun adına geçer', () async {
-      final s = make();
-      await s.grant(ConsentPurpose.health, source: 'a');
-      account = 'user-b';
-      final r = await s.grant(ConsentPurpose.health, source: 'b');
-      expect(r.outcome, ConsentOutcome.done);
-      expect(s.snapshot.entry(ConsentPurpose.health)!.accountId, 'user-b');
-      expect(
-        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-b'),
-        isTrue,
-      );
-      expect(
-        s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
-        isFalse,
-      );
-    });
+    test(
+      'yeni sahip rıza verir: kendi kaydı; A\'nınki EZİLMEZ (A→B→A)',
+      () async {
+        final s = make();
+        await s.grant(ConsentPurpose.health, source: 'a');
+        account = 'user-b';
+        final r = await s.grant(ConsentPurpose.health, source: 'b');
+        expect(r.outcome, ConsentOutcome.done);
+        expect(
+          s.snapshot
+              .entry(ConsentPurpose.health, accountId: 'user-b')!
+              .accountId,
+          'user-b',
+        );
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-b'),
+          isTrue,
+        );
+        expect(
+          s.snapshot.isGranted(ConsentPurpose.health, accountId: 'user-a'),
+          isTrue,
+          reason: 'A dönünce kendi kaydı geçerli',
+        );
+        expect(
+          store.read().log.where((e) => e.purpose == ConsentPurpose.health),
+          hasLength(2),
+        );
+      },
+    );
 
     test('hesapsız geri çekme (kapatma) yine çalışır: kapı kapanır', () async {
       final s = make();
@@ -710,7 +739,7 @@ void main() {
       await s.grant(ConsentPurpose.externalAccess, source: 's');
       expect(
         s.snapshot.status(ConsentPurpose.externalAccess, accountId: 'user-b'),
-        ConsentStatus.otherAccount,
+        ConsentStatus.notAsked,
       );
     });
 

@@ -23,6 +23,11 @@ abstract interface class ConsentStore {
   /// Hiç eşitlenmediyse null (`''` ile aynı sayılır: yapacak şey yok).
   String? readSyncedScope(String account);
   Future<bool> writeSyncedScope(String account, String scope);
+
+  /// Hesap silinince o hesabın TÜM rıza olaylarını ve eşitleme kaydını siler
+  /// (başka hesapların ve hesapsız kanıtların olayları kalır). `false`: silme
+  /// doğrulanamadı (kayıt tutarlı kalır, çağıran yeniden dener).
+  Future<bool> purgeAccount(String account);
 }
 
 /// `secure_settings` (AES şifreli Hive kutusu). Kayıt TEK JSON metni olarak
@@ -81,6 +86,16 @@ class SecureSettingsConsentStore implements ConsentStore {
     await HiveService.writeSecureSetting(syncedKey, json);
     return HiveService.readSecureSetting(syncedKey) == json;
   }
+
+  @override
+  Future<bool> purgeAccount(String account) async {
+    final next = read().purgeAccount(account);
+    final recordsOk = await write(next);
+    final map = _synced()..remove(account);
+    final json = jsonEncode(map);
+    await HiveService.writeSecureSetting(syncedKey, json);
+    return recordsOk && HiveService.readSecureSetting(syncedKey) == json;
+  }
 }
 
 /// Testler ve arayüz örnekleri için bellekte depo.
@@ -113,6 +128,14 @@ class InMemoryConsentStore implements ConsentStore {
   Future<bool> writeSyncedScope(String account, String scope) async {
     if (failWrites) return false;
     synced[account] = scope;
+    return true;
+  }
+
+  @override
+  Future<bool> purgeAccount(String account) async {
+    if (failWrites) return false;
+    _snapshot = _snapshot.purgeAccount(account);
+    synced.remove(account);
     return true;
   }
 }

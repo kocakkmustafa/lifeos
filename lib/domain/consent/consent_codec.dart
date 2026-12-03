@@ -7,12 +7,18 @@ import 'package:lifeos/domain/consent/consent.dart';
 /// Okuma kapalı-başarısızdır: bozuk, eksik ya da bilinmeyen sürümde kayıt
 /// "izin yok" demektir; tahmin edilmez. Bozuk TEK satır yalnız o izni düşürür.
 abstract final class ConsentCodec {
-  static const schema = 1;
+  /// Güncel şema (LIFE-224): `log` = olay günlüğü (eskiden yeniye).
+  static const schema = 2;
+
+  /// Eski şema: izin başına tek `entries` satırı. Okunur (her satır bir olay
+  /// sayılır), bir sonraki yazımda v2'ye çevrilir. Eski uygulama v2'yi okursa
+  /// `v` tanımadığından kayıt "izin yok" olur (kapalı-başarısız).
+  static const legacySchema = 1;
 
   static String encode(ConsentSnapshot snapshot) => jsonEncode({
     'v': schema,
-    'entries': [
-      for (final e in snapshot.entries)
+    'log': [
+      for (final e in snapshot.log)
         {
           'p': e.purpose.wire,
           'granted': e.granted,
@@ -38,10 +44,12 @@ abstract final class ConsentCodec {
     } catch (_) {
       return ConsentSnapshot.empty;
     }
-    if (root is! Map<String, dynamic> || root['v'] != schema) {
+    if (root is! Map<String, dynamic>) return ConsentSnapshot.empty;
+    final version = root['v'];
+    if (version != schema && version != legacySchema) {
       return ConsentSnapshot.empty;
     }
-    final list = root['entries'];
+    final list = root[version == schema ? 'log' : 'entries'];
     if (list is! List) return ConsentSnapshot.empty;
     final out = <ConsentEntry>[];
     for (final item in list) {

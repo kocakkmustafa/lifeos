@@ -49,7 +49,10 @@ void main() {
       isFalse,
       reason: 'sahip değişti: R3 kapalı, kayıt silinmedi',
     );
-    expect(store.read().entry(ConsentPurpose.crashReport)!.granted, isTrue);
+    expect(
+      store.read().entry(ConsentPurpose.crashReport, accountId: 'u1')!.granted,
+      isTrue,
+    );
     useConsentOwner(null);
     expect(
       ConsentLocal.crashReportingConsented(),
@@ -78,7 +81,13 @@ void main() {
     );
     await store.write(snap);
     expect(ConsentLocal.crashReportingConsented(), isFalse);
-    expect(store.read().entry(ConsentPurpose.crashReport)!.granted, isFalse);
+    expect(
+      store
+          .read()
+          .entry(ConsentPurpose.crashReport, accountId: 'fixture-user')!
+          .granted,
+      isFalse,
+    );
   });
 
   test('bozuk değer okunursa izin yok (kapalı-başarısız)', () async {

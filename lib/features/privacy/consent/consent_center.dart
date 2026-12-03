@@ -68,7 +68,9 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
   /// R1 seçimleri: kayıtlıysa kayıttaki, değilse ekranda seçilen.
   Set<AiDataClass> _aiScopeNow(ConsentSnapshot s, String? account) {
     if (s.isGranted(ConsentPurpose.aiTransfer, accountId: account)) {
-      return {...s.entry(ConsentPurpose.aiTransfer)!.aiScope};
+      return {
+        ...s.entry(ConsentPurpose.aiTransfer, accountId: account)!.aiScope,
+      };
     }
     return {..._chosen};
   }
@@ -95,7 +97,10 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
     if (!_chosenInit) {
       _chosenInit = true;
       _chosen.addAll(
-        snapshot.entry(ConsentPurpose.aiTransfer)?.aiScope ?? const {},
+        snapshot
+                .entry(ConsentPurpose.aiTransfer, accountId: account)
+                ?.aiScope ??
+            const {},
       );
     }
     return Column(
@@ -209,7 +214,10 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
 
   bool _scopeChecked(ConsentSnapshot s, String? account, AiDataClass c) =>
       s.isGranted(ConsentPurpose.aiTransfer, accountId: account)
-      ? s.entry(ConsentPurpose.aiTransfer)!.aiScope.contains(c)
+      ? s
+            .entry(ConsentPurpose.aiTransfer, accountId: account)!
+            .aiScope
+            .contains(c)
       : _chosen.contains(c);
 
   /// R1 açıkken seçim değişince kayıt (ve sunucu kapsamı) güncellenir; kapalıyken
@@ -226,7 +234,9 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
       // Bayat görüntüyle değil, o anki kayıtla: hızlı art arda seçim bir
       // öncekini ezmesin.
       final fresh = ref.read(consentSnapshotProvider);
-      final scope = {...?fresh.entry(ConsentPurpose.aiTransfer)?.aiScope};
+      final scope = {
+        ...?fresh.entry(ConsentPurpose.aiTransfer, accountId: account)?.aiScope,
+      };
       value ? scope.add(c) : scope.remove(c);
       _grant(ConsentPurpose.aiTransfer, aiScope: scope);
     }
