@@ -18,6 +18,8 @@ import 'package:lifeos/features/archive_center/archive_center_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+import '../../helpers/pump_until.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory fixture;
@@ -383,9 +385,33 @@ void main() {
               await Hive.box<Map>('lifeos_tombstones').close();
             }
             await tester.tap(find.text(l10n.archiveDialogDeletePermanently));
-            await Future<void>.delayed(const Duration(milliseconds: 100));
-            await tester.pumpAndSettle();
           });
+          // LIFE-185: wait for the END of the erasure, not an assumed IO speed.
+          // While `_erasing` is true the screen shows an endless
+          // LinearProgressIndicator, so `pumpAndSettle` never settles by itself:
+          // it only "works" by burning virtual time until the real IO happens
+          // to finish. The old fixed 100 ms + pumpAndSettle therefore raced the
+          // real erasure IO and, under load, timed out (and the expectations
+          // below saw half-finished state). The end is the final snackbar
+          // message AND the progress indicator being gone. (The persistent
+          // `archiveRemotePending` banner is NOT an end signal: it is already
+          // visible while the erasure is still running.)
+          final outcomeText = switch (outcome) {
+            'offline' => l10n.archiveDeletedLocally,
+            'guest' =>
+              bulk ? l10n.archiveSnackDeletedMany(2) : l10n.archiveSnackDeleted,
+            _ => l10n.genericError,
+          };
+          await pumpUntil(
+            tester,
+            () =>
+                find.text(outcomeText).evaluate().isNotEmpty &&
+                find.byType(LinearProgressIndicator).evaluate().isEmpty,
+            description:
+                'archive erasure end "$outcomeText" '
+                '($language bulk=$bulk $outcome)',
+          );
+          await tester.pumpAndSettle();
           if (outcome == 'storage-error') {
             expect(find.text(l10n.genericError), findsOneWidget);
             expect(HiveService.readTracker('tracker-0'), isNotNull);
