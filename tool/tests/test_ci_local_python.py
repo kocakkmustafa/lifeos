@@ -116,6 +116,10 @@ class License(unittest.TestCase):
     dependency: "direct dev"
     source: hosted
     version: "3.0.0"
+  mpl:
+    dependency: transitive
+    source: hosted
+    version: "1.0.0"
   localpkg:
     dependency: "direct main"
     source: path
@@ -124,7 +128,7 @@ class License(unittest.TestCase):
 
     def test_parse_lock_only_hosted(self):
         names = [p["name"] for p in lic.parse_lock(self.LOCK)]
-        self.assertEqual(names, ["good", "bad", "devonly"])
+        self.assertEqual(names, ["good", "bad", "devonly", "mpl"])
 
     def run_cli(self, cache, lock, allow=None):
         args = [sys.executable, "-I", str(TOOL / "license_check.py"), "--lock", str(lock), "--cache", str(cache)]
@@ -137,7 +141,8 @@ class License(unittest.TestCase):
             cache = Path(d, "hosted", "pub.dev")
             for name, ver, text in (("good", "1.0.0", "BSD 3-Clause License\nRedistribution and use..."),
                                     ("bad", "2.0.0", "GNU GENERAL PUBLIC LICENSE\nVersion 3"),
-                                    ("devonly", "3.0.0", "GNU GENERAL PUBLIC LICENSE")):
+                                    ("devonly", "3.0.0", "GNU GENERAL PUBLIC LICENSE"),
+                                    ("mpl", "1.0.0", "Mozilla Public License Version 2.0\nSecondary License: GNU Affero General Public License")):
                 (cache / f"{name}-{ver}").mkdir(parents=True)
                 (cache / f"{name}-{ver}" / "LICENSE").write_text(text)
             lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)

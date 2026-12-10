@@ -78,6 +78,9 @@ def main():
             continue
         checked += 1
         text = "\n".join(f.read_text(encoding="utf-8", errors="replace")[:20000] for f in files)
+        # MPL-2.0 metni "Secondary License" olarak (A)GPL/LGPL'i ANAR; bu bir lisans değil, uyumluluk cümlesidir (dbus, nm).
+        if re.match(r"\s*Mozilla\s+Public\s+License", text, re.I):
+            continue
         for rx, label in DENY:
             if rx.search(text):
                 bad.append((p["name"], p["version"], label))
