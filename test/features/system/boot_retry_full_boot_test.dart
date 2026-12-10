@@ -248,23 +248,6 @@ void main() {
     appLive = false;
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() async {
-      // BULGU (Kayıt Ekleri/LIFE-229A Bulgu): açılışı başarısız veri tabanını
-      // kapatmak, drift `LazyDatabase.close` içinde önbellekli açılış hatasını
-      // (`LocalDataKeyMissingException`, geçici depo hatasında `PlatformException`)
-      // yeniden yükseltir; süreç ölümünde bu kapanış hiç koşmaz. Sağlayıcı yok
-      // edilirken kimsenin beklemediği bir hata olarak testi düşürmesin diye önce
-      // burada beklenir ve YALNIZ bu iki tür yutulur. Ürün düzeltmesi gelince
-      // (kapatma hata fırlatmaz) bu blok SİLİNİR. (`AppDatabase.close` sonucu
-      // önbellekler: yok edilirken aynı, ele alınmış sonuç döner.)
-      if (container.read(appDatabaseProvider.exists)) {
-        try {
-          await container.read(appDatabaseProvider).close();
-        } on LocalDataKeyMissingException {
-          // beklenen: hiç açılmamış veri tabanı
-        } on PlatformException {
-          // beklenen: geçici güvenli depo hatasıyla açılamamış veri tabanı (A5)
-        }
-      }
       container.dispose();
       await Hive.close();
     });

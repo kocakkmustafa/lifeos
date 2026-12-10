@@ -143,6 +143,24 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         _status = DbBootStatus.loading;
         _error = null;
       });
+      // `appDatabaseProvider` önceki (başarısız) açılışı ÖNBELLEKTE tutar: eski
+      // örnek yeniden denemede aynı hatayı verir, güvenli depo düzelse bile
+      // açılmaz. Taze bir örnek için sağlayıcı yenilenir; eski örnek ayrıca
+      // beklenerek kapanır (açılmışsa yeni örnekle yarışmasın).
+      try {
+        if (ref.read(appDatabaseProvider.exists)) {
+          final stale = ref.read(appDatabaseProvider);
+          ref.invalidate(appDatabaseProvider);
+          await stale.close();
+        }
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _status = DbBootStatus.failedUnknown;
+          _error = e;
+        });
+        return;
+      }
       await _initializeApp();
     } finally {
       _retryBusy = false;
