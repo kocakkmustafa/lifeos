@@ -2,21 +2,22 @@
 
 A privacy-first, offline-first personal life operating system built with Flutter.
 Track and improve five life domains — **Health**, **Finance**, **Education**,
-**Life**, and **Assets** — from a single app, with a private, **on-device AI
-"brain"** that turns your data into actionable, science-backed guidance — your
-data never leaves the device.
+**Life**, and **Assets** — from a single app, with a private personal
+**knowledge-graph "brain"** that turns your data into actionable, science-backed guidance. Data is
+kept on the device by default; the optional online AI goes only through a
+server gateway and only with explicit user consent (see Highlights).
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  Health   ·   Finance   ·   Education   ·   Life   ·   Assets  │
 │                                                              │
 │   ┌────────────────────────────────────────────────────┐     │
-│   │   Today                On-Device AI                │     │
+│   │   Today                Gateway AI (opt-in)         │     │
 │   │   Home                 Journal · Z-Report          │     │
 │   │   Analytics            Cross-Domain Insights       │     │
 │   └────────────────────────────────────────────────────┘     │
 │                                                              │
-│      Offline-first  ·  Encrypted at rest  ·  EN + TR complete │
+│      Offline-first  ·  Encrypted at rest  ·  14 languages    │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -26,21 +27,22 @@ data never leaves the device.
   analytics, all reading the same on-device data.
 - **Offline-first**: SQLCipher-encrypted Drift database + AES-256 encrypted
   Hive boxes. Cloud sync is opt-in, conflict-resolved via Last-Write-Wins.
-- **Privacy-first AI**: all AI inference runs on device (Gemma); cloud AI is
-  disabled at compile time (`ENABLE_CLOUD_AI=false` by default) and would
-  require an explicit user-consent flow before ever being enabled. Crash
+- **Privacy-first AI**: the app holds no AI provider key and makes no direct
+  provider calls (`AiConfig.cloudAiEnabled` is a compile-time `false`). Online
+  AI is reachable only through the server gateway, behind the compile-time flag
+  `ENABLE_AI_GATEWAY` (off by default) and an explicit user-consent flow; models,
+  prices and quotas live on the server (`docs/AI_GATEWAY.md`). Without the flag
+  or consent, deterministic on-device parsing is used. Crash
   reports run through Sentry with `sendDefaultPii: false` and an explicit
   PII-stripping `beforeSend` hook.
 - **Scientific scoring**: HRV, VO2max, PSQI, SWLS, PERMA, OKR, FSRS, ACWR,
   Mifflin–St Jeor BMR/TDEE, Sharpe/Sortino/Calmar — implementations cite the
   paper they come from.
-- **Subscriptions** — Free, Plus, Pro tiers backed by StoreKit 2 (iOS) and
+- **Subscriptions** — Free and Premium, backed by StoreKit 2 (iOS) and
   Google Play Billing v6+ (Android), with Restore Purchases.
-- **Localisation, stated honestly**: the UI is **complete in English and
-  Turkish**. Eight further locales (Arabic, German, Spanish, French, Japanese,
-  Korean, Portuguese, Russian) ship with partial translations and fall back to
-  English for anything not yet translated — a deliberate, documented policy
-  (see the header of `l10n.yaml`), not an accident.
+- **Localisation**: 14 product languages, all complete (`completeLocales` in
+  `tool/store_claims.json`; `AppLocale.supported`). `es_419`, `pt_BR` and
+  `zh_Hans` are derived aliases, not extra choices (see `l10n.yaml`).
 - **Cross-platform**: Android, iOS, macOS, Linux, Windows, web (Flutter
   multi-target build pipeline).
 
@@ -72,13 +74,13 @@ Any owned thing worth tracking — vehicles first, but the schema is generic
 odometer history, cost breakdown, and an opt-in bridge that turns an asset
 expense into a finance entry (never silently, never double-counted).
 
-### On-Device Brain (v2)
+### Personal Brain (v2)
 A private **personal knowledge graph** (cells + edges) that lives entirely on the
 device. Routines, mood/energy, sleep, cycle, finances and notes become linked
 "cells"; a deterministic correlation engine surfaces cross-domain patterns
-("sleep ↔ mood ↔ workout") with **no model required**, while a local **Gemma**
-model ("Beyne Sor") gives personalised, on-device answers via GraphRAG — zero data
-egress. Daily capture through a voice **Z-Report** + meal photos that reconcile
+("sleep ↔ mood ↔ workout") with **no model required**. The graph and its
+correlations stay on the device; the optional "Beyne Sor" answers use the
+consent-gated server AI gateway (no on-device model ships). Daily capture through a voice **Z-Report** + meal photos that reconcile
 into the graph without double-counting.
 
 ### v2 capabilities
@@ -208,18 +210,17 @@ CI runs all three on every PR and main push (`.github/workflows/ci.yml`,
 
 ## Subscriptions
 
-| Tier | Highlights |
-|------|------------|
-| **Free** | Core trackers across the 5 domains, manual entry, weekly digest, single-domain insights |
-| **Plus** | + AI journal extraction, cross-domain correlation insights, HealthKit / Health Connect ingest, custom themes, monthly digest |
-| **Pro** | + on-device AI brain (voice Z-Report + "Beyne Sor"), proactive alerts, advanced analytics, PDF / CSV export, multi-device cloud sync, priority support |
+There are two tiers, Free and Premium. Prices live in the stores; the app shows
+the store price. Feature gating is defined in
+`lib/core/services/premium_service.dart`.
 
-Product IDs (live on App Store Connect and Play Console):
+Product IDs for new sales (`SubscriptionService`):
 
-- `com.mustafakaankocak.lifeos.plus.monthly`
-- `com.mustafakaankocak.lifeos.plus.yearly`
-- `com.mustafakaankocak.lifeos.pro.monthly`
-- `com.mustafakaankocak.lifeos.pro.yearly`
+- `lifeos.premium.monthly`
+- `lifeos.premium.yearly`
+
+Earlier tier product IDs are kept only in a restore/migration registry and are
+never offered for purchase.
 
 "Restore Purchases" is supported in line with App Store Review Guideline
 3.1.1.
@@ -246,9 +247,9 @@ See [SECURITY.md](SECURITY.md) for the coordinated disclosure policy.
 
 - **Medical disclaimer** — first-run modal gated by the router; the user
   cannot reach app content without accepting it. Fully translated in English
-  and Turkish; other locales fall back to English (see Localisation above).
-- **Privacy policy & Terms of Service** — published at
-  https://kocakkmustafa.github.io/lifeos-policies/ and linked in Settings.
+  and Turkish and the other supported locales (see Localisation above).
+- **Privacy policy** — published at https://yulalab.com/privacy/lifeos and
+  linked in Settings.
 - **KVKK Madde 11 / GDPR Article 20** — user-initiated data export and
   account deletion flow ships in Settings.
 - **Apple PrivacyInfo** — declared API categories: FileTimestamp, DiskSpace,
