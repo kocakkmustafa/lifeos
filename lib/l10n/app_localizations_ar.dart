@@ -14413,4 +14413,186 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'لا أستطيع تعديل سجل نمط الحياة من المحادثة. احذفه وأضفه مجددًا بالبيانات الصحيحة. لم أغيّر شيئًا.';
+
+  @override
+  String get syncChoiceTitle => 'أين تريد حفظ بياناتك؟';
+
+  @override
+  String get syncChoiceIntro => 'يمكنك تغيير ذلك لاحقًا من الإعدادات.';
+
+  @override
+  String get syncChoiceEncryptedTitle => 'تفعيل المزامنة المشفّرة (موصى به)';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      'تُشفَّر بياناتك على هاتفك وتتزامن بين أجهزتك؛ وتفتحها على هاتف جديد برمز الاسترداد أو بجهاز مقترن، وإذا فقدت الاثنين فلا يستطيع أحد استعادتها، حتى Yula Lab.';
+
+  @override
+  String get syncChoiceLocalTitle => 'الاحتفاظ بها على هذا الهاتف فقط';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      'تبقى بياناتك على هذا الهاتف فقط، فإذا فقدته أو غيّرته دون تصديرها أولًا ضاعت بياناتك.';
+
+  @override
+  String get syncChoiceNotChosen =>
+      'لم تختر بعد؛ وحتى تختار تبقى بياناتك على هذا الهاتف فقط.';
+
+  @override
+  String get syncChoiceContinue => 'متابعة';
+
+  @override
+  String get syncChoiceSettingsTitle => 'المزامنة';
+
+  @override
+  String get syncChoiceChange => 'تغيير';
+
+  @override
+  String get syncRecoverySetupTitle => 'رمز الاسترداد الخاص بك';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      'إذا فقدت هذا الرمز ولم يكن لديك جهاز مقترن، فلن يستطيع أحد استعادة بياناتك المتزامنة، حتى Yula Lab.';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      'تحتاج إلى هذا الرمز لفتح بياناتك على هاتف جديد. اكتبه على ورقة أو احفظه في مدير كلمات المرور، ولا تشاركه ولا تلتقط له لقطة شاشة.';
+
+  @override
+  String get syncRecoveryCodeLabel => 'رمز الاسترداد';
+
+  @override
+  String get syncRecoveryCopyAction => 'نسخ الرمز';
+
+  @override
+  String get syncRecoveryCopied => 'تم نسخ الرمز.';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      'أفهم: بدون هذا الرمز أو جهاز مقترن لا يمكن استعادة بياناتي.';
+
+  @override
+  String get syncRecoveryContinueAction => 'حفظته، متابعة';
+
+  @override
+  String get syncRecoveryVerifyTitle => 'تأكيد الرمز';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      'اكتب الرمز الذي حفظته أو الصقه. تبقى المزامنة المشفّرة متوقفة حتى يتطابق.';
+
+  @override
+  String get syncRecoveryInputLabel => 'رمز الاسترداد';
+
+  @override
+  String get syncRecoveryVerifyAction => 'فحص الرمز';
+
+  @override
+  String get syncRecoveryVerifiedNote => 'تم تأكيد الرمز.';
+
+  @override
+  String get syncRecoveryEnableAction => 'تفعيل المزامنة المشفّرة';
+
+  @override
+  String get syncRecoveryErrorFormat =>
+      'لا يبدو هذا رمز استرداد. تحقق من وجود أحرف ناقصة أو زائدة.';
+
+  @override
+  String get syncRecoveryErrorMismatch =>
+      'هذا الرمز لا يطابق الرمز المعروض. حاول مرة أخرى.';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      'المزامنة المشفّرة غير متاحة الآن. تبقى بياناتك على هذا الهاتف.';
+
+  @override
+  String get syncRecoveryErrorNetwork =>
+      'تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get syncRestoreTitle => 'افتح بياناتك على هذا الهاتف';
+
+  @override
+  String get syncRestoreIntro =>
+      'أدخل رمز الاسترداد الذي حفظته عند تفعيل المزامنة المشفّرة.';
+
+  @override
+  String get syncRestoreAction => 'فتح بياناتي';
+
+  @override
+  String get syncRestoreSuccess => 'بياناتك مفتوحة الآن على هذا الهاتف.';
+
+  @override
+  String get syncRestoreErrorWrong =>
+      'لا يستطيع هذا الرمز فتح بياناتك. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String get syncRestoreErrorNoRecord =>
+      'لم يُعثر على بيانات مشفّرة لهذا الحساب.';
+
+  @override
+  String get syncRestoreNoCodeAction => 'ليس لدي الرمز';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      'استخدم جهازًا مقترنًا بدلًا من ذلك، أو ابدأ من جديد على هذا الهاتف. بدون الرمز أو جهاز مقترن لا يستطيع أحد استعادة بياناتك المتزامنة، حتى Yula Lab.';
+
+  @override
+  String get syncRestoreUsePairedAction => 'استخدام جهاز مقترن';
+
+  @override
+  String get syncRestoreStartFreshAction => 'البدء من جديد على هذا الهاتف';
+
+  @override
+  String get syncPairCodeLabel => 'رمز الاقتران';
+
+  @override
+  String get syncPairNewTitle => 'الفتح بجهاز مقترن';
+
+  @override
+  String get syncPairNewIntro =>
+      'على جهازك الآخر اختر «الموافقة على جهاز جديد» وأدخل هذا الرمز.';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return 'الرمز صالح حتى $time';
+  }
+
+  @override
+  String get syncPairNewWaiting => 'في انتظار الموافقة…';
+
+  @override
+  String get syncPairNewDone => 'تم الاقتران. بياناتك مفتوحة على هذا الهاتف.';
+
+  @override
+  String get syncPairNewExpired => 'انتهت صلاحية الرمز. احصل على رمز جديد.';
+
+  @override
+  String get syncPairNewRejected => 'لم يوافق الجهاز الآخر على هذا الطلب.';
+
+  @override
+  String get syncPairNewRetry => 'الحصول على رمز جديد';
+
+  @override
+  String get syncPairApproveTitle => 'الموافقة على جهاز جديد';
+
+  @override
+  String get syncPairApproveIntro =>
+      'وافق فقط على رمز معروض على جهاز تمسكه بنفسك؛ فالجهاز الموافَق عليه يستطيع فتح كل بياناتك المتزامنة.';
+
+  @override
+  String get syncPairApproveAction => 'موافقة';
+
+  @override
+  String get syncPairApproveDone => 'تمت الموافقة على الجهاز.';
+
+  @override
+  String get syncPairApproveErrorInvalid => 'هذا الرمز غير صالح.';
+
+  @override
+  String get syncPairApproveErrorExpired =>
+      'انتهت صلاحية هذا الرمز. اطلب رمزًا جديدًا من الجهاز الجديد.';
+
+  @override
+  String get syncPairApproveErrorUsed => 'تم استخدام هذا الرمز من قبل.';
 }

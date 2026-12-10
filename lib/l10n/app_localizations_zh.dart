@@ -13835,6 +13835,175 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get syncChoiceTitle => '你的数据存放在哪里？';
+
+  @override
+  String get syncChoiceIntro => '之后可以在“设置”中更改。';
+
+  @override
+  String get syncChoiceEncryptedTitle => '开启加密同步（推荐）';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      '你的数据会在手机上加密并在你的设备之间同步；换新手机时，用恢复码或已配对的设备打开，如果两者都丢失，包括 Yula Lab 在内的任何人都无法找回。';
+
+  @override
+  String get syncChoiceLocalTitle => '仅保存在这部手机上';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      '你的数据只保留在这部手机上，所以如果在导出之前丢失或更换手机，数据就会消失。';
+
+  @override
+  String get syncChoiceNotChosen => '你还没有选择；在选择之前，你的数据只保留在这部手机上。';
+
+  @override
+  String get syncChoiceContinue => '继续';
+
+  @override
+  String get syncChoiceSettingsTitle => '同步';
+
+  @override
+  String get syncChoiceChange => '更改';
+
+  @override
+  String get syncRecoverySetupTitle => '你的恢复码';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      '如果你丢失了这个恢复码，也没有已配对的设备，包括 Yula Lab 在内的任何人都无法找回你已同步的数据。';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      '在新手机上打开数据需要这个恢复码。请抄写下来或存入密码管理器，不要分享，也不要截图。';
+
+  @override
+  String get syncRecoveryCodeLabel => '恢复码';
+
+  @override
+  String get syncRecoveryCopyAction => '复制恢复码';
+
+  @override
+  String get syncRecoveryCopied => '已复制恢复码。';
+
+  @override
+  String get syncRecoveryAckLabel => '我明白：没有这个恢复码或已配对的设备，我的数据无法找回。';
+
+  @override
+  String get syncRecoveryContinueAction => '我已保存，继续';
+
+  @override
+  String get syncRecoveryVerifyTitle => '确认恢复码';
+
+  @override
+  String get syncRecoveryVerifyIntro => '输入或粘贴你保存的恢复码。在匹配之前，加密同步保持关闭。';
+
+  @override
+  String get syncRecoveryInputLabel => '恢复码';
+
+  @override
+  String get syncRecoveryVerifyAction => '检查恢复码';
+
+  @override
+  String get syncRecoveryVerifiedNote => '恢复码已确认。';
+
+  @override
+  String get syncRecoveryEnableAction => '开启加密同步';
+
+  @override
+  String get syncRecoveryErrorFormat => '这看起来不是恢复码。请检查是否缺少或多出了字符。';
+
+  @override
+  String get syncRecoveryErrorMismatch => '这个恢复码与显示的不一致。请重试。';
+
+  @override
+  String get syncRecoveryErrorUnavailable => '加密同步目前不可用。你的数据保留在这部手机上。';
+
+  @override
+  String get syncRecoveryErrorNetwork => '无法连接服务器。请检查网络后重试。';
+
+  @override
+  String get syncRestoreTitle => '在这部手机上打开你的数据';
+
+  @override
+  String get syncRestoreIntro => '输入开启加密同步时保存的恢复码。';
+
+  @override
+  String get syncRestoreAction => '打开我的数据';
+
+  @override
+  String get syncRestoreSuccess => '你的数据已在这部手机上打开。';
+
+  @override
+  String get syncRestoreErrorWrong => '这个恢复码无法打开你的数据。请检查后重试。';
+
+  @override
+  String get syncRestoreErrorNoRecord => '没有找到此账号的加密数据。';
+
+  @override
+  String get syncRestoreNoCodeAction => '我没有恢复码';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      '可以改用已配对的设备，或在这部手机上重新开始。没有恢复码也没有已配对的设备，包括 Yula Lab 在内的任何人都无法找回你已同步的数据。';
+
+  @override
+  String get syncRestoreUsePairedAction => '使用已配对的设备';
+
+  @override
+  String get syncRestoreStartFreshAction => '在这部手机上重新开始';
+
+  @override
+  String get syncPairCodeLabel => '配对码';
+
+  @override
+  String get syncPairNewTitle => '用已配对的设备打开';
+
+  @override
+  String get syncPairNewIntro => '在你的另一台设备上选择“批准新设备”，然后输入这个配对码。';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return '配对码有效期至 $time';
+  }
+
+  @override
+  String get syncPairNewWaiting => '正在等待批准…';
+
+  @override
+  String get syncPairNewDone => '已配对。你的数据已在这部手机上打开。';
+
+  @override
+  String get syncPairNewExpired => '配对码已过期。请获取新的配对码。';
+
+  @override
+  String get syncPairNewRejected => '另一台设备没有批准这个请求。';
+
+  @override
+  String get syncPairNewRetry => '获取新的配对码';
+
+  @override
+  String get syncPairApproveTitle => '批准新设备';
+
+  @override
+  String get syncPairApproveIntro => '只批准你亲手拿着的设备上显示的配对码；被批准的设备可以打开你所有已同步的数据。';
+
+  @override
+  String get syncPairApproveAction => '批准';
+
+  @override
+  String get syncPairApproveDone => '设备已批准。';
+
+  @override
+  String get syncPairApproveErrorInvalid => '这个配对码无效。';
+
+  @override
+  String get syncPairApproveErrorExpired => '这个配对码已过期。请在新设备上重新获取。';
+
+  @override
+  String get syncPairApproveErrorUsed => '这个配对码已被使用。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -27668,4 +27837,173 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '我无法在聊天中修改生活方式记录。请删除后用正确的信息重新添加。我没有改动任何内容。';
+
+  @override
+  String get syncChoiceTitle => '你的数据存放在哪里？';
+
+  @override
+  String get syncChoiceIntro => '之后可以在“设置”中更改。';
+
+  @override
+  String get syncChoiceEncryptedTitle => '开启加密同步（推荐）';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      '你的数据会在手机上加密并在你的设备之间同步；换新手机时，用恢复码或已配对的设备打开，如果两者都丢失，包括 Yula Lab 在内的任何人都无法找回。';
+
+  @override
+  String get syncChoiceLocalTitle => '仅保存在这部手机上';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      '你的数据只保留在这部手机上，所以如果在导出之前丢失或更换手机，数据就会消失。';
+
+  @override
+  String get syncChoiceNotChosen => '你还没有选择；在选择之前，你的数据只保留在这部手机上。';
+
+  @override
+  String get syncChoiceContinue => '继续';
+
+  @override
+  String get syncChoiceSettingsTitle => '同步';
+
+  @override
+  String get syncChoiceChange => '更改';
+
+  @override
+  String get syncRecoverySetupTitle => '你的恢复码';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      '如果你丢失了这个恢复码，也没有已配对的设备，包括 Yula Lab 在内的任何人都无法找回你已同步的数据。';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      '在新手机上打开数据需要这个恢复码。请抄写下来或存入密码管理器，不要分享，也不要截图。';
+
+  @override
+  String get syncRecoveryCodeLabel => '恢复码';
+
+  @override
+  String get syncRecoveryCopyAction => '复制恢复码';
+
+  @override
+  String get syncRecoveryCopied => '已复制恢复码。';
+
+  @override
+  String get syncRecoveryAckLabel => '我明白：没有这个恢复码或已配对的设备，我的数据无法找回。';
+
+  @override
+  String get syncRecoveryContinueAction => '我已保存，继续';
+
+  @override
+  String get syncRecoveryVerifyTitle => '确认恢复码';
+
+  @override
+  String get syncRecoveryVerifyIntro => '输入或粘贴你保存的恢复码。在匹配之前，加密同步保持关闭。';
+
+  @override
+  String get syncRecoveryInputLabel => '恢复码';
+
+  @override
+  String get syncRecoveryVerifyAction => '检查恢复码';
+
+  @override
+  String get syncRecoveryVerifiedNote => '恢复码已确认。';
+
+  @override
+  String get syncRecoveryEnableAction => '开启加密同步';
+
+  @override
+  String get syncRecoveryErrorFormat => '这看起来不是恢复码。请检查是否缺少或多出了字符。';
+
+  @override
+  String get syncRecoveryErrorMismatch => '这个恢复码与显示的不一致。请重试。';
+
+  @override
+  String get syncRecoveryErrorUnavailable => '加密同步目前不可用。你的数据保留在这部手机上。';
+
+  @override
+  String get syncRecoveryErrorNetwork => '无法连接服务器。请检查网络后重试。';
+
+  @override
+  String get syncRestoreTitle => '在这部手机上打开你的数据';
+
+  @override
+  String get syncRestoreIntro => '输入开启加密同步时保存的恢复码。';
+
+  @override
+  String get syncRestoreAction => '打开我的数据';
+
+  @override
+  String get syncRestoreSuccess => '你的数据已在这部手机上打开。';
+
+  @override
+  String get syncRestoreErrorWrong => '这个恢复码无法打开你的数据。请检查后重试。';
+
+  @override
+  String get syncRestoreErrorNoRecord => '没有找到此账号的加密数据。';
+
+  @override
+  String get syncRestoreNoCodeAction => '我没有恢复码';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      '可以改用已配对的设备，或在这部手机上重新开始。没有恢复码也没有已配对的设备，包括 Yula Lab 在内的任何人都无法找回你已同步的数据。';
+
+  @override
+  String get syncRestoreUsePairedAction => '使用已配对的设备';
+
+  @override
+  String get syncRestoreStartFreshAction => '在这部手机上重新开始';
+
+  @override
+  String get syncPairCodeLabel => '配对码';
+
+  @override
+  String get syncPairNewTitle => '用已配对的设备打开';
+
+  @override
+  String get syncPairNewIntro => '在你的另一台设备上选择“批准新设备”，然后输入这个配对码。';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return '配对码有效期至 $time';
+  }
+
+  @override
+  String get syncPairNewWaiting => '正在等待批准…';
+
+  @override
+  String get syncPairNewDone => '已配对。你的数据已在这部手机上打开。';
+
+  @override
+  String get syncPairNewExpired => '配对码已过期。请获取新的配对码。';
+
+  @override
+  String get syncPairNewRejected => '另一台设备没有批准这个请求。';
+
+  @override
+  String get syncPairNewRetry => '获取新的配对码';
+
+  @override
+  String get syncPairApproveTitle => '批准新设备';
+
+  @override
+  String get syncPairApproveIntro => '只批准你亲手拿着的设备上显示的配对码；被批准的设备可以打开你所有已同步的数据。';
+
+  @override
+  String get syncPairApproveAction => '批准';
+
+  @override
+  String get syncPairApproveDone => '设备已批准。';
+
+  @override
+  String get syncPairApproveErrorInvalid => '这个配对码无效。';
+
+  @override
+  String get syncPairApproveErrorExpired => '这个配对码已过期。请在新设备上重新获取。';
+
+  @override
+  String get syncPairApproveErrorUsed => '这个配对码已被使用。';
 }

@@ -14567,4 +14567,191 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprime-la et ajoute-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
+
+  @override
+  String get syncChoiceTitle => 'Où vos données doivent-elles rester ?';
+
+  @override
+  String get syncChoiceIntro =>
+      'Vous pourrez le modifier plus tard dans les Réglages.';
+
+  @override
+  String get syncChoiceEncryptedTitle =>
+      'Activer la synchronisation chiffrée (recommandé)';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      'Vos données sont chiffrées sur votre téléphone et synchronisées entre vos appareils ; sur un nouveau téléphone, vous les rouvrez avec votre code de récupération ou un appareil associé, et si vous perdez les deux, personne, pas même Yula Lab, ne peut les récupérer.';
+
+  @override
+  String get syncChoiceLocalTitle => 'Garder uniquement sur ce téléphone';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      'Vos données restent uniquement sur ce téléphone : si vous le perdez ou en changez sans exporter vos données avant, elles sont perdues.';
+
+  @override
+  String get syncChoiceNotChosen =>
+      'Vous n\'avez pas encore choisi ; d\'ici là, vos données restent uniquement sur ce téléphone.';
+
+  @override
+  String get syncChoiceContinue => 'Continuer';
+
+  @override
+  String get syncChoiceSettingsTitle => 'Synchronisation';
+
+  @override
+  String get syncChoiceChange => 'Modifier';
+
+  @override
+  String get syncRecoverySetupTitle => 'Votre code de récupération';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      'Si vous perdez ce code et n\'avez aucun appareil associé, personne ne peut récupérer vos données synchronisées, pas même Yula Lab.';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      'Ce code est nécessaire pour ouvrir vos données sur un nouveau téléphone. Notez-le ou gardez-le dans un gestionnaire de mots de passe ; ne le partagez pas et ne faites pas de capture d\'écran.';
+
+  @override
+  String get syncRecoveryCodeLabel => 'Code de récupération';
+
+  @override
+  String get syncRecoveryCopyAction => 'Copier le code';
+
+  @override
+  String get syncRecoveryCopied => 'Code copié.';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      'Je comprends : sans ce code ni appareil associé, mes données ne peuvent pas être récupérées.';
+
+  @override
+  String get syncRecoveryContinueAction => 'Je l\'ai enregistré, continuer';
+
+  @override
+  String get syncRecoveryVerifyTitle => 'Confirmez votre code';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      'Saisissez ou collez le code enregistré. La synchronisation chiffrée reste désactivée tant qu\'il ne correspond pas.';
+
+  @override
+  String get syncRecoveryInputLabel => 'Code de récupération';
+
+  @override
+  String get syncRecoveryVerifyAction => 'Vérifier le code';
+
+  @override
+  String get syncRecoveryVerifiedNote => 'Code confirmé.';
+
+  @override
+  String get syncRecoveryEnableAction => 'Activer la synchronisation chiffrée';
+
+  @override
+  String get syncRecoveryErrorFormat =>
+      'Ceci ne ressemble pas à un code de récupération. Vérifiez s\'il manque ou s\'il y a trop de caractères.';
+
+  @override
+  String get syncRecoveryErrorMismatch =>
+      'Ce code ne correspond pas à celui affiché. Réessayez.';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      'La synchronisation chiffrée n\'est pas disponible pour le moment. Vos données restent sur ce téléphone.';
+
+  @override
+  String get syncRecoveryErrorNetwork =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get syncRestoreTitle => 'Ouvrir vos données sur ce téléphone';
+
+  @override
+  String get syncRestoreIntro =>
+      'Saisissez le code de récupération enregistré lors de l\'activation de la synchronisation chiffrée.';
+
+  @override
+  String get syncRestoreAction => 'Ouvrir mes données';
+
+  @override
+  String get syncRestoreSuccess =>
+      'Vos données sont ouvertes sur ce téléphone.';
+
+  @override
+  String get syncRestoreErrorWrong =>
+      'Ce code ne peut pas ouvrir vos données. Vérifiez-le et réessayez.';
+
+  @override
+  String get syncRestoreErrorNoRecord =>
+      'Aucune donnée chiffrée n\'a été trouvée pour ce compte.';
+
+  @override
+  String get syncRestoreNoCodeAction => 'Je n\'ai pas mon code';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      'Utilisez plutôt un appareil associé, ou repartez de zéro sur ce téléphone. Sans le code ni appareil associé, personne ne peut récupérer vos données synchronisées, pas même Yula Lab.';
+
+  @override
+  String get syncRestoreUsePairedAction => 'Utiliser un appareil associé';
+
+  @override
+  String get syncRestoreStartFreshAction => 'Repartir de zéro sur ce téléphone';
+
+  @override
+  String get syncPairCodeLabel => 'Code d\'association';
+
+  @override
+  String get syncPairNewTitle => 'Ouvrir avec un appareil associé';
+
+  @override
+  String get syncPairNewIntro =>
+      'Sur votre autre appareil, choisissez « Approuver un nouvel appareil » et saisissez ce code.';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return 'Code valable jusqu\'à $time';
+  }
+
+  @override
+  String get syncPairNewWaiting => 'En attente d\'approbation…';
+
+  @override
+  String get syncPairNewDone =>
+      'Association réussie. Vos données sont ouvertes sur ce téléphone.';
+
+  @override
+  String get syncPairNewExpired => 'Le code a expiré. Demandez-en un nouveau.';
+
+  @override
+  String get syncPairNewRejected =>
+      'L\'autre appareil n\'a pas approuvé cette demande.';
+
+  @override
+  String get syncPairNewRetry => 'Demander un nouveau code';
+
+  @override
+  String get syncPairApproveTitle => 'Approuver un nouvel appareil';
+
+  @override
+  String get syncPairApproveIntro =>
+      'N\'approuvez qu\'un code affiché sur un appareil que vous avez vous-même en main ; un appareil approuvé peut ouvrir toutes vos données synchronisées.';
+
+  @override
+  String get syncPairApproveAction => 'Approuver';
+
+  @override
+  String get syncPairApproveDone => 'Appareil approuvé.';
+
+  @override
+  String get syncPairApproveErrorInvalid => 'Ce code n\'est pas valide.';
+
+  @override
+  String get syncPairApproveErrorExpired =>
+      'Ce code a expiré. Demandez-en un nouveau sur le nouvel appareil.';
+
+  @override
+  String get syncPairApproveErrorUsed => 'Ce code a déjà été utilisé.';
 }

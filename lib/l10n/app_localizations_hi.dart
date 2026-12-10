@@ -14425,4 +14425,188 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
+
+  @override
+  String get syncChoiceTitle => 'आपका डेटा कहाँ रहे?';
+
+  @override
+  String get syncChoiceIntro => 'आप इसे बाद में सेटिंग्स में बदल सकते हैं।';
+
+  @override
+  String get syncChoiceEncryptedTitle =>
+      'एन्क्रिप्टेड सिंक चालू करें (अनुशंसित)';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      'आपका डेटा आपके फ़ोन पर एन्क्रिप्ट होकर आपके डिवाइसों के बीच सिंक होता है; नए फ़ोन पर आप उसे रिकवरी कोड या पेयर किए गए डिवाइस से खोलते हैं, और दोनों खो गए तो Yula Lab समेत कोई भी उसे वापस नहीं ला सकता।';
+
+  @override
+  String get syncChoiceLocalTitle => 'सिर्फ़ इस फ़ोन में रखें';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      'आपका डेटा सिर्फ़ इस फ़ोन में रहता है, इसलिए पहले एक्सपोर्ट किए बिना फ़ोन खोने या बदलने पर वह चला जाएगा।';
+
+  @override
+  String get syncChoiceNotChosen =>
+      'आपने अभी चुना नहीं है; चुनने तक आपका डेटा सिर्फ़ इस फ़ोन में रहेगा।';
+
+  @override
+  String get syncChoiceContinue => 'जारी रखें';
+
+  @override
+  String get syncChoiceSettingsTitle => 'सिंक';
+
+  @override
+  String get syncChoiceChange => 'बदलें';
+
+  @override
+  String get syncRecoverySetupTitle => 'आपका रिकवरी कोड';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      'अगर आप यह कोड खो देते हैं और कोई पेयर किया गया डिवाइस नहीं है, तो आपका सिंक किया हुआ डेटा Yula Lab समेत कोई भी वापस नहीं ला सकता।';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      'नए फ़ोन पर डेटा खोलने के लिए यह कोड चाहिए। इसे लिखकर रखें या पासवर्ड मैनेजर में सहेजें; किसी से साझा न करें और स्क्रीनशॉट न लें।';
+
+  @override
+  String get syncRecoveryCodeLabel => 'रिकवरी कोड';
+
+  @override
+  String get syncRecoveryCopyAction => 'कोड कॉपी करें';
+
+  @override
+  String get syncRecoveryCopied => 'कोड कॉपी हो गया।';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      'मैं समझता/समझती हूँ: इस कोड या पेयर किए गए डिवाइस के बिना मेरा डेटा वापस नहीं मिल सकता।';
+
+  @override
+  String get syncRecoveryContinueAction => 'मैंने सहेज लिया, आगे बढ़ें';
+
+  @override
+  String get syncRecoveryVerifyTitle => 'अपना कोड पक्का करें';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      'सहेजा हुआ कोड लिखें या पेस्ट करें। मिलान होने तक एन्क्रिप्टेड सिंक बंद रहेगा।';
+
+  @override
+  String get syncRecoveryInputLabel => 'रिकवरी कोड';
+
+  @override
+  String get syncRecoveryVerifyAction => 'कोड जाँचें';
+
+  @override
+  String get syncRecoveryVerifiedNote => 'कोड की पुष्टि हो गई।';
+
+  @override
+  String get syncRecoveryEnableAction => 'एन्क्रिप्टेड सिंक चालू करें';
+
+  @override
+  String get syncRecoveryErrorFormat =>
+      'यह रिकवरी कोड जैसा नहीं दिखता। देखें कि कोई अक्षर छूटा या ज़्यादा तो नहीं है।';
+
+  @override
+  String get syncRecoveryErrorMismatch =>
+      'यह कोड दिखाए गए कोड से मेल नहीं खाता। फिर कोशिश करें।';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      'एन्क्रिप्टेड सिंक अभी उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहेगा।';
+
+  @override
+  String get syncRecoveryErrorNetwork =>
+      'सर्वर तक नहीं पहुँच पाए। कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get syncRestoreTitle => 'इस फ़ोन पर अपना डेटा खोलें';
+
+  @override
+  String get syncRestoreIntro =>
+      'एन्क्रिप्टेड सिंक चालू करते समय सहेजा गया रिकवरी कोड दर्ज करें।';
+
+  @override
+  String get syncRestoreAction => 'मेरा डेटा खोलें';
+
+  @override
+  String get syncRestoreSuccess => 'आपका डेटा इस फ़ोन पर खुल गया है।';
+
+  @override
+  String get syncRestoreErrorWrong =>
+      'यह कोड आपका डेटा नहीं खोल सकता। जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get syncRestoreErrorNoRecord =>
+      'इस खाते के लिए कोई एन्क्रिप्टेड डेटा नहीं मिला।';
+
+  @override
+  String get syncRestoreNoCodeAction => 'मेरे पास कोड नहीं है';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      'इसके बजाय पेयर किया गया डिवाइस इस्तेमाल करें, या इस फ़ोन पर नए सिरे से शुरू करें। कोड या पेयर किए गए डिवाइस के बिना आपका सिंक किया हुआ डेटा Yula Lab समेत कोई भी वापस नहीं ला सकता।';
+
+  @override
+  String get syncRestoreUsePairedAction => 'पेयर किया गया डिवाइस इस्तेमाल करें';
+
+  @override
+  String get syncRestoreStartFreshAction => 'इस फ़ोन पर नए सिरे से शुरू करें';
+
+  @override
+  String get syncPairCodeLabel => 'पेयरिंग कोड';
+
+  @override
+  String get syncPairNewTitle => 'पेयर किए गए डिवाइस से खोलें';
+
+  @override
+  String get syncPairNewIntro =>
+      'अपने दूसरे डिवाइस पर “नया डिवाइस मंज़ूर करें” चुनें और यह कोड दर्ज करें।';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return 'कोड $time तक मान्य है';
+  }
+
+  @override
+  String get syncPairNewWaiting => 'मंज़ूरी का इंतज़ार…';
+
+  @override
+  String get syncPairNewDone => 'पेयर हो गया। आपका डेटा इस फ़ोन पर खुल गया है।';
+
+  @override
+  String get syncPairNewExpired => 'कोड की समय-सीमा खत्म हो गई। नया कोड लें।';
+
+  @override
+  String get syncPairNewRejected =>
+      'दूसरे डिवाइस ने यह अनुरोध मंज़ूर नहीं किया।';
+
+  @override
+  String get syncPairNewRetry => 'नया कोड लें';
+
+  @override
+  String get syncPairApproveTitle => 'नया डिवाइस मंज़ूर करें';
+
+  @override
+  String get syncPairApproveIntro =>
+      'सिर्फ़ उसी कोड को मंज़ूर करें जो आपके अपने हाथ में मौजूद डिवाइस पर दिख रहा हो; मंज़ूर किया गया डिवाइस आपका सारा सिंक किया हुआ डेटा खोल सकता है।';
+
+  @override
+  String get syncPairApproveAction => 'मंज़ूर करें';
+
+  @override
+  String get syncPairApproveDone => 'डिवाइस मंज़ूर हो गया।';
+
+  @override
+  String get syncPairApproveErrorInvalid => 'यह कोड मान्य नहीं है।';
+
+  @override
+  String get syncPairApproveErrorExpired =>
+      'इस कोड की समय-सीमा खत्म हो गई। नए डिवाइस से नया कोड माँगें।';
+
+  @override
+  String get syncPairApproveErrorUsed => 'यह कोड पहले ही इस्तेमाल हो चुका है।';
 }

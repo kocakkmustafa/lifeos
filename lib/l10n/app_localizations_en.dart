@@ -14381,4 +14381,187 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.';
+
+  @override
+  String get syncChoiceTitle => 'Where should your data live?';
+
+  @override
+  String get syncChoiceIntro => 'You can change this later in Settings.';
+
+  @override
+  String get syncChoiceEncryptedTitle => 'Turn on encrypted sync (recommended)';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      'Your data is encrypted on your phone and syncs across your devices; you reopen it on a new phone with your recovery code or a paired device, and if you lose both, nobody, including Yula Lab, can bring it back.';
+
+  @override
+  String get syncChoiceLocalTitle => 'Keep it only on this phone';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      'Your data stays only on this phone, so if you lose or change phones without exporting it first, it is gone.';
+
+  @override
+  String get syncChoiceNotChosen =>
+      'You haven\'t chosen yet; until you do, your data stays only on this phone.';
+
+  @override
+  String get syncChoiceContinue => 'Continue';
+
+  @override
+  String get syncChoiceSettingsTitle => 'Sync';
+
+  @override
+  String get syncChoiceChange => 'Change';
+
+  @override
+  String get syncRecoverySetupTitle => 'Your recovery code';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      'If you lose this code and have no paired device, nobody can bring your synced data back, including Yula Lab.';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      'You need this code to open your data on a new phone. Write it down or keep it in a password manager; don\'t share it or take a screenshot.';
+
+  @override
+  String get syncRecoveryCodeLabel => 'Recovery code';
+
+  @override
+  String get syncRecoveryCopyAction => 'Copy code';
+
+  @override
+  String get syncRecoveryCopied => 'Code copied.';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      'I understand: without this code or a paired device, my data cannot be recovered.';
+
+  @override
+  String get syncRecoveryContinueAction => 'I saved it, continue';
+
+  @override
+  String get syncRecoveryVerifyTitle => 'Confirm your code';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      'Type or paste the code you saved. Encrypted sync stays off until it matches.';
+
+  @override
+  String get syncRecoveryInputLabel => 'Recovery code';
+
+  @override
+  String get syncRecoveryVerifyAction => 'Check code';
+
+  @override
+  String get syncRecoveryVerifiedNote => 'Code confirmed.';
+
+  @override
+  String get syncRecoveryEnableAction => 'Turn on encrypted sync';
+
+  @override
+  String get syncRecoveryErrorFormat =>
+      'This doesn\'t look like a recovery code. Check for missing or extra characters.';
+
+  @override
+  String get syncRecoveryErrorMismatch =>
+      'This code doesn\'t match the one shown. Try again.';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      'Encrypted sync isn\'t available right now. Your data stays on this phone.';
+
+  @override
+  String get syncRecoveryErrorNetwork =>
+      'Couldn\'t reach the server. Check your connection and try again.';
+
+  @override
+  String get syncRestoreTitle => 'Open your data on this phone';
+
+  @override
+  String get syncRestoreIntro =>
+      'Enter the recovery code you saved when you turned on encrypted sync.';
+
+  @override
+  String get syncRestoreAction => 'Open my data';
+
+  @override
+  String get syncRestoreSuccess => 'Your data is open on this phone.';
+
+  @override
+  String get syncRestoreErrorWrong =>
+      'This code can\'t open your data. Check it and try again.';
+
+  @override
+  String get syncRestoreErrorNoRecord =>
+      'No encrypted data was found for this account.';
+
+  @override
+  String get syncRestoreNoCodeAction => 'I don\'t have my code';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      'Use a paired device instead, or start fresh on this phone. Without the code or a paired device, your synced data can\'t be recovered by anyone, including Yula Lab.';
+
+  @override
+  String get syncRestoreUsePairedAction => 'Use a paired device';
+
+  @override
+  String get syncRestoreStartFreshAction => 'Start fresh on this phone';
+
+  @override
+  String get syncPairCodeLabel => 'Pairing code';
+
+  @override
+  String get syncPairNewTitle => 'Open with a paired device';
+
+  @override
+  String get syncPairNewIntro =>
+      'On your other device, choose “Approve a new device” and enter this code.';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return 'Code valid until $time';
+  }
+
+  @override
+  String get syncPairNewWaiting => 'Waiting for approval…';
+
+  @override
+  String get syncPairNewDone => 'Paired. Your data is open on this phone.';
+
+  @override
+  String get syncPairNewExpired => 'The code expired. Get a new one.';
+
+  @override
+  String get syncPairNewRejected =>
+      'The other device didn\'t approve this request.';
+
+  @override
+  String get syncPairNewRetry => 'Get a new code';
+
+  @override
+  String get syncPairApproveTitle => 'Approve a new device';
+
+  @override
+  String get syncPairApproveIntro =>
+      'Only approve a code shown on a device you are holding yourself; an approved device can open all your synced data.';
+
+  @override
+  String get syncPairApproveAction => 'Approve';
+
+  @override
+  String get syncPairApproveDone => 'Device approved.';
+
+  @override
+  String get syncPairApproveErrorInvalid => 'That code isn\'t valid.';
+
+  @override
+  String get syncPairApproveErrorExpired =>
+      'That code expired. Ask the new device for a fresh one.';
+
+  @override
+  String get syncPairApproveErrorUsed => 'That code was already used.';
 }

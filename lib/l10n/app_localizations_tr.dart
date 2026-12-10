@@ -14334,4 +14334,185 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       'Yaşam tarzı kaydını sohbetten düzeltemiyorum. Sil ve doğru bilgiyle yeniden ekle. Hiçbir şeyi değiştirmedim.';
+
+  @override
+  String get syncChoiceTitle => 'Verilerin nerede dursun?';
+
+  @override
+  String get syncChoiceIntro => 'Bunu sonra Ayarlar\'dan değiştirebilirsin.';
+
+  @override
+  String get syncChoiceEncryptedTitle => 'Şifreli eşitlemeyi aç (önerilen)';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      'Verilerin telefonunda şifrelenir ve cihazların arasında eşitlenir; yeni telefonda kurtarma kodunla ya da eşli cihazınla açarsın, ikisini de kaybedersen Yula Lab dahil kimse geri getiremez.';
+
+  @override
+  String get syncChoiceLocalTitle => 'Yalnız bu telefonda tut';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      'Verilerin yalnız bu telefonda kalır; telefonu kaybeder ya da değiştirirsen, önce dışa aktarmadıysan verilerin gider.';
+
+  @override
+  String get syncChoiceNotChosen =>
+      'Henüz seçmedin; seçene dek verilerin yalnız bu telefonda kalır.';
+
+  @override
+  String get syncChoiceContinue => 'Devam';
+
+  @override
+  String get syncChoiceSettingsTitle => 'Eşitleme';
+
+  @override
+  String get syncChoiceChange => 'Değiştir';
+
+  @override
+  String get syncRecoverySetupTitle => 'Kurtarma kodun';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      'Bu kodu kaybedersen ve eşli cihazın yoksa, eşitlenen verilerini Yula Lab dahil kimse geri getiremez.';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      'Yeni telefonda verilerini açmak için bu kod gerekir. Kâğıda yaz ya da parola yöneticine kaydet; kimseyle paylaşma, ekran görüntüsü alma.';
+
+  @override
+  String get syncRecoveryCodeLabel => 'Kurtarma kodu';
+
+  @override
+  String get syncRecoveryCopyAction => 'Kodu kopyala';
+
+  @override
+  String get syncRecoveryCopied => 'Kod kopyalandı.';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      'Anladım: bu kod ya da eşli cihaz olmadan verilerim geri getirilemez.';
+
+  @override
+  String get syncRecoveryContinueAction => 'Kaydettim, devam';
+
+  @override
+  String get syncRecoveryVerifyTitle => 'Kodunu doğrula';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      'Kaydettiğin kodu yaz ya da yapıştır. Eşleşene dek şifreli eşitleme kapalı kalır.';
+
+  @override
+  String get syncRecoveryInputLabel => 'Kurtarma kodu';
+
+  @override
+  String get syncRecoveryVerifyAction => 'Kodu denetle';
+
+  @override
+  String get syncRecoveryVerifiedNote => 'Kod doğrulandı.';
+
+  @override
+  String get syncRecoveryEnableAction => 'Şifreli eşitlemeyi aç';
+
+  @override
+  String get syncRecoveryErrorFormat =>
+      'Bu bir kurtarma koduna benzemiyor. Eksik ya da fazla karakter olup olmadığına bak.';
+
+  @override
+  String get syncRecoveryErrorMismatch =>
+      'Bu kod gösterilen kodla eşleşmiyor. Yeniden dene.';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      'Şifreli eşitleme şu an kullanılamıyor. Verilerin bu telefonda kalır.';
+
+  @override
+  String get syncRecoveryErrorNetwork =>
+      'Sunucuya ulaşılamadı. Bağlantını kontrol edip yeniden dene.';
+
+  @override
+  String get syncRestoreTitle => 'Verilerini bu telefonda aç';
+
+  @override
+  String get syncRestoreIntro =>
+      'Şifreli eşitlemeyi açarken kaydettiğin kurtarma kodunu gir.';
+
+  @override
+  String get syncRestoreAction => 'Verilerimi aç';
+
+  @override
+  String get syncRestoreSuccess => 'Verilerin bu telefonda açıldı.';
+
+  @override
+  String get syncRestoreErrorWrong =>
+      'Bu kod verilerini açamıyor. Kontrol edip yeniden dene.';
+
+  @override
+  String get syncRestoreErrorNoRecord => 'Bu hesapta şifreli veri bulunamadı.';
+
+  @override
+  String get syncRestoreNoCodeAction => 'Kodum yok';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      'Bunun yerine eşli bir cihaz kullan ya da bu telefonda sıfırdan başla. Kod ya da eşli cihaz olmadan eşitlenen verilerini Yula Lab dahil kimse geri getiremez.';
+
+  @override
+  String get syncRestoreUsePairedAction => 'Eşli cihaz kullan';
+
+  @override
+  String get syncRestoreStartFreshAction => 'Bu telefonda sıfırdan başla';
+
+  @override
+  String get syncPairCodeLabel => 'Eşleme kodu';
+
+  @override
+  String get syncPairNewTitle => 'Eşli cihazla aç';
+
+  @override
+  String get syncPairNewIntro =>
+      'Öbür cihazında “Yeni cihazı onayla”yı seç ve bu kodu gir.';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return 'Kod $time saatine kadar geçerli';
+  }
+
+  @override
+  String get syncPairNewWaiting => 'Onay bekleniyor…';
+
+  @override
+  String get syncPairNewDone => 'Eşleşti. Verilerin bu telefonda açıldı.';
+
+  @override
+  String get syncPairNewExpired => 'Kodun süresi doldu. Yeni kod al.';
+
+  @override
+  String get syncPairNewRejected => 'Öbür cihaz bu isteği onaylamadı.';
+
+  @override
+  String get syncPairNewRetry => 'Yeni kod al';
+
+  @override
+  String get syncPairApproveTitle => 'Yeni cihazı onayla';
+
+  @override
+  String get syncPairApproveIntro =>
+      'Yalnız kendi elinde tuttuğun cihazda görünen kodu onayla; onaylanan cihaz eşitlenen tüm verilerini açabilir.';
+
+  @override
+  String get syncPairApproveAction => 'Onayla';
+
+  @override
+  String get syncPairApproveDone => 'Cihaz onaylandı.';
+
+  @override
+  String get syncPairApproveErrorInvalid => 'Bu kod geçerli değil.';
+
+  @override
+  String get syncPairApproveErrorExpired =>
+      'Bu kodun süresi doldu. Yeni cihazdan yeni kod iste.';
+
+  @override
+  String get syncPairApproveErrorUsed => 'Bu kod daha önce kullanıldı.';
 }

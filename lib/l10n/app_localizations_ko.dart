@@ -14030,4 +14030,178 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get chatEditFixLifestyleUnsupported =>
       '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
+
+  @override
+  String get syncChoiceTitle => '데이터를 어디에 보관할까요?';
+
+  @override
+  String get syncChoiceIntro => '나중에 설정에서 바꿀 수 있어요.';
+
+  @override
+  String get syncChoiceEncryptedTitle => '암호화 동기화 켜기 (권장)';
+
+  @override
+  String get syncChoiceEncryptedConsequence =>
+      '데이터는 휴대폰에서 암호화되어 내 기기들 사이에서 동기화되며, 새 휴대폰에서는 복구 코드나 페어링된 기기로 열 수 있습니다. 둘 다 잃어버리면 Yula Lab을 포함해 누구도 복구할 수 없습니다.';
+
+  @override
+  String get syncChoiceLocalTitle => '이 휴대폰에만 보관';
+
+  @override
+  String get syncChoiceLocalConsequence =>
+      '데이터가 이 휴대폰에만 남으므로, 먼저 내보내지 않고 휴대폰을 잃어버리거나 바꾸면 데이터가 사라집니다.';
+
+  @override
+  String get syncChoiceNotChosen => '아직 선택하지 않았어요. 선택하기 전까지 데이터는 이 휴대폰에만 남습니다.';
+
+  @override
+  String get syncChoiceContinue => '계속';
+
+  @override
+  String get syncChoiceSettingsTitle => '동기화';
+
+  @override
+  String get syncChoiceChange => '변경';
+
+  @override
+  String get syncRecoverySetupTitle => '내 복구 코드';
+
+  @override
+  String get syncRecoverySetupLossWarning =>
+      '이 코드를 잃어버리고 페어링된 기기도 없다면, 동기화된 데이터는 Yula Lab을 포함해 누구도 복구할 수 없습니다.';
+
+  @override
+  String get syncRecoverySetupWhy =>
+      '새 휴대폰에서 데이터를 열려면 이 코드가 필요합니다. 종이에 적거나 비밀번호 관리자에 보관하고, 다른 사람에게 알려주거나 스크린샷을 찍지 마세요.';
+
+  @override
+  String get syncRecoveryCodeLabel => '복구 코드';
+
+  @override
+  String get syncRecoveryCopyAction => '코드 복사';
+
+  @override
+  String get syncRecoveryCopied => '코드를 복사했어요.';
+
+  @override
+  String get syncRecoveryAckLabel =>
+      '이해했습니다. 이 코드나 페어링된 기기가 없으면 내 데이터를 복구할 수 없습니다.';
+
+  @override
+  String get syncRecoveryContinueAction => '저장했어요, 계속';
+
+  @override
+  String get syncRecoveryVerifyTitle => '코드 확인';
+
+  @override
+  String get syncRecoveryVerifyIntro =>
+      '저장한 코드를 입력하거나 붙여넣으세요. 일치할 때까지 암호화 동기화는 꺼진 상태로 유지됩니다.';
+
+  @override
+  String get syncRecoveryInputLabel => '복구 코드';
+
+  @override
+  String get syncRecoveryVerifyAction => '코드 확인하기';
+
+  @override
+  String get syncRecoveryVerifiedNote => '코드를 확인했어요.';
+
+  @override
+  String get syncRecoveryEnableAction => '암호화 동기화 켜기';
+
+  @override
+  String get syncRecoveryErrorFormat =>
+      '복구 코드 형식이 아니에요. 빠졌거나 더 들어간 문자가 없는지 확인하세요.';
+
+  @override
+  String get syncRecoveryErrorMismatch => '표시된 코드와 일치하지 않아요. 다시 시도하세요.';
+
+  @override
+  String get syncRecoveryErrorUnavailable =>
+      '지금은 암호화 동기화를 사용할 수 없어요. 데이터는 이 휴대폰에 남습니다.';
+
+  @override
+  String get syncRecoveryErrorNetwork => '서버에 연결할 수 없어요. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get syncRestoreTitle => '이 휴대폰에서 데이터 열기';
+
+  @override
+  String get syncRestoreIntro => '암호화 동기화를 켤 때 저장한 복구 코드를 입력하세요.';
+
+  @override
+  String get syncRestoreAction => '내 데이터 열기';
+
+  @override
+  String get syncRestoreSuccess => '이 휴대폰에서 데이터를 열었어요.';
+
+  @override
+  String get syncRestoreErrorWrong => '이 코드로는 데이터를 열 수 없어요. 확인하고 다시 시도하세요.';
+
+  @override
+  String get syncRestoreErrorNoRecord => '이 계정에서 암호화된 데이터를 찾지 못했어요.';
+
+  @override
+  String get syncRestoreNoCodeAction => '코드가 없어요';
+
+  @override
+  String get syncRestoreNoCodeBody =>
+      '대신 페어링된 기기를 사용하거나 이 휴대폰에서 새로 시작하세요. 코드도 페어링된 기기도 없으면 동기화된 데이터는 Yula Lab을 포함해 누구도 복구할 수 없습니다.';
+
+  @override
+  String get syncRestoreUsePairedAction => '페어링된 기기 사용';
+
+  @override
+  String get syncRestoreStartFreshAction => '이 휴대폰에서 새로 시작';
+
+  @override
+  String get syncPairCodeLabel => '페어링 코드';
+
+  @override
+  String get syncPairNewTitle => '페어링된 기기로 열기';
+
+  @override
+  String get syncPairNewIntro => '다른 기기에서 ‘새 기기 승인’을 선택하고 이 코드를 입력하세요.';
+
+  @override
+  String syncPairNewExpires(Object time) {
+    return '코드 유효 시간: $time까지';
+  }
+
+  @override
+  String get syncPairNewWaiting => '승인을 기다리는 중…';
+
+  @override
+  String get syncPairNewDone => '페어링되었어요. 이 휴대폰에서 데이터를 열었습니다.';
+
+  @override
+  String get syncPairNewExpired => '코드가 만료되었어요. 새 코드를 받으세요.';
+
+  @override
+  String get syncPairNewRejected => '다른 기기가 이 요청을 승인하지 않았어요.';
+
+  @override
+  String get syncPairNewRetry => '새 코드 받기';
+
+  @override
+  String get syncPairApproveTitle => '새 기기 승인';
+
+  @override
+  String get syncPairApproveIntro =>
+      '직접 손에 들고 있는 기기에 표시된 코드만 승인하세요. 승인된 기기는 동기화된 모든 데이터를 열 수 있습니다.';
+
+  @override
+  String get syncPairApproveAction => '승인';
+
+  @override
+  String get syncPairApproveDone => '기기를 승인했어요.';
+
+  @override
+  String get syncPairApproveErrorInvalid => '유효하지 않은 코드예요.';
+
+  @override
+  String get syncPairApproveErrorExpired => '코드가 만료되었어요. 새 기기에서 새 코드를 받으세요.';
+
+  @override
+  String get syncPairApproveErrorUsed => '이미 사용된 코드예요.';
 }

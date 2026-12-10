@@ -25308,6 +25308,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t edit a lifestyle entry from chat. Delete it and add it again with the right details. I changed nothing.'**
   String get chatEditFixLifestyleUnsupported;
+
+  /// No description provided for @syncChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should your data live?'**
+  String get syncChoiceTitle;
+
+  /// No description provided for @syncChoiceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later in Settings.'**
+  String get syncChoiceIntro;
+
+  /// No description provided for @syncChoiceEncryptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on encrypted sync (recommended)'**
+  String get syncChoiceEncryptedTitle;
+
+  /// No description provided for @syncChoiceEncryptedConsequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is encrypted on your phone and syncs across your devices; you reopen it on a new phone with your recovery code or a paired device, and if you lose both, nobody, including Yula Lab, can bring it back.'**
+  String get syncChoiceEncryptedConsequence;
+
+  /// No description provided for @syncChoiceLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it only on this phone'**
+  String get syncChoiceLocalTitle;
+
+  /// No description provided for @syncChoiceLocalConsequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays only on this phone, so if you lose or change phones without exporting it first, it is gone.'**
+  String get syncChoiceLocalConsequence;
+
+  /// No description provided for @syncChoiceNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t chosen yet; until you do, your data stays only on this phone.'**
+  String get syncChoiceNotChosen;
+
+  /// No description provided for @syncChoiceContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get syncChoiceContinue;
+
+  /// No description provided for @syncChoiceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncChoiceSettingsTitle;
+
+  /// No description provided for @syncChoiceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get syncChoiceChange;
+
+  /// No description provided for @syncRecoverySetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery code'**
+  String get syncRecoverySetupTitle;
+
+  /// No description provided for @syncRecoverySetupLossWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose this code and have no paired device, nobody can bring your synced data back, including Yula Lab.'**
+  String get syncRecoverySetupLossWarning;
+
+  /// No description provided for @syncRecoverySetupWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'You need this code to open your data on a new phone. Write it down or keep it in a password manager; don\'t share it or take a screenshot.'**
+  String get syncRecoverySetupWhy;
+
+  /// No description provided for @syncRecoveryCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get syncRecoveryCodeLabel;
+
+  /// No description provided for @syncRecoveryCopyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get syncRecoveryCopyAction;
+
+  /// No description provided for @syncRecoveryCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied.'**
+  String get syncRecoveryCopied;
+
+  /// No description provided for @syncRecoveryAckLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand: without this code or a paired device, my data cannot be recovered.'**
+  String get syncRecoveryAckLabel;
+
+  /// No description provided for @syncRecoveryContinueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved it, continue'**
+  String get syncRecoveryContinueAction;
+
+  /// No description provided for @syncRecoveryVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your code'**
+  String get syncRecoveryVerifyTitle;
+
+  /// No description provided for @syncRecoveryVerifyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste the code you saved. Encrypted sync stays off until it matches.'**
+  String get syncRecoveryVerifyIntro;
+
+  /// No description provided for @syncRecoveryInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get syncRecoveryInputLabel;
+
+  /// No description provided for @syncRecoveryVerifyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check code'**
+  String get syncRecoveryVerifyAction;
+
+  /// No description provided for @syncRecoveryVerifiedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Code confirmed.'**
+  String get syncRecoveryVerifiedNote;
+
+  /// No description provided for @syncRecoveryEnableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on encrypted sync'**
+  String get syncRecoveryEnableAction;
+
+  /// No description provided for @syncRecoveryErrorFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn\'t look like a recovery code. Check for missing or extra characters.'**
+  String get syncRecoveryErrorFormat;
+
+  /// No description provided for @syncRecoveryErrorMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This code doesn\'t match the one shown. Try again.'**
+  String get syncRecoveryErrorMismatch;
+
+  /// No description provided for @syncRecoveryErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync isn\'t available right now. Your data stays on this phone.'**
+  String get syncRecoveryErrorUnavailable;
+
+  /// No description provided for @syncRecoveryErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your connection and try again.'**
+  String get syncRecoveryErrorNetwork;
+
+  /// No description provided for @syncRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your data on this phone'**
+  String get syncRestoreTitle;
+
+  /// No description provided for @syncRestoreIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the recovery code you saved when you turned on encrypted sync.'**
+  String get syncRestoreIntro;
+
+  /// No description provided for @syncRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my data'**
+  String get syncRestoreAction;
+
+  /// No description provided for @syncRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is open on this phone.'**
+  String get syncRestoreSuccess;
+
+  /// No description provided for @syncRestoreErrorWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This code can\'t open your data. Check it and try again.'**
+  String get syncRestoreErrorWrong;
+
+  /// No description provided for @syncRestoreErrorNoRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'No encrypted data was found for this account.'**
+  String get syncRestoreErrorNoRecord;
+
+  /// No description provided for @syncRestoreNoCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t have my code'**
+  String get syncRestoreNoCodeAction;
+
+  /// No description provided for @syncRestoreNoCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a paired device instead, or start fresh on this phone. Without the code or a paired device, your synced data can\'t be recovered by anyone, including Yula Lab.'**
+  String get syncRestoreNoCodeBody;
+
+  /// No description provided for @syncRestoreUsePairedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a paired device'**
+  String get syncRestoreUsePairedAction;
+
+  /// No description provided for @syncRestoreStartFreshAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh on this phone'**
+  String get syncRestoreStartFreshAction;
+
+  /// No description provided for @syncPairCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get syncPairCodeLabel;
+
+  /// No description provided for @syncPairNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with a paired device'**
+  String get syncPairNewTitle;
+
+  /// No description provided for @syncPairNewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'On your other device, choose “Approve a new device” and enter this code.'**
+  String get syncPairNewIntro;
+
+  /// No description provided for @syncPairNewExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Code valid until {time}'**
+  String syncPairNewExpires(Object time);
+
+  /// No description provided for @syncPairNewWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval…'**
+  String get syncPairNewWaiting;
+
+  /// No description provided for @syncPairNewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired. Your data is open on this phone.'**
+  String get syncPairNewDone;
+
+  /// No description provided for @syncPairNewExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code expired. Get a new one.'**
+  String get syncPairNewExpired;
+
+  /// No description provided for @syncPairNewRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device didn\'t approve this request.'**
+  String get syncPairNewRejected;
+
+  /// No description provided for @syncPairNewRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new code'**
+  String get syncPairNewRetry;
+
+  /// No description provided for @syncPairApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve a new device'**
+  String get syncPairApproveTitle;
+
+  /// No description provided for @syncPairApproveIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Only approve a code shown on a device you are holding yourself; an approved device can open all your synced data.'**
+  String get syncPairApproveIntro;
+
+  /// No description provided for @syncPairApproveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get syncPairApproveAction;
+
+  /// No description provided for @syncPairApproveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Device approved.'**
+  String get syncPairApproveDone;
+
+  /// No description provided for @syncPairApproveErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t valid.'**
+  String get syncPairApproveErrorInvalid;
+
+  /// No description provided for @syncPairApproveErrorExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That code expired. Ask the new device for a fresh one.'**
+  String get syncPairApproveErrorExpired;
+
+  /// No description provided for @syncPairApproveErrorUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'That code was already used.'**
+  String get syncPairApproveErrorUsed;
 }
 
 class _AppLocalizationsDelegate
