@@ -94,6 +94,24 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       _error = null;
     });
 
+    // `appDatabaseProvider` önceki (başarısız) açılışı ÖNBELLEKTE tutar: eski
+    // örnek yeniden denemede aynı hatayı verir. Taze örnek için sağlayıcı
+    // yenilenir, eski örnek beklenerek kapatılır (LIFE-229A).
+    if (ref.exists(appDatabaseProvider)) {
+      final stale = ref.read(appDatabaseProvider);
+      ref.invalidate(appDatabaseProvider);
+      try {
+        await stale.close();
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _status = DbBootStatus.failedUnknown;
+          _error = e;
+        });
+        return;
+      }
+    }
+
     final db = ref.read(appDatabaseProvider);
     final status = await DbOpenGuard.open(db);
 
