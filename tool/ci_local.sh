@@ -2,12 +2,14 @@
 # LIFE-006 — Yerel CI eşleniği: .github/workflows/ci.yml + architecture.yml adımlarını TEK komutla yerelde koşar.
 #
 # Kullanım (depo kökünden ya da herhangi bir yerden):
-#   tool/ci_local.sh                 PR profili: pub get · analyze · kapılar · kanca · tam test · debug APK smoke
-#   tool/ci_local.sh --quick         hızlı: pub get · analyze · kapılar · kanca (ağır adım yok)
+#   tool/ci_local.sh                 PR profili (TEK KABUL KAPISI, LIFE-025): pub get · analyze · kapılar · kanca · deno · gitleaks ·
+#                                    lisans · osv · mimari test · supabase SQL · rust · tam test (+kapsama) · değişen satır ≥%80 · debug APK
+#   tool/ci_local.sh --quick         hızlı: pub get · analyze · kapılar · kanca · deno · gitleaks (ağır adım yok)
 #   tool/ci_local.sh --main          PR profili + release AAB (imzasız) · 16 KiB ELF hizası · AAB bütçesi (main'e push eşleniği)
 #   tool/ci_local.sh --dry-run       adımları ve kayıt biçimini yazar, hiçbir şeyi koşmaz
 #   tool/ci_local.sh --compare-ci    bitince uzaktaki check-run sonuçlarını TEK okumayla tek satır karşılaştırır (gh gerekir; döngü yok)
-#   tool/ci_local.sh --out DIR       kayıt dizini (varsayılan build/ci_local/<UTC damga>)
+#   tool/ci_local.sh --only a,b      yalnız adlı adımlar (hata ayıklama); makbuz profil=kismi(..) yazar, KABUL makbuzu sayılmaz
+#   tool/ci_local.sh --out DIR      kayıt dizini (varsayılan build/ci_local/<UTC damga>)
 #   tool/ci_local.sh --no-lock       ağır işleri agir-is-kilidi olmadan koş (YALNIZ kilit aracı yoksa; kayıtta "kilit=hayır")
 #
 # Ağır adımlar (tam test, debug APK, release AAB) `holding/bin/agir-is-kilidi calistir --` ile koşar (ortak makine kuralı,
@@ -17,9 +19,13 @@
 # Denetlenen depo: bu betiğin bulunduğu worktree (kökü betik konumundan alınır; her worktree kendi tool/ci_local.sh'ini koşar).
 #
 # Kayıt (OUT dizini): <adım>.log · steps.tsv (adım, durum, sn, kilit, ayrıntı) · summary.md · result.txt (ilk satır CI-LOCAL sonucu;
-# --compare-ci ikinci bir CI-KARŞILAŞTIRMA satırı ekler).
-# Son satır biçimi (CI karşılaştırması için tek satır):
-#   CI-LOCAL PASS|FAIL · profil=<p> · sha=<8>[+kirli] · analyze=<n sorun> · test=<geçen>/<atlanan>/<düşen> · süre=<sn>s · kilit=<evet|hayır|yok> · out=<dizin>
+# --compare-ci bir CI-KARŞILAŞTIRMA satırı ekler, ama MAKBUZ HER ZAMAN result.txt'in SON satırıdır).
+# MAKBUZ (son satır; PR gövdesine konur):
+#   CI-LOCAL PASS|FAIL|PLAN · profil=<p> · analyze=<n sorun> · test=<geçen>/<atlanan>/<düşen> · kapsama=<%|-> · unrun=<n>[(<adım,..>)] ·
+#   süre=<sn>s · kilit=<evet|hayır|yok> · out=<dizin> · sha=<tam 40> · kirli=<evet|hayır>
+# Kirli ağaçta (izlenen/izlenmeyen değişiklik) PASS yazılamaz: sonuç FAIL, kirli=evet. Araç kurulu değilse adım FAIL değil
+# `UNRUN(<araç> yok)` olur ve unrun=<n> ile sonuç satırında sayılır (sessiz geçmez; yeni araç kurulmaz).
+# Adım durumları: PASS · FAIL · UNRUN · SKIP (koşul yok, örn. rust/ dizini yok) · PLAN (--dry-run).
 #
 # KANCA NOKTASI (LIFE-090a — Y4/Y5/Y11 otomatik denetimi): tool/ci_local.d/*.sh sırayla koşar (kapılardan sonra, ağır
 # adımlardan önce). Kanca CI_LOCAL_ROOT (depo kökü) ve CI_LOCAL_OUT (kayıt dizini) alır; sıfır dışı çıkış = adım düşer.
@@ -40,6 +46,7 @@ DRY=0
 COMPARE=0
 USE_LOCK=1
 OUT=""
+ONLY=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -49,8 +56,9 @@ while [ $# -gt 0 ]; do
     --dry-run) DRY=1 ;;
     --compare-ci) COMPARE=1 ;;
     --no-lock) USE_LOCK=0 ;;
+    --only) shift; ONLY="${1:-}"; [ -n "$ONLY" ] || { echo "--only adım listesi ister (örn. deno,secrets)" >&2; exit 64; } ;;
     --out) shift; OUT="${1:-}"; [ -n "$OUT" ] || { echo "--out bir dizin ister" >&2; exit 64; } ;;
-    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
     *) echo "bilinmeyen seçenek: $1 (tool/ci_local.sh --help)" >&2; exit 64 ;;
   esac
   shift
@@ -106,8 +114,7 @@ step_gates() {
   fi
   python3 tool/tests/test_generate_catalog_locales.py || rc=1
   python3 tool/generate_catalog_locales.py --app-root . --check || rc=1
-  # LIFE-195: Edge Functions (Deno) — CI'daki `edge-functions` işiyle aynı betik
-  bash tool/edge_functions_check.sh || rc=1
+  # LIFE-195 Edge Functions (Deno) kapısı LIFE-025'ten beri ayrı `deno` adımıdır (tool/ci_local_extra.sh; deno yoksa UNRUN).
   return $rc
 }
 
@@ -134,12 +141,17 @@ step_elf() {
 # ── Çalıştırıcı ─────────────────────────────────────────────────────────────
 TOTAL=0
 FAILED=0
+UNRUN_N=0
+UNRUN_NAMES=""
+COVERAGE_PCT="-"
 T0=$SECONDS
 
 # run_step <ad> <ağır:0|1> <komut...>
 run_step() {
   local name="$1" heavy="$2" log="$OUT/$1.log" start rc=0 lock="-" detail=""
   shift 2
+  # --only: listede olmayan adım sessizce atlanmaz, hiç sayılmaz; makbuz `profil=kismi` olur (kabul makbuzu DEĞİLDİR).
+  if [ -n "$ONLY" ]; then case ",$ONLY," in *",$name,"*) ;; *) return 0 ;; esac; fi
   TOTAL=$((TOTAL + 1))
   if [ "$DRY" = 1 ]; then
     [ "$heavy" = 1 ] && lock="$LOCK_LABEL"
@@ -174,14 +186,24 @@ run_step() {
       detail="geçen=$p atlanan=$s düşen=$f" ;;
   esac
   local secs=$((SECONDS - start)) status=PASS
-  [ "$rc" -eq 0 ] || { status=FAIL; FAILED=$((FAILED + 1)); }
+  case "$rc" in
+    0) ;;
+    77) status=UNRUN; UNRUN_N=$((UNRUN_N + 1)); UNRUN_NAMES="${UNRUN_NAMES:+$UNRUN_NAMES,}$name"
+        detail="$(grep -E '^UNRUN\(' "$log" | tail -n 1)"; detail="${detail:-UNRUN(neden yok)}" ;;
+    78) status=SKIP; detail="$(grep -E '^SKIP\(' "$log" | tail -n 1)" ;;
+    *) status=FAIL; FAILED=$((FAILED + 1)) ;;
+  esac
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$status" "$secs" "$lock" "${detail:--}" >> "$STEPS_TSV"
   echo "  [$status] $name (${secs}s${detail:+, $detail}) → ${log#"$ROOT"/}"
 }
 
 SHA="$(git rev-parse --short=8 HEAD 2>/dev/null || echo bilinmiyor)"
+FULLSHA="$(git rev-parse HEAD 2>/dev/null || echo bilinmiyor)"
 DIRTY=""
 [ -n "$(git status --porcelain 2>/dev/null)" ] && DIRTY="+kirli"
+BASE_REF="${CI_LOCAL_BASE:-main}"
+export CI_LOCAL_ROOT="$ROOT" CI_LOCAL_OUT="$OUT" CI_LOCAL_BASE="$BASE_REF"
+EXTRA="bash tool/ci_local_extra.sh"
 
 echo "ci_local · profil=$PROFILE · sha=$SHA$DIRTY · kilit=$LOCK_LABEL · out=$OUT"
 [ "$DRY" = 1 ] && echo "(--dry-run: hiçbir adım koşmaz)"
@@ -190,9 +212,18 @@ run_step pubget  0 step_pubget
 run_step analyze 0 step_analyze
 run_step gates   0 step_gates
 run_step hooks   0 step_hooks
+run_step deno    0 $EXTRA deno
+run_step secrets 0 $EXTRA secrets
 if [ "$PROFILE" != quick ]; then
+  run_step license 0 $EXTRA license
+  run_step osv     0 $EXTRA osv
+  run_step arch_test 0 $EXTRA arch
+  run_step sql     0 $EXTRA sql
+  run_step rust    1 $EXTRA rust
   # LIFE-220: iki aşama (ana paket, sonra iç içe `flutter test` açan testler) — bkz. tool/ci_local_test.sh
-  run_step test 1 bash tool/ci_local_test.sh
+  # LIFE-025: kapsama (lcov) aynı koşuda toplanır; değişen satır kapısı onu okur.
+  run_step test 1 env CI_LOCAL_COVERAGE_DIR="$OUT/coverage" bash tool/ci_local_test.sh
+  run_step diff_cov 0 python3 -I tool/ci_local_diffcov.py --lcov "$OUT/coverage/a1.info" --lcov "$OUT/coverage/a2.info" --base "$BASE_REF" --min 80
   run_step apk_smoke 1 flutter build apk --debug
 fi
 if [ "$PROFILE" = main ]; then
@@ -204,6 +235,11 @@ fi
 DUR=$((SECONDS - T0))
 RESULT=PASS
 [ "$FAILED" -eq 0 ] || RESULT=FAIL
+# Makbuz kirliliği KOŞU SONUNDA da ölçülür (adımlar ağaçta iz bıraktıysa makbuz kirli sayılır); kirli ağaçta PASS yazılamaz.
+[ -n "$(git status --porcelain 2>/dev/null)" ] && DIRTY="+kirli"
+KIRLI=hayır
+[ -n "$DIRTY" ] && KIRLI=evet
+[ "$RESULT" = PASS ] && [ "$KIRLI" = evet ] && RESULT=FAIL
 [ "$DRY" = 1 ] && RESULT=PLAN
 
 val() { awk -F'\t' -v n="$1" -v c="$2" '$1==n{print $c}' "$STEPS_TSV"; }
@@ -222,8 +258,18 @@ if [ "$DRY" = 0 ] && [ "$PROFILE" != quick ]; then
   LOCK_USED="$(val test 4)"
 fi
 [ "$PROFILE" = quick ] && [ "$DRY" = 0 ] && LOCK_USED="-"   # hızlı profilde ağır adım yok
+[ -n "$LOCK_USED" ] || LOCK_USED="-"                         # --only ile test adımı yoksa
 
-LINE="CI-LOCAL $RESULT · profil=$PROFILE · sha=$SHA$DIRTY · analyze=$ANALYZE_N · test=$TEST_LABEL · süre=${DUR}s · kilit=$LOCK_USED · out=$OUT"
+if [ "$DRY" = 0 ] && [ -f "$OUT/diff_cov.log" ]; then
+  cp_="$(sed -nE 's/.*= %([0-9.]+) \(eşik.*/\1/p' "$OUT/diff_cov.log" | tail -n 1)"
+  [ -n "$cp_" ] && COVERAGE_PCT="%$cp_"
+fi
+UNRUN_LABEL="$UNRUN_N"
+[ "$UNRUN_N" -gt 0 ] && UNRUN_LABEL="$UNRUN_N($UNRUN_NAMES)"
+
+PROFILE_LABEL="$PROFILE"
+[ -n "$ONLY" ] && PROFILE_LABEL="kismi($ONLY)"   # parçalı koşu kabul makbuzu sayılmaz
+LINE="CI-LOCAL $RESULT · profil=$PROFILE_LABEL · analyze=$ANALYZE_N · test=$TEST_LABEL · kapsama=$COVERAGE_PCT · unrun=$UNRUN_LABEL · süre=${DUR}s · kilit=$LOCK_USED · out=$OUT · sha=$FULLSHA · kirli=$KIRLI"
 
 {
   echo "# CI-LOCAL özeti"
@@ -245,12 +291,11 @@ LINE="CI-LOCAL $RESULT · profil=$PROFILE · sha=$SHA$DIRTY · analyze=$ANALYZE_
   echo ""
   echo "$LINE"
 } > "$OUT/summary.md"
-echo "$LINE" > "$OUT/result.txt"
-echo "$LINE"
+: > "$OUT/result.txt"
 
 # ── CI ile tek satır karşılaştırma (isteğe bağlı; TEK okuma, döngü yok) ────────
+# Karşılaştırma satırı makbuzdan ÖNCE yazılır: result.txt'in son satırı her zaman makbuzdur.
 if [ "$COMPARE" = 1 ] && [ "$DRY" = 0 ]; then
-  FULLSHA="$(git rev-parse HEAD 2>/dev/null)"
   REMOTE=""
   if command -v gh >/dev/null 2>&1; then
     REMOTE="$(gh api "repos/{owner}/{repo}/commits/$FULLSHA/check-runs" \
@@ -261,7 +306,10 @@ if [ "$COMPARE" = 1 ] && [ "$DRY" = 0 ]; then
   echo "$CMP"
   echo "$CMP" >> "$OUT/result.txt"
 fi
+echo "$LINE" >> "$OUT/result.txt"
+echo "$LINE"
 
 [ "$DRY" = 1 ] && exit 0
-[ "$FAILED" -eq 0 ] && exit 0
+[ "$RESULT" = PASS ] && exit 0
+[ "$KIRLI" = evet ] && [ "$FAILED" -eq 0 ] && echo "kirli ağaç: makbuzda PASS yazılamaz (değişiklikleri commit'le, yeniden koş)" >&2
 exit 1
