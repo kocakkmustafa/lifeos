@@ -2,8 +2,8 @@
   "_comment": "LIFE-192: what each Edge Function may do with the service key, taken from the code. authority_test.ts is a best-effort source scan for the call shapes the code uses today: it fails when the code and this table drift apart in either direction and reports shapes it cannot read, but it cannot see calls made through an alias or an outside helper (see functions/README.md, Authority table). All five functions still use the same service_role credential on the live project; this table is the reviewed claim, not an enforced database role.",
   "apple-asn-v2": {
     "tables": {
-      "subscriptions": ["select", "upsert"],
-      "webhook_events": ["delete", "insert", "update"]
+      "subscriptions": ["select", "update", "upsert"],
+      "webhook_events": ["delete", "insert", "select", "update"]
     },
     "rpc": [],
     "authAdmin": false
