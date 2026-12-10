@@ -12,20 +12,23 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import {
-  type AppleEnvironment,
   createAppleHandler,
+  isTerminalOutcome,
+  parseAllowedEnvironments,
   type WebhookFields,
+  type WriteResult,
 } from "./handler.ts";
+import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
 
 const APPLE_BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ??
   "com.mustafakaankocak.lifeos";
-// Comma-separated. Default accepts both because TestFlight and App Review
-// purchases are Sandbox; set to "Production" once that is no longer needed.
-const APPLE_ALLOWED_ENVIRONMENTS = (Deno.env.get("APPLE_ALLOWED_ENVIRONMENTS") ??
-  "Production,Sandbox").split(",").map((s) => s.trim()).filter((s) =>
-    s === "Production" || s === "Sandbox"
-  ) as AppleEnvironment[];
+// Comma-separated. DEFAULT IS PRODUCTION ONLY: an unset or unreadable value
+// never admits Sandbox. TestFlight / App Review purchases are Sandbox, so a
+// deployment that needs them sets "Production,Sandbox" explicitly.
+const APPLE_ALLOWED_ENVIRONMENTS = parseAllowedEnvironments(
+  Deno.env.get("APPLE_ALLOWED_ENVIRONMENTS"),
+);
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
   "";
@@ -49,15 +52,50 @@ Deno.serve(createAppleHandler({
     if (error) throw new Error(`existing_lookup_failed: ${error.message}`);
     return data;
   },
-  upsertSubscription: async (row) => {
-    const { error } = await client().from("subscriptions")
-      .upsert(row, { onConflict: "store,original_transaction_id" });
-    return { error };
-  },
+  writeSubscription,
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
   settleEvent: markWebhookOutcome,
 }));
+
+/**
+ * First-owner-wins write in statements that are each atomic in Postgres
+ * (LIFE-170), instead of a read followed by an upsert that could overwrite
+ * `user_id` when two deliveries race:
+ *   1. INSERT ... ON CONFLICT DO NOTHING — creates the row only if absent.
+ *   2. Otherwise a conditional UPDATE. With an owner in the row, its WHERE
+ *      matches only an unowned row or one already owned by that same user, so
+ *      a different owner matches zero rows (→ owner_conflict). Without an
+ *      owner the `user_id` column is not part of the update at all.
+ * `row.user_id` is UUID-validated by the handler, so the filter value is safe.
+ */
+async function writeSubscription(
+  row: SubscriptionRow,
+): Promise<WriteResult> {
+  const db = client();
+  const inserted = await db.from("subscriptions")
+    .upsert(row, {
+      onConflict: "store,original_transaction_id",
+      ignoreDuplicates: true,
+    })
+    .select("original_transaction_id");
+  if (inserted.error) return { kind: "error", message: inserted.error.message };
+  if (inserted.data && inserted.data.length > 0) return { kind: "written" };
+
+  const { user_id: owner, ...rest } = row;
+  let q = db.from("subscriptions")
+    .update(owner ? row : rest)
+    .eq("store", row.store)
+    .eq("original_transaction_id", row.original_transaction_id);
+  if (owner) q = q.or(`user_id.is.null,user_id.eq.${owner}`);
+  const updated = await q.select("original_transaction_id");
+  if (updated.error) return { kind: "error", message: updated.error.message };
+  if (updated.data && updated.data.length > 0) return { kind: "written" };
+  return owner ? { kind: "owner_conflict" } : {
+    kind: "error",
+    message: "row_vanished",
+  };
+}
 
 /**
  * Records this notification in the shared webhook_events ledger: DEDUP by
@@ -81,8 +119,18 @@ async function recordWebhookEvent(
       redrive_payload: fields.redrivePayload ?? null,
     });
     if (!error) return "new";
-    // 23505 = unique_violation → Apple is retrying one we already handled.
-    if ((error as { code?: string }).code === "23505") return "duplicate";
+    // 23505 = unique_violation → Apple is retrying a notification we have a
+    // gate row for. It is a duplicate ONLY if that delivery reached a final
+    // outcome; a row still "received"/"error" (crash, failed cleanup) proves
+    // nothing was applied, so the redelivery is processed again (the write is
+    // idempotent). If the outcome cannot be read, process rather than drop.
+    if ((error as { code?: string }).code === "23505") {
+      const { data: prior, error: readError } = await client()
+        .from("webhook_events").select("outcome")
+        .eq("store", "apple").eq("event_id", eventId).maybeSingle();
+      if (readError) return "unknown";
+      return isTerminalOutcome(prior?.outcome) ? "duplicate" : "unknown";
+    }
     console.warn("apple-asn-v2: webhook_events insert warning", error.message);
     return "unknown";
   } catch (err) {

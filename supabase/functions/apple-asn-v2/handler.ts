@@ -20,6 +20,39 @@ import {
 
 export type AppleEnvironment = "Sandbox" | "Production";
 
+/**
+ * Environments a deployment accepts. DEFAULT IS PRODUCTION ONLY (LIFE-170):
+ * an unset, empty or unreadable value must never open the shared entitlement
+ * path to Sandbox purchases. Sandbox is an explicit opt-in
+ * (`APPLE_ALLOWED_ENVIRONMENTS=Production,Sandbox`).
+ */
+export function parseAllowedEnvironments(
+  raw: string | undefined | null,
+): AppleEnvironment[] {
+  const parsed = (raw ?? "").split(",").map((s) => s.trim()).filter((
+    s,
+  ): s is AppleEnvironment => s === "Production" || s === "Sandbox");
+  return parsed.length > 0 ? [...new Set(parsed)] : ["Production"];
+}
+
+/**
+ * Outcomes after which a redelivery is a true duplicate. A gate row that is
+ * still "received" or "error" proves nothing was applied, so a redelivery must
+ * be processed (the write is idempotent). Only these suppress it.
+ */
+const TERMINAL_OUTCOMES = new Set([
+  "applied",
+  "unattributed",
+  "owner_conflict",
+  "stale",
+  "ignored_unknown_type",
+  "ignored_no_data",
+  "ignored_no_transaction",
+]);
+export function isTerminalOutcome(outcome: string | null | undefined): boolean {
+  return !!outcome && TERMINAL_OUTCOMES.has(outcome);
+}
+
 export type ExistingSubscription = {
   user_id: string | null;
   store_event_at: string | null;
@@ -34,18 +67,28 @@ export type WebhookFields = {
   redrivePayload?: Record<string, unknown> | null;
 };
 
+export type WriteResult =
+  | { kind: "written" }
+  | { kind: "owner_conflict" }
+  | { kind: "error"; message: string };
+
 export type AppleDependencies = {
   bundleId: string;
-  /** Environments this deployment accepts (default both; see index.ts). */
+  /** Environments this deployment accepts (see parseAllowedEnvironments). */
   allowedEnvironments: AppleEnvironment[];
   /** Verifies the whole x5c chain and returns the decoded payload; throws. */
   verifyJws<T>(jws: string): Promise<T>;
   findExisting(
     originalTransactionId: string,
   ): Promise<ExistingSubscription>;
-  upsertSubscription(
-    row: SubscriptionRow,
-  ): Promise<{ error: { message: string } | null }>;
+  /**
+   * Writes the row so that the FIRST bound owner can never be replaced, in one
+   * atomic step per statement (index.ts): insert-if-absent, otherwise a
+   * conditional update whose WHERE only matches an unowned row or one already
+   * owned by `row.user_id`. When `row.user_id` is null the owner column is left
+   * untouched. A conditional update that matches nothing is `owner_conflict`.
+   */
+  writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
   recordEvent(
     eventId: string,
     fields: WebhookFields,
@@ -54,10 +97,39 @@ export type AppleDependencies = {
   settleEvent(eventId: string, outcome: string): Promise<void>;
 };
 
+/** Statuses that only take entitlement away; safe to apply on any owner. */
+const RESTRICTIVE: SubscriptionStatus[] = ["expired", "refunded", "revoked"];
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // A notification is one JWS with a 3-certificate x5c chain (a few KiB).
 const MAX_BODY_BYTES = 64 * 1024;
 
 export function createAppleHandler(deps: AppleDependencies) {
+  const checkEnvelope = (
+    data: { bundleId?: string; environment?: string } | undefined,
+  ): Response | null => {
+    if (!data?.bundleId || data.bundleId !== deps.bundleId) {
+      console.warn(
+        `apple-asn-v2: rejecting bundleId (got=${data?.bundleId ?? "none"})`,
+      );
+      return jsonResponse({ error: "bundle_id_mismatch" }, 400);
+    }
+    if (
+      !data.environment ||
+      !deps.allowedEnvironments.includes(data.environment as AppleEnvironment)
+    ) {
+      console.warn(
+        `apple-asn-v2: rejecting environment (got=${
+          data.environment ?? "none"
+        })`,
+      );
+      return jsonResponse({ error: "environment_mismatch" }, 400);
+    }
+    return null;
+  };
+
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") {
       return new Response("Method Not Allowed", { status: 405 });
@@ -87,37 +159,48 @@ export function createAppleHandler(deps: AppleDependencies) {
       return jsonResponse({ error: "invalid_signature" }, 400);
     }
 
-    // TEST carries no transaction and often no data; acknowledge.
+    const data = payload.data;
+
+    // TEST: acknowledge, but a TEST that names another app/environment is not
+    // ours. (Apple's own TEST carries data; absent data is simply acked.)
     if (payload.notificationType === "TEST") {
+      if (data) {
+        const bad = checkEnvelope(data);
+        if (bad) return bad;
+      }
       console.log("apple-asn-v2: TEST notification received");
       return jsonResponse({ ok: true, notificationType: "TEST" }, 200);
     }
 
-    // LIFE-170: bundle id and environment are MANDATORY, not "checked if
-    // present" — a payload that simply omits them used to skip the guard.
-    const data = payload.data;
-    if (!data?.bundleId || data.bundleId !== deps.bundleId) {
-      console.warn(
-        `apple-asn-v2: rejecting bundleId (got=${data?.bundleId ?? "none"})`,
-      );
-      return jsonResponse({ error: "bundle_id_mismatch" }, 400);
-    }
-    if (
-      !data.environment ||
-      !deps.allowedEnvironments.includes(data.environment)
-    ) {
-      console.warn(
-        `apple-asn-v2: rejecting environment (got=${
-          data.environment ?? "none"
-        })`,
-      );
-      return jsonResponse({ error: "environment_mismatch" }, 400);
-    }
     if (
       !payload.notificationUUID || typeof payload.notificationUUID !== "string"
     ) {
       return jsonResponse({ error: "missing_notification_uuid" }, 400);
     }
+
+    // Some verified types carry no `data` at all (RESCIND_CONSENT has appData,
+    // EXTERNAL_PURCHASE_TOKEN has externalPurchaseToken, RENEWAL_EXTENSION
+    // SUMMARY has summary). They never touch subscription state: log the type,
+    // keep a ledger row, acknowledge so Apple stops retrying.
+    if (!data) {
+      console.warn(
+        `apple-asn-v2: notificationType=${payload.notificationType} carries no data; state unchanged`,
+      );
+      await deps.recordEvent(payload.notificationUUID, {
+        notificationType: payload.notificationType,
+        outcome: "ignored_no_data",
+        detail: { subtype: payload.subtype ?? null },
+      });
+      return jsonResponse(
+        { ok: true, skipped: true, reason: "no_data" },
+        200,
+      );
+    }
+
+    // LIFE-170: bundle id and environment are MANDATORY, not "checked if
+    // present" — a payload that simply omits them used to skip the guard.
+    const badEnvelope = checkEnvelope(data);
+    if (badEnvelope) return badEnvelope;
 
     // Inner JWS: an unverifiable one is rejected, never silently dropped.
     let transactionInfo: AppleJWSTransactionDecodedPayload | null = null;
@@ -142,18 +225,23 @@ export function createAppleHandler(deps: AppleDependencies) {
       console.warn(
         `apple-asn-v2: no transaction info for notificationType=${payload.notificationType}`,
       );
+      await deps.recordEvent(payload.notificationUUID, {
+        notificationType: payload.notificationType,
+        outcome: "ignored_no_transaction",
+        detail: { subtype: payload.subtype ?? null },
+      });
       return jsonResponse(
         { ok: true, skipped: true, reason: "no_transaction_info" },
         200,
       );
     }
 
-    // The inner transaction must belong to the same app/environment as the
-    // envelope, and must carry the identity we key the row on.
+    // The inner transaction must belong to the same app AND environment as
+    // the envelope (an absent inner environment is a mismatch, not a pass),
+    // and must carry the identity we key the row on.
     if (
       transactionInfo.bundleId !== deps.bundleId ||
-      (transactionInfo.environment &&
-        transactionInfo.environment !== data.environment)
+      transactionInfo.environment !== data.environment
     ) {
       return jsonResponse({ error: "transaction_mismatch" }, 400);
     }
@@ -203,10 +291,6 @@ export function createAppleHandler(deps: AppleDependencies) {
       );
     }
 
-    // LIFE-170: the first verified owner of a purchase is the owner. A later
-    // notification carrying another (or no) appAccountToken can neither move
-    // the row to a different account nor orphan it; and a notification older
-    // than what is stored cannot overwrite newer state.
     let existing: ExistingSubscription;
     try {
       existing = await deps.findExisting(row.original_transaction_id);
@@ -216,11 +300,17 @@ export function createAppleHandler(deps: AppleDependencies) {
       await deps.releaseEvent(payload.notificationUUID);
       return jsonResponse({ error: "ownership_lookup_failed" }, 500);
     }
-    if (existing) {
-      if (
-        existing.user_id &&
-        (!row.user_id || row.user_id !== existing.user_id)
-      ) {
+
+    // The first verified owner of a purchase stays the owner (LIFE-170).
+    //  - token absent         → write, owner column untouched;
+    //  - same token           → normal write;
+    //  - UNBOUND row          → this token claims it (atomically, below);
+    //  - a DIFFERENT token    → ownership never moves. Only a notification
+    //    that takes entitlement away (expired/refunded/revoked) is applied,
+    //    to the existing owner; anything else is recorded as owner_conflict.
+    let ownerClaim = row.user_id;
+    if (existing?.user_id && row.user_id && row.user_id !== existing.user_id) {
+      if (!RESTRICTIVE.includes(row.status)) {
         console.warn(
           `apple-asn-v2: owner conflict on otid=${row.original_transaction_id}; write refused`,
         );
@@ -230,27 +320,47 @@ export function createAppleHandler(deps: AppleDependencies) {
           200,
         );
       }
-      if (
-        row.store_event_at && existing.store_event_at &&
-        Date.parse(row.store_event_at) < Date.parse(existing.store_event_at)
-      ) {
-        await deps.settleEvent(payload.notificationUUID, "stale");
-        return jsonResponse(
-          { ok: true, skipped: true, reason: "stale_notification" },
-          200,
-        );
-      }
+      ownerClaim = null;
+    }
+    row.user_id = ownerClaim;
+
+    if (
+      existing && row.store_event_at && existing.store_event_at &&
+      Date.parse(row.store_event_at) < Date.parse(existing.store_event_at)
+    ) {
+      await deps.settleEvent(payload.notificationUUID, "stale");
+      return jsonResponse(
+        { ok: true, skipped: true, reason: "stale_notification" },
+        200,
+      );
     }
 
-    if (!row.user_id) {
+    if (!row.user_id && !existing?.user_id) {
       console.warn(
         `apple-asn-v2: UNATTRIBUTED purchase — no appAccountToken on otid=${row.original_transaction_id}.`,
       );
     }
 
-    const { error } = await deps.upsertSubscription(row);
-    if (error) {
-      console.error("apple-asn-v2: supabase upsert failed", error);
+    let result: WriteResult;
+    try {
+      result = await deps.writeSubscription(row);
+    } catch (err) {
+      result = {
+        kind: "error",
+        message: err instanceof Error ? err.message : String(err),
+      };
+    }
+
+    if (result.kind === "owner_conflict") {
+      // Lost a race to a different first owner between the read and the write.
+      await deps.settleEvent(payload.notificationUUID, "owner_conflict");
+      return jsonResponse(
+        { ok: true, skipped: true, reason: "owner_conflict" },
+        200,
+      );
+    }
+    if (result.kind === "error") {
+      console.error("apple-asn-v2: subscription write failed", result.message);
       // Restore Apple's retry: the gate row would otherwise call it a duplicate.
       await deps.releaseEvent(payload.notificationUUID);
       await deps.recordEvent(`${payload.notificationUUID}:error`, {
@@ -258,7 +368,7 @@ export function createAppleHandler(deps: AppleDependencies) {
         originalTransactionId: row.original_transaction_id,
         notificationType: payload.notificationType,
         outcome: "error",
-        detail: { message: error.message },
+        detail: { message: result.message },
         redrivePayload: row as unknown as Record<string, unknown>,
       });
       return jsonResponse({ error: "db_upsert_failed" }, 500);
@@ -266,7 +376,7 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     await deps.settleEvent(
       payload.notificationUUID,
-      row.user_id ? "applied" : "unattributed",
+      row.user_id || existing?.user_id ? "applied" : "unattributed",
     );
     return jsonResponse(
       {
@@ -296,8 +406,12 @@ export function buildSubscriptionRow(
   status: SubscriptionStatus,
 ): SubscriptionRow {
   const productId = transactionInfo.productId;
-  const userId = transactionInfo.appAccountToken ??
+  // Only a UUID can be an owner (it is interpolated into a filter in index.ts).
+  const token = transactionInfo.appAccountToken ??
     renewalInfo?.appAccountToken ?? null;
+  const userId = typeof token === "string" && UUID_RE.test(token)
+    ? token.toLowerCase()
+    : null;
   return {
     user_id: userId,
     store: "apple",
