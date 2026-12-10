@@ -83,7 +83,7 @@ started after a handler response.
 
 Bearer authentication is verified by Supabase Auth and live session ownership is
 rechecked after the SQL lock. Only server-written Production or Sandbox store
-entitlement rows authorize paid AI: Plus/Pro for journal and questions, Pro for
+entitlement rows authorize paid AI: Premium (and the legacy Plus/Pro rows, kept for restore) for journal and questions, Pro-mapped rows for
 metrics. Sandbox counts since owner decision 2026-10-30 (migration
 `20261030120000_ai_gateway_count_sandbox_subscribers.sql`): App Review and
 TestFlight purchase in Sandbox, and a reviewer who buys Premium must get the AI
@@ -222,8 +222,8 @@ to hard-code "extraction = normal + health + finance" in its consent screen (con
 line to LIFE-155/193). An optional, backward-compatible `taskFloor` field in the `GET`
 answer would remove that duplication; it is not part of this change.
 
-Manual records, omitted health fields and row identity remain preserved. Gemma
-files/adapters and user data remain intact; production startup does not initialize
+Manual records, omitted health fields and row identity remain preserved. Legacy
+local-model (Gemma) files/adapters and user data remain intact; production startup does not initialize
 or download the retired local inference route. Direct Gemini/automatic weekly
 summary routes stay retired. Platform speech retains its existing OS behavior.
 

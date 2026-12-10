@@ -174,9 +174,11 @@ Any unset key is gracefully degraded:
 - No `SUPABASE_URL` → cloud sync stays off, app is fully offline.
 - No `SENTRY_DSN` → crash reporting is disabled (CI / local dev friendly).
 - No `ENABLE_AI_GATEWAY=true` → online AI is compiled out and every AI entry
-  point stays hidden. Store builds that ship online AI must pass
+  point stays hidden. The gateway is an opt-in build-time choice: pass
   `--dart-define=ENABLE_AI_GATEWAY=true` (or `"ENABLE_AI_GATEWAY": "true"` in
-  the `--dart-define-from-file` JSON). See `docs/AI_GATEWAY.md`.
+  the `--dart-define-from-file` JSON) to enable it. The iOS CI script
+  `ci_scripts/lifeos_ios_ci_build.sh` does not pass it, so builds it produces
+  have online AI off. See `docs/AI_GATEWAY.md`.
 
 ### E2E mode
 
@@ -210,9 +212,10 @@ CI runs all three on every PR and main push (`.github/workflows/ci.yml`,
 
 ## Subscriptions
 
-There are two tiers, Free and Premium. Prices live in the stores; the app shows
-the store price. Feature gating is defined in
-`lib/core/services/premium_service.dart`.
+The only product family sold in the stores is Premium. Prices live in the
+stores; the app shows the store price. Feature gating is defined in
+`lib/core/services/premium_service.dart`, where the older Plus/Pro gate tiers
+(`PremiumTier.plus` / `.pro`) remain for restore and compatibility only.
 
 Product IDs for new sales (`SubscriptionService`):
 
