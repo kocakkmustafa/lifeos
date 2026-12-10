@@ -96,7 +96,7 @@ function fixture(existing: ExistingSubscription = null) {
         body: JSON.stringify(b),
       }),
     );
-  return { send, rows, gates, upserts: () => upserts };
+  return { send, handler, rows, gates, upserts: () => upserts };
 }
 
 Deno.test("baseline: a valid verified renewal writes the row", async () => {
@@ -106,6 +106,36 @@ Deno.test("baseline: a valid verified renewal writes the row", async () => {
   assert(f.rows.length === 1, "one write");
   assert(f.rows[0].status === "active", "active");
   assert(f.rows[0].user_id === OWNER, "owner");
+});
+
+Deno.test("oversize body (Content-Length) → 413, no write", async () => {
+  const f = fixture();
+  const res = await f.send({ signedPayload: "x".repeat(70 * 1024) });
+  assert(res.status === 413, `status ${res.status}`);
+  assert((await res.json()).error === "payload_too_large", "error code");
+  assert(f.upserts() === 0, "no write");
+});
+
+Deno.test("oversize chunked body without Content-Length → 413, no write", async () => {
+  const f = fixture();
+  const chunk = new TextEncoder().encode("x".repeat(16 * 1024));
+  let sent = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (sent++ < 8) controller.enqueue(chunk);
+      else controller.close();
+    },
+  });
+  const res = await f.handler(
+    new Request("https://x.test/", {
+      method: "POST",
+      body: stream,
+      // deno-lint-ignore no-explicit-any
+      duplex: "half",
+    } as any),
+  );
+  assert(res.status === 413, `status ${res.status}`);
+  assert(f.upserts() === 0, "no write");
 });
 
 Deno.test("forged chain: no write", async () => {
@@ -234,8 +264,7 @@ Deno.test("ownership lookup failure: no write and retry stays possible", async (
   const deps = {
     bundleId: BUNDLE,
     allowedEnvironments: ["Production" as const],
-    verifyJws: <T>(s: string) =>
-      Promise.resolve(JSON.parse(s.slice(3)) as T),
+    verifyJws: <T>(s: string) => Promise.resolve(JSON.parse(s.slice(3)) as T),
     findExisting: () => Promise.reject(new Error("db down")),
     upsertSubscription: () => {
       throw new Error("must not write");

@@ -2,6 +2,11 @@
 // (JWS chain verification, Supabase) so negative cases run offline in tests.
 // Ports are injected by index.ts; this file imports nothing remote.
 import {
+  BodyTooLargeError,
+  readLimitedText,
+  tooLargeResponse,
+} from "../_shared/body_limit.ts";
+import {
   AppleJWSRenewalInfoDecodedPayload,
   AppleJWSTransactionDecodedPayload,
   AppleNotificationSubtype,
@@ -49,6 +54,9 @@ export type AppleDependencies = {
   settleEvent(eventId: string, outcome: string): Promise<void>;
 };
 
+// A notification is one JWS with a 3-certificate x5c chain (a few KiB).
+const MAX_BODY_BYTES = 64 * 1024;
+
 export function createAppleHandler(deps: AppleDependencies) {
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") {
@@ -57,12 +65,15 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     let signedPayload: string;
     try {
-      const body = await req.json() as { signedPayload?: string };
+      const body = JSON.parse(
+        await readLimitedText(req, MAX_BODY_BYTES),
+      ) as { signedPayload?: string };
       if (!body.signedPayload || typeof body.signedPayload !== "string") {
         return jsonResponse({ error: "missing_signed_payload" }, 400);
       }
       signedPayload = body.signedPayload;
-    } catch (_err) {
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) return tooLargeResponse();
       return jsonResponse({ error: "invalid_json" }, 400);
     }
 
@@ -102,7 +113,9 @@ export function createAppleHandler(deps: AppleDependencies) {
       );
       return jsonResponse({ error: "environment_mismatch" }, 400);
     }
-    if (!payload.notificationUUID || typeof payload.notificationUUID !== "string") {
+    if (
+      !payload.notificationUUID || typeof payload.notificationUUID !== "string"
+    ) {
       return jsonResponse({ error: "missing_notification_uuid" }, 400);
     }
 
@@ -153,7 +166,13 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     // LIFE-170: an unknown/unsupported type must not move subscription state.
     const status = mapAppleStatus(payload.notificationType, payload.subtype);
-    const row = buildSubscriptionRow(payload, data.environment, transactionInfo, renewalInfo, status ?? "active");
+    const row = buildSubscriptionRow(
+      payload,
+      data.environment,
+      transactionInfo,
+      renewalInfo,
+      status ?? "active",
+    );
 
     const seen = await deps.recordEvent(payload.notificationUUID, {
       userId: row.user_id,

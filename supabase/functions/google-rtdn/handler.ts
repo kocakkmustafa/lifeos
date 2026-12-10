@@ -2,6 +2,11 @@
 // offline endpoint regressions. Ports keep store/OIDC/DB transport external;
 // the same processing boundary owns replay, state mapping and writes.
 import {
+  BodyTooLargeError,
+  readLimitedText,
+  tooLargeResponse,
+} from "../_shared/body_limit.ts";
+import {
   GoogleDeveloperNotification,
   GoogleOneTimeProductNotification,
   GooglePlaySubscriptionPurchaseV2,
@@ -12,6 +17,9 @@ import {
   SubscriptionStatus,
   tierFromProductId,
 } from "../_shared/types.ts";
+
+// An RTDN envelope is a few hundred bytes; 64 KiB is generous headroom.
+const MAX_BODY_BYTES = 64 * 1024;
 
 export type WebhookFields = {
   userId?: string | null;
@@ -53,8 +61,9 @@ export function createRtdnHandler(deps: RtdnDependencies) {
 
     let envelope: PubSubEnvelope;
     try {
-      envelope = await req.json();
-    } catch (_err) {
+      envelope = JSON.parse(await readLimitedText(req, MAX_BODY_BYTES));
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) return tooLargeResponse();
       return jsonResponse({ error: "invalid_json" }, 400);
     }
 
