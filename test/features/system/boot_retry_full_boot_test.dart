@@ -13,13 +13,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'package:lifeos/app/di/private_data_erasure.dart';
-import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
-import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -254,9 +252,11 @@ void main() {
   ) async {
     var done = false;
     Object? failure;
-    final guarded = future
-        .then((_) => done = true)
-        .catchError((Object e) => failure = e);
+    final guarded = future.then<void>((_) => done = true).catchError((
+      Object e,
+    ) {
+      failure = e;
+    });
     for (var i = 0; i < 300 && !done && failure == null; i++) {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.runAsync(
