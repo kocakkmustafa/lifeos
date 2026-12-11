@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/db_factory.dart';
@@ -18,6 +19,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
+import 'package:lifeos/features/system/recovery/boot_preparation.dart';
+import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
 // LIFE-228 · Hive anahtarı çapraz koruması (C1-C5). Dayanak: LIFE-229/228
 // tasarım ve test planı §3. Koşul İKİLİ: DB dosyası dolu VE DB anahtar kimliği
@@ -222,5 +225,114 @@ void main() {
       HiveService.init(),
       throwsA(isA<LocalDataKeyMissingException>()),
     );
+  });
+
+  group('mainDbFilled (LIFE-228 önyükleme kararı)', () {
+    File mainDb() =>
+        File(p.join(documents.path, HiveKeyCrossGuard.dbFileNames.first));
+
+    test('dosya yok → false', () {
+      expect(HiveKeyCrossGuard.mainDbFilled(documents.path), isFalse);
+    });
+
+    test('boş dosya → false', () {
+      mainDb().writeAsBytesSync([]);
+      expect(HiveKeyCrossGuard.mainDbFilled(documents.path), isFalse);
+    });
+
+    test('dolu dosya → true', () {
+      mainDb().writeAsBytesSync([1, 2, 3]);
+      expect(HiveKeyCrossGuard.mainDbFilled(documents.path), isTrue);
+    });
+
+    test('yalnız brain.sqlite dolu → false (ana DB sayılır)', () {
+      File(p.join(documents.path, 'brain.sqlite')).writeAsBytesSync([1]);
+      expect(HiveKeyCrossGuard.mainDbFilled(documents.path), isFalse);
+    });
+
+    test('FileSystemException → false (hata yukarı taşınsın)', () {
+      mainDb().writeAsBytesSync([1]);
+      HiveKeyCrossGuard.debugLengthSync = (_) =>
+          throw const FileSystemException('denetlenemedi');
+      expect(HiveKeyCrossGuard.mainDbFilled(documents.path), isFalse);
+    });
+  });
+
+  group('BootPreparation.run · Hive anahtarı yok (LIFE-228)', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    Future<BootPreparationResult> runBoot() => BootPreparation.run(
+      transferGate: () async => TransferGateOutcome.proceed,
+      onTransferGateProceed: () {},
+      isMounted: () => true,
+      hydrateAppearance: () => false,
+      hydrateLocale: () => false,
+    );
+
+    // Hive kutularında şifreli veri var sayılsın (işaret kutusu + dolu kutu).
+    void plantEncryptedHiveData() {
+      File(
+        p.join(support.path, 'hive_encryption_migration.hive'),
+      ).writeAsBytesSync([1]);
+      File(p.join(support.path, 'lifeos.hive')).writeAsBytesSync([1, 2, 3]);
+    }
+
+    test('(b) Hive şifreli veri VAR + anahtar yok → hata yükselir', () async {
+      await brainThenHive();
+      secure.clear();
+      writes.clear();
+      plantEncryptedHiveData();
+
+      await expectLater(
+        runBoot(),
+        throwsA(isA<LocalDataKeyMissingException>()),
+      );
+      expect(writes.where((k) => k.startsWith('lifeos_hive_')), isEmpty);
+    });
+
+    test('(c) Hive verisi yok + ana DB boş (yalnız brain dolu) → hata '
+        'yükselir', () async {
+      await brainThenHive();
+      File(
+        p.join(documents.path, HiveKeyCrossGuard.dbFileNames.first),
+      ).writeAsBytesSync([]);
+      secure.clear();
+      writes.clear();
+
+      await expectLater(
+        runBoot(),
+        throwsA(isA<LocalDataKeyMissingException>()),
+      );
+      expect(writes.where((k) => k.startsWith('lifeos_hive_')), isEmpty);
+    });
+
+    test('(c) Hive verisi yok + ana DB dosyası yok → hata yükselir', () async {
+      await brainThenHive();
+      File(
+        p.join(documents.path, HiveKeyCrossGuard.dbFileNames.first),
+      ).deleteSync();
+      secure.clear();
+      writes.clear();
+
+      await expectLater(
+        runBoot(),
+        throwsA(isA<LocalDataKeyMissingException>()),
+      );
+    });
+
+    test('(d) Hive verisi yok + ana DB dolu + anahtar yok → completed, '
+        'Hive anahtarı ÜRETİLMEZ', () async {
+      await brainThenHive();
+      final before = dbBytes();
+      secure.clear();
+      writes.clear();
+
+      final result = await runBoot();
+
+      expect(result.status, BootPreparationStatus.completed);
+      expect(writes.where((k) => k.startsWith('lifeos_hive_')), isEmpty);
+      expect(secure.containsKey('lifeos_hive_encryption_key'), isFalse);
+      expect(dbBytes(), before);
+    });
   });
 }
