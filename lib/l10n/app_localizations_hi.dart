@@ -14473,4 +14473,27 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।';
+
+  @override
+  String get consentCardTitle => 'अनुमति ज़रूरी है';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'इस अनुरोध में इन क्षेत्रों का डेटा है: $classes। भेजने से पहले अनुमति देनी होगी।';
+  }
+
+  @override
+  String get consentCardOpen => 'अनुमतियाँ खोलें';
+
+  @override
+  String get consentCardClassNormal => 'सामान्य';
+
+  @override
+  String get consentCardClassHealth => 'स्वास्थ्य';
+
+  @override
+  String get consentCardClassFinance => 'वित्त';
+
+  @override
+  String get consentCardClassRelationships => 'रिश्ते';
 }

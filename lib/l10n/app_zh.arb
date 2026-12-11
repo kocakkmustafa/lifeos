@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "请修正信息后重试。",
   "appFailureUnknownWhat": "出现了意外问题。",
   "appFailureUnknownSafe": "没有任何内容被删除；但你最近的修改可能没有保存。",
-  "appFailureUnknownAction": "请重启应用。如果问题持续，请联系支持。"
+  "appFailureUnknownAction": "请重启应用。如果问题持续，请联系支持。",
+  "consentCardTitle": "需要授权",
+  "consentCardBody": "此请求包含以下类别的数据：{classes}。发送前需要你先允许。",
+  "consentCardOpen": "打开权限",
+  "consentCardClassNormal": "一般",
+  "consentCardClassHealth": "健康",
+  "consentCardClassFinance": "财务",
+  "consentCardClassRelationships": "人际关系",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

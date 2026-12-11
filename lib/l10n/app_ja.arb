@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "内容を直して、もう一度お試しください。",
   "appFailureUnknownWhat": "予期しない問題が発生しました。",
   "appFailureUnknownSafe": "削除されたものはありませんが、直前の変更は保存されていない可能性があります。",
-  "appFailureUnknownAction": "アプリを再起動してください。続く場合はサポートにお問い合わせください。"
+  "appFailureUnknownAction": "アプリを再起動してください。続く場合はサポートにお問い合わせください。",
+  "consentCardTitle": "許可が必要です",
+  "consentCardBody": "このリクエストには次の分野のデータが含まれます：{classes}。送信する前に許可してください。",
+  "consentCardOpen": "許可を開く",
+  "consentCardClassNormal": "一般",
+  "consentCardClassHealth": "健康",
+  "consentCardClassFinance": "お金",
+  "consentCardClassRelationships": "人間関係",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

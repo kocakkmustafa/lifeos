@@ -14549,6 +14549,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -29096,4 +29119,27 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get appFailureUnknownAction =>
       'Reinicie o app. Se continuar, fale com o suporte.';
+
+  @override
+  String get consentCardTitle => 'Permissão necessária';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Este pedido inclui dados destas áreas: $classes. Para enviar, é preciso permitir antes.';
+  }
+
+  @override
+  String get consentCardOpen => 'Abrir permissões';
+
+  @override
+  String get consentCardClassNormal => 'geral';
+
+  @override
+  String get consentCardClassHealth => 'saúde';
+
+  @override
+  String get consentCardClassFinance => 'finanças';
+
+  @override
+  String get consentCardClassRelationships => 'relacionamentos';
 }

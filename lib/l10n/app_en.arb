@@ -7275,5 +7275,19 @@
   "appFailureValidationAction": "Fix the details and try again.",
   "appFailureUnknownWhat": "Something unexpected went wrong.",
   "appFailureUnknownSafe": "Nothing was deleted; your last change may not have been saved.",
-  "appFailureUnknownAction": "Restart the app. If it keeps happening, contact support."
+  "appFailureUnknownAction": "Restart the app. If it keeps happening, contact support.",
+  "consentCardTitle": "Permission needed",
+  "consentCardBody": "This request includes {classes} data. You need to allow it before it can be sent.",
+  "consentCardOpen": "Open permissions",
+  "consentCardClassNormal": "everyday",
+  "consentCardClassHealth": "health",
+  "consentCardClassFinance": "finance",
+  "consentCardClassRelationships": "relationship",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

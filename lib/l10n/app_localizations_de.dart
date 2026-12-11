@@ -14570,4 +14570,27 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Starte die App neu. Wenn es weiter auftritt, wende dich an den Support.';
+
+  @override
+  String get consentCardTitle => 'Erlaubnis nötig';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Diese Anfrage enthält Daten aus diesen Bereichen: $classes. Zum Senden brauchst du vorher deine Erlaubnis.';
+  }
+
+  @override
+  String get consentCardOpen => 'Berechtigungen öffnen';
+
+  @override
+  String get consentCardClassNormal => 'Alltag';
+
+  @override
+  String get consentCardClassHealth => 'Gesundheit';
+
+  @override
+  String get consentCardClassFinance => 'Finanzen';
+
+  @override
+  String get consentCardClassRelationships => 'Beziehungen';
 }

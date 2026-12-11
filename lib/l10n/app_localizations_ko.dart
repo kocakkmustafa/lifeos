@@ -14067,4 +14067,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appFailureUnknownAction => '앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.';
+
+  @override
+  String get consentCardTitle => '권한이 필요해요';
+
+  @override
+  String consentCardBody(String classes) {
+    return '이 요청에는 다음 영역의 데이터가 포함돼 있어요: $classes. 보내기 전에 먼저 허용해 주세요.';
+  }
+
+  @override
+  String get consentCardOpen => '권한 열기';
+
+  @override
+  String get consentCardClassNormal => '일반';
+
+  @override
+  String get consentCardClassHealth => '건강';
+
+  @override
+  String get consentCardClassFinance => '금융';
+
+  @override
+  String get consentCardClassRelationships => '인간관계';
 }

@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "Korrigiere die Angaben und versuche es erneut.",
   "appFailureUnknownWhat": "Etwas Unerwartetes ist schiefgelaufen.",
   "appFailureUnknownSafe": "Nichts wurde gelöscht; deine letzte Änderung wurde vielleicht nicht gespeichert.",
-  "appFailureUnknownAction": "Starte die App neu. Wenn es weiter auftritt, wende dich an den Support."
+  "appFailureUnknownAction": "Starte die App neu. Wenn es weiter auftritt, wende dich an den Support.",
+  "consentCardTitle": "Erlaubnis nötig",
+  "consentCardBody": "Diese Anfrage enthält Daten aus diesen Bereichen: {classes}. Zum Senden brauchst du vorher deine Erlaubnis.",
+  "consentCardOpen": "Berechtigungen öffnen",
+  "consentCardClassNormal": "Alltag",
+  "consentCardClassHealth": "Gesundheit",
+  "consentCardClassFinance": "Finanzen",
+  "consentCardClassRelationships": "Beziehungen",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

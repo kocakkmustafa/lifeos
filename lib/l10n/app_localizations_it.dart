@@ -14588,4 +14588,27 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Riavvia l\'app. Se continua, contatta l\'assistenza.';
+
+  @override
+  String get consentCardTitle => 'Serve un\'autorizzazione';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Questa richiesta include dati di queste aree: $classes. Per inviarla serve prima la tua autorizzazione.';
+  }
+
+  @override
+  String get consentCardOpen => 'Apri autorizzazioni';
+
+  @override
+  String get consentCardClassNormal => 'generale';
+
+  @override
+  String get consentCardClassHealth => 'salute';
+
+  @override
+  String get consentCardClassFinance => 'finanze';
+
+  @override
+  String get consentCardClassRelationships => 'relazioni';
 }

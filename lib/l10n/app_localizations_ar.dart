@@ -14457,4 +14457,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'أعد تشغيل التطبيق. إذا استمر ذلك، تواصل مع الدعم.';
+
+  @override
+  String get consentCardTitle => 'الإذن مطلوب';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'يتضمن هذا الطلب بيانات من هذه المجالات: $classes. يلزم السماح بها قبل الإرسال.';
+  }
+
+  @override
+  String get consentCardOpen => 'فتح الأذونات';
+
+  @override
+  String get consentCardClassNormal => 'عامة';
+
+  @override
+  String get consentCardClassHealth => 'الصحة';
+
+  @override
+  String get consentCardClassFinance => 'المالية';
+
+  @override
+  String get consentCardClassRelationships => 'العلاقات';
 }

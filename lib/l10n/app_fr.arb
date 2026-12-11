@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "Corrigez les informations et réessayez.",
   "appFailureUnknownWhat": "Un problème inattendu est survenu.",
   "appFailureUnknownSafe": "Rien n'a été supprimé ; votre dernière modification n'a peut-être pas été enregistrée.",
-  "appFailureUnknownAction": "Redémarrez l'app. Si cela continue, contactez l'assistance."
+  "appFailureUnknownAction": "Redémarrez l'app. Si cela continue, contactez l'assistance.",
+  "consentCardTitle": "Autorisation requise",
+  "consentCardBody": "Cette demande contient des données de ces domaines : {classes}. Il faut l'autoriser avant l'envoi.",
+  "consentCardOpen": "Ouvrir les autorisations",
+  "consentCardClassNormal": "général",
+  "consentCardClassHealth": "santé",
+  "consentCardClassFinance": "finances",
+  "consentCardClassRelationships": "relations",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -8,6 +8,7 @@ import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
+import 'package:lifeos/shared/widgets/consent_required_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -183,12 +184,15 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _statusMessage = e.code == 'entitlement_required'
+        _statusMessage =
+            e.code == 'entitlement_required' || isConsentCardCase(e)
             ? null
             : aiGatewayMessage(l10n, e.code);
       });
       if (e.code == 'entitlement_required') {
         await showPaywall(context, contextLabel: l10n.paywallLabelAiJournal);
+      } else {
+        await showConsentCardIfNeeded(context, e);
       }
     } on AiParseException catch (e) {
       if (!mounted) return;

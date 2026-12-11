@@ -113,7 +113,8 @@ Future<AiTextGrant?> requestAiTextSharing(
           },
         );
   } on AiGatewayException catch (e) {
-    if (e.code == 'consent_required') return null;
+    // A server 403 that names missing classes goes on to the consent card.
+    if (e.code == 'consent_required' && e.missing.isEmpty) return null;
     rethrow;
   }
 }

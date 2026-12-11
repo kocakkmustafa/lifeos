@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "जानकारी ठीक करें और फिर कोशिश करें।",
   "appFailureUnknownWhat": "कुछ अनपेक्षित गड़बड़ हो गई।",
   "appFailureUnknownSafe": "कुछ भी हटाया नहीं गया; हो सकता है आपका आखिरी बदलाव सहेजा न गया हो।",
-  "appFailureUnknownAction": "ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।"
+  "appFailureUnknownAction": "ऐप फिर से शुरू करें। समस्या बनी रहे तो सहायता से संपर्क करें।",
+  "consentCardTitle": "अनुमति ज़रूरी है",
+  "consentCardBody": "इस अनुरोध में इन क्षेत्रों का डेटा है: {classes}। भेजने से पहले अनुमति देनी होगी।",
+  "consentCardOpen": "अनुमतियाँ खोलें",
+  "consentCardClassNormal": "सामान्य",
+  "consentCardClassHealth": "स्वास्थ्य",
+  "consentCardClassFinance": "वित्त",
+  "consentCardClassRelationships": "रिश्ते",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "정보를 고치고 다시 시도해 주세요.",
   "appFailureUnknownWhat": "예상하지 못한 문제가 생겼어요.",
   "appFailureUnknownSafe": "삭제된 것은 없지만, 마지막 변경은 저장되지 않았을 수 있어요.",
-  "appFailureUnknownAction": "앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요."
+  "appFailureUnknownAction": "앱을 다시 시작해 주세요. 계속되면 지원팀에 문의해 주세요.",
+  "consentCardTitle": "권한이 필요해요",
+  "consentCardBody": "이 요청에는 다음 영역의 데이터가 포함돼 있어요: {classes}. 보내기 전에 먼저 허용해 주세요.",
+  "consentCardOpen": "권한 열기",
+  "consentCardClassNormal": "일반",
+  "consentCardClassHealth": "건강",
+  "consentCardClassFinance": "금융",
+  "consentCardClassRelationships": "인간관계",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }

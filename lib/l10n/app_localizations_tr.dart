@@ -14382,4 +14382,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get appFailureUnknownAction =>
       'Uygulamayı yeniden başlat. Sürerse destekle iletişime geç.';
+
+  @override
+  String get consentCardTitle => 'İzin gerekiyor';
+
+  @override
+  String consentCardBody(String classes) {
+    return 'Bu istek $classes verisi içeriyor; göndermek için izin gerekiyor.';
+  }
+
+  @override
+  String get consentCardOpen => 'İzinleri aç';
+
+  @override
+  String get consentCardClassNormal => 'genel';
+
+  @override
+  String get consentCardClassHealth => 'sağlık';
+
+  @override
+  String get consentCardClassFinance => 'finans';
+
+  @override
+  String get consentCardClassRelationships => 'ilişki';
 }

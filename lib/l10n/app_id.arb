@@ -6355,5 +6355,19 @@
   "appFailureValidationAction": "Perbaiki datanya lalu coba lagi.",
   "appFailureUnknownWhat": "Terjadi masalah yang tidak terduga.",
   "appFailureUnknownSafe": "Tidak ada yang dihapus; perubahan terakhirmu mungkin belum tersimpan.",
-  "appFailureUnknownAction": "Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan."
+  "appFailureUnknownAction": "Mulai ulang aplikasi. Jika berlanjut, hubungi dukungan.",
+  "consentCardTitle": "Izin diperlukan",
+  "consentCardBody": "Permintaan ini memuat data dari bidang berikut: {classes}. Izinkan dulu sebelum dikirim.",
+  "consentCardOpen": "Buka izin",
+  "consentCardClassNormal": "umum",
+  "consentCardClassHealth": "kesehatan",
+  "consentCardClassFinance": "keuangan",
+  "consentCardClassRelationships": "hubungan",
+  "@consentCardBody": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  }
 }
