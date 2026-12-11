@@ -229,6 +229,7 @@ void main() {
           final session = appFailureMessage(loc, const SessionFailure());
           for (final code in [
             'consent_required',
+            'consent_unavailable',
             'consent_off',
             'consent_changed',
             'owner_changed',

@@ -10,8 +10,10 @@ import 'package:lifeos/core/services/ai_gateway.dart';
 /// the consent flow, e.g. `consent_required` / `entitlement_required`); only
 /// the user-facing message goes through the single `appFailureMessage` mapper.
 extension AiGatewayExceptionFailure on AiGatewayException {
-  /// Null for consent and account codes (`consent_required`, `consent_off`,
-  /// `consent_changed`, `owner_changed`, `entitlement_required`): they are not
+  /// Null for consent and account codes (`consent_required`,
+  /// `consent_unavailable` (503, consent record unreadable: fails closed),
+  /// `consent_off`, `consent_changed`, `owner_changed`,
+  /// `entitlement_required`): they are not
   /// failures of the session, so no [AppFailure] subtype fits (a consent card
   /// is LIFE-218). The caller keeps its existing handling for them.
   AppFailure? toAppFailure() {
@@ -28,6 +30,7 @@ extension AiGatewayExceptionFailure on AiGatewayException {
       'limit' => RateLimitedFailure(cause: this, stackTrace: st),
       'request_conflict' => ConflictFailure(cause: this, stackTrace: st),
       'consent_required' ||
+      'consent_unavailable' ||
       'entitlement_required' ||
       'consent_off' ||
       'consent_changed' ||
