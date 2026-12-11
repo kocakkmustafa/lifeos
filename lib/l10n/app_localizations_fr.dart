@@ -9,6 +9,23 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Avis de confidentialité';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Vos autorisations ont été désactivées. Vous pouvez les réactiver quand vous voulez.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'Nous n\'avons pas pu terminer la désactivation de vos autorisations, nous avons donc arrêté de réessayer. Merci de les vérifier.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'OK';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Réactiver les autorisations';
+
+  @override
   String get bloodCatalogRangeTitle => 'À propos de ces plages';
 
   @override

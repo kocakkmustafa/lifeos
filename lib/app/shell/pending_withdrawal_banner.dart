@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Rıza merkezi yolu (YENİ-56).
+const consentCenterPath = '/settings/consent';
+
+/// Açılışta bekleyen geri çekme yüzünden izinler kapatıldıysa tek seferlik
+/// bilgi afişi (YENİ-56). Durum `none` iken hiçbir şey çizmez. "Tamam" ya da
+/// "İzinleri yeniden aç" bildirimi temizler; afiş izinleri AÇMAZ, yalnız rıza
+/// merkezine götürür.
+class PendingWithdrawalBanner extends ConsumerWidget {
+  const PendingWithdrawalBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notice = ref.watch(pendingWithdrawalNoticeProvider);
+    if (notice == PendingWithdrawalNotice.none) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final palette = LifePalette.of(context);
+    final text = notice == PendingWithdrawalNotice.loopStopped
+        ? l10n.pendingWithdrawalBannerLoopStopped
+        : l10n.pendingWithdrawalBannerClosed;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: '${l10n.pendingWithdrawalBannerLabel}. $text',
+      child: Material(
+        key: const ValueKey('pending-withdrawal-banner'),
+        color: palette.warning.withValues(alpha: 0.95),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    text,
+                    style: TextStyle(color: palette.onAccent, fontSize: 13),
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      key: const ValueKey('pending-withdrawal-ok'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: palette.onAccent,
+                      ),
+                      onPressed: () => ref
+                          .read(pendingWithdrawalNoticeProvider.notifier)
+                          .acknowledge(),
+                      child: Text(l10n.pendingWithdrawalBannerOk),
+                    ),
+                    TextButton(
+                      key: const ValueKey('pending-withdrawal-reopen'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: palette.onAccent,
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(pendingWithdrawalNoticeProvider.notifier)
+                            .acknowledge();
+                        GoRouter.of(context).push(consentCenterPath);
+                      },
+                      child: Text(l10n.pendingWithdrawalBannerReopen),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

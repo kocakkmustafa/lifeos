@@ -9,6 +9,23 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'गोपनीयता सूचना';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'आपकी अनुमतियाँ बंद कर दी गईं। आप जब चाहें उन्हें फिर से चालू कर सकते हैं।';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'हम आपकी अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई। कृपया अनुमतियाँ जाँच लें।';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'ठीक है';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'अनुमतियाँ फिर से चालू करें';
+
+  @override
   String get bloodCatalogRangeTitle => 'इन सीमाओं के बारे में';
 
   @override

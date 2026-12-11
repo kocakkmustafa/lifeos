@@ -125,6 +125,36 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @pendingWithdrawalBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get pendingWithdrawalBannerLabel;
+
+  /// No description provided for @pendingWithdrawalBannerClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your permissions were turned off. You can turn them back on whenever you like.'**
+  String get pendingWithdrawalBannerClosed;
+
+  /// No description provided for @pendingWithdrawalBannerLoopStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t finish turning off your permissions, so we stopped retrying. Please review them.'**
+  String get pendingWithdrawalBannerLoopStopped;
+
+  /// No description provided for @pendingWithdrawalBannerOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get pendingWithdrawalBannerOk;
+
+  /// No description provided for @pendingWithdrawalBannerReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn permissions back on'**
+  String get pendingWithdrawalBannerReopen;
+
   /// No description provided for @bloodCatalogRangeTitle.
   ///
   /// In en, this message translates to:

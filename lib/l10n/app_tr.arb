@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Gizlilik bildirimi",
+  "pendingWithdrawalBannerClosed": "İzinlerin kapatıldı. İstediğin zaman yeniden açabilirsin.",
+  "pendingWithdrawalBannerLoopStopped": "İzinlerini kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk. Lütfen izinlerini kontrol et.",
+  "pendingWithdrawalBannerOk": "Tamam",
+  "pendingWithdrawalBannerReopen": "İzinleri yeniden aç",
   "bloodCatalogRangeTitle": "Bu aralıklar hakkında",
   "bloodCatalogRangeBody": "Bunlar katalog aralıklarıdır; laboratuvar raporundaki aralıklar değildir. Kendi raporundaki birimleri ve referans aralığını kontrol et.",
   "bloodCatalogReviewTitle": "Sonuçlarını değerlendir",

@@ -8,6 +8,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/app/shell/dock_sections.dart';
+import 'package:lifeos/app/shell/pending_withdrawal_banner.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -87,6 +88,13 @@ class _AppShellState extends ConsumerState<AppShell> {
             bottom: 0,
             child: LifeGlassGroup(child: LifeMainTabs(activeId: section)),
           ),
+        // YENİ-56: izinler açılışta kapatıldıysa tek seferlik bilgi afişi.
+        Positioned(
+          top: connectivity == ConnectivityState.offline ? 32 : 0,
+          left: 0,
+          right: 0,
+          child: const PendingWithdrawalBanner(),
+        ),
         if (connectivity == ConnectivityState.offline)
           Positioned(
             top: 0,

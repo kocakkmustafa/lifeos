@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Datenschutzhinweis",
+  "pendingWithdrawalBannerClosed": "Deine Berechtigungen wurden ausgeschaltet. Du kannst sie jederzeit wieder einschalten.",
+  "pendingWithdrawalBannerLoopStopped": "Wir konnten das Ausschalten deiner Berechtigungen nicht abschließen und haben weitere Versuche gestoppt. Bitte prüfe sie.",
+  "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Berechtigungen wieder einschalten",
   "bloodCatalogRangeTitle": "Über diese Bereiche",
   "bloodCatalogRangeBody": "Dies sind Katalogbereiche, nicht die Referenzbereiche deines Laborbefunds. Prüfe die Einheiten und das Referenzintervall auf deinem eigenen Befund.",
   "bloodCatalogReviewTitle": "Ergebnisse prüfen",

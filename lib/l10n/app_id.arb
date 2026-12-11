@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Pemberitahuan privasi",
+  "pendingWithdrawalBannerClosed": "Izin Anda telah dimatikan. Anda dapat menyalakannya kembali kapan saja.",
+  "pendingWithdrawalBannerLoopStopped": "Kami tidak dapat menyelesaikan pematian izin Anda, jadi percobaan ulang dihentikan. Silakan periksa izin Anda.",
+  "pendingWithdrawalBannerOk": "Oke",
+  "pendingWithdrawalBannerReopen": "Nyalakan kembali izin",
   "bloodCatalogRangeTitle": "Tentang rentang ini",
   "bloodCatalogRangeBody": "Ini adalah rentang dari katalog, bukan dari hasil laboratorium Anda. Periksa satuan dan rentang rujukan pada hasil Anda sendiri.",
   "bloodCatalogReviewTitle": "Tinjau hasil Anda",

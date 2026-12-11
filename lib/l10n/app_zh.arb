@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "隐私提示",
+  "pendingWithdrawalBannerClosed": "你的权限已关闭。你可以随时重新开启。",
+  "pendingWithdrawalBannerLoopStopped": "我们未能完成权限的关闭，已停止重试。请检查你的权限。",
+  "pendingWithdrawalBannerOk": "好的",
+  "pendingWithdrawalBannerReopen": "重新开启权限",
   "@settingsMemoryAddedOn": {
     "placeholders": {
       "date": {

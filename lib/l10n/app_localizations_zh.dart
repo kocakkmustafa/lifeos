@@ -9,6 +9,21 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => '隐私提示';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '你的权限已关闭。你可以随时重新开启。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成权限的关闭，已停止重试。请检查你的权限。';
+
+  @override
+  String get pendingWithdrawalBannerOk => '好的';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
+
+  @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';
 
   @override
@@ -13840,6 +13855,21 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hans`).
 class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
+
+  @override
+  String get pendingWithdrawalBannerLabel => '隐私提示';
+
+  @override
+  String get pendingWithdrawalBannerClosed => '你的权限已关闭。你可以随时重新开启。';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成权限的关闭，已停止重试。请检查你的权限。';
+
+  @override
+  String get pendingWithdrawalBannerOk => '好的';
+
+  @override
+  String get pendingWithdrawalBannerReopen => '重新开启权限';
 
   @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';

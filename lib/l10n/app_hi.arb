@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "गोपनीयता सूचना",
+  "pendingWithdrawalBannerClosed": "आपकी अनुमतियाँ बंद कर दी गईं। आप जब चाहें उन्हें फिर से चालू कर सकते हैं।",
+  "pendingWithdrawalBannerLoopStopped": "हम आपकी अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई। कृपया अनुमतियाँ जाँच लें।",
+  "pendingWithdrawalBannerOk": "ठीक है",
+  "pendingWithdrawalBannerReopen": "अनुमतियाँ फिर से चालू करें",
   "bloodCatalogRangeTitle": "इन सीमाओं के बारे में",
   "bloodCatalogRangeBody": "ये कैटलॉग की सीमाएँ हैं, आपकी प्रयोगशाला रिपोर्ट की सीमाएँ नहीं। अपनी रिपोर्ट में दी गई इकाइयाँ और संदर्भ अंतराल जाँचें।",
   "bloodCatalogReviewTitle": "अपने नतीजों की समीक्षा करें",

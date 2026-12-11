@@ -9,6 +9,23 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidad';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Se desactivaron tus permisos. Puedes volver a activarlos cuando quieras.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'No pudimos terminar de desactivar tus permisos, así que dejamos de reintentar. Por favor, revísalos.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendido';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Volver a activar permisos';
+
+  @override
   String get bloodCatalogRangeTitle => 'Acerca de estos rangos';
 
   @override
@@ -14519,6 +14536,23 @@ class AppLocalizationsEs extends AppLocalizations {
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
 class AppLocalizationsEs419 extends AppLocalizationsEs {
   AppLocalizationsEs419() : super('es_419');
+
+  @override
+  String get pendingWithdrawalBannerLabel => 'Aviso de privacidad';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'Se desactivaron tus permisos. Puedes volver a activarlos cuando quieras.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'No pudimos terminar de desactivar tus permisos, así que dejamos de reintentar. Por favor, revísalos.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Entendido';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'Volver a activar permisos';
 
   @override
   String get bloodCatalogRangeTitle => 'Acerca de estos rangos';

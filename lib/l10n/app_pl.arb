@@ -1,4 +1,9 @@
 {
+  "pendingWithdrawalBannerLabel": "Informacja o prywatności",
+  "pendingWithdrawalBannerClosed": "Twoje zgody zostały wyłączone. Możesz je ponownie włączyć w dowolnej chwili.",
+  "pendingWithdrawalBannerLoopStopped": "Nie udało się dokończyć wyłączania Twoich zgód, więc przerwaliśmy ponawianie. Sprawdź je, proszę.",
+  "pendingWithdrawalBannerOk": "OK",
+  "pendingWithdrawalBannerReopen": "Włącz zgody ponownie",
   "@settingsMemoryAddedOn": {
     "placeholders": {
       "date": {

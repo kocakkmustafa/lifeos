@@ -9,6 +9,23 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get pendingWithdrawalBannerLabel => 'Gizlilik bildirimi';
+
+  @override
+  String get pendingWithdrawalBannerClosed =>
+      'İzinlerin kapatıldı. İstediğin zaman yeniden açabilirsin.';
+
+  @override
+  String get pendingWithdrawalBannerLoopStopped =>
+      'İzinlerini kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk. Lütfen izinlerini kontrol et.';
+
+  @override
+  String get pendingWithdrawalBannerOk => 'Tamam';
+
+  @override
+  String get pendingWithdrawalBannerReopen => 'İzinleri yeniden aç';
+
+  @override
   String get bloodCatalogRangeTitle => 'Bu aralıklar hakkında';
 
   @override
