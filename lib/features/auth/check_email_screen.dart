@@ -76,6 +76,9 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
       _sending = true;
       _info = null;
       _error = null;
+      // Single-use: drop the spent token now so `ready` cannot reuse it
+      // before the reset challenge delivers a fresh one.
+      _captchaToken = null;
     });
     final l10n = AppLocalizations.of(context)!;
     try {

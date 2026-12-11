@@ -209,6 +209,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   Future<void> _openCheckEmail(String email) async {
     if (!mounted) return;
+    // The password must not linger in the form behind (or after) the
+    // check-email screen, e.g. when the user goes back to change the address.
+    _passwordController.clear();
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => CheckEmailScreen(email: email)),
     );

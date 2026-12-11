@@ -179,6 +179,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CheckEmailScreen), findsNothing);
       expect(find.byKey(const Key('auth_email')), findsOneWidget);
+      // No password leaks back into the form.
+      final password = tester.widget<TextField>(
+        find.byKey(const Key('auth_password')),
+      );
+      expect(password.controller!.text, isEmpty);
     });
   });
 
