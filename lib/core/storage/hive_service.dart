@@ -967,6 +967,7 @@ class HiveService {
     if (Hive.isBoxOpen(_legacyBoxName)) {
       return Hive.box<Map>(_legacyBoxName);
     }
+    if (_cipher == null) throw StateError('lifeos_daily needs the key.');
     return PersonalBoxes.open(_legacyBoxName);
   }
 

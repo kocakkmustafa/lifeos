@@ -267,5 +267,70 @@ void main() {
       expect(rawContains(b, probe(b)), isFalse, reason: b);
     }
     expect(rawContains('streak_day_statuses', 'PROBE_STREAK'), isFalse);
+    expect(
+      File('${tempDir.path}/${PersonalBoxes.legacyDaily}.hive').existsSync(),
+      isFalse,
+      reason: 'lifeos_daily diskten silinmeli',
+    );
   });
+
+  test(
+    '4b aynı sayıda kayıtla DEĞER değişirse doğrulama düşer, düz kopya kalır',
+    () async {
+      const name = 'weekly_insights';
+      await seedPlain([name]);
+      final before = File('${tempDir.path}/$name.hive').readAsBytesSync();
+      EncryptedBoxOpener.debugAfterStagingClosed = (n) async {
+        final stage = await Hive.openBox<Map>(
+          '${n}__enc',
+          encryptionCipher: HiveAesCipher(testKey),
+          crashRecovery: false,
+        );
+        await stage.put('guest::b', {
+          'id': 'b',
+          'note': 'DEGISTI',
+          'list': [9],
+        });
+        await stage.close();
+      };
+      Hive.init(tempDir.path);
+      await expectLater(PersonalBoxes.open(name), throwsA(isA<StateError>()));
+      await Hive.close();
+      expect(File('${tempDir.path}/$name.hive').readAsBytesSync(), before);
+      EncryptedBoxOpener.debugAfterStagingClosed = null;
+      final box = await PersonalBoxes.open(name);
+      expect(box.toMap(), equals(sample(name)));
+    },
+  );
+
+  test('7 deepEq: NaN ve == tanımsız nesne eşit; farklı ilkel eşit değil', () {
+    final eq = EncryptedBoxOpener.deepEqForTest;
+    expect(
+      eq(
+        {
+          'x': double.nan,
+          'l': [1, double.nan],
+        },
+        {
+          'x': double.nan,
+          'l': [1, double.nan],
+        },
+      ),
+      isTrue,
+    );
+    expect(eq({'o': _Plain(1)}, {'o': _Plain(1)}), isTrue);
+    expect(eq(_Plain(1), _Plain(2)), isFalse);
+    expect(eq({'a': 1}, {'a': 2}), isFalse);
+    expect(eq('1', 1), isFalse);
+    expect(eq(1, 1.5), isFalse);
+    expect(eq(null, _Plain(1)), isFalse);
+  });
+}
+
+/// `==` tanımlamaz (TypeAdapter nesnelerini taklit eder).
+class _Plain {
+  _Plain(this.v);
+  final int v;
+  @override
+  String toString() => 'Plain($v)';
 }

@@ -255,8 +255,26 @@ class EncryptedBoxOpener {
       }
       return true;
     }
-    return a == b;
+    if (a is double && b is double && a.isNaN && b.isNaN) return true;
+    if (a == b) return true;
+    // `==` tanımlamayan nesneler (TypeAdapter tipleri): ilkel değilse ve aynı
+    // tür + aynı toString ise eşit say; ilkellerde katı `==` kalır.
+    final primitive =
+        a == null ||
+        a is num ||
+        a is String ||
+        a is bool ||
+        a is DateTime ||
+        a is Map ||
+        a is List;
+    return !primitive &&
+        b != null &&
+        a.runtimeType == b.runtimeType &&
+        a.toString() == b.toString();
   }
+
+  @visibleForTesting
+  static bool deepEqForTest(Object? a, Object? b) => _deepEq(a, b);
 
   static Future<Box<T>> _promote<T>(
     String name,
