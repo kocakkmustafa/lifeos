@@ -43,10 +43,6 @@ Widget _app(PendingWithdrawalNotice? initial, {bool offline = false}) =>
                   path: '/today',
                   builder: (_, _) => const Scaffold(body: Text('BUGUN')),
                 ),
-                GoRoute(
-                  path: '/settings/privacy',
-                  builder: (_, _) => const Scaffold(body: Text('RIZA-MERKEZI')),
-                ),
               ],
             ),
           ],
@@ -124,12 +120,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(_banner), findsOneWidget);
     expect(
-      find.text('İzinlerin kapatıldı. İstediğin zaman yeniden açabilirsin.'),
+      find.text('Bazı izinler güvenliğin için kapatıldı.'),
       findsOneWidget,
     );
     expect(
       find.bySemanticsLabel(
-        RegExp('^Gizlilik bildirimi\\. İzinlerin kapatıldı'),
+        RegExp('^Gizlilik bildirimi\\. Bazı izinler güvenliğin için kapatıldı'),
       ),
       findsOneWidget,
     );
@@ -155,18 +151,10 @@ void main() {
     expect(find.text('BUGUN'), findsOneWidget);
   });
 
-  testWidgets('"İzinleri yeniden aç": rıza merkezine gider, durum none', (
-    t,
-  ) async {
+  testWidgets('afiş yeniden açma sözü vermez: tek düğme "Tamam"', (t) async {
     await t.pumpWidget(_app(PendingWithdrawalNotice.permissionsClosed));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('pending-withdrawal-reopen')));
-    await t.pumpAndSettle();
-    expect(find.text('RIZA-MERKEZI'), findsOneWidget);
-    expect(find.byKey(_banner), findsNothing);
-    expect(
-      _container(t).read(pendingWithdrawalNoticeProvider),
-      PendingWithdrawalNotice.none,
-    );
+    expect(find.byType(TextButton), findsOneWidget);
+    expect(find.textContaining('yeniden açabilirsin'), findsNothing);
   });
 }

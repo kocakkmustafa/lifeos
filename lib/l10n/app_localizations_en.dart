@@ -13,17 +13,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Your permissions were turned off. You can turn them back on whenever you like.';
+      'Some permissions were turned off for your safety.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'We couldn\'t finish turning off your permissions, so we stopped retrying. Please review them.';
+      'We couldn\'t finish turning off some permissions, so we stopped retrying.';
 
   @override
   String get pendingWithdrawalBannerOk => 'OK';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Turn permissions back on';
 
   @override
   String get bloodCatalogRangeTitle => 'About these ranges';

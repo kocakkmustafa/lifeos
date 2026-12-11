@@ -13,17 +13,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'I tuoi permessi sono stati disattivati. Puoi riattivarli quando vuoi.';
+      'Alcuni permessi sono stati disattivati per la tua sicurezza.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'Non siamo riusciti a completare la disattivazione dei tuoi permessi, quindi abbiamo smesso di riprovare. Controllali, per favore.';
+      'Non siamo riusciti a completare la disattivazione di alcuni permessi, quindi abbiamo smesso di riprovare.';
 
   @override
   String get pendingWithdrawalBannerOk => 'OK';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Riattiva i permessi';
 
   @override
   String get bloodCatalogRangeTitle => 'Informazioni su questi intervalli';

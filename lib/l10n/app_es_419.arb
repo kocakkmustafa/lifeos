@@ -1,9 +1,8 @@
 {
   "pendingWithdrawalBannerLabel": "Aviso de privacidad",
-  "pendingWithdrawalBannerClosed": "Se desactivaron tus permisos. Puedes volver a activarlos cuando quieras.",
-  "pendingWithdrawalBannerLoopStopped": "No pudimos terminar de desactivar tus permisos, así que dejamos de reintentar. Por favor, revísalos.",
+  "pendingWithdrawalBannerClosed": "Algunos permisos se desactivaron por tu seguridad.",
+  "pendingWithdrawalBannerLoopStopped": "No pudimos terminar de desactivar algunos permisos, así que dejamos de reintentar.",
   "pendingWithdrawalBannerOk": "Entendido",
-  "pendingWithdrawalBannerReopen": "Volver a activar permisos",
   "bloodCatalogRangeTitle": "Acerca de estos rangos",
   "bloodCatalogRangeBody": "Estos son rangos del catálogo, no los de tu informe de laboratorio. Verifica las unidades y el intervalo de referencia de tu propio informe.",
   "bloodCatalogReviewTitle": "Revisa tus resultados",

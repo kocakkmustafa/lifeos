@@ -13,17 +13,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'تم إيقاف أذوناتك. يمكنك تشغيلها مجددًا في أي وقت.';
+      'تم إيقاف بعض الأذونات لأجل أمانك.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'تعذّر إكمال إيقاف أذوناتك، فتوقفنا عن إعادة المحاولة. يُرجى مراجعتها.';
+      'تعذّر إكمال إيقاف بعض الأذونات، فتوقفنا عن إعادة المحاولة.';
 
   @override
   String get pendingWithdrawalBannerOk => 'حسنًا';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'إعادة تشغيل الأذونات';
 
   @override
   String get bloodCatalogRangeTitle => 'حول هذه النطاقات';

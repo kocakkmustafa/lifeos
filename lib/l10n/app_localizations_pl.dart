@@ -13,17 +13,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Twoje zgody zostały wyłączone. Możesz je ponownie włączyć w dowolnej chwili.';
+      'Niektóre zgody zostały wyłączone dla Twojego bezpieczeństwa.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'Nie udało się dokończyć wyłączania Twoich zgód, więc przerwaliśmy ponawianie. Sprawdź je, proszę.';
+      'Nie udało się dokończyć wyłączania niektórych zgód, więc przerwaliśmy ponawianie.';
 
   @override
   String get pendingWithdrawalBannerOk => 'OK';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Włącz zgody ponownie';
 
   @override
   String get bloodCatalogRangeTitle => 'O tych zakresach';

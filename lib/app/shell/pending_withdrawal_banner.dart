@@ -1,21 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// "İzinleri yeniden aç" yolu (YENİ-56): uygulamada var olan, yerelleştirilmiş
-/// gizlilik ve izin ayarları ekranı. (Rıza merkezi bileşeninin yerelleştirilmiş
-/// ekranı LIFE-218 kapsamındadır; o gelene dek yeni rota açılmaz.)
-const consentCenterPath = '/settings/privacy';
-
 /// Açılışta bekleyen geri çekme yüzünden izinler kapatıldıysa tek seferlik
-/// bilgi afişi (YENİ-56). Durum `none` iken hiçbir şey çizmez. "Tamam" ya da
-/// "İzinleri yeniden aç" bildirimi temizler; afiş izinleri AÇMAZ, yalnız rıza
-/// merkezine götürür.
+/// bilgi afişi (YENİ-56). Durum `none` iken hiçbir şey çizmez. "Tamam"
+/// bildirimi temizler. Afiş izinleri AÇMAZ ve yeniden açma sözü vermez:
+/// yeniden açma yolu rıza merkezi (LIFE-218) ile gelir.
 class PendingWithdrawalBanner extends ConsumerWidget {
   const PendingWithdrawalBanner({super.key, this.avoidTopInset = true});
 
@@ -67,19 +61,6 @@ class PendingWithdrawalBanner extends ConsumerWidget {
                           .read(pendingWithdrawalNoticeProvider.notifier)
                           .acknowledge(),
                       child: Text(l10n.pendingWithdrawalBannerOk),
-                    ),
-                    TextButton(
-                      key: const ValueKey('pending-withdrawal-reopen'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: palette.onAccent,
-                      ),
-                      onPressed: () {
-                        ref
-                            .read(pendingWithdrawalNoticeProvider.notifier)
-                            .acknowledge();
-                        GoRouter.of(context).push(consentCenterPath);
-                      },
-                      child: Text(l10n.pendingWithdrawalBannerReopen),
                     ),
                   ],
                 ),

@@ -12,17 +12,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pendingWithdrawalBannerLabel => 'プライバシーのお知らせ';
 
   @override
-  String get pendingWithdrawalBannerClosed => '許可をオフにしました。いつでもオンに戻せます。';
+  String get pendingWithdrawalBannerClosed => '安全のため、一部の許可をオフにしました。';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      '許可のオフ処理を完了できなかったため、再試行を停止しました。許可の設定をご確認ください。';
+      '一部の許可のオフ処理を完了できなかったため、再試行を停止しました。';
 
   @override
   String get pendingWithdrawalBannerOk => 'OK';
-
-  @override
-  String get pendingWithdrawalBannerReopen => '許可をオンに戻す';
 
   @override
   String get bloodCatalogRangeTitle => 'この範囲について';

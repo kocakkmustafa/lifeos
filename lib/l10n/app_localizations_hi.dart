@@ -13,17 +13,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'आपकी अनुमतियाँ बंद कर दी गईं। आप जब चाहें उन्हें फिर से चालू कर सकते हैं।';
+      'आपकी सुरक्षा के लिए कुछ अनुमतियाँ बंद कर दी गईं।';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'हम आपकी अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई। कृपया अनुमतियाँ जाँच लें।';
+      'हम कुछ अनुमतियाँ बंद करने की प्रक्रिया पूरी नहीं कर सके, इसलिए दोबारा कोशिश रोक दी गई।';
 
   @override
   String get pendingWithdrawalBannerOk => 'ठीक है';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'अनुमतियाँ फिर से चालू करें';
 
   @override
   String get bloodCatalogRangeTitle => 'इन सीमाओं के बारे में';

@@ -13,17 +13,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'İzinlerin kapatıldı. İstediğin zaman yeniden açabilirsin.';
+      'Bazı izinler güvenliğin için kapatıldı.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'İzinlerini kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk. Lütfen izinlerini kontrol et.';
+      'Bazı izinleri kapatma işlemini tamamlayamadık, bu yüzden yeniden denemeyi durdurduk.';
 
   @override
   String get pendingWithdrawalBannerOk => 'Tamam';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'İzinleri yeniden aç';
 
   @override
   String get bloodCatalogRangeTitle => 'Bu aralıklar hakkında';

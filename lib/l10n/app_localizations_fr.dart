@@ -13,17 +13,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Vos autorisations ont été désactivées. Vous pouvez les réactiver quand vous voulez.';
+      'Certaines autorisations ont été désactivées pour votre sécurité.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'Nous n\'avons pas pu terminer la désactivation de vos autorisations, nous avons donc arrêté de réessayer. Merci de les vérifier.';
+      'Nous n\'avons pas pu terminer la désactivation de certaines autorisations, nous avons donc arrêté de réessayer.';
 
   @override
   String get pendingWithdrawalBannerOk => 'OK';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Réactiver les autorisations';
 
   @override
   String get bloodCatalogRangeTitle => 'À propos de ces plages';

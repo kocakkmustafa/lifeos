@@ -13,18 +13,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Deine Berechtigungen wurden ausgeschaltet. Du kannst sie jederzeit wieder einschalten.';
+      'Einige Berechtigungen wurden zu deiner Sicherheit ausgeschaltet.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'Wir konnten das Ausschalten deiner Berechtigungen nicht abschließen und haben weitere Versuche gestoppt. Bitte prüfe sie.';
+      'Wir konnten das Ausschalten einiger Berechtigungen nicht abschließen und haben weitere Versuche gestoppt.';
 
   @override
   String get pendingWithdrawalBannerOk => 'OK';
-
-  @override
-  String get pendingWithdrawalBannerReopen =>
-      'Berechtigungen wieder einschalten';
 
   @override
   String get bloodCatalogRangeTitle => 'Über diese Bereiche';

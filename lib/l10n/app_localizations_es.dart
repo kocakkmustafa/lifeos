@@ -13,17 +13,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Se desactivaron tus permisos. Puedes volver a activarlos cuando quieras.';
+      'Algunos permisos se desactivaron por tu seguridad.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'No pudimos terminar de desactivar tus permisos, así que dejamos de reintentar. Por favor, revísalos.';
+      'No pudimos terminar de desactivar algunos permisos, así que dejamos de reintentar.';
 
   @override
   String get pendingWithdrawalBannerOk => 'Entendido';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Volver a activar permisos';
 
   @override
   String get bloodCatalogRangeTitle => 'Acerca de estos rangos';
@@ -14542,17 +14539,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Se desactivaron tus permisos. Puedes volver a activarlos cuando quieras.';
+      'Algunos permisos se desactivaron por tu seguridad.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'No pudimos terminar de desactivar tus permisos, así que dejamos de reintentar. Por favor, revísalos.';
+      'No pudimos terminar de desactivar algunos permisos, así que dejamos de reintentar.';
 
   @override
   String get pendingWithdrawalBannerOk => 'Entendido';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Volver a activar permisos';
 
   @override
   String get bloodCatalogRangeTitle => 'Acerca de estos rangos';

@@ -12,16 +12,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pendingWithdrawalBannerLabel => '隐私提示';
 
   @override
-  String get pendingWithdrawalBannerClosed => '你的权限已关闭。你可以随时重新开启。';
+  String get pendingWithdrawalBannerClosed => '为了你的安全，部分权限已关闭。';
 
   @override
-  String get pendingWithdrawalBannerLoopStopped => '我们未能完成权限的关闭，已停止重试。请检查你的权限。';
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成部分权限的关闭，已停止重试。';
 
   @override
   String get pendingWithdrawalBannerOk => '好的';
-
-  @override
-  String get pendingWithdrawalBannerReopen => '重新开启权限';
 
   @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';
@@ -13860,16 +13857,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get pendingWithdrawalBannerLabel => '隐私提示';
 
   @override
-  String get pendingWithdrawalBannerClosed => '你的权限已关闭。你可以随时重新开启。';
+  String get pendingWithdrawalBannerClosed => '为了你的安全，部分权限已关闭。';
 
   @override
-  String get pendingWithdrawalBannerLoopStopped => '我们未能完成权限的关闭，已停止重试。请检查你的权限。';
+  String get pendingWithdrawalBannerLoopStopped => '我们未能完成部分权限的关闭，已停止重试。';
 
   @override
   String get pendingWithdrawalBannerOk => '好的';
-
-  @override
-  String get pendingWithdrawalBannerReopen => '重新开启权限';
 
   @override
   String get bloodCatalogRangeTitle => '关于这些参考范围';

@@ -13,17 +13,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Suas permissões foram desativadas. Você pode reativá-las quando quiser.';
+      'Algumas permissões foram desativadas por segurança.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'Não conseguimos concluir a desativação das suas permissões e paramos de tentar. Confira-as, por favor.';
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
 
   @override
   String get pendingWithdrawalBannerOk => 'Entendi';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Reativar permissões';
 
   @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';
@@ -14525,17 +14522,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get pendingWithdrawalBannerClosed =>
-      'Suas permissões foram desativadas. Você pode reativá-las quando quiser.';
+      'Algumas permissões foram desativadas por segurança.';
 
   @override
   String get pendingWithdrawalBannerLoopStopped =>
-      'Não conseguimos concluir a desativação das suas permissões e paramos de tentar. Confira-as, por favor.';
+      'Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.';
 
   @override
   String get pendingWithdrawalBannerOk => 'Entendi';
-
-  @override
-  String get pendingWithdrawalBannerReopen => 'Reativar permissões';
 
   @override
   String get bloodCatalogRangeTitle => 'Sobre estas faixas';

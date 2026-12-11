@@ -1,9 +1,8 @@
 {
   "pendingWithdrawalBannerLabel": "Aviso de privacidade",
-  "pendingWithdrawalBannerClosed": "Suas permissões foram desativadas. Você pode reativá-las quando quiser.",
-  "pendingWithdrawalBannerLoopStopped": "Não conseguimos concluir a desativação das suas permissões e paramos de tentar. Confira-as, por favor.",
+  "pendingWithdrawalBannerClosed": "Algumas permissões foram desativadas por segurança.",
+  "pendingWithdrawalBannerLoopStopped": "Não conseguimos concluir a desativação de algumas permissões e paramos de tentar.",
   "pendingWithdrawalBannerOk": "Entendi",
-  "pendingWithdrawalBannerReopen": "Reativar permissões",
   "bloodCatalogRangeTitle": "Sobre estas faixas",
   "bloodCatalogRangeBody": "Estas são faixas do catálogo, não do seu laudo laboratorial. Confira as unidades e o intervalo de referência no seu próprio laudo.",
   "bloodCatalogReviewTitle": "Revise seus resultados",

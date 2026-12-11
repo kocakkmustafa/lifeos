@@ -134,13 +134,13 @@ abstract class AppLocalizations {
   /// No description provided for @pendingWithdrawalBannerClosed.
   ///
   /// In en, this message translates to:
-  /// **'Your permissions were turned off. You can turn them back on whenever you like.'**
+  /// **'Some permissions were turned off for your safety.'**
   String get pendingWithdrawalBannerClosed;
 
   /// No description provided for @pendingWithdrawalBannerLoopStopped.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t finish turning off your permissions, so we stopped retrying. Please review them.'**
+  /// **'We couldn\'t finish turning off some permissions, so we stopped retrying.'**
   String get pendingWithdrawalBannerLoopStopped;
 
   /// No description provided for @pendingWithdrawalBannerOk.
@@ -148,12 +148,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get pendingWithdrawalBannerOk;
-
-  /// No description provided for @pendingWithdrawalBannerReopen.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn permissions back on'**
-  String get pendingWithdrawalBannerReopen;
 
   /// No description provided for @bloodCatalogRangeTitle.
   ///
