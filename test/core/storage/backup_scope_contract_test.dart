@@ -280,29 +280,59 @@ const String _cacheNote =
 /// Hive kutu açma çağrılarında adı sabit dizge olmayan (değişken, enterpolasyon,
 /// parametre) bilinen yerler: `dosya::argüman` → gerekçe. Burada olmayan yeni
 /// bir dinamik ad testi düşürür (adın hangi kutuya çıkacağı bilinemez).
-const Map<String, String> _dynamicBoxExceptions = {
-  "lib/core/security/encrypted_box_opener.dart::'\${name}__enc'":
-      'hazırlık kutusu: asıl adın şifreli kopyası; asıl ad kendi çağrısında '
-      'sınıflı (taşıma tüm .hive dosyalarını alır)',
-  'lib/core/security/encrypted_box_opener.dart::name':
-      'genel açıcı: ad çağıran sabitlerden gelir (her sabit _boxes\'ta)',
-  'lib/core/security/encrypted_box_opener.dart::stagingName':
-      'hazırlık kutusu adı (`<ad>__enc`); asıl ad sınıflı',
-  'lib/core/storage/hive_service.dart::boxName':
-      '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
-  'lib/core/storage/hive_service.dart::entry.value':
-      '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
-  'lib/core/storage/hive_service.dart::name':
-      '_openMapBox/_openDynamicBox parametresi ve _sensitiveBoxNames '
-      'döngüsü: adlar hive_service sabitleridir (tümü _boxes\'ta)',
-  'lib/features/finance/data/finance_owner_purge.dart::name':
-      'silme yardımcısı: ad çağıran sabitlerden gelir (finans kutuları)',
+///
+/// Her istisna bir ÇAĞRI SAYISIYLA sınırlıdır: dosyada o argümanlı çağrı sayısı
+/// tam eşit olmalı; yeni bir `name` çağrısı eklenirse test düşer ve yeni çağrı
+/// bilinçle gözden geçirilir.
+const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
+  "lib/core/security/encrypted_box_opener.dart::'\${name}__enc'": (
+    count: 1,
+    reason:
+        'hazırlık kutusu: asıl adın şifreli kopyası; asıl ad kendi '
+        'çağrısında sınıflı (taşıma tüm .hive dosyalarını alır)',
+  ),
+  'lib/core/security/encrypted_box_opener.dart::name': (
+    count: 7,
+    reason: 'genel açıcı: ad çağıran sabitlerden gelir (her sabit _boxes\'ta)',
+  ),
+  'lib/core/security/encrypted_box_opener.dart::key': (
+    count: 1,
+    reason: '`_open<T>(key)`: key = name.toLowerCase(); asıl ad sınıflı',
+  ),
+  'lib/features/templates/screens/template_preview_screen.dart::c.url!': (
+    count: 1,
+    reason: 'Hive DEĞİL: URL açan özel `_open(String url)` (ad çakışması)',
+  ),
+  'lib/core/security/encrypted_box_opener.dart::stagingName': (
+    count: 1,
+    reason: 'hazırlık kutusu adı (`<ad>__enc`); asıl ad sınıflı',
+  ),
+  'lib/core/storage/hive_service.dart::boxName': (
+    count: 11,
+    reason:
+        '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
+  ),
+  'lib/core/storage/hive_service.dart::entry.value': (
+    count: 1,
+    reason:
+        '_backupSectionBoxes değerleri: JSON yedek bölümleri, testte eşleşir',
+  ),
+  'lib/core/storage/hive_service.dart::name': (
+    count: 2,
+    reason:
+        '_sensitiveBoxNames döngüsü: adlar hive_service sabitleridir '
+        '(tümü _boxes\'ta)',
+  ),
+  'lib/features/finance/data/finance_owner_purge.dart::name': (
+    count: 7,
+    reason: 'silme yardımcısı: ad çağıran sabitlerden gelir (finans kutuları)',
+  ),
 };
 
 /// Kaynak metinde Hive kutu açma çağrılarını tarar. Adı sabit dizge ya da aynı
 /// dosyadaki `const <ad> = '…'` olan çağrılar `names`e, geri kalanı
 /// (`'x_$id'`, `Hive.box(değişken)`) `dynamicArgs`e (`dosya::argüman`) girer.
-({Set<String> names, Set<String> dynamicArgs}) scanBoxCalls(
+({Set<String> names, Map<String, int> dynamicArgs}) scanBoxCalls(
   String file,
   String source,
 ) {
@@ -313,26 +343,36 @@ const Map<String, String> _dynamicBoxExceptions = {
     ).allMatches(text))
       m.group(1)!: m.group(2)!,
   };
+  // Doğrudan Hive çağrıları + lib/ içindeki özel kutu açma sarmalayıcıları
+  // (hive_service `_openMapBox`/`_openDynamicBox`, finance_owner_purge
+  // `_openMap`/`_openDynamic`, encrypted_box_opener `_open`). Yeni bir
+  // sarmalayıcı eklenirse buraya da eklenmeli.
   final call = RegExp(
     r'(?:Hive\.(?:openBox|openLazyBox|box)|EncryptedBoxOpener\.open|'
-    r'openEncryptedBox)\s*(?:<[^>]*>)?\(\s*([^,)]+)',
+    r'openEncryptedBox|(?<!\w)_open(?:MapBox|DynamicBox|Map|Dynamic)?)'
+    r'\s*(?:<[^>]*>)?\(\s*([^,)]+)',
   );
+  final declaration = RegExp(r'^(?:final\s+)?\w+(?:<[^>]*>)?\s+\w+$');
   final names = <String>{};
-  final dynamicArgs = <String>{};
+  final dynamicArgs = <String, int>{};
+  void dyn(String arg) =>
+      dynamicArgs.update('$file::$arg', (n) => n + 1, ifAbsent: () => 1);
   for (final m in call.allMatches(text)) {
     final arg = m.group(1)!.trim();
+    // Sarmalayıcının kendi tanımı (`_openMap(String name)`): çağrı değil.
+    if (declaration.hasMatch(arg)) continue;
     final literal = RegExp(r"""^(['"])(.*)\1$""").firstMatch(arg);
     if (literal != null) {
       final value = literal.group(2)!;
       if (value.contains(r'$')) {
-        dynamicArgs.add('$file::$arg');
+        dyn(arg);
       } else {
         names.add(value);
       }
     } else if (consts.containsKey(arg)) {
       names.add(consts[arg]!);
     } else {
-      dynamicArgs.add('$file::$arg');
+      dyn(arg);
     }
   }
   return (names: names, dynamicArgs: dynamicArgs);
@@ -429,7 +469,7 @@ void main() {
     );
   });
 
-  final dynamicBoxArgs = <String>{};
+  final dynamicBoxArgs = <String, int>{};
 
   Set<String> collectBoxNames() {
     final declared = RegExp(
@@ -445,7 +485,9 @@ void main() {
       }
       final scan = scanBoxCalls(f.path, text);
       names.addAll(scan.names);
-      dynamicBoxArgs.addAll(scan.dynamicArgs);
+      scan.dynamicArgs.forEach(
+        (k, v) => dynamicBoxArgs.update(k, (n) => n + v, ifAbsent: () => v),
+      );
     }
     return names;
   }
@@ -453,15 +495,15 @@ void main() {
   test('Hive kutu açma çağrılarında dinamik ad yalnız bilinen istisnalarda', () {
     collectBoxNames();
     expect(
-      dynamicBoxArgs.toList()..sort(),
-      (_dynamicBoxExceptions.keys.toList()..sort()),
+      dynamicBoxArgs,
+      {for (final e in _dynamicBoxExceptions.entries) e.key: e.value.count},
       reason:
-          'Adı sabit dizge olmayan yeni Hive çağrısı: kutu hangi türe çıkıyor '
-          'bilinemez. Sabit ad kullan ya da gerekçeyle _dynamicBoxExceptions\'a '
-          'ekle.',
+          'Adı sabit dizge olmayan yeni Hive çağrısı (ya da çağrı sayısı '
+          'değişti): kutu hangi türe çıkıyor bilinemez. Sabit ad kullan ya da '
+          'gerekçeyle/sayıyla _dynamicBoxExceptions\'a ekle.',
     );
-    for (final reason in _dynamicBoxExceptions.values) {
-      expect(reason.trim(), isNotEmpty);
+    for (final e in _dynamicBoxExceptions.values) {
+      expect(e.reason.trim(), isNotEmpty);
     }
   });
 
@@ -478,15 +520,27 @@ void main() {
         await Hive.openLazyBox(degisken2);
         await EncryptedBoxOpener.open<Map>(sabit);
         await Hive.openBox<Map>('duz_ad');
+        await _openMapBox('sarmal_duz', compactionStrategy: s);
+        await _openDynamicBox(sabit, compactionStrategy: s);
+        await _openMapBox(degisken3, compactionStrategy: s);
+        await _openMapBox('sarmal_$id', compactionStrategy: s);
+        await _openMap(degisken3);
       }
+      static Future<Box<Map>> _openMapBox(
+        String name, {
+        required bool Function(int, int) compactionStrategy,
+      }) {}
+      static Future<Box<Map>> _openMap(String name) async => null;
     ''';
       final scan = scanBoxCalls('fixture.dart', fixture);
-      expect(scan.names, {'ek_siz_ad', 'duz_ad'});
+      expect(scan.names, {'ek_siz_ad', 'duz_ad', 'sarmal_duz'});
       expect(scan.dynamicArgs, {
-        "fixture.dart::'hesap_\$id'",
-        'fixture.dart::"hesap2_\${id}x"',
-        'fixture.dart::degisken',
-        'fixture.dart::degisken2',
+        "fixture.dart::'hesap_\$id'": 1,
+        'fixture.dart::"hesap2_\${id}x"': 1,
+        'fixture.dart::degisken': 1,
+        'fixture.dart::degisken2': 1,
+        'fixture.dart::degisken3': 2,
+        "fixture.dart::'sarmal_\$id'": 1,
       });
     },
   );
@@ -520,10 +574,15 @@ void main() {
     // Önbellek gerekçesi "kişisel veri taşımaz" DEMEZ.
     expect(_cacheNote, contains('türetilmiş kişisel veri'));
     expect(_cacheNote, isNot(contains('taşımaz')));
-    expect(
-      _boxes.entries.where((e) => e.value == BoxClass.cache).map((e) => e.key),
-      {'ai_summary_cache', 'health_v2_cache'},
-    );
+    // Cache sınıflı her kutunun gerekçesi _cacheNote'tur.
+    final cacheBoxes = {
+      for (final e in _boxes.entries)
+        if (e.value == BoxClass.cache) e.key: _cacheNote,
+    };
+    expect(cacheBoxes.keys, {'ai_summary_cache', 'health_v2_cache'});
+    for (final note in cacheBoxes.values) {
+      expect(note, contains('türetilmiş kişisel veri'));
+    }
   });
 
   test('Hive kutuları: kaynakta bulunan her kutu sözleşmede sınıflı', () {
